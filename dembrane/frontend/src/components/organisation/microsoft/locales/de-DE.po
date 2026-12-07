@@ -26,6 +26,7 @@ msgid "{accounts, plural, one {# account on your domains can use their password 
 msgstr "{accounts, plural, one {# Konto auf Ihren Domains kann wieder das eigene Passwort oder einen per E-Mail gesendeten Code verwenden. Die Microsoft-Anmeldung funktioniert weiterhin.} other {# Konten auf Ihren Domains können wieder ihr Passwort oder einen per E-Mail gesendeten Code verwenden. Die Microsoft-Anmeldung funktioniert weiterhin.}}"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:146
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:30
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# Konto auf Ihren verifizierten Domains muss sich mit Microsoft anmelden.} other {# Konten auf Ihren verifizierten Domains müssen sich mit Microsoft anmelden.}}"
 
@@ -49,7 +50,12 @@ msgstr "{accounts, plural, one {Die Microsoft-Anmeldung ist nicht mehr erforderl
 #~ msgid "{accounts} accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 #~ msgstr "{accounts} Konten in Ihren Domains können wieder ihr Passwort oder einen per E-Mail gesendeten Code verwenden. Die Microsoft-Anmeldung funktioniert weiterhin."
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:96
+msgid "{name} asks you to register an app for dembrane, so people at {org} can log in with Microsoft."
+msgstr "{name} bittet Sie, eine App für dembrane zu registrieren, damit sich Personen bei {org} mit Microsoft anmelden können."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:155
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:39
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# davon gehört nicht zu dieser Organisation.} other {# davon gehören nicht zu dieser Organisation.}}"
 
@@ -65,28 +71,61 @@ msgstr "{owners, plural, one {# Eigentümer kann das eigene Passwort nicht mehr 
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Eine neue Mandanten-ID deaktiviert die Pflicht, und jede Domain muss mit einem neuen DNS-Eintrag erneut verifiziert werden."
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:240
+msgid "A setup link lets them enter its details without a dembrane account. It works once, for 7 days."
+msgstr "Über einen Einrichtungslink können die Daten ohne dembrane-Konto eingegeben werden. Er funktioniert einmalig für 7 Tage."
+
 #: src/components/organisation/microsoft/DomainList.tsx:165
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:180
 msgid "Add domain"
 msgstr "Domain hinzufügen"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:144
+msgid "Add the secret and permissions"
+msgstr "Geheimnis und Berechtigungen hinzufügen"
+
 #: src/components/organisation/microsoft/DomainList.tsx:77
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:329
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Fügen Sie diesen TXT-Eintrag dort hinzu, wo Sie das DNS der Domain verwalten, und prüfen Sie ihn dann."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:30
+msgid "Another organisation has already verified this domain. <0>Contact support</0> if it is yours."
+msgstr "Eine andere Organisation hat diese Domain bereits verifiziert. <0>Kontaktieren Sie den Support</0>, falls sie Ihnen gehört."
 
 #: src/components/organisation/microsoft/DomainList.tsx:28
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Eine andere Organisation hat diese Domain bereits verifiziert. Wenden Sie sich an den Support, wenn sie Ihnen gehört."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:72
+#: src/components/organisation/microsoft/setup/AppStep.tsx:35
+msgid "App in Microsoft Entra"
+msgstr "App in Microsoft Entra"
+
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:82
 #: src/components/organisation/microsoft/ConnectionForm.tsx:127
+#: src/components/organisation/microsoft/setup/AppFields.tsx:84
 msgid "Application (client) ID"
 msgstr "Anwendungs-ID (Client-ID)"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:57
+msgid "Ask {name} for a new one."
+msgstr "Bitten Sie {name} um einen neuen Link."
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:172
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:184
+#: src/components/organisation/microsoft/setup/AppFields.tsx:127
 msgid "Cancel"
 msgstr "Abbrechen"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:242
+#: src/components/organisation/microsoft/setup/AppStep.tsx:221
+msgid "Change"
+msgstr "Ändern"
+
 #: src/components/organisation/microsoft/DomainList.tsx:90
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:292
 msgid "Check DNS record"
 msgstr "DNS-Eintrag prüfen"
 
@@ -94,17 +133,32 @@ msgstr "DNS-Eintrag prüfen"
 msgid "Client secret"
 msgstr "Client-Geheimnis"
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:205
+msgid "Client secret ends in {last4}, expires {date}"
+msgstr "Client-Geheimnis endet auf {last4}, läuft am {date} ab"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:134
+#: src/components/organisation/microsoft/setup/AppFields.tsx:93
 msgid "Client secret value"
 msgstr "Wert des Client-Geheimnisses"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:95
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:189
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:93
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:195
+msgid "Connect dembrane to Microsoft Entra"
+msgstr "dembrane mit Microsoft Entra verbinden"
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:101
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:191
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Verbindung entfernt. Personen melden sich mit ihrem Passwort oder einem per E-Mail gesendeten Code an."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:97
+msgid "Continue setup"
+msgstr "Einrichtung fortsetzen"
+
 #: src/components/organisation/microsoft/CopyField.tsx:21
 #: src/components/organisation/microsoft/CopyField.tsx:26
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:362
 msgid "Copied"
 msgstr "Kopiert"
 
@@ -116,8 +170,18 @@ msgstr "Kopieren"
 msgid "Copy {label}"
 msgstr "{label} kopieren"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:364
+msgid "Copy instructions"
+msgstr "Anleitung kopieren"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:148
+msgid "Copy it now. It is not shown again."
+msgstr "Kopieren Sie es jetzt. Es wird nicht wieder angezeigt."
+
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:79
 #: src/components/organisation/microsoft/ConnectionForm.tsx:120
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:136
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:146
 msgid "Directory (tenant) ID"
 msgstr "Verzeichnis-ID (Mandanten-ID)"
 
@@ -125,11 +189,21 @@ msgstr "Verzeichnis-ID (Mandanten-ID)"
 msgid "Domain"
 msgstr "Domain"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:87
+#: src/components/organisation/microsoft/setup/TestStep.tsx:163
+msgid "Edit app details"
+msgstr "App-Details bearbeiten"
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:93
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
 msgstr "Details bearbeiten"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:56
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:125
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:237
+msgid "Email domain"
+msgstr "E-Mail-Domain"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:64
 #: src/components/organisation/microsoft/DomainList.tsx:131
@@ -140,23 +214,82 @@ msgstr "E-Mail-Domains"
 msgid "Ends in {lastCharacters}"
 msgstr "Endet auf {lastCharacters}"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:44
+msgid "Enter a domain like example.org."
+msgstr "Geben Sie eine Domain wie beispiel.de ein."
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:56
+msgid "Enter a valid expiry date."
+msgstr "Geben Sie ein gültiges Ablaufdatum ein."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:167
+msgid "Enter the details"
+msgstr "Geben Sie die Details ein"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:73
+msgid "Enter the details yourself"
+msgstr "Details selbst eingeben"
+
 #: src/components/auth/microsoft/LoginParts.tsx:38
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Geben Sie oben Ihre geschäftliche E-Mail-Adresse ein und wählen Sie dann Mit Microsoft anmelden."
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:212
+msgid "Entered through the setup link on {used}"
+msgstr "Über den Einrichtungslink am {used} eingegeben"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:151
+msgid "Expires {date}"
+msgstr "Läuft am {date} ab"
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:105
+msgid "Finish without requiring"
+msgstr "Abschließen, ohne es zur Pflicht zu machen"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:43
+msgid "First add your email domain."
+msgstr "Fügen Sie zuerst Ihre E-Mail-Domain hinzu."
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:61
+msgid "First save the app details."
+msgstr "Speichern Sie zuerst die App-Details."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:109
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:54
 msgid "First test the sign-in yourself."
 msgstr "Testen Sie die Anmeldung zuerst selbst."
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:59
+msgid "First verify a domain and save the app details."
+msgstr "Verifizieren Sie zuerst eine Domain und speichern Sie die App-Details."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:104
+#: src/components/organisation/microsoft/setup/TestStep.tsx:63
 msgid "First verify a domain."
 msgstr "Verifizieren Sie zuerst eine Domain."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:156
+msgid "Found at Microsoft for {found}. Check it against Tenant ID on the Overview page of Microsoft Entra ID."
+msgstr "Bei Microsoft für {found} gefunden. Gleichen Sie dies mit der Mandanten-ID auf der Übersichtsseite von Microsoft Entra ID ab."
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:145
+msgid "How to set it up"
+msgstr "So richten Sie es ein"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:81
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:129
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Falls die Microsoft-Einrichtung nicht mehr funktioniert, kann sich niemand auf Ihren Domains anmelden, bis der dembrane-Support die Pflicht deaktiviert."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:214
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:109
+msgid "In the Microsoft Entra admin center, open “App registrations” and choose “New registration”."
+msgstr "Öffnen Sie im Microsoft Entra Admin Center „App-Registrierungen“ und wählen Sie „Neue Registrierung“."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:206
+msgid "Last checked at {time}"
+msgstr "Zuletzt geprüft um {time}"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:216
 msgid "Last verified domain"
 msgstr "Zuletzt verifizierte Domain"
 
@@ -168,6 +301,10 @@ msgstr "Leer lassen, um das gespeicherte Geheimnis beizubehalten."
 msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 msgstr "Lassen Sie Personen sich mit ihrem Geschäftskonto von Microsoft Entra ID anmelden. <0>So richten Sie es ein</0>"
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:112
+msgid "Log in at Microsoft with your account on {domain}. Nothing changes for anyone yet."
+msgstr "Melden Sie sich bei Microsoft mit Ihrem Konto auf {domain} an. Für andere ändert sich vorerst nichts."
+
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:45
 #: src/components/auth/microsoft/LoginParts.tsx:33
 #: src/components/auth/microsoft/LoginParts.tsx:48
@@ -178,7 +315,20 @@ msgstr "Mit Microsoft anmelden"
 msgid "Logging you in"
 msgstr "Sie werden angemeldet"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:220
+#: src/components/organisation/microsoft/setup/AppStep.tsx:249
+msgid "Make a new link"
+msgstr "Neuen Link erstellen"
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:46
+msgid "Make it required"
+msgstr "Zur Pflicht machen"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:89
+#: src/components/organisation/microsoft/setup/AppStep.tsx:251
+msgid "Make setup link"
+msgstr "Einrichtungslink erstellen"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:222
 msgid "Microsoft connection"
 msgstr "Microsoft-Verbindung"
 
@@ -186,6 +336,7 @@ msgstr "Microsoft-Verbindung"
 msgid "Microsoft did not respond. Test again in a few minutes."
 msgstr "Microsoft hat nicht geantwortet. Testen Sie es in wenigen Minuten erneut."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:168
 #: src/components/auth/microsoft/ssoErrors.ts:46
 msgid "Microsoft did not respond. Try again in a few minutes."
 msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten erneut."
@@ -194,15 +345,27 @@ msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten ern
 msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
 msgstr "Microsoft hat Ihre E-Mail-Adresse nicht übermittelt. Bitten Sie Ihre IT-Administration, sie zu Ihrem Konto hinzuzufügen."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:56
+msgid "Microsoft does not know this tenant ID. Check the Directory (tenant) ID."
+msgstr "Microsoft kennt diese Mandanten-ID nicht. Überprüfen Sie die Verzeichnis-ID (Mandant)."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:138
+msgid "Microsoft has no organisation for this domain. Enter your organisation's Directory (tenant) ID."
+msgstr "Microsoft hat keine Organisation für diese Domain. Geben Sie die Verzeichnis-ID (Mandant) Ihrer Organisation ein."
+
 #: src/components/organisation/microsoft/testErrors.ts:24
 msgid "Microsoft refused the connection. Check the client ID, the client secret value and the redirect URI."
 msgstr "Microsoft hat die Verbindung abgelehnt. Prüfen Sie die Client-ID, den Wert des Client-Geheimnisses und den Umleitungs-URI."
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:51
+msgid "Microsoft refused this secret. Copy the secret's Value, not its Secret ID."
+msgstr "Microsoft hat dieses Geheimnis abgelehnt. Kopieren Sie den Wert des Geheimnisses, nicht dessen Geheimnis-ID."
 
 #: src/components/organisation/microsoft/testErrors.ts:14
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft hat keine E-Mail-Adresse gesendet. Füllen Sie das Feld E-Mail des Benutzers in Microsoft Entra aus."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:66
+#: src/components/organisation/microsoft/SignInSettings.tsx:71
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Microsoft-Anmeldung"
@@ -211,7 +374,7 @@ msgstr "Microsoft-Anmeldung"
 msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
 msgstr "Die Microsoft-Anmeldung für Ihre Organisation ist abgelaufen. Wenden Sie sich an Ihren Organisations-Administrator."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:184
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:186
 msgid "Microsoft sign-in is no longer required."
 msgstr "Die Microsoft-Anmeldung ist nicht mehr erforderlich."
 
@@ -223,6 +386,14 @@ msgstr "Die Microsoft-Anmeldung ist nicht richtig eingerichtet. Wenden Sie sich 
 msgid "Microsoft sign-in is not set up for this email address."
 msgstr "Die Microsoft-Anmeldung ist für diese E-Mail-Adresse nicht eingerichtet."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:115
+msgid "Microsoft sign-in is set up and required."
+msgstr "Die Microsoft-Anmeldung ist eingerichtet und erforderlich."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:117
+msgid "Microsoft sign-in is set up. People on {domains} can use it."
+msgstr "Die Microsoft-Anmeldung ist eingerichtet. Personen auf {domains} können sie nutzen."
+
 #: src/components/auth/microsoft/ssoErrors.ts:44
 msgid "Microsoft sign-in was cancelled."
 msgstr "Die Microsoft-Anmeldung wurde abgebrochen."
@@ -230,6 +401,10 @@ msgstr "Die Microsoft-Anmeldung wurde abgebrochen."
 #: src/components/organisation/microsoft/DomainList.tsx:134
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Die Microsoft-Anmeldung funktioniert für E-Mail-Adressen auf Domains, die Sie verifiziert haben."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:115
+msgid "Name it “dembrane”. Under “Supported account types”, choose “Accounts in this organizational directory only”."
+msgstr "Nennen Sie sie „dembrane“. Wählen Sie unter „Unterstützte Kontotypen“ die Option „Nur Konten in diesem Organisationsverzeichnis“."
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:62
 msgid "No date entered"
@@ -239,7 +414,18 @@ msgstr "Kein Datum eingegeben"
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Niemand kann sich mit Microsoft anmelden, bis Sie es erneut einrichten, und die Pflicht wird deaktiviert. Jede Domain muss erneut verifiziert werden."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:69
+#: src/components/organisation/microsoft/SetupEntry.tsx:78
+msgid "Not added yet"
+msgstr "Noch nicht hinzugefügt"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:338
+msgid "Not found in 7 days of checking. Once the record is in place, check it again."
+msgstr "In 7 Tagen der Prüfung nicht gefunden. Sobald der Eintrag vorhanden ist, prüfen Sie es erneut."
+
 #: src/components/organisation/microsoft/StatusBadge.tsx:11
+#: src/components/organisation/microsoft/SetupEntry.tsx:93
+#: src/components/organisation/microsoft/setup/TestStep.tsx:143
 msgid "Not tested"
 msgstr "Nicht getestet"
 
@@ -251,16 +437,37 @@ msgstr "Aus"
 msgid "On"
 msgstr "Ein"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:130
+msgid "On “Overview”, check that the “Directory (tenant) ID” matches this one. If it does not, ask {name} before you go on."
+msgstr "Prüfen Sie unter „Übersicht“, ob die „Verzeichnis-ID (Mandant)“ mit dieser übereinstimmt. Falls nicht, fragen Sie {name}, bevor Sie fortfahren."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:159
+msgid "Open “API permissions”. Remove User.Read, add the delegated permissions openid, profile and email, and grant admin consent."
+msgstr "Öffnen Sie „API-Berechtigungen“. Entfernen Sie User.Read, fügen Sie die delegierten Berechtigungen openid, profile und email hinzu und erteilen Sie die Administratorzustimmung."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:147
+msgid "Open “Certificates & secrets”, choose “New client secret” and copy its “Value” straight away. Microsoft shows it once."
+msgstr "Öffnen Sie „Zertifikate & Geheimnisse“, wählen Sie „Neues Clientgeheimnis“ und kopieren Sie sofort dessen „Wert“. Microsoft zeigt diesen nur einmal an."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:153
+msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
+msgstr "Öffnen Sie „Tokenkonfiguration“, wählen Sie „Optionalen Anspruch hinzufügen“, Tokentyp „ID“, und fügen Sie email hinzu."
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:43
+msgid "Optional"
+msgstr "Optional"
+
 #: src/components/auth/microsoft/LoginParts.tsx:72
 msgid "Organisation owner? Use your password"
 msgstr "Inhaber der Organisation? Passwort verwenden"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:83
 #: src/components/organisation/microsoft/Enforcement.tsx:92
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:69
 msgid "Owners with two-step verification can still use their password"
 msgstr "Inhaber mit Bestätigung in zwei Schritten können weiterhin ihr Passwort verwenden"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:206
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:208
 msgid "Owners' backup"
 msgstr "Backup für Eigentümer"
 
@@ -277,23 +484,50 @@ msgstr "Personen auf dieser Domain melden sich wieder mit ihrem Passwort an. Ohn
 #~ msgstr "Personen auf Ihren Domains können wieder ihr Passwort oder einen per E-Mail gesendeten Code verwenden. Die Anmeldung über Microsoft funktioniert weiterhin."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:69
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:63
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Personen mit einer E-Mail-Adresse auf Ihren verifizierten Domains können sich nur noch mit Microsoft anmelden."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:49
+msgid "Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID."
+msgstr "Persönliche Microsoft-Konten können nicht verwendet werden. Geben Sie die Verzeichnis-ID (Mandant) Ihrer Organisation ein."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:42
+msgid "Public email services cannot be used. Enter your own domain."
+msgstr "Öffentliche E-Mail-Dienste können nicht verwendet werden. Geben Sie Ihre eigene Domain ein."
+
 #: src/components/organisation/microsoft/DomainList.tsx:82
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:334
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Record name"
 msgstr "Record-Name"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:64
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:306
+msgid "Record not found"
+msgstr "Eintrag nicht gefunden"
+
 #: src/components/organisation/microsoft/DomainList.tsx:83
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:335
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Record value"
 msgstr "Record-Wert"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:126
+msgid "Redirect URI"
+msgstr "Umleitungs-URI"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:116
+#: src/components/organisation/microsoft/setup/AppStep.tsx:99
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "Umleitungs-URI (als Web-Plattform hinzufügen)"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:106
+msgid "Register the app"
+msgstr "App registrieren"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:102
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:215
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:217
 #: src/components/organisation/microsoft/RemovalDialogs.tsx:55
 #: src/components/organisation/microsoft/DomainList.tsx:70
 msgid "Remove"
@@ -305,18 +539,19 @@ msgid "Remove {removingName}?"
 msgstr "{removingName} entfernen?"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:88
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:207
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:209
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:134
 msgid "Remove backup"
 msgstr "Backup entfernen"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:116
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:221
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:223
 #: src/components/organisation/microsoft/RemovalDialogs.tsx:27
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove connection"
 msgstr "Verbindung entfernen"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:179
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:181
 msgid "Remove or turn off"
 msgstr "Entfernen oder deaktivieren"
 
@@ -326,6 +561,7 @@ msgid "Remove the Microsoft connection?"
 msgstr "Microsoft-Verbindung entfernen?"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:89
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
 msgid "Remove the owners' backup?"
 msgstr "Backup für Inhaber entfernen?"
 
@@ -333,10 +569,13 @@ msgstr "Backup für Inhaber entfernen?"
 #: src/components/organisation/microsoft/Enforcement.tsx:58
 #: src/components/organisation/microsoft/Enforcement.tsx:133
 #: src/components/organisation/microsoft/Enforcement.tsx:179
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:94
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:63
 msgid "Require Microsoft sign-in"
 msgstr "Microsoft-Anmeldung vorschreiben"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:143
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:27
 msgid "Require Microsoft sign-in?"
 msgstr "Microsoft-Anmeldung vorschreiben?"
 
@@ -344,11 +583,16 @@ msgstr "Microsoft-Anmeldung vorschreiben?"
 msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 msgstr "Erforderlich für {domains}. Passwörter, per E-Mail gesendete Codes, Registrierung und Passwort-Zurücksetzung sind für diese Adressen deaktiviert."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:199
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:201
 msgid "Requirement"
 msgstr "Voraussetzung"
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:78
+msgid "Revoke link"
+msgstr "Link widerrufen"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:161
+#: src/components/organisation/microsoft/setup/AppFields.tsx:123
 msgid "Save"
 msgstr "Speichern"
 
@@ -360,7 +604,9 @@ msgstr "App-Details speichern"
 msgid "Save new app details?"
 msgstr "Neue App-Details speichern?"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:77
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:58
+#: src/components/organisation/microsoft/setup/AppStep.tsx:199
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -370,11 +616,42 @@ msgstr "Geheimnis abgelaufen"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:86
 #: src/components/organisation/microsoft/ConnectionForm.tsx:145
+#: src/components/organisation/microsoft/setup/AppFields.tsx:103
 msgid "Secret expiry date"
 msgstr "Ablaufdatum des Geheimnisses"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:41
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:126
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:135
+msgid "Set up Microsoft sign-in"
+msgstr "Microsoft-Anmeldung einrichten"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:145
+msgid "Setup link"
+msgstr "Einrichtungslink"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:171
+msgid "Setup link made by {name} on {date}, expires {until}."
+msgstr "Einrichtungslink erstellt von {name} am {date}, läuft ab am {until}."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:256
+msgid "Setup link revoked."
+msgstr "Einrichtungslink widerrufen."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:320
+msgid "Show record"
+msgstr "Eintrag anzeigen"
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:131
+msgid "Sign-in"
+msgstr "Anmeldung"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:51
+msgid "Started by {name} on {date}"
+msgstr "Gestartet von {name} am {date}"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:66
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:200
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:202
 msgid "Stop requiring Microsoft"
 msgstr "Microsoft nicht mehr vorschreiben"
 
@@ -382,26 +659,57 @@ msgstr "Microsoft nicht mehr vorschreiben"
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Microsoft-Anmeldung nicht mehr vorschreiben?"
 
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:92
+msgid "Stop setting up Microsoft sign-in?"
+msgstr "Einrichtung der Microsoft-Anmeldung abbrechen?"
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:84
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:96
+msgid "Stop setup"
+msgstr "Einrichtung abbrechen"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:81
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:87
 msgid "Test"
 msgstr "Test"
 
 #: src/components/organisation/microsoft/StatusBadge.tsx:8
+#: src/components/organisation/microsoft/SetupEntry.tsx:92
+#: src/components/organisation/microsoft/setup/TestStep.tsx:139
 msgid "Test failed"
 msgstr "Test fehlgeschlagen"
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:50
+msgid "Test it yourself"
+msgstr "Selbst testen"
+
 #: src/components/organisation/microsoft/StatusBadge.tsx:9
+#: src/components/organisation/microsoft/SetupEntry.tsx:89
+#: src/components/organisation/microsoft/setup/TestStep.tsx:89
 msgid "Test passed"
 msgstr "Test bestanden"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:110
+#: src/components/organisation/microsoft/setup/TestStep.tsx:107
 msgid "Test sign-in"
 msgstr "Anmeldung testen"
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:81
+msgid "Tested by {tester} on {date}"
+msgstr "Getestet von {tester} am {date}"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:54
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:91
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Getestet von {tester} am {testedOn}"
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:47
+msgid "That is not a client ID. Copy the Application (client) ID from the app registration."
+msgstr "Das ist keine Client-ID. Kopieren Sie die Anwendungs-ID (Client) aus der App-Registrierung."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:54
+msgid "That is not a tenant ID. Copy the Directory (tenant) ID from the app registration."
+msgstr "Das ist keine Mandanten-ID. Kopieren Sie die Verzeichnis-ID (Mandant) aus der App-Registrierung."
 
 #: src/components/auth/microsoft/ssoErrors.ts:32
 msgid "That Microsoft account is from another organisation or is a personal account. Log in with your work account."
@@ -410,6 +718,10 @@ msgstr "Dieses Microsoft-Konto gehört zu einer anderen Organisation oder ist ei
 #: src/components/organisation/microsoft/testErrors.ts:16
 msgid "The account is not assigned to the app. Assign it in Microsoft Entra, under Enterprise applications."
 msgstr "Das Konto ist der App nicht zugewiesen. Weisen Sie es in Microsoft Entra unter Unternehmensanwendungen zu."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:82
+msgid "The app details are saved"
+msgstr "Die App-Details wurden gespeichert"
 
 #: src/components/organisation/microsoft/testErrors.ts:18
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
@@ -424,12 +736,18 @@ msgid "The client secret has expired, so nobody can log in with Microsoft. Add a
 msgstr "Der Clientschlüssel ist abgelaufen, daher kann sich niemand mehr mit Microsoft anmelden. Fügen Sie einen neuen hinzu."
 
 #: src/components/organisation/microsoft/testErrors.ts:26
+#: src/components/organisation/microsoft/setup/AppFields.tsx:53
 msgid "The client secret has expired. Add a new secret."
 msgstr "Der Clientschlüssel ist abgelaufen. Fügen Sie ein neues Geheimnis hinzu."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:162
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:46
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "Die mobile dembrane-App erfordert ein Passwort zur Anmeldung, daher können sich diese Personen dort nicht anmelden."
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:94
+msgid "The domain and the app details you entered are removed."
+msgstr "Die Domain und die eingegebenen App-Details werden entfernt."
 
 #: src/components/organisation/microsoft/testErrors.ts:12
 msgid "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
@@ -439,7 +757,11 @@ msgstr "Die E-Mail-Adresse des verwendeten Kontos befindet sich nicht auf einer 
 msgid "The login took too long or was already used. Start again."
 msgstr "Die Anmeldung hat zu lange gedauert oder wurde bereits verwendet. Versuchen Sie es erneut."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:78
+#: src/components/organisation/microsoft/setup/AppStep.tsx:236
+msgid "The setup link expired on {expired}."
+msgstr "Der Einrichtungslink ist am {expired} abgelaufen."
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:84
 msgid "The test sign-in worked."
 msgstr "Die Test-Anmeldung war erfolgreich."
 
@@ -464,17 +786,55 @@ msgstr "Dieses Konto kann sich nicht bei dembrane anmelden."
 msgid "This account is not active."
 msgstr "Dieses Konto ist nicht aktiv."
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:170
+msgid "This app is not in tenant {tenant}. Register it there, or ask {name} to change the tenant."
+msgstr "Diese App befindet sich nicht im Mandanten {tenant}. Registrieren Sie sie dort oder bitten Sie {name}, den Mandanten zu ändern."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:107
+msgid "This app is not in tenant {tenant}. Register it there, or change the tenant in step 1."
+msgstr "Diese App befindet sich nicht im Mandanten {tenant}. Registrieren Sie sie dort oder ändern Sie den Mandanten in Schritt 1."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:102
+msgid "This link works until {date}."
+msgstr "Dieser Link ist gültig bis {date}."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:53
+msgid "This setup link no longer works"
+msgstr "Dieser Einrichtungslink funktioniert nicht mehr"
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:125
+msgid "To make it required, test it yourself too."
+msgstr "Um sie verpflichtend zu machen, testen Sie sie bitte auch selbst."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:121
+msgid "Under “Redirect URI”, choose the platform “Web”, paste this address and choose “Register”."
+msgstr "Wählen Sie unter „Umleitungs-URI“ die Plattform „Web“, fügen Sie diese Adresse ein und wählen Sie „Registrieren“."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:62
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:73
 #: src/components/organisation/microsoft/DomainList.tsx:54
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:271
 msgid "Verified"
 msgstr "Verifiziert"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:65
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
 #: src/components/organisation/microsoft/DomainList.tsx:56
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:308
 msgid "Waiting for DNS"
 msgstr "Warten auf DNS"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:75
+#: src/components/organisation/microsoft/setup/AppStep.tsx:57
+msgid "Waiting for Entra admin"
+msgstr "Warten auf Entra-Administrator"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:201
+msgid "We check every 15 minutes until {date}."
+msgstr "Wir prüfen alle 15 Minuten bis zum {date}."
+
 #: src/components/organisation/microsoft/DomainList.tsx:30
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:215
 msgid "We could not find the record yet. DNS changes can take up to an hour."
 msgstr "Wir konnten den Eintrag noch nicht finden. DNS-Änderungen können bis zu einer Stunde dauern."
 
@@ -483,26 +843,43 @@ msgid "We could not log you in. Choose Log in with Microsoft to try again."
 msgstr "Wir konnten Sie nicht anmelden. Wählen Sie „Mit Microsoft anmelden“, um es erneut zu versuchen."
 
 #: src/components/organisation/microsoft/DomainList.tsx:29
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:217
 msgid "We could not look up the domain's DNS. Try again in a minute."
 msgstr "Das DNS der Domain konnte nicht abgefragt werden. Versuchen Sie es in einer Minute erneut."
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:146
+#: src/components/organisation/microsoft/setup/AppStep.tsx:104
 msgid "We remind owners and admins 30 days before."
 msgstr "Wir erinnern Eigentümer und Administratoren 30 Tage vorher."
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:51
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
+msgid "You"
+msgstr "Sie"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:238
+msgid "You and whoever manages your DNS"
+msgstr "Sie und die zuständige Person für Ihr DNS"
 
 #: src/components/auth/microsoft/ssoErrors.ts:40
 msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
 msgstr "Ihnen wurde in Microsoft kein Zugriff auf dembrane gewährt. Wenden Sie sich an Ihren IT-Administrator."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:169
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:53
 msgid "You keep your password and two-step verification code as a backup."
 msgstr "Sie behalten Ihr Passwort und den Bestätigungscode in zwei Schritten als Backup."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:36
+msgid "You need someone who can register an app in Microsoft Entra, and someone who can add a DNS record for your email domain."
+msgstr "Sie benötigen jemanden, der eine App in Microsoft Entra registrieren kann, und jemanden, der einen DNS-Eintrag für Ihre E-Mail-Domain hinzufügen kann."
 
 #: src/components/organisation/microsoft/testErrors.ts:8
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Sie haben sich mit einem Konto eines anderen Mandanten angemeldet. Verwenden Sie ein Konto des angegebenen Mandanten."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:174
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:58
 msgid "You will have to log in with Microsoft too."
 msgstr "Sie müssen sich ebenfalls mit Microsoft anmelden."
 
@@ -513,6 +890,14 @@ msgstr "Ihre E-Mail-Domain ist nicht für die Microsoft-Anmeldung dieser Organis
 #: src/components/auth/microsoft/ssoErrors.ts:42
 msgid "Your IT admin still needs to approve dembrane in Microsoft."
 msgstr "Ihr IT-Administrator muss dembrane in Microsoft noch freigeben."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:36
+msgid "Your Microsoft Entra admin"
+msgstr "Ihr Microsoft Entra-Administrator"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:52
+msgid "Your Microsoft Entra admin registers an app for dembrane."
+msgstr "Ihr Microsoft Entra-Administrator registriert eine App für dembrane."
 
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:32
 #: src/components/auth/microsoft/LoginParts.tsx:54

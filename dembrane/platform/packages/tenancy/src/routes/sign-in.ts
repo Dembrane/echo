@@ -1,14 +1,36 @@
-import { type Env, requireOrigin, riskGuard } from "@dembrane/http";
+import { clientIp, type Env, requireOrigin, riskGuard } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { TenancyDeps } from "../deps";
 import { signInService } from "../service/sign-in";
+import { signInSetupService } from "../service/sign-in-setup";
 import { helpers } from "./common";
-import { AddSignInDomain, SaveSignIn, SetSignInEnforcement } from "./models";
+import {
+  AddSignInDomain,
+  OpenSetupLink,
+  SaveSignIn,
+  SetSignInEnforcement,
+  StartSignInSetup,
+  UseSetupLink,
+} from "./models";
 
-/** An organisation's Microsoft sign-in: its connection, domains and enforcement. */
+/** Per address, for the two routes anyone holding a setup link can call. */
+const SETUP_LINK = { name: "sso_setup_link", capacity: 30, windowSeconds: 600 };
+
+/**
+ * An organisation's Microsoft sign-in: its set-up, connection, domains and enforcement. The
+ * two setup link routes carry no session; the token in their body is what is checked, and it
+ * stays out of every address the API logs.
+ */
 export function signInRoutes(deps: TenancyDeps) {
   const svc = signInService(deps);
+  const flow = signInSetupService(deps);
+  const limiter = deps.limiter ?? new RateLimiter(new MemoryRateCounter());
+  const limited: MiddlewareHandler<Env> = async (c, next) => {
+    await limiter.check(SETUP_LINK, clientIp(c));
+    await next();
+  };
   const h = helpers(deps);
   const base = "/api/v2/orgs/:org_id/sign-in";
   const id = (c: { req: { param(n: "org_id"): string } }) => c.req.param("org_id");
@@ -56,5 +78,34 @@ export function signInRoutes(deps: TenancyDeps) {
       const guard = await riskGuard(c, deps.dashboardUrl);
       return c.json(await svc.enforce(who, id(c), body.data, guard));
     })
-    .get(`${base}/impact`, async (c) => c.json(await svc.impact(h.user(c), id(c))));
+    .get(`${base}/impact`, async (c) => c.json(await svc.impact(h.user(c), id(c))))
+    .post(`${base}/lookup`, fromDashboard, async (c) => {
+      const who = h.user(c);
+      const { body } = await p.validate(c.req, { body: AddSignInDomain });
+      return c.json(await flow.lookup(who, id(c), body.data.domain));
+    })
+    .put(`${base}/setup`, fromDashboard, async (c) => {
+      const who = h.user(c);
+      const { body } = await p.validate(c.req, { body: StartSignInSetup });
+      return c.json(await flow.start(who, id(c), body.data));
+    })
+    .delete(`${base}/setup`, fromDashboard, async (c) => c.json(await flow.stop(h.user(c), id(c))))
+    .post(`${base}/setup/finish`, fromDashboard, async (c) =>
+      c.json(await flow.finish(h.user(c), id(c))),
+    )
+    .post(`${base}/setup/link`, fromDashboard, async (c) =>
+      c.json(await flow.makeLink(h.user(c), id(c))),
+    )
+    .delete(`${base}/setup/link`, fromDashboard, async (c) =>
+      c.json(await flow.revokeLink(h.user(c), id(c))),
+    )
+    .post("/api/v2/sign-in-setup/open", limited, async (c) => {
+      const { body } = await p.validate(c.req, { body: OpenSetupLink });
+      return c.json(await flow.openLink(body.data.token));
+    })
+    .post("/api/v2/sign-in-setup/save", limited, async (c) => {
+      const { body } = await p.validate(c.req, { body: UseSetupLink });
+      const { token, ...app } = body.data;
+      return c.json(await flow.useLink(token, app));
+    });
 }

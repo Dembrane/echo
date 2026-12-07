@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Skeleton, Text, Title } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { ShieldCheckIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { AuditLogsCard } from "@/components/audit/AuditLogsCard";
 import { OrgDeletionPanel } from "@/components/deletion/DeletionPanels";
 import { OrgSecurityPanel } from "@/components/organisation/OrgSecurityPanel";
@@ -12,6 +12,13 @@ import { useSecurityCatalog } from "./i18n";
 import type { SecurityTab } from "./paths";
 import classes from "./Security.module.css";
 import { SecurityOverview } from "./SecurityOverview";
+
+// Loaded when someone sets Microsoft sign-in up, which most organisations do once.
+const SetupPage = lazy(() =>
+	import("@/components/organisation/microsoft/setup/SetupPage").then((m) => ({
+		default: m.SetupPage,
+	})),
+);
 
 const Page = ({
 	orgId,
@@ -66,15 +73,28 @@ const Page = ({
  * route gates it, names it and decides the page from the address. The pages are the
  * sidebar's rows (OrgSecurityView), so there is no tab row here.
  */
-export const OrgSecurityRoute = (props: {
+export const OrgSecurityRoute = ({
+	setup,
+	...props
+}: {
 	orgId: string;
 	orgName: string;
 	tab: SecurityTab;
-}) =>
-	useSecurityCatalog() ? (
-		<Page {...props} />
-	) : (
+	/** The page that sets up Microsoft sign-in, under Sign-in. */
+	setup?: boolean;
+}) => {
+	const ready = useSecurityCatalog();
+	const waiting = (
 		<div className={classes.page}>
 			<Skeleton height={120} />
 		</div>
 	);
+	if (!ready) return waiting;
+	return setup ? (
+		<Suspense fallback={waiting}>
+			<SetupPage orgId={props.orgId} />
+		</Suspense>
+	) : (
+		<Page {...props} />
+	);
+};

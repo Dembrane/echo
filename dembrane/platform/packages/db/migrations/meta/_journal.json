@@ -470,6 +470,13 @@
       "when": 1796141267661,
       "tag": "0066_expand_org_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796651498717,
+      "tag": "0067_expand_sign_in_setup",
+      "breakpoints": true
     }
   ]
 }

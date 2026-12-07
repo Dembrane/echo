@@ -48,6 +48,7 @@ afterEach(() => {
 	cleanup();
 	sessionStorage.clear();
 	vi.unstubAllGlobals();
+	recent = true;
 });
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
@@ -60,6 +61,7 @@ const state = (enforced: boolean): SignInState => ({
 	connection: {
 		client_id: CLIENT,
 		enforced,
+		entered_by_link_at: null,
 		last_error: null,
 		last_tested_at: null,
 		last_tested_by: null,
@@ -72,6 +74,8 @@ const state = (enforced: boolean): SignInState => ({
 	},
 	domains: [
 		{
+			check_stopped: false,
+			check_until: null,
 			domain: "example.org",
 			id: "d1",
 			last_checked_at: null,
@@ -82,6 +86,7 @@ const state = (enforced: boolean): SignInState => ({
 	],
 	enforce: { allowed: true, needs_domain: false, needs_test: false },
 	redirect_uri: "",
+	setup: null,
 });
 
 const json = (body: unknown) =>
@@ -89,7 +94,10 @@ const json = (body: unknown) =>
 		headers: { "Content-Type": "application/json" },
 	});
 
-const show = ({ enforced = true, recent = true } = {}) => {
+/** Whether the server says the login is from the last 10 minutes. */
+let recent = true;
+
+const show = ({ enforced = true } = {}) => {
 	const saved: Record<string, unknown>[] = [];
 	vi.stubGlobal(
 		"fetch",
@@ -171,7 +179,8 @@ describe("new app details", () => {
 	});
 
 	it("come back after logging in again, with the secret never in storage", async () => {
-		show({ recent: false });
+		recent = false;
+		show();
 		await change(/^Application \(client\) ID/);
 		fireEvent.click(await screen.findByText("Log in again"));
 		expect(sessionStorage.getItem("dembrane.risky")).toContain(NEW_ID);
@@ -179,6 +188,7 @@ describe("new app details", () => {
 
 		// Back on the page, the secret still in memory: the same dialog is open.
 		cleanup();
+		recent = true;
 		show();
 		await screen.findByRole("textbox", { name: /to confirm/ });
 		expect(field(/^Client secret value/).value).toBe(SECRET);

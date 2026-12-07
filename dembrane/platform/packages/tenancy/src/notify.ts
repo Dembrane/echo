@@ -32,6 +32,8 @@ const SEVERITY: Record<string, "info" | "action_required" | "destructive"> = {
   SSO_APP_CHANGED: "action_required",
   DATA_DESTROYED: "destructive",
   AUDIT_RETENTION_SHORTENED: "action_required",
+  SSO_SETUP_DOMAIN_STOPPED: "action_required",
+  SSO_DOMAIN_STOPPED: "action_required",
   MEMBERSHIP_REQUESTED: "action_required",
   INVITE_RECEIVED: "action_required",
   PARTNER_HANDOFF_PENDING: "action_required",

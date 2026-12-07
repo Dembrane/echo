@@ -12,12 +12,13 @@ import { DomainList } from "./DomainList";
 import { Enforcement } from "./Enforcement";
 import { Intro } from "./Intro";
 import { SecretAlert } from "./SecretAlert";
-import { BACK_PARAM, useSignInQuery } from "./useSignIn";
+import { SetUpNotice, SetupEntry } from "./SetupEntry";
+import { BACK_PARAM, DONE_PARAM, useSignInQuery } from "./useSignIn";
 
 const FROM_MICROSOFT = ["sso_test", "sso_error", BACK_PARAM];
 /** The overview's "Edit details" arrives with the details open. */
 const EDIT_PARAM = "edit";
-const READ_ONCE = [...FROM_MICROSOFT, EDIT_PARAM];
+const READ_ONCE = [...FROM_MICROSOFT, EDIT_PARAM, DONE_PARAM];
 
 /**
  * What the page came back from Microsoft with, taken out of the address once read: a test's
@@ -29,6 +30,8 @@ function useReturn() {
 		const error = asSsoError(params.get("sso_error"));
 		return {
 			afterChange: params.has(BACK_PARAM),
+			// Just finished setting up.
+			done: params.has(DONE_PARAM),
 			edit: params.has(EDIT_PARAM),
 			test:
 				params.get("sso_test") === "ok"
@@ -50,7 +53,7 @@ function useReturn() {
 /** Security and privacy > Sign-in: Microsoft Entra ID. */
 export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	const query = useSignInQuery(orgId);
-	const { afterChange, edit, test: testResult } = useReturn();
+	const { afterChange, done, edit, test: testResult } = useReturn();
 	const [testError, setTestError] = useState(
 		testResult?.ok === false ? testResult.error : null,
 	);
@@ -60,6 +63,8 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	const [removed, setRemoved] = useState(false);
 	const state = query.data;
 	const connection = state?.connection ?? null;
+	// Before setting up and while it is under way, this section only leads to it.
+	const entry = Boolean(state && (state.setup || !connection));
 
 	return (
 		<Section
@@ -73,12 +78,13 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 					<ErrorNotice error={query.error} onRetry={() => query.refetch()} />
 				)}
 
+				{done && state && !entry && <SetUpNotice state={state} />}
 				{testResult?.ok === true && (
 					<Alert color="gray" data-testid="sso-test-result">
 						<Trans>The test sign-in worked.</Trans>
 					</Alert>
 				)}
-				{connection && (
+				{connection && !entry && (
 					<SecretAlert
 						connection={connection}
 						action={
@@ -99,20 +105,12 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 					</Alert>
 				)}
 
+				{state && entry && <SetupEntry orgId={orgId} state={state} />}
 				{state &&
-					(connection && !editing ? (
-						<ConnectionSummary
-							orgId={orgId}
-							connection={connection}
-							setUp={state.confirm_word !== null}
-							testError={testError}
-							onEdit={() => setEditing(true)}
-							onRemoved={() => setRemoved(true)}
-						/>
-					) : (
+					connection &&
+					!entry &&
+					(editing ? (
 						<ConnectionForm
-							// A removed connection starts from an empty form.
-							key={connection ? "edit" : "new"}
 							orgId={orgId}
 							state={state}
 							risky={appRisky}
@@ -122,12 +120,21 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 								setEditing(false);
 								setRemoved(false);
 							}}
-							onCancel={connection ? () => setEditing(false) : undefined}
+							onCancel={() => setEditing(false)}
+						/>
+					) : (
+						<ConnectionSummary
+							orgId={orgId}
+							connection={connection}
+							setUp={state.confirm_word !== null}
+							testError={testError}
+							onEdit={() => setEditing(true)}
+							onRemoved={() => setRemoved(true)}
 						/>
 					))}
 			</div>
 
-			{state && connection && (
+			{state && connection && !entry && (
 				<>
 					<DomainList
 						orgId={orgId}

@@ -55,3 +55,28 @@ export async function collectOrgSignIns(run: () => Promise<void>): Promise<OrgSi
 export function noteOrgSignIn(note: OrgSignInNote): void {
   signIns.getStore()?.push(note);
 }
+
+/**
+ * What a request did to an organisation's setup link that its route does not say: a use of
+ * the link, which carries no organisation in its address, or a link ended by another change.
+ */
+export interface SetupLinkNote {
+  readonly orgId: string;
+  readonly action: "sso.setup_link_use" | "sso.setup_link_revoke";
+}
+
+const setupLinks = new AsyncLocalStorage<SetupLinkNote[]>();
+
+/** Runs a request and collects what it did to setup links. */
+export async function collectSetupLinks<T>(
+  run: () => Promise<T>,
+): Promise<{ links: SetupLinkNote[]; value: T }> {
+  const links: SetupLinkNote[] = [];
+  const value = await setupLinks.run(links, run);
+  return { links, value };
+}
+
+/** Outside a request there is nothing to note it on. */
+export function noteSetupLink(note: SetupLinkNote): void {
+  setupLinks.getStore()?.push(note);
+}

@@ -51,6 +51,8 @@ afterEach(() => {
 });
 
 const domain = (name: string, verified = true) => ({
+	check_stopped: false,
+	check_until: null,
 	domain: name,
 	id: name,
 	last_checked_at: null,
@@ -69,6 +71,7 @@ const state = (
 		connection: {
 			client_id: "c",
 			enforced: over.enforced ?? true,
+			entered_by_link_at: null,
 			last_error: null,
 			last_tested_at: null,
 			last_tested_by: null,
@@ -82,6 +85,7 @@ const state = (
 		domains: domains.map((d) => domain(d)),
 		enforce: { allowed: true, needs_domain: false, needs_test: false },
 		redirect_uri: "",
+		setup: null,
 	};
 };
 
@@ -211,6 +215,21 @@ describe("remove or turn off", () => {
 			);
 		},
 	);
+
+	it("stays away while setting up, which has its own Stop setup", async () => {
+		const calls = show({
+			...state({ enforced: false }),
+			setup: {
+				link: null,
+				started_at: "2026-12-07T10:00:00.000Z",
+				started_by: null,
+				tenant_id: "t",
+			},
+		});
+		await waitFor(() => expect(calls).toHaveLength(1));
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(screen.queryByText("Remove or turn off")).toBeNull();
+	});
 
 	it("says where it was asked that Microsoft is no longer required", async () => {
 		show(state(), state({ enforced: false }));

@@ -10,7 +10,7 @@ import {
 import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { accountRoutes } from "@dembrane/account";
 import { auditTrail } from "@dembrane/audit";
-import { createAuth, signInSetup } from "@dembrane/auth";
+import { type CredentialCheck, createAuth, signInSetup } from "@dembrane/auth";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
 import { destructionRoutes } from "@dembrane/destruction";
@@ -38,6 +38,10 @@ const DASHBOARD = "http://localhost:5173";
 const API = "http://localhost:8080";
 const PASSWORD = "a-long-enough-password";
 const DOMAIN = "voorbeeldstad.example";
+
+/** What the stand-in for Microsoft was asked, and what it answers. */
+const asked: string[] = [];
+let microsoft: CredentialCheck = "ok";
 
 run("the guard on risky actions", () => {
   setDefaultTimeout(60_000);
@@ -99,10 +103,14 @@ run("the guard on risky actions", () => {
         jobs,
         dashboardUrl: DASHBOARD,
         inviteSecret: "invite-secret-for-tests",
-        // Microsoft is not asked whether a tenant exists.
+        // Microsoft is never asked: the tenant exists and takes whatever the test says.
         signIn: {
           ...signInSetup(auth, { txtRecords: async () => [] }),
           tenant: async () => "found" as const,
+          credentials: async (app) => {
+            asked.push(app.clientId);
+            return microsoft;
+          },
         },
       }),
     );
@@ -379,6 +387,26 @@ run("the guard on risky actions", () => {
     const res = await send("PUT", base, await details());
     expect(res.status).toBe(200);
     expect(res.body.connection.enforced).toBe(true);
+    expect(emailed()).toEqual([]);
+  });
+
+  test("the guard on new app details comes before Microsoft is asked", async () => {
+    await connect({ enforced: true });
+    const before = await state();
+    const body = { ...(await details({ client_id: newId() })), confirm: DOMAIN };
+    asked.length = 0;
+    await age(11);
+    expect((await send("PUT", base, body)).body.code).toBe("auth.sign_in_again");
+    await age(0);
+    expect((await send("PUT", base, { ...body, confirm: "else" })).body.code).toBe(
+      "request.confirmation_mismatch",
+    );
+    expect(asked).toEqual([]);
+    microsoft = "wrong_secret";
+    expect((await send("PUT", base, body)).body.code).toBe("sso.secret_refused");
+    microsoft = "ok";
+    expect(asked).toEqual([body.client_id]);
+    expect(await state()).toEqual(before);
     expect(emailed()).toEqual([]);
   });
 

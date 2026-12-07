@@ -139,7 +139,7 @@ msgid "error.offer.no_charge_invoiced"
 msgstr "Ein kostenloses Angebot hat keinen Rechnungsplan und keine zahlende Partei."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:10
+#: src/lib/errors/messages/sso.ts:15
 msgid "error.sso.domain_claimed"
 msgstr "Eine andere Organisation hat diese Domain bereits verifiziert. Wenden Sie sich an den Support, wenn sie Ihnen gehört."
 
@@ -219,7 +219,7 @@ msgid "error.analysis.feature_disabled"
 msgstr "Das Bearbeiten von Ergebnissen ist hier nicht verfügbar."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:15
+#: src/lib/errors/messages/sso.ts:20
 msgid "error.sso.domain_invalid"
 msgstr "Geben Sie eine Domain wie beispiel.de ein."
 
@@ -239,7 +239,7 @@ msgid "error.field.invalid_email"
 msgstr "Gib eine gültige E-Mail-Adresse ein."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:40
+#: src/lib/errors/messages/sso.ts:45
 msgid "error.sso.expiry_invalid"
 msgstr "Geben Sie ein gültiges Ablaufdatum ein."
 
@@ -259,7 +259,7 @@ msgid "error.document.field_text_invalid"
 msgstr "Gib Text für {label} ein."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:56
+#: src/lib/errors/messages/sso.ts:70
 msgid "error.sso.secret_required"
 msgstr "Geben Sie den Wert für das Client-Geheimnis ein."
 
@@ -294,17 +294,27 @@ msgid "error.access.not_onboarded"
 msgstr "Schließe die Einrichtung deines Kontos ab, um fortzufahren."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:48
+#: src/lib/errors/messages/sso.ts:82
+msgid "error.sso.setup_not_started"
+msgstr "Fügen Sie zuerst Ihre E-Mail-Domain hinzu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:53
 msgid "error.sso.not_configured"
 msgstr "Speichern Sie zuerst die Microsoft-Verbindung."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:36
+#: src/lib/errors/messages/sso.ts:41
 msgid "error.sso.enforce_needs_test"
 msgstr "Testen Sie die Anmeldung zuerst selbst."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:32
+#: src/lib/errors/messages/sso.ts:78
+msgid "error.sso.setup_not_ready"
+msgstr "Bestätigen Sie zuerst eine Domain und speichern Sie die App-Details."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:37
 msgid "error.sso.enforce_needs_domain"
 msgstr "Verifizieren Sie zuerst eine Domain."
 
@@ -364,14 +374,19 @@ msgid "error.role.in_use"
 msgstr "Mitglieder haben diese Rolle noch. Weisen Sie ihnen zuerst eine andere zu und löschen Sie sie dann."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:44
+#: src/lib/errors/messages/sso.ts:49
 msgid "error.sso.microsoft_unreachable"
 msgstr "Microsoft hat nicht geantwortet. Versuchen Sie es in wenigen Minuten erneut."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:70
+#: src/lib/errors/messages/sso.ts:96
 msgid "error.sso.tenant_not_found"
 msgstr "Microsoft kennt diese Mandanten-ID nicht. Überprüfen Sie die Verzeichnis-ID (Mandant)."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:65
+msgid "error.sso.secret_refused"
+msgstr "Microsoft hat diesen geheimen Schlüssel abgelehnt. Kopieren Sie den Wert (Value), nicht die Geheimnis-ID (Secret ID)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/offer.ts:67
@@ -579,7 +594,7 @@ msgid "error.destruction.disabled"
 msgstr "Endgültiges Löschen ist noch nicht aktiviert."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:65
+#: src/lib/errors/messages/sso.ts:91
 msgid "error.sso.tenant_id_personal"
 msgstr "Persönliche Microsoft-Konten können nicht verwendet werden. Geben Sie die Verzeichnis-ID (Mandanten-ID) Ihrer Organisation ein."
 
@@ -649,7 +664,7 @@ msgid "error.project.move_context_mismatch"
 msgstr "Projekte können nur zwischen Arbeitsbereichen mit demselben Abrechnungs- und Dateneigentümer verschoben werden. Wähle einen anderen Arbeitsbereich."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:28
+#: src/lib/errors/messages/sso.ts:33
 msgid "error.sso.domain_public"
 msgstr "Öffentliche E-Mail-Dienste können nicht verwendet werden. Geben Sie Ihre eigene Domain ein."
 
@@ -779,17 +794,17 @@ msgid "error.report.schedule_invalid"
 msgstr "Dieses Datum und diese Uhrzeit konnten nicht gelesen werden. Wähle den Zeitpunkt erneut aus."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:24
+#: src/lib/errors/messages/sso.ts:29
 msgid "error.sso.domain_not_found"
 msgstr "Diese Domain wurde bereits entfernt."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:5
+#: src/lib/errors/messages/sso.ts:10
 msgid "error.sso.client_id_invalid"
 msgstr "Das ist keine Client-ID. Kopieren Sie die Anwendungs-ID (Client) aus der App-Registrierung."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:60
+#: src/lib/errors/messages/sso.ts:86
 msgid "error.sso.tenant_id_invalid"
 msgstr "Das ist keine Mandanten-ID. Kopieren Sie die Verzeichnis-ID (Mandant) aus der App-Registrierung."
 
@@ -812,6 +827,11 @@ msgstr "Diese Rolle ist hier nicht verfügbar. Wähle eine aus der Liste aus."
 #: src/lib/errors/messages/rate_limit.ts:5
 msgid "error.rate_limit.exceeded"
 msgstr "Das waren sehr viele Anfragen in kurzer Zeit. Warte einen Moment und versuche es erneut."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:61
+msgid "error.sso.secret_expired"
+msgstr "Der geheime Clientschlüssel ist abgelaufen. Fügen Sie einen neuen geheimen Schlüssel hinzu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts:18
@@ -952,6 +972,11 @@ msgstr "Diese Aktivität ist nicht mehr Teil der Präsentation. Lade die Seite n
 #: src/lib/errors/messages/announcement.ts:5
 msgid "error.announcement.not_found"
 msgstr "Diese Ankündigung ist nicht mehr verfügbar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:5
+msgid "error.sso.app_not_in_tenant"
+msgstr "Diese App befindet sich nicht im Mandanten {tenant}. Registrieren Sie sie dort oder ändern Sie den Mandanten in Schritt 1."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41
@@ -1322,6 +1347,11 @@ msgstr "Diese Rolle gibt es nicht mehr. Laden Sie die Seite neu, um die Liste zu
 #: src/lib/errors/messages/project.ts:10
 msgid "error.project.events_dembrane_only"
 msgstr "Diese Einstellung ist nur für eigene Konten von dembrane verfügbar."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/sso.ts:74
+msgid "error.sso.setup_link_closed"
+msgstr "Dieser Einrichtungslink funktioniert nicht mehr"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/verify.ts:23
@@ -1944,7 +1974,7 @@ msgid "error.access.forbidden"
 msgstr "Du hast keine Berechtigung für diese Aktion."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:19
+#: src/lib/errors/messages/sso.ts:24
 msgid "error.sso.domain_limit"
 msgstr "Sie haben die maximal mögliche Anzahl an Domains hinzugefügt. Wenden Sie sich an den Support, wenn Sie weitere benötigen."
 
@@ -2019,7 +2049,7 @@ msgid "error.organisation.no_billing_account"
 msgstr "Für deine Organisation ist keine Abrechnung eingerichtet, daher kannst du noch keinen Arbeitsbereich hinzufügen. Kontaktiere den Support, damit wir das beheben können."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/sso.ts:52
+#: src/lib/errors/messages/sso.ts:57
 msgid "error.sso.required"
 msgstr "Ihre Organisation meldet sich mit Microsoft an."
 

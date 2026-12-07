@@ -1,0 +1,58 @@
+/* A page of its own, outside the dashboard: the brand's bar, then one readable column. */
+.bar {
+	display: flex;
+	align-items: center;
+	height: 56px;
+	padding: 0 40px;
+	border-bottom: 1px solid var(--app-quiet);
+}
+
+.main {
+	max-width: 1080px;
+}
+
+/* The sections stack where this column is too narrow for two. */
+.area {
+	container: area / inline-size;
+}
+
+.intro {
+	max-width: 600px;
+	margin-bottom: 40px;
+}
+
+.end {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	max-width: 640px;
+	padding-top: 24px;
+}
+
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 560px;
+	margin: 0;
+	padding-left: 1.3em;
+	list-style: decimal;
+}
+
+.steps li {
+	padding-left: 4px;
+}
+
+.steps li::marker {
+	color: var(--app-muted);
+}
+
+.value {
+	margin-top: 10px;
+}
+
+@media (max-width: 639px) {
+	.bar {
+		padding: 0 16px;
+	}
+}

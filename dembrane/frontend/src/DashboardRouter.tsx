@@ -65,6 +65,11 @@ const LibraryRoute = createLazyNamedRoute(
 	"LibraryRoute",
 );
 
+const SetupLinkRoute = createLazyNamedRoute(
+	() => import("./components/organisation/microsoft/setup/LinkPage"),
+	"SetupLinkRoute",
+);
+
 const LoginRoute = createLazyNamedRoute(
 	() => import("./routes/auth/Login"),
 	"LoginRoute",
@@ -531,6 +536,12 @@ export const mainRouter = createBrowserRouter([
 					</Protected>
 				),
 				path: "onboarding",
+			},
+			{
+				// The Microsoft sign-in setup link — public: its token is what the server
+				// checks, and the person opening it may have no account.
+				element: <SetupLinkRoute />,
+				path: "setup/:token",
 			},
 			{
 				// Accept invite — public (email link target). Handles logged-out,

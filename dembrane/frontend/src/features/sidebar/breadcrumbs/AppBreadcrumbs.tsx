@@ -230,7 +230,14 @@ export const AppBreadcrumbs = () => {
 						href: `/o/${params.orgId}/settings/security/overview`,
 						label: t`Security and privacy`,
 					});
-					out.push({ label: i18n._(own) });
+					// Setting up Microsoft sign-in is a page under Sign-in.
+					if (pathname.endsWith("/sign-in/setup")) {
+						out.push({
+							href: `/o/${params.orgId}/settings/security/sign-in`,
+							label: i18n._(own),
+						});
+						out.push({ label: t`Set up Microsoft sign-in` });
+					} else out.push({ label: i18n._(own) });
 				} else {
 					out.push({ label: t`Security and privacy` });
 				}
@@ -367,6 +374,7 @@ export const AppBreadcrumbs = () => {
 		canvasQuery.data?.name,
 		isPopcornPath,
 		isReleaseNotesPage,
+		pathname,
 		i18n,
 		t,
 	]);

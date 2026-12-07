@@ -35,3 +35,7 @@ export const formatTimestamp = (
 	value: string,
 	timeStyle: "medium" | "short" = "medium",
 ) => format(value, new Date(value), { dateStyle: "medium", timeStyle });
+
+/** The time of day alone. */
+export const formatTime = (value: string) =>
+	format(value, new Date(value), { timeStyle: "short" });

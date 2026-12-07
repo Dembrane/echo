@@ -26,6 +26,7 @@ msgid "{accounts, plural, one {# account on your domains can use their password 
 msgstr "{accounts, plural, one {# обліковий запис у ваших доменах знову може використовувати пароль або код з електронного листа. Вхід через Microsoft продовжує працювати.} few {# облікові записи у ваших доменах знову можуть використовувати пароль або код з електронного листа. Вхід через Microsoft продовжує працювати.} many {# облікових записів у ваших доменах знову можуть використовувати пароль або код з електронного листа. Вхід через Microsoft продовжує працювати.} other {# облікових записів у ваших доменах знову можуть використовувати пароль або код з електронного листа. Вхід через Microsoft продовжує працювати.}}"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:146
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:30
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# обліковому запису на ваших підтверджених доменах доведеться входити через Microsoft.} few {# обліковим записам на ваших підтверджених доменах доведеться входити через Microsoft.} other {# обліковим записам на ваших підтверджених доменах доведеться входити через Microsoft.}}"
 
@@ -49,7 +50,12 @@ msgstr "{accounts, plural, one {Вхід через Microsoft більше не 
 #~ msgid "{accounts} accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
 #~ msgstr "{accounts} облікових записів на ваших доменах знову можуть використовувати свій пароль або код з електронного листа. Вхід через Microsoft продовжує працювати."
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:96
+msgid "{name} asks you to register an app for dembrane, so people at {org} can log in with Microsoft."
+msgstr "{name} просить вас зареєструвати додаток для dembrane, щоб учасники в {org} могли входити через Microsoft."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:155
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:39
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# з них не належить до цієї організації.} few {# з них не належать до цієї організації.} other {# з них не належать до цієї організації.}}"
 
@@ -65,28 +71,61 @@ msgstr "{owners, plural, one {# власник більше не зможе ви
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Новий ідентифікатор клієнта (tenant ID) вимикає цю вимогу, і кожен домен потрібно буде підтвердити знову через новий DNS-запис."
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:240
+msgid "A setup link lets them enter its details without a dembrane account. It works once, for 7 days."
+msgstr "Посилання для налаштування дозволяє ввести дані без акаунта dembrane. Воно діє один раз упродовж 7 днів."
+
 #: src/components/organisation/microsoft/DomainList.tsx:165
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:180
 msgid "Add domain"
 msgstr "Додати домен"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:144
+msgid "Add the secret and permissions"
+msgstr "Додайте секретний ключ і дозволи"
+
 #: src/components/organisation/microsoft/DomainList.tsx:77
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:329
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Додайте цей TXT-запис там, де ви керуєте DNS домену, а потім перевірте його."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:30
+msgid "Another organisation has already verified this domain. <0>Contact support</0> if it is yours."
+msgstr "Інша організація вже підтвердила цей домен. <0>Зверніться до підтримки</0>, якщо він належить вам."
 
 #: src/components/organisation/microsoft/DomainList.tsx:28
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Інша організація вже підтвердила цей домен. Зверніться до підтримки, якщо він ваш."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:72
+#: src/components/organisation/microsoft/setup/AppStep.tsx:35
+msgid "App in Microsoft Entra"
+msgstr "Додаток у Microsoft Entra"
+
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:82
 #: src/components/organisation/microsoft/ConnectionForm.tsx:127
+#: src/components/organisation/microsoft/setup/AppFields.tsx:84
 msgid "Application (client) ID"
 msgstr "Ідентифікатор програми (клієнта)"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:57
+msgid "Ask {name} for a new one."
+msgstr "Попросіть {name} надіслати нове посилання."
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:172
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:184
+#: src/components/organisation/microsoft/setup/AppFields.tsx:127
 msgid "Cancel"
 msgstr "Cancel"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:242
+#: src/components/organisation/microsoft/setup/AppStep.tsx:221
+msgid "Change"
+msgstr "Змінити"
+
 #: src/components/organisation/microsoft/DomainList.tsx:90
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:292
 msgid "Check DNS record"
 msgstr "Перевірити DNS-запис"
 
@@ -94,17 +133,32 @@ msgstr "Перевірити DNS-запис"
 msgid "Client secret"
 msgstr "Секретний ключ клієнта"
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:205
+msgid "Client secret ends in {last4}, expires {date}"
+msgstr "Секретний ключ клієнта закінчується на {last4}, діє до {date}"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:134
+#: src/components/organisation/microsoft/setup/AppFields.tsx:93
 msgid "Client secret value"
 msgstr "Значення секретного ключа клієнта"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:95
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:189
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:93
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:195
+msgid "Connect dembrane to Microsoft Entra"
+msgstr "Підключити dembrane до Microsoft Entra"
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:101
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:191
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "З'єднання видалено. Користувачі входять за допомогою пароля або коду з електронної пошти."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:97
+msgid "Continue setup"
+msgstr "Продовжити налаштування"
+
 #: src/components/organisation/microsoft/CopyField.tsx:21
 #: src/components/organisation/microsoft/CopyField.tsx:26
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:362
 msgid "Copied"
 msgstr "Скопійовано"
 
@@ -116,8 +170,18 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Скопіювати {label}"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:364
+msgid "Copy instructions"
+msgstr "Скопіювати інструкції"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:148
+msgid "Copy it now. It is not shown again."
+msgstr "Скопіюйте його зараз. Більше він не відображатиметься."
+
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:79
 #: src/components/organisation/microsoft/ConnectionForm.tsx:120
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:136
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:146
 msgid "Directory (tenant) ID"
 msgstr "Ідентифікатор каталогу (клієнта)"
 
@@ -125,11 +189,21 @@ msgstr "Ідентифікатор каталогу (клієнта)"
 msgid "Domain"
 msgstr "Домен"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:87
+#: src/components/organisation/microsoft/setup/TestStep.tsx:163
+msgid "Edit app details"
+msgstr "Редагувати дані додатка"
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:93
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
 msgstr "Редагувати дані"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:56
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:125
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:237
+msgid "Email domain"
+msgstr "Домен електронної пошти"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:64
 #: src/components/organisation/microsoft/DomainList.tsx:131
@@ -140,23 +214,82 @@ msgstr "Домени електронної пошти"
 msgid "Ends in {lastCharacters}"
 msgstr "Закінчується на {lastCharacters}"
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:44
+msgid "Enter a domain like example.org."
+msgstr "Введіть домен, наприклад example.org."
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:56
+msgid "Enter a valid expiry date."
+msgstr "Введіть дійсну дату закінчення терміну дії."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:167
+msgid "Enter the details"
+msgstr "Введіть дані"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:73
+msgid "Enter the details yourself"
+msgstr "Ввести дані самостійно"
+
 #: src/components/auth/microsoft/LoginParts.tsx:38
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Введіть вище робочу електронну адресу, а потім виберіть «Увійти через Microsoft»."
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:212
+msgid "Entered through the setup link on {used}"
+msgstr "Введено через посилання для налаштування {used}"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:151
+msgid "Expires {date}"
+msgstr "Діє до {date}"
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:105
+msgid "Finish without requiring"
+msgstr "Завершити без обов'язкової вимоги"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:43
+msgid "First add your email domain."
+msgstr "Спочатку додайте свій домен електронної пошти."
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:61
+msgid "First save the app details."
+msgstr "Спочатку збережіть дані додатка."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:109
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:54
 msgid "First test the sign-in yourself."
 msgstr "Спочатку перевірте вхід самостійно."
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:59
+msgid "First verify a domain and save the app details."
+msgstr "Спочатку підтвердьте домен і збережіть дані додатка."
+
 #: src/components/organisation/microsoft/Enforcement.tsx:104
+#: src/components/organisation/microsoft/setup/TestStep.tsx:63
 msgid "First verify a domain."
 msgstr "Спочатку підтвердьте домен."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:156
+msgid "Found at Microsoft for {found}. Check it against Tenant ID on the Overview page of Microsoft Entra ID."
+msgstr "Знайдено в Microsoft для {found}. Звірте з Tenant ID на сторінці Overview в Microsoft Entra ID."
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:145
+msgid "How to set it up"
+msgstr "Як налаштувати"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:81
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:129
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Якщо налаштування Microsoft перестане працювати, ніхто з ваших доменів не зможе увійти, доки підтримка dembrane не скасує цю вимогу."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:214
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:109
+msgid "In the Microsoft Entra admin center, open “App registrations” and choose “New registration”."
+msgstr "У центрі адміністрування Microsoft Entra відкрийте «App registrations» і виберіть «New registration»."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:206
+msgid "Last checked at {time}"
+msgstr "Востаннє перевірено о {time}"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:216
 msgid "Last verified domain"
 msgstr "Останній підтверджений домен"
 
@@ -168,6 +301,10 @@ msgstr "Залиште порожнім, щоб зберегти наявний 
 msgid "Let people log in with their work account from Microsoft Entra ID. <0>How to set it up</0>"
 msgstr "Дозвольте входити через робочий обліковий запис Microsoft Entra ID. <0>Як це налаштувати</0>"
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:112
+msgid "Log in at Microsoft with your account on {domain}. Nothing changes for anyone yet."
+msgstr "Увійдіть через Microsoft з акаунтом на {domain}. Поки що нічого не змінюється для інших."
+
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:45
 #: src/components/auth/microsoft/LoginParts.tsx:33
 #: src/components/auth/microsoft/LoginParts.tsx:48
@@ -178,7 +315,20 @@ msgstr "Увійти через Microsoft"
 msgid "Logging you in"
 msgstr "Виконується вхід"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:220
+#: src/components/organisation/microsoft/setup/AppStep.tsx:249
+msgid "Make a new link"
+msgstr "Створити нове посилання"
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:46
+msgid "Make it required"
+msgstr "Зробити обов'язковим"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:89
+#: src/components/organisation/microsoft/setup/AppStep.tsx:251
+msgid "Make setup link"
+msgstr "Створити посилання для налаштування"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:222
 msgid "Microsoft connection"
 msgstr "Підключення до Microsoft"
 
@@ -186,6 +336,7 @@ msgstr "Підключення до Microsoft"
 msgid "Microsoft did not respond. Test again in a few minutes."
 msgstr "Microsoft не відповідає. Перевірте знову за кілька хвилин."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:168
 #: src/components/auth/microsoft/ssoErrors.ts:46
 msgid "Microsoft did not respond. Try again in a few minutes."
 msgstr "Microsoft не відповідає. Спробуйте знову за кілька хвилин."
@@ -194,15 +345,27 @@ msgstr "Microsoft не відповідає. Спробуйте знову за 
 msgid "Microsoft did not share your email address. Ask your IT admin to add it to your account."
 msgstr "Microsoft не передав вашу електронну адресу. Попросіть свого IT-адміністратора додати її до вашого облікового запису."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:56
+msgid "Microsoft does not know this tenant ID. Check the Directory (tenant) ID."
+msgstr "Microsoft не знає цього Tenant ID. Перевірте Directory (tenant) ID."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:138
+msgid "Microsoft has no organisation for this domain. Enter your organisation's Directory (tenant) ID."
+msgstr "У Microsoft немає організації для цього домену. Введіть Directory (tenant) ID вашої організації."
+
 #: src/components/organisation/microsoft/testErrors.ts:24
 msgid "Microsoft refused the connection. Check the client ID, the client secret value and the redirect URI."
 msgstr "Microsoft відхилив з'єднання. Перевірте ідентифікатор клієнта, значення секретного ключа та URI переспрямування."
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:51
+msgid "Microsoft refused this secret. Copy the secret's Value, not its Secret ID."
+msgstr "Microsoft відхилив цей секретний ключ. Скопіюйте Value ключа, а не Secret ID."
 
 #: src/components/organisation/microsoft/testErrors.ts:14
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft не надіслав електронну адресу. Заповніть поле «Електронна пошта» користувача в Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:66
+#: src/components/organisation/microsoft/SignInSettings.tsx:71
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Вхід через Microsoft"
@@ -211,7 +374,7 @@ msgstr "Вхід через Microsoft"
 msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
 msgstr "Термін дії входу через Microsoft для вашої організації минув. Зверніться до адміністратора організації."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:184
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:186
 msgid "Microsoft sign-in is no longer required."
 msgstr "Вхід через Microsoft більше не є обов'язковим."
 
@@ -223,6 +386,14 @@ msgstr "Вхід через Microsoft налаштовано неправиль�
 msgid "Microsoft sign-in is not set up for this email address."
 msgstr "Вхід через Microsoft не налаштовано для цієї електронної адреси."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:115
+msgid "Microsoft sign-in is set up and required."
+msgstr "Вхід через Microsoft налаштовано та зроблено обов'язковим."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:117
+msgid "Microsoft sign-in is set up. People on {domains} can use it."
+msgstr "Вхід через Microsoft налаштовано. Користувачі з {domains} можуть ним користуватися."
+
 #: src/components/auth/microsoft/ssoErrors.ts:44
 msgid "Microsoft sign-in was cancelled."
 msgstr "Вхід через Microsoft скасовано."
@@ -230,6 +401,10 @@ msgstr "Вхід через Microsoft скасовано."
 #: src/components/organisation/microsoft/DomainList.tsx:134
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Вхід через Microsoft працює для електронних адрес на підтверджених доменах."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:115
+msgid "Name it “dembrane”. Under “Supported account types”, choose “Accounts in this organizational directory only”."
+msgstr "Назвіть його «dembrane». У розділі «Supported account types» виберіть «Accounts in this organizational directory only»."
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:62
 msgid "No date entered"
@@ -239,7 +414,18 @@ msgstr "Дату не вказано"
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Ніхто не зможе увійти через Microsoft, доки ви не налаштуєте це знову, а вимогу буде вимкнено. Кожен домен потрібно буде підтвердити повторно."
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:69
+#: src/components/organisation/microsoft/SetupEntry.tsx:78
+msgid "Not added yet"
+msgstr "Ще не додано"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:338
+msgid "Not found in 7 days of checking. Once the record is in place, check it again."
+msgstr "Не знайдено за 7 днів перевірки. Щойно запис буде додано, перевірте знову."
+
 #: src/components/organisation/microsoft/StatusBadge.tsx:11
+#: src/components/organisation/microsoft/SetupEntry.tsx:93
+#: src/components/organisation/microsoft/setup/TestStep.tsx:143
 msgid "Not tested"
 msgstr "Не протестовано"
 
@@ -251,16 +437,37 @@ msgstr "Вимкнено"
 msgid "On"
 msgstr "Увімкнено"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:130
+msgid "On “Overview”, check that the “Directory (tenant) ID” matches this one. If it does not, ask {name} before you go on."
+msgstr "У розділі «Overview» перевірте, чи збігається «Directory (tenant) ID» із цим. Якщо ні, запитайте у {name}, перш ніж продовжувати."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:159
+msgid "Open “API permissions”. Remove User.Read, add the delegated permissions openid, profile and email, and grant admin consent."
+msgstr "Відкрийте «API permissions». Видаліть User.Read, додайте делеговані дозволи openid, profile та email, а потім надайте згоду адміністратора."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:147
+msgid "Open “Certificates & secrets”, choose “New client secret” and copy its “Value” straight away. Microsoft shows it once."
+msgstr "Відкрийте «Certificates & secrets», виберіть «New client secret» і відразу скопіюйте його «Value». Microsoft показує його лише один раз."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:153
+msgid "Open “Token configuration”, choose “Add optional claim”, token type “ID”, and add email."
+msgstr "Відкрийте «Token configuration», виберіть «Add optional claim», тип токена «ID» і додайте email."
+
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:43
+msgid "Optional"
+msgstr "Необов'язково"
+
 #: src/components/auth/microsoft/LoginParts.tsx:72
 msgid "Organisation owner? Use your password"
 msgstr "Власник організації? Використайте свій пароль"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:83
 #: src/components/organisation/microsoft/Enforcement.tsx:92
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:69
 msgid "Owners with two-step verification can still use their password"
 msgstr "Власники з двоетапною перевіркою все ще можуть використовувати свій пароль"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:206
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:208
 msgid "Owners' backup"
 msgstr "Резервний доступ власників"
 
@@ -277,23 +484,50 @@ msgstr "Користувачі з цього домену знову входя�
 #~ msgstr "Користувачі з ваших доменів знову можуть використовувати пароль або код з електронного листа. Вхід через Microsoft продовжує працювати."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:69
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:63
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Користувачі з електронною адресою на ваших підтверджених доменах зможуть входити лише через Microsoft."
 
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:49
+msgid "Personal Microsoft accounts cannot be used. Enter your organisation's Directory (tenant) ID."
+msgstr "Особисті облікові записи Microsoft не підтримуються. Введіть Directory (tenant) ID вашої організації."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:42
+msgid "Public email services cannot be used. Enter your own domain."
+msgstr "Публічні поштові сервіси не підтримуються. Введіть власний домен."
+
 #: src/components/organisation/microsoft/DomainList.tsx:82
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:334
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Record name"
 msgstr "Назва запису"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:64
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:306
+msgid "Record not found"
+msgstr "Запис не знайдено"
+
 #: src/components/organisation/microsoft/DomainList.tsx:83
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:335
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:356
 msgid "Record value"
 msgstr "Значення запису"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:126
+msgid "Redirect URI"
+msgstr "Redirect URI"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:116
+#: src/components/organisation/microsoft/setup/AppStep.tsx:99
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "URI переспрямування (додайте як вебплатформу)"
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:106
+msgid "Register the app"
+msgstr "Зареєструвати застосунок"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:102
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:215
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:217
 #: src/components/organisation/microsoft/RemovalDialogs.tsx:55
 #: src/components/organisation/microsoft/DomainList.tsx:70
 msgid "Remove"
@@ -305,18 +539,19 @@ msgid "Remove {removingName}?"
 msgstr "Вилучити {removingName}?"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:88
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:207
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:209
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:134
 msgid "Remove backup"
 msgstr "Вилучити резервний спосіб"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:116
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:221
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:223
 #: src/components/organisation/microsoft/RemovalDialogs.tsx:27
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove connection"
 msgstr "Вилучити підключення"
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:179
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:181
 msgid "Remove or turn off"
 msgstr "Вилучити або вимкнути"
 
@@ -326,6 +561,7 @@ msgid "Remove the Microsoft connection?"
 msgstr "Вилучити підключення до Microsoft?"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:89
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:127
 msgid "Remove the owners' backup?"
 msgstr "Вилучити резервний спосіб для власників?"
 
@@ -333,10 +569,13 @@ msgstr "Вилучити резервний спосіб для власникі
 #: src/components/organisation/microsoft/Enforcement.tsx:58
 #: src/components/organisation/microsoft/Enforcement.tsx:133
 #: src/components/organisation/microsoft/Enforcement.tsx:179
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:94
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:63
 msgid "Require Microsoft sign-in"
 msgstr "Вимагати вхід через Microsoft"
 
 #: src/components/organisation/microsoft/Enforcement.tsx:143
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:27
 msgid "Require Microsoft sign-in?"
 msgstr "Вимагати вхід через Microsoft?"
 
@@ -344,11 +583,16 @@ msgstr "Вимагати вхід через Microsoft?"
 msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 msgstr "Обов’язково для {domains}. Паролі, коди з електронних листів, реєстрація та скидання пароля вимкнені для цих адрес."
 
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:199
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:201
 msgid "Requirement"
 msgstr "Вимога"
 
+#: src/components/organisation/microsoft/setup/AppStep.tsx:78
+msgid "Revoke link"
+msgstr "Відкликати посилання"
+
 #: src/components/organisation/microsoft/ConnectionForm.tsx:161
+#: src/components/organisation/microsoft/setup/AppFields.tsx:123
 msgid "Save"
 msgstr "Save"
 
@@ -360,7 +604,9 @@ msgstr "Зберегти дані застосунку"
 msgid "Save new app details?"
 msgstr "Зберегти нові дані застосунку?"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:77
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:58
+#: src/components/organisation/microsoft/setup/AppStep.tsx:199
 msgid "Saved"
 msgstr "Збережено"
 
@@ -370,11 +616,42 @@ msgstr "Термін дії секретного ключа минув"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:86
 #: src/components/organisation/microsoft/ConnectionForm.tsx:145
+#: src/components/organisation/microsoft/setup/AppFields.tsx:103
 msgid "Secret expiry date"
 msgstr "Дата завершення дії секретного ключа"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:41
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:126
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:135
+msgid "Set up Microsoft sign-in"
+msgstr "Налаштувати вхід через Microsoft"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:145
+msgid "Setup link"
+msgstr "Посилання для налаштування"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:171
+msgid "Setup link made by {name} on {date}, expires {until}."
+msgstr "Посилання для налаштування створив(-ла) {name} {date}, дійсне до {until}."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:256
+msgid "Setup link revoked."
+msgstr "Посилання для налаштування відкликано."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:320
+msgid "Show record"
+msgstr "Показати запис"
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:131
+msgid "Sign-in"
+msgstr "Вхід"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:51
+msgid "Started by {name} on {date}"
+msgstr "Почав(-ла) {name} {date}"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:66
-#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:200
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:202
 msgid "Stop requiring Microsoft"
 msgstr "Більше не вимагати вхід через Microsoft"
 
@@ -382,26 +659,57 @@ msgstr "Більше не вимагати вхід через Microsoft"
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Припинити вимагати вхід через Microsoft?"
 
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:92
+msgid "Stop setting up Microsoft sign-in?"
+msgstr "Припинити налаштування входу через Microsoft?"
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:84
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:96
+msgid "Stop setup"
+msgstr "Зупинити налаштування"
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:81
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:87
 msgid "Test"
 msgstr "Тест"
 
 #: src/components/organisation/microsoft/StatusBadge.tsx:8
+#: src/components/organisation/microsoft/SetupEntry.tsx:92
+#: src/components/organisation/microsoft/setup/TestStep.tsx:139
 msgid "Test failed"
 msgstr "Перевірка не вдалася"
 
+#: src/components/organisation/microsoft/setup/TestStep.tsx:50
+msgid "Test it yourself"
+msgstr "Протестуйте самостійно"
+
 #: src/components/organisation/microsoft/StatusBadge.tsx:9
+#: src/components/organisation/microsoft/SetupEntry.tsx:89
+#: src/components/organisation/microsoft/setup/TestStep.tsx:89
 msgid "Test passed"
 msgstr "Перевірка успішна"
 
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:110
+#: src/components/organisation/microsoft/setup/TestStep.tsx:107
 msgid "Test sign-in"
 msgstr "Перевірити вхід"
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:81
+msgid "Tested by {tester} on {date}"
+msgstr "Протестовано користувачем {tester} {date}"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:54
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:91
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Перевірено {tester} о {testedOn}"
+
+#: src/components/organisation/microsoft/setup/AppFields.tsx:47
+msgid "That is not a client ID. Copy the Application (client) ID from the app registration."
+msgstr "Це не client ID. Скопіюйте Application (client) ID із реєстрації застосунку."
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:54
+msgid "That is not a tenant ID. Copy the Directory (tenant) ID from the app registration."
+msgstr "Це не tenant ID. Скопіюйте Directory (tenant) ID із реєстрації застосунку."
 
 #: src/components/auth/microsoft/ssoErrors.ts:32
 msgid "That Microsoft account is from another organisation or is a personal account. Log in with your work account."
@@ -410,6 +718,10 @@ msgstr "Цей обліковий запис Microsoft належить інші
 #: src/components/organisation/microsoft/testErrors.ts:16
 msgid "The account is not assigned to the app. Assign it in Microsoft Entra, under Enterprise applications."
 msgstr "Обліковий запис не призначено застосунку. Призначте його в Microsoft Entra у розділі «Enterprise applications»."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:82
+msgid "The app details are saved"
+msgstr "Дані застосунку збережено"
 
 #: src/components/organisation/microsoft/testErrors.ts:18
 msgid "The app needs consent. Grant admin consent for openid, profile and email in Microsoft Entra."
@@ -424,12 +736,18 @@ msgid "The client secret has expired, so nobody can log in with Microsoft. Add a
 msgstr "Термін дії секретного ключа клієнта минув, тому ніхто не може увійти через Microsoft. Додайте новий."
 
 #: src/components/organisation/microsoft/testErrors.ts:26
+#: src/components/organisation/microsoft/setup/AppFields.tsx:53
 msgid "The client secret has expired. Add a new secret."
 msgstr "Термін дії секретного ключа клієнта минув. Додайте новий ключ."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:162
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:46
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "Мобільний застосунок dembrane використовує вхід за паролем, тому ці люди не зможуть увійти туди."
+
+#: src/components/organisation/microsoft/setup/SetupPage.tsx:94
+msgid "The domain and the app details you entered are removed."
+msgstr "Введений домен та дані застосунку видалено."
 
 #: src/components/organisation/microsoft/testErrors.ts:12
 msgid "The email address of the account you used is not on a verified domain. Verify the domain, then test again."
@@ -439,7 +757,11 @@ msgstr "Електронна адреса використаного облік�
 msgid "The login took too long or was already used. Start again."
 msgstr "Вхід тривав занадто довго або вже був використаний. Спробуйте знову."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:78
+#: src/components/organisation/microsoft/setup/AppStep.tsx:236
+msgid "The setup link expired on {expired}."
+msgstr "Термін дії посилання для налаштування минув {expired}."
+
+#: src/components/organisation/microsoft/SignInSettings.tsx:84
 msgid "The test sign-in worked."
 msgstr "Тестовий вхід успішний."
 
@@ -464,17 +786,55 @@ msgstr "Цей обліковий запис не може увійти в dembr
 msgid "This account is not active."
 msgstr "Цей обліковий запис неактивний."
 
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:170
+msgid "This app is not in tenant {tenant}. Register it there, or ask {name} to change the tenant."
+msgstr "Цей застосунок не належить до клієнта {tenant}. Зареєструйте його там або попросіть {name} змінити клієнта."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:107
+msgid "This app is not in tenant {tenant}. Register it there, or change the tenant in step 1."
+msgstr "Цей застосунок не належить до клієнта {tenant}. Зареєструйте його там або змініть клієнта на кроці 1."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:102
+msgid "This link works until {date}."
+msgstr "Це посилання дійсне до {date}."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:53
+msgid "This setup link no longer works"
+msgstr "Це посилання для налаштування більше не діє"
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:125
+msgid "To make it required, test it yourself too."
+msgstr "Щоб зробити це обов'язковим, протестуйте самі."
+
+#: src/components/organisation/microsoft/setup/LinkPage.tsx:121
+msgid "Under “Redirect URI”, choose the platform “Web”, paste this address and choose “Register”."
+msgstr "У розділі «Redirect URI» виберіть платформу «Web», вставте цю адресу та виберіть «Register»."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:62
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:73
 #: src/components/organisation/microsoft/DomainList.tsx:54
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:271
 msgid "Verified"
 msgstr "Перевірено"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:65
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
 #: src/components/organisation/microsoft/DomainList.tsx:56
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:308
 msgid "Waiting for DNS"
 msgstr "Очікування DNS"
 
+#: src/components/organisation/microsoft/SetupEntry.tsx:75
+#: src/components/organisation/microsoft/setup/AppStep.tsx:57
+msgid "Waiting for Entra admin"
+msgstr "Очікування адміністратора Entra"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:201
+msgid "We check every 15 minutes until {date}."
+msgstr "Ми перевіряємо кожні 15 хвилин до {date}."
+
 #: src/components/organisation/microsoft/DomainList.tsx:30
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:215
 msgid "We could not find the record yet. DNS changes can take up to an hour."
 msgstr "Ми ще не знайшли цей запис. Зміни DNS можуть тривати до години."
 
@@ -483,26 +843,43 @@ msgid "We could not log you in. Choose Log in with Microsoft to try again."
 msgstr "Не вдалося увійти. Виберіть «Увійти через Microsoft», щоб спробувати знову."
 
 #: src/components/organisation/microsoft/DomainList.tsx:29
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:217
 msgid "We could not look up the domain's DNS. Try again in a minute."
 msgstr "Не вдалося перевірити DNS домену. Спробуйте ще раз за хвилину."
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:146
+#: src/components/organisation/microsoft/setup/AppStep.tsx:104
 msgid "We remind owners and admins 30 days before."
 msgstr "Ми нагадаємо власникам і адміністраторам за 30 днів."
+
+#: src/components/organisation/microsoft/setup/TestStep.tsx:51
+#: src/components/organisation/microsoft/setup/RequireStep.tsx:47
+msgid "You"
+msgstr "Ви"
+
+#: src/components/organisation/microsoft/setup/DomainStep.tsx:238
+msgid "You and whoever manages your DNS"
+msgstr "Ви та той, хто керує вашим DNS"
 
 #: src/components/auth/microsoft/ssoErrors.ts:40
 msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
 msgstr "Вам не надано доступ до dembrane у Microsoft. Зверніться до свого ІТ-адміністратора."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:169
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:53
 msgid "You keep your password and two-step verification code as a backup."
 msgstr "Ви зберігаєте пароль і код двоетапної перевірки для резервного доступу."
+
+#: src/components/organisation/microsoft/SetupEntry.tsx:36
+msgid "You need someone who can register an app in Microsoft Entra, and someone who can add a DNS record for your email domain."
+msgstr "Вам потрібен хтось, хто може зареєструвати застосунок у Microsoft Entra, і хтось, хто може додати DNS-запис для вашого поштового домену."
 
 #: src/components/organisation/microsoft/testErrors.ts:8
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Ви увійшли через обліковий запис іншого клієнта (tenant). Скористайтеся обліковим записом із вказаного клієнта."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:174
+#: src/components/organisation/microsoft/setup/ImpactDialog.tsx:58
 msgid "You will have to log in with Microsoft too."
 msgstr "Вам також доведеться увійти через Microsoft."
 
@@ -513,6 +890,14 @@ msgstr "Домен вашої пошти не налаштовано для вх
 #: src/components/auth/microsoft/ssoErrors.ts:42
 msgid "Your IT admin still needs to approve dembrane in Microsoft."
 msgstr "Ваш ІТ-адміністратор ще має підтвердити dembrane у Microsoft."
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:36
+msgid "Your Microsoft Entra admin"
+msgstr "Ваш адміністратор Microsoft Entra"
+
+#: src/components/organisation/microsoft/setup/AppStep.tsx:52
+msgid "Your Microsoft Entra admin registers an app for dembrane."
+msgstr "Ваш адміністратор Microsoft Entra реєструє застосунок для dembrane."
 
 #: src/components/auth/microsoft/MicrosoftRequiredNotice.tsx:32
 #: src/components/auth/microsoft/LoginParts.tsx:54

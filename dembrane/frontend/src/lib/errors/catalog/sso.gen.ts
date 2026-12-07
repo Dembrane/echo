@@ -86,4 +86,34 @@ export const sso = {
     description:
       "Microsoft sign-in was required without the caller's own passing test since the last change.",
   },
+  "sso.app_not_in_tenant": {
+    action: "fix_input",
+    detail: "This app is not in tenant {tenant}",
+    description: "Microsoft did not find the application in the tenant being set up.",
+  },
+  "sso.secret_refused": {
+    action: "fix_input",
+    detail: "Microsoft refused this secret",
+    description: "Microsoft refused the client secret when saving the app details.",
+  },
+  "sso.secret_expired": {
+    action: "fix_input",
+    detail: "The client secret has expired",
+    description: "Microsoft refused the client secret as expired when saving the app details.",
+  },
+  "sso.setup_not_started": {
+    action: "fix_input",
+    detail: "Add your email domain first",
+    description: "A step of setting up Microsoft sign-in needs a set-up under way.",
+  },
+  "sso.setup_not_ready": {
+    action: "fix_input",
+    detail: "Verify a domain and save the app details first",
+    description: "Setting up Microsoft sign-in was finished before it can be used.",
+  },
+  "sso.setup_link_closed": {
+    action: "none",
+    detail: "This setup link no longer works",
+    description: "The setup link is unknown, used, expired or revoked.",
+  },
 } as const satisfies Codes<"sso">;

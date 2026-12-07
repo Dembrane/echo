@@ -2367,6 +2367,18 @@ msgid "audit.action.sso.require_stop"
 msgstr "Stop requiring Microsoft sign-in"
 
 #. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_make"
+msgstr "Make setup link"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_use"
+msgstr "Use setup link"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_revoke"
+msgstr "Revoke setup link"
+
+#. js-lingui-explicit-id
 msgid "audit.action.sso.owner_backup_change"
 msgstr "Change owners' backup"
 

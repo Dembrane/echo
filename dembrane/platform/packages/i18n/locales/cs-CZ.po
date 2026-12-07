@@ -2367,6 +2367,18 @@ msgid "audit.action.sso.require_stop"
 msgstr ""
 
 #. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_make"
+msgstr "Vytvořit odkaz pro nastavení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_use"
+msgstr "Použít odkaz pro nastavení"
+
+#. js-lingui-explicit-id
+msgid "audit.action.sso.setup_link_revoke"
+msgstr "Zrušit odkaz pro nastavení"
+
+#. js-lingui-explicit-id
 msgid "audit.action.sso.owner_backup_change"
 msgstr ""
 

@@ -25,6 +25,10 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/agentic/runs/:run_id/stream": "event stream of a run already recorded",
   "DELETE /api/mcp": "stateless protocol housekeeping",
   "POST /api/v2/me/activity": "a sign-in's activity ping",
+  "POST /api/v2/orgs/:org_id/sign-in/lookup": "asks Microsoft which tenant a domain is in",
+  "POST /api/v2/orgs/:org_id/sign-in/setup/finish":
+    "closes the setup page; sign-in itself does not change",
+  "POST /api/v2/sign-in-setup/open": "reads what a setup link shows",
   "POST /api/v2/workspaces/:workspace_id/deletion/bulk/preview":
     "a count shown while bulk delete filters are chosen",
 };
@@ -114,6 +118,11 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "POST /api/v2/orgs/:org_id/sign-in/domains/:domain_id/remove": "sso.domain_remove",
   "PUT /api/v2/orgs/:org_id/sign-in/enforce": "sso.require",
   "POST /api/v2/admin/orgs/:org_id/sign-in/stop-requiring": "sso.require_stop",
+  "PUT /api/v2/orgs/:org_id/sign-in/setup": "sso.domain_add",
+  "DELETE /api/v2/orgs/:org_id/sign-in/setup": "sso.connection_remove",
+  "POST /api/v2/orgs/:org_id/sign-in/setup/link": "sso.setup_link_make",
+  "DELETE /api/v2/orgs/:org_id/sign-in/setup/link": "sso.setup_link_revoke",
+  "POST /api/v2/sign-in-setup/save": "sso.setup_link_use",
 
   "PATCH /api/v2/orgs/:org_id/deletion/settings": "deletion.window_change",
   "PATCH /api/v2/workspaces/:workspace_id/deletion/settings": "deletion.log_setting_change",
@@ -441,6 +450,9 @@ export const SETTING_OBJECTS: Readonly<Record<string, string>> = {
   "DELETE /api/v2/orgs/:org_id/sign-in": "sso_connection",
   "POST /api/v2/orgs/:org_id/sign-in/remove": "sso_connection",
   "PUT /api/v2/orgs/:org_id/sign-in/enforce": "sso_connection",
+  "DELETE /api/v2/orgs/:org_id/sign-in/setup": "sso_connection",
+  "POST /api/v2/orgs/:org_id/sign-in/setup/link": "sso_connection",
+  "DELETE /api/v2/orgs/:org_id/sign-in/setup/link": "sso_connection",
   "POST /api/v2/admin/orgs/:org_id/sign-in/stop-requiring": "sso_connection",
 };
 
@@ -658,6 +670,7 @@ export const CREATES: Readonly<Record<string, string>> = {
   "POST /api/v2/orgs": "org",
   "POST /api/v2/orgs/:org_id/roles": "role",
   "POST /api/v2/orgs/:org_id/sign-in/domains": "email_domain",
+  "PUT /api/v2/orgs/:org_id/sign-in/setup": "email_domain",
   "POST /api/v2/bff/chats": "chat",
   "POST /api/v2/bff/tags": "tag",
   "POST /api/projects/:project_id/webhooks": "webhook",

@@ -14,9 +14,12 @@ export {
   type AgentCall,
   collectAgentCalls,
   collectOrgSignIns,
+  collectSetupLinks,
   noteAgentCall,
   noteOrgSignIn,
+  noteSetupLink,
   type OrgSignInNote,
+  type SetupLinkNote,
 } from "./note";
 export * from "./rules";
 export {

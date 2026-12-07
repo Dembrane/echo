@@ -137,7 +137,9 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 	const [done, setDone] = useState<"stopped" | "removed" | null>(null);
 
 	const connection = state?.connection ?? null;
-	const word = connection ? (state?.confirm_word ?? null) : null;
+	// A set-up under way is stopped from its own page.
+	const word =
+		connection && !state?.setup ? (state?.confirm_word ?? null) : null;
 	const verified = state?.domains.filter((d) => d.verified) ?? [];
 	const last = verified.length === 1 ? verified[0] : null;
 	const removed = done === "removed" && !connection;

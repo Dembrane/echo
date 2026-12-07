@@ -1,6 +1,20 @@
 import { domainToUnicode } from "node:url";
 import { schema } from "@dembrane/db";
-import { and, asc, eq, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { Conn } from "../db";
 
 const {
@@ -13,12 +27,16 @@ const {
   org_membership,
   org_sso_connection,
   org_sso_domain,
+  org_sso_setup,
+  org_sso_setup_link,
   workspace,
   workspace_membership,
 } = schema;
 
 export type ConnectionRow = typeof org_sso_connection.$inferSelect;
 export type DomainRow = typeof org_sso_domain.$inferSelect;
+export type SetupRow = typeof org_sso_setup.$inferSelect;
+export type SetupLinkRow = typeof org_sso_setup_link.$inferSelect;
 
 export async function connectionRow(db: Conn, orgId: string): Promise<ConnectionRow | null> {
   const [row] = await db
@@ -293,4 +311,143 @@ export async function twoStepOn(db: Conn, directusUserId: string): Promise<boole
     .where(eq(auth_user.id, directusUserId))
     .limit(1);
   return Boolean(row?.on);
+}
+
+export async function setupRow(db: Conn, orgId: string): Promise<SetupRow | null> {
+  const [row] = await db
+    .select()
+    .from(org_sso_setup)
+    .where(eq(org_sso_setup.orgId, orgId))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * The set-up, held until the transaction ends. Changes that touch both lock in one order:
+ * setup link, set-up, connection.
+ */
+export async function lockSetup(db: Conn, orgId: string): Promise<SetupRow | null> {
+  const [row] = await db
+    .select()
+    .from(org_sso_setup)
+    .where(eq(org_sso_setup.orgId, orgId))
+    .for("update");
+  return row ?? null;
+}
+
+export async function insertSetup(db: Conn, row: typeof org_sso_setup.$inferInsert) {
+  await db.insert(org_sso_setup).values(row).onConflictDoNothing();
+}
+
+export async function updateSetupTenant(db: Conn, orgId: string, tenantId: string) {
+  await db.update(org_sso_setup).set({ tenantId }).where(eq(org_sso_setup.orgId, orgId));
+}
+
+export async function deleteSetup(db: Conn, orgId: string) {
+  await db.delete(org_sso_setup).where(eq(org_sso_setup.orgId, orgId));
+}
+
+export async function latestSetupLink(db: Conn, orgId: string): Promise<SetupLinkRow | null> {
+  const [row] = await db
+    .select()
+    .from(org_sso_setup_link)
+    .where(eq(org_sso_setup_link.orgId, orgId))
+    // Ids are time ordered, which settles two links made in the same instant.
+    .orderBy(desc(org_sso_setup_link.createdAt), desc(org_sso_setup_link.id))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function setupLinkByHash(db: Conn, tokenHash: string): Promise<SetupLinkRow | null> {
+  const [row] = await db
+    .select()
+    .from(org_sso_setup_link)
+    .where(eq(org_sso_setup_link.tokenHash, tokenHash))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function insertSetupLink(db: Conn, row: typeof org_sso_setup_link.$inferInsert) {
+  await db.insert(org_sso_setup_link).values(row);
+}
+
+const openLink = (now: Date) =>
+  and(
+    isNull(org_sso_setup_link.usedAt),
+    isNull(org_sso_setup_link.revokedAt),
+    gt(org_sso_setup_link.expiresAt, now),
+  );
+
+/** When the details saved since `since` came in through a setup link. */
+export async function setupLinkUsedSince(
+  db: Conn,
+  orgId: string,
+  since: Date,
+): Promise<Date | null> {
+  const [row] = await db
+    .select({ at: org_sso_setup_link.usedAt })
+    .from(org_sso_setup_link)
+    .where(and(eq(org_sso_setup_link.orgId, orgId), gte(org_sso_setup_link.usedAt, since)))
+    .orderBy(desc(org_sso_setup_link.usedAt))
+    .limit(1);
+  return row?.at ?? null;
+}
+
+/** Marks the link used, once: false when it was used, revoked or ran out meanwhile. */
+export async function claimSetupLink(db: Conn, id: string, now: Date): Promise<boolean> {
+  const claimed = await db
+    .update(org_sso_setup_link)
+    .set({ usedAt: now })
+    .where(and(eq(org_sso_setup_link.id, id), openLink(now)))
+    .returning({ id: org_sso_setup_link.id });
+  return claimed.length > 0;
+}
+
+/** Ends every link that could still be used; true when there was one. */
+export async function revokeSetupLinks(db: Conn, orgId: string, now: Date): Promise<boolean> {
+  const revoked = await db
+    .update(org_sso_setup_link)
+    .set({ revokedAt: now })
+    .where(and(eq(org_sso_setup_link.orgId, orgId), openLink(now)))
+    .returning({ id: org_sso_setup_link.id });
+  return revoked.length > 0;
+}
+
+/** Domains of live organisations whose record the worker still looks for. */
+export async function domainsBeingChecked(db: Conn): Promise<DomainRow[]> {
+  const rows = await db
+    .select({ domain: org_sso_domain })
+    .from(org_sso_domain)
+    .innerJoin(org, eq(org.id, org_sso_domain.orgId))
+    .where(
+      and(
+        isNull(org_sso_domain.verifiedAt),
+        isNotNull(org_sso_domain.checkUntil),
+        isNull(org_sso_domain.checkStoppedAt),
+        isNull(org.deleted_at),
+      ),
+    )
+    .orderBy(asc(org_sso_domain.createdAt));
+  return rows.map((r) => r.domain);
+}
+
+/** Ends the automatic checks of a window that ran out; false when it was restarted meanwhile. */
+export async function stopChecking(
+  db: Conn,
+  row: Pick<DomainRow, "id" | "checkUntil">,
+  now: Date,
+): Promise<boolean> {
+  const stopped = await db
+    .update(org_sso_domain)
+    .set({ checkStoppedAt: now })
+    .where(
+      and(
+        eq(org_sso_domain.id, row.id),
+        eq(org_sso_domain.checkUntil, row.checkUntil as Date),
+        isNull(org_sso_domain.checkStoppedAt),
+        isNull(org_sso_domain.verifiedAt),
+      ),
+    )
+    .returning({ id: org_sso_domain.id });
+  return stopped.length > 0;
 }

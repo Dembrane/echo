@@ -22,10 +22,10 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - **notifications** (in 5, out 5): In-app notifications and announcements, and the Notifier other namespaces emit through. Used by account, agentic, reports, api and 1 more. Uses only the common ones.
 - **samples** (in 5, out 5): Sample data: the best-practices sample every workspace gets its own copy of, and the Millbrook (sample) workspace in the Acme Civic (sample) org that every PR preview carries. Used by account, tenancy, api, migrate and 1 more. Uses config, llm.
 - **conversations** (in 5, out 18): Conversations, the participant portal, the audio pipeline, live monitoring and search. Used by agentic, verify, agent-access, api and 1 more. Uses projects, webhooks, prompts, transcription, audio and 4 more.
-- **account** (in 4, out 17): The signed-in user's own account: profile, onboarding, settings, invites, transactional email. Used by accounts, reports, api, worker. Uses tenancy, notifications, samples, billing, audit and 5 more.
+- **account** (in 4, out 17): The signed-in user's own account: profile, onboarding, settings, invites, transactional email. Used by accounts, reports, api, worker. Uses tenancy, notifications, samples, billing, auth and 5 more.
 - **popcorn** (in 4, out 14): Popcorn: one live deck per project, refreshed on a tick, with demos and translations. Used by accounts, present, api, worker. Uses analysis, analytics, config, realtime, llm.
 - **accounts** (in 4, out 17): Customer accounts as sales runs them: offers, contracts, signing, demos, check-ins. Used by destruction, api, migrate, worker. Uses account, popcorn, webhooks, auth, analytics and 5 more.
-- **tenancy** (in 3, out 16): Orgs and workspaces: members, settings, access requests, support access, project shares. Used by account, api, worker. Uses samples, billing, projects, auth, mail and 3 more.
+- **tenancy** (in 3, out 18): Orgs and workspaces: members, settings, access requests, support access, project shares. Used by account, api, worker. Uses samples, billing, projects, auth, audit and 4 more.
 - **map** (in 3, out 12): Argument maps: saved maps, the graph, generation, titles and fact-checks. Used by present, api, worker. Uses analysis, realtime, llm.
 - **chats** (in 2, out 10): Chat with a project's conversations (the v1 chats and the chat BFF). Used by agentic, api. Uses analytics, llm.
 - **agentic** (in 2, out 16): The assistant: agent runs, their event streams, memory, and its own canvas tools. Used by api, worker. Uses chats, conversations, notifications, projects, analytics and 3 more.
@@ -50,7 +50,7 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - **access** (in 26, out 2): Who may do what: roles, policies and tiers resolved for an org, workspace or project. Used by http, webhooks, projects, billing and 22 more. Uses db, core.
 - **queue** (in 23, out 2): Durable background jobs and workflows on Postgres (DBOS): define, enqueue, run. Used by audit, metering, webhooks, projects and 19 more. Uses db, observability.
 - **legacy-shape** (in 20, out 2): Response shapes and number and time formats the Python API and Directus produced, kept byte for byte. Used by audit, webhooks, projects, billing and 16 more. Uses http, core.
-- **ratelimit** (in 18, out 2): Rate limits counted in Postgres or memory. Used by allowance, projects, analysis, conversations and 14 more. Uses db, core.
+- **ratelimit** (in 19, out 2): Rate limits counted in Postgres or memory. Used by allowance, projects, analysis, conversations and 15 more. Uses db, core.
 - **llm** (in 17, out 1): Language model and embedding calls on Vertex, with fallbacks and fakes for tests. Used by i18n, transcription, metering, projects and 13 more. Uses observability.
 - **allowance** (in 16, out 4): The free tier: who is free, the limits, and what each account has used this month. Used by metering, projects, billing, analysis and 12 more. Uses ratelimit, db, core, observability.
 - **config** (in 11, out 0): Typed configuration per environment, and the `bun run config` checks. Used by i18n, samples, account, popcorn and 7 more. Uses nothing.
@@ -59,7 +59,7 @@ Most namespaces use core, observability, db, http, access, queue, legacy-shape, 
 - **storage** (in 10, out 0): Object storage (S3 or local disk) and presigned uploads. Used by conversations, account, accounts, tenancy and 6 more. Uses nothing.
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
 - **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, accounts, tenancy and 4 more. Uses nothing.
-- **audit** (in 5, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, destruction, agent-access, api and 1 more. Uses i18n, legacy-shape, queue, db, core and 1 more.
+- **audit** (in 6, out 6): The append-only audit trail: what is recorded, where it belongs, writing, reading and retention. Used by account, tenancy, destruction, agent-access and 2 more. Uses i18n, legacy-shape, queue, db, core and 1 more.
 - **auth** (in 5, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, accounts, tenancy, api and 1 more. Uses db, core.
 - **audio** (in 4, out 0): ffmpeg and ffprobe wrappers, audio formats, and the client for the media app. Used by conversations, api, media, worker. Uses nothing.
 - **prompts** (in 3, out 0): The Jinja prompt templates carried over from Python, rendered the same way. Used by transcription, conversations, verify. Uses nothing.

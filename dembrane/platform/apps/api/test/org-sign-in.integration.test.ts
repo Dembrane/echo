@@ -312,6 +312,13 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
 
   const base = (orgId: string) => `/api/v2/orgs/${orgId}/sign-in`;
 
+  /** A second app registration Microsoft knows: Save asks it before keeping one. */
+  const another = () => {
+    const clientId = newId();
+    entra.register(clientId, SECRET);
+    return clientId;
+  };
+
   /** Leaves for Microsoft: the dashboard's start call. */
   const start = async (browser: Browser, body: Record<string, unknown>) => {
     const res = await authPost(browser, "/org-sign-in/start", {
@@ -787,7 +794,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const owner = await person("owner@offline.example");
       await join(orgId, owner, "owner");
       const browser = (await passwordSignIn(owner.email)).browser;
-      entra.down.add("discovery");
+      entra.down.add("token");
       const res = await call(browser, "PUT", base(orgId), {
         tenant_id: TENANT,
         client_id: CLIENT,
@@ -964,7 +971,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await enforce(moved);
       const otherClient = await call(moved.adminBrowser, "PUT", base(moved.orgId), {
         tenant_id: TENANT,
-        client_id: newId(),
+        client_id: another(),
         client_secret: SECRET,
         confirm: moved.domain,
       });
@@ -1191,7 +1198,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await enforce(o);
       await call(o.adminBrowser, "PUT", base(o.orgId), {
         tenant_id: TENANT,
-        client_id: newId(),
+        client_id: another(),
         client_secret: SECRET,
         confirm: o.domain,
       });

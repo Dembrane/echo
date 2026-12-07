@@ -809,6 +809,7 @@ export const OrganisationRoute = () => {
 					orgId={organisationId}
 					orgName={organisation.name}
 					tab={security.tab}
+					setup={security.setup}
 				/>
 			</Suspense>
 		);
