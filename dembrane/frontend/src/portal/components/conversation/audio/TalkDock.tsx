@@ -97,8 +97,8 @@ export const TalkDock = ({
 					)}
 				>
 					{receiptPill ? (
-						<Trans id="participant.button.verify_prompt.check_receipt">
-							Check receipt
+						<Trans id="participant.talk.did_we_hear_right">
+							Did we hear you right?
 						</Trans>
 					) : next === "card" ? (
 						<Trans id="participant.talk.next">Next card</Trans>

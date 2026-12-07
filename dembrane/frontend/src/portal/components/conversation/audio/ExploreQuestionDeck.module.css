@@ -4,7 +4,7 @@
 /* The host's card reads as plain graphite text. */
 .host {
 	display: inline-flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: var(--mantine-spacing-xs);
 	color: var(--mantine-color-text);
 }
@@ -12,7 +12,7 @@
 /* A generated follow-up: the same line in muted text. */
 .suggested {
 	display: inline-flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: var(--mantine-spacing-xs);
 	min-width: 0;
 	color: var(--app-muted);

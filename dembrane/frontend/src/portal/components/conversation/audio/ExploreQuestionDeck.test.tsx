@@ -217,7 +217,7 @@ it("keeps the host's cards first with saved follow-ups, and marks who each card 
 		fireEvent.click(button("next"));
 	}
 	expect(question()).toBe("And why is that?");
-	expect(kicker().textContent).toBe("Suggested from what you saidGenerated");
+	expect(kicker().textContent).toBe("SuggestedGenerated");
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");
 	expect(count()).toBe("Card 4 of 4");

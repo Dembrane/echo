@@ -53,7 +53,7 @@ export const TalkSource = ({
 	source === "ai" ? (
 		<Group
 			justify="space-between"
-			align="center"
+			align="flex-start"
 			wrap="nowrap"
 			data-source="ai"
 			{...testId(`${name}-kicker`)}
@@ -63,11 +63,9 @@ export const TalkSource = ({
 					size={20}
 					weight="light"
 					aria-hidden
-					className="flex-none"
+					className="mt-0.5 flex-none"
 				/>
-				<Trans id="participant.talk.ai_caption">
-					Suggested from what you said
-				</Trans>
+				<Trans id="participant.talk.suggested">Suggested</Trans>
 			</Text>
 			<Text size="sm" className={classes.generated}>
 				<SparkleIcon
@@ -86,7 +84,12 @@ export const TalkSource = ({
 			data-source="starter"
 			{...testId(`${name}-kicker`)}
 		>
-			<UserIcon size={20} weight="light" aria-hidden className="flex-none" />
+			<UserIcon
+				size={20}
+				weight="light"
+				aria-hidden
+				className="mt-0.5 flex-none"
+			/>
 			<Trans id="participant.talk.source.host">From your host</Trans>
 		</Text>
 	);
@@ -171,9 +174,11 @@ export const ExploreQuestionDeck = ({
 	const card = cards[current];
 	const slots = cards.length + (exploreOn && (pending || !card) ? 1 : 0);
 
-	// On the last card, ask for the next one. A request that brings no card (an error) is
-	// asked again once the cooldown is over, up to MAX_TRIES times. `live` holds until the
-	// request has started, so a remount does not ask twice.
+	// On the last host card, pre-fetch the first generated follow-up. Once on a generated
+	// card, wait until the participant finishes talking and moves past it (`current >= cards.length`)
+	// so everything spoken during that question is flushed and used for the next one.
+	const lastIsGenerated = cards[cards.length - 1]?.source === "ai";
+	const triggerIndex = lastIsGenerated ? cards.length : cards.length - 1;
 	const asked = useRef({ at: -1, live: false, tries: 0 });
 	// biome-ignore lint/correctness/useExhaustiveDependencies: fires on the condition only
 	useEffect(() => {
@@ -182,13 +187,13 @@ export const ExploreQuestionDeck = ({
 			a.live = false;
 			return;
 		}
-		if (a.live || current < cards.length - 1) return;
+		if (a.live || current < triggerIndex) return;
 		if (a.at !== cards.length) Object.assign(a, { at: cards.length, tries: 0 });
 		if (a.tries >= MAX_TRIES) return;
 		a.tries += 1;
 		a.live = true;
 		onAsk();
-	}, [canAsk, current, cards.length]);
+	}, [canAsk, current, triggerIndex, cards.length]);
 
 	const cardRef = useRef<HTMLDivElement>(null);
 

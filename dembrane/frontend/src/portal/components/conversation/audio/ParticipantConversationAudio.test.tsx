@@ -693,16 +693,11 @@ describe("lens rail", () => {
 		expect(screen.getByTestId("portal-lens-rail")).toBeTruthy();
 	});
 
-	it("marks Verify ready once there is audio, until finishing unlocks", () => {
+	it("keeps Verify clean without a Ready chip", () => {
 		project = { id: "p1", is_verify_enabled: true };
 		chunks = [{ id: "chunk1" }];
-		const { rerender } = renderAudio();
-		expect(screen.getByTestId("portal-lens-verify-chip").textContent).toBe(
-			"Ready",
-		);
-
-		receipt = { finish_unlocked: true };
-		rerender(tree());
+		renderAudio();
+		expect(screen.getByTestId("portal-lens-verify")).toBeTruthy();
 		expect(screen.queryByTestId("portal-lens-verify-chip")).toBeNull();
 	});
 

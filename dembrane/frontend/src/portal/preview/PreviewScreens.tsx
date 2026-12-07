@@ -27,7 +27,9 @@ import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
 import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
 import { StageTip } from "../components/frame/StageTip";
+import { ParticipantSettingsModal } from "../components/settings/ParticipantSettingsModal";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
+import { useCardGestures } from "../components/verify/useCardGestures";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
 import { scrollParent } from "./PreviewHighlight";
@@ -98,6 +100,7 @@ const PreviewFrame = ({
 	const { project, projectId } = useProject();
 	const { conversationId } = useParams();
 	const navigate = useI18nNavigate();
+	const [settingsOpen, setSettingsOpen] = useState(false);
 	const base = `/${projectId}/conversation/${conversationId}`;
 	const lenses: Lens[] = [
 		{
@@ -107,10 +110,6 @@ const PreviewFrame = ({
 		...(project?.is_verify_enabled
 			? [
 					{
-						chip:
-							lens === "verify"
-								? undefined
-								: t({ id: "participant.lens.ready", message: "Ready" }),
 						id: "verify",
 						label: t({ id: "participant.lens.verify", message: "Verify" }),
 					},
@@ -126,7 +125,7 @@ const PreviewFrame = ({
 					level={previewLevel}
 					tone="healthy"
 					onStop={() => setPaused(true)}
-					onSettings={() => {}}
+					onSettings={() => setSettingsOpen(true)}
 				/>
 			}
 			lensRail={
@@ -158,6 +157,11 @@ const PreviewFrame = ({
 					if (lens !== "verify") navigate(`${base}/verify`);
 				}}
 			/>
+			<ParticipantSettingsModal
+				opened={settingsOpen}
+				onClose={() => setSettingsOpen(false)}
+				onShare={() => setSettingsOpen(false)}
+			/>
 		</PortalFrame>
 	);
 };
@@ -187,12 +191,11 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	];
 	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
+	const [rated, setRated] = useState<Record<number, "good" | "bad">>({});
 	const [paused, setPaused] = useState(false);
 	const cardRef = useRef<HTMLDivElement>(null);
 	// Back sets the last card back down; every other move lifts the next one off the stack.
-	const [enter, setEnter] = useState<"next" | "up">("next");
-	if (!project || !projectId) return null;
-	const explore = searchParams.get("echo") === "1";
+	const [enter, setEnter] = useState<"next" | "left" | "right" | "up">("next");
 	const slots = cards.length + 1;
 	// Card 1 is index 0; the host's cards follow.
 	const current = Math.min(
@@ -200,20 +203,36 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 		slots - 1,
 	);
 	const card = current > 0 ? cards[current - 1] : undefined;
-	const anonymized = project.anonymize_transcripts ?? false;
-	const toNext = (exit: DeckExit = "up") => {
+	const toNext = (exit: DeckExit = "up", rating?: "good" | "bad") => {
+		if (rating) setRated((prev) => ({ ...prev, [current]: rating }));
 		if (current >= slots - 1) return;
 		dealOff(cardRef.current, exit);
 		setEnter("next");
 		setIndex(current + 1);
 	};
+	useCardGestures(cardRef, {
+		card: String(current),
+		enabled: Boolean(project && projectId && current < slots - 1),
+		onLeft: () => toNext("left", card?.question ? "bad" : undefined),
+		onRight: () => toNext("right", card?.question ? "good" : undefined),
+	});
+	if (!project || !projectId) return null;
+	const explore = searchParams.get("echo") === "1";
+	const anonymized = project.anonymize_transcripts ?? false;
 	return (
 		<PreviewFrame lens="talk" paused={paused} setPaused={setPaused}>
 			{slots > 1 && (
 				<DeckRail
 					pips={Array.from({ length: slots }, (_, i) => ({
 						id: String(i),
-						state: i === current ? "current" : "pending",
+						state:
+							i === current
+								? "current"
+								: rated[i] === "good"
+									? "approved"
+									: rated[i] === "bad"
+										? "skipped"
+										: "pending",
 					}))}
 					count={
 						<Trans id="participant.talk.count">
@@ -238,7 +257,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 								<TalkRate
 									name="portal-talk"
 									onRate={(rating) =>
-										toNext(rating === "good" ? "right" : "left")
+										toNext(rating === "good" ? "right" : "left", rating)
 									}
 								/>
 							)
@@ -297,8 +316,11 @@ This transcript will be anonymized and your host will not be able to listen to y
 				onBack={
 					current > 0
 						? () => {
+								const prev = rated[current - 1];
 								dealOff(cardRef.current, "under");
-								setEnter("up");
+								setEnter(
+									prev === "good" ? "right" : prev === "bad" ? "left" : "up",
+								);
 								setIndex(current - 1);
 							}
 						: () => setPaused(true)

@@ -51,20 +51,22 @@ export const LensRail = ({
 						role="tab"
 						aria-selected={selected}
 						onClick={() => onSelect(lens.id)}
-						className="inline-flex flex-none items-center gap-1.5 rounded-full border px-3 py-1 transition-colors"
+						className="inline-flex flex-none items-center gap-1.5 rounded-full border px-3.5 py-1 transition-colors"
 						style={{
 							backgroundColor: selected
-								? "var(--app-action-tint)"
-								: "var(--app-surface)",
+								? "var(--mantine-color-text)"
+								: "transparent",
 							borderColor: selected
-								? "var(--app-action)"
-								: "var(--app-rule-color)",
+								? "var(--mantine-color-text)"
+								: "var(--app-control-rule)",
 						}}
 						{...testId(`portal-lens-${lens.id}`)}
 					>
 						<Text
 							size="sm"
-							style={selected ? { color: "var(--app-action)" } : undefined}
+							style={{
+								color: selected ? "var(--app-surface)" : "var(--app-muted)",
+							}}
 						>
 							{lens.label}
 						</Text>
@@ -74,8 +76,12 @@ export const LensRail = ({
 								size="xs"
 								className="inline-flex items-center rounded-full px-1.5"
 								style={{
-									background: "var(--app-action-tint)",
-									color: "var(--app-action)",
+									background: selected
+										? "var(--app-surface)"
+										: "var(--app-action-tint)",
+									color: selected
+										? "var(--mantine-color-text)"
+										: "var(--app-action)",
 								}}
 								{...testId(`portal-lens-${lens.id}-chip`)}
 							>

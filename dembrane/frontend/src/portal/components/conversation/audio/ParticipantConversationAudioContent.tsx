@@ -61,7 +61,7 @@ export const ParticipantConversationAudioContent = () => {
 	const navigate = useNavigate();
 	const { search } = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const { chunksLanded, isRecording, pause } =
+	const { chunksLanded, flushAudio, isRecording, pause } =
 		useOutletContext<AudioOutletContext>();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 	const conversationQuery = useConversationQuery(projectId, conversationId);
@@ -124,10 +124,27 @@ export const ParticipantConversationAudioContent = () => {
 	});
 
 	const busy = echoStatus === "submitted" || echoStatus === "streaming";
+	const [flushing, setFlushing] = useState(false);
 
 	const ask = () => {
+		if (flushing) return;
 		cooldown.startEchoCooldown();
-		handleSubmit(undefined, { allowEmptySubmit: true });
+		setFlushing(true);
+		const submit = () => {
+			setFlushing(false);
+			handleSubmit(undefined, { allowEmptySubmit: true });
+		};
+		(flushAudio ? flushAudio() : Promise.resolve(null))
+			.then((cut) =>
+				cut
+					? Promise.race([
+							cut.landed.catch(() => {}),
+							new Promise<void>((r) => setTimeout(r, 4000)),
+						])
+					: undefined,
+			)
+			.catch(() => {})
+			.finally(submit);
 	};
 
 	// Old links: `?echo=1` asked for a reply on the recording screen. Talk asks by itself.
@@ -158,6 +175,7 @@ export const ParticipantConversationAudioContent = () => {
 		isRecording &&
 		hasAudio &&
 		!busy &&
+		!flushing &&
 		!cooldown.echo.isActive &&
 		!!repliesQuery.data &&
 		!repliesQuery.isFetching;
@@ -217,8 +235,8 @@ This transcript will be anonymized and your host will not be able to listen to y
 				onClick={onVerify}
 				{...testId("portal-explore-check-receipt-button")}
 			>
-				<Trans id="participant.button.verify_prompt.check_receipt">
-					Check receipt
+				<Trans id="participant.talk.did_we_hear_right">
+					Did we hear you right?
 				</Trans>
 			</Button>
 		</Dock>
@@ -258,7 +276,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 					exploreOn={exploreOn}
 					isRecording={isRecording}
 					messages={echoMessages}
-					status={echoStatus}
+					status={flushing ? "submitted" : echoStatus}
 					error={echoError}
 					waiting={!hasAudio}
 					aiUnavailable={getReplyOn && aiUnavailable}

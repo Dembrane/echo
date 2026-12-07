@@ -630,13 +630,6 @@ export const ParticipantConversationAudio = () => {
 	];
 	if (project?.is_verify_enabled)
 		lenses.push({
-			chip:
-				lens !== "verify" &&
-				hasAudio &&
-				project.is_ai_available !== false &&
-				!finishUnlocked(receiptQuery.data)
-					? t({ id: "participant.lens.ready", message: "Ready" })
-					: undefined,
 			id: "verify",
 			label: t({ id: "participant.lens.verify", message: "Verify" }),
 		});

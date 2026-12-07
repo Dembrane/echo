@@ -238,7 +238,7 @@ it("stays on Card 1 while recording with no host cards and Explore off, with Che
 	expect(screen.queryByTestId("portal-explore-rail")).toBeNull();
 	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
 	const verify = deckButton("check-receipt");
-	expect(verify.textContent).toContain("Check receipt");
+	expect(verify.textContent).toContain("Did we hear you right?");
 	fireEvent.click(verify);
 	expect(screen.getByTestId("where").textContent).toBe(
 		"/p-1/conversation/c-1/verify?tag=a",
@@ -274,20 +274,21 @@ it("shows the follow-up question, rated in words", async () => {
 	expect(deckButton("good").textContent).toBe("Good question");
 });
 
-it("queues the next follow-up behind the last card and starts the 10-second cooldown", async () => {
+it("asks for a new follow-up only after moving past the last generated card and starts the 10-second cooldown", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	await renderTalk();
-	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
-	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
+	// Do not generate prematurely before the participant has answered the current generated card.
+	expect(state.handleSubmit).not.toHaveBeenCalled();
 	fireEvent.click(deckButton("good"));
 	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
 		"Finding the next question...",
 	);
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
+	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
 	expect(screen.getByTestId("portal-explore-cooldown").textContent).toBe(
 		"Next question in 0:10",
 	);
-	expect(state.handleSubmit).toHaveBeenCalledTimes(1);
 });
 
 it("asks for a follow-up only on reaching the last host card", async () => {
@@ -309,11 +310,12 @@ it("does not queue another follow-up while one streams", async () => {
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 
-it("queues the next follow-up once the 10-second cooldown is over", async () => {
+it("queues the next follow-up once the 10-second cooldown is over after advancing past a generated card", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	localStorage.setItem("cooldown_c-1_echo", String(Date.now() - 9_000));
 	await renderTalk();
+	fireEvent.click(deckButton("good"));
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1), {
 		timeout: 3000,
