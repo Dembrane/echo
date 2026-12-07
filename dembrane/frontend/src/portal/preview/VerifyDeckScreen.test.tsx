@@ -23,7 +23,11 @@ import {
 	previewReceipt,
 	seedPreview,
 } from "./fixtures";
-import { VerifyDeckContext, VerifyDeckScreen } from "./PreviewScreens";
+import {
+	RecordingScreen,
+	VerifyDeckContext,
+	VerifyDeckScreen,
+} from "./PreviewScreens";
 
 vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: vi.fn(), success: vi.fn() },
@@ -201,4 +205,93 @@ it("draws the recording screen's frame on the Verify lens", async () => {
 		screen.getByTestId("portal-lens-verify").getAttribute("aria-selected"),
 	).toBe("true");
 	expect(screen.queryByTestId("portal-lens-verify-chip")).toBeNull();
+});
+
+// Talk: Card 1 says how to record, the host's own cards follow; Talk › Verify in the rail.
+const renderTalk = (description: string, verify: boolean) => {
+	const client = new QueryClient({
+		defaultOptions: {
+			queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
+		},
+	});
+	const m = buildPreviewMessage({
+		highlight: null,
+		legal: null,
+		screen: "recording",
+		tags: [],
+		topics: undefined,
+		values: {
+			...portalDefaults({ id: "p1", language: "en" } as Project),
+			default_conversation_description: description,
+			is_verify_enabled: verify,
+		},
+	});
+	seedPreview(client, "p1", m);
+	undo = answerRequests(client, "p1");
+	render(
+		<QueryClientProvider client={client}>
+			<MantineProvider>
+				<I18nProvider i18n={i18n}>
+					<MemoryRouter
+						initialEntries={[
+							`/en-US/p1/conversation/${PREVIEW_CONVERSATION_ID}`,
+						]}
+					>
+						<Routes>
+							<Route
+								path="/:language/:projectId/conversation/:conversationId"
+								element={<RecordingScreen />}
+							/>
+							<Route
+								path="/:language/:projectId/conversation/:conversationId/verify"
+								element={<div data-testid="landed-verify" />}
+							/>
+						</Routes>
+					</MemoryRouter>
+				</I18nProvider>
+			</MantineProvider>
+		</QueryClientProvider>,
+	);
+};
+
+it("shows Talk › Verify, opens on the host's first card, and leads to the receipt", async () => {
+	renderTalk("What works well?\n\n---\n\nThink of a place you like.", true);
+	expect((await screen.findByTestId("portal-talk-question")).textContent).toBe(
+		"What works well?",
+	);
+	const lenses = screen
+		.getByTestId("portal-lens-rail")
+		.querySelectorAll('[role="tab"]');
+	expect([...lenses].map((l) => l.getAttribute("data-testid"))).toEqual([
+		"portal-lens-talk",
+		"portal-lens-verify",
+	]);
+	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
+		"Card 2 of 3",
+	);
+	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe("Question");
+
+	// Rating moves on to the next card; back goes to Card 1, how to record.
+	fireEvent.click(screen.getByTestId("portal-talk-good-button"));
+	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
+		"Think of a place you like.",
+	);
+	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe("Prompt");
+	fireEvent.click(screen.getByTestId("portal-talk-previous-button"));
+	fireEvent.click(screen.getByTestId("portal-talk-previous-button"));
+	expect(screen.getByTestId("portal-talk-instructions").textContent).toContain(
+		"Please record your response",
+	);
+	expect(screen.queryByTestId("portal-talk-good-button")).toBeNull();
+
+	fireEvent.click(screen.getByTestId("portal-talk-check-receipt-button"));
+	expect(await screen.findByTestId("landed-verify")).toBeTruthy();
+});
+
+it("without Verify or host cards: no rail, only Card 1", async () => {
+	renderTalk("", false);
+	expect(await screen.findByTestId("portal-talk-instructions")).toBeTruthy();
+	expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
+	expect(screen.queryByTestId("portal-talk-rail")).toBeNull();
+	expect(screen.queryByTestId("portal-talk-check-receipt-button")).toBeNull();
 });

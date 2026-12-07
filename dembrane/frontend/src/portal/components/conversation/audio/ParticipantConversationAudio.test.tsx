@@ -669,32 +669,23 @@ describe("lens rail", () => {
 	const lensIds = () =>
 		screen.queryAllByRole("tab").map((tab) => tab.getAttribute("data-testid"));
 
-	it("lists the lenses the project has on while recording", async () => {
+	it("shows Talk then Verify while recording when Verify is on", async () => {
 		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
 		renderAudio();
 		await startRecording();
-		expect(lensIds()).toEqual([
-			"portal-lens-listen",
-			"portal-lens-explore",
-			"portal-lens-verify",
-		]);
+		expect(lensIds()).toEqual(["portal-lens-talk", "portal-lens-verify"]);
+		expect(screen.getByTestId("portal-lens-talk").textContent).toBe("Talk");
 	});
 
-	it("leaves out a lens the project has off", async () => {
-		project = { id: "p1", is_verify_enabled: true };
-		renderAudio();
-		await startRecording();
-		expect(lensIds()).toEqual(["portal-lens-listen", "portal-lens-verify"]);
-	});
-
-	it("has no rail with neither Explore nor Verify on", async () => {
+	it("has no rail with Verify off, Explore on or not", async () => {
+		project = { id: "p1", is_get_reply_enabled: true };
 		renderAudio();
 		await startRecording();
 		expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
 	});
 
 	it("is hidden while idle with nothing recorded, and shown once there is audio", () => {
-		project = { id: "p1", is_get_reply_enabled: true };
+		project = { id: "p1", is_verify_enabled: true };
 		const { rerender } = renderAudio();
 		expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
 
@@ -734,8 +725,6 @@ describe("lens rail", () => {
 		await startRecording();
 		act(() => recorder.setRecordingTime(12));
 
-		fireEvent.click(screen.getByTestId("portal-lens-explore"));
-		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/explore");
 		fireEvent.click(screen.getByTestId("portal-lens-verify"));
 		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
 			state: { fresh: true },
@@ -749,78 +738,32 @@ describe("lens rail", () => {
 		).toContain("00:12");
 	});
 
-	it("goes back to Listen from Explore", () => {
-		project = { id: "p1", is_get_reply_enabled: true };
+	it("goes back to Talk from Verify, keeping the query string", () => {
+		project = { id: "p1", is_verify_enabled: true };
 		chunks = [{ id: "chunk1" }];
-		renderAudio("/p1/conversation/c1/explore");
-		fireEvent.click(screen.getByTestId("portal-lens-listen"));
-		expect(navigate).toHaveBeenCalledWith("/p1/conversation/c1");
-	});
-
-	it("keeps the query string on a lens switch", () => {
-		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
-		chunks = [{ id: "chunk1" }];
-		renderAudio("/p1/conversation/c1/explore?skipOnboarding=1");
-		fireEvent.click(screen.getByTestId("portal-lens-listen"));
+		renderAudio("/p1/conversation/c1/verify?skipOnboarding=1");
+		fireEvent.click(screen.getByTestId("portal-lens-talk"));
 		expect(navigate).toHaveBeenLastCalledWith(
 			"/p1/conversation/c1?skipOnboarding=1",
 		);
-		fireEvent.click(screen.getByTestId("portal-lens-verify"));
-		expect(navigate).toHaveBeenLastCalledWith(
-			"/p1/conversation/c1/verify?skipOnboarding=1",
-			{ state: { fresh: true } },
-		);
 	});
 
-	it("puts a compact Record in the Channel on Explore, in place of the Record row", () => {
-		project = { id: "p1", is_get_reply_enabled: true };
+	it("puts a compact Record in the Channel on Verify, in place of the Record row", () => {
+		project = { id: "p1", is_verify_enabled: true };
 		chunks = [{ id: "chunk1" }];
-		renderAudio("/p1/conversation/c1/explore");
+		renderAudio("/p1/conversation/c1/verify");
 		expect(screen.getByTestId("portal-channel-record-button")).toBeTruthy();
 		expect(screen.queryByTestId("portal-audio-record-button")).toBeNull();
 	});
 
-	it("points Listen's Dock at Explore first when Explore and Verify are both on", async () => {
+	it("keeps Record in Talk's Dock while idle and leaves the Dock to the deck while recording", async () => {
 		project = { id: "p1", is_get_reply_enabled: true, is_verify_enabled: true };
-		renderAudio("/p1/conversation/c1?skipOnboarding=1");
-		await startRecording();
-		const next = screen.getByTestId("portal-listen-next-lens-button");
-		expect(next.textContent).toContain("Explore");
-		expect(next.textContent).not.toContain("Check receipt");
-		fireEvent.click(next);
-		expect(navigate).toHaveBeenLastCalledWith(
-			"/p1/conversation/c1/explore?skipOnboarding=1",
-		);
-		expect(recorder.stopped).not.toHaveBeenCalled();
-	});
-
-	it("points Listen's Dock at Verify while recording when only Verify is on, and keeps Record while idle", async () => {
-		project = { id: "p1", is_verify_enabled: true };
 		renderAudio();
 		expect(screen.getByTestId("portal-audio-record-button")).toBeTruthy();
-		expect(screen.queryByTestId("portal-listen-next-lens-button")).toBeNull();
+		expect(screen.queryByTestId("portal-channel-record-button")).toBeNull();
 
 		await startRecording();
-		const next = screen.getByTestId("portal-listen-next-lens-button");
-		expect(next.textContent).toContain("Check receipt");
-		fireEvent.click(next);
-		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/verify", {
-			state: { fresh: true },
-		});
-		expect(recorder.stopped).not.toHaveBeenCalled();
-	});
-
-	it("points Listen's Dock at Explore when only Explore is on, and at nothing without AI", async () => {
-		project = { id: "p1", is_get_reply_enabled: true };
-		const { unmount } = renderAudio();
-		await startRecording();
-		fireEvent.click(screen.getByTestId("portal-listen-next-lens-button"));
-		expect(navigate).toHaveBeenLastCalledWith("/p1/conversation/c1/explore");
-		unmount();
-
-		project = { id: "p1", is_ai_available: false, is_verify_enabled: true };
-		renderAudio();
-		await startRecording();
+		expect(screen.queryByTestId("portal-audio-record-button")).toBeNull();
 		expect(screen.queryByTestId("portal-listen-next-lens-button")).toBeNull();
 	});
 });

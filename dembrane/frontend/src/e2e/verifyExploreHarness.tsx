@@ -18,6 +18,7 @@ import {
 	type WorkspaceContextValue,
 } from "@/hooks/useWorkspace";
 import { DEFAULT_RECEIPT_TEMPLATE } from "@/lib/receiptTemplate";
+import { serializeTalkCards } from "@/lib/talkCards";
 import { StopRecordingConfirmationModal } from "@/portal/components/conversation/audio/StopRecordingConfirmationModal";
 import { ReceiptDeck } from "@/portal/components/verify/ReceiptDeck";
 import {
@@ -32,12 +33,13 @@ import {
 } from "@/portal/preview/PreviewScreens";
 import { cssVariablesResolver, theme } from "@/theme";
 
-// The participant's recording frame, Verify deck and finish reminder, and the portal
-// editor's Verify and Explore sections (ECHO-1052), outside the app shell, for screenshots.
-// ?view= picks the state (frame, deck, reminder, editor), ?modes= the project's Explore and
-// Verify switches for the frame (both, verify, explore, none), ?card=popcorn opens the deck
-// on a popcorn instead of the summary, and ?lang= the language; the data is seeded here,
-// the spec answers anything else.
+// The participant's recording frame (Talk › Verify), Verify deck and finish reminder, and
+// the portal editor's Verify and Explore sections (ECHO-1052), outside the app shell, for
+// screenshots and for clicking through with HMR. ?view= picks the state (frame, deck,
+// reminder, editor), ?section= the editor's page (verify, explore), ?modes=
+// the project's Explore and Verify switches for the frame (both, verify, explore, none),
+// ?card=popcorn opens the deck on a popcorn instead of the summary, and ?lang= the
+// language; the data is seeded here, the spec answers anything else.
 const params = new URLSearchParams(window.location.search);
 const view = params.get("view") ?? "frame";
 const modes = params.get("modes") ?? "both";
@@ -138,7 +140,20 @@ const context: WorkspaceContextValue = {
 const editorProject = {
 	default_conversation_ask_for_participant_email: false,
 	default_conversation_ask_for_participant_name: true,
-	default_conversation_description: "",
+	// The host's own Talk cards, after Card 1 (how to record).
+	default_conversation_description: serializeTalkCards(
+		nl
+			? [
+					"Wat gaat er goed in Lindenwijk?",
+					"Wat zou je morgen veranderen aan het Kastanjeplein?",
+					"Denk aan een plek in de wijk waar je graag komt.",
+				]
+			: [
+					"What works well in Lindenwijk today?",
+					"What would you change on Kastanjeplein tomorrow?",
+					"Think of a place in the neighbourhood you like to go to.",
+				],
+	),
 	default_conversation_finish_text: "",
 	default_conversation_title: "",
 	default_conversation_transcript_prompt: "Lindenwijk, Kastanjeplein",
@@ -227,7 +242,8 @@ const Deck = () => (
 );
 
 const element = (() => {
-	if (view === "frame") return <RecordingScreen />;
+	// The deck's Talk lens leads back to the recording frame.
+	if (view === "frame" || view === "deck") return <RecordingScreen />;
 	if (view === "reminder") return <Reminder />;
 	return <Editor />;
 })();
@@ -236,7 +252,7 @@ const router = createMemoryRouter(
 	[
 		{
 			element:
-				view === "frame" ? (
+				view === "frame" || view === "deck" ? (
 					element
 				) : (
 					<main

@@ -1,8 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// ECHO-1052: the portal's recording frame, Verify deck and finish reminder at phone width,
-// and the portal editor's Verify and Explore sections at desktop width, in English and
-// Dutch. E2E_SHOTS=<dir> also saves screenshots.
+// ECHO-1052: the portal's recording frame (Talk › Verify), Verify deck and finish reminder
+// at phone width, and the portal editor's Verify and Explore sections at desktop width, in English and Dutch. E2E_SHOTS=<dir> also saves screenshots.
 const shots = process.env.E2E_SHOTS;
 
 async function answerApi(page: Page) {
@@ -38,12 +37,11 @@ for (const lang of ["en-US", "nl-NL"]) {
 				});
 		};
 
-		// The Lens rail holds Listen, then Explore and Verify as the project has them on;
-		// with neither on there is no rail.
+		// The Lens rail holds Talk › Verify; without Verify there is one lens, so no rail.
 		for (const [modes, lenses] of [
-			["both", ["listen", "explore", "verify"]],
-			["verify", ["listen", "verify"]],
-			["explore", ["listen", "explore"]],
+			["both", ["talk", "verify"]],
+			["verify", ["talk", "verify"]],
+			["explore", []],
 			["none", []],
 		] as const) {
 			await open(page, `frame&modes=${modes}`, lang);
@@ -56,6 +54,34 @@ for (const lang of ["en-US", "nl-NL"]) {
 			await shot(`frame-${modes}`);
 			expect(await noSideScroll(page)).toBe(true);
 		}
+
+		// Talk: the deck opens on the host's first card; rating moves on, back reaches
+		// Card 1 (how to record), and Check receipt opens the Verify deck.
+		await open(page, "frame&modes=both", lang);
+		const question = page.getByTestId("portal-talk-question");
+		await expect(question).toHaveText(
+			nl
+				? "Wat gaat er goed in Lindenwijk?"
+				: "What works well in Lindenwijk today?",
+		);
+		await page.getByTestId("portal-talk-good-button").click();
+		await expect(question).toHaveText(
+			nl
+				? "Wat zou je morgen veranderen aan het Kastanjeplein?"
+				: "What would you change on Kastanjeplein tomorrow?",
+		);
+		await page.getByTestId("portal-talk-previous-button").click();
+		await page.getByTestId("portal-talk-previous-button").click();
+		await expect(page.getByTestId("portal-talk-instructions")).toBeVisible();
+		await shot("talk-card-1");
+		await page.getByTestId("portal-talk-check-receipt-button").click();
+		await expect(page.getByTestId("portal-lens-verify")).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
+		await expect(page.getByTestId("portal-receipt-card-title")).toBeVisible();
+		await page.getByTestId("portal-lens-talk").click();
+		await expect(page.getByTestId("portal-talk-question")).toBeVisible();
 
 		// Verify: the deck in the frame, one card at a time, opened on the summary.
 		await open(page, "deck", lang);

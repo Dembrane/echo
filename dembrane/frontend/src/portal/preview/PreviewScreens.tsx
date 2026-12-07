@@ -1,4 +1,13 @@
 import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import { ActionIcon, Box, Button, Stack, Text, Title } from "@mantine/core";
+import {
+	ArrowLeftIcon,
+	ArrowRightIcon,
+	ChatCircleTextIcon,
+	ThumbsDownIcon,
+	ThumbsUpIcon,
+} from "@phosphor-icons/react";
 import {
 	createContext,
 	type ReactNode,
@@ -6,20 +15,26 @@ import {
 	useEffect,
 	useMemo,
 	useRef,
+	useState,
 } from "react";
 import { Outlet, useParams, useSearchParams } from "react-router";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
+import { parseTalkCards } from "@/lib/talkCards";
+import { testId } from "@/lib/testUtils";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
-import { ConversationMessages } from "../components/conversation/ConversationMessages";
+import SystemMessage from "../components/conversation/SystemMessage";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
-import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
+import {
+	Dock,
+	PortalFrame,
+	StageScroll,
+} from "../components/frame/PortalFrame";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
-import { PREVIEW_CONVERSATION_ID } from "./fixtures";
 import { scrollParent } from "./PreviewHighlight";
 
 /** The Explore reply the recording screen shows: the dashboard's example or a tried result. */
@@ -67,32 +82,26 @@ const previewLevel = () => {
 
 /**
  * The recording screen's frame as it stands while recording: the Channel with its time,
- * live line and Stop, and the Lens rail on the lens shown. Nothing records: the lenses do
- * nothing, and Stop goes to the thank-you page, as finishing does.
+ * live line and Stop, and the Lens rail (Talk › Verify) on the lens shown. Nothing records:
+ * the lenses switch between Talk and Verify, and Stop goes to the thank-you page, as
+ * finishing does. Without Verify there is one lens, so no rail.
  */
 const PreviewFrame = ({
 	lens,
 	children,
 }: {
-	lens: "listen" | "explore" | "verify";
+	lens: "talk" | "verify";
 	children: ReactNode;
 }) => {
 	const { project, projectId } = useProject();
 	const { conversationId } = useParams();
 	const navigate = useI18nNavigate();
+	const base = `/${projectId}/conversation/${conversationId}`;
 	const lenses: Lens[] = [
 		{
-			id: "listen",
-			label: t({ id: "participant.lens.listen", message: "Listen" }),
+			id: "talk",
+			label: t({ id: "participant.lens.talk", message: "Talk" }),
 		},
-		...(project?.is_get_reply_enabled
-			? [
-					{
-						id: "explore",
-						label: t({ id: "participant.lens.explore", message: "Explore" }),
-					},
-				]
-			: []),
 		...(project?.is_verify_enabled
 			? [
 					{
@@ -114,15 +123,20 @@ const PreviewFrame = ({
 					seconds={PREVIEW_SECONDS}
 					level={previewLevel}
 					tone="healthy"
-					onStop={() =>
-						navigate(`/${projectId}/conversation/${conversationId}/finish`)
-					}
+					onStop={() => navigate(`${base}/finish`)}
 					onSettings={() => {}}
 				/>
 			}
 			lensRail={
 				lenses.length > 1 ? (
-					<LensRail items={lenses} active={lens} onSelect={() => {}} />
+					<LensRail
+						items={lenses}
+						active={lens}
+						onSelect={(id) => {
+							if (id !== lens)
+								navigate(id === "verify" ? `${base}/verify` : base);
+						}}
+					/>
 				) : undefined
 			}
 		>
@@ -132,27 +146,187 @@ const PreviewFrame = ({
 };
 
 /**
- * The recording screen while recording: its real conversation column in the frame, on the
- * Listen lens. With ?echo=1 it is on the Explore lens and shows an Explore reply, as the
- * live one does. The frame is drawn here, not by the recorder, which would ask for the
- * microphone and start its liveness ping.
+ * The recording screen while recording: the Talk lens, a deck of cards. Card 1 says how to
+ * record; the host's own cards follow it (`default_conversation_description`, split on
+ * `---`). While recording the deck opens on the host's first card, so an edit to the cards
+ * shows at once. With ?echo=1 an Explore reply follows the card. The frame is drawn here,
+ * not by the recorder, which would ask for the microphone and start its liveness ping.
  */
 export const RecordingScreen = () => {
 	const { project, projectId } = useProject();
+	const { conversationId } = useParams();
 	const [searchParams] = useSearchParams();
+	const navigate = useI18nNavigate();
+	const cards = parseTalkCards(project?.default_conversation_description);
+	const [index, setIndex] = useState<number | null>(null);
 	if (!project || !projectId) return null;
 	const explore = searchParams.get("echo") === "1";
+	const slots = cards.length + 1;
+	// Card 1 is index 0; the host's cards follow.
+	const current = Math.min(index ?? (cards.length > 0 ? 1 : 0), slots - 1);
+	const card = current > 0 ? cards[current - 1] : undefined;
+	const anonymized = project.anonymize_transcripts ?? false;
 	return (
-		<PreviewFrame lens={explore ? "explore" : "listen"}>
+		<PreviewFrame lens="talk">
+			{slots > 1 && (
+				<Box
+					px="md"
+					py="xs"
+					className="grid flex-none grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b"
+					style={{ borderColor: "var(--app-rule-color)" }}
+					{...testId("portal-talk-rail")}
+				>
+					<ActionIcon
+						variant="default"
+						aria-label={t({
+							id: "participant.talk.previous",
+							message: "Previous card",
+						})}
+						disabled={current === 0}
+						onClick={() => setIndex(current - 1)}
+						{...testId("portal-talk-previous-button")}
+					>
+						<ArrowLeftIcon size={20} weight="light" />
+					</ActionIcon>
+					<Text
+						size="sm"
+						c="dimmed"
+						className="whitespace-nowrap"
+						{...testId("portal-talk-count")}
+					>
+						<Trans id="participant.talk.count">
+							Card {current + 1} of {slots}
+						</Trans>
+					</Text>
+					<ActionIcon
+						variant="default"
+						aria-label={t({
+							id: "participant.talk.next",
+							message: "Next card",
+						})}
+						disabled={current === slots - 1}
+						onClick={() => setIndex(current + 1)}
+						{...testId("portal-talk-next-button")}
+					>
+						<ArrowRightIcon size={20} weight="light" />
+					</ActionIcon>
+				</Box>
+			)}
 			<StageScroll>
-				<ConversationMessages
-					interleaveMessages={false}
-					projectId={projectId}
-					conversationId={PREVIEW_CONVERSATION_ID}
-					isAnonymized={project.anonymize_transcripts ?? false}
-				/>
-				{explore && <ExploreReply />}
+				<Stack gap="md">
+					<Title order={2} mt="sm" {...testId("portal-conversation-title")}>
+						{project.default_conversation_title?.trim() || (
+							<Trans>Welcome</Trans>
+						)}
+					</Title>
+					<div {...testId("portal-conversation-description")}>
+						{card ? (
+							<Stack gap="md" {...testId("portal-talk-card")}>
+								<Text
+									size="md"
+									c="dimmed"
+									className="inline-flex items-center gap-2"
+									{...testId("portal-talk-kicker")}
+								>
+									<ChatCircleTextIcon
+										size={20}
+										weight="light"
+										aria-hidden
+										className="flex-none"
+									/>
+									{card.isQuestion ? (
+										<Trans id="participant.talk.kicker.question">
+											Question
+										</Trans>
+									) : (
+										<Trans id="participant.talk.kicker.prompt">Prompt</Trans>
+									)}
+								</Text>
+								<Box
+									fz="lg"
+									lh={1.3}
+									className="whitespace-pre-line"
+									{...testId("portal-talk-question")}
+								>
+									{card.body}
+								</Box>
+								<Text size="md" c="dimmed">
+									<Trans id="participant.explore.prompt">
+										Talk through your answer out loud while recording.
+									</Trans>
+								</Text>
+							</Stack>
+						) : (
+							<div {...testId("portal-talk-instructions")}>
+								<SystemMessage
+									className="px-0"
+									markdown={
+										anonymized
+											? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+**Please keep this screen lit up**
+(locked screen = not recording).
+This transcript will be anonymized and your host will not be able to listen to your recording.`
+											: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
+**Please keep this screen lit up**
+(locked screen = not recording)`
+									}
+								/>
+							</div>
+						)}
+					</div>
+					{explore && <ExploreReply />}
+				</Stack>
 			</StageScroll>
+			<Dock>
+				<Stack gap="xs">
+					{card && (
+						<div className="grid grid-cols-2 gap-2">
+							<Button
+								variant="default"
+								size="md"
+								leftSection={
+									<ThumbsDownIcon size={16} weight="light" aria-hidden />
+								}
+								onClick={() => setIndex(Math.min(current + 1, slots - 1))}
+								{...testId("portal-talk-bad-button")}
+							>
+								<Trans id="participant.explore.not_helpful">Not helpful</Trans>
+							</Button>
+							<Button
+								variant="default"
+								size="md"
+								leftSection={
+									<ThumbsUpIcon size={16} weight="light" aria-hidden />
+								}
+								onClick={() => setIndex(Math.min(current + 1, slots - 1))}
+								{...testId("portal-talk-good-button")}
+							>
+								<Trans id="participant.explore.good_question">
+									Good question
+								</Trans>
+							</Button>
+						</div>
+					)}
+					{project.is_verify_enabled && (
+						<Button
+							variant="filled"
+							size="md"
+							fullWidth
+							rightSection={
+								<ArrowRightIcon size={16} weight="light" aria-hidden />
+							}
+							onClick={() =>
+								navigate(`/${projectId}/conversation/${conversationId}/verify`)
+							}
+							{...testId("portal-talk-check-receipt-button")}
+						>
+							<Trans id="participant.button.verify_prompt.check_receipt">
+								Check receipt
+							</Trans>
+						</Button>
+					)}
+				</Stack>
+			</Dock>
 		</PreviewFrame>
 	);
 };

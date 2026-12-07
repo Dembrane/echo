@@ -11,12 +11,12 @@ import {
 	screen,
 } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import { parseTalkCards } from "@/lib/talkCards";
 import { PortalFrame } from "../../frame/PortalFrame";
 import {
 	type ExploreDeckPosition,
 	ExploreQuestionDeck,
-	extractStarterQuestions,
 } from "./ExploreQuestionDeck";
 
 const capture = vi.hoisted(() => vi.fn());
@@ -44,49 +44,32 @@ afterEach(() => {
 	capture.mockReset();
 });
 
-describe("extractStarterQuestions", () => {
-	it("takes each open question once, without list markers or the lead-in", () => {
-		expect(
-			extractStarterQuestions(
-				"Welcome to the session.\n1. What brought you here?\n- How do you feel?\n* what brought you here?\nThanks. What would you change? Tell us more.",
-			),
-		).toEqual([
-			"What brought you here?",
-			"How do you feel?",
-			"What would you change?",
-		]);
-	});
-
-	it("has none for an empty or question-free description", () => {
-		expect(extractStarterQuestions(null)).toEqual([]);
-		expect(extractStarterQuestions("Just talk freely.")).toEqual([]);
-	});
-
-	it("stops at six", () => {
-		const many = Array.from({ length: 9 }, (_, i) => `Question ${i}?`).join(
-			"\n",
-		);
-		expect(extractStarterQuestions(many)).toHaveLength(6);
-	});
-});
-
-const STARTERS = "What brought you here?\nWhat would you change?";
+const STARTERS = parseTalkCards(
+	"What brought you here?\nWhat would you change?",
+);
+const PROMPT = parseTalkCards("Tell us about your street.");
 const ai = (id: string, content: string): Message => ({
 	content,
 	id,
 	role: "assistant",
 });
 
-type Props = Partial<ComponentProps<typeof ExploreQuestionDeck>>;
+type Props = Partial<ComponentProps<typeof ExploreQuestionDeck>> & {
+	/** Where the deck opens; 1 is Card 2, where recording moves it. */
+	start?: number;
+};
 
-const Deck = (props: Props) => {
+const Deck = ({ start = 1, ...props }: Props) => {
 	const [position, setPosition] = useState<ExploreDeckPosition>({
-		index: 0,
+		index: start,
 		rated: [],
 	});
 	return (
 		<ExploreQuestionDeck
-			description={STARTERS}
+			welcome={<div data-testid="welcome">Welcome</div>}
+			hostCards={STARTERS}
+			exploreOn
+			isRecording
 			messages={[]}
 			status="ready"
 			error={undefined}
@@ -132,24 +115,76 @@ const swipe = (dx: number) => {
 	pointer("pointerup", 200 + dx);
 };
 
-it("opens on the first starter question with no wait", () => {
-	const onAsk = vi.fn();
-	render(page({ canAsk: true, onAsk }));
+it("opens on Card 1 with the welcome and a Next card that leads to the host's first question", () => {
+	render(page({ start: 0 }));
+	expect(screen.getByTestId("welcome")).toBeTruthy();
+	expect(count()).toBe("Card 1 of 3");
+	expect(button("previous").disabled).toBe(true);
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	fireEvent.click(button("next"));
 	expect(question()).toBe("What brought you here?");
 	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
 		"Starter question",
 	);
-	expect(count()).toBe("Question 1 of 2");
+	expect(count()).toBe("Card 2 of 3");
+	expect(capture).not.toHaveBeenCalled();
+});
+
+it("moves on from Card 1 with a swipe either way, without rating it", () => {
+	render(page({ start: 0 }));
+	swipe(-120);
+	expect(question()).toBe("What brought you here?");
+	expect(capture).not.toHaveBeenCalled();
+});
+
+it("leaves the Dock to Record while idle", () => {
+	render(page({ isRecording: false, onVerify: () => {} }));
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	expect(
+		screen.queryByTestId("portal-explore-check-receipt-button"),
+	).toBeNull();
+});
+
+it("moves a host prompt on with Next card or a swipe, never rating it", () => {
+	render(
+		page({
+			hostCards: [...PROMPT, ...parseTalkCards("And then?\n---\nAnd after?")],
+		}),
+	);
+	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
+		"From your host",
+	);
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	fireEvent.click(button("next"));
+	expect(question()).toBe("And then?");
+	fireEvent.click(button("previous"));
+	swipe(120);
+	expect(question()).toBe("And then?");
+	expect(capture).not.toHaveBeenCalled();
+});
+
+it("asks by itself on Card 2 when the host wrote no cards", () => {
+	const onAsk = vi.fn();
+	render(page({ canAsk: true, hostCards: [], onAsk }));
+	expect(onAsk).toHaveBeenCalledTimes(1);
+	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
+		"Finding the next question...",
+	);
+});
+
+it("does not ask on Card 1 while host cards follow it", () => {
+	const onAsk = vi.fn();
+	render(page({ canAsk: true, onAsk, start: 0 }));
 	expect(onAsk).not.toHaveBeenCalled();
 });
 
-it("asks by itself when the host wrote no starter questions", () => {
-	const onAsk = vi.fn();
-	render(page({ canAsk: true, description: "", onAsk }));
-	expect(onAsk).toHaveBeenCalledTimes(1);
-	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
-		"Listening for your first question...",
-	);
+it("has no follow-up slot with Explore off: the last host card is the end", () => {
+	render(page({ exploreOn: false, start: 2 }));
+	expect(question()).toBe("What would you change?");
+	expect(count()).toBe("Card 3 of 3");
+	fireEvent.click(button("good"));
+	expect(question()).toBe("What would you change?");
+	expect(count()).toBe("Card 3 of 3");
 });
 
 it("rates with the buttons, reports only the source and rating, and moves on", () => {
@@ -206,7 +241,7 @@ it("asks for the next follow-up on the last card, once, and lands on it as it ar
 
 	rerender(page({ onAsk, status: "submitted" }));
 	fireEvent.click(button("good"));
-	expect(count()).toBe("Question 3 of 3");
+	expect(count()).toBe("Card 4 of 4");
 	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
 		"Finding the next question...",
 	);
@@ -219,12 +254,12 @@ it("asks for the next follow-up on the last card, once, and lands on it as it ar
 		}),
 	);
 	expect(question()).toBe("What did that cost you?");
-	expect(count()).toBe("Question 3 of 3");
+	expect(count()).toBe("Card 4 of 4");
 });
 
 it("asks again after a failed request, up to three times, without a pulsing wait beside the error", () => {
 	const onAsk = vi.fn();
-	const props = { description: "One question?", onAsk };
+	const props = { hostCards: parseTalkCards("One question?"), onAsk };
 	const { rerender } = render(page({ ...props, canAsk: true }));
 	expect(onAsk).toHaveBeenCalledTimes(1);
 	fireEvent.click(button("good"));
@@ -237,7 +272,9 @@ it("asks again after a failed request, up to three times, without a pulsing wait
 });
 
 it("shows the cooldown while the next question waits for it", () => {
-	render(page({ cooldownTime: "0:08", description: "One question?" }));
+	render(
+		page({ cooldownTime: "0:08", hostCards: parseTalkCards("One question?") }),
+	);
 	fireEvent.click(button("bad"));
 	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
 		"Finding the next question...",
@@ -254,7 +291,15 @@ it("labels both ratings in words and keeps Check receipt one tap away", () => {
 	expect(button("good").textContent).toBe("Good question");
 	fireEvent.click(button("check-receipt"));
 	expect(onVerify).toHaveBeenCalledTimes(1);
-	expect(document.body.textContent).not.toContain("Go deeper");
+});
+
+it("keeps Check receipt on Card 1 when it is the only card", () => {
+	render(
+		page({ exploreOn: false, hostCards: [], onVerify: () => {}, start: 0 }),
+	);
+	expect(screen.getByTestId("welcome")).toBeTruthy();
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	expect(button("check-receipt")).toBeTruthy();
 });
 
 it("has no Check receipt when Verify is off", () => {

@@ -18,13 +18,10 @@ export const deriveParticipantState = (screen: {
 	isPaused: boolean;
 	documentHidden: boolean;
 	isOnVerifyRoute: boolean;
-	/** The Explore lens. Reported to the host monitor as "refining". */
-	isOnExploreRoute: boolean;
 }): ParticipantState => {
 	if (screen.isStopping) return "finishing";
 	if (screen.documentHidden && screen.isRecording) return "backgrounded";
 	if (screen.isOnVerifyRoute) return "verifying";
-	if (screen.isOnExploreRoute) return "refining";
 	if (screen.isRecording) return "recording";
 	if (screen.isPaused) return "paused";
 	return "waiting";

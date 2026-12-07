@@ -3,7 +3,6 @@ import { Trans } from "@lingui/react/macro";
 import { Button, Group } from "@mantine/core";
 import { useDisclosure, useWindowEvent } from "@mantine/hooks";
 import {
-	ArrowRightIcon,
 	ArticleNyTimesIcon,
 	CheckIcon,
 	MicrophoneIcon,
@@ -70,13 +69,9 @@ const CONVERSATION_DELETION_STATUS_CODES = [404, 403, 410];
 const wrapUpReasonOf = (r: RecordingRefusal): WrapUpReason =>
 	r === "audio_conversation" ? "conversation" : "account";
 
-type LensId = "listen" | "explore" | "verify";
+type LensId = "talk" | "verify";
 const lensOf = (pathname: string): LensId =>
-	/\/verify(\/|$)/.test(pathname)
-		? "verify"
-		: /\/explore\/?$/.test(pathname)
-			? "explore"
-			: "listen";
+	/\/verify(\/|$)/.test(pathname) ? "verify" : "talk";
 
 /** What the strip under the Channel reports, first match wins. */
 type AlertKind = "mic" | "offline" | "unstable";
@@ -319,7 +314,6 @@ export const ParticipantConversationAudio = () => {
 
 	const participantState = deriveParticipantState({
 		documentHidden,
-		isOnExploreRoute: lens === "explore",
 		isOnVerifyRoute,
 		isPaused: stoppedRecordingTime !== null,
 		isRecording,
@@ -540,11 +534,11 @@ export const ParticipantConversationAudio = () => {
 	const hasAudio = (chunks.data?.length ?? 0) > 0 || chunksLanded > 0;
 
 	// Nothing here touches the recorder: it lives on this screen, which stays
-	// mounted across all three lenses.
+	// mounted across both lenses.
 	const selectLens = (id: string) => {
 		if (id === lens) return;
 		// The query string carries the session's own parameters; keep it on every lens.
-		const path = id === "listen" ? conversationUrl : `${conversationUrl}/${id}`;
+		const path = id === "talk" ? conversationUrl : `${conversationUrl}/${id}`;
 		if (id === "verify")
 			navigate(`${path}${location.search}`, { state: { fresh: true } });
 		else navigate(`${path}${location.search}`);
@@ -627,17 +621,13 @@ export const ParticipantConversationAudio = () => {
 	const recordLoading =
 		isStarting || s3Status === "checking" || s3Status === "pending";
 
+	// Talk, then Verify when it is on. Talk alone has no rail.
 	const lenses: Lens[] = [
 		{
-			id: "listen",
-			label: t({ id: "participant.lens.listen", message: "Listen" }),
+			id: "talk",
+			label: t({ id: "participant.lens.talk", message: "Talk" }),
 		},
 	];
-	if (project?.is_get_reply_enabled)
-		lenses.push({
-			id: "explore",
-			label: t({ id: "participant.lens.explore", message: "Explore" }),
-		});
 	if (project?.is_verify_enabled)
 		lenses.push({
 			chip:
@@ -650,17 +640,6 @@ export const ParticipantConversationAudio = () => {
 			id: "verify",
 			label: t({ id: "participant.lens.verify", message: "Verify" }),
 		});
-
-	// While recording, Listen's Dock points at the next lens in order: Explore, else
-	// Verify. Both need AI, so neither is offered when it is down.
-	const nextLens: LensId | null =
-		project?.is_ai_available === false
-			? null
-			: project?.is_get_reply_enabled
-				? "explore"
-				: project?.is_verify_enabled
-					? "verify"
-					: null;
 
 	const alert =
 		alertKind === "mic" ? (
@@ -745,9 +724,9 @@ export const ParticipantConversationAudio = () => {
 						onStop={handleStopRecording}
 						stopDisabled={!isRecording}
 						stopLoading={isStopping}
-						// Explore and Verify have no Record row of their own.
+						// Verify has no Record row of its own.
 						onRecord={
-							lens !== "listen" && !errored ? handleStartRecording : undefined
+							lens !== "talk" && !errored ? handleStartRecording : undefined
 						}
 						recordLoading={recordLoading}
 						onSettings={openSettings}
@@ -775,7 +754,8 @@ export const ParticipantConversationAudio = () => {
 					}
 				/>
 
-				{lens === "listen" && !inRecording && !errored && (
+				{/* While recording, the Talk deck draws the Dock. */}
+				{lens === "talk" && !inRecording && !errored && (
 					<Dock>
 						<Group className="w-full" wrap="nowrap">
 							<Button
@@ -816,28 +796,6 @@ export const ParticipantConversationAudio = () => {
 								</Button>
 							)}
 						</Group>
-					</Dock>
-				)}
-
-				{lens === "listen" && inRecording && !errored && nextLens && (
-					<Dock>
-						<Button
-							size="lg"
-							variant="filled"
-							radius="xl"
-							rightSection={<ArrowRightIcon size={20} />}
-							onClick={() => selectLens(nextLens)}
-							className="w-full"
-							{...testId("portal-listen-next-lens-button")}
-						>
-							{nextLens === "verify" ? (
-								<Trans id="participant.button.verify_prompt.check_receipt">
-									Check receipt
-								</Trans>
-							) : (
-								<Trans id="participant.lens.explore">Explore</Trans>
-							)}
-						</Button>
 					</Dock>
 				)}
 			</PortalFrame>

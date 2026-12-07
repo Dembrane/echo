@@ -18,9 +18,13 @@ import {
 	setParticipantToken,
 } from "@/lib/participantToken";
 import { PortalFrame } from "../../frame/PortalFrame";
-import { ParticipantConversationAudioContent } from "./ParticipantConversationAudioContent";
+import {
+	ExploreToTalk,
+	ParticipantConversationAudioContent,
+} from "./ParticipantConversationAudioContent";
 
 const state = vi.hoisted(() => ({
+	anonymized: false,
 	chatOptions: undefined as
 		| {
 				headers?: Record<string, string>;
@@ -55,7 +59,9 @@ vi.mock("@ai-sdk/react", () => ({
 }));
 vi.mock("@/portal/components/conversation/queries", () => ({
 	useConversationChunksQuery: () => ({ data: state.chunks }),
-	useConversationQuery: () => ({ data: undefined }),
+	useConversationQuery: () => ({
+		data: { is_anonymized: state.anonymized },
+	}),
 	useConversationRepliesQuery: () => state.replies,
 }));
 vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
@@ -67,9 +73,6 @@ vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 }));
 vi.mock("../../verify/VerifiedArtefactsList", () => ({
 	VerifiedArtefactsList: () => <div data-testid="verified-list" />,
-}));
-vi.mock("@/hooks/useElementOnScreen", () => ({
-	useElementOnScreen: () => [{ current: null }, true],
 }));
 vi.mock("@/hooks/useLoadNotification", () => ({
 	useLoadNotification: vi.fn(),
@@ -100,6 +103,7 @@ afterEach(() => {
 	sessionStorage.clear();
 	localStorage.clear();
 	clearAllParticipantTokens();
+	state.anonymized = false;
 	state.chatOptions = undefined;
 	state.chunks = [];
 	state.echoError = undefined;
@@ -116,9 +120,9 @@ const Where = () => {
 	return <div data-testid="where">{pathname + search}</div>;
 };
 
-// As the routes have it: a pathless parent over the Listen and Explore children, inside
-// the recording screen's frame.
-const page = (path: string, chunksLanded = 0) => (
+// As the routes have it: Talk on the index, the old Explore address sent there, inside the
+// recording screen's frame.
+const page = (path: string, chunksLanded = 0, isRecording = true) => (
 	<I18nProvider i18n={i18n}>
 		<MantineProvider>
 			<MemoryRouter initialEntries={[path]}>
@@ -127,15 +131,13 @@ const page = (path: string, chunksLanded = 0) => (
 						path="/:projectId/conversation/:conversationId"
 						element={
 							<PortalFrame channel={null}>
-								<Outlet context={{ chunksLanded, isRecording: true }} />
+								<Outlet context={{ chunksLanded, isRecording }} />
 								<Where />
 							</PortalFrame>
 						}
 					>
-						<Route element={<ParticipantConversationAudioContent />}>
-							<Route index element={null} />
-							<Route path="explore" element={null} />
-						</Route>
+						<Route index element={<ParticipantConversationAudioContent />} />
+						<Route path="explore" element={<ExploreToTalk />} />
 						<Route path="verify" element={null} />
 					</Route>
 				</Routes>
@@ -144,46 +146,138 @@ const page = (path: string, chunksLanded = 0) => (
 	</I18nProvider>
 );
 
-const renderPage = (path = "/p-1/conversation/c-1", chunksLanded = 0) =>
-	render(page(path, chunksLanded));
-// The deck loads lazily, so each Explore test waits for it.
-const renderExplore = async (
+const TALK = "/p-1/conversation/c-1";
+// The deck loads lazily, so each test waits for it.
+const renderTalk = async (
 	chunksLanded = 0,
-	path = "/p-1/conversation/c-1/explore",
+	path = TALK,
+	isRecording = true,
 ) => {
-	const view = renderPage(path, chunksLanded);
+	const view = render(page(path, chunksLanded, isRecording));
 	await screen.findByTestId("portal-explore-messages-container");
 	return view;
 };
 const deckButton = (id: string) =>
 	screen.getByTestId(`portal-explore-${id}-button`) as HTMLButtonElement;
+const question = () =>
+	screen.getByTestId("portal-explore-question").textContent;
+const count = () => screen.getByTestId("portal-explore-count").textContent;
 const aReply = { content: "A question", id: "1", role: "assistant" };
+const HOST_CARDS = "What brought you here?\n---\nTell us about your street.";
 
-it("shows what was said on Listen, with no Explore button", () => {
-	renderPage();
+it("opens idle on Card 1, the welcome and how to record, with the host's cards waiting", async () => {
+	state.project = {
+		default_conversation_description: HOST_CARDS,
+		default_conversation_title: "Our street",
+	};
+	await renderTalk(0, TALK, false);
+	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
+	expect(screen.getByTestId("portal-conversation-title").textContent).toBe(
+		"Our street",
+	);
+	expect(document.body.textContent).toContain(
+		'Please record your response by clicking the "Record" button below.',
+	);
+	expect(document.body.textContent).toContain("Please keep this screen lit up");
 	expect(screen.getByTestId("verified-list")).toBeTruthy();
-	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
-	expect(screen.queryByTestId("portal-explore-messages-container")).toBeNull();
+	// The welcome and the host's two cards; a follow-up slot shows once one is on its way.
+	expect(count()).toBe("Card 1 of 3");
+	// Idle, the Dock is Record's (the recording screen's), not the deck's.
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 
-it("shows the follow-up question on Explore, rated in words", async () => {
+it("says Welcome without a title, and that the transcript is anonymized when it is", async () => {
+	state.anonymized = true;
+	await renderTalk(0, TALK, false);
+	expect(screen.getByTestId("portal-conversation-title").textContent).toBe(
+		"Welcome",
+	);
+	expect(document.body.textContent).toContain(
+		"This transcript will be anonymized",
+	);
+});
+
+it("moves on to Card 2 the moment recording starts, and Previous goes back to Card 1", async () => {
+	state.project = { default_conversation_description: HOST_CARDS };
+	const { rerender } = await renderTalk(0, TALK, false);
+	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
+
+	rerender(page(TALK, 0, true));
+	expect(question()).toBe("What brought you here?");
+	expect(count()).toBe("Card 2 of 3");
+
+	fireEvent.click(deckButton("previous"));
+	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
+	fireEvent.click(deckButton("next"));
+	expect(question()).toBe("What brought you here?");
+});
+
+it("rates a host question and moves on, and a host prompt moves on with Next card", async () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.project = {
+		default_conversation_description: HOST_CARDS,
+		is_get_reply_enabled: false,
+	};
+	await renderTalk();
+	expect(question()).toBe("What brought you here?");
+	expect(deckButton("good").textContent).toBe("Good question");
+	fireEvent.click(deckButton("good"));
+	expect(question()).toBe("Tell us about your street.");
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	// The last card, with Explore off: nothing after it.
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+});
+
+it("stays on Card 1 while recording with no host cards and Explore off, with Check receipt in the Dock", async () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.project = { is_get_reply_enabled: false, is_verify_enabled: true };
+	await renderTalk(0, `${TALK}?tag=a`);
+	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
+	expect(screen.queryByTestId("portal-explore-rail")).toBeNull();
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	const verify = deckButton("check-receipt");
+	expect(verify.textContent).toContain("Check receipt");
+	fireEvent.click(verify);
+	expect(screen.getByTestId("where").textContent).toBe(
+		"/p-1/conversation/c-1/verify?tag=a",
+	);
+});
+
+it("has no Check receipt when Verify is off", async () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.messages = [aReply];
+	await renderTalk();
+	expect(
+		screen.queryByTestId("portal-explore-check-receipt-button"),
+	).toBeNull();
+});
+
+it("goes from Card 1 to the first follow-up with Explore on and no host cards, once there is audio", async () => {
+	const { rerender } = await renderTalk(0);
+	expect(screen.getByTestId("portal-explore-needs-audio")).toBeTruthy();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+
+	rerender(page(TALK, 1));
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
+	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
+});
+
+it("shows the follow-up question, rated in words", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	state.status = "streaming";
-	await renderExplore();
-	expect(screen.getByTestId("portal-explore-question").textContent).toBe(
-		"A question",
-	);
-	expect(screen.queryByTestId("verified-list")).toBeNull();
+	await renderTalk();
+	expect(question()).toBe("A question");
 	expect(deckButton("bad").textContent).toBe("Not helpful");
 	expect(deckButton("good").textContent).toBe("Good question");
-	expect(document.body.textContent).not.toContain("Go deeper");
 });
 
 it("queues the next follow-up behind the last card and starts the 10-second cooldown", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
-	await renderExplore();
+	await renderTalk();
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
 	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
 	fireEvent.click(deckButton("good"));
@@ -196,11 +290,22 @@ it("queues the next follow-up behind the last card and starts the 10-second cool
 	expect(state.handleSubmit).toHaveBeenCalledTimes(1);
 });
 
+it("asks for a follow-up only on reaching the last host card", async () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.project = { default_conversation_description: HOST_CARDS };
+	await renderTalk();
+	expect(question()).toBe("What brought you here?");
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	fireEvent.click(deckButton("bad"));
+	expect(question()).toBe("Tell us about your street.");
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
+});
+
 it("does not queue another follow-up while one streams", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	state.status = "streaming";
-	await renderExplore();
+	await renderTalk();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 
@@ -208,86 +313,55 @@ it("queues the next follow-up once the 10-second cooldown is over", async () => 
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	localStorage.setItem("cooldown_c-1_echo", String(Date.now() - 9_000));
-	await renderExplore();
+	await renderTalk();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1), {
 		timeout: 3000,
 	});
 });
 
-it("asks for the first follow-up by itself on opening Explore with audio on the server", async () => {
+it("does not ask by itself while idle, with Explore off, before the project loads, or while replies refetch", async () => {
 	state.chunks = [{ id: "ch-1" }];
-	const { rerender } = await renderExplore();
-	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
-	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
-	rerender(page("/p-1/conversation/c-1/explore"));
-	expect(state.handleSubmit).toHaveBeenCalledTimes(1);
-});
+	const idle = await renderTalk(0, TALK, false);
+	idle.unmount();
 
-it("opens on the host's starter questions, and asks for a follow-up on the last one", async () => {
-	state.chunks = [{ id: "ch-1" }];
-	state.project = {
-		default_conversation_description:
-			"Welcome.\n1. What brought you here?\n2. What would you change?",
-	};
-	await renderExplore();
-	expect(screen.getByTestId("portal-explore-question").textContent).toBe(
-		"What brought you here?",
-	);
-	expect(state.handleSubmit).not.toHaveBeenCalled();
-	expect(localStorage.getItem("cooldown_c-1_echo")).toBeNull();
-	fireEvent.click(deckButton("bad"));
-	expect(screen.getByTestId("portal-explore-question").textContent).toBe(
-		"What would you change?",
-	);
-	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
-});
+	state.project = { is_get_reply_enabled: false };
+	const off = await renderTalk();
+	off.unmount();
 
-it("does not ask by itself before the project, and its starter questions, have loaded", async () => {
-	state.chunks = [{ id: "ch-1" }];
+	state.project = {};
 	state.projectLoading = true;
-	await renderExplore();
-	expect(state.handleSubmit).not.toHaveBeenCalled();
-});
+	const loading = await renderTalk();
+	loading.unmount();
 
-it("waits for the first audio, then asks by itself", async () => {
-	const { rerender } = await renderExplore(0);
-	expect(screen.getByTestId("portal-explore-needs-audio")).toBeTruthy();
-	expect(state.handleSubmit).not.toHaveBeenCalled();
-
-	rerender(page("/p-1/conversation/c-1/explore", 1));
-	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
-});
-
-it("does not ask by itself while the stored replies are being fetched again", async () => {
-	state.chunks = [{ id: "ch-1" }];
+	state.projectLoading = false;
 	state.replies = { data: [], isFetching: true };
-	await renderExplore();
+	await renderTalk();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 
-it("does not ask by itself on Listen", () => {
-	state.chunks = [{ id: "ch-1" }];
-	renderPage();
-	expect(state.handleSubmit).not.toHaveBeenCalled();
-});
-
-it("shows the line in the Dock in place of the button when AI is not available", async () => {
+it("shows the line in the Dock in place of a question when AI is not available", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.project = { is_ai_available: false };
-	await renderExplore();
-	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	await renderTalk();
+	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
 	expect(screen.getByText("Not available right now")).toBeTruthy();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 
-it("sends an old ?echo=1 link to Explore, which asks by itself", async () => {
+it("drops ?echo=1 from an old link and stays on Talk", async () => {
 	state.chunks = [{ id: "ch-1" }];
-	renderPage("/p-1/conversation/c-1?echo=1&tag=a");
-	expect(screen.getByTestId("where").textContent).toBe(
-		"/p-1/conversation/c-1/explore?tag=a",
+	render(page(`${TALK}?echo=1&tag=a`));
+	await waitFor(() =>
+		expect(screen.getByTestId("where").textContent).toBe(`${TALK}?tag=a`),
 	);
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
+});
+
+it("sends an old Explore link to Talk with its query string", async () => {
+	await renderTalk(0, `${TALK}/explore?tag=a`);
+	expect(screen.getByTestId("where").textContent).toBe(`${TALK}?tag=a`);
+	expect(screen.getByTestId("portal-explore-messages-container")).toBeTruthy();
 });
 
 it("shows the line, not the generic error, when Explore is refused", async () => {
@@ -298,61 +372,37 @@ it("shows the line, not the generic error, when Explore is refused", async () =>
 			detail: "Not available right now.",
 		}),
 	);
-	await renderExplore();
+	await renderTalk();
 	expect(screen.getByText("Not available right now")).toBeTruthy();
 	expect(screen.queryByText(/Something went wrong/)).toBeNull();
 });
 
 it("keeps the generic error for other Explore failures", async () => {
 	state.echoError = new Error("Internal Server Error");
-	await renderExplore();
+	await renderTalk();
 	expect(screen.getByText(/Something went wrong/)).toBeTruthy();
 	expect(screen.queryByText("Not available right now")).toBeNull();
 });
 
 it("attaches X-Participant-Token to Explore replies when stored for the conversation", () => {
 	setParticipantToken("c-1", "p1.explore.sig");
-	renderPage();
+	render(page(TALK));
 	expect(state.chatOptions?.headers).toEqual({
 		[PARTICIPANT_TOKEN_HEADER]: "p1.explore.sig",
 	});
 });
 
 it("omits X-Participant-Token from Explore replies when no token is stored", () => {
-	renderPage();
+	render(page(TALK));
 	expect(state.chatOptions?.headers).toEqual({});
 });
 
 it("clears the stored token when Explore fails with participant.token_invalid", () => {
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	setParticipantToken("c-1", "p1.rotated.sig");
-	renderPage();
+	render(page(TALK));
 	state.chatOptions?.onError?.(
 		new Error(JSON.stringify({ code: "participant.token_invalid" })),
 	);
 	expect(getParticipantToken("c-1")).toBeNull();
-});
-
-it("keeps Check receipt one tap away on Explore when Verify is on", async () => {
-	state.chunks = [{ id: "ch-1" }];
-	state.messages = [aReply];
-	state.project = { is_verify_enabled: true };
-	localStorage.setItem("cooldown_c-1_echo", String(Date.now()));
-	await renderExplore(0, "/p-1/conversation/c-1/explore?tag=a");
-	const verify = deckButton("check-receipt");
-	expect(verify.textContent).toContain("Check receipt");
-	expect(verify.disabled).toBe(false);
-	fireEvent.click(verify);
-	expect(screen.getByTestId("where").textContent).toBe(
-		"/p-1/conversation/c-1/verify?tag=a",
-	);
-});
-
-it("has no Check receipt on Explore when Verify is off", async () => {
-	state.chunks = [{ id: "ch-1" }];
-	state.messages = [aReply];
-	await renderExplore();
-	expect(
-		screen.queryByTestId("portal-explore-check-receipt-button"),
-	).toBeNull();
 });

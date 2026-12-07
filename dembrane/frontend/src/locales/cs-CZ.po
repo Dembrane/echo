@@ -408,6 +408,34 @@ msgstr "Vítejte zpět"
 #~ msgid "participant.receipt.wait.writing"
 #~ msgstr "Připravujeme další"
 
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:92
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:639
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:838
+#~ msgid "participant.lens.explore"
+#~ msgstr "Explore"
+
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:86
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:633
+#~ msgid "participant.lens.listen"
+#~ msgstr "Poslech"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:335
+#~ msgid "participant.explore.listening_first"
+#~ msgstr "Posloucháme pro první otázku..."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:174
+#~ msgid "participant.explore.previous"
+#~ msgstr "Předchozí otázka"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:207
+#~ msgid "participant.explore.count"
+#~ msgstr "Otázka {0} z {slots}"
+
 #: src/components/popcorn/PopcornStatus.tsx:49
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -3634,6 +3662,13 @@ msgstr "chybějící schopnost"
 msgid "Card"
 msgstr "Card"
 
+#. js-lingui-explicit-id
+#. placeholder {0}: current + 1
+#: src/portal/preview/PreviewScreens.tsx:197
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:218
+msgid "participant.talk.count"
+msgstr "Karta {0} z {slots}"
+
 #. placeholder {0}: catchUpLabel(summary.catch_up_eta_seconds)
 #: src/components/conversation/LiveMonitorSection.tsx:791
 msgid "Catch up {0}"
@@ -3857,7 +3892,7 @@ msgid "Check failed"
 msgstr "Kontrola se nezdařila"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:673
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:652
 msgid "participant.channel.alert.check_mic"
 msgstr "Zkontrolovat mikrofon"
 
@@ -3871,9 +3906,10 @@ msgid "Check microphone access"
 msgstr "Check microphone access"
 
 #. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:323
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx:103
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:834
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:411
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:218
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:444
 msgid "participant.button.verify_prompt.check_receipt"
 msgstr "Zkontrolovat přehled"
 
@@ -4359,7 +4395,7 @@ msgid "Connection unhealthy"
 msgstr "Connection unhealthy"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:689
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:668
 msgid "participant.channel.alert.unstable"
 msgstr "Nestabilní připojení. V nahrávání pokračujeme."
 
@@ -5500,7 +5536,7 @@ msgid "Discoverable in this organisation"
 msgstr "Discoverable in this organisation"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:694
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:673
 msgid "participant.channel.alert.dismiss"
 msgstr "Zavřít"
 
@@ -6248,13 +6284,6 @@ msgstr "Expires"
 msgid "Expiring soon"
 msgstr "Brzy vyprší"
 
-#. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:92
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:639
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:838
-msgid "participant.lens.explore"
-msgstr "Explore"
-
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:22
 #: src/components/project/PortalSettingsOverview.tsx:126
 msgid "Explore"
@@ -6395,7 +6424,7 @@ msgid "Failed to delete response"
 msgstr "Failed to delete response"
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx:117
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:455
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:449
 msgid "Failed to finish conversation. Please try again."
 msgstr "Failed to finish conversation. Please try again."
 
@@ -6430,7 +6459,7 @@ msgstr "Failed to mark announcement as read"
 msgid "Failed to mark announcement as unread"
 msgstr "Failed to mark announcement as unread"
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:519
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:513
 msgid "Failed to reconnect. Please try reloading the page."
 msgstr "Failed to reconnect. Please try reloading the page."
 
@@ -6458,7 +6487,7 @@ msgstr "Failed to reschedule. Please choose a time further in the future and try
 msgid "Failed to retranscribe conversation. Please try again."
 msgstr "Failed to retranscribe conversation. Please try again."
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:310
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:305
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Failed to stop recording on device change. Please try again."
 
@@ -6604,7 +6633,7 @@ msgid "Find your place in chat"
 msgstr "Najdi své místo v chatu"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:347
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:360
 msgid "participant.explore.finding_next"
 msgstr "Hledáme další otázku..."
 
@@ -6629,7 +6658,7 @@ msgid "participant.button.stop.finish"
 msgstr "Finish"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:815
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:795
 msgid "participant.button.finish"
 msgstr "Finish"
 
@@ -6713,7 +6742,7 @@ msgid "Follow source citations from chat answers."
 msgstr "Odkazujte se na citace zdrojů z odpovědí v chatu."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:284
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:289
 msgid "participant.explore.kicker.follow_up"
 msgstr "Doplňující otázka"
 
@@ -6885,6 +6914,11 @@ msgstr "Od šablony k návrhu"
 #: src/components/map/panels/shared.tsx:102
 msgid "From the transcript"
 msgstr "Z přepisu"
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:306
+msgid "participant.talk.kicker.host"
+msgstr "Od hostitele"
 
 #: src/routes/project/canvas/CanvasRoute.tsx:613
 #: src/routes/project/canvas/CanvasRoute.tsx:618
@@ -7141,7 +7175,8 @@ msgid "Good finding"
 msgstr "Dobrý poznatek"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:394
+#: src/portal/preview/PreviewScreens.tsx:304
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:410
 msgid "participant.explore.good_question"
 msgstr "Dobrá otázka"
 
@@ -8062,7 +8097,7 @@ msgid "participant.receipt.needs_audio"
 msgstr "Pokračujte v rozhovoru ještě chvíli. Vaše první karta se objeví automaticky."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:323
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:347
 msgid "participant.explore.needs_audio"
 msgstr "Pokračujte v rozhovoru ještě chvíli. Vaše první otázka se objeví automaticky."
 
@@ -8373,17 +8408,6 @@ msgstr "Zobrazit mé rozhovory"
 #: src/components/chat/AgenticChatPanel.tsx:1952
 msgid "List the conversations in this project."
 msgstr "Zobrazit rozhovory v tomto projektu."
-
-#. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:86
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:633
-msgid "participant.lens.listen"
-msgstr "Poslech"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:335
-msgid "participant.explore.listening_first"
-msgstr "Posloucháme pro první otázku..."
 
 #: src/components/chat/agenticToolActivity.ts:133
 msgid "Listing conversations"
@@ -9431,6 +9455,12 @@ msgstr "Newest First"
 msgid "Next"
 msgstr "Next"
 
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:203
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:428
+msgid "participant.talk.next"
+msgstr "Další karta"
+
 #: src/components/map/panels/ShowcasePanel.tsx:142
 msgid "Next change in <0>{remainingSeconds}s</0>"
 msgstr "Další změna za <0>{remainingSeconds} s</0>"
@@ -9448,7 +9478,7 @@ msgid "Next page"
 msgstr "Další stránka"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:357
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:370
 msgid "participant.explore.next_in"
 msgstr "Další otázka za {cooldownTime}"
 
@@ -9714,7 +9744,7 @@ msgid "No methodologies yet."
 msgstr "Zatím žádné metodiky."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:669
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:648
 msgid "participant.channel.alert.mic_silent"
 msgstr "Z mikrofonu nebyl zachycen žádný zvuk."
 
@@ -10090,7 +10120,8 @@ msgid "Not enabled by an admin of {0}"
 msgstr "Nebylo povoleno správcem organizace {0}"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:382
+#: src/portal/preview/PreviewScreens.tsx:293
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:396
 msgid "participant.explore.not_helpful"
 msgstr "Nepomohlo"
 
@@ -11390,7 +11421,9 @@ msgstr "Please enter a valid email."
 msgid "Please log in to continue."
 msgstr "Please log in to continue."
 
+#: src/portal/preview/PreviewScreens.tsx:269
 #: src/portal/components/conversation/ConversationMessages.tsx:157
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:187
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11400,7 +11433,9 @@ msgstr ""
 "**Please keep this screen lit up**\n"
 "(zamčená obrazovka = nenahrává se)"
 
+#: src/portal/preview/PreviewScreens.tsx:265
 #: src/portal/components/conversation/ConversationMessages.tsx:153
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:183
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11657,6 +11692,12 @@ msgstr "Preview: The quick brown fox jumps over the lazy dog."
 msgid "Previous"
 msgstr "Předchozí"
 
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:181
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:185
+msgid "participant.talk.previous"
+msgstr "Předchozí karta"
+
 #: src/features/support/ImageViewer.tsx:103
 msgid "Previous image"
 msgstr "Předchozí obrázek"
@@ -11664,11 +11705,6 @@ msgstr "Předchozí obrázek"
 #: src/theme.tsx:331
 msgid "Previous page"
 msgstr "Předchozí stránka"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:174
-msgid "participant.explore.previous"
-msgstr "Předchozí otázka"
 
 #: src/features/support/staff/TicketPanes.tsx:204
 msgid "Previous ticket"
@@ -11922,6 +11958,11 @@ msgstr "Projekty byly přesunuty"
 msgid "Projects will show up here once someone on the organisation shares one with you."
 msgstr "Projekty se zde zobrazí, jakmile s vámi někdo z organizace nějaký nasdílí."
 
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:242
+msgid "participant.talk.kicker.prompt"
+msgstr "Podnět"
+
 #: src/components/project/CustomTopicModal.tsx:211
 #: src/components/chat/TemplatesModal.tsx:468
 #: src/components/chat/CustomVerificationTopicSuggestionCard.tsx:137
@@ -11987,23 +12028,22 @@ msgstr "Vrátit zpět"
 msgid "QR code"
 msgstr "QR kód"
 
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:238
+msgid "participant.talk.kicker.question"
+msgstr "Otázka"
+
 #: src/portal/components/verify/receiptLabels.ts:49
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx:171
 msgid "Question"
 msgstr "Otázka"
-
-#. js-lingui-explicit-id
-#. placeholder {0}: current + 1
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:207
-msgid "participant.explore.count"
-msgstr "Otázka {0} z {slots}"
 
 #: src/components/chat/AgenticIntroModal.tsx:68
 msgid "Questions about how dembrane works, not only about your data."
 msgstr "Otázky k fungování dembrane, nejen k vašim datům."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:216
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:233
 msgid "participant.explore.load_failed"
 msgstr "Otázky se nepodařilo načíst. Nahrávání dál pokračuje."
 
@@ -12193,8 +12233,8 @@ msgid "Ready"
 msgstr "Připraveno"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:102
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:648
+#: src/portal/preview/PreviewScreens.tsx:111
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:638
 msgid "participant.lens.ready"
 msgstr "Připraveno"
 
@@ -12279,7 +12319,7 @@ msgstr "Znovu se připojuje"
 
 #. js-lingui-explicit-id
 #: src/portal/components/frame/PortalChannel.tsx:151
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:791
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:771
 msgid "participant.button.record"
 msgstr "Record"
 
@@ -14822,7 +14862,7 @@ msgid "Started recording"
 msgstr "Nahrávání zahájeno"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:272
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:302
 msgid "participant.explore.kicker.starter"
 msgstr "Úvodní otázka"
 
@@ -15215,7 +15255,7 @@ msgid "participant.receipt.onboarding.left_two_way"
 msgstr "Přejetím doleva kartu přeskočíte nebo vynecháte."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:312
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:332
 msgid "participant.explore.swipe_hint"
 msgstr "Přejeďte doprava pro dobrou otázku, doleva, pokud nepomohla."
 
@@ -15237,7 +15277,7 @@ msgstr "Přepnout na samoobsluhu"
 msgid "Switch to self-serve billing"
 msgstr "Přepnout na samoobslužnou fakturaci"
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:798
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:778
 msgid "Switch to text"
 msgstr "Přepnout na text"
 
@@ -15320,7 +15360,14 @@ msgid "Take part"
 msgstr "Zapojte se"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:307
+#: src/portal/preview/PreviewScreens.tsx:103
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:628
+msgid "participant.lens.talk"
+msgstr "Mluvit"
+
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx:254
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx:326
 msgid "participant.explore.prompt"
 msgstr "Odpovídejte nahlas během nahrávání."
 
@@ -17768,8 +17815,8 @@ msgid "Verified artifacts"
 msgstr "Verified artifacts"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx:104
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:651
+#: src/portal/preview/PreviewScreens.tsx:113
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:641
 msgid "participant.lens.verify"
 msgstr "Verify"
 
@@ -18164,7 +18211,9 @@ msgstr "Webhooky jsou součástí placeného tarifu."
 
 #: src/routes/onboarding/OnboardingRoute.tsx:182
 #: src/routes/auth/Login.tsx:500
+#: src/portal/preview/PreviewScreens.tsx:219
 #: src/portal/components/conversation/ConversationMessages.tsx:115
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx:178
 #: src/features/sidebar/views/project/ProjectPortalView.tsx:29
 msgid "Welcome"
 msgstr "Welcome"
@@ -18772,7 +18821,7 @@ msgid "You are not in an organisation yet."
 msgstr "Zatím nejste v žádné organizaci."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:684
+#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx:663
 msgid "participant.channel.alert.offline"
 msgstr "Jste offline. Záznam pokračuje a odešle se, jakmile se znovu připojíte."
 
