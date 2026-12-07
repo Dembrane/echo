@@ -976,7 +976,7 @@ msgstr "Diese Ankündigung ist nicht mehr verfügbar."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts:5
 msgid "error.sso.app_not_in_tenant"
-msgstr "Diese App befindet sich nicht im Mandanten {tenant}. Registrieren Sie sie dort oder ändern Sie den Mandanten in Schritt 1."
+msgstr "Diese App befindet sich nicht im Mandanten {tenant}. Registrieren Sie sie dort, oder ändern Sie die Verzeichnis-ID (Mandanten-ID)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41

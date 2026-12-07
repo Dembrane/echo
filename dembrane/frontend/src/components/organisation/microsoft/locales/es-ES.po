@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:31
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:33
 msgid "{accounts, plural, one {# account can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.} other {# accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.}}"
 msgstr "{accounts, plural, one {# cuenta ya no podrá iniciar sesión con Microsoft hasta que la vuelvas a configurar. Cada dominio debe verificarse de nuevo.} other {# cuentas ya no podrán iniciar sesión con Microsoft hasta que las vuelvas a configurar. Cada dominio debe verificarse de nuevo.}}"
 
@@ -151,7 +151,7 @@ msgstr "Valor del secreto de cliente"
 msgid "Connect dembrane to Microsoft Entra"
 msgstr "Conectar dembrane con Microsoft Entra"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:116
+#: src/components/organisation/microsoft/SignInSettings.tsx:120
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:191
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Conexión eliminada. Los usuarios iniciarán sesión con su contraseña o un código por correo."
@@ -197,8 +197,8 @@ msgstr "Dominio"
 msgid "Edit app details"
 msgstr "Editar datos de la app"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:108
-#: src/components/organisation/microsoft/SignInSettings.tsx:165
+#: src/components/organisation/microsoft/SignInSettings.tsx:112
+#: src/components/organisation/microsoft/SignInSettings.tsx:169
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
@@ -370,7 +370,7 @@ msgstr "Microsoft ha rechazado este secreto. Copia el Valor del secreto, no su I
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft no envió ninguna dirección de correo. Rellena el campo Correo electrónico del usuario en Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:86
+#: src/components/organisation/microsoft/SignInSettings.tsx:90
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Inicio de sesión con Microsoft"
@@ -476,11 +476,11 @@ msgstr "Los propietarios con verificación en dos pasos aún pueden usar su cont
 msgid "Owners' backup"
 msgstr "Copia de seguridad de los propietarios"
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:67
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:70
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Las personas de este dominio ya no pueden iniciar sesión con Microsoft."
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:62
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:65
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Las personas de este dominio vuelven a iniciar sesión con su contraseña. Sin ningún dominio verificado, el requisito se desactiva."
 
@@ -533,13 +533,13 @@ msgstr "Registra la app"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:102
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:217
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:72
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:75
 #: src/components/organisation/microsoft/DomainList.tsx:70
 msgid "Remove"
 msgstr "Eliminar"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:103
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:59
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:62
 msgid "Remove {removingName}?"
 msgstr "¿Eliminar {removingName}?"
 
@@ -551,7 +551,7 @@ msgstr "Eliminar copia de seguridad"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:116
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:223
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:42
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:45
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove connection"
 msgstr "Eliminar conexión"
@@ -766,7 +766,7 @@ msgstr "El inicio de sesión ha tardado demasiado o ya se ha utilizado. Vuelve a
 msgid "The setup link expired on {expired}."
 msgstr "El enlace de configuración caducó el {expired}."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:99
+#: src/components/organisation/microsoft/SignInSettings.tsx:103
 msgid "The test sign-in worked."
 msgstr "La prueba de inicio de sesión ha funcionado."
 

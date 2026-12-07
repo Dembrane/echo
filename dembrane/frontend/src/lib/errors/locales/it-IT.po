@@ -976,7 +976,7 @@ msgstr "Questo annuncio non è più disponibile."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts:5
 msgid "error.sso.app_not_in_tenant"
-msgstr "Questa app non si trova nel tenant {tenant}. Registrala lì oppure cambia il tenant al passaggio 1."
+msgstr "Questa app non è presente nel tenant {tenant}. Registrala lì oppure modifica l'ID Directory (tenant)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41

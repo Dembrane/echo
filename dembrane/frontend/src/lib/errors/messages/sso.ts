@@ -5,7 +5,7 @@ export const sso = {
 	"sso.app_not_in_tenant": msg({
 		id: "error.sso.app_not_in_tenant",
 		message:
-			"This app is not in tenant {tenant}. Register it there, or change the tenant in step 1.",
+			"This app is not in tenant {tenant}. Register it there, or change the Directory (tenant) ID.",
 	}),
 	"sso.client_id_invalid": msg({
 		id: "error.sso.client_id_invalid",

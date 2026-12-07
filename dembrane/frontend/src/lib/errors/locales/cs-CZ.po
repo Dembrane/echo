@@ -976,7 +976,7 @@ msgstr "Toto oznámení již není k dispozici."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts:5
 msgid "error.sso.app_not_in_tenant"
-msgstr "Tato aplikace není v tenantovi {tenant}. Zaregistrujte ji tam, nebo v kroku 1 změňte tenanta."
+msgstr "Tato aplikace není v tenantu {tenant}. Zaregistrujte ji tam, nebo změňte ID adresáře (tenanta)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41

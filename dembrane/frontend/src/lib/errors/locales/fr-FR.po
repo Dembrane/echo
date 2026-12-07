@@ -976,7 +976,7 @@ msgstr "Cette annonce n'est plus disponible."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts:5
 msgid "error.sso.app_not_in_tenant"
-msgstr "Cette application ne se trouve pas dans le locataire {tenant}. Enregistrez-la là-bas ou modifiez le locataire à l'étape 1."
+msgstr "Cette application ne se trouve pas dans le locataire {tenant}. Enregistrez-la dans ce locataire ou modifiez l'ID de répertoire (locataire)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41

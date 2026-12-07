@@ -976,7 +976,7 @@ msgstr "Este anuncio ya no está disponible."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts:5
 msgid "error.sso.app_not_in_tenant"
-msgstr "Esta aplicación no está en el inquilino {tenant}. Regístrala allí o cambia el inquilino en el paso 1."
+msgstr "Esta aplicación no está en el inquilino {tenant}. Regístrala allí o cambia el ID de directorio (inquilino)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41

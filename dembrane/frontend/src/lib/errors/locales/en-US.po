@@ -976,7 +976,7 @@ msgstr "This announcement is no longer available."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts:5
 msgid "error.sso.app_not_in_tenant"
-msgstr "This app is not in tenant {tenant}. Register it there, or change the tenant in step 1."
+msgstr "This app is not in tenant {tenant}. Register it there, or change the Directory (tenant) ID."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41

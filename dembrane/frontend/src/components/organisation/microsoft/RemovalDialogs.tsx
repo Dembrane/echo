@@ -27,12 +27,15 @@ export const ConfirmRemoveConnection = ({
 			opened={opened}
 			title={t`Remove the Microsoft connection?`}
 			message={
+				// Nobody to name when no account is on a verified domain.
 				impact.data ? (
-					<Plural
-						value={accounts}
-						one="# account can no longer log in with Microsoft until you set it up again. Each domain needs verifying again."
-						other="# accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again."
-					/>
+					accounts === 0 ? null : (
+						<Plural
+							value={accounts}
+							one="# account can no longer log in with Microsoft until you set it up again. Each domain needs verifying again."
+							other="# accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again."
+						/>
+					)
 				) : impact.error ? (
 					<ErrorNotice error={impact.error} />
 				) : (

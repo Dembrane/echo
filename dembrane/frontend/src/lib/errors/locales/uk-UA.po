@@ -976,7 +976,7 @@ msgstr "Це оголошення більше недоступне."
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/sso.ts:5
 msgid "error.sso.app_not_in_tenant"
-msgstr "Цей додаток відсутній в орендарі {tenant}. Зареєструйте його там або змініть орендаря на кроці 1."
+msgstr "Цього додатка немає в орендарі {tenant}. Зареєструйте його там або змініть ідентифікатор каталогу (орендаря)."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/canvas.ts:41

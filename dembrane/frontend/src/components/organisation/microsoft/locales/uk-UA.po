@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:31
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:33
 msgid "{accounts, plural, one {# account can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.} other {# accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.}}"
 msgstr "{accounts, plural, one {# акаунт більше не може входити через Microsoft, доки ви не налаштуєте це знову. Кожен домен потрібно підтвердити повторно.} few {# акаунти більше не можуть входити через Microsoft, доки ви не налаштуєте це знову. Кожен домен потрібно підтвердити повторно.} many {# акаунтів більше не можуть входити через Microsoft, доки ви не налаштуєте це знову. Кожен домен потрібно підтвердити повторно.} other {# акаунтів більше не можуть входити через Microsoft, доки ви не налаштуєте це знову. Кожен домен потрібно підтвердити повторно.}}"
 
@@ -151,7 +151,7 @@ msgstr "Значення секретного ключа клієнта"
 msgid "Connect dembrane to Microsoft Entra"
 msgstr "Підключити dembrane до Microsoft Entra"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:116
+#: src/components/organisation/microsoft/SignInSettings.tsx:120
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:191
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "З'єднання видалено. Користувачі входять за допомогою пароля або коду з електронної пошти."
@@ -197,8 +197,8 @@ msgstr "Домен"
 msgid "Edit app details"
 msgstr "Редагувати дані додатка"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:108
-#: src/components/organisation/microsoft/SignInSettings.tsx:165
+#: src/components/organisation/microsoft/SignInSettings.tsx:112
+#: src/components/organisation/microsoft/SignInSettings.tsx:169
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
@@ -370,7 +370,7 @@ msgstr "Microsoft відхилив цей секретний ключ. Скоп�
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft не надіслав електронну адресу. Заповніть поле «Електронна пошта» користувача в Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:86
+#: src/components/organisation/microsoft/SignInSettings.tsx:90
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Вхід через Microsoft"
@@ -476,11 +476,11 @@ msgstr "Власники з двоетапною перевіркою все щ�
 msgid "Owners' backup"
 msgstr "Резервний доступ власників"
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:67
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:70
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Користувачі з цього домену більше не можуть увійти через Microsoft."
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:62
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:65
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Користувачі з цього домену знову входять за паролем. Без підтверджених доменів ця вимога вимикається."
 
@@ -533,13 +533,13 @@ msgstr "Зареєструвати застосунок"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:102
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:217
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:72
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:75
 #: src/components/organisation/microsoft/DomainList.tsx:70
 msgid "Remove"
 msgstr "Remove"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:103
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:59
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:62
 msgid "Remove {removingName}?"
 msgstr "Вилучити {removingName}?"
 
@@ -551,7 +551,7 @@ msgstr "Вилучити резервний спосіб"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:116
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:223
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:42
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:45
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove connection"
 msgstr "Вилучити підключення"
@@ -766,7 +766,7 @@ msgstr "Вхід тривав занадто довго або вже був в�
 msgid "The setup link expired on {expired}."
 msgstr "Термін дії посилання для налаштування минув {expired}."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:99
+#: src/components/organisation/microsoft/SignInSettings.tsx:103
 msgid "The test sign-in worked."
 msgstr "Тестовий вхід успішний."
 

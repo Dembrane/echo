@@ -69,9 +69,13 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	const entry = Boolean(state && (state.setup || !connection));
 	// While Microsoft is required the login is checked before the form opens, so nobody
 	// pastes a secret and then loses it on the way to Microsoft. Saving is still guarded.
+	// With the secret expired nobody can log in with Microsoft, so an admin without the
+	// owners' backup could never pass that check: the form opens, a new secret alone saves,
+	// and a new tenant or client ID still meets the guard on Save.
 	const editRisky = useRisky(`edit:${orgId}`);
 	const askEdit = () => {
-		if (connection?.enforced) editRisky.ask("edit");
+		if (connection?.enforced && connection.secret_state !== "expired")
+			editRisky.ask("edit");
 		else setEditing(true);
 	};
 	const [arriving, setArriving] = useState(edit);
