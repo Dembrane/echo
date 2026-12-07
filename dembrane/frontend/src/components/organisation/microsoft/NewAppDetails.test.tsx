@@ -97,7 +97,7 @@ const json = (body: unknown) =>
 /** Whether the server says the login is from the last 10 minutes. */
 let recent = true;
 
-const show = ({ enforced = true } = {}) => {
+const show = ({ enforced = true, at = "/" } = {}) => {
 	const saved: Record<string, unknown>[] = [];
 	vi.stubGlobal(
 		"fetch",
@@ -118,7 +118,7 @@ const show = ({ enforced = true } = {}) => {
 		>
 			<I18nProvider i18n={i18n}>
 				<MantineProvider>
-					<MemoryRouter>
+					<MemoryRouter initialEntries={[at]}>
 						<SignInSettings orgId="o1" />
 					</MemoryRouter>
 				</MantineProvider>
@@ -198,6 +198,13 @@ describe("new app details", () => {
 		await screen.findByTestId("sso-connection-form");
 		expect(screen.queryByRole("dialog")).toBeNull();
 		expect(sessionStorage.getItem("dembrane.risky")).toBeNull();
+	});
+
+	it("ask the same of someone the overview's Edit details led here", async () => {
+		recent = false;
+		show({ at: "/?edit=connection" });
+		await screen.findByText("Log in again");
+		expect(screen.queryByTestId("sso-connection-form")).toBeNull();
 	});
 
 	it("open straight away on an old login while nothing is required", async () => {
