@@ -238,6 +238,22 @@ export function orgSignIn(
     if (marked.length) await emit({ type: "secret_expired", orgId: connection.orgId });
   }
 
+  /** Notes that this app registration sends auth_time; the first sighting stays. */
+  async function sendsAuthTime(connection: SsoConnection) {
+    await db
+      .update(org_sso_connection)
+      .set({ authTimeSeenAt: new Date() })
+      .where(
+        and(
+          eq(org_sso_connection.orgId, connection.orgId),
+          // Not onto a registration saved while the person was at Microsoft.
+          eq(org_sso_connection.tenantId, connection.tenantId),
+          eq(org_sso_connection.clientId, connection.clientId),
+          isNull(org_sso_connection.authTimeSeenAt),
+        ),
+      );
+  }
+
   return {
     id: "org-sign-in",
     endpoints: {
@@ -434,6 +450,9 @@ export function orgSignIn(
             forced: Boolean(flow.data.again),
           });
           if ("error" in read) throw await fail(read.error, read.detail);
+          // A good token says what the registration sends, whoever it turns out to be for.
+          if (read.claims.authTime !== null && !connection.authTimeSeenAt)
+            await sendsAuthTime(connection);
 
           const domains = new Set(await verifiedDomainsOf(db, orgId));
           const verified = (address: string) => domains.has(domainOfEmail(address) ?? "");
@@ -501,10 +520,12 @@ export function orgSignIn(
           // The browser that started the sign-in, so the limit on browsers per account counts it.
           if (deviceId) ctx.headers?.set(DEVICE_ID_HEADER, deviceId);
           ctx.headers?.set(TENANT_HEADER, connection.tenantId);
-          // Entra sends auth_time only where the app registration asks for it, so without it
-          // a log-in-again counts from when its token was made, and any other sign-in never
-          // counts as new. Always set, so nothing the request itself carried is read back.
-          const provedAt = read.claims.authTime ?? (flow.data.again ? read.claims.issuedAt : 0);
+          // Entra sends auth_time only where the app registration asks for it. Where it never
+          // has, a log-in-again counts from when its token was made. Where it has, only
+          // auth_time says when the person signed in, whatever was asked of Microsoft. Always
+          // set, so nothing the request itself carried is read back.
+          const asked = flow.data.again && !connection.authTimeSeenAt;
+          const provedAt = read.claims.authTime ?? (asked ? read.claims.issuedAt : 0);
           ctx.headers?.set(AUTH_TIME_HEADER, String(provedAt));
           const result = await handleOAuthUserInfo(ctx, {
             userInfo: { id: accountId, email, name: read.claims.name, emailVerified: true },

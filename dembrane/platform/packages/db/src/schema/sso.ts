@@ -40,6 +40,11 @@ export const org_sso_connection = pgTable(
     lastError: text("last_error"),
     lastTestedAt: timestamp("last_tested_at", { withTimezone: true }),
     lastTestedBy: uuid("last_tested_by"),
+    /**
+     * When a token from this app registration first carried auth_time. From then on a
+     * sign-in without it never counts as recent.
+     */
+    authTimeSeenAt: timestamp("auth_time_seen_at", { withTimezone: true }),
     createdAt: created(),
     /** When the tenant, client or secret last changed: a test older than this proves nothing. */
     updatedAt: updated(),

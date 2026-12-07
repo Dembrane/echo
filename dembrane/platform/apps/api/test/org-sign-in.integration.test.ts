@@ -519,14 +519,19 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       again: boolean,
       claims: Record<string, unknown> = {},
       headers: Record<string, string> = {},
+      /** The address as Microsoft receives it, where that differs from what was sent. */
+      arrives: (url: URL) => void = () => {},
     ) => {
       const browser = new Browser(headers);
-      const url = await start(browser, { email: o.manager.email, ...(again && { again }) });
-      const at = entra.authorize(url, {
+      const url = new URL(
+        await start(browser, { email: o.manager.email, ...(again && { again }) }),
+      );
+      arrives(url);
+      const at = entra.authorize(url.toString(), {
         claims: { oid: `oid-${o.manager.email}`, email: o.manager.email, ...claims },
       });
       const to = await back(browser, at);
-      return { browser, url: new URL(url), error: to.searchParams.get("sso_error") };
+      return { browser, url, error: to.searchParams.get("sso_error") };
     };
 
     /** Whether this browser may do something that cannot be taken back. */
@@ -596,6 +601,78 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const sign = await trip(o, true, { auth_time: undefined, iat: seconds() - 11 * 60 });
       expect(sign.error).toBeNull();
       expect(await risky(o, sign.browser)).toBe("auth.sign_in_again");
+    });
+
+    const unprompted = (url: URL) => {
+      url.searchParams.delete("prompt");
+      url.searchParams.delete("max_age");
+    };
+
+    const authTimeSeen = async (orgId: string) => (await connectionRow(orgId))?.authTimeSeenAt;
+
+    test("an admin's test that carries auth_time ends the fallback", async () => {
+      const o = await configured("tested-with");
+      const to = await testSignIn(o.adminBrowser, o.orgId, o.manager.email, {
+        claims: { auth_time: seconds() - 3600 },
+      });
+      expect(to.searchParams.get("sso_test")).toBe("ok");
+      expect(await authTimeSeen(o.orgId)).toBeInstanceOf(Date);
+      const res = await call(o.adminBrowser, "PUT", `${base(o.orgId)}/enforce`, { enforced: true });
+      expect(res.status).toBe(200);
+
+      const sign = await trip(o, true, { auth_time: undefined });
+      expect(sign.error).toBeNull();
+      expect(await signedInAs(sign.browser)).toBe(o.manager.email);
+      expect(await risky(o, sign.browser)).toBe("auth.sign_in_again");
+    });
+
+    test("a later sign-in that carries auth_time ends the fallback too", async () => {
+      const o = await configured("seen-later");
+      await requireMicrosoft(o);
+      expect(await authTimeSeen(o.orgId)).toBeNull();
+      await trip(o, false, { auth_time: seconds() - 3600 });
+      const first = await authTimeSeen(o.orgId);
+      expect(first).toBeInstanceOf(Date);
+      const sign = await trip(o, true, { auth_time: undefined });
+      expect(await risky(o, sign.browser)).toBe("auth.sign_in_again");
+      // One token without it does not bring the fallback back.
+      expect(await authTimeSeen(o.orgId)).toEqual(first);
+    });
+
+    test("where auth_time is sent, an unprompted answer is judged by it alone", async () => {
+      const o = await configured("unprompted");
+      await requireMicrosoft(o);
+      await trip(o, false, { auth_time: seconds() - 3600 });
+      // Microsoft answers from the session it already has, an hour old or not saying.
+      for (const claims of [{ auth_time: seconds() - 3600 }, {}]) {
+        const sign = await trip(o, true, claims, {}, unprompted);
+        expect(sign.url.searchParams.has("prompt")).toBe(false);
+        expect(sign.error).toBeNull();
+        expect(await risky(o, sign.browser)).toBe("auth.sign_in_again");
+      }
+      expect((await connectionRow(o.orgId))?.enforced).toBe(true);
+      expect(await risky(o, (await trip(o, true)).browser)).toBe("done");
+    });
+
+    test("another app registration starts over, a new secret does not", async () => {
+      const o = await configured("re-registered");
+      await trip(o, false, { auth_time: seconds() });
+      expect(await authTimeSeen(o.orgId)).toBeInstanceOf(Date);
+      const saved = await connectionRow(o.orgId);
+      const save = (clientId: string) =>
+        call(o.adminBrowser, "PUT", base(o.orgId), {
+          tenant_id: saved?.tenantId,
+          client_id: clientId,
+          client_secret: SECRET,
+          secret_expires_on: null,
+        });
+
+      expect((await save(saved?.clientId as string)).status).toBe(200);
+      expect(await authTimeSeen(o.orgId)).toBeInstanceOf(Date);
+      const another = newId();
+      entra.register(another, SECRET);
+      expect((await save(another)).status).toBe(200);
+      expect(await authTimeSeen(o.orgId)).toBeNull();
     });
 
     test.each(["nonce", "state"])(

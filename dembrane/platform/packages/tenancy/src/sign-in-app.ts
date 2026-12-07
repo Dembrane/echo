@@ -113,7 +113,8 @@ export async function writeConnection(
       updatedBy: by,
       // Only a new tenant, client or secret is a change a test must see again.
       ...(sealed && { ...sealed, status: "untested", lastError: null, updatedAt: now }),
-      ...(changed && { enforced: false }),
+      // Another registration has its own optional claims.
+      ...(changed && { enforced: false, authTimeSeenAt: null }),
     });
   const tenantBefore = current?.tenantId ?? setup?.tenantId;
   if (tenantBefore && tenantBefore !== tenantId)
