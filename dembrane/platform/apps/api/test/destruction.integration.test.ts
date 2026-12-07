@@ -131,6 +131,7 @@ run("permanent deletion", () => {
     h.route(
       "/",
       destructionRoutes({
+        onDestroyedByHand: async () => {},
         db: database.db,
         access,
         accessStore: new DrizzleAccessStore(database.db),

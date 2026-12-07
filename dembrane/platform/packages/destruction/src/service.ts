@@ -47,6 +47,8 @@ export interface DestructionDeps {
   readonly now: () => Date;
   /** The only origin a permanent deletion is taken from. */
   readonly dashboardUrl: string;
+  /** Every owner of the organisation hears of a deletion someone made permanent by hand. */
+  readonly onDestroyedByHand: (orgId: string, name: string, appUserId: string) => Promise<void>;
 }
 
 /** A signed-in caller; the routes refuse one without an app user. */
@@ -128,6 +130,8 @@ export function destructionService(d: DestructionDeps) {
 
   async function destroy(
     who: Caller,
+    /** Null for a workspace outside any organisation, which has no owners to tell. */
+    orgId: string | null,
     target: Target,
     scope: Scope,
     graceDays: number,
@@ -135,9 +139,10 @@ export function destructionService(d: DestructionDeps) {
   ) {
     if (d.mode !== "execute") throw new ConflictError("destruction.disabled");
     const batchId = newId();
-    const recordId = await inTransaction(sql, async (tx) => {
+    const { recordId, name } = await inTransaction(sql, async (tx) => {
       const row = await lockRestorable(tx, target, scope, graceDays);
-      guard(typedName(target, row));
+      const name = typedName(target, row);
+      guard(name);
       const actor = { executor: "user" as const, userId: who.appUserId, batchId };
       // From this commit on the item cannot be restored; the worker does the removing.
       const intent = await recordIntent(tx, target, actor, { now: iso() });
@@ -147,10 +152,11 @@ export function destructionService(d: DestructionDeps) {
         });
       const [record] = await tx<{ id: string }[]>`select id from destruction_record
         where object_type = ${target.type} and object_id = ${target.id}`;
-      return (record as { id: string }).id;
+      return { recordId: (record as { id: string }).id, name };
     });
     // If this fails the daily run finishes it: the record already says it is being destroyed.
     await d.jobs.enqueue(destroyNow, { recordId }, { workflowId: `destruction.now:${batchId}` });
+    if (orgId) await d.onDestroyedByHand(orgId, name, who.appUserId);
     return { status: "destroying" as const };
   }
 
@@ -250,8 +256,17 @@ export function destructionService(d: DestructionDeps) {
         left join app_user u on u.id = r.requested_by
         where r.status = 'destroying'
           or i.deleted_at > ${now}::timestamptz - make_interval(days => ${grace}::int)`;
-      const rows = await sql`select * from (${listed}) l
-        order by deleted_at desc, id limit ${PAGE} offset ${(page - 1) * PAGE}`;
+      // A project's rows say what goes with it, for the dialog that deletes it for good.
+      const rows = await sql`
+        select l.*,
+          (select count(*)::int from conversation c where l.type = 'project'
+            and c.project_id = l.id and c.source is distinct from ${METERING_SOURCE})
+            as conversations,
+          (select count(*)::int from project_report pr where l.type = 'project'
+            and pr.project_id = l.id) as reports
+        from (select * from (${listed}) l
+          order by deleted_at desc, id limit ${PAGE} offset ${(page - 1) * PAGE}) l
+        order by l.deleted_at desc, l.id`;
       const [count] = await sql`select count(*)::int as n from (${listed}) l`;
       return {
         ...info(grace),
@@ -270,6 +285,9 @@ export function destructionService(d: DestructionDeps) {
           batch_id: r.trigger === "bulk" ? (r.batch_id as string) : null,
           with_reports: r.with_reports === true,
           destroying: r.status === "destroying",
+          ...(r.type === "project" && {
+            contents: { conversations: Number(r.conversations), reports: Number(r.reports) },
+          }),
         })),
       };
     },
@@ -333,7 +351,8 @@ export function destructionService(d: DestructionDeps) {
     async destroyNow(who: Caller, workspaceId: string, target: Target, guard: RiskGuard) {
       const { orgId } = await admin(who, workspaceId);
       if (target.type === "workspace") throw new NotFoundError("destruction.not_found");
-      return destroy(who, target, { workspaceId }, await settings.graceDays(orgId), guard);
+      const grace = await settings.graceDays(orgId);
+      return destroy(who, orgId, target, { workspaceId }, grace, guard);
     },
 
     // ── deleted workspaces, by their organisation's admins ──────────
@@ -398,6 +417,7 @@ export function destructionService(d: DestructionDeps) {
       await manager(who, orgId);
       return destroy(
         who,
+        orgId,
         { type: "workspace", id: workspaceId },
         { orgId },
         await settings.graceDays(orgId),

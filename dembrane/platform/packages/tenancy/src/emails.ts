@@ -212,8 +212,8 @@ export function supportAccessEmail(
   }
 }
 
-/** An owner's copy of the inbox notice that sign-in was loosened: the same two sentences. */
-export function signInSwitchedOffEmail(
+/** An owner's copy of an inbox notice about a risky change: the same two sentences. */
+export function ownerNoticeEmail(
   d: { title: string; message: string },
   locale?: string | null,
 ): RenderedEmail {

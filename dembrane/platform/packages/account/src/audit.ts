@@ -244,7 +244,12 @@ const filterOf = (q: {
  * The audit trail on the settings page (/api/user-settings/audit-logs: list, filter
  * options, export) and how long an organisation keeps it.
  */
-export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit; dashboardUrl: string }) {
+export function auditRoutes(deps: {
+  db: Db;
+  staffAudit: StaffAudit;
+  dashboardUrl: string;
+  onRetentionShortened: (orgId: string, months: number, appUserId: string) => Promise<void>;
+}) {
   const store = auditStore(deps.db);
   const actors = actorLookup(deps.db);
   const base = "/api/user-settings/audit-logs";
@@ -362,9 +367,11 @@ export function auditRoutes(deps: { db: Db; staffAudit: StaffAudit; dashboardUrl
       const org = await requireManager(store, who, orgId);
       const { body } = await v.validate(c, { body: { months } });
       // Keeping longer takes nothing away; keeping shorter removes entries for good.
-      if (body.months < (await store.retention(orgId)).months)
-        (await riskGuard(c, deps.dashboardUrl))(typedName(org));
+      const shorter = body.months < (await store.retention(orgId)).months;
+      if (shorter) (await riskGuard(c, deps.dashboardUrl))(typedName(org));
       await store.setRetentionMonths(orgId, body.months);
+      // Only a manager gets this far, so the caller has an app user.
+      if (shorter) await deps.onRetentionShortened(orgId, body.months, who.appUserId as string);
       return c.json(await retentionOf(orgId));
     })
     .put("/api/v2/admin/orgs/:org_id/audit-hold", async (c) => {

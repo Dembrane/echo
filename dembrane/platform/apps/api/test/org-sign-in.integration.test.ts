@@ -450,7 +450,15 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         .from(schema.notification)
         .where(eq(schema.notification.ref_org_id, orgId))
     )
-      .filter((n) => ["SSO_REQUIREMENT_OFF", "SSO_BACKUP_REMOVED"].includes(n.event_code ?? ""))
+      .filter((n) =>
+        [
+          "SSO_REQUIREMENT_OFF",
+          "SSO_BACKUP_REMOVED",
+          "SSO_APP_CHANGED",
+          "SSO_DOMAIN_REMOVED",
+          "SSO_CONNECTION_REMOVED",
+        ].includes(n.event_code ?? ""),
+      )
       .map((n) => ({
         to: n.audience_user_id,
         event: n.event_code,
@@ -531,7 +539,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await owners(o, { owners_keep_password: false });
       await owners(o, { enforced: false });
       await call(o.adminBrowser, "DELETE", `${base(o.orgId)}/domains/${second}`);
-      await call(o.adminBrowser, "DELETE", base(o.orgId), { confirm: o.domain });
+      await call(o.adminBrowser, "DELETE", base(o.orgId));
       expect(await trail(o.orgId, seen)).toMatchObject([
         { action: "sso.domain_add", objectName: "unproven.trail.example" },
         // Looked for and not found: the request was answered, the domain is not verified.
@@ -692,7 +700,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
                   client_id: CLIENT,
                   client_secret: SECRET,
                 })
-              : await call(o.adminBrowser, "DELETE", base(o.orgId), { confirm: o.domain });
+              : await call(o.adminBrowser, "DELETE", base(o.orgId));
           expect(res.status).toBe(200);
         };
         const res = await d.verify();
@@ -736,9 +744,11 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       const changes: [string, string, unknown][] = [
         ["PUT", base(o.orgId), { tenant_id: TENANT, client_id: CLIENT, client_secret: SECRET }],
         ["DELETE", base(o.orgId), undefined],
+        ["POST", `${base(o.orgId)}/remove`, {}],
         ["POST", `${base(o.orgId)}/domains`, { domain: "more.origins.example" }],
         ["POST", `${base(o.orgId)}/domains/${o.domainId}/verify`, undefined],
         ["DELETE", `${base(o.orgId)}/domains/${o.domainId}`, undefined],
+        ["POST", `${base(o.orgId)}/domains/${o.domainId}/remove`, {}],
         ["PUT", `${base(o.orgId)}/enforce`, { owners_keep_password: false }],
       ];
       const stored = async () => ({
@@ -956,6 +966,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         tenant_id: TENANT,
         client_id: newId(),
         client_secret: SECRET,
+        confirm: moved.domain,
       });
       expect(otherClient.body.connection.enforced).toBe(false);
       expect(otherClient.body.domains[0].verified).toBe(true);
@@ -976,7 +987,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
 
       const removed = await configured("removed");
       await enforce(removed);
-      const gone = await call(removed.adminBrowser, "DELETE", base(removed.orgId), {
+      const gone = await call(removed.adminBrowser, "POST", `${base(removed.orgId)}/remove`, {
         confirm: removed.domain,
       });
       expect(gone.body.connection).toBeNull();
@@ -987,8 +998,8 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await enforce(emptied);
       const empty = await call(
         emptied.adminBrowser,
-        "DELETE",
-        `${base(emptied.orgId)}/domains/${emptied.domainId}`,
+        "POST",
+        `${base(emptied.orgId)}/domains/${emptied.domainId}/remove`,
         { confirm: emptied.domain },
       );
       expect(empty.body.connection.enforced).toBe(false);
@@ -1169,7 +1180,12 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await owners(o, { enforced: false, owners_keep_password: false });
       await expectTold(requirement, backup);
 
-      // A new application, a removed last domain and a removed connection end it too.
+      // A new application, a removed last domain and a removed connection end it too, and
+      // each says which it was.
+      const told = (event: string, en: string, nl: string) => [
+        { ...requirement[0], event, title: en },
+        { ...requirement[1], event, title: nl },
+      ];
       await clear();
       await owners(o, { owners_keep_password: true });
       await enforce(o);
@@ -1177,8 +1193,15 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         tenant_id: TENANT,
         client_id: newId(),
         client_secret: SECRET,
+        confirm: o.domain,
       });
-      await expectTold(requirement);
+      await expectTold(
+        told(
+          "SSO_APP_CHANGED",
+          "The Microsoft app details were changed",
+          "De Microsoft-app-gegevens zijn gewijzigd",
+        ),
+      );
 
       await clear();
       await call(o.adminBrowser, "PUT", base(o.orgId), {
@@ -1187,10 +1210,16 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         client_secret: SECRET,
       });
       await enforce(o);
-      await call(o.adminBrowser, "DELETE", `${base(o.orgId)}/domains/${o.domainId}`, {
+      await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains/${o.domainId}/remove`, {
         confirm: o.domain,
       });
-      await expectTold(requirement);
+      await expectTold(
+        told(
+          "SSO_DOMAIN_REMOVED",
+          `${o.domain} was removed from Microsoft sign-in`,
+          `${o.domain} is verwijderd uit inloggen met Microsoft`,
+        ),
+      );
 
       await clear();
       const added = await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains`, {
@@ -1200,8 +1229,14 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       dns.set(d.record_name, [d.record_value]);
       await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains/${d.id}/verify`);
       await enforce(o);
-      await call(o.adminBrowser, "DELETE", base(o.orgId), { confirm: o.domain });
-      await expectTold(requirement);
+      await call(o.adminBrowser, "POST", `${base(o.orgId)}/remove`, { confirm: o.domain });
+      await expectTold(
+        told(
+          "SSO_CONNECTION_REMOVED",
+          "The Microsoft connection was removed",
+          "De Microsoft-koppeling is verwijderd",
+        ),
+      );
     });
   });
 

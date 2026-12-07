@@ -111,8 +111,11 @@ export type RiskGuard = (word: string) => void;
  * alive moves its expiry, never createdAt.
  */
 export async function riskGuard(c: Ctx, dashboardUrl: string): Promise<RiskGuard> {
-  // The body may be absent: the same request is a one-step change when it risks nothing.
-  const body = (await c.req.json().catch(() => null)) as { confirm?: unknown } | null;
+  // The body may be absent: the same request is a one-step change when it risks nothing. A
+  // DELETE never carries the confirmation, because not every proxy passes its body on.
+  const body = (c.req.method === "DELETE" ? null : await c.req.json().catch(() => null)) as {
+    confirm?: unknown;
+  } | null;
   const typed = typeof body?.confirm === "string" ? body.confirm : null;
   return (word) => {
     const who = requireUser(c);

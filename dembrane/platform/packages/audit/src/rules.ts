@@ -107,9 +107,11 @@ export const ACTIONS: Readonly<Record<string, string>> = {
 
   "PUT /api/v2/orgs/:org_id/sign-in": "sso.connection_change",
   "DELETE /api/v2/orgs/:org_id/sign-in": "sso.connection_remove",
+  "POST /api/v2/orgs/:org_id/sign-in/remove": "sso.connection_remove",
   "POST /api/v2/orgs/:org_id/sign-in/domains": "sso.domain_add",
   "POST /api/v2/orgs/:org_id/sign-in/domains/:domain_id/verify": "sso.domain_verify",
   "DELETE /api/v2/orgs/:org_id/sign-in/domains/:domain_id": "sso.domain_remove",
+  "POST /api/v2/orgs/:org_id/sign-in/domains/:domain_id/remove": "sso.domain_remove",
   "PUT /api/v2/orgs/:org_id/sign-in/enforce": "sso.require",
   "POST /api/v2/admin/orgs/:org_id/sign-in/stop-requiring": "sso.require_stop",
 
@@ -437,6 +439,7 @@ export const SETTING_OBJECTS: Readonly<Record<string, string>> = {
   "PUT /api/v2/orgs/:org_id/session-policy": "session_policy",
   "PUT /api/v2/orgs/:org_id/sign-in": "sso_connection",
   "DELETE /api/v2/orgs/:org_id/sign-in": "sso_connection",
+  "POST /api/v2/orgs/:org_id/sign-in/remove": "sso_connection",
   "PUT /api/v2/orgs/:org_id/sign-in/enforce": "sso_connection",
   "POST /api/v2/admin/orgs/:org_id/sign-in/stop-requiring": "sso_connection",
 };

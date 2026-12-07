@@ -16,7 +16,7 @@ import { createDb, migrate, schema } from "@dembrane/db";
 import { destructionRoutes } from "@dembrane/destruction";
 import { createLogger } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
-import { MemoryJobSink, tenancyRoutes } from "@dembrane/tenancy";
+import { MemoryJobSink, tellOwnersOf, tenancyRoutes } from "@dembrane/tenancy";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import postgres from "postgres";
@@ -99,7 +99,11 @@ run("the guard on risky actions", () => {
         jobs,
         dashboardUrl: DASHBOARD,
         inviteSecret: "invite-secret-for-tests",
-        signIn: signInSetup(auth, { txtRecords: async () => [] }),
+        // Microsoft is not asked whether a tenant exists.
+        signIn: {
+          ...signInSetup(auth, { txtRecords: async () => [] }),
+          tenant: async () => "found" as const,
+        },
       }),
     );
     app.route(
@@ -114,6 +118,8 @@ run("the guard on risky actions", () => {
         onWorkspaceRestored: async () => {},
         now: () => new Date(),
         dashboardUrl: DASHBOARD,
+        onDestroyedByHand: (org, name, by) =>
+          tellOwnersOf(db, jobs, org, { what: "deleted", name }, by),
       }),
     );
     app.route(
@@ -121,6 +127,8 @@ run("the guard on risky actions", () => {
       accountRoutes({
         db,
         staffAudit: new DrizzleStaffAudit(db),
+        onRetentionShortened: (org: string, months: number, by: string) =>
+          tellOwnersOf(db, jobs, org, { what: "retention", months }, by),
         config: {
           http: { dashboardUrl: DASHBOARD },
           account: {},
@@ -285,6 +293,8 @@ run("the guard on risky actions", () => {
   const state = async () => ({
     connection: await database.db
       .select({
+        tenant: schema.org_sso_connection.tenantId,
+        client: schema.org_sso_connection.clientId,
         enforced: schema.org_sso_connection.enforced,
         backup: schema.org_sso_connection.ownersKeepPassword,
       })
@@ -311,10 +321,20 @@ run("the guard on risky actions", () => {
   ];
   const NOT_REQUIRED = "Microsoft sign-in is no longer required";
 
+  const ORG = "Gemeente Voorbeeldstad";
+
   test("stopping the requirement, and every owner is emailed", async () => {
-    await connect({ enforced: true, domains: [DOMAIN, "later.example"] });
+    await connect({ enforced: true });
     await guarded("PUT", `${base}/enforce`, { enforced: false }, DOMAIN, state);
     expect(emailed()).toEqual(bothOwners(NOT_REQUIRED));
+  });
+
+  test("with several verified domains the organisation's name is typed", async () => {
+    await connect({ enforced: true, domains: [DOMAIN, "later.example"] });
+    expect((await send("GET", base)).body.confirm_word).toBe(ORG);
+    const oldest = await send("PUT", `${base}/enforce`, { enforced: false, confirm: DOMAIN });
+    expect(oldest.body.code).toBe("request.confirmation_mismatch");
+    await guarded("PUT", `${base}/enforce`, { enforced: false }, ORG, state);
   });
 
   test("removing the owners' backup, and every owner is emailed", async () => {
@@ -330,31 +350,89 @@ run("the guard on risky actions", () => {
     expect(res.body.connection.owners_keep_password).toBe(false);
   });
 
-  test("removing the last verified domain", async () => {
+  // ---- the app registration's details ----
+
+  const details = async (over: Record<string, string> = {}) => {
+    const [c] = (await state()).connection;
+    return {
+      tenant_id: c?.tenant as string,
+      client_id: c?.client as string,
+      client_secret: "a-new-secret-value-0002",
+      ...over,
+    };
+  };
+
+  test.each(["client_id", "tenant_id"])(
+    "a new %s while Microsoft is required, and every owner is emailed",
+    async (field) => {
+      await connect({ enforced: true });
+      const body = await details({ [field]: newId() });
+      await guarded("PUT", base, body, DOMAIN, state);
+      expect((await state()).connection[0]?.enforced).toBe(false);
+      expect(emailed()).toEqual(bothOwners("The Microsoft app details were changed"));
+    },
+  );
+
+  test("a new secret alone keeps the requirement, so it is one step", async () => {
+    await connect({ enforced: true });
+    await age(60);
+    const res = await send("PUT", base, await details());
+    expect(res.status).toBe(200);
+    expect(res.body.connection.enforced).toBe(true);
+    expect(emailed()).toEqual([]);
+  });
+
+  test("new app details while nothing is required are one step", async () => {
+    await connect();
+    await age(60);
+    const res = await send("PUT", base, await details({ client_id: newId() }));
+    expect(res.status).toBe(200);
+    expect(emailed()).toEqual([]);
+  });
+
+  // ---- removing ----
+
+  test("removing the last verified domain while required", async () => {
     const [id] = await connect({ enforced: true });
-    await guarded("DELETE", `${base}/domains/${id}`, {}, DOMAIN, state);
-    expect(emailed()).toEqual(bothOwners(NOT_REQUIRED));
+    // A DELETE carries no confirmation, so it cannot do this, whatever it sends.
+    for (const body of [undefined, { confirm: DOMAIN }])
+      expect((await send("DELETE", `${base}/domains/${id}`, body)).body.code).toBe(
+        "request.confirmation_mismatch",
+      );
+    await guarded("POST", `${base}/domains/${id}/remove`, {}, DOMAIN, state);
+    expect(emailed()).toEqual(bothOwners(`${DOMAIN} was removed from Microsoft sign-in`));
+  });
+
+  test("the last verified domain goes in one step while nothing is required", async () => {
+    const [id] = await connect();
+    await age(60);
+    expect((await send("DELETE", `${base}/domains/${id}`)).status).toBe(200);
+    expect(emailed()).toEqual([]);
   });
 
   test("with two verified domains, removing one stays one step", async () => {
-    const [first] = await connect({ domains: [DOMAIN, "later.example"] });
+    const [first] = await connect({ enforced: true, domains: [DOMAIN, "later.example"] });
     await age(60);
     const res = await send("DELETE", `${base}/domains/${first}`);
     expect(res.status).toBe(200);
     expect(res.body.confirm_word).toBe("later.example");
+    expect(emailed()).toEqual([]);
   });
 
-  test("removing the connection, typed with the oldest verified domain", async () => {
+  test("removing the connection while required", async () => {
     await connect({ enforced: true, domains: [DOMAIN, "later.example"] });
-    expect((await send("GET", base)).body.confirm_word).toBe(DOMAIN);
-    await guarded("DELETE", base, {}, DOMAIN, state);
-    expect(emailed()).toEqual(bothOwners(NOT_REQUIRED));
+    expect((await send("DELETE", base, { confirm: ORG })).body.code).toBe(
+      "request.confirmation_mismatch",
+    );
+    await guarded("POST", `${base}/remove`, {}, ORG, state);
+    expect(emailed()).toEqual(bothOwners("The Microsoft connection was removed"));
   });
 
-  test("a connection nobody signs in with yet is removed in one step", async () => {
-    await connect({ domains: [] });
+  test("a connection goes in one step while nothing is required", async () => {
+    await connect();
     await age(60);
     expect((await send("DELETE", base)).status).toBe(200);
+    expect(emailed()).toEqual([]);
   });
 
   test("the impact counts the owners the backup lets in", async () => {
@@ -396,6 +474,7 @@ run("the guard on risky actions", () => {
     await guarded("POST", `${org}/workspaces/${gone}/destroy`, {}, "Pilot 2025", () =>
       record("workspace", gone),
     );
+    expect(emailed()).toEqual(bothOwners("Pilot 2025 was deleted permanently"));
   });
 
   test("deleting a project and a conversation for good, by their names", async () => {
@@ -412,9 +491,20 @@ run("the guard on risky actions", () => {
     await sql`insert into conversation (id, project_id, participant_name, deleted_at)
       values (${conversationId}, ${live}, 'Piet Voorbeeld', now())`;
     const path = `/api/v2/workspaces/${workspaceId}/deletion/destroy`;
+    await sql`insert into conversation (id, project_id, deleted_at)
+      values (${newId()}, ${projectId}, now())`;
+    const list = await send("GET", `/api/v2/workspaces/${workspaceId}/deletion/recently-deleted`);
+    const items = list.body.items as { id: string; contents?: unknown }[];
+    expect(items.find((i) => i.id === projectId)?.contents).toEqual({
+      conversations: 1,
+      reports: 0,
+    });
+    expect(items.find((i) => i.id === conversationId)?.contents).toBeUndefined();
     await guarded("POST", path, { type: "project", id: projectId }, "Kade", () =>
       record("project", projectId),
     );
+    expect(emailed()).toEqual(bothOwners("Kade was deleted permanently"));
+    jobs.jobs.length = 0;
     await guarded(
       "POST",
       path,
@@ -432,6 +522,7 @@ run("the guard on risky actions", () => {
     const longer = await send("PUT", path, { months: 18 });
     expect(longer.status).toBe(200);
     expect(longer.body.months).toBe(18);
+    expect(emailed()).toEqual([]);
     // The database stamps recorded_at itself, so old entries need its guard off.
     await sql`alter table audit_event disable trigger audit_event_guard_rows`;
     for (const months of [2, 13, 17])
@@ -451,5 +542,6 @@ run("the guard on risky actions", () => {
       "Gemeente Voorbeeldstad",
       async () => (await sql`select months from audit_retention where org_id = ${orgId}`)[0],
     );
+    expect(emailed()).toEqual(bothOwners("Audit log entries are now kept for 12 months"));
   });
 });

@@ -58,7 +58,13 @@ import { reportRoutes } from "@dembrane/reports";
 import { privacyRoutes, staffRoutes } from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
-import { queueSink, stopRequiringSignIn, tenancyRoutes } from "@dembrane/tenancy";
+import {
+  type OwnerNotice,
+  queueSink,
+  stopRequiringSignIn,
+  tellOwnersOf,
+  tenancyRoutes,
+} from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
 import { webhookRoutes } from "@dembrane/webhooks";
@@ -187,8 +193,21 @@ export function buildApp(deps: Deps) {
   };
   // Customer accounts hear when a prospect takes an onboarding step elsewhere in the product.
   const onboarding = onboardingSignals(accounts);
+  // The change these follow is already made, so a notice that fails must not answer as if
+  // the change had not happened.
+  const tellOwners = (orgId: string, notice: OwnerNotice, appUserId: string) =>
+    tellOwnersOf(deps.db, queueSink(deps.queue), orgId, notice, appUserId).catch((err) => {
+      deps.logger.error({ err, orgId, what: notice.what }, "owners not told");
+    });
   app.route("/", systemRoutes(deps));
-  app.route("/", accountRoutes(deps));
+  app.route(
+    "/",
+    accountRoutes({
+      ...deps,
+      onRetentionShortened: (orgId, months, appUserId) =>
+        tellOwners(orgId, { what: "retention", months }, appUserId),
+    }),
+  );
   app.route(
     "/",
     projectRoutes({
@@ -290,6 +309,8 @@ export function buildApp(deps: Deps) {
       onWorkspaceRestored: async (accountId) => {
         await deps.queue.enqueue(reconcileAccountSeats, { accountId });
       },
+      onDestroyedByHand: (orgId, name, appUserId) =>
+        tellOwners(orgId, { what: "deleted", name }, appUserId),
       now: () => new Date(),
     }),
   );

@@ -14,8 +14,8 @@ import { type Member, requireOnboarded } from "../context";
 import type { Conn } from "../db";
 import { isUuid } from "../db";
 import { clock, type TenancyDeps } from "../deps";
+import { type OwnerNotice, tellOwners } from "../owner-notices";
 import { isPublicMailDomain } from "../public-mail-domains";
-import { type SwitchedOff, tellOwners } from "../sign-in-off";
 import { secretState } from "../sign-in-secret";
 import { appUser } from "../storage/people";
 import {
@@ -106,12 +106,20 @@ export function signInService(deps: TenancyDeps) {
   }
 
   /**
-   * What the person types to confirm a change to the whole connection: the oldest verified
-   * domain, as the dashboard shows it. Null until one is verified, when nobody signs in this
-   * way yet and removing the connection risks nothing.
+   * What the person types to confirm a change to the whole connection: the verified domain,
+   * or the organisation's name where no single domain stands for it. Null until one is
+   * verified, when nobody signs in this way yet.
    */
-  const confirmWord = (domains: readonly DomainRow[]) =>
-    domains.find((d) => d.verifiedAt)?.domain ?? null;
+  async function confirmWord(conn: Conn, orgId: string, domains: readonly DomainRow[]) {
+    const verified = domains.filter((d) => d.verifiedAt);
+    if (verified.length < 2) return verified[0]?.domain ?? null;
+    return (await orgById(conn, orgId))?.name?.trim() || orgId;
+  }
+
+  /** The guard on a change that ends the requirement for everyone the connection holds. */
+  async function guardConnection(tx: Conn, orgId: string, guard: RiskGuard) {
+    guard((await confirmWord(tx, orgId, await domainsOf(tx, orgId))) ?? orgId);
+  }
 
   const domainView = (d: DomainRow) => ({
     id: d.id,
@@ -147,7 +155,7 @@ export function signInService(deps: TenancyDeps) {
         last_tested_by: tester?.display_name || tester?.email || null,
       },
       domains: domains.map(domainView),
-      confirm_word: c ? confirmWord(domains) : null,
+      confirm_word: c ? await confirmWord(db, orgId, domains) : null,
       enforce: {
         allowed: !needsDomain && !needsTest,
         needs_domain: needsDomain,
@@ -172,9 +180,11 @@ export function signInService(deps: TenancyDeps) {
     /**
      * Saves the app registration. A new tenant or client turns enforcement off until it is
      * tested again; a new tenant also asks every domain to be proven again, so that only
-     * someone who controls the domain's DNS can say which directory speaks for it.
+     * someone who controls the domain's DNS can say which directory speaks for it. While
+     * Microsoft is required either one ends the requirement, so it is guarded; a new secret
+     * alone keeps it and is not.
      */
-    async save(who: Signed, orgId: string, input: ConnectionInput) {
+    async save(who: Signed, orgId: string, input: ConnectionInput, guard: RiskGuard) {
       const member = await manager(who, orgId);
       const tenantId = input.tenant_id.trim().toLowerCase();
       const clientId = input.client_id.trim().toLowerCase();
@@ -216,6 +226,7 @@ export function signInService(deps: TenancyDeps) {
         }
         const changed = current.tenantId !== tenantId || current.clientId !== clientId;
         if (changed && !sealed) throw new BadRequestError("sso.secret_required");
+        if (changed && current.enforced) await guardConnection(tx, orgId, guard);
         await updateConnection(tx, orgId, {
           tenantId,
           clientId,
@@ -229,7 +240,7 @@ export function signInService(deps: TenancyDeps) {
           for (const d of await domainsOf(tx, orgId))
             await updateDomain(tx, d.id, { verifiedAt: null, token: newToken() });
         if (changed && current.enforced)
-          await tellOwners(tx, deps.jobs, now, orgId, ["requirement"], by);
+          await tellOwners(tx, deps.jobs, now, orgId, [{ what: "app" }], by);
       });
       return view(orgId, member);
     },
@@ -241,13 +252,12 @@ export function signInService(deps: TenancyDeps) {
       await db.transaction(async (tx) => {
         const current = await lockConnection(tx, orgId);
         const domains = await domainsOf(tx, orgId);
-        const word = current && confirmWord(domains);
-        if (word) guard(word);
+        if (current?.enforced) await guardConnection(tx, orgId, guard);
         await deleteConnection(tx, orgId);
         for (const d of domains)
           await updateDomain(tx, d.id, { verifiedAt: null, token: newToken() });
         if (current?.enforced)
-          await tellOwners(tx, deps.jobs, clock(deps), orgId, ["requirement"], by);
+          await tellOwners(tx, deps.jobs, clock(deps), orgId, [{ what: "connection" }], by);
       });
       return view(orgId, member);
     },
@@ -285,7 +295,10 @@ export function signInService(deps: TenancyDeps) {
       return { ...(await view(orgId, member)), check: { domain_id: row.id, result } };
     },
 
-    /** Removing the last verified domain is risky; any other domain goes in one step. */
+    /**
+     * Removing the last verified domain while Microsoft is required ends the requirement, so
+     * it is guarded; every other removal goes in one step.
+     */
     async removeDomain(who: Signed, orgId: string, domainId: string, guard: RiskGuard) {
       const member = await manager(who, orgId);
       const row = await ownDomain(orgId, domainId);
@@ -293,14 +306,17 @@ export function signInService(deps: TenancyDeps) {
       await db.transaction(async (tx) => {
         const current = await lockConnection(tx, orgId);
         const verified = (await domainsOf(tx, orgId)).filter((d) => d.verifiedAt);
-        if (verified.length === 1 && verified[0]?.id === row.id) guard(row.domain);
+        const last = verified.length === 1 && verified[0]?.id === row.id;
+        if (last && current?.enforced) guard(row.domain);
         await deleteDomain(tx, row.id);
         // With no verified domain left nothing is enforced, and adding one back must not
         // start enforcing without anyone saying so.
         if (!(await domainsOf(tx, orgId)).some((d) => d.verifiedAt)) {
           await updateConnection(tx, orgId, { enforced: false });
-          if (current?.enforced)
-            await tellOwners(tx, deps.jobs, clock(deps), orgId, ["requirement"], by);
+          if (current?.enforced) {
+            const notice = { what: "domain" as const, domain: row.domain };
+            await tellOwners(tx, deps.jobs, clock(deps), orgId, [notice], by);
+          }
         }
       });
       return view(orgId, member);
@@ -327,8 +343,7 @@ export function signInService(deps: TenancyDeps) {
         // the requirement off the backup decides nothing yet.
         if (c.enforced && (input.enforced === false || input.owners_keep_password === false)) {
           const losesBackup = input.owners_keep_password === false && c.ownersKeepPassword;
-          if (input.enforced === false || losesBackup)
-            guard(confirmWord(await domainsOf(tx, orgId)) ?? "");
+          if (input.enforced === false || losesBackup) await guardConnection(tx, orgId, guard);
         }
         await updateConnection(tx, orgId, {
           ...(input.enforced !== null && { enforced: input.enforced }),
@@ -342,10 +357,10 @@ export function signInService(deps: TenancyDeps) {
           enforced: input.enforced ?? c.enforced,
           ownersKeepPassword: input.owners_keep_password ?? c.ownersKeepPassword,
         };
-        const switched: SwitchedOff[] = [];
-        if (c.enforced && !next.enforced) switched.push("requirement");
+        const switched: OwnerNotice[] = [];
+        if (c.enforced && !next.enforced) switched.push({ what: "requirement" });
         const backupOff = c.ownersKeepPassword && !next.ownersKeepPassword;
-        if (backupOff) switched.push("backup");
+        if (backupOff) switched.push({ what: "backup" });
         // Switching the requirement on holds accounts to Microsoft, and so does taking the
         // backup away from owners while it is on.
         if (next.enforced && (!c.enforced || backupOff)) await endOtherAccess(tx, next);
