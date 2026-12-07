@@ -13,23 +13,25 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/risky/RiskyDialog.tsx:167
+#: src/components/risky/RiskyDialog.tsx:149
+#: src/components/risky/RiskyDialog.tsx:248
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/components/risky/RiskyDialog.tsx:171
+#: src/components/risky/RiskyDialog.tsx:157
+#: src/components/risky/RiskyDialog.tsx:252
 msgid "Log in again"
 msgstr "Se reconnecter"
 
-#: src/components/risky/RiskyDialog.tsx:138
+#: src/components/risky/RiskyDialog.tsx:100
 msgid "This needs a login from the last 10 minutes."
 msgstr "Une connexion datant de moins de 10 minutes est requise."
 
 #. placeholder {0}: target.word
-#: src/components/risky/RiskyDialog.tsx:144
+#: src/components/risky/RiskyDialog.tsx:225
 msgid "Type <0>{0}</0> to confirm."
 msgstr "Saisissez <0>{0}</0> pour confirmer."
 
-#: src/components/risky/RiskyDialog.tsx:132
+#: src/components/risky/RiskyDialog.tsx:94
 msgid "You logged in as {email}. Log in again as {asked}."
 msgstr "Vous vous êtes connecté en tant que {email}. Reconnectez-vous en tant que {asked}."

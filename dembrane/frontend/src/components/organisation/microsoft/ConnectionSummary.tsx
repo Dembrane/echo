@@ -124,6 +124,7 @@ export const ConnectionSummary = ({
 			</Group>
 			{remove.error && <ErrorNotice error={remove.error} />}
 			<ConfirmRemoveConnection
+				orgId={orgId}
 				opened={removing}
 				onClose={() => setRemoving(false)}
 				loading={remove.isPending}

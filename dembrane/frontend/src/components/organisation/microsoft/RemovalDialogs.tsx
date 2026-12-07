@@ -1,6 +1,9 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
+import { Loader } from "@mantine/core";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
+import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useImpactNow } from "./useSignIn";
 
 // The one-step confirmations for removals that end no requirement. Where one does, the page
 // asks through the guard instead (RemoveOrTurnOff).
@@ -12,23 +15,37 @@ interface Confirming {
 }
 
 export const ConfirmRemoveConnection = ({
+	orgId,
 	opened,
+	loading,
 	...confirming
-}: Confirming & { opened: boolean }) => (
-	<ConfirmModal
-		opened={opened}
-		title={t`Remove the Microsoft connection?`}
-		message={
-			<Trans>
-				Nobody can log in with Microsoft until you set it up again, and the
-				requirement turns off. Each domain needs verifying again.
-			</Trans>
-		}
-		confirmLabel={<Trans>Remove connection</Trans>}
-		confirmColor="red"
-		{...confirming}
-	/>
-);
+}: Confirming & { orgId: string; opened: boolean }) => {
+	const impact = useImpactNow(orgId, opened);
+	const accounts = impact.data?.accounts ?? 0;
+	return (
+		<ConfirmModal
+			opened={opened}
+			title={t`Remove the Microsoft connection?`}
+			message={
+				impact.data ? (
+					<Plural
+						value={accounts}
+						one="# account can no longer log in with Microsoft until you set it up again. Each domain needs verifying again."
+						other="# accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again."
+					/>
+				) : impact.error ? (
+					<ErrorNotice error={impact.error} />
+				) : (
+					<Loader size="sm" />
+				)
+			}
+			confirmLabel={<Trans>Remove connection</Trans>}
+			confirmColor="red"
+			loading={loading}
+			{...confirming}
+		/>
+	);
+};
 
 export const ConfirmRemoveDomain = ({
 	domain,

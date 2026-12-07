@@ -13,6 +13,10 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:31
+msgid "{accounts, plural, one {# account can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.} other {# accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.}}"
+msgstr "{accounts, plural, one {# compte ne peut plus se connecter avec Microsoft tant que vous ne l'avez pas reconfiguré. Chaque domaine doit être vérifié à nouveau.} other {# comptes ne peuvent plus se connecter avec Microsoft tant que vous ne les avez pas reconfigurés. Chaque domaine doit être vérifié à nouveau.}}"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:109
 msgid "{accounts, plural, one {# account can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again.} other {# accounts can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again.}}"
 msgstr "{accounts, plural, one {# compte ne pourra plus se connecter avec Microsoft tant que vous ne l'aurez pas reconfiguré. L'obligation est désactivée et chaque domaine doit être vérifié à nouveau.} other {# comptes ne pourront plus se connecter avec Microsoft tant que vous ne les aurez pas reconfigurés. L'obligation est désactivée et chaque domaine doit être vérifié à nouveau.}}"
@@ -147,7 +151,7 @@ msgstr "Valeur du secret client"
 msgid "Connect dembrane to Microsoft Entra"
 msgstr "Connecter dembrane à Microsoft Entra"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:101
+#: src/components/organisation/microsoft/SignInSettings.tsx:116
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:191
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Connexion supprimée. Les membres se connectent avec leur mot de passe ou un code reçu par e-mail."
@@ -193,7 +197,8 @@ msgstr "Domaine"
 msgid "Edit app details"
 msgstr "Modifier les détails de l'application"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:93
+#: src/components/organisation/microsoft/SignInSettings.tsx:108
+#: src/components/organisation/microsoft/SignInSettings.tsx:165
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
@@ -365,7 +370,7 @@ msgstr "Microsoft a refusé ce secret. Copiez la Valeur du secret, pas son ID de
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft n'a transmis aucune adresse e-mail. Remplissez le champ E-mail de l'utilisateur dans Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:71
+#: src/components/organisation/microsoft/SignInSettings.tsx:86
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Connexion Microsoft"
@@ -411,8 +416,8 @@ msgid "No date entered"
 msgstr "Aucune date renseignée"
 
 #: src/components/organisation/microsoft/RemovalDialogs.tsx:22
-msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
-msgstr "Personne ne peut se connecter avec Microsoft tant que vous ne l'avez pas reconfiguré, et l'obligation est désactivée. Chaque domaine doit être vérifié à nouveau."
+#~ msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
+#~ msgstr "Personne ne peut se connecter avec Microsoft tant que vous ne l'avez pas reconfiguré, et l'obligation est désactivée. Chaque domaine doit être vérifié à nouveau."
 
 #: src/components/organisation/microsoft/SetupEntry.tsx:69
 #: src/components/organisation/microsoft/SetupEntry.tsx:78
@@ -471,11 +476,11 @@ msgstr "Les propriétaires ayant activé la vérification en deux étapes peuven
 msgid "Owners' backup"
 msgstr "Solution de secours des propriétaires"
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:50
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:67
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Les membres de ce domaine ne peuvent plus se connecter avec Microsoft."
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:45
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:62
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Les membres de ce domaine se reconnectent avec leur mot de passe. Sans aucun domaine vérifié, l'exigence est désactivée."
 
@@ -528,13 +533,13 @@ msgstr "Inscrire l'application"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:102
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:217
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:55
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:72
 #: src/components/organisation/microsoft/DomainList.tsx:70
 msgid "Remove"
 msgstr "Supprimer"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:103
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:42
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:59
 msgid "Remove {removingName}?"
 msgstr "Supprimer {removingName} ?"
 
@@ -546,7 +551,7 @@ msgstr "Supprimer le secours"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:116
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:223
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:27
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:42
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove connection"
 msgstr "Supprimer la connexion"
@@ -556,7 +561,7 @@ msgid "Remove or turn off"
 msgstr "Supprimer ou désactiver"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:117
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:20
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:28
 msgid "Remove the Microsoft connection?"
 msgstr "Supprimer la connexion Microsoft ?"
 
@@ -761,7 +766,7 @@ msgstr "La connexion a pris trop de temps ou a déjà été utilisée. Recommenc
 msgid "The setup link expired on {expired}."
 msgstr "Le lien de configuration a expiré le {expired}."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:84
+#: src/components/organisation/microsoft/SignInSettings.tsx:99
 msgid "The test sign-in worked."
 msgstr "Le test de connexion a fonctionné."
 

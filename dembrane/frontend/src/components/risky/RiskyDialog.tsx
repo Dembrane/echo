@@ -61,6 +61,108 @@ export interface RiskyDialogProps {
 export const RiskyDialog = (props: RiskyDialogProps) =>
 	useRiskyCatalog() && props.risky.risk ? <Dialog {...props} /> : null;
 
+/** Whether the session's login is recent enough, and still the account that asked. */
+function useSignInCheck(risky: Risky) {
+	const check = useQuery({
+		gcTime: 0,
+		meta: { errorToast: false },
+		queryFn: () => apiJson<SignInCheck>("/v2/me/session"),
+		queryKey: ["v2", "me", "sign-in-check"],
+		staleTime: 0,
+	});
+	const email = check.data?.email ?? "";
+	const asked = risky.risk?.as ?? null;
+	const otherAccount = Boolean(asked !== null && check.data && asked !== email);
+	const mustLogIn = Boolean(
+		check.data && (otherAccount || !check.data.recent_sign_in),
+	);
+	return { asked, check, email, mustLogIn, otherAccount };
+}
+
+/** Why the person is asked to log in again. */
+const WhyLogIn = ({
+	email,
+	asked,
+	otherAccount,
+}: ReturnType<typeof useSignInCheck>) =>
+	otherAccount ? (
+		<Alert
+			color="yellow"
+			icon={<WarningIcon aria-hidden />}
+			data-testid="risky-wrong-account"
+		>
+			<Trans>
+				You logged in as {email}. Log in again as {asked}.
+			</Trans>
+		</Alert>
+	) : (
+		<Text size="sm" c="dimmed">
+			<Trans>This needs a login from the last 10 minutes.</Trans>
+		</Text>
+	);
+
+interface LoginFirstProps {
+	risky: Risky;
+	title: string;
+	/** The login is recent: what was asked for can open. */
+	onRecent: () => void;
+}
+
+/**
+ * The guard's login on its own, before a form whose typed values a trip to log in would
+ * lose. Nothing shows while the login is recent.
+ */
+export const LoginFirst = (props: LoginFirstProps) =>
+	useRiskyCatalog() && props.risky.risk ? <Login {...props} /> : null;
+
+const Login = ({ risky, title, onRecent }: LoginFirstProps) => {
+	const phone = useMediaQuery(PHONE);
+	const signIn = useSignInCheck(risky);
+	const { check, email, mustLogIn } = signIn;
+	const recent = Boolean(check.data) && !mustLogIn;
+	useEffect(() => {
+		if (recent) onRecent();
+	}, [recent, onRecent]);
+
+	return (
+		<Modal
+			opened={mustLogIn || check.error !== null}
+			onClose={risky.close}
+			title={title}
+			fullScreen={phone}
+			centered
+			data-testid="risky-dialog"
+			styles={phone ? { body: COLUMN, content: COLUMN } : undefined}
+		>
+			<Stack gap="md" style={phone ? { flex: 1 } : undefined}>
+				{check.error && (
+					<ErrorNotice error={check.error} onRetry={() => check.refetch()} />
+				)}
+				{mustLogIn && <WhyLogIn {...signIn} />}
+				<Group
+					data-steps
+					justify="space-between"
+					gap="sm"
+					mt={phone ? "auto" : "md"}
+				>
+					<Button variant="subtle" onClick={risky.close}>
+						<Trans>Cancel</Trans>
+					</Button>
+					{mustLogIn && (
+						<Button
+							variant="filled"
+							onClick={() => risky.logInAgain(email)}
+							data-testid="risky-login"
+						>
+							<Trans>Log in again</Trans>
+						</Button>
+					)}
+				</Group>
+			</Stack>
+		</Modal>
+	);
+};
+
 const Dialog = ({
 	risky,
 	title,
@@ -73,13 +175,8 @@ const Dialog = ({
 }: RiskyDialogProps) => {
 	const phone = useMediaQuery(PHONE);
 	const [typed, setTyped] = useState("");
-	const check = useQuery({
-		gcTime: 0,
-		meta: { errorToast: false },
-		queryFn: () => apiJson<SignInCheck>("/v2/me/session"),
-		queryKey: ["v2", "me", "sign-in-check"],
-		staleTime: 0,
-	});
+	const signIn = useSignInCheck(risky);
+	const { check, email, mustLogIn, otherAccount } = signIn;
 	// The sign-in grew old while the dialog was open: ask again rather than show a failure.
 	const stale = error
 		? readApiError(error).code === "auth.sign_in_again"
@@ -89,10 +186,6 @@ const Dialog = ({
 		if (stale) void refetch();
 	}, [stale, refetch]);
 
-	const email = check.data?.email ?? "";
-	const asked = risky.risk?.as ?? null;
-	const otherAccount = asked !== null && check.data && asked !== email;
-	const mustLogIn = check.data && (otherAccount || !check.data.recent_sign_in);
 	const matches = word !== null && typed === word;
 	// A member, not a bare variable, so the sentence is the one the catalogs already hold.
 	const target = { word };
@@ -123,20 +216,8 @@ const Dialog = ({
 					{check.error && (
 						<ErrorNotice error={check.error} onRetry={() => refetch()} />
 					)}
-					{otherAccount ? (
-						<Alert
-							color="yellow"
-							icon={<WarningIcon aria-hidden />}
-							data-testid="risky-wrong-account"
-						>
-							<Trans>
-								You logged in as {email}. Log in again as {asked}.
-							</Trans>
-						</Alert>
-					) : mustLogIn ? (
-						<Text size="sm" c="dimmed">
-							<Trans>This needs a login from the last 10 minutes.</Trans>
-						</Text>
+					{mustLogIn || otherAccount ? (
+						<WhyLogIn {...signIn} />
 					) : check.data && word !== null ? (
 						<TextInput
 							label={

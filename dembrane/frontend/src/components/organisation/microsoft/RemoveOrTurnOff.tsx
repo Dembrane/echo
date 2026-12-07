@@ -237,6 +237,7 @@ export const RemoveOrTurnOff = ({ orgId }: { orgId: string }) => {
 				}}
 			/>
 			<ConfirmRemoveConnection
+				orgId={orgId}
 				opened={asking === "connection"}
 				onClose={stopAsking}
 				loading={removeConnection.isPending}

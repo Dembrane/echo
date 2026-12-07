@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Alert, Button, Skeleton } from "@mantine/core";
 import { useEffect, useState } from "react";
@@ -5,6 +6,7 @@ import { useSearchParams } from "react-router";
 import { asSsoError } from "@/components/auth/microsoft/ssoErrors";
 import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { LoginFirst } from "@/components/risky/RiskyDialog";
 import { useRisky } from "@/components/risky/useRisky";
 import { ConnectionForm } from "./ConnectionForm";
 import { ConnectionSummary } from "./ConnectionSummary";
@@ -59,12 +61,25 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 	);
 	// Left to log in again over new app details: the form they were typed in comes back open.
 	const appRisky = useRisky(`app:${orgId}`);
-	const [editing, setEditing] = useState(edit || appRisky.risk !== null);
+	const [editing, setEditing] = useState(appRisky.risk !== null);
 	const [removed, setRemoved] = useState(false);
 	const state = query.data;
 	const connection = state?.connection ?? null;
 	// Before setting up and while it is under way, this section only leads to it.
 	const entry = Boolean(state && (state.setup || !connection));
+	// While Microsoft is required the login is checked before the form opens, so nobody
+	// pastes a secret and then loses it on the way to Microsoft. Saving is still guarded.
+	const editRisky = useRisky(`edit:${orgId}`);
+	const askEdit = () => {
+		if (connection?.enforced) editRisky.ask("edit");
+		else setEditing(true);
+	};
+	const [arriving, setArriving] = useState(edit);
+	useEffect(() => {
+		if (!arriving || !state) return;
+		setArriving(false);
+		askEdit();
+	});
 
 	return (
 		<Section
@@ -89,7 +104,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 						connection={connection}
 						action={
 							editing ? null : (
-								<Button variant="outline" onClick={() => setEditing(true)}>
+								<Button variant="outline" onClick={askEdit}>
 									<Trans>Edit details</Trans>
 								</Button>
 							)
@@ -128,7 +143,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 							connection={connection}
 							setUp={state.confirm_word !== null}
 							testError={testError}
-							onEdit={() => setEditing(true)}
+							onEdit={askEdit}
 							onRemoved={() => setRemoved(true)}
 						/>
 					))}
@@ -143,6 +158,16 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 					/>
 					<Enforcement orgId={orgId} state={state} reveal={afterChange} />
 				</>
+			)}
+			{connection && !entry && (
+				<LoginFirst
+					risky={editRisky}
+					title={t`Edit details`}
+					onRecent={() => {
+						editRisky.close();
+						setEditing(true);
+					}}
+				/>
 			)}
 		</Section>
 	);

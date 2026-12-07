@@ -11,7 +11,8 @@ import { appUsersByIds } from "./storage/people";
 export type OwnerNotice =
   | { readonly what: "requirement" | "backup" | "connection" | "app" }
   | { readonly what: "domain"; readonly domain: string }
-  | { readonly what: "deleted"; readonly name: string }
+  /** Null for a conversation, whose name does not travel. */
+  | { readonly what: "deleted"; readonly name: string | null }
   | { readonly what: "retention"; readonly months: number };
 
 type Language = "en" | "nl";
@@ -52,6 +53,11 @@ function titleOf(n: OwnerNotice, language: Language): string {
         "De Microsoft-app-gegevens zijn gewijzigd",
       );
     case "deleted":
+      if (n.name === null)
+        return say(
+          "A conversation was deleted permanently",
+          "Een gesprek is definitief verwijderd",
+        );
       return say(`${n.name} was deleted permanently`, `${n.name} is definitief verwijderd`);
     case "retention":
       return say(

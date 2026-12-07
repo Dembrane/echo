@@ -231,6 +231,17 @@ describe("remove or turn off", () => {
 		expect(screen.queryByText("Remove or turn off")).toBeNull();
 	});
 
+	it("counts who loses Microsoft when removing a connection nothing requires", async () => {
+		show(state({ enforced: false }));
+		fireEvent.click(await screen.findByText("Remove connection"));
+		await waitFor(() =>
+			expect(screen.getByRole("dialog").textContent).toContain(
+				"214 accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.",
+			),
+		);
+		expect(screen.getByRole("dialog").textContent).not.toContain("requirement");
+	});
+
 	it("says where it was asked that Microsoft is no longer required", async () => {
 		show(state(), state({ enforced: false }));
 		await confirmWith("Stop requiring Microsoft", "example.org");

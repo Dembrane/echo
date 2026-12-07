@@ -13,6 +13,10 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:31
+msgid "{accounts, plural, one {# account can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.} other {# accounts can no longer log in with Microsoft until you set it up again. Each domain needs verifying again.}}"
+msgstr "{accounts, plural, one {# účet se už nemůže přihlásit přes Microsoft, dokud ho znovu nenastavíte. Každou doménu je potřeba znovu ověřit.} few {# účty se už nemohou přihlásit přes Microsoft, dokud je znovu nenastavíte. Každou doménu je potřeba znovu ověřit.} other {# účtů se už nemůže přihlásit přes Microsoft, dokud je znovu nenastavíte. Každou doménu je potřeba znovu ověřit.}}"
+
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:109
 msgid "{accounts, plural, one {# account can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again.} other {# accounts can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again.}}"
 msgstr "{accounts, plural, one {# účet se již nebude moci přihlásit přes Microsoft, dokud jej znovu nenastavíte. Požadavek se vypne a každou doménu bude nutné znovu ověřit.} few {# účty se již nebudou moci přihlásit přes Microsoft, dokud je znovu nenastavíte. Požadavek se vypne a každou doménu bude nutné znovu ověřit.} other {# účtů se již nebude moci přihlásit přes Microsoft, dokud je znovu nenastavíte. Požadavek se vypne a každou doménu bude nutné znovu ověřit.}}"
@@ -147,7 +151,7 @@ msgstr "Hodnota tajného klíče klienta"
 msgid "Connect dembrane to Microsoft Entra"
 msgstr "Propojit dembrane s Microsoft Entra"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:101
+#: src/components/organisation/microsoft/SignInSettings.tsx:116
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:191
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Propojení bylo odebráno. Uživatelé se přihlašují heslem nebo kódem z e-mailu."
@@ -193,7 +197,8 @@ msgstr "Doména"
 msgid "Edit app details"
 msgstr "Upravit údaje o aplikaci"
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:93
+#: src/components/organisation/microsoft/SignInSettings.tsx:108
+#: src/components/organisation/microsoft/SignInSettings.tsx:165
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
@@ -365,7 +370,7 @@ msgstr "Microsoft tento tajný klíč odmítl. Zkopírujte Hodnotu tajného klí
 msgid "Microsoft sent no email address. Fill in the Email field of the user in Microsoft Entra."
 msgstr "Microsoft neodeslal žádnou e-mailovou adresu. Vyplňte pole E-mail u uživatele v Microsoft Entra."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:71
+#: src/components/organisation/microsoft/SignInSettings.tsx:86
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:50
 msgid "Microsoft sign-in"
 msgstr "Přihlášení přes Microsoft"
@@ -411,8 +416,8 @@ msgid "No date entered"
 msgstr "Nebylo zadáno datum"
 
 #: src/components/organisation/microsoft/RemovalDialogs.tsx:22
-msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
-msgstr "Dokud nastavení znovu nedokončíte, nikdo se přes Microsoft nepřihlásí a požadavek se vypne. Každou doménu bude nutné znovu ověřit."
+#~ msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
+#~ msgstr "Dokud nastavení znovu nedokončíte, nikdo se přes Microsoft nepřihlásí a požadavek se vypne. Každou doménu bude nutné znovu ověřit."
 
 #: src/components/organisation/microsoft/SetupEntry.tsx:69
 #: src/components/organisation/microsoft/SetupEntry.tsx:78
@@ -471,11 +476,11 @@ msgstr "Vlastníci s dvoufázovým ověřením mohou stále používat své hesl
 msgid "Owners' backup"
 msgstr "Záložní přístup pro vlastníky"
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:50
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:67
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Lidé na této doméně se již nemohou přihlašovat přes Microsoft."
 
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:45
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:62
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Lidé na této doméně se znovu přihlašují heslem. Bez ověřené domény se tento požadavek vypne."
 
@@ -528,13 +533,13 @@ msgstr "Zaregistrovat aplikaci"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:102
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:217
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:55
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:72
 #: src/components/organisation/microsoft/DomainList.tsx:70
 msgid "Remove"
 msgstr "Remove"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:103
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:42
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:59
 msgid "Remove {removingName}?"
 msgstr "Odebrat {removingName}?"
 
@@ -546,7 +551,7 @@ msgstr "Odebrat zálohu"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:116
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:223
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:27
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:42
 #: src/components/organisation/microsoft/ConnectionSummary.tsx:121
 msgid "Remove connection"
 msgstr "Odebrat připojení"
@@ -556,7 +561,7 @@ msgid "Remove or turn off"
 msgstr "Odebrat nebo vypnout"
 
 #: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:117
-#: src/components/organisation/microsoft/RemovalDialogs.tsx:20
+#: src/components/organisation/microsoft/RemovalDialogs.tsx:28
 msgid "Remove the Microsoft connection?"
 msgstr "Odebrat připojení k Microsoftu?"
 
@@ -761,7 +766,7 @@ msgstr "Přihlášení trvalo příliš dlouho nebo již bylo použito. Začnět
 msgid "The setup link expired on {expired}."
 msgstr "Platnost odkazu pro nastavení vypršela dne {expired}."
 
-#: src/components/organisation/microsoft/SignInSettings.tsx:84
+#: src/components/organisation/microsoft/SignInSettings.tsx:99
 msgid "The test sign-in worked."
 msgstr "Zkušební přihlášení proběhlo úspěšně."
 

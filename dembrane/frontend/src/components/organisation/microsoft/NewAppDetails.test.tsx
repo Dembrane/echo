@@ -132,8 +132,10 @@ const field = (name: RegExp) => screen.getByLabelText(name) as HTMLInputElement;
 const type = (name: RegExp, value: string) =>
 	fireEvent.change(field(name), { target: { value } });
 
-const change = async (name: RegExp) => {
+const change = async (name: RegExp, opened: () => void = () => {}) => {
 	fireEvent.click(await screen.findByText("Edit details"));
+	await screen.findByTestId("sso-connection-form");
+	opened();
 	type(name, NEW_ID);
 	type(/^Client secret value/, SECRET);
 	fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -178,10 +180,40 @@ describe("new app details", () => {
 		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 
-	it("come back after logging in again, with the secret never in storage", async () => {
+	it("ask for the login before the form opens while Microsoft is required", async () => {
 		recent = false;
 		show();
-		await change(/^Application \(client\) ID/);
+		fireEvent.click(await screen.findByText("Edit details"));
+		const dialog = await screen.findByRole("dialog");
+		expect(dialog.textContent).toContain(
+			"This needs a login from the last 10 minutes.",
+		);
+		expect(screen.queryByTestId("sso-connection-form")).toBeNull();
+		fireEvent.click(await screen.findByText("Log in again"));
+
+		// Back with a new login, the form opens by itself.
+		cleanup();
+		recent = true;
+		show();
+		await screen.findByTestId("sso-connection-form");
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(sessionStorage.getItem("dembrane.risky")).toBeNull();
+	});
+
+	it("open straight away on an old login while nothing is required", async () => {
+		recent = false;
+		show({ enforced: false });
+		fireEvent.click(await screen.findByText("Edit details"));
+		await screen.findByTestId("sso-connection-form");
+		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
+	it("come back after logging in again, with the secret never in storage", async () => {
+		show();
+		// The login grows old while the details are typed.
+		await change(/^Application \(client\) ID/, () => {
+			recent = false;
+		});
 		fireEvent.click(await screen.findByText("Log in again"));
 		expect(sessionStorage.getItem("dembrane.risky")).toContain(NEW_ID);
 		expect(JSON.stringify(sessionStorage)).not.toContain(SECRET);

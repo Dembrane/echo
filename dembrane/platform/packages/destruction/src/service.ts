@@ -47,8 +47,15 @@ export interface DestructionDeps {
   readonly now: () => Date;
   /** The only origin a permanent deletion is taken from. */
   readonly dashboardUrl: string;
-  /** Every owner of the organisation hears of a deletion someone made permanent by hand. */
-  readonly onDestroyedByHand: (orgId: string, name: string, appUserId: string) => Promise<void>;
+  /**
+   * Every owner of the organisation hears of a deletion someone made permanent by hand. A
+   * conversation's name is often a participant's, so one is told of without it.
+   */
+  readonly onDestroyedByHand: (
+    orgId: string,
+    name: string | null,
+    appUserId: string,
+  ) => Promise<void>;
 }
 
 /** A signed-in caller; the routes refuse one without an app user. */
@@ -156,7 +163,8 @@ export function destructionService(d: DestructionDeps) {
     });
     // If this fails the daily run finishes it: the record already says it is being destroyed.
     await d.jobs.enqueue(destroyNow, { recordId }, { workflowId: `destruction.now:${batchId}` });
-    if (orgId) await d.onDestroyedByHand(orgId, name, who.appUserId);
+    const told = target.type === "conversation" ? null : name;
+    if (orgId) await d.onDestroyedByHand(orgId, told, who.appUserId);
     return { status: "destroying" as const };
   }
 

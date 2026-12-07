@@ -540,6 +540,11 @@ run("the guard on risky actions", () => {
       "Piet Voorbeeld",
       () => record("conversation", conversationId),
     );
+    // A conversation's name is often a participant's, so owners are told of it without one.
+    expect(emailed()).toEqual(bothOwners("A conversation was deleted permanently"));
+    const notices = await sql`select title, message, params from notification
+      where event_code = 'DATA_DESTROYED'`;
+    expect(JSON.stringify([jobs.jobs, notices])).not.toContain("Piet");
   });
 
   // ---- audit log retention ----
