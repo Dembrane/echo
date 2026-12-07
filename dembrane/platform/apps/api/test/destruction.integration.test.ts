@@ -118,6 +118,9 @@ run("permanent deletion", () => {
     h.use(async (c, next) => {
       c.set("requestId", "test");
       c.set("principal", byId.get(c.req.header("x-as") ?? "") ?? null);
+      // Signed in just now: the guard on permanent deletion has its own tests
+      // (risky-guard.integration.test.ts).
+      c.set("session", { createdAt: new Date() } as never);
       await next();
     });
     h.onError((err, c) => {
@@ -138,6 +141,7 @@ run("permanent deletion", () => {
           seats.push(id);
         },
         now,
+        dashboardUrl: "http://dashboard.test",
       }),
     );
     h.route(
@@ -187,6 +191,7 @@ run("permanent deletion", () => {
       headers: {
         ...(who && { "x-as": who.directusUserId }),
         "content-type": "application/json",
+        origin: "http://dashboard.test",
       },
       ...(body !== undefined && { body: JSON.stringify(body) }),
     });
@@ -574,7 +579,11 @@ run("permanent deletion", () => {
     const { c } = await seeded();
     await deleteConversation(c.id);
     queued.length = 0;
-    const res = await call(anne, "POST", `${base()}/destroy`, { type: "conversation", id: c.id });
+    const res = await call(anne, "POST", `${base()}/destroy`, {
+      type: "conversation",
+      id: c.id,
+      confirm: "Over de nieuwe kade",
+    });
     expect(res.status).toBe(202);
     expect(queued.map((q) => q.name)).toEqual(["destruction.now"]);
     expect(JSON.stringify(queued)).not.toContain(c.id);
@@ -632,8 +641,12 @@ run("permanent deletion", () => {
     try {
       const res = await app().request(`${base()}/destroy`, {
         method: "POST",
-        headers: { "x-as": anne.directusUserId, "content-type": "application/json" },
-        body: JSON.stringify({ type: "conversation", id: c.id }),
+        headers: {
+          "x-as": anne.directusUserId,
+          "content-type": "application/json",
+          origin: "http://dashboard.test",
+        },
+        body: JSON.stringify({ type: "conversation", id: c.id, confirm: "Over de nieuwe kade" }),
       });
       expect(res.status).toBe(202);
       const job = queued.at(-1) as unknown as { payload: { recordId: string } };
@@ -1043,7 +1056,11 @@ run("permanent deletion", () => {
     const one = await seeded();
     await deleteConversation(one.c.id);
     queued.length = 0;
-    await call(anne, "POST", `${base()}/destroy`, { type: "conversation", id: one.c.id });
+    await call(anne, "POST", `${base()}/destroy`, {
+      type: "conversation",
+      id: one.c.id,
+      confirm: "Over de nieuwe kade",
+    });
     await engine().destroyRecorded(queued[0]?.payload.recordId as string);
     expect(await exists("project_report", one.d.report)).toBe(true);
 

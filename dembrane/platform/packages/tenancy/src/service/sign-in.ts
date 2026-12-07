@@ -8,7 +8,7 @@ import {
   newId,
   UnavailableError,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import type { RiskGuard, Signed } from "@dembrane/http";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { type Member, requireOnboarded } from "../context";
 import type { Conn } from "../db";
@@ -33,6 +33,7 @@ import {
   insertDomain,
   lockConnection,
   markDomainVerified,
+  ownersWithBackup,
   releaseDeletedOrgDomains,
   twoStepOn,
   updateConnection,
@@ -104,6 +105,14 @@ export function signInService(deps: TenancyDeps) {
     await revokeAccessOfUsers(tx, users, clock(deps));
   }
 
+  /**
+   * What the person types to confirm a change to the whole connection: the oldest verified
+   * domain, as the dashboard shows it. Null until one is verified, when nobody signs in this
+   * way yet and removing the connection risks nothing.
+   */
+  const confirmWord = (domains: readonly DomainRow[]) =>
+    domains.find((d) => d.verifiedAt)?.domain ?? null;
+
   const domainView = (d: DomainRow) => ({
     id: d.id,
     domain: d.domain,
@@ -138,6 +147,7 @@ export function signInService(deps: TenancyDeps) {
         last_tested_by: tester?.display_name || tester?.email || null,
       },
       domains: domains.map(domainView),
+      confirm_word: c ? confirmWord(domains) : null,
       enforce: {
         allowed: !needsDomain && !needsTest,
         needs_domain: needsDomain,
@@ -218,21 +228,26 @@ export function signInService(deps: TenancyDeps) {
         if (current.tenantId !== tenantId)
           for (const d of await domainsOf(tx, orgId))
             await updateDomain(tx, d.id, { verifiedAt: null, token: newToken() });
-        if (changed && current.enforced) await tellOwners(tx, now, orgId, ["requirement"], by);
+        if (changed && current.enforced)
+          await tellOwners(tx, deps.jobs, now, orgId, ["requirement"], by);
       });
       return view(orgId, member);
     },
 
     /** Removes the connection: enforcement ends, and domains need proving again. */
-    async remove(who: Signed, orgId: string) {
+    async remove(who: Signed, orgId: string, guard: RiskGuard) {
       const member = await manager(who, orgId);
       const by = await named(member);
       await db.transaction(async (tx) => {
         const current = await lockConnection(tx, orgId);
+        const domains = await domainsOf(tx, orgId);
+        const word = current && confirmWord(domains);
+        if (word) guard(word);
         await deleteConnection(tx, orgId);
-        for (const d of await domainsOf(tx, orgId))
+        for (const d of domains)
           await updateDomain(tx, d.id, { verifiedAt: null, token: newToken() });
-        if (current?.enforced) await tellOwners(tx, clock(deps), orgId, ["requirement"], by);
+        if (current?.enforced)
+          await tellOwners(tx, deps.jobs, clock(deps), orgId, ["requirement"], by);
       });
       return view(orgId, member);
     },
@@ -270,18 +285,22 @@ export function signInService(deps: TenancyDeps) {
       return { ...(await view(orgId, member)), check: { domain_id: row.id, result } };
     },
 
-    async removeDomain(who: Signed, orgId: string, domainId: string) {
+    /** Removing the last verified domain is risky; any other domain goes in one step. */
+    async removeDomain(who: Signed, orgId: string, domainId: string, guard: RiskGuard) {
       const member = await manager(who, orgId);
       const row = await ownDomain(orgId, domainId);
       const by = await named(member);
       await db.transaction(async (tx) => {
         const current = await lockConnection(tx, orgId);
+        const verified = (await domainsOf(tx, orgId)).filter((d) => d.verifiedAt);
+        if (verified.length === 1 && verified[0]?.id === row.id) guard(row.domain);
         await deleteDomain(tx, row.id);
         // With no verified domain left nothing is enforced, and adding one back must not
         // start enforcing without anyone saying so.
         if (!(await domainsOf(tx, orgId)).some((d) => d.verifiedAt)) {
           await updateConnection(tx, orgId, { enforced: false });
-          if (current?.enforced) await tellOwners(tx, clock(deps), orgId, ["requirement"], by);
+          if (current?.enforced)
+            await tellOwners(tx, deps.jobs, clock(deps), orgId, ["requirement"], by);
         }
       });
       return view(orgId, member);
@@ -291,6 +310,7 @@ export function signInService(deps: TenancyDeps) {
       who: Signed,
       orgId: string,
       input: { enforced: boolean | null; owners_keep_password: boolean | null },
+      guard: RiskGuard,
     ) {
       const member = await manager(who, orgId);
       const by = await named(member);
@@ -302,6 +322,13 @@ export function signInService(deps: TenancyDeps) {
           if (!(await domainsOf(tx, orgId)).some((d) => d.verifiedAt))
             throw new BadRequestError("sso.enforce_needs_domain");
           if (!testedBy(c, member.appUserId)) throw new BadRequestError("sso.enforce_needs_test");
+        }
+        // Stopping the requirement, or taking the backup away while it holds, is risky. With
+        // the requirement off the backup decides nothing yet.
+        if (c.enforced && (input.enforced === false || input.owners_keep_password === false)) {
+          const losesBackup = input.owners_keep_password === false && c.ownersKeepPassword;
+          if (input.enforced === false || losesBackup)
+            guard(confirmWord(await domainsOf(tx, orgId)) ?? "");
         }
         await updateConnection(tx, orgId, {
           ...(input.enforced !== null && { enforced: input.enforced }),
@@ -322,7 +349,7 @@ export function signInService(deps: TenancyDeps) {
         // Switching the requirement on holds accounts to Microsoft, and so does taking the
         // backup away from owners while it is on.
         if (next.enforced && (!c.enforced || backupOff)) await endOtherAccess(tx, next);
-        await tellOwners(tx, clock(deps), orgId, switched, by);
+        await tellOwners(tx, deps.jobs, clock(deps), orgId, switched, by);
       });
       return view(orgId, member);
     },
@@ -342,6 +369,11 @@ export function signInService(deps: TenancyDeps) {
         domains: domains.map((d) => d.domain),
         accounts: counted.accounts,
         outside_organisation: counted.outside,
+        owners_with_backup: await ownersWithBackup(
+          db,
+          orgId,
+          domains.map((d) => d.domain),
+        ),
         // The caller's way back in if the setup breaks.
         you_keep_password: Boolean(
           c?.ownersKeepPassword &&

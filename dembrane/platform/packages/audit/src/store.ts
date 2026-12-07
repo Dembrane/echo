@@ -205,6 +205,19 @@ export function auditStore(db: Db) {
       };
     },
 
+    /**
+     * What keeping `months` months removes: the organisation's entries older than the cutoff,
+     * counted by the clock and arithmetic the purge uses.
+     */
+    async olderThan(orgId: string, months: number) {
+      const [row] = (await db.execute(sql`
+        with c as (select now() - make_interval(months => ${months}::int) as before)
+        select c.before, (select count(*)::int from audit_event a
+          where a.org_id = ${orgId}::uuid and a.recorded_at < c.before) as entries
+        from c`)) as unknown as { before: string; entries: number }[];
+      return { before: new Date(row?.before as string), entries: row?.entries ?? 0 };
+    },
+
     async setRetentionMonths(orgId: string, months: number) {
       await db
         .insert(audit_retention)

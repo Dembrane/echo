@@ -24,4 +24,17 @@ export const auth = {
     audience: "developer",
     description: "An agent route was called without an Authorization bearer token.",
   },
+  "auth.sign_in_again": {
+    action: "none",
+    detail: "This needs a login from the last 10 minutes.",
+    description:
+      "An action that cannot be taken back came from a session signed in more than 10 minutes ago.",
+  },
+  "auth.browser_only": {
+    action: "none",
+    detail: "Only a person signed in at the dashboard can do this",
+    audience: "developer",
+    description:
+      "An action that cannot be taken back was asked with a bearer token or a staff API key.",
+  },
 } as const satisfies Codes<"auth">;

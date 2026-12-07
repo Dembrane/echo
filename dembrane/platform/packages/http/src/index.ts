@@ -1,5 +1,5 @@
 import type { Principal, StaffPolicy } from "@dembrane/access";
-import { ForbiddenError, UnauthenticatedError } from "@dembrane/core";
+import { BadRequestError, ForbiddenError, UnauthenticatedError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import type { Context } from "hono";
 import { getConnInfo } from "hono/bun";
@@ -95,6 +95,35 @@ export function requireUser(c: Ctx): Signed {
 export function requireOrigin(c: Ctx, url: string): void {
   if (c.req.header("origin") !== new URL(url).origin)
     throw new ForbiddenError("request.origin_refused");
+}
+
+/** How recent a sign-in must be for an action that cannot be taken back. */
+export const FRESH_SIGN_IN_MS = 10 * 60_000;
+
+/** Called by a service once it knows the request is risky, with the name it acts on. */
+export type RiskGuard = (word: string) => void;
+
+/**
+ * The guard on actions that lower security for everyone or destroy data for good: a person
+ * at the dashboard, signed in within the last 10 minutes, who typed what the action acts on.
+ * A bearer header is refused whatever else came with it, because sign-in reads it before the
+ * cookie. Age is the session's createdAt: only signing in makes a session, and keeping one
+ * alive moves its expiry, never createdAt.
+ */
+export async function riskGuard(c: Ctx, dashboardUrl: string): Promise<RiskGuard> {
+  // The body may be absent: the same request is a one-step change when it risks nothing.
+  const body = (await c.req.json().catch(() => null)) as { confirm?: unknown } | null;
+  const typed = typeof body?.confirm === "string" ? body.confirm : null;
+  return (word) => {
+    const who = requireUser(c);
+    if (who.staffPolicies || /^bearer\s/i.test(c.req.header("authorization") ?? ""))
+      throw new ForbiddenError("auth.browser_only");
+    requireOrigin(c, dashboardUrl);
+    const since = c.get("session")?.createdAt;
+    if (!since || Date.now() - since.getTime() > FRESH_SIGN_IN_MS)
+      throw new ForbiddenError("auth.sign_in_again");
+    if (typed !== word) throw new BadRequestError("request.confirmation_mismatch");
+  };
 }
 
 export * as v from "./validate";

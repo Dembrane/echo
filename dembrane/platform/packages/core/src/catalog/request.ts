@@ -44,6 +44,13 @@ export const request = {
     audience: "developer",
     description: "A change arrived without the Origin header of the dashboard.",
   },
+  "request.confirmation_mismatch": {
+    action: "fix_input",
+    detail: "The typed confirmation does not match",
+    audience: "developer",
+    description:
+      "An action that cannot be taken back came without the name or domain it acts on, typed exactly.",
+  },
   "request.tampered": {
     action: "none",
     detail: "Invalid request",

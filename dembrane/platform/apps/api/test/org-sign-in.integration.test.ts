@@ -198,7 +198,9 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         mailer: {} as never,
         logger,
         config: { http: { dashboardUrl: DASHBOARD } },
-        signIn: { stopRequiring: (id, now) => stopRequiringSignIn(database.db, id, now) },
+        signIn: {
+          stopRequiring: (id, now) => stopRequiringSignIn(database.db, jobs, id, now),
+        },
       }),
     );
   });
@@ -396,7 +398,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
   };
 
   const owners = (o: Configured, body: Record<string, unknown>) =>
-    call(o.adminBrowser, "PUT", `${base(o.orgId)}/enforce`, body);
+    call(o.adminBrowser, "PUT", `${base(o.orgId)}/enforce`, { confirm: o.domain, ...body });
 
   /** An outside agent's grant with its two tokens, as the consent screen leaves them. */
   const grantAgent = async (who: Person) => {
@@ -529,7 +531,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await owners(o, { owners_keep_password: false });
       await owners(o, { enforced: false });
       await call(o.adminBrowser, "DELETE", `${base(o.orgId)}/domains/${second}`);
-      await call(o.adminBrowser, "DELETE", base(o.orgId));
+      await call(o.adminBrowser, "DELETE", base(o.orgId), { confirm: o.domain });
       expect(await trail(o.orgId, seen)).toMatchObject([
         { action: "sso.domain_add", objectName: "unproven.trail.example" },
         // Looked for and not found: the request was answered, the domain is not verified.
@@ -690,7 +692,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
                   client_id: CLIENT,
                   client_secret: SECRET,
                 })
-              : await call(o.adminBrowser, "DELETE", base(o.orgId));
+              : await call(o.adminBrowser, "DELETE", base(o.orgId), { confirm: o.domain });
           expect(res.status).toBe(200);
         };
         const res = await d.verify();
@@ -861,7 +863,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
     test("enforcement needs a verified domain and the caller's own passing test", async () => {
       const o = await configured("enforcing");
       const put = (browser: Browser, body: Record<string, unknown>) =>
-        call(browser, "PUT", `${base(o.orgId)}/enforce`, body);
+        call(browser, "PUT", `${base(o.orgId)}/enforce`, { confirm: o.domain, ...body });
       expect((await put(o.adminBrowser, { enforced: true })).body.code).toBe(
         "sso.enforce_needs_test",
       );
@@ -974,7 +976,9 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
 
       const removed = await configured("removed");
       await enforce(removed);
-      const gone = await call(removed.adminBrowser, "DELETE", base(removed.orgId));
+      const gone = await call(removed.adminBrowser, "DELETE", base(removed.orgId), {
+        confirm: removed.domain,
+      });
       expect(gone.body.connection).toBeNull();
       expect(gone.body.domains[0].verified).toBe(false);
       expect((await passwordSignIn(removed.member.email)).status).toBe(200);
@@ -985,6 +989,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         emptied.adminBrowser,
         "DELETE",
         `${base(emptied.orgId)}/domains/${emptied.domainId}`,
+        { confirm: emptied.domain },
       );
       expect(empty.body.connection.enforced).toBe(false);
     });
@@ -1002,6 +1007,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         domains: [o.domain],
         accounts: 4,
         outside_organisation: 1,
+        owners_with_backup: 0,
         you_keep_password: false,
       });
       const owner = (await passwordSignIn(o.owner.email)).browser;
@@ -1181,7 +1187,9 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
         client_secret: SECRET,
       });
       await enforce(o);
-      await call(o.adminBrowser, "DELETE", `${base(o.orgId)}/domains/${o.domainId}`);
+      await call(o.adminBrowser, "DELETE", `${base(o.orgId)}/domains/${o.domainId}`, {
+        confirm: o.domain,
+      });
       await expectTold(requirement);
 
       await clear();
@@ -1192,7 +1200,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       dns.set(d.record_name, [d.record_value]);
       await call(o.adminBrowser, "POST", `${base(o.orgId)}/domains/${d.id}/verify`);
       await enforce(o);
-      await call(o.adminBrowser, "DELETE", base(o.orgId));
+      await call(o.adminBrowser, "DELETE", base(o.orgId), { confirm: o.domain });
       await expectTold(requirement);
     });
   });
@@ -1719,9 +1727,7 @@ run("sign-in with an organisation's Microsoft Entra ID", () => {
       await twoStep(o.manager);
       refused(await passwordSignIn(o.manager.email));
       // The organisation can switch the exception off.
-      await call(o.adminBrowser, "PUT", `${base(o.orgId)}/enforce`, {
-        owners_keep_password: false,
-      });
+      await owners(o, { owners_keep_password: false });
       refused(await passwordSignIn(o.owner.email));
       await call(o.adminBrowser, "PUT", `${base(o.orgId)}/enforce`, {
         owners_keep_password: true,

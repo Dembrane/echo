@@ -138,7 +138,14 @@ export function accountRoutes(api: AccountApiDeps) {
     })
     .route("/", sessionRoutes(deps.db))
     .route("/", settingsRoutes(deps))
-    .route("/", auditRoutes({ db: deps.db, staffAudit: api.staffAudit }))
+    .route(
+      "/",
+      auditRoutes({
+        db: deps.db,
+        staffAudit: api.staffAudit,
+        dashboardUrl: deps.settings.dashboardUrl,
+      }),
+    )
     .route("/", assetRoutes(deps));
 }
 

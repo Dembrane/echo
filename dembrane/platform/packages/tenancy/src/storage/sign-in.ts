@@ -227,6 +227,33 @@ export async function accountsOnDomains(db: Conn, orgId: string, domains: readon
   return row ?? { accounts: 0, outside: 0 };
 }
 
+/** The owners whose password still works while Microsoft is required (ownerKeepsPassword). */
+export async function ownersWithBackup(
+  db: Conn,
+  orgId: string,
+  domains: readonly string[],
+): Promise<number> {
+  if (!domains.length) return 0;
+  const owners = db
+    .select({ id: app_user.directus_user_id })
+    .from(org_membership)
+    .innerJoin(app_user, eq(app_user.id, org_membership.user_id))
+    .where(
+      and(
+        eq(org_membership.org_id, orgId),
+        eq(org_membership.role, "owner"),
+        isNull(org_membership.deleted_at),
+      ),
+    );
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(auth_user)
+    .where(
+      and(onDomains(domains), eq(auth_user.twoFactorEnabled, true), inArray(auth_user.id, owners)),
+    );
+  return row?.n ?? 0;
+}
+
 /** Connections of live organisations whose secret runs out on or before the day. */
 export async function secretsExpiringBy(db: Conn, day: string): Promise<ConnectionRow[]> {
   const rows = await db

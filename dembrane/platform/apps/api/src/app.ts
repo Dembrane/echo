@@ -279,6 +279,7 @@ export function buildApp(deps: Deps) {
   app.route(
     "/",
     destructionRoutes({
+      dashboardUrl: deps.config.http.dashboardUrl,
       db: deps.db,
       access: deps.access,
       accessStore: new DrizzleAccessStore(deps.db),
@@ -298,7 +299,10 @@ export function buildApp(deps: Deps) {
     "/",
     staffRoutes({
       ...deps,
-      signIn: { stopRequiring: (orgId, now) => stopRequiringSignIn(deps.db, orgId, now) },
+      signIn: {
+        stopRequiring: (orgId, now) =>
+          stopRequiringSignIn(deps.db, queueSink(deps.queue), orgId, now),
+      },
     }),
   );
   app.route("/", trainingRoutes(deps));

@@ -9,7 +9,7 @@ import {
   newId,
 } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { projectFor, type Signed } from "@dembrane/http";
+import { projectFor, type RiskGuard, type Signed } from "@dembrane/http";
 import type { JobSink } from "@dembrane/queue";
 import { type BulkFilters, bulkSoftDelete, selected } from "./bulk";
 import { recordIntent } from "./intent";
@@ -45,6 +45,8 @@ export interface DestructionDeps {
   /** A restored workspace takes its seats back: reconciles its billing account. */
   readonly onWorkspaceRestored: (billingAccountId: string) => Promise<void>;
   readonly now: () => Date;
+  /** The only origin a permanent deletion is taken from. */
+  readonly dashboardUrl: string;
 }
 
 /** A signed-in caller; the routes refuse one without an app user. */
@@ -124,11 +126,18 @@ export function destructionService(d: DestructionDeps) {
     if (!p || p.deleted_at) throw new ConflictError("destruction.parent_deleted");
   }
 
-  async function destroy(who: Caller, target: Target, scope: Scope, graceDays: number) {
+  async function destroy(
+    who: Caller,
+    target: Target,
+    scope: Scope,
+    graceDays: number,
+    guard: RiskGuard,
+  ) {
     if (d.mode !== "execute") throw new ConflictError("destruction.disabled");
     const batchId = newId();
     const recordId = await inTransaction(sql, async (tx) => {
-      await lockRestorable(tx, target, scope, graceDays);
+      const row = await lockRestorable(tx, target, scope, graceDays);
+      guard(typedName(target, row));
       const actor = { executor: "user" as const, userId: who.appUserId, batchId };
       // From this commit on the item cannot be restored; the worker does the removing.
       const intent = await recordIntent(tx, target, actor, { now: iso() });
@@ -321,10 +330,10 @@ export function destructionService(d: DestructionDeps) {
       return { status: "restored" as const, restored };
     },
 
-    async destroyNow(who: Caller, workspaceId: string, target: Target) {
+    async destroyNow(who: Caller, workspaceId: string, target: Target, guard: RiskGuard) {
       const { orgId } = await admin(who, workspaceId);
       if (target.type === "workspace") throw new NotFoundError("destruction.not_found");
-      return destroy(who, target, { workspaceId }, await settings.graceDays(orgId));
+      return destroy(who, target, { workspaceId }, await settings.graceDays(orgId), guard);
     },
 
     // ── deleted workspaces, by their organisation's admins ──────────
@@ -334,7 +343,14 @@ export function destructionService(d: DestructionDeps) {
       const grace = await settings.graceDays(orgId);
       const rows = await sql`
         select w.id, w.name, w.deleted_at, r.status,
-          coalesce(nullif(u.display_name, ''), u.email) as deleted_by_name
+          coalesce(nullif(u.display_name, ''), u.email) as deleted_by_name,
+          (select count(*)::int from project p
+            where p.workspace_id = w.id and not p.is_sample) as projects,
+          (select count(*)::int from conversation c join project p on p.id = c.project_id
+            where p.workspace_id = w.id and not p.is_sample
+              and c.source is distinct from ${METERING_SOURCE}) as conversations,
+          (select count(*)::int from project_report pr join project p on p.id = pr.project_id
+            where p.workspace_id = w.id and not p.is_sample) as reports
         from workspace w
         left join destruction_record r on r.object_type = 'workspace' and r.object_id = w.id
         left join app_user u on u.id = r.requested_by
@@ -351,6 +367,12 @@ export function destructionService(d: DestructionDeps) {
           destroy_after: deadline(r.deleted_at as string, grace).toISOString(),
           deleted_by_name: (r.deleted_by_name as string | null) ?? null,
           destroying: r.status === "destroying",
+          /** What goes with it, for the dialog that deletes it for good. */
+          contents: {
+            projects: Number(r.projects),
+            conversations: Number(r.conversations),
+            reports: Number(r.reports),
+          },
         })),
       };
     },
@@ -372,13 +394,14 @@ export function destructionService(d: DestructionDeps) {
       return { status: "restored" as const };
     },
 
-    async destroyWorkspaceNow(who: Caller, orgId: string, workspaceId: string) {
+    async destroyWorkspaceNow(who: Caller, orgId: string, workspaceId: string, guard: RiskGuard) {
       await manager(who, orgId);
       return destroy(
         who,
         { type: "workspace", id: workspaceId },
         { orgId },
         await settings.graceDays(orgId),
+        guard,
       );
     },
 
@@ -463,3 +486,12 @@ function requireFilter(f: BulkFilters) {
 }
 
 export type DestructionService = ReturnType<typeof destructionService>;
+
+/** What the person types to delete an item for good: its name as the lists show it. */
+function typedName(target: Target, row: Row): string {
+  const name =
+    target.type === "conversation"
+      ? (row.title as string | null) || (row.participant_name as string | null)
+      : (row.name as string | null);
+  return name?.trim() || target.id;
+}

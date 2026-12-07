@@ -1,4 +1,4 @@
-import { type Env, requireOrigin } from "@dembrane/http";
+import { type Env, requireOrigin, riskGuard } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { TenancyDeps } from "../deps";
@@ -23,7 +23,10 @@ export function signInRoutes(deps: TenancyDeps) {
       const { body } = await p.validate(c.req, { body: SaveSignIn });
       return c.json(await svc.save(who, id(c), body.data));
     })
-    .delete(base, fromDashboard, async (c) => c.json(await svc.remove(h.user(c), id(c))))
+    .delete(base, fromDashboard, async (c) => {
+      const who = h.user(c);
+      return c.json(await svc.remove(who, id(c), await riskGuard(c, deps.dashboardUrl)));
+    })
     .post(`${base}/domains`, fromDashboard, async (c) => {
       const who = h.user(c);
       const { body } = await p.validate(c.req, { body: AddSignInDomain });
@@ -32,13 +35,17 @@ export function signInRoutes(deps: TenancyDeps) {
     .post(`${base}/domains/:domain_id/verify`, fromDashboard, async (c) =>
       c.json(await svc.verifyDomain(h.user(c), id(c), c.req.param("domain_id") as string)),
     )
-    .delete(`${base}/domains/:domain_id`, fromDashboard, async (c) =>
-      c.json(await svc.removeDomain(h.user(c), id(c), c.req.param("domain_id") as string)),
-    )
+    .delete(`${base}/domains/:domain_id`, fromDashboard, async (c) => {
+      const who = h.user(c);
+      const domain = c.req.param("domain_id") as string;
+      const guard = await riskGuard(c, deps.dashboardUrl);
+      return c.json(await svc.removeDomain(who, id(c), domain, guard));
+    })
     .put(`${base}/enforce`, fromDashboard, async (c) => {
       const who = h.user(c);
       const { body } = await p.validate(c.req, { body: SetSignInEnforcement });
-      return c.json(await svc.enforce(who, id(c), body.data));
+      const guard = await riskGuard(c, deps.dashboardUrl);
+      return c.json(await svc.enforce(who, id(c), body.data, guard));
     })
     .get(`${base}/impact`, async (c) => c.json(await svc.impact(h.user(c), id(c))));
 }
