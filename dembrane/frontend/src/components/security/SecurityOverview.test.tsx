@@ -41,6 +41,7 @@ vi.mock("@/components/settings/hooks", () => ({
 	useAuditRetention: () => ({
 		data: { hold_months: 84, hold_until: null, months: 18 },
 	}),
+	useAuditRetentionPreview: () => ({}),
 	useSetAuditRetention: () => ({}),
 }));
 
@@ -71,6 +72,7 @@ afterEach(() => {
 });
 
 const signIn = (secret_state: "ok" | "expiring" = "ok"): SignInState => ({
+	confirm_word: "harbour.example",
 	connection: {
 		client_id: "c1",
 		enforced: true,
@@ -99,6 +101,7 @@ const signIn = (secret_state: "ok" | "expiring" = "ok"): SignInState => ({
 });
 
 const NOT_SET_UP: SignInState = {
+	confirm_word: null,
 	connection: null,
 	domains: [],
 	enforce: { allowed: false, needs_domain: true, needs_test: true },

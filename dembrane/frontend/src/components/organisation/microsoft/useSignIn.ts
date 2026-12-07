@@ -36,6 +36,11 @@ export interface SignInState {
 	redirect_uri: string;
 	connection: SignInConnection | null;
 	domains: SignInDomain[];
+	/**
+	 * What is typed to confirm a change to the whole connection: a verified domain. Null
+	 * until one is verified, when the setup holds nobody yet.
+	 */
+	confirm_word: string | null;
 	enforce: { allowed: boolean; needs_domain: boolean; needs_test: boolean };
 }
 
@@ -49,6 +54,8 @@ export interface SignInImpact {
 	domains: string[];
 	accounts: number;
 	outside_organisation: number;
+	/** Owners whose password still works while Microsoft is required. */
+	owners_with_backup: number;
 	you_keep_password: boolean;
 }
 
@@ -126,8 +133,8 @@ export const useSaveConnection = (orgId: string) =>
 	);
 
 export const useRemoveConnection = (orgId: string) =>
-	useSignInChange(orgId, (_: undefined) =>
-		apiJson<SignInState>(base(orgId), { method: "DELETE" }),
+	useSignInChange(orgId, (body: { confirm: string } | undefined) =>
+		apiJson<SignInState>(base(orgId), { body, method: "DELETE" }),
 	);
 
 export const useAddDomain = (orgId: string) =>
@@ -149,8 +156,9 @@ export const useVerifyDomain = (orgId: string) =>
 	);
 
 export const useRemoveDomain = (orgId: string) =>
-	useSignInChange(orgId, (domainId: string) =>
-		apiJson<SignInState>(`${base(orgId)}/domains/${domainId}`, {
+	useSignInChange(orgId, (input: { id: string; confirm?: string }) =>
+		apiJson<SignInState>(`${base(orgId)}/domains/${input.id}`, {
+			body: input.confirm ? { confirm: input.confirm } : undefined,
 			method: "DELETE",
 		}),
 	);
@@ -158,7 +166,11 @@ export const useRemoveDomain = (orgId: string) =>
 export const useSetEnforcement = (orgId: string) =>
 	useSignInChange(
 		orgId,
-		(body: { enforced?: boolean; owners_keep_password?: boolean }) =>
+		(body: {
+			enforced?: boolean;
+			owners_keep_password?: boolean;
+			confirm?: string;
+		}) =>
 			endingOwnSession(orgId, () =>
 				apiJson<SignInState>(`${base(orgId)}/enforce`, {
 					body,
@@ -166,6 +178,17 @@ export const useSetEnforcement = (orgId: string) =>
 				}),
 			),
 	);
+
+/** Who a risky change to the connection reaches, read when its dialog opens. */
+export const useImpactNow = (orgId: string, enabled: boolean) =>
+	useQuery({
+		enabled,
+		gcTime: 0,
+		meta: { errorToast: false },
+		queryFn: () => apiJson<SignInImpact>(`${base(orgId)}/impact`),
+		queryKey: [...signInKey(orgId), "impact"],
+		staleTime: 0,
+	});
 
 /** Read when the admin asks to require Microsoft, so the count is today's. */
 export const useImpact = (orgId: string) =>

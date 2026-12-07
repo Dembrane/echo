@@ -21,12 +21,15 @@ import { type SignInConnection, useRemoveConnection } from "./useSignIn";
 export const ConnectionSummary = ({
 	orgId,
 	connection,
+	setUp,
 	testError,
 	onEdit,
 	onRemoved,
 }: {
 	orgId: string;
 	connection: SignInConnection;
+	/** A set-up connection is removed at the end of the page, behind its guard. */
+	setUp: boolean;
 	/** What the test this page just came back from failed on. */
 	testError: SsoError | null;
 	onEdit: () => void;
@@ -109,9 +112,15 @@ export const ConnectionSummary = ({
 				<Button variant="subtle" onClick={onEdit}>
 					<Trans>Edit details</Trans>
 				</Button>
-				<Button variant="subtle" color="red" onClick={() => setRemoving(true)}>
-					<Trans>Remove connection</Trans>
-				</Button>
+				{!setUp && (
+					<Button
+						variant="subtle"
+						color="red"
+						onClick={() => setRemoving(true)}
+					>
+						<Trans>Remove connection</Trans>
+					</Button>
+				)}
 			</Group>
 			{remove.error && <ErrorNotice error={remove.error} />}
 			<ConfirmModal

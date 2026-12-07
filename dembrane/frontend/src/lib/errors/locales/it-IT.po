@@ -1159,6 +1159,11 @@ msgid "error.workspace.logo_url_too_long"
 msgstr "Il link del logo è troppo lungo. Usa un link più corto."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts:9
+msgid "error.auth.sign_in_again"
+msgstr "Per farlo devi aver effettuato l'accesso negli ultimi 10 minuti."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts:59
 msgid "error.billing.tier_required"
 msgstr "È richiesto il piano {required}. Fai l'upgrade per usarlo."
@@ -1959,7 +1964,7 @@ msgid "error.rate_limit.too_many_streams"
 msgstr "Hai troppe viste in tempo reale aperte. Chiudi qualche scheda e riprova tra un istante."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/auth.ts:9
+#: src/lib/errors/messages/auth.ts:13
 msgid "error.auth.user_required"
 msgstr "Devi aver effettuato l'accesso per farlo. Accedi e riprova."
 

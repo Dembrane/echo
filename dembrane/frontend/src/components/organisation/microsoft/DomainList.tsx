@@ -37,7 +37,8 @@ const DomainRow = ({
 }: {
 	orgId: string;
 	domain: SignInDomain;
-	onRemove: () => void;
+	/** Null for the last verified domain, which is removed at the end of the page. */
+	onRemove: (() => void) | null;
 }) => {
 	const verify = useVerifyDomain(orgId);
 	const result = verify.data?.check.result;
@@ -56,17 +57,19 @@ const DomainRow = ({
 						)}
 					</Badge>
 				</Group>
-				<Button
-					className="shrink-0"
-					h={28}
-					// A phone keeps the domain whole beside the longer Dutch word.
-					px="xs"
-					variant="subtle"
-					color="red"
-					onClick={onRemove}
-				>
-					<Trans>Remove</Trans>
-				</Button>
+				{onRemove && (
+					<Button
+						className="shrink-0"
+						h={28}
+						// A phone keeps the domain whole beside the longer Dutch word.
+						px="xs"
+						variant="subtle"
+						color="red"
+						onClick={onRemove}
+					>
+						<Trans>Remove</Trans>
+					</Button>
+				)}
 			</Group>
 			{!domain.verified && (
 				<Stack gap="sm" maw={560}>
@@ -114,6 +117,8 @@ export const DomainList = ({
 	const removingName = removing?.domain ?? "";
 	const add = useAddDomain(orgId);
 	const remove = useRemoveDomain(orgId);
+	const verified = domains.filter((d) => d.verified);
+	const lastVerified = verified.length === 1 ? verified[0]?.id : null;
 
 	const submit = (e: FormEvent) => {
 		e.preventDefault();
@@ -139,7 +144,7 @@ export const DomainList = ({
 							key={d.id}
 							orgId={orgId}
 							domain={d}
-							onRemove={() => setRemoving(d)}
+							onRemove={d.id === lastVerified ? null : () => setRemoving(d)}
 						/>
 					))}
 				</div>
@@ -185,7 +190,10 @@ export const DomainList = ({
 				loading={remove.isPending}
 				onConfirm={() => {
 					if (!removing) return;
-					remove.mutate(removing.id, { onSettled: () => setRemoving(null) });
+					remove.mutate(
+						{ id: removing.id },
+						{ onSettled: () => setRemoving(null) },
+					);
 				}}
 			/>
 		</div>

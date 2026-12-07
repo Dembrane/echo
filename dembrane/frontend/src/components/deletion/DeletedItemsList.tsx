@@ -13,13 +13,14 @@ import {
 } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
+import { RiskyDialog } from "@/components/risky/RiskyDialog";
+import { useRisky } from "@/components/risky/useRisky";
 import { formatTimestamp } from "@/lib/formatDate";
-import { type DeletedItem, deletionApi, type Scope } from "./api";
+import { type DeletedItem, deletionApi, type Scope, scopePath } from "./api";
 import { TypeName } from "./format";
 import { RestoreItem } from "./RestoreItem";
 import { useRecentlyDeleted } from "./useRecentlyDeleted";
@@ -27,9 +28,11 @@ import { useRecentlyDeleted } from "./useRecentlyDeleted";
 /** Recently deleted items of a workspace, or an organisation's deleted workspaces. */
 export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 	const queryClient = useQueryClient();
-	const [page, setPage] = useState(1);
-	const [destroying, setDestroying] = useState<DeletedItem | null>(null);
+	const risky = useRisky(`deleted:${scopePath(scope)}`);
+	const [page, setPage] = useState(risky.risk?.page ?? 1);
 	const { data, error, isLoading } = useRecentlyDeleted(scope, page);
+	const destroying =
+		data?.items.find((item) => item.id === risky.risk?.id) ?? null;
 	// An organisation's are in its Security and privacy area, each with its time left.
 	const organisation = "orgId" in scope;
 
@@ -58,17 +61,20 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 		},
 	});
 	const destroy = useMutation({
-		mutationFn: (item: DeletedItem) => deletionApi.destroy(scope, item),
-		onError: (e: Error) => void notifyError(e),
-		onSettled: () => setDestroying(null),
+		// The dialog shows why in place.
+		meta: { errorToast: false },
+		mutationFn: ({ item, typed }: { item: DeletedItem; typed: string }) =>
+			deletionApi.destroy(scope, item, typed),
 		onSuccess: () => {
+			risky.close();
 			toast.success(t`Permanent deletion started`);
 			queryClient.invalidateQueries({ queryKey: ["v2", "deletion"] });
 		},
 	});
 
 	const pages = data ? Math.ceil(data.total / data.page_size) : 0;
-	const name = destroying?.name || destroying?.id;
+	// Typed to confirm: the name as the list shows it (the server reads it the same way).
+	const name = destroying?.name?.trim() || destroying?.id || "";
 	// One undo per bulk delete, on its first row of the page.
 	const undoRows = new Map<string, string>();
 	for (const item of data?.items ?? [])
@@ -102,7 +108,10 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 						size={buttonSize}
 						variant="subtle"
 						color="red"
-						onClick={() => setDestroying(item)}
+						onClick={() => {
+							destroy.reset();
+							risky.ask("destroy", item.id, page);
+						}}
 					>
 						<Trans>Delete permanently</Trans>
 					</Button>
@@ -171,38 +180,20 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 		</>
 	);
 
-	const confirm = (
-		<ConfirmModal
-			opened={destroying !== null}
-			onClose={() => setDestroying(null)}
+	const confirm = destroying && (
+		<RiskyDialog
+			risky={risky}
 			title={t`Delete permanently`}
-			message={
-				destroying?.type === "conversation" ? (
-					<>
-						<Trans>
-							{name}, its recording and its transcript will be deleted for good.
-							This cannot be undone.
-						</Trans>
-						{destroying.with_reports && (
-							<>
-								{" "}
-								<Trans>Reports that used it are deleted too.</Trans>
-							</>
-						)}
-					</>
-				) : (
-					<Trans>
-						{name} and everything in it will be deleted for good. This cannot be
-						undone.
-					</Trans>
-				)
-			}
+			word={name}
 			confirmLabel={<Trans>Delete permanently</Trans>}
-			confirmColor="red"
-			loading={destroy.isPending}
-			onConfirm={() => destroying && destroy.mutate(destroying)}
-			data-testid="destroy-now-modal"
-		/>
+			onConfirm={(typed) => destroy.mutate({ item: destroying, typed })}
+			pending={destroy.isPending}
+			error={destroy.error}
+		>
+			<Text size="sm">
+				<WhatGoes item={destroying} name={name} />
+			</Text>
+		</RiskyDialog>
 	);
 
 	if (organisation)
@@ -226,6 +217,39 @@ export const DeletedItemsList = ({ scope }: { scope: Scope }) => {
 			{list}
 			{confirm}
 		</Stack>
+	);
+};
+
+/** What deleting the item for good takes with it. */
+const WhatGoes = ({ item, name }: { item: DeletedItem; name: string }) => {
+	if (item.type === "conversation")
+		return (
+			<>
+				<Trans>
+					{name}, its recording and its transcript will be deleted for good.
+					This cannot be undone.
+				</Trans>
+				{item.with_reports && (
+					<>
+						{" "}
+						<Trans>Reports that used it are deleted too.</Trans>
+					</>
+				)}
+			</>
+		);
+	if (!item.contents)
+		return (
+			<Trans>
+				{name} and everything in it will be deleted for good. This cannot be
+				undone.
+			</Trans>
+		);
+	const { projects, conversations, reports } = item.contents;
+	const items = t`${projects} projects, ${conversations} conversations and ${reports} reports`;
+	return (
+		<Trans>
+			{name} and everything in it will be deleted for good: {items}.
+		</Trans>
 	);
 };
 

@@ -29,6 +29,8 @@ export interface DeletedItem {
 	/** A conversation deleted with "Also delete reports that used it" ticked. */
 	with_reports?: boolean;
 	destroying: boolean;
+	/** A deleted workspace only: what goes with it. */
+	contents?: { projects: number; conversations: number; reports: number };
 }
 
 export interface RecentlyDeletedPage extends DeletionSettings {
@@ -128,10 +130,13 @@ export const deletionApi = {
 		apiJson<DeletionSettings & { items: DeletedItem[] }>(
 			`${scopePath({ orgId })}/workspaces`,
 		),
-	destroy: (scope: Scope, item: DeletedItem) =>
+	destroy: (scope: Scope, item: DeletedItem, confirm: string) =>
 		"orgId" in scope
-			? postJson(`${scopePath(scope)}/workspaces/${item.id}/destroy`, {})
+			? postJson(`${scopePath(scope)}/workspaces/${item.id}/destroy`, {
+					confirm,
+				})
 			: postJson(`${scopePath(scope)}/destroy`, {
+					confirm,
 					id: item.id,
 					type: item.type,
 				}),

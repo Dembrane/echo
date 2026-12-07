@@ -1159,6 +1159,11 @@ msgid "error.workspace.logo_url_too_long"
 msgstr "Tento odkaz na logo je příliš dlouhý. Použijte kratší odkaz."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts:9
+msgid "error.auth.sign_in_again"
+msgstr "K tomu je potřeba přihlášení z posledních 10 minut."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts:59
 msgid "error.billing.tier_required"
 msgstr "Tato funkce vyžaduje tarif {required}. Chcete-li ji využívat, přejděte na vyšší tarif."
@@ -1959,7 +1964,7 @@ msgid "error.rate_limit.too_many_streams"
 msgstr "Máte otevřeno příliš mnoho živých zobrazení. Zavřete několik záložek a zkuste to za chvíli znovu."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/auth.ts:9
+#: src/lib/errors/messages/auth.ts:13
 msgid "error.auth.user_required"
 msgstr "K tomu musíte být přihlášeni. Přihlaste se a zkuste to znovu."
 

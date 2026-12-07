@@ -393,10 +393,6 @@ run("the guard on risky actions", () => {
     const org = `/api/v2/orgs/${orgId}/deletion`;
     const list = await send("GET", `${org}/workspaces`);
     expect(list.body.items[0].contents).toEqual({ projects: 1, conversations: 2, reports: 1 });
-    // A workspace that still holds a project is refused whatever is typed.
-    await sql`delete from project_report where project_id = ${projectId}`;
-    await sql`delete from conversation where project_id = ${projectId}`;
-    await sql`delete from project where id = ${projectId}`;
     await guarded("POST", `${org}/workspaces/${gone}/destroy`, {}, "Pilot 2025", () =>
       record("workspace", gone),
     );

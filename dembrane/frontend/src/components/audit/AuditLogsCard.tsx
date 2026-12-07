@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	ActionIcon,
 	Badge,
@@ -36,6 +36,8 @@ import { Section, sectionClasses } from "@/components/common/SectionLayout";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
+import { RiskyDialog } from "@/components/risky/RiskyDialog";
+import { useRisky } from "@/components/risky/useRisky";
 import {
 	type AuditLogEntry,
 	type AuditLogExportFormat,
@@ -45,9 +47,10 @@ import {
 	useAuditLogsExport,
 	useAuditLogsQuery,
 	useAuditRetention,
+	useAuditRetentionPreview,
 	useSetAuditRetention,
 } from "@/components/settings/hooks";
-import { formatTimestamp } from "@/lib/formatDate";
+import { formatDay, formatTimestamp } from "@/lib/formatDate";
 import { DEFAULT_PAGE_SIZE, NO_FILTERS } from "./defaults";
 import { actorLabel } from "./format";
 import { holdNote } from "./hold";
@@ -427,9 +430,17 @@ const toSelectData = (options: AuditLogOption[] | undefined) =>
 		value: option.value,
 	}));
 
+/**
+ * How long entries are kept. Keeping them longer saves at once; keeping them shorter
+ * removes entries for good, so it waits behind the guard.
+ */
 const RetentionSetting = ({ orgId }: { orgId: string }) => {
+	const { i18n } = useLingui();
 	const { data, error, isError } = useAuditRetention(orgId);
 	const save = useSetAuditRetention();
+	const risky = useRisky(`retention:${orgId}`);
+	const shortening = risky.risk ? Number(risky.risk.id) : null;
+	const preview = useAuditRetentionPreview(orgId, shortening);
 
 	if (isError) return <ErrorNotice error={error} />;
 	if (!data) return <Skeleton height={36} width={240} />;
@@ -439,20 +450,27 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 		(_, i) => data.min_months + i,
 	);
 	const hold = holdNote(data);
+	const saved = () => toast.success(t`Saved`);
+	const count = preview.data
+		? new Intl.NumberFormat(i18n.locale).format(preview.data.entries)
+		: "";
+	const date = preview.data ? formatDay(preview.data.before) : "";
 
 	return (
 		<Stack gap={4} className="max-w-full">
 			<Select
 				label={t`Keep entries for`}
 				data={months.map((n) => ({ label: t`${n} months`, value: String(n) }))}
-				value={String(data.months)}
+				value={String(shortening ?? data.months)}
 				onChange={(value) => {
 					if (!value || Number(value) === data.months) return;
+					save.reset();
+					if (Number(value) < data.months) return risky.ask("shorten", value);
 					save.mutate(
 						{ months: Number(value), orgId },
 						{
 							onError: (saveError) => void notifyError(saveError),
-							onSuccess: () => toast.success(t`Saved`),
+							onSuccess: saved,
 						},
 					);
 				}}
@@ -461,6 +479,40 @@ const RetentionSetting = ({ orgId }: { orgId: string }) => {
 				w={{ base: "100%", sm: 280 }}
 			/>
 			{hold ? <Text size="sm">{hold}</Text> : null}
+			{shortening !== null && (
+				<RiskyDialog
+					risky={risky}
+					title={t`Shorten to ${shortening} months?`}
+					word={preview.data?.confirm_word ?? null}
+					confirmLabel={<Trans>Shorten to {shortening} months</Trans>}
+					onConfirm={(confirm) =>
+						save.mutate(
+							{ confirm, months: shortening, orgId },
+							{
+								onSuccess: () => {
+									risky.close();
+									saved();
+								},
+							},
+						)
+					}
+					pending={save.isPending}
+					error={preview.error ?? save.error}
+				>
+					{preview.data ? (
+						<>
+							<Text size="sm">
+								<Trans>
+									{count} entries from before {date} will be deleted for good.
+								</Trans>
+							</Text>
+							{hold ? <Text size="sm">{hold}</Text> : null}
+						</>
+					) : (
+						<Skeleton height={20} />
+					)}
+				</RiskyDialog>
+			)}
 		</Stack>
 	);
 };

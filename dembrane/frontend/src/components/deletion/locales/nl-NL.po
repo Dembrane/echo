@@ -57,7 +57,11 @@ msgstr "{days, plural, one {Items die meer dan # dag geleden zijn verwijderd, wo
 msgid "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}"
 msgstr "{deleted, plural, one {# gesprek verwijderd} other {# gesprekken verwijderd}}"
 
-#: src/components/deletion/DeletedItemsList.tsx:194
+#: src/components/deletion/DeletedItemsList.tsx:250
+msgid "{name} and everything in it will be deleted for good: {items}."
+msgstr "{name} en alles erin wordt definitief verwijderd: {items}."
+
+#: src/components/deletion/DeletedItemsList.tsx:242
 msgid "{name} and everything in it will be deleted for good. This cannot be undone."
 msgstr "{name} en alles erin wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
 
@@ -65,9 +69,13 @@ msgstr "{name} en alles erin wordt definitief verwijderd. Dit kan niet ongedaan 
 #~ msgid "{name} and the reports and analysis made from it will be deleted for good. This cannot be undone."
 #~ msgstr "{name} en de rapporten en analyses die ervan zijn gemaakt, worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
 
-#: src/components/deletion/DeletedItemsList.tsx:182
+#: src/components/deletion/DeletedItemsList.tsx:228
 msgid "{name}, its recording and its transcript will be deleted for good. This cannot be undone."
 msgstr "{name}, de opname en de transcriptie worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+#: src/components/deletion/DeletedItemsList.tsx:248
+msgid "{projects} projects, {conversations} conversations and {reports} reports"
+msgstr "{projects} projecten, {conversations} gesprekken en {reports} rapporten"
 
 #: src/components/deletion/DeletionPanels.tsx:162
 msgid "0 to 30 days."
@@ -122,7 +130,7 @@ msgid "Also the title, which can contain a name"
 msgstr "Ook de titel, die een naam kan bevatten"
 
 #: src/components/deletion/RestoreItem.tsx:64
-#: src/components/deletion/DeletedItemsList.tsx:250
+#: src/components/deletion/DeletedItemsList.tsx:274
 msgid "Being deleted permanently"
 msgstr "Wordt definitief verwijderd"
 
@@ -130,13 +138,13 @@ msgstr "Wordt definitief verwijderd"
 #~ msgid "Built partly on data that has since been deleted."
 #~ msgstr "Deels gebaseerd op gegevens die inmiddels zijn verwijderd."
 
-#: src/components/deletion/DeletedItemsList.tsx:56
+#: src/components/deletion/DeletedItemsList.tsx:59
 msgid "Bulk delete undone"
 msgstr "Bulkverwijdering ongedaan gemaakt"
 
 #: src/components/deletion/RestoreItem.tsx:59
 #: src/components/deletion/RestoreItem.tsx:66
-#: src/components/deletion/DeletedItemsList.tsx:252
+#: src/components/deletion/DeletedItemsList.tsx:276
 msgid "Can be restored until {until}"
 msgstr "Terug te zetten tot {until}"
 
@@ -154,7 +162,7 @@ msgid "Could not delete conversations"
 msgstr "Gesprekken verwijderen is niet gelukt"
 
 #: src/components/deletion/DeletionSummary.tsx:50
-#: src/components/deletion/DeletedItemsList.tsx:124
+#: src/components/deletion/DeletedItemsList.tsx:133
 msgid "Could not load deleted items"
 msgstr "Verwijderde items laden is niet gelukt"
 
@@ -175,9 +183,9 @@ msgstr "Aantal dagen voordat een verwijderd item definitief wordt verwijderd"
 msgid "Delete conversations in bulk"
 msgstr "Gesprekken in bulk verwijderen"
 
-#: src/components/deletion/DeletedItemsList.tsx:107
-#: src/components/deletion/DeletedItemsList.tsx:178
-#: src/components/deletion/DeletedItemsList.tsx:200
+#: src/components/deletion/DeletedItemsList.tsx:116
+#: src/components/deletion/DeletedItemsList.tsx:186
+#: src/components/deletion/DeletedItemsList.tsx:188
 msgid "Delete permanently"
 msgstr "Definitief verwijderen"
 
@@ -194,16 +202,16 @@ msgid "Delete this workspace?"
 msgstr "Deze werkruimte verwijderen?"
 
 #: src/components/deletion/RestoreItem.tsx:47
-#: src/components/deletion/DeletedItemsList.tsx:245
+#: src/components/deletion/DeletedItemsList.tsx:269
 msgid "Deleted {deletedOn}"
 msgstr "Verwijderd op {deletedOn}"
 
 #: src/components/deletion/RestoreItem.tsx:43
-#: src/components/deletion/DeletedItemsList.tsx:241
+#: src/components/deletion/DeletedItemsList.tsx:265
 msgid "Deleted {deletedOn} by {deletedBy}"
 msgstr "Verwijderd op {deletedOn} door {deletedBy}"
 
-#: src/components/deletion/DeletedItemsList.tsx:117
+#: src/components/deletion/DeletedItemsList.tsx:126
 msgid "Deleted items are kept until permanent deletion is switched on."
 msgstr "Verwijderde items blijven bewaard tot definitief verwijderen aanstaat."
 
@@ -217,7 +225,7 @@ msgstr "Verwijderde items kunnen niet meer worden teruggezet."
 msgid "Deleted permanently"
 msgstr "Definitief verwijderd"
 
-#: src/components/deletion/DeletedItemsList.tsx:211
+#: src/components/deletion/DeletedItemsList.tsx:202
 msgid "Deleted workspaces"
 msgstr "Verwijderde werkruimtes"
 
@@ -264,7 +272,7 @@ msgstr "Leden verliezen direct de toegang."
 msgid "Nothing has been permanently deleted."
 msgstr "Er is nog niets definitief verwijderd."
 
-#: src/components/deletion/DeletedItemsList.tsx:128
+#: src/components/deletion/DeletedItemsList.tsx:137
 msgid "Nothing to restore."
 msgstr "Niets om terug te zetten."
 
@@ -284,7 +292,7 @@ msgstr "Deels gebaseerd op gegevens die inmiddels zijn verwijderd."
 #~ msgid "Permanent deletion is not switched on yet. Deleted items are kept."
 #~ msgstr "Definitief verwijderen staat nog niet aan. Verwijderde items blijven bewaard."
 
-#: src/components/deletion/DeletedItemsList.tsx:65
+#: src/components/deletion/DeletedItemsList.tsx:70
 msgid "Permanent deletion started"
 msgstr "Definitief verwijderen gestart"
 
@@ -298,11 +306,11 @@ msgid "Projects"
 msgstr "Projecten"
 
 #: src/components/deletion/DeletionSummary.tsx:35
-#: src/components/deletion/DeletedItemsList.tsx:223
+#: src/components/deletion/DeletedItemsList.tsx:214
 msgid "Recently deleted"
 msgstr "Onlangs verwijderd"
 
-#: src/components/deletion/DeletedItemsList.tsx:189
+#: src/components/deletion/DeletedItemsList.tsx:235
 msgid "Reports that used it are deleted too."
 msgstr "Rapporten die het gesprek gebruikten, worden ook verwijderd."
 
@@ -311,11 +319,11 @@ msgstr "Rapporten die het gesprek gebruikten, worden ook verwijderd."
 msgid "Requested by"
 msgstr "Aangevraagd door"
 
-#: src/components/deletion/DeletedItemsList.tsx:98
+#: src/components/deletion/DeletedItemsList.tsx:104
 msgid "Restore"
 msgstr "Terugzetten"
 
-#: src/components/deletion/DeletedItemsList.tsx:44
+#: src/components/deletion/DeletedItemsList.tsx:47
 msgid "Restored"
 msgstr "Teruggezet"
 
@@ -374,7 +382,7 @@ msgstr "Soort"
 msgid "Type {count} to confirm"
 msgstr "Typ {count} om te bevestigen"
 
-#: src/components/deletion/DeletedItemsList.tsx:89
+#: src/components/deletion/DeletedItemsList.tsx:95
 msgid "Undo bulk delete"
 msgstr "Bulkverwijdering ongedaan maken"
 

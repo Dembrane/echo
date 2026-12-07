@@ -1159,6 +1159,11 @@ msgid "error.workspace.logo_url_too_long"
 msgstr "El enlace de este logo es demasiado largo. Usa un enlace más corto."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts:9
+msgid "error.auth.sign_in_again"
+msgstr "Tienes que haber iniciado sesión en los últimos 10 minutos."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts:59
 msgid "error.billing.tier_required"
 msgstr "Para esto se necesita el plan {required}. Mejora tu plan para usarlo."
@@ -1959,7 +1964,7 @@ msgid "error.rate_limit.too_many_streams"
 msgstr "Tienes demasiadas vistas en directo abiertas. Cierra algunas pestañas e inténtalo de nuevo en un momento."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/auth.ts:9
+#: src/lib/errors/messages/auth.ts:13
 msgid "error.auth.user_required"
 msgstr "Tienes que haber iniciado sesión para esto. Inicia sesión e inténtalo de nuevo."
 

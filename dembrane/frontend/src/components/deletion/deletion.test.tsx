@@ -11,6 +11,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { BulkDelete } from "./BulkDelete";
 import { DeletedDataNotice } from "./DeletedDataNotice";
@@ -18,10 +19,15 @@ import { DeletedItemsList } from "./DeletedItemsList";
 import { DeleteReportsChoice, DeletionNotice } from "./DeletionNotice";
 import { GraceSetting } from "./DeletionPanels";
 
+vi.mock("@/hooks/useLanguage", () => ({
+	useLanguage: () => ({ language: "" }),
+}));
+
 const api = vi.hoisted(() => ({
 	bulk: vi.fn(),
 	bulkOptions: vi.fn(),
 	bulkPreview: vi.fn(),
+	deletedWorkspaces: vi.fn(),
 	destroy: vi.fn(),
 	notices: vi.fn(),
 	orgSettings: vi.fn(),
@@ -100,7 +106,9 @@ const show = (node: ReactNode) =>
 			}
 		>
 			<I18nProvider i18n={i18n}>
-				<MantineProvider>{node}</MantineProvider>
+				<MantineProvider>
+					<MemoryRouter>{node}</MemoryRouter>
+				</MantineProvider>
 			</I18nProvider>
 		</QueryClientProvider>,
 	);
@@ -317,6 +325,49 @@ describe("recently deleted", () => {
 			with_reports,
 		);
 		expect(dialog.textContent).not.toContain("analysis");
+	});
+
+	it("counts what a workspace holds, and deletes it once its name is typed", async () => {
+		const workspace = {
+			...item,
+			contents: { conversations: 61, projects: 4, reports: 9 },
+			id: "w9",
+			name: "Pilot 2025",
+			type: "workspace" as const,
+		};
+		api.deletedWorkspaces.mockResolvedValue({
+			...page("execute"),
+			items: [workspace],
+		});
+		api.destroy.mockResolvedValue({});
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(
+				async () =>
+					new Response(
+						JSON.stringify({ email: "a@b.nl", recent_sign_in: true }),
+						{ headers: { "Content-Type": "application/json" } },
+					),
+			),
+		);
+		show(<DeletedItemsList scope={{ orgId: "o1" }} />);
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Delete permanently" }),
+		);
+		const typed = await screen.findByRole("textbox");
+		expect(screen.getByRole("dialog").textContent).toContain(
+			"Pilot 2025 and everything in it will be deleted for good: 4 projects, 61 conversations and 9 reports.",
+		);
+		fireEvent.change(typed, { target: { value: "Pilot 2025" } });
+		fireEvent.click(screen.getByTestId("risky-confirm"));
+		await waitFor(() =>
+			expect(api.destroy).toHaveBeenCalledWith(
+				{ orgId: "o1" },
+				workspace,
+				"Pilot 2025",
+			),
+		);
+		vi.unstubAllGlobals();
 	});
 
 	it("offers no permanent delete where it is not switched on", async () => {

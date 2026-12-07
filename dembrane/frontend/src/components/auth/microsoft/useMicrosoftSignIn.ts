@@ -17,7 +17,7 @@ export function loginReturnUrl(
 		window.location.pathname.replace(/[^/]*\/?$/, "login"),
 		window.location.origin,
 	);
-	for (const name of ["next", "new", "email"]) {
+	for (const name of ["next", "new", "email", "again"]) {
 		const value = search.get(name);
 		if (value) url.searchParams.set(name, value);
 	}

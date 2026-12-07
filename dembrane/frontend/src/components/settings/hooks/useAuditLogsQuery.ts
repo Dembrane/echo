@@ -72,6 +72,13 @@ export interface AuditLogMetadata {
 	projects: AuditLogOption[];
 }
 
+export interface AuditRetentionPreview {
+	entries: number;
+	before: string;
+	/** The organisation's name, typed to confirm. */
+	confirm_word: string;
+}
+
 export interface AuditRetention {
 	months: number;
 	hold_until: string | null;
@@ -171,11 +178,31 @@ export const useAuditRetention = (orgId: string | null) =>
 		queryKey: ["settings", "auditLogs", "retention", orgId],
 	});
 
+/** What keeping `months` months would remove, read when its dialog opens. */
+export const useAuditRetentionPreview = (
+	orgId: string,
+	months: number | null,
+) =>
+	useQuery({
+		enabled: months !== null,
+		gcTime: 0,
+		meta: { errorToast: false },
+		queryFn: () =>
+			api.get<unknown, AuditRetentionPreview>(
+				`${retentionPath(orgId)}/preview?months=${months}`,
+			),
+		queryKey: ["settings", "auditLogs", "retention", orgId, "preview", months],
+		staleTime: 0,
+	});
+
 export const useSetAuditRetention = () => {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (args: { orgId: string; months: number }) =>
+		// The select shows its failure as a toast, the dialog in place.
+		meta: { errorToast: false },
+		mutationFn: (args: { orgId: string; months: number; confirm?: string }) =>
 			api.put<unknown, AuditRetention>(retentionPath(args.orgId), {
+				confirm: args.confirm,
 				months: args.months,
 			}),
 		onSuccess: (data, args) => {

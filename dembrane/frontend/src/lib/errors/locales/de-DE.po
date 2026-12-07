@@ -1159,6 +1159,11 @@ msgid "error.workspace.logo_url_too_long"
 msgstr "Dieser Logo-Link ist zu lang. Verwende einen kürzeren Link."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts:9
+msgid "error.auth.sign_in_again"
+msgstr "Hierfür müssen Sie sich innerhalb der letzten 10 Minuten angemeldet haben."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts:59
 msgid "error.billing.tier_required"
 msgstr "Hierfür ist der Tarif {required} erforderlich. Führe ein Upgrade durch, um dies zu nutzen."
@@ -1959,7 +1964,7 @@ msgid "error.rate_limit.too_many_streams"
 msgstr "Du hast zu viele Live-Ansichten geöffnet. Schließe einige Tabs und versuche es gleich erneut."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/auth.ts:9
+#: src/lib/errors/messages/auth.ts:13
 msgid "error.auth.user_required"
 msgstr "Dazu musst du angemeldet sein. Melde dich an und versuche es erneut."
 

@@ -13,23 +13,39 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:135
+#: src/components/organisation/microsoft/Enforcement.tsx:146
 msgid "{accounts, plural, one {# account on your verified domains will have to log in with Microsoft.} other {# accounts on your verified domains will have to log in with Microsoft.}}"
 msgstr "{accounts, plural, one {# účet na vašich ověřených doménách se bude muset přihlašovat přes Microsoft.} few {# účty na vašich ověřených doménách se budou muset přihlašovat přes Microsoft.} other {# účtů na vašich ověřených doménách se bude muset přihlašovat přes Microsoft.}}"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:144
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:101
+msgid "{accounts} accounts can no longer log in with Microsoft until you set it up again. The requirement turns off and each domain needs verifying again."
+msgstr "Účty ({accounts}) se už nebudou moct přihlásit přes Microsoft, dokud propojení znovu nenastavíte. Požadavek se vypne a každou doménu bude nutné znovu ověřit."
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:88
+msgid "{accounts} accounts on this domain log in with their password again. Without any verified domain the requirement turns off."
+msgstr "Účty na této doméně ({accounts}) se budou znovu přihlašovat heslem. Bez ověřené domény se požadavek vypne."
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:57
+msgid "{accounts} accounts on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
+msgstr "Účty na vašich doménách ({accounts}) budou moct znovu použít heslo nebo kód z e-mailu. Přihlášení přes Microsoft bude fungovat dál."
+
+#: src/components/organisation/microsoft/Enforcement.tsx:155
 msgid "{outside, plural, one {# of them is not in this organisation.} other {# of them are not in this organisation.}}"
 msgstr "{outside, plural, one {# z nich není v této organizaci.} few {# z nich nejsou v této organizaci.} other {# z nich není v této organizaci.}}"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:71
+msgid "{owners} owners can no longer use their password."
+msgstr "Vlastníci ({owners}) už nebudou moct použít své heslo."
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:101
 msgid "A new tenant ID turns the requirement off, and each domain needs verifying again with a new DNS record."
 msgstr "Nové ID tenanta požadavek vypne a každou doménu bude nutné znovu ověřit novým DNS záznamem."
 
-#: src/components/organisation/microsoft/DomainList.tsx:161
+#: src/components/organisation/microsoft/DomainList.tsx:166
 msgid "Add domain"
 msgstr "Přidat doménu"
 
-#: src/components/organisation/microsoft/DomainList.tsx:74
+#: src/components/organisation/microsoft/DomainList.tsx:77
 msgid "Add this TXT record where you manage the domain's DNS, then check it."
 msgstr "Přidejte tento TXT záznam do správy DNS své domény a poté ho zkontrolujte."
 
@@ -37,7 +53,7 @@ msgstr "Přidejte tento TXT záznam do správy DNS své domény a poté ho zkont
 msgid "Another organisation has already verified this domain. Contact support if it is yours."
 msgstr "Tuto doménu již ověřila jiná organizace. Pokud patří vám, kontaktujte podporu."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:79
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:82
 #: src/components/organisation/microsoft/ConnectionForm.tsx:76
 msgid "Application (client) ID"
 msgstr "ID aplikace (klienta)"
@@ -46,11 +62,11 @@ msgstr "ID aplikace (klienta)"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/components/organisation/microsoft/DomainList.tsx:87
+#: src/components/organisation/microsoft/DomainList.tsx:90
 msgid "Check DNS record"
 msgstr "Zkontrolovat DNS záznam"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:82
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:85
 msgid "Client secret"
 msgstr "Tajný klíč klienta"
 
@@ -59,6 +75,7 @@ msgid "Client secret value"
 msgstr "Hodnota tajného klíče klienta"
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:92
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:175
 msgid "Connection removed. People log in with their password or an emailed code."
 msgstr "Propojení bylo odebráno. Uživatelé se přihlašují heslem nebo kódem z e-mailu."
 
@@ -75,27 +92,27 @@ msgstr "Copy"
 msgid "Copy {label}"
 msgstr "Zkopírovat {label}"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:76
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:79
 #: src/components/organisation/microsoft/ConnectionForm.tsx:69
 msgid "Directory (tenant) ID"
 msgstr "ID adresáře (tenanta)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:150
+#: src/components/organisation/microsoft/DomainList.tsx:155
 msgid "Domain"
 msgstr "Doména"
 
 #: src/components/organisation/microsoft/SignInSettings.tsx:84
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:30
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:110
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:113
 msgid "Edit details"
 msgstr "Upravit údaje"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:64
-#: src/components/organisation/microsoft/DomainList.tsx:127
+#: src/components/organisation/microsoft/DomainList.tsx:132
 msgid "Email domains"
 msgstr "E-mailové domény"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:55
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:58
 msgid "Ends in {lastCharacters}"
 msgstr "Končí na {lastCharacters}"
 
@@ -103,17 +120,21 @@ msgstr "Končí na {lastCharacters}"
 msgid "Enter your work email above, then choose Log in with Microsoft."
 msgstr "Zadejte výše svůj pracovní e-mail a zvolte Přihlásit se přes Microsoft."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:94
+#: src/components/organisation/microsoft/Enforcement.tsx:109
 msgid "First test the sign-in yourself."
 msgstr "Nejprve si přihlášení sami vyzkoušejte."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:89
+#: src/components/organisation/microsoft/Enforcement.tsx:104
 msgid "First verify a domain."
 msgstr "Nejprve ověřte doménu."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:191
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:74
 msgid "If the Microsoft setup stops working, nobody on your domains can log in until dembrane support turns the requirement off."
 msgstr "Pokud nastavení Microsoftu přestane fungovat, nikdo z vašich domén se nepřihlásí, dokud požadavek nevypne podpora dembrane."
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:200
+msgid "Last verified domain"
+msgstr "Poslední ověřená doména"
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:85
 msgid "Leave empty to keep the saved secret."
@@ -132,6 +153,10 @@ msgstr "Přihlásit se přes Microsoft"
 #: src/components/auth/microsoft/LoginParts.tsx:100
 msgid "Logging you in"
 msgstr "Přihlašujeme vás"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:206
+msgid "Microsoft connection"
+msgstr "Propojení s Microsoftem"
 
 #: src/components/organisation/microsoft/testErrors.ts:22
 msgid "Microsoft did not respond. Test again in a few minutes."
@@ -162,6 +187,10 @@ msgstr "Přihlášení přes Microsoft"
 msgid "Microsoft sign-in has expired for your organisation. Ask your organisation admin."
 msgstr "Platnost přihlášení přes Microsoft pro vaši organizaci vypršela. Obraťte se na správce organizace."
 
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:170
+msgid "Microsoft sign-in is no longer required."
+msgstr "Přihlášení přes Microsoft už není vyžadováno."
+
 #: src/components/auth/microsoft/ssoErrors.ts:48
 msgid "Microsoft sign-in is not set up correctly. Ask your organisation admin."
 msgstr "Přihlášení přes Microsoft není správně nastavené. Obraťte se na správce organizace."
@@ -174,15 +203,15 @@ msgstr "Přihlášení přes Microsoft není pro tuto e-mailovou adresu nastaven
 msgid "Microsoft sign-in was cancelled."
 msgstr "Přihlášení přes Microsoft bylo zrušeno."
 
-#: src/components/organisation/microsoft/DomainList.tsx:130
+#: src/components/organisation/microsoft/DomainList.tsx:135
 msgid "Microsoft sign-in works for email addresses on domains you have verified."
 msgstr "Přihlášení přes Microsoft funguje pro e-mailové adresy na vámi ověřených doménách."
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:59
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:62
 msgid "No date entered"
 msgstr "Nebylo zadáno datum"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:122
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:131
 msgid "Nobody can log in with Microsoft until you set it up again, and the requirement turns off. Each domain needs verifying again."
 msgstr "Dokud nastavení znovu nedokončíte, nikdo se přes Microsoft nepřihlásí a požadavek se vypne. Každou doménu bude nutné znovu ověřit."
 
@@ -202,31 +231,36 @@ msgstr "On"
 msgid "Organisation owner? Use your password"
 msgstr "Jste vlastník organizace? Použijte heslo"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:77
+#: src/components/organisation/microsoft/Enforcement.tsx:83
+#: src/components/organisation/microsoft/Enforcement.tsx:92
 msgid "Owners with two-step verification can still use their password"
 msgstr "Vlastníci s dvoufázovým ověřením mohou stále používat své heslo"
 
-#: src/components/organisation/microsoft/DomainList.tsx:178
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:192
+msgid "Owners' backup"
+msgstr "Záložní přístup pro vlastníky"
+
+#: src/components/organisation/microsoft/DomainList.tsx:183
 msgid "People on this domain can no longer log in with Microsoft."
 msgstr "Lidé na této doméně se již nemohou přihlašovat přes Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:173
+#: src/components/organisation/microsoft/DomainList.tsx:178
 msgid "People on this domain log in with their password again. Without any verified domain the requirement turns off."
 msgstr "Lidé na této doméně se znovu přihlašují heslem. Bez ověřené domény se tento požadavek vypne."
 
 #: src/components/organisation/microsoft/Enforcement.tsx:177
-msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
-msgstr "Lidé na vašich doménách mohou znovu používat heslo nebo kód z e-mailu. Přihlášení přes Microsoft funguje dál."
+#~ msgid "People on your domains can use their password or an emailed code again. Microsoft sign-in keeps working."
+#~ msgstr "Lidé na vašich doménách mohou znovu používat heslo nebo kód z e-mailu. Přihlášení přes Microsoft funguje dál."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:70
+#: src/components/organisation/microsoft/Enforcement.tsx:69
 msgid "People with an email address on your verified domains will only be able to log in with Microsoft."
 msgstr "Lidé s e-mailovou adresou na vašich ověřených doménách se budou moci přihlásit pouze přes Microsoft."
 
-#: src/components/organisation/microsoft/DomainList.tsx:79
+#: src/components/organisation/microsoft/DomainList.tsx:82
 msgid "Record name"
 msgstr "Název záznamu"
 
-#: src/components/organisation/microsoft/DomainList.tsx:80
+#: src/components/organisation/microsoft/DomainList.tsx:83
 msgid "Record value"
 msgstr "Hodnota záznamu"
 
@@ -234,52 +268,67 @@ msgstr "Hodnota záznamu"
 msgid "Redirect URI (add it as a Web platform)"
 msgstr "Identifikátor URI pro přesměrování (přidejte jako webovou platformu)"
 
-#: src/components/organisation/microsoft/DomainList.tsx:68
-#: src/components/organisation/microsoft/DomainList.tsx:183
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:94
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:201
+#: src/components/organisation/microsoft/DomainList.tsx:70
+#: src/components/organisation/microsoft/DomainList.tsx:188
 msgid "Remove"
 msgstr "Remove"
 
-#: src/components/organisation/microsoft/DomainList.tsx:170
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:95
+#: src/components/organisation/microsoft/DomainList.tsx:175
 msgid "Remove {removingName}?"
 msgstr "Odebrat {removingName}?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:196
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:81
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:193
 msgid "Remove backup"
 msgstr "Odebrat zálohu"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:113
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:127
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:108
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:207
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:121
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:136
 msgid "Remove connection"
 msgstr "Odebrat připojení"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:120
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:165
+msgid "Remove or turn off"
+msgstr "Odebrat nebo vypnout"
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:109
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:129
 msgid "Remove the Microsoft connection?"
 msgstr "Odebrat připojení k Microsoftu?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:189
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:82
 msgid "Remove the owners' backup?"
 msgstr "Odebrat zálohu vlastníků?"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:60
-#: src/components/organisation/microsoft/Enforcement.tsx:59
-#: src/components/organisation/microsoft/Enforcement.tsx:122
-#: src/components/organisation/microsoft/Enforcement.tsx:168
+#: src/components/organisation/microsoft/Enforcement.tsx:58
+#: src/components/organisation/microsoft/Enforcement.tsx:133
+#: src/components/organisation/microsoft/Enforcement.tsx:179
 msgid "Require Microsoft sign-in"
 msgstr "Vyžadovat přihlášení přes Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:132
+#: src/components/organisation/microsoft/Enforcement.tsx:143
 msgid "Require Microsoft sign-in?"
 msgstr "Vyžadovat přihlášení přes Microsoft?"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:63
+#: src/components/organisation/microsoft/Enforcement.tsx:62
 msgid "Required for {domains}. Passwords, emailed codes, sign-up and password reset are off for these addresses."
 msgstr "Vyžadováno pro {domains}. Hesla, kódy z e-mailu, registrace a obnovení hesla jsou pro tyto adresy vypnuté."
+
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:185
+msgid "Requirement"
+msgstr "Požadavek"
 
 #: src/components/organisation/microsoft/ConnectionForm.tsx:110
 msgid "Save"
 msgstr "Save"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:55
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:58
 msgid "Saved"
 msgstr "Saved"
 
@@ -287,21 +336,21 @@ msgstr "Saved"
 msgid "Secret expired"
 msgstr "Platnost tajného klíče vypršela"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:83
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:86
 #: src/components/organisation/microsoft/ConnectionForm.tsx:94
 msgid "Secret expiry date"
 msgstr "Datum vypršení platnosti tajného klíče"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:102
-#: src/components/organisation/microsoft/Enforcement.tsx:182
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:63
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:186
 msgid "Stop requiring Microsoft"
 msgstr "Přestat vyžadovat Microsoft"
 
-#: src/components/organisation/microsoft/Enforcement.tsx:175
+#: src/components/organisation/microsoft/RemoveOrTurnOff.tsx:64
 msgid "Stop requiring Microsoft sign-in?"
 msgstr "Přestat vyžadovat přihlášení přes Microsoft?"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:84
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:87
 msgid "Test"
 msgstr "Test"
 
@@ -313,12 +362,12 @@ msgstr "Test selhal"
 msgid "Test passed"
 msgstr "Test proběhl úspěšně"
 
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:107
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:110
 msgid "Test sign-in"
 msgstr "Otestovat přihlášení"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:54
-#: src/components/organisation/microsoft/ConnectionSummary.tsx:88
+#: src/components/organisation/microsoft/ConnectionSummary.tsx:91
 msgid "Tested by {tester} on {testedOn}"
 msgstr "Otestoval/a {tester} dne {testedOn}"
 
@@ -346,7 +395,7 @@ msgstr "Platnost tajného klíče klienta vypršela, takže se nikdo nemůže p�
 msgid "The client secret has expired. Add a new secret."
 msgstr "Platnost tajného klíče klienta vypršela. Přidejte nový tajný klíč."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:151
+#: src/components/organisation/microsoft/Enforcement.tsx:162
 msgid "The dembrane mobile app logs in with a password, so these people cannot log in there."
 msgstr "Do mobilní aplikace dembrane se přihlašuje heslem, takže se tito lidé do ní nemohou přihlásit."
 
@@ -384,12 +433,12 @@ msgid "This account is not active."
 msgstr "Tento účet není aktivní."
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:73
-#: src/components/organisation/microsoft/DomainList.tsx:53
+#: src/components/organisation/microsoft/DomainList.tsx:54
 msgid "Verified"
 msgstr "Verified"
 
 #: src/components/organisation/microsoft/MicrosoftSummary.tsx:75
-#: src/components/organisation/microsoft/DomainList.tsx:55
+#: src/components/organisation/microsoft/DomainList.tsx:56
 msgid "Waiting for DNS"
 msgstr "Čeká se na DNS"
 
@@ -413,7 +462,7 @@ msgstr "Vlastníky a správce upozorníme 30 dní předem."
 msgid "You have not been given access to dembrane in Microsoft. Ask your IT admin."
 msgstr "K dembrane vám v Microsoftu nebyl udělen přístup. Obraťte se na svého IT správce."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:158
+#: src/components/organisation/microsoft/Enforcement.tsx:169
 msgid "You keep your password and two-step verification code as a backup."
 msgstr "Heslo a kód pro dvoufázové ověření si ponecháte jako zálohu."
 
@@ -421,7 +470,7 @@ msgstr "Heslo a kód pro dvoufázové ověření si ponecháte jako zálohu."
 msgid "You signed in with an account from another tenant. Use an account from the tenant you entered."
 msgstr "Přihlásili jste se účtem z jiného tenanta. Použijte účet z tenanta, kterého jste zadali."
 
-#: src/components/organisation/microsoft/Enforcement.tsx:163
+#: src/components/organisation/microsoft/Enforcement.tsx:174
 msgid "You will have to log in with Microsoft too."
 msgstr "Budete se muset také přihlásit přes Microsoft."
 

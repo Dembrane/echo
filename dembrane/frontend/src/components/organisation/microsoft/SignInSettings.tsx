@@ -101,6 +101,7 @@ export const SignInSettings = ({ orgId }: { orgId: string }) => {
 						<ConnectionSummary
 							orgId={orgId}
 							connection={connection}
+							setUp={state.confirm_word !== null}
 							testError={testError}
 							onEdit={() => setEditing(true)}
 							onRemoved={() => setRemoved(true)}

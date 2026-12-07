@@ -1,0 +1,44 @@
+{
+  "cs-CZ": {
+    "Cancel": "Zrušit",
+    "Log in again": "Přihlásit se znovu",
+    "This needs a login from the last 10 minutes.": "K této akci je potřeba přihlášení v posledních 10 minutách.",
+    "Type <0>{0}</0> to confirm.": "Pro potvrzení napište <0>{0}</0>.",
+    "You logged in as {email}. Log in again as {asked}.": "Jste přihlášeni jako {email}. Přihlaste se znovu jako {asked}."
+  },
+  "de-DE": {
+    "Cancel": "Abbrechen",
+    "Log in again": "Erneut anmelden",
+    "This needs a login from the last 10 minutes.": "Hierfür ist eine Anmeldung aus den letzten 10 Minuten erforderlich.",
+    "Type <0>{0}</0> to confirm.": "Geben Sie <0>{0}</0> ein, um zu bestätigen.",
+    "You logged in as {email}. Log in again as {asked}.": "Sie sind als {email} angemeldet. Melden Sie sich erneut als {asked} an."
+  },
+  "es-ES": {
+    "Cancel": "Cancelar",
+    "Log in again": "Vuelve a iniciar sesión",
+    "This needs a login from the last 10 minutes.": "Para esto necesitas haber iniciado sesión en los últimos 10 minutos.",
+    "Type <0>{0}</0> to confirm.": "Escribe <0>{0}</0> para confirmar.",
+    "You logged in as {email}. Log in again as {asked}.": "Has iniciado sesión como {email}. Vuelve a iniciar sesión como {asked}."
+  },
+  "fr-FR": {
+    "Cancel": "Annuler",
+    "Log in again": "Se reconnecter",
+    "This needs a login from the last 10 minutes.": "Une connexion datant de moins de 10 minutes est requise.",
+    "Type <0>{0}</0> to confirm.": "Saisissez <0>{0}</0> pour confirmer.",
+    "You logged in as {email}. Log in again as {asked}.": "Vous vous êtes connecté en tant que {email}. Reconnectez-vous en tant que {asked}."
+  },
+  "it-IT": {
+    "Cancel": "Annulla",
+    "Log in again": "Accedi di nuovo",
+    "This needs a login from the last 10 minutes.": "È necessario aver effettuato l'accesso negli ultimi 10 minuti.",
+    "Type <0>{0}</0> to confirm.": "Digita <0>{0}</0> per confermare.",
+    "You logged in as {email}. Log in again as {asked}.": "Hai effettuato l'accesso come {email}. Accedi di nuovo come {asked}."
+  },
+  "uk-UA": {
+    "Cancel": "Скасувати",
+    "Log in again": "Увійти знову",
+    "This needs a login from the last 10 minutes.": "Для цього потрібно увійти протягом останніх 10 хвилин.",
+    "Type <0>{0}</0> to confirm.": "Введіть <0>{0}</0> для підтвердження.",
+    "You logged in as {email}. Log in again as {asked}.": "Ви увійшли як {email}. Увійдіть знову як {asked}."
+  }
+}

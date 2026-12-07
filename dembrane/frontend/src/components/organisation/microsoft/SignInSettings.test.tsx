@@ -75,6 +75,7 @@ const domain = (over: Partial<SignInDomain> = {}): SignInDomain => ({
 });
 
 const signIn = (over: Partial<SignInState> = {}): SignInState => ({
+	confirm_word: null,
 	connection: connection(),
 	domains: [],
 	enforce: { allowed: false, needs_domain: true, needs_test: true },
@@ -85,6 +86,7 @@ const signIn = (over: Partial<SignInState> = {}): SignInState => ({
 /** A tested connection with a verified domain: everything the requirement needs. */
 const ready = (over: Partial<SignInConnection> = {}) =>
 	signIn({
+		confirm_word: "example.org",
 		connection: connection({
 			last_tested_at: "2026-12-01T09:00:00.000Z",
 			last_tested_by: "Admin Person",
@@ -318,28 +320,45 @@ describe("the Microsoft sign-in settings", () => {
 		expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
 			enforced: true,
 		});
-		screen.getByText("Stop requiring Microsoft");
+		// Taking it away again is at the end of the page, not beside it.
+		expect(screen.queryByText("Stop requiring Microsoft")).toBeNull();
 	});
 
-	it("ask before removing the owners' backup", async () => {
-		const state = ready({ enforced: true });
+	it("only turn the owners' backup on here while Microsoft is required", async () => {
+		show(ready({ enforced: true }));
+		await screen.findByText(
+			"Owners with two-step verification can still use their password",
+		);
+		expect(screen.queryByRole("checkbox")).toBeNull();
+		// Nor is the connection or its last domain removed up here.
+		expect(screen.queryByText("Remove connection")).toBeNull();
+		expect(screen.queryByText("Remove")).toBeNull();
+	});
+
+	it("change the backup in one step while nothing is required", async () => {
+		const state = ready();
 		const calls = show(state, (call) =>
 			call.path === "/enforce" ? json(200, state) : undefined,
 		);
-		fireEvent.click(
-			await screen.findByLabelText(
-				"Owners with two-step verification can still use their password",
-			),
-		);
-		const dialog = await screen.findByRole("dialog");
-		expect(dialog.textContent).toContain("Remove the owners' backup?");
-		expect(calls.some((c) => c.method === "PUT")).toBe(false);
-		fireEvent.click(within(dialog).getByText("Remove backup"));
+		fireEvent.click(await screen.findByRole("checkbox"));
 		await waitFor(() =>
 			expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
 				owners_keep_password: false,
 			}),
 		);
+		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
+	it("keep one-step removal for each of two verified domains", async () => {
+		show({
+			...ready(),
+			domains: [
+				domain({ verified: true }),
+				domain({ domain: "second.org", id: "d2", verified: true }),
+			],
+		});
+		await screen.findByTestId("sso-domain-second.org");
+		expect(screen.getAllByText("Remove")).toHaveLength(2);
 	});
 
 	it("warn that a new tenant ID turns the requirement off", async () => {
@@ -362,7 +381,8 @@ describe("the Microsoft sign-in settings", () => {
 	});
 
 	it("say what happens to logging in once the connection is removed", async () => {
-		show(ready(), (call) =>
+		// Not set up yet: nobody signs in this way, so removing it is one step here.
+		show(signIn(), (call) =>
 			call.method === "DELETE"
 				? json(200, signIn({ connection: null }))
 				: undefined,

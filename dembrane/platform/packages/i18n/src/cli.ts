@@ -10,8 +10,8 @@
  *   bun packages/i18n/src/cli.ts --write --require-credentials   fail without them
  *
  * Catalogs: the frontend's main, accounts, error messages, digest (ECHO-1055), audit log,
- * roles, security, time-outs and sign-in catalogs, and the platform's own server-rendered texts
- * (packages/i18n/locales). Run `pnpm messages:compile` in the frontend afterwards so the
+ * roles, security, time-outs, sign-in, deletion and guard dialog catalogs, and the platform's own
+ * server-rendered texts (packages/i18n/locales). Run `pnpm messages:compile` in the frontend afterwards so the
  * filled texts reach the bundles.
  */
 import { existsSync } from "node:fs";
@@ -35,6 +35,8 @@ const DIRS = [
   path.join(frontend, "src/components/roles/locales"),
   path.join(frontend, "src/components/timeouts/locales"),
   path.join(frontend, "src/components/organisation/microsoft/locales"),
+  path.join(frontend, "src/components/deletion/locales"),
+  path.join(frontend, "src/components/risky/locales"),
   path.join(frontend, "src/locales"),
 ].filter((d) => existsSync(path.join(d, "en-US.po")));
 

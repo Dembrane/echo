@@ -69,7 +69,9 @@
     "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}": "{days, plural, one {Položky smazané před více než # dnem se do jednoho dne trvale smažou.} few {Položky smazané před více než # dny se do jednoho dne trvale smažou.} many {Položky smazané před více než # dne se do jednoho dne trvale smažou.} other {Položky smazané před více než # dny se do jednoho dne trvale smažou.}}",
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {Smazán # rozhovor} few {Smazány # rozhovory} many {Smazáno # rozhovoru} other {Smazáno # rozhovorů}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} a vše uvnitř bude trvale smazáno. Tuto akci nelze vrátit.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, nahrávka a přepis budou trvale smazány. Tuto akci nelze vrátit."
+    "{name} and everything in it will be deleted for good: {items}.": "{name} a vše v něm bude trvale smazáno: {items}.",
+    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, nahrávka a přepis budou trvale smazány. Tuto akci nelze vrátit.",
+    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} projektů, {conversations} rozhovorů a {reports} zpráv"
   },
   "de-DE": {
     "0 to 30 days.": "0 bis 30 Tage.",
@@ -141,7 +143,9 @@
     "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}": "{days, plural, one {Elemente, die vor mehr als # Tag gelöscht wurden, werden innerhalb eines Tages endgültig gelöscht.} other {Elemente, die vor mehr als # Tagen gelöscht wurden, werden innerhalb eines Tages endgültig gelöscht.}}",
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# Gespräch gelöscht} other {# Gespräche gelöscht}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} und alles darin wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, die Aufnahme und das Transkript werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden."
+    "{name} and everything in it will be deleted for good: {items}.": "{name} und alles darin wird unwiderruflich gelöscht: {items}.",
+    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, die Aufnahme und das Transkript werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} Projekte, {conversations} Gespräche und {reports} Berichte"
   },
   "es-ES": {
     "0 to 30 days.": "De 0 a 30 días.",
@@ -213,7 +217,9 @@
     "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}": "{days, plural, one {Los elementos eliminados hace más de # día se eliminarán definitivamente en el plazo de un día.} other {Los elementos eliminados hace más de # días se eliminarán definitivamente en el plazo de un día.}}",
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# conversación eliminada} other {# conversaciones eliminadas}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} y todo su contenido se eliminarán definitivamente. Esta acción no se puede deshacer.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, su grabación y su transcripción se eliminarán definitivamente. Esta acción no se puede deshacer."
+    "{name} and everything in it will be deleted for good: {items}.": "{name} y todo lo que contiene se eliminarán para siempre: {items}.",
+    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, su grabación y su transcripción se eliminarán definitivamente. Esta acción no se puede deshacer.",
+    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} proyectos, {conversations} conversaciones y {reports} informes"
   },
   "fr-FR": {
     "0 to 30 days.": "De 0 à 30 jours.",
@@ -285,7 +291,9 @@
     "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}": "{days, plural, one {Les éléments supprimés il y a plus de # jour seront supprimés définitivement sous un jour.} other {Les éléments supprimés il y a plus de # jours seront supprimés définitivement sous un jour.}}",
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# conversation supprimée} other {# conversations supprimées}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} et tout son contenu seront supprimés définitivement. Cette action est irréversible.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, son enregistrement et sa transcription seront supprimés définitivement. Cette action est irréversible."
+    "{name} and everything in it will be deleted for good: {items}.": "{name} et tout ce qu'il contient seront définitivement supprimés : {items}.",
+    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, son enregistrement et sa transcription seront supprimés définitivement. Cette action est irréversible.",
+    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} projets, {conversations} conversations et {reports} rapports"
   },
   "it-IT": {
     "0 to 30 days.": "Da 0 a 30 giorni.",
@@ -357,7 +365,9 @@
     "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}": "{days, plural, one {Gli elementi eliminati da più di # giorno verranno eliminati definitivamente entro un giorno.} other {Gli elementi eliminati da più di # giorni verranno eliminati definitivamente entro un giorno.}}",
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {# conversazione eliminata} other {# conversazioni eliminate}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} e tutto il suo contenuto verranno eliminati definitivamente. L'azione è irreversibile.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, la sua registrazione e la sua trascrizione verranno eliminate definitivamente. L'azione è irreversibile."
+    "{name} and everything in it will be deleted for good: {items}.": "{name} e tutto ciò che contiene verranno eliminati per sempre: {items}.",
+    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, la sua registrazione e la sua trascrizione verranno eliminate definitivamente. L'azione è irreversibile.",
+    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} progetti, {conversations} conversazioni e {reports} report"
   },
   "nl-NL": {
     "0 to 30 days.": "0 tot en met 30 dagen.",
@@ -501,6 +511,8 @@
     "{days, plural, one {Items deleted more than # day ago will be deleted permanently within a day.} other {Items deleted more than # days ago will be deleted permanently within a day.}}": "{days, plural, one {Елементи, видалені понад # день тому, буде остаточно видалено протягом доби.} few {Елементи, видалені понад # дні тому, буде остаточно видалено протягом доби.} many {Елементи, видалені понад # днів тому, буде остаточно видалено протягом доби.} other {Елементи, видалені понад # дня тому, буде остаточно видалено протягом доби.}}",
     "{deleted, plural, one {# conversation deleted} other {# conversations deleted}}": "{deleted, plural, one {Видалено # розмову} few {Видалено # розмови} many {Видалено # розмов} other {Видалено # розмови}}",
     "{name} and everything in it will be deleted for good. This cannot be undone.": "{name} і весь вміст буде видалено назавжди. Цю дію не можна скасувати.",
-    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, запис і транскрипт буде видалено назавжди. Цю дію не можна скасувати."
+    "{name} and everything in it will be deleted for good: {items}.": "{name} та все, що в ньому міститься, буде видалено назавжди: {items}.",
+    "{name}, its recording and its transcript will be deleted for good. This cannot be undone.": "{name}, запис і транскрипт буде видалено назавжди. Цю дію не можна скасувати.",
+    "{projects} projects, {conversations} conversations and {reports} reports": "{projects} проєктів, {conversations} розмов і {reports} звітів"
   }
 }
