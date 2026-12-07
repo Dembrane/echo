@@ -29,7 +29,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { recentError } from "@/lib/errors/recent";
 import { stripLanguagePrefix } from "@/lib/language";
-import { canRaiseSupport, isAdminRole } from "@/lib/roles";
+import { canRaiseSupport, offers } from "@/lib/roles";
 import { AboutPicker } from "./AboutPicker";
 import {
 	type CustomerTicket,
@@ -100,8 +100,8 @@ export function AskBox({
 		(places.find((w) => w.id === workspaceId) ?? places[0])?.id ??
 		null;
 	const whereWs = places.find((w) => w.id === where);
-	// Whoever may turn on support access in settings: a workspace admin.
-	const mayOffer = !!whereWs && isAdminRole(whereWs.role);
+	// Whoever may turn on support access in settings.
+	const mayOffer = offers(whereWs, "settings:manage");
 	// Off until an admin turns it on: consent is given, never assumed.
 	const [chosen, setChosen] = useState<string[]>([]);
 	const offered = mayOffer && !!where && chosen.includes(where);

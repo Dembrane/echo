@@ -235,7 +235,7 @@ export async function raiseTicket(
   });
 }
 
-/** Only who can turn on support access in settings: a workspace admin. A staff support visit never counts, or it could renew itself. */
+/** Only who can turn on support access in settings. A staff support visit never counts, or it could renew itself. */
 async function mayOfferAccess(c: Conn, who: Principal, workspaceId: string): Promise<boolean> {
   return (await viewerFacts(c, who)).adminWorkspaceIds.has(workspaceId);
 }

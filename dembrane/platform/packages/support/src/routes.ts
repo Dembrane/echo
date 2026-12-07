@@ -88,6 +88,12 @@ export interface SupportDeps {
 export const RAISE_LIMIT: Limit = { name: "support.raise", capacity: 10, windowSeconds: 3600 };
 export const REPLY_LIMIT: Limit = { name: "support.reply", capacity: 60, windowSeconds: 3600 };
 export const FEEDBACK_LIMIT: Limit = { name: "feedback.report", capacity: 5, windowSeconds: 600 };
+/** Each ticket a narrow key opens can email someone. */
+export const KEY_OPEN_LIMIT: Limit = {
+  name: "support.key_open",
+  capacity: 20,
+  windowSeconds: 3600,
+};
 /** Naming the pages in the ask box: once per visit to Support, with room to spare. */
 export const PLACES_LIMIT: Limit = { name: "support.places", capacity: 120, windowSeconds: 3600 };
 
@@ -528,6 +534,7 @@ export function supportRoutes(d: SupportDeps) {
   });
   app.post(`${S}/tickets`, async (c) => {
     const { who, full } = await opener(c, "support.ticket.open");
+    if (!full) await d.limiter.checkUser(KEY_OPEN_LIMIT, who.directusUserId);
     const b = await body(c, K.StaffOpenRequest);
     const t = await staffOpen(
       d.db,
@@ -540,6 +547,7 @@ export function supportRoutes(d: SupportDeps) {
         subject: b.subject,
         body: b.body,
         now,
+        limited: !full,
       },
       d.replyEmail,
     );
