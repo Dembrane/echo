@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Box, Stack, Text, Title } from "@mantine/core";
-import { ArrowLeftIcon, ChatCircleTextIcon } from "@phosphor-icons/react";
+import { ChatCircleTextIcon } from "@phosphor-icons/react";
 import {
 	createContext,
 	type ReactNode,
@@ -18,6 +18,7 @@ import { parseTalkCards } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
+import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
 import { TalkDock } from "../components/conversation/audio/TalkDock";
 import SystemMessage from "../components/conversation/SystemMessage";
 import { DeckRail } from "../components/frame/DeckRail";
@@ -31,6 +32,8 @@ import { scrollParent } from "./PreviewHighlight";
 
 /** The Explore reply the recording screen shows: the dashboard's example or a tried result. */
 export const ExploreReplyContext = createContext<PreviewResult | null>(null);
+/** The recording screen opens on Card 1, where the title is, instead of the host's first card. */
+export const OpenOnWelcomeContext = createContext(false);
 
 const useProject = () => {
 	const { projectId } = useParams();
@@ -75,14 +78,19 @@ const previewLevel = () => {
 /**
  * The recording screen's frame as it stands while recording: the Channel with its time,
  * live line and Stop, and the Lens rail (Talk › Verify) on the lens shown. Nothing records:
- * the lenses switch between Talk and Verify, and Stop goes to the thank-you page, as
- * finishing does. Without Verify there is one lens, so no rail.
+ * the lenses switch between Talk and Verify, and Stop opens the Now paused menu, whose
+ * finish goes to the thank-you page. Without Verify there is one lens, so no rail.
  */
 const PreviewFrame = ({
 	lens,
+	paused,
+	setPaused,
 	children,
 }: {
 	lens: "talk" | "verify";
+	/** The Now paused menu is open; the screen keeps it, as Back can open it too. */
+	paused: boolean;
+	setPaused: (paused: boolean) => void;
 	children: ReactNode;
 }) => {
 	const { project, projectId } = useProject();
@@ -115,7 +123,7 @@ const PreviewFrame = ({
 					seconds={PREVIEW_SECONDS}
 					level={previewLevel}
 					tone="healthy"
-					onStop={() => navigate(`${base}/finish`)}
+					onStop={() => setPaused(true)}
 					onSettings={() => {}}
 				/>
 			}
@@ -133,6 +141,21 @@ const PreviewFrame = ({
 			}
 		>
 			{children}
+			<StopRecordingConfirmationModal
+				opened={paused}
+				close={() => setPaused(false)}
+				isStopping={false}
+				handleConfirmFinish={() => navigate(`${base}/finish`)}
+				handleResume={() => {}}
+				handleSwitchToText={() => setPaused(false)}
+				showVerifyOnFinish={
+					!!project?.is_verify_enabled && !!project?.is_verify_on_finish_enabled
+				}
+				handleVerify={() => {
+					setPaused(false);
+					if (lens !== "verify") navigate(`${base}/verify`);
+				}}
+			/>
 		</PortalFrame>
 	);
 };
@@ -150,28 +173,24 @@ export const RecordingScreen = () => {
 	const [searchParams] = useSearchParams();
 	const navigate = useI18nNavigate();
 	const cards = parseTalkCards(project?.default_conversation_description);
+	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
+	const [paused, setPaused] = useState(false);
 	if (!project || !projectId) return null;
 	const explore = searchParams.get("echo") === "1";
 	const slots = cards.length + 1;
 	// Card 1 is index 0; the host's cards follow.
-	const current = Math.min(index ?? (cards.length > 0 ? 1 : 0), slots - 1);
+	const current = Math.min(
+		index ?? (cards.length > 0 && !onWelcome ? 1 : 0),
+		slots - 1,
+	);
 	const card = current > 0 ? cards[current - 1] : undefined;
 	const anonymized = project.anonymize_transcripts ?? false;
 	const toNext = () => setIndex(Math.min(current + 1, slots - 1));
 	return (
-		<PreviewFrame lens="talk">
+		<PreviewFrame lens="talk" paused={paused} setPaused={setPaused}>
 			{slots > 1 && (
 				<DeckRail
-					back={{
-						disabled: current === 0,
-						icon: <ArrowLeftIcon size={20} weight="light" />,
-						label: t({
-							id: "participant.talk.previous",
-							message: "Previous card",
-						}),
-						onClick: () => setIndex(current - 1),
-					}}
 					pips={Array.from({ length: slots }, (_, i) => ({
 						id: String(i),
 						state: i === current ? "current" : "pending",
@@ -182,7 +201,6 @@ export const RecordingScreen = () => {
 						</Trans>
 					}
 					name={{
-						back: "portal-talk-previous-button",
 						count: "portal-talk-count",
 						rail: "portal-talk-rail",
 					}}
@@ -190,11 +208,6 @@ export const RecordingScreen = () => {
 			)}
 			<StageScroll>
 				<Stack gap="md">
-					<Title order={2} mt="sm" {...testId("portal-conversation-title")}>
-						{project.default_conversation_title?.trim() || (
-							<Trans>Welcome</Trans>
-						)}
-					</Title>
 					<div {...testId("portal-conversation-description")}>
 						{card ? (
 							<Stack gap="md" {...testId("portal-talk-card")}>
@@ -234,6 +247,15 @@ export const RecordingScreen = () => {
 							</Stack>
 						) : (
 							<div {...testId("portal-talk-instructions")}>
+								<Title
+									order={2}
+									mt="sm"
+									{...testId("portal-conversation-title")}
+								>
+									{project.default_conversation_title?.trim() || (
+										<Trans>Welcome</Trans>
+									)}
+								</Title>
 								<SystemMessage
 									className="px-0"
 									markdown={
@@ -256,6 +278,9 @@ This transcript will be anonymized and your host will not be able to listen to y
 			<TalkDock
 				name="portal-talk"
 				onRate={card?.isQuestion ? toNext : undefined}
+				onBack={
+					current > 0 ? () => setIndex(current - 1) : () => setPaused(true)
+				}
 				next={
 					current >= slots - 1
 						? null
@@ -320,6 +345,7 @@ export const VerifyDeckScreen = () => {
 	const { projectId, conversationId } = useParams();
 	const navigate = useI18nNavigate();
 	const deck = useContext(VerifyDeckContext);
+	const [paused, setPaused] = useState(false);
 	const context = useMemo<AudioOutletContext>(
 		() => ({
 			chunksLanded: 1,
@@ -329,14 +355,16 @@ export const VerifyDeckScreen = () => {
 			flushAudio: async () => null,
 			isFinishing: false,
 			isRecording: false,
+			pause: () => setPaused(true),
 			recordingTime: 0,
 			skipInstructions: deck.open,
 			speechMs: () => null,
+			toTalk: () => navigate(`/${projectId}/conversation/${conversationId}`),
 		}),
 		[navigate, projectId, conversationId, deck.open],
 	);
 	return (
-		<PreviewFrame lens="verify">
+		<PreviewFrame lens="verify" paused={paused} setPaused={setPaused}>
 			<Outlet key={deck.key} context={context} />
 		</PreviewFrame>
 	);

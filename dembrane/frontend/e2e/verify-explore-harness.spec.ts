@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// ECHO-1052: the portal's recording frame (Talk › Verify), Verify deck and finish reminder
+// ECHO-1052: the portal's recording frame (Talk › Verify), Verify deck and Now paused menu
 // at phone width, and the portal editor's Verify and Explore sections at desktop width, in English and Dutch. E2E_SHOTS=<dir> also saves screenshots.
 const shots = process.env.E2E_SHOTS;
 
@@ -73,13 +73,14 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await page.getByTestId("portal-talk-previous-button").click();
 		await page.getByTestId("portal-talk-previous-button").click();
 		await expect(page.getByTestId("portal-talk-instructions")).toBeVisible();
-		// The rail's one button is back; the Dock's pill, Next question, leads on.
+		// The rail is progress only; the Dock holds Back and the pill, Next question.
 		await expect(
 			page.getByTestId("portal-talk-rail").getByRole("button"),
-		).toHaveCount(1);
+		).toHaveCount(0);
+		await expect(page.getByTestId("portal-talk-previous-button")).toBeVisible();
 		await expect(page.getByTestId("portal-talk-next-button")).toBeVisible();
 		await shot("talk-card-1");
-		await page.getByTestId("portal-talk-check-receipt-button").click();
+		await page.getByTestId("portal-lens-verify").click();
 		await expect(page.getByTestId("portal-lens-verify")).toHaveAttribute(
 			"aria-selected",
 			"true",
@@ -97,12 +98,35 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await shot("deck");
 		expect(await noSideScroll(page)).toBe(true);
 
-		// Before you finish: the step that leads back to the receipt.
+		// Stop opens the Now paused menu at once, with the way back to the receipt first.
+		await open(page, "frame&modes=both", lang);
+		await page.getByTestId("portal-audio-stop-button").click();
+		const review = page.getByTestId("portal-audio-verify-button");
+		await expect(review).toBeVisible();
+		await page.waitForTimeout(300);
+		await shot("stop-verify");
+		await page.getByTestId("portal-audio-stop-resume-button").click();
+		await expect(review).toBeHidden();
+		// Without Verify: Keep talking, then Finish and see results.
+		await open(page, "frame&modes=explore", lang);
+		await page.getByTestId("portal-audio-stop-button").click();
+		await expect(
+			page.getByTestId("portal-audio-stop-finish-button"),
+		).toBeVisible();
+		await expect(page.getByTestId("portal-audio-verify-button")).toHaveCount(0);
+		await page.waitForTimeout(300);
+		await shot("stop-no-verify");
+
 		await open(page, "reminder", lang);
-		await page.getByTestId("portal-audio-stop-finish-button").click();
 		const check = page.getByTestId("portal-audio-verify-button");
 		await expect(check).toBeVisible();
-		if (!nl) await expect(check).toHaveText("Check receipt");
+		await expect(
+			page.getByTestId("portal-audio-verify-skip-button"),
+		).toBeVisible();
+		await expect(
+			page.getByTestId("portal-audio-stop-resume-button"),
+		).toBeVisible();
+		if (!nl) await expect(check).toHaveText("Review what you shared");
 		await page.waitForTimeout(300);
 		await shot("reminder");
 
@@ -140,9 +164,10 @@ for (const lang of ["en-US", "nl-NL"]) {
 	});
 }
 
-// The deck's dock has two rows (Rewrite this and Edit; Skip or Leave out and Looks right or
-// Keep). Each row stays on one line, with no label cut off, on a phone in the languages with
-// the longest words.
+// A card's buttons: Rewrite this, Edit and Skip or Leave out on the stage, above the Dock's
+// rule; Back and Looks right or Keep in the Dock. Rewrite this and Edit share a line, as do
+// Back and the pill, with no label cut off, on a phone in the languages with the longest
+// words.
 for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 	for (const width of [360, 390, 430]) {
 		test(`compass row on one line at ${width}px, ${lang}`, async ({ page }) => {
@@ -154,7 +179,8 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 			const row = async (left: string, card: string) => {
 				for (const ids of [
 					["portal-receipt-revise-button", "portal-receipt-edit-button"],
-					[left, "portal-receipt-approve-button"],
+					["portal-receipt-undo-button", "portal-receipt-approve-button"],
+					[left],
 				]) {
 					const tops: number[] = [];
 					for (const id of ids) {
@@ -172,6 +198,11 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 					}
 					expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
 				}
+				const stage = await page.locator("[data-stage-controls]").boundingBox();
+				const dock = await page.locator("[data-portal-dock]").boundingBox();
+				expect((stage?.y ?? 0) + (stage?.height ?? 0)).toBeLessThanOrEqual(
+					dock?.y ?? 0,
+				);
 				expect(await noSideScroll(page)).toBe(true);
 				if (shots)
 					await page.screenshot({

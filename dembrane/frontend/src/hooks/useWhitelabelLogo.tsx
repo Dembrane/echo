@@ -6,8 +6,9 @@ type WhitelabelLogoContextType = {
 	setLogoUrl: (url: string | null) => void;
 };
 
+// Outside a provider (a harness, a preview) there is no custom logo to wait for.
 const WhitelabelLogoContext = createContext<WhitelabelLogoContextType>({
-	logoUrl: undefined,
+	logoUrl: null,
 	setLogoUrl: () => {},
 });
 

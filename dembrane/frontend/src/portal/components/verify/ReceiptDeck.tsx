@@ -11,7 +11,6 @@ import {
 } from "@mantine/core";
 import { useLocalStorage, useReducedMotion } from "@mantine/hooks";
 import {
-	ArrowCounterClockwiseIcon,
 	ArrowLeftIcon,
 	MicrophoneIcon,
 	SealCheckIcon,
@@ -648,6 +647,8 @@ export const ReceiptDeck = () => {
 	const label = explainerItem ? receiptItemLabel(explainerItem) : "";
 	const rail = view && deck.phase === "deck" ? railOf(deck, view) : null;
 	const undoable = !!view && canUndo(deck, view);
+	/** Back undoes the last step: the last decision, or else coming to Verify. */
+	const back = undoable ? onUndo : outlet.toTalk;
 
 	/** The explainer goes on the tap only, so a rewrite landing never moves the Dock. */
 	const dismissExplainer = () => {
@@ -749,6 +750,7 @@ export const ReceiptDeck = () => {
 				onRevise={() => onRevise(item)}
 				onEdit={onEdit}
 				onRight={moves.onRight}
+				onBack={back}
 			/>
 		);
 	} else if (screen?.kind === "done" && view && rail) {
@@ -799,8 +801,8 @@ export const ReceiptDeck = () => {
 					</Text>
 					{n > 0 && (
 						<Text size="md" c="dimmed">
-							<Trans id="participant.receipt.done.skipped">
-								{n} skipped. Tap Undo to go back to the last one.
+							<Trans id="participant.receipt.done.skipped_back">
+								{n} skipped. Tap Back to see the last one again.
 							</Trans>
 						</Text>
 					)}
@@ -808,7 +810,9 @@ export const ReceiptDeck = () => {
 				</Stack>
 			</CardStage>
 		);
-		dock = <FinishDock loading={isFinishing} onFinish={onFinish} />;
+		dock = (
+			<FinishDock loading={isFinishing} onFinish={onFinish} onBack={back} />
+		);
 	} else {
 		const unsettled =
 			!view || view.plan.some((p) => !deck.settled.includes(p.id));
@@ -848,15 +852,6 @@ export const ReceiptDeck = () => {
 		<>
 			{rail && (
 				<DeckRail
-					back={{
-						disabled: !undoable,
-						icon: <ArrowCounterClockwiseIcon size={20} weight="light" />,
-						label: t({
-							id: "participant.receipt.action.undo",
-							message: "Undo",
-						}),
-						onClick: onUndo,
-					}}
 					pips={rail.pips}
 					count={
 						<Trans id="participant.receipt.rail.count">
@@ -864,7 +859,6 @@ export const ReceiptDeck = () => {
 						</Trans>
 					}
 					name={{
-						back: "portal-receipt-undo-button",
 						count: "portal-receipt-count",
 						rail: "portal-receipt-rail",
 					}}

@@ -33,7 +33,7 @@ import {
 } from "@/portal/preview/PreviewScreens";
 import { cssVariablesResolver, theme } from "@/theme";
 
-// The participant's recording frame (Talk › Verify), Verify deck and finish reminder, and
+// The participant's recording frame (Talk › Verify), Verify deck and Now paused menu, and
 // the portal editor's Verify and Explore sections (ECHO-1052), outside the app shell, for
 // screenshots and for clicking through with HMR. ?view= picks the state (frame, deck,
 // reminder, editor), ?section= the editor's page (verify, explore), ?modes=

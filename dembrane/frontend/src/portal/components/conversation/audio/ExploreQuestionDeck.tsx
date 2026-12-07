@@ -1,12 +1,7 @@
 import type { Message } from "@ai-sdk/react";
-import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Box, Stack, Text } from "@mantine/core";
-import {
-	ArrowLeftIcon,
-	ChatCircleTextIcon,
-	SparkleIcon,
-} from "@phosphor-icons/react";
+import { ChatCircleTextIcon, SparkleIcon } from "@phosphor-icons/react";
 import posthog from "posthog-js";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Markdown } from "@/components/common/Markdown";
@@ -49,7 +44,7 @@ export type ExploreDeckPosition = {
  * Explore is on. A question card is rated (a swipe or a button) and a prompt card moves on;
  * either way the next card shows. With Explore on, the next follow-up is asked for while
  * the participant is on the last card, so there is always one coming. While recording, the
- * Dock holds the ratings, Next question and, with Verify on, the way to the receipt.
+ * stage holds the ratings and the Dock Back and Next question (Check receipt past the end).
  */
 export const ExploreQuestionDeck = ({
 	welcome,
@@ -66,6 +61,7 @@ export const ExploreQuestionDeck = ({
 	position,
 	onPosition,
 	onAsk,
+	onPause,
 	onVerify,
 }: {
 	/** Card 1: the welcome and the recording instructions. */
@@ -91,6 +87,8 @@ export const ExploreQuestionDeck = ({
 	position: ExploreDeckPosition;
 	onPosition: (position: ExploreDeckPosition) => void;
 	onAsk: () => void;
+	/** Back on Card 1: starting to record was the last step, so it opens the Now paused menu. */
+	onPause?: () => void;
 	/** Opens Verify; set when Verify is on. */
 	onVerify?: () => void;
 }) => {
@@ -176,15 +174,6 @@ export const ExploreQuestionDeck = ({
 		<>
 			{slots > 1 && (
 				<DeckRail
-					back={{
-						disabled: current === 0,
-						icon: <ArrowLeftIcon size={20} weight="light" />,
-						label: t({
-							id: "participant.talk.previous",
-							message: "Previous card",
-						}),
-						onClick: () => onPosition({ ...position, index: current - 1 }),
-					}}
 					pips={Array.from({ length: slots }, (_, i) => {
 						const id = cards[i]?.id;
 						return {
@@ -207,7 +196,6 @@ export const ExploreQuestionDeck = ({
 						</Trans>
 					}
 					name={{
-						back: "portal-explore-previous-button",
 						count: "portal-explore-count",
 						rail: "portal-explore-rail",
 					}}
@@ -374,6 +362,11 @@ export const ExploreQuestionDeck = ({
 					name="portal-explore"
 					notice={aiUnavailable && <AiUnavailableText />}
 					onRate={card?.question ? rate : undefined}
+					onBack={
+						current > 0
+							? () => onPosition({ ...position, index: current - 1 })
+							: onPause
+					}
 					next={
 						!card
 							? "waiting"

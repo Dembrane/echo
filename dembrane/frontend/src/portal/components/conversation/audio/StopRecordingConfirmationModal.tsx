@@ -9,7 +9,6 @@ import {
 	Text,
 } from "@mantine/core";
 import { SealCheckIcon } from "@phosphor-icons/react";
-import { useState } from "react";
 import { testId } from "@/lib/testUtils";
 
 type StopRecordingConfirmationModalProps = {
@@ -25,6 +24,10 @@ type StopRecordingConfirmationModalProps = {
 	handleVerify?: () => void;
 };
 
+/**
+ * Stop's one menu. With Verify offered: Review what you shared, Skip to the results, Keep
+ * talking. Without: Keep talking, Finish and see results. Switch to text input under them.
+ */
 export const StopRecordingConfirmationModal = ({
 	opened,
 	close,
@@ -38,140 +41,120 @@ export const StopRecordingConfirmationModal = ({
 	handleVerify,
 }: StopRecordingConfirmationModalProps) => {
 	const isFinishDisabled = isStopping || isUploading;
-	const [showVerifyPrompt, setShowVerifyPrompt] = useState(false);
+	const verify = showVerifyOnFinish && !!handleVerify;
 
-	const handleClose = () => {
+	const handleKeepTalking = () => {
 		handleResume();
-		setShowVerifyPrompt(false);
 		close();
 	};
 
-	const handleFinishClick = () => {
-		if (showVerifyOnFinish) {
-			setShowVerifyPrompt(true);
-			return;
-		}
-		handleConfirmFinish();
-	};
-
-	const handleModalClose = () => {
-		if (isStopping) return;
-		setShowVerifyPrompt(false);
-		handleClose();
-	};
+	const keepTalking = (
+		<Button
+			variant={verify ? "subtle" : "filled"}
+			color={verify ? "gray" : undefined}
+			size="md"
+			fullWidth
+			onClick={handleKeepTalking}
+			disabled={isStopping}
+			{...testId("portal-audio-stop-resume-button")}
+		>
+			<Trans id="participant.button.now_paused.keep_talking">
+				Keep talking
+			</Trans>
+		</Button>
+	);
 
 	return (
 		<Modal
 			opened={opened}
-			onClose={handleModalClose}
+			onClose={() => {
+				if (!isStopping) handleKeepTalking();
+			}}
 			closeOnClickOutside={!isStopping}
 			closeOnEscape={!isStopping}
 			centered
-			title={
-				showVerifyPrompt ? (
-					<Trans id="participant.modal.verify_reminder.title">
-						Before you finish
-					</Trans>
-				) : (
-					<Trans id="participant.modal.pause.title">Recording paused</Trans>
-				)
-			}
+			title={<Trans id="participant.modal.now_paused.title">Now paused</Trans>}
 			size="sm"
 			padding="xl"
 			{...testId("portal-audio-stop-modal")}
 		>
 			<Stack gap="lg">
-				{showVerifyPrompt ? (
-					<>
+				<Text size="md">
+					<Trans id="participant.modal.now_paused.prompt">
+						What would you like to do?
+					</Trans>
+				</Text>
+
+				{isUploading && (
+					<Group gap="xs" justify="flex-start">
+						<Loader size="sm" />
 						<Text size="sm" c="dimmed">
-							<Trans id="participant.modal.verify_reminder.description">
-								Check what we captured together? It takes about a minute.
-							</Trans>
+							<Trans id="participant.modal.uploading">Uploading audio...</Trans>
 						</Text>
-						<Group gap="sm" py="sm">
+					</Group>
+				)}
+
+				<Stack gap="sm">
+					{verify ? (
+						<>
 							<Button
 								variant="filled"
-								onClick={() => {
-									setShowVerifyPrompt(false);
-									handleVerify?.();
-								}}
-								miw={100}
 								size="md"
-								leftSection={<SealCheckIcon size={20} />}
+								fullWidth
+								onClick={handleVerify}
+								disabled={isStopping}
+								leftSection={<SealCheckIcon size={20} aria-hidden />}
 								{...testId("portal-audio-verify-button")}
 							>
-								<Trans id="participant.button.verify_prompt.check_receipt">
-									Check receipt
+								<Trans id="participant.button.now_paused.review">
+									Review what you shared
 								</Trans>
 							</Button>
 							<Button
-								variant="subtle"
-								color="gray"
-								onClick={() => {
-									setShowVerifyPrompt(false);
-									handleSkipVerification?.();
-								}}
-								miw={100}
+								variant="default"
 								size="md"
-								{...testId("portal-audio-verify-skip-button")}
-							>
-								<Trans id="participant.button.verify_prompt.skip">Skip</Trans>
-							</Button>
-						</Group>
-					</>
-				) : (
-					<>
-						{isUploading && (
-							<Group gap="xs" justify="flex-start" py="xs">
-								<Loader size="sm" />
-								<Text size="sm" c="dimmed">
-									<Trans id="participant.modal.uploading">
-										Uploading audio...
-									</Trans>
-								</Text>
-							</Group>
-						)}
-
-						<Group gap="sm" py="sm">
-							<Button
-								variant="filled"
-								onClick={handleClose}
-								disabled={isStopping}
-								miw={100}
-								size="md"
-								{...testId("portal-audio-stop-resume-button")}
-							>
-								<Trans id="participant.button.stop.resume">Resume</Trans>
-							</Button>
-							<Button
-								onClick={handleFinishClick}
+								fullWidth
+								onClick={handleSkipVerification ?? handleConfirmFinish}
 								loading={isStopping}
 								disabled={isFinishDisabled}
-								miw={100}
+								{...testId("portal-audio-verify-skip-button")}
+							>
+								<Trans id="participant.button.now_paused.skip">
+									Skip to the results
+								</Trans>
+							</Button>
+							{keepTalking}
+						</>
+					) : (
+						<>
+							{keepTalking}
+							<Button
+								variant="default"
 								size="md"
-								leftSection={
-									showVerifyOnFinish ? <SealCheckIcon size={20} /> : undefined
-								}
+								fullWidth
+								onClick={handleConfirmFinish}
+								loading={isStopping}
+								disabled={isFinishDisabled}
 								{...testId("portal-audio-stop-finish-button")}
 							>
-								<Trans id="participant.button.stop.finish">Finish</Trans>
+								<Trans id="participant.button.now_paused.finish">
+									Finish and see results
+								</Trans>
 							</Button>
-						</Group>
-						<Anchor
-							component="button"
-							onClick={handleSwitchToText}
-							size="sm"
-							pt="sm"
-							ta="left"
-							disabled={isStopping}
-							{...testId("portal-audio-stop-switch-to-text-link")}
-						>
-							<Trans id="participant.link.switch.text">
-								Switch to text input
-							</Trans>
-						</Anchor>
-					</>
-				)}
+						</>
+					)}
+				</Stack>
+
+				<Anchor
+					component="button"
+					onClick={handleSwitchToText}
+					size="sm"
+					ta="left"
+					disabled={isStopping}
+					{...testId("portal-audio-stop-switch-to-text-link")}
+				>
+					<Trans id="participant.link.switch.text">Switch to text input</Trans>
+				</Anchor>
 			</Stack>
 		</Modal>
 	);

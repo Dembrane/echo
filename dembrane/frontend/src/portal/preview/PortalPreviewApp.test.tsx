@@ -103,6 +103,7 @@ vi.mock("./PreviewScreens", async () => {
 		OnboardingScreen: ({ card }: { card: string }) => (
 			<div data-testid={`screen-onboarding-${card}`} />
 		),
+		OpenOnWelcomeContext: createContext(false),
 		RecordingScreen: screen("recording"),
 		VerifyDeckContext: createContext({ key: "", open: false }),
 		VerifyDeckScreen: () => <Outlet />,

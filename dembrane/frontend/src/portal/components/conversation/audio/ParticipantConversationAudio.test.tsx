@@ -503,7 +503,7 @@ describe("finishing", () => {
 		expect(navigate).not.toHaveBeenCalled();
 	});
 
-	it("shows the modal's Finish as loading after skipping verification", async () => {
+	it("shows Skip to the results as loading once tapped", async () => {
 		project = {
 			id: "p1",
 			is_verify_enabled: true,
@@ -518,19 +518,18 @@ describe("finishing", () => {
 		renderAudio();
 		await startRecording();
 		act(() => recorder.setRecordingTime(75));
-		await stopAndFinish();
+		fireEvent.click(screen.getByTestId("portal-audio-stop-button"));
 		fireEvent.click(
 			await screen.findByTestId("portal-audio-verify-skip-button"),
 		);
 
-		// Past the modal's close transition: a closing modal keeps its content
-		// mounted for ~200ms, spinner and all.
-		await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
-		expect(
-			screen
-				.getByTestId("portal-audio-stop-finish-button")
-				.hasAttribute("data-loading"),
-		).toBe(true);
+		await waitFor(() =>
+			expect(
+				screen
+					.getByTestId("portal-audio-verify-skip-button")
+					.hasAttribute("data-loading"),
+			).toBe(true),
+		);
 		expect(navigate).not.toHaveBeenCalled();
 
 		resolveFinish();
@@ -1111,14 +1110,13 @@ describe("verify on finish", () => {
 		};
 	});
 
+	// Stop opens one menu: Verify's choices in it when Verify is offered.
 	const stopAfter = async (seconds = 75) => {
 		renderAudio();
 		await startRecording();
 		act(() => recorder.setRecordingTime(seconds));
 		fireEvent.click(screen.getByTestId("portal-audio-stop-button"));
-		fireEvent.click(
-			await screen.findByTestId("portal-audio-stop-finish-button"),
-		);
+		await screen.findByTestId("portal-audio-stop-modal");
 	};
 
 	it("asks to verify while the receipt has not unlocked finishing", async () => {
@@ -1134,15 +1132,18 @@ describe("verify on finish", () => {
 		await stopAfter(5);
 		expect(
 			(await screen.findByTestId("portal-audio-verify-button")).textContent,
-		).toContain("Check receipt");
+		).toContain("Review what you shared");
 	});
 
 	it("does not ask once the receipt unlocks finishing", async () => {
 		receipt = { finish_unlocked: true };
 		await stopAfter();
-		// Finish goes straight on, as with an approved outcome
-		await waitFor(() => expect(finish).toHaveBeenCalled());
 		expect(screen.queryByTestId("portal-audio-verify-button")).toBeNull();
+		// Finish goes straight on, as with an approved outcome
+		fireEvent.click(
+			await screen.findByTestId("portal-audio-stop-finish-button"),
+		);
+		await waitFor(() => expect(finish).toHaveBeenCalled());
 	});
 
 	it("opens Verify fresh", async () => {

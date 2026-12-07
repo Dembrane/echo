@@ -748,8 +748,10 @@ export const ParticipantConversationAudio = () => {
 							flushAudio,
 							isFinishing: isStopping,
 							isRecording,
+							pause: handleStopRecording,
 							recordingTime,
 							speechMs: audioRecorder.speechMs,
+							toTalk: () => selectLens("talk"),
 						} satisfies AudioOutletContext
 					}
 				/>

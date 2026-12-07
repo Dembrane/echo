@@ -15,7 +15,7 @@
 	overflow: visible;
 }
 
-/* Rewrite this takes the room Edit leaves. */
-.rewrite {
+/* The card's buttons share their row; one that wraps fills its own line. */
+.grow {
 	flex: 1 0 auto;
 }

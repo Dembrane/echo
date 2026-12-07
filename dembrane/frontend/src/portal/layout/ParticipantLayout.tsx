@@ -21,7 +21,8 @@ export const ParticipantLayout = () => {
 	useEffect(() => prefetchLaterScreens(), []);
 
 	useEffect(() => {
-		// A file id, or an absolute URL on older workspace rows.
+		// A file id, or an absolute URL on older workspace rows. No project (loading, or a
+		// failed fetch) shows ours; a failed refetch keeps the logo it has.
 		setLogoUrl(logoUrl(projectQuery.data?.whitelabel_logo_url) ?? null);
 	}, [projectQuery.data, setLogoUrl]);
 

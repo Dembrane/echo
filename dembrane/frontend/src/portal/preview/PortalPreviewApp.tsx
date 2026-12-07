@@ -23,6 +23,7 @@ import {
 	ExploreReplyContext,
 	FinishScreen,
 	OnboardingScreen,
+	OpenOnWelcomeContext,
 	RecordingScreen,
 	VerifyDeckContext,
 	VerifyDeckScreen,
@@ -193,13 +194,15 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 				}}
 			>
 				<ExploreReplyContext.Provider value={message.explore}>
-					<VerifyDeckContext.Provider value={deck}>
-						{/* Keyed: a router provider reads its router's state once. */}
-						<RouterProvider
-							key={`${screen}-${language}-${run}`}
-							router={router}
-						/>
-					</VerifyDeckContext.Provider>
+					<OpenOnWelcomeContext.Provider value={message.highlight === "title"}>
+						<VerifyDeckContext.Provider value={deck}>
+							{/* Keyed: a router provider reads its router's state once. */}
+							<RouterProvider
+								key={`${screen}-${language}-${run}`}
+								router={router}
+							/>
+						</VerifyDeckContext.Provider>
+					</OpenOnWelcomeContext.Provider>
 				</ExploreReplyContext.Provider>
 			</div>
 			<PreviewHighlight

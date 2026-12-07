@@ -489,8 +489,6 @@ it("skips a card without telling the server, and Undo brings it back", async () 
 	renderDeck(outlet(), true);
 	await startChecking();
 	await screen.findByText("Market day");
-	const undo = screen.getByTestId("portal-receipt-undo-button");
-	expect((undo as HTMLButtonElement).disabled).toBe(true);
 
 	fireEvent.click(screen.getByTestId("portal-receipt-skip-button"));
 	await screen.findByText("We spoke about the market.");
@@ -503,6 +501,16 @@ it("skips a card without telling the server, and Undo brings it back", async () 
 	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
 	expect(await screen.findByText("Market day")).toBeTruthy();
 	expect(server.s.calls.filter((c) => c.startsWith("decide"))).toEqual([]);
+});
+
+it("goes back to Talk with Back while there is nothing to undo", async () => {
+	const ctx = { ...outlet(), toTalk: vi.fn() };
+	renderDeck(ctx, true);
+	await startChecking();
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	expect(ctx.toTalk).toHaveBeenCalledTimes(1);
+	expect(screen.getByText("Market day")).toBeTruthy();
 });
 
 it("undoes an approval: the card is back and pending is sent after the approval", async () => {

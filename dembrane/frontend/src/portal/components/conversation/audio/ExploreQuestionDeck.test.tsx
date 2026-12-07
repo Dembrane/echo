@@ -286,18 +286,32 @@ it("shows the cooldown while the next question waits for it", () => {
 	);
 });
 
-it("labels both ratings in words and keeps Check receipt one tap away, beside the Next question pill", () => {
-	const onVerify = vi.fn();
-	render(page({ onVerify }));
+it("labels both ratings in words on the stage, and puts Back beside the Next question pill", () => {
+	render(page({ onVerify: vi.fn() }));
 	expect(button("bad").textContent).toBe("Not helpful");
 	expect(button("good").textContent).toBe("Good question");
 	const steps = button("next").parentElement as HTMLElement;
 	expect(steps.hasAttribute("data-steps")).toBe(true);
-	expect(button("check-receipt").parentElement).toBe(steps);
-	expect(button("check-receipt").getAttribute("data-variant")).toBe("subtle");
+	expect(steps.contains(button("good"))).toBe(false);
+	expect(button("previous").parentElement).toBe(steps);
+	expect(button("previous").textContent).toBe("Back");
+	expect(button("previous").getAttribute("data-variant")).toBe("subtle");
 	expect(button("next").getAttribute("data-variant")).toBe("filled");
-	fireEvent.click(button("check-receipt"));
-	expect(onVerify).toHaveBeenCalledTimes(1);
+	// Verify is in the Lens rail; the Dock holds Check receipt only past the last card.
+	expect(
+		screen.queryByTestId("portal-explore-check-receipt-button"),
+	).toBeNull();
+});
+
+it("goes back a card with Back, and on Card 1 Back opens the Now paused menu", () => {
+	const onPause = vi.fn();
+	render(page({ onPause }));
+	fireEvent.click(button("previous"));
+	expect(screen.getByTestId("welcome")).toBeTruthy();
+	expect(onPause).not.toHaveBeenCalled();
+	expect(button("previous").disabled).toBe(false);
+	fireEvent.click(button("previous"));
+	expect(onPause).toHaveBeenCalledTimes(1);
 });
 
 it("moves on with Next question without rating, and the rail shows each rating", () => {
@@ -315,10 +329,10 @@ it("moves on with Next question without rating, and the rail shows each rating",
 			.querySelectorAll("[data-state]"),
 	].map((pip) => pip.getAttribute("data-state"));
 	expect(states).toEqual(["pending", "dropped", "approved", "current"]);
-	// The rail has one button: back. The way forward is the Dock's pill.
+	// The rail is progress only: Back and the way forward are the Dock's.
 	expect(
 		screen.getByTestId("portal-explore-rail").querySelectorAll("button"),
-	).toHaveLength(1);
+	).toHaveLength(0);
 });
 
 it("labels the pill Next card when a host prompt is next", () => {

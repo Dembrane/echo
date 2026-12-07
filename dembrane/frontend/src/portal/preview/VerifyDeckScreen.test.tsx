@@ -224,6 +224,7 @@ const renderTalk = (description: string, verify: boolean) => {
 			...portalDefaults({ id: "p1", language: "en" } as Project),
 			default_conversation_description: description,
 			is_verify_enabled: verify,
+			is_verify_on_finish_enabled: verify,
 		},
 	});
 	seedPreview(client, "p1", m);
@@ -283,20 +284,25 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 		"Please record your response",
 	);
 	expect(screen.queryByTestId("portal-talk-good-button")).toBeNull();
-	// The Dock's pill leads on; Check receipt stays one tap away beside it.
+	// The Dock's pill leads on, Back beside it; the rail is progress only.
 	expect(screen.getByTestId("portal-talk-next-button").textContent).toBe(
 		"Next question",
 	);
 	expect(
 		screen.getByTestId("portal-talk-rail").querySelectorAll("button"),
-	).toHaveLength(1);
+	).toHaveLength(0);
 	fireEvent.click(screen.getByTestId("portal-talk-next-button"));
 	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
 		"What works well?",
 	);
+	// Back on Card 1 undoes starting to record: the Now paused menu, as Stop opens it.
 	fireEvent.click(screen.getByTestId("portal-talk-previous-button"));
-
-	fireEvent.click(screen.getByTestId("portal-talk-check-receipt-button"));
+	expect(screen.getByTestId("portal-talk-instructions")).toBeTruthy();
+	fireEvent.click(screen.getByTestId("portal-talk-previous-button"));
+	expect(
+		(await screen.findByTestId("portal-audio-verify-button")).textContent,
+	).toBe("Review what you shared");
+	fireEvent.click(screen.getByTestId("portal-audio-verify-button"));
 	expect(await screen.findByTestId("landed-verify")).toBeTruthy();
 });
 
