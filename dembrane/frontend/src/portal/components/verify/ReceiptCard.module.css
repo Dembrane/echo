@@ -66,8 +66,10 @@
 	margin-block: 0;
 }
 
-/* The first card after "Start checking" shows the two swipes once. */
-.demo {
+/* The first card after "Start checking" shows the two swipes once, in place of
+ * the card's entrance. */
+.demo,
+.card.demo[data-enter] {
 	animation: swipe-demo 3.2s ease-in-out 0.4s 1 both;
 }
 
@@ -108,7 +110,8 @@
 	.card[data-dragging] {
 		transition: none;
 	}
-	.demo {
+	.demo,
+	.card.demo[data-enter] {
 		animation: none;
 	}
 }

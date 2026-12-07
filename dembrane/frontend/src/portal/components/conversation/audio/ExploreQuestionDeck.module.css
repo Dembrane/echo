@@ -31,3 +31,10 @@
 		var(--app-float),
 		inset 3px 0 0 var(--app-danger);
 }
+
+@media (prefers-reduced-motion: reduce) {
+	.card,
+	.card[data-dragging] {
+		transition: none;
+	}
+}
