@@ -27,6 +27,7 @@ import {
   toSeconds,
   transcribeChecked,
   transcriptionFailureReason,
+  WhisperFinal,
 } from "../src";
 
 // The transcriber runs in the conversation's chunk and finalize workflows, which bill the conversation.
@@ -796,4 +797,33 @@ test("the speech endpoint refusing the file ends the chunk, a rate limit or a se
     false,
   );
   expect(isRecoverableTranscriptionError(new Error("transcription 503: busy"))).toBe(false);
+});
+
+test("the final pass keeps none of the sentences Whisper times after its audio ends", async () => {
+  // Scaleway's whisper-large-v3 on a 46.08 second piece that ends inside "the address": the
+  // last segment starts after the audio and invents the rest of the sentence.
+  const piece = new WhisperFinal({
+    model: () => model([], []),
+    embedding: () => ({}) as never,
+    speechToText: {
+      model: "whisper-fake",
+      transcribe: async () => "unused",
+      transcribeSegments: async () => ({
+        text: "",
+        seconds: null,
+        segments: [
+          { start: 0, end: 4.44, text: "through the park, which is quiet and green," },
+          { start: 41.02, end: 46.3, text: "or send" },
+          { start: 46.3, end: 46.58, text: "them to the email address on the screen." },
+        ],
+      }),
+    },
+  });
+  const out = await piece.transcribe({ audio: new Uint8Array([1]), seconds: 46.08 });
+  expect(out.sentences.map((s) => s.text)).toEqual([
+    "through the park, which is quiet and green,",
+    "or send",
+  ]);
+  // A sentence that starts inside the audio and runs past it keeps its words, ending with the piece.
+  expect(out.sentences[1]?.end).toBe(46.08);
 });
