@@ -3,6 +3,7 @@ import { Plural, Trans } from "@lingui/react/macro";
 import {
 	Anchor,
 	Button,
+	Center,
 	Group,
 	Loader,
 	Modal,
@@ -155,13 +156,14 @@ export const StopRecordingConfirmationModal = ({
 								wrap="nowrap"
 								{...testId("portal-audio-upload-progress")}
 							>
-								{isComplete ? (
-									<CheckCircleIcon size={20} color="var(--app-success)" />
-								) : (
-									// The check's drawn circle, padded out to its 20px box so the
-									// text starts in the same place.
-									<Loader size={16} mx={2} />
-								)}
+								{/* One box for both icons, so the text starts in the same place. */}
+								<Center w={20} h={20}>
+									{isComplete ? (
+										<CheckCircleIcon size={20} color="var(--app-success)" />
+									) : (
+										<Loader size={16} />
+									)}
+								</Center>
 								<Text size="sm" c="dimmed">
 									{isComplete ? (
 										<Trans id="participant.modal.upload_complete">
