@@ -145,7 +145,7 @@ export async function runSpendRollup(d: {
   const unattributedShare = total > 0 ? unattributed / total : 0;
 
   // Small batches, each its own statement, so no long lock on model_call.
-  const cutoff = new Date(now.getTime() - (d.keepDays ?? 90) * DAY_MS).toISOString();
+  const cutoff = new Date(now.getTime() - (d.keepDays ?? 730) * DAY_MS).toISOString();
   const batch = d.batch ?? 5000;
   let deleted = 0;
   for (;;) {
