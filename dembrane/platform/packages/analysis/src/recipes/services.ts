@@ -1,3 +1,4 @@
+import { inRoomSql, usesAcceptedText } from "@dembrane/db";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import type { Completer, CompletionRequest, Embedder } from "@dembrane/llm";
 import type { Json } from "../contracts";
@@ -52,35 +53,44 @@ export async function loadTranscripts(
   const conversations = await q<{
     id: string;
     participant_name: string | null;
-    created_at: string | null;
+    created_at: string | Date | null;
+    landscape_status: string | null;
+    landscape_text: string | null;
   }>(
     store.sql,
-    `SELECT id::text AS id, participant_name, created_at FROM conversation
-      WHERE project_id = $1 AND deleted_at IS NULL
+    `SELECT id::text AS id, participant_name, created_at, landscape_status, landscape_text
+       FROM conversation
+      WHERE project_id = $1 AND deleted_at IS NULL AND ${inRoomSql("conversation")}
       ORDER BY created_at, id`,
     [projectId],
   );
   if (!conversations.length) return [];
-  const chunks = await q<{ conversation_id: string; transcript: string | null }>(
-    store.sql,
-    `SELECT conversation_id::text AS conversation_id, transcript FROM conversation_chunk
-      WHERE conversation_id = ANY($1::uuid[]) AND transcript IS NOT NULL
-      ORDER BY timestamp, created_at, id`,
-    [conversations.map((c) => c.id)],
-  );
+  const ungatedIds = conversations.filter((c) => !usesAcceptedText(c)).map((c) => c.id);
   const texts = new Map<string, string[]>();
-  for (const chunk of chunks) {
-    const text = String(chunk.transcript ?? "").trim();
-    if (!text) continue;
-    const list = texts.get(chunk.conversation_id) ?? [];
-    list.push(text);
-    texts.set(chunk.conversation_id, list);
+  if (ungatedIds.length) {
+    const chunks = await q<{ conversation_id: string; transcript: string | null }>(
+      store.sql,
+      `SELECT conversation_id::text AS conversation_id, transcript FROM conversation_chunk
+        WHERE conversation_id = ANY($1::uuid[]) AND transcript IS NOT NULL
+        ORDER BY timestamp, created_at, id`,
+      [ungatedIds],
+    );
+    for (const chunk of chunks) {
+      const text = String(chunk.transcript ?? "").trim();
+      if (!text) continue;
+      const list = texts.get(chunk.conversation_id) ?? [];
+      list.push(text);
+      texts.set(chunk.conversation_id, list);
+    }
   }
   const out: Transcript[] = [];
   conversations.forEach((c, i) => {
-    const text = (texts.get(c.id) ?? []).join("\n").trim();
+    const gated = usesAcceptedText(c);
+    const text = gated
+      ? String(c.landscape_text ?? "").trim()
+      : (texts.get(c.id) ?? []).join("\n").trim();
     if (!text) return;
-    const name = String(c.participant_name ?? "").trim();
+    const name = gated ? "" : String(c.participant_name ?? "").trim();
     out.push({
       id: c.id,
       label: name || `Conversation ${i + 1}`,
@@ -99,10 +109,17 @@ export async function countConversationsWithTranscripts(
 ): Promise<number> {
   const rows = await q<{ n: string }>(
     store.sql,
-    `SELECT count(DISTINCT ch.conversation_id) AS n
-       FROM conversation_chunk AS ch JOIN conversation AS c ON c.id = ch.conversation_id
-      WHERE c.project_id = $1 AND c.deleted_at IS NULL
-        AND ch.transcript IS NOT NULL AND ch.transcript <> ''`,
+    `SELECT count(*)::int AS n
+       FROM conversation AS c
+      WHERE c.project_id = $1 AND c.deleted_at IS NULL AND ${inRoomSql("c")}
+        AND (
+          (c.landscape_status IS NULL AND EXISTS (
+            SELECT 1 FROM conversation_chunk AS ch
+             WHERE ch.conversation_id = c.id
+               AND ch.transcript IS NOT NULL AND ch.transcript <> ''
+          ))
+          OR (c.landscape_status IS NOT NULL AND btrim(coalesce(c.landscape_text, '')) <> '')
+        )`,
     [projectId],
   );
   return Number(rows[0]?.n ?? 0);

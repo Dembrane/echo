@@ -78,6 +78,7 @@ PR previews and staging run on Google Cloud Run in `europe-west4`. Each environm
 - A migration whose name contains `_contract_` drops something. Outside the local, test and preview environments it runs only after an archive of the dropped tables is recorded.
 - An advisory lock keeps two migrate jobs from racing.
 - Changing the order or number of steps in a durable workflow needs a bump of `WORKFLOW_VERSION`. See [background jobs and schedules](./background-jobs-and-scheduler.md).
+- A change that spans two releases has its own checklist. Support ticketing has one: [releasing support ticketing](./support-ticketing-release.md).
 
 ## Config per environment
 
@@ -92,6 +93,7 @@ Feature switches are config keys too. `bun run config show <env>` prints the eff
 - [Local development](./local-development.md)
 - [Architecture](./architecture.md)
 - [The data model](./data-model.md)
+- [Releasing support ticketing](./support-ticketing-release.md)
 - [Maintaining the docs](./maintaining-docs.md)
 - [Self-hosting](../developer-external/self-hosting.md)
 - [Contributing](../developer-external/contributing.md)

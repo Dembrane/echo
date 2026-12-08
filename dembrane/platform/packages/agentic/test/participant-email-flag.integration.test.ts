@@ -67,7 +67,16 @@ run("the assistant's view of email settings", () => {
 
   const settings = (id: string, participantEmail: boolean) =>
     projectSettings(
-      { db: database.db, access, logger: quiet, now: () => new Date(), participantEmail },
+      {
+        db: database.db,
+        access,
+        logger: quiet,
+        now: () => new Date(),
+        participantEmail,
+        openTicket: async () => {
+          throw new Error("no tickets in this test");
+        },
+      },
       owner,
       id,
     );

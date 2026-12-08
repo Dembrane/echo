@@ -21,6 +21,7 @@ import {
 	it,
 	vi,
 } from "vitest";
+import { RoomJoinGate } from "./SignGate";
 
 // The page the room invitation email links to (/o/:orgId/account/join?invite=<token>):
 // who invited them to which organisation, the one-time code sign-in SignGate already has,
@@ -113,7 +114,6 @@ vi.mock("../api/client", async (importOriginal) => {
 });
 
 const load = async () => {
-	const { RoomJoinGate } = await import("./SignGate");
 	expect(RoomJoinGate, "SignGate exports RoomJoinGate").toBeTypeOf("function");
 	return RoomJoinGate;
 };
@@ -225,6 +225,21 @@ describe("the room invitation page, signed out", () => {
 			body: { first_name: "Noor", invite: "tok", last_name: "Example" },
 			params: { orgId: ORG },
 		});
+	});
+
+	it("tells someone waiting for a code what to do, only on the code step", async () => {
+		await open();
+		fireEvent.click(await screen.findByTestId("invite-send-code"));
+		await screen.findByTestId("invite-code");
+		expect(screen.getByTestId("invite-no-code").textContent).toBe(
+			"No code after a minute? Check your spam folder, or ask the person who shared this with you to add you.",
+		);
+	});
+
+	it("does not say it before the code step", async () => {
+		await open();
+		expect(await screen.findByTestId("invite-send-code")).toBeTruthy();
+		expect(screen.queryByTestId("invite-no-code")).toBeNull();
 	});
 
 	it("says an accepted invitation is accepted, and offers to log in", async () => {

@@ -7,7 +7,7 @@ export {
   searchHome,
   transcript,
 } from "./conversations";
-export type { DataDeps } from "./deps";
+export type { DataDeps, OpenTicket } from "./deps";
 export {
   dismissInsight,
   editInsight,
@@ -20,6 +20,7 @@ export { monitor } from "./monitor";
 export {
   editProjectTags,
   methodologies,
+  portalAdmission,
   projectGoal,
   projectSettings,
   projectTags,

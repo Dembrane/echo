@@ -20,15 +20,19 @@ import {
 	QrCodeIcon,
 	RepeatIcon,
 } from "@phosphor-icons/react";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
+import { clearParticipantToken } from "@/lib/participantToken";
 import { testId } from "@/lib/testUtils";
 import { DembraneEventCta } from "@/portal/components/finish/DembraneEventCta";
 import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
+
+// Pending token clears per conversation, so a remount of the same one cancels only its own.
+const leaving = new Map<string, ReturnType<typeof setTimeout>>();
 
 export const ParticipantPostConversation = () => {
 	const { projectId, conversationId } = useParams();
@@ -43,6 +47,23 @@ export const ParticipantPostConversation = () => {
 	const { mutate, isPending } = useSubmitNotificationParticipant();
 
 	const initiateLink = `/${projectId}/start`;
+
+	// The token serves this screen (report sign-up, the landscape choice) and goes when the
+	// participant leaves it, so a shared tablet does not carry it on. Deferred, so
+	// StrictMode's dev remount does not count as leaving.
+	useEffect(() => {
+		if (!conversationId) return;
+		clearTimeout(leaving.get(conversationId));
+		return () => {
+			leaving.set(
+				conversationId,
+				setTimeout(() => {
+					leaving.delete(conversationId);
+					clearParticipantToken(conversationId);
+				}, 0),
+			);
+		};
+	}, [conversationId]);
 
 	const variables = {
 		"{{CONVERSATION_ID}}": conversationId ?? "null",

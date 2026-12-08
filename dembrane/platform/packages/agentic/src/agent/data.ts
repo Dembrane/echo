@@ -13,6 +13,11 @@ export interface AgentData {
   // ── project ─────────────────────────────────────────────────────────
   /** GET /agentic/projects/{p}/settings */
   projectSettings(): Promise<Json>;
+  /** Read-only participant admission flags (kept out of projectSettings so proposeProjectUpdate never offers them). */
+  portalAdmission(): Promise<{
+    is_conversation_allowed: boolean;
+    is_share_gate_pending: boolean;
+  }>;
   /** GET /v2/bff/tags?project_id={p}: the tag rows. */
   projectTags(): Promise<Json[]>;
   /** POST /agentic/projects/{p}/tags */

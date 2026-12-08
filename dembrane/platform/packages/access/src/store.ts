@@ -6,6 +6,11 @@ export interface WorkspaceRow {
   readonly deleted: boolean;
   readonly stickyRemoved: readonly string[];
   readonly inheritOrgMembers: boolean;
+  /**
+   * Held back from its organisation for a demo staff have not handed over yet (HELD_FOR_DEMO):
+   * nobody derives a role in it. Absent reads as not held.
+   */
+  readonly held?: boolean;
   readonly tier: string | null;
 }
 
@@ -18,6 +23,8 @@ export interface MembershipRow {
    * hours (a support access request resolved as approved for this membership).
    */
   readonly supportApproved?: boolean;
+  /** Staff support rows only: when that approval's 24 hours end, or null without one. */
+  readonly supportChangeUntil?: string | null;
 }
 
 export interface ProjectRow {
@@ -30,6 +37,8 @@ export interface ProjectRow {
   /** A seeded sample (project.is_sample): it spends the AI budget, but takes no audio and no stats. */
   readonly isSample?: boolean;
 }
+
+export const isStaffSupport = (m: Pick<MembershipRow, "source">) => m.source === "staff_support";
 
 export interface AccessStore {
   workspace(id: string): Promise<WorkspaceRow | null>;

@@ -116,7 +116,7 @@ vi.mock("./hooks/useS3ConnectivityCheck", () => ({
 vi.mock("../../verify/hooks", () => ({
 	useConversationArtefacts: () => ({ data: [] }),
 }));
-vi.mock("@/components/project/ProjectQRCode", () => ({
+vi.mock("@/components/project/useProjectSharingLink", () => ({
 	useProjectSharingLink: () => "",
 }));
 vi.mock("@/hooks/useWakeLock", () => ({

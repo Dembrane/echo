@@ -501,8 +501,20 @@ export const TOOLS: readonly ToolDef[] = [
   }),
 
   def("getPortalLink", "read", empty, async (_a, env) => {
-    const current = await env.data.projectSettings();
+    const [current, admission] = await Promise.all([
+      env.data.projectSettings(),
+      env.data.portalAdmission(),
+    ]);
     const language = normalizePortalLanguage(current.language);
+    if (admission.is_share_gate_pending)
+      return {
+        project_id: env.ctx.projectId,
+        language,
+        portal_link: null,
+        reason:
+          "The participant link is locked until an organisation admin confirms the host name on the Overview page.",
+        dashboard_locations: ["Overview"],
+      };
     const base = withoutTrailingSlashes(env.ctx.portalUrl.trim());
     if (!base)
       return {
@@ -781,12 +793,18 @@ export const TOOLS: readonly ToolDef[] = [
           sent: false,
           error:
             "The request could not be logged. Tell the host plainly that " +
-            "it did not go through, and give them the direct alternatives " +
-            "from the Getting help page (docs: users/host/getting-help.md), " +
-            "including emailing support@dembrane.com with the details.",
+            "it did not go through. Point them first to the Support page " +
+            "(Help > Support) to raise it themselves, then the direct " +
+            "alternatives from the Getting help page (docs: " +
+            "users/host/getting-help.md), including emailing " +
+            "support@dembrane.com with the details.",
         };
       }
-      return { sent: true, support_request_id: result.id ?? null };
+      return {
+        sent: true,
+        ticket_number: result.number ?? null,
+        ticket_url: `/support/${s(result.id)}`,
+      };
     },
   ),
 

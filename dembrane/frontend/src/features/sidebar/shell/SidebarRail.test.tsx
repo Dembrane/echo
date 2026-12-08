@@ -9,6 +9,8 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
+	within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router";
@@ -53,6 +55,11 @@ vi.mock("@/components/auth/hooks", () => ({
 	useLogoutMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
 }));
 vi.mock("@/hooks/useV2Me", () => ({ useV2Me: () => ({ data: {} }) }));
+const waiting = vi.hoisted(() => ({ count: 0 }));
+vi.mock("@/features/support/api", async (original) => ({
+	...(await original<typeof import("@/features/support/api")>()),
+	useUnreadReplies: () => ({ data: waiting.count }),
+}));
 vi.mock("@/hooks/useI18nNavigate", () => ({ useI18nNavigate: () => vi.fn() }));
 vi.mock("@/components/layout/TransitionCurtainProvider", () => ({
 	useTransitionCurtain: () => ({ runTransition: vi.fn() }),
@@ -136,6 +143,7 @@ beforeAll(() => {
 beforeEach(() => {
 	window.localStorage.clear();
 	stubMatchMedia(false);
+	waiting.count = 0;
 });
 
 afterEach(() => {
@@ -222,7 +230,10 @@ describe("a menu item in the rail", () => {
 				badgeTone="notification"
 			/>,
 		);
-		expect(screen.getByTestId("rail-badge-dot")).toBeTruthy();
+		// Square, as the brand is: only avatars and the primary pill are round.
+		expect(screen.getByTestId("rail-badge-dot").className).not.toMatch(
+			/rounded/,
+		);
 		rerender(
 			<I18nProvider i18n={i18n}>
 				<MantineProvider env="test">
@@ -313,6 +324,14 @@ describe("help in the rail", () => {
 		expect(location()).toBe("/en-US/o");
 	});
 
+	it("tucks the icons back in when Support is opened", () => {
+		renderIn(<HelpBlock />, { url: "/en-US/o" });
+		const help = screen.getByRole("button", { name: "Help" });
+		fireEvent.click(help);
+		fireEvent.click(screen.getByRole("button", { name: "Support" }));
+		expect(help.getAttribute("aria-expanded")).toBe("false");
+	});
+
 	it("tucks the icons back in on a second click or Escape", () => {
 		renderIn(<HelpBlock />, { url: "/en-US/o" });
 		const help = screen.getByRole("button", { name: "Help" });
@@ -324,6 +343,36 @@ describe("help in the rail", () => {
 			key: "Escape",
 		});
 		expect(help.getAttribute("aria-expanded")).toBe("false");
+	});
+
+	it("names the icons it controls and moves focus to the first one it bubbles out", async () => {
+		renderIn(<HelpBlock />, { url: "/en-US/o" });
+		const help = screen.getByRole("button", { name: "Help" });
+		const controls = help.getAttribute("aria-controls");
+		expect(controls).toBeTruthy();
+		fireEvent.click(help);
+		const group = document.getElementById(controls ?? "");
+		const support = screen.getByRole("button", { name: "Support" });
+		expect(group?.contains(support)).toBe(true);
+		await waitFor(() => expect(document.activeElement).toBe(support));
+		// A mouse click leaves focus where it is, so no name pops out.
+		fireEvent.keyDown(support, { key: "Escape" });
+		fireEvent.click(help, { detail: 1 });
+		expect(help.getAttribute("aria-expanded")).toBe("true");
+		expect(document.activeElement).toBe(help);
+	});
+});
+
+describe("help in the rail, with unread replies", () => {
+	it("names how many replies are unread in the question mark's name, beside its dot", () => {
+		waiting.count = 2;
+		renderIn(<HelpBlock />, { url: "/en-US/o" });
+		const help = screen.getByRole("button", { name: "Help, 2 unread replies" });
+		expect(within(help).getByTestId("rail-badge-dot")).toBeTruthy();
+		fireEvent.click(help);
+		// Bubbled, Support carries the count itself.
+		expect(help.textContent).toBe("Help");
+		expect(screen.getByRole("button", { name: "Support 2" })).toBeTruthy();
 	});
 });
 

@@ -18,12 +18,6 @@ import type { Config } from "@dembrane/config";
 import { conversationWorker, liveRecordings, type PipelineDeps } from "@dembrane/conversations";
 import type { Db } from "@dembrane/db";
 import {
-  supportContent,
-  supportForwardRegistration,
-  supportInboxMessage,
-  supportOutbox,
-} from "@dembrane/feedback";
-import {
   type Completer,
   type Embedder,
   embeddingLocationOf,
@@ -61,6 +55,12 @@ import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { reportsWorker } from "@dembrane/reports";
 import { MILLBROOK_IDS, samplesWorker } from "@dembrane/samples";
 import type { ObjectStorage } from "@dembrane/storage";
+import {
+  limitedAgentTicket,
+  supportInboxMessage,
+  ticketForwardRegistration,
+  ticketOutbox,
+} from "@dembrane/support";
 import { type JobSink, tenancyWorker } from "@dembrane/tenancy";
 import {
   dispatchWebhook,
@@ -291,12 +291,12 @@ export function registrations(deps: {
       ecbUrl: config.metering.ecbRatesUrl,
       book: deps.prices,
     }),
-    supportForwardRegistration({
-      outbox: supportOutbox(db),
+    ticketForwardRegistration({
+      outbox: ticketOutbox(db),
       forwarder: toSam(supportInboxMessage),
       environment: environmentName(deps.dashboardUrl),
       dashboardUrl: deps.dashboardUrl,
-      content: supportContent(config.support.forwardContent, config.support.readUrl),
+      content: config.support.forwardContent,
       logger,
     }),
     pricingRegistration({
@@ -313,7 +313,7 @@ export function registrations(deps: {
       onTranscribed: finishReads({
         flags: popcornFlags(config),
         logger,
-        free: popcornAllowance(db),
+        free: popcornAllowance,
       }),
     }),
     canvasWorker({
@@ -371,6 +371,7 @@ export function registrations(deps: {
             slackEnabled: Boolean(config.accounts.slackWebhookUrl),
             samInbox: inboxAll,
             offerMessages: config.accounts.offerMessages,
+            ticketContent: config.support.forwardContent,
             reminderIntervalDays: config.accounts.reminderIntervalDays,
             // Demo builds send no invite links; publishing (in the API) does.
             inviteSecret: "",
@@ -403,6 +404,12 @@ export function registrations(deps: {
       databaseUrl: deps.databaseUrl,
       models: deps.models,
       participantEmail: config.projects.participantEmail,
+      openTicket: limitedAgentTicket(db, new RateLimiter(new PostgresRateCounter(db)), {
+        jobs: deps.accountsJobs,
+        dashboardUrl: deps.dashboardUrl,
+        content: config.support.forwardContent,
+        defaultAssigneeEmail: config.support.defaultAssigneeEmail ?? null,
+      }),
     }),
   ];
 }

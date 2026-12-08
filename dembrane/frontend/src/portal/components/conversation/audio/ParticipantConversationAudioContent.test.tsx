@@ -5,22 +5,40 @@ import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import {
+	clearAllParticipantTokens,
+	getParticipantToken,
+	PARTICIPANT_TOKEN_HEADER,
+	setParticipantToken,
+} from "@/lib/participantToken";
 import { ParticipantConversationAudioContent } from "./ParticipantConversationAudioContent";
 
 const state = vi.hoisted(() => ({
+	chatOptions: undefined as
+		| {
+				headers?: Record<string, string>;
+				onError?: (error: Error) => void;
+		  }
+		| undefined,
 	echoError: undefined as Error | undefined,
 	project: {} as Record<string, unknown>,
 }));
 
 vi.mock("@ai-sdk/react", () => ({
-	useChat: () => ({
-		data: undefined,
-		error: state.echoError,
-		handleSubmit: vi.fn(),
-		isLoading: false,
-		messages: [],
-		status: state.echoError ? "error" : "ready",
-	}),
+	useChat: (options: {
+		headers?: Record<string, string>;
+		onError?: (error: Error) => void;
+	}) => {
+		state.chatOptions = options;
+		return {
+			data: undefined,
+			error: state.echoError,
+			handleSubmit: vi.fn(),
+			isLoading: false,
+			messages: [],
+			status: state.echoError ? "error" : "ready",
+		};
+	},
 }));
 vi.mock("@/portal/components/conversation/queries", () => ({
 	useConversationQuery: () => ({ data: undefined }),
@@ -68,6 +86,9 @@ beforeAll(() => {
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
+	clearAllParticipantTokens();
+	state.chatOptions = undefined;
 	state.echoError = undefined;
 	state.project = {};
 });
@@ -124,4 +145,27 @@ it("keeps the generic error for other Explore failures", () => {
 	renderPage();
 	expect(screen.getByText(/Something went wrong/)).toBeTruthy();
 	expect(screen.queryByText("Not available right now")).toBeNull();
+});
+
+it("attaches X-Participant-Token to Explore replies when stored for the conversation", () => {
+	setParticipantToken("c-1", "p1.explore.sig");
+	renderPage();
+	expect(state.chatOptions?.headers).toEqual({
+		[PARTICIPANT_TOKEN_HEADER]: "p1.explore.sig",
+	});
+});
+
+it("omits X-Participant-Token from Explore replies when no token is stored", () => {
+	renderPage();
+	expect(state.chatOptions?.headers).toEqual({});
+});
+
+it("clears the stored token when Explore fails with participant.token_invalid", () => {
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	setParticipantToken("c-1", "p1.rotated.sig");
+	renderPage();
+	state.chatOptions?.onError?.(
+		new Error(JSON.stringify({ code: "participant.token_invalid" })),
+	);
+	expect(getParticipantToken("c-1")).toBeNull();
 });

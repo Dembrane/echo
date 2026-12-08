@@ -68,12 +68,7 @@ export const TaskStatus = z.enum([
   "changes_requested",
   "withdrawn",
 ]);
-export const TicketStatus = z.enum([
-  "open",
-  "waiting_on_customer",
-  "waiting_on_dembrane",
-  "closed",
-]);
+export const TicketStatus = z.enum(["waiting_on_customer", "waiting_on_dembrane", "resolved"]);
 export const LegalKind = z.enum(["terms", "sla", "dpa"]);
 export const FieldKind = z.enum([
   "signature",
@@ -656,16 +651,27 @@ export const TicketMessage = z.object({
   id: Uuid,
   body: z.string(),
   from: z.enum(["customer", "dembrane"]),
+  /** Who wrote a customer message, for staff; null on dembrane's and on the customer page. */
+  author_name: z.string().nullable().default(null),
   created_at: IsoTime,
 });
 
+/**
+ * Until the contract release, resolved goes out as the previous release's "closed" with `closed_at`;
+ * read here as resolved. A previous-release API pod also sends "open" and no resolved_at or author_name.
+ */
 export const Ticket = z.object({
   id: Uuid,
   subject: z.string(),
-  status: TicketStatus,
+  status: z.union([
+    TicketStatus,
+    z.literal("closed").transform(() => "resolved" as const),
+    z.literal("open").transform(() => "waiting_on_dembrane" as const),
+  ]),
   created_at: IsoTime,
   updated_at: IsoTime,
-  closed_at: IsoTime.nullable(),
+  resolved_at: IsoTime.nullable().default(null),
+  closed_at: IsoTime.nullable().optional(),
   messages: z.array(TicketMessage),
 });
 
@@ -880,8 +886,14 @@ export const PeppolLookupResponse = z.object({ match: PeppolMatch.nullable() });
 /** JSON form; the multipart form sends `response_text` and `file` (max 20 MB). */
 export const TaskSubmitRequest = z.object({ response_text: optText(8000) });
 
-export const TicketOpenRequest = z.object({ subject: text(255), body: text(8000) });
-export const TicketReplyRequest = z.object({ body: text(8000) });
+/** `id`: one per draft; resent by the same person it answers as the first send, by anyone else or edited a 409 support.duplicate_id. */
+export const TicketOpenRequest = z.object({
+  subject: text(255),
+  body: text(8000),
+  id: Uuid.optional(),
+});
+/** `id` as on TicketOpenRequest, for this one message. */
+export const TicketReplyRequest = z.object({ body: text(8000), id: Uuid.optional() });
 
 export const BookingRequest = z.object({ uid: text(255), start: optText(64), status: optText(64) });
 export const BookingResponse = z.object({ recorded: z.literal(true) });
@@ -1001,6 +1013,9 @@ export const AccountCard = z.object({
   invoice_waits: z.array(z.object({ document_id: Uuid, waits_for: z.array(InvoiceWait) })),
   tasks: z.array(Task),
   tickets: z.array(Ticket),
+  /** Support tickets of the organisation in every scope, internal ones left out; a previous-release API pod sends neither. */
+  open_tickets: z.number().int().default(0),
+  total_tickets: z.number().int().default(0),
   timeline: z.array(TimelineEvent),
   /** Who signs a new offer for dembrane unless staff choose another; null: nobody set. */
   dembrane_signer: DembraneSigner.nullable(),
@@ -1172,6 +1187,14 @@ export const PushOfferRequest = z.object({
    * signed by dembrane). On a change, absent keeps the draft's.
    */
   dembrane_signs_offer: z.boolean().optional(),
+  /**
+   * Who signs the offer for the customer, named as POST .../documents/:docId/signer names
+   * them: on a send they are invited and emailed at once, so the sign-in step sends them a
+   * code; a draft keeps them and invites them when it is sent. Absent or null names nobody,
+   * as before. On a change, absent keeps the draft's and null drops it. Naming emails them,
+   * so a staff key that names someone on a send answers 403 `staff.key_cannot_email`.
+   */
+  customer_signer: NameSignerRequest.nullable().optional(),
   /**
    * Subscription offers only: `seat` (default when absent) prices per seat per month and the quantity
    * is seats; `month` prices per month and the quantity is months, with no mention of seats.
@@ -1371,10 +1394,12 @@ export const ReviewTaskRequest = z.object({
   note: optText(4000),
 });
 
-export const StaffTicketOpenRequest = TicketOpenRequest;
+export const StaffTicketOpenRequest = z.object({ subject: text(255), body: text(8000) });
+/** `id` as on TicketOpenRequest, for this one message. */
 export const StaffReplyRequest = z.object({
   body: text(8000),
   close: z.boolean().default(false),
+  id: Uuid.optional(),
 });
 
 // ── the signed-in person's tasks across organisations ───────────────────
@@ -1438,8 +1463,15 @@ export const DemoCreateRequest = z.object({
   /** An event or customer situation to set the demo in, if there is one. */
   example: optText(2000),
   contact_name: text(255),
-  /** Becomes the organisation's admin. */
+  /** Becomes the new organisation's admin; with `org_id` their role there stays as it is. */
   contact_email: z.email().max(255),
+  /**
+   * Put the demo in this organisation, which the contact must be a live member of: it gets
+   * a workspace of its own there, named after `organisation_name`, and no new organisation,
+   * account manager, stage or onboarding tasks. Not together with `offer`. Omitted: a new
+   * prospect organisation, as before.
+   */
+  org_id: nullish(Uuid),
   /** Invite the contact to sign in with an email code when the demo is published. */
   sign_in: z.boolean().default(false),
   /** Prepare an offer draft on the organisation; staff send it later. */
@@ -1473,6 +1505,12 @@ export const DemoStatus = z.object({
   sign_in: z.boolean(),
   /** Set by the seed step, when the organisation and its contact are created. */
   org_id: Uuid.nullable(),
+  /**
+   * The organisation the contact already worked in that staff chose for the demo, set from
+   * the start. Null for a demo with a new organisation of its own, and for every demo made
+   * before the choice existed.
+   */
+  existing_organisation: z.object({ id: Uuid, name: z.string() }).nullable(),
   slug: z.string().nullable(),
   steps: z.array(DemoStep),
   links: z.object({
@@ -1505,6 +1543,51 @@ export const DemoList = z.object({ demos: z.array(DemoStatus) });
  * The invitation goes out once: publishing again after an unpublish sends no second one.
  */
 export const DemoPublishRequest = z.object({ sign_in: z.boolean().nullish() });
+
+/**
+ * POST .../demos/check: what the new demo form knows before staff build. The answer says
+ * whether an address has an account, so it is staff only and the email travels in the
+ * body, never in the URL. Either field may be left out; nothing in the answer blocks
+ * building.
+ */
+export const DemoCheckRequest = z.object({
+  contact_email: nullish(z.email().max(255)),
+  /** Matched trimmed and case-insensitive, against organisations and earlier demos. */
+  organisation_name: optText(255),
+});
+
+export const DemoCheck = z.object({
+  /** Null when no email was asked about. */
+  contact: z
+    .object({
+      has_account: z.boolean(),
+      /** Their name as dembrane has it; null without an account or a name. */
+      name: z.string().nullable(),
+      /**
+       * The organisations they are a live member of, deleted ones left out: the ones a demo
+       * can go to, with their role there. Customers and organisations with no stage first,
+       * prospects last. Empty without an account.
+       */
+      organisations: z.array(
+        OrganisationRef.extend({ role: z.enum(["owner", "admin", "billing", "member"]) }),
+      ),
+    })
+    .nullable(),
+  /** Live organisations with the same name that are not in the contact's list. */
+  organisations_named: z.array(OrganisationRef),
+  /** Earlier demos for the same contact email or organisation name: newest first, at most 5. */
+  demos: z.array(
+    z.object({
+      id: Uuid,
+      organisation_name: z.string(),
+      contact_email: z.string(),
+      status: DemoStatusName,
+      created_at: IsoTime,
+      same_contact: z.boolean(),
+      same_organisation: z.boolean(),
+    }),
+  ),
+});
 
 // ── events out (POSTed to ACCOUNTS_EVENTS_URL, signed like project webhooks) ──
 
@@ -2000,6 +2083,19 @@ export const ROUTES = {
     request: SendDocumentRequest,
     response: DocumentDetail,
   },
+  /**
+   * Names who signs for the customer on an offer or a DPA still waiting, or changes who it
+   * is, as the customer's own route does: the person is invited and emailed, the earlier
+   * signer's link stops working, and a signed document answers 409. Not counted against the
+   * customer's own namings. A staff key answers 403 `staff.key_cannot_email`.
+   */
+  staffNameSigner: {
+    method: "POST",
+    path: `${S}/:orgId/documents/:docId/signer`,
+    permission: "staff:accounts",
+    request: NameSignerRequest,
+    response: NameSignerResponse,
+  },
   voidDocument: {
     method: "POST",
     path: `${S}/:orgId/documents/:docId/void`,
@@ -2141,6 +2237,14 @@ export const ROUTES = {
     response: DemoStatus,
     status: 201,
   },
+  /** The new demo form's look-up: see DemoCheckRequest. */
+  checkDemo: {
+    method: "POST",
+    path: `${S}/demos/check`,
+    permission: "staff:accounts",
+    request: DemoCheckRequest,
+    response: DemoCheck,
+  },
   demoStatus: {
     method: "GET",
     path: `${S}/demos/:demoId`,
@@ -2202,6 +2306,7 @@ export type OfferContentT = z.output<typeof OfferContent>;
 export type DocumentFieldT = z.output<typeof DocumentField>;
 export type SignRequestT = z.output<typeof SignRequest>;
 export type DemoStatusT = z.output<typeof DemoStatus>;
+export type DemoCheckT = z.output<typeof DemoCheck>;
 export type TasksSummaryT = z.output<typeof TasksSummary>;
 export type RoomLabelT = z.output<typeof RoomLabel>;
 export type RoomPersonT = z.output<typeof RoomPerson>;

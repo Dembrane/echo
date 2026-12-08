@@ -46,6 +46,7 @@
     "@dembrane/staff": "workspace:*",
     "@dembrane/stats": "workspace:*",
     "@dembrane/storage": "workspace:*",
+    "@dembrane/support": "workspace:*",
     "@dembrane/tenancy": "workspace:*",
     "@dembrane/training": "workspace:*",
     "@dembrane/transcription": "workspace:*",

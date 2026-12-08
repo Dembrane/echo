@@ -81,7 +81,6 @@ export function FreeAllowanceBanner({
 				<Group>
 					<Button
 						size="xs"
-						variant="light"
 						onClick={upgradeHandlers.open}
 						{...testId("free-allowance-banner-upgrade")}
 					>

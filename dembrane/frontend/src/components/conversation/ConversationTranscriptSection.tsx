@@ -86,7 +86,7 @@ function HowItImproves() {
 					onClick={() => setOpened((o) => !o)}
 					{...testId("transcript-how-it-improves")}
 				>
-					<Info size={18} />
+					<Info size={16} />
 				</ActionIcon>
 			</Popover.Target>
 			<Popover.Dropdown p="sm" w={380}>

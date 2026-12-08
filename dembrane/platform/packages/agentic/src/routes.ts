@@ -8,6 +8,7 @@ import type { Logger } from "@dembrane/observability";
 import type { Queue } from "@dembrane/queue";
 import { Hono } from "hono";
 import { canvasRoutes } from "./canvas/routes";
+import type { OpenTicket } from "./data/deps";
 import { dataRoutes, memoryBffRoutes } from "./data/routes";
 import { runRoutes } from "./runs/routes";
 
@@ -22,6 +23,7 @@ export interface AgenticRoutesDeps {
   readonly now?: () => Date;
   /** ENABLE_PARTICIPANT_EMAIL: whether the assistant may see and propose email settings. */
   readonly participantEmail?: boolean;
+  readonly openTicket: OpenTicket;
 }
 
 /**

@@ -34,6 +34,8 @@ export interface ProjectRoutesDeps {
   readonly onProjectCreated?: (projectId: string) => Promise<void>;
   /** ENABLE_PARTICIPANT_EMAIL: whether email settings may be switched on. Unset means off. */
   readonly participantEmail?: boolean;
+  /** Shared org-rename helper from tenancy (`confirmOrgName`), invoked inside the share-gate tx. */
+  readonly renameOrg?: (db: Db, orgId: string, name: string, now: Date) => Promise<void>;
 }
 
 const { model, nested, optional, required, nullable, str, int, bool, literal, list, dict, any } = p;
@@ -74,6 +76,7 @@ export function projectRoutes(deps: ProjectRoutesDeps) {
     jobs: deps.queue,
     now: deps.now ?? (() => new Date()),
     participantEmail: deps.participantEmail ?? false,
+    ...(deps.renameOrg ? { renameOrg: deps.renameOrg } : {}),
   };
   const app = new Hono<Env>();
 
@@ -265,6 +268,26 @@ export function projectRoutes(deps: ProjectRoutesDeps) {
     });
     return c.json(
       await projects.moveProject(d, who, c.req.param("project_id"), body.data.target_workspace_id),
+    );
+  });
+
+  app.post("/api/v2/projects/:project_id/share-gate", async (c) => {
+    const who = requireUser(c);
+    const { body } = await p.validate(c.req, {
+      body: model({
+        host_name: optional(nullable(str({ max: 255 })), null),
+        legal_basis: optional(nullable(str()), null),
+        privacy_policy_url: optional(nullable(str()), null),
+      }),
+    });
+    return c.json(
+      await projects.completeShareGate(
+        d,
+        who,
+        c.req.param("project_id"),
+        body.data,
+        body.fieldsSet,
+      ),
     );
   });
 
