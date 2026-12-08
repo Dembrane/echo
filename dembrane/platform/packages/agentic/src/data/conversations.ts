@@ -1,5 +1,5 @@
 import type { ProjectAccess } from "@dembrane/access";
-import { chatsStorage } from "@dembrane/chats";
+import { chatFor, chatsStorage } from "@dembrane/chats";
 import { BadRequestError, NotFoundError, UnavailableError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { projectFor } from "@dembrane/http";
@@ -234,6 +234,7 @@ export async function focusedConversations(
 ) {
   await agentProject(d.access, who, projectId);
   await requireChatOfProject(d, chatId, projectId);
+  await chatFor({ access: d.access, store: chatsStorage(d.db) }, who, chatId);
   const focused = await focusedList(d, chatId, projectId);
   const page = focused.slice(offset, offset + limit);
   return {
