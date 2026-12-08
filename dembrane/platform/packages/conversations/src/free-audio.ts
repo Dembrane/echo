@@ -251,8 +251,7 @@ export interface ChunkWrite {
 
 // A confirm retried while the first one ran: the chunk it already wrote.
 async function written(tx: Db, conversationId: string, id: string): Promise<ChunkRow | null> {
-  const row = await conversationStore(tx).chunk(id);
-  return row?.conversation_id === conversationId ? { ...row, pending_text: null } : null;
+  return conversationStore(tx).uploadedChunk(conversationId, id);
 }
 
 // Never deletes an object a chunk row points at.
