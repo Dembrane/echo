@@ -318,7 +318,8 @@ export async function searchHome(d: DataDeps, who: Signed, query: string, limit:
              c.participant_name, c.is_over_cap, p.id as project_id, p.workspace_id
       from conversation_chunk ch left join conversation c on c.id = ch.conversation_id
         left join project p on p.id = c.project_id
-      where ch.transcript ilike ${`%${term}%`} or ch.raw_transcript ilike ${`%${term}%`}
+      where c.deleted_at is null
+        and (ch.transcript ilike ${`%${term}%`} or ch.raw_transcript ilike ${`%${term}%`})
       order by ch.timestamp desc limit ${fetch}`,
   ]);
   const tiers = new Map<string, string | null | false>();
