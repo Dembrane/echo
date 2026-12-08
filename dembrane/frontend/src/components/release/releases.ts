@@ -45,6 +45,33 @@ export const getReleases = (): Release[] => [
 	{
 		changes: [
 			{
+				text: t`Ask dembrane support anything from Help in the sidebar. We reply in the app and by email.`,
+				type: "feature",
+			},
+			{
+				text: t`Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing.`,
+				type: "improvement",
+			},
+			{
+				text: t`Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen.`,
+				type: "improvement",
+			},
+			{
+				text: t`A new workspace opens on Create project, ready for your first project.`,
+				type: "improvement",
+			},
+			{
+				text: t`The participant portal is now fully translated into Italian.`,
+				type: "improvement",
+			},
+		],
+		publication: { date: "2026-12-08", tag: "v3.8.0" },
+		title: t`Support in the app and safer recordings`,
+		version: "v3.8.0",
+	},
+	{
+		changes: [
+			{
 				text: t`Create a project, workspace or organisation from the new Create button.`,
 				type: "improvement",
 			},
