@@ -35,7 +35,9 @@ name: platform
 # prod runs on DigitalOcean Kubernetes through GitOps. A release tag vX.Y.Z on main, after the
 # prod environment's approval (by hand with the tag, and on pushing the tag once
 # PROD_DEPLOY_ON_TAG is "true"), pushes the images to registry.digitalocean.com/dbr-cr as
-# dembrane-web-<app> and sets global.imageTag in helm/dembrane-web/values-prod.yaml of
+# dembrane-web-<app>, copies them by digest to Scaleway's registry once the repository variable
+# PROD_SCW_REGISTRY names it (rg.nl-ams.scw.cloud/dembrane-prod), and sets global.imageTag in
+# helm/dembrane-web/values-prod.yaml of
 # Dembrane/echo-gitops; Argo CD migrates, rolls out and smoke-tests from there. The branch the
 # job commits to is GITOPS_PROD_BRANCH (prod-v3 until the cutover in echo-gitops' CUTOVER.md,
 # then main). Once PROD_WAIT_FOR_ROLLOUT is "true" the prod job waits for api.dembrane.com to
@@ -1036,6 +1038,30 @@ jobs:
       - name: Push images
         id: images
         run: $GITHUB_WORKSPACE/.github/scripts/build-images.sh --push
+      # Production on Scaleway pulls from its own registry. Both copies stay: the DigitalOcean
+      # cluster can then run the same release if production goes back there.
+      - name: Log in to the Scaleway registry
+        id: scw-login
+        if: vars.PROD_SCW_REGISTRY != ''
+        uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        with:
+          registry: rg.nl-ams.scw.cloud
+          username: nologin
+          password: ${{ secrets.SCW_EU_REGISTRY_KEY }}
+      # Registry to registry, manifest and layers unchanged: both clouds run one digest.
+      - name: Copy the images to the Scaleway registry
+        id: scw-copy
+        if: vars.PROD_SCW_REGISTRY != ''
+        env:
+          DEST: ${{ vars.PROD_SCW_REGISTRY }}
+        run: |
+          pids=()
+          for app in api worker media web migrate; do
+            docker buildx imagetools create --tag "$DEST/$IMAGE_PREFIX$app:$TAG" "$REGISTRY/$IMAGE_PREFIX$app:$TAG" & pids+=($!)
+          done
+          failed=0
+          for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+          exit $failed
       - name: Check out Dembrane/echo-gitops
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -1084,7 +1110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SLACK_TOKEN: ${{ secrets.SLACK_ALERTS_BOT_TOKEN }}
           SLACK_TS: ${{ steps.start.outputs.slack_ts }}
-          STOPPED: ${{ job.status == 'cancelled' && 'cancelled' || steps.login.outcome == 'failure' && 'Log in to the DigitalOcean registry' || steps.images.outcome == 'failure' && 'Push images' || steps.bump.outcome == 'failure' && 'Update the image tag in echo-gitops' || steps.wait.outcome == 'failure' && 'Wait for the rollout' || '' }}
+          STOPPED: ${{ job.status == 'cancelled' && 'cancelled' || steps.login.outcome == 'failure' && 'Log in to the DigitalOcean registry' || steps.images.outcome == 'failure' && 'Push images' || steps.scw-login.outcome == 'failure' && 'Log in to the Scaleway registry' || steps.scw-copy.outcome == 'failure' && 'Copy the images to the Scaleway registry' || steps.bump.outcome == 'failure' && 'Update the image tag in echo-gitops' || steps.wait.outcome == 'failure' && 'Wait for the rollout' || '' }}
         run: $GITHUB_WORKSPACE/.github/scripts/release.sh announce-failed prod "$RELEASE_TAG" "$STOPPED"
 
   # docs.dembrane.com changes with the release: the pages in docs/ at the release tag.
