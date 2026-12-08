@@ -1206,6 +1206,10 @@ msgstr "Nový bezplatný tarif"
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
+#: src/components/release/releases.ts
+msgid "A new workspace opens on Create project, ready for your first project."
+msgstr "Nový pracovní prostor se otevře na Vytvořit projekt, připravený pro váš první projekt."
+
 #: src/components/workspace/gateWalls.ts
 msgid "A paid plan gives you more AI every month."
 msgstr "Placený tarif vám zajistí více AI každý měsíc."
@@ -2543,6 +2547,10 @@ msgstr "Zeptejte se na své rozhovory..."
 #: src/features/processes/copy.ts
 msgid "Ask could not answer"
 msgstr "Ask nedokázal odpovědět"
+
+#: src/components/release/releases.ts
+msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
+msgstr "Zeptejte se podpory dembrane na cokoliv přes Help na postranním panelu. Odpovídáme v aplikaci i e-mailem."
 
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Ask for email?"
@@ -3909,6 +3917,10 @@ msgstr "Před sdílením odkazu pro účastníky potvrďte, kdo tento projekt po
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Potvrďte v Přehledu, kdo tento projekt pořádá, abyste odemkli QR kód."
+
+#: src/components/release/releases.ts
+msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
+msgstr "Před sdílením nového projektu potvrďte název své organizace, aby účastníci na obrazovce souhlasu viděli, kdo projekt pořádá."
 
 #: src/routes/auth/Register.tsx
 msgid "Confirm your password"
@@ -11845,6 +11857,10 @@ msgstr "Nahrávání před dokončením čeká na nahrání zvuku, což zabraňu
 msgid "Recordings are paused for this project on the free plan. New recordings go to {name}."
 msgstr "V tarifu Free je nahrávání pro tento projekt pozastaveno. Nové nahrávky se ukládají do projektu {name}."
 
+#: src/components/release/releases.ts
+msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
+msgstr "Nahrávky zůstávají v zařízení účastníka, dokud se nenahrají, takže se při výpadku připojení ani restartu telefonu nic neztratí."
+
 #: src/components/pricing/bookingPrefill.ts
 #: src/components/pricing/PricingBookingStep.tsx
 #: src/components/pricing/PricingBookingStep.tsx
@@ -14568,6 +14584,10 @@ msgstr "Přístup podpory byl vypnut po skončení relace"
 msgid "Support access turned on"
 msgstr "Přístup podpory byl zapnut"
 
+#: src/components/release/releases.ts
+msgid "Support in the app and safer recordings"
+msgstr "Podpora v aplikaci a bezpečnější nahrávky"
+
 #: src/features/support/labels.ts
 msgid "Support page"
 msgstr "Stránka podpory"
@@ -15200,6 +15220,10 @@ msgstr "stránky, které jste navštívili za posledních 30 minut"
 #: src/components/release/releaseHistory.ts
 msgid "The participant flow has clearer microphone checks."
 msgstr "Průchod účastníka má přehlednější kontrolu mikrofonu."
+
+#: src/components/release/releases.ts
+msgid "The participant portal is now fully translated into Italian."
+msgstr "Portál účastníků je nyní celý přeložený do italštiny."
 
 #: src/features/support/labels.ts
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
