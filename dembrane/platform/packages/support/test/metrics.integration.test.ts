@@ -32,6 +32,11 @@ run("support metrics", () => {
     sql = database.client;
     orgId = newId();
     await sql`insert into org (id, name) values (${orgId}, 'Acme')`;
+    // Assignees are active staff, or their tickets count as unassigned.
+    const role = newId();
+    await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
+    await sql`insert into directus_users (id, email, role)
+      values (${me}, 'me@dembrane.test', ${role}), (${other}, 'other@dembrane.test', ${role})`;
     await seed({
       created: "2026-11-02T10:00:00Z",
       category: "billing",

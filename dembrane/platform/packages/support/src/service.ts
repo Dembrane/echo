@@ -15,7 +15,12 @@ import {
   type ViewerFacts,
   type When,
 } from "./model";
-import { queueResolvedNotices, queueTicketNotices, type ReplyEmail } from "./reply-email";
+import {
+  queueDefaultAssignedBell,
+  queueResolvedNotices,
+  queueTicketNotices,
+  type ReplyEmail,
+} from "./reply-email";
 import {
   activeStaffIdByEmail,
   type Conn,
@@ -198,6 +203,8 @@ export async function openTicket(
             first,
             i.by === "requester" ? "received" : "opened",
           );
+        if (notices && t.assigneeUserId && t.assigneeUserId !== i.openedBy)
+          await queueDefaultAssignedBell(tx, t, t.assigneeUserId, i.openedBy, now);
         await i.onWritten?.(tx, t);
         return t;
       }),

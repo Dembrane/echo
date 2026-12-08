@@ -8,6 +8,7 @@ import { createLogger, initTracing } from "@dembrane/observability";
 import { installQueueSchema, Queue } from "@dembrane/queue";
 import postgres from "postgres";
 import {
+  inbox,
   openTicket,
   postMessage,
   type ReplyEmail,
@@ -20,6 +21,7 @@ import {
   staffMessage,
   staffOpen,
   staffResolve,
+  supportMetrics,
   viewerFacts,
 } from "../src";
 
@@ -28,6 +30,7 @@ setDefaultTimeout(60_000);
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const dbName = `support_reply_email_${process.pid}`;
+const STAFF_ROLE = newId();
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h)).toISOString();
 
 type Queued = { name: string; payload: Record<string, unknown>; workflowId: string };
@@ -379,8 +382,12 @@ run("reply emails to the requester", () => {
         expect(part).not.toContain(word);
   });
 
+  /** Assigns the ticket to `assignee`, made active staff. */
   const assigned = async (assignee: Person, requester: Person) => {
     const t = await raise(requester, "Secret subject", "Secret question");
+    await sql`insert into directus_roles (id, name) values (${STAFF_ROLE}, 'Administrator')
+      on conflict do nothing`;
+    await sql`update directus_users set role = ${STAFF_ROLE} where id = ${assignee.directusUserId}`;
     await sql`update support_ticket set assignee_user_id = ${assignee.directusUserId} where id = ${t.id}`;
     return t;
   };
@@ -656,6 +663,42 @@ run("reply emails to the requester", () => {
     });
     await reply(email, requester, card.id, newId());
     expect(notes).toEqual([]);
+  });
+
+  test("an assignee who is no longer active staff counts as none: sam hears the reply, the ticket is Unassigned", async () => {
+    const [requester, kim, lou, max] = [
+      await person({ first: "Ada" }),
+      await person({ first: "Kim" }),
+      await person({ first: "Lou" }),
+      await person({ first: "Max" }),
+    ];
+    const gone = [
+      await assigned(kim, requester),
+      await assigned(lou, requester),
+      await assigned(max, requester),
+    ];
+    await sql`update directus_users set status = 'suspended' where id = ${kim.directusUserId}`;
+    await sql`update directus_users set status = 'archived' where id = ${lou.directusUserId}`;
+    await sql`update directus_users set role = null where id = ${max.directusUserId}`;
+    const { jobs, email, notes } = toSam();
+    const ids = [newId(), newId(), newId()];
+    for (const [i, t] of gone.entries()) await reply(email, requester, t.id, ids[i] as string);
+    expect(notes.map((n) => [n.code, n.id])).toEqual(
+      ids.map((id) => ["echo_support_unassigned_reply_v1", id]),
+    );
+    expect(jobs.queued).toEqual([]);
+    const bells =
+      await sql`select n.id from notification n join app_user u on u.id = n.audience_user_id
+      where u.directus_user_id in ${sql([kim.directusUserId, lou.directusUserId, max.directusUserId])}`;
+    expect([...bells]).toEqual([]);
+    const unassigned = (await inbox(db, newId(), "unassigned", null)).rows.map((r) => r.id);
+    for (const t of gone) expect(unassigned).toContain(t.id);
+    const listed = (await inbox(db, newId(), "unassigned", null)).rows.find(
+      (r) => r.id === gone[0]?.id,
+    );
+    expect([listed?.assigneeUserId, listed?.assigneeName]).toEqual([null, null]);
+    const counts = await supportMetrics(db, { now: at(3), months: 1, staffUserId: newId() });
+    expect(counts.open.unassigned).toBe(unassigned.length);
   });
 
   test("a reply that reopens an unassigned ticket queues it too", async () => {

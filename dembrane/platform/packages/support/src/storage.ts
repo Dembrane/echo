@@ -16,6 +16,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { storedAttachments } from "./attachments";
 import { contextPath, type Place, type PlaceRef, type Places } from "./came-from";
 import { About, ClientContext, Trail } from "./contract";
@@ -130,6 +131,8 @@ export async function writeClock(c: Conn, id: string, k: Clock, now: string): Pr
       firstResponseAt: date(k.firstResponseAt),
       resolvedAt: date(k.resolvedAt),
       updatedAt: new Date(now),
+      // A resolved ticket no longer offers access; reopening does not offer it again.
+      ...(k.status === "resolved" && { supportAccessUntil: null }),
       ...bumped,
     })
     .where(eq(ticket.id, id));
@@ -210,6 +213,21 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
 
 const resolved = inArray(ticket.status, storedAs("resolved"));
 const unresolved = notInArray(ticket.status, storedAs("resolved"));
+
+// As apps/api's principal lookup: staff hold this role and are neither suspended nor archived.
+const STAFF_ROLE = "Administrator";
+const INACTIVE = ["suspended", "archived"];
+type StaffTables = { u: { status: AnyColumn }; r: { name: AnyColumn } };
+const activeStaffOf = ({ u, r }: StaffTables) =>
+  and(eq(r.name, STAFF_ROLE), or(isNull(u.status), notInArray(u.status, INACTIVE)));
+const isActiveStaff = activeStaffOf({ u: directus_users, r: directus_roles });
+const au = alias(directus_users, "au");
+const ar = alias(directus_roles, "ar");
+
+/** Whether `k`'s assignee is active staff; a ticket whose assignee is not counts as unassigned. */
+export const activelyAssignedOf = (k: string) =>
+  sql`exists (select 1 from ${directus_users} ${au} join ${directus_roles} ${ar} on ${ar.id} = ${au.role}
+    where ${au.id} = ${sql.raw(`${k}.assignee_user_id`)} and ${activeStaffOf({ u: au, r: ar })})`;
 
 // To the microsecond, as stored, so a page never ends between two rows a Date rounds together.
 const exact = (x: SQL | AnyColumn) =>
@@ -349,6 +367,7 @@ export const waitingSinceOf = (k: string) => {
 };
 
 const waitingSince = waitingSinceOf("support_ticket");
+const activelyAssigned = activelyAssignedOf("support_ticket");
 const isoOf = (exactTime: string | null) => exactTime && new Date(exactTime).toISOString();
 
 const labelled = (c: Conn) =>
@@ -366,7 +385,17 @@ const labelled = (c: Conn) =>
     .leftJoin(workspace, eq(workspace.id, ticket.workspaceId))
     .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId));
 
-async function withPeopleNames<T extends { row: Row }>(c: Conn, hits: T[]) {
+/** Staff see an assignee who is no longer active staff as none, as the Unassigned queue counts them. */
+async function withPeopleNames<T extends { row: Row }>(c: Conn, found: T[]) {
+  const active = await activeStaffIds(
+    c,
+    found.map((h) => h.row.assigneeUserId),
+  );
+  const hits = found.map((h) =>
+    h.row.assigneeUserId && !active.has(h.row.assigneeUserId)
+      ? { ...h, row: { ...h.row, assigneeUserId: null } }
+      : h,
+  );
   const [names, pictures] = await Promise.all([
     displayNames(
       c,
@@ -458,7 +487,7 @@ export type InboxSearch =
   | null;
 
 const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
-  unassigned: () => and(unresolved, isNull(ticket.assigneeUserId)),
+  unassigned: () => and(unresolved, sql`not ${activelyAssigned}`),
   mine: (me) => and(unresolved, eq(ticket.assigneeUserId, me)),
   waiting_on_dembrane: () => inArray(ticket.status, storedAs("waiting_on_dembrane")),
   answered: () =>
@@ -636,10 +665,6 @@ const ids = (xs: readonly (string | null)[]) => [
 const nameOf = (u: { first: string | null; last: string | null; email: string | null }) =>
   [u.first, u.last].filter(Boolean).join(" ").trim() || u.email?.split("@")[0];
 
-// As apps/api's principal lookup: staff hold this role and are neither suspended nor archived.
-const STAFF_ROLE = "Administrator";
-const INACTIVE = ["suspended", "archived"];
-
 /** app_user ids by directus id; people without one are left out. */
 export async function appUserIdsOf(
   c: Conn,
@@ -667,16 +692,25 @@ export async function activeStaffIdByEmail(c: Conn, email: string): Promise<stri
     .select({ id: directus_users.id })
     .from(directus_users)
     .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(
-      and(
-        sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`,
-        eq(directus_roles.name, STAFF_ROLE),
-        or(isNull(directus_users.status), notInArray(directus_users.status, INACTIVE)),
-      ),
-    )
+    .where(and(sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`, isActiveStaff))
     .orderBy(asc(directus_users.id))
     .limit(1);
   return u?.id ?? null;
+}
+
+/** Those of the ids who are active staff, named or not. */
+export async function activeStaffIds(
+  c: Conn,
+  userIds: readonly (string | null)[],
+): Promise<Set<string>> {
+  const want = ids(userIds);
+  if (!want.length) return new Set();
+  const rows = await c
+    .select({ id: directus_users.id })
+    .from(directus_users)
+    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
+    .where(and(isActiveStaff, inArray(directus_users.id, want)));
+  return new Set(rows.map((u) => u.id));
 }
 
 /** Active staff by name; with ids, only those of them who are. */
@@ -692,13 +726,7 @@ export async function activeStaff(c: Conn, only?: readonly string[]): Promise<St
     })
     .from(directus_users)
     .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(
-      and(
-        eq(directus_roles.name, STAFF_ROLE),
-        or(isNull(directus_users.status), notInArray(directus_users.status, INACTIVE)),
-        only ? inArray(directus_users.id, [...only]) : undefined,
-      ),
-    );
+    .where(and(isActiveStaff, only ? inArray(directus_users.id, [...only]) : undefined));
   return rows
     .flatMap((u) => {
       const name = nameOf(u);

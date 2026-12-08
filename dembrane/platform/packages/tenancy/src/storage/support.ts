@@ -1,10 +1,15 @@
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
 import { type Conn, isUuid } from "../db";
 
-const { support_access_event, support_access_request, scheduled_task, workspace_membership } =
-  schema;
+const {
+  support_access_event,
+  support_access_request,
+  support_ticket,
+  scheduled_task,
+  workspace_membership,
+} = schema;
 
 export async function insertSupportEvent(
   db: Conn,
@@ -82,6 +87,19 @@ export async function supportMemberships(db: Conn, workspaceId: string) {
       ),
     )
     .orderBy(asc(workspace_membership.id));
+}
+
+/** Withdraws every ticket's offer of access to the workspace; a staff tab sees the change. */
+export async function withdrawTicketOffers(db: Conn, workspaceId: string) {
+  await db
+    .update(support_ticket)
+    .set({ supportAccessUntil: null, version: sql`${support_ticket.version} + 1` })
+    .where(
+      and(
+        eq(support_ticket.workspaceId, workspaceId),
+        isNotNull(support_ticket.supportAccessUntil),
+      ),
+    );
 }
 
 /** Staff support rows whose 24 hours have passed but which are still live. */

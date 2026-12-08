@@ -4,6 +4,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { I18nLink } from "@/components/common/i18nLink";
 import { SupportRequestNoteModal } from "@/components/workspace/SupportRequestNoteModal";
 import { useSupportVisit } from "@/components/workspace/supportVisit";
+import { useSupportDates } from "@/features/support/dates";
 import { useWorkspace } from "@/hooks/useWorkspace";
 
 /**
@@ -43,17 +44,8 @@ export function JoinSupportControl({
 		leave: leaveMutation,
 		cancelRequest: cancelRequestMutation,
 	} = visit;
-	const when = (iso: string | null | undefined): string => {
-		if (!iso) return "";
-		const d = new Date(iso);
-		if (Number.isNaN(d.getTime())) return "";
-		return d.toLocaleString(undefined, {
-			day: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-			month: "short",
-		});
-	};
+	const dates = useSupportDates();
+	const when = (iso: string | null | undefined) => (iso ? dates.full(iso) : "");
 	const endsAt = when(visit.expiresAt);
 	const offeredAt = when(offeredUntil);
 	const offered = !!offeredAt;

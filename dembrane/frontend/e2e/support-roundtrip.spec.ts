@@ -107,16 +107,6 @@ test("a customer's ticket gets a staff reply the customer sees, with the unread 
 	await expect(desk.getByRole("heading", { name: subject })).toBeVisible({
 		timeout: 15_000,
 	});
-	// Stay on this ticket after replying, to see the reply land.
-	// By keyboard: a local dev toolbar can sit over the box and catch a click.
-	const openNext = desk.getByRole("checkbox", {
-		name: "Then open the next ticket",
-	});
-	if (await openNext.isChecked()) {
-		await openNext.focus();
-		await openNext.press("Space");
-	}
-	await expect(openNext).not.toBeChecked();
 	await desk.getByRole("textbox", { name: "Message" }).fill(answer);
 	await desk.getByRole("button", { name: "Reply", exact: true }).click();
 	await expect(desk.getByText(answer)).toBeVisible({ timeout: 15_000 });

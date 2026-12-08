@@ -218,6 +218,11 @@
 	padding-top: 18px;
 }
 
+/* On a phone, what goes along shows under Send once the ⓘ is tapped. */
+.askAlong {
+	color: var(--app-muted);
+}
+
 /* Tabs and the search share one line. */
 .deskBar {
 	align-items: center;

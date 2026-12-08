@@ -555,7 +555,7 @@ export function supportRoutes(d: SupportDeps) {
       "resolve",
       "version",
     ]);
-    if (!full && (!b.note || b.resolve)) throw new ForbiddenError("access.staff_only");
+    if (!full && !b.note) throw new ForbiddenError("access.staff_only");
     const t = await staffMessage(
       d.db,
       who,

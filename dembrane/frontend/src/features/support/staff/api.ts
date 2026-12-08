@@ -12,6 +12,7 @@ import {
 	type Crumb,
 	type CustomerMessage,
 	type CustomerTicket,
+	pollUntilRefused,
 	type ThingKind,
 	type TicketCategory,
 	type TicketSource,
@@ -146,7 +147,7 @@ export interface SupportMetrics {
 const BASE = "/v2/admin/support";
 const inboxKey = ["support", "staff", "inbox"] as const;
 const ticketsKey = ["support", "staff", "ticket"] as const;
-const ticketKey = (id: string) => [...ticketsKey, id] as const;
+export const ticketKey = (id: string) => [...ticketsKey, id] as const;
 const metricsKey = ["support", "staff", "metrics"] as const;
 
 /** Staff see new tickets and replies without reloading, while the tab is visible. */
@@ -230,7 +231,7 @@ export const useStaffTicket = (id: string, enabled = true) =>
 		queryFn: ({ signal }) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, { signal }),
 		queryKey: ticketKey(id),
-		refetchInterval: LIVE,
+		refetchInterval: pollUntilRefused(LIVE),
 	});
 
 /** Everyone a ticket can be assigned to, by name. */

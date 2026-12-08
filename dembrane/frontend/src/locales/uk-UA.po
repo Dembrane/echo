@@ -13919,6 +13919,10 @@ msgstr "Частину нещодавнього аудіо не вдалося �
 msgid "Someone"
 msgstr "Хтось"
 
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Someone changed this ticket just now. Check the latest, then choose again."
+msgstr "Хтось щойно змінив цей тікет. Перегляньте останню версію, а потім виберіть ще раз."
+
 #: src/components/results/ResultItem.tsx
 msgid "Someone changed this while you had it open. Open it again to see their version."
 msgstr "Хтось змінив це, поки воно було у вас відкрите. Відкрийте знову, щоб побачити їхню версію."
@@ -15358,8 +15362,8 @@ msgid "Theme"
 msgstr "Тема"
 
 #: src/features/support/staff/TicketPanes.tsx
-msgid "Then open the next ticket"
-msgstr "Потім відкрити наступний тікет"
+#~ msgid "Then open the next ticket"
+#~ msgstr "Потім відкрити наступний тікет"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "there"
@@ -18122,6 +18126,10 @@ msgstr "Ви не є учасником жодної організації, т�
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "You are not in an organisation yet."
 msgstr "Ви ще не належите до жодної організації."
+
+#: src/features/support/parts.tsx
+msgid "You are offline. This sends once you are back online."
+msgstr "Ви офлайн. Це буде надіслано, щойно ви знову будете онлайн."
 
 #: src/components/billing/BillingManager.tsx
 msgid "You are on the free plan. There is no payment to manage yet."
