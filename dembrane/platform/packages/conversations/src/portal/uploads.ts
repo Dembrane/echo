@@ -112,7 +112,7 @@ export async function uploadUrl(
  * create the chunk. H-7: the Python accepted any key, so another conversation's audio
  * could be transcribed into this one and read back; the key must be the one issued for
  * this conversation and chunk. A live chunk also carries the free limit's stop signal.
- * A free account's chunk is stored under the issued id, so a repeated confirm returns it.
+ * Every chunk is stored under the issued id, so a repeated confirm returns it.
  */
 export async function confirmUpload(
   d: ConversationsDeps,
@@ -195,11 +195,16 @@ export async function confirmUpload(
         throw err;
       }
     }
-    const chunk = await addChunk(d, {
-      ...chunkInput,
-      // Marked in the same commit as the row, so the pipeline never spends a run on it.
-      ...(tooSmall && { error: "Audio not playable" }),
-    });
+    // Under the issued id, so a repeated confirm finds it above instead of adding a copy.
+    const chunk = await addChunk(
+      d,
+      {
+        ...chunkInput,
+        // Marked in the same commit as the row, so the pipeline never spends a run on it.
+        ...(tooSmall && { error: "Audio not playable" }),
+      },
+      { chunkId: input.chunkId },
+    );
     if (tooSmall)
       d.logger.warn(
         { conversationId, size, signal: "chunk.upload_rejected" },

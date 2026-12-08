@@ -29,6 +29,16 @@ msgstr "Préparation de ton dashboard"
 msgid "Welcome back"
 msgstr "Ravi de vous revoir"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+#~ msgid "participant.modal.uploading"
+#~ msgstr "Envoi de l'audio..."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/RecordingInterruptedModal.tsx
+#~ msgid "participant.modal.interruption.uploading"
+#~ msgstr "Envoi de l'audio..."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} retenus"
@@ -2758,6 +2768,11 @@ msgstr "Avatar mis à jour"
 msgid "Avg low-dim distance (default: 10)"
 msgstr "Distance faible dim. moy. (défaut : 10)"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+msgid "participant.modal.upload_awaiting_connection"
+msgstr "En attente de connexion : {sent} sur {total, plural, one {# partie} other {# parties}} {sent, plural, one {envoyée} other {envoyées}}"
+
 #: src/components/conversation/StatePill.tsx
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Away"
@@ -3934,13 +3949,17 @@ msgstr "Problème de connexion"
 msgid "Connection lost. Reload for the answer."
 msgstr "Connexion perdue. Rechargez pour la réponse."
 
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+msgid "Connection lost. Your audio will continue to be saved on device."
+msgstr "Connexion perdue. Votre audio continue d’être enregistré sur votre appareil."
+
 #: src/components/agent-access/hooks/index.ts
 msgid "Connection revoked"
 msgstr "Connexion révoquée"
 
 #: src/components/common/ConnectionHealthStatus.tsx
-msgid "Connection unhealthy"
-msgstr "Connexion défectueuse"
+#~ msgid "Connection unhealthy"
+#~ msgstr "Connexion défectueuse"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/SpotlightPanel.tsx
@@ -6019,8 +6038,8 @@ msgid "Failed to mark announcement as unread"
 msgstr "Impossible de marquer l'annonce comme non lue"
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
-msgid "Failed to reconnect. Please try reloading the page."
-msgstr "Échec de la reconnexion. Veuillez recharger la page."
+#~ msgid "Failed to reconnect. Please try reloading the page."
+#~ msgstr "Échec de la reconnexion. Veuillez recharger la page."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Failed to regenerate the summary. Please try again later."
@@ -13987,8 +14006,8 @@ msgid "Something went wrong while transcribing. Try again."
 msgstr "Une erreur est survenue pendant la transcription. Réessayez."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
-msgid "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
-msgstr "Une erreur s'est produite avec la conversation. Veuillez réessayer ou contacter le support si le problème persiste"
+#~ msgid "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
+#~ msgstr "Une erreur s'est produite avec la conversation. Veuillez réessayer ou contacter le support si le problème persiste"
 
 #: src/routes/auth/VerifyEmail.tsx
 msgid "Something went wrong. Please open the link from your email again, or <0>start over</0>."
@@ -16821,6 +16840,11 @@ msgstr "Télécharger un avatar"
 msgid "Upload complete"
 msgstr "Importation terminée"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+msgid "participant.modal.upload_complete"
+msgstr "Envoi terminé : {sent} sur {total, plural, one {# partie} other {# parties}} {sent, plural, one {envoyée} other {envoyées}}"
+
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Upload conversations"
 msgstr "Télécharger des conversations"
@@ -16854,13 +16878,8 @@ msgstr "Importation des fichiers audio"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-msgid "participant.modal.uploading"
-msgstr "Envoi de l'audio..."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RecordingInterruptedModal.tsx
-msgid "participant.modal.interruption.uploading"
-msgstr "Envoi de l'audio..."
+msgid "participant.modal.upload_in_progress"
+msgstr "Envoi de l’audio : {sent} sur {total, plural, one {# partie} other {# parties}} {sent, plural, one {envoyée} other {envoyées}}"
 
 #: src/components/workspace/gateWalls.ts
 msgid "Uploading recordings comes with a paid plan"
@@ -17438,6 +17457,10 @@ msgstr "Nous aimerions en savoir un peu plus sur la façon dont vous utilisez de
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.test.microphone.description"
 msgstr "Nous testerons votre microphone pour vous assurer la meilleure expérience pour tout le monde dans la session."
+
+#: src/portal/components/conversation/ConversationMessages.tsx
+msgid "We're having trouble reaching our server, but keep going: your audio is saved on this device and will send once we reconnect."
+msgstr "Nous avons du mal à joindre notre serveur, mais continuez : votre audio est enregistré sur cet appareil et sera envoyé dès que la connexion sera rétablie."
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 msgid "We've added organisations so you can organise projects and share them with colleagues. Everything you had before is still here. We just need a name for your organisation."
@@ -18275,6 +18298,10 @@ msgstr "Vous avez besoin d'une invitation d'un collègue"
 #: src/features/support/staff/TicketPanes.tsx
 msgid "You need support access to this workspace to open it."
 msgstr "Vous devez disposer d'un accès d'assistance à cet espace de travail pour l'ouvrir."
+
+#: src/portal/components/conversation/ConversationMessages.tsx
+msgid "You seem to be offline, but keep going: your audio is saved on this device and will send once you're back online."
+msgstr "Vous semblez être hors ligne, mais continuez : votre audio est enregistré sur cet appareil et sera envoyé dès que vous serez de nouveau en ligne."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
 msgid "You seem to be offline, please check your internet connection"
