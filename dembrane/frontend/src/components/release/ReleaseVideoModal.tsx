@@ -8,7 +8,6 @@ import { useMatch } from "react-router";
 import { useAuthenticated } from "@/components/auth/hooks";
 import { I18nLink } from "@/components/common/i18nLink";
 import { useTransitionCurtain } from "@/components/layout/TransitionCurtainProvider";
-import { API_BASE_URL } from "@/config";
 import { usePrefersReducedMotion } from "@/features/sidebar/animations/motion";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
@@ -22,6 +21,7 @@ import {
 	playerBridgeUrl,
 	RELEASE_VIDEO_SEEN_KEY,
 	rememberReleaseLocally,
+	saveSeenRelease,
 	shouldShowReleaseVideo,
 	YOUTUBE_EMBED_ORIGIN,
 	youtubeEmbedUrl,
@@ -70,6 +70,7 @@ export const ReleaseVideoModal = ({
 	const posthog = usePostHog();
 	const { language } = useLanguage();
 	const isReleaseNotesPage = useMatch("/:language?/release-notes");
+	const isOnboardingPage = useMatch("/:language?/onboarding");
 
 	// Key in-memory dismissal by account and release so a new release still opens.
 	// Local storage bridges reloads and sidebar remounts, even if PATCH fails.
@@ -83,20 +84,7 @@ export const ReleaseVideoModal = ({
 	const releaseVersion = release?.version;
 
 	const markSeen = useMutation({
-		mutationFn: async (version: string) => {
-			// A FLAT top-level key. PATCH /v2/me merges settings one level deep
-			// server-side, so this lands beside its siblings and cannot replace
-			// them. A nested object here would clobber whatever shared its parent.
-			const response = await fetch(`${API_BASE_URL}/v2/me`, {
-				body: JSON.stringify({
-					settings: { [RELEASE_VIDEO_SEEN_KEY]: version },
-				}),
-				credentials: "include",
-				headers: { "Content-Type": "application/json" },
-				method: "PATCH",
-			});
-			if (!response.ok) throw new Error("Failed to record release as seen");
-		},
+		mutationFn: saveSeenRelease,
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["v2", "me"] });
 		},
@@ -109,8 +97,11 @@ export const ReleaseVideoModal = ({
 			(!held &&
 				isAuthenticated &&
 				!isReleaseNotesPage &&
+				!isOnboardingPage &&
 				isSuccess &&
 				!!userId &&
+				// A new account meets onboarding first, not the latest release.
+				me?.onboarding_completed !== false &&
 				!(
 					dismissed?.userId === userId && dismissed?.version === release.version
 				) &&
