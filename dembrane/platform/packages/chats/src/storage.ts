@@ -445,7 +445,7 @@ export function chatsStorage(db: Db) {
       const rows = await self.sql()`
         select c.id, c.participant_name, c.summary
         from project_chat_conversation j join conversation c on c.id = j.conversation_id
-        where j.project_chat_id = ${chatId} order by j.id limit 50`;
+        where j.project_chat_id = ${chatId} and c.deleted_at is null order by j.id limit 50`;
       return rows.map((r) => ({
         id: r.id as string,
         name: (r.participant_name as string | null) ?? "Unknown",
