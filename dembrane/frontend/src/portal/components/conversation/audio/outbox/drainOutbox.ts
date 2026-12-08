@@ -1,4 +1,5 @@
 import axios from "axios";
+import { readApiError } from "@/lib/errors/read";
 import type { ChunkItem, OutboxStore, Parked, SliceGroup } from "./outboxStore";
 import { recordingLockName } from "./recordingLock";
 
@@ -21,6 +22,14 @@ const GONE_STATUSES = [403, 404, 410];
  * refusal, but the limit can lift (a new month, an upgrade), so it's parked.
  */
 const LIMIT_STATUS = 402;
+/**
+ * The server refused the participant token. Parked too: a later visit may
+ * carry a token that works, and retrying every minute only repeats the refusal.
+ */
+const TOKEN_REFUSALS = [
+	"participant.token_required",
+	"participant.token_invalid",
+];
 
 type Uploaded = NonNullable<ChunkItem["uploaded"]>;
 
@@ -84,8 +93,8 @@ const heldWebLocks = async () => {
 /**
  * Sends the outbox one chunk at a time. Order is kept within a conversation,
  * and each conversation backs off on its own, so one that keeps failing never
- * holds up another's audio. A chunk a recording limit refused is parked and
- * stepped over until it's due again, so it never blocks the queue.
+ * holds up another's audio. A chunk a recording limit or a token check refused
+ * is parked and stepped over until it's due again, so it never blocks the queue.
  */
 export const createDrainer = ({
 	store,
@@ -131,7 +140,8 @@ export const createDrainer = ({
 			response = await api.confirm(item, uploaded);
 		} catch (error) {
 			const status = httpStatus(error);
-			if (status === LIMIT_STATUS) {
+			const code = readApiError(error).code;
+			if (status === LIMIT_STATUS || (code && TOKEN_REFUSALS.includes(code))) {
 				const at = now();
 				await store.park(item.seq, {
 					at,

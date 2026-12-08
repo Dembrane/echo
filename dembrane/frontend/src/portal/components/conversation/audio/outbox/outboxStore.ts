@@ -23,6 +23,8 @@ export type Slice = {
 	/** When the group started recording: the chunk's timestamp. */
 	startedAt: string;
 	source: string;
+	/** The conversation's token, so a later tab can still send this audio. */
+	participantToken?: string;
 };
 
 export type SliceGroup = {
@@ -40,6 +42,8 @@ export type NewChunk = {
 	/** The recording time, sent on to confirm-upload. */
 	timestamp: string;
 	source: string;
+	/** The conversation's token, so a later tab can still send this audio. */
+	participantToken?: string;
 	recovered?: true;
 };
 
@@ -51,14 +55,15 @@ export type ChunkItem = NewChunk & {
 	/** Set once S3 has the file, so a retry only re-confirms. */
 	uploaded?: { chunk_id: string; file_url: string };
 	/**
-	 * Set when a recording limit refused it. Kept, since the limit can lift (a
-	 * new month, an upgrade), and tried again later instead of with the queue.
+	 * Set when a recording limit or the token check refused it. Kept, since
+	 * that can change (a new month, an upgrade, a valid token), and tried again
+	 * later instead of with the queue.
 	 */
 	parked?: Parked;
 };
 
 export type Parked = {
-	/** Why the server refused it, e.g. `http_402`. */
+	/** Why the server refused it, e.g. `http_402` or `http_401`. */
 	reason: string;
 	/** When it was last refused (ms). */
 	at: number;
@@ -242,6 +247,9 @@ export const openOutboxStore = async ({
 				return null;
 			}
 			const [first] = found;
+			const participantToken = found.find(
+				(s) => s.participantToken,
+			)?.participantToken;
 			slices.delete(groupRange(groupId));
 			const chunk = await add(tx, {
 				attempts: 0,
@@ -252,6 +260,7 @@ export const openOutboxStore = async ({
 				mimeType: first.mimeType,
 				source: first.source,
 				timestamp: first.startedAt,
+				...(participantToken && { participantToken }),
 				...(recovered && { recovered: true as const }),
 			});
 			await committed(tx);

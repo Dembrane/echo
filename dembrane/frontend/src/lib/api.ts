@@ -497,6 +497,8 @@ export const pingConversationLeft = (
  */
 export const uploadConversationChunkWithPresignedUrl = async (payload: {
 	conversationId: string;
+	/** A token saved with queued audio, sent instead of this tab's. */
+	participantToken?: string;
 	chunk?: Blob | File;
 	timestamp: Date;
 	source: string;
@@ -542,7 +544,7 @@ export const uploadConversationChunkWithPresignedUrl = async (payload: {
 				conversation_id: payload.conversationId,
 				filename: fileName,
 			},
-			participantTokenConfig(payload.conversationId),
+			participantTokenConfig(payload.conversationId, payload.participantToken),
 		);
 	} catch (error) {
 		console.error("[Upload] Failed to get presigned URL:", error);
@@ -636,6 +638,7 @@ export const uploadConversationChunk = uploadConversationChunkWithPresignedUrl;
 // Confirms the upload with the API after S3 upload is complete
 export const confirmConversationChunkUpload = async (payload: {
 	conversationId: string;
+	participantToken?: string;
 	chunk_id: string;
 	file_url: string;
 	source: string;
@@ -654,7 +657,7 @@ export const confirmConversationChunkUpload = async (payload: {
 			source: payload.source,
 			timestamp: payload.timestamp,
 		},
-		participantTokenConfig(payload.conversationId),
+		participantTokenConfig(payload.conversationId, payload.participantToken),
 	);
 
 	// Report 100% after successful confirmation
