@@ -16,7 +16,8 @@ export const DEVICE_ID_HEADER = "x-device-id";
 
 // Staff API keys are sessions too (accounts/staff-key.ts). They are never another browser
 // and are never replaced.
-const STAFF_KEY_AGENT = "staff-api-key:%";
+export const STAFF_KEY_PREFIX = "staff-api-key:";
+const STAFF_KEY_AGENT = `${STAFF_KEY_PREFIX}%`;
 const MAX_DEVICES = 2;
 
 export interface Overlap {
