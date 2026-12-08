@@ -11,6 +11,7 @@ export const outboxApi: OutboxApi = {
 			chunk_id,
 			conversationId: item.conversationId,
 			file_url,
+			participantToken: item.participantToken,
 			source: item.source,
 			timestamp: item.timestamp,
 		}),
@@ -18,6 +19,7 @@ export const outboxApi: OutboxApi = {
 		const { chunk_id, file_url } = await uploadConversationChunk({
 			chunk: new Blob([item.audio], { type: item.mimeType }),
 			conversationId: item.conversationId,
+			participantToken: item.participantToken,
 			source: item.source,
 			timestamp: new Date(item.timestamp),
 		});

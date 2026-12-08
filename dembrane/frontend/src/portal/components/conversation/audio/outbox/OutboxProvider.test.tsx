@@ -12,6 +12,10 @@ import {
 	type Mock,
 	vi,
 } from "vitest";
+import {
+	clearAllParticipantTokens,
+	setParticipantToken,
+} from "@/lib/participantToken";
 import { createDrainer, type OutboxApi } from "./drainOutbox";
 import { type Outbox, OutboxProvider, useOutbox } from "./OutboxProvider";
 import { type OutboxStore, openOutboxStore } from "./outboxStore";
@@ -135,6 +139,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	cleanup();
+	clearAllParticipantTokens();
 	vi.useRealTimers();
 	vi.clearAllMocks();
 });
@@ -186,6 +191,22 @@ it("keeps a chunk it couldn't send across a reload, and sends it then", async ()
 
 	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
 	await act(() => outbox.settled("conv-1"));
+});
+
+it("sends a chunk with its participant token after the tab that recorded it is gone", async () => {
+	setParticipantToken("conv-1", "p1.conv1.sig");
+	api.upload.mockRejectedValue(new Error("Network Error"));
+	const first = render(tree());
+	await act(() => recordChunk());
+	await waitFor(() => expect(api.upload).toHaveBeenCalled());
+	first.unmount();
+	clearAllParticipantTokens(); // a new tab starts with none
+
+	api.upload.mockResolvedValue({ chunk_id: "c1", file_url: "https://s3/c1" });
+	render(tree());
+
+	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+	expect(api.confirm.mock.calls[0][0].participantToken).toBe("p1.conv1.sig");
 });
 
 it("tries again as soon as the browser is back online", async () => {
@@ -480,6 +501,26 @@ describe("a chunk written a slice at a time", () => {
 			"portal_outbox_recovered",
 			expect.objectContaining({ conversation_id: "conv-1", slices: 2 }),
 		);
+	});
+
+	it("keeps the participant token with a recording that died mid-chunk", async () => {
+		setParticipantToken("conv-1", "p1.conv1.sig");
+		const first = render(tree());
+		const store = await openSameStore();
+		const writer = begin();
+		writer.append(slice(...new Array(1600).fill(1)));
+		await waitForSlices(store, 1);
+		store.close();
+		first.unmount(); // never sealed
+		clearAllParticipantTokens(); // the browser was killed
+
+		render(tree());
+
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		expect(api.upload.mock.calls[0][0]).toMatchObject({
+			participantToken: "p1.conv1.sig",
+			recovered: true,
+		});
 	});
 
 	it("sends the whole chunk once, from memory, when a slice can't be stored", async () => {

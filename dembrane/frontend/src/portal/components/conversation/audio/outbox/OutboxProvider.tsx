@@ -15,6 +15,7 @@ import {
 	type RecordingRefusal,
 	recordingStopOf,
 } from "@/lib/freeTier";
+import { getParticipantToken } from "@/lib/participantToken";
 import type { ChunkSink } from "../hooks/useChunkedAudioRecorder";
 import { useUploadConversationChunk } from "../hooks/useUploadConversationChunk";
 import type { OutboxApi, OutboxEvent } from "./drainOutbox";
@@ -111,6 +112,10 @@ export const useOutbox = () => {
 	if (!outbox) throw new Error("useOutbox needs an OutboxProvider");
 	return outbox;
 };
+
+/** Kept with the audio: this tab's sessionStorage is gone by the time a later tab sends it. */
+const savedToken = (conversationId: string) =>
+	getParticipantToken(conversationId) ?? undefined;
 
 const errorMessage = (error: unknown) =>
 	error instanceof Error ? error.message : String(error);
@@ -284,7 +289,7 @@ export const OutboxProvider = ({
 			const next: Record<string, number> = {};
 			const { seen } = counts.current;
 			for (const item of items) {
-				// Parked audio waits on a limit, not the network: nothing waits on
+				// Parked audio waits on a limit or a token, not the network: nothing waits on
 				// it, and progress doesn't count it as sent.
 				if (item.parked) {
 					seen[item.conversationId]?.delete(item.seq);
@@ -445,6 +450,7 @@ export const OutboxProvider = ({
 						audio: await chunk.arrayBuffer(),
 						conversationId: meta.conversationId,
 						mimeType: chunk.type,
+						participantToken: savedToken(meta.conversationId),
 						source: meta.source,
 						timestamp: meta.timestamp.toISOString(),
 					});
@@ -517,6 +523,7 @@ export const OutboxProvider = ({
 									groupId,
 									index,
 									mimeType,
+									participantToken: savedToken(conversationId),
 									source,
 									startedAt: timestamp.toISOString(),
 								});

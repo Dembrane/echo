@@ -29,10 +29,10 @@ let events: OutboxEvent[];
 let api: { [K in keyof OutboxApi]: Mock<OutboxApi[K]> };
 let drainer: Drainer;
 
-const httpError = (status: number) =>
+const httpError = (status: number, code?: string) =>
 	Object.assign(new Error(`HTTP ${status}`), {
 		isAxiosError: true,
-		response: { status },
+		response: { data: code ? { code } : undefined, status },
 	});
 
 const enqueueChunk = (conversationId: string, byte = 1) =>
@@ -314,6 +314,44 @@ describe("a chunk a recording limit refuses", () => {
 		expect(((await store.list())[0] as ChunkItem).parked?.retryAt).toBe(
 			now + HOUR_MS,
 		);
+	});
+});
+
+describe.each([
+	[401, "participant.token_required"],
+	[403, "participant.token_invalid"],
+])("a chunk the server refuses with %i %s", (status, code) => {
+	beforeEach(async () => {
+		await enqueueChunk("conv-1", 1);
+		await enqueueChunk("conv-2", 2);
+		api.upload.mockRejectedValueOnce(httpError(status, code));
+	});
+
+	it("is parked on the device, not retried or dropped, while others send", async () => {
+		const wait = await drainer.drain();
+
+		expect(calls()).toEqual([
+			"upload conv-1#1",
+			"upload conv-2#2",
+			"confirm conv-2#2",
+		]);
+		const [parked, ...rest] = await store.list();
+		expect(rest).toEqual([]);
+		expect(parked.parked).toMatchObject({
+			reason: `http_${status}`,
+			retryAt: now + HOUR_MS,
+		});
+		expect(events.map((e) => e.type)).toEqual(["parked", "delivered"]);
+		expect(wait).toBe(HOUR_MS);
+	});
+
+	it("is tried at once on the next visit", async () => {
+		await drainer.drain();
+		now += 1;
+		const nextVisit = createDrainer({ api, now: () => now, store });
+
+		expect(await nextVisit.drain()).toBeNull();
+		expect(await store.list()).toEqual([]);
 	});
 });
 

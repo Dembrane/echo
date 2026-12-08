@@ -96,6 +96,30 @@ it("marks a chunk sealed after a crash as recovered", async () => {
 	expect(chunk?.recovered).toBe(true);
 });
 
+it("keeps the participant token with the audio, through the seal", async () => {
+	await store.appendSlice({
+		...slice("g1", 0, bytes(1)),
+		participantToken: "tok",
+	});
+	await store.appendSlice({
+		...slice("g1", 1, bytes(2)),
+		participantToken: "tok",
+	});
+	await store.enqueueChunk({
+		audio: bytes(3),
+		conversationId: "conv-1",
+		mimeType: "audio/webm",
+		participantToken: "tok",
+		source: "PORTAL_AUDIO",
+		timestamp: "2026-10-14T10:00:00.000Z",
+	});
+
+	await store.sealGroup("g1", { recovered: true });
+
+	const items = await store.list();
+	expect(items.map((i) => i.participantToken)).toEqual(["tok", "tok"]);
+});
+
 it("seals nothing for a group with no slices", async () => {
 	expect(await store.sealGroup("missing")).toBeNull();
 	expect(await store.list()).toEqual([]);
