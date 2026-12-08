@@ -13919,6 +13919,10 @@ msgstr "Some of the recent audio couldn't be transcribed. The recording is saved
 msgid "Someone"
 msgstr "Someone"
 
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Someone changed this ticket just now. Check the latest, then choose again."
+msgstr "Someone changed this ticket just now. Check the latest, then choose again."
+
 #: src/components/results/ResultItem.tsx
 msgid "Someone changed this while you had it open. Open it again to see their version."
 msgstr "Someone changed this while you had it open. Open it again to see their version."
@@ -15358,8 +15362,8 @@ msgid "Theme"
 msgstr "Theme"
 
 #: src/features/support/staff/TicketPanes.tsx
-msgid "Then open the next ticket"
-msgstr "Then open the next ticket"
+#~ msgid "Then open the next ticket"
+#~ msgstr "Then open the next ticket"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "there"
@@ -18122,6 +18126,10 @@ msgstr "You are not a member of any organisation, so there is nothing to connect
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "You are not in an organisation yet."
 msgstr "You are not in an organisation yet."
+
+#: src/features/support/parts.tsx
+msgid "You are offline. This sends once you are back online."
+msgstr "You are offline. This sends once you are back online."
 
 #: src/components/billing/BillingManager.tsx
 msgid "You are on the free plan. There is no payment to manage yet."

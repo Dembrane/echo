@@ -159,13 +159,16 @@ export const StaffOpenRequest = z.object({
   subject: text(255),
   body: text(8000),
 });
-export const StaffMessageRequest = z.object({
-  id: ClientId,
-  body: text(8000),
-  note: z.boolean().default(false),
-  resolve: z.boolean().default(false),
-  version: Version,
-});
+/** A note never resolves: resolving tells the customer, and a note is not theirs to see. */
+export const StaffMessageRequest = z
+  .object({
+    id: ClientId,
+    body: text(8000),
+    note: z.boolean().default(false),
+    resolve: z.boolean().default(false),
+    version: Version,
+  })
+  .refine((b) => !(b.note && b.resolve), { path: ["resolve"], message: "A note cannot resolve" });
 export const ResolveRequest = z.object({ version: Version });
 /** "me" is the staff member calling; any other assignee is an active staff member's user id. */
 export const StaffUpdateRequest = z.union([

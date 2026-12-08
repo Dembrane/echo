@@ -28,7 +28,12 @@ import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { emit } from "../notify";
 import { pendingWorkspaceInvites } from "../storage/invites";
 import { appUser, appUsersByIds, avatars } from "../storage/people";
-import { cancelPendingTasks, pendingSupportRequests, scheduleTask } from "../storage/support";
+import {
+  cancelPendingTasks,
+  pendingSupportRequests,
+  scheduleTask,
+  withdrawTicketOffers,
+} from "../storage/support";
 import {
   activeOrgMembership,
   billingAccountById,
@@ -505,7 +510,11 @@ export function settingsService(deps: TenancyDeps) {
       const ws = await workspaceById(db, ctx.workspaceId);
       await db.transaction(async (tx) => {
         await updateMembership(tx, m.id, { deleted_at: iso(now), updated_at: iso(now) });
-        if (m.source === "staff_support") await endSupportApprovals(tx, m.id);
+        if (m.source === "staff_support") {
+          await endSupportApprovals(tx, m.id);
+          // Removing staff withdraws the tickets' offers too, or they could join straight back.
+          await withdrawTicketOffers(tx, ctx.workspaceId);
+        }
         await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)
           await emit(tx, now, m.user_id, {

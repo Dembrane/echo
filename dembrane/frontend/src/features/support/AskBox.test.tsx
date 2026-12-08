@@ -1139,4 +1139,38 @@ describe("What we send names the page the ticket came from", () => {
 		act(() => info.focus());
 		expect(screen.getByTestId("support-sent-along")).toBeTruthy();
 	});
+
+	it("on a phone a tap shows the list inline under Send, so nothing floats off the screen", async () => {
+		vi.stubGlobal("matchMedia", (media: string) => ({
+			addEventListener: () => {},
+			addListener: () => {},
+			matches: media.includes("max-width"),
+			media,
+			removeEventListener: () => {},
+			removeListener: () => {},
+		}));
+		try {
+			visited([TALK]);
+			calls = namesPlaces([CONVERSATION]);
+			open(`/en-US${TALK}`);
+			await aboutIs("Conversation Wijkavond Noord");
+			const info = screen.getByRole("button", { name: "What we send" });
+			expect(screen.queryByTestId("support-sent-along")).toBeNull();
+			fireEvent.click(info);
+			const list = screen.getByTestId("support-sent-along");
+			expect(info.getAttribute("aria-expanded")).toBe("true");
+			expect(list.closest('[role="tooltip"]')).toBeNull();
+			expect(
+				screen.getByTestId("support-ask-send").compareDocumentPosition(list) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy();
+			expect(list.textContent).toContain(
+				"the page you came from (Conversation Wijkavond Noord)",
+			);
+			fireEvent.click(info);
+			expect(screen.queryByTestId("support-sent-along")).toBeNull();
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
 });

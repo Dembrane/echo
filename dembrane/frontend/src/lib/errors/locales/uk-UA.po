@@ -724,6 +724,11 @@ msgid "error.document.confirmation_mismatch"
 msgstr "Текст підтвердження не збігається. Введіть його точно так, як показано: {expected}"
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.support_access_disabled"
+msgstr "Клієнт не дозволив доступ підтримки або скасував його. Попросіть увімкнути його."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.methodology_read_only"
 msgstr "Методологію dembrane не можна змінювати. Зробіть копію, щоб відредагувати її."

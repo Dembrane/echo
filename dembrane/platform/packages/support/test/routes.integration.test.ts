@@ -439,6 +439,19 @@ run("support routes", () => {
     expect((await thread(requester, t.id)).status).toBe("waiting_on_dembrane");
   });
 
+  test("a note that asks to resolve is refused and writes nothing: resolving tells the customer, a note does not", async () => {
+    const { ws, requester } = await team();
+    const t = await raised(requester, ws);
+    const r = await call(staff, "POST", `${S}/tickets/${t.id}/messages`, {
+      body: "Quietly done",
+      note: true,
+      resolve: true,
+    });
+    expect(r.status).toBe(422);
+    const full = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
+    expect([full.status, full.messages.length]).toEqual(["waiting_on_dembrane", 1]);
+  });
+
   test("a staff note never reaches the customer, on the thread, the list or by email", async () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
@@ -1714,7 +1727,7 @@ run("support routes", () => {
       }),
       await call(sam, "POST", `${S}/tickets/${t.id}/messages`, {
         body: "Hi",
-        note: true,
+        note: false,
         resolve: true,
       }),
     ];

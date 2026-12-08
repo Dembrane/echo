@@ -38,6 +38,7 @@ import {
 	DraftFields,
 	LostImages,
 	MessageImages,
+	OfflineNote,
 	ResolvedCheck,
 	SentBefore,
 	SpeakerAvatar,
@@ -316,6 +317,7 @@ function Body({ ticket }: { ticket: CustomerTicket }) {
 					inSupport
 				/>
 			)}
+			<OfflineNote waiting={send.isPaused || resolve.isPaused} />
 			<ImageDraftList drafts={images} />
 			<LostImages count={draft.lostImages} />
 			<div className={classes.replyCard}>

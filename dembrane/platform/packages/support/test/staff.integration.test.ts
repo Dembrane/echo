@@ -29,6 +29,7 @@ const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const dbName = `support_staff_${process.pid}`;
 
+const STAFF_ROLE = newId();
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h)).toISOString();
 const wordToken = () => `q${newId().slice(-12)}`;
 
@@ -63,6 +64,14 @@ run("support, staff side", () => {
     const p = { directusUserId: newId(), appUserId: newId(), email };
     await sql`insert into directus_users (id, email) values (${p.directusUserId}, ${email})`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    return p;
+  };
+  /** A person with the staff role, so tickets assigned to them count as assigned. */
+  const staffPerson = async () => {
+    const p = await person();
+    await sql`insert into directus_roles (id, name) values (${STAFF_ROLE}, 'Administrator')
+      on conflict do nothing`;
+    await sql`update directus_users set role = ${STAFF_ROLE} where id = ${p.directusUserId}`;
     return p;
   };
   const newOrg = async (name = "Org") => {
@@ -138,7 +147,7 @@ run("support, staff side", () => {
   };
 
   test("each queue holds exactly its tickets, newest updated first", async () => {
-    const [me, other, requester] = [await person(), await person(), await person()];
+    const [me, other, requester] = [await staffPerson(), await staffPerson(), await person()];
     const open = await raise(requester, null, { now: at(0) });
     const answered = await raise(requester, null, { now: at(1) });
     await assign(db, answered.id, me.directusUserId);
@@ -392,7 +401,7 @@ run("support, staff side", () => {
   });
 
   test("assigning to me moves a ticket from Unassigned to Mine without changing status or order", async () => {
-    const [me, requester] = [await person(), await person()];
+    const [me, requester] = [await staffPerson(), await person()];
     const t = await raise(requester, null);
     const ids = async (q: Queue) =>
       (await inbox(db, me.directusUserId, q, null)).rows

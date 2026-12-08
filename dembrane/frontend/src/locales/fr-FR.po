@@ -13919,6 +13919,10 @@ msgstr "Une partie de l'audio récent n'a pas pu être transcrite. L'enregistrem
 msgid "Someone"
 msgstr "Quelqu'un"
 
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Someone changed this ticket just now. Check the latest, then choose again."
+msgstr "Quelqu'un vient de modifier ce ticket. Vérifiez la dernière version, puis choisissez à nouveau."
+
 #: src/components/results/ResultItem.tsx
 msgid "Someone changed this while you had it open. Open it again to see their version."
 msgstr "Quelqu'un a modifié ceci pendant que vous l'aviez ouvert. Ouvrez-le à nouveau pour voir sa version."
@@ -15358,8 +15362,8 @@ msgid "Theme"
 msgstr "Thème"
 
 #: src/features/support/staff/TicketPanes.tsx
-msgid "Then open the next ticket"
-msgstr "Ouvrir ensuite le ticket suivant"
+#~ msgid "Then open the next ticket"
+#~ msgstr "Ouvrir ensuite le ticket suivant"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "there"
@@ -18119,6 +18123,10 @@ msgstr "Vous ne faites partie d'aucune organisation, il n'y a donc rien à conne
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "You are not in an organisation yet."
 msgstr "Vous ne faites pas encore partie d'une organisation."
+
+#: src/features/support/parts.tsx
+msgid "You are offline. This sends once you are back online."
+msgstr "Vous êtes hors ligne. L'envoi se fera dès que vous serez de nouveau en ligne."
 
 #: src/components/billing/BillingManager.tsx
 msgid "You are on the free plan. There is no payment to manage yet."

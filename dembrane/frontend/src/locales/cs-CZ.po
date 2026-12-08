@@ -13919,6 +13919,10 @@ msgstr "Část nedávného zvuku se nepodařilo přepsat. Nahrávka je uložená
 msgid "Someone"
 msgstr "Someone"
 
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Someone changed this ticket just now. Check the latest, then choose again."
+msgstr "Někdo právě změnil tento tiket. Zkontrolujte nejnovější verzi a pak vyberte znovu."
+
 #: src/components/results/ResultItem.tsx
 msgid "Someone changed this while you had it open. Open it again to see their version."
 msgstr "Někdo to změnil, zatímco jsi to měl otevřené. Otevři to znovu a uvidíš jeho verzi."
@@ -15358,8 +15362,8 @@ msgid "Theme"
 msgstr "Motiv"
 
 #: src/features/support/staff/TicketPanes.tsx
-msgid "Then open the next ticket"
-msgstr "Pak otevřít další požadavek"
+#~ msgid "Then open the next ticket"
+#~ msgstr "Pak otevřít další požadavek"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "there"
@@ -18122,6 +18126,10 @@ msgstr "Nejste členem žádné organizace, takže zatím není co připojit."
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "You are not in an organisation yet."
 msgstr "Zatím nejste v žádné organizaci."
+
+#: src/features/support/parts.tsx
+msgid "You are offline. This sends once you are back online."
+msgstr "Jste offline. Odešle se, jakmile budete znovu online."
 
 #: src/components/billing/BillingManager.tsx
 msgid "You are on the free plan. There is no payment to manage yet."

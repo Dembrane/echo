@@ -20,6 +20,7 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { draftId, sentBefore } from "../api";
 import { workspaceLabel } from "../labels";
+import { OfflineNote } from "../parts";
 import { type PersonMatch, usePeopleSearch, useStaffOpen } from "./api";
 
 const UNPLACED = "unplaced";
@@ -141,6 +142,7 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 				maxLength={8000}
 			/>
 			<ErrorNotice error={open.error} onRetry={send} inSupport />
+			<OfflineNote waiting={open.isPaused} />
 			<Group>
 				<Button onClick={send} disabled={!ready} loading={open.isPending}>
 					<Trans>Open ticket</Trans>

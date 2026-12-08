@@ -13916,6 +13916,10 @@ msgstr "Een deel van de recente audio kon niet worden getranscribeerd. De opname
 msgid "Someone"
 msgstr "Iemand"
 
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Someone changed this ticket just now. Check the latest, then choose again."
+msgstr "Iemand heeft dit ticket net gewijzigd. Bekijk de nieuwste versie en kies dan opnieuw."
+
 #: src/components/results/ResultItem.tsx
 msgid "Someone changed this while you had it open. Open it again to see their version."
 msgstr "Iemand heeft dit aangepast terwijl jij het open had. Open het opnieuw om die versie te zien."
@@ -15355,8 +15359,8 @@ msgid "Theme"
 msgstr "Thema"
 
 #: src/features/support/staff/TicketPanes.tsx
-msgid "Then open the next ticket"
-msgstr "Open daarna het volgende ticket"
+#~ msgid "Then open the next ticket"
+#~ msgstr "Open daarna het volgende ticket"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "there"
@@ -18117,6 +18121,10 @@ msgstr "Je bent nog geen lid van een organisatie, dus er valt nog niets te koppe
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "You are not in an organisation yet."
 msgstr "Je zit nog niet in een organisatie."
+
+#: src/features/support/parts.tsx
+msgid "You are offline. This sends once you are back online."
+msgstr "Je bent offline. Dit wordt verstuurd zodra je weer online bent."
 
 #: src/components/billing/BillingManager.tsx
 msgid "You are on the free plan. There is no payment to manage yet."

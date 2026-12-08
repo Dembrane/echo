@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
 	focusManager,
+	onlineManager,
 	type QueryClient,
 	useQueryClient,
 } from "@tanstack/react-query";
@@ -230,6 +231,30 @@ it("Send stays pressable; pressing it empty asks for a reply and sends nothing",
 		target: { value: "Hi" },
 	});
 	expect(screen.queryByTestId("support-reply-empty")).toBeNull();
+});
+
+it("offline, Send says the reply goes once back online, then sends it", async () => {
+	const t = ticket();
+	const calls = show(t);
+	fireEvent.change(await screen.findByLabelText("Reply"), {
+		target: { value: "Still stuck" },
+	});
+	onlineManager.setOnline(false);
+	try {
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+		expect((await screen.findByTestId("support-offline")).textContent).toBe(
+			"You are offline. This sends once you are back online.",
+		);
+		expect(calls.some((c) => c.method === "POST")).toBe(false);
+	} finally {
+		onlineManager.setOnline(true);
+	}
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	await waitFor(() =>
+		expect(screen.queryByTestId("support-offline")).toBeNull(),
+	);
 });
 
 const facts = () => {

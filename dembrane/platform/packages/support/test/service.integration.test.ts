@@ -141,6 +141,43 @@ run("support service", () => {
     expect(await resolveTicket(db, { ticketId: opened.id, now: at(2) })).toEqual(resolved);
   });
 
+  test("resolving ends the ticket's offer of workspace access, however it is resolved", async () => {
+    const orgId = await newOrg();
+    const ws = newId();
+    const billing = newId();
+    await sql`insert into billing_account (id) values (${billing})`;
+    await sql`insert into workspace (id, org_id, billing_account_id, name)
+      values (${ws}, ${orgId}, ${billing}, 'W')`;
+    const offering = (subject: string) =>
+      openTicket(db, {
+        orgId,
+        workspaceId: ws,
+        scope: "workspace",
+        kind: "request",
+        source: "app",
+        subject,
+        body: `${subject}?`,
+        openedBy: CUSTOMER,
+        by: "requester",
+        requesterUserId: CUSTOMER,
+        offerAccess: true,
+        now: at(0),
+      });
+    const a = await offering("Resolved");
+    const b = await offering("Replied and resolved");
+    expect(a.supportAccessUntil).not.toBeNull();
+    expect((await resolveTicket(db, { ticketId: a.id, now: at(1) })).supportAccessUntil).toBeNull();
+    const replied = await postMessage(db, {
+      ticketId: b.id,
+      authorUserId: STAFF,
+      fromStaff: true,
+      body: "Fixed",
+      resolve: true,
+      now: at(1),
+    });
+    expect(replied.supportAccessUntil).toBeNull();
+  });
+
   test("only staff write internal notes", async () => {
     const opened = await customerOpens(await newOrg(), "Note", at(0));
     await expect(

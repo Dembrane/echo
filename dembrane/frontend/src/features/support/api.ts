@@ -6,9 +6,10 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
-import { errorCode } from "@/lib/errors/read";
+import { ApiRequestError, errorCode } from "@/lib/errors/read";
 import type { Trail } from "@/lib/trail";
 import type { OwnSubject } from "./similar";
 
@@ -220,15 +221,43 @@ export const useMyTickets = () =>
 		select: allTickets,
 	});
 
+/** Polls every `ms` until the answer is a 4xx: a missing or forbidden ticket stays so. Busy (408, 429) still polls. */
+export const pollUntilRefused =
+	(ms: number) =>
+	(q: { state: { error: unknown } }): number | false => {
+		const e = q.state.error;
+		const refused =
+			e instanceof ApiRequestError &&
+			e.status >= 400 &&
+			e.status < 500 &&
+			e.status !== 408 &&
+			e.status !== 429;
+		return refused ? false : ms;
+	};
+
 /** How many of the person's tickets hold a reply they have not opened; polled, and asked again on focus. */
-export const useUnreadReplies = () =>
-	useQuery({
+export const useUnreadReplies = () => {
+	const qc = useQueryClient();
+	const q = useQuery({
 		queryFn: ({ signal }) =>
 			apiJson<{ unread?: number }>("/v2/support/summary", { signal }),
 		queryKey: summaryKey,
 		refetchInterval: 3 * 60_000,
 		select: (d) => d.unread ?? 0,
 	});
+	const seen = useRef(q.data);
+	useEffect(() => {
+		const before = seen.current;
+		seen.current = q.data;
+		// A new reply: the open list shows it too. Several badges ask once.
+		if (before !== undefined && q.data !== undefined && q.data > before)
+			qc.invalidateQueries(
+				{ exact: true, queryKey: listKey },
+				{ cancelRefetch: false },
+			);
+	}, [q.data, qc]);
+	return q;
+};
 
 /** The person's own tickets, newest first, for the new-ticket form to find similar ones. */
 export const useOwnSubjects = () =>
@@ -270,7 +299,7 @@ export const useMyTicket = (id: string) => {
 			return t;
 		},
 		queryKey: ticketKey(id),
-		refetchInterval: 30_000,
+		refetchInterval: pollUntilRefused(30_000),
 	});
 };
 

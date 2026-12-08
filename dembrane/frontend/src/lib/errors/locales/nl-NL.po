@@ -724,6 +724,11 @@ msgid "error.document.confirmation_mismatch"
 msgstr "De bevestigingstekst komt niet overeen. Typ het precies zoals weergegeven: {expected}"
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.support_access_disabled"
+msgstr "De klant heeft geen toegang voor support gegeven, of heeft die ingetrokken. Vraag ze om het aan te zetten."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts
 msgid "error.project.methodology_read_only"
 msgstr "De dembrane-methodologie kan niet worden gewijzigd. Maak een kopie om deze te bewerken."

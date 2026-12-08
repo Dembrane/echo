@@ -191,6 +191,7 @@ run("ticket notices: bell rows and emails", () => {
     await staffSays(d, kim, t.id, { resolve: true, h: 2 });
     const reopened = await customerSays(d, ada, t.id, 3);
     expect(await bell(kim)).toEqual([
+      ["SUPPORT_TICKET_ASSIGNED", `New ticket #${t.number} is assigned to you`],
       ["SUPPORT_TICKET_CUSTOMER_REPLIED", `Ada replied on ticket #${t.number}`],
       ["SUPPORT_TICKET_REOPENED", `Ada reopened ticket #${t.number}`],
     ]);
@@ -209,7 +210,7 @@ run("ticket notices: bell rows and emails", () => {
     ]);
   });
 
-  test("assigning someone else tells them ASSIGNED and support_assigned; self-assign and the default assignee tell nobody", async () => {
+  test("assigning someone else tells them ASSIGNED and support_assigned; self-assign tells nobody; the default assignee gets a bell only", async () => {
     const [ada, kim, anne] = [
       await person("Ada"),
       await person("Kim", true),
@@ -220,7 +221,10 @@ run("ticket notices: bell rows and emails", () => {
     expect(t.assigneeUserId).toBe(anne.directusUserId);
     await assignTo(d, anne, t.id, "me");
     await assignTo(d, kim, t.id, anne.directusUserId);
-    expect(await bell(anne)).toEqual([]);
+    // The new ticket's bell, once; no email for it.
+    expect(await bell(anne)).toEqual([
+      ["SUPPORT_TICKET_ASSIGNED", `New ticket #${t.number} is assigned to you`],
+    ]);
     const moved = await assignTo(d, anne, t.id, kim.directusUserId);
     await assignTo(d, kim, t.id, "me");
     expect(await bell(kim)).toEqual([
@@ -296,6 +300,16 @@ run("ticket notices: bell rows and emails", () => {
         severity: "action_required",
         action: "NAVIGATE_SUPPORT_TICKET",
         params: { ticket_id: t.id, staff: false },
+        scope: "Anna Co",
+        message: "Invoice",
+      },
+      {
+        audience_user_id: kim.appUserId,
+        actor_user_id: ada.appUserId,
+        event_code: "SUPPORT_TICKET_ASSIGNED",
+        severity: "action_required",
+        action: "NAVIGATE_SUPPORT_TICKET",
+        params: { ticket_id: t.id, staff: true },
         scope: "Anna Co",
         message: "Invoice",
       },
