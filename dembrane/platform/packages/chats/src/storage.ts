@@ -381,8 +381,13 @@ export function chatsStorage(db: Db) {
       return (row?.text as string | null) ?? null;
     },
 
-    /** Recent user questions: this chat first, then the project's other recent chats. */
-    async recentUserQueries(projectId: string, chatId: string | null, limit: number) {
+    /** Recent user questions: this chat first, then other recent chats the viewer may open. */
+    async recentUserQueries(
+      projectId: string,
+      chatId: string | null,
+      limit: number,
+      viewer: string,
+    ) {
       const sql = self.sql();
       const out: string[] = [];
       if (chatId) {
@@ -398,6 +403,7 @@ export function chatsStorage(db: Db) {
       if (out.length < limit) {
         const chats = await sql`
           select id from project_chat where project_id = ${projectId} and deleted_at is null
+            and (is_private is not true or user_created = ${viewer})
           order by date_created desc limit 10`;
         const others = chats.map((c) => c.id as string).filter((id) => id !== chatId);
         if (others.length) {

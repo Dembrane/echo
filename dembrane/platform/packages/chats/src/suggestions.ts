@@ -61,12 +61,13 @@ export async function generateSuggestions(
   chatId: string,
   chatMode: string | null,
   language: string,
+  viewer: string,
 ): Promise<Suggestion[]> {
   if (!chatMode) return [];
   try {
     const [lastResponse, recentQueries, conversations] = await Promise.all([
       d.store.lastAssistantMessage(chatId),
-      d.store.recentUserQueries(projectId, chatId, 5),
+      d.store.recentUserQueries(projectId, chatId, 5, viewer),
       chatMode === "overview"
         ? d.reads.projectConversations(projectId)
         : d.store.lockedConversationsWithSummaries(chatId),
