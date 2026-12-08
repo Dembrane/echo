@@ -290,6 +290,43 @@ run("portal uploads and audio routes", () => {
     ).toBe(200);
   });
 
+  test("a repeated confirm of one upload returns the same chunk and stores it once", async () => {
+    const cid = newId();
+    await seed(sql, cid);
+    const issued = (await (
+      await post(`/api/participant/conversations/${cid}/get-upload-url`, {
+        filename: "rec.webm",
+        content_type: "audio/webm",
+        conversation_id: cid,
+      })
+    ).json()) as {
+      chunk_id: string;
+      upload_url: string;
+      fields: Record<string, string>;
+      file_url: string;
+    };
+    const form = new FormData();
+    for (const [k, v] of Object.entries(issued.fields)) form.append(k, v);
+    form.append("file", new Blob([new Uint8Array(5000)], { type: "audio/webm" }), "rec.webm");
+    await fetch(issued.upload_url, { method: "POST", body: form });
+    const confirm = () =>
+      post(`/api/participant/conversations/${cid}/confirm-upload`, {
+        chunk_id: issued.chunk_id,
+        file_url: issued.file_url,
+        timestamp: new Date().toISOString(),
+      });
+    const first = await confirm();
+    const again = await confirm();
+    expect([first.status, again.status]).toEqual([200, 200]);
+    const ids = [
+      ((await first.json()) as { id: string }).id,
+      ((await again.json()) as { id: string }).id,
+    ];
+    expect(ids).toEqual([issued.chunk_id, issued.chunk_id]);
+    const rows = await sql`select id from conversation_chunk where conversation_id = ${cid}`;
+    expect(rows.map((r) => r.id)).toEqual([issued.chunk_id]);
+  });
+
   test("no file name or browser breaks an upload: long names, dots, over-long name and user agent", async () => {
     // A dashboard upload: the conversation is named after the file, then the file is posted.
     const long =
