@@ -1206,6 +1206,10 @@ msgstr "Un nouveau forfait gratuit"
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "Un nouveau rapport sera automatiquement généré et publié à l'heure prévue."
 
+#: src/components/release/releases.ts
+msgid "A new workspace opens on Create project, ready for your first project."
+msgstr "Un nouvel espace de travail s'ouvre sur Créer un projet, prêt pour votre premier projet."
+
 #: src/components/workspace/gateWalls.ts
 msgid "A paid plan gives you more AI every month."
 msgstr "Un forfait payant vous donne plus d'IA chaque mois."
@@ -2543,6 +2547,10 @@ msgstr "Posez une question sur vos conversations..."
 #: src/features/processes/copy.ts
 msgid "Ask could not answer"
 msgstr "Ask n’a pas pu répondre"
+
+#: src/components/release/releases.ts
+msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
+msgstr "Posez toutes vos questions au support dembrane depuis Aide dans la barre latérale. Nous répondons dans l'application et par e-mail."
 
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Ask for email?"
@@ -3909,6 +3917,10 @@ msgstr "Confirmez qui organise ce projet avant de partager le lien participant."
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Confirmez qui organise ce projet dans Vue d'ensemble pour déverrouiller le code QR."
+
+#: src/components/release/releases.ts
+msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
+msgstr "Confirmez le nom de votre organisation avant de partager un nouveau projet, pour que les participants voient qui organise sur l'écran de consentement."
 
 #: src/routes/auth/Register.tsx
 msgid "Confirm your password"
@@ -11845,6 +11857,10 @@ msgstr "L'enregistrement attend l'import de l'audio avant de se terminer, évita
 msgid "Recordings are paused for this project on the free plan. New recordings go to {name}."
 msgstr "Les enregistrements sont en pause pour ce projet avec le forfait Free. Les nouveaux enregistrements vont dans {name}."
 
+#: src/components/release/releases.ts
+msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
+msgstr "Les enregistrements sont sauvegardés sur l'appareil du participant jusqu'à leur envoi : une connexion coupée ou un téléphone redémarré ne fait rien perdre."
+
 #: src/components/pricing/bookingPrefill.ts
 #: src/components/pricing/PricingBookingStep.tsx
 #: src/components/pricing/PricingBookingStep.tsx
@@ -14568,6 +14584,10 @@ msgstr "Accès du support désactivé après la fin de la session"
 msgid "Support access turned on"
 msgstr "Accès du support activé"
 
+#: src/components/release/releases.ts
+msgid "Support in the app and safer recordings"
+msgstr "Le support dans l'application et des enregistrements plus sûrs"
+
 #: src/features/support/labels.ts
 msgid "Support page"
 msgstr "Page d'assistance"
@@ -15200,6 +15220,10 @@ msgstr "les pages visitées au cours des 30 dernières minutes"
 #: src/components/release/releaseHistory.ts
 msgid "The participant flow has clearer microphone checks."
 msgstr "Le parcours des participants propose des vérifications du micro plus claires."
+
+#: src/components/release/releases.ts
+msgid "The participant portal is now fully translated into Italian."
+msgstr "Le portail participant est désormais entièrement traduit en italien."
 
 #: src/features/support/labels.ts
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
