@@ -65,7 +65,7 @@ export function searchRoutes(d: ConversationsDeps) {
       store.projects(term, fetch),
       store.conversations(term, fetch),
       store.chunks(term, fetch, searcher),
-      store.chats(term, fetch),
+      store.chats(term, fetch, searcher),
     ]);
 
     const allowed = new Map<string, boolean>();

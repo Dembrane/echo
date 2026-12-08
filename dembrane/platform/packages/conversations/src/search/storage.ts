@@ -155,7 +155,7 @@ export function searchStorage(db: Db) {
         .orderBy(desc(hit.timestamp), hit.id);
     },
 
-    chats(term: string, limit: number) {
+    chats(term: string, limit: number, who: Searcher) {
       return db
         .select({
           id: project_chat.id,
@@ -166,7 +166,17 @@ export function searchStorage(db: Db) {
         })
         .from(project_chat)
         .leftJoin(project, eq(project.id, project_chat.project_id))
-        .where(and(isNull(project_chat.deleted_at), allTokens([project_chat.name], term)))
+        .where(
+          and(
+            isNull(project_chat.deleted_at),
+            // A private chat is listed for its creator only.
+            or(
+              sql`${project_chat.is_private} is not true`,
+              eq(project_chat.user_created, who.directusUserId),
+            ),
+            allTokens([project_chat.name], term),
+          ),
+        )
         .orderBy(desc(project_chat.date_updated), desc(project_chat.date_created), project_chat.id)
         .limit(limit);
     },
