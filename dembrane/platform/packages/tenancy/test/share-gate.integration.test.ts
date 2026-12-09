@@ -3,7 +3,7 @@ import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId, PlatformError } from "@dembrane/core";
 import { connect, createDb, migrate } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
-import { projectRoutes } from "@dembrane/projects";
+import { projectRoutes, SHARE_GATE_ON } from "@dembrane/projects";
 import { Hono } from "hono";
 import type postgres from "postgres";
 import { MemoryJobSink } from "../src/jobs";
@@ -11,7 +11,8 @@ import { tenancyRoutes } from "../src/routes";
 import { confirmOrgName } from "../src/service/orgs";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
-const run = admin ? describe : describe.skip;
+// Holding links is switched off (SHARE_GATE_ON); these cover it for when it is back on.
+const run = admin && SHARE_GATE_ON ? describe : describe.skip;
 const dbName = `tenancy_share_gate_${process.pid}`;
 
 run("share gate across project creation, cloning, org rename, and unlock endpoint", () => {

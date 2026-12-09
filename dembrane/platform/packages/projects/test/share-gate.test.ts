@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ForbiddenError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
-import { admitsParticipants, organiserName, shareGateHeld } from "../src/legal";
+import { admitsParticipants, organiserName, SHARE_GATE_ON, shareGateHeld } from "../src/legal";
 import { completeShareGate, PROJECT_UPDATE_FIELDS, type ProjectDeps } from "../src/projects";
 
 describe("organiserName", () => {
@@ -43,6 +43,15 @@ describe("organiserName", () => {
 });
 
 describe("shareGateHeld", () => {
+  test.skipIf(SHARE_GATE_ON)("holds nothing while the gate is off", () => {
+    expect(
+      shareGateHeld(
+        { workspace: null, org: { name: "Alex's Organisation", name_confirmed_at: null } },
+        { legal_basis: "consent" } as never,
+      ),
+    ).toBe(false);
+  });
+
   const consentWs = {
     data_owner_org_name: null,
     usage_context: "internal",
@@ -50,7 +59,7 @@ describe("shareGateHeld", () => {
   };
   const unconfirmed = { name_confirmed_at: null };
 
-  test("holds a consent project while the org name is unconfirmed", () => {
+  test.skipIf(!SHARE_GATE_ON)("holds a consent project while the org name is unconfirmed", () => {
     expect(shareGateHeld({ workspace: consentWs, org: unconfirmed }, null)).toBe(true);
   });
 
@@ -65,18 +74,24 @@ describe("shareGateHeld", () => {
     ).toBe(false);
   });
 
-  test("follows the cascade: a project override or the legacy owner can make it consent", () => {
-    const ws = { ...consentWs, legal_basis: null };
-    expect(shareGateHeld({ workspace: ws, org: unconfirmed }, { legal_basis: "consent" })).toBe(
-      true,
-    );
-    expect(
-      shareGateHeld({ workspace: ws, org: unconfirmed, owner: { legal_basis: "consent" } }, null),
-    ).toBe(true);
-    expect(
-      shareGateHeld({ workspace: consentWs, org: unconfirmed }, { legal_basis: "client-managed" }),
-    ).toBe(false);
-  });
+  test.skipIf(!SHARE_GATE_ON)(
+    "follows the cascade: a project override or the legacy owner can make it consent",
+    () => {
+      const ws = { ...consentWs, legal_basis: null };
+      expect(shareGateHeld({ workspace: ws, org: unconfirmed }, { legal_basis: "consent" })).toBe(
+        true,
+      );
+      expect(
+        shareGateHeld({ workspace: ws, org: unconfirmed, owner: { legal_basis: "consent" } }, null),
+      ).toBe(true);
+      expect(
+        shareGateHeld(
+          { workspace: consentWs, org: unconfirmed },
+          { legal_basis: "client-managed" },
+        ),
+      ).toBe(false);
+    },
+  );
 
   test("is false once the org has confirmed its name", () => {
     expect(
