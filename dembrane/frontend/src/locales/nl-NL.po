@@ -1207,8 +1207,8 @@ msgid "A new report will be automatically generated and published at the schedul
 msgstr "Er wordt automatisch een nieuw rapport gegenereerd en gepubliceerd op het geplande tijdstip."
 
 #: src/components/release/releases.ts
-msgid "A new workspace opens on Create project, ready for your first project."
-msgstr "Een nieuwe werkruimte opent op Project aanmaken, klaar voor je eerste project."
+#~ msgid "A new workspace opens on Create project, ready for your first project."
+#~ msgstr "Een nieuwe werkruimte opent op Project aanmaken, klaar voor je eerste project."
 
 #: src/components/workspace/gateWalls.ts
 msgid "A paid plan gives you more AI every month."
@@ -2546,8 +2546,8 @@ msgid "Ask could not answer"
 msgstr "Ask kon geen antwoord geven"
 
 #: src/components/release/releases.ts
-msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
-msgstr "Vraag dembrane-support alles via Help in de zijbalk. We antwoorden in de app en per e-mail."
+#~ msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Vraag dembrane-support alles via Help in de zijbalk. We antwoorden in de app en per e-mail."
 
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Ask for email?"
@@ -2576,6 +2576,10 @@ msgstr "Vraag deelnemers om hun naam"
 #: src/components/workspace/gateWalls.ts
 msgid "ask the assistant"
 msgstr "de assistent iets vragen"
+
+#: src/components/release/releases.ts
+msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
+msgstr "Vraag ons alles via Ondersteuning, onder Help in de zijbalk. We antwoorden in de app en per e-mail."
 
 #: src/features/support/SupportRoute.tsx
 msgid "Ask us anything. We answer here and email you when we do."
@@ -3916,8 +3920,8 @@ msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Bevestig op Overzicht wie dit project organiseert om de QR-code te ontgrendelen."
 
 #: src/components/release/releases.ts
-msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
-msgstr "Bevestig de naam van je organisatie voordat je een nieuw project deelt, zodat deelnemers op het toestemmingsscherm zien wie het organiseert."
+#~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
+#~ msgstr "Bevestig de naam van je organisatie voordat je een nieuw project deelt, zodat deelnemers op het toestemmingsscherm zien wie het organiseert."
 
 #: src/routes/auth/Register.tsx
 msgid "Confirm your password"
@@ -7048,6 +7052,10 @@ msgstr "Ideeën die maar kort genoemd werden maar ertoe kunnen doen."
 #: src/components/conversation/StatePill.tsx
 msgid "Idle"
 msgstr "Inactief"
+
+#: src/components/release/releases.ts
+msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
+msgstr "Valt de verbinding van een deelnemer weg of herstart de telefoon, dan blijft de opname op het apparaat en wordt die geüpload zodra de deelnemer weer online is."
 
 #. placeholder {0}: requestPasswordResetMutation.variables
 #: src/routes/auth/RequestPasswordReset.tsx
@@ -10613,6 +10621,10 @@ msgstr "Deelnemers krijgen een herinnering om te verifiëren voordat ze een gesp
 msgid "Participants see this exact name before recording starts."
 msgstr "Deelnemers zien precies deze naam voordat de opname begint."
 
+#: src/components/release/releases.ts
+msgid "Participants using the portal in Italian no longer see parts of it in English."
+msgstr "Deelnemers die het portaal in het Italiaans gebruiken, zien geen Engelse stukken meer."
+
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Participants will be able to select tags when creating conversations"
 msgstr "Deelnemers kunnen tags selecteren wanneer ze een gesprek starten"
@@ -11855,8 +11867,8 @@ msgid "Recordings are paused for this project on the free plan. New recordings g
 msgstr "Opnames zijn gepauzeerd voor dit project met het Free-abonnement. Nieuwe opnames gaan naar {name}."
 
 #: src/components/release/releases.ts
-msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
-msgstr "Opnames worden op het apparaat van de deelnemer bewaard tot ze zijn geüpload, zodat er niets verloren gaat als de verbinding wegvalt of de telefoon opnieuw opstart."
+#~ msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
+#~ msgstr "Opnames worden op het apparaat van de deelnemer bewaard tot ze zijn geüpload, zodat er niets verloren gaat als de verbinding wegvalt of de telefoon opnieuw opstart."
 
 #: src/components/pricing/bookingPrefill.ts
 #: src/components/pricing/PricingBookingStep.tsx
@@ -14582,8 +14594,12 @@ msgid "Support access turned on"
 msgstr "Supporttoegang aangezet"
 
 #: src/components/release/releases.ts
-msgid "Support in the app and safer recordings"
-msgstr "Ondersteuning in de app en veiligere opnames"
+#~ msgid "Support in the app and safer recordings"
+#~ msgstr "Ondersteuning in de app en veiligere opnames"
+
+#: src/components/release/releases.ts
+msgid "Support in the app, and recordings that survive dropouts"
+msgstr "Ondersteuning in de app, en opnames die een wegvallende verbinding overleven"
 
 #: src/features/support/labels.ts
 msgid "Support page"
@@ -15219,8 +15235,8 @@ msgid "The participant flow has clearer microphone checks."
 msgstr "De deelnemersflow heeft duidelijkere microfooncontroles."
 
 #: src/components/release/releases.ts
-msgid "The participant portal is now fully translated into Italian."
-msgstr "Het deelnemersportaal is nu volledig in het Italiaans vertaald."
+#~ msgid "The participant portal is now fully translated into Italian."
+#~ msgstr "Het deelnemersportaal is nu volledig in het Italiaans vertaald."
 
 #: src/features/support/labels.ts
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."

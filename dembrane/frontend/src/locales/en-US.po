@@ -1207,8 +1207,8 @@ msgid "A new report will be automatically generated and published at the schedul
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
 #: src/components/release/releases.ts
-msgid "A new workspace opens on Create project, ready for your first project."
-msgstr "A new workspace opens on Create project, ready for your first project."
+#~ msgid "A new workspace opens on Create project, ready for your first project."
+#~ msgstr "A new workspace opens on Create project, ready for your first project."
 
 #: src/components/workspace/gateWalls.ts
 msgid "A paid plan gives you more AI every month."
@@ -2549,8 +2549,8 @@ msgid "Ask could not answer"
 msgstr "Ask could not answer"
 
 #: src/components/release/releases.ts
-msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
-msgstr "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
+#~ msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
 
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Ask for email?"
@@ -2579,6 +2579,10 @@ msgstr "Ask participants for their name"
 #: src/components/workspace/gateWalls.ts
 msgid "ask the assistant"
 msgstr "ask the assistant"
+
+#: src/components/release/releases.ts
+msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
+msgstr "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
 
 #: src/features/support/SupportRoute.tsx
 msgid "Ask us anything. We answer here and email you when we do."
@@ -3919,8 +3923,8 @@ msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Confirm who is hosting this project on Overview to unlock the QR code."
 
 #: src/components/release/releases.ts
-msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
-msgstr "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
+#~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
+#~ msgstr "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
 
 #: src/routes/auth/Register.tsx
 msgid "Confirm your password"
@@ -7051,6 +7055,10 @@ msgstr "Ideas mentioned only briefly that could matter."
 #: src/components/conversation/StatePill.tsx
 msgid "Idle"
 msgstr "Idle"
+
+#: src/components/release/releases.ts
+msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
+msgstr "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
 
 #. placeholder {0}: requestPasswordResetMutation.variables
 #: src/routes/auth/RequestPasswordReset.tsx
@@ -10616,6 +10624,10 @@ msgstr "Participants receive a reminder to verify before ending a conversation."
 msgid "Participants see this exact name before recording starts."
 msgstr "Participants see this exact name before recording starts."
 
+#: src/components/release/releases.ts
+msgid "Participants using the portal in Italian no longer see parts of it in English."
+msgstr "Participants using the portal in Italian no longer see parts of it in English."
+
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Participants will be able to select tags when creating conversations"
 msgstr "Participants will be able to select tags when creating conversations"
@@ -11858,8 +11870,8 @@ msgid "Recordings are paused for this project on the free plan. New recordings g
 msgstr "Recordings are paused for this project on the free plan. New recordings go to {name}."
 
 #: src/components/release/releases.ts
-msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
-msgstr "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
+#~ msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
+#~ msgstr "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
 
 #: src/components/pricing/bookingPrefill.ts
 #: src/components/pricing/PricingBookingStep.tsx
@@ -14585,8 +14597,12 @@ msgid "Support access turned on"
 msgstr "Support access turned on"
 
 #: src/components/release/releases.ts
-msgid "Support in the app and safer recordings"
-msgstr "Support in the app and safer recordings"
+#~ msgid "Support in the app and safer recordings"
+#~ msgstr "Support in the app and safer recordings"
+
+#: src/components/release/releases.ts
+msgid "Support in the app, and recordings that survive dropouts"
+msgstr "Support in the app, and recordings that survive dropouts"
 
 #: src/features/support/labels.ts
 msgid "Support page"
@@ -15222,8 +15238,8 @@ msgid "The participant flow has clearer microphone checks."
 msgstr "The participant flow has clearer microphone checks."
 
 #: src/components/release/releases.ts
-msgid "The participant portal is now fully translated into Italian."
-msgstr "The participant portal is now fully translated into Italian."
+#~ msgid "The participant portal is now fully translated into Italian."
+#~ msgstr "The participant portal is now fully translated into Italian."
 
 #: src/features/support/labels.ts
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."

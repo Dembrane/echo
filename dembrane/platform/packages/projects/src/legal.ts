@@ -66,6 +66,13 @@ export function workspaceNamesOrganiser(ws: OrganiserCascade["workspace"]): bool
 }
 
 /**
+ * The pre-share organiser gate is off: a project shares at once, and an unconfirmed organiser
+ * shows as "the organiser" on the consent card. Holding a link until the name was confirmed
+ * blocked hosts who had not expected it. Set true to hold links again; the gated tests follow.
+ */
+export const SHARE_GATE_ON = false;
+
+/**
  * Whether a project's participant link waits for the organiser's name. Only the consent card
  * names the host, so only a consent basis holds it, and only while the org's name is
  * unconfirmed and no workspace names the organiser instead.
@@ -78,6 +85,7 @@ export function shareGateHeld(
   },
   project: Level | null,
 ): boolean {
+  if (!SHARE_GATE_ON) return false;
   if (workspaceNamesOrganiser(rows.workspace)) return false;
   if (!rows.org || rows.org.name_confirmed_at) return false;
   const basis = effectiveLegalBasis({
