@@ -45,25 +45,6 @@ export const getReleases = (): Release[] => [
 	{
 		changes: [
 			{
-				text: t`Ask us anything from Support, under Help in the sidebar. We reply in the app and by email.`,
-				type: "feature",
-			},
-			{
-				text: t`If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online.`,
-				type: "improvement",
-			},
-			{
-				text: t`Participants using the portal in Italian no longer see parts of it in English.`,
-				type: "improvement",
-			},
-		],
-		publication: { date: "2026-12-08", tag: "v3.8.0" },
-		title: t`Support in the app, and recordings that survive dropouts`,
-		version: "v3.8.0",
-	},
-	{
-		changes: [
-			{
 				text: t`Create a project, workspace or organisation from the new Create button.`,
 				type: "improvement",
 			},

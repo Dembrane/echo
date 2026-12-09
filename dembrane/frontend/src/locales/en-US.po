@@ -2581,8 +2581,8 @@ msgid "ask the assistant"
 msgstr "ask the assistant"
 
 #: src/components/release/releases.ts
-msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
-msgstr "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
+#~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
 
 #: src/features/support/SupportRoute.tsx
 msgid "Ask us anything. We answer here and email you when we do."
@@ -7057,8 +7057,8 @@ msgid "Idle"
 msgstr "Idle"
 
 #: src/components/release/releases.ts
-msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
-msgstr "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
+#~ msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
+#~ msgstr "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
 
 #. placeholder {0}: requestPasswordResetMutation.variables
 #: src/routes/auth/RequestPasswordReset.tsx
@@ -10625,8 +10625,8 @@ msgid "Participants see this exact name before recording starts."
 msgstr "Participants see this exact name before recording starts."
 
 #: src/components/release/releases.ts
-msgid "Participants using the portal in Italian no longer see parts of it in English."
-msgstr "Participants using the portal in Italian no longer see parts of it in English."
+#~ msgid "Participants using the portal in Italian no longer see parts of it in English."
+#~ msgstr "Participants using the portal in Italian no longer see parts of it in English."
 
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Participants will be able to select tags when creating conversations"
@@ -14601,8 +14601,8 @@ msgstr "Support access turned on"
 #~ msgstr "Support in the app and safer recordings"
 
 #: src/components/release/releases.ts
-msgid "Support in the app, and recordings that survive dropouts"
-msgstr "Support in the app, and recordings that survive dropouts"
+#~ msgid "Support in the app, and recordings that survive dropouts"
+#~ msgstr "Support in the app, and recordings that survive dropouts"
 
 #: src/features/support/labels.ts
 msgid "Support page"

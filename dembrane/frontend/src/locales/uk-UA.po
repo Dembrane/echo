@@ -2581,8 +2581,8 @@ msgid "ask the assistant"
 msgstr "запитати в асистента"
 
 #: src/components/release/releases.ts
-msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
-msgstr "Запитуйте нас про будь-що в розділі Підтримка, у меню Довідка на бічній панелі. Ми відповідаємо в застосунку та електронною поштою."
+#~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Запитуйте нас про будь-що в розділі Підтримка, у меню Довідка на бічній панелі. Ми відповідаємо в застосунку та електронною поштою."
 
 #: src/features/support/SupportRoute.tsx
 msgid "Ask us anything. We answer here and email you when we do."
@@ -7057,8 +7057,8 @@ msgid "Idle"
 msgstr "Очікування"
 
 #: src/components/release/releases.ts
-msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
-msgstr "Якщо в учасника зникне з'єднання або перезапуститься телефон, запис залишиться на пристрої й завантажиться, щойно він знову буде онлайн."
+#~ msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
+#~ msgstr "Якщо в учасника зникне з'єднання або перезапуститься телефон, запис залишиться на пристрої й завантажиться, щойно він знову буде онлайн."
 
 #. placeholder {0}: requestPasswordResetMutation.variables
 #: src/routes/auth/RequestPasswordReset.tsx
@@ -10625,8 +10625,8 @@ msgid "Participants see this exact name before recording starts."
 msgstr "Учасники бачать саме цю назву перед початком запису."
 
 #: src/components/release/releases.ts
-msgid "Participants using the portal in Italian no longer see parts of it in English."
-msgstr "Учасники, які користуються порталом італійською, більше не бачать частин англійською."
+#~ msgid "Participants using the portal in Italian no longer see parts of it in English."
+#~ msgstr "Учасники, які користуються порталом італійською, більше не бачать частин англійською."
 
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Participants will be able to select tags when creating conversations"
@@ -14601,8 +14601,8 @@ msgstr "Доступ для підтримки ввімкнено"
 #~ msgstr "Підтримка в застосунку та надійніші записи"
 
 #: src/components/release/releases.ts
-msgid "Support in the app, and recordings that survive dropouts"
-msgstr "Підтримка в застосунку та записи, яким не страшні збої з'єднання"
+#~ msgid "Support in the app, and recordings that survive dropouts"
+#~ msgstr "Підтримка в застосунку та записи, яким не страшні збої з'єднання"
 
 #: src/features/support/labels.ts
 msgid "Support page"
