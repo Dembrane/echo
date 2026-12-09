@@ -54,7 +54,7 @@ export const getReleases = (): Release[] => [
 			},
 			{
 				text: t`Participants using the portal in Italian no longer see parts of it in English.`,
-				type: "fix",
+				type: "improvement",
 			},
 		],
 		publication: { date: "2026-12-08", tag: "v3.8.0" },
