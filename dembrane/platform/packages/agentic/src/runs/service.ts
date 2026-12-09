@@ -1,6 +1,12 @@
 import type { Access, ProjectAccess } from "@dembrane/access";
 import { requireAiBudget } from "@dembrane/allowance";
-import type { Admitted, ChatsStorage, FreeChats, UserTurn } from "@dembrane/chats";
+import {
+  type Admitted,
+  type ChatsStorage,
+  chatFor,
+  type FreeChats,
+  type UserTurn,
+} from "@dembrane/chats";
 import {
   BadRequestError,
   ConflictError,
@@ -56,7 +62,12 @@ const relatedId = (v: unknown): string | null =>
  * caller could pull another tenant's participant names into their own prompt. It fails
  * closed: a foreign chat is 400, a chat that cannot be read at all 503.
  */
-async function assertChatInProject(d: RunsDeps, chatId: string | null, projectId: string) {
+async function assertChatInProject(
+  d: RunsDeps,
+  who: Signed,
+  chatId: string | null,
+  projectId: string | null,
+) {
   if (!chatId) return;
   let chat: Awaited<ReturnType<ChatsStorage["chat"]>>;
   try {
@@ -69,7 +80,8 @@ async function assertChatInProject(d: RunsDeps, chatId: string | null, projectId
     throw new UnavailableError("chat.verify_unavailable");
   }
   mismatch(chat.project_id?.id ?? null, projectId);
-  if (chat.deleted_at) throw new NotFoundError("chat.not_found");
+  // The caller must be able to open the chat, as on the chat routes.
+  await chatFor({ access: d.access, store: d.chats }, who, chatId);
 }
 
 function mismatch(chatProjectId: string | null, projectId: string | null) {
@@ -197,7 +209,7 @@ export async function createRun(
   const project = await liveProject(d.store.sql, body.project_id);
   if (!project) throw new NotFoundError("project.not_found");
   const pa = await agentProject(d.access, who, body.project_id);
-  await assertChatInProject(d, body.project_chat_id, body.project_id);
+  await assertChatInProject(d, who, body.project_chat_id, body.project_id);
   const focused = await focusedConversations(d, body.project_chat_id, body.project_id);
   // The Pilot hard block the old route checked here always answers "not blocked" now
   // (is_hard_blocked is deprecated to False), so it is not ported.
@@ -247,6 +259,7 @@ export async function appendMessage(
   const pa = await authorizeRun(d, who, run);
   const chatId = nonEmpty(run.project_chat_id);
   const projectId = relatedId(run.project_id);
+  await assertChatInProject(d, who, chatId, projectId);
   const focused = await focusedConversations(d, chatId, projectId);
   const gated = await admitHostTurn(d, projectId, chatId, body.message, {
     tier: pa?.tier ?? null,

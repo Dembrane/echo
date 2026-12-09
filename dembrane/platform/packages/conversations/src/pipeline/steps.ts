@@ -27,7 +27,7 @@ import { FREE_LIMIT_SKIPPED, LIVE_CHUNK_BYTES, LIVE_SOURCE, meterLiveChunk } fro
 import { afterResponse, hostEventStore, transcriptReady } from "../host-events";
 import { LIVENESS_TTL_SECONDS } from "../live/presence";
 import { mergeConversationAudio, NoContent, NoMergeableChunks } from "../merge";
-import { type ChunkRow, conversationStore, type Tx, transaction } from "../storage";
+import { type ChunkRow, conversationStore, pieceId, type Tx, transaction } from "../storage";
 import { NO_TRANSCRIPT_SUMMARY, summarizeAndStore } from "../v1/summary";
 import { computeTokenCount } from "../v1/token-count";
 import { finalizeConversation, finalTranscript, processChunk } from "./defs";
@@ -75,10 +75,8 @@ export interface PipelineDeps {
   readonly requestLimits?: RequestLimits;
 }
 
-// Namespace for the ids of split pieces: a retried split names its pieces the same way.
-const PIECE_NAMESPACE = "5d0f3f0e-8f0a-4c43-9d8c-7c9a1a0b6e21";
-export const pieceId = (chunkId: string, i: number) =>
-  Bun.randomUUIDv5(`${chunkId}:${i}`, PIECE_NAMESPACE);
+export { pieceId };
+
 // A chunk is split into at most this many pieces (15 MB each: over 20 GB of audio).
 const MAX_PIECES = 1500;
 // Convert refuses inputs above this, as convert_and_save_to_s3 did.

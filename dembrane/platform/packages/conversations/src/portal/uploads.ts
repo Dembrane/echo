@@ -130,11 +130,11 @@ export async function confirmUpload(
     throw new BadRequestError("upload.wrong_conversation");
 
   const store = conversationStore(d.db);
-  const prior = await store.chunk(input.chunkId);
-  if (prior?.conversation_id === conversationId) {
+  const prior = await store.uploadedChunk(conversationId, input.chunkId);
+  if (prior) {
     const conv = prior.source === LIVE_SOURCE ? await store.conversation(conversationId) : null;
     return {
-      chunk: { ...prior, pending_text: null },
+      chunk: prior,
       recordingStop: conv ? await liveStopNow(d, conv) : null,
     };
   }
@@ -195,6 +195,9 @@ export async function confirmUpload(
         throw err;
       }
     }
+    // Looked up again: the first confirm and its split may have landed while this one checked.
+    const stored = await store.uploadedChunk(conversationId, input.chunkId);
+    if (stored) return { chunk: stored, recordingStop: null };
     // Under the issued id, so a repeated confirm finds it above instead of adding a copy.
     const chunk = await addChunk(
       d,

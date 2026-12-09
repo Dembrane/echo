@@ -1,5 +1,5 @@
 import type { ProjectAccess } from "@dembrane/access";
-import { chatsStorage } from "@dembrane/chats";
+import { chatFor, chatsStorage } from "@dembrane/chats";
 import { BadRequestError, NotFoundError, UnavailableError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { projectFor } from "@dembrane/http";
@@ -234,6 +234,7 @@ export async function focusedConversations(
 ) {
   await agentProject(d.access, who, projectId);
   await requireChatOfProject(d, chatId, projectId);
+  await chatFor({ access: d.access, store: chatsStorage(d.db) }, who, chatId);
   const focused = await focusedList(d, chatId, projectId);
   const page = focused.slice(offset, offset + limit);
   return {
@@ -317,7 +318,8 @@ export async function searchHome(d: DataDeps, who: Signed, query: string, limit:
              c.participant_name, c.is_over_cap, p.id as project_id, p.workspace_id
       from conversation_chunk ch left join conversation c on c.id = ch.conversation_id
         left join project p on p.id = c.project_id
-      where ch.transcript ilike ${`%${term}%`} or ch.raw_transcript ilike ${`%${term}%`}
+      where c.deleted_at is null
+        and (ch.transcript ilike ${`%${term}%`} or ch.raw_transcript ilike ${`%${term}%`})
       order by ch.timestamp desc limit ${fetch}`,
   ]);
   const tiers = new Map<string, string | null | false>();
