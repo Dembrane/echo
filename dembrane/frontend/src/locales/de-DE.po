@@ -1207,8 +1207,8 @@ msgid "A new report will be automatically generated and published at the schedul
 msgstr "Ein neuer Bericht wird automatisch zum geplanten Zeitpunkt erstellt und veröffentlicht."
 
 #: src/components/release/releases.ts
-msgid "A new workspace opens on Create project, ready for your first project."
-msgstr "Ein neuer Arbeitsbereich öffnet sich mit Projekt erstellen, bereit für dein erstes Projekt."
+#~ msgid "A new workspace opens on Create project, ready for your first project."
+#~ msgstr "Ein neuer Arbeitsbereich öffnet sich mit Projekt erstellen, bereit für dein erstes Projekt."
 
 #: src/components/workspace/gateWalls.ts
 msgid "A paid plan gives you more AI every month."
@@ -2549,8 +2549,8 @@ msgid "Ask could not answer"
 msgstr "Ask konnte nicht antworten"
 
 #: src/components/release/releases.ts
-msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
-msgstr "Frag den dembrane-Support alles über Hilfe in der Seitenleiste. Wir antworten in der App und per E-Mail."
+#~ msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Frag den dembrane-Support alles über Hilfe in der Seitenleiste. Wir antworten in der App und per E-Mail."
 
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Ask for email?"
@@ -2579,6 +2579,10 @@ msgstr "Teilnehmer nach ihrem Namen fragen"
 #: src/components/workspace/gateWalls.ts
 msgid "ask the assistant"
 msgstr "den Assistenten fragen"
+
+#: src/components/release/releases.ts
+#~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
+#~ msgstr "Frag uns alles über Support, unter Hilfe in der Seitenleiste. Wir antworten in der App und per E-Mail."
 
 #: src/features/support/SupportRoute.tsx
 msgid "Ask us anything. We answer here and email you when we do."
@@ -3919,8 +3923,8 @@ msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Bestätige unter Übersicht, wer dieses Projekt veranstaltet, um den QR-Code freizuschalten."
 
 #: src/components/release/releases.ts
-msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
-msgstr "Bestätige den Namen deiner Organisation, bevor du ein neues Projekt teilst, damit Teilnehmer auf dem Einwilligungsbildschirm sehen, wer veranstaltet."
+#~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
+#~ msgstr "Bestätige den Namen deiner Organisation, bevor du ein neues Projekt teilst, damit Teilnehmer auf dem Einwilligungsbildschirm sehen, wer veranstaltet."
 
 #: src/routes/auth/Register.tsx
 msgid "Confirm your password"
@@ -7051,6 +7055,10 @@ msgstr "Ideen, die nur kurz erwähnt wurden, aber wichtig sein könnten."
 #: src/components/conversation/StatePill.tsx
 msgid "Idle"
 msgstr "Inaktiv"
+
+#: src/components/release/releases.ts
+#~ msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
+#~ msgstr "Bricht die Verbindung einer teilnehmenden Person ab oder startet ihr Handy neu, bleibt die Aufnahme auf dem Gerät und wird hochgeladen, sobald sie wieder online ist."
 
 #. placeholder {0}: requestPasswordResetMutation.variables
 #: src/routes/auth/RequestPasswordReset.tsx
@@ -10616,6 +10624,10 @@ msgstr "Teilnehmer erhalten eine Erinnerung zur Überprüfung, bevor sie ein Ges
 msgid "Participants see this exact name before recording starts."
 msgstr "Teilnehmende sehen genau diesen Namen, bevor die Aufnahme beginnt."
 
+#: src/components/release/releases.ts
+#~ msgid "Participants using the portal in Italian no longer see parts of it in English."
+#~ msgstr "Wer das Portal auf Italienisch nutzt, sieht keine englischen Teile mehr."
+
 #: src/components/project/ProjectTagsInput.tsx
 msgid "Participants will be able to select tags when creating conversations"
 msgstr "Teilnehmer können beim Erstellen von Gesprächen Tags auswählen"
@@ -11858,8 +11870,8 @@ msgid "Recordings are paused for this project on the free plan. New recordings g
 msgstr "Aufnahmen für dieses Projekt sind im Free-Tarif pausiert. Neue Aufnahmen gehen an {name}."
 
 #: src/components/release/releases.ts
-msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
-msgstr "Aufnahmen werden auf dem Gerät des Teilnehmers gespeichert, bis sie hochgeladen sind. So geht bei einem Verbindungsabbruch oder Neustart des Telefons nichts verloren."
+#~ msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
+#~ msgstr "Aufnahmen werden auf dem Gerät des Teilnehmers gespeichert, bis sie hochgeladen sind. So geht bei einem Verbindungsabbruch oder Neustart des Telefons nichts verloren."
 
 #: src/components/pricing/bookingPrefill.ts
 #: src/components/pricing/PricingBookingStep.tsx
@@ -14585,8 +14597,12 @@ msgid "Support access turned on"
 msgstr "Support-Zugriff aktiviert"
 
 #: src/components/release/releases.ts
-msgid "Support in the app and safer recordings"
-msgstr "Support in der App und sicherere Aufnahmen"
+#~ msgid "Support in the app and safer recordings"
+#~ msgstr "Support in der App und sicherere Aufnahmen"
+
+#: src/components/release/releases.ts
+#~ msgid "Support in the app, and recordings that survive dropouts"
+#~ msgstr "Support in der App und Aufnahmen, die Verbindungsabbrüche überstehen"
 
 #: src/features/support/labels.ts
 msgid "Support page"
@@ -15222,8 +15238,8 @@ msgid "The participant flow has clearer microphone checks."
 msgstr "Der Ablauf für Teilnehmer bietet nun klarere Mikrofonprüfungen."
 
 #: src/components/release/releases.ts
-msgid "The participant portal is now fully translated into Italian."
-msgstr "Das Teilnehmerportal ist jetzt vollständig ins Italienische übersetzt."
+#~ msgid "The participant portal is now fully translated into Italian."
+#~ msgstr "Das Teilnehmerportal ist jetzt vollständig ins Italienische übersetzt."
 
 #: src/features/support/labels.ts
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
