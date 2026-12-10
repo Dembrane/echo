@@ -64,14 +64,48 @@ const viewOptions = () => [
 	{ label: t`Original`, value: "live" },
 ];
 
-/** The info mark beside the line or the switch: hover, focus or tap shows how the improved transcript is made. */
+// Long enough to cross the gap between the mark and the card without it closing.
+const CLOSE_DELAY_MS = 150;
+
+/**
+ * The info mark beside the line or the switch: hover, focus or tap shows how the improved
+ * transcript is made. The card stays open while the pointer is on it, and its loop keeps
+ * playing to the end there. A tap toggles it, and a tap or click outside or Escape closes it.
+ */
 function HowItImproves() {
 	const [opened, setOpened] = useState(false);
+	const over = useRef({ card: false, mark: false });
+	const closing = useRef<ReturnType<typeof setTimeout> | null>(null);
+	// Hover is a mouse's alone: a phone fires mouse events around a tap too. A tap focuses the
+	// mark ahead of its click, so the click works from the state before the tap began.
+	const tap = useRef({ type: "mouse", wasOpen: false });
 	const label = t`How dembrane improves your transcript`;
+
+	const cancelClose = () => {
+		if (closing.current) clearTimeout(closing.current);
+		closing.current = null;
+	};
+	const closeSoon = () => {
+		cancelClose();
+		closing.current = setTimeout(() => {
+			if (!over.current.mark && !over.current.card) setOpened(false);
+		}, CLOSE_DELAY_MS);
+	};
+	// A pending close must not fire after the mark is gone.
+	useEffect(
+		() => () => {
+			if (closing.current) clearTimeout(closing.current);
+		},
+		[],
+	);
+
 	return (
 		<Popover
 			opened={opened}
-			onChange={setOpened}
+			onChange={(next) => {
+				cancelClose();
+				setOpened(next);
+			}}
 			position="bottom-end"
 			shadow="md"
 			withArrow
@@ -81,17 +115,48 @@ function HowItImproves() {
 					variant="subtle"
 					color="gray"
 					aria-label={label}
-					onMouseEnter={() => setOpened(true)}
-					onMouseLeave={() => setOpened(false)}
+					onPointerDown={(e) => {
+						tap.current = { type: e.pointerType, wasOpen: opened };
+					}}
+					onPointerEnter={(e) => {
+						if (e.pointerType !== "mouse") return;
+						over.current.mark = true;
+						cancelClose();
+						setOpened(true);
+					}}
+					onPointerLeave={(e) => {
+						if (e.pointerType !== "mouse") return;
+						over.current.mark = false;
+						closeSoon();
+					}}
 					onFocus={() => setOpened(true)}
-					onBlur={() => setOpened(false)}
-					onClick={() => setOpened((o) => !o)}
+					onBlur={closeSoon}
+					onClick={() => {
+						cancelClose();
+						setOpened(
+							tap.current.type === "mouse" ? true : !tap.current.wasOpen,
+						);
+					}}
 					{...testId("transcript-how-it-improves")}
 				>
 					<Info size={16} />
 				</ActionIcon>
 			</Popover.Target>
-			<Popover.Dropdown p="sm" w={380}>
+			<Popover.Dropdown
+				p="sm"
+				w={380}
+				onPointerEnter={(e) => {
+					if (e.pointerType !== "mouse") return;
+					over.current.card = true;
+					cancelClose();
+				}}
+				onPointerLeave={(e) => {
+					if (e.pointerType !== "mouse") return;
+					over.current.card = false;
+					closeSoon();
+				}}
+				{...testId("transcript-how-it-improves-card")}
+			>
 				{opened && (
 					<Suspense fallback={<div style={{ aspectRatio: "360 / 176" }} />}>
 						<ImproveTranscriptAnimation />
