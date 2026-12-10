@@ -31,9 +31,9 @@ name: platform
 # prod runs on Scaleway through GitOps and never builds: a release promotes what staging already
 # built. A release tag vX.Y.Z on main (or a hotfix on release/vX.Y) is deployed by hand with the
 # tag, and on pushing the tag once PROD_DEPLOY_ON_TAG is "true". 65-release-images checks that
-# the commit's five images are in rg.nl-ams.scw.cloud/dembrane-staging and adds the release tag
-# to them there, so staging's retention (.github/workflows/registry-retention.yml) keeps them.
-# After the prod environment's approval, 70-deploy-prod copies each image by digest to
+# the commit's five images are in rg.nl-ams.scw.cloud/dembrane-staging. After the prod
+# environment's approval, 70-deploy-prod adds the release tag to them there, so staging's
+# retention (.github/workflows/registry-retention.yml) keeps them, copies each image by digest to
 # rg.nl-ams.scw.cloud/dembrane-prod as dembrane-web-<app>, verifies the digests, and sets global.imageTag in
 # helm/dembrane-web/values-prod.yaml of Dembrane/echo-gitops; Argo CD migrates, rolls out and
 # smoke-tests from there. The branch the job commits to is GITOPS_PROD_BRANCH (prod-v3 until the
@@ -44,10 +44,16 @@ name: platform
 # docs.dembrane.com (.github/workflows/docs.yml).
 #
 # A release rehearsal (target: prod with dry_run) runs from any branch with any vX.Y.Z, an
-# existing git tag or a made-up one: it skips the checks, runs 65-release-images for real (it
-# only writes to the staging namespace), then stops at the release-rehearsal environment's
-# approval and prints the copies and the echo-gitops bump 70-deploy-prod would make. It writes to
-# no prod registry, no echo-gitops, no GitHub Release and announces nothing.
+# existing git tag or a made-up one: it skips the checks, runs 65-release-images, then stops at
+# the release-rehearsal environment's approval and prints the tagging, the copies and the
+# echo-gitops bump 70-deploy-prod would make. It writes to no registry, no echo-gitops, no GitHub
+# Release and announces nothing.
+#
+# The key that writes to the staging namespace, SCW_STAGING_REGISTRY_KEY, is an environment
+# secret of staging (main only: 40-build-images when it pushes, and registry-retention.yml) and of
+# prod (70-deploy-prod's release tag). Everything else reads with SCW_STAGING_REGISTRY_PULL_KEY,
+# which can only read. A job takes staging with deployment: false, so only 60-deploy-staging
+# records where staging is.
 #
 # #alerts-ci says when an environment is being updated, in a message that is edited when the
 # deploy ends: updated, or not updated and why. Checks on PRs stay in the PR.
@@ -543,6 +549,11 @@ jobs:
       && (needs.plan.outputs.images != '' || needs.plan.outputs.deploy_env == 'staging')
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    # A run that pushes takes the staging environment (main only) for the registry key; pull
+    # requests and merge queue batches build without it.
+    environment:
+      name: ${{ needs.plan.outputs.deploy_env == 'staging' && 'staging' || '' }}
+      deployment: false
     permissions:
       contents: read
     env:
@@ -708,10 +719,9 @@ jobs:
           STOPPED: ${{ job.status == 'cancelled' && 'cancelled' || steps.bump.outcome == 'failure' && 'Update the image tag in echo-gitops' || steps.wait.outcome == 'failure' && 'Wait for the rollout' || '' }}
         run: $GITHUB_WORKSPACE/.github/scripts/release.sh announce-failed staging "$TAG" "$STOPPED"
 
-  # Gives the release's commit its version tag in the staging namespace, where its images already
-  # are: a release promotes what staging built and never builds. The tag also keeps the images
-  # past staging's retention. It runs before the prod approval so a commit staging never built
-  # fails early, and in a rehearsal too, since it writes only to the staging namespace.
+  # Checks that staging built the release's commit: a release promotes what staging built and
+  # never builds. It runs before the prod approval so a commit staging never built fails early,
+  # and in a rehearsal too. It only reads; 70-deploy-prod tags the images after the approval.
   release-images:
     name: 65-release-images
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'prod' }}
@@ -726,31 +736,23 @@ jobs:
     env:
       TAG: ${{ needs.plan.outputs.sha }}
       RELEASE_TAG: ${{ needs.plan.outputs.release_tag }}
-      SRC_CREDS: nologin:${{ secrets.SCW_STAGING_REGISTRY_KEY }}
+      SRC_CREDS: nologin:${{ secrets.SCW_STAGING_REGISTRY_PULL_KEY }}
     defaults:
       run:
         working-directory: .
     steps:
-      - name: Tag the release in the staging namespace
+      - name: Check the images are in the staging namespace
         run: |
           command -v skopeo >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq skopeo; }
-          apps="api worker media web migrate"
           missing=""
-          for app in $apps; do
+          for app in api worker media web migrate; do
             skopeo inspect --raw --creds "$SRC_CREDS" "docker://$STAGING_REGISTRY/$app:$TAG" >/dev/null 2>&1 || missing="$missing $app"
           done
           if [ -n "$missing" ]; then
             echo "::error::$STAGING_REGISTRY has no image for commit $TAG:$missing. The commit was never built on staging or has aged out; run staging for it first, then release again."
             exit 1
           fi
-          for app in $apps; do
-            skopeo copy --all --preserve-digests --src-creds "$SRC_CREDS" --dest-creds "$SRC_CREDS" \
-              "docker://$STAGING_REGISTRY/$app:$TAG" "docker://$STAGING_REGISTRY/$app:$RELEASE_TAG"
-            want=$(skopeo inspect --creds "$SRC_CREDS" --format '{{.Digest}}' "docker://$STAGING_REGISTRY/$app:$TAG")
-            got=$(skopeo inspect --creds "$SRC_CREDS" --format '{{.Digest}}' "docker://$STAGING_REGISTRY/$app:$RELEASE_TAG")
-            [ "$want" = "$got" ] || { echo "::error::$app:$RELEASE_TAG is $got, not $want"; exit 1; }
-            echo "$app:$RELEASE_TAG -> $want"
-          done
+          echo "$STAGING_REGISTRY has all five images of $TAG"
 
   # Copies the release's images by digest from the staging namespace to production's and points
   # Dembrane/echo-gitops at them. Argo CD does the rollout (migrate hook, rollout, smoke hook), so
@@ -791,6 +793,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SLACK_TOKEN: ${{ secrets.SLACK_ALERTS_BOT_TOKEN }}
         run: $GITHUB_WORKSPACE/.github/scripts/release.sh announce-start prod "$RELEASE_TAG"
+      # The release tag keeps the images past staging's retention. Writing to the staging
+      # namespace needs its write key, which only the staging and prod environments hold.
+      - name: Tag the release in the staging namespace
+        id: tag
+        if: env.DRY_RUN != 'true'
+        env:
+          CREDS: nologin:${{ secrets.SCW_STAGING_REGISTRY_KEY }}
+        run: |
+          command -v skopeo >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq skopeo; }
+          for app in api worker media web migrate; do
+            skopeo copy --all --preserve-digests --src-creds "$CREDS" --dest-creds "$CREDS" \
+              "docker://$STAGING_REGISTRY/$app:$TAG" "docker://$STAGING_REGISTRY/$app:$RELEASE_TAG"
+            want=$(skopeo inspect --creds "$CREDS" --format '{{.Digest}}' "docker://$STAGING_REGISTRY/$app:$TAG")
+            got=$(skopeo inspect --creds "$CREDS" --format '{{.Digest}}' "docker://$STAGING_REGISTRY/$app:$RELEASE_TAG")
+            [ "$want" = "$got" ] || { echo "::error::$app:$RELEASE_TAG is $got, not $want"; exit 1; }
+            echo "$app:$RELEASE_TAG -> $want"
+          done
       # Registry to registry, manifest and layers unchanged: staging and production run one digest.
       # Two namespaces on one host, so each side has its own credentials.
       - name: Copy the images to the production registry
@@ -820,6 +839,7 @@ jobs:
         run: |
           echo "Rehearsal of $RELEASE_TAG at $TAG. Nothing below was run."
           for app in api worker media web migrate; do
+            echo "skopeo copy --all --preserve-digests docker://$STAGING_REGISTRY/$app:$TAG docker://$STAGING_REGISTRY/$app:$RELEASE_TAG"
             echo "skopeo copy --all --preserve-digests docker://$STAGING_REGISTRY/$app:$TAG docker://$PROD_REGISTRY/$PROD_IMAGE_PREFIX$app:$TAG"
           done
           echo "gitops-bump.sh gitops $GITOPS_BRANCH prod $TAG $RELEASE_TAG  (Dembrane/echo-gitops, helm/dembrane-web/values-prod.yaml, global.imageTag)"
@@ -875,7 +895,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SLACK_TOKEN: ${{ secrets.SLACK_ALERTS_BOT_TOKEN }}
           SLACK_TS: ${{ steps.start.outputs.slack_ts }}
-          STOPPED: ${{ job.status == 'cancelled' && 'cancelled' || steps.copy.outcome == 'failure' && 'Copy the images to the production registry' || steps.bump.outcome == 'failure' && 'Update the image tag in echo-gitops' || steps.wait.outcome == 'failure' && 'Wait for the rollout' || '' }}
+          STOPPED: ${{ job.status == 'cancelled' && 'cancelled' || steps.tag.outcome == 'failure' && 'Tag the release in the staging namespace' || steps.copy.outcome == 'failure' && 'Copy the images to the production registry' || steps.bump.outcome == 'failure' && 'Update the image tag in echo-gitops' || steps.wait.outcome == 'failure' && 'Wait for the rollout' || '' }}
         run: $GITHUB_WORKSPACE/.github/scripts/release.sh announce-failed prod "$RELEASE_TAG" "$STOPPED"
 
   # docs.dembrane.com changes with the release: the pages in docs/ at the release tag.
