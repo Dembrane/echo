@@ -2,7 +2,7 @@
 title: For participants
 description: You were invited to share your thoughts with dembrane. These short pages explain what to expect, how to record, and what happens to your data.
 audience: participant
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # For participants

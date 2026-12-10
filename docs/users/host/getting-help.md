@@ -2,7 +2,7 @@
 title: Contact support and manage support access
 description: How to open a support ticket, send feedback, check release notes and control temporary dembrane staff access to your workspace.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Contact support and manage support access

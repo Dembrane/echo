@@ -2,7 +2,7 @@
 title: Manage your account, sign-in and audit logs
 description: How to update your profile, change your password, enable two-factor authentication, manage two-device sign-in, review audit logs and adjust dashboard appearance.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Manage your account, sign-in and audit logs

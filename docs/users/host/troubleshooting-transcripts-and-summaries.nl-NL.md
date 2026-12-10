@@ -2,7 +2,7 @@
 title: Ontbrekende of onjuiste transcripten en samenvattingen oplossen
 description: Wat je doet als een transcript spelfouten bevat, een samenvatting de kern mist, of een gesprek geen tekst of een foutmelding laat zien.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Ontbrekende of onjuiste transcripten en samenvattingen oplossen

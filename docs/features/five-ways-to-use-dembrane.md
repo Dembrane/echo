@@ -2,7 +2,7 @@
 title: Ways to use dembrane
 description: An overview of the four functional layers of dembrane and how to apply them to dialogue and deliberative processes.
 audience: all
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Ways to use dembrane

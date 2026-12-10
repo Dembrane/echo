@@ -2,7 +2,7 @@
 title: Present
 description: Present (Beta) is where a host prepares what a room sees and opens the room screen, with popcorn, Tensions, Map and Stakeholders, and an optional public page.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Present

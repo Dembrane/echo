@@ -2,7 +2,7 @@
 title: Voor hosts
 description: Gidsen voor het begeleiden van luistersessies, interviews en workshops in dembrane. Maak een project, verzamel gesprekken, lees transcripten en zet ze om in antwoorden en rapporten.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Voor hosts

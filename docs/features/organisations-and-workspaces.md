@@ -2,7 +2,7 @@
 title: Organisations & workspaces
 description: How dembrane is structured. An organisation holds people, workspaces and a plan. A workspace holds projects and has its own members.
 audience: all
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Organisations & workspaces

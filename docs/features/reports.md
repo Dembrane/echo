@@ -2,7 +2,7 @@
 title: Reports
 description: A report is one written article made from the conversations in a project. You can guide it, edit it, schedule it once, publish it on a public page and print it to PDF.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Reports

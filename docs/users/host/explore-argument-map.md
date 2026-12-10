@@ -2,7 +2,7 @@
 title: Explore themes and claims on the Map
 description: How to generate an argument map in dembrane, read clusters and trees, check supporting quotes and fact-check claims.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Explore themes and claims on the Map

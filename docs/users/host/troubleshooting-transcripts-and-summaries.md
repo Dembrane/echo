@@ -2,7 +2,7 @@
 title: Fix missing or inaccurate transcripts and summaries
 description: What to do when a transcript has spelling mistakes, a summary misses the point, or a conversation shows no text or an error.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Fix missing or inaccurate transcripts and summaries

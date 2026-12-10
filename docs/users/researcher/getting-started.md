@@ -2,7 +2,7 @@
 title: Analyse uploaded interviews from start to finish
 description: Tutorial for researchers: create a project, enable anonymisation, upload interview recordings, query with citations and export transcripts.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Analyse uploaded interviews from start to finish

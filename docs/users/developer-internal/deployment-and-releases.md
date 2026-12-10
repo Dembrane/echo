@@ -2,7 +2,7 @@
 title: Deployment and releases
 description: How a change to dembrane ships. The checks on a pull request, staging from main, production from a release tag after approval, and how migrations fit in.
 audience: developer-internal
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Deployment and releases

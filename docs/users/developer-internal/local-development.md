@@ -2,7 +2,7 @@
 title: Local development
 description: Run dembrane on your machine. One setup command with Postgres in Docker, or mprocs with a native Postgres, the ports each process uses, what local mode does differently, and the commands you will use every day.
 audience: developer-internal
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Local development

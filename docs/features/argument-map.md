@@ -2,7 +2,7 @@
 title: Map
 description: Map (Beta) reads a project's transcripts, finds the arguments people make and places related arguments close together, with quotes, colours, filters and fact-checks.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Map

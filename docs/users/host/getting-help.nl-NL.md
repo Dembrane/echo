@@ -2,7 +2,7 @@
 title: Contact opnemen met support en supporttoegang beheren
 description: Hoe je een supportticket opent, feedback stuurt, release notes bekijkt en tijdelijke toegang voor dembrane-medewerkers tot jouw werkruimte beheert.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Contact opnemen met support en supporttoegang beheren

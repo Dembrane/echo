@@ -2,7 +2,7 @@
 title: dembrane documentatie
 description: Gesprekken op grote schaal vastleggen, transcriberen en begrijpen. Tutorials, handleidingen, uitleg en naslag voor elk type dembrane-gebruiker.
 audience: all
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # dembrane documentatie

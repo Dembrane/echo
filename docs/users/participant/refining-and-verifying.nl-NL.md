@@ -2,7 +2,7 @@
 title: Verdiepen en verifiëren
 description: De knop "ECHO" op het opnamescherm en de twee opties: "Verkennen" voor een vraag om op door te denken en "Verifiëren" voor een kort resultaat dat jij goedkeurt.
 audience: participant
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Verdiepen en verifiëren

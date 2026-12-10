@@ -2,7 +2,7 @@
 title: The data model
 description: Where the dembrane schema lives, the spine from organisation to conversation chunk, the main groups of tables, and how to change a table.
 audience: developer-internal
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # The data model

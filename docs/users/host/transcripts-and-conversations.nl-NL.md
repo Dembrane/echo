@@ -2,7 +2,7 @@
 title: Transcripten lezen, bewerken en exporteren
 description: Vind gesprekken, controleer statussen, lees transcripten en samenvattingen, ken trefwoorden toe, transcribeer opnieuw, verplaats, verwijder en exporteer Markdown-transcripten of MP3-audio.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Transcripten lezen, bewerken en exporteren

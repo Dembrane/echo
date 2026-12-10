@@ -2,7 +2,7 @@
 title: Webhooks & integrations
 description: Project webhooks under Manage, Advanced. Who can use them, the plan they need, the four events, and how to add and test one.
 audience: all
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Webhooks & integrations

@@ -2,7 +2,7 @@
 title: Collect recordings, uploads and text
 description: Share the participant portal by QR code or link, brief a room, handle offline recording safely, collect typed responses and upload existing audio files.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Collect recordings, uploads and text

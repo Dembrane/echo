@@ -2,7 +2,7 @@
 title: Roles & permissions
 description: Which role to give someone in dembrane, and exactly what each workspace role and organisation role can do.
 audience: all
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Roles & permissions

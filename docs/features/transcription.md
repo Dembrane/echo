@@ -2,7 +2,7 @@
 title: Transcription
 description: How dembrane turns audio into text. What the project language does, key terms, anonymisation, retranscribing, and what a failed piece looks like.
 audience: all
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Transcription

@@ -2,7 +2,7 @@
 title: The participant API
 description: The endpoints the participant portal records through. Start a conversation, upload audio or text, finish, and what you can and cannot rely on.
 audience: developer-external
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # The participant API

@@ -2,7 +2,7 @@
 title: The participant portal
 description: The page people record on, screen by screen. The start cards and privacy card, recording, typing, Explore and Verify, the thank you page and the report page.
 audience: participant
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # The participant portal

@@ -2,7 +2,7 @@
 title: Support tickets
 description: How dembrane staff work the Support inbox in the staff console: queues, assignment, internal notes, Copy context, resolving tickets, and joining a workspace from a ticket.
 audience: staff
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Support tickets

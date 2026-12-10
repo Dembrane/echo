@@ -2,7 +2,7 @@
 title: Watch a live room with Monitor
 description: Follow participants as they scan, set up, record and finish during a live session, and spot connection or microphone issues early.
 audience: host
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Watch a live room with Monitor

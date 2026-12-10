@@ -2,7 +2,7 @@
 title: Webhooks
 description: The four events dembrane sends, the payloads, the X-Webhook-Signature header and how to verify it, retries, and where a host sets a webhook up.
 audience: developer-external
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Webhooks

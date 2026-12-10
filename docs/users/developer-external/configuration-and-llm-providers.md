@@ -2,7 +2,7 @@
 title: Configuration & LLM providers
 description: How dembrane reads its settings, which ones a self-hoster must set, and the one language model provider it supports, Google Vertex AI.
 audience: developer-external
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Configuration & LLM providers

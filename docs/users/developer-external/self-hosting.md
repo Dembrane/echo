@@ -2,7 +2,7 @@
 title: Self-hosting dembrane
 description: What dembrane needs to run, how the local setup works, and what is not documented or supported for people who host it themselves.
 audience: developer-external
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Self-hosting dembrane

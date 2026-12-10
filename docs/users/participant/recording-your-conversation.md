@@ -2,7 +2,7 @@
 title: Recording your conversation
 description: How to record, pause and finish, how offline saving protects your audio, how to test your microphone or type instead, and what to do when the portal shows a warning.
 audience: participant
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Recording your conversation

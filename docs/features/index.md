@@ -2,7 +2,7 @@
 title: Feature catalogue
 description: Every dembrane capability on its own page. What it is, when you would use it, and who it is for.
 audience: all
-generated_by: echo-docs-refresh-2026-12
+generated_by: an AI agent
 ---
 
 # Feature catalogue
