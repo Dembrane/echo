@@ -1,4 +1,4 @@
-import { newId } from "@dembrane/core";
+import { jsonText, newId } from "@dembrane/core";
 import { type Db, inRoomSql, usesAcceptedText } from "@dembrane/db";
 import { scheduledTasks } from "@dembrane/queue";
 import type postgres from "postgres";
@@ -19,9 +19,9 @@ export function client(db: Db): postgres.Sql {
   return (db as unknown as { $client: postgres.Sql }).$client;
 }
 
-/** JSON goes in as text: the column keeps exactly what Directus's JSON.stringify wrote. */
+/** JSON goes in as text, as Directus's JSON.stringify wrote it, without U+0000 (see jsonText). */
 export function j(v: unknown): string | null {
-  return v === null || v === undefined ? null : JSON.stringify(v);
+  return jsonText(v);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
