@@ -38,15 +38,20 @@ Every screen is described on [the participant portal](./portal-and-participant-e
 ## How audio is sent
 
 The portal records in pieces of 30 seconds and sends each piece as soon as it is complete.
-An interruption costs the piece being recorded, not the conversation, and a piece that fails
-to send is tried again.
+While recording, raw audio is also saved locally on the device (in an IndexedDB outbox) at
+1-second intervals, together with the participant token for each piece.
+
+If the connection drops, the tab closes, or the phone restarts, unsent pieces stay on the
+device for up to 7 days and upload automatically as soon as the participant returns online.
 
 Three things to tell participants:
 
-- Keep the screen on. A locked phone does not record. The portal asks the browser to keep
-  the screen awake. Battery saver can prevent that, so ask people to turn it off.
-- Keep the tab open until "Finish". Pieces that are not sent yet exist only in the open
-  page, and closing the tab loses them.
+- Keep the screen on while talking. A locked phone stops the microphone. The portal asks the
+  browser to keep the screen awake, though battery saver can prevent that, so ask people to
+  turn it off.
+- If the connection drops, keep going. The portal shows "You seem to be offline, but keep
+  going: your audio is saved on this device" and tracks unsent parts with "Awaiting
+  connection: X of Y parts sent".
 - Use a normal browser. Inside the LinkedIn, Instagram or Facebook app the microphone may
   not work. The portal then shows a notice with a "Copy link" button.
 
@@ -69,12 +74,13 @@ recording.
   issue" dialog says the audio will not be saved, and "Record" stays off until "Reconnect"
   succeeds. This happens when a VPN or a firewall blocks the connection. Turn the VPN off
   or switch network, for example to a mobile hotspot.
-- During recording, the level meter changes colour and a warning appears when the
-  connection has been gone for about 6 seconds.
+- During recording, when the connection drops for about 6 seconds, the level meter changes
+  colour and the portal shows "You seem to be offline, but keep going: your audio is saved
+  on this device". Unsent audio stays in the device outbox for up to 7 days and uploads
+  automatically when the connection returns ("Awaiting connection: X of Y parts sent").
 - When the microphone stops delivering audio, typically because the phone locked or took a
-  call, the portal plays an alert sound and shows "Recording interrupted". About the last
-  minute of audio is lost. "Reconnect" reloads the page. The conversation and everything
-  already sent are kept.
+  call, the portal plays an alert sound and shows "Recording interrupted". "Reconnect"
+  reloads the page. Everything already saved on the device or sent to dembrane is kept.
 
 ## Typing instead of speaking
 
@@ -87,7 +93,7 @@ Use "Upload" on the "Conversations" page or "Upload audio" on the "Overview".
 
 | Limit | Value |
 |---|---|
-| Formats | MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS |
+| Formats | MP3, WAV, OGG, WEBM, M4A, QTA (Apple Voice Memos), MP4, AAC, FLAC, OPUS |
 | File size | At least 5 KB, at most 200 MB |
 | Files per upload | Up to 10 |
 
@@ -114,17 +120,19 @@ conversations still count. Paid plans have no cap on hours.
   stopped for now. Everything you recorded is saved."
 - A portal with no hours left, or of a project that does not take recordings, shows "This
   project isn't taking recordings right now." It never mentions plans. A portal for
-  typed text still works until the month's AI is used up. Then a new typed conversation,
-  or more text in a finished one, is refused with "This project isn't taking responses
-  right now." Text typed while a conversation is going on gets the same short grace as a
-  recording. A finished conversation reopened from its link takes no more audio either.
+  typed text still works until the monthly allowance is used up. Then a new typed
+  conversation, or more text in a finished one, is refused with "This project isn't taking
+  responses right now." Text typed while a conversation is going on gets the same short
+  grace as a recording. A finished conversation reopened from its link takes no more audio
+  either.
 - Upload checks each file's length first: "This file is {file} long. You have {left} of
   recording left this month."
 - Everything that was recorded is transcribed and summarised as usual. No conversation is
   locked.
 
-Recording also stops when the account's monthly AI allowance is used up, because
-transcription is AI work. It looks the same as when the hours run out:
+Recording also stops when the account's monthly language-model allowance is used up,
+because transcription draws from the same monthly allowance. It looks the same as when the
+hours run out:
 
 - A recording that is going on stops with "Recording has stopped for now. Everything you
   recorded is saved." Audio already sent is kept and transcribed.

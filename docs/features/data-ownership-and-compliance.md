@@ -23,7 +23,7 @@ A workspace is one of two things:
 
 You choose this when you create the workspace. An admin of the workspace's organisation can
 change it later under "Data ownership" in workspace settings. The choice also decides how
-the workspace is billed. See [the partner program](./partner-program.md).
+the workspace is billed. See [the partner programme](./partner-program.md).
 
 ## Legal basis
 
@@ -44,6 +44,9 @@ under which GDPR legal basis personal data is processed for this project."
 - Only workspace admins can change it: "Only workspace admins can change the legal basis."
 - dembrane warns you on the card: "Only change this setting in consultation with the
   responsible person(s) for data protection within your organisation."
+- When a participant starts a conversation, the server stamps consent provenance directly on
+  the conversation: when consent was accepted, which version of the notice applied, and
+  which legal basis was in force.
 
 ## Anonymisation
 
@@ -55,7 +58,9 @@ When it is on, personal data in new transcripts is replaced with placeholders su
   Dutch postcodes and numbers of 8 or 9 digits. Then a language model goes over the audio
   and the transcript and replaces personal data it finds.
 - Names you listed as key terms are replaced too.
-- Replies from Explore and outcomes from Verify are held to the same rule.
+- Replies from Explore and outcomes from Verify are held to the same rule. Manual edits a
+  participant makes to a Verify outcome also run through the pattern and language-model
+  redaction pass before saving.
 - The participant is told: "This transcript will be anonymized and your host will not be
   able to listen to your recording."
 - In the dashboard the conversation is marked "Anonymized conversation". Playing the audio,
@@ -73,8 +78,9 @@ residency endpoint of Vertex AI.
 ## Who at dembrane can reach your data
 
 By default dembrane staff cannot read your projects. A workspace admin can let them in for
-support, with a switch or by approving a request. Each visit ends after 24 hours and every
-step is listed for you under "Access history". See
+support, with the workspace switch, by approving a request, or by switching on 24-hour
+access when opening a [support ticket](./support-tickets.md). Each visit ends after 24 hours
+and every step is listed for you under "Access history". See
 [staff support access](./staff-support-access.md).
 
 ## Agreements
@@ -105,7 +111,7 @@ To take the conversations of a project with you, see
 
 ## Related
 
-- [The partner program](./partner-program.md): workspaces for an external organisation.
+- [The partner programme](./partner-program.md): workspaces for an external organisation.
 - [Staff support access](./staff-support-access.md): how you let dembrane staff in.
 - [Portal editor](./portal-editor.md): where legal basis and anonymisation are set.
 - [Transcription](./transcription.md): how audio becomes a transcript.

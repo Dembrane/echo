@@ -1,6 +1,6 @@
 ---
 title: Refining & verifying
-description: The "ECHO" button on the recording screen and its two options, "Explore" for a reply to think with and "Verify" for a short text you approve.
+description: The "ECHO" button on the recording screen and its two options, "Explore" for a reply to think with and "Verify" for a short outcome you approve.
 audience: participant
 ---
 
@@ -15,36 +15,43 @@ tells you how many seconds are left. Recording goes on while you use it.
 
 ## Explore
 
-The portal describes it like this: "Get an immediate reply from dembrane to help you deepen the
-conversation."
+The portal describes it as: "Get a question to go deeper".
 
 A language model writes a reply on your screen. It draws on what you said so far, on how your
-host described the project, and on summaries of other conversations in the same project. Read
-it, then keep talking.
+host described the project, and on summaries of other conversations in the same project. Read it,
+then keep talking.
 
 ## Verify
 
-The portal describes it like this: "Take some time to create an outcome that makes your
-contribution concrete."
+The portal describes it as: "Check what we captured together".
 
 1. Under "What do you want to verify?", choose a topic. Two examples: "What we actually agreed
-   on" and "Hidden gems". Press "Continue". If there is one topic, the portal skips this choice.
+   on" and "Hidden gems". Press "Continue". If there is only one topic, the portal skips this
+   choice.
 2. A language model writes a short text from what you said. The portal calls it an outcome.
 3. Read it aloud and say what you want to change. Then press "Revise", and the text is rewritten
-   from what you said since. You can also change the words yourself: tap the pencil, "Edit",
+   from what you said since. You can also change the words yourself: tap the pencil icon, "Edit",
    then "Save".
 4. Press "Approve" when it says what you mean.
 
 Your host sees only the outcomes you approve. A draft you do not approve is not shown to them.
 
+If your host switched on anonymisation for the project, any personal details you type when editing
+an outcome by hand are also redacted before the outcome is saved.
+
 ## Waits and reminders
 
-- After you use "Explore" or "Verify", that option rests for 2 minutes. It shows "Cooling down."
+- After you use "Explore" or "Verify", that option rests for 2 minutes. It shows "Cooling down.".
 - "Revise" can be used again after 30 seconds. If you said nothing new, you see: "No new feedback
-  detected yet. Please continue your discussion and try again soon."
-- Your host can ask the portal to remind you. Then "Finish" first shows "Verification reminder":
-  "You haven't verified any outcomes yet. Would you like to verify before finishing?" Choose
-  "Verify" or "Skip".
+  detected yet. Please continue your discussion and try again soon.".
+- Your host can ask the portal to remind you before you finish. Then "Finish" first shows "Before
+  you finish": "Check what we captured together? It takes about a minute." Choose "Verify" or
+  "Skip".
+
+Once you finish, the portal shows the "Thank you for participating!" screen, where you can choose
+"Show QR code" or "Record another conversation".
+
+![Participant finish screen showing Thank you for participating, Show QR code, and Record another conversation](../../assets/screenshots/participant-verify.png)
 
 ## Related
 

@@ -26,9 +26,10 @@ Select a row to open the account card.
 
 | Part | What it is for |
 |---|---|
+| "All support tickets" bar | At the top of the card, shows the organisation's open and total ticket counts (`All support tickets: X open · Y total`) and links straight to `/admin/support` filtered to that organisation. |
 | "Documents" | Offers, agreements and invoices. "Push offer" and "Upload PDF" start a new one. |
 | "Tasks" | What the customer still has to do, and their answers. |
-| "Questions" | Questions from the customer, and your replies. |
+| "Questions" | Account-scoped questions from the customer, and your replies. These also appear in the [Support inbox](./support-tickets.md) alongside all other tickets for the organisation. |
 | "Support access" | Each workspace of the organisation, with what access you have there ("No access", "Request sent", "Read access on", "Read only", "Can edit" or "Demo draft") and the next step: "Request access", "Join read-only" or "Open". See [support access](./support-access.md). |
 | "Stage" | Prospect, Customer or Churned. A prospect becomes a customer when they sign an offer. |
 | "Needs form and demo" | The customer's needs form (reference, email, booked call, answers) and the link to their demo. |
@@ -225,6 +226,7 @@ Signing an offer does not change the customer's tier. Set it under
 
 ## Related
 
+- [Support tickets](./support-tickets.md): work all support tickets for an organisation in `/admin/support`.
 - [Offers and invoices](../../features/offers-and-invoices.md): signing, tasks, billing details and paying, from the customer's side.
 - [Tiers and discounts](./discounts-trials-and-tiers.md): set the tier after an offer.
 - [Managed billing](./managed-and-offline-billing.md): accounts that pay by invoice.

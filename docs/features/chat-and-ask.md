@@ -88,7 +88,8 @@ An assistant chat stays an assistant chat. A new chat from the Ask screen starts
   to open the transcript at the cited part.
 - Voice. "Record a voice message" puts your words in the box as text, so you can check them
   before you send. A recording stops at five minutes. It shows in the workspace's recorded
-  hours; on the free plan it uses the monthly AI allowance instead of the monthly hours.
+  hours; on the free plan it uses the monthly language-model allowance instead of the
+  monthly hours.
 - Stopping. "Cancel" on the live line stops a run. One turn can run for up to 10 minutes.
 - Only the person who started a run can follow, continue or stop it.
 
@@ -122,8 +123,9 @@ It does three things without a card:
 
 - It saves, changes and removes its own memory notes (see below).
 - It changes a canvas that already exists: edit, add, remove, pause, resume, stop.
-- It logs a support request with the dembrane team. It tells you the request is logged. It
-  does not promise when someone will reply.
+- It opens a [support ticket](./support-tickets.md) with the dembrane team on your behalf.
+  It tells you the ticket is open, and you can follow replies under "Support". It does not
+  promise when someone will reply.
 
 It can also draft a note "for the dembrane team". That card says "Nothing is sent until you
 send it. Edit anything below first." and has the button "Send to dembrane".
@@ -158,7 +160,7 @@ chat."
 | Notes about | Where you find them | Who shares them |
 |---|---|---|
 | You | User settings, "Assistant", card "Memory" | Only you |
-| The project | Project "Brief", "Assistant memory" | Everyone who chats in the project |
+| The project | "[Project brief](./project-brief.md)", "Assistant memory" | Everyone who chats in the project |
 | The workspace | Workspace settings, "Assistant memory" | Everyone in the workspace |
 
 A chat starts with the 12 newest notes. The assistant is instructed to keep private or
@@ -181,18 +183,17 @@ wrong?". Your feedback and the reply go to the dembrane team.
 
 - Admins, members and external collaborators can chat. Observers do not see "Ask" in the
   sidebar. See [roles & permissions](./roles-and-permissions.md).
-- Ask needs no paid plan. On the Free plan chat and the assistant use the account's monthly
-  AI allowance, with no count of chats or questions. When it is used up, sending opens the
-  upgrade popup, and a running assistant stops before its next step with "This month's AI
-  budget is used up, so I stopped here.". A sample project's chats take 10 questions in all,
-  then show "Upgrade to continue": "You've used this sample project's 10 questions." Its
-  upgrade popup says "Sample projects allow 10 questions" and "Create your own project to
-  keep going.", and offers to continue on dembrane.com. It never mentions the AI allowance.
-  See [tiers & billing](./tiers-and-billing.md).
+- Ask needs no paid plan. On the Free plan, chat and the assistant draw from the account's
+  monthly language-model allowance, with no separate cap on the number of chats or
+  questions. When the allowance is used up, sending opens the upgrade popup, and a running
+  assistant stops before its next step with "This month's AI budget is used up, so I
+  stopped here.". See [tiers & billing](./tiers-and-billing.md).
 - Replies are written by Gemini models served from an EU endpoint.
 
 ## Related
 
+- [Project brief](./project-brief.md): context, goal, key terms and assistant memory.
+- [Support tickets](./support-tickets.md): tracking tickets opened from a chat.
 - [Conversations & transcripts](./conversations-and-transcripts.md): what Ask reads, and
   where sources open.
 - [Reports](./reports.md): one written article from the whole project.

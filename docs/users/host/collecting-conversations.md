@@ -1,172 +1,95 @@
 ---
-title: Collecting conversations
-description: How to get conversations into a project. Share the portal by QR code or link, brief your participants, watch the room, and upload audio you already have.
+title: Collect recordings, uploads and text
+description: Share the participant portal by QR code or link, brief a room, handle offline recording safely, collect typed responses and upload existing audio files.
 audience: host
 ---
 
-# Collecting conversations
+# Collect recordings, uploads and text
 
-Most conversations come in through the portal: people scan a QR code or open a link and
-record on their own phone, with no account and no app. You can also upload audio files you
-already have. Both become conversations in the same project.
+Conversations enter a project in three ways: participants record audio in their browser, participants type their response in the portal, or you upload existing audio files in the dashboard. All three become conversations in the same project.
 
-| Way in | Who does it | Use it when |
+| Way in | Who does it | Best for |
 |---|---|---|
-| Portal, spoken | Participants, on their own phone or laptop | A room, a group, or people somewhere else |
-| Portal, typed | Participants | Someone prefers to write |
-| Upload audio | You, in the dashboard | The recording already exists |
+| Portal, spoken | Participants on their own phone or laptop (no account or app) | Workshops, town halls, table conversations, interviews |
+| Portal, typed | Participants in the same portal | People who prefer to write or are in a quiet space |
+| Upload audio | You, in the dashboard | Existing recordings from Dictaphones, Zoom or Apple Voice Memos |
 
-## Check your plan before the session
+## 1. Check your plan before a live session
 
-The free plan includes 5 hours of audio a month for your whole account, and at most 1 hour
-per conversation. The month starts on the 1st (UTC). Uploads count, and so do conversations
-you deleted. Only one project takes recordings: the others show "Recordings are paused for
-this project on the free plan." Press "Use this project for recordings" on the one you need.
+On the free plan, your account gets 5 hours of audio per month (resetting on the 1st, UTC), up to 1 hour per conversation, one active recording project at a time, and a monthly allowance for transcription, summaries, chat and reports. Uploads and deleted conversations count towards the monthly hours.
 
-When a limit is reached, recording stops and the participant sees "That's a wrap".
-Everything recorded up to then is saved, transcribed and summarised. Once the month's hours
-are used, the portal shows "This project isn't taking recordings right now." until the 1st.
+- If you have more than one project on the free plan, open the one you want to record into and press "Use this project for recordings".
+- When the monthly hours or monthly allowance run out, recording pauses until the 1st of the next month. Everything already recorded stays saved and readable.
+- Heavy chat or report use before an event can use up the monthly allowance, so check your usage ahead of time.
 
-The same happens when the account's monthly AI allowance is used up, because transcription
-is AI work: recordings stop, new ones (typed ones too) and uploads wait until the 1st, and Verify and Explore
-show "Not available right now". From 80% the dashboard shows a banner, so you can see it
-coming. Heavy use of chat, reports or other AI features before an event can stop your
-participants from recording.
+If your session needs more hours, arrange a paid plan before the day. See [tiers, billing and usage](./tiers-billing-and-usage.md).
 
-An example: eight groups record 40 minutes each at the same time, on an account with 5 hours
-left. Together they reach 5 hours after about 37 minutes, so every recording stops there.
+## 2. Share the portal
 
-A paid plan takes a short form and a call with the dembrane team, not a button, so arrange
-it before the day. See
-[tiers, billing and usage](./tiers-billing-and-usage.md).
+A project accepts recordings as soon as you create it. On the project's "Overview" page, the "Take part" card holds the QR code and four buttons:
 
-## Share the portal
+- "Copy link": paste the link into a message, slide or email.
+- "Open link": open the portal on your own device to test or record.
+- "Download QR code": save the QR code as an image for slides or posters.
+- "Download event printouts": print the one-page "Host guide" (or save it as a PDF from your browser's print dialog).
 
-A project accepts recordings from the moment you create it. The dashboard has no switch to
-open or close the portal, so the link keeps working after your session.
+The project language is part of the link and QR code, so confirm "Language" in the [portal editor](./portal-editor.md) before printing anything.
 
-On the project's "Overview", the "Take part" card has the QR code and four buttons.
+### Use the Host guide
 
-| Button | Use it to |
-|---|---|
-| "Copy link" | Send the link by message or email. |
-| "Open link" | Open the portal yourself, to test it or to record a conversation you are part of. |
-| "Download QR code" | Get the code as a black on white picture for a slide or a poster. |
-| "Download event printouts" | Print the host guide. |
+Open "Host guide" from "Overview", the portal editor or "Monitor" to get a one-page instruction sheet with your QR code and steps. Click any text to edit it (changes save automatically for all hosts in the project), press "Go fullscreen" to display it on a room screen, or switch on "Live recordings" to show a live count under the code.
 
-The portal opens in the project's language. The language is part of the link and of the QR
-code, so set it in the [portal editor](./portal-editor.md) before you print anything.
+## 3. Brief your room (Ready, Check, Go)
 
-### The host guide
+Share these five tips before anyone presses "Record":
 
-"Host guide" is a one-page instruction sheet with your QR code, a title, numbered steps and
-tips. You find it on "Overview", in the portal editor and on the "Monitor" page.
-
-- Click any text to change it. Your changes save by themselves and every host of the project
-  sees the same guide.
-- "Download event printouts" opens your browser's print window, where you can also save the
-  page as a PDF. "Go fullscreen" puts it on a screen in the room.
-- Switch on "Live recordings" and a line under the code counts the recordings in progress.
-- The text you edit belongs to one project language. Change the language later and the guide
-  shows the standard text for the new language.
-
-## What participants do
-
-1. Scan the code or open the link.
-2. Read the privacy card, and the tutorial cards if you chose a tutorial.
-3. On "Ready to begin?", enter a "Session name" and pick tags, if your project asks for
-   them. Press "Continue".
-4. Press "Record". A timer and a level meter show that audio is coming in.
-5. Press "Stop" to pause. "Recording paused" offers "Resume" and "Finish".
-6. Press "Finish". The thank you page confirms that the response was recorded.
-
-There is no microphone check before recording. The microphone test sits behind the gear icon,
-"Settings", in the portal. It opens by itself when the microphone gives no signal for 8
-seconds.
-
-Someone who would rather write presses the text icon and types. Typed and spoken parts land
-in the same conversation.
-
-The participant's side is described in
-[recording your conversation](../participant/recording-your-conversation.md).
-
-## Ready, Check, Go
-
-Say this to the room before anyone presses "Record".
-
-- Use good wifi or mobile data. A VPN or a strict office network can block the recording.
-- Allow the microphone when the browser asks.
-- Keep the screen on. A locked screen means no recording.
-- Charge the phone and turn off battery saver.
-- Turn on Do Not Disturb. A phone call interrupts the recording.
-- Opened the link from LinkedIn, Instagram or Facebook? The portal warns that the microphone
-  is unreliable inside those apps. Use "Copy link" and open it in Safari or Chrome.
-- Press "Finish" at the end and wait for the thank you page. Closing the tab early loses the
-  audio that was not sent yet.
+- Use reliable wifi or mobile data. Turn off VPNs or strict office proxies that can block recording.
+- Allow microphone access when the browser asks.
+- Keep the screen awake whilst speaking. A locked phone pauses recording.
+- Plug in or charge the phone, switch off battery saver and turn on Do Not Disturb so incoming calls do not interrupt the recording.
+- Open the link in Safari or Chrome rather than inside LinkedIn, Instagram or Facebook (in-app browsers often restrict the microphone; the portal shows a "Copy link" notice if opened there).
 
 > [!TIP]
-> Print the QR code large and test it from the back of the room. Then give one spoken
-> instruction: "scan this, allow the microphone, press Record and just talk".
+> Print the QR code large and test scanning it from the back of the room. Then give one spoken instruction: "Scan this, allow the microphone, press Record and just talk."
 
-### When a participant gets stuck
+### Spoken and typed contributions
 
-| They see | What to do |
+- Spoken: participants press "Record", talk, press "Stop" to pause ("Resume" or "Finish"), and press "Finish" when done. If a microphone gives no signal for 8 seconds, the portal opens the microphone test automatically (also available behind the gear icon).
+- Typed: participants press the text icon ("Switch to text"), write in "Type your response here", press "Submit", then press "Finish" and confirm "Finish" in the confirmation dialog. Spoken and typed parts can be mixed in the same conversation.
+
+## 4. Handle weak connections and offline phones
+
+The portal saves raw audio directly on the participant's device in 1-second slices for up to 7 days. That means unsent audio survives page refreshes, closed tabs and phone restarts, and uploads automatically as soon as the device reconnects.
+
+| What the participant sees | What to do |
 |---|---|
-| "Connection issue" and a "Record" button that stays grey | The network blocks the recording. Turn off the VPN or switch network (a mobile hotspot works), then press "Reconnect". |
-| "Recording interrupted" | The microphone stopped delivering sound, typically because the phone locked or took a call. About the last minute is lost. Press "Reconnect". Everything sent before that is kept. |
-| A message about microphone access | Allow the microphone for the browser, then press "Check microphone access". |
-| "You seem to be offline, please check your internet connection" | Get back on the network and keep the page open. The portal keeps trying to send the audio it holds. |
+| "You seem to be offline, but keep going: your audio is saved on this device" / "Awaiting connection: X of Y parts sent" | Keep talking. Audio stays saved on the device for up to 7 days and sends automatically once back online. |
+| "Connection issue" with a grey "Record" button | A VPN or firewall is blocking the connection. Turn off the VPN or switch to mobile data, then press "Reconnect". |
+| "Recording interrupted" | The microphone stopped delivering sound (usually a locked screen or incoming call). Press "Reconnect"; everything saved before the interruption is kept. |
+| Microphone access prompt | Allow the microphone in browser settings, then press "Check microphone access". |
 
-## Watch the room
+Whilst a session is running, keep [Monitor](./live-monitor.md) open on your laptop to spot anyone who needs help without walking around interrupting tables.
 
-"Monitor" in the project sidebar (Beta) shows the session as it happens: who scanned the
-code, who is setting up, who is recording and who has finished. Each recording is a tile with
-its state, a microphone level and the recorded time. Two signals are worth acting on at once:
+## 5. Upload audio you already have
 
-- "Audio was coming in but stopped.": walk over and check their connection and whether the
-  phone is locked.
-- "Away": their screen is locked or the tab is hidden. Recording pauses until they come back.
+If you recorded interviews or meetings outside dembrane, press "Upload" on the "Conversations" page or "Upload audio" on "Overview":
 
-Uploaded files do not appear on the Monitor. More in
-[the live monitor](../../features/live-monitor.md).
+- Formats: MP3, WAV, OGG, WEBM, M4A, QTA (Apple Voice Memos), MP4, AAC, FLAC and OPUS.
+- Size: 5 KB to 200 MB per file, up to 10 files at a time.
 
-## Upload audio you already have
-
-Press "Upload" on the "Conversations" page or "Upload audio" on "Overview".
-
-- Formats: MP3, WAV, OGG, WEBM, M4A, MP4, AAC, FLAC, OPUS.
-- Size: at least 5 KB and at most 200 MB for each file.
-- Up to 10 files at a time.
-
-Each file becomes its own conversation, named after the file. You can change the name before
-you upload. Files are not joined together. dembrane transcribes and summarises an upload
-straight away and marks the conversation with an "Upload" badge.
-
-Upload takes audio only. There is no upload for documents, transcripts or text files. Written
-input comes in through the text screen of the portal.
-
-With the "Observer" role you cannot upload. On the free plan, dembrane checks each file's
-length first. A file that is too long shows, for example, "This file is {file} long. You have
-{left} of recording left this month."
-
-## dembrane Go
-
-dembrane Go, the iOS app, cannot sign in to the current version of dembrane. Have people
-record through the portal in their phone's browser. See
-[dembrane Go on mobile](./using-dembrane-go-mobile.md).
+Each file becomes its own conversation (you can rename files before uploading; files are not joined together), is transcribed and summarised straight away, and carries an "Upload" badge. Upload accepts audio only; written input comes in through the portal's text screen. Observers cannot upload.
 
 ## After the session
 
-A conversation is finished when the participant presses "Finish", or by dembrane itself when
-no new audio has arrived for five minutes. It then gets its summary. Read on in
-[transcripts & conversations](./transcripts-and-conversations.md).
+A conversation finishes when the participant presses "Finish", or automatically after 5 minutes without new audio, and then receives its summary. Next, go to [review, edit and export transcripts](./transcripts-and-conversations.md).
+
+For full technical details on audio chunking, limits and free-plan messages, see [recording](../../features/recording.md).
 
 ## Related
 
-- [Setting up the portal](./portal-editor.md): what participants see and are asked.
-- [Transcripts & conversations](./transcripts-and-conversations.md): reading what came in.
-- [Troubleshooting transcripts and summaries](./troubleshooting-transcripts-and-summaries.md): when the text is wrong or missing.
-- [The participant portal](../../features/portal-and-participant-experience.md): the portal, screen by screen.
-- [Recording](../../features/recording.md): how audio is sent and what happens on a bad connection.
-- [The live monitor](../../features/live-monitor.md): every state and warning.
-- [Tiers, billing and usage](./tiers-billing-and-usage.md): the free plan's hours and paid plans.
+- [Watch a live room with Monitor](./live-monitor.md): follow participants in real time during a session.
+- [Customise the participant portal](./portal-editor.md): language, welcome prompt, privacy and tags.
+- [Review, edit and export transcripts](./transcripts-and-conversations.md): read, tidy and export what came in.
+- [Fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md): resolve spelling or audio issues.
+- [Recording](../../features/recording.md): canonical feature reference.
+- [Recording your conversation](../participant/recording-your-conversation.md): the participant's view.

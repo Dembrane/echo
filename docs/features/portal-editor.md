@@ -14,8 +14,7 @@ the portal, in the order participants meet them: "Welcome", "Privacy", "About", 
 Each page shows its options as rows, one open at a time. A closed row shows its current
 value in one line. "Next" and "Back" move through them, and clicking a row opens it. Options
 that only matter when another one is on (the name box's label, the custom title prompt, the
-custom reply prompt) appear only then. The open page and option are in the address, so a
-link or a reload opens the same option.
+custom reply prompt) appear only then.
 
 Changes save automatically, a second after you stop typing. Observers can look but not
 change anything.
@@ -25,8 +24,8 @@ your changes before they are saved, and outlines the part that changes. Pick ano
 of the page above the phone. On a phone, "Preview" opens it under the options. Explore
 replies and Verify drafts in the preview are made-up examples, labelled as such.
 
-The project's key terms are set in "Brief", next to its name, goal and context. The Verify
-page shows them read-only.
+The project's key terms are set in "[Project brief](./project-brief.md)", next to its name,
+goal and context. The Verify page shows them read-only.
 
 The QR code and the link are not in the editor. They are on the project's "Overview", in
 the "Take part" card. See [recording](./recording.md).
@@ -93,6 +92,9 @@ of reply you want. "Cross-pollination" lets Explore bring in what other groups i
 project said. It is on by default; switch it off to keep each reply to the participant's own
 conversation.
 
+Use "Try it" ("About Try it") to test Explore on a sample conversation directly in the
+editor.
+
 ## "Verify"
 
 "Verify" (Beta) lets participants approve an outcome that makes their contribution
@@ -104,8 +106,11 @@ concrete. Switch on "Enable Verify", then:
 - switch on "Remind users to verify before finishing" to ask participants who have not
   verified yet to verify or skip when they finish.
 
-"Key terms" shows the project's key terms, which the drafts spell by, with a link to Brief
-where you change them.
+Use "Try it" ("About Try it") to test Verify on a sample conversation directly in the
+editor.
+
+"Key terms" shows the project's key terms, which the drafts spell by, with a link to
+"[Project brief](./project-brief.md)" where you change them.
 
 Both features become available to a participant after 60 seconds of recording.
 
@@ -130,6 +135,7 @@ comes with a paid plan."
   like to a participant.
 - [Recording](./recording.md): the QR code, the link and the host guide.
 - [Transcription](./transcription.md): language, key terms and anonymisation in detail.
+- [Project brief](./project-brief.md): key terms, project context, goal and methodology.
 - [Projects](./projects.md): the settings that are not in the portal editor.
 - [Data ownership and compliance](./data-ownership-and-compliance.md): the background to
   the legal basis.

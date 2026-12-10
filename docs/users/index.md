@@ -1,38 +1,40 @@
 ---
 title: Guides by who you are
-description: Pick the dembrane guide that matches your role. Host, partner, staff, participant or developer.
+description: Pick the dembrane start page that matches your role. Organiser, researcher, participant, admin, partner or developer.
 audience: all
 ---
 
 # Guides by who you are
 
-dembrane looks different depending on why you are here. These guides take the
-[features](../features/index.md) and retell them from your point of view: when you would
-reach for each one, and what you can do in your role.
+dembrane looks different depending on what you came to do. Pick your start page for the
+tasks, tutorials and reference sheets that matter in your role.
 
-## The people of dembrane
+## Primary readers
 
-- *[Host](./host/index.md)*: you run sessions and make sense of them. You create projects,
-  collect conversations, read transcripts, ask questions, present results and write reports.
-  Most people in the dashboard are hosts.
+- *[Organisers & facilitators (Host)](./host/index.md)*: run workshops, town halls, citizen
+  panels or consultations. Create projects, customise the portal, collect recordings, watch
+  the room live, present results and publish reports.
+- *[Researchers](./researcher/index.md)*: upload existing interviews or focus groups, refine
+  transcripts with key terms and anonymisation, run grounded queries with citations, export
+  Markdown or connect an external language model via MCP.
+- *[Participants](./participant/index.md)*: invited to speak or type through a QR code or
+  link. No account required. What to expect, how recording works offline and what happens to
+  your words.
+- *[Workspace & organisation admins](./admin/index.md)*: invite people and assign roles,
+  manage plans, offers and invoices, set GDPR legal basis, configure webhooks and MCP
+  access, review audit logs and control staff support access.
+- *[Partners](./host-partner/index.md)*: run dembrane for a client who owns the data, invite
+  free observers and hand off cleanly.
+- *[External developers](./developer-external/index.md)*: integrate via webhooks, MCP or
+  the participant API, self-host dembrane or contribute to the repository.
 
-- *[Partner](./host-partner/index.md)*: you are a host who runs dembrane for a client who
-  owns the data. These pages cover the client's workspace, the free observer role and data
-  ownership.
+## Internal dembrane teams
 
-- *[Staff](./staff/index.md)*: you work at dembrane. These pages cover the staff console,
-  customer accounts, tiers and billing, support access and trainings.
-
-- *[Participant](./participant/index.md)*: someone invited you to record. No account and no
-  setup. Scan a code or open a link, talk, done. These pages say what to expect and what
-  happens to your words.
-
-- *[External developer](./developer-external/index.md)*: you integrate with dembrane, run
-  the code yourself, or contribute to the repository.
-
-- *[Internal developer](./developer-internal/index.md)*: you work on the dembrane codebase.
-  Architecture, the data model, the processing pipeline and how it ships.
+- *[dembrane staff](./staff/index.md)*: the staff console, customer accounts, support
+  tickets, tiers and billing, support access and trainings.
+- *[Internal developers](./developer-internal/index.md)*: codebase architecture, data model,
+  processing pipeline, background jobs, roles in code and releases.
 
 > [!TIP]
-> Roles overlap. A host is often also a workspace admin, and a staff member may host
-> projects of their own. Read whichever guides fit what you are doing today.
+> Roles overlap. A facilitator is often also a workspace admin, and a researcher may run
+> live sessions too. Use whichever guides fit today's job.

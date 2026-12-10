@@ -1,6 +1,6 @@
 ---
 title: dembrane documentation
-description: Capture, transcribe and make sense of conversations at scale. Guides for every kind of dembrane user.
+description: Capture, transcribe and make sense of conversations at scale. Tutorials, how-to guides, explanations and reference for every kind of dembrane user.
 audience: all
 ---
 
@@ -8,44 +8,50 @@ audience: all
 
 dembrane helps groups turn what people *say* into something they can *act on*. People speak
 in a workshop, a town hall, a citizen panel or a research interview. dembrane records and
-transcribes what was said, and turns hours of dialogue into summaries, reports, a
+transcribes what was said, and turns hours of dialogue into summaries, reports, a live
 presentation for the room, and a chat you can ask questions of.
 
 We build on one belief: *people know how.* Communities already hold the knowledge to solve
-their own challenges. dembrane does not add intelligence to a group. It surfaces the
-intelligence already there, and keeps the humans in the room firmly in charge.
+their own challenges. dembrane surfaces the intelligence already in the room and keeps the
+humans firmly in charge.
 
-dembrane was formerly called ECHO. The old name still turns up here and there, in file
-paths, image names and older material.
+dembrane was formerly called ECHO. The old name still turns up here and there in older
+material and in a few interface strings.
 
 > [!NOTE]
-> New here? The fastest path is the *[quick start for hosts](./users/host/getting-started.md)*.
-> Just here to record on someone's invitation? See *[for participants](./users/participant/index.md)*.
+> New here? Follow the *[first listening session tutorial](./users/host/getting-started.md)*
+> or, if you analyse uploaded interviews, the *[researcher tutorial](./users/researcher/getting-started.md)*.
+> Invited to record? Start with *[for participants](./users/participant/index.md)*.
 
-## Find your way in
+## Start by who you are
 
-Pick the guide that matches what you are doing:
+Pick the start page that matches your job:
 
-- *[I run sessions and make sense of them: Host](./users/host/index.md)*
-  Create projects, collect conversations, read transcripts, ask questions, present results
-  and write reports.
-- *[I run dembrane for a client: Partner](./users/host-partner/index.md)*
-  A workspace for a client who owns the data, the free observer role, and data ownership.
-- *[I work at dembrane: Staff](./users/staff/index.md)*
-  The staff console, customer accounts, tiers and billing, support access and trainings.
-- *[Someone invited me to record: Participant](./users/participant/index.md)*
-  What to expect, how to record, and what happens to your words.
-- *[I build on dembrane: Developer](./users/developer-external/index.md)*
-  Webhooks, MCP, export, self-hosting, configuration, licensing and contributing.
-- *[I work on the dembrane codebase: Internal developer](./users/developer-internal/index.md)*
-  Architecture, the data model, the processing pipeline and how it ships.
+- *[Organisers & facilitators](./users/host/index.md)*: create projects, customise the
+  participant portal, watch a live room, present results and publish reports.
+- *[Researchers](./users/researcher/index.md)*: upload recordings, refine transcripts with
+  key terms and anonymisation, run grounded queries with citations, export data or connect
+  via MCP.
+- *[Participants](./users/participant/index.md)*: what to expect, how to record or type a
+  contribution, and what happens to your words.
+- *[Workspace & organisation admins](./users/admin/index.md)*: manage team roles, billing,
+  offers and invoices, GDPR legal basis, webhooks, MCP access, audit logs and support access.
+- *[Partners](./users/host-partner/index.md)*: run dembrane in a client's workspace, invite
+  free observers and hand off data cleanly.
+- *[Developers](./users/developer-external/index.md)*: webhooks, MCP, participant API,
+  exports, self-hosting, configuration and contributing.
 
-## Browse by feature
+## Browse by what you need
 
-If you would rather start from a capability than from a role, the
-*[feature catalogue](./features/index.md)* documents every part of dembrane on its own page:
-what it is, when you would reach for it, and who it is for.
+- *[Tutorials](./users/host/getting-started.md)*: step-by-step walkthroughs to get from zero
+  to your first session or research analysis.
+- *[How-to guides](./map.md#how-to-guides)*: one task per page, matching the labels on screen.
+- *[Explanation](./explanation/how-language-models-work.md)*: how language models work in
+  dembrane, [five ways to use dembrane](./features/five-ways-to-use-dembrane.md), and
+  [data ownership and compliance](./features/data-ownership-and-compliance.md).
+- *[Reference](./features/index.md)*: concise facts, limits, roles and settings for every
+  capability.
 
-## The whole map
-
-The *[documentation map](./map.md)* lists every page in one place.
+Looking for the full list of pages, including *[internal developer](./users/developer-internal/index.md)*
+and *[dembrane staff](./users/staff/index.md)* documentation? See the
+*[documentation map](./map.md)*.

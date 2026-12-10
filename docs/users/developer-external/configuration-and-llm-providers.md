@@ -19,7 +19,7 @@ A value comes from three places. A later one wins.
 2. The environment file for the `APP_ENV` in use.
 3. The process environment.
 
-- `APP_ENV` must be `local`, `test`, `preview`, `staging` or `prod`. Each name loads a checked-in file in `packages/config/environments/` that holds dembrane's own values: URLs, a cookie domain, a Google Cloud project. There is no neutral "self-hosted" environment, so you override those values with environment variables.
+- `APP_ENV` must be `local`, `test`, `preview`, `staging` or `prod`. Each name loads a checked-in file in `dembrane/platform/packages/config/environments/` that holds dembrane's own values: URLs, a cookie domain, a Google Cloud project. There is no neutral "self-hosted" environment, so you override those values with environment variables.
 - A secret comes from the process environment only. A secret in an environment file stops the boot.
 - Config is validated at boot. Every problem is shown in one error and the process does not start.
 - The effective config is logged at start. A secret shows only as set or unset.
@@ -75,6 +75,7 @@ dembrane supports one provider: Google Vertex AI. Transcription, summaries, Ask,
 | `LLM_TEXT_FAST` | `gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash` | The `text_fast` group. |
 | `LLM_MULTI_MODAL_FAST` | the same list | The `multi_modal_fast` group. |
 | `LLM_MULTI_MODAL_PRO` | the same list | The `multi_modal_pro` group. |
+| `TRANSCRIPTION_PROFILE` | `dembrane-26-12-gemini` | The Vertex transcription profile. `dembrane-26-12-gemini` batches two 30-second live portal pieces per Gemini call; `dembrane-26-10-gemini` sends one piece per call. |
 | `EMBEDDING_MODEL` | `text-embedding-004` | The embedding model. |
 | `EMBEDDING_LOCATION` | `europe-west4` | Embedding models are regional on Vertex. |
 | `EMBEDDING_DIMENSIONS` | `768` | The vector size the embedding model returns. |
@@ -129,6 +130,10 @@ The defaults keep processing in the EU: `LLM_VERTEX_LOCATION=eu`, `EMBEDDING_LOC
 | `ENABLE_MONITOR` | on | The live participant monitor. |
 | `ENABLE_PRESENT` | on | The switch for Present. Off hides host edits of analysis results. |
 | `ENABLE_CANVAS` | on | Canvases. A project still opts in. |
+| `ENABLE_PARTICIPANT_EMAIL` | `false` | Allows collecting participant email addresses in the portal. |
+| `ENABLE_SAMPLES` | `false` | Enables sample project seeding and backfills. |
+| `RELEASE_STUCK_CONVERSATIONS` | `false` | Allows `conversations.stuck-conversations` to release stuck finished conversations instead of only counting them. |
+| `RELEASE_STUCK_AGENT_RUNS` | `false` | Allows `agentic.stuck-runs` to release stuck assistant runs instead of only counting them. |
 | `BILLING_CUSTOMER_JOBS` | `off` | Whether scheduled billing jobs may email customers or change their plan. |
 
 ## Settings that no longer exist

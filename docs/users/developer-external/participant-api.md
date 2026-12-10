@@ -43,6 +43,10 @@ The response body is the conversation. The response header `x-participant-token`
 
 Send the token back in the `x-participant-token` request header on every later call for this conversation. A call with a wrong token is refused with `403` and the code `participant.token_invalid`.
 
+- dembrane's own portal persists the token in `sessionStorage` under `portal:token:<conversationId>` (with an in-memory fallback when storage is unavailable) and clears it on finish, exit or `403`.
+- When the portal queues raw audio offline in its IndexedDB outbox (1-second slices, retained on device for up to 7 days), it saves the participant token beside the queued chunks so background uploads still authenticate after a refresh or reconnect.
+- Newer participant routes (such as landscape, handoff and public intake) enforce strict verification (`ParticipantTokens.require`) regardless of `PARTICIPANT_TOKEN_REQUIRED`: a missing header answers `401` and an invalid or mismatched token answers `403`. Existing recording routes remain on the lenient check.
+
 ### 3. Upload audio
 
 Ask for an upload URL:

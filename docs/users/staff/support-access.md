@@ -10,6 +10,12 @@ You cannot open a customer's projects from the staff console. To look inside a w
 a support session, and only the customer can allow one. A session lasts 24 hours, and the customer
 sees every step.
 
+There are three ways to start a session:
+
+1. **Join while the workspace switch is on** (read-only), from the account card or "Usage and billing".
+2. **Request access** from an admin of the workspace (can edit once approved).
+3. **Join from a support ticket** when a workspace admin left the 24-hour support-access offer on while opening the ticket (can edit while the offer is live).
+
 ## Start a session
 
 1. Open the organisation's card under "Accounts" in the [staff console](./admin-panel-overview.md)
@@ -61,12 +67,27 @@ with "Approve for 24 hours" and "Decline".
 - If the customer switches support access on while you wait, the request is cancelled and you
   can join directly.
 
+### Join from a support ticket
+
+When a workspace admin opens a ticket, they see a toggle labelled "Let dembrane support into this
+workspace" (off by default; available to workspace admins). When they switch it on, the ticket carries a 24-hour
+offer of support access to that workspace.
+
+1. Open the ticket in [Support](./support-tickets.md) (`/admin/support`) and open its "Context" pane.
+2. Under "Join for support", check the time shown in `"The customer let dembrane support in until ..."`.
+3. Select "Join for support (24h)".
+
+Your 24-hour visit starts at once, even when the workspace's support-access switch is off, with
+no separate approval step. Once the 24-hour offer expires, fall back to the workspace switch or
+send an access request.
+
 ## What a session lets you do
 
 | How it started | What you can do |
 |---|---|
 | You joined while support access was switched on | View projects, conversations, reports and usage. Nothing else. |
 | An admin approved your request, before you joined or while you were in to read | What a workspace admin can do, except invite people, manage members, change workspace settings, or delete projects, reports and conversations. |
+| You joined from a support ticket while its 24-hour offer was live | Same edit rights as an approved request, for the 24-hour visit. |
 
 No session can turn support access on or off, approve or decline a support request, approve who
 joins the workspace, remove members, change roles, share projects or delete the workspace.
@@ -109,6 +130,7 @@ or leave.
 
 ## Related
 
+- [Support tickets](./support-tickets.md): joining a workspace directly from a customer's ticket.
 - [Staff support access](../../features/staff-support-access.md): the same thing from the customer's side.
 - [Customer accounts](./customer-accounts.md): the account card, where "Support access" sits.
 - [Usage, billing and payments](./usage-and-billing-rollup.md): the other table where the workspace actions open.

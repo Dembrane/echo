@@ -12,14 +12,23 @@ workspace admin allows it, and each visit ends by itself after 24 hours.
 You find the controls in workspace settings, "General", below "Access". Only workspace
 admins see them.
 
-## Two ways to let staff in
+## Three ways to let staff in
 
-| | The switch | A request you approve |
-|---|---|---|
-| How it starts | You turn on "Allow dembrane staff to access this workspace for support" | A staff member asks, and you choose "Approve for 24 hours" |
-| Who can come in | Any dembrane support staff, without asking again, while the switch is on | Only the person who asked |
-| What they can do | Read only: projects, conversations, reports and usage | What a workspace admin can do, with the exceptions below |
-| How long | 24 hours for each visit | 24 hours |
+| | The workspace switch | A request you approve | On a support ticket |
+|---|---|---|---|
+| How it starts | You turn on "Allow dembrane staff to access this workspace for support" | A staff member asks, and you choose "Approve for 24 hours" | A workspace admin switches on "Let dembrane support into this workspace" when opening a [support ticket](./support-tickets.md) |
+| Who can come in | Any dembrane support staff, without asking again, while the switch is on | Only the person who asked | dembrane support staff helping with that ticket |
+| What they can do | Read only: projects, conversations, reports and usage | What a workspace admin can do, with the exceptions below | Admin access for that ticket, with the same limits below |
+| How long | 24 hours for each visit | 24 hours | Offer open for 24 hours; each visit ends automatically after 24 hours |
+
+### On a support ticket
+
+When a workspace admin opens a ticket under "Support", the form includes the switch "Let
+dembrane support into this workspace". It is off by default and disabled for non-admins.
+When switched on, dembrane support can join the workspace as an admin within 24 hours to
+help with the ticket, and each visit ends automatically after 24 hours. Switching it off or
+resolving the ticket withdraws the offer automatically. See
+[support tickets](./support-tickets.md).
 
 ### The switch
 
@@ -101,6 +110,8 @@ However they came in, staff cannot:
 
 ## Related
 
+- [Support tickets](./support-tickets.md): opening a ticket and offering 24-hour workspace
+  access.
 - [Roles & permissions](./roles-and-permissions.md): what a workspace admin can do.
 - [Notifications](./notifications.md): the notices and emails you get.
 - [Data ownership & compliance](./data-ownership-and-compliance.md): who can reach your data.

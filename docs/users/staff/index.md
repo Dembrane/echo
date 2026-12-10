@@ -20,6 +20,7 @@ New to the console? Start with [the staff console](./admin-panel-overview.md).
 | Change a tier, set a discount or mark a partner | [Tiers and discounts](./discounts-trials-and-tiers.md) |
 | Bill a customer by invoice | [Managed billing](./managed-and-offline-billing.md) |
 | Build a demo, send an offer, follow signing, tasks and questions | [Customer accounts](./customer-accounts.md) |
+| Triage, answer and resolve customer support tickets | [Support tickets](./support-tickets.md) |
 | Look inside a customer's workspace to help them | [Support access](./support-access.md) |
 | Schedule a training and grant licences | [Trainings and licences](./trainings-and-licences.md) |
 

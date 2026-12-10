@@ -1,6 +1,6 @@
 ---
 title: Account & security
-description: Your own dembrane account. Creating it, signing in with a password or an emailed code, two-factor authentication, the one device rule, password reset and your personal settings.
+description: Your own dembrane account. Creating it, signing in with a password or an emailed code, two-factor authentication, the two-device limit, password reset, audit logs and your personal settings.
 audience: all
 ---
 
@@ -51,24 +51,28 @@ Enter "Email" and "Password" and choose "Log in". You stay signed in for 7 days,
 while you keep using dembrane.
 
 To sign in without a password, choose "Email me a sign-in code instead" and then "Email me
-a code". You get a six-digit code that works for 10 minutes.
+a code". You get a six-digit code that works for 10 minutes. If you mistyped your address,
+choose "Use a different email" to go back with the address kept so you can fix it. If no
+code arrives, check your spam or junk folder, confirm the address is the one on your
+account, or request a new code after the short cooldown.
 
-## One device at a time
+## Two devices at a time
 
-Your account can be signed in on one browser at a time. If you sign in on a second one, you
-see:
+Your account can be signed in on up to two devices at a time, such as a phone and a laptop.
+If you sign in on a third device, you see "Choose a device to sign out":
 
-> "This account is logged in somewhere else"
->
-> "It has been logged in on another device since {date and time}. For security, an account
-> can be logged in on one device at a time."
+> "Your account can be signed in on up to two devices. Choose one to sign out so you can
+> continue here."
 
-- "Log in anyway" signs you in here and signs the other device out.
-- "Back to log in" leaves the other device signed in.
+The screen lists each active device (browser and platform) with "Last active {date and
+time}".
 
-This applies to password and code sign-ins alike. The screen shows only since when the
-other device has been signed in. If you clear your browser's site data, the same browser
-counts as a new device.
+- Pick a device and choose "Sign out selected device and continue" to sign in here and sign
+  that device out. The other active device stays signed in.
+- "Back to log in" leaves both existing devices signed in.
+
+This applies to password and code sign-ins alike. If you clear your browser's site data,
+the same browser counts as a new device.
 
 ## Two-factor authentication
 
@@ -104,7 +108,7 @@ dembrane shows no backup codes, so keep your authenticator app within reach.
 
 | Section | What is in it |
 |---|---|
-| "Account & security" | Your avatar (PNG, JPEG or WebP, at most 5 MB, cropped to a circle), "Display name", your "Email", "Change password" and "Two-factor authentication" |
+| "Account & security" | Your avatar (PNG, JPEG or WebP, at most 5 MB, cropped to a circle), "Display name", your "Email", "Change password", "Two-factor authentication" and "Audit logs" |
 | "My access" | "This is a map of every organisation and workspace you are a member of." It shows your role and the plan for each one |
 | "Appearance" | "Theme" ("System", "Light", "Dark"), "Font size" and "Language" |
 | "Assistant" | "Notes the assistant keeps about how you like to work, saved during your chats. Only you see these. Remove anything you don't want it to keep." |
@@ -114,6 +118,12 @@ Ukrainian and Czech. You can also change the theme and the language from the acc
 
 The default legal basis for new projects is not a personal setting. It is set for each
 workspace. See [data ownership & compliance](./data-ownership-and-compliance.md).
+
+## Audit logs
+
+Under "User settings", "Account & security", the "Audit logs" section lists recent security
+and account events for your account. Use "Refresh audit logs" to fetch the latest entries,
+"Previous" and "Next" to page through history, and "Export" to download the log.
 
 ## Email address, deleting your account, your data
 

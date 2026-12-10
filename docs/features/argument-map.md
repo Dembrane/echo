@@ -102,8 +102,9 @@ and in "Review results" and "Analysis", each with its two sides and a line "To r
 
 ## Edits made elsewhere change the map
 
-The Map page has no edit controls. You edit a finding under "Review results" on
-[Present](./present.md) or under "Results" on [Analysis](./analysis.md), and the map follows.
+The Map page has no edit controls. You edit a finding under "Review results" (in the
+"Arguments" tab) on [Present](./present.md), or under "Results" on [Analysis](./analysis.md),
+and the map follows.
 
 | Edit | Effect on the map |
 |---|---|

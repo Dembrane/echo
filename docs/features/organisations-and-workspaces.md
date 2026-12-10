@@ -41,7 +41,7 @@ The create screen has four steps:
 1. "Name".
 2. "Ownership". "For internal use" puts the workspace on your organisation's plan. "For an
    external organisation" asks for "Owning organisation" and "Data owner email", and gives
-   the workspace its own billing. See [the partner program](./partner-program.md).
+   the workspace its own billing. See [the partner programme](./partner-program.md).
 3. "Access". Who in your organisation can find and join it. See
    [visibility & discovery](./visibility-and-discovery.md).
 4. "Review".
@@ -85,9 +85,6 @@ An organisation role alone gives this much access to a workspace:
 | admin | admin access to workspaces set to "Everyone in your organisation" |
 | member | none |
 | billing | none |
-
-One exception: a workspace that was set before version 3 to let every organisation member
-in still does. The setting itself no longer exists.
 
 If you are a member of the workspace, that role is the one that counts, even when your
 organisation role would give you more. Access that comes only from an organisation role

@@ -1,6 +1,6 @@
 ---
 title: Partner overview
-description: How to run dembrane for a client who owns the data, and what the product does for that today.
+description: How to run dembrane for a client who owns the data, set up separate client workspaces, and manage access and handoff.
 audience: host-partner
 ---
 
@@ -20,9 +20,9 @@ If the work is for your own organisation, skip this section. The
 
 | You want to | Read |
 |---|---|
-| Set up a workspace for a client | [External-client workspaces](./external-client-workspaces.md) |
-| Let the client watch, or work in the workspace | [Observer & external collaborators](./observer-and-external-collaborators.md) |
-| Change the data owner, move projects, or hand work over | [Data ownership & handoff](./data-ownership-and-handoff.md) |
+| Set up a workspace for a client | [Set up a workspace for a client](./external-client-workspaces.md) |
+| Let the client watch, or work in the workspace | [Invite clients and outside collaborators](./observer-and-external-collaborators.md) |
+| Change the data owner, move projects, or hand work over | [Manage client data ownership and handoff](./data-ownership-and-handoff.md) |
 
 ## Know this before you start
 
@@ -30,12 +30,13 @@ If the work is for your own organisation, skip this section. The
   organisation has. Arrange a paid plan for it before a large session.
 - Projects stay where they start. A project cannot move between one of your own workspaces and a
   client's workspace, so create the client's projects in the client's workspace.
-- The dashboard has no button that transfers a workspace to the client's own organisation.
-  [Data ownership & handoff](./data-ownership-and-handoff.md) says what you can do today.
+- To transfer a workspace to your client's organisation, contact support@dembrane.com.
+  [Manage client data ownership and handoff](./data-ownership-and-handoff.md) covers what you can
+  hand over directly.
 
 ## Related
 
-- [Partner program](../../features/partner-program.md)
+- [Partner programme](../../features/partner-program.md)
 - [Organisations & workspaces](../../features/organisations-and-workspaces.md)
 - [Roles & permissions](../../features/roles-and-permissions.md)
 - [Data ownership & compliance](../../features/data-ownership-and-compliance.md)

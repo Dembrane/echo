@@ -16,7 +16,9 @@ The Drizzle schema in `dembrane/platform/packages/db/src/schema/` is the source 
 | `auth.ts` | Better Auth's tables. |
 | `platform.ts` | Platform tables: worker heartbeats, rate limits, presence, model call metering. |
 | `accounts.ts` | Customer accounts, which the dembrane team uses for offers, signing and tasks. |
+| `support.ts` | Support tickets, ticket messages and 24-hour ticket support-access offers (`support_access_until`). |
 | `staff.ts` | The staff audit trail. |
+| `relations.ts` | Drizzle relation definitions across the schema tables. |
 
 Migrations are SQL files in `packages/db/migrations`. DBOS, the job engine, keeps its own tables in a separate schema named `dbos`.
 
@@ -80,7 +82,7 @@ Details worth knowing:
 - `processing_status` gets one row per finished or failed pipeline step. The dashboard's processing timeline reads it.
 - `project_webhook` is soft deleted with `deleted_at`.
 - `map_embedding` holds the one pgvector column. The baseline migration creates the `vector` extension, so the database login that migrates needs the right to do that.
-- `model_call` gets one row per model call attempt: names and numbers only, never a prompt or an answer.
+- `model_call` gets one row per model call attempt: names and numbers only, never a prompt or an answer. Rows are retained for 2 years (730 days); daily rollups in `ai_spend_daily` are kept permanently.
 
 ## Identity in the data
 

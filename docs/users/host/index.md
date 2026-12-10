@@ -1,61 +1,49 @@
 ---
 title: For hosts
-description: The host guide. Set up a project, collect conversations through the portal, read the transcripts, and turn them into answers, reports and presentations.
+description: Guides for running listening sessions, interviews and workshops in dembrane. Set up a project, collect conversations, review transcripts and turn them into answers and reports.
 audience: host
 ---
 
 # For hosts
 
-You are a host when you set up a project, invite people to speak, and work with what they
-said. New here? Start with [getting started](./getting-started.md). It takes you from
-sign-up to your first transcript.
+You are a host when you set up a project, invite people to speak or write, and work with what they shared. New to dembrane? Start with the tutorial [run your first listening session](./getting-started.md). It walks you from sign-up to your first transcript.
 
-You do not need to be technical. If you can run a meeting, you can host a dembrane project.
-And remember what the tools are for: summaries, answers and reports point you to what is
-worth reading. The judgement stays with you and the people in the room.
+You do not need to be technical. If you can run a meeting, you can host a dembrane project. Summaries, answers and reports point you to what is worth reading, whilst the judgement stays with you and the people in the room.
+
+## Start here
+
+- [Run your first listening session](./getting-started.md): end-to-end tutorial from sign-up to your first test transcript.
 
 ## Set up and collect
 
-- [Getting started](./getting-started.md): account, organisation, first project, first recording.
-- [Creating a project](./creating-a-project.md): the four steps, and where to rename, clone, move or delete.
-- [Setting up the portal](./portal-editor.md): what participants see and are asked.
-- [Collecting conversations](./collecting-conversations.md): the QR code and link, the checklist for participants, the Monitor, uploading audio.
-- [Using dembrane Go on mobile](./using-dembrane-go-mobile.md): the iOS app cannot sign in. Use the portal in a phone browser.
+- [Create a project from a template or agenda](./creating-a-project.md): pick a template or drop an agenda, fill in the brief, and manage project settings.
+- [Customise the participant portal](./portal-editor.md): set the language, welcome prompt, privacy card, tags, Explore and Verify.
+- [Collect recordings, uploads and text](./collecting-conversations.md): share the QR code or link, brief participants, handle offline recording and upload audio files.
+- [Watch a live room with Monitor](./live-monitor.md): follow who is scanning, recording or stuck whilst a session runs.
 
-## Read and fix
+## Review and fix
 
-- [Transcripts & conversations](./transcripts-and-conversations.md): statuses, search, editing, tags, moving, deleting, downloading.
-- [Troubleshooting transcripts & summaries](./troubleshooting-transcripts-and-summaries.md): wrong or missing text.
+- [Review, edit and export transcripts](./transcripts-and-conversations.md): check statuses, search, tag, retranscribe, move, delete and download.
+- [Fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md): improve spelling with key terms, regenerate summaries and resolve errors.
 
 ## Make sense and share
 
-- [Chat and Ask](./chat-and-ask.md): ask questions about a set of conversations.
-- [Reports](./reports.md): an article written from the project's conversations, to publish and share.
-- [Present and map](./present-and-map.md): a screen for the room, and a map of the arguments people made.
+- [Chat and Ask](./chat-and-ask.md): ask questions about your conversations with citations.
+- [Reports](./reports.md): generate and publish a written report from your project's conversations.
+- [Present and map](./present-and-map.md): show live results on a screen for the room, and explore arguments on the Map.
 
 ## Run your workspace
 
-- [Managing your workspace](./managing-your-workspace.md): members, invites and workspace settings.
-- [Account and settings](./account-and-settings.md): your sign-in, security and preferences.
-- [Tiers, billing and usage](./tiers-billing-and-usage.md): what each plan includes, and the limits of the free plan.
-- [Getting help](./getting-help.md): how to reach the dembrane team.
+- [Managing your workspace](./managing-your-workspace.md): invite members, assign roles and configure workspace settings.
+- [Account and settings](./account-and-settings.md): manage sign-in, security and preferences.
+- [Tiers, billing and usage](./tiers-billing-and-usage.md): check usage, monthly hours and plan options.
+- [Getting help](./getting-help.md): contact support, send feedback and manage staff support access.
 
-## What your role lets you do
-
-| You want to | Admin | Member | External | Observer |
-|---|---|---|---|---|
-| Read projects, conversations and reports | yes | yes | yes | yes |
-| Edit project settings and the portal, upload audio, edit and tag conversations | yes | yes | yes | no |
-| Use Ask and generate reports | yes | yes | yes | no |
-| Create or clone a project, delete a conversation | yes | yes | no | no |
-| Delete or move a project, make a project private, invite people | yes | no | no | no |
-
-The "Billing" role sees usage and invoices and has no access to projects. The full table is
-in [roles & permissions](../../features/roles-and-permissions.md).
+For a full breakdown of what each workspace role can do, see [roles and permissions](../../features/roles-and-permissions.md).
 
 ## Related
 
-- [Feature reference](../../features/index.md): every feature, described once.
-- [Roles & permissions](../../features/roles-and-permissions.md): what each role can do.
+- [Feature reference](../../features/index.md): canonical reference for every dembrane feature.
+- [Roles and permissions](../../features/roles-and-permissions.md): full permissions table for every role.
 - [For partners](../host-partner/index.md): running workspaces for external clients.
-- [For participants](../participant/index.md): what the people who record see.
+- [For participants](../participant/index.md): what participants see when they record.

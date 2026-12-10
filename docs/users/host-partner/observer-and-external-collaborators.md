@@ -1,10 +1,10 @@
 ---
-title: Observer & external collaborators
+title: Invite clients and outside collaborators
 description: What the free, read-only observer and the paid external collaborator can each do, how to invite them, and how to change a role.
 audience: host-partner
 ---
 
-# Observer & external collaborators
+# Invite clients and outside collaborators
 
 Two roles bring someone from outside your organisation into a workspace. Pick "Observer" when the
 client should read along at no cost. Pick "External" when they should work in the projects with
@@ -24,9 +24,9 @@ you.
 | Create or delete projects, delete conversations | No | No |
 | Invite people, open workspace settings, see usage | No | No |
 
-Neither role adds the person to your organisation. The data owner of an
-[external-client workspace](./external-client-workspaces.md) is invited as an observer when the
-workspace is created.
+Neither role adds the person to your organisation. The data owner of a
+[client workspace](./external-client-workspaces.md) is invited as an observer when the workspace
+is created.
 
 ## Invite someone
 
@@ -75,8 +75,8 @@ For a client who needs to do more than read, invite them again as "External". "M
 
 ## Related
 
-- [External-client workspaces](./external-client-workspaces.md)
-- [Data ownership & handoff](./data-ownership-and-handoff.md)
+- [Set up a workspace for a client](./external-client-workspaces.md)
+- [Manage client data ownership and handoff](./data-ownership-and-handoff.md)
 - [Roles & permissions](../../features/roles-and-permissions.md)
 - [Invites & access](../../features/invites-and-access.md)
 - [Tiers & billing](../../features/tiers-and-billing.md)

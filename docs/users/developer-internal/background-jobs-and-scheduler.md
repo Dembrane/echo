@@ -58,20 +58,23 @@ A schedule is a cron expression registered with `queue.schedule`.
 - The default timezone is `Europe/Amsterdam`. Billing and the forwarding jobs use UTC.
 - Missed ticks are not replayed.
 
-The worker registers 23 schedules in release 3.1.0. The main ones, by area:
+The main schedule groups registered in `registrations` (`dembrane/platform/apps/worker/src/jobs.ts`):
 
-| Area | Job names | How often |
+| Area | Job names | What they do |
 |---|---|---|
-| System | `system.heartbeat` | Every minute. It logs one line. Its absence is the signal that the worker pool or the queue is down. |
-| Conversations | `conversations.finish-idle`, `conversations.summary-catch-up` | Every 2 and every 5 minutes. |
-| Reports | `reports.scheduled`, `reports.backfill-scheduled` | Every minute and every 5 minutes. They start the scheduled reports whose time came. |
-| Billing | `billing.reconcile-pending`, `billing.reconcile-seats`, `billing.expire-tiers`, `billing.tier-prewarning`, `billing.overage-close` | From every 2 minutes to hourly. They keep each subscription's amount on its seat count, downgrade accounts whose tier expired, warn admins three days before a paid tier lapses, and close overage episodes. |
-| Workspaces | `tenancy.scheduled-tasks`, `tenancy.expire-staff-support` | Every minute and every 15 minutes. They run the staff support access timers. |
-| popcorn | `popcorn.scheduled-ticks`, `popcorn.reconcile-ticks` | Every minute. |
-| Canvas | `canvas.scheduled-ticks`, `canvas.reconcile-ticks` | Every minute and every 5 minutes. |
-| Analysis | `analysis.sweep` | Every minute. It picks up analysis work that no commit enqueued. |
+| System | `system.heartbeat` | Every minute. Logs one line; its absence signals that the worker pool or queue is down. |
+| Conversations | `conversations.finish-idle`, `conversations.summary-catch-up`, `conversations.stranded-chunks`, `conversations.stuck-conversations` | Finish idle recordings, catch up missing summaries, recover stranded chunk runs, and monitor or release stuck conversations (`RELEASE_STUCK_CONVERSATIONS`). |
+| Assistant | `agentic.stuck-runs` | Monitors stuck assistant runs and releases them when `RELEASE_STUCK_AGENT_RUNS` is enabled. |
+| Metering | `metering.price-sync`, `metering.spend-rollup`, `metering.spend-alert` | Sync model prices and ECB rates daily, roll up daily AI spend, and check every 15 minutes for accounts reaching 50% of their monthly price (alert-only). |
+| Support | `support.forward-tickets` | Every 2 minutes. Forwards new support tickets to sam and drains any remaining legacy requests during rollout. |
+| Staff support access | `staff.support-timers`, `staff.expire-support` | Run staff support-access timers and expire finished support sessions. |
+| Reports | `reports.scheduled`, `reports.backfill-scheduled` | Start scheduled reports whose time has come. |
+| Billing | `billing.reconcile-pending`, `billing.reconcile-seats`, `billing.reconcile-account-seats`, `billing.expire-tiers`, `billing.tier-prewarning`, `billing.overage-notify`, `billing.overage-close`, `billing.free-audio-out`, `billing.free-ai-out` | Keep subscriptions aligned with seats, expire lapsed tiers, send pre-warnings, handle overage and free-tier exhaustion notices. |
+| popcorn | `popcorn.scheduled-ticks`, `popcorn.reconcile-ticks` | Run and reconcile popcorn ticks. |
+| Canvas | `canvas.scheduled-ticks`, `canvas.reconcile-ticks` | Run and reconcile canvas ticks. |
+| Analysis | `analysis.sweep` | Picks up analysis work that no commit enqueued. |
 
-The others include jobs that forward items to the dembrane team and jobs that keep customer account tasks and legal texts current. Read `registrations` for all of them.
+Other schedules handle customer account tasks, pricing bookings and sample backfills. Read `registrations` in `dembrane/platform/apps/worker/src/jobs.ts` for the complete current list and cron expressions.
 
 `BILLING_CUSTOMER_JOBS` is on in production only. Outside production the scheduled billing jobs may not email customers or change their tier.
 

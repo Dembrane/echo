@@ -111,8 +111,7 @@ Under the month selector are two strips of figures.
   (100% or more), and one total per provider with its share of the total. A provider whose
   calls all cost €0 gets no tile. Use the provider totals for the monthly invoice check:
   compare "Provider: Google Vertex" with the Vertex AI line of the Google invoice (cost
-  before credits), and "Provider: Scaleway" with the Generative APIs line of the Scaleway
-  invoice. A gap above about 5% means the prices or the recording need a look.
+  before credits). A gap above about 5% means the prices or the recording need a look.
 
 Below the strips, "By account" lists one row per billing account, most expensive first:
 
@@ -145,9 +144,8 @@ Below €1 they show up to four decimals (€0.035, €0.0035). Anything under �
     `GET /api/chats/:chat_id/suggestions`, so you can trace it in the logs. An operation
     the page does not know lands in "Other" under its raw key.
   - "By model" lists each model with its provider, calls, cost and share. Providers show by
-    name: "Google Vertex", "Scaleway" (our EU deployment, recorded as `openai-compatible`),
-    "Test" for the test provider and "Unknown" when none was recorded. Any other provider
-    shows as recorded.
+    name: "Google Vertex", "Test" for the test provider and "Unknown" when none was recorded.
+    Any other provider shows as recorded.
 - The three-dot button at the end of a row opens the account actions, where "AI budget" sets
   the account's own budget. See
   [tiers and discounts](./discounts-trials-and-tiers.md#set-an-accounts-ai-budget). Clicking
@@ -166,12 +164,14 @@ near zero. Each night a job posts to the AI cost Slack channel when yesterday's 
 share passes 1%. The same channel gets every price change, with large changes (more than 3x)
 flagged, and any model that has no price: at each start, for configured models still unpriced
 after a price sync, and from each running server the first time it charges a model with no
-price. Such a call is charged at the highest price held, so it never costs nothing.
+price. Such a call is charged at the highest price held, so it never costs nothing. An account
+spend alert also posts to the same channel when an account's monthly model cost reaches 50% of
+its monthly price (alert-only; it never blocks calls).
 
 Sample projects' AI shows in the account's "Cost" and features but never counts toward "Used"
 or the budget. Staff demo building and dev tools are recorded as internal and belong to no
 account. Prices update on their own every day from models.dev, plus a hand-kept file for the
-Scaleway models, the Vertex embedding model and Google Search lookups.
+Vertex embedding model and Google Search lookups.
 
 ## Related
 

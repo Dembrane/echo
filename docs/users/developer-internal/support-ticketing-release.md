@@ -6,8 +6,6 @@ audience: developer-internal
 
 # Releasing support ticketing
 
-> EU prod already runs this release (`d9d6061`). DO prod is the only rollout left: it runs v3.7.0, which has none of support ticketing.
-
 Support ticketing ships in two releases. The first only adds: new columns, indexes and views. The previous release keeps working against the same database the whole time. The release after it removes what the previous release needed. This page is the checklist for both.
 
 ## What the first release carries
@@ -32,13 +30,13 @@ Nothing is imported. `support_request` is where the previous release kept report
 
 ## Config to set before the tag
 
-`SUPPORT_DEFAULT_ASSIGNEE_EMAIL` is new. Every new ticket goes to the active staff member with that email, who gets a bell for it but no email; unset, or not active staff, new tickets stay unassigned. echo-gitops sets it for the API and the worker in `prod-v3` (`helm/dembrane-web/values-prod.yaml` and `values-eu-prod.yaml`).
+`SUPPORT_DEFAULT_ASSIGNEE_EMAIL` is new. Every new ticket goes to the active staff member with that email, who gets a bell for it but no email; unset, or not active staff, new tickets stay unassigned. echo-gitops sets it for the API and the worker in `prod-v3` (`helm/dembrane-web/values-prod.yaml`).
 
 A customer reply on a ticket nobody is assigned to goes to sam as `echo_support_unassigned_reply_v1`, which posts it in Slack. Deploy sam's handler for that code first; otherwise sam refuses it and echo quarantines the message.
 
 Sam posts ticket notices in #team-customer_support, so invite the sam bot to that channel first. It can only post where it is a member.
 
-Sam's ticket command (open a ticket, add an internal note) calls the staff API with sam's staff key, which needs `staff:support_open` in its scope. A key's scope is fixed when it is minted, so re-mint sam's key for each environment: `DATABASE_URL=... bun run accounts:staff-key mint <sam staff email> <label> 365 staff:accounts,staff:support_open`. EU needs its own key, `DEMBRANE_STAFF_KEY_EU`, added to sam's secrets once it exists. Until then the command answers 403 and stops; notices still post.
+Sam's ticket command (open a ticket, add an internal note) calls the staff API with sam's staff key, which needs `staff:support_open` in its scope. A key's scope is fixed when it is minted, so re-mint sam's key for each environment: `DATABASE_URL=... bun run accounts:staff-key mint <sam staff email> <label> 365 staff:accounts,staff:support_open`.
 
 - Staging. `packages/config/environments/staging.ts` sets it to `anne@dembrane.com`.
 

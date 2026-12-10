@@ -1,133 +1,87 @@
 ---
-title: Getting started as a host
-description: The fast path from sign-up to your first transcribed conversation. Create an account, name your organisation, create a project, share the portal and read what comes back.
+title: Run your first listening session
+description: A step-by-step tutorial from sign-up to your first transcribed conversation. Create an account, set up a project, record a test conversation and read what comes back.
 audience: host
 ---
 
-# Getting started as a host
+# Run your first listening session
 
-Five steps take you from sign-up to a transcribed conversation: create an account, name your
-organisation, create a project, share its portal, and read what comes back. Run through it
-once with a test recording before you put it in front of a room.
+This tutorial takes you from sign-up to your first transcribed conversation in about ten minutes. You will create an account, set up a project, make a short test recording on your own phone, and read the transcript and summary that come back.
 
-> [!IMPORTANT]
-> A new account starts on the free plan. It includes 5 hours of audio a month, at most 1 hour
-> per conversation, one project, and a monthly AI allowance for chat, reports and the other AI
-> features. When the hours or the AI allowance run out, recording stops until the 1st of the
-> next month. Everything recorded stays readable. If your session needs more, arrange the plan
-> first. See [tiers, billing and usage](./tiers-billing-and-usage.md).
+Run through these steps once on your own before you put dembrane in front of a room.
+
+> [!NOTE]
+> New accounts start on the free plan: 5 hours of audio per month, up to 1 hour per conversation, one active recording project at a time, and a monthly allowance for transcription, summaries, chat and reports. If your live event needs more, arrange a paid plan before the day. See [tiers, billing and usage](./tiers-billing-and-usage.md).
 
 ## 1. Create your account
 
 1. On the dembrane login page, choose "Create an account".
-2. "Your details": enter your "First name" and "Email address" and tick "I have read and
-   accept the terms". "Last name" is optional.
-3. "Create password": at least 8 characters, with an uppercase letter, a lowercase letter, a
-   number and a symbol.
-4. "Verify email": the screen says "Check your email". Open the email and click the link. If
-   nothing arrives, press "Resend verification email".
-5. Log in with your email and password.
+2. Enter your "First name" and "Email address", tick "I have read and accept the terms", and continue. "Last name" is optional.
+3. Choose a password (at least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol).
+4. Open the verification email and click the link. If nothing arrives, press "Resend verification email".
+5. Log in with your email address and password.
 
-Your password does not work until the email address is verified.
+If a colleague already invited you to an existing organisation, register with the email address the invitation was sent to. You will join that organisation straight away and skip step 2.
 
-> [!NOTE]
-> Invited to an organisation that already uses dembrane? Register with the address the
-> invitation was sent to. You then skip step 2 and join that organisation. With any other
-> address you start a new organisation of your own.
+## 2. Set up your organisation
 
-## 2. Name your organisation
+The first time you log in, dembrane walks you through three short screens:
 
-The first time you log in, dembrane shows three short screens.
+1. "Organisation": enter your "Organisation name" and press "Get started". You can rename it later.
+2. "Invite": add colleagues' email addresses to invite them as workspace members, or press "Skip".
+3. "About you": answer a few short questions about how you plan to use dembrane, including "What problem are you trying to solve with dembrane?". You can type your answer or press "Voice" to dictate it (the recording is not kept, and the answer holds up to 5,000 characters), or press "Skip".
 
-1. "Organisation": type an "Organisation name" and press "Get started". You can change the
-   name later.
-2. "Invite": enter your colleagues' email addresses and press "Send invites", or press
-   "Skip". The people you invite here are invited to your workspace as members.
-3. "About you": two or three questions about how you plan to use dembrane. Answer them or
-   press "Skip".
+You now have an organisation with one workspace called "Default" on the free plan. Because the workspace has no projects yet, dembrane opens straight onto the Create project screen.
 
-You now have an organisation with one workspace in it, called "Default", on the free plan.
-You own both. The dashboard shows that role as "Admin". Projects live in a workspace, and no
-project exists yet: you make one in the next step. More on the two levels in
-[organisations and workspaces](../../features/organisations-and-workspaces.md).
+## 3. Create your first project
 
-## 3. Create a project
+1. Under "Start from a template", pick "Quick start" for a blank setup, or pick a session format such as "Table conversations" or "Interviews". If you already have an agenda or invitation, you can drop it below the templates and let dembrane propose the setup.
+2. Enter a "Project name", for example "Rivertown Park Consultation".
+3. Add a few sentences in "Project context" describing what the session is about, who is taking part and what you want to learn. dembrane uses this context when it writes summaries and answers your questions.
+4. Optionally press "Suggest key terms" or open "More options" to add "Key terms" (names, places and jargon you expect to hear) so transcription spells them accurately.
+5. Press "Create project".
 
-1. You land on the home screen, which greets you and asks "What would you like to do?".
-   Pick your workspace, "Default", from the list.
-2. The workspace holds one project to look around in, "Best practices (sample)". Press
-   "Create" above the search box, then "Project from a template".
-3. Go through the four steps. Only the name is required.
-   - "Name": a "Project name" for your own use, and a few sentences of "Project context"
-     about the topic and what you want to learn.
-   - "Key terms": the names, places and jargon you expect to hear, so transcription spells
-     them correctly.
-   - "Access": leave it on "Open to the workspace".
-   - "Review": press "Create project".
+You land on the project's "Overview" page.
 
-You land on the project's "Overview" page. [Creating a project](./creating-a-project.md)
-explains each step.
+![Project overview showing the Take part card with QR code, Portal settings and Jump to shortcuts](../../assets/screenshots/host-project-overview.png)
 
-A new project takes its language from your dashboard: Dutch when you use the dashboard in
-Dutch, English in every other case. If people will speak another language, change "Language"
-in the [portal editor](./portal-editor.md) before you share the link.
+A new project takes its language from your dashboard language: Dutch when you use dembrane in Dutch, English in every other case. If your participants will speak another language, open "Portal editor" in the project sidebar and change "Language" on the "Welcome" page before sharing the link. See [customise the participant portal](./portal-editor.md).
 
-## 4. Share the portal
+## 4. Record a test conversation
 
-The portal is the web page people record on. They need no account and no app. A new project
-accepts recordings straight away, so there is nothing to switch on.
+A new project accepts recordings straight away. Participants need no account and no app: they record in their phone's browser.
 
-On "Overview", the "Take part" card shows the project's QR code with four buttons:
+1. On "Overview", find the "Take part" card. It shows your project's QR code and four buttons: "Copy link", "Open link", "Download QR code" and "Download event printouts".
+2. Scan the QR code with your phone (or press "Open link" to test on your laptop).
+3. Read the privacy card and press "I understand".
+4. Enter a "Session name" (for example your own name or "Test table") and press "Continue".
+5. Press "Record", allow microphone access when your browser asks, and talk for about a minute.
+6. Press "Stop", then press "Finish". You land on the "Thank you for participating!" screen.
 
-- "Copy link": paste the link into a message or an email.
-- "Open link": open the portal yourself.
-- "Download QR code": a picture of the code for a slide.
-- "Download event printouts": a printable sheet with instructions and the code.
+## 5. Read your transcript and summary
 
-Now make a test recording. Scan the code with your phone and press "I understand" on the
-privacy card. Enter a "Session name", press "Continue", then "Record". Talk for a minute.
-Press "Stop", then "Finish".
+1. Return to the project's "Overview" page in the dashboard. Your test recording appears under "Conversations".
+2. Wait a moment whilst its status moves from "Transcribing" to "Done". Audio arrives in 30-second pieces and is transcribed as it comes in; the summary is written once you press "Finish".
+3. Open your conversation. "Summary" sits at the top and "Transcript" sits below it, with one timestamped block per piece of audio.
+4. Press "Show audio player" if you want to check any passage against the recording.
 
-Before a real session, read the short checklist for participants in
-[collecting conversations](./collecting-conversations.md).
+If a name or local term came out misspelt, add it to "Key terms" under "Project brief" in the sidebar and retranscribe. See [fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
 
-## 5. Read what comes back
+## 6. Explore what you can do next
 
-Go back to "Overview". Your recording is in the "Conversations" list with a status.
+Once you have real conversations in your project, try the tools in the project sidebar:
 
-| Status | What it means |
-|---|---|
-| "Empty" | No audio has arrived yet. Normal in the first half minute. |
-| "Live" | Audio arrived in the last 30 seconds. |
-| "Transcribing" | dembrane is still working on it. |
-| "Done" | Ready to read. |
+- Open "Ask" to ask questions about your conversations with citations. See [chat and Ask](./chat-and-ask.md).
+- Open "Report" to generate a written summary you can share with participants or colleagues. See [reports](./reports.md).
+- Open "Monitor" whilst a live room is recording to spot anyone who needs help. See [watch a live room with Monitor](./live-monitor.md).
+- Open "Present" to show live themes to the room, or "Map" to explore arguments. See [present and map](./present-and-map.md).
 
-Open the conversation. "Summary" is at the top and "Transcript" below it, with one block for
-each piece of audio. The portal sends audio in pieces of 30 seconds and each piece is
-transcribed as it arrives, so the transcript grows while people are still talking. The
-summary is written once the conversation is finished.
-
-A name came out wrong? Add it as a key term and transcribe again. See
-[troubleshooting transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
-
-## Then make sense of it
-
-- "Ask" in the sidebar opens a chat about your conversations. Press "Select conversations",
-  type a question and press "Send". On the free plan chat uses the monthly AI allowance.
-  See [chat and Ask](./chat-and-ask.md).
-- "Report" in the sidebar writes an article from the project's conversations. Press
-  "Generate now". On the free plan a report uses the monthly AI allowance. See [reports](./reports.md).
-- "Present" prepares a screen for the room, and "Map" lays out the arguments people made.
-  Both are Beta. See [present and map](./present-and-map.md).
-
-Summaries, answers and reports are written by a language model. They point you to what is
-worth reading. The judgement stays yours.
+Summaries, answers and reports are written by a language model. They point you to what is worth reading, whilst the judgement stays yours.
 
 ## Related
 
-- [Creating a project](./creating-a-project.md): the four steps and what a new project starts with.
-- [Setting up the portal](./portal-editor.md): what participants see.
-- [Collecting conversations](./collecting-conversations.md): sharing, the checklist for participants, uploading audio.
-- [Transcripts & conversations](./transcripts-and-conversations.md): reading and tidying what you collected.
-- [Tiers, billing and usage](./tiers-billing-and-usage.md): what the free plan includes.
-- [For hosts](./index.md): every page of the host guide.
+- [Create a project from a template or agenda](./creating-a-project.md): templates, file uploads, key terms and project settings.
+- [Customise the participant portal](./portal-editor.md): language, welcome text, privacy, tags, Explore and Verify.
+- [Collect recordings, uploads and text](./collecting-conversations.md): sharing QR codes, briefing a room and uploading audio.
+- [Review, edit and export transcripts](./transcripts-and-conversations.md): searching, tagging and exporting your transcripts.
+- [For hosts](./index.md): all host guides.

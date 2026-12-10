@@ -57,6 +57,9 @@ A participant has no account and no session. The call that starts a conversation
 
 Store it and send it back in the `x-participant-token` request header on every call that touches that conversation. A call with a wrong token is refused with `403` and the code `participant.token_invalid`.
 
+- dembrane's portal stores the token in `sessionStorage` (`portal:token:<conversationId>`, with an in-memory fallback) and saves it beside queued offline audio chunks so background uploads authenticate after a reload or reconnect.
+- Newer participant routes enforce strict token verification (`ParticipantTokens.require`) even when `PARTICIPANT_TOKEN_REQUIRED` is off (returning `401` on a missing header and `403` on an invalid or mismatched token), while existing recording routes keep the lenient check.
+
 ## Errors
 
 Every error from the API is one JSON body with four fields: `detail`, `code`, `params` and `action`. Match on `code` (for example `auth.session_expired`), not on the text in `detail`.

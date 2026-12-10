@@ -43,9 +43,11 @@ A canvas has no entry in the sidebar and no link from "Present". You reach it fr
 assistant's cards: "Open in library" or "Go to library".
 
 "Library" is the page that lists a project's canvases: "The live popcorn deck and the
-canvases built for this project live here." Its "Popcorn" row leads to "Present". While it
-is empty it says "No canvases yet. Ask in chat when you want a live view of the
-conversations. The first canvas will stay here."
+canvases built for this project live here." Its "Popcorn" row leads to "Present". If
+"Living canvas and popcorn" is switched off in "Manage", "Advanced", opening Library shows
+an alert: "Could not load the library. Canvases are not switched on for this project." When
+canvases are on and none exist yet, it says "No canvases yet. Ask in chat when you want a
+live view of the conversations. The first canvas will stay here."
 
 On the canvas page you find:
 

@@ -1,112 +1,89 @@
 ---
-title: Account & settings
-description: Your own dembrane account, from signing in, password and two-factor authentication to theme, language, the access you hold and what the assistant remembers about you.
+title: Manage your account, sign-in and audit logs
+description: How to update your profile, change your password, enable two-factor authentication, manage two-device sign-in, review audit logs and adjust dashboard appearance.
 audience: host
 ---
 
-# Account & settings
+# Manage your account, sign-in and audit logs
 
-Your account settings follow you into every organisation and workspace. Open the account menu
-and choose "User settings". There are four sections.
+Your personal settings follow you across every organisation and workspace. Open the account
+menu at the bottom left of the sidebar and choose "User settings".
 
 | You want to… | Go to |
 |---|---|
-| Change your name or picture | "Account & security" |
-| Change your password | "Account & security", "Change password" |
-| Add a second step at sign-in | "Account & security", "Two-factor authentication" |
-| See every workspace you are in, and your role there | "My access" |
-| Switch theme, font size or language | "Appearance" |
-| See what the assistant remembers about you | "Assistant" |
+| Update your name or avatar | "Account & security" |
+| Change your password or enable 2FA | "Account & security" |
+| Inspect or export your sign-in and activity trail | "Account & security" > "Audit logs" |
+| See every organisation and workspace you belong to | "My access" |
+| Switch theme, font size or dashboard language | "Appearance" |
+| Review what the assistant remembers about you | "Assistant" |
 
-## Name, picture and email
+## Update your name, avatar and password
 
-Under "Account" you set your "Display name" and a picture with "Upload avatar" (PNG, JPEG or
-WebP, at most 5 MB, cropped to a circle). Your "Email" is shown but cannot be changed here.
+Under "Account & security":
 
-## Password
+- "Account" lets you edit your "Display name" and picture ("Upload avatar": PNG, JPEG or WebP,
+  up to 5 MB). Your "Email" cannot be changed here.
+- "Change password" requires your "Current password" and a new password of at least 8
+  characters with an uppercase letter, a lowercase letter, a number and a symbol.
 
-"Change password" asks for your "Current password", then the new one twice. A password needs at
-least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.
+If you forget your password, enter an incorrect password on the login page to reveal "Forgot
+your password?" and request a reset link. Resetting your password signs you out on all devices.
 
-Forgot it? Type a wrong password on the login page and "Forgot your password?" appears. "Send
-reset link" emails you a link. Resetting your password signs you out everywhere.
+You can also sign in without a password by choosing "Email me a sign-in code instead" (the
+six-digit code works for 10 minutes). If you mistyped your address on the code screen, press
+"Use a different email" to go back without retyping from scratch.
 
-You can also sign in without a password. On the login page choose "Email me a sign-in code
-instead". You get a six-digit code that works for 10 minutes.
+## Turn on two-factor authentication
 
-## Two-factor authentication
-
-Two-factor authentication adds a six-digit code from an authenticator app to your sign-in.
+Two-factor authentication adds a six-digit code from an authenticator app at sign-in:
 
 1. In "Account & security", switch on "Two-factor authentication".
 2. Enter your "Account password" and press "Generate secret".
 3. Scan the QR code with your authenticator app, or copy the secret into it.
 4. Enter the code from the app and press "Enable 2FA".
 
-From then on, sign-in asks for an "Authenticator code" after your password. To switch it off
-again you need a valid code.
-
 > [!TIP]
-> dembrane does not give you backup codes. Use an authenticator app that you can restore on a
-> new phone.
+> dembrane does not issue backup codes. Use an authenticator app that you can restore on a new
+> phone.
 
-## One browser at a time
+## Two devices at a time
 
-Your account can be signed in to the dashboard on one browser at a time. When you sign in on a
-second one you see "This account is logged in somewhere else", with the time it was signed in
-there. "Log in anyway" continues here and logs the other device out. "Back to log in" leaves
-the other one alone.
+Your account can stay signed in on **two devices at a time** (for example, your laptop and a
+room projector or phone). Sessions last 7 days and extend while you use dembrane.
 
-A session lasts 7 days and is extended while you use it.
+When you sign in on a third device, dembrane shows "Choose a device to sign out", listing your
+active sessions. Pick the device to disconnect and press "Sign out selected device and
+continue".
 
-## Appearance
+## View and export audit logs
 
-- "Theme": "System", "Light" or "Dark". "System" follows your device.
-- "Font size" changes the base text size of the interface.
-- "Language" sets the interface language: English, Nederlands, Deutsch, Français, Español,
-  Italiano, Ukrainian or Czech.
+At the bottom of "Account & security", "Audit logs" shows a timestamped record of security and
+account activity.
 
-Theme and language are also in the account menu. They change how the dashboard looks for you.
-They do not change your projects or what participants see.
+- Press "Refresh audit logs" to load the latest entries.
+- Press "Export" to download the log.
+- Use "Previous" and "Next" to page through older records.
 
-## My access
+## Change appearance, language and access
 
-"My access" lists every organisation and workspace you are a member of, with your role and the
-plan. It is the quickest answer to "why can't I see that project?". "Open organisation" takes
-you there.
+- "Appearance" sets your "Theme" ("System", "Light" or "Dark"), "Font size" and dashboard
+  "Language". These affect only how the dashboard looks for you, not what participants see.
+- "My access" lists every organisation and workspace you belong to, your role and plan, and any
+  "Pending invites" ("Accept and join" or "Decline").
+- "Assistant" shows the notes the Agentic assistant remembers about how you like to work. Press
+  "Remove" to clear any note.
+- Notifications arrive in "Inbox" in the sidebar ("For you" and "Updates"). See
+  [notifications](../../features/notifications.md).
 
-Waiting for access? When someone invites you, the account menu shows "You have a pending
-invite". Under "Pending invites" you can "Accept and join" or "Decline". An invite only shows
-for the email address it was sent to.
+## Delete your account or request your data
 
-To start a second organisation, choose "Create organisation" in the account menu.
-
-## Assistant
-
-"Assistant" shows the "Memory" card: the notes [the assistant](./chat-and-ask.md) keeps about
-how you like to work. Only you see them. You cannot write or edit a note. "Remove" makes the
-assistant forget it in every future chat.
-
-## Notifications
-
-Notifications arrive in the "Inbox" in the sidebar. "For you" holds your own notifications and
-"Updates" holds announcements from dembrane. "All read" marks the open tab as read. There is
-no setting to turn notifications or emails on or off. See
-[notifications](../../features/notifications.md).
-
-## Deleting your account, or getting your data
-
-The dashboard has no button to delete your account or to download your data. Both are a
-request to dembrane. See [getting help](./getting-help.md) for how to reach the team.
+There is no self-service button to delete your account or export all personal data. Contact
+dembrane via [support](./getting-help.md) or support@dembrane.com to request either.
 
 ## Related
 
-- [Account and security](../../features/account-and-security.md): the full reference on
-  sign-in and security.
-- [Roles and permissions](../../features/roles-and-permissions.md): what your role in a
-  workspace lets you do.
-- [Invites and access](../../features/invites-and-access.md): accepting an invite and asking
-  for access.
-- [Notifications](../../features/notifications.md): what lands in your "Inbox" and by email.
-- [Managing your workspace](./managing-your-workspace.md): if you also run a workspace.
-- [Getting help](./getting-help.md): feedback, support and requests about your data.
+- [Account and security reference](../../features/account-and-security.md): full sign-in and security reference.
+- [Data ownership and compliance](../../features/data-ownership-and-compliance.md): personal data export and erasure details.
+- [Notifications](../../features/notifications.md): what arrives in "Inbox" and by email.
+- [Contact support and manage support access](./getting-help.md): reach the dembrane team.

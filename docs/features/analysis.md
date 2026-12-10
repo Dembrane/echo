@@ -20,7 +20,8 @@ were produced." It has three tabs: "Results", "Recipes" and "Runs".
 ## Findings
 
 A finding is one result of the analysis. The "Results" tab groups them by kind: "Popcorn",
-"Tensions", "Stakeholders" and "Map arguments".
+"Tensions", "Stakeholders" and "Map arguments" (shown under the "Arguments" tab in "Review
+results" on [Present](./present.md)).
 
 - "Search" finds a finding by its words.
 - "Kind" filters by kind.
