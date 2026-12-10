@@ -80,6 +80,14 @@ build() {
     web) ctx=.. ;;
     *) ctx=. ;;
   esac
+  # Optional GitHub Actions BuildKit layer cache: read-only on PRs and merge groups so untrusted
+  # code never writes shared caches, readwrite on trusted runs (main pushes and manual dispatches).
+  case ${BUILDX_CACHE_MODE:-} in
+    read) extra+=(--cache-from="type=gha,scope=img-$app") ;;
+    readwrite) extra+=(--cache-from="type=gha,scope=img-$app" --cache-to="type=gha,mode=max,scope=img-$app") ;;
+    '') ;;
+    *) echo "unknown BUILDX_CACHE_MODE: $BUILDX_CACHE_MODE" >&2; exit 2 ;;
+  esac
   local tags=(-t "$(img "$app"):$TAG" -t "$(img "$app"):src-$k")
   local outputs=(--load)
   [ "$out" = --push ] && outputs=(--load --push)

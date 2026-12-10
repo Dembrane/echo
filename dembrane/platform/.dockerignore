@@ -1,6 +1,7 @@
 **/node_modules
 **/dist
 **/*.tsbuildinfo
+**/.cache
 **/.env*
 packages/db/introspected
 packages/db/.roundtrip*
