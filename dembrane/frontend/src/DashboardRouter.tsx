@@ -1238,7 +1238,7 @@ export const mainRouter = createBrowserRouter([
 				children: [
 					{ element: <Navigate to="overview" replace />, index: true },
 					{ element: <AdminSettingsRoute />, path: ":tab" },
-					// Operational workflow views (/staff/workflows/sales, renewals, accounting, analytics, access).
+					// Operational workflow views (/staff/workflows/sales, gtm, renewals, accounting, analytics, access).
 					{ element: <Navigate to="sales" replace />, path: "workflows" },
 					{ element: <AdminSettingsRoute />, path: "workflows/:workflow" },
 					// Object table views (/staff/objects/tickets, campaigns, policies, automations, ...).

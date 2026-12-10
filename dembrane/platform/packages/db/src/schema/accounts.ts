@@ -18,7 +18,15 @@ import {
 } from "drizzle-orm/pg-core";
 // Circular on purpose: org lives in the baseline file, and the foreign key callbacks run
 // only after both modules have loaded.
-import { app_user, conversation, org, org_invite, project, workspace } from "./index";
+import {
+  app_user,
+  conversation,
+  org,
+  org_invite,
+  project,
+  training_session,
+  workspace,
+} from "./index";
 
 // Customer accounts: everything between dembrane and one customer
 // organisation. Echo owns these rows; sam reads and writes them through the staff API.
@@ -103,6 +111,11 @@ export const account_deal = pgTable(
     name: text("name").notNull(),
     kind: text("kind").notNull().default("plan"),
     stage: text("stage").notNull().default("prospect"),
+    motion: text("motion").notNull().default("new_logo"),
+    acquisitionChannel: text("acquisition_channel"),
+    wonAt: timestamp("won_at", { withTimezone: true }),
+    firstTouchAt: timestamp("first_touch_at", { withTimezone: true }),
+    attributedTrainingSessionId: uuid("attributed_training_session_id"),
     ownerUserId: uuid("owner_user_id"),
     expectedValueCents: integer("expected_value_cents"),
     expectedCloseDate: text("expected_close_date"),
@@ -126,6 +139,12 @@ export const account_deal = pgTable(
       foreignColumns: [org.id],
       name: "account_deal_partner_org_id_foreign",
     }).onDelete("set null"),
+    foreignKey({
+      columns: [t.attributedTrainingSessionId],
+      foreignColumns: [training_session.id],
+      name: "account_deal_attributed_training_session_id_foreign",
+    }).onDelete("set null"),
+    check("account_deal_motion_check", sql`${t.motion} IN ('new_logo', 'expansion', 'renewal')`),
   ],
 );
 
@@ -800,6 +819,10 @@ export const resource_item = pgTable(
     defaultInRoom: boolean("default_in_room").notNull().default(true),
     publishToTrustPage: boolean("publish_to_trust_page").notNull().default(false),
     publicSection: text("public_section").notNull().default("assessments"),
+    assetKind: text("asset_kind").notNull().default("document"),
+    editorialStage: text("editorial_stage").notNull().default("published"),
+    externalUrl: text("external_url"),
+    partnerKitEligible: boolean("partner_kit_eligible").notNull().default(false),
     sortOrder: integer("sort_order").notNull().default(100),
     archived: boolean("archived").notNull().default(false),
     createdBy: uuid("created_by"),
@@ -830,6 +853,14 @@ export const resource_item = pgTable(
     check(
       "resource_item_public_section_check",
       sql`${t.publicSection} in ('legal', 'assessments', 'security', 'templates')`,
+    ),
+    check(
+      "resource_item_asset_kind_check",
+      sql`${t.assetKind} IN ('document', 'video', 'article', 'deck', 'training_pack')`,
+    ),
+    check(
+      "resource_item_editorial_stage_check",
+      sql`${t.editorialStage} IN ('idea', 'draft', 'review', 'published', 'distributed')`,
     ),
   ],
 );

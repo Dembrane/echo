@@ -132,6 +132,12 @@ msgstr ""
 msgid "{0} ext · {1} obs"
 msgstr "{0} ext. · {1} obs."
 
+#. placeholder {0}: partner.org_name
+#. placeholder {1}: GTM_FINANCING_MODEL_META[nextModel].label
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "{0} financing set to {1}."
+msgstr ""
+
 #. placeholder {0}: formatTrendValue(selectedRecord.overage_eur, "currency_eur", locale)
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "{0} forecast overage"
@@ -157,6 +163,15 @@ msgstr ""
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "{0} members, {1} external"
 msgstr "{0} membres, {1} externes"
+
+#. placeholder {0}: partner.org_name
+#. placeholder {0}: asset.title
+#. placeholder {1}: GTM_ENABLEMENT_STAGE_META[nextStage].label
+#. placeholder {1}: GTM_EDITORIAL_STAGE_META[nextStage].label
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "{0} moved to {1}."
+msgstr ""
 
 #. placeholder {0}: notes.length
 #: src/features/staff/org360/CrmNotesSection.tsx
@@ -192,6 +207,13 @@ msgstr ""
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "{0} open"
 msgstr "{0} ouverts"
+
+#. placeholder {0}: cluster.open_deals
+#. placeholder {1}: cluster.active_bridges
+#. placeholder {2}: formatPercent(cluster.warm_win_rate_pct)
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "{0} open · {1} bridges · {2} warm win"
+msgstr ""
 
 #. placeholder {0}: owner.dealCount
 #. placeholder {0}: openDeals.length
@@ -284,6 +306,11 @@ msgstr "{0} vue"
 msgid "{0} views"
 msgstr "{0} vues"
 
+#. placeholder {0}: cluster.won_peers
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "{0} won"
+msgstr ""
+
 #. placeholder {0}: wonRow?.count ?? 0
 #. placeholder {1}: lostRow?.count ?? 0
 #: src/features/staff/sales-crm/DealsPanel.tsx
@@ -355,6 +382,11 @@ msgstr "{days} jours restants"
 msgid "{days}d left"
 msgstr ""
 
+#. placeholder {0}: clusters.length
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "{emergingCount} emerging · {0} tracked"
+msgstr ""
+
 #: src/features/staff/communications/BrevoImportModal.tsx
 msgid "{estimatedCount} unique email addresses detected"
 msgstr ""
@@ -405,6 +437,11 @@ msgstr ""
 msgid "{pct}% collected ({0} of {1})"
 msgstr ""
 
+#. placeholder {0}: mediaAssets.length
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "{publishedMedia} published · {0} total"
+msgstr ""
+
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 msgid "{quotedCount} quoted"
@@ -413,6 +450,11 @@ msgstr ""
 #: src/features/staff/people/PeopleDirectory.tsx
 msgid "{recordsFormatted} records"
 msgstr "{recordsFormatted} enregistrements"
+
+#. placeholder {0}: partners.length
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "{repeatablePartners} repeatable · {0} total"
+msgstr ""
 
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 msgid "{signedCount} signed"
@@ -698,6 +740,14 @@ msgstr "EUR cumulés"
 msgid "Acknowledge request"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Acquisition spend ledger"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Acquisition spend logged."
+msgstr ""
+
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/Partner360Page.tsx
@@ -711,6 +761,8 @@ msgstr ""
 msgid "Action"
 msgstr "Action"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -744,6 +796,10 @@ msgstr "Actions"
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Activate flow"
 #~ msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Activation rate"
+msgstr ""
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -799,6 +855,10 @@ msgstr ""
 msgid "Active bounce rate"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Active bridges"
+msgstr ""
+
 #: src/features/staff/people/Person360Page.tsx
 msgid "Active certificates"
 msgstr ""
@@ -806,6 +866,10 @@ msgstr ""
 #: src/features/staff/people/Person360Page.tsx
 #~ msgid "Active certifications"
 #~ msgstr "Certifications actives"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Active clients"
+msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 msgid "Active commercial opportunities across prospect, qualified, proposal, and negotiation stages."
@@ -855,6 +919,10 @@ msgstr "Offre active"
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "Active organisations"
 msgstr "Organisations actives"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Active partner hubs"
+msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
 msgid "Active partners"
@@ -1247,10 +1315,15 @@ msgstr ""
 msgid "Always the current version"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Amount"
 msgstr "Montant"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Amount (EUR)"
+msgstr ""
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Amount EUR"
@@ -1424,6 +1497,10 @@ msgstr ""
 msgid "Assessment"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Asset kind"
+msgstr ""
+
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Assign"
 msgstr ""
@@ -1530,6 +1607,7 @@ msgstr "Présent"
 msgid "Attended: {0}"
 msgstr "Présents : {0}"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
@@ -1635,6 +1713,7 @@ msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AnalyticsWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/workflows/AccessWorkflowView.tsx
@@ -1762,6 +1841,10 @@ msgstr ""
 msgid "BIO / ISO 27001"
 msgstr "BIO / ISO 27001"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Blended CAC"
+msgstr ""
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 msgid "Blocked from non-essential mail"
@@ -1852,6 +1935,14 @@ msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Buyer-committee room labels"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "CAC"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "CAC & economics"
 msgstr ""
 
 #: src/features/staff/staff-members/StaffMembersPage.tsx
@@ -1948,6 +2039,8 @@ msgstr ""
 msgid "Campaigns & announcements"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
@@ -2065,6 +2158,8 @@ msgstr ""
 msgid "Catalog and overrides"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/objects/TicketsObjectPage.tsx
@@ -2157,6 +2252,7 @@ msgstr "Certificats révoqués"
 #~ msgid "Certifications & training"
 #~ msgstr "Certifications et formation"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
 msgid "Certified"
@@ -2231,10 +2327,17 @@ msgstr ""
 msgid "Changes saved."
 msgstr "Modifications enregistrées."
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Channel"
 msgstr "Canal"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Channel economics"
+msgstr ""
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Channel group"
@@ -2430,6 +2533,10 @@ msgstr ""
 msgid "Client workspaces managed by this partner appear here."
 msgstr "Les espaces de travail clients gérés par ce partenaire s'affichent ici."
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Clients reached"
+msgstr ""
+
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/BrevoImportModal.tsx
 #: src/features/staff/automations/ProposeAutomationModal.tsx
@@ -2462,6 +2569,23 @@ msgstr ""
 
 #: src/features/staff/sales-crm/DealsPanel.tsx
 msgid "Closing this quarter"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Cluster"
+msgstr ""
+
+#: src/features/staff/shell/navConfig.ts
+msgid "Cluster tipping points, partner playbooks, media assets, and acquisition economics."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Clusters"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Clusters appear once customer organisations have country, region, or sector tags."
 msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
@@ -2539,6 +2663,7 @@ msgstr "Périmètre commercial, parties prenantes ou contexte d'achat"
 msgid "Commercial summary"
 msgstr "Résumé commercial"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 msgid "Commission"
 msgstr ""
@@ -2753,6 +2878,11 @@ msgstr ""
 msgid "Compliance status"
 msgstr "Statut de conformité"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Confidence"
+msgstr ""
+
 #: src/features/staff/shell/navConfig.ts
 #~ msgid "Configuration"
 #~ msgstr "Configuration"
@@ -2936,6 +3066,10 @@ msgstr ""
 msgid "Copy token"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Cost category"
+msgstr ""
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Could not activate flow."
 #~ msgstr ""
@@ -3067,6 +3201,10 @@ msgstr ""
 
 #: src/features/staff/objects/SuppressionsObjectPage.tsx
 msgid "Could not load email suppressions."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Could not load Go-To-Market metrics. Try again in a moment."
 msgstr ""
 
 #: src/features/staff/communications/InAppAnnouncementsPanel.tsx
@@ -3368,6 +3506,10 @@ msgstr ""
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Could not update workspace admin."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Country"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
@@ -3836,6 +3978,10 @@ msgstr ""
 msgid "Deals pipeline metrics"
 msgstr "Indicateurs du pipeline d'opportunités"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Decided"
+msgstr ""
+
 #: src/features/staff/resources/labels.tsx
 msgid "Decision Maker"
 msgstr ""
@@ -3880,6 +4026,8 @@ msgstr "Défini par défaut sur dembrane x Organisation"
 msgid "Delay"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Delete"
 msgstr ""
@@ -4265,6 +4413,10 @@ msgstr "ex. Accorder une prolongation de pilote pour Gemeente Utrecht"
 #~ msgid "e.g. Invoice resend"
 #~ msgstr "ex. Renvoi de facture"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "e.g. NL · Brabant"
+msgstr ""
+
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "e.g. offer.sent, deal, workspace"
 #~ msgstr ""
@@ -4394,6 +4546,15 @@ msgstr ""
 msgid "Editor"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Editorial stage"
+msgstr ""
+
+#. placeholder {0}: row.title
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Editorial stage for {0}"
+msgstr ""
+
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Effective"
@@ -4500,6 +4661,15 @@ msgstr ""
 #~ msgid "EN only"
 #~ msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Enablement stage"
+msgstr ""
+
+#. placeholder {0}: row.org_name
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Enablement stage for {0}"
+msgstr ""
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Enabling <0>{0}</0> records the current timestamp as its activation watermark. No backfill: this flow will apply only to new events after activation."
 #~ msgstr ""
@@ -4551,6 +4721,10 @@ msgstr ""
 
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 msgid "English title and message are required as the fallback language."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Enrol partner organisations to track enablement stage, financing model, and client activation."
 msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
@@ -4749,6 +4923,10 @@ msgstr ""
 
 #: src/features/staff/partners/PartnerModals.tsx
 msgid "Existing client organisation (optional)"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Expansion deals"
 msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
@@ -5134,6 +5312,15 @@ msgstr ""
 #~ msgid "Filtered from summary:"
 #~ msgstr "Exclu du récapitulatif :"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Financing model"
+msgstr ""
+
+#. placeholder {0}: row.org_name
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Financing model for {0}"
+msgstr ""
+
 #: src/features/staff/support-enhancements/ComposerTranslationBar.tsx
 #~ msgid "Finnish"
 #~ msgstr ""
@@ -5388,6 +5575,15 @@ msgstr "Raccourcis généraux, tableau de données et tri"
 msgid "Go-ahead"
 msgstr ""
 
+#: src/features/staff/shell/navConfig.ts
+#: src/features/staff/automations/api.ts
+msgid "Go-To-Market"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Go-To-Market workflow summary"
+msgstr ""
+
 #: src/features/staff/objects/PoliciesObjectPage.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Governance & trust"
@@ -5612,6 +5808,14 @@ msgstr ""
 msgid "Hourly at :{0}"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Hours"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Hours spent"
+msgstr ""
+
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Human only"
 msgstr ""
@@ -5828,6 +6032,11 @@ msgstr ""
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Inspect workspace member rosters, transfer workspace admin ownership, or reset cycle usage."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Intermediary mode"
 msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -6214,6 +6423,7 @@ msgstr ""
 msgid "Linear"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Link"
@@ -6440,6 +6650,18 @@ msgstr "Enregistrez une recommandation de partenaire ou une opportunité de vent
 msgid "Log a referral or co-sell opportunity for this partner."
 msgstr "Enregistrez une recommandation ou une opportunité de vente conjointe pour ce partenaire."
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Log acquisition spend"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Log acquisition spend and win deals to compute per-channel CAC and payback."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Log founder time, grants, events, or media spend to track CAC by channel."
+msgstr ""
+
 #: src/features/staff/org360/CrmNotesSection.tsx
 msgid "Log note"
 msgstr "Consigner une note"
@@ -6459,6 +6681,11 @@ msgstr "Consigner une proposition ou une tâche"
 msgid "Log referral"
 msgstr "Enregistrer une recommandation"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Log relationship"
+msgstr ""
+
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Log reminder"
@@ -6467,6 +6694,14 @@ msgstr "Consigner un rappel"
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Log reminders"
 msgstr "Consigner des rappels"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Log spend"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Log warm intros, peer references, and partner bridges between organisations."
+msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/Partner360Page.tsx
@@ -6667,6 +6902,10 @@ msgstr ""
 
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 msgid "Max optional emails per 7 days"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Media assets in pipeline"
 msgstr ""
 
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
@@ -6981,6 +7220,10 @@ msgstr ""
 #~ msgid "Net forecast EUR"
 #~ msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Network & clusters"
+msgstr ""
+
 #: src/features/staff/support-enhancements/TicketTriageToolbar.tsx
 msgid "Neutral"
 msgstr "Neutre"
@@ -7001,6 +7244,10 @@ msgstr ""
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "New announcement"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "New ARR"
 msgstr ""
 
 #: src/features/staff/objects/CampaignsObjectPage.tsx
@@ -7049,6 +7296,10 @@ msgstr "Nouvelle couleur d'étiquette"
 #: src/features/staff/support-enhancements/TicketTriageToolbar.tsx
 msgid "New label name"
 msgstr "Nouveau nom d'étiquette"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "New logos"
+msgstr ""
 
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #~ msgid "New macro"
@@ -7276,6 +7527,10 @@ msgstr ""
 msgid "No certified practitioners yet"
 msgstr "Aucun praticien certifié pour l'instant"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "No channel economics yet"
+msgstr ""
+
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "No client views"
 msgstr ""
@@ -7283,6 +7538,14 @@ msgstr ""
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "No client views recorded yet."
 msgstr "Aucune consultation client enregistrée pour l'instant."
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "No clusters tracked yet."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "No clusters yet"
+msgstr ""
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "No cohort sessions scheduled"
@@ -7512,6 +7775,10 @@ msgstr "Aucune étiquette correspondante."
 msgid "No matching pages or records"
 msgstr "Aucune page ou enregistrement correspondant"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "No media assets yet"
+msgstr ""
+
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/billing/SubscriptionsAnalyticsHeader.tsx
@@ -7628,6 +7895,10 @@ msgstr ""
 msgid "No partner organisations yet"
 msgstr "Aucune organisation partenaire pour le moment"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "No partner playbooks yet"
+msgstr ""
+
 #: src/features/staff/people/PeopleDirectory.tsx
 msgid "No people found"
 msgstr "Aucune personne trouvée"
@@ -7704,6 +7975,10 @@ msgstr "Aucun parrainage enregistré pour le moment"
 msgid "No referrals recorded"
 msgstr "Aucun parrainage enregistré"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "No relationships logged yet"
+msgstr ""
+
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "No requester linked to this ticket."
 msgstr "Aucun demandeur lié à ce ticket."
@@ -7763,6 +8038,10 @@ msgstr "Aucun document signé enregistré pour cette personne."
 #: src/features/staff/people/Person360Page.tsx
 msgid "No signing or onboarding tasks assigned to this person."
 msgstr "Aucune tâche de signature ou d'intégration assignée à cette personne."
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "No spend entries logged yet"
+msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
 msgid "No staff API keys minted"
@@ -7986,6 +8265,10 @@ msgstr "Non formé"
 msgid "Note"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/CreateTrainingModal.tsx
 #: src/features/staff/sales-crm/NewDealModal.tsx
@@ -8050,6 +8333,14 @@ msgstr "Observateurs"
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "Observers (seat-free)"
 msgstr "Observateurs (sans siège)"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Occurred"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Occurred date"
+msgstr ""
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "offboarded team members or contractors still hold active system access that must be revoked."
@@ -8140,6 +8431,7 @@ msgstr "En ligne"
 msgid "Only public resources are exported. Room, organisation and staff resources are left out."
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 #: src/features/staff/sales-crm/DealDetailPage.tsx
@@ -8201,6 +8493,7 @@ msgstr "Ouvrir l'opportunité"
 msgid "Open deal pipeline"
 msgstr "Ouvrir le pipeline d'opportunités"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/sales-crm/DealsPanel.tsx
@@ -8393,6 +8686,10 @@ msgstr "UUID facultatif de l'organisation existante"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Optional follow-up note for audit log..."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Optional partner org UUID"
 msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -8765,6 +9062,8 @@ msgstr ""
 msgid "Participants"
 msgstr "Participants"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/sales-crm/DealDetailPage.tsx
@@ -8791,6 +9090,11 @@ msgstr "Annuaire des partenaires"
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Partner fields"
 msgstr "Champs partenaire"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Partner kit"
+msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
@@ -8822,6 +9126,7 @@ msgstr "Organisation partenaire"
 msgid "Partner organisation enrolled."
 msgstr "Organisation partenaire inscrite."
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/partners/PartnerModals.tsx
 #: src/features/staff/partners/PartnerModals.tsx
 msgid "Partner organisation ID"
@@ -8834,6 +9139,10 @@ msgstr "Organisations partenaires, transferts d'espaces de travail clients gér�
 #: src/features/staff/shell/navConfig.ts
 msgid "Partner organisations, referrals, discounts, and kickbacks."
 msgstr "Organisations partenaires, parrainages, remises et rétrocessions."
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Partner playbooks"
+msgstr ""
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Partner profile could not be found."
@@ -8948,6 +9257,14 @@ msgstr ""
 msgid "Paused reason: {0}"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Payback"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Payback {paybackLabel} · {newLogos} new logos (12m)"
+msgstr ""
+
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Payment link"
 msgstr "Lien de paiement"
@@ -8976,6 +9293,10 @@ msgstr "Référence du versement"
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "PDF"
 msgstr "PDF"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Peer & partner relationships"
+msgstr ""
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 #: src/features/staff/sales-crm/DealDetailPage.tsx
@@ -9040,6 +9361,14 @@ msgstr ""
 
 #: src/features/staff/objects/ConsentObjectPage.tsx
 msgid "Per-topic email subscription state and append-only GDPR Art. 7(1) consent ledger."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Period"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Period month"
 msgstr ""
 
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
@@ -9492,6 +9821,7 @@ msgstr ""
 msgid "Prospect"
 msgstr "Prospect"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "Provenance"
 msgstr "Provenance"
@@ -9972,6 +10302,10 @@ msgstr "Parrainages et opportunités de co-vente"
 #~ msgid "Refresh translation"
 #~ msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Region"
+msgstr ""
+
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Register a tool or service in dembrane's company stack."
 msgstr ""
@@ -9994,6 +10328,19 @@ msgstr ""
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Registered: {0}"
 msgstr "Inscrits : {0}"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Relation kind"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Relationship deleted."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Relationship logged."
+msgstr ""
 
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "Release notes"
@@ -10179,6 +10526,14 @@ msgstr ""
 #: src/features/staff/shell/navConfig.ts
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "Resources"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Resources & media"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Resources tagged with editorial stage and asset kind appear here."
 msgstr ""
 
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
@@ -10532,8 +10887,16 @@ msgstr "Enregistrer l'offre"
 msgid "Save profile"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Save relationship"
+msgstr ""
+
 #: src/features/staff/automations/AutomationDetailDrawer.tsx
 msgid "Save schedule"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Save spend"
 msgstr ""
 
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
@@ -10762,9 +11125,17 @@ msgstr ""
 msgid "Search certified host, email, certificate code, or organisation..."
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Search channels..."
+msgstr ""
+
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Search client organisation or notes..."
 msgstr "Rechercher une organisation cliente ou des notes..."
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Search clusters..."
+msgstr ""
 
 #: src/features/staff/objects/ConsentObjectPage.tsx
 msgid "Search consent events by recipient, source, or wording"
@@ -10884,6 +11255,10 @@ msgstr ""
 msgid "Search partner org, workspace, client owner..."
 msgstr "Rechercher une org partenaire, un espace de travail, un responsable client..."
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Search partner playbooks..."
+msgstr ""
+
 #: src/features/staff/partners/PartnersHubPanel.tsx
 msgid "Search partner, client, notes..."
 msgstr "Rechercher un partenaire, un client, des notes..."
@@ -10944,9 +11319,17 @@ msgstr ""
 msgid "Search recipients, status, details..."
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Search relationships..."
+msgstr ""
+
 #: src/features/staff/resources/ResourcesPage.tsx
 #~ msgid "Search resources"
 #~ msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Search resources & media..."
+msgstr ""
 
 #: src/features/staff/automations/AutomationRunsPage.tsx
 msgid "Search runs"
@@ -10970,6 +11353,10 @@ msgstr ""
 
 #: src/features/staff/resources/PublicManifestModal.tsx
 msgid "Search slug, title, version..."
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Search spend entries..."
 msgstr ""
 
 #: src/features/staff/shell/StaffPageHeader.tsx
@@ -11048,6 +11435,10 @@ msgstr ""
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "Seats"
 msgstr "Sièges"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Sector"
+msgstr ""
 
 #: src/features/staff/resources/labels.tsx
 msgid "Security"
@@ -11632,6 +12023,14 @@ msgstr "Source"
 msgid "Source file"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Source organisation"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Source organisation ID"
+msgstr ""
+
 #: src/features/staff/communications/labels.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/BrevoImportModal.tsx
@@ -11645,6 +12044,14 @@ msgstr ""
 #: src/features/staff/support-enhancements/ComposerTranslationBar.tsx
 #~ msgid "Spanish"
 #~ msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Spend"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Spend entry deleted."
+msgstr ""
 
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "SSO configuration, audit evidence source, or open ownership actions."
@@ -11919,6 +12326,7 @@ msgstr "Indiquez la raison de la révocation de ce certificat"
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -12338,6 +12746,14 @@ msgstr ""
 #~ msgid "Target language"
 #~ msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Target organisation"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Target organisation ID"
+msgstr ""
+
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Target record ID (optional)"
 msgstr "ID de l'enregistrement cible (facultatif)"
@@ -12493,6 +12909,7 @@ msgstr "Tickets"
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/PartnerModals.tsx
@@ -12545,6 +12962,11 @@ msgstr "Horodatage"
 msgid "Timezone"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Tipping clusters"
+msgstr ""
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/OfferingModal.tsx
@@ -12576,6 +12998,10 @@ msgstr "Demain"
 #: src/features/staff/support-enhancements/TicketTriageToolbar.tsx
 msgid "Tomorrow 09:00"
 msgstr "Demain 09:00"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Top clusters by won peers"
+msgstr ""
 
 #: src/features/staff/objects/ConsentObjectPage.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
@@ -13021,6 +13447,10 @@ msgstr "Mettre à jour la conformité"
 msgid "Update compliance status"
 msgstr "Mettre à jour le statut de conformité"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Update financing"
+msgstr ""
+
 #: src/features/staff/partners/PartnerModals.tsx
 msgid "Update partner tier, agreement dates, referral code, and default commission rate."
 msgstr "Mettre à jour le niveau du partenaire, les dates du contrat, le code de parrainage et le taux de commission par défaut."
@@ -13033,6 +13463,7 @@ msgstr ""
 msgid "Update status"
 msgstr "Mettre à jour le statut"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/objects/ConsentObjectPage.tsx
@@ -13255,6 +13686,10 @@ msgstr "En attente de dembrane"
 msgid "Waived"
 msgstr "Exempté"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Warm win rate"
+msgstr ""
+
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Webhook"
 msgstr ""
@@ -13346,6 +13781,10 @@ msgstr "Dans les limites incluses"
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Won"
 msgstr "Gagné"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Won peers"
+msgstr ""
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Won referrals"

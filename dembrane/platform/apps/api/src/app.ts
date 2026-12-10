@@ -65,6 +65,7 @@ import {
   createStaffBillingLedgerRoutes,
   createStaffCommunicationsRoutes,
   createStaffGovernanceRoutes,
+  createStaffGtmRoutes,
   createStaffMembersRoutes,
   createStaffOverviewTriageRoutes,
   createStaffPartnersRoutes,
@@ -330,6 +331,7 @@ export function buildApp(deps: Deps) {
   app.route("/", createStaffOverviewTriageRoutes(deps));
   app.route("/", createStaffBillingLedgerRoutes(deps));
   app.route("/", createStaffPartnersRoutes(deps));
+  app.route("/", createStaffGtmRoutes(deps));
   app.route("/", createStaffGovernanceRoutes({ ...deps, support: supportAccessOf(deps) }));
   // Who holds which staff policy (what the principal lookup enforces), access reviews and
   // the company stack.

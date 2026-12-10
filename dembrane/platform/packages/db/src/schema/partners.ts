@@ -1,4 +1,5 @@
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 // Circular on purpose: org lives in the baseline file, and the foreign key callbacks run
 // only after both modules have loaded.
 import { org } from "./index";
@@ -6,20 +7,35 @@ import { org } from "./index";
 const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updated = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
 
-export const partner_profile = pgTable("partner_profile", {
-  orgId: uuid("org_id")
-    .primaryKey()
-    .references(() => org.id, { onDelete: "cascade" }),
-  tier: text("tier").notNull().default("registered"),
-  status: text("status").notNull().default("active"),
-  agreementSignedAt: timestamp("agreement_signed_at", { withTimezone: true }),
-  defaultCommissionBps: integer("default_commission_bps").notNull().default(1500),
-  referralCode: text("referral_code").unique(),
-  partnerManagerUserId: uuid("partner_manager_user_id"),
-  notes: text("notes"),
-  createdAt: created(),
-  updatedAt: updated(),
-});
+export const partner_profile = pgTable(
+  "partner_profile",
+  {
+    orgId: uuid("org_id")
+      .primaryKey()
+      .references(() => org.id, { onDelete: "cascade" }),
+    tier: text("tier").notNull().default("registered"),
+    status: text("status").notNull().default("active"),
+    agreementSignedAt: timestamp("agreement_signed_at", { withTimezone: true }),
+    defaultCommissionBps: integer("default_commission_bps").notNull().default(0),
+    enablementStage: text("enablement_stage").notNull().default("identified"),
+    financingModel: text("financing_model").notNull().default("infra_split"),
+    referralCode: text("referral_code").unique(),
+    partnerManagerUserId: uuid("partner_manager_user_id"),
+    notes: text("notes"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    check(
+      "partner_profile_enablement_stage_check",
+      sql`${t.enablementStage} IN ('identified', 'signed', 'training', 'first_codelivery', 'repeatable')`,
+    ),
+    check(
+      "partner_profile_financing_model_check",
+      sql`${t.financingModel} IN ('infra_split', 'free_training_grant', 'year1_referral', 'reseller_bundle')`,
+    ),
+  ],
+);
 
 export const partner_referral = pgTable(
   "partner_referral",

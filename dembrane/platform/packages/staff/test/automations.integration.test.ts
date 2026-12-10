@@ -105,9 +105,12 @@ describe("the registry", () => {
     "analytics-negative-feedback-digest",
     "analytics-ai-cost-alerts",
     "access-expiring-api-keys-notice",
+    "gtm-expansion-signal",
+    "gtm-partner-enablement-stalled",
+    "gtm-content-distribution-nudge",
   ];
 
-  test("seventeen policy automations, every workflow domain, each slug once", () => {
+  test("twenty policy automations, every workflow domain, each slug once", () => {
     expect(AUTOMATIONS.map((a) => a.slug)).toEqual(SLUGS);
     expect([...new Set(AUTOMATIONS.map((a) => a.workflowDomain))].sort()).toEqual(
       [...WORKFLOW_DOMAINS].sort(),

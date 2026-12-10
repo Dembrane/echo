@@ -24,6 +24,7 @@ export const WORKFLOW_DOMAINS = [
   "accounting",
   "analytics",
   "access",
+  "gtm",
 ] as const;
 export type WorkflowDomain = (typeof WORKFLOW_DOMAINS)[number];
 

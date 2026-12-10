@@ -248,6 +248,7 @@ describe("AdminHomeView drill-down and back navigation", () => {
 		expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual([
 			"Support",
 			"Sales",
+			"Go-To-Market",
 			"Communications",
 			"Renewals",
 			"Accounting",

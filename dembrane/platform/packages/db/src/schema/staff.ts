@@ -1,23 +1,27 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
+  date,
   foreignKey,
   index,
   json,
   jsonb,
   pgTable,
   primaryKey,
+  real,
   text,
   timestamp,
   unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { account_deal } from "./accounts";
 import { auth_user } from "./auth";
-// Circular on purpose: app_user lives in the baseline file, and the foreign key callbacks
-// run only after both modules have loaded.
-import { app_user } from "./index";
+// Circular on purpose: app_user, org and training_session live in the baseline file,
+// and the foreign key callbacks run only after both modules have loaded.
+import { app_user, org, training_session } from "./index";
 
 // One row per use of a staff permission (spec 7 H-14): who, which permission, what they
 // did and to which resource. Written in the same request as the action, read by the
@@ -282,5 +286,95 @@ export const company_system_access = pgTable(
       "company_system_access_source_check",
       sql`${t.source} IN ${inList(COMPANY_STACK_LISTS.source)}`,
     ),
+  ],
+);
+
+export const GTM_RELATION_LISTS = {
+  relationKind: [
+    "introduced_by",
+    "peer_reference_cited",
+    "shared_dpia",
+    "co_delivered_with",
+    "association_hub_member",
+    "regional_consortium",
+  ],
+  intermediaryMode: [
+    "direct_unmediated",
+    "passive_partner_bundle",
+    "agency_shielded_pdf",
+    "agency_co_delivered_handoff",
+  ],
+  confidence: ["verified", "reported"],
+  provenance: ["staff_logged", "attio_sync", "notion_import"],
+} as const;
+
+export const org_relation = pgTable(
+  "org_relation",
+  {
+    id: uuid("id").primaryKey(),
+    sourceOrgId: uuid("source_org_id")
+      .notNull()
+      .references(() => org.id, { onDelete: "cascade" }),
+    targetOrgId: uuid("target_org_id")
+      .notNull()
+      .references(() => org.id, { onDelete: "cascade" }),
+    relationKind: text("relation_kind").notNull(),
+    intermediaryMode: text("intermediary_mode"),
+    dealId: uuid("deal_id").references(() => account_deal.id, { onDelete: "set null" }),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+    confidence: text("confidence").notNull().default("verified"),
+    provenance: text("provenance").notNull().default("staff_logged"),
+    notes: text("notes"),
+    createdBy: uuid("created_by").references(() => app_user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("org_relation_target_occurred_idx").on(t.targetOrgId, t.occurredAt),
+    index("org_relation_source_occurred_idx").on(t.sourceOrgId, t.occurredAt),
+    check("org_relation_no_self_link_check", sql`${t.sourceOrgId} <> ${t.targetOrgId}`),
+    check(
+      "org_relation_kind_check",
+      sql`${t.relationKind} IN ${inList(GTM_RELATION_LISTS.relationKind)}`,
+    ),
+    check(
+      "org_relation_intermediary_mode_check",
+      sql`${t.intermediaryMode} IS NULL OR ${t.intermediaryMode} IN ${inList(GTM_RELATION_LISTS.intermediaryMode)}`,
+    ),
+    check(
+      "org_relation_confidence_check",
+      sql`${t.confidence} IN ${inList(GTM_RELATION_LISTS.confidence)}`,
+    ),
+    check(
+      "org_relation_provenance_check",
+      sql`${t.provenance} IN ${inList(GTM_RELATION_LISTS.provenance)}`,
+    ),
+  ],
+);
+
+export const gtm_acquisition_cost = pgTable(
+  "gtm_acquisition_cost",
+  {
+    id: uuid("id").primaryKey(),
+    periodMonth: date("period_month", { mode: "string" }).notNull(),
+    costCategory: text("cost_category").notNull(),
+    channel: text("channel").notNull(),
+    cluster: text("cluster"),
+    trainingSessionId: uuid("training_session_id").references(() => training_session.id, {
+      onDelete: "set null",
+    }),
+    partnerOrgId: uuid("partner_org_id").references(() => org.id, { onDelete: "set null" }),
+    amountCents: bigint("amount_cents", { mode: "number" }).notNull(),
+    currency: text("currency").notNull().default("EUR"),
+    hoursSpent: real("hours_spent"),
+    externalRef: text("external_ref"),
+    notes: text("notes"),
+    createdBy: uuid("created_by").references(() => app_user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("gtm_acquisition_cost_period_channel_idx").on(t.periodMonth, t.channel),
+    index("gtm_acquisition_cost_cluster_idx").on(t.cluster),
   ],
 );

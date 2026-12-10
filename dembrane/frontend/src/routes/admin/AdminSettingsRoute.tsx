@@ -3323,6 +3323,12 @@ const SalesWorkflowView = lazy(() =>
 	})),
 );
 
+const GtmWorkflowView = lazy(() =>
+	import("@/features/staff/workflows/GtmWorkflowView").then((m) => ({
+		default: m.GtmWorkflowView,
+	})),
+);
+
 const RenewalsWorkflowView = lazy(() =>
 	import("@/features/staff/workflows/RenewalsWorkflowView").then((m) => ({
 		default: m.RenewalsWorkflowView,
@@ -3488,6 +3494,7 @@ const WORKFLOW_PARAM_TO_NAV_ID: Readonly<Record<string, StaffNavId>> = {
 	access: "workflow-access",
 	accounting: "workflow-accounting",
 	analytics: "workflow-analytics",
+	gtm: "workflow-gtm",
 	renewals: "workflow-renewals",
 	sales: "workflow-sales",
 };
@@ -3949,6 +3956,12 @@ function StaffPanel({ id, recordId }: { id: StaffNavId; recordId?: string }) {
 			return (
 				<Suspense fallback={loading}>
 					<SalesWorkflowView />
+				</Suspense>
+			);
+		case "workflow-gtm":
+			return (
+				<Suspense fallback={loading}>
+					<GtmWorkflowView />
 				</Suspense>
 			);
 		case "workflow-renewals":

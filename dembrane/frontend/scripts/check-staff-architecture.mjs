@@ -136,6 +136,10 @@ const WORKFLOW_VIEW_FILES = {
 		domain: "analytics",
 		file: "src/features/staff/workflows/AnalyticsWorkflowView.tsx",
 	},
+	"workflow-gtm": {
+		domain: "gtm",
+		file: "src/features/staff/workflows/GtmWorkflowView.tsx",
+	},
 	"workflow-renewals": {
 		domain: "renewals",
 		file: "src/features/staff/workflows/RenewalsWorkflowView.tsx",

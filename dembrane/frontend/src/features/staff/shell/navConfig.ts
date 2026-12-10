@@ -16,6 +16,7 @@ import {
 	Folders,
 	Gauge,
 	GraduationCap,
+	Graph,
 	Handshake,
 	HardDrives,
 	Headset,
@@ -89,6 +90,7 @@ export type StaffNavId =
 	| "triage"
 	| "support"
 	| "workflow-sales"
+	| "workflow-gtm"
 	| "workflow-renewals"
 	| "workflow-accounting"
 	| "workflow-analytics"
@@ -213,6 +215,26 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		requiredPolicies: ["staff:accounts", "staff:billing", "staff:workspaces"],
 		section: "workflows",
 		to: "/staff/workflows/sales",
+	},
+	{
+		description:
+			"Cluster tipping points, partner playbooks, media assets, and acquisition economics.",
+		icon: Graph,
+		id: "workflow-gtm",
+		keywords: [
+			"gtm",
+			"go-to-market",
+			"clusters",
+			"network",
+			"partners",
+			"media",
+			"cac",
+			"payback",
+		],
+		label: "Go-To-Market",
+		requiredPolicies: ["staff:accounts", "staff:billing", "staff:workspaces"],
+		section: "workflows",
+		to: "/staff/workflows/gtm",
 	},
 	{
 		description:
@@ -751,6 +773,8 @@ export function getStaffNavLabel(id: StaffNavId): string {
 			return t`Support`;
 		case "workflow-sales":
 			return t`Sales`;
+		case "workflow-gtm":
+			return t`Go-To-Market`;
 		case "workflow-renewals":
 			return t`Renewals`;
 		case "workflow-accounting":
@@ -830,6 +854,8 @@ export function getStaffNavDescription(id: StaffNavId): string {
 			return t`Customer support tickets, queues, and internal notes.`;
 		case "workflow-sales":
 			return t`Open commercial pipeline, unsigned offers, and shared client rooms.`;
+		case "workflow-gtm":
+			return t`Cluster tipping points, partner playbooks, media assets, and acquisition economics.`;
 		case "workflow-renewals":
 			return t`Expiring trials, plans, practitioner licences, and review deadlines.`;
 		case "workflow-accounting":

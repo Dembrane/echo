@@ -17,7 +17,16 @@ import {
 const inList = (xs: readonly string[]) => sql.raw(`(${xs.map((x) => `'${x}'`).join(", ")})`);
 // Mirrors the lists in @dembrane/staff's automations (db cannot import it); a staff test pins them.
 export const AUTOMATION_LISTS = {
-  domain: ["support", "sales", "communications", "renewals", "accounting", "analytics", "access"],
+  domain: [
+    "support",
+    "sales",
+    "communications",
+    "renewals",
+    "accounting",
+    "analytics",
+    "access",
+    "gtm",
+  ],
   definitionTrigger: ["schedule", "event", "manual"],
   runTrigger: ["schedule", "event", "manual", "dry_run", "retry"],
   runStatus: ["queued", "running", "waiting", "succeeded", "failed", "cancelled"],

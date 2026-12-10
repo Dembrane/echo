@@ -110,7 +110,7 @@ describe("navConfig", () => {
 			"workflows",
 			"objects",
 		]);
-		expect(STAFF_NAV_ITEMS).toHaveLength(37);
+		expect(STAFF_NAV_ITEMS).toHaveLength(38);
 		expect(STAFF_POLICIES).toContain("staff:automations");
 		expect(STAFF_POLICIES).toContain("staff:automations_run");
 		expect(STAFF_NAV_BY_ID.triage.supportsBadgeCount).toBe(true);
@@ -122,6 +122,7 @@ describe("navConfig", () => {
 		expect(sectionIds("workflows")).toEqual([
 			"support",
 			"workflow-sales",
+			"workflow-gtm",
 			"communications",
 			"workflow-renewals",
 			"workflow-accounting",
@@ -191,6 +192,7 @@ describe("navConfig", () => {
 			expect(item.group !== undefined).toBe(item.section === "objects");
 		}
 		expect(STAFF_NAV_BY_ID["workflow-sales"].to).toBe("/staff/workflows/sales");
+		expect(STAFF_NAV_BY_ID["workflow-gtm"].to).toBe("/staff/workflows/gtm");
 		expect(STAFF_NAV_BY_ID["workflow-renewals"].to).toBe(
 			"/staff/workflows/renewals",
 		);
@@ -266,6 +268,9 @@ describe("navConfig", () => {
 		expect(findStaffNavItemByPath("/en-US/staff/workflows/sales")?.id).toBe(
 			"workflow-sales",
 		);
+		expect(findStaffNavItemByPath("/en-US/staff/workflows/gtm")?.id).toBe(
+			"workflow-gtm",
+		);
 		expect(findStaffNavItemByPath("/en-US/staff/staff")).toBeUndefined();
 		expect(
 			findStaffNavItemByPath("/en-US/staff/objects/staff-api-keys")?.id,
@@ -338,7 +343,7 @@ describe("navConfig", () => {
 		expect(getVisibleStaffNavSections({ is_staff: false })).toHaveLength(0);
 		expect(
 			getVisibleStaffNavSections({ is_staff: true }).flatMap((s) => s.items),
-		).toHaveLength(37);
+		).toHaveLength(38);
 
 		const automationsOnly = { staff_policies: ["staff:automations"] };
 		const automationsIds = getVisibleStaffNavSections(automationsOnly).flatMap(

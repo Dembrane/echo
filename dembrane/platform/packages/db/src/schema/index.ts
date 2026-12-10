@@ -2132,8 +2132,19 @@ export const org = pgTable(
      * split, so a rollback still finds it; a later contract migration drops it.
      */
     ai_analysis_model: varchar({ length: 128 }),
+    country_code: varchar({ length: 2 }),
+    region: text(),
+    sector: text(),
+    acquisition_channel: text(),
+    attributed_partner_id: uuid(),
   },
   (table): PgTableExtraConfigValue[] => [
+    index("org_gtm_cluster_idx").using("btree", table.country_code, table.region, table.sector),
+    foreignKey({
+      columns: [table.attributed_partner_id],
+      foreignColumns: [table.id],
+      name: "org_attributed_partner_id_foreign",
+    }).onDelete("set null"),
     foreignKey({
       columns: [table.created_by],
       foreignColumns: [app_user.id],

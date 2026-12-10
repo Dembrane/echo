@@ -1442,6 +1442,285 @@ const accessExpiringApiKeysNotice = defineAutomation({
       ),
 });
 
+// ── gtm ───────────────────────────────────────────────────────────────────────
+
+const PAID_TIER_SQL = sql.join(
+  [...PAID_TIERS].map((t) => sql`${t}`),
+  sql`, `,
+);
+
+const gtmExpansionSignal = defineAutomation({
+  slug: "gtm-expansion-signal",
+  name: "Flag paid organisations ready for seat or plan expansion",
+  description:
+    "Each Monday morning, finds paying organisations with at least four active members across their non-shared workspaces and no open expansion deal, and raises a Triage item so staff can plan an expansion check-in. Reads only billing and membership metadata.",
+  domain: "gtm",
+  trigger: { kind: "schedule", cron: "0 8 * * 1" },
+  sourceFile: SOURCE,
+  input: z.object({
+    min_members: z.number().int().min(1).max(100).default(4),
+    limit,
+  }),
+  steps: (s) =>
+    s
+      .step(
+        {
+          key: "find_paid_orgs",
+          label: "Find paid organisations with active team adoption",
+          kind: "query",
+          description:
+            "Paying organisations with at least min_members active non-shared workspace members and no open expansion deal.",
+        },
+        async (ctx) => ({
+          as_of: ctx.now.toISOString(),
+          orgs: await rows<{
+            org_id: string;
+            org_name: string;
+            active_members: number;
+            workspace_count: number;
+          }>(
+            ctx.db,
+            sql`select
+                o.id::text as org_id,
+                o.name as org_name,
+                count(distinct wm.user_id)::int as active_members,
+                count(distinct w.id)::int as workspace_count
+              from org o
+              join workspace w
+                on w.org_id = o.id
+                and w.deleted_at is null
+                and not exists (
+                  select 1 from account_shared_workspace asw where asw.workspace_id = w.id
+                )
+              join workspace_membership wm
+                on wm.workspace_id = w.id
+                and wm.deleted_at is null
+                and (wm.expires_at is null or wm.expires_at > ${at(ctx)})
+                and wm.source <> 'staff_support'
+              where o.deleted_at is null
+                and exists (
+                  select 1 from billing_account ba
+                  where ba.deleted_at is null
+                    and ba.tier in (${PAID_TIER_SQL})
+                    and (
+                      ba.org_id = o.id
+                      or ba.id = w.billing_account_id
+                    )
+                )
+                and not exists (
+                  select 1 from account_deal d
+                  where d.org_id = o.id
+                    and d.motion = 'expansion'
+                    and d.stage in ('prospect', 'qualified', 'proposal', 'negotiation')
+                )
+              group by o.id, o.name
+              having count(distinct wm.user_id) >= ${ctx.input.min_members}
+              order by count(distinct wm.user_id) desc, o.name asc
+              limit ${ctx.input.limit}`,
+          ),
+        }),
+      )
+      .step(
+        { key: "prepare", label: "Prepare one item per organisation", kind: "for_each" },
+        async (_ctx, prev) => {
+          const month = prev.find_paid_orgs.as_of.slice(0, 7);
+          return {
+            as_of: prev.find_paid_orgs.as_of,
+            findings: prev.find_paid_orgs.orgs.map(
+              (o): Finding => ({
+                key: `${o.org_id}:${month}`,
+                entity_id: o.org_id,
+                title: `Expansion signal: ${o.org_name} (${count(o.active_members, "active member")})`,
+                detail: `${count(o.active_members, "active member")} across ${count(o.workspace_count, "workspace")} with no open expansion deal.`,
+                org_id: o.org_id,
+                deal_id: null,
+                priority: o.active_members >= 10 ? "high" : "normal",
+                payload: {
+                  org_id: o.org_id,
+                  active_members: o.active_members,
+                  workspace_count: o.workspace_count,
+                },
+              }),
+            ),
+          };
+        },
+      )
+      .last(
+        { key: "notify_owner", label: "Raise in Triage", kind: "notify", idempotent: true },
+        (ctx, prev) => raise(ctx, "gtm-expansion-signal", prev.prepare, "expansion signals"),
+      ),
+});
+
+const gtmPartnerEnablementStalled = defineAutomation({
+  slug: "gtm-partner-enablement-stalled",
+  name: "Flag active partners stalled in signed or training stage",
+  description:
+    "Each Monday morning, finds active partners that have remained in signed or training enablement stage for more than thirty days without reaching first co-delivery, and raises a Triage item so partner managers can unblock enablement.",
+  domain: "gtm",
+  trigger: { kind: "schedule", cron: "15 8 * * 1" },
+  sourceFile: SOURCE,
+  input: z.object({
+    stalled_days: z.number().int().min(1).max(365).default(30),
+    limit,
+  }),
+  steps: (s) =>
+    s
+      .step(
+        {
+          key: "find_stalled_partners",
+          label: "Find partners stuck before first co-delivery",
+          kind: "query",
+          description:
+            "Active partner_profile rows in signed or training whose updated_at is older than stalled_days.",
+        },
+        async (ctx) => ({
+          as_of: ctx.now.toISOString(),
+          partners: await rows<{
+            org_id: string;
+            org_name: string;
+            enablement_stage: string;
+            financing_model: string;
+            days_stalled: number;
+          }>(
+            ctx.db,
+            sql`select
+                pp.org_id::text as org_id,
+                o.name as org_name,
+                pp.enablement_stage,
+                pp.financing_model,
+                floor(extract(epoch from (${at(ctx)} - coalesce(pp.updated_at, pp.created_at))) / 86400)::int as days_stalled
+              from partner_profile pp
+              join org o on o.id = pp.org_id and o.deleted_at is null
+              where pp.status = 'active'
+                and pp.enablement_stage in ('signed', 'training')
+                and coalesce(pp.updated_at, pp.created_at) < ${at(ctx)} - make_interval(days => ${ctx.input.stalled_days})
+              order by coalesce(pp.updated_at, pp.created_at) asc
+              limit ${ctx.input.limit}`,
+          ),
+        }),
+      )
+      .step(
+        { key: "prepare", label: "Prepare one item per stalled partner", kind: "for_each" },
+        async (_ctx, prev) => ({
+          as_of: prev.find_stalled_partners.as_of,
+          findings: prev.find_stalled_partners.partners.map(
+            (p): Finding => ({
+              key: `${p.org_id}:${p.enablement_stage}`,
+              entity_id: p.org_id,
+              title: `Partner enablement stalled: ${p.org_name} (${p.enablement_stage})`,
+              detail: `In ${p.enablement_stage} for ${days(p.days_stalled)} without reaching first_codelivery (financing: ${p.financing_model}).`,
+              org_id: p.org_id,
+              deal_id: null,
+              priority: p.days_stalled >= 60 ? "high" : "normal",
+              payload: {
+                org_id: p.org_id,
+                enablement_stage: p.enablement_stage,
+                financing_model: p.financing_model,
+                days_stalled: p.days_stalled,
+              },
+            }),
+          ),
+        }),
+      )
+      .last(
+        { key: "notify_owner", label: "Raise in Triage", kind: "notify", idempotent: true },
+        (ctx, prev) =>
+          raise(ctx, "gtm-partner-enablement-stalled", prev.prepare, "stalled partners"),
+      ),
+});
+
+const gtmContentDistributionNudge = defineAutomation({
+  slug: "gtm-content-distribution-nudge",
+  name: "Nudge distribution of published partner-kit assets",
+  description:
+    "Each Monday morning, finds non-archived resource items marked partner-kit eligible that are published but not yet distributed, and raises a Triage item so staff can push them into partner kits and data rooms.",
+  domain: "gtm",
+  trigger: { kind: "schedule", cron: "30 8 * * 1" },
+  sourceFile: SOURCE,
+  input: z.object({ limit }),
+  steps: (s) =>
+    s
+      .step(
+        {
+          key: "find_undistributed_assets",
+          label: "Find published partner-kit resources not yet distributed",
+          kind: "query",
+          description:
+            "Active resource_item rows with partner_kit_eligible = true and editorial_stage = 'published'.",
+        },
+        async (ctx) => ({
+          as_of: ctx.now.toISOString(),
+          assets: await rows<{
+            id: string;
+            slug: string;
+            title: string;
+            asset_kind: string;
+            category: string;
+          }>(
+            ctx.db,
+            sql`select
+                ri.id::text as id,
+                ri.slug,
+                coalesce(
+                  (select rv.title
+                   from resource_active_pointer rap
+                   join resource_version rv on rv.id = rap.current_version_id
+                   where rap.resource_id = ri.id
+                   order by case when rap.locale = 'en' then 0 else 1 end, rap.locale
+                   limit 1),
+                  (select rd.title
+                   from resource_draft rd
+                   where rd.resource_id = ri.id
+                   order by case when rd.locale = 'en' then 0 else 1 end, rd.locale
+                   limit 1),
+                  ri.slug
+                ) as title,
+                ri.asset_kind,
+                ri.resource_type as category
+              from resource_item ri
+              where ri.archived = false
+                and ri.partner_kit_eligible = true
+                and ri.editorial_stage = 'published'
+              order by ri.updated_at asc
+              limit ${ctx.input.limit}`,
+          ),
+        }),
+      )
+      .step(
+        { key: "prepare", label: "Prepare one item per asset", kind: "for_each" },
+        async (_ctx, prev) => ({
+          as_of: prev.find_undistributed_assets.as_of,
+          findings: prev.find_undistributed_assets.assets.map(
+            (a): Finding => ({
+              key: `${a.id}:published`,
+              entity_id: a.id,
+              title: `Ready to distribute to partner kits: ${a.title}`,
+              detail: `${a.asset_kind} (${a.category}, slug ${a.slug}) is published and eligible for partner kits.`,
+              org_id: null,
+              deal_id: null,
+              priority: "normal",
+              payload: {
+                resource_id: a.id,
+                slug: a.slug,
+                asset_kind: a.asset_kind,
+                category: a.category,
+              },
+            }),
+          ),
+        }),
+      )
+      .last(
+        { key: "notify_owner", label: "Raise in Triage", kind: "notify", idempotent: true },
+        (ctx, prev) =>
+          raise(
+            ctx,
+            "gtm-content-distribution-nudge",
+            prev.prepare,
+            "partner-kit assets waiting for distribution",
+          ),
+      ),
+});
+
 /** Every automation, in the order the dashboard lists a domain's. */
 export const AUTOMATIONS: readonly AutomationDefinition[] = [
   supportSlaEscalation,
@@ -1461,4 +1740,7 @@ export const AUTOMATIONS: readonly AutomationDefinition[] = [
   analyticsNegativeFeedbackDigest,
   meteringAiCostAlerts,
   accessExpiringApiKeysNotice,
+  gtmExpansionSignal,
+  gtmPartnerEnablementStalled,
+  gtmContentDistributionNudge,
 ];

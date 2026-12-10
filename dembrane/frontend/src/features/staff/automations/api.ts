@@ -9,6 +9,7 @@ import { ApiRequestError, ensureOk } from "@/lib/errors/read";
 export type WorkflowDomain =
 	| "support"
 	| "sales"
+	| "gtm"
 	| "communications"
 	| "renewals"
 	| "accounting"
@@ -18,6 +19,7 @@ export type WorkflowDomain =
 export const WORKFLOW_DOMAINS: readonly WorkflowDomain[] = [
 	"support",
 	"sales",
+	"gtm",
 	"communications",
 	"renewals",
 	"accounting",
@@ -396,6 +398,8 @@ export function domainLabel(domain: WorkflowDomain): string {
 			return t`Support`;
 		case "sales":
 			return t`Sales`;
+		case "gtm":
+			return t`Go-To-Market`;
 		case "communications":
 			return t`Communications`;
 		case "renewals":
