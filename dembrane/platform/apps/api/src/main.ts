@@ -371,7 +371,10 @@ const app = buildApp({
     groundingPossible: groundingPossible(config.llm, ai.policy),
   },
   queue: enqueuer,
-  deliverWebhook: httpDeliver({ allowPrivate: config.webhooks.allowPrivateTargets }),
+  deliverWebhook: httpDeliver({
+    enabled: config.webhooks.enabled,
+    allowPrivate: config.webhooks.allowPrivateTargets,
+  }),
   identity: identityAccount(auth, database.db),
   notifier: new Notifier(database.db, logger),
   limiter: new RateLimiter(new PostgresRateCounter(database.db), undefined, (err, limit) =>

@@ -1,7 +1,7 @@
 import type { Logger } from "@dembrane/observability";
 import { defineJob, type JobDefinition } from "@dembrane/queue";
 import { z } from "zod";
-import type { Deliver } from "./deliver";
+import { type Deliver, WebhooksOff } from "./deliver";
 import { inboxCodeOf } from "./sam-inbox";
 import {
   deliverSamMessage,
@@ -63,10 +63,20 @@ export async function runDispatch(
   }
   const code = inboxCodeOf(hook.url);
   if (code) return dispatchToInbox(deps, { id: hook.id, code }, p.payload);
-  const res = await deps.deliver(
-    { id: hook.id, name: hook.name, url: hook.url, secret: hook.secret },
-    p.payload,
-  );
+  let res: Awaited<ReturnType<Deliver>>;
+  try {
+    res = await deps.deliver(
+      { id: hook.id, name: hook.name, url: hook.url, secret: hook.secret },
+      p.payload,
+    );
+  } catch (err) {
+    // Off means off: dropped, not retried into the moment the switch comes back on.
+    if (err instanceof WebhooksOff) {
+      deps.logger.info({ webhook_id: hook.id }, "webhooks are off, delivery dropped");
+      return;
+    }
+    throw err;
+  }
   if (res.status >= 200 && res.status < 300) {
     deps.logger.info({ webhook_id: hook.id, status: res.status }, "webhook delivered");
     return;
