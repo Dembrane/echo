@@ -2964,7 +2964,6 @@ msgstr "Перш ніж поділитися з учасниками"
 #: src/components/report/CreateReportForm.tsx
 #: src/components/project/ProjectExperimentalSection.tsx
 #: src/components/map/MapPage.tsx
-#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/chat/ChatModeSelector.tsx
 #: src/components/chat/AgenticIntroModal.tsx
 #: src/components/agent-access/AgentAccessSection.tsx
@@ -10029,6 +10028,10 @@ msgstr "Спостерігачі: це безкоштовні гості з до
 msgid "Observers are only available in workspaces for an external client. Pick only external-client workspaces, or choose a different role."
 msgstr "Спостерігачі доступні лише в робочих просторах для зовнішніх клієнтів. Виберіть лише такі робочі простори або оберіть іншу роль."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Observers can't retranscribe conversations"
+msgstr "Спостерігачі не можуть повторно транскрибувати розмови"
+
 #: src/components/results/curate/CurateTabs.tsx
 #: src/components/common/settingChange.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -12778,6 +12781,7 @@ msgstr "Retranscribe"
 msgid "retranscribe a conversation"
 msgstr "повторно розшифрувати розмову"
 
+#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Retranscribe conversation"
@@ -15776,6 +15780,10 @@ msgstr "Це змінить спосіб збереження стенограм
 msgid "This claim has not been fact-checked."
 msgstr "Це твердження ще не перевірено на достовірність."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation has no audio to transcribe"
+msgstr "У цій розмові немає аудіозапису для транскрибування"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/WrapUpModal.tsx
 msgid "participant.modal.wrap_up.conversation"
@@ -15798,6 +15806,14 @@ msgstr "Ця розмова більше недоступна"
 #: src/components/conversation/ConversationDangerZone.tsx
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Ця розмова лише текстова, тому аудіозапису для завантаження немає"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation is text only, so there is no audio to transcribe"
+msgstr "Ця розмова лише текстова, тому аудіозапису для транскрибування немає"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation's audio went over the free plan's recording limit"
+msgstr "Аудіозапис цієї розмови перевищив ліміт запису тарифу Free"
 
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."

@@ -2964,7 +2964,6 @@ msgstr "Než odkaz nasdílíte účastníkům"
 #: src/components/report/CreateReportForm.tsx
 #: src/components/project/ProjectExperimentalSection.tsx
 #: src/components/map/MapPage.tsx
-#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/chat/ChatModeSelector.tsx
 #: src/components/chat/AgenticIntroModal.tsx
 #: src/components/agent-access/AgentAccessSection.tsx
@@ -10029,6 +10028,10 @@ msgstr "Pozorovatelé jsou bezplatní hosté s přístupem pouze pro čtení. Ch
 msgid "Observers are only available in workspaces for an external client. Pick only external-client workspaces, or choose a different role."
 msgstr "Pozorovatelé jsou k dispozici pouze v pracovních prostorech pro externí klienty. Vyberte pouze pracovní prostory pro externí klienty nebo zvolte jinou roli."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Observers can't retranscribe conversations"
+msgstr "Pozorovatelé nemohou rozhovory znovu přepsat"
+
 #: src/components/results/curate/CurateTabs.tsx
 #: src/components/common/settingChange.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -12778,6 +12781,7 @@ msgstr "Retranscribe"
 msgid "retranscribe a conversation"
 msgstr "znovu přepsat rozhovor"
 
+#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Retranscribe conversation"
@@ -15776,6 +15780,10 @@ msgstr "Tímto se mění způsob ukládání přepisů od nynějška dál. Již 
 msgid "This claim has not been fact-checked."
 msgstr "Toto tvrzení nebylo ověřeno."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation has no audio to transcribe"
+msgstr "Tento rozhovor nemá žádný zvuk k přepisu"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/WrapUpModal.tsx
 msgid "participant.modal.wrap_up.conversation"
@@ -15798,6 +15806,14 @@ msgstr "Tento rozhovor už není k dispozici"
 #: src/components/conversation/ConversationDangerZone.tsx
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Tento rozhovor je pouze textový, takže k němu není žádný zvuk ke stažení"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation is text only, so there is no audio to transcribe"
+msgstr "Tento rozhovor je pouze textový, takže k němu není žádný zvuk k přepisu"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation's audio went over the free plan's recording limit"
+msgstr "Zvuk tohoto rozhovoru překročil limit nahrávání tarifu Free"
 
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."

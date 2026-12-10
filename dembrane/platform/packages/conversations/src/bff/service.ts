@@ -211,6 +211,24 @@ export async function countRemaining(
 const onlyText = (f: { total: number; nonText: number } | undefined) =>
   (f?.total ?? 0) > 0 && (f?.nonText ?? 0) === 0;
 
+/**
+ * Why retranscribe cannot run on this conversation, or null when it can. The dashboard
+ * disables the action with a reason per value, so a new value needs its copy there too.
+ */
+export type RetranscribeBlock = "no_audio" | "typed" | "over_free_limit";
+
+export function retranscribeBlock(f: {
+  total: number;
+  typed: number;
+  audible: number;
+  overLimit: number;
+}): RetranscribeBlock | null {
+  if (f.audible > 0) return null;
+  if (f.overLimit > 0) return "over_free_limit";
+  if (f.total > 0 && f.typed === f.total) return "typed";
+  return "no_audio";
+}
+
 export async function getConversation(
   d: Deps,
   who: Signed,
@@ -224,6 +242,7 @@ export async function getConversation(
   conv.has_only_text_chunks = onlyText(
     (await store.chunkFacts([conversationId])).get(conversationId),
   );
+  conv.retranscribe_blocked = retranscribeBlock(await store.audioFacts(conversationId));
   if (q.include_chunks) {
     const chunks = await store.allChunks(conversationId);
     if (conv.locked) for (const ch of chunks) scrubChunk(ch);

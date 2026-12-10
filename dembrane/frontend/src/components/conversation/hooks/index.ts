@@ -655,7 +655,7 @@ export const useRetranscribeConversationMutation = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: ({
+		mutationFn: async ({
 			conversationId,
 			newConversationName,
 			usePiiRedaction,
@@ -665,13 +665,19 @@ export const useRetranscribeConversationMutation = () => {
 			newConversationName: string;
 			usePiiRedaction: boolean;
 			attachVerifiedArtifacts?: boolean;
-		}) =>
-			retranscribeConversation(
+		}) => {
+			const res = await retranscribeConversation(
 				conversationId,
 				newConversationName,
 				usePiiRedaction,
 				attachVerifiedArtifacts,
-			),
+			);
+			// The endpoint answers most failures with 200 and status "error": treat those as
+			// failures so the person sees one.
+			if (res?.status !== "success" || !res.new_conversation_id)
+				throw new Error(res?.message || "Retranscribe failed");
+			return res;
+		},
 		onError: (error) => {
 			// The modal opens the AI wall for a used-up budget.
 			if (isFreeTierLimitError(error) === "ai_budget") return;

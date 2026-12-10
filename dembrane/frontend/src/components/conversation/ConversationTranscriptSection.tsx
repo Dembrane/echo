@@ -46,6 +46,7 @@ type ConversationTranscriptSectionProps = {
 	isFinished: boolean;
 	isLocked: boolean;
 	participantName: string;
+	retranscribeBlocked?: Conversation["retranscribe_blocked"];
 };
 
 const VIEW_KEY = "conversation-transcript-view";
@@ -116,6 +117,7 @@ export const ConversationTranscriptSection = ({
 	isFinished,
 	isLocked,
 	participantName,
+	retranscribeBlocked,
 }: ConversationTranscriptSectionProps) => {
 	const { ref: loadMoreRef, inView } = useInView();
 	const { ref: bottomInViewRef, inView: isBottomVisible } = useInView({
@@ -258,7 +260,8 @@ export const ConversationTranscriptSection = ({
 							<RetranscribeConversationModalActionIcon
 								conversationId={conversationId}
 								conversationName={participantName}
-								disabled={isAnonymized}
+								isAnonymized={isAnonymized}
+								blocked={retranscribeBlocked}
 							/>
 						</>
 					)}

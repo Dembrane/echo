@@ -2964,7 +2964,6 @@ msgstr "Prima di condividere con i partecipanti"
 #: src/components/report/CreateReportForm.tsx
 #: src/components/project/ProjectExperimentalSection.tsx
 #: src/components/map/MapPage.tsx
-#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/chat/ChatModeSelector.tsx
 #: src/components/chat/AgenticIntroModal.tsx
 #: src/components/agent-access/AgentAccessSection.tsx
@@ -10029,6 +10028,10 @@ msgstr "Gli osservatori sono ospiti gratuiti con accesso di sola lettura. Per co
 msgid "Observers are only available in workspaces for an external client. Pick only external-client workspaces, or choose a different role."
 msgstr "Gli osservatori sono disponibili solo negli spazi di lavoro per clienti esterni. Seleziona solo spazi di lavoro per clienti esterni, oppure scegli un ruolo diverso."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Observers can't retranscribe conversations"
+msgstr "Gli osservatori non possono ritrascrivere le conversazioni"
+
 #: src/components/results/curate/CurateTabs.tsx
 #: src/components/common/settingChange.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -12778,6 +12781,7 @@ msgstr "Retranscribe"
 msgid "retranscribe a conversation"
 msgstr "ritrascrivere una conversazione"
 
+#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Retranscribe conversation"
@@ -15776,6 +15780,10 @@ msgstr "Questo modifica il modo in cui verranno salvate le trascrizioni da ora i
 msgid "This claim has not been fact-checked."
 msgstr "Questa affermazione non è stata verificata."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation has no audio to transcribe"
+msgstr "Questa conversazione non ha audio da trascrivere"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/WrapUpModal.tsx
 msgid "participant.modal.wrap_up.conversation"
@@ -15798,6 +15806,14 @@ msgstr "Questa conversazione non è più disponibile"
 #: src/components/conversation/ConversationDangerZone.tsx
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Questa conversazione è solo testo, quindi non c'è audio da scaricare"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation is text only, so there is no audio to transcribe"
+msgstr "Questa conversazione è solo testo, quindi non c'è audio da trascrivere"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation's audio went over the free plan's recording limit"
+msgstr "L'audio di questa conversazione ha superato il limite di registrazione del piano Free"
 
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."

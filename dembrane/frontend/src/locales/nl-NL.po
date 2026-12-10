@@ -2961,7 +2961,6 @@ msgstr "Voordat je deelt met deelnemers"
 #: src/components/report/CreateReportForm.tsx
 #: src/components/project/ProjectExperimentalSection.tsx
 #: src/components/map/MapPage.tsx
-#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/chat/ChatModeSelector.tsx
 #: src/components/chat/AgenticIntroModal.tsx
 #: src/components/agent-access/AgentAccessSection.tsx
@@ -10026,6 +10025,10 @@ msgstr "Observers zijn gratis gasten die alleen kunnen meelezen. Wil je ze laten
 msgid "Observers are only available in workspaces for an external client. Pick only external-client workspaces, or choose a different role."
 msgstr "Waarnemers zijn alleen beschikbaar in werkruimtes voor een externe klant. Kies alleen werkruimtes van externe klanten, of kies een andere rol."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Observers can't retranscribe conversations"
+msgstr "Waarnemers kunnen gesprekken niet opnieuw transcriberen"
+
 #: src/components/results/curate/CurateTabs.tsx
 #: src/components/common/settingChange.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
@@ -12775,6 +12778,7 @@ msgstr "Hertranscriptie"
 msgid "retranscribe a conversation"
 msgstr "een gesprek opnieuw transcriberen"
 
+#: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Retranscribe conversation"
@@ -15773,6 +15777,10 @@ msgstr "Dit verandert hoe transcripten vanaf nu worden opgeslagen. Gesprekken di
 msgid "This claim has not been fact-checked."
 msgstr "Deze bewering is nog niet gecheckt op feiten."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation has no audio to transcribe"
+msgstr "Dit gesprek heeft geen audio om te transcriberen"
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/WrapUpModal.tsx
 msgid "participant.modal.wrap_up.conversation"
@@ -15795,6 +15803,14 @@ msgstr "Dit gesprek is niet meer beschikbaar"
 #: src/components/conversation/ConversationDangerZone.tsx
 msgid "This conversation is text only, so there is no audio to download"
 msgstr "Dit gesprek bevat alleen tekst, dus er is geen audio om te downloaden"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation is text only, so there is no audio to transcribe"
+msgstr "Dit gesprek bevat alleen tekst, dus er is geen audio om te transcriberen"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "This conversation's audio went over the free plan's recording limit"
+msgstr "De audio van dit gesprek ging over de opnamelimiet van het gratis abonnement"
 
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."

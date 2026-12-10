@@ -4,9 +4,7 @@ import {
 	ActionIcon,
 	Alert,
 	Anchor,
-	Badge,
 	Button,
-	Group,
 	Modal,
 	Stack,
 	Switch,
@@ -16,6 +14,7 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
@@ -26,40 +25,77 @@ import {
 } from "@/components/workspace/AiBudgetWall";
 import { TRANSCRIPT_TROUBLESHOOTING_DOCS_URL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { useWorkspace } from "@/hooks/useWorkspace";
+import { getVerificationArtefacts } from "@/lib/api";
+import { isReadOnlyRole } from "@/lib/roles";
 import { testId } from "@/lib/testUtils";
 import { ExponentialProgress } from "../common/ExponentialProgress";
-import { useQuery } from "@tanstack/react-query";
-import { getVerificationArtefacts } from "@/lib/api";
 import { useProjectById } from "../project/hooks";
 import { useRetranscribeConversationMutation } from "./hooks";
+
+type RetranscribeBlock = NonNullable<Conversation["retranscribe_blocked"]>;
+
+/** Why this conversation cannot be retranscribed, in one line, or null when it can. */
+export const retranscribeUnavailableReason = ({
+	blocked,
+	isAnonymized,
+	readOnly,
+}: {
+	blocked?: RetranscribeBlock | null;
+	isAnonymized: boolean;
+	readOnly: boolean;
+}): string | null => {
+	if (readOnly) return t`Observers can't retranscribe conversations`;
+	if (isAnonymized)
+		return t`Retranscription not available for anonymized conversations`;
+	switch (blocked) {
+		case "typed":
+			return t`This conversation is text only, so there is no audio to transcribe`;
+		case "over_free_limit":
+			return t`This conversation's audio went over the free plan's recording limit`;
+		case "no_audio":
+			return t`This conversation has no audio to transcribe`;
+		default:
+			return null;
+	}
+};
 
 export const RetranscribeConversationModalActionIcon = ({
 	conversationId,
 	conversationName,
-	disabled = false,
+	isAnonymized = false,
+	blocked,
 }: {
 	conversationId: string;
 	conversationName: string;
-	disabled?: boolean;
+	isAnonymized?: boolean;
+	blocked?: RetranscribeBlock | null;
 }) => {
 	const [opened, { open, close }] = useDisclosure(false);
 	const { projectId, workspaceId } = useParams();
 	const aiWall = useAiBudgetWall();
+	const { workspace } = useWorkspace();
+	const unavailable = retranscribeUnavailableReason({
+		blocked,
+		isAnonymized,
+		readOnly: isReadOnlyRole(workspace?.role),
+	});
 
 	return (
 		<>
+			{/* data-disabled, not disabled: a disabled button gets no hover or tap, so its
+			    reason would never show. */}
 			<Tooltip
-				label={
-					disabled
-						? t`Retranscription not available for anonymized conversations`
-						: t`Retranscribe conversation`
-				}
+				label={unavailable ?? t`Retranscribe conversation`}
+				events={{ focus: true, hover: true, touch: true }}
 			>
 				<ActionIcon
-					onClick={open}
+					onClick={unavailable ? undefined : open}
 					variant="subtle"
 					color="gray"
-					disabled={disabled}
+					data-disabled={unavailable ? true : undefined}
+					aria-disabled={unavailable ? true : undefined}
+					aria-label={t`Retranscribe conversation`}
 					{...testId("transcript-retranscribe-button")}
 				>
 					<ArrowClockwiseIcon size={20} />
@@ -173,14 +209,7 @@ export const RetranscribeConversationModal = ({
 		<Modal
 			opened={opened}
 			onClose={onClose}
-			title={
-				<Group gap="xs">
-					<Text>{t`Retranscribe conversation`}</Text>
-					<Badge color="mauve" c="graphite" size="sm">
-						<Trans>Beta</Trans>
-					</Badge>
-				</Group>
-			}
+			title={t`Retranscribe conversation`}
 			{...testId("transcript-retranscribe-modal")}
 		>
 			{retranscribeMutation.isPending ? (
