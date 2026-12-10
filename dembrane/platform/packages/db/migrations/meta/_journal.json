@@ -484,6 +484,41 @@
       "when": 1796734385213,
       "tag": "0068_expand_stranded_chunk_run_closed",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796649188247,
+      "tag": "0069_expand_ai_provider_per_job",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1796649189269,
+      "tag": "0070_expand_model_call_recorded_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796649190293,
+      "tag": "0071_expand_model_call_indexes_concurrently",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796727358280,
+      "tag": "0072_expand_ai_provider_model",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796827997049,
+      "tag": "0073_expand_ai_fast_smart_model",
+      "breakpoints": true
     }
   ]
 }

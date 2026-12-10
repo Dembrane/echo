@@ -912,6 +912,22 @@ msgstr "{place}, om {time}"
 #~ msgid "{previewName} is responsible for how your data is used in this project. dembrane processes your conversation on their behalf."
 #~ msgstr "{previewName} is verantwoordelijk voor hoe je gegevens in dit project worden gebruikt. dembrane verwerkt je gesprek namens hen."
 
+#: src/components/ai-provider/hooks.ts
+msgid "{price} / hr"
+msgstr "{price} / uur"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "{price} per hour"
+#~ msgstr "{price} per uur"
+
+#: src/components/ai-provider/changes.ts
+msgid "{provider} allowed"
+msgstr "{provider} toegestaan"
+
+#: src/components/ai-provider/changes.ts
+msgid "{provider} no longer allowed"
+msgstr "{provider} niet langer toegestaan"
+
 #: src/components/results/resultContent.ts
 msgid "{quotes, plural, one {# quote from {name}} other {# quotes from {name}}}"
 msgstr "{quotes, plural, one {# citaat uit {name}} other {# citaten uit {name}}}"
@@ -1043,6 +1059,10 @@ msgstr "+{0} meer"
 #: src/features/support/staff/labels.ts
 msgid "< 1 min"
 msgstr "< 1 min"
+
+#: src/components/ai-provider/hooks.ts
+msgid "~{price} at last month's usage"
+msgstr "~{price} bij verbruik van vorige maand"
 
 #. placeholder {0}: product.extra_price_eur
 #. placeholder {1}: product.included_participants
@@ -1312,6 +1332,14 @@ msgstr "een werkruimte"
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 msgid "About"
 msgstr "Over"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "About {price} at last month's use"
+#~ msgstr "Ongeveer {price} bij het verbruik van vorige maand"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "About a third fewer errors in our tests"
+#~ msgstr "Ongeveer een derde minder fouten in onze tests"
 
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "About key terms"
@@ -1926,6 +1954,13 @@ msgstr "AI-functies en nieuwe opnames zijn gepauzeerd tot {resetDay}."
 msgid "AI features and new recordings are paused until next month."
 msgstr "AI-functies en nieuwe opnames zijn gepauzeerd tot volgende maand."
 
+#: src/features/sidebar/views/org/OrgSettingsView.tsx
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
+#: src/components/ai-provider/Overview.tsx
+msgid "AI models"
+msgstr "AI-modellen"
+
 #: src/components/workspace/FreeAllowanceCard.tsx
 msgid "AI this month"
 msgstr "AI deze maand"
@@ -2116,6 +2151,14 @@ msgstr "Altijd aan, het staat op onze website"
 msgid "Always on. The screen opens here, so the room has something to read while the rest gets ready."
 msgstr "Altijd aan. Het scherm opent hier, zodat de zaal iets te lezen heeft terwijl de rest klaarstaat."
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "American"
+#~ msgstr "Amerikaans"
+
+#: src/components/ai-provider/hooks.ts
+msgid "American company, data centres in the EU"
+msgstr "Amerikaans bedrijf, datacenters in de EU"
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/billing/BillingManager.tsx
 msgid "Amount"
@@ -2191,6 +2234,8 @@ msgid "Analyse now"
 msgstr "Nu analyseren"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
 msgid "Analysis"
 msgstr "Analyse"
 
@@ -2501,6 +2546,7 @@ msgid "Arranged with dembrane"
 msgstr "Geregeld met dembrane"
 
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/components/ai-provider/hooks.ts
 msgid "Ask"
 msgstr "Stel vraag"
 
@@ -2527,6 +2573,10 @@ msgstr "Vraag een werkruimtebeheerder om deze persoon uit te nodigen."
 #: src/features/support/AskBox.tsx
 #~ msgid "Ask a workspace admin to turn this on."
 #~ msgstr "Vraag een werkruimtebeheerder om dit in te schakelen."
+
+#: src/components/ai-provider/parts.tsx
+msgid "Ask about {name}"
+msgstr "Vraag naar {name}"
 
 #: src/components/chat/AgenticIntroModal.tsx
 msgid "Ask about the app."
@@ -2588,6 +2638,10 @@ msgstr "Vraag ons alles. We antwoorden hier en mailen je zodra we dat doen."
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "Ask your admin"
 msgstr "Vraag het je beheerder"
+
+#: src/components/ai-provider/parts.tsx
+msgid "Asked on {date}"
+msgstr "Aangevraagd op {date}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Assign"
@@ -3040,9 +3094,18 @@ msgstr "Bugfixes"
 msgid "Build custom dashboards with real-time conversation data"
 msgstr "Aangepaste dashboards bouwen met realtime conversatiegegevens"
 
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "By"
+msgstr "Door"
+
 #: src/components/common/MoveHistory.tsx
 msgid "by {by}"
 msgstr "door {by}"
+
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "By {who}"
+msgstr "Door {who}"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "By account"
@@ -3236,6 +3299,10 @@ msgstr "Canvas"
 msgid "Canvas {name}"
 msgstr "Canvas {name}"
 
+#: src/components/ai-provider/hooks.ts
+msgid "Canvas and host guide"
+msgstr "Canvas en hostgids"
+
 #: src/components/canvas/hooks/index.ts
 msgid "Canvas freshness updated"
 msgstr "Verversfrequentie van het canvas aangepast"
@@ -3280,6 +3347,9 @@ msgid "Certified training for teams using dembrane in high-risk settings. A sepa
 msgstr "Gecertificeerde training voor teams die dembrane in risicovolle situaties gebruiken. Een apart product, per sessie gefactureerd."
 
 #: src/components/billing/BillingManager.tsx
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/Overview.tsx
+#: src/components/ai-provider/ChangesTable.tsx
 msgid "Change"
 msgstr "Wijzigen"
 
@@ -3306,6 +3376,12 @@ msgstr "Wijzigen in werkruimte-instellingen"
 #: src/components/language/LanguagePicker.tsx
 msgid "Change language"
 msgstr "Taal wijzigen"
+
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Change log"
+msgstr "Wijzigingslogboek"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Change organisation role?"
@@ -3360,6 +3436,10 @@ msgstr "Gewijzigd door"
 msgid "Changemaker plan takes it off"
 msgstr "Het Changemaker-abonnement verwijdert dit"
 
+#: src/components/ai-provider/ChangesTable.tsx
+#~ msgid "Changes"
+#~ msgstr "Wijzigingen"
+
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Changes applied. You can fine-tune them anytime in project settings."
 msgstr "Wijzigingen toegepast. Je kunt ze altijd bijstellen in de projectinstellingen."
@@ -3408,6 +3488,10 @@ msgstr "Chat {name}"
 msgid "Chat | dembrane"
 msgstr "Chat | dembrane"
 
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Chat and reports."
+#~ msgstr "Chat en rapporten."
+
 #: src/components/release/releaseHistory.ts
 msgid "Chat context includes conversation dates and durations."
 msgstr "De chatcontext bevat gespreksdatums en tijdsduren."
@@ -3445,6 +3529,10 @@ msgstr "Chatsuggesties blijven niet meer hangen bij het laden."
 msgid "Chat templates stay visible while you work."
 msgstr "Chattemplates blijven zichtbaar terwijl je werkt."
 
+#: src/components/ai-provider/hooks.ts
+msgid "chat titles and suggestions"
+msgstr "chattitels en suggesties"
+
 #: src/components/release/releaseHistory.ts
 msgid "Chat warns before sending a message over the character limit."
 msgstr "Chat waarschuwt voordat je een bericht boven de tekenlimiet verstuurt."
@@ -3452,6 +3540,14 @@ msgstr "Chat waarschuwt voordat je een bericht boven de tekenlimiet verstuurt."
 #: src/components/release/PilotHistory.tsx
 msgid "Chat with individual conversations."
 msgstr "Chatten met individuele gesprekken."
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Chat, reports and summaries."
+#~ msgstr "Chat, rapporten en samenvattingen."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Chat, summaries, reports and the map"
+#~ msgstr "Chat, samenvattingen, rapporten en de kaart"
 
 #: src/features/support/staff/labels.ts
 msgid "Chat: {name}"
@@ -3846,6 +3942,10 @@ msgstr "Algemene toepassingen:"
 msgid "Compact footnotes keep conversation sources within reach."
 msgstr "Compacte voetnoten houden gespreksbronnen binnen bereik."
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Company"
+#~ msgstr "Bedrijf"
+
 #: src/components/chat/templates.ts
 msgid "Compare & Contrast"
 msgstr "Vergelijk"
@@ -4147,6 +4247,10 @@ msgstr "Details gespreksstatus"
 msgid "Conversation status includes upload progress."
 msgstr "De gespreksstatus bevat de uploadvoortgang."
 
+#: src/components/ai-provider/hooks.ts
+msgid "conversation summaries"
+msgstr "gesprekssamenvattingen"
+
 #: src/components/release/releaseHistory.ts
 msgid "Conversation summaries no longer hang in the affected processing cases."
 msgstr "Gesprekssamenvattingen blijven niet meer hangen in de getroffen verwerkingsgevallen."
@@ -4162,6 +4266,10 @@ msgstr "Gesprekstags"
 #: src/components/release/releaseHistory.ts
 msgid "Conversation tags are easier to read."
 msgstr "Gesprekstags zijn beter leesbaar."
+
+#: src/components/ai-provider/hooks.ts
+msgid "conversation titles and tags"
+msgstr "gesprekstitels en tags"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Conversation transcribed"
@@ -4716,6 +4824,10 @@ msgstr "Donkere modus"
 msgid "Dashboard URL (direct link to conversation overview)"
 msgstr "Dashboard URL (directe link naar gespreksoverzicht)"
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Data centres"
+#~ msgstr "Datacenters"
+
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx
 msgid "Data owner email"
@@ -5249,6 +5361,10 @@ msgstr "Audio downloaden en gesprekken organiseren"
 msgid "Download audio from conversations."
 msgstr "Download audio van gesprekken."
 
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "Download CSV"
+msgstr "CSV downloaden"
+
 #: src/routes/project/HostGuidePage.tsx
 #: src/components/sharing/Share.tsx
 msgid "Download event printouts"
@@ -5736,9 +5852,21 @@ msgstr "Geschatte kosten"
 msgid "Estimated total: €{estimated}"
 msgstr "Geschat totaal: €{estimated}"
 
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "EU"
+#~ msgstr "EU"
+
 #: src/lib/tiers.ts
 msgid "EU hosted LLMs included"
 msgstr "In de EU gehoste taalmodellen inbegrepen"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "European"
+#~ msgstr "Europees"
+
+#: src/components/ai-provider/hooks.ts
+msgid "European company, data centres in Paris"
+msgstr "Europees bedrijf, datacenters in Parijs"
 
 #: src/components/pricing/questions.ts
 msgid "Event help from the dembrane team"
@@ -5883,6 +6011,10 @@ msgstr "Verkennen"
 #: src/components/release/releases.ts
 msgid "Explore can draw on other groups in the project. Turn it off under Cross-pollination."
 msgstr "Verkennen kan putten uit andere groepen in het project. Zet het uit onder Kruisbestuiving."
+
+#: src/components/ai-provider/hooks.ts
+msgid "Explore in the portal"
+msgstr "Explore in de portal"
 
 #: src/components/release/releaseHistory.ts
 msgid "Explore recurring themes in the Library"
@@ -6115,6 +6247,10 @@ msgstr "Redelijk wachtwoord"
 #: src/components/map/renderers/LocalMapGraph.tsx
 msgid "Far pair repulsion: {0}"
 msgstr "Afstoting verre paren: {0}"
+
+#: src/components/ai-provider/hooks.ts
+msgid "Fast model"
+msgstr "Snel model"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/RefineInfoModal.tsx
@@ -7146,6 +7282,11 @@ msgstr "Bezig"
 msgid "In the analysis"
 msgstr "In de analyse"
 
+#: src/components/ai-provider/Overview.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "In use"
+msgstr "In gebruik"
+
 #: src/routes/settings/AgentConsentRoute.tsx
 msgid "In which organisations"
 msgstr "In welke organisaties"
@@ -7178,6 +7319,10 @@ msgstr "incl. {deleted} van verwijderde accounts"
 msgid "Include portal link"
 msgstr "Portallink opnemen"
 
+#: src/components/ai-provider/ProviderModelPicker.tsx
+msgid "Included"
+msgstr "Inbegrepen"
+
 #: src/components/workspace/UsageCard.tsx
 msgid "Included hours used up"
 msgstr "Inbegrepen uren opgebruikt"
@@ -7185,6 +7330,11 @@ msgstr "Inbegrepen uren opgebruikt"
 #: src/components/workspace/OrganisationUsageRollup.tsx
 msgid "Included hours used up this month"
 msgstr "Inbegrepen uren deze maand opgebruikt"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "Included in your plan"
+msgstr "Inbegrepen in je abonnement"
 
 #: src/components/map/attributes.ts
 msgid "Inconclusive"
@@ -8322,6 +8472,10 @@ msgstr "Map"
 msgid "Map | dembrane"
 msgstr "Kaart | dembrane"
 
+#: src/components/ai-provider/hooks.ts
+msgid "Map and fact-checks"
+msgstr "Kaart en factchecks"
+
 #: src/components/results/ResultsList.tsx
 msgid "Map arguments"
 msgstr "Map-argumenten"
@@ -8614,6 +8768,20 @@ msgstr "mnd"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Mode"
 msgstr "Modus"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "Model"
+msgstr "Model"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Models"
+#~ msgstr "Modellen"
+
+#: src/components/ai-provider/Overview.tsx
+msgid "Models: {models}"
+msgstr "Modellen: {models}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Mollie is not configured in this environment, so no live transactions are shown. The dashboard link still points to the right Mollie environment."
@@ -9108,6 +9276,10 @@ msgstr "Geen kaart beschikbaar voor de huidige taal en sectie."
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "No change"
 msgstr "Geen wijziging"
+
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "No changes yet."
+msgstr "Nog geen wijzigingen."
 
 #. js-lingui-explicit-id
 #: src/components/chat/ChatAccordion.tsx
@@ -9720,6 +9892,14 @@ msgstr "Weet ik nog niet."
 msgid "Not trained"
 msgstr "Niet getraind"
 
+#: src/components/ai-provider/Overview.tsx
+msgid "Not turned on"
+msgstr "Niet ingeschakeld"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+msgid "Not turned on for your organisation."
+msgstr "Niet ingeschakeld voor je organisatie."
+
 #: src/components/billing/BillingManager.tsx
 msgid "Not using it enough"
 msgstr "Ik gebruik het te weinig"
@@ -10135,6 +10315,10 @@ msgstr "Kaart openen"
 msgid "Open menu"
 msgstr "Menu openen"
 
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Open model"
+#~ msgstr "Open model"
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Open Mollie dashboard"
 msgstr "Mollie-dashboard openen"
@@ -10503,6 +10687,7 @@ msgstr "Overschrijven voor dit project"
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Overview"
 msgstr "Overzicht"
@@ -10542,6 +10727,15 @@ msgstr "Betaald"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Paid plan"
 msgstr "Betaald abonnement"
+
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/Overview.tsx
+msgid "Paid separately"
+msgstr "Apart betaald"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Paris"
+#~ msgstr "Parijs"
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "Part of an email, name, organisation or workspace"
@@ -11010,6 +11204,7 @@ msgstr "Slecht antwoord"
 #: src/components/popcorn/PopcornIntroModal.tsx
 #: src/components/map/attributes.ts
 #: src/components/map/attributes.ts
+#: src/components/ai-provider/hooks.ts
 msgid "Popcorn"
 msgstr "Popcorn"
 
@@ -11036,6 +11231,14 @@ msgstr "Popcorn klaar om {ready}"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn laat een zaal haar eigen woorden zien terwijl er nog gepraat wordt: live dia's van de gesprekken van dit project, voor een groot scherm. Het is nog vroeg, en je kunt het weer uitschakelen in de projectinstellingen."
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Popcorn, summaries and other quick tasks."
+#~ msgstr "Popcorn, samenvattingen en andere snelle taken."
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Popcorn, titles, tags and suggestions."
+#~ msgstr "Popcorn, titels, tags en suggesties."
 
 #: src/components/workspace/TierStatusBadge.tsx
 msgid "Popular"
@@ -11212,6 +11415,10 @@ msgstr "Vorige pagina"
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Previous ticket"
 msgstr "Vorig ticket"
+
+#: src/components/ai-provider/ProviderList.tsx
+#~ msgid "Price"
+#~ msgstr "Prijs"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/components/layout/Footer.tsx
@@ -11420,6 +11627,10 @@ msgstr "Project Overzicht | dembrane"
 msgid "project settings"
 msgstr "projectinstellingen"
 
+#: src/components/ai-provider/hooks.ts
+msgid "project setup suggestions"
+msgstr "suggesties voor projectopzet"
+
 #: src/components/billing/BillingManager.tsx
 msgid "Projected monthly total"
 msgstr "Verwacht maandtotaal"
@@ -11482,9 +11693,19 @@ msgstr "Beveilig inloggen met tweestapsverificatie."
 msgid "Proudly hosted in the EU"
 msgstr "Met trots gehost in de EU"
 
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/ProviderModelPicker.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Provider"
+msgstr "Provider"
+
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Provider: {provider}"
 msgstr "Provider: {provider}"
+
+#: src/components/ai-provider/Overview.tsx
+msgid "Providers"
+msgstr "Providers"
 
 #: src/components/sharing/StatusLine.tsx
 #: src/components/sharing/Share.tsx
@@ -12274,6 +12495,10 @@ msgstr "Rapport bijgewerkt"
 msgid "Report updated · {0}"
 msgstr "Rapport bijgewerkt · {0}"
 
+#: src/components/ai-provider/hooks.ts
+msgid "reports"
+msgstr "rapporten"
+
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Reports"
 msgstr "Rapporten"
@@ -12776,6 +13001,7 @@ msgid "Save billing details"
 msgstr "Factuurgegevens opslaan"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Save changes"
 msgstr "Wijzigingen opslaan"
 
@@ -12795,6 +13021,7 @@ msgstr "Template opslaan"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/workspace/WorkspaceDataOwnershipSection.tsx
 #: src/components/conversation/ConversationDrilldownModal.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -13910,6 +14137,10 @@ msgstr "Overgeslagen omdat de selectie te groot was."
 msgid "Slack community"
 msgstr "Slack-community"
 
+#: src/components/ai-provider/hooks.ts
+msgid "Smart model"
+msgstr "Slim model"
+
 #: src/components/release/releaseHistory.ts
 msgid "Smoother recording and quicker questions"
 msgstr "Soepeler opnemen en sneller vragen stellen"
@@ -13999,6 +14230,7 @@ msgstr "Er lijkt iets mis te zijn"
 #: src/components/error/ErrorPageContent.tsx
 #: src/components/error/ErrorBoundary.tsx
 #: src/components/conversation/ConversationEdit.tsx
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Something went wrong"
 msgstr "Er ging iets mis"
 
@@ -14407,6 +14639,10 @@ msgstr "Stoppen tijdens de microfoontoestemming geeft de microfoon vrij, zodat j
 #: src/components/chat/templates.ts
 msgid "Strategic Planning"
 msgstr "Strategische Planning"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Strong in English and Dutch"
+#~ msgstr "Sterk in Engels en Nederlands"
 
 #: src/components/auth/PasswordRequirements.tsx
 msgid "Strong password"
@@ -15030,6 +15266,10 @@ msgstr "De factcheck kon niet worden gestart."
 msgid "the fact-check disagrees"
 msgstr "de factcheck zegt iets anders"
 
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "The fast and smart models run on the same provider."
+msgstr "De snelle en slimme modellen draaien op dezelfde provider."
+
 #: src/components/release/releaseHistory.ts
 msgid "The feedback form can prefill your email address."
 msgstr "Het feedbackformulier kan je e-mailadres vooraf invullen."
@@ -15169,6 +15409,10 @@ msgstr "De microfoon is geblokkeerd in je browser, dus opnemen staat uit. Typen 
 msgid "The microphone is still blocked. Change it in your browser settings, then check again."
 msgstr "De microfoon is nog steeds geblokkeerd. Pas het aan in je browserinstellingen en controleer het daarna opnieuw."
 
+#: src/components/ai-provider/hooks.ts
+#~ msgid "The model echo used until December"
+#~ msgstr "Het model dat echo tot december gebruikte"
+
 #: src/components/results/ResultItem.tsx
 #: src/components/results/curate/StakeholdersTab.tsx
 msgid "The name of this stakeholder"
@@ -15261,6 +15505,14 @@ msgstr "Het project gaat over op de Business Source License 1.1."
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "The project context is read by transcription, chat answers and canvas generation, so a change here reaches more than one screen."
 msgstr "De projectcontext wordt gelezen door transcriptie, chatantwoorden en canvasgeneratie, dus een wijziging hier raakt meer dan een scherm."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "The provider decides where your data goes."
+#~ msgstr "De aanbieder bepaalt waar je gegevens naartoe gaan."
+
+#: src/components/ai-provider/Overview.tsx
+msgid "The provider decides where your data goes. The model does the work."
+msgstr "De provider bepaalt waar je data naartoe gaat. Het model doet het werk."
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "The public page is on, so changes wait until you show them."
@@ -15632,6 +15884,10 @@ msgstr "Dit is niet beschikbaar."
 #: src/components/chat/CanvasSuggestionCard.tsx
 msgid "This is not saved yet."
 msgstr "Dit is nog niet opgeslagen."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "This is paid separately."
+msgstr "Dit wordt apart betaald."
 
 #: src/components/settings/LegalBasisCard.tsx
 msgid "This is set to consent-based processing without a privacy policy link. Add one to keep this setting valid: participants must be able to read the privacy policy."
@@ -16316,6 +16572,12 @@ msgstr "transcriptfragment"
 msgid "Transcript retrieval and conversation summaries finish before dependent work continues."
 msgstr "Het ophalen van transcripties en gesprekssamenvattingen wordt afgerond voordat afhankelijke stappen doorgaan."
 
+#: src/features/sidebar/views/org/OrgAiModelsView.tsx
+#: src/components/ai-provider/hooks.ts
+#: src/components/ai-provider/hooks.ts
+msgid "Transcription"
+msgstr "Transcriptie"
+
 #: src/features/processes/copy.ts
 msgid "Transcription done"
 msgstr "Transcriptie klaar"
@@ -16508,9 +16770,21 @@ msgstr "MCP-toegang inschakelen?"
 msgid "Turn on popcorn"
 msgstr "Popcorn inschakelen"
 
+#: src/components/ai-provider/Overview.tsx
+msgid "Turned on"
+msgstr "Ingeschakeld"
+
 #: src/components/voice/VoiceRecordingBar.tsx
 msgid "Turning your voice note into text"
 msgstr "Je spraaknotitie wordt omgezet naar tekst"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Turns recordings into text"
+#~ msgstr "Zet opnames om in tekst"
+
+#: src/components/ai-provider/hooks.ts
+msgid "Turns recordings into text."
+msgstr "Zet opnames om in tekst."
 
 #: src/components/common/settingChange.tsx
 msgid "Tutorial"
@@ -16577,6 +16851,14 @@ msgstr "Niet toegewezen"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Niet toegewezen"
+
+#: src/components/ai-provider/hooks.ts
+msgid "Under {price} at last month's usage"
+msgstr "Minder dan {price} bij verbruik van vorige maand"
+
+#: src/components/ai-provider/hooks.ts
+#~ msgid "Under {price} at last month's use"
+#~ msgstr "Minder dan {price} bij het verbruik van vorige maand"
 
 #: src/components/pricing/questions.ts
 msgid "Under 50."
@@ -16982,6 +17264,30 @@ msgstr "Gebruik wordt bijgehouden voor je organisatie. Bekijk het in de organisa
 msgid "Usage this cycle"
 msgstr "Gebruik deze cyclus"
 
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Use {provider}"
+msgstr "Gebruik {provider}"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Use {provider} for {what}?"
+#~ msgstr "{provider} gebruiken voor {what}?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Use {provider} for analysis?"
+msgstr "{provider} gebruiken voor analyse?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Use {provider} for the fast and smart models?"
+#~ msgstr "{provider} gebruiken voor de snelle en slimme modellen?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Use {provider} for transcription?"
+msgstr "{provider} gebruiken voor transcriptie?"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Use {provider}?"
+#~ msgstr "{provider} gebruiken?"
+
 #: src/routes/auth/Login.tsx
 msgid "Use a different email"
 msgstr "Ander e-mailadres gebruiken"
@@ -17047,6 +17353,10 @@ msgstr "Gebruikt"
 #: src/components/workspace/FreeAllowanceCard.tsx
 msgid "Used by this workspace only"
 msgstr "Alleen gebruikt door deze werkruimte"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Used for {features}"
+msgstr "Gebruikt voor {features}"
 
 #: src/components/billing/BillingManager.tsx
 msgid "Used on your invoices. Prices exclude VAT."
@@ -17177,6 +17487,7 @@ msgid "dashboard.dembrane.verify.title"
 msgstr "Verifiëren"
 
 #: src/components/project/PortalSettingsOverview.tsx
+#: src/components/ai-provider/hooks.ts
 msgid "Verify"
 msgstr "Verifiëren"
 
@@ -17487,6 +17798,10 @@ msgstr "We konden je methode nog steeds niet belasten. Werk deze bij en probeer 
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "We sturen u alleen een bericht als uw gastgever een rapport genereert, we delen uw gegevens niet met iemand. U kunt op elk moment afmelden."
 
+#: src/components/ai-provider/parts.tsx
+msgid "We would like to use {name} for our organisation."
+msgstr "We willen graag {name} gebruiken voor onze organisatie."
+
 #: src/components/common/FeedbackPortalModal.tsx
 msgid "We'd love to hear from you. Whether you have an idea for something new, spotted a translation that feels off, or just want to share how things have been going. Hit a bug? Use <0>Report an issue</0> to send it with screenshots."
 msgstr "We horen graag van je. Of je nu een idee hebt voor iets nieuws, een vertaling zag die niet klopt, of gewoon wilt delen hoe het gaat. Bug gevonden? Gebruik <0>Probleem melden</0> om die met schermafbeeldingen te sturen."
@@ -17739,6 +18054,8 @@ msgstr "Wat is de belangrijkste reden?"
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/ChangesTable.tsx
 #: src/components/agent-access/OrgAgentAccessPanel.tsx
 msgid "When"
 msgstr "Wanneer"
@@ -17879,9 +18196,22 @@ msgstr "Wie organiseert dit project?"
 msgid "Who on your team holds a current training license. Book a training from your organisation's Training view."
 msgstr "Wie in je team een actuele trainingslicentie heeft. Boek een training via de Training-weergave van je organisatie."
 
+#: src/components/ai-provider/changes.ts
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "Why"
+msgstr "Waarom"
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Why (optional)"
+msgstr "Waarom (optioneel)"
+
 #: src/components/results/ResultRow.tsx
 msgid "Why not in this presentation?"
 msgstr "Waarom niet in deze presentatie?"
+
+#: src/components/ai-provider/ChangesTable.tsx
+msgid "Why: {why}"
+msgstr "Waarom: {why}"
 
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultItem.tsx
@@ -18754,6 +19084,14 @@ msgstr "Hier komen je projecten. Een project bevat alles voor één onderwerp: d
 msgid "Your recording, {0}"
 msgstr "Je opname, {0}"
 
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Your recordings will be processed by {provider} in the EU."
+msgstr "Je opnamen worden verwerkt door {provider} in de EU."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Your recordings will be processed by {provider} in the EU. This is paid separately."
+#~ msgstr "Je opnames worden verwerkt door {provider} in de EU. Dit wordt apart betaald."
+
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Je antwoord is opgeslagen. Je kunt dit tabblad sluiten. Je kunt ook de QR-code delen zodat anderen kunnen bijdragen, of nog een gesprek opnemen."
@@ -18766,6 +19104,14 @@ msgstr "Je reacties"
 #: src/lib/errors/present.ts
 msgid "error.fallback.sign_in"
 msgstr "Je sessie is verlopen. Log opnieuw in om verder te gaan."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+msgid "Your transcripts will be processed by {provider} in the EU."
+msgstr "Je transcripts worden verwerkt door {provider} in de EU."
+
+#: src/components/ai-provider/OrgAiProviderPanel.tsx
+#~ msgid "Your transcripts will be processed by {provider} in the EU. This is paid separately."
+#~ msgstr "Je transcripten worden verwerkt door {provider} in de EU. Dit wordt apart betaald."
 
 #~ msgid "Your view has been created. Please wait as we process and analyse the data."
 #~ msgstr "Je weergave is gemaakt. Wacht aub terwijl we de data verwerken en analyseren."

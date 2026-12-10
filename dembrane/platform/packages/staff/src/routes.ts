@@ -8,6 +8,7 @@ import {
   type StaffPolicy,
   TIERS,
 } from "@dembrane/access";
+import { type ProviderModels, readOrgForStaff, setOrg } from "@dembrane/ai-providers";
 import {
   accountWorkspaceIds,
   allowanceForWorkspace,
@@ -39,7 +40,9 @@ import {
 import { type Db, schema } from "@dembrane/db";
 import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
 import { directusTime } from "@dembrane/legacy-shape";
+import { type RoutingPolicy, routingPolicyOf } from "@dembrane/llm";
 import type { Mailer } from "@dembrane/mail";
+import type { PriceBook } from "@dembrane/metering";
 import type { Logger } from "@dembrane/observability";
 import { inArray } from "drizzle-orm";
 import { Hono } from "hono";
@@ -57,6 +60,12 @@ export interface StaffRouteDeps {
   readonly logger: Logger;
   readonly config: { readonly http: { readonly dashboardUrl: string } };
   readonly clock?: () => Date;
+  /** The AI providers this deployment has and its default; staff can only grant what exists. */
+  readonly aiPolicy?: RoutingPolicy;
+  /** The model ids each AI provider uses on this deployment, for the cards staff see. */
+  readonly aiModels?: ProviderModels;
+  /** The AI price book, for the cost lines under the Google models. */
+  readonly aiPrices?: Pick<PriceBook, "current">;
 }
 
 const MOLLIE_DASHBOARD_LIVE = "https://www.mollie.com/dashboard/payments";
@@ -435,6 +444,86 @@ export function staffRoutes(deps: StaffRouteDeps) {
     if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
     await s.updateOrg(id, { is_partner: body.is_partner }, clock());
     return c.json({ status: "ok", org_id: id, is_partner: body.is_partner });
+  });
+
+  // ── AI providers ─────────────────────────────────────────────────────
+  const aiPolicy = deps.aiPolicy ?? routingPolicyOf({ provider: "openai-compatible" });
+
+  app.get(`${A}/orgs/:org_id/ai-providers`, async (c) => {
+    const id = c.req.param("org_id");
+    await staff(c, "staff:workspaces", "org.ai_providers.read", ["org", id]);
+    return c.json(
+      await readOrgForStaff(
+        {
+          db: deps.db,
+          policy: aiPolicy,
+          now: clock,
+          ...(deps.aiModels && { models: deps.aiModels }),
+          ...(deps.aiPrices && { prices: deps.aiPrices }),
+        },
+        id,
+      ),
+    );
+  });
+
+  // Which providers the account may use and on what basis, what each job runs on, and why.
+  app.put(`${A}/orgs/:org_id/ai-providers`, async (c) => {
+    const raw = await v.rawRequest(c.req);
+    requireUser(c);
+    const { body } = v.validateRaw(raw, {
+      body: {
+        providers: v.list(v.str(), { min: 1 }),
+        basis: v.withDefault(v.dict(), {}),
+        transcription_provider: v.str(),
+        transcription_model: v.optional(v.str()),
+        analysis_provider: v.str(),
+        analysis_fast_model: v.optional(v.str()),
+        analysis_smart_model: v.optional(v.str()),
+        // Sent only by a staff page loaded before the fast and smart split. Saving it would
+        // null both tiers, so the page is told to reload instead.
+        analysis_model: v.optional(v.str()),
+        why: v.str({ min: 1, max: 1000 }),
+      },
+    });
+    if (body.analysis_model != null)
+      throw new BadRequestError("request.invalid", {
+        message: "This page is out of date. Reload it and save again.",
+      });
+    const id = c.req.param("org_id");
+    const who = await staff(c, "staff:workspaces", "org.ai_providers.set", ["org", id], body);
+    return c.json(
+      await setOrg(
+        {
+          db: deps.db,
+          policy: aiPolicy,
+          ...(deps.aiModels && { models: deps.aiModels }),
+          ...(deps.aiPrices && { prices: deps.aiPrices }),
+          now: clock,
+        },
+        who.directusUserId,
+        id,
+        {
+          providers: body.providers,
+          basis: Object.fromEntries(
+            Object.entries(body.basis).filter(
+              (e): e is [string, string] => typeof e[1] === "string",
+            ),
+          ),
+          defaults: {
+            transcription: {
+              provider: body.transcription_provider,
+              model: body.transcription_model,
+            },
+            analysis: {
+              provider: body.analysis_provider,
+              fast: body.analysis_fast_model,
+              smart: body.analysis_smart_model,
+            },
+          },
+          why: body.why,
+        },
+      ),
+    );
   });
 
   app.post(`${A}/billing-accounts/:account_id/grant-trial`, async (c) => {

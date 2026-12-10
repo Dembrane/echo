@@ -18,6 +18,7 @@
         "@dembrane/accounts": "workspace:*",
         "@dembrane/agent-access": "workspace:*",
         "@dembrane/agentic": "workspace:*",
+        "@dembrane/ai-providers": "workspace:*",
         "@dembrane/analysis": "workspace:*",
         "@dembrane/analytics": "workspace:*",
         "@dembrane/audio": "workspace:*",
@@ -61,6 +62,10 @@
         "hono": "^4.9.0",
         "postgres": "^3.4.9",
         "zod": "^4.1.0",
+      },
+      "devDependencies": {
+        "ai": "^7.0.118",
+        "postgres": "^3.4.9",
       },
     },
     "apps/media": {
@@ -268,6 +273,24 @@
         "zod": "^4.1.0",
       },
     },
+    "packages/ai-providers": {
+      "name": "@dembrane/ai-providers",
+      "dependencies": {
+        "@dembrane/access": "workspace:*",
+        "@dembrane/allowance": "workspace:*",
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/http": "workspace:*",
+        "@dembrane/legacy-shape": "workspace:*",
+        "@dembrane/llm": "workspace:*",
+        "@dembrane/metering": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "hono": "^4.9.0",
+      },
+      "devDependencies": {
+        "postgres": "^3.4.9",
+      },
+    },
     "packages/allowance": {
       "name": "@dembrane/allowance",
       "dependencies": {
@@ -426,6 +449,7 @@
       },
       "devDependencies": {
         "@ai-sdk/provider": "*",
+        "@dembrane/metering": "workspace:*",
       },
     },
     "packages/core": {
@@ -737,6 +761,7 @@
       "name": "@dembrane/staff",
       "dependencies": {
         "@dembrane/access": "workspace:*",
+        "@dembrane/ai-providers": "workspace:*",
         "@dembrane/allowance": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/core": "workspace:*",
@@ -744,6 +769,7 @@
         "@dembrane/http": "workspace:*",
         "@dembrane/i18n": "workspace:*",
         "@dembrane/legacy-shape": "workspace:*",
+        "@dembrane/llm": "workspace:*",
         "@dembrane/mail": "workspace:*",
         "@dembrane/metering": "workspace:*",
         "@dembrane/observability": "workspace:*",
@@ -953,6 +979,8 @@
     "@dembrane/agent-access": ["@dembrane/agent-access@workspace:packages/agent-access"],
 
     "@dembrane/agentic": ["@dembrane/agentic@workspace:packages/agentic"],
+
+    "@dembrane/ai-providers": ["@dembrane/ai-providers@workspace:packages/ai-providers"],
 
     "@dembrane/allowance": ["@dembrane/allowance@workspace:packages/allowance"],
 

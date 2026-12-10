@@ -130,4 +130,33 @@ describe("configuredModels", () => {
     ]);
     expect(models.filter((m) => !loadOverrides().models[m])).toEqual([]);
   });
+
+  test("every model an account can choose is priced, on both providers", () => {
+    const withCatalog: LlmSettings = {
+      ...settings,
+      googleTranscriptionModels: ["gemini-3.8-flash", "gemini-4-neon"],
+      googleFastModels: ["gemini-3.8-flash", "gemini-4-hydrogen"],
+      googleSmartModels: ["gemini-3.8-flash", "gemini-4-carbon"],
+      scalewayTranscriptionModels: ["whisper-large-v3"],
+      scalewayFastModels: ["deepseek-v4.1-flash-1017", "glm-5.3"],
+      scalewaySmartModels: ["glm-5.3", "qwen3.5-397b-a17b"],
+    };
+    const google = configuredModels(withCatalog, PROFILES["dembrane-26-10-gemini"]);
+    expect(google).toEqual(
+      expect.arrayContaining([
+        "vertex/gemini-4-neon",
+        "vertex/gemini-4-hydrogen",
+        "vertex/gemini-4-carbon",
+      ]),
+    );
+    const eu = { ...withCatalog, provider: "openai-compatible" as const };
+    const scaleway = configuredModels(eu, PROFILES["dembrane-26-10-whisper-eu"]);
+    expect(scaleway).toEqual(
+      expect.arrayContaining([
+        "openai-compatible/deepseek-v4.1-flash-1017",
+        "openai-compatible/qwen3.5-397b-a17b",
+      ]),
+    );
+    expect([...google, ...scaleway].filter((m) => !loadOverrides().models[m])).toEqual([]);
+  });
 });

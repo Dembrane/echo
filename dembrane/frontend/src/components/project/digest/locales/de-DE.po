@@ -62,28 +62,12 @@ msgid "Change any part, then create the project. Nothing is saved before."
 msgstr "Ändere, was du willst, und erstelle dann das Projekt. Vorher wird nichts gespeichert."
 
 #: src/components/project/digest/DigestReview/ReviewSummary.tsx
-#~ msgid "Change: {0}"
-#~ msgstr ""
-
-#: src/components/project/digest/DigestReview/ReviewSummary.tsx
 msgid "Change: {part}"
 msgstr "Ändern: {part}"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Check each part, change what's off and switch off what you don't want. Nothing is saved until you create the project."
-#~ msgstr "Prüf jeden Teil, ändere, was nicht stimmt, und schalte aus, was du nicht willst. Gespeichert wird erst, wenn du das Projekt erstellst."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Choose a format below to continue."
-#~ msgstr "Wähl unten ein Format, um weiterzumachen."
 
 #: src/components/project/digest/DigestConnected.tsx
 msgid "Choose a template above to continue."
 msgstr "Wähl oben eine Vorlage, um weiterzumachen."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Choose a template below to continue."
-#~ msgstr "Wähl unten eine Vorlage, um weiterzumachen."
 
 #: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Choose the template that fits the session."
@@ -149,10 +133,6 @@ msgstr "Gib dem Projekt einen Namen, um es zu erstellen."
 #: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Goal"
 msgstr "Ziel"
-
-#: src/components/project/digest/DigestEntry/DigestEntry.tsx
-#~ msgid "Have an agenda or invitation? Drop it here and dembrane sets the project up."
-#~ msgstr "Hast du eine Tagesordnung oder Einladung? Leg sie hier ab und dembrane richtet das Projekt ein."
 
 #: src/components/project/digest/DigestEntry/DigestEntry.tsx
 msgid "Have an agenda, invitation or run sheet? Drop it here and dembrane sets the project up."
@@ -348,38 +328,6 @@ msgid "This takes up to half a minute for long documents."
 msgstr "Bei langen Dokumenten dauert das bis zu einer halben Minute."
 
 #: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these host script steps"
-#~ msgstr "Diese Schritte im Host-Skript verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these key terms"
-#~ msgstr "Diese Schlüsselbegriffe verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these tags"
-#~ msgstr "Diese Tags verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these Verify options"
-#~ msgstr "Diese Verify-Optionen verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this context"
-#~ msgstr "Diesen Kontext verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this Explore question"
-#~ msgstr "Diese Erkunden-Frage verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this goal"
-#~ msgstr "Dieses Ziel verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this name box label"
-#~ msgstr "Diese Beschriftung fürs Namensfeld verwenden"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Verify"
 msgstr "Verify"
 
@@ -433,16 +381,8 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Dein Material war lang, also hat dembrane den Anfang und eine gekürzte Fassung gelesen. Prüf, ob nichts Wichtiges fehlt."
 
 #: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Your text is in the project context: choose a format below to continue."
-#~ msgstr "Dein Text steht im Projektkontext: Wähl unten ein Format, um weiterzumachen."
-
-#: src/components/project/digest/DigestConnected.tsx
 msgid "Your text is in the project context: choose a template above to continue."
 msgstr "Dein Text steht im Projektkontext: Wähl oben eine Vorlage, um weiterzumachen."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Your text is in the project context: choose a template below to continue."
-#~ msgstr "Dein Text steht im Projektkontext: Wähl unten eine Vorlage, um weiterzumachen."
 
 #: src/components/project/digest/DigestConnected.tsx
 msgid "Your workspace's AI budget for this month is used up, so dembrane can't read this now."

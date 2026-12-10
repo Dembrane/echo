@@ -10,6 +10,7 @@ import {
   stripNul,
   type TranscribeOutcome,
   transcribePiece,
+  withSpeech,
 } from "./steps";
 
 const { conversation, conversation_chunk } = schema;
@@ -294,27 +295,33 @@ export async function transcribeLivePiece(
   const chunk = await conversationStore(d.db).chunk(chunkId);
   // A retry after the pair was written must not read this half again over it.
   if (chunk && chunk.transcript !== null && pairOf(chunk)) return { ok: true };
-  if (!chunk || !(await pairable(d, chunk))) return transcribePiece(d, chunkId, opts);
-  const decision = await decide(d, chunk, opts.usePiiRedaction);
-  if (decision.kind === "alone") return transcribePiece(d, chunkId, opts);
-  if (decision.kind !== "pair") return { ok: true };
-  const { first, second } = decision;
-  try {
-    if (await transcribePair(d, chunkId, first, second, opts)) return { ok: true };
-  } catch (err) {
-    d.logger.warn(
-      {
-        conversationId: chunk.conversation_id,
-        first: first.id,
-        second: second.id,
-        err: (err as Error).message,
-        signal: "chunk.pair_failed",
-      },
-      "pair could not be read; reading each piece alone",
-    );
-  }
-  await unpair(d, chunkId, first, second);
-  return transcribePiece(d, chunkId, opts);
+  if (!chunk) return transcribePiece(d, chunkId, opts);
+  // Pairing belongs to the conversation's provider: its kit says whether pieces pair and reads
+  // the pair. A piece read alone goes through transcribePiece, which picks its kit itself.
+  const outcome = await withSpeech(d, chunk.conversation_id, async (kd) => {
+    if (!(await pairable(kd, chunk))) return "alone";
+    const decision = await decide(kd, chunk, opts.usePiiRedaction);
+    if (decision.kind === "alone") return "alone";
+    if (decision.kind !== "pair") return "done";
+    const { first, second } = decision;
+    try {
+      if (await transcribePair(kd, chunkId, first, second, opts)) return "done";
+    } catch (err) {
+      kd.logger.warn(
+        {
+          conversationId: chunk.conversation_id,
+          first: first.id,
+          second: second.id,
+          err: (err as Error).message,
+          signal: "chunk.pair_failed",
+        },
+        "pair could not be read; reading each piece alone",
+      );
+    }
+    await unpair(kd, chunkId, first, second);
+    return "alone";
+  });
+  return outcome === "done" ? { ok: true } : transcribePiece(d, chunkId, opts);
 }
 
 /** A held piece read on its own, unless a pair has claimed it meanwhile. */
@@ -345,7 +352,10 @@ export async function transcribeUnpaired(
  * left for that run to read both.
  */
 export async function releaseHeld(d: PipelineDeps, conversationId: string): Promise<void> {
-  if (!d.pairLivePieces) return;
+  // A conversation may have held pieces on any kit that pairs, not only the default one.
+  const pairs =
+    d.pairLivePieces || Object.values(d.speech?.kits ?? {}).some((k) => k?.pairLivePieces);
+  if (!pairs) return;
   await transaction(d.db, async (tx) => {
     await lock(tx, conversationId);
     const rows = await rowsOf(tx, conversationId);

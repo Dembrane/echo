@@ -4,7 +4,6 @@ import {
 	Avatar,
 	Box,
 	Group,
-	Modal,
 	Text,
 	UnstyledButton,
 } from "@mantine/core";
@@ -19,7 +18,6 @@ import { useLocation, useParams } from "react-router";
 import logomark from "@/assets/logomark-no-bg.svg";
 import { useFormatDate } from "@/components/announcement/utils/dateUtils";
 import { I18nLink } from "@/components/common/i18nLink";
-import { toast } from "@/components/common/Toaster";
 import { PersonAvatar, UserAvatar } from "@/components/common/UserAvatar";
 import { ReportIssueModal } from "@/components/feedback/ReportIssueModal";
 import {
@@ -28,8 +26,8 @@ import {
 	useRefreshMyTickets,
 } from "@/features/support/api";
 import { StatusBadge } from "@/features/support/parts";
+import { AskDialog } from "./AskDialog";
 import { PageSection } from "./PageSection";
-import { AskForm } from "./Questions";
 import classes from "./TalkToUs.module.css";
 
 /** Ways to reach us beside this account's recent conversations; each conversation opens in Support. */
@@ -138,42 +136,12 @@ export function TalkToUs({
 					</Box>
 				)}
 			</div>
-			<Modal
+			<AskDialog
+				orgId={orgId}
 				opened={asking}
 				onClose={() => setAsking(false)}
-				title={<Trans>Ask a question</Trans>}
-				size="lg"
-				data-testid="ask-modal"
-			>
-				<AskForm
-					orgId={orgId}
-					side="customer"
-					bare
-					onDone={(sent) => {
-						setAsking(false);
-						if (!sent) return;
-						setSentId(sent.id);
-						refresh();
-						toast.success(() => (
-							<>
-								<Trans>Question sent.</Trans>{" "}
-								<Trans>
-									Follow it on{" "}
-									<Anchor
-										component={I18nLink}
-										to={`/support/${sent.id}`}
-										state={{ back: pathname, from: pathname }}
-										inherit
-									>
-										Support
-									</Anchor>
-									.
-								</Trans>
-							</>
-						));
-					}}
-				/>
-			</Modal>
+				onSent={setSentId}
+			/>
 			<ReportIssueModal
 				opened={feedback}
 				onClose={() => {

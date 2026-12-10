@@ -62,28 +62,12 @@ msgid "Change any part, then create the project. Nothing is saved before."
 msgstr "Зміни, що хочеш, а потім створи проєкт. До того нічого не зберігається."
 
 #: src/components/project/digest/DigestReview/ReviewSummary.tsx
-#~ msgid "Change: {0}"
-#~ msgstr ""
-
-#: src/components/project/digest/DigestReview/ReviewSummary.tsx
 msgid "Change: {part}"
 msgstr "Змінити: {part}"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Check each part, change what's off and switch off what you don't want. Nothing is saved until you create the project."
-#~ msgstr "Перевір кожну частину, зміни те, що не так, і вимкни те, що не потрібно. Нічого не зберігається, доки ти не створиш проєкт."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Choose a format below to continue."
-#~ msgstr "Обери формат нижче, щоб продовжити."
 
 #: src/components/project/digest/DigestConnected.tsx
 msgid "Choose a template above to continue."
 msgstr "Обери шаблон вище, щоб продовжити."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Choose a template below to continue."
-#~ msgstr "Обери шаблон нижче, щоб продовжити."
 
 #: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Choose the template that fits the session."
@@ -149,10 +133,6 @@ msgstr "Дай проєкту назву, щоб створити його."
 #: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Goal"
 msgstr "Ціль"
-
-#: src/components/project/digest/DigestEntry/DigestEntry.tsx
-#~ msgid "Have an agenda or invitation? Drop it here and dembrane sets the project up."
-#~ msgstr "Маєш порядок денний чи запрошення? Перетягни сюди, і dembrane налаштує проєкт."
 
 #: src/components/project/digest/DigestEntry/DigestEntry.tsx
 msgid "Have an agenda, invitation or run sheet? Drop it here and dembrane sets the project up."
@@ -348,38 +328,6 @@ msgid "This takes up to half a minute for long documents."
 msgstr "Для довгих документів це займає до пів хвилини."
 
 #: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these host script steps"
-#~ msgstr "Використати ці кроки сценарію ведучого"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these key terms"
-#~ msgstr "Використати ці ключові терміни"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these tags"
-#~ msgstr "Використати ці теги"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use these Verify options"
-#~ msgstr "Використати ці параметри Verify"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this context"
-#~ msgstr "Використати цей контекст"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this Explore question"
-#~ msgstr "Використати це питання Explore"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this goal"
-#~ msgstr "Використати цю ціль"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
-#~ msgid "Use this name box label"
-#~ msgstr "Використати цей підпис поля назви"
-
-#: src/components/project/digest/DigestReview/DigestReview.tsx
 msgid "Verify"
 msgstr "Verify"
 
@@ -433,16 +381,8 @@ msgid "Your material was long, so dembrane read its start and a condensed versio
 msgstr "Твій матеріал був довгим, тож dembrane прочитала початок і стислу версію. Перевір, чи нічого важливого не бракує."
 
 #: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Your text is in the project context: choose a format below to continue."
-#~ msgstr "Твій текст у контексті проєкту: обери формат нижче, щоб продовжити."
-
-#: src/components/project/digest/DigestConnected.tsx
 msgid "Your text is in the project context: choose a template above to continue."
 msgstr "Твій текст у контексті проєкту: обери шаблон вище, щоб продовжити."
-
-#: src/components/project/digest/DigestConnected.tsx
-#~ msgid "Your text is in the project context: choose a template below to continue."
-#~ msgstr "Твій текст у контексті проєкту: обери шаблон нижче, щоб продовжити."
 
 #: src/components/project/digest/DigestConnected.tsx
 msgid "Your workspace's AI budget for this month is used up, so dembrane can't read this now."

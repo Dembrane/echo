@@ -14,36 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/billing.ts
-#~ msgid "error.billing.tax_id_required"
-#~ msgstr "Voer minimaal één van je VAT-, KvK- of KBO-nummers in."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts
-#~ msgid "error.support.only_requester"
-#~ msgstr "Alleen de persoon die dit ticket heeft ingediend, kan aanpassen wie het ziet."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.save_failed"
-#~ msgstr "We konden je melding niet verzenden. Probeer het opnieuw."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.message_required"
-#~ msgstr "Schrijf een kort bericht over het probleem."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.too_many_attachments"
-#~ msgstr "Je kunt maximaal {max} screenshots toevoegen."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.message_too_long"
-#~ msgstr "Je bericht is te lang. Maak het korter en verstuur het opnieuw."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
 msgid "error.request.field_empty"
 msgstr "{field} kan niet leeg zijn. Vul het in of verwijder het."

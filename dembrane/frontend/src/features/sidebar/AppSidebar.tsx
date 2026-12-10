@@ -19,6 +19,7 @@ import { UserMenu } from "./shell/UserMenu";
 import { useSidebarWhitelabelLogo } from "./shell/useSidebarWhitelabelLogo";
 import { AdminHomeView } from "./views/admin/AdminHomeView";
 import { HelpView } from "./views/HelpView";
+import { OrgAiModelsView } from "./views/org/OrgAiModelsView";
 import { OrgHomeView } from "./views/org/OrgHomeView";
 import { OrgSettingsView } from "./views/org/OrgSettingsView";
 import { ProjectHomeView } from "./views/project/ProjectHomeView";
@@ -46,6 +47,8 @@ export const AppSidebar = () => {
 				return <OrgHomeView />;
 			case "org-settings":
 				return <OrgSettingsView />;
+			case "org-ai-models":
+				return <OrgAiModelsView />;
 			case "workspace-home":
 				return <WorkspaceHomeView />;
 			case "workspace-settings":

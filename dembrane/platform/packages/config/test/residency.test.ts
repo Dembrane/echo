@@ -68,3 +68,27 @@ test("the light calls move to the flash model only when a deployment says so", (
   const flash = loadConfig({ ...scaleway, LLM_COMPAT_TEXT_FAST: "deepseek-v4.1-flash-1017" });
   expect(flash.values.llm.compatTextFast).toEqual(["deepseek-v4.1-flash-1017"]);
 });
+
+test("production on Scaleway reads the Google key its chart mounts and sets no provider list", () => {
+  const { llm } = loadConfig({
+    APP_ENV: "prod",
+    ...secrets,
+    LLM_PROVIDER: "openai-compatible",
+    LLM_BASE_URL: "https://api.scaleway.ai/v1",
+    GOOGLE_APPLICATION_CREDENTIALS: "/var/run/secrets/dembrane/gcp-sa.json",
+  }).values;
+  expect(llm.providers).toBeUndefined();
+  expect(llm.googleKeyFile).toBe("/var/run/secrets/dembrane/gcp-sa.json");
+});
+
+test("an account on Scaleway that chose no fast model runs glm-5.3, with the flash model on offer", () => {
+  const { llm } = loadConfig({
+    APP_ENV: "prod",
+    ...secrets,
+    LLM_PROVIDER: "openai-compatible",
+    LLM_BASE_URL: "https://api.scaleway.ai/v1",
+  }).values;
+  expect(llm.scalewayFastModels?.[0]).toBe("glm-5.3");
+  expect(llm.scalewayFastModels).toContain("deepseek-v4.1-flash-1017");
+  expect(llm.scalewaySmartModels?.[0]).toBe("glm-5.3");
+});

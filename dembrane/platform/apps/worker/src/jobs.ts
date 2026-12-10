@@ -23,6 +23,7 @@ import {
   embeddingLocationOf,
   embeddingModelOf,
   type Models,
+  providerOfKind,
 } from "@dembrane/llm";
 import type { Mailer } from "@dembrane/mail";
 import { mapWorker } from "@dembrane/map";
@@ -289,12 +290,14 @@ export function registrations(deps: {
       alerts: inboxAll ? (m) => enqueueSamMessage(deps.accountsJobs, m) : null,
       modelsDevUrl: config.metering.modelsDevUrl,
       ecbUrl: config.metering.ecbRatesUrl,
+      vertexLocation: config.llm.vertexLocation,
       book: deps.prices,
       spendAlert: {
         monthlyPriceEur: (id) => deps.billing.service.monthlyPriceEur(id),
         pricePercent: config.metering.spendAlertPricePercent,
         fallbackMonthlyEur: config.metering.spendAlertFallbackMonthlyEur,
       },
+      defaultProvider: providerOfKind(config.llm.provider),
     }),
     ticketForwardRegistration({
       outbox: ticketOutbox(db),
