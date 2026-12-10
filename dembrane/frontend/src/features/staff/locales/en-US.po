@@ -31,7 +31,7 @@ msgstr "({0} candidates evaluated)"
 msgid "(1 candidate evaluated)"
 msgstr "(1 candidate evaluated)"
 
-#. placeholder {0}: n.customer_links
+#. placeholder {0}: node.customer_links
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "{0, plural, one {# customer} other {# customers}}"
 msgstr "{0, plural, one {# customer} other {# customers}}"
@@ -41,7 +41,7 @@ msgstr "{0, plural, one {# customer} other {# customers}}"
 msgid "{0, plural, one {# document waiting for a signature} other {# documents waiting for a signature}}"
 msgstr "{0, plural, one {# document waiting for a signature} other {# documents waiting for a signature}}"
 
-#. placeholder {0}: n.links
+#. placeholder {0}: node.links
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "{0, plural, one {# link} other {# links}}"
 msgstr "{0, plural, one {# link} other {# links}}"
@@ -1543,6 +1543,11 @@ msgstr "Archived"
 #: src/features/staff/billing/SubscriptionsAnalyticsHeader.tsx
 msgid "ARR"
 msgstr "ARR"
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Arranging the map…"
+msgstr "Arranging the map…"
 
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Art. 15: Personal data export"

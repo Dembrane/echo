@@ -11,13 +11,26 @@ import {
 	Text,
 } from "@mantine/core";
 import { Buildings, Handshake, Target } from "@phosphor-icons/react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+	memo,
+	type PointerEvent,
+	useCallback,
+	useDeferredValue,
+	useEffect,
+	useId,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { DensityDial } from "@/components/map/panels/MapToolbar";
 import { d3 } from "@/components/map/renderers/d3";
 import type { GtmNetworkNode, GtmNetworkResponse } from "@/features/staff/gtm";
-import { CARD, cardSide, layoutNetwork, type Point } from "./gtmNetworkLayout";
+import { CARD, cardSide, type Point } from "./gtmNetworkLayout";
+import { useNetworkLayout } from "./useNetworkLayout";
+import { wrapName } from "./wrapName";
 
 type ColorBy = "community" | "status" | "sector";
+type Status = GtmNetworkNode["status"];
 
 const PALETTE = [
 	"blue",
@@ -32,7 +45,7 @@ const PALETTE = [
 	"red",
 ].map((c) => `var(--mantine-color-${c}-6)`);
 const MUTED = "var(--mantine-color-gray-5)";
-const STATUS_COLOR: Record<GtmNetworkNode["status"], string> = {
+const STATUS_COLOR: Record<Status, string> = {
 	customer: "var(--mantine-color-teal-7)",
 	other: MUTED,
 	prospect: "var(--mantine-color-orange-6)",
@@ -83,6 +96,7 @@ const STATUS_ICON = {
 	other: Buildings,
 	prospect: Target,
 } as const;
+const STATUSES = ["customer", "prospect", "other"] as const;
 
 /**
  * Colour strength from momentum: a quiet organisation is washed out, a busy one vivid.
@@ -93,12 +107,161 @@ const strength = (momentum: number, max: number) =>
 const tint = (color: string, pct: number) =>
 	`color-mix(in oklab, ${color} ${pct}%, var(--mantine-color-body))`;
 
+/**
+ * Highlighting is drawn by these rules from attributes set on the page directly (see
+ * `light`), so hovering never re-renders the map.
+ */
+const MAP_CSS = `
+[data-focus] [data-card]:not([data-lit]) { opacity: 0.2; }
+[data-focus] line:not([data-lit]) { stroke-opacity: 0.08; }
+[data-focus] line[data-lit] { stroke-opacity: 0.95; }
+[data-card][data-lit="self"] .gtm-card-face { stroke: var(--mantine-color-text); stroke-width: 2.5px; }
+[data-card] { cursor: grab; outline: none; touch-action: none; }
+`;
+
+/** Keys are ids and domains; CSS.escape keeps them safe inside a selector. */
+const esc = (s: string) => (typeof CSS === "undefined" ? s : CSS.escape(s));
+
+type CardProps = {
+	node: GtmNetworkNode;
+	x: number;
+	y: number;
+	size: number;
+	fill: string;
+	tier: Tier;
+	/** Icon side in map units. */
+	icon: number;
+	iconId: string;
+};
+
+/** One organisation's card; redrawn only when one of its own props changes. */
+const MapCard = memo(function MapCard({
+	node,
+	x,
+	y,
+	size,
+	fill,
+	tier,
+	icon,
+	iconId,
+}: CardProps) {
+	const band = node.status === "customer" ? size * 0.07 : 0;
+	const detail = tier === "detail";
+	const font = size * (detail ? 0.125 : 0.14);
+	const pad = size * 0.07;
+	// About 0.56 em per character in the app's typeface.
+	const lines =
+		tier === "icon"
+			? []
+			: wrapName(node.name, (size - 2 * pad) / (font * 0.56), detail ? 3 : 4);
+	const meta = detail
+		? `${plural(node.links, { one: "# link", other: "# links" })}${
+				node.customer_links > 0
+					? ` · ${plural(node.customer_links, { one: "# customer", other: "# customers" })}`
+					: ""
+			}`
+		: null;
+	const lineH = font * 1.15;
+	const metaFont = size * 0.1;
+	const blockH = lines.length * lineH + (meta ? metaFont * 1.4 : 0);
+	const top = band + (size - band - blockH) / 2 + font * 0.85;
+	return (
+		// biome-ignore lint/a11y/useSemanticElements: an SVG node cannot be a <button>; it takes the button role and keys instead.
+		<g
+			data-card
+			data-key={node.key}
+			transform={`translate(${x - size / 2},${y - size / 2})`}
+			role="button"
+			tabIndex={0}
+			aria-label={node.name}
+		>
+			<title>{node.name}</title>
+			<rect
+				className="gtm-card-face"
+				width={size}
+				height={size}
+				fill={fill}
+				stroke="var(--mantine-color-default-border)"
+				strokeWidth={1}
+				vectorEffect="non-scaling-stroke"
+			/>
+			{band > 0 && (
+				<rect width={size} height={band} fill="var(--mantine-color-text)" />
+			)}
+			{tier === "icon" ? (
+				<use
+					href={`#${iconId}`}
+					x={(size - icon) / 2}
+					y={(size - icon) / 2}
+					width={icon}
+					height={icon}
+					style={{ color: "var(--mantine-color-text)" }}
+				/>
+			) : (
+				<text fill="var(--mantine-color-text)" fontSize={font}>
+					{lines.map((line, i) => (
+						<tspan key={line + String(i)} x={pad} y={top + i * lineH}>
+							{line}
+						</tspan>
+					))}
+					{meta && (
+						<tspan
+							x={pad}
+							y={top + lines.length * lineH + metaFont * 0.4}
+							fontSize={metaFont}
+							opacity={0.75}
+						>
+							{meta}
+						</tspan>
+					)}
+				</text>
+			)}
+		</g>
+	);
+});
+
+type LinkProps = {
+	a: string;
+	b: string;
+	x1: number;
+	y1: number;
+	x2: number;
+	y2: number;
+	color: string;
+	width: number;
+};
+
+const MapLink = memo(function MapLink({
+	a,
+	b,
+	x1,
+	y1,
+	x2,
+	y2,
+	color,
+	width,
+}: LinkProps) {
+	return (
+		<line
+			data-a={a}
+			data-b={b}
+			x1={x1}
+			y1={y1}
+			x2={x2}
+			y2={y2}
+			stroke={color}
+			strokeWidth={width}
+			strokeOpacity={0.45}
+			vectorEffect="non-scaling-stroke"
+		/>
+	);
+});
+
 /** The network as a map: organisations placed by their links, coloured by cluster, status or sector. */
 export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const [colorBy, setColorBy] = useState<ColorBy>("community");
 	const [showSingles, setShowSingles] = useState(false);
 	const [selected, setSelected] = useState<string | null>(null);
-	const [hovered, setHovered] = useState<string | null>(null);
 	/** The zoom level, updated when a zoom gesture ends; it picks what the cards show. */
 	const [zoomK, setZoomK] = useState(1);
 	const [density, setDensity] = useState(1);
@@ -106,16 +269,9 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const layoutDensity = useDeferredValue(density);
 	const svgRef = useRef<SVGSVGElement>(null);
 	const layerRef = useRef<SVGGElement>(null);
+	const iconBase = `gtm-icon${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 	/** Cards the viewer has dragged, by key; cleared when the layout changes. */
 	const [dragged, setDragged] = useState<ReadonlyMap<string, Point>>(new Map());
-	const drag = useRef<{
-		key: string;
-		x: number;
-		y: number;
-		from: Point;
-		k: number;
-		moved: boolean;
-	} | null>(null);
 
 	// Organisations with a single link and no place in the CRM are most of the research finds;
 	// hidden by default so the clusters and the bridges between them stand out.
@@ -148,20 +304,31 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		() => new Map(nodes.map((n) => [n.key, cardSide(n.momentum, maxMomentum)])),
 		[nodes, maxMomentum],
 	);
-	const positions = useMemo(
+	const layoutNodes = useMemo(
 		() =>
-			layoutNetwork(
-				nodes.map((n) => ({ ...n, size: sizes.get(n.key) })),
-				edges,
-				ASPECT,
-				layoutDensity,
-			),
-		[nodes, edges, sizes, layoutDensity],
+			nodes.map((n) => ({
+				group: n.group,
+				key: n.key,
+				links: n.links,
+				size: sizes.get(n.key),
+			})),
+		[nodes, sizes],
+	);
+	const layoutEdges = useMemo(
+		() => edges.map((e) => ({ a: e.a, b: e.b, weight: e.weight })),
+		[edges],
+	);
+	const { positions, pending } = useNetworkLayout(
+		layoutNodes,
+		layoutEdges,
+		ASPECT,
+		layoutDensity,
 	);
 	useEffect(() => {
 		if (positions) setDragged(new Map());
 	}, [positions]);
-	const at = (key: string) => dragged.get(key) ?? positions.get(key);
+	const at = (key: string) => dragged.get(key) ?? positions?.get(key);
+
 	// Cluster colours go to the largest clusters on the map, not the largest overall.
 	const paletteSlot = useMemo(() => {
 		const size = new Map<number, number>();
@@ -179,7 +346,6 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		() => new Map(data.nodes.map((n) => [n.key, n])),
 		[data.nodes],
 	);
-
 	const sectors = useMemo(
 		() =>
 			[
@@ -196,23 +362,49 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		const slot = paletteSlot.get(n.community);
 		return slot === undefined ? MUTED : PALETTE[slot];
 	};
-
-	const focus = selected ?? hovered;
-	const near = useMemo(() => {
-		if (!focus) return null;
-		const s = new Set([focus]);
+	const neighbours = useMemo(() => {
+		const m = new Map<string, string[]>();
 		for (const e of edges) {
-			if (e.a === focus) s.add(e.b);
-			if (e.b === focus) s.add(e.a);
+			m.set(e.a, [...(m.get(e.a) ?? []), e.b]);
+			m.set(e.b, [...(m.get(e.b) ?? []), e.a]);
 		}
-		return s;
-	}, [focus, edges]);
+		return m;
+	}, [edges]);
+
+	/** Highlights one organisation and its links straight on the page, or clears it. */
+	const light = useCallback(
+		(focus: string | null) => {
+			const layer = layerRef.current;
+			if (!layer) return;
+			for (const el of layer.querySelectorAll("[data-lit]"))
+				el.removeAttribute("data-lit");
+			if (!focus) {
+				layer.removeAttribute("data-focus");
+				return;
+			}
+			layer.setAttribute("data-focus", "");
+			for (const k of [focus, ...(neighbours.get(focus) ?? [])])
+				layer
+					.querySelector(`[data-key="${esc(k)}"]`)
+					?.setAttribute("data-lit", k === focus ? "self" : "");
+			for (const line of layer.querySelectorAll(
+				`line[data-a="${esc(focus)}"], line[data-b="${esc(focus)}"]`,
+			))
+				line.setAttribute("data-lit", "");
+		},
+		[neighbours],
+	);
+	const hovered = useRef<string | null>(null);
+	// Redrawn cards keep their attributes, but a new set of cards or a new selection needs them again.
+	useEffect(() => {
+		if (positions) light(hovered.current ?? selected);
+	}, [light, selected, positions]);
 
 	// Pan and zoom, fitted to the whole map whenever the layout changes.
 	useEffect(() => {
 		const svg = svgRef.current;
 		const layer = layerRef.current;
-		if (!svg || !layer || positions.size === 0) return;
+		if (!svg || !layer || !positions || positions.size === 0) return;
 		let maxX = 0;
 		let maxY = 0;
 		for (const [key, p] of positions) {
@@ -245,6 +437,89 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		);
 	}, [positions, sizes]);
 
+	// Dragging moves the card and its lines on the page; the map re-renders once, on release.
+	const drag = useRef<{
+		key: string;
+		el: SVGGElement;
+		lines: { el: Element; end: "1" | "2" }[];
+		size: number;
+		x: number;
+		y: number;
+		from: Point;
+		to: Point;
+		k: number;
+		moved: boolean;
+	} | null>(null);
+	const cardOf = (target: EventTarget | null) =>
+		(target as Element | null)?.closest?.("[data-card]") as SVGGElement | null;
+	const onPointerDown = (ev: PointerEvent<SVGGElement>) => {
+		const el = cardOf(ev.target);
+		const key = el?.getAttribute("data-key");
+		const from = key ? at(key) : undefined;
+		if (!el || !key || !from || ev.button !== 0 || !svgRef.current) return;
+		el.setPointerCapture(ev.pointerId);
+		const layer = layerRef.current;
+		drag.current = {
+			el,
+			from,
+			k: d3.zoomTransform(svgRef.current).k,
+			key,
+			lines: layer
+				? [
+						...[...layer.querySelectorAll(`line[data-a="${esc(key)}"]`)].map(
+							(l) => ({
+								el: l,
+								end: "1" as const,
+							}),
+						),
+						...[...layer.querySelectorAll(`line[data-b="${esc(key)}"]`)].map(
+							(l) => ({
+								el: l,
+								end: "2" as const,
+							}),
+						),
+					]
+				: [],
+			moved: false,
+			size: sizes.get(key) ?? CARD.side,
+			to: from,
+			x: ev.clientX,
+			y: ev.clientY,
+		};
+	};
+	const onPointerMove = (ev: PointerEvent<SVGGElement>) => {
+		const d = drag.current;
+		if (!d) return;
+		const dx = ev.clientX - d.x;
+		const dy = ev.clientY - d.y;
+		if (!d.moved && Math.hypot(dx, dy) < DRAG_PX) return;
+		d.moved = true;
+		d.to = { x: d.from.x + dx / d.k, y: d.from.y + dy / d.k };
+		d.el.setAttribute(
+			"transform",
+			`translate(${d.to.x - d.size / 2},${d.to.y - d.size / 2})`,
+		);
+		for (const line of d.lines) {
+			line.el.setAttribute(`x${line.end}`, String(d.to.x));
+			line.el.setAttribute(`y${line.end}`, String(d.to.y));
+		}
+	};
+	const onPointerUp = (ev: PointerEvent<SVGGElement>) => {
+		const d = drag.current;
+		drag.current = null;
+		if (!d) return;
+		if (d.el.hasPointerCapture(ev.pointerId))
+			d.el.releasePointerCapture(ev.pointerId);
+		if (d.moved) setDragged((prev) => new Map(prev).set(d.key, d.to));
+		else setSelected((s) => (s === d.key ? null : d.key));
+	};
+	const onPointerOver = (ev: PointerEvent<SVGGElement>) => {
+		const key = cardOf(ev.target)?.getAttribute("data-key") ?? null;
+		if (key === hovered.current || drag.current) return;
+		hovered.current = key;
+		light(key ?? selected);
+	};
+
 	const selectedNode = selected ? byKey.get(selected) : undefined;
 	const selectedLinks = selected
 		? data.edges
@@ -274,10 +549,14 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 				<Group gap="md">
 					<DensityDial density={density} onChange={setDensity} />
 					<Text size="xs" c="dimmed">
-						<Trans>
-							{nodes.length} organisations, {edges.length} links, {communities}{" "}
-							clusters
-						</Trans>
+						{pending ? (
+							<Trans>Arranging the map…</Trans>
+						) : (
+							<Trans>
+								{nodes.length} organisations, {edges.length} links,{" "}
+								{communities} clusters
+							</Trans>
+						)}
 					</Text>
 					<Switch
 						size="xs"
@@ -302,190 +581,98 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 						cursor: "grab",
 						display: "block",
 					}}
-					onClick={() => setSelected(null)}
+					onClick={(ev) => {
+						if (!cardOf(ev.target)) setSelected(null);
+					}}
 					onKeyDown={(e) => {
 						if (e.key === "Escape") setSelected(null);
 					}}
 				>
-					<g ref={layerRef}>
-						{edges.map((e) => {
-							const a = at(e.a);
-							const b = at(e.b);
-							if (!a || !b) return null;
-							const lit =
-								near?.has(e.a) &&
-								near.has(e.b) &&
-								(e.a === focus || e.b === focus);
+					<style>{MAP_CSS}</style>
+					<defs>
+						{STATUSES.map((s) => {
+							const Icon = STATUS_ICON[s];
 							return (
-								<line
-									key={`${e.a}|${e.b}`}
-									x1={a.x}
-									y1={a.y}
-									x2={b.x}
-									y2={b.y}
-									stroke={kindOf(e.kinds[0] ?? "").color}
-									// Stronger links are thicker; screen px at any zoom.
-									strokeWidth={
-										(lit ? 1.8 : 1) * (1 + Math.log(Math.max(1, e.weight)))
-									}
-									vectorEffect="non-scaling-stroke"
-									strokeOpacity={near ? (lit ? 0.95 : 0.08) : 0.45}
-								/>
+								<symbol key={s} id={`${iconBase}-${s}`} viewBox="0 0 256 256">
+									<Icon size={256} weight="regular" color="currentColor" />
+								</symbol>
 							);
 						})}
-						{nodes.map((n) => {
-							const p = at(n.key);
-							if (!p) return null;
-							const dim = near && !near.has(n.key);
-							const color = colorOf(n);
-							const Icon = STATUS_ICON[n.status];
-							const size = sizes.get(n.key) ?? CARD.side;
-							const tier = tierOf(size * zoomK);
-							// Icons keep about 22 screen px at every zoom.
-							const icon = Math.min(size * 0.5, 22 / zoomK);
-							const band = n.status === "customer" ? size * 0.07 : 0;
-							return (
-								// biome-ignore lint/a11y/useSemanticElements: an SVG node cannot be a <button>; it takes the button role and keys instead.
-								<g
-									key={n.key}
-									data-card
-									transform={`translate(${p.x - size / 2},${p.y - size / 2})`}
-									opacity={dim ? 0.2 : 1}
-									style={{
-										cursor: "grab",
-										outline: "none",
-										touchAction: "none",
-									}}
-									role="button"
-									tabIndex={0}
-									aria-label={n.name}
-									onFocus={() => setHovered(n.key)}
-									onBlur={() => setHovered(null)}
-									onKeyDown={(ev) => {
-										if (ev.key !== "Enter" && ev.key !== " ") return;
-										ev.preventDefault();
-										ev.stopPropagation();
-										setSelected(n.key === selected ? null : n.key);
-									}}
-									onMouseEnter={() => setHovered(n.key)}
-									onMouseLeave={() => setHovered(null)}
-									onPointerDown={(ev) => {
-										if (ev.button !== 0 || !svgRef.current) return;
-										ev.currentTarget.setPointerCapture(ev.pointerId);
-										drag.current = {
-											from: p,
-											k: d3.zoomTransform(svgRef.current).k,
-											key: n.key,
-											moved: false,
-											x: ev.clientX,
-											y: ev.clientY,
-										};
-									}}
-									onPointerMove={(ev) => {
-										const d = drag.current;
-										if (!d || d.key !== n.key) return;
-										const dx = ev.clientX - d.x;
-										const dy = ev.clientY - d.y;
-										if (!d.moved && Math.hypot(dx, dy) < DRAG_PX) return;
-										d.moved = true;
-										setDragged((prev) =>
-											new Map(prev).set(n.key, {
-												x: d.from.x + dx / d.k,
-												y: d.from.y + dy / d.k,
-											}),
-										);
-									}}
-									onPointerUp={(ev) => {
-										const d = drag.current;
-										drag.current = null;
-										if (ev.currentTarget.hasPointerCapture(ev.pointerId))
-											ev.currentTarget.releasePointerCapture(ev.pointerId);
-										if (d && !d.moved)
-											setSelected(n.key === selected ? null : n.key);
-									}}
-									// The press is handled above; this only keeps the map from clearing the selection.
-									onClick={(ev) => ev.stopPropagation()}
-								>
-									<title>{n.name}</title>
-									<rect
-										width={size}
-										height={size}
-										fill={tint(color, strength(n.momentum, maxMomentum))}
-										stroke={
-											focus === n.key
-												? "var(--mantine-color-text)"
-												: "var(--mantine-color-default-border)"
-										}
-										strokeWidth={focus === n.key ? 2.5 / zoomK : 1 / zoomK}
+					</defs>
+					{!positions && (
+						<text
+							x="50%"
+							y="50%"
+							textAnchor="middle"
+							fill="var(--mantine-color-dimmed)"
+						>
+							{t`Arranging the map…`}
+						</text>
+					)}
+					{/* biome-ignore lint/a11y/noStaticElementInteractions: one listener for every card on the map; each card is a focusable button. */}
+					<g
+						ref={layerRef}
+						onPointerDown={onPointerDown}
+						onPointerMove={onPointerMove}
+						onPointerUp={onPointerUp}
+						onPointerCancel={onPointerUp}
+						onPointerOver={onPointerOver}
+						onPointerLeave={() => {
+							hovered.current = null;
+							light(selected);
+						}}
+						onFocus={(ev) => {
+							hovered.current =
+								cardOf(ev.target)?.getAttribute("data-key") ?? null;
+							light(hovered.current ?? selected);
+						}}
+						onKeyDown={(ev) => {
+							const key = cardOf(ev.target)?.getAttribute("data-key");
+							if (!key || (ev.key !== "Enter" && ev.key !== " ")) return;
+							ev.preventDefault();
+							setSelected((s) => (s === key ? null : key));
+						}}
+					>
+						{positions &&
+							edges.map((e) => {
+								const a = at(e.a);
+								const b = at(e.b);
+								if (!a || !b) return null;
+								return (
+									<MapLink
+										key={`${e.a}|${e.b}`}
+										a={e.a}
+										b={e.b}
+										x1={a.x}
+										y1={a.y}
+										x2={b.x}
+										y2={b.y}
+										color={kindOf(e.kinds[0] ?? "").color}
+										// Stronger links are thicker; screen px at any zoom.
+										width={1 + Math.log(Math.max(1, e.weight))}
 									/>
-									{n.status === "customer" && (
-										<rect
-											width={size}
-											height={band}
-											fill="var(--mantine-color-text)"
-										/>
-									)}
-									{tier === "icon" ? (
-										<g
-											transform={`translate(${(size - icon) / 2},${(size - icon) / 2})`}
-										>
-											<Icon
-												size={icon}
-												weight="regular"
-												color="var(--mantine-color-text)"
-											/>
-										</g>
-									) : (
-										<foreignObject
-											x={0}
-											y={band}
-											width={size}
-											height={size - band}
-										>
-											{/* Most organisation names are Dutch; this picks the Dutch hyphenation. */}
-											<div
-												lang="nl"
-												style={{
-													color: "var(--mantine-color-text)",
-													display: "flex",
-													flexDirection: "column",
-													gap: 1,
-													height: "100%",
-													justifyContent: "center",
-													overflow: "hidden",
-													padding: size * 0.06,
-												}}
-											>
-												<div
-													style={{
-														display: "-webkit-box",
-														fontSize: size * (tier === "detail" ? 0.125 : 0.14),
-														hyphens: "auto",
-														lineHeight: 1.15,
-														overflow: "hidden",
-														overflowWrap: "break-word",
-														WebkitBoxOrient: "vertical",
-														WebkitLineClamp: tier === "detail" ? 3 : 4,
-													}}
-												>
-													{n.name}
-												</div>
-												{tier === "detail" && (
-													<div style={{ fontSize: size * 0.1, opacity: 0.75 }}>
-														{plural(n.links, {
-															one: "# link",
-															other: "# links",
-														})}
-														{n.customer_links > 0 &&
-															` · ${plural(n.customer_links, { one: "# customer", other: "# customers" })}`}
-													</div>
-												)}
-											</div>
-										</foreignObject>
-									)}
-								</g>
-							);
-						})}
+								);
+							})}
+						{positions &&
+							nodes.map((n) => {
+								const p = at(n.key);
+								if (!p) return null;
+								const size = sizes.get(n.key) ?? CARD.side;
+								return (
+									<MapCard
+										key={n.key}
+										node={n}
+										x={p.x}
+										y={p.y}
+										size={size}
+										fill={tint(colorOf(n), strength(n.momentum, maxMomentum))}
+										tier={tierOf(size * zoomK)}
+										// Icons keep about 22 screen px at every zoom.
+										icon={Math.min(size * 0.5, 22 / zoomK)}
+										iconId={`${iconBase}-${n.status}`}
+									/>
+								);
+							})}
 					</g>
 				</svg>
 
