@@ -197,7 +197,7 @@ export const schema = defineSchema({
     }),
     whisperSecondsPerMinute: key("LLM_WHISPER_SECONDS_PER_MINUTE", int.min(0).default(1500), {
       description:
-        "Seconds of audio this process sends to the speech-to-text provider per minute. Scaleway limits an organisation to 1800 (3600 once identity is verified) across every process, so with several workers set each one's share. Live recordings go first and keep 30 percent of the budget; final passes and long uploads share the rest, and a 429 pauses every caller for as long as Retry-After says. 0 sends without pacing.",
+        "Seconds of audio this process sends to the speech-to-text provider per minute. Scaleway limits an organisation to 1800 (3600 once identity is verified) across every process, so with several workers set each one's share. Live recordings go first, and final passes and long uploads take only what live does not need: they always leave one live piece free, and while more live audio was sent in the last minute they leave that much free again. A 429 pauses every caller for as long as Retry-After says. 0 sends without pacing.",
     }),
     whisperConcurrency: key("LLM_WHISPER_CONCURRENCY", int.min(1).default(8), {
       description:
