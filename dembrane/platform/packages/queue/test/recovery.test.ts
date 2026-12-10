@@ -3,7 +3,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DBOSClient } from "@dbos-inc/dbos-sdk";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { createLogger, initTracing } from "@dembrane/observability";
 import postgres from "postgres";
 import { installQueueSchema, Queue } from "../src";
@@ -62,11 +62,7 @@ async function until(
   }
 }
 async function freshDatabase() {
-  const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${dbName} with (force)`);
-  await a.unsafe(`create database ${dbName}`);
-  await a.end();
-  await migrate(url, { appEnv: "test" });
+  await createTestDatabase(admin as string, dbName);
   await installQueueSchema(url);
   writeFileSync(trace, "");
 }

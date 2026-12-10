@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId, PlatformError } from "@dembrane/core";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { Notifier } from "@dembrane/notifications";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
@@ -20,12 +20,7 @@ run("onboarding share gate arming for default vs explicit organisation names", (
   let app: Hono<Env>;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     sql = connect(url, { max: 2, onnotice: () => {} });
 

@@ -10,7 +10,7 @@ import {
 import type { Access, Policy } from "@dembrane/access";
 import { AI_SPEND_KEY, allowanceForProject, invalidateFreeLimits } from "@dembrane/allowance";
 import { newId } from "@dembrane/core";
-import { connect, createDb, type Db, migrate, schema } from "@dembrane/db";
+import { connect, createDb, type Db, schema } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -73,7 +73,6 @@ run("popcorn on the AI budget", () => {
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, DB);
     dbUrl = url;
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 8 });
     sql = connect(url, { max: 2, onnotice: () => {} });
   });

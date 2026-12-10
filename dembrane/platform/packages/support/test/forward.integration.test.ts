@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import postgres from "postgres";
 import { openTicket, runForwardTickets, type TicketForwarder, ticketOutbox } from "../src";
@@ -29,12 +29,7 @@ run("the ticket outbox on Postgres", () => {
   );
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     sql = database.client;
   });

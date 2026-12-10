@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createAuth, identityAccount } from "@dembrane/auth";
 import { newId } from "@dembrane/core";
-import { connect, createDb, migrate, schema } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { eq } from "drizzle-orm";
@@ -26,12 +26,7 @@ run("changing the password", () => {
   let userId: string;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 2 });
     auth = createAuth({
       db: database.db,

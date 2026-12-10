@@ -12,7 +12,7 @@ import {
   replyProtocol,
   type SpeechRouter,
 } from "@dembrane/conversations";
-import { connect, createDb, type Db, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, type Db } from "@dembrane/db";
 import {
   decide,
   type LlmSettings,
@@ -129,12 +129,7 @@ run("Explore and Verify with audio: each job sees only what it is for", () => {
   const ids = {} as Record<Key, { project: string; conversation: string }>;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 2, onnotice: () => {} });
     const made = createDb({ url, poolMax: 4 });
     db = made.db;

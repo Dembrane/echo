@@ -1,3 +1,4 @@
+import { createTestDatabase } from "@dembrane/db";
 import type postgres from "postgres";
 
 // Fixed rows for the canvas integration tests: a legacy project its acting user owns, one
@@ -58,10 +59,5 @@ export async function seed(sql: postgres.Sql, opts: { actingUser?: string } = {}
 }
 
 export async function freshDatabase(admin: string, name: string): Promise<string> {
-  const { default: postgres } = await import("postgres");
-  const a = postgres(admin, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${name} with (force)`);
-  await a.unsafe(`create database ${name}`);
-  await a.end();
-  return `${admin.slice(0, admin.lastIndexOf("/"))}/${name}`;
+  return createTestDatabase(admin, name);
 }

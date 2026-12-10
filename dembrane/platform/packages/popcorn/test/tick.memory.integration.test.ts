@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import type { TickDeps } from "../src/tick/run";
@@ -82,7 +82,6 @@ run("a read of a large session", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_memory_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 6 });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await raw`insert into directus_users (id, email) values (${ids.user}, 'memory@example.com')`;
@@ -98,19 +97,54 @@ run("a read of a large session", () => {
       acting_directus_user_id, failure_count, caps, popcorn_state, created_at)
       values (${ids.loop}, ${ids.project}, 9, 'Memory', 'paused', '2026-09-01T09:00:00Z', 2, ${ids.user}, 0,
         ${raw.json({ kind: "popcorn" })}, ${raw.json({})}, now())`;
+    const convRows: {
+      id: string;
+      project_id: string;
+      participant_name: string;
+      created_at: string;
+      duration: number;
+    }[] = [];
+    const chunkRows: {
+      id: string;
+      conversation_id: string;
+      transcript: string;
+      timestamp: string;
+      created_at: string;
+    }[] = [];
     for (let i = 1; i <= CONVERSATIONS + 1; i++) {
+      const cid = conv(i);
       const at = new Date(Date.UTC(2026, 9, 13, 9) + i * 1000).toISOString();
       const text = Array.from({ length: 16 }, () => sentence(i)).join(" ");
-      await raw`insert into conversation (id, project_id, participant_name, created_at, duration)
-        values (${conv(i)}, ${ids.project}, ${`Table ${i}`}, ${at}, 600)`;
-      if (i <= CONVERSATIONS)
-        await raw`insert into conversation_chunk (id, conversation_id, transcript, timestamp, created_at)
-          values (${crypto.randomUUID()}, ${conv(i)}, ${text}, ${at}, ${at})`;
+      convRows.push({
+        id: cid,
+        project_id: ids.project,
+        participant_name: `Table ${i}`,
+        created_at: at,
+        duration: 600,
+      });
+      if (i <= CONVERSATIONS) {
+        chunkRows.push({
+          id: crypto.randomUUID(),
+          conversation_id: cid,
+          transcript: text,
+          timestamp: at,
+          created_at: at,
+        });
+      }
     }
+    await raw`insert into conversation ${raw(convRows)}`;
+    await raw`insert into conversation_chunk ${raw(chunkRows)}`;
     // The deck a host's Analyse left: fifteen phrases on the stage from every conversation.
-    expect((await runPopcornTick(deps(), ids.loop, "manual", crypto.randomUUID())).status).toBe(
-      "ok",
-    );
+    expect(
+      (
+        await runPopcornTick(
+          { ...deps(), deferFlushes: true },
+          ids.loop,
+          "manual",
+          crypto.randomUUID(),
+        )
+      ).status,
+    ).toBe("ok");
     const at = new Date().toISOString();
     await raw`insert into conversation_chunk (id, conversation_id, transcript, timestamp, created_at)
       values (${crypto.randomUUID()}, ${conv(CONVERSATIONS + 1)}, ${sentence(CONVERSATIONS + 1)}, ${at}, ${at})`;

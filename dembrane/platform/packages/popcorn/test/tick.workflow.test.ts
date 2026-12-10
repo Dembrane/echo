@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { FakeCompleter, fakeCalls, lastPayer, takeUnscopedFakeCalls } from "@dembrane/llm";
 import { correlation, createLogger, initTracing } from "@dembrane/observability";
 import { installQueueSchema, Queue } from "@dembrane/queue";
@@ -46,7 +46,6 @@ run("popcorn tick workflow on DBOS", () => {
 
   beforeAll(async () => {
     url = await freshDatabase(admin as string, "popcorn_workflow_test");
-    await migrate(url, { appEnv: "test" });
     await installQueueSchema(url);
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await seed(raw);

@@ -7,7 +7,7 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type postgres from "postgres";
 import type { CostAlertMessage } from "../src";
 import { runSpendRollup } from "../src/jobs";
@@ -61,12 +61,7 @@ run("spend rollup", () => {
     runSpendRollup({ db: db.db, logger, alerts, now: () => now, batch: 2 });
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 1, onnotice: () => {} });
     db = createDb({ url, poolMax: 2 });
   });

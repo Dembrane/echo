@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { createLogger, initTracing } from "@dembrane/observability";
 import postgres from "postgres";
 import { z } from "zod";
@@ -27,11 +27,7 @@ run("running a job again under a new id", () => {
   const broken = new Set<string>();
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, dbName);
     await installQueueSchema(url);
     sql = postgres(url, { max: 2, onnotice: () => {} });
     queue = new Queue(url, logger, tracer);

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AI_SPEND_KEY, periodStart } from "@dembrane/allowance";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { installQueueSchema } from "@dembrane/queue";
 import postgres from "postgres";
 import { runScheduledReports } from "../src/jobs";
@@ -99,11 +99,7 @@ run("a scheduled report and the AI budget", () => {
     )[0];
 
   test("at zero the run ends in error with AI_BUDGET_USED_UP and makes no model call", async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, dbName);
     await installQueueSchema(url);
     sql = postgres(url, { max: 1, onnotice: () => {} });
     database = createDb({ url, poolMax: 2 });

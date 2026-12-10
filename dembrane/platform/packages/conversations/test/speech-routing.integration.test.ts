@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
-import { connect, createDb, type Db, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, type Db } from "@dembrane/db";
 import {
   decide,
   type LlmSettings,
@@ -65,12 +65,7 @@ run("transcription follows the conversation's provider", () => {
   });
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     // The hand-over reads the queue's own runs, as the worker's database has them.
     await installQueueSchema(url);
     sql = connect(url, { max: 2, onnotice: () => {} });

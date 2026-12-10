@@ -2,7 +2,7 @@ import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { installQueueSchema } from "@dembrane/queue";
 import postgres from "postgres";
 
@@ -84,11 +84,7 @@ run("report generation survives a killed worker", () => {
   });
 
   test("a worker killed inside generate is resumed elsewhere without summarising again", async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, dbName);
     await installQueueSchema(url);
     const sql = postgres(url, { max: 1, onnotice: () => {} });
     try {

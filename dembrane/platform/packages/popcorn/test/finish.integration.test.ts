@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import { FINISH_WINDOW_MS, finishReads, queueFinishRead } from "../src/finish";
@@ -24,7 +24,6 @@ run("popcorn read when a conversation finishes", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_finish_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 6 });
     raw = postgres(url, { max: 4, onnotice: () => {} });
     await seed(raw);

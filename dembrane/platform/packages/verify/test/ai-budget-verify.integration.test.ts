@@ -15,7 +15,7 @@ import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { AI_SPEND_KEY, allowanceForProject, invalidateFreeLimits } from "@dembrane/allowance";
 import { AudioUrls, ParticipantTokens } from "@dembrane/conversations";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { fakeCalls, fakeModels, takeUnscopedFakeCalls } from "@dembrane/llm";
 import { createLogger, withPayer } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
@@ -40,12 +40,7 @@ run("verify and the AI budget", () => {
   let app: Hono;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     await seedDefaultTopics(database.db);
     sql = postgres(url, { max: 2, onnotice: () => {} });

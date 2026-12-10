@@ -4,7 +4,7 @@ import { DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
 import { ensureUser } from "@dembrane/accounts";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { newId, PlatformError } from "@dembrane/core";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { MemoryMailer } from "@dembrane/mail";
 import { createLogger } from "@dembrane/observability";
@@ -63,12 +63,7 @@ run("a ticket's access offer ends when the customer withdraws consent", () => {
   const refused = { status: 403, data: { code: "staff.support_access_disabled" } };
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${DB} with (force)`);
-    await a.unsafe(`create database ${DB}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${DB}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, DB);
     database = createDb({ url, poolMax: 4 });
     db = database.db;
     const logger = createLogger(
