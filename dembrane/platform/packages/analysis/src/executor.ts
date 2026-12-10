@@ -1,3 +1,4 @@
+import { withoutNul } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import {
   AnalysisStoreError,
@@ -308,7 +309,9 @@ async function resolveInputs(
   delete resolved.revisionIds;
   for (const id of o.selected) revisionIds.add(id);
   for (const p of o.dependencies.values()) for (const id of p.revisionIds) revisionIds.add(id);
-  return {
+  // The store drops U+0000 on write; dropping it here too keeps the fingerprint the hash
+  // of the manifest the row holds.
+  return withoutNul({
     ...resolved,
     selectedRevisionIds: [...o.selected],
     revisionIds: sortedStrings(revisionIds),
@@ -318,7 +321,7 @@ async function resolveInputs(
         (o.dependencies.get(name) as PinnedOutput).json(),
       ]),
     ),
-  };
+  });
 }
 
 /**
