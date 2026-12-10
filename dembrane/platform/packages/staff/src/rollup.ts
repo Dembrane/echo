@@ -12,14 +12,18 @@ import {
 import { directusTime, parseTime, pyRound } from "@dembrane/legacy-shape";
 import type { StaffStorage } from "./storage";
 
-/** Legacy per-tier sticker prices the staff forecast still shows as the base. */
-export const TIER_BASE_PRICE_EUR: Readonly<Record<string, number>> = {
-  pilot: 349.0,
-  pioneer: 200.0,
-  innovator: 500.0,
-  changemaker: 1500.0,
-  guardian: 5000.0,
-};
+/**
+ * The tiers that cost money, today's and the retired ones. An account on one of them that
+ * pays through neither Mollie nor an invoice is comped. Their old flat prices are gone:
+ * every amount in the rollup is per seat per month (accountMonthlyBase).
+ */
+export const PAID_TIERS: ReadonlySet<string> = new Set([
+  "pilot",
+  "pioneer",
+  "innovator",
+  "changemaker",
+  "guardian",
+]);
 
 /** First of (this month + offset) to the first of the next, as Python isoformat strings. */
 export function monthWindow(now: Date, offset = 0): [string, string] {
@@ -130,6 +134,30 @@ export function isTrialAccount(p: {
   );
 }
 
+/** One month of the list price for `seats`, as Mollie is charged; null when the tier has no price. */
+function monthlyListPrice(tier: string, seats: number, billingPeriod: string | null) {
+  const period = billingPeriod || "annual";
+  try {
+    const { amount } = perIntervalAmount(tier, seats, period);
+    return period === "annual" ? amount / 12 : amount;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What an account's seats cost per month before any discount, trial or comp: the base the
+ * forecast is read against, in the same unit. Null for a tier that is not sold per seat.
+ */
+export function accountMonthlyBase(
+  tier: string,
+  seats: number,
+  billingPeriod: string | null,
+): number | null {
+  const amount = monthlyListPrice(tier, Math.max(seats, 1), billingPeriod);
+  return amount === null ? null : pyRound(amount, 2);
+}
+
 /** Discounted monthly revenue of a paying account: the same math Mollie is charged with. */
 export function accountMonthlyForecast(
   tier: string,
@@ -137,14 +165,13 @@ export function accountMonthlyForecast(
   billingPeriod: string | null,
   percentDiscount: number | null,
 ): number {
-  const period = billingPeriod || "annual";
-  let amount: number;
-  try {
-    amount = perIntervalAmount(tier, Math.max(seats, 1), period).amount;
-  } catch {
-    return 0;
-  }
-  return applyDiscount(period === "annual" ? amount / 12 : amount, percentDiscount);
+  const amount = monthlyListPrice(tier, Math.max(seats, 1), billingPeriod);
+  return amount === null ? 0 : applyDiscount(amount, percentDiscount);
+}
+
+/** A trial, or a paid tier that pays through neither Mollie nor an invoice: no revenue. */
+function isComped(isTrial: boolean, tier: string, paymentMode: string | null): boolean {
+  return isTrial || (!["mollie", "offline"].includes(paymentMode ?? "") && PAID_TIERS.has(tier));
 }
 
 function stableSort<T>(xs: T[], key: (x: T) => number[]): T[] {
@@ -184,7 +211,6 @@ function aggregateAccounts(
     const label =
       labels.get(id) ||
       (first.account_scope === "organisation" ? first.org_name : first.workspace_name);
-    const base = TIER_BASE_PRICE_EUR[tier] ?? null;
     const isTrial = isTrialAccount({
       typeDiscount: first.type_discount,
       paymentMode,
@@ -193,12 +219,12 @@ function aggregateAccounts(
       now,
     });
     const isManaged = paymentMode === "offline";
-    const isComped =
-      isTrial || (!["mollie", "offline"].includes(paymentMode ?? "") && base !== null);
+    const comped = isComped(isTrial, tier, paymentMode);
     const activeCount = members.filter((m) => m.is_active).length;
+    // One seat per person across the account's workspaces, as the subscription counts them.
     const billable =
       pooledSeats.get(id) ?? members.reduce((s, m) => s + m.seat_count + m.external_count, 0);
-    const forecast = isComped
+    const forecast = comped
       ? 0
       : accountMonthlyForecast(tier, billable, first.billing_period, first.percent_discount);
     accounts.push({
@@ -213,11 +239,11 @@ function aggregateAccounts(
       seat_count: members.reduce((s, m) => s + m.seat_count, 0),
       external_count: members.reduce((s, m) => s + m.external_count, 0),
       observer_count: members.reduce((s, m) => s + m.observer_count, 0),
-      base_price_eur: base,
+      base_price_eur: accountMonthlyBase(tier, billable, first.billing_period),
       total_forecast_eur: pyRound(forecast, 2),
       is_trial: isTrial,
       is_managed: isManaged,
-      is_comped: isComped,
+      is_comped: comped,
       is_active: activeCount > 0,
       tier_expires_at: first.tier_expires_at,
       type_discount: first.type_discount,
@@ -323,7 +349,6 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
       : [];
 
   let rows: BillingRow[] = [];
-  let totalBase = 0;
   const labels = new Map<string, string | null>();
   const modes = new Map<string, string | null>();
   const budgets = new Map<string, AiBudgetOverride>();
@@ -338,7 +363,25 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
     const overHours = includedHours !== null ? Math.max(0, hours - includedHours) : 0;
     const overSeats =
       includedSeats !== null ? Math.max(0, seatCount + externalCount - includedSeats) : 0;
-    const base = TIER_BASE_PRICE_EUR[tier] ?? null;
+    // The workspace's own seats at the list price per month, and that after the account's
+    // discount (nothing for a trial or a comped account): the account rows' units. A person
+    // in two workspaces counts in both here, so the totals are summed over accounts.
+    const perSeat = monthlyListPrice(tier, 1, ws.billing_period);
+    const listPrice = perSeat === null ? null : perSeat * (seatCount + externalCount);
+    const base = listPrice === null ? null : pyRound(listPrice, 2);
+    const trial = isTrialAccount({
+      typeDiscount: ws.type_discount,
+      paymentMode: ws.payment_mode,
+      tier,
+      tierExpiresAt: ws.tier_expires_at,
+      now,
+    });
+    const forecast =
+      listPrice === null
+        ? null
+        : isComped(trial, tier, ws.payment_mode)
+          ? 0
+          : applyDiscount(listPrice, ws.percent_discount);
     const hoursPct = includedHours ? pyRound(hours / includedHours, 3) : null;
     const atCap = includedHours !== null && hours >= includedHours;
     const approaching = !atCap && hoursPct !== null && hoursPct >= 0.8;
@@ -368,7 +411,7 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
       external_count: externalCount,
       observer_count: observerCount,
       base_price_eur: base,
-      total_forecast_eur: base !== null ? pyRound(base, 2) : null,
+      total_forecast_eur: forecast,
       // The pilot hard block is dead (no tier blocks on hours) and always false.
       pilot_hard_block: false,
       approaching_cap: approaching,
@@ -392,7 +435,6 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
         until: parseTime(ws.ai_budget_until)?.toISOString() ?? null,
       });
     }
-    if (base !== null) totalBase += base;
   }
 
   const adminUsers = await s.appUsers([...new Set([...adminUidsByWs.values()].flat())]);
@@ -421,6 +463,9 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
     pooled.set(acc, all.size);
   }
   const accounts = aggregateAccounts(rows, orgNames, labels, modes, pooled, budgets, now);
+  // Both totals over the same accounts and seats: the base is the forecast before discounts,
+  // trials and comps, so the forecast never exceeds it.
+  const totalBase = accounts.reduce((s2, a) => s2 + (a.base_price_eur ?? 0), 0);
   const totalForecast = accounts.reduce((s2, a) => s2 + a.total_forecast_eur, 0);
   const mrr = accounts
     .filter((a) => !a.is_comped && a.tier !== "pilot")

@@ -1,3 +1,75 @@
+export {
+  createStaffAccessMatrixRoutes,
+  formatAccessCsv,
+  formatAccessMarkdown,
+  type StaffAccessMatrixRouteDeps,
+} from "./access-matrix-routes";
+export {
+  type AccessEvidence,
+  type AccessMatrix,
+  type AccessMatrixStorage,
+  type AccessReview,
+  accessMatrixStorage,
+  CARRIED_OVER_REASON,
+  type CompanySystemAccessRow,
+  type CompanySystemRow,
+  canonicalJson,
+  type MatrixPrincipal,
+  STAFF_POLICY_META,
+  snapshotSha256,
+} from "./access-matrix-storage";
+export {
+  type AutomationDefinition,
+  type AutomationServices,
+  defineAutomation,
+  WORKFLOW_DOMAINS,
+  type WorkflowDomain,
+} from "./automations/dsl";
+export {
+  type AutomationDefinitionDto,
+  type AutomationEngineDeps,
+  type AutomationRunDto,
+  type AutomationStepRunDto,
+  automationsTick,
+  dryRunAutomation,
+  type ImpactDto,
+  retryRunFromStep,
+  runAutomation,
+  runDueAutomations,
+  syncAutomationsToDb,
+} from "./automations/engine";
+export { AUTOMATIONS } from "./automations/registry";
+export {
+  createStaffAutomationsRoutes,
+  type OpenProposalTicket,
+  type ProposalLabel,
+  type StaffAutomationsRouteDeps,
+} from "./automations/routes";
+export {
+  createStaffBillingLedgerRoutes,
+  type StaffBillingLedgerRouteDeps,
+} from "./billing-ledger-routes";
+export {
+  type CommunicationsContext,
+  type CommunicationsSecrets,
+  communicationsSecrets,
+  evaluateRecipientEligibility,
+  runCommunicationsTick,
+  suppressionHmacKey,
+} from "./communications-engine";
+export {
+  createStaffCommunicationsRoutes,
+  type StaffCommunicationsRouteDeps,
+} from "./communications-routes";
+export { createStaffGovernanceRoutes, type StaffGovernanceRouteDeps } from "./governance-routes";
+export {
+  findUsableStaffKey,
+  hashStaffKey,
+  STAFF_KEY_PREFIX,
+  type StaffApiKeyRow,
+  type StaffKeyStorage,
+  staffKeyStorage,
+} from "./governance-storage";
 export { GrantError, STAFF_ROLE, staffGrants } from "./grant";
 export {
   runExpireSupport,
@@ -6,18 +78,24 @@ export {
   type StaffJobDeps,
   staffRegistration,
 } from "./jobs";
+export {
+  createStaffOverviewTriageRoutes,
+  type StaffOverviewTriageRouteDeps,
+} from "./overview-triage-routes";
+export { createStaffPartnersRoutes, type StaffPartnersRouteDeps } from "./partners-routes";
 export { EXPORT_LINK_SECONDS, erasePerson, erasurePlan, exportPerson } from "./privacy";
 export { type PrivacyRouteDeps, privacyRoutes } from "./privacy-routes";
 export { AUTHOR_COLUMNS, type PrivacyStorage, privacyStorage } from "./privacy-storage";
 export {
+  accountMonthlyBase,
   accountMonthlyForecast,
   atRisk,
   billingRollup,
   isTrialAccount,
   monthWindow,
-  TIER_BASE_PRICE_EUR,
+  PAID_TIERS,
 } from "./rollup";
-export { type StaffRouteDeps, staffRoutes } from "./routes";
+export { type StaffRouteDeps, staffRoutes, supportAccessOf } from "./routes";
 export {
   cancelPendingTasks,
   claimDueTasks,
@@ -25,5 +103,24 @@ export {
   scheduleTask,
   settleTask,
 } from "./scheduled";
+export {
+  createStaffMembersRoutes,
+  type StaffMembersRouteDeps,
+} from "./staff-members-routes";
+export {
+  type StaffMemberManagedOrg,
+  type StaffMemberProfilePatch,
+  type StaffMemberRecord,
+  type StaffMembersStorage,
+  safeHttpsUrl,
+  sanitizePhoneNumber,
+  staffMembersStorage,
+} from "./staff-members-storage";
 export { type StaffStorage, staffStorage } from "./storage";
-export { EVENTS, membershipExpired, SupportAccess } from "./support";
+export { EVENTS, membershipExpired, SupportAccess, type SupportVisitEnd } from "./support";
+export {
+  createStaffViewsRoutes,
+  normalizeFieldSlug,
+  type StaffViewsRouteDeps,
+} from "./views-routes";
+export { type StaffViewsStorage, staffViewsStorage } from "./views-storage";

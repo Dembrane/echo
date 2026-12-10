@@ -116,13 +116,30 @@ async function freeLimitView(db: Db) {
 }
 
 /**
+ * Support access as the staff routes run it: the same service for a route elsewhere that
+ * ends a visit (governance), so the customer is told and the toggle follows either way.
+ */
+export function supportAccessOf(deps: StaffRouteDeps): SupportAccess {
+  return new SupportAccess({
+    db: deps.db,
+    storage: staffStorage(deps.db),
+    billingStore: deps.billing.store,
+    notifier: deps.billing.notifier,
+    mailer: deps.mailer,
+    logger: deps.logger,
+    dashboardUrl: deps.config.http.dashboardUrl,
+    clock: deps.clock ?? (() => new Date()),
+  });
+}
+
+/**
  * The staff console (old admin.py and admin_managed.py). Every route needs a named
  * staff permission and records its use; the old blanket is_admin check is gone.
  */
 export function staffRoutes(deps: StaffRouteDeps) {
   const s = staffStorage(deps.db);
   const clock = deps.clock ?? (() => new Date());
-  const { service: billing, store: billingStore, notifier } = deps.billing;
+  const { service: billing, store: billingStore } = deps.billing;
 
   // Free workspaces at their monthly audio limit, read from the allowance ledger.
   async function freeAudioAtCap(now: Date) {
@@ -142,16 +159,7 @@ export function staffRoutes(deps: StaffRouteDeps) {
   }
 
   const accessStore: AccessStore = new DrizzleAccessStore(deps.db);
-  const support = new SupportAccess({
-    db: deps.db,
-    storage: s,
-    billingStore,
-    notifier,
-    mailer: deps.mailer,
-    logger: deps.logger,
-    dashboardUrl: deps.config.http.dashboardUrl,
-    clock,
-  });
+  const support = supportAccessOf(deps);
 
   async function staff(
     c: Ctx,

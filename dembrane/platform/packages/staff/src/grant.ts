@@ -1,10 +1,48 @@
 import type { StaffAudit } from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, like, sql } from "drizzle-orm";
+import { pgErrorCode } from "./views-storage";
 
-const { directus_users, directus_roles, directus_access, directus_policies, directus_settings } =
-  schema;
+const {
+  account_shared_workspace,
+  app_user,
+  auth_session,
+  directus_users,
+  directus_roles,
+  directus_access,
+  directus_policies,
+  directus_settings,
+  org_membership,
+  staff_api_key,
+  workspace,
+  workspace_membership,
+} = schema;
+
+type TxLike = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+async function runOptionalCleanup(tx: TxLike, savepoint: string, fn: () => Promise<unknown>) {
+  const exec = (tx as { execute?: (q: unknown) => Promise<unknown> }).execute;
+  if (typeof exec === "function") {
+    await exec.call(tx, sql.raw(`savepoint ${savepoint}`));
+    try {
+      await fn();
+      await exec.call(tx, sql.raw(`release savepoint ${savepoint}`));
+    } catch (err) {
+      await exec.call(tx, sql.raw(`rollback to savepoint ${savepoint}`));
+      await exec.call(tx, sql.raw(`release savepoint ${savepoint}`));
+      const code = pgErrorCode(err);
+      if (code !== "42P01" && code !== "42703") throw err;
+    }
+    return;
+  }
+  try {
+    await fn();
+  } catch (err) {
+    const code = pgErrorCode(err);
+    if (code && code !== "42P01" && code !== "42703") throw err;
+  }
+}
 
 /** The role that makes a user staff: apps/api's principal lookup reads exactly this name. */
 export const STAFF_ROLE = "Administrator";
@@ -140,6 +178,75 @@ export function staffGrants(db: Db, audit: StaffAudit) {
               direct.map((d) => d.id),
             ),
           );
+
+        const appUsers = await tx
+          .select({ id: app_user.id })
+          .from(app_user)
+          .where(eq(app_user.directus_user_id, user.id));
+        if (appUsers.length > 0) {
+          const appUserIds = appUsers.map((u) => u.id);
+          const sharedRows = await tx
+            .select({
+              workspaceId: account_shared_workspace.workspaceId,
+              hostOrgId: workspace.org_id,
+            })
+            .from(account_shared_workspace)
+            .innerJoin(workspace, eq(workspace.id, account_shared_workspace.workspaceId));
+          const sharedWorkspaceIds = [...new Set(sharedRows.map((r) => r.workspaceId))];
+          const hostOrgIds = [...new Set(sharedRows.map((r) => r.hostOrgId))];
+
+          if (sharedWorkspaceIds.length > 0) {
+            await tx
+              .delete(workspace_membership)
+              .where(
+                and(
+                  inArray(workspace_membership.user_id, appUserIds),
+                  inArray(workspace_membership.workspace_id, sharedWorkspaceIds),
+                ),
+              );
+          }
+          if (hostOrgIds.length > 0) {
+            await tx
+              .delete(org_membership)
+              .where(
+                and(
+                  inArray(org_membership.user_id, appUserIds),
+                  inArray(org_membership.org_id, hostOrgIds),
+                ),
+              );
+          }
+
+          await runOptionalCleanup(tx, "sp_revoke_staff_support_memberships", () =>
+            tx
+              .delete(workspace_membership)
+              .where(
+                and(
+                  inArray(workspace_membership.user_id, appUserIds),
+                  eq(workspace_membership.source, "staff_support"),
+                ),
+              ),
+          );
+        }
+
+        await runOptionalCleanup(tx, "sp_revoke_staff_api_key_sessions", () =>
+          tx
+            .delete(auth_session)
+            .where(
+              and(
+                eq(auth_session.userId, user.id),
+                like(auth_session.userAgent, "staff-api-key:%"),
+              ),
+            ),
+        );
+        // Their hashed keys stop with the role already; revoked, a later grant does not revive them.
+        await runOptionalCleanup(tx, "sp_revoke_staff_api_keys", () =>
+          tx
+            .update(staff_api_key)
+            .set({ revokedAt: new Date(), revokedBy: who.directusUserId })
+            .where(
+              and(eq(staff_api_key.principalUserId, user.id), isNull(staff_api_key.revokedAt)),
+            ),
+        );
       });
       return { changed: true, userId: user.id };
     },

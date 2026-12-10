@@ -469,3 +469,9 @@ function isUniqueViolation(err: unknown): boolean {
   const e = err as { code?: string; cause?: { code?: string } };
   return e?.code === "23505" || e?.cause?.code === "23505";
 }
+
+/**
+ * What ending a support visit owes the customer: the standing toggle goes off with the
+ * last visit, or the workspace's admins hear that staff left.
+ */
+export type SupportVisitEnd = Pick<SupportAccess, "maybeAutoDisable" | "notice">;

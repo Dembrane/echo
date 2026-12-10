@@ -1,5 +1,7 @@
+import { keyStaffPolicies, type StaffPolicy } from "@dembrane/access";
 import { staffKeyClaims } from "@dembrane/accounts";
 import { schema } from "@dembrane/db";
+import { findUsableStaffKey, STAFF_KEY_PREFIX } from "@dembrane/staff";
 import { eq } from "drizzle-orm";
 import type { MiddlewareHandler } from "hono";
 import type { Deps, Env, Signed } from "../deps";
@@ -7,12 +9,25 @@ import type { Deps, Env, Signed } from "../deps";
 /**
  * Reads the session (cookie or bearer token) once per request and exposes the principal.
  * It never rejects: routes that need a user call requireUser from @dembrane/http.
- * A staff API key is held to its hard expiry and acts with its scope only: it is never
- * the blanket staff flag, so it reaches no customer data through staff bypasses.
- * It works only while its holder is staff.
+ * A staff API key is held to its hard expiry and acts with its scope only, within what its
+ * staff member holds: it is never the blanket staff flag, so it reaches no customer data
+ * through staff bypasses. It works only while its holder is staff.
  */
 export function session(deps: Deps): MiddlewareHandler<Env> {
   return async (c, next) => {
+    const bearer = /^Bearer\s+(\S+)$/i.exec(c.req.header("authorization") ?? "")?.[1];
+    if (bearer?.startsWith(STAFF_KEY_PREFIX)) {
+      // A hashed key is nobody's session: it is this key or nothing, and a fault is nothing.
+      c.set(
+        "principal",
+        await staffKeyPrincipal(deps, bearer).catch((err: unknown) => {
+          deps.logger.warn({ err }, "staff API key not checked");
+          return null;
+        }),
+      );
+      await next();
+      return;
+    }
     let principal: Signed | null = null;
     const found = await deps.auth.api.getSession({ headers: c.req.raw.headers }).catch(() => null);
     // A held session is a sign-in still waiting for the person to replace their sessions on
@@ -24,13 +39,46 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
     const key = found
       ? staffKeyClaims(found.session.userAgent, new Date(found.session.createdAt))
       : null;
-    if (principal && key)
+    // A session the CLI minted as a key. Like a hashed key it is one only while its user is
+    // staff and until its hard expiry; otherwise it is nobody.
+    if (principal && key && found)
       principal =
         principal.isStaff && key.until.getTime() > Date.now()
-          ? { ...principal, isStaff: false, staffPolicies: key.scope }
+          ? asKey(principal, key.scope, { id: found.session.id, kind: "legacy" })
           : null;
     c.set("principal", principal);
     await next();
+  };
+}
+
+/**
+ * Who a `dmb_sk_` key acts as, or null. The key is found by its SHA-256, must be neither
+ * revoked nor expired, and its principal must be staff right now: a staff member demoted or
+ * suspended a minute ago has no working key.
+ */
+async function staffKeyPrincipal(deps: Deps, token: string): Promise<Signed | null> {
+  const key = await findUsableStaffKey(deps.db, token, new Date());
+  if (!key?.scopes.length) return null;
+  const who = await deps.principalFor(key.principalUserId);
+  if (who?.isStaff !== true) return null;
+  return asKey(who, key.scopes, { id: key.id, kind: "staff_api_key" });
+}
+
+/**
+ * A staff member as one of their keys acts: never the blanket staff flag, and only with the
+ * policies that are both in the key's scopes and held by that person right now.
+ */
+function asKey(
+  who: Signed,
+  scopes: readonly StaffPolicy[],
+  apiKey: NonNullable<Signed["apiKey"]>,
+): Signed {
+  return {
+    ...who,
+    isStaff: false,
+    authKind: "staff_api_key",
+    staffPolicies: keyStaffPolicies(scopes, who),
+    apiKey,
   };
 }
 

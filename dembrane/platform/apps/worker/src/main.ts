@@ -6,7 +6,13 @@ import { AudioUrls, buildSpeechKit, type SpeechRouter, speechKits } from "@dembr
 import { bootAssets } from "@dembrane/core";
 import { createDb, describeDbFailure, withDatabase } from "@dembrane/db";
 import { bootGaps, checkProfileModels, decide, settingsFor } from "@dembrane/llm";
-import { type Mailer, mailerFromSettings, missingMailKey } from "@dembrane/mail";
+import {
+  broadcastMailerFromSettings,
+  type Mailer,
+  mailerFromSettings,
+  missingMailKey,
+  StreamRouterMailer,
+} from "@dembrane/mail";
 import {
   aiRouting,
   type CostAlertSink,
@@ -19,11 +25,13 @@ import {
 } from "@dembrane/metering";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { Queue } from "@dembrane/queue";
+import { automationsTick, communicationsSecrets, runCommunicationsTick } from "@dembrane/staff";
 import { FilesystemStorage, requireBucket, S3Storage } from "@dembrane/storage";
 import { queueSink } from "@dembrane/tenancy";
 import { samInboxAll } from "@dembrane/webhooks";
 import { WORKER_ASSETS } from "./assets";
 import { registrations } from "./jobs";
+import { ticker } from "./ticker";
 
 // Before anything else, and before the configuration that needs secrets: an image that
 // lacks a file the worker reads exits here instead of failing jobs. `--check-assets` stops
@@ -310,12 +318,62 @@ const signals = setInterval(async () => {
   }
 }, 60_000);
 
+// Email campaigns and automated flows move on this tick: a scheduled campaign starts, queued
+// email leaves, flows enrol and step. As the API wires its routes: the same mailer, and
+// without the email secrets (a deployment not set up for it) there is nothing to run. One
+// pass a minute and never two at once here; several workers may each run one, which the
+// tick is written for.
+const emailSecrets = communicationsSecrets(config.app.env, {
+  suppressionHmacKey: config.mail.suppressionHmacKey,
+  unsubscribeSecret: config.mail.unsubscribeSecret,
+  webhookSecret: config.mail.webhookSecret,
+});
+// Product and marketing email leaves on the broadcast sender only, never on the transactional
+// one. Outside local and test, without a broadcast sender every such send is refused.
+const broadcastMailer = broadcastMailerFromSettings(config.mail);
+if (config.mail.broadcastProvider !== "none" && !broadcastMailer)
+  logger.warn("broadcast mail not sent: BROADCAST_EMAIL_FROM or a SendGrid key for it is missing");
+const emailContext = emailSecrets && {
+  db: database.db,
+  mailer: new StreamRouterMailer({
+    transactional: mailer,
+    broadcast: broadcastMailer,
+    allowDevFallback: local,
+  }),
+  secrets: emailSecrets,
+  apiPublicUrl: config.http.publicUrl,
+  dashboardUrl: config.http.dashboardUrl,
+  now: () => new Date(),
+  sendingEnabled: config.mail.sendingEnabled,
+  logger,
+};
+const communications = emailContext
+  ? ticker(
+      () => runCommunicationsTick(emailContext),
+      60_000,
+      (err) => logger.warn({ err }, "communications tick failed"),
+    )
+  : null;
+
+// Staff automations follow their schedules on the same kind of tick: once a minute the ones
+// switched on and due are claimed and run, each on record. The definitions are written to
+// the database on the first pass. A slot is claimed under a row lock, so several workers
+// never run the same one. An automation's email steps use the context above.
+const automations = ticker(
+  automationsTick({ db: database.db, services: { communications: emailContext }, logger }),
+  60_000,
+  (err) => logger.warn({ err }, "automations tick failed"),
+);
+
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, "worker stopping");
   clearInterval(signals);
+  // No new pass once the worker stops; one in flight fails into its own log line.
+  communications?.stop();
+  automations.stop();
   // The queue hands this worker's running jobs to the others only after everything here is
   // closed, and the exit follows at once: a step still in flight ends with the process.
   await queue.stop(async () => {

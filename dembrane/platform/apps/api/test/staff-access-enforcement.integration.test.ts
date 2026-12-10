@@ -1,0 +1,489 @@
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Writable } from "node:stream";
+import { Access, DrizzleAccessStore, DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
+import { ensureUser } from "@dembrane/accounts";
+import { LocalMedia } from "@dembrane/audio";
+import { createBilling, FakeMollie } from "@dembrane/billing";
+import { loadConfig, publicValues } from "@dembrane/config";
+import { newId } from "@dembrane/core";
+import { createDb, migrate, schema } from "@dembrane/db";
+import { fakeModels } from "@dembrane/llm";
+import { MemoryMailer } from "@dembrane/mail";
+import { Notifier } from "@dembrane/notifications";
+import { createLogger, initTracing } from "@dembrane/observability";
+import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
+import { snapshotSha256 } from "@dembrane/staff";
+import { FilesystemStorage } from "@dembrane/storage";
+import { FakeTranscriber } from "@dembrane/transcription";
+import postgres from "postgres";
+import { buildApp } from "../src/app";
+import type { Deps } from "../src/deps";
+import { principalLookup } from "../src/principals";
+
+// Which staff member may do what, through the whole app as main.ts wires it: the real session
+// middleware, the real principal lookup and every route in buildApp. Better Auth's session
+// read is the one thing replaced: it names the signed-in person from a test header, and the
+// session's stored user agent from another. A `dmb_sk_` key is presented as a bearer token.
+const admin = process.env.TEST_DATABASE_ADMIN_URL;
+const run = admin ? describe : describe.skip;
+const DB = `staff_access_enforcement_${process.pid}`;
+
+const X = "/api/v2/admin/access";
+const K = "/api/v2/admin/governance/staff-keys";
+// One route per policy, each open to that policy alone.
+const BILLING = "/api/v2/admin/billing-rollup";
+const SET_TIER = "/api/v2/admin/free-limits";
+const AUDIT = "/api/v2/admin/governance/audit-events";
+const REASON = "Quarterly review, approved by the CISO";
+
+run("staff policies are enforced per person through buildApp", () => {
+  setDefaultTimeout(60_000);
+  let app: ReturnType<typeof buildApp>;
+  let sql: postgres.Sql;
+  let close: () => Promise<void>;
+  type Name = "ciso" | "noor" | "tess" | "kai" | "pat";
+  /** Each person's auth user id (their Directus user id) and their app user id. */
+  const users = {} as Record<Name, { id: string; app: string }>;
+  let role: string;
+
+  type Who = { as?: Name; bearer?: string; agent?: string };
+  const call = async (method: string, path: string, who: Who = {}, body?: unknown) => {
+    const res = await app.request(path, {
+      method,
+      headers: {
+        ...(who.as && { "x-test-user": users[who.as].id }),
+        ...(who.agent && { "x-test-agent": who.agent }),
+        ...(who.bearer && { authorization: `Bearer ${who.bearer}` }),
+        ...(body !== undefined && { "content-type": "application/json" }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+    const text = await res.text();
+    let data: unknown = text;
+    try {
+      data = JSON.parse(text);
+    } catch {}
+    return {
+      status: res.status,
+      data: data as Record<string, unknown>,
+      text,
+      headers: res.headers,
+    };
+  };
+  const status = async (path: string, who: Who) => (await call("GET", path, who)).status;
+  const grant = (as: Who, who: Name, policy: string, extra: object = {}) =>
+    call("POST", `${X}/grants`, as, {
+      app_user_id: users[who].app,
+      policy,
+      reason: REASON,
+      ...extra,
+    });
+  const revoke = (as: Who, who: Name, policy: string) =>
+    call("POST", `${X}/grants/revoke`, as, { app_user_id: users[who].app, policy, reason: REASON });
+  const me = async (who: Who) =>
+    (await call("GET", "/api/v2/me", who)).data as { is_staff: boolean; staff_policies: string[] };
+  const mintFor = async (who: Name, scopes: string[]) => {
+    const res = await call(
+      "POST",
+      K,
+      { as: "ciso" },
+      {
+        label: `Key for ${who}`,
+        scopes,
+        principal_app_user_id: users[who].id,
+      },
+    );
+    expect(res.status).toBe(201);
+    return res.data.raw_token as string;
+  };
+
+  beforeAll(async () => {
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${DB} with (force)`);
+    await a.unsafe(`create database ${DB}`);
+    await a.end();
+    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${DB}`;
+    await migrate(url, { appEnv: "test" });
+    const database = createDb({ url, poolMax: 5 });
+    const db = database.db;
+    sql = postgres(url, { max: 2, onnotice: () => {} });
+    const logger = createLogger(
+      { service: "t", release: "r", env: "test", level: "error" },
+      new Writable({ write: (_c, _e, cb) => cb() }),
+    );
+    const nowIso = new Date().toISOString();
+    role = newId();
+    await db.insert(schema.directus_roles).values({ id: role, name: "Administrator" });
+    const person = async (name: Name, directusRoleId?: string) => {
+      const u = await db.transaction((tx) =>
+        ensureUser(tx, {
+          email: `${name}@example.test`,
+          name,
+          passwordHash: null,
+          nowIso,
+          ...(directusRoleId && { directusRoleId }),
+        }),
+      );
+      users[name] = { id: u.userId, app: u.appUserId };
+    };
+    for (const name of ["ciso", "noor", "tess", "kai"] as const) await person(name, role);
+    await person("pat");
+
+    const loaded = loadConfig({
+      APP_ENV: "test",
+      DATABASE_URL: url,
+      AUTH_SECRET: "s".repeat(48),
+      INVITE_HASH_SECRET: "i".repeat(32),
+    });
+    const root = mkdtempSync(join(tmpdir(), "echo-staff-access-"));
+    const auth = {
+      handler: async () => new Response("auth"),
+      api: {
+        getSession: async ({ headers }: { headers: Headers }) => {
+          const id = headers.get("x-test-user");
+          if (!id) return null;
+          return {
+            user: { id },
+            session: {
+              id: `s-${id}`,
+              held: false,
+              userAgent: headers.get("x-test-agent"),
+              createdAt: new Date(),
+            },
+          };
+        },
+      },
+    } as unknown as Deps["auth"];
+    const queue = { enqueue: async () => null } as unknown as Deps["queue"];
+    const mailer = new MemoryMailer();
+    const deps: Deps = {
+      config: loaded.values,
+      publicConfig: publicValues(loaded),
+      logger,
+      tracer: initTracing({ service: "t", release: "r", env: "test", sampleRatio: 0 }).tracer,
+      pingDb: database.ping,
+      workerFreshness: async () => ({ ageS: 1, jobAgeS: 1 }),
+      auth,
+      principalFor: principalLookup(db),
+      access: new Access(new DrizzleAccessStore(db)),
+      db,
+      models: fakeModels({
+        text: () => {
+          throw new Error("no model calls in this test");
+        },
+      }),
+      queue,
+      deliverWebhook: async () => ({ status: 200, text: "" }),
+      identity: {} as Deps["identity"],
+      notifier: new Notifier(db, logger),
+      limiter: new RateLimiter(new MemoryRateCounter()),
+      jobs: queue as unknown as Deps["jobs"],
+      files: new FilesystemStorage(join(root, "files"), loaded.values.http.publicUrl),
+      staffAudit: new DrizzleStaffAudit(db),
+      mailer,
+      billing: createBilling({
+        db,
+        mollie: new FakeMollie(),
+        mailer,
+        logger,
+        billingConfig: {
+          webhookUrl: null,
+          forceReconcileFailure: false,
+          dashboardUrl: "http://dashboard.test",
+        },
+      }),
+      siteToken: null,
+      audio: new FilesystemStorage(join(root, "audio"), loaded.values.http.publicUrl),
+      media: new LocalMedia(),
+      transcriber: new FakeTranscriber(),
+      hub: null,
+      fetchText: async () => "",
+    };
+    app = buildApp(deps);
+    close = async () => {
+      await sql.end();
+      await database.close();
+      const b = postgres(admin as string, { max: 1, onnotice: () => {} });
+      await b.unsafe(`drop database if exists ${DB} with (force)`);
+      await b.end();
+    };
+  });
+
+  afterAll(async () => {
+    await close?.();
+  });
+
+  test("staff without named grants hold every policy, and /me says which the caller holds", async () => {
+    const noor = await me({ as: "noor" });
+    expect(noor.is_staff).toBe(true);
+    expect(noor.staff_policies).toEqual([...STAFF_POLICIES].sort());
+    for (const path of [BILLING, SET_TIER, AUDIT, `${X}/matrix`])
+      expect([path, await status(path, { as: "noor" })]).toEqual([path, 200]);
+    // A customer is nobody's staff.
+    expect(await me({ as: "pat" })).toMatchObject({ is_staff: false, staff_policies: [] });
+    for (const path of [BILLING, AUDIT, `${X}/matrix`, `${X}/systems`])
+      expect([path, await status(path, { as: "pat" })]).toEqual([path, 403]);
+    expect(await status(`${X}/matrix`, {})).toBe(401);
+  });
+
+  test("a revoked policy is refused from the next request, and only that one", async () => {
+    expect((await revoke({ as: "ciso" }, "noor", "staff:billing")).status).toBe(200);
+    expect(await status(BILLING, { as: "noor" })).toBe(403);
+    expect(await status(SET_TIER, { as: "noor" })).toBe(200);
+    expect(await status(AUDIT, { as: "noor" })).toBe(200);
+    // The other 18 she held as an Administrator are written down, not lost.
+    const rows = await sql`select policy, revoked_at from staff_policy_grant
+      where app_user_id = ${users.noor.app}`;
+    expect(rows).toHaveLength(19);
+    expect(rows.filter((r) => r.revoked_at === null)).toHaveLength(18);
+    const after = await me({ as: "noor" });
+    expect(after.is_staff).toBe(true);
+    expect(after.staff_policies).toEqual(
+      STAFF_POLICIES.filter((p) => p !== "staff:billing").sort(),
+    );
+    // Her colleagues are as they were.
+    expect(await status(BILLING, { as: "ciso" })).toBe(200);
+    expect((await me({ as: "kai" })).staff_policies).toHaveLength(19);
+
+    // The roster and the staff directory say the same as the matrix: what she really holds.
+    const held = (list: { email: string | null; policies: string[] }[]) =>
+      Object.fromEntries(
+        list
+          .filter((p) => p.email?.endsWith("@example.test"))
+          .map((p) => [p.email?.split("@")[0], p.policies.length]),
+      );
+    const roster = (await call("GET", "/api/v2/admin/governance/staff-roster", { as: "ciso" }))
+      .data as { staff_principals: { email: string | null; policies: string[] }[] };
+    expect(held(roster.staff_principals)).toEqual({ ciso: 19, kai: 19, noor: 18, tess: 19 });
+    const directory = (await call("GET", "/api/v2/admin/staff-members", { as: "ciso" })).data as {
+      staff_members: { email: string; policies: string[] }[];
+    };
+    expect(held(directory.staff_members)).toEqual({ ciso: 19, kai: 19, noor: 18, tess: 19 });
+    expect(
+      directory.staff_members.find((m) => m.email === "noor@example.test")?.policies,
+    ).not.toContain("staff:billing");
+  });
+
+  test("a granted policy opens exactly its routes, until it expires", async () => {
+    const soon = new Date(Date.now() + 3_600_000).toISOString();
+    expect(
+      (await grant({ as: "ciso" }, "noor", "staff:billing", { expires_at: soon })).status,
+    ).toBe(201);
+    expect(await status(BILLING, { as: "noor" })).toBe(200);
+    await sql`update staff_policy_grant set expires_at = now() - interval '1 second'
+      where app_user_id = ${users.noor.app} and policy = 'staff:billing' and revoked_at is null`;
+    expect(await status(BILLING, { as: "noor" })).toBe(403);
+    expect((await me({ as: "noor" })).staff_policies).not.toContain("staff:billing");
+    expect((await grant({ as: "ciso" }, "noor", "staff:billing")).status).toBe(201);
+    expect(await status(BILLING, { as: "noor" })).toBe(200);
+  });
+
+  test("with every grant revoked a staff member reaches no staff route", async () => {
+    for (const policy of STAFF_POLICIES)
+      expect([policy, (await revoke({ as: "ciso" }, "tess", policy)).status]).toEqual([
+        policy,
+        200,
+      ]);
+    expect(await me({ as: "tess" })).toMatchObject({ is_staff: true, staff_policies: [] });
+    for (const path of [BILLING, SET_TIER, AUDIT, `${X}/matrix`, "/api/v2/admin/automations"])
+      expect([path, await status(path, { as: "tess" })]).toEqual([path, 403]);
+  });
+
+  test("a policy taken from a staff member is taken from their API key with the same request", async () => {
+    const key = { bearer: await mintFor("noor", ["staff:billing", "staff:audit"]) };
+    expect(await status(BILLING, key)).toBe(200);
+    expect(await status(AUDIT, key)).toBe(200);
+    expect(await me(key)).toEqual(
+      expect.objectContaining({
+        is_staff: false,
+        staff_policies: ["staff:audit", "staff:billing"],
+      }),
+    );
+
+    expect((await revoke({ as: "ciso" }, "noor", "staff:billing")).status).toBe(200);
+    // The key itself is neither revoked nor expired; what it may use is what she holds.
+    expect(await status(BILLING, key)).toBe(403);
+    expect(await status(AUDIT, key)).toBe(200);
+    expect((await me(key)).staff_policies).toEqual(["staff:audit"]);
+    expect(await status(BILLING, { as: "noor" })).toBe(403);
+
+    expect((await grant({ as: "ciso" }, "noor", "staff:billing")).status).toBe(201);
+    expect(await status(BILLING, key)).toBe(200);
+    // A key never reaches past its own scopes, whatever its staff member holds.
+    expect(await status(SET_TIER, key)).toBe(403);
+  });
+
+  test("a staff member with named grants is still a person; their key is still a key", async () => {
+    // Naming a signer emails them: the route refuses a key before it reads the body.
+    const path = `/api/v2/admin/accounts/${newId()}/documents/${newId()}/signer`;
+    const key = { bearer: await mintFor("noor", ["staff:accounts"]) };
+    const asKey = await call("POST", path, key, {});
+    expect([asKey.status, asKey.data.code]).toEqual([403, "staff.key_cannot_email"]);
+    // Noor holds named grants, staff:accounts among them, and is signed in: she gets as far
+    // as her (empty) request being read.
+    expect((await me({ as: "noor" })).staff_policies).toContain("staff:accounts");
+    const asNoor = await call("POST", path, { as: "noor" }, {});
+    expect(asNoor.status).toBe(422);
+    // Without the policy she is refused as anyone without it is, not as a key.
+    const asTess = await call("POST", path, { as: "tess" }, {});
+    expect([asTess.status, asTess.data.code]).toEqual([403, "access.staff_only"]);
+  });
+
+  test("a session with a key's user agent is a key only for staff, within their own policies", async () => {
+    const agent = (scope: string, until?: number) =>
+      `staff-api-key:cli${until ? `|until=${until}` : ""}|scope=${scope}`;
+    // Someone who is not staff: the session is nobody, whatever its user agent claims.
+    const claimed = agent("staff:billing,staff:accounts,staff:privacy,staff:grant");
+    for (const path of [BILLING, AUDIT, "/api/v2/me", `${X}/matrix`])
+      expect([path, await status(path, { as: "pat", agent: claimed })]).toEqual([path, 401]);
+
+    // Staff holding everything: the scopes named, never the two no key may hold.
+    const kai = {
+      as: "kai" as const,
+      agent: agent("staff:billing,staff:grant,staff:support_join"),
+    };
+    expect(await status(BILLING, kai)).toBe(200);
+    expect(await status(AUDIT, kai)).toBe(403);
+    expect(await me(kai)).toMatchObject({ is_staff: false, staff_policies: ["staff:billing"] });
+
+    // Staff holding named grants: a scope they do not hold themselves opens nothing.
+    expect((await revoke({ as: "ciso" }, "noor", "staff:set_tier")).status).toBe(200);
+    const noor = { as: "noor" as const, agent: agent("staff:set_tier,staff:audit") };
+    expect(await status(SET_TIER, noor)).toBe(403);
+    expect(await status(AUDIT, noor)).toBe(200);
+    expect((await me(noor)).staff_policies).toEqual(["staff:audit"]);
+
+    // Past its hard end it is nobody; so is the key of someone no longer staff.
+    const past = Math.floor(Date.now() / 1000) - 60;
+    expect(await status(BILLING, { as: "kai", agent: agent("staff:billing", past) })).toBe(401);
+    await sql`update directus_users set role = null where id = ${users.kai.id}`;
+    expect(await status(BILLING, kai)).toBe(401);
+    await sql`update directus_users set role = ${role} where id = ${users.kai.id}`;
+    expect(await status(BILLING, kai)).toBe(200);
+  });
+
+  test("no key grants, revokes or signs a review off", async () => {
+    const before = (await sql`select count(*)::int as n from staff_policy_grant`)[0]?.n;
+    const hashed = { bearer: await mintFor("ciso", ["staff:audit", "staff:accounts"]) };
+    const cli = { as: "ciso" as const, agent: "staff-api-key:cli|scope=staff:grant,staff:audit" };
+    for (const key of [hashed, cli]) {
+      for (const res of [
+        await grant(key, "kai", "staff:privacy"),
+        await revoke(key, "kai", "staff:privacy"),
+        await call("POST", `${X}/reviews`, key, { quarter_label: "2026-Q4" }),
+      ]) {
+        expect(res.status).toBe(403);
+        expect(String(res.data.detail)).toContain("never with a key");
+      }
+      // What its scopes allow, it reads.
+      expect(await status(`${X}/matrix`, key)).toBe(200);
+    }
+    expect((await grant({ as: "pat" }, "kai", "staff:privacy")).status).toBe(403);
+    expect((await grant({}, "kai", "staff:privacy")).status).toBe(401);
+    expect((await sql`select count(*)::int as n from staff_policy_grant`)[0]?.n).toBe(before);
+  });
+
+  test("staff:grant cannot be taken from the last person who holds it for good", async () => {
+    for (const who of ["noor", "kai"] as const)
+      expect((await revoke({ as: "ciso" }, who, "staff:grant")).status).toBe(200);
+    expect((await grant({ as: "noor" }, "kai", "staff:audit")).status).toBe(403);
+    const last = await revoke({ as: "ciso" }, "ciso", "staff:grant");
+    expect(last.status).toBe(409);
+    expect(String(last.data.detail)).toContain("staff:grant must stay");
+    // Nothing was written for the CISO, who still grants.
+    expect(
+      (
+        await sql`select count(*)::int as n from staff_policy_grant
+        where app_user_id = ${users.ciso.app}`
+      )[0]?.n,
+    ).toBe(0);
+    expect((await grant({ as: "ciso" }, "kai", "staff:grant")).status).toBe(201);
+    expect((await revoke({ as: "ciso" }, "ciso", "staff:grant")).status).toBe(200);
+    expect((await grant({ as: "ciso" }, "noor", "staff:grant")).status).toBe(403);
+    expect((await revoke({ as: "kai" }, "kai", "staff:grant")).status).toBe(409);
+  });
+
+  test("a signed review cannot be changed, and the export is safe to open in a spreadsheet", async () => {
+    const made = await call(
+      "POST",
+      `${X}/systems`,
+      { as: "kai" },
+      {
+        name: "Slack",
+        category: "communication",
+        criticality: "high",
+      },
+    );
+    expect(made.status).toBe(201);
+    const system = (made.data.system as { id: string }).id;
+    expect(
+      (
+        await call(
+          "POST",
+          `${X}/system-access`,
+          { as: "kai" },
+          {
+            system_id: system,
+            person_name: "=cmd|' /C calc'!A0",
+            person_email: "bas@example.test",
+            employment_status: "offboarded",
+            access_level: "Owner",
+            can_admin: true,
+            needs_revocation: true,
+          },
+        )
+      ).status,
+    ).toBe(201);
+
+    const signed = await call(
+      "POST",
+      `${X}/reviews`,
+      { as: "kai" },
+      {
+        quarter_label: "2026-Q4",
+        notes: "Slack ownership moves this week.",
+      },
+    );
+    expect(signed.status).toBe(201);
+    const review = signed.data.review as { id: string; snapshot_sha256: string };
+    const [row] = await sql`select snapshot_json, reviewer_email from staff_access_review_cycle
+      where id = ${review.id}`;
+    expect(row?.reviewer_email).toBe("kai@example.test");
+    expect(snapshotSha256(row?.snapshot_json)).toBe(review.snapshot_sha256);
+    for (const change of [
+      sql`update staff_access_review_cycle set notes = '' where id = ${review.id}`,
+      sql`delete from staff_access_review_cycle where id = ${review.id}`,
+    ])
+      await expect(change.then(() => "changed")).rejects.toThrow(/insert-only/);
+
+    const matrix = (await call("GET", `${X}/matrix`, { as: "kai" })).data as {
+      last_review: { id: string } | null;
+      summary: Record<string, number>;
+    };
+    expect(matrix.last_review?.id).toBe(review.id);
+    expect(matrix.summary).toMatchObject({
+      total_staff: 4,
+      total_systems: 1,
+      unowned_systems: 1,
+      offboarding_alerts: 1,
+    });
+
+    const csv = await call("GET", `${X}/matrix/export?format=csv`, { as: "kai" });
+    expect(csv.status).toBe(200);
+    expect(csv.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+    expect(csv.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="dembrane-access-matrix-\d{4}-\d{2}-\d{2}\.csv"$/,
+    );
+    expect(csv.text).toContain("system_access,Slack,'=cmd|' /C calc'!A0,bas@example.test");
+    expect(csv.text).not.toMatch(/(^|,|\r\n)"?[=+\-@\t]/);
+    const md = await call("GET", `${X}/matrix/export?format=md`, { as: "kai" });
+    expect(md.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(md.text).toContain("# dembrane access rights review");
+    // Not for someone without staff:grant or staff:audit, and not for a customer.
+    expect(await status(`${X}/matrix/export?format=csv`, { as: "tess" })).toBe(403);
+    expect(await status(`${X}/matrix/export?format=csv`, { as: "pat" })).toBe(403);
+  });
+});
