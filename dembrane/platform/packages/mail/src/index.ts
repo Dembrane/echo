@@ -1,3 +1,4 @@
+export { type MailLog, maskAddress, recipientMatcher, withRecipientAllowlist } from "./allowlist";
 export * as brand from "./brand";
 export * as email from "./email";
 export { type EmailFrame, emailFrame, emailText, type RenderedEmail } from "./email";

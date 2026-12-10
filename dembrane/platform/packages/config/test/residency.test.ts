@@ -92,3 +92,13 @@ test("an account on Scaleway that chose no fast model runs glm-5.3, with the fla
   expect(llm.scalewayFastModels).toContain("deepseek-v4.1-flash-1017");
   expect(llm.scalewaySmartModels?.[0]).toBe("glm-5.3");
 });
+
+test("the mail allowlist is unset by default and reads a comma-separated list", () => {
+  expect(loadConfig({ APP_ENV: "prod", ...secrets }).values.mail.allowedRecipients).toBeUndefined();
+  const { values } = loadConfig({
+    APP_ENV: "staging",
+    ...secrets,
+    MAIL_ALLOWED_RECIPIENTS: "dembrane.com, qa@example.com",
+  });
+  expect(values.mail.allowedRecipients).toEqual(["dembrane.com", "qa@example.com"]);
+});
