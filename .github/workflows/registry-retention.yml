@@ -1,0 +1,41 @@
+name: registry-retention
+
+# Prunes rg.nl-ams.scw.cloud/dembrane-staging so it does not grow without bound: per image it
+# keeps the newest 20 commits and 5 releases (.github/scripts/registry-retention.py). Scheduled
+# runs delete; a run by hand is a dry run unless dry_run is turned off. Only that namespace can
+# be touched, whatever the inputs.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print the plan and delete nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-retention
+  cancel-in-progress: false
+
+jobs:
+  retention:
+    name: prune-staging-registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the script
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Self-test the selection
+        run: python3 .github/scripts/registry-retention.py --self-test
+      - name: Prune
+        env:
+          SCW_SECRET_KEY: ${{ secrets.SCW_STAGING_REGISTRY_KEY }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        run: python3 .github/scripts/registry-retention.py $DRY
