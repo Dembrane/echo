@@ -58,6 +58,20 @@ export {
   suppressionHmacKey,
 } from "./communications-engine";
 export {
+  COMMS_BACKSTOP_CRON,
+  type CommsEnqueuer,
+  commsApiJobs,
+  commsDeliverEmails,
+  commsFlowStep,
+  commsReconcileBackstop,
+  commsStartCampaign,
+  commsWorkerJobs,
+  communicationsRegistration,
+  handleDeliverEmailsJob,
+  handleFlowStepJob,
+  handleStartCampaignJob,
+} from "./communications-jobs";
+export {
   createStaffCommunicationsRoutes,
   type StaffCommunicationsRouteDeps,
 } from "./communications-routes";

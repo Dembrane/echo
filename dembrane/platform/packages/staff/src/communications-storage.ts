@@ -1773,6 +1773,15 @@ export const flowDto = (r: FlowRow, stats: EmailFlowDto["stats"] | undefined): E
   updatedAt: isoNow(r.updatedAt),
 });
 
+export async function getEnrollment(conn: Conn, id: string): Promise<EnrollmentRow | null> {
+  const [row] = await conn
+    .select()
+    .from(email_flow_enrollment)
+    .where(eq(email_flow_enrollment.id, id))
+    .limit(1);
+  return row ?? null;
+}
+
 export async function listEnrollments(
   conn: Conn,
   f: { flowId: string; status?: string | undefined; limit: number; offset: number },

@@ -93,7 +93,7 @@ describe("the registry", () => {
     "sales-offer-expiry-reminder",
     "sales-dataroom-followup",
     "sales-post-signing-welcome",
-    "comms-scheduled-campaigns-tick",
+    "sales-account-task-reminders",
     "comms-org-onboarding-drip",
     "comms-legal-update-draft",
     "renewals-plan-expiry-nudge",
@@ -101,11 +101,13 @@ describe("the registry", () => {
     "renewals-training-cert-expiry",
     "accounting-overdue-invoice-dunning",
     "accounting-mrr-monthly-snapshot",
+    "accounting-recording-overage-alerts",
     "analytics-negative-feedback-digest",
+    "analytics-ai-cost-alerts",
     "access-expiring-api-keys-notice",
   ];
 
-  test("fifteen automations, every workflow domain, each slug once", () => {
+  test("seventeen policy automations, every workflow domain, each slug once", () => {
     expect(AUTOMATIONS.map((a) => a.slug)).toEqual(SLUGS);
     expect([...new Set(AUTOMATIONS.map((a) => a.workflowDomain))].sort()).toEqual(
       [...WORKFLOW_DOMAINS].sort(),
@@ -623,7 +625,9 @@ run("automations on a database", () => {
 
   describe("the boot sync", () => {
     test("writes every definition once, switched off, and a second sync changes nothing", async () => {
-      expect(await syncAutomationsToDb(database.db, AUTOMATIONS, NOW)).toEqual({ synced: 15 });
+      expect(await syncAutomationsToDb(database.db, AUTOMATIONS, NOW)).toEqual({
+        synced: AUTOMATIONS.length,
+      });
       const first = await sql`select slug, enabled, next_run_at, code_hash, updated_at, source_file,
         jsonb_array_length(steps_json) as steps from automation_definition order by slug`;
       expect(first.map((r) => r.slug)).toEqual(AUTOMATIONS.map((a) => a.slug).sort());
@@ -1262,14 +1266,16 @@ run("automations on a database", () => {
           items: [],
         });
       }
-      const tick = await runAutomation(engine, "comms-scheduled-campaigns-tick", {
-        dryRun: false,
-        trigger: "manual",
-        actorUserId: null,
-      });
-      expect(tick.impact.summary).toBe(
-        "0 campaigns started, 0 emails sent, 0 enrolled, 0 flow steps run",
-      );
+      // Operational policy automations surfaced from code run cleanly in dry-run mode.
+      for (const slug of [
+        "sales-account-task-reminders",
+        "accounting-recording-overage-alerts",
+        "analytics-ai-cost-alerts",
+      ]) {
+        const { run: dry, impact } = await dryRunAutomation(engine, slug, {}, null);
+        expect(dry.status).toBe("succeeded");
+        expect(impact.affected_count).toBe(0);
+      }
       expect(await first(sql`select count(*)::int as n from email_flow_enrollment`)).toEqual({
         n: 0,
       });

@@ -6,9 +6,8 @@ import {
   dryRunFlow,
   enrollFlow,
   maskEmail,
-  runCommunicationsTick,
 } from "../communications-engine";
-import { campaignsDue, listFlows } from "../communications-storage";
+import { listFlows } from "../communications-storage";
 import { accountMonthlyForecast, PAID_TIERS } from "../rollup";
 import {
   type AutomationDefinition,
@@ -625,74 +624,228 @@ const commsLegalUpdateDraft = flowAutomation({
   done: "drafted",
 });
 
-const commsScheduledCampaignsTick = defineAutomation({
-  slug: "comms-scheduled-campaigns-tick",
-  name: "Move scheduled campaigns and flows forward",
+// ── customer onboarding & account policy reminders ────────────────────────────
+
+const accountsTaskReminders = defineAutomation({
+  slug: "sales-account-task-reminders",
+  name: "Customer onboarding task reminders",
   description:
-    "One pass of the email engine, on record: starts campaigns whose scheduled time has come, sends what is queued, enrols for the flows that are on and runs their due steps. The worker already makes this pass every minute; this run adds nothing the pass would not do.",
-  domain: "communications",
-  trigger: { kind: "schedule", cron: "*/5 * * * *" },
+    "Each weekday morning, finds open customer onboarding tasks whose reminder date has passed (such as sign_offer, sign_dpa, or billing_details) and raises a Triage item per overdue task so staff can review or pause follow-ups.",
+  domain: "sales",
+  trigger: { kind: "schedule", cron: "0 9 * * 1-5" },
   sourceFile: SOURCE,
-  input: z.object({}),
+  input: z.object({ limit }),
   steps: (s) =>
     s
       .step(
         {
-          key: "find_due",
-          label: "Find what is due",
+          key: "find_due_tasks",
+          label: "Find overdue customer tasks",
           kind: "query",
-          description: "Campaigns due or sending, flow steps due, and emails still queued.",
+          description: "Open account_task rows whose next_reminder_at is at or before now.",
+        },
+        async (ctx) => ({
+          as_of: ctx.now.toISOString(),
+          tasks: await rows<{
+            id: string;
+            org_id: string;
+            org_name: string;
+            title: string | null;
+            code: string | null;
+            reminders_sent: number;
+            due_on: string | null;
+          }>(
+            ctx.db,
+            sql`select t.id::text as id, t.org_id::text as org_id, o.name as org_name,
+                t.title, t.code, t.reminders_sent,
+                to_char(t.due_on, 'YYYY-MM-DD') as due_on
+              from account_task t
+              join org o on o.id = t.org_id and o.deleted_at is null
+              where t.status = 'open'
+                and t.next_reminder_at is not null
+                and t.next_reminder_at <= ${at(ctx)}
+              order by t.next_reminder_at asc
+              limit ${ctx.input.limit}`,
+          ),
+        }),
+      )
+      .step(
+        { key: "prepare", label: "Prepare one item per task", kind: "for_each" },
+        async (_ctx, prev) => ({
+          as_of: prev.find_due_tasks.as_of,
+          findings: prev.find_due_tasks.tasks.map(
+            (t): Finding => ({
+              key: `${t.id}:${t.reminders_sent}`,
+              entity_id: t.id,
+              title: `${t.org_name}: customer task due (${t.title || t.code || "onboarding task"})`,
+              detail: `${t.reminders_sent} reminder(s) already sent${t.due_on ? `; due ${t.due_on}` : ""}.`,
+              org_id: t.org_id,
+              deal_id: null,
+              priority: t.reminders_sent >= 2 ? "high" : "normal",
+              payload: { task_id: t.id, code: t.code, reminders_sent: t.reminders_sent },
+            }),
+          ),
+        }),
+      )
+      .last(
+        { key: "notify_owner", label: "Raise in Triage", kind: "notify", idempotent: true },
+        (ctx, prev) =>
+          raise(ctx, "sales-account-task-reminders", prev.prepare, "due customer tasks"),
+      ),
+});
+
+const billingOverageAlerts = defineAutomation({
+  slug: "accounting-recording-overage-alerts",
+  name: "Concurrent recording overage alerts",
+  description:
+    "Checks for open concurrent recording overage episodes on billing accounts and raises a Triage item per affected organisation so staff can review plan capacity.",
+  domain: "accounting",
+  trigger: { kind: "schedule", cron: "*/15 * * * *" },
+  sourceFile: SOURCE,
+  input: z.object({ limit }),
+  steps: (s) =>
+    s
+      .step(
+        {
+          key: "find_open_overages",
+          label: "Find open recording overages",
+          kind: "query",
+          description: "Open recording_overage rows with excess > 0.",
+        },
+        async (ctx) => ({
+          as_of: ctx.now.toISOString(),
+          overages: await rows<{
+            id: string;
+            billing_account_id: string;
+            org_id: string | null;
+            org_name: string | null;
+            cap: number | null;
+            peak: number | null;
+            excess: number | null;
+          }>(
+            ctx.db,
+            sql`select r.id::text as id, r.billing_account_id::text as billing_account_id,
+                b.org_id::text as org_id, o.name as org_name, r.cap, r.peak, r.excess
+              from recording_overage r
+              left join billing_account b on b.id = r.billing_account_id
+              left join org o on o.id = b.org_id and o.deleted_at is null
+              where r.ended_at is null and coalesce(r.excess, 0) > 0
+              order by r.started_at desc
+              limit ${ctx.input.limit}`,
+          ),
+        }),
+      )
+      .step(
+        { key: "prepare", label: "Prepare one alert per overage", kind: "for_each" },
+        async (_ctx, prev) => ({
+          as_of: prev.find_open_overages.as_of,
+          findings: prev.find_open_overages.overages.map(
+            (o): Finding => ({
+              key: o.id,
+              entity_id: o.id,
+              title: `${o.org_name ?? `Account ${o.billing_account_id.slice(0, 8)}`}: recording overage (peak ${o.peak ?? 0}/${o.cap ?? 0})`,
+              detail: `Exceeding concurrent recording cap by ${o.excess ?? 0}. Review plan tier or upgrade offer.`,
+              org_id: o.org_id,
+              deal_id: null,
+              priority: (o.excess ?? 0) >= 3 ? "high" : "normal",
+              payload: {
+                overage_id: o.id,
+                billing_account_id: o.billing_account_id,
+                cap: o.cap,
+                peak: o.peak,
+                excess: o.excess,
+              },
+            }),
+          ),
+        }),
+      )
+      .last(
+        { key: "notify_owner", label: "Raise in Triage", kind: "notify", idempotent: true },
+        (ctx, prev) =>
+          raise(ctx, "accounting-recording-overage-alerts", prev.prepare, "recording overages"),
+      ),
+});
+
+const meteringAiCostAlerts = defineAutomation({
+  slug: "analytics-ai-cost-alerts",
+  name: "Daily AI spend threshold alerts",
+  description:
+    "Each morning, totals the last 24 hours of model_call spend per billing account and raises a Triage alert when an organisation exceeds threshold_eur.",
+  domain: "analytics",
+  trigger: { kind: "schedule", cron: "0 8 * * *" },
+  sourceFile: SOURCE,
+  input: z.object({
+    threshold_eur: z.number().positive().max(10_000).default(25),
+    limit,
+  }),
+  steps: (s) =>
+    s
+      .step(
+        {
+          key: "aggregate_spend",
+          label: "Aggregate 24h AI spend per account",
+          kind: "query",
+          description: "Sums model_call.cost_micro_eur over the trailing 24 hours.",
         },
         async (ctx) => {
-          const due = await campaignsDue(ctx.db, ctx.now.toISOString());
-          const [counts] = await rows<{ flow_steps: number; queued: number }>(
-            ctx.db,
-            sql`select
-                (select count(*)::int from email_flow_enrollment
-                  where status = 'active' and next_run_at <= ${at(ctx)}) as flow_steps,
-                (select count(*)::int from email_send where status = 'queued') as queued`,
-          );
+          const thresholdMicro = Math.round(ctx.input.threshold_eur * 1_000_000);
           return {
-            campaigns: due.map((c) => ({ id: c.id, status: c.status })),
-            flow_steps_due: counts?.flow_steps ?? 0,
-            emails_queued: counts?.queued ?? 0,
+            as_of: ctx.now.toISOString(),
+            threshold_eur: ctx.input.threshold_eur,
+            accounts: await rows<{
+              account_id: string;
+              org_id: string | null;
+              org_name: string | null;
+              cost_micro_eur: string;
+            }>(
+              ctx.db,
+              sql`select m.billing_account_id::text as account_id,
+                  b.org_id::text as org_id,
+                  coalesce(o.name, b.label) as org_name,
+                  sum(m.cost_micro_eur)::text as cost_micro_eur
+                from model_call m
+                left join billing_account b on b.id = m.billing_account_id
+                left join org o on o.id = b.org_id and o.deleted_at is null
+                where m.billing_account_id is not null
+                  and m.started_at >= ${at(ctx)} - interval '24 hours'
+                  and m.started_at < ${at(ctx)}
+                group by 1, 2, 3
+                having sum(m.cost_micro_eur) >= ${thresholdMicro}
+                order by sum(m.cost_micro_eur) desc
+                limit ${ctx.input.limit}`,
+            ),
+          };
+        },
+      )
+      .step(
+        { key: "prepare", label: "Prepare one alert per account", kind: "for_each" },
+        async (ctx, prev) => {
+          const day = ctx.now.toISOString().slice(0, 10);
+          return {
+            as_of: prev.aggregate_spend.as_of,
+            findings: prev.aggregate_spend.accounts.map((a): Finding => {
+              const eur = (Number(a.cost_micro_eur) / 1_000_000).toFixed(2);
+              return {
+                key: `${a.account_id}:${day}`,
+                entity_id: a.account_id,
+                title: `${a.org_name ?? `Account ${a.account_id.slice(0, 8)}`}: €${eur} AI spend in 24h`,
+                detail: `Exceeded €${prev.aggregate_spend.threshold_eur} daily threshold over the last 24 hours.`,
+                org_id: a.org_id,
+                deal_id: null,
+                priority: Number(eur) >= prev.aggregate_spend.threshold_eur * 2 ? "high" : "normal",
+                payload: {
+                  billing_account_id: a.account_id,
+                  cost_eur: Number(eur),
+                  threshold_eur: prev.aggregate_spend.threshold_eur,
+                },
+              };
+            }),
           };
         },
       )
       .last(
-        {
-          key: "advance",
-          label: "Run one pass of the email engine",
-          kind: "action",
-          idempotent: true,
-          description:
-            "Every send is keyed in the send ledger, so a pass that overlaps the worker's sends nothing twice.",
-        },
-        async (ctx, prev) => {
-          const { campaigns, flow_steps_due, emails_queued } = prev.find_due;
-          const starting = campaigns.filter((c) => c.status === "scheduled");
-          if (ctx.dryRun)
-            return {
-              applied: false,
-              summary: `${count(starting.length, "campaign")} would start, ${campaigns.length - starting.length} sending, ${count(flow_steps_due, "flow step")} due, ${count(emails_queued, "email")} queued`,
-              affected_count: starting.length + flow_steps_due,
-              items: campaigns.map((c) => ({
-                label: `Campaign ${c.id.slice(0, 8)}`,
-                entity_id: c.id,
-                action: c.status === "scheduled" ? "start sending" : "continue sending",
-                detail: null,
-              })),
-            };
-          const context = comms(ctx);
-          const done = await runCommunicationsTick(context);
-          const total = done.campaignsStarted + done.sent + done.enrolled + done.steps;
-          return {
-            applied: total > 0,
-            summary: `${count(done.campaignsStarted, "campaign")} started, ${count(done.sent, "email")} sent, ${done.enrolled} enrolled, ${count(done.steps, "flow step")} run${context.sendingEnabled ? "" : ". Sending is switched off here, so queued emails wait"}`,
-            affected_count: total,
-            items: [],
-          };
-        },
+        { key: "notify_owner", label: "Raise in Triage", kind: "notify", idempotent: true },
+        (ctx, prev) => raise(ctx, "analytics-ai-cost-alerts", prev.prepare, "AI spend alerts"),
       ),
 });
 
@@ -1296,7 +1449,7 @@ export const AUTOMATIONS: readonly AutomationDefinition[] = [
   salesOfferExpiryReminder,
   salesDataroomFollowup,
   salesPostSigningWelcome,
-  commsScheduledCampaignsTick,
+  accountsTaskReminders,
   commsOrgOnboardingDrip,
   commsLegalUpdateDraft,
   renewalsPlanExpiryNudge,
@@ -1304,6 +1457,8 @@ export const AUTOMATIONS: readonly AutomationDefinition[] = [
   renewalsTrainingCertExpiry,
   accountingOverdueInvoiceDunning,
   accountingMrrMonthlySnapshot,
+  billingOverageAlerts,
   analyticsNegativeFeedbackDigest,
+  meteringAiCostAlerts,
   accessExpiringApiKeysNotice,
 ];

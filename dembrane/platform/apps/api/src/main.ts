@@ -50,6 +50,7 @@ import { Queue, workerFreshness } from "@dembrane/queue";
 import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { Hub } from "@dembrane/realtime";
 import { samplesApiJobs } from "@dembrane/samples/jobs";
+import { commsApiJobs } from "@dembrane/staff";
 import { FilesystemStorage, requireBucket, S3Storage } from "@dembrane/storage";
 import { tenancyApiJobs } from "@dembrane/tenancy";
 import { httpDeliver, samInboxAll, webhookJobs } from "@dembrane/webhooks";
@@ -170,6 +171,7 @@ const queueReady = (async () => {
         ...popcornApiJobs,
         ...accountsApiJobs,
         ...samplesApiJobs,
+        ...commsApiJobs,
         sendEmail,
       ]);
       return;

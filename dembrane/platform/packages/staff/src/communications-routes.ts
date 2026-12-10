@@ -28,6 +28,7 @@ import {
   invalid,
   type PreferenceChange,
 } from "./communications-engine";
+import { type CommsEnqueuer, commsFlowStep, commsStartCampaign } from "./communications-jobs";
 import * as store from "./communications-storage";
 import {
   AudienceFilterSchema,
@@ -67,6 +68,8 @@ export interface StaffCommunicationsRouteDeps {
   readonly sendingEnabled?: boolean;
   /** Whether a product or marketing email can leave from here at all. */
   readonly broadcastAvailable?: boolean;
+  /** Optional `@dembrane/queue` enqueuer for delayed campaign starts and event-driven flow steps. */
+  readonly queue?: CommsEnqueuer;
   readonly now?: () => Date;
   readonly logger?: { warn(o: object, m: string): void };
 }
@@ -652,6 +655,13 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
         now,
       );
       if (!scheduled) throw conflict("This campaign is no longer approved.");
+      if (deps.queue) {
+        await deps.queue.enqueue(
+          commsStartCampaign,
+          { campaignId: row.id },
+          { startAfter: at, singletonKey: row.id },
+        );
+      }
       return c.json({ campaign: campaignDto(scheduled) });
     }
     const started = await store.updateCampaign(
@@ -858,6 +868,13 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
       now,
     );
     if (!updated) throw notFound("Flow");
+    if (input.active === true && !flow.active && deps.queue) {
+      await deps.queue.enqueue(
+        commsFlowStep,
+        { flowId: updated.id },
+        { singletonKey: `flow:${updated.id}` },
+      );
+    }
     const stats = await store.flowStats(deps.db, thirtyDaysAgo());
     return c.json({ flow: flowDto(updated, stats.get(updated.id)) });
   });

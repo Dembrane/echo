@@ -367,6 +367,7 @@ export function buildApp(deps: Deps) {
       dashboardUrl: deps.config.http.dashboardUrl,
       sendingEnabled: deps.config.mail.sendingEnabled,
       broadcastAvailable: localMail || broadcastMailer !== null,
+      queue: deps.queue,
       logger: deps.logger,
     }),
   );
