@@ -2,11 +2,8 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Group, NativeSelect, Stack, Text, Title } from "@mantine/core";
 import { useMemo, useState } from "react";
-import {
-	type GtmNetworkGroup,
-	type GtmNetworkNode,
-	useGtmNetwork,
-} from "@/features/staff/gtm";
+import { GtmNetworkMap } from "@/features/staff/charts/GtmNetworkMap";
+import { type GtmNetworkNode, useGtmNetwork } from "@/features/staff/gtm";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 
 /** Momentum over the chosen history as a small line, oldest on the left. */
@@ -37,7 +34,6 @@ export function GtmNetworkSection() {
 	const [weeks, setWeeks] = useState(52);
 	const query = useGtmNetwork(weeks);
 	const nodes = query.data?.nodes ?? [];
-	const groups = query.data?.groups ?? [];
 	const historyOptions = [
 		{ label: t`1 year`, value: "52" },
 		{ label: t`2 years`, value: "104" },
@@ -111,62 +107,13 @@ export function GtmNetworkSection() {
 				width: 140,
 			},
 			{
-				accessor: (row) => row.group,
+				accessor: (row) => row.community,
 				groupable: true,
-				id: "group",
+				id: "community",
 				kind: "number",
-				label: t`Group`,
+				label: t`Cluster`,
 				sortable: true,
 				width: 90,
-			},
-		],
-		[],
-	);
-
-	const groupColumns = useMemo<StaffColumnDef<GtmNetworkGroup>[]>(
-		() => [
-			{
-				accessor: (row) => row.top_names.join(", "),
-				id: "top_names",
-				isPrimary: true,
-				kind: "text",
-				label: t`Best-connected members`,
-				width: 320,
-			},
-			{
-				accessor: (row) => row.group,
-				id: "group",
-				kind: "number",
-				label: t`Group`,
-				sortable: true,
-				width: 90,
-			},
-			{
-				accessor: (row) => row.size,
-				align: "right",
-				id: "size",
-				kind: "number",
-				label: t`Members`,
-				sortable: true,
-				width: 110,
-			},
-			{
-				accessor: (row) => row.customers,
-				align: "right",
-				id: "customers",
-				kind: "number",
-				label: t`Customers`,
-				sortable: true,
-				width: 110,
-			},
-			{
-				accessor: (row) => row.momentum,
-				align: "right",
-				id: "momentum",
-				kind: "number",
-				label: t`Momentum`,
-				sortable: true,
-				width: 120,
 			},
 		],
 		[],
@@ -174,6 +121,25 @@ export function GtmNetworkSection() {
 
 	return (
 		<Stack gap="lg">
+			<Stack gap="xs">
+				<Title order={5}>
+					<Trans>Network map</Trans>
+				</Title>
+				<Text size="sm" c="dimmed">
+					<Trans>
+						Organisations placed by their links: linked organisations sit close
+						together. Click one to see its links.
+					</Trans>
+				</Text>
+				{query.data && query.data.nodes.length > 0 ? (
+					<GtmNetworkMap data={query.data} />
+				) : (
+					<Text size="sm" c="dimmed">
+						{query.isLoading ? t`Loading the network...` : t`No links yet.`}
+					</Text>
+				)}
+			</Stack>
+
 			<Stack gap="xs">
 				<Group justify="space-between" align="end" gap="sm">
 					<Stack gap={2}>
@@ -209,26 +175,6 @@ export function GtmNetworkSection() {
 					csvFilename="gtm-warm-prospects.csv"
 					emptyTitle={t`No network yet`}
 					emptyDescription={t`Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged.`}
-				/>
-			</Stack>
-
-			<Stack gap="xs">
-				<Title order={5}>
-					<Trans>Connected groups</Trans>
-				</Title>
-				<StaffDataView
-					objectKey="gtm_network_group"
-					urlNamespace="gtm_network_groups"
-					enableRemoteViews={false}
-					availableLayouts={["table"]}
-					rows={groups}
-					columns={groupColumns}
-					getRowId={(row) => String(row.group)}
-					isLoading={query.isLoading}
-					searchPlaceholder={t`Search groups...`}
-					csvFilename="gtm-network-groups.csv"
-					emptyTitle={t`No groups yet`}
-					emptyDescription={t`A group is every organisation reachable from another through links.`}
 				/>
 			</Stack>
 		</Stack>

@@ -1,0 +1,429 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import {
+	Badge,
+	Button,
+	Group,
+	Paper,
+	SegmentedControl,
+	Stack,
+	Switch,
+	Text,
+} from "@mantine/core";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { d3 } from "@/components/map/renderers/d3";
+import type { GtmNetworkNode, GtmNetworkResponse } from "@/features/staff/gtm";
+import { layoutNetwork, nodeRadius } from "./gtmNetworkLayout";
+
+type ColorBy = "community" | "status" | "sector";
+
+const PALETTE = [
+	"blue",
+	"teal",
+	"grape",
+	"orange",
+	"cyan",
+	"pink",
+	"lime",
+	"indigo",
+	"yellow",
+	"red",
+].map((c) => `var(--mantine-color-${c}-6)`);
+const MUTED = "var(--mantine-color-gray-5)";
+const STATUS_COLOR: Record<GtmNetworkNode["status"], string> = {
+	customer: "var(--mantine-color-teal-7)",
+	other: MUTED,
+	prospect: "var(--mantine-color-orange-6)",
+};
+
+/** Link kinds in plain words, and the colour family each is drawn in. */
+const KIND: Record<string, { label: () => string; color: string }> = {
+	client_of: { color: "var(--mantine-color-orange-5)", label: () => t`client` },
+	co_delivered_with: {
+		color: "var(--mantine-color-grape-5)",
+		label: () => t`ran a project together`,
+	},
+	email: { color: "var(--mantine-color-blue-5)", label: () => t`email` },
+	funded_by: { color: "var(--mantine-color-gray-5)", label: () => t`funder` },
+	introduced_by: {
+		color: "var(--mantine-color-teal-6)",
+		label: () => t`referral`,
+	},
+	meeting: { color: "var(--mantine-color-blue-5)", label: () => t`meeting` },
+	member_of: { color: "var(--mantine-color-gray-5)", label: () => t`member` },
+	partner_of: {
+		color: "var(--mantine-color-grape-5)",
+		label: () => t`partner`,
+	},
+	shared_people: {
+		color: "var(--mantine-color-teal-6)",
+		label: () => t`shared people`,
+	},
+};
+const kindOf = (k: string) =>
+	KIND[k] ?? { color: MUTED, label: () => k.replace(/_/g, " ") };
+
+const HEIGHT = 560;
+
+const showsLabel = (n: GtmNetworkNode) =>
+	n.links >= 6 || (n.status !== "other" && n.links >= 2);
+
+/** The network as a map: organisations placed by their links, coloured by cluster, status or sector. */
+export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
+	const [colorBy, setColorBy] = useState<ColorBy>("community");
+	const [showSingles, setShowSingles] = useState(false);
+	const [selected, setSelected] = useState<string | null>(null);
+	const [hovered, setHovered] = useState<string | null>(null);
+	const svgRef = useRef<SVGSVGElement>(null);
+	const layerRef = useRef<SVGGElement>(null);
+
+	// Organisations with a single link and no place in the CRM are most of the research finds;
+	// hidden by default so the clusters and the bridges between them stand out.
+	const nodes = useMemo(
+		() =>
+			data.nodes.filter(
+				(n) =>
+					n.links > 0 && (showSingles || n.links > 1 || n.status !== "other"),
+			),
+		[data.nodes, showSingles],
+	);
+	const keys = useMemo(() => new Set(nodes.map((n) => n.key)), [nodes]);
+	const edges = useMemo(
+		() => data.edges.filter((e) => keys.has(e.a) && keys.has(e.b)),
+		[data.edges, keys],
+	);
+	const positions = useMemo(
+		() =>
+			layoutNetwork(
+				nodes.map((n) => ({
+					...n,
+					// About 6.5 map units per character at the 11px label size, plus the gap.
+					labelWidth: showsLabel(n) ? Math.min(n.name.length, 32) * 6.5 + 6 : 0,
+				})),
+				edges,
+			),
+		[nodes, edges],
+	);
+	// Cluster colours go to the largest clusters on the map, not the largest overall.
+	const paletteSlot = useMemo(() => {
+		const size = new Map<number, number>();
+		for (const n of nodes)
+			size.set(n.community, (size.get(n.community) ?? 0) + 1);
+		return new Map(
+			[...size.entries()]
+				.filter(([, count]) => count > 1)
+				.sort((x, y) => y[1] - x[1] || x[0] - y[0])
+				.slice(0, PALETTE.length)
+				.map(([community], i) => [community, i]),
+		);
+	}, [nodes]);
+	const byKey = useMemo(
+		() => new Map(data.nodes.map((n) => [n.key, n])),
+		[data.nodes],
+	);
+
+	const sectors = useMemo(
+		() =>
+			[
+				...new Set(nodes.map((n) => n.sector).filter((s): s is string => !!s)),
+			].sort(),
+		[nodes],
+	);
+	const colorOf = (n: GtmNetworkNode) => {
+		if (colorBy === "status") return STATUS_COLOR[n.status];
+		if (colorBy === "sector") {
+			const i = n.sector ? sectors.indexOf(n.sector) : -1;
+			return i >= 0 && i < PALETTE.length ? PALETTE[i] : MUTED;
+		}
+		const slot = paletteSlot.get(n.community);
+		return slot === undefined ? MUTED : PALETTE[slot];
+	};
+
+	const focus = selected ?? hovered;
+	const near = useMemo(() => {
+		if (!focus) return null;
+		const s = new Set([focus]);
+		for (const e of edges) {
+			if (e.a === focus) s.add(e.b);
+			if (e.b === focus) s.add(e.a);
+		}
+		return s;
+	}, [focus, edges]);
+
+	// Pan and zoom, fitted to the whole map whenever the layout changes.
+	useEffect(() => {
+		const svg = svgRef.current;
+		const layer = layerRef.current;
+		if (!svg || !layer || positions.size === 0) return;
+		let maxX = 0;
+		let maxY = 0;
+		for (const p of positions.values()) {
+			maxX = Math.max(maxX, p.x);
+			maxY = Math.max(maxY, p.y);
+		}
+		const width = svg.clientWidth || 900;
+		const k = Math.min(width / (maxX + 40), HEIGHT / (maxY + 40), 2);
+		const zoom = d3
+			.zoom<SVGSVGElement>()
+			.scaleExtent([0.1, 8])
+			.on("zoom", (event) =>
+				layer.setAttribute("transform", event.transform.toString()),
+			);
+		const selection = d3.select(svg);
+		zoom(selection);
+		zoom.transform(
+			selection,
+			d3.zoomIdentity
+				.translate((width - maxX * k) / 2, (HEIGHT - maxY * k) / 2)
+				.scale(k),
+		);
+	}, [positions]);
+
+	const selectedNode = selected ? byKey.get(selected) : undefined;
+	const selectedLinks = selected
+		? data.edges
+				.filter((e) => e.a === selected || e.b === selected)
+				.map((e) => ({
+					kinds: e.kinds,
+					other: byKey.get(e.a === selected ? e.b : e.a),
+				}))
+				.filter((l) => l.other)
+				.sort((x, y) => (y.other?.links ?? 0) - (x.other?.links ?? 0))
+		: [];
+	const communities = new Set(nodes.map((n) => n.community)).size;
+
+	return (
+		<Stack gap="xs">
+			<Group justify="space-between" gap="sm" wrap="wrap">
+				<SegmentedControl
+					size="xs"
+					value={colorBy}
+					onChange={(v) => setColorBy(v as ColorBy)}
+					data={[
+						{ label: t`Cluster`, value: "community" },
+						{ label: t`Customer or prospect`, value: "status" },
+						{ label: t`Sector`, value: "sector" },
+					]}
+				/>
+				<Group gap="md">
+					<Text size="xs" c="dimmed">
+						<Trans>
+							{nodes.length} organisations, {edges.length} links, {communities}{" "}
+							clusters
+						</Trans>
+					</Text>
+					<Switch
+						size="xs"
+						checked={showSingles}
+						onChange={(e) => setShowSingles(e.currentTarget.checked)}
+						label={t`Show organisations with one link`}
+					/>
+				</Group>
+			</Group>
+
+			<div style={{ position: "relative" }}>
+				<svg
+					ref={svgRef}
+					width="100%"
+					height={HEIGHT}
+					role="img"
+					aria-label={t`Map of organisations and their links`}
+					style={{
+						background: "var(--mantine-color-body)",
+						border: "1px solid var(--mantine-color-default-border)",
+						borderRadius: "var(--mantine-radius-md)",
+						cursor: "grab",
+						display: "block",
+					}}
+					onClick={() => setSelected(null)}
+					onKeyDown={(e) => {
+						if (e.key === "Escape") setSelected(null);
+					}}
+				>
+					<g ref={layerRef}>
+						{edges.map((e) => {
+							const a = positions.get(e.a);
+							const b = positions.get(e.b);
+							if (!a || !b) return null;
+							const lit =
+								near?.has(e.a) &&
+								near.has(e.b) &&
+								(e.a === focus || e.b === focus);
+							return (
+								<line
+									key={`${e.a}|${e.b}`}
+									x1={a.x}
+									y1={a.y}
+									x2={b.x}
+									y2={b.y}
+									stroke={kindOf(e.kinds[0] ?? "").color}
+									strokeWidth={lit ? 2.2 : 1}
+									strokeOpacity={near ? (lit ? 0.95 : 0.08) : 0.45}
+								/>
+							);
+						})}
+						{nodes.map((n) => {
+							const p = positions.get(n.key);
+							if (!p) return null;
+							const r = nodeRadius(n.links);
+							const dim = near && !near.has(n.key);
+							const showLabel = near?.has(n.key) || showsLabel(n);
+							return (
+								// biome-ignore lint/a11y/useSemanticElements: an SVG node cannot be a <button>; it takes the button role and keys instead.
+								<g
+									key={n.key}
+									transform={`translate(${p.x},$p.y)`}
+									opacity={dim ? 0.2 : 1}
+									style={{ cursor: "pointer" }}
+									role="button"
+									tabIndex={0}
+									aria-label={n.name}
+									onFocus={() => setHovered(n.key)}
+									onBlur={() => setHovered(null)}
+									onKeyDown={(ev) => {
+										if (ev.key !== "Enter" && ev.key !== " ") return;
+										ev.preventDefault();
+										ev.stopPropagation();
+										setSelected(n.key === selected ? null : n.key);
+									}}
+									onMouseEnter={() => setHovered(n.key)}
+									onMouseLeave={() => setHovered(null)}
+									onClick={(ev) => {
+										ev.stopPropagation();
+										setSelected(n.key === selected ? null : n.key);
+									}}
+								>
+									<circle
+										r={r}
+										fill={colorOf(n)}
+										stroke={
+											n.status === "customer"
+												? "var(--mantine-color-text)"
+												: "var(--mantine-color-body)"
+										}
+										strokeWidth={n.status === "customer" ? 2 : 1}
+									>
+										<title>{n.name}</title>
+									</circle>
+									{showLabel && (
+										<text
+											x={r + 3}
+											y={4}
+											fontSize={11}
+											fill="var(--mantine-color-text)"
+											style={{
+												paintOrder: "stroke",
+												pointerEvents: "none",
+												stroke: "var(--mantine-color-body)",
+												strokeWidth: 3,
+											}}
+										>
+											{n.name.length > 32 ? `${n.name.slice(0, 31)}…` : n.name}
+										</text>
+									)}
+								</g>
+							);
+						})}
+					</g>
+				</svg>
+
+				{selectedNode && (
+					<Paper
+						withBorder
+						shadow="sm"
+						p="sm"
+						radius="md"
+						style={{
+							maxHeight: HEIGHT - 24,
+							overflowY: "auto",
+							position: "absolute",
+							right: 12,
+							top: 12,
+							width: "min(320px, calc(100% - 24px))",
+						}}
+					>
+						<Stack gap={6}>
+							<Group justify="space-between" wrap="nowrap" gap="xs">
+								<Text fw={600} size="sm">
+									{selectedNode.name}
+								</Text>
+								<Button
+									size="compact-xs"
+									variant="subtle"
+									onClick={() => setSelected(null)}
+								>
+									<Trans>Close</Trans>
+								</Button>
+							</Group>
+							<Group gap={6}>
+								<Badge
+									size="xs"
+									variant="light"
+									color={
+										selectedNode.status === "customer"
+											? "teal"
+											: selectedNode.status === "prospect"
+												? "orange"
+												: "gray"
+									}
+								>
+									{selectedNode.status === "customer"
+										? t`Customer`
+										: selectedNode.status === "prospect"
+											? t`Prospect`
+											: t`Not in the CRM`}
+								</Badge>
+								<Text size="xs" c="dimmed">
+									<Trans>
+										Cluster {selectedNode.community}, {selectedNode.links}{" "}
+										links, {selectedNode.customer_links} to customers
+									</Trans>
+								</Text>
+							</Group>
+							{selectedLinks.map((l) => (
+								<Text key={l.other?.key} size="xs">
+									<Text span fw={500} size="xs">
+										{l.other?.name}
+									</Text>{" "}
+									<Text span c="dimmed" size="xs">
+										{l.kinds.map((k) => kindOf(k).label()).join(", ")}
+										{l.other?.status === "customer" ? `, ${t`customer`}` : ""}
+									</Text>
+								</Text>
+							))}
+						</Stack>
+					</Paper>
+				)}
+			</div>
+
+			<Group gap="md" wrap="wrap">
+				{[
+					["client_of", t`client`],
+					["partner_of", t`partner or project`],
+					["introduced_by", t`referral or shared people`],
+					["meeting", t`email or meeting`],
+					["funded_by", t`funder or member`],
+				].map(([k, label]) => (
+					<Group key={k} gap={6}>
+						<svg width="18" height="6" aria-hidden="true">
+							<line
+								x1="0"
+								y1="3"
+								x2="18"
+								y2="3"
+								stroke={kindOf(k).color}
+								strokeWidth="2"
+							/>
+						</svg>
+						<Text size="xs" c="dimmed">
+							{label}
+						</Text>
+					</Group>
+				))}
+				<Text size="xs" c="dimmed">
+					<Trans>Size: number of links. Dark ring: customer.</Trans>
+				</Text>
+			</Group>
+		</Stack>
+	);
+}

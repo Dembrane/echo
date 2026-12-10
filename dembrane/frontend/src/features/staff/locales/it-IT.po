@@ -227,6 +227,12 @@ msgstr ""
 msgid "{0} opened"
 msgstr ""
 
+#. placeholder {0}: nodes.length
+#. placeholder {1}: edges.length
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "{0} organisations, {1} links, {communities} clusters"
+msgstr ""
+
 #. placeholder {0}: pendingCommissions.length
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 msgid "{0} partner entries"
@@ -616,8 +622,8 @@ msgid "A dry run changes nothing. It shows what a live run would touch."
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "A group is every organisation reachable from another through links."
-msgstr ""
+#~ msgid "A group is every organisation reachable from another through links."
+#~ msgstr ""
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "A schedule, an event or a manual start."
@@ -1817,8 +1823,8 @@ msgid "Base price (EUR)"
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Best-connected members"
-msgstr ""
+#~ msgid "Best-connected members"
+#~ msgstr ""
 
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 msgid "Bilingual notices published to every user's in-app inbox until expiry or retirement."
@@ -2509,6 +2515,11 @@ msgstr ""
 msgid "Click any cell to update an organisation's framework attestation status."
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "client"
+msgstr ""
+
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/Partner360Page.tsx
@@ -2563,6 +2574,7 @@ msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/BrevoImportModal.tsx
+#: src/features/staff/charts/GtmNetworkMap.tsx
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Close"
 msgstr ""
@@ -2597,7 +2609,16 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+#: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "Cluster"
+msgstr ""
+
+#. placeholder {0}: selectedNode.community
+#. placeholder {1}: selectedNode.links
+#. placeholder {2}: selectedNode.customer_links
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Cluster {0}, {1} links, {2} to customers"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
@@ -2945,8 +2966,8 @@ msgid "Connected"
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Connected groups"
-msgstr ""
+#~ msgid "Connected groups"
+#~ msgstr ""
 
 #: src/features/staff/objects/ConsentObjectPage.tsx
 msgid "Consent events will be appended here automatically as users subscribe or unsubscribe."
@@ -3776,9 +3797,14 @@ msgstr ""
 #~ msgid "Custom properties and saved table presets across staff records."
 #~ msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "customer"
+msgstr ""
+
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "Customer"
 msgstr ""
 
@@ -3798,6 +3824,10 @@ msgstr ""
 msgid "Customer data rooms and shared onboarding spaces."
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Customer or prospect"
+msgstr ""
+
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Customer regulatory attestations across Dutch and EU frameworks alongside the immutable staff audit trail."
 msgstr ""
@@ -3814,7 +3844,6 @@ msgstr ""
 msgid "Customer tasks"
 msgstr ""
 
-#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Customers"
 msgstr ""
@@ -4630,6 +4659,10 @@ msgstr ""
 msgid "Eligible recipients"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "email"
+msgstr ""
+
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -4664,6 +4697,10 @@ msgstr ""
 
 #: src/features/staff/objects/SuppressionsObjectPage.tsx
 msgid "Email hash"
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "email or meeting"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
@@ -5508,6 +5545,14 @@ msgstr ""
 msgid "Full name (optional)"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "funder"
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "funder or member"
+msgstr ""
+
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Gaps and expiring only"
 msgstr ""
@@ -5687,8 +5732,8 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Group"
-msgstr ""
+#~ msgid "Group"
+#~ msgstr ""
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -6658,6 +6703,10 @@ msgstr ""
 #~ msgid "Loading staff principals..."
 #~ msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Loading the network..."
+msgstr ""
+
 #: src/features/staff/resources/PublicManifestModal.tsx
 msgid "Loading the public manifest..."
 msgstr ""
@@ -6890,6 +6939,10 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Map of organisations and their links"
+msgstr ""
+
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 msgid "Mark deal as won without signed DPA"
 msgstr ""
@@ -6959,6 +7012,14 @@ msgstr ""
 msgid "Media assets in pipeline"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "meeting"
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "member"
+msgstr ""
+
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
@@ -6968,7 +7029,6 @@ msgstr ""
 msgid "Member"
 msgstr ""
 
-#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Members"
@@ -7094,7 +7154,6 @@ msgstr ""
 msgid "Mollie online"
 msgstr ""
 
-#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "Momentum"
 msgstr ""
@@ -7283,6 +7342,10 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Network & clusters"
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Network map"
 msgstr ""
 
 #: src/features/staff/support-enhancements/TicketTriageToolbar.tsx
@@ -7767,8 +7830,8 @@ msgid "No feedback"
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "No groups yet"
-msgstr ""
+#~ msgid "No groups yet"
+#~ msgstr ""
 
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "No growth data recorded yet"
@@ -7804,6 +7867,10 @@ msgstr ""
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "No linked billing account found for this invoice. Open the organisation card to reconcile payment."
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "No links yet."
 msgstr ""
 
 #: src/features/staff/automations/StepInspectorPane.tsx
@@ -8289,6 +8356,10 @@ msgstr ""
 #. placeholder {1}: principal.display_name
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Not granted: {0} for {1}. Activate to grant."
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Not in the CRM"
 msgstr ""
 
 #. placeholder {0}: git.error
@@ -8970,6 +9041,10 @@ msgstr ""
 msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Organisations placed by their links: linked organisations sit close together. Click one to see its links."
+msgstr ""
+
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Organisations will appear here once accounts or demos are created."
 msgstr ""
@@ -9139,6 +9214,10 @@ msgstr ""
 msgid "Participants"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "partner"
+msgstr ""
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
@@ -9182,6 +9261,10 @@ msgstr ""
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Partner manager"
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "partner or project"
 msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
@@ -9896,6 +9979,7 @@ msgstr ""
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "Prospect"
 msgstr ""
 
@@ -10144,6 +10228,10 @@ msgstr ""
 msgid "Quotes summary metrics"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "ran a project together"
+msgstr ""
+
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/Partner360Page.tsx
@@ -10341,6 +10429,10 @@ msgstr ""
 msgid "Reference: <0>{0}</0>"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "referral"
+msgstr ""
+
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Referral"
@@ -10354,6 +10446,10 @@ msgstr ""
 #. placeholder {0}: partner.referral_code
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Referral code {0}"
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "referral or shared people"
 msgstr ""
 
 #. placeholder {0}: row.client_org_name || row.id
@@ -11261,8 +11357,8 @@ msgid "Search frameworks, documents, owners..."
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Search groups..."
-msgstr ""
+#~ msgid "Search groups..."
+#~ msgstr ""
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Search invoice number, organisation, or reference..."
@@ -11523,6 +11619,7 @@ msgid "Seats"
 msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "Sector"
 msgstr ""
 
@@ -11804,6 +11901,10 @@ msgstr ""
 msgid "Shared items"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "shared people"
+msgstr ""
+
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 msgid "Shared projects & demos"
 msgstr ""
@@ -11924,6 +12025,10 @@ msgstr ""
 msgid "Show on the trust page"
 msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Show organisations with one link"
+msgstr ""
+
 #. placeholder {0}: detectedLanguage.name
 #: src/features/staff/support-enhancements/TicketTranslationBar.tsx
 msgid "Show original {0}"
@@ -12025,6 +12130,10 @@ msgstr ""
 
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "Site preview"
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Size: number of links. Dark ring: customer."
 msgstr ""
 
 #: src/features/staff/automations/api.ts

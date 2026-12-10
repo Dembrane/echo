@@ -70,6 +70,42 @@ describe("network helpers", () => {
   });
 });
 
+test("two tight triangles joined by one link are two communities, and links keep their kind", () => {
+  const ids = ["a1", "a2", "a3", "b1", "b2", "b3"];
+  const rel = (a: string, b: string, kind = "partner_of") => ({ a, b, kind });
+  const net = buildNetwork(
+    {
+      orgs: ids.map((id) => ({
+        id,
+        name: id,
+        is_customer: id === "a1",
+        account_stage: "prospect",
+      })),
+      orgDomains: [],
+      sharedPeople: [],
+      relations: [
+        rel("a1", "a2"),
+        rel("a2", "a3"),
+        rel("a1", "a3"),
+        rel("b1", "b2"),
+        rel("b2", "b3"),
+        rel("b1", "b3"),
+        rel("a3", "b1", "client_of"),
+      ],
+      touchLinks: [],
+      domainActivity: [],
+      orgActivity: [],
+    },
+    4,
+  );
+  const community = new Map(net.nodes.map((n) => [n.key, n.community]));
+  expect(new Set(["a1", "a2", "a3"].map((k) => community.get(k))).size).toBe(1);
+  expect(new Set(["b1", "b2", "b3"].map((k) => community.get(k))).size).toBe(1);
+  expect(community.get("a1")).not.toBe(community.get("b1"));
+  expect(net.nodes.find((n) => n.key === "a1")?.status).toBe("customer");
+  expect(net.edges.find((e) => e.a === "a3" && e.b === "b1")?.kinds).toEqual(["client_of"]);
+});
+
 run("GTM network (Postgres)", () => {
   setDefaultTimeout(60_000);
   let database: ReturnType<typeof createDb>;

@@ -103,8 +103,14 @@ export interface GtmNetworkNode {
   readonly org_id: string | null;
   readonly name: string;
   readonly is_customer: boolean;
+  /** customer, prospect (in the CRM, not won) or other (found by research or mail only). */
+  readonly status: "customer" | "prospect" | "other";
+  readonly region: string | null;
+  readonly sector: string | null;
   /** Group of nodes that are connected through any chain of links. */
   readonly group: number;
+  /** Cluster within the links: nodes more linked to each other than to the rest (label propagation). */
+  readonly community: number;
   /** How many other nodes it is linked to. */
   readonly links: number;
   /** How many customers it is linked to directly. */
@@ -129,7 +135,8 @@ export interface GtmNetworkEdge {
   readonly a: string;
   readonly b: string;
   readonly weight: number;
-  readonly kinds: readonly ("email" | "meeting" | "shared_people" | "relation")[];
+  /** email, meeting, shared_people, or an org_relation kind such as client_of or partner_of. */
+  readonly kinds: readonly string[];
 }
 
 export interface GtmNetwork {
@@ -143,12 +150,19 @@ export interface GtmNetwork {
 }
 
 export interface NetworkInputs {
-  readonly orgs: readonly { id: string; name: string; is_customer: boolean }[];
+  readonly orgs: readonly {
+    id: string;
+    name: string;
+    is_customer: boolean;
+    account_stage?: string | null;
+    region?: string | null;
+    sector?: string | null;
+  }[];
   /** People's email domains per organisation, with how many people. */
   readonly orgDomains: readonly { org_id: string; domain: string; people: number }[];
   /** Organisation pairs that share a person. */
   readonly sharedPeople: readonly { a: string; b: string; people: number }[];
-  readonly relations: readonly { a: string; b: string }[];
+  readonly relations: readonly { a: string; b: string; kind?: string }[];
   /** Touches with two or more outside domains: they make links. */
   readonly touchLinks: readonly { source: TouchSource; domains: readonly string[] }[];
   /** Touches per outside domain per week index. */
@@ -180,11 +194,8 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
     const w = getOr(weekly, key, () => new Array<number>(weeks).fill(0));
     w[week] = (w[week] ?? 0) + n;
   };
-  const edges = new Map<
-    string,
-    { a: string; b: string; weight: number; kinds: Set<GtmNetworkEdge["kinds"][number]> }
-  >();
-  const link = (x: string, y: string, kind: GtmNetworkEdge["kinds"][number], w = 1) => {
+  const edges = new Map<string, { a: string; b: string; weight: number; kinds: Set<string> }>();
+  const link = (x: string, y: string, kind: string, w = 1) => {
     if (x === y) return;
     const [a, b] = x < y ? [x, y] : [y, x];
     const id = `${a}|${b}`;
@@ -204,7 +215,7 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
   for (const s of input.sharedPeople)
     if (orgById.has(s.a) && orgById.has(s.b)) link(s.a, s.b, "shared_people", s.people);
   for (const r of input.relations)
-    if (orgById.has(r.a) && orgById.has(r.b)) link(r.a, r.b, "relation");
+    if (orgById.has(r.a) && orgById.has(r.b)) link(r.a, r.b, r.kind ?? "relation");
 
   // Groups: connected components (union-find).
   // ponytail: components, not communities; one big hub joins everything. Add community detection if groups get too coarse.
@@ -240,7 +251,15 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
       org_id: org?.id ?? null,
       name: org?.name ?? key.replace(/^domain:/, ""),
       is_customer: isCustomer(key),
+      status: (isCustomer(key)
+        ? "customer"
+        : org?.account_stage
+          ? "prospect"
+          : "other") as GtmNetworkNode["status"],
+      region: org?.region ?? null,
+      sector: org?.sector ?? null,
       group: 0,
+      community: 0,
       links: near.size,
       customer_links: [...near].filter(isCustomer).length,
       momentum: now,
@@ -260,13 +279,64 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
   const groupIds = new Map<string, number>();
   for (const n of all) n.group = getOr(groupIds, find(n.key), () => groupIds.size + 1);
 
+  // Communities: the local-moving step of Louvain. Each node joins the neighbouring cluster that
+  // raises modularity most; nodes are visited in key order so the result is stable.
+  // ponytail: one Louvain level, no aggregation; add the aggregation step if clusters come out too fine.
+  const weightOf = new Map<string, number>();
+  for (const e of edges.values()) weightOf.set(`${e.a}|${e.b}`, 1 + Math.log(e.weight));
+  const w = (x: string, y: string) => weightOf.get(x < y ? `${x}|${y}` : `${y}|${x}`) ?? 0;
+  const order = [...keys].sort();
+  const degree = new Map(
+    order.map((k) => [k, [...(neighbours.get(k) ?? [])].reduce((s, nb) => s + w(k, nb), 0)]),
+  );
+  const m2 = [...degree.values()].reduce((s, d) => s + d, 0) || 1;
+  const label = new Map(order.map((k) => [k, k]));
+  const total = new Map(order.map((k) => [k, degree.get(k) as number]));
+  for (let pass = 0; pass < 20; pass++) {
+    let moved = false;
+    for (const k of order) {
+      const own = label.get(k) as string;
+      const kd = degree.get(k) as number;
+      total.set(own, (total.get(own) as number) - kd);
+      const toward = new Map<string, number>([[own, 0]]);
+      for (const nb of neighbours.get(k) ?? []) {
+        const l = label.get(nb) as string;
+        toward.set(l, (toward.get(l) ?? 0) + w(k, nb));
+      }
+      const gain = (l: string) => (toward.get(l) ?? 0) - ((total.get(l) ?? 0) * kd) / m2;
+      let best = own;
+      for (const l of toward.keys()) if (gain(l) > gain(best) + 1e-12) best = l;
+      total.set(best, (total.get(best) ?? 0) + kd);
+      if (best !== own) {
+        label.set(k, best);
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  const sizes = new Map<string, number>();
+  for (const l of label.values()) sizes.set(l, (sizes.get(l) ?? 0) + 1);
+  const communityIds = new Map(
+    [...sizes.entries()]
+      .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))
+      .map(([l], i) => [l, i + 1]),
+  );
+  for (const n of all) n.community = communityIds.get(label.get(n.key) as string) as number;
+
   const groups = new Map<number, GtmNetworkNode[]>();
   for (const n of all) {
     const g = groups.get(n.group);
     if (g) g.push(n);
     else groups.set(n.group, [n]);
   }
-  const nodes = all.slice(0, limit);
+  // The cap keeps the best-connected nodes, so customers and hubs are never cut first.
+  const kept = new Set(
+    [...all]
+      .sort((x, y) => y.links - x.links || y.momentum - x.momentum || x.key.localeCompare(y.key))
+      .slice(0, limit)
+      .map((n) => n.key),
+  );
+  const nodes = all.filter((n) => kept.has(n.key));
   const shown = new Set(nodes.map((n) => n.key));
   return {
     nodes,
@@ -322,8 +392,15 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
 
   const [orgs, orgDomains, sharedPeople, relations, touchLinks, domainActivity, orgActivity] =
     await Promise.all([
-      db.execute<{ id: string; name: string; is_customer: boolean }>(sql`
-      SELECT o.id::text AS id, o.name,
+      db.execute<{
+        id: string;
+        name: string;
+        account_stage: string | null;
+        region: string | null;
+        sector: string | null;
+        is_customer: boolean;
+      }>(sql`
+      SELECT o.id::text AS id, o.name, o.account_stage, o.region, o.sector,
         (o.account_stage = 'customer'
           OR EXISTS (SELECT 1 FROM account_deal d WHERE d.org_id = o.id AND d.stage = 'won')) AS is_customer
       FROM org o WHERE o.deleted_at IS NULL
@@ -352,8 +429,9 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
         AND lower(split_part(coalesce(u.email, ''), '@', 2)) NOT IN ('dembrane.com')
       GROUP BY m1.org_id, m2.org_id
     `),
-      db.execute<{ a: string; b: string }>(sql`
-      SELECT source_org_id::text AS a, target_org_id::text AS b FROM org_relation
+      db.execute<{ a: string; b: string; kind: string }>(sql`
+      SELECT source_org_id::text AS a, target_org_id::text AS b, relation_kind AS kind
+      FROM org_relation
     `),
       db.execute<{ source: TouchSource; domains: string[] }>(sql`
       SELECT source, external_domains AS domains FROM gtm_touch

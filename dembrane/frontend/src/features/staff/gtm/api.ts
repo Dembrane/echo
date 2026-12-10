@@ -406,11 +406,8 @@ export const gtmKeys = {
 	overview: () => [...gtmKeys.all, "overview"] as const,
 };
 
-export type GtmNetworkLinkKind =
-	| "email"
-	| "meeting"
-	| "shared_people"
-	| "relation";
+/** email, meeting, shared_people, or a relationship kind such as client_of. */
+export type GtmNetworkLinkKind = string;
 
 export interface GtmNetworkNode {
 	/** The organisation id, or `domain:<domain>` for a domain that is no organisation yet. */
@@ -418,7 +415,12 @@ export interface GtmNetworkNode {
 	org_id: string | null;
 	name: string;
 	is_customer: boolean;
+	status: "customer" | "prospect" | "other";
+	region: string | null;
+	sector: string | null;
 	group: number;
+	/** Cluster of nodes more linked to each other than to the rest. */
+	community: number;
 	links: number;
 	customer_links: number;
 	momentum: number;
