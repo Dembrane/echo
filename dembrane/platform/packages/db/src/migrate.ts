@@ -69,7 +69,7 @@ export class ContractArchiveMissing extends Error {
       `Refusing to apply contract migration ${migrations.join(", ")} on APP_ENV=${appEnv ?? "<unset>"}: ` +
         "no archive of the tables it drops is recorded in this database. Nothing was migrated. " +
         `Run DATABASE_URL=<owner URL of this database> ${ARCHIVE_SCRIPT} first: it dumps each ` +
-        "table to gs://dembrane-echo-archive and records the archive in drizzle.contract_archive. " +
+        "table to ARCHIVE_DEST and records the archive in drizzle.contract_archive. " +
         "Then run the migrate job again.",
     );
     this.name = "ContractArchiveMissing";
