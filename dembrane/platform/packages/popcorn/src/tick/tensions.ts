@@ -6,6 +6,7 @@ import {
   FOCAL_BATCH,
   MAX_COLLISION_CALLS,
   neighbours,
+  pairContext,
   pairKey,
   positionKey,
   positionsInput,
@@ -465,7 +466,8 @@ export async function findCollisionsLarge(
       ? `, full listing${unembedded ? ` (embeddings failed: ${unembedded})` : ""}`
       : "") +
     (left ? `, ${left} left for the next read` : "");
-  return [rankAndCap(pairs, byId, MAX_CANDIDATES, false), pairs.length, note];
+  // A session read whole verifies every table's best pair as well, as its one-call-each path did.
+  return [rankAndCap(pairs, byId, MAX_CANDIDATES, Boolean(o.large.whole)), pairs.length, note];
 }
 
 function sameSet(a: readonly string[], b: readonly string[]): boolean {
@@ -663,12 +665,18 @@ export interface PipelineResult {
 }
 
 export type Similar = (texts: readonly string[]) => Promise<Map<string, number[]>>;
-/** A large session's tensions: what they keep between reads, and how positions are listed. */
+/**
+ * A session's tensions kept between reads, with its positions asked about ten at a call. A
+ * large session reads a fixed slice of each conversation and lists the nearest positions;
+ * a session at or under the cap is `whole`: the text the pipeline was given, every position listed.
+ */
 export interface LargeSession {
   readonly cache: TensionsCache;
   /** Every conversation's full text; positions read a fixed slice of it. */
   readonly texts: ReadonlyMap<string, string>;
   readonly similar: Similar | null;
+  /** A session at or under the cap: read whole, so what was read is part of what a verdict stands on. */
+  readonly whole?: boolean;
   /** How many nearest positions each focal one lists; NEIGHBOURS unless measured otherwise. */
   readonly neighbours?: number;
   /** The most collisions calls a read makes; MAX_COLLISION_CALLS unless a test lowers it. */
@@ -708,7 +716,9 @@ async function positionsOf(
   tid: string,
 ): Promise<Json[]> {
   if (!large) return askPositions(judge, prompt, tid, transcripts.get(tid) ?? "");
-  const input = positionsInput(large.texts.get(tid) ?? transcripts.get(tid) ?? "");
+  const input = large.whole
+    ? (transcripts.get(tid) ?? "")
+    : positionsInput(large.texts.get(tid) ?? transcripts.get(tid) ?? "");
   const key = positionsKey(prompt, input);
   const held = large.cache.positions[tid];
   if (held?.key === key) return held.found.map((p) => ({ ...p }));
@@ -790,17 +800,31 @@ export async function runPipeline(
       prompts.collisions as string,
       tids,
     );
-  // A large session verifies a pair once; its verdict is kept with the pair.
-  const asked = large
-    ? candidates.filter((c) => !large.cache.pairs[String(c.pair_key)]?.verdict)
-    : candidates;
+  // A large session verifies a pair once; its verdict is kept with the pair. A session read
+  // whole verifies it again when a table of the pair said more since.
+  const contextOf = (c: Json) =>
+    pairContext(
+      [
+        ...new Set([
+          ...tablesOf(byId.get(String(c.a)) as Json),
+          ...tablesOf(byId.get(String(c.b)) as Json),
+        ]),
+      ]
+        .sort()
+        .map((t) => transcripts.get(t) ?? ""),
+    );
+  const verdictStands = (c: Json) => {
+    const pair = large?.cache.pairs[String(c.pair_key)];
+    return Boolean(pair?.verdict) && (!large?.whole || pair?.ctx === contextOf(c));
+  };
+  const asked = large ? candidates.filter((c) => !verdictStands(c)) : candidates;
   const answered = await verifyCandidates(
     judge,
     asked,
     byId,
     prompts["tension-verify"] as string,
     // A large session's positions come from a fixed slice; their pairs are checked against it.
-    large
+    large && !large.whole
       ? new Map(
           [
             ...new Set(
@@ -818,7 +842,10 @@ export async function runPipeline(
     ? candidates.map((c) => {
         const pair = large.cache.pairs[String(c.pair_key)];
         const fresh = answered.find((v) => v.pair_key === c.pair_key);
-        if (fresh && pair) pair.verdict = verdictOf(fresh);
+        if (fresh && pair) {
+          pair.verdict = verdictOf(fresh);
+          if (large.whole) pair.ctx = contextOf(c);
+        }
         return fresh ?? { ...c, ...(pair?.verdict ?? {}) };
       })
     : answered;

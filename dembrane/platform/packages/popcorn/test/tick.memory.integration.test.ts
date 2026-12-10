@@ -5,6 +5,7 @@ import postgres from "postgres";
 import type { TickDeps } from "../src/tick/run";
 import { tickDeps } from "../src/worker";
 import { NO_ANALYSIS } from "./fixtures/tick/analysis";
+import { answerPhrases, phrasesRequest } from "./fixtures/tick/batch";
 import { runPopcornTick } from "./fixtures/tick/scoped";
 import { freshDatabase } from "./fixtures/tick/seed";
 
@@ -51,12 +52,13 @@ run("a read of a large session", () => {
             .slice(0, 15)
             .map((phrase) => ({ phrase })),
         });
-      if (required === "grounded,quote,reason")
-        return JSON.stringify({
+      const batch = phrasesRequest(r);
+      if (batch?.judgement === "validate")
+        return answerPhrases(batch, (phrase) => ({
           grounded: true,
-          quote: user.trim().split("\n").pop(),
+          quote: phrase,
           reason: "said at the table",
-        });
+        }));
       return JSON.stringify({});
     },
   );

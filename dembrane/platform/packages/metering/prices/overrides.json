@@ -41,6 +41,20 @@
         "perSearchQuery": null
       }
     },
+    "openai-compatible/deepseek-v4.1-flash-1017": {
+      "provider": "openai-compatible",
+      "_source": "Scaleway Generative APIs, fr-par realtime, read 2026-12-09: input EUR 0.0006, cached input EUR 0.00012 and output EUR 0.0018 per 1000 tokens. https://www.scaleway.com/en/pricing/model-as-a-service/ (public catalog: https://api.scaleway.com/product-catalog/v2alpha1/public-catalog/products?product_types=generative_apis)",
+      "prices": {
+        "currency": "EUR",
+        "inputPerM": 0.6,
+        "cachedInputPerM": 0.12,
+        "audioInputPerM": null,
+        "outputPerM": 1.8,
+        "longContext": null,
+        "perAudioSecond": null,
+        "perSearchQuery": null
+      }
+    },
     "openai-compatible/qwen3-embedding-8b": {
       "provider": "openai-compatible",
       "_source": "Scaleway Generative APIs, fr-par realtime, read 2026-11-03: input EUR 0.0001 per 1000 tokens. https://www.scaleway.com/en/pricing/model-as-a-service/ (public catalog: https://api.scaleway.com/product-catalog/v2alpha1/public-catalog/products?product_types=generative_apis)",

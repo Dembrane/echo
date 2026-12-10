@@ -20,6 +20,7 @@ export {
   completeWith,
   type Embedder,
   GroundingUnavailableError,
+  THINKING_OFF,
   vertexCompleter,
   vertexEmbedder,
   vertexName,

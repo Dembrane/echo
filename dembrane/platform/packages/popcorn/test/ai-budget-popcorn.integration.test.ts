@@ -25,6 +25,7 @@ import { client, popcornStore } from "../src/storage";
 import { enqueueNextIfDue, STUCK_RUN_MS, settleStuckRuns, type TickDeps } from "../src/tick/run";
 import { tickDeps } from "../src/worker";
 import { NO_ANALYSIS } from "./fixtures/tick/analysis";
+import { answerPhrases, phrasesRequest } from "./fixtures/tick/batch";
 import { runPopcornTick } from "./fixtures/tick/scoped";
 import { freshDatabase } from "./fixtures/tick/seed";
 
@@ -527,6 +528,17 @@ run("popcorn on the AI budget", () => {
           return JSON.stringify({ items: [{ phrase: "the bridge needs a cycle lane" }] });
         if (required === "items") return JSON.stringify({ items: [] });
         // The second pass: rooted, with a kind.
+        const batch = phrasesRequest(r);
+        if (batch)
+          return answerPhrases(batch, () => ({
+            grounded: true,
+            quote: "the bridge needs a cycle lane",
+            reason: "",
+            kind: "need",
+            qualifiers: [],
+            question_form: false,
+            target: "",
+          }));
         return JSON.stringify({
           grounded: true,
           quote: "the bridge needs a cycle lane",

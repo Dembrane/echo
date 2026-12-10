@@ -29,6 +29,7 @@ export {
 export {
   applyProposals,
   charDistance,
+  EDIT_BATCH,
   type EditInput,
   type EditStats,
   editSentences,

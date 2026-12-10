@@ -138,9 +138,13 @@ export async function summarizeConversation(d: ChatDeps, conversationId: string)
         existing_titles: await d.reads.recentTitles(projectId, 10),
         custom_prompt: project.conversation_title_prompt ?? null,
       });
-      const raw = await complete(d.models, "multi_modal_fast", [
-        { role: "user", content: titlePrompt },
-      ]);
+      const raw = await complete(
+        d.models,
+        "text_fast",
+        [{ role: "user", content: titlePrompt }],
+        undefined,
+        false,
+      );
       const title = raw ? cleanGeneratedTitle(raw) : "";
       if (title) update.title = title;
     } catch (err) {
@@ -155,9 +159,13 @@ export async function summarizeConversation(d: ChatDeps, conversationId: string)
           project_tags: tags,
           max_tags: 3,
         });
-        const raw = await complete(d.models, "multi_modal_fast", [
-          { role: "user", content: tagPrompt },
-        ]);
+        const raw = await complete(
+          d.models,
+          "text_fast",
+          [{ role: "user", content: tagPrompt }],
+          undefined,
+          false,
+        );
         const chosen = raw ? tagIdsFrom(raw, new Set(tags.map((t) => t.id))) : [];
         const current = await d.reads.conversationTagIds(conversationId);
         for (const id of chosen) {
