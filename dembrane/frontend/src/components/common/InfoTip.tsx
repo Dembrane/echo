@@ -23,8 +23,10 @@ interface InfoTipProps {
 export function InfoTip({ label, children, testId: id }: InfoTipProps) {
 	const [opened, setOpened] = useState(false);
 	const descriptionId = useId();
-	// A tap toggles the tip; a mouse already opened it on hover, so its click keeps it open.
-	const pointer = useRef<string>("mouse");
+	// Hover is a mouse's alone: a phone fires mouse events around a tap too. A tap toggles the
+	// tip from where it stood before the tap, since its focus already opened it. A mouse click
+	// keeps it open.
+	const tap = useRef({ type: "mouse", wasOpen: false });
 	return (
 		<Tooltip
 			label={<span id={descriptionId}>{children}</span>}
@@ -42,14 +44,18 @@ export function InfoTip({ label, children, testId: id }: InfoTipProps) {
 				aria-label={label}
 				aria-describedby={descriptionId}
 				onPointerDown={(e) => {
-					pointer.current = e.pointerType;
+					tap.current = { type: e.pointerType, wasOpen: opened };
 				}}
-				onMouseEnter={() => setOpened(true)}
-				onMouseLeave={() => setOpened(false)}
+				onPointerEnter={(e) => {
+					if (e.pointerType === "mouse") setOpened(true);
+				}}
+				onPointerLeave={(e) => {
+					if (e.pointerType === "mouse") setOpened(false);
+				}}
 				onFocus={() => setOpened(true)}
 				onBlur={() => setOpened(false)}
 				onClick={() =>
-					setOpened((o) => (pointer.current === "mouse" ? true : !o))
+					setOpened(tap.current.type === "mouse" ? true : !tap.current.wasOpen)
 				}
 				onKeyDown={(e) => {
 					if (e.key === "Escape") setOpened(false);

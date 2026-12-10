@@ -53,9 +53,9 @@ describe("InfoTip", () => {
 	it("opens on hover and on focus, and closes on leaving, blur and Escape", async () => {
 		renderTip();
 		const button = screen.getByTestId("tip");
-		fireEvent.mouseEnter(button);
+		fireEvent.pointerEnter(button, { pointerType: "mouse" });
 		await waitFor(() => expect(shown()).toBe(true));
-		fireEvent.mouseLeave(button);
+		fireEvent.pointerLeave(button, { pointerType: "mouse" });
 		await waitFor(() => expect(shown()).toBe(false));
 		fireEvent.focus(button);
 		await waitFor(() => expect(shown()).toBe(true));
@@ -66,14 +66,23 @@ describe("InfoTip", () => {
 		await waitFor(() => expect(shown()).toBe(false));
 	});
 
+	// What a phone fires for one tap: touch pointer events, mouse events around the click, and
+	// focus on the first.
+	const tap = (button: HTMLElement, first: boolean) => {
+		fireEvent.pointerDown(button, { pointerType: "touch" });
+		fireEvent.pointerLeave(button, { pointerType: "touch" });
+		fireEvent.mouseEnter(button);
+		if (first) fireEvent.focus(button);
+		fireEvent.click(button);
+		fireEvent.mouseLeave(button);
+	};
+
 	it("toggles on a tap", async () => {
 		renderTip();
 		const button = screen.getByTestId("tip");
-		fireEvent.pointerDown(button, { pointerType: "touch" });
-		fireEvent.click(button);
+		tap(button, true);
 		await waitFor(() => expect(shown()).toBe(true));
-		fireEvent.pointerDown(button, { pointerType: "touch" });
-		fireEvent.click(button);
+		tap(button, false);
 		await waitFor(() => expect(shown()).toBe(false));
 	});
 });

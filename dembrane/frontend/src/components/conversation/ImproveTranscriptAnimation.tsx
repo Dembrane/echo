@@ -1,7 +1,7 @@
 import { t as translate } from "@lingui/core/macro";
 import { Text } from "@mantine/core";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * A twenty second loop of what happens to a transcript, one plain line per scene: a phone
@@ -511,21 +511,33 @@ export function ImproveTranscriptFrame({
 	);
 }
 
-/** The loop, from the start each time it is shown; still on the clean result for reduced motion. */
-export function ImproveTranscriptAnimation() {
+/**
+ * The loop, from the start each time it is shown; still on the clean result for reduced
+ * motion. Paused, it stops on the next frame whose line is fully shown, so it can be read,
+ * and goes on from there.
+ */
+export function ImproveTranscriptAnimation({
+	paused = false,
+}: {
+	paused?: boolean;
+}) {
 	const reduced = useReducedMotion();
 	const [t, setT] = useState(reduced ? 14 : 0);
+	const at = useRef(t);
 	useEffect(() => {
 		if (reduced) return;
 		let frame = 0;
-		const start = performance.now();
+		const start = performance.now() - at.current * 1000;
 		const tick = (now: number) => {
-			setT(((now - start) / 1000) % LOOP_SECONDS);
+			const next = ((now - start) / 1000) % LOOP_SECONDS;
+			at.current = next;
+			setT(next);
+			if (paused && sceneAt(next).opacity > 0.99) return;
 			frame = requestAnimationFrame(tick);
 		};
 		frame = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(frame);
-	}, [reduced]);
+	}, [reduced, paused]);
 	const lines = [
 		translate`While people talk, the text appears piece by piece.`,
 		translate`When the conversation ends, dembrane listens to the whole recording again.`,
