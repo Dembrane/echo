@@ -228,6 +228,21 @@ run("GTM network (Postgres)", () => {
     expect(zeist?.momentum).toBeLessThan(2);
   });
 
+  test("one organisation's network lists its customer link first", async () => {
+    principal = ACCOUNTS;
+    const res = await app.request(`/api/v2/admin/gtm/orgs/${PROSPECT}`);
+    const body = (await res.json()) as {
+      node: { customer_links: number } | null;
+      links: { org_id: string; status: string; kinds: string[] }[];
+    };
+    expect(res.status).toBe(200);
+    expect(body.node?.customer_links).toBe(1);
+    expect(body.links).toEqual([
+      expect.objectContaining({ org_id: CUSTOMER, status: "customer", kinds: ["meeting"] }),
+    ]);
+    expect((await app.request("/api/v2/admin/gtm/orgs/not-a-uuid")).status).toBe(400);
+  });
+
   test("weeks outside 8 to 260 are refused", async () => {
     principal = ACCOUNTS;
     expect((await app.request("/api/v2/admin/gtm/network?weeks=3")).status).toBe(400);

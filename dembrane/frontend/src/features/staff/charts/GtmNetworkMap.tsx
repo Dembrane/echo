@@ -60,7 +60,7 @@ const KIND: Record<string, { label: () => string; color: string }> = {
 		label: () => t`shared people`,
 	},
 };
-const kindOf = (k: string) =>
+export const kindOf = (k: string) =>
 	KIND[k] ?? { color: MUTED, label: () => k.replace(/_/g, " ") };
 
 const HEIGHT = 560;

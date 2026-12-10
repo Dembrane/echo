@@ -478,3 +478,68 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
     nodes: network.nodes.map((n) => ({ ...n, momentum_weekly: n.momentum_weekly.slice(-weeks) })),
   };
 }
+
+export interface GtmOrgLink {
+  readonly key: string;
+  readonly org_id: string | null;
+  readonly name: string;
+  readonly status: GtmNetworkNode["status"];
+  readonly kinds: readonly string[];
+  /** The public page a researched link came from, when it has one. */
+  readonly source_url: string | null;
+  readonly evidence: string | null;
+}
+
+export interface GtmOrgNetwork {
+  readonly week_starts: readonly string[];
+  /** Null when the organisation has no links and no activity yet. */
+  readonly node: GtmNetworkNode | null;
+  /** Its links, customers first. */
+  readonly links: readonly GtmOrgLink[];
+}
+
+/** One organisation's place in the network, for its 360 page. */
+export async function loadOrgNetwork(
+  db: Db,
+  nowIso: string,
+  orgId: string,
+): Promise<GtmOrgNetwork> {
+  // ponytail: builds the whole network for one organisation; cache or query locally if it gets slow.
+  const [net, evidence] = await Promise.all([
+    loadNetwork(db, nowIso, 26),
+    db.execute<{ other: string; source_url: string | null; notes: string | null }>(sql`
+      SELECT CASE WHEN source_org_id = ${orgId}::uuid THEN target_org_id ELSE source_org_id END::text
+          AS other,
+        source_url, notes
+      FROM org_relation
+      WHERE source_org_id = ${orgId}::uuid OR target_org_id = ${orgId}::uuid
+    `),
+  ]);
+  const node = net.nodes.find((n) => n.key === orgId) ?? null;
+  const byKey = new Map(net.nodes.map((n) => [n.key, n]));
+  const proof = new Map([...evidence].map((e) => [e.other, e]));
+  const links = net.edges
+    .filter((e) => e.a === orgId || e.b === orgId)
+    .flatMap((e) => {
+      const other = byKey.get(e.a === orgId ? e.b : e.a);
+      if (!other) return [];
+      const p = proof.get(other.key);
+      return [
+        {
+          key: other.key,
+          org_id: other.org_id,
+          name: other.name,
+          status: other.status,
+          kinds: e.kinds,
+          source_url: p?.source_url ?? null,
+          evidence: p?.notes ?? null,
+        },
+      ];
+    })
+    .sort(
+      (x, y) =>
+        Number(y.status === "customer") - Number(x.status === "customer") ||
+        x.name.localeCompare(y.name),
+    );
+  return { week_starts: net.week_starts, node, links };
+}

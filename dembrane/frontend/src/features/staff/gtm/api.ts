@@ -403,6 +403,7 @@ async function gtmFetch<T>(
 export const gtmKeys = {
 	all: ["staff", "gtm"] as const,
 	network: (weeks: number) => [...gtmKeys.all, "network", weeks] as const,
+	org: (orgId: string) => [...gtmKeys.all, "org", orgId] as const,
 	overview: () => [...gtmKeys.all, "overview"] as const,
 };
 
@@ -448,6 +449,33 @@ export interface GtmNetworkResponse {
 		weight: number;
 		kinds: GtmNetworkLinkKind[];
 	}[];
+}
+
+export interface GtmOrgLink {
+	key: string;
+	org_id: string | null;
+	name: string;
+	status: GtmNetworkNode["status"];
+	kinds: string[];
+	source_url: string | null;
+	evidence: string | null;
+}
+
+export interface GtmOrgNetwork {
+	week_starts: string[];
+	node: GtmNetworkNode | null;
+	/** Customers first. */
+	links: GtmOrgLink[];
+}
+
+export function useGtmOrg(orgId: string, opts?: { enabled?: boolean }) {
+	return useQuery({
+		enabled: Boolean(orgId) && (opts?.enabled ?? true),
+		queryFn: ({ signal }) =>
+			gtmFetch<GtmOrgNetwork>(`/orgs/${orgId}`, { signal }),
+		queryKey: gtmKeys.org(orgId),
+		staleTime: 60_000,
+	});
 }
 
 export function useGtmNetwork(weeks: number) {

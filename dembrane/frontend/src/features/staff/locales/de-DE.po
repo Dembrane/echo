@@ -31,6 +31,16 @@ msgstr ""
 msgid "(1 candidate evaluated)"
 msgstr ""
 
+#. placeholder {0}: awaitingSignature.length
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "{0, plural, one {# document waiting for a signature} other {# documents waiting for a signature}}"
+msgstr ""
+
+#. placeholder {0}: openTasks.length
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "{0, plural, one {# open task for the customer.} other {# open tasks for the customer.}}"
+msgstr ""
+
 #. placeholder {0}: r.org_name
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 msgid "{0} (provisioned)"
@@ -164,6 +174,11 @@ msgstr ""
 msgid "{0} members, {1} external"
 msgstr ""
 
+#. placeholder {0}: openDeals.length - 3
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "{0} more open deals below."
+msgstr ""
+
 #. placeholder {0}: partner.org_name
 #. placeholder {0}: asset.title
 #. placeholder {1}: GTM_ENABLEMENT_STAGE_META[nextStage].label
@@ -265,6 +280,13 @@ msgstr ""
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "{0} seats"
+msgstr ""
+
+#. placeholder {0}: ending.seat_count
+#. placeholder {1}: ending.active_workspace_count
+#. placeholder {2}: card.usage.projects
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "{0} seats, {1} active workspaces, {2} projects."
 msgstr ""
 
 #: src/features/staff/communications/CommunicationsPage.tsx
@@ -1326,6 +1348,11 @@ msgstr ""
 
 #: src/features/staff/communications/labels.tsx
 msgid "Already enrolled"
+msgstr ""
+
+#. placeholder {0}: expiringCompliance .map((r) => r.framework.toUpperCase()) .join(", ")
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Also ending within {RENEWAL_WINDOW_DAYS} days: {0}."
 msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -2579,6 +2606,11 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+#. placeholder {0}: date(d.expected_close_date)
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "close date passed {0}"
+msgstr ""
+
 #: src/features/staff/shell/SplitDrawer.tsx
 msgid "Close detail pane"
 msgstr ""
@@ -2589,6 +2621,11 @@ msgstr ""
 
 #: src/features/staff/shell/KeyboardShortcutsModal.tsx
 msgid "Close keyboard shortcuts"
+msgstr ""
+
+#. placeholder {0}: date(d.expected_close_date)
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "closes {0}"
 msgstr ""
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
@@ -2619,6 +2656,13 @@ msgstr ""
 #. placeholder {2}: selectedNode.customer_links
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "Cluster {0}, {1} links, {2} to customers"
+msgstr ""
+
+#. placeholder {0}: gtm.data.node.community
+#. placeholder {1}: gtm.data.node.links
+#. placeholder {2}: gtm.data.node.customer_links
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Cluster {0}, {1} links, {2} to customers."
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
@@ -5650,6 +5694,10 @@ msgstr ""
 msgid "Go-ahead"
 msgstr ""
 
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Go-to-market"
+msgstr ""
+
 #: src/features/staff/shell/navConfig.ts
 #: src/features/staff/automations/api.ts
 msgid "Go-To-Market"
@@ -6704,6 +6752,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
+#: src/features/staff/org360/OrgFocusPanel.tsx
 msgid "Loading the network..."
 msgstr ""
 
@@ -7156,6 +7205,13 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "Momentum"
+msgstr ""
+
+#. placeholder {0}: gtm.data.node.momentum
+#. placeholder {1}: gtm.data.node.momentum_change >= 0 ? "+" : ""
+#. placeholder {2}: gtm.data.node.momentum_change
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Momentum {0} ({1}{2} in 4 weeks)"
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
@@ -7768,6 +7824,10 @@ msgstr ""
 msgid "No delivery records match this status filter."
 msgstr ""
 
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "No direct link to a customer yet."
+msgstr ""
+
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
@@ -7867,6 +7927,10 @@ msgstr ""
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "No linked billing account found for this invoice. Open the organisation card to reconcile payment."
+msgstr ""
+
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "No links to other organisations yet. Log a relationship or research the organisation on the Go-To-Market page."
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
@@ -8113,6 +8177,10 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "No relationships logged yet"
+msgstr ""
+
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "No renewal deal yet."
 msgstr ""
 
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
@@ -8728,6 +8796,10 @@ msgstr ""
 msgid "Open questions"
 msgstr ""
 
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Open renewals"
+msgstr ""
+
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Open requests"
 msgstr ""
@@ -8754,6 +8826,10 @@ msgstr ""
 
 #: src/features/staff/people/Person360Page.tsx
 msgid "open tasks"
+msgstr ""
+
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Open the network map"
 msgstr ""
 
 #: src/features/staff/workflows/AccessWorkflowView.tsx
@@ -9068,6 +9144,10 @@ msgstr ""
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Other"
+msgstr ""
+
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Other links"
 msgstr ""
 
 #: src/features/staff/automations/StepInspectorPane.tsx
@@ -10573,6 +10653,16 @@ msgstr ""
 msgid "Renew +1 year"
 msgstr ""
 
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Renewal"
+msgstr ""
+
+#. placeholder {0}: renewalDeal.name
+#. placeholder {1}: STAGE_LABEL.get(renewalDeal.stage) ?? renewalDeal.stage
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Renewal deal: {0} ({1})"
+msgstr ""
+
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 msgid "Renewal horizon"
 msgstr ""
@@ -10967,6 +11057,7 @@ msgid "Runs the rollout"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
+#: src/features/staff/org360/OrgFocusPanel.tsx
 #: src/features/staff/automations/api.ts
 msgid "Sales"
 msgstr ""
@@ -12205,6 +12296,10 @@ msgstr ""
 msgid "Soft opt-in"
 msgstr ""
 
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "source"
+msgstr ""
+
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/objects/SuppressionsObjectPage.tsx
 #: src/features/staff/objects/ConsentObjectPage.tsx
@@ -13012,6 +13107,19 @@ msgstr ""
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "Text (Markdown)"
+msgstr ""
+
+#. placeholder {0}: ending.tier
+#. placeholder {1}: date(ending.tier_expires_at ?? "")
+#. placeholder {2}: -(daysLeft ?? 0)
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "The {0} subscription ended on {1}, {2} days ago."
+msgstr ""
+
+#. placeholder {0}: ending.tier
+#. placeholder {1}: date(ending.tier_expires_at ?? "")
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "The {0} subscription ends on {1}, in {daysLeft} days."
 msgstr ""
 
 #: src/features/staff/automations/AutomationDetailDrawer.tsx
@@ -13882,6 +13990,10 @@ msgstr ""
 msgid "Waived"
 msgstr ""
 
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "Warm paths through customers"
+msgstr ""
+
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "Warm prospects"
 msgstr ""
@@ -13913,6 +14025,10 @@ msgstr ""
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "What it allows"
 #~ msgstr ""
+
+#: src/features/staff/org360/OrgFocusPanel.tsx
+msgid "What matters now"
+msgstr ""
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "What should change"

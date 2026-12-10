@@ -5,7 +5,7 @@ import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { z } from "zod";
-import { ingestTouches, loadNetwork, TOUCH_SOURCES } from "./gtm-network";
+import { ingestTouches, loadNetwork, loadOrgNetwork, TOUCH_SOURCES } from "./gtm-network";
 import {
   INTERMEDIARY_MODES,
   ORG_RELATION_KINDS,
@@ -153,6 +153,15 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     await staff(c, "gtm.network.read");
     if (!deps.db) throw new Error("the network needs db");
     return c.json(await loadNetwork(deps.db, clock().toISOString(), weeks));
+  });
+
+  // ── 1b2. GET /api/v2/admin/gtm/orgs/:id ─────────────────────────────
+  app.get(`${P}/orgs/:id`, async (c) => {
+    const id = c.req.param("id");
+    if (!isUuid(id)) throw new BadRequestError("request.invalid", { message: "Invalid org id" });
+    await staff(c, "gtm.network.read", ["org", id]);
+    if (!deps.db) throw new Error("the network needs db");
+    return c.json(await loadOrgNetwork(deps.db, clock().toISOString(), id));
   });
 
   // ── 1c. POST /api/v2/admin/gtm/touches (the mail and calendar reader) ─
