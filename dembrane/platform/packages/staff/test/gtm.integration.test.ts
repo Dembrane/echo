@@ -51,8 +51,8 @@ describe("GTM privacy invariant & unit helpers", () => {
   const CONTENT_TABLES =
     /\b(conversation|conversation_chunk|conversation_artifact|conversation_reply|project_conversation_link|project_chat|project_chat_message|project_report)\b/i;
 
-  test("gtm-storage.ts and gtm-routes.ts never reference customer content tables", () => {
-    for (const file of ["gtm-storage.ts", "gtm-routes.ts"]) {
+  test("gtm-storage.ts, gtm-routes.ts and gtm-network.ts never reference customer content tables", () => {
+    for (const file of ["gtm-storage.ts", "gtm-routes.ts", "gtm-network.ts"]) {
       const hits = readFileSync(join(SRC, file), "utf8")
         .split(/\r?\n/)
         .flatMap((line, i) =>

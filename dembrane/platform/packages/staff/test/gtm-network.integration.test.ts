@@ -24,9 +24,9 @@ const key = (id: string) => createHash("sha256").update(id).digest("hex");
 describe("network helpers", () => {
   test("touchDomains keeps outside organisations only, and drops mass mail", () => {
     expect(
-      touchDomains(["Anna@Utrecht.nl", "jorim@dembrane.com", "x@gmail.com", "www.zeist.nl", "bad"]),
+      touchDomains(["A@Utrecht.nl", "staff@dembrane.com", "x@gmail.com", "www.zeist.nl", "bad"]),
     ).toEqual(["utrecht.nl", "zeist.nl"]);
-    expect(touchDomains(["me@dembrane.com", "you@gmail.com"])).toBeNull();
+    expect(touchDomains(["staff@dembrane.com", "b@gmail.com"])).toBeNull();
     expect(touchDomains(Array.from({ length: 9 }, (_, i) => `a@org${i}.nl`))).toBeNull();
   });
 
@@ -50,9 +50,11 @@ describe("network helpers", () => {
         ],
         sharedPeople: [{ a: "c2", b: "p1", people: 1 }],
         relations: [],
-        touches: [
-          { source: "meeting", domains: ["c1.nl", "p1.nl"], week: 3 },
-          { source: "email", domains: ["lone.nl"], week: 3 },
+        touchLinks: [{ source: "meeting", domains: ["c1.nl", "p1.nl"] }],
+        domainActivity: [
+          { domain: "c1.nl", week: 3, n: 1 },
+          { domain: "p1.nl", week: 3, n: 1 },
+          { domain: "lone.nl", week: 3, n: 1 },
         ],
         orgActivity: [],
       },
@@ -98,8 +100,8 @@ run("GTM network (Postgres)", () => {
     database = createDb({ url, poolMax: 4 });
     const db = database.db;
     await db.insert(schema.app_user).values([
-      { id: n("a2", 1), email: "anna@utrecht.nl" },
-      { id: n("a2", 2), email: "bram@zeist.nl" },
+      { id: n("a2", 1), email: "a@utrecht.nl" },
+      { id: n("a2", 2), email: "b@zeist.nl" },
     ]);
     await db.insert(schema.org).values([
       { id: CUSTOMER, name: "Gemeente Utrecht", account_stage: "customer" },
@@ -109,6 +111,15 @@ run("GTM network (Postgres)", () => {
       { id: n("0e", 1), org_id: CUSTOMER, user_id: n("a2", 1), role: "member" },
       { id: n("0e", 2), org_id: PROSPECT, user_id: n("a2", 2), role: "member" },
     ]);
+
+    // Customer activity late on Sunday (UTC) counts in that week, whatever the session zone.
+    await db.insert(schema.account_event).values({
+      id: n("0f", 1),
+      orgId: PROSPECT,
+      actorKind: "customer",
+      type: "room.viewed",
+      createdAt: new Date("2026-11-08T23:30:00Z"),
+    });
 
     app = new Hono<Env>();
     app.use(async (c, next) => {
@@ -144,7 +155,7 @@ run("GTM network (Postgres)", () => {
     source: "meeting",
     dedupe_key: key("ical-uid-1@google.com"),
     occurred_at: "2026-11-02T09:00:00Z",
-    domains: ["anna@utrecht.nl", "bram@zeist.nl", "jorim@dembrane.com"],
+    domains: ["a@utrecht.nl", "b@zeist.nl", "staff@dembrane.com"],
   };
 
   test("only the reader's permission can send touches", async () => {
@@ -173,10 +184,12 @@ run("GTM network (Postgres)", () => {
     expect(after.edges).toEqual([{ a: CUSTOMER, b: PROSPECT, weight: 1, kinds: ["meeting"] }]);
     const zeist = after.nodes.find((x) => x.key === PROSPECT);
     expect(zeist).toMatchObject({ customer_links: 1, name: "Gemeente Zeist" });
-    // The meeting's week (Monday 2026-11-02) holds 1; it decays in the weeks after.
+    // The meeting and the app visit fall in the week of Monday 2026-11-02; momentum decays after.
     const week = after.week_starts.indexOf("2026-11-02");
-    expect(zeist?.momentum_weekly[week]).toBe(1);
-    expect(zeist?.momentum).toBeLessThan(1);
+    expect(after.week_starts).toHaveLength(8);
+    expect(zeist?.momentum_weekly).toHaveLength(8);
+    expect(zeist?.momentum_weekly[week]).toBe(2);
+    expect(zeist?.momentum).toBeLessThan(2);
   });
 
   test("weeks outside 8 to 260 are refused", async () => {

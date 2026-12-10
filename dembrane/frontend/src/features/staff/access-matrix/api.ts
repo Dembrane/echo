@@ -118,6 +118,7 @@ export const STAFF_ROLE_BUNDLES: readonly StaffRoleBundle[] = [
 			"staff:communications_send",
 			"staff:privacy",
 			"staff:webhooks",
+			"staff:gtm_ingest",
 			"staff:partners",
 			"staff:audit",
 			"staff:automations",

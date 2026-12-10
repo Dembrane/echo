@@ -149,14 +149,17 @@ export interface NetworkInputs {
   /** Organisation pairs that share a person. */
   readonly sharedPeople: readonly { a: string; b: string; people: number }[];
   readonly relations: readonly { a: string; b: string }[];
-  readonly touches: readonly { source: TouchSource; domains: readonly string[]; week: number }[];
+  /** Touches with two or more outside domains: they make links. */
+  readonly touchLinks: readonly { source: TouchSource; domains: readonly string[] }[];
+  /** Touches per outside domain per week index. */
+  readonly domainActivity: readonly { domain: string; week: number; n: number }[];
   /** Other activity of an organisation (app use, training) per week index. */
   readonly orgActivity: readonly { org_id: string; week: number; n: number }[];
 }
 
 /**
  * Builds the network from plain rows, so it can be tested without a database. `week` is an
- * index into the window, 0 the oldest; a touch outside it still makes links.
+ * index into the window, 0 the oldest.
  */
 export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
   const orgById = new Map(input.orgs.map((o) => [o.id, o]));
@@ -166,7 +169,8 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
   for (const d of input.orgDomains) {
     if (touchDomains([d.domain]) === null || !orgById.has(d.org_id)) continue;
     const cur = domainOrg.get(d.domain);
-    if (!cur || d.people > cur.people) domainOrg.set(d.domain, d);
+    if (!cur || d.people > cur.people || (d.people === cur.people && d.org_id < cur.org_id))
+      domainOrg.set(d.domain, d);
   }
   const nodeOf = (domain: string) => domainOrg.get(domain)?.org_id ?? `domain:${domain}`;
 
@@ -189,9 +193,9 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
     e.kinds.add(kind);
   };
 
-  for (const t of input.touches) {
+  for (const d of input.domainActivity) bump(nodeOf(d.domain), d.week, d.n);
+  for (const t of input.touchLinks) {
     const nodes = [...new Set(t.domains.map(nodeOf))];
-    for (const n of nodes) bump(n, t.week, 1);
     nodes.forEach((x, i) => {
       for (const y of nodes.slice(i + 1)) link(x, y, t.source);
     });
@@ -225,10 +229,7 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
 
   const keys = new Set([...weekly.keys(), ...neighbours.keys()]);
   const isCustomer = (k: string) => orgById.get(k)?.is_customer ?? false;
-  const groupIds = new Map<string, number>();
-  const all: GtmNetworkNode[] = [...keys].map((key) => {
-    const root = find(key);
-    const group = getOr(groupIds, root, () => groupIds.size + 1);
+  const all = [...keys].map((key) => {
     const series = momentumSeries(weekly.get(key) ?? new Array<number>(weeks).fill(0));
     const now = series.at(-1) ?? 0;
     const before = series.at(-5) ?? 0;
@@ -239,7 +240,7 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
       org_id: org?.id ?? null,
       name: org?.name ?? key.replace(/^domain:/, ""),
       is_customer: isCustomer(key),
-      group,
+      group: 0,
       links: near.size,
       customer_links: [...near].filter(isCustomer).length,
       momentum: now,
@@ -252,8 +253,12 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
       Number(x.is_customer) - Number(y.is_customer) ||
       y.customer_links - x.customer_links ||
       y.momentum - x.momentum ||
-      x.name.localeCompare(y.name),
+      x.name.localeCompare(y.name) ||
+      x.key.localeCompare(y.key),
   );
+  // Number groups in ranking order, so the same data gives the same numbers.
+  const groupIds = new Map<string, number>();
+  for (const n of all) n.group = getOr(groupIds, find(n.key), () => groupIds.size + 1);
 
   const groups = new Map<number, GtmNetworkNode[]>();
   for (const n of all) {
@@ -272,11 +277,13 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
         customers: members.filter((m) => m.is_customer).length,
         momentum: Math.round(members.reduce((s, m) => s + m.momentum, 0) * 100) / 100,
         top_names: [...members]
-          .sort((x, y) => y.links - x.links || y.momentum - x.momentum)
+          .sort(
+            (x, y) => y.links - x.links || y.momentum - x.momentum || x.key.localeCompare(y.key),
+          )
           .slice(0, 3)
           .map((m) => m.name),
       }))
-      .sort((x, y) => y.customers - x.customers || y.momentum - x.momentum),
+      .sort((x, y) => y.customers - x.customers || y.momentum - x.momentum || x.group - y.group),
     edges: [...edges.values()]
       .filter((e) => shown.has(e.a) && shown.has(e.b))
       .map((e) => ({ a: e.a, b: e.b, weight: e.weight, kinds: [...e.kinds].sort() })),
@@ -299,22 +306,29 @@ function weekStart(d: Date): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day));
 }
 
+/** Weeks counted before the window so momentum does not start from zero at its left edge. */
+const WARMUP_WEEKS = 16;
+
 /** The network as it stands at `nowIso`, with momentum over the `weeks` before it. */
 export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promise<GtmNetwork> {
   const end = weekStart(new Date(nowIso));
-  const from = new Date(end.getTime() - (weeks - 1) * WEEK_MS);
+  const total = weeks + WARMUP_WEEKS;
+  const from = new Date(end.getTime() - (total - 1) * WEEK_MS);
   const fromIso = from.toISOString();
-  const weekIdx = (iso: string | Date) =>
-    Math.floor((new Date(iso).getTime() - from.getTime()) / WEEK_MS);
+  const untilIso = new Date(end.getTime() + WEEK_MS).toISOString();
+  /** `week` is a UTC Monday as YYYY-MM-DD. */
+  const weekIdx = (week: string) =>
+    Math.round((Date.parse(`${week}T00:00:00Z`) - from.getTime()) / WEEK_MS);
 
-  const [orgs, orgDomains, sharedPeople, relations, touches, orgActivity] = await Promise.all([
-    db.execute<{ id: string; name: string; is_customer: boolean }>(sql`
+  const [orgs, orgDomains, sharedPeople, relations, touchLinks, domainActivity, orgActivity] =
+    await Promise.all([
+      db.execute<{ id: string; name: string; is_customer: boolean }>(sql`
       SELECT o.id::text AS id, o.name,
         (o.account_stage = 'customer'
           OR EXISTS (SELECT 1 FROM account_deal d WHERE d.org_id = o.id AND d.stage = 'won')) AS is_customer
       FROM org o WHERE o.deleted_at IS NULL
     `),
-    db.execute<{ org_id: string; domain: string; people: number }>(sql`
+      db.execute<{ org_id: string; domain: string; people: number }>(sql`
       SELECT org_id::text AS org_id, domain, COUNT(DISTINCT email)::int AS people FROM (
         SELECT m.org_id, lower(u.email) AS email, lower(split_part(u.email, '@', 2)) AS domain
         FROM org_membership m JOIN app_user u ON u.id = m.user_id
@@ -324,7 +338,7 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
         FROM account_room_person p WHERE p.email LIKE '%@%'
       ) x GROUP BY org_id, domain
     `),
-    db.execute<{ a: string; b: string; people: number }>(sql`
+      db.execute<{ a: string; b: string; people: number }>(sql`
       SELECT m1.org_id::text AS a, m2.org_id::text AS b, COUNT(DISTINCT m1.user_id)::int AS people
       FROM org_membership m1
       JOIN org_membership m2 ON m2.user_id = m1.user_id AND m2.org_id > m1.org_id
@@ -333,23 +347,32 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
         AND lower(split_part(coalesce(u.email, ''), '@', 2)) NOT IN ('dembrane.com')
       GROUP BY m1.org_id, m2.org_id
     `),
-    db.execute<{ a: string; b: string }>(sql`
+      db.execute<{ a: string; b: string }>(sql`
       SELECT source_org_id::text AS a, target_org_id::text AS b FROM org_relation
     `),
-    db.execute<{ source: TouchSource; domains: string[]; occurred_at: string }>(sql`
-      SELECT source, external_domains AS domains, occurred_at
-      FROM gtm_touch WHERE occurred_at < ${new Date(end.getTime() + WEEK_MS).toISOString()}::timestamptz
+      db.execute<{ source: TouchSource; domains: string[] }>(sql`
+      SELECT source, external_domains AS domains FROM gtm_touch
+      WHERE cardinality(external_domains) > 1 AND occurred_at < ${untilIso}::timestamptz
     `),
-    db.execute<{ org_id: string; week_start: string; n: number }>(sql`
-      SELECT org_id::text AS org_id, date_trunc('week', at) AS week_start, COUNT(*)::int AS n FROM (
+      db.execute<{ domain: string; week: string; n: number }>(sql`
+      SELECT d AS domain, to_char(date_trunc('week', occurred_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week,
+        COUNT(*)::int AS n
+      FROM gtm_touch, unnest(external_domains) d
+      WHERE occurred_at >= ${fromIso}::timestamptz AND occurred_at < ${untilIso}::timestamptz
+      GROUP BY 1, 2
+    `),
+      db.execute<{ org_id: string; week: string; n: number }>(sql`
+      SELECT org_id::text AS org_id,
+        to_char(date_trunc('week', at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week, COUNT(*)::int AS n
+      FROM (
         SELECT org_id, created_at AS at FROM account_event
         WHERE actor_kind = 'customer' AND created_at >= ${fromIso}::timestamptz
         UNION ALL
         SELECT org_id, attended_at FROM training_attendance
         WHERE org_id IS NOT NULL AND attended_at >= ${fromIso}::timestamptz
-      ) x GROUP BY 1, 2
+      ) x WHERE at < ${untilIso}::timestamptz GROUP BY 1, 2
     `),
-  ]);
+    ]);
 
   const network = buildNetwork(
     {
@@ -357,24 +380,18 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
       orgDomains: [...orgDomains],
       sharedPeople: [...sharedPeople],
       relations: [...relations],
-      touches: [...touches].map((t) => ({
-        source: t.source,
-        domains: t.domains,
-        week: weekIdx(t.occurred_at),
-      })),
-      orgActivity: [...orgActivity].map((a) => ({
-        org_id: a.org_id,
-        week: weekIdx(a.week_start),
-        n: a.n,
-      })),
+      touchLinks: [...touchLinks],
+      domainActivity: [...domainActivity].map((d) => ({ ...d, week: weekIdx(d.week) })),
+      orgActivity: [...orgActivity].map((a) => ({ ...a, week: weekIdx(a.week) })),
     },
-    weeks,
+    total,
   );
   return {
     weeks,
     week_starts: Array.from({ length: weeks }, (_, i) =>
-      new Date(from.getTime() + i * WEEK_MS).toISOString().slice(0, 10),
+      new Date(from.getTime() + (WARMUP_WEEKS + i) * WEEK_MS).toISOString().slice(0, 10),
     ),
     ...network,
+    nodes: network.nodes.map((n) => ({ ...n, momentum_weekly: n.momentum_weekly.slice(-weeks) })),
   };
 }

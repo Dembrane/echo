@@ -50,6 +50,7 @@ export const STAFF_POLICIES = [
 	"staff:communications_send",
 	"staff:feedback",
 	"staff:grant",
+	"staff:gtm_ingest",
 	"staff:privacy",
 	"staff:resources_publish",
 	"staff:set_tier",

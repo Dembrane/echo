@@ -50,6 +50,11 @@ export const STAFF_POLICY_META: Record<string, StaffPolicyMeta> = {
 			"Grant or revoke staff policies, mint or revoke staff API keys, and end support sessions.",
 		domain: "Governance & trust",
 	},
+	"staff:gtm_ingest": {
+		description:
+			"Send email and meeting metadata (time and outside email domains only) to the Go-To-Market network. For the mail and calendar reader's key.",
+		domain: "Accounts & CRM",
+	},
 	"staff:partners": {
 		description:
 			"Manage partner organisations, referrals, managed workspace handoffs, and commission ledgers.",
