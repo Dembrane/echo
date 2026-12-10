@@ -1869,7 +1869,11 @@ msgstr "Základní cena (EUR)"
 #~ msgstr ""
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
-msgid "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Drag cards to move them; zoom in to read names."
+#~ msgid "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Drag cards to move them; zoom in to read names."
+#~ msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Hover a card to follow its links outward, up to four steps. Drag cards to move them; zoom in to read names."
 msgstr ""
 
 #: src/features/staff/objects/InAppBannersObjectPage.tsx

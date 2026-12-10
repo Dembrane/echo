@@ -1869,8 +1869,12 @@ msgstr "Base price (EUR)"
 #~ msgstr "Best-connected members"
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
-msgid "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Drag cards to move them; zoom in to read names."
-msgstr "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Drag cards to move them; zoom in to read names."
+#~ msgid "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Drag cards to move them; zoom in to read names."
+#~ msgstr "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Drag cards to move them; zoom in to read names."
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Hover a card to follow its links outward, up to four steps. Drag cards to move them; zoom in to read names."
+msgstr "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Hover a card to follow its links outward, up to four steps. Drag cards to move them; zoom in to read names."
 
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 msgid "Bilingual notices published to every user's in-app inbox until expiry or retirement."

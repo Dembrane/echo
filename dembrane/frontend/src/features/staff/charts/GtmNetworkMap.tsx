@@ -26,6 +26,7 @@ import { DensityDial } from "@/components/map/panels/MapToolbar";
 import { d3 } from "@/components/map/renderers/d3";
 import type { GtmNetworkNode, GtmNetworkResponse } from "@/features/staff/gtm";
 import { CARD, cardSide, type Point } from "./gtmNetworkLayout";
+import { hopsFrom } from "./hopsFrom";
 import {
 	createLiveSimulation,
 	type LiveSimulation,
@@ -111,16 +112,35 @@ const strength = (momentum: number, max: number) =>
 const tint = (color: string, pct: number) =>
 	`color-mix(in oklab, ${color} ${pct}%, var(--mantine-color-body))`;
 
+/** How many link steps a hover follows outward. */
+const RIPPLE_HOPS = 4;
+/** Card and link strength per step from the hovered card: the fall-off of the ripple. */
+const HOP_CARD = [1, 1, 0.55, 0.3, 0.17];
+const HOP_LINE = [0.95, 0.95, 0.6, 0.35, 0.2];
+/** Each step lights this much later than the one before it. */
+const HOP_DELAY_MS = 90;
+const hopRules = HOP_CARD.map(
+	(card, d) => `
+[data-focus] [data-card][data-hop="${d}"] { opacity: ${card}; animation-delay: ${d * HOP_DELAY_MS}ms; }
+[data-focus] line[data-hop="${d}"] { stroke-opacity: ${HOP_LINE[d]}; animation-delay: ${d * HOP_DELAY_MS}ms; }`,
+).join("");
+
 /**
  * Highlighting is drawn by these rules from attributes set on the page directly (see
- * `light`), so hovering never re-renders the map.
+ * `light`), so hovering never re-renders the map. A hover dims the map, then lights it
+ * again step by step outward from the hovered card, each step fainter than the last.
  */
 const MAP_CSS = `
-[data-focus] [data-card]:not([data-lit]) { opacity: 0.2; }
-[data-focus] line:not([data-lit]) { stroke-opacity: 0.08; }
-[data-focus] line[data-lit] { stroke-opacity: 0.95; }
-[data-card][data-lit="self"] .gtm-card-face { stroke: var(--mantine-color-text); stroke-width: 2.5px; }
+[data-focus] [data-card] { opacity: 0.07; }
+[data-focus] line { stroke-opacity: 0.04; }
+[data-focus] [data-hop] { animation: 240ms ease-out backwards; }
+[data-focus] [data-card][data-hop] { animation-name: gtm-card-in; }
+[data-focus] line[data-hop] { animation-name: gtm-line-in; }${hopRules}
+[data-card][data-hop="0"] .gtm-card-face { stroke: var(--mantine-color-text); stroke-width: 2.5px; }
 [data-card] { cursor: grab; outline: none; touch-action: none; }
+@keyframes gtm-card-in { from { opacity: 0.07; } }
+@keyframes gtm-line-in { from { stroke-opacity: 0.04; } }
+@media (prefers-reduced-motion: reduce) { [data-focus] [data-hop] { animation: none; } }
 `;
 
 /** Keys are ids and domains; CSS.escape keeps them safe inside a selector. */
@@ -446,21 +466,27 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		(focus: string | null) => {
 			const layer = layerRef.current;
 			if (!layer) return;
-			for (const el of layer.querySelectorAll("[data-lit]"))
-				el.removeAttribute("data-lit");
+			for (const el of layer.querySelectorAll("[data-hop]"))
+				el.removeAttribute("data-hop");
 			if (!focus) {
 				layer.removeAttribute("data-focus");
 				return;
 			}
 			layer.setAttribute("data-focus", "");
-			for (const k of [focus, ...(neighbours.get(focus) ?? [])])
+			const hops = hopsFrom(neighbours, focus, RIPPLE_HOPS);
+			for (const [k, d] of hops)
 				layer
 					.querySelector(`[data-key="${esc(k)}"]`)
-					?.setAttribute("data-lit", k === focus ? "self" : "");
-			for (const line of layer.querySelectorAll(
-				`line[data-a="${esc(focus)}"], line[data-b="${esc(focus)}"]`,
-			))
-				line.setAttribute("data-lit", "");
+					?.setAttribute("data-hop", String(d));
+			// A link lights with the farther of its two ends.
+			for (const line of layer.querySelectorAll<SVGLineElement>(
+				"line[data-a]",
+			)) {
+				const a = hops.get(line.dataset.a ?? "");
+				const b = hops.get(line.dataset.b ?? "");
+				if (a !== undefined && b !== undefined)
+					line.setAttribute("data-hop", String(Math.max(a, b, 1)));
+			}
 		},
 		[neighbours],
 	);
@@ -816,8 +842,9 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 				<Text size="xs" c="dimmed">
 					<Trans>
 						Bigger, stronger-coloured card: more momentum. Shorter, thicker
-						line: stronger link. Dark band: customer. Drag cards to move them;
-						zoom in to read names.
+						line: stronger link. Dark band: customer. Hover a card to follow its
+						links outward, up to four steps. Drag cards to move them; zoom in to
+						read names.
 					</Trans>
 				</Text>
 			</Group>
