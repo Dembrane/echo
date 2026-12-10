@@ -848,9 +848,10 @@ jobs:
     needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # Records each deploy as a GitHub Deployment: the last successful one is where the next
-    # deploy's list of PRs starts.
-    environment: staging
+    # Records each deploy of main as a GitHub Deployment: the last successful one is where the
+    # next deploy's list of PRs starts. A run from another branch takes no environment: the
+    # staging environment admits main only, and such a run must not move that starting point.
+    environment: ${{ needs.plan.outputs.announce == 'true' && 'staging' || '' }}
     concurrency:
       group: deploy-staging
       cancel-in-progress: false
