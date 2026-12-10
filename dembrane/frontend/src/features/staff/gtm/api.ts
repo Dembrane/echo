@@ -393,8 +393,60 @@ async function gtmFetch<T>(
 
 export const gtmKeys = {
 	all: ["staff", "gtm"] as const,
+	network: (weeks: number) => [...gtmKeys.all, "network", weeks] as const,
 	overview: () => [...gtmKeys.all, "overview"] as const,
 };
+
+export type GtmNetworkLinkKind =
+	| "email"
+	| "meeting"
+	| "shared_people"
+	| "relation";
+
+export interface GtmNetworkNode {
+	/** The organisation id, or `domain:<domain>` for a domain that is no organisation yet. */
+	key: string;
+	org_id: string | null;
+	name: string;
+	is_customer: boolean;
+	group: number;
+	links: number;
+	customer_links: number;
+	momentum: number;
+	momentum_change: number;
+	/** Momentum at the end of each week, oldest first. */
+	momentum_weekly: number[];
+}
+
+export interface GtmNetworkGroup {
+	group: number;
+	size: number;
+	customers: number;
+	momentum: number;
+	top_names: string[];
+}
+
+export interface GtmNetworkResponse {
+	weeks: number;
+	week_starts: string[];
+	nodes: GtmNetworkNode[];
+	groups: GtmNetworkGroup[];
+	edges: {
+		a: string;
+		b: string;
+		weight: number;
+		kinds: GtmNetworkLinkKind[];
+	}[];
+}
+
+export function useGtmNetwork(weeks: number) {
+	return useQuery({
+		queryFn: ({ signal }) =>
+			gtmFetch<GtmNetworkResponse>(`/network?weeks=${weeks}`, { signal }),
+		queryKey: gtmKeys.network(weeks),
+		staleTime: 60_000,
+	});
+}
 
 export function useGtmOverview() {
 	return useQuery({

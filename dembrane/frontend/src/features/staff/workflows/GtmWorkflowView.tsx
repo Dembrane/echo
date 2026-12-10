@@ -81,6 +81,7 @@ import {
 	type StaffColumnDef,
 	StaffDataView,
 } from "@/features/staff/views";
+import { GtmNetworkSection } from "./GtmNetworkSection";
 
 type GtmTabKey = "network" | "partners" | "media" | "economics" | "automations";
 
@@ -1420,6 +1421,8 @@ export function GtmWorkflowView() {
 
 				<Tabs.Panel value="network" pt="md">
 					<Stack gap="lg">
+						<GtmNetworkSection />
+
 						<MeterList
 							title={t`Top clusters by won peers`}
 							items={topClusterMeterItems}

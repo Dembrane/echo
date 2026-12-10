@@ -559,8 +559,16 @@ msgstr ""
 msgid "1 workspace"
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "1 year"
+msgstr ""
+
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 msgid "1-30d overdue"
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "2 years"
 msgstr ""
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
@@ -574,6 +582,10 @@ msgstr ""
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "4 hours"
 msgstr "4 uur"
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "5 years"
+msgstr ""
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 msgid "6-month expiry wall"
@@ -601,6 +613,10 @@ msgstr ""
 
 #: src/features/staff/automations/AutomationRunForm.tsx
 msgid "A dry run changes nothing. It shows what a live run would touch."
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "A group is every organisation reachable from another through links."
 msgstr ""
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
@@ -1800,6 +1816,10 @@ msgstr "Basisprijs"
 msgid "Base price (EUR)"
 msgstr "Basisprijs (EUR)"
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Best-connected members"
+msgstr ""
+
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 msgid "Bilingual notices published to every user's in-app inbox until expiry or retirement."
 msgstr ""
@@ -2304,6 +2324,10 @@ msgstr "Gecertificeerde practitioners"
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Change admin"
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Change in 4 weeks"
 msgstr ""
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
@@ -2918,6 +2942,10 @@ msgstr ""
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 msgid "Connected"
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Connected groups"
 msgstr ""
 
 #: src/features/staff/objects/ConsentObjectPage.tsx
@@ -3748,6 +3776,7 @@ msgstr "Aangepaste eigenschappen"
 #~ msgid "Custom properties and saved table presets across staff records."
 #~ msgstr "Aangepaste eigenschappen en opgeslagen tabelvoorinstellingen binnen medewerkersdossiers."
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Customer"
@@ -3785,6 +3814,7 @@ msgstr "Klanttaak"
 msgid "Customer tasks"
 msgstr "Klanttaken"
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Customers"
 msgstr "Klanten"
@@ -5655,6 +5685,11 @@ msgstr "Brutobedrag (EUR)"
 msgid "Gross EUR"
 msgstr "Bruto EUR"
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Group"
+msgstr ""
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Guardian"
@@ -5773,6 +5808,10 @@ msgstr ""
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Historical only"
 #~ msgstr "Alleen historisch"
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "History"
+msgstr ""
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "HMAC hash"
@@ -6433,6 +6472,10 @@ msgstr "Link"
 #~ msgid "Linked account document ID (optional)"
 #~ msgstr "Gekoppeld accountdocument-ID (optioneel)"
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Linked customers"
+msgstr ""
+
 #: src/features/staff/org360/CrmNotesSection.tsx
 msgid "Linked deal"
 msgstr "Gekoppelde deal"
@@ -6452,6 +6495,14 @@ msgstr ""
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Linked to resource version"
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Links"
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged."
 msgstr ""
 
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
@@ -6917,6 +6968,7 @@ msgstr ""
 msgid "Member"
 msgstr "Lid"
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Members"
@@ -7041,6 +7093,15 @@ msgstr "Mollie"
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Mollie online"
 msgstr "Mollie online"
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Momentum"
+msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Momentum history"
+msgstr ""
 
 #: src/features/staff/automations/api.ts
 msgid "Mondays"
@@ -7705,6 +7766,10 @@ msgstr ""
 msgid "No feedback"
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "No groups yet"
+msgstr ""
+
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "No growth data recorded yet"
 msgstr "Nog geen groeigegevens vastgelegd"
@@ -7788,6 +7853,10 @@ msgstr "Nog geen maandelijkse factuurgeschiedenis vastgelegd"
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #~ msgid "No monthly billing history recorded yet."
 #~ msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "No network yet"
+msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 msgid "No open deals in the pipeline"
@@ -8854,6 +8923,10 @@ msgstr ""
 msgid "Organisation members"
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Organisation or domain"
+msgstr ""
+
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Organisation record"
 msgstr "Organisatieprofiel"
@@ -8892,6 +8965,10 @@ msgstr "Organisaties en werkruimtes"
 #: src/features/staff/people/PeopleDirectory.tsx
 msgid "Organisations count"
 msgstr "Aantal organisaties"
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
+msgstr ""
 
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Organisations will appear here once accounts or demos are created."
@@ -9815,6 +9892,7 @@ msgstr ""
 msgid "Propose one and engineering builds it in code."
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -11182,6 +11260,10 @@ msgstr ""
 msgid "Search frameworks, documents, owners..."
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Search groups..."
+msgstr ""
+
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Search invoice number, organisation, or reference..."
 msgstr "Zoek factuurnummer, organisatie of kenmerk..."
@@ -11225,6 +11307,10 @@ msgstr ""
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Search organisation, requester, or notes..."
 msgstr "Zoek organisatie, aanvrager of notities..."
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Search organisations and domains..."
+msgstr ""
 
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 msgid "Search organisations or workspace names..."
@@ -13242,6 +13328,7 @@ msgstr ""
 msgid "Two-person approval is active. Because you created this campaign, another staff member with send permission must approve it."
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
@@ -13685,6 +13772,10 @@ msgstr "Wachten op dembrane"
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Waived"
 msgstr "Kwijtgescholden"
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Warm prospects"
+msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Warm win rate"
