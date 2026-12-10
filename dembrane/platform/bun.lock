@@ -18,6 +18,7 @@
         "@dembrane/accounts": "workspace:*",
         "@dembrane/agent-access": "workspace:*",
         "@dembrane/agentic": "workspace:*",
+        "@dembrane/ai-providers": "workspace:*",
         "@dembrane/analysis": "workspace:*",
         "@dembrane/analytics": "workspace:*",
         "@dembrane/audio": "workspace:*",
@@ -50,6 +51,7 @@
         "@dembrane/staff": "workspace:*",
         "@dembrane/stats": "workspace:*",
         "@dembrane/storage": "workspace:*",
+        "@dembrane/support": "workspace:*",
         "@dembrane/tenancy": "workspace:*",
         "@dembrane/training": "workspace:*",
         "@dembrane/transcription": "workspace:*",
@@ -60,6 +62,10 @@
         "hono": "^4.9.0",
         "postgres": "^3.4.9",
         "zod": "^4.1.0",
+      },
+      "devDependencies": {
+        "ai": "^7.0.118",
+        "postgres": "^3.4.9",
       },
     },
     "apps/media": {
@@ -116,7 +122,6 @@
         "@dembrane/conversations": "workspace:*",
         "@dembrane/core": "workspace:*",
         "@dembrane/db": "workspace:*",
-        "@dembrane/feedback": "workspace:*",
         "@dembrane/i18n": "workspace:*",
         "@dembrane/llm": "workspace:*",
         "@dembrane/mail": "workspace:*",
@@ -135,6 +140,7 @@
         "@dembrane/reports": "workspace:*",
         "@dembrane/samples": "workspace:*",
         "@dembrane/storage": "workspace:*",
+        "@dembrane/support": "workspace:*",
         "@dembrane/tenancy": "workspace:*",
         "@dembrane/transcription": "workspace:*",
         "@dembrane/webhooks": "workspace:*",
@@ -205,6 +211,7 @@
         "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
         "@dembrane/storage": "workspace:*",
+        "@dembrane/support": "workspace:*",
         "@dembrane/webhooks": "workspace:*",
         "@pdf-lib/fontkit": "1.1.1",
         "drizzle-orm": "^0.45.3",
@@ -264,6 +271,24 @@
         "hono": "^4.9.0",
         "postgres": "^3.4.9",
         "zod": "^4.1.0",
+      },
+    },
+    "packages/ai-providers": {
+      "name": "@dembrane/ai-providers",
+      "dependencies": {
+        "@dembrane/access": "workspace:*",
+        "@dembrane/allowance": "workspace:*",
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/http": "workspace:*",
+        "@dembrane/legacy-shape": "workspace:*",
+        "@dembrane/llm": "workspace:*",
+        "@dembrane/metering": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "hono": "^4.9.0",
+      },
+      "devDependencies": {
+        "postgres": "^3.4.9",
       },
     },
     "packages/allowance": {
@@ -424,6 +449,7 @@
       },
       "devDependencies": {
         "@ai-sdk/provider": "*",
+        "@dembrane/metering": "workspace:*",
       },
     },
     "packages/core": {
@@ -448,16 +474,10 @@
         "@dembrane/db": "workspace:*",
         "@dembrane/http": "workspace:*",
         "@dembrane/legacy-shape": "workspace:*",
-        "@dembrane/observability": "workspace:*",
-        "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
         "@dembrane/storage": "workspace:*",
         "drizzle-orm": "^0.45.3",
         "hono": "^4.9.0",
-        "zod": "^4.1.0",
-      },
-      "devDependencies": {
-        "postgres": "^3.4.9",
       },
     },
     "packages/http": {
@@ -467,6 +487,7 @@
         "@dembrane/core": "workspace:*",
         "@dembrane/observability": "workspace:*",
         "hono": "^4.9.0",
+        "zod": "^4.1.0",
       },
     },
     "packages/i18n": {
@@ -581,6 +602,7 @@
         "@dembrane/legacy-shape": "workspace:*",
         "@dembrane/llm": "workspace:*",
         "@dembrane/observability": "workspace:*",
+        "@dembrane/projects": "workspace:*",
         "@dembrane/queue": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
         "@dembrane/realtime": "workspace:*",
@@ -739,6 +761,7 @@
       "name": "@dembrane/staff",
       "dependencies": {
         "@dembrane/access": "workspace:*",
+        "@dembrane/ai-providers": "workspace:*",
         "@dembrane/allowance": "workspace:*",
         "@dembrane/billing": "workspace:*",
         "@dembrane/core": "workspace:*",
@@ -746,6 +769,7 @@
         "@dembrane/http": "workspace:*",
         "@dembrane/i18n": "workspace:*",
         "@dembrane/legacy-shape": "workspace:*",
+        "@dembrane/llm": "workspace:*",
         "@dembrane/mail": "workspace:*",
         "@dembrane/metering": "workspace:*",
         "@dembrane/observability": "workspace:*",
@@ -773,6 +797,28 @@
     },
     "packages/storage": {
       "name": "@dembrane/storage",
+    },
+    "packages/support": {
+      "name": "@dembrane/support",
+      "dependencies": {
+        "@dembrane/access": "workspace:*",
+        "@dembrane/account": "workspace:*",
+        "@dembrane/core": "workspace:*",
+        "@dembrane/db": "workspace:*",
+        "@dembrane/http": "workspace:*",
+        "@dembrane/i18n": "workspace:*",
+        "@dembrane/notifications": "workspace:*",
+        "@dembrane/observability": "workspace:*",
+        "@dembrane/queue": "workspace:*",
+        "@dembrane/ratelimit": "workspace:*",
+        "@dembrane/storage": "workspace:*",
+        "drizzle-orm": "^0.45.3",
+        "hono": "^4.9.0",
+        "zod": "^4.1.0",
+      },
+      "devDependencies": {
+        "postgres": "^3.4.9",
+      },
     },
     "packages/tenancy": {
       "name": "@dembrane/tenancy",
@@ -837,6 +883,7 @@
         "@dembrane/projects": "workspace:*",
         "@dembrane/prompts": "workspace:*",
         "@dembrane/ratelimit": "workspace:*",
+        "@dembrane/transcription": "workspace:*",
         "ai": "^7.0.118",
         "drizzle-orm": "^0.45.3",
         "hono": "^4.9.0",
@@ -933,6 +980,8 @@
 
     "@dembrane/agentic": ["@dembrane/agentic@workspace:packages/agentic"],
 
+    "@dembrane/ai-providers": ["@dembrane/ai-providers@workspace:packages/ai-providers"],
+
     "@dembrane/allowance": ["@dembrane/allowance@workspace:packages/allowance"],
 
     "@dembrane/analysis": ["@dembrane/analysis@workspace:packages/analysis"],
@@ -1012,6 +1061,8 @@
     "@dembrane/stats": ["@dembrane/stats@workspace:packages/stats"],
 
     "@dembrane/storage": ["@dembrane/storage@workspace:packages/storage"],
+
+    "@dembrane/support": ["@dembrane/support@workspace:packages/support"],
 
     "@dembrane/tenancy": ["@dembrane/tenancy@workspace:packages/tenancy"],
 

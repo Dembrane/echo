@@ -40,7 +40,6 @@ import type {
 	TaskT,
 } from "../contract/contract.gen";
 import { deliveryFor, InvoiceDelivery } from "../customer/InvoiceDelivery";
-import { Questions } from "../customer/Questions";
 import {
 	dealStageLabel,
 	documentKindLabel,
@@ -60,8 +59,10 @@ import {
 	outsideViaLabel,
 	VoidAcceptanceModal,
 } from "./AcceptedOutsideModals";
+import { AiProviderSection, aiEventLines } from "./AiProviderSection";
 import { EmailCustomerModal, type EmailSubject } from "./EmailCustomerModal";
 import { PushOfferModal } from "./PushOfferModal";
+import { Questions } from "./Questions";
 import { SupportAccess } from "./SupportAccess";
 import { NewTaskModal, SendBackModal } from "./TaskModals";
 import { UploadPdfModal } from "./UploadPdfModal";
@@ -140,6 +141,7 @@ function Card() {
 						</Group>
 						<UpgradeAccount card={data} />
 					</Group>
+					<TicketCounts card={data} />
 				</Stack>
 				<Milestones card={data} />
 				{/* Flex, not Grid: Grid would join the shared Mantine chunk the portal loads. */}
@@ -155,8 +157,12 @@ function Card() {
 						<Stack gap={32}>
 							<Documents orgId={orgId} card={data} />
 							<Tasks orgId={orgId} card={data} />
-							<Questions orgId={orgId} tickets={data.tickets} side="staff" />
+							<Questions orgId={orgId} tickets={data.tickets} />
 							<SupportAccess orgId={orgId} />
+							<AiProviderSection
+								orgId={orgId}
+								organisation={data.organisation.name}
+							/>
 						</Stack>
 					</Box>
 					<Box
@@ -175,6 +181,24 @@ function Card() {
 				</Flex>
 			</Stack>
 		</Container>
+	);
+}
+
+function TicketCounts({ card }: { card: AccountCardT }) {
+	const q = new URLSearchParams({ org: card.organisation.id });
+	return (
+		<Anchor
+			component={I18nLink}
+			to={`/admin/support?${q}`}
+			size="sm"
+			w="fit-content"
+			data-testid="account-ticket-counts"
+		>
+			<Trans>
+				All support tickets: {card.open_tickets} open · {card.total_tickets}{" "}
+				total
+			</Trans>
+		</Anchor>
 	);
 }
 
@@ -916,6 +940,7 @@ const eventLabel = (type: string): string =>
 		"account.enabled": t`Account enabled`,
 		"account.stage_set": t`Stage set`,
 		"account.updated": t`Account updated`,
+		"ai_providers.changed": t`AI models`,
 		"billing_details.updated": t`Billing details updated`,
 		"booking.recorded": t`Call booked`,
 		"demo.opened": t`Demo opened by staff`,
@@ -942,6 +967,7 @@ const eventLabel = (type: string): string =>
 		"message.sent": t`Customer emailed`,
 		"onboarding.added": t`Onboarding tasks added`,
 		"onboarding.withdrawn": t`Onboarding tasks withdrawn`,
+		"project.ai_provider.changed": t`Project AI provider changed`,
 		"room.hint_dismissed": t`Procurement hint dismissed`,
 		"room.invite_accepted": t`Procurement invitation accepted`,
 		"room.labels_answered": t`First-visit question answered`,
@@ -963,6 +989,12 @@ const eventLabel = (type: string): string =>
 		"ticket.opened": t`Question opened`,
 		"ticket.replied": t`Question answered`,
 	})[type] ?? type;
+
+/** An AI provider change says what changed, one line per change; the rest have a fixed label. */
+const eventText = (e: { type: string; detail: unknown }): string =>
+	(e.type === "ai_providers.changed" || e.type === "project.ai_provider.changed"
+		? aiEventLines(e).join(", ")
+		: "") || eventLabel(e.type);
 
 /** An invoice part's subject is its offer's id and the part's number: the offer's id. */
 const subjectDocument = (id: string | null) => id?.split(":")[0] ?? null;
@@ -995,7 +1027,7 @@ function Timeline({ card }: { card: AccountCardT }) {
 											(e.detail as { waits_for?: string[] } | null)
 												?.waits_for ?? [],
 										)
-									: eventLabel(e.type)}
+									: eventText(e)}
 								{title(subjectDocument(e.subject_id)) ? (
 									<Text span c="dimmed" size="sm">
 										{" "}

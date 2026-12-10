@@ -7,7 +7,13 @@ import type { Logger } from "@dembrane/observability";
 import type { RateLimiter } from "@dembrane/ratelimit";
 import { Hono } from "hono";
 import { MCP_PATH, SCOPE_READ } from "./constants";
-import { type AgentContext, auditStatus, contextForGrant, type SamInboxDeps } from "./context";
+import {
+  type AgentContext,
+  auditStatus,
+  contextForGrant,
+  type OpenTicket,
+  type SamInboxDeps,
+} from "./context";
 import { docsCorpus } from "./knowledge";
 import { manageRoutes } from "./manage";
 import { handleMcpDelete, handleMcpGet, handleMcpPost, json } from "./mcp";
@@ -45,6 +51,7 @@ export interface AgentAccessRoutesDeps {
   readonly clientSecretKey: string;
   /** sam's inbox for tool requests; null when SAM_INBOX_* is unset. */
   readonly samInbox?: SamInboxDeps | null;
+  readonly openTicket: OpenTicket;
   readonly now?: () => Date;
 }
 
@@ -76,6 +83,7 @@ export function agentAccessRoutes(api: AgentAccessRoutesDeps) {
     dashboardUrl: api.dashboardUrl,
     buildVersion: api.buildVersion,
     samInbox: api.samInbox ?? null,
+    openTicket: api.openTicket,
     secrets: new ClientSecretBox(api.clientSecretKey),
     docs: docsCorpus({
       docsBaseUrl: api.docsUrl ?? "",

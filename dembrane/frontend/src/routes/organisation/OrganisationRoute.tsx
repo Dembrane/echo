@@ -34,6 +34,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { OrgAgentAccessPanel } from "@/components/agent-access/OrgAgentAccessPanel";
+import { aiPartOf, aiPartTitle } from "@/components/ai-provider/hooks";
+import { OrgAiProviderPanel } from "@/components/ai-provider/OrgAiProviderPanel";
 import { OrgBillingTab } from "@/components/billing/BillingManager";
 import { AvatarBubbles, pressable } from "@/components/common/AvatarBubbles";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
@@ -350,6 +352,7 @@ export const OrganisationRoute = () => {
 		...(ENABLE_TRAINING ? (["training"] as const) : []),
 		"billing",
 		"agents",
+		"ai-models",
 	] as const;
 	type TabValue = (typeof allowedTabs)[number];
 	const segments = (splat ?? "").split("/").filter(Boolean);
@@ -365,6 +368,7 @@ export const OrganisationRoute = () => {
 				if (section === "training" && ENABLE_TRAINING) return "training";
 				if (section === "billing") return "billing";
 				if (section === "agents") return "agents";
+				if (section === "ai-models") return "ai-models";
 				// general / anything else → overview (general settings).
 				return "overview";
 			})()
@@ -377,6 +381,24 @@ export const OrganisationRoute = () => {
 	useEffect(() => {
 		// Bounce bare /o/:id to /o/:id/overview. Don't bounce /settings/*; those are canonical sidebar URLs.
 		if (!organisationId) return;
+		// The page was called AI provider before it was split into parts.
+		if (isSettingsPath && segments[1] === "ai-provider") {
+			navigate(`/o/${organisationId}/settings/ai-models${urlSearch}`, {
+				replace: true,
+			});
+			return;
+		}
+		// Fast model and Smart model are one page now, Analysis.
+		if (
+			isSettingsPath &&
+			segments[1] === "ai-models" &&
+			(segments[2] === "fast" || segments[2] === "smart")
+		) {
+			navigate(`/o/${organisationId}/settings/ai-models/analysis${urlSearch}`, {
+				replace: true,
+			});
+			return;
+		}
 		if (isSettingsPath) return;
 		// Billing lives under settings in the sidebar, so the naked /o/:id/billing
 		// route leaves the sidebar inactive. Redirect it to the canonical
@@ -392,7 +414,15 @@ export const OrganisationRoute = () => {
 				replace: true,
 			});
 		}
-	}, [organisationId, viewRaw, segment, isSettingsPath, navigate, urlSearch]);
+	}, [
+		organisationId,
+		viewRaw,
+		segment,
+		segments,
+		isSettingsPath,
+		navigate,
+		urlSearch,
+	]);
 
 	const setView = (value: string | null) => {
 		if (!value || !organisationId) return;
@@ -409,9 +439,12 @@ export const OrganisationRoute = () => {
 		queryKey: ["v2", "organisation", organisationId],
 		staleTime: 30_000,
 	});
+	// Each part of AI models has its own browser title.
+	const aiTitle =
+		viewRaw === "ai-models" ? `${aiPartTitle(aiPartOf(segments[2]))} | ` : "";
 	useDocumentTitle(
 		organisation
-			? `${organisation.name} | dembrane`
+			? `${aiTitle}${organisation.name} | dembrane`
 			: t`Organisation | dembrane`,
 	);
 	// The org's row in the account tasks summary: present when it has account content
@@ -896,6 +929,15 @@ export const OrganisationRoute = () => {
 							)}
 						</Tabs.Panel>
 					)}
+
+					<Tabs.Panel value="ai-models" pt="md">
+						{organisationId && (
+							<OrgAiProviderPanel
+								orgId={organisationId}
+								part={aiPartOf(segments[2])}
+							/>
+						)}
+					</Tabs.Panel>
 
 					<Tabs.Panel value="members" pt="md">
 						<Stack gap="md">

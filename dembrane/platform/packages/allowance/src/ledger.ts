@@ -127,10 +127,14 @@ export async function usedThisPeriod(
   return used;
 }
 
-export type Marker = "notice:audio_out" | "notice:ai_out";
+export type Marker = "notice:audio_out" | "notice:ai_out" | `notice:ai_spend:${string}`;
 
 // True only for the first call per account and period.
-export async function claimOnce(db: Db, a: AllowanceAccount, marker: Marker): Promise<boolean> {
+export async function claimOnce(
+  db: Db,
+  a: Pick<AllowanceAccount, "accountId" | "periodStart">,
+  marker: Marker,
+): Promise<boolean> {
   const rows = await db
     .insert(free_usage)
     .values({

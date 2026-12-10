@@ -27,7 +27,7 @@ let it transcribe again.
    transcription. dembrane writes down what is spoken, and the hint helps where the audio
    leaves room for doubt.
 3. Retranscribe. Open the conversation and click the circular arrow next to the "Transcript"
-   heading, "Retranscribe conversation" (Beta). Fill in "New conversation name" and press
+   heading, "Retranscribe conversation". Fill in "New conversation name" and press
    "Retranscribe".
 
 Adding key terms does not change transcripts that already exist. Retranscribing does.

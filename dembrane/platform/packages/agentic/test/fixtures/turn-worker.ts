@@ -30,6 +30,7 @@ const reg = agenticWorker({
       runTimeoutSeconds: 600,
       sseHeartbeatSeconds: 10,
       turnConcurrency: 2,
+      releaseStuck: false,
     },
     http: {
       port: 8080,
@@ -50,6 +51,9 @@ const reg = agenticWorker({
     },
   }),
   capture: async (_id, event) => log(`capture ${event}`),
+  openTicket: async () => {
+    throw new Error("no tickets in this fixture");
+  },
 });
 
 const queue = new Queue(url, logger, tracer, {

@@ -161,6 +161,14 @@ export const schema = defineSchema({
       description:
         "Where model calls go. vertex is Google Vertex AI. openai-compatible is any OpenAI-style API (for example Scaleway), with audio turned to text by its speech-to-text endpoint first.",
     }),
+    providers: key("LLM_PROVIDERS", list.optional(), {
+      description:
+        "The AI providers this deployment can call, from scaleway and google, each needing its credentials (scaleway: LLM_BASE_URL and LLM_API_KEY; google: LLM_VERTEX_PROJECT). LLM_PROVIDER stays the default. Unset: the default provider, and google beside a scaleway default where GOOGLE_APPLICATION_CREDENTIALS is set (production on Scaleway); without that key the default stays alone, as every deployment ran before accounts could choose. The database chooses among these, per account and per project, and can never add one: an account the database lets use Google gets nothing where google is not listed.",
+    }),
+    googleKeyFile: key("GOOGLE_APPLICATION_CREDENTIALS", z.string().optional(), {
+      description:
+        "The Google service account key file, which Google's client libraries read. The deployment chart sets it wherever it mounts the key and leaves it out where the deployment has no Google. With LLM_PROVIDERS unset, a Scaleway default that has it also offers Google.",
+    }),
     baseUrl: key("LLM_BASE_URL", z.url().optional(), {
       description:
         "Base URL of the OpenAI-compatible API, such as https://api.scaleway.ai/v1. Used when LLM_PROVIDER is openai-compatible.",
@@ -170,7 +178,8 @@ export const schema = defineSchema({
       secret: true,
     }),
     compatTextFast: key("LLM_COMPAT_TEXT_FAST", list.default(["glm-5.3"]), {
-      description: "text_fast group on the OpenAI-compatible provider, in fallback order.",
+      description:
+        "text_fast group on the OpenAI-compatible provider, in fallback order: the lightweight calls (titles, tags, suggestions, dedupe, Popcorn) with thinking off, and the transcript clean-up pass. It falls back to the multi_modal_pro list after these. Set deepseek-v4.1-flash-1017 (Scaleway, takes input prompt caching) to move them to the flash model; the default stays glm-5.3 because the clean-up pass has not been measured on flash.",
     }),
     compatMultiModalFast: key("LLM_COMPAT_MULTI_MODAL_FAST", list.default(["glm-5.3"]), {
       description: "multi_modal_fast group on the OpenAI-compatible provider, in fallback order.",
@@ -188,7 +197,7 @@ export const schema = defineSchema({
     ),
     transcriptionProfile: key("TRANSCRIPTION_PROFILE", z.string().optional(), {
       description:
-        "The transcription pipeline by name, defined in code (packages/llm/src/profiles.ts): which model writes the live text, what a finished recording and a finished upload get, and which model cleans up. dembrane-26-10-whisper-eu on Scaleway, dembrane-26-10-gemini on Vertex. Unset picks the provider's own: gemini on vertex, whisper-eu on openai-compatible. The worker and the API refuse to start when the deployment lacks what the profile needs.",
+        "The transcription pipeline by name, defined in code (packages/llm/src/profiles.ts): which model writes the live text, what a finished recording and a finished upload get, and which model cleans up. dembrane-26-10-whisper-eu on Scaleway, dembrane-26-12-gemini on Vertex (two 30 second pieces per call; dembrane-26-10-gemini reads one at a time). Unset picks the provider's own: gemini on vertex, whisper-eu on openai-compatible. The worker and the API refuse to start when the deployment lacks what the profile needs.",
     }),
     transcriptionKeyTerms: key("LLM_WHISPER_KEY_TERMS", bool.default(false), {
       description:
@@ -196,7 +205,7 @@ export const schema = defineSchema({
     }),
     whisperSecondsPerMinute: key("LLM_WHISPER_SECONDS_PER_MINUTE", int.min(0).default(1500), {
       description:
-        "Seconds of audio this process sends to the speech-to-text provider per minute. Scaleway limits an organisation to 1800 (3600 once identity is verified) across every process, so with several workers set each one's share. Live recordings go first and keep 30 percent of the budget; final passes and long uploads share the rest, and a 429 pauses every caller for as long as Retry-After says. 0 sends without pacing.",
+        "Seconds of audio this process sends to the speech-to-text provider per minute. Scaleway limits an organisation to 1800 (3600 once identity is verified) across every process, so with several workers set each one's share. Live recordings go first, and final passes and long uploads take only what live does not need: they always leave one live piece free, and while more live audio was sent in the last minute they leave that much free again. A 429 pauses every caller for as long as Retry-After says. 0 sends without pacing.",
     }),
     whisperConcurrency: key("LLM_WHISPER_CONCURRENCY", int.min(1).default(8), {
       description:
@@ -220,7 +229,7 @@ export const schema = defineSchema({
     }),
     searchGrounding: key("LLM_SEARCH_GROUNDING", bool.default(true), {
       description:
-        "Lets the map fact-check ground claims with Google Search. Always off when LLM_PROVIDER is not vertex; with it off, fact-check requests are refused.",
+        "Lets the map fact-check ground claims with Google Search, for the projects whose AI provider is Google. A project on any other provider is refused, whatever this says; off here refuses every project.",
     }),
     vertexProject: key("LLM_VERTEX_PROJECT", z.string().default("dembrane-web-previews"), {
       description: "GCP project billed for language model calls.",
@@ -249,6 +258,64 @@ export const schema = defineSchema({
       {
         description:
           "multi_modal_pro group, in fallback order. A transcription the model refuses moves down this list; gemini-3.5-flash is the one that answered refused chunks in the ECHO-980 replay, so keep it last.",
+      },
+    ),
+    googleTranscriptionModels: key(
+      "LLM_GOOGLE_TRANSCRIPTION_MODELS",
+      list.default(["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"]),
+      {
+        description:
+          "The models an account can choose on Google for transcription, the first being what an account that chose none uses. Each id must answer on Vertex at LLM_VERTEX_LOCATION and have a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    googleFastModels: key(
+      "LLM_GOOGLE_FAST_MODELS",
+      list.default(["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"]),
+      {
+        description:
+          "The models an account can choose on Google for its fast model, the first being the default. The chosen model leads the text_fast and multi_modal_fast groups and the rest of each group follows as fallback. Each id needs a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    googleSmartModels: key(
+      "LLM_GOOGLE_SMART_MODELS",
+      list.default(["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"]),
+      {
+        description:
+          "The models an account can choose on Google for its smart model, the first being the default. The chosen model leads the multi_modal_pro group (chat replies and reports) and the rest of the group follows as fallback. Each id needs a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    scalewayTranscriptionModels: key(
+      "LLM_SCALEWAY_TRANSCRIPTION_MODELS",
+      list.default(["whisper-large-v3"]),
+      {
+        description:
+          "The models an account can choose on Scaleway for transcription, the first being the default. Scaleway has one speech-to-text model.",
+      },
+    ),
+    scalewayFastModels: key(
+      "LLM_SCALEWAY_FAST_MODELS",
+      list.default([
+        "glm-5.3",
+        "deepseek-v4.1-flash-1017",
+        "qwen3.5-397b-a17b",
+        "mistral-medium-3.5-128b",
+      ]),
+      {
+        description:
+          "The models an account can choose on Scaleway for its fast model, the first being the default. glm-5.3 leads because the transcript clean-up and the light calls have been measured on it; an account moves to the flash model by choosing it. The chosen model leads the text_fast and multi_modal_fast groups, which on Scaleway only ever carry text, and the rest of each group follows as fallback. Each id must be listed by the API at LLM_BASE_URL and have a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    scalewaySmartModels: key(
+      "LLM_SCALEWAY_SMART_MODELS",
+      list.default([
+        "glm-5.3",
+        "deepseek-v4.1-flash-1017",
+        "qwen3.5-397b-a17b",
+        "mistral-medium-3.5-128b",
+      ]),
+      {
+        description:
+          "The models an account can choose on Scaleway for its smart model, the first being the default. The chosen model leads the multi_modal_pro group (chat replies and reports) and the rest of the group follows as fallback. Each id must be listed by the API at LLM_BASE_URL and have a price in packages/metering/prices/overrides.json.",
       },
     ),
     embeddingModel: key("EMBEDDING_MODEL", z.string().default("text-embedding-004"), {
@@ -423,6 +490,10 @@ export const schema = defineSchema({
     monitorEnabled: key("ENABLE_MONITOR", bool.default(true), {
       description: "Live participant monitor: pings are stored and host streams are fed.",
     }),
+    releaseStuck: key("RELEASE_STUCK_CONVERSATIONS", bool.default(false), {
+      description:
+        "Lets the ten-minute sweep release finished conversations that are stuck: it transcribes or gives up chunks nothing is working on and finalizes. Off: it only counts and logs them. Releasing sends the conversation's webhooks and writes its summary.",
+    }),
   },
   analysis: {
     enablePresent: key("ENABLE_PRESENT", bool.default(true), {
@@ -445,7 +516,7 @@ export const schema = defineSchema({
     }),
     setupWebSearch: key("PROJECT_SETUP_WEB_SEARCH", bool.default(false), {
       description:
-        "Lets the project setup suggestions look up the organisation or topic a host names with Google Search grounding, before proposing key terms. Sends the project name and the start of the host's description to the search provider. Only takes effect where LLM_SEARCH_GROUNDING is on and LLM_PROVIDER is vertex.",
+        "Lets the project setup suggestions look up the organisation or topic a host names with Google Search grounding, before proposing key terms. Sends the project name and the start of the host's description to the search provider. Only takes effect where LLM_SEARCH_GROUNDING is on, and per project: only for a project whose AI provider is Google.",
     }),
   },
   canvas: {
@@ -474,6 +545,10 @@ export const schema = defineSchema({
     }),
     turnConcurrency: key("AGENTIC_TURN_CONCURRENCY", int.min(1).default(8), {
       description: "Assistant turns one worker instance runs at once.",
+    }),
+    releaseStuck: key("RELEASE_STUCK_AGENT_RUNS", bool.default(false), {
+      description:
+        "Lets the ten-minute sweep end assistant runs left queued or running with nothing working on them, as failed. Off: it only counts and logs them.",
     }),
   },
   account: {
@@ -519,26 +594,19 @@ export const schema = defineSchema({
   support: {
     forwardWebhookUrl: key("SUPPORT_WEBHOOK_URL", z.url().optional(), {
       description:
-        "Where support requests and pricing bookings are forwarded to reach the team. Unset turns forwarding off.",
+        "Where support tickets and pricing bookings are forwarded to reach the team. Unset turns forwarding off.",
     }),
     forwardContent: key("SUPPORT_FORWARD_CONTENT", z.enum(["full", "pointer"]).default("full"), {
       description:
-        "What sam is told about a support request. full sends the message and page context. pointer sends only the id, environment, source, time and a link where the request is read, never the message or page context, so customer text stays in this deployment.",
+        "What sam is told about a support ticket, and what the Slack line about a new one says. full sends its subject, first message, the requester's email and page. pointer sends only ids, the environment, source, time, its number and a link to the staff inbox, never the subject, message, email or page, so customer text stays in this deployment; the pointer Slack line still names the organisation.",
     }),
-    readUrl: key(
-      "SUPPORT_READ_URL",
-      z
-        .url()
-        .refine((u) => u.includes("{id}"), "a URL containing {id}")
-        .optional(),
-      {
-        description:
-          "Where a support request is read, with {id} standing for the request id, e.g. https://grafana.eu.dembrane.com/d/eu-support/support?var-id={id}. Required when SUPPORT_FORWARD_CONTENT is pointer; unused otherwise.",
-      },
-    ),
     forwardWebhookToken: key("ECHO_SUPPORT_WEBHOOK_TOKEN", z.string().optional(), {
       description: "Shared token sent as X-Echo-Support-Token with every forward.",
       secret: true,
+    }),
+    defaultAssigneeEmail: key("SUPPORT_DEFAULT_ASSIGNEE_EMAIL", z.email().optional(), {
+      description:
+        "Email of the staff member every new support ticket is assigned to, from any source. Must be active staff in this deployment; otherwise, or unset, new tickets stay unassigned.",
     }),
   },
   site: {
@@ -666,6 +734,18 @@ export const schema = defineSchema({
       "ECB_RATES_URL",
       z.url().default("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"),
       { description: "Where the daily price sync reads the ECB's USD to EUR reference rate." },
+    ),
+    spendAlertPricePercent: key("AI_SPEND_ALERT_PRICE_PERCENT", int.min(0).default(50), {
+      description:
+        "Alerts once a month when an account's model calls this month cost this percentage of what it pays a month. 0 turns it off. Alerts only: calls are not affected.",
+    }),
+    spendAlertFallbackMonthlyEur: key(
+      "AI_SPEND_ALERT_FALLBACK_MONTHLY_EUR",
+      int.min(0).default(200),
+      {
+        description:
+          "Monthly price in euros assumed for accounts without one, alerted at AI_SPEND_ALERT_PRICE_PERCENT of it. 0 turns it off. Alerts only: calls are not affected.",
+      },
     ),
   },
 });

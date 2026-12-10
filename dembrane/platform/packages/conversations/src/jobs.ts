@@ -4,8 +4,10 @@ import {
   finalizeConversation,
   finishConversation,
   finishIdleConversations,
+  handOverConversation,
   processChunk,
   summarizeConversation,
+  transcribeAlone,
 } from "./pipeline/defs";
 
 export {
@@ -15,6 +17,7 @@ export {
   finishIdleConversations,
   processChunk,
   summarizeConversation,
+  transcribeAlone,
 };
 
 /** What the API enqueues. */
@@ -23,4 +26,6 @@ export const conversationApiJobs: readonly JobDefinition[] = [
   finishConversation,
   finalizeConversation,
   summarizeConversation,
+  handOverConversation,
+  transcribeAlone,
 ];

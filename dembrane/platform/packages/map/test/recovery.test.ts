@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
@@ -28,7 +28,8 @@ import { MapStore } from "../src/store";
  */
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const TEMPLATE = process.env.PARITY_TEMPLATE ?? "parity_template_platform";
-const DB = `map_recovery_${process.pid}`;
+const suffix = `${process.pid}_${crypto.randomUUID().slice(0, 8)}`;
+const DB = `map_recovery_${suffix}`;
 const hasTemplate = admin
   ? await (async () => {
       const sql = postgres(admin, { max: 1, onnotice: () => {} });
@@ -39,7 +40,7 @@ const hasTemplate = admin
   : false;
 const run = hasTemplate ? describe : describe.skip;
 const P1 = "f0000000-0000-4000-8000-000000000001";
-const trace = join(tmpdir(), `map-recovery-${Date.now()}.log`);
+const trace = join(tmpdir(), `map-recovery-${suffix}.log`);
 const fixture = new URL("./fixtures/worker.ts", import.meta.url).pathname;
 const lines = () => readFileSync(trace, "utf8").trim().split("\n").filter(Boolean);
 const quiet = createLogger(
@@ -47,19 +48,45 @@ const quiet = createLogger(
   new Writable({ write: (_c, _e, cb) => cb() }),
 );
 
-async function until(check: () => boolean | Promise<boolean>, ms = 45_000) {
+interface Worker {
+  readonly name: string;
+  readonly proc: ReturnType<typeof Bun.spawn>;
+  readonly stderr: () => string;
+}
+
+async function until(
+  check: () => boolean | Promise<boolean>,
+  alive: readonly Worker[] = [],
+  ms = 45_000,
+) {
   const end = Date.now() + ms;
   while (!(await check())) {
-    if (Date.now() > end) throw new Error(`timed out; trace:\n${readFileSync(trace, "utf8")}`);
-    await Bun.sleep(200);
+    for (const w of alive) {
+      if (w.proc.exitCode !== null) {
+        await Bun.sleep(50);
+        throw new Error(
+          `${w.name} exited unexpectedly (${w.proc.exitCode}); trace:\n${readFileSync(trace, "utf8")}\nstderr:\n${w.stderr()}`,
+        );
+      }
+    }
+    if (Date.now() > end) {
+      const errs = alive
+        .filter((w) => w.stderr().trim().length > 0)
+        .map((w) => `[${w.name}] ${w.stderr().trim()}`)
+        .join("\n");
+      throw new Error(`timed out; trace:\n${readFileSync(trace, "utf8")}\nstderr:\n${errs}`);
+    }
+    await Bun.sleep(50);
   }
 }
 
 run("fact-check recovery", () => {
   setDefaultTimeout(90_000);
-  const procs: ReturnType<typeof Bun.spawn>[] = [];
+  const procs: Worker[] = [];
   afterAll(async () => {
-    for (const p of procs) p.kill(9);
+    for (const w of procs) w.proc.kill(9);
+    await Promise.all(procs.map((w) => w.proc.exited));
+    rmSync(trace, { force: true });
     const a = postgres(admin as string, { max: 1, onnotice: () => {} });
     await a.unsafe(`drop database if exists ${DB} with (force)`);
     await a.end();
@@ -111,15 +138,21 @@ run("fact-check recovery", () => {
     });
     const claimId = String(((snapshot?.manifest.objects as Json[]) ?? [])[0]?.revisionId);
 
-    const worker = (executor: string, env: Record<string, string>) =>
-      Bun.spawn(["bun", fixture], {
+    const worker = (executor: string, env: Record<string, string>): Worker => {
+      const proc = Bun.spawn(["bun", fixture], {
         env: { ...process.env, QUEUE_URL: url, TRACE_FILE: trace, EXECUTOR: executor, ...env },
         stdout: "ignore",
-        stderr: "ignore",
+        stderr: "pipe",
       });
+      let err = "";
+      void new Response(proc.stderr).text().then((t) => {
+        err = t;
+      });
+      return { name: executor, proc, stderr: () => err };
+    };
     const first = worker("worker-a", { HANG: "1" });
     procs.push(first);
-    await until(() => lines().includes("worker-a ready"));
+    await until(() => lines().includes("worker-a ready"), [first]);
 
     const store = new MapStore(clientOf(database.db));
     const started = await service.startFactCheck(
@@ -136,12 +169,13 @@ run("fact-check recovery", () => {
       false,
     );
     expect(started.status).toBe("processing");
-    await until(() => lines().includes("worker-a investigate"));
-    first.kill(9);
+    await until(() => lines().includes("worker-a investigate"), [first]);
+    first.proc.kill(9);
+    await first.proc.exited;
 
     const second = worker("worker-b", {});
     procs.push(second);
-    await until(() => lines().some((l) => l.startsWith("worker-b finished")));
+    await until(() => lines().some((l) => l.startsWith("worker-b finished")), [second]);
     expect(lines().filter((l) => !l.endsWith("ready"))).toEqual([
       "worker-a load",
       "worker-a investigate",
@@ -155,5 +189,5 @@ run("fact-check recovery", () => {
     expect([...rows]).toEqual([{ status: "done", verdict: "false", attempt: 1 }]);
     await queue.stop();
     await database.close();
-  });
+  }, 90_000);
 });

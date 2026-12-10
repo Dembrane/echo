@@ -1,3 +1,4 @@
+import { type Ticket, type ViewerFacts, visibleMessages } from "@dembrane/support";
 import type { Delivery } from "./billing-rules";
 import type { Company } from "./deps";
 import type { Language, OfferContent } from "./offer";
@@ -7,10 +8,8 @@ import type {
   EventRow,
   FieldRow,
   LegalRow,
-  MessageRow,
   SignatureRow,
   TaskRow,
-  TicketRow,
 } from "./storage";
 import { isTaskCode, type TaskCode } from "./task-text";
 
@@ -271,22 +270,27 @@ export function taskView(t: TaskRow, docs: readonly DocumentRow[] = []) {
   };
 }
 
-export function ticketView(t: TicketRow, messages: readonly MessageRow[]) {
+export function ticketView(
+  t: Ticket,
+  v: ViewerFacts,
+  names: ReadonlyMap<string, string> = new Map(),
+) {
   return {
     id: t.id,
     subject: t.subject,
-    status: t.status,
-    created_at: iso(t.createdAt),
-    updated_at: iso(t.updatedAt),
-    closed_at: iso(t.closedAt),
-    messages: messages
-      .filter((m) => m.ticketId === t.id)
-      .map((m) => ({
-        id: m.id,
-        body: m.body,
-        from: m.fromStaff ? "dembrane" : "customer",
-        created_at: iso(m.createdAt),
-      })),
+    // The previous release's words for resolved, until the contract release (see contract Ticket).
+    status: t.status === "resolved" ? ("closed" as const) : t.status,
+    created_at: t.createdAt,
+    updated_at: t.updatedAt,
+    resolved_at: t.resolvedAt,
+    closed_at: t.resolvedAt,
+    messages: visibleMessages(v, t.messages).map((m) => ({
+      id: m.id,
+      body: m.body,
+      from: m.fromStaff ? "dembrane" : "customer",
+      author_name: m.fromStaff ? null : (names.get(m.authorUserId ?? "") ?? null),
+      created_at: m.createdAt,
+    })),
   };
 }
 

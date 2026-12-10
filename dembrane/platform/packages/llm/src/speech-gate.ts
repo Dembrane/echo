@@ -1,8 +1,10 @@
 /**
  * Who goes first when Whisper's audio-seconds-per-minute limit is the bottleneck: a person
  * recording now (live), the pass over a finished conversation (final), a long upload (upload).
- * Live goes first and keeps a share of the budget nobody else may take, so a big upload
- * never starves a live session.
+ * Live wins outright: it goes first, and background work only takes what live does not need.
+ * Background always leaves at least one live piece free, so the first piece of a new session
+ * goes at once even when background had the minute to itself; while more live audio was sent
+ * in the last minute, background keeps that much free again for live's next minute.
  */
 export type SpeechPriority = "live" | "final" | "upload";
 
@@ -13,10 +15,10 @@ export interface SpeechGateOptions {
   readonly secondsPerMinute: number;
   /** Requests in flight at once. */
   readonly concurrency?: number;
-  /** Share of the minute's budget only live requests may use. */
-  readonly liveReserve?: number;
   /** Places in flight only live requests may take: with every other place busy a live request still starts at once. */
   readonly liveSlots?: number;
+  /** Seconds of one live piece: background never takes the last this many of the minute. */
+  readonly livePieceSeconds?: number;
   /** The window the limit is counted over; a minute, shorter only in tests. */
   readonly windowMs?: number;
   readonly now?: () => number;
@@ -36,7 +38,7 @@ interface Waiter {
  * the provider answers 429.
  */
 export class SpeechGate {
-  private readonly sent: { at: number; seconds: number; background: boolean }[] = [];
+  private readonly sent: { at: number; seconds: number; live: boolean }[] = [];
   private readonly waiting: Waiter[] = [];
   private inFlight = 0;
   private pausedUntil = 0;
@@ -44,15 +46,15 @@ export class SpeechGate {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly limit: number;
   private readonly concurrency: number;
-  private readonly reserve: number;
   private readonly liveSlots: number;
   private readonly window: number;
   private readonly now: () => number;
+  /** Room background leaves for live even without live demand: the largest live piece seen. */
+  private liveFloor: number;
 
   constructor(opts: SpeechGateOptions) {
     this.limit = opts.secondsPerMinute;
     this.concurrency = opts.concurrency ?? 8;
-    this.reserve = opts.liveReserve ?? 0.3;
     // At least one place, a quarter of them when there are many.
     this.liveSlots = Math.min(
       this.concurrency - 1,
@@ -60,6 +62,7 @@ export class SpeechGate {
     );
     this.window = opts.windowMs ?? 60_000;
     this.now = opts.now ?? Date.now;
+    this.liveFloor = opts.livePieceSeconds ?? 30;
   }
 
   /** Runs `fn` once the budget, the concurrency and the priority order allow it. */
@@ -114,16 +117,16 @@ export class SpeechGate {
       )
         return;
       const used = this.sent.reduce((n, s) => n + s.seconds, 0);
-      const background = this.sent.reduce((n, s) => n + (s.background ? s.seconds : 0), 0);
-      const budget = next.priority === "live" ? this.limit : this.limit * (1 - this.reserve);
-      const usedHere = next.priority === "live" ? used : background;
+      // Live sends again what it sent this window, and at least one piece: background leaves
+      // that room free for it.
+      const live = this.sent.reduce((n, s) => n + (s.live ? s.seconds : 0), 0);
+      const needed = next.priority === "live" ? used : used + Math.max(live, this.liveFloor);
       // A request bigger than the whole budget still goes when the window is empty.
-      if (usedHere > 0 && usedHere + next.seconds > budget) {
-        const first = this.sent.find((s) => next.priority === "live" || s.background);
-        return this.wakeAt((first?.at ?? t) + this.window + 1);
-      }
+      if (used > 0 && needed + next.seconds > this.limit)
+        return this.wakeAt((this.sent[0]?.at ?? t) + this.window + 1);
       this.waiting.shift();
-      this.sent.push({ at: t, seconds: next.seconds, background: next.priority !== "live" });
+      if (next.priority === "live") this.liveFloor = Math.max(this.liveFloor, next.seconds);
+      this.sent.push({ at: t, seconds: next.seconds, live: next.priority === "live" });
       this.inFlight++;
       next.go();
     }

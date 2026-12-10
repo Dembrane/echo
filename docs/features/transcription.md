@@ -64,7 +64,7 @@ What to know before you switch it on:
 
 ## Retranscribe
 
-On a conversation's transcript, the circular arrow "Retranscribe conversation" (Beta) makes
+On a conversation's transcript, the circular arrow "Retranscribe conversation" makes
 a new conversation from the same audio with a fresh transcription. The original stays as it
 is, and the two are linked.
 

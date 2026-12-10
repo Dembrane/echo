@@ -6,7 +6,7 @@ import {
 import type { ReactNode } from "react";
 import { roles } from "@/colors";
 import { cn } from "@/lib/utils";
-import { RAIL_ITEM_CLASS, RailTip, useInRail } from "../shell/rail";
+import { RAIL_ITEM_CLASS, RailDot, RailTip, useInRail } from "../shell/rail";
 import { BADGE_TONES } from "./NavItem";
 
 interface NavButtonProps {
@@ -61,6 +61,7 @@ export const NavButton = ({
 					style={{ color: destructive ? roles.danger : roles.text }}
 				>
 					<Icon size={20} color={iconColor} aria-hidden="true" />
+					{badge != null && badgeTone === "notification" && <RailDot />}
 					<span className="sr-only">{name}</span>
 				</button>
 			</RailTip>
@@ -76,7 +77,9 @@ export const NavButton = ({
 			style={{ color: destructive ? roles.danger : roles.text }}
 		>
 			<span className="relative flex flex-1 items-center gap-2 truncate">
-				{Icon ? <Icon size={16} color={iconColor} /> : null}
+				{Icon ? (
+					<Icon size={16} color={iconColor} className="shrink-0" />
+				) : null}
 				<span
 					className="truncate"
 					style={labelColor ? { color: labelColor } : undefined}

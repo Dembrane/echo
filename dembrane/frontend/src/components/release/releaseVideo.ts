@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/config";
 import { getReleases, type Release } from "./releases";
 
 /**
@@ -33,6 +34,17 @@ export const rememberReleaseLocally = (
 	} catch {
 		// Storage may be disabled. In-memory dismissal and the server still work.
 	}
+};
+
+/** Records the release as seen on the server; the flat key merges beside its siblings. */
+export const saveSeenRelease = async (version: string): Promise<void> => {
+	const response = await fetch(`${API_BASE_URL}/v2/me`, {
+		body: JSON.stringify({ settings: { [RELEASE_VIDEO_SEEN_KEY]: version } }),
+		credentials: "include",
+		headers: { "Content-Type": "application/json" },
+		method: "PATCH",
+	});
+	if (!response.ok) throw new Error("Failed to record release as seen");
 };
 
 /**

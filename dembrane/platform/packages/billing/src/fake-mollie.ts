@@ -21,6 +21,7 @@ export class FakeMollie implements Mollie {
   /** Status a new off-session (recurring) charge comes back with. */
   recurringStatus = "paid";
   private seq = 0;
+  private readonly answers = new Map<string, { request: string; reply: MollieObject }>();
   private readonly failures = new Map<Method, MollieError[]>();
 
   private id(prefix: string): string {
@@ -43,6 +44,26 @@ export class FakeMollie implements Mollie {
     this.calls.push({ method, args });
     const err = this.failures.get(method)?.shift();
     if (err) throw err;
+  }
+
+  /** A repeated idempotency key gets the first answer; a different request under it is refused. */
+  private once(
+    method: Method,
+    p: { idempotencyKey: string },
+    create: () => MollieObject,
+  ): MollieObject {
+    const { idempotencyKey, ...rest } = p;
+    if (!idempotencyKey) throw new Error(`${method} without an idempotency key`);
+    const request = JSON.stringify([method, rest]);
+    const first = this.answers.get(idempotencyKey);
+    if (first) {
+      if (first.request !== request)
+        throw new MollieError("idempotency key used for another request", 400);
+      return structuredClone(first.reply);
+    }
+    const made = create();
+    this.answers.set(idempotencyKey, { request, reply: structuredClone(made) });
+    return made;
   }
 
   callsOf(method: Method): unknown[] {
@@ -86,33 +107,37 @@ export class FakeMollie implements Mollie {
 
   async createFirstPayment(p: Parameters<Mollie["createFirstPayment"]>[0]) {
     this.enter("createFirstPayment", p);
-    const id = this.id("tr");
-    return this.addPayment({
-      id,
-      status: "open",
-      sequenceType: "first",
-      customerId: p.customerId,
-      amount: amount(p.amountEur),
-      description: p.description,
-      metadata: p.metadata ?? null,
-      createdAt: this.stamp(),
-      _links: { checkout: { href: `https://mollie.test/checkout/${id}` } },
+    return this.once("createFirstPayment", p, () => {
+      const id = this.id("tr");
+      return this.addPayment({
+        id,
+        status: "open",
+        sequenceType: "first",
+        customerId: p.customerId,
+        amount: amount(p.amountEur),
+        description: p.description,
+        metadata: p.metadata ?? null,
+        createdAt: this.stamp(),
+        _links: { checkout: { href: `https://mollie.test/checkout/${id}` } },
+      });
     });
   }
 
   async createRecurringPayment(p: Parameters<Mollie["createRecurringPayment"]>[0]) {
     this.enter("createRecurringPayment", p);
-    return this.addPayment({
-      id: this.id("tr"),
-      status: this.recurringStatus,
-      sequenceType: "recurring",
-      customerId: p.customerId,
-      mandateId: p.mandateId ?? null,
-      amount: amount(p.amountEur),
-      description: p.description,
-      metadata: p.metadata ?? null,
-      createdAt: this.stamp(),
-    });
+    return this.once("createRecurringPayment", p, () =>
+      this.addPayment({
+        id: this.id("tr"),
+        status: this.recurringStatus,
+        sequenceType: "recurring",
+        customerId: p.customerId,
+        mandateId: p.mandateId ?? null,
+        amount: amount(p.amountEur),
+        description: p.description,
+        metadata: p.metadata ?? null,
+        createdAt: this.stamp(),
+      }),
+    );
   }
 
   /** A renewal charge Mollie creates on its own for a subscription. */
@@ -163,18 +188,20 @@ export class FakeMollie implements Mollie {
 
   async createSubscription(p: Parameters<Mollie["createSubscription"]>[0]) {
     this.enter("createSubscription", p);
-    const sub: MollieObject = {
-      id: this.id("sub"),
-      status: "active",
-      customerId: p.customerId,
-      amount: amount(p.amountEur),
-      interval: p.interval,
-      description: p.description,
-      nextPaymentDate: p.startDate ?? null,
-      metadata: p.metadata ?? null,
-    };
-    this.subscriptions.set(sub.id as string, sub);
-    return sub;
+    return this.once("createSubscription", p, () => {
+      const sub: MollieObject = {
+        id: this.id("sub"),
+        status: "active",
+        customerId: p.customerId,
+        amount: amount(p.amountEur),
+        interval: p.interval,
+        description: p.description,
+        nextPaymentDate: p.startDate ?? null,
+        metadata: p.metadata ?? null,
+      };
+      this.subscriptions.set(sub.id as string, sub);
+      return sub;
+    });
   }
 
   async updateSubscriptionAmount(p: Parameters<Mollie["updateSubscriptionAmount"]>[0]) {
@@ -203,33 +230,37 @@ export class FakeMollie implements Mollie {
 
   async createPaymentLink(p: Parameters<Mollie["createPaymentLink"]>[0]) {
     this.enter("createPaymentLink", p);
-    const id = this.id("pl");
-    const link: MollieObject = {
-      id,
-      amount: amount(p.amountEur),
-      description: p.description,
-      metadata: p.metadata ?? null,
-      _links: { paymentLink: { href: `https://mollie.test/pay/${id}` } },
-    };
-    this.paymentLinks.set(id, link);
-    return link;
+    return this.once("createPaymentLink", p, () => {
+      const id = this.id("pl");
+      const link: MollieObject = {
+        id,
+        amount: amount(p.amountEur),
+        description: p.description,
+        metadata: p.metadata ?? null,
+        _links: { paymentLink: { href: `https://mollie.test/pay/${id}` } },
+      };
+      this.paymentLinks.set(id, link);
+      return link;
+    });
   }
 
   async createSalesInvoice(p: Parameters<Mollie["createSalesInvoice"]>[0]) {
     this.enter("createSalesInvoice", p);
-    const id = this.id("invoice");
-    const inv: MollieObject = {
-      id,
-      status: p.status,
-      recipient: p.recipient ?? null,
-      lines: p.lines ?? [],
-      paymentDetails: p.paymentDetails ?? null,
-      isEInvoice: p.isEInvoice ?? false,
-      metadata: p.metadata ?? null,
-      _links: { pdfLink: { href: `https://mollie.test/invoices/${id}.pdf` } },
-    };
-    this.salesInvoices.set(id, inv);
-    return inv;
+    return this.once("createSalesInvoice", p, () => {
+      const id = this.id("invoice");
+      const inv: MollieObject = {
+        id,
+        status: p.status,
+        recipient: p.recipient ?? null,
+        lines: p.lines ?? [],
+        paymentDetails: p.paymentDetails ?? null,
+        isEInvoice: p.isEInvoice ?? false,
+        metadata: p.metadata ?? null,
+        _links: { pdfLink: { href: `https://mollie.test/invoices/${id}.pdf` } },
+      };
+      this.salesInvoices.set(id, inv);
+      return inv;
+    });
   }
 
   async getSalesInvoice(invoiceId: string) {

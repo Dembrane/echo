@@ -1,5 +1,7 @@
 import type { Policy } from "@dembrane/access";
 import {
+  type AnalysisClip,
+  audioForAnalysis,
   type ConversationsDeps,
   PARTICIPANT_TOKEN_HEADER,
   requirePortalAi,
@@ -18,13 +20,24 @@ import { modelErrorShape, speechHint } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { PROJECT_TEMPLATES } from "@dembrane/projects";
 import { renderPrompt } from "@dembrane/prompts";
+import type { Limit } from "@dembrane/ratelimit";
+import { regexRedactPii } from "@dembrane/transcription";
 import { type FilePart, generateText, type TextPart } from "ai";
 import { DEFAULT_TOPIC_KEY, defaultTopicPrompt } from "./defaults";
 import { type ArtifactRow, type VerifyStorage, verifyStorage } from "./storage";
 
 export type VerifyDeps = Pick<
   ConversationsDeps,
-  "db" | "access" | "audio" | "audioUrls" | "models" | "tokens" | "limiter" | "logger" | "now"
+  | "db"
+  | "access"
+  | "audio"
+  | "audioUrls"
+  | "models"
+  | "tokens"
+  | "limiter"
+  | "logger"
+  | "now"
+  | "speech"
 >;
 
 export interface TopicView {
@@ -251,7 +264,11 @@ function artifactView(a: ArtifactRow, fallbackConversation: string) {
  * The portal's capability on a conversation (Q7): a participant token, when sent, must
  * name it; without one the conversation id still works unless tokens are required.
  */
-function checkToken(ctx: Ctx, header: string | undefined, conversationId: string) {
+function checkToken(
+  ctx: { readonly d: Pick<VerifyDeps, "tokens"> },
+  header: string | undefined,
+  conversationId: string,
+) {
   ctx.d.tokens.check(header, conversationId);
 }
 
@@ -291,7 +308,14 @@ export async function getArtifact(ctx: Ctx, artifactId: string, token: string | 
  * project too, and the project must have verify switched on. The Python API checked
  * none of these.
  */
-async function verifiableConversation(ctx: Ctx, conversationId: string, token: string | undefined) {
+async function verifiableConversation(
+  ctx: {
+    readonly d: Pick<VerifyDeps, "tokens">;
+    readonly store: Pick<UpdateArtifactCtx["store"], "conversation">;
+  },
+  conversationId: string,
+  token: string | undefined,
+) {
   const row = await ctx.store.conversation(conversationId);
   if (!row || row.conversation.deleted_at || !row.project || row.project.deleted_at)
     throw new NotFoundError("conversation.not_found");
@@ -330,29 +354,49 @@ function audioChunks(chunks: Chunk[], after: number | null): Chunk[] {
   });
 }
 
-async function audioParts(ctx: Ctx, chunks: Chunk[]) {
-  const out: (TextPart | FilePart)[] = [];
+/**
+ * The audio of a draft or revision as parts of its request. One provider with both jobs gets
+ * the recordings themselves; two providers get their transcripts, read by the conversation's
+ * transcription provider, so the draft's prompt only reaches the analysis provider.
+ */
+async function audioParts(
+  ctx: { readonly d: Pick<VerifyDeps, "audio" | "audioUrls" | "logger" | "speech"> },
+  conversationId: string,
+  project: VerifyProject,
+  chunks: Chunk[],
+) {
+  const clips: AnalysisClip[] = [];
   for (const c of chunks) {
-    out.push({ type: "text", text: `Audio chunk ${c.id} captured at ${pyIsoformat(c.timestamp)}` });
     if (!c.path) continue;
     try {
       const blob = await ctx.d.audio.get(ctx.d.audioUrls.keyOf(c.path));
       if (!blob) throw new Error("audio object missing");
-      // Labelled audio/mp3 whatever the container, as the Python API sent it.
-      out.push({
-        type: "file",
-        data: new Uint8Array(await blob.arrayBuffer()),
-        mediaType: "audio/mp3",
+      clips.push({
+        label: `Audio chunk ${c.id} captured at ${pyIsoformat(c.timestamp)}`,
+        audio: new Uint8Array(await blob.arrayBuffer()),
       });
     } catch (err) {
       ctx.d.logger.warn({ err, chunk: c.id }, "failed to attach audio chunk");
     }
   }
-  return out;
+  const terms = project.default_conversation_transcript_prompt;
+  return audioForAnalysis(
+    ctx.d,
+    { ref: "conversation", id: conversationId },
+    clips,
+    {
+      language: project.language || "en",
+      hotwords: terms ? terms.split(",").map((w) => w.trim()) : null,
+      anonymize: Boolean(project.anonymize_transcripts),
+      customGuidancePrompt: terms,
+    },
+    // Labelled audio/mp3 whatever the container, as the Python API sent it.
+    (clip) => ({ type: "file", data: clip.audio, mediaType: "audio/mp3" }),
+  );
 }
 
 async function complete(
-  ctx: Ctx,
+  ctx: { readonly d: Pick<VerifyDeps, "models" | "logger"> },
   system: string,
   content: (TextPart | FilePart)[],
   failure: string,
@@ -566,7 +610,7 @@ export async function generateArtifact(
         transcript: transcriptText(chunks),
         audio: audio.map((c) => ({ id: c.id, timestamp: c.timestamp })),
       },
-      await audioParts(ctx, audio),
+      await audioParts(ctx, conv.id, project, audio),
     ),
   );
   const created = await ctx.store.createArtifact({
@@ -580,8 +624,32 @@ export async function generateArtifact(
   return { artifact_list: [artifactView(created, conv.id)] };
 }
 
+export interface VerifiableProject extends VerifyProject {
+  readonly deleted_at: string | null;
+  readonly is_verify_enabled: boolean | null;
+}
+
+export interface UpdateArtifactCtx {
+  readonly d: Pick<
+    VerifyDeps,
+    "db" | "audio" | "audioUrls" | "models" | "tokens" | "limiter" | "logger" | "now" | "speech"
+  >;
+  readonly store: {
+    artifact(id: string): Promise<ArtifactRow | null>;
+    conversation(id: string): Promise<{
+      conversation: { readonly id: string; readonly deleted_at: string | null };
+      project: VerifiableProject | null;
+    } | null>;
+    chunks(conversationId: string): ReturnType<VerifyStorage["chunks"]>;
+    updateArtifact(
+      id: string,
+      fields: { content?: string; approved_at?: string },
+    ): Promise<ArtifactRow | null>;
+  };
+}
+
 export async function updateArtifact(
-  ctx: Ctx,
+  ctx: UpdateArtifactCtx,
   artifactId: string,
   body: {
     useConversation: { conversationId: string; timestamp: Date } | null;
@@ -600,7 +668,7 @@ export async function updateArtifact(
   if (!artifact.conversation_id) throw new NotFoundError("conversation.not_found");
   const row = await verifiableConversation(ctx, artifact.conversation_id, token);
   const project = row.project as NonNullable<typeof row.project>;
-  // Only a revision calls the model; hand edits and approvals always work.
+  // Only a revision spends the AI allowance; hand edits and approvals always work.
   if (body.useConversation) await requirePortalAi(ctx.d.db, project.id, ctx.d.now());
   const updates: { content?: string; approved_at?: string } = {};
   if (body.approvedAt !== null) updates.approved_at = body.approvedAt;
@@ -639,12 +707,22 @@ export async function updateArtifact(
           type: "text",
           text: "Please revise the outcome using the feedback provided. Audio clips accompany segments without transcripts.",
         },
-        ...(await audioParts(ctx, audio)),
+        ...(await withPayer({ ref: "conversation", id: artifact.conversation_id }, () =>
+          audioParts(ctx, artifact.conversation_id as string, project, audio),
+        )),
       ],
       "Failed to revise verification artifact",
       project.language || "en",
     );
-  } else if (body.content !== null) updates.content = body.content;
+  } else if (body.content !== null) {
+    // The stored text is the model's draft or an edit already redacted, so only a change
+    // needs the check.
+    const edited = body.content !== (artifact.content ?? "") && body.content.trim() !== "";
+    updates.content =
+      edited && project.anonymize_transcripts === true
+        ? await redactEdit(ctx, artifact.conversation_id, body.content)
+        : body.content;
+  }
   if (!Object.keys(updates).length)
     throw new BadRequestError("request.nothing_to_update", {
       message: "No valid fields to update",
@@ -656,6 +734,128 @@ export async function updateArtifact(
     topic_label: updated.topic_label || artifact.topic_label,
     content: updated.content || updates.content || artifact.content || "",
   };
+}
+
+const EDIT_PII_SYSTEM = `You find personal details in text a participant typed.
+Answer with JSON only: {"spans":[{"text":"...","kind":"..."}]}
+- "text" is copied exactly from the input, character for character, without the surrounding words.
+- "kind" is one of: name, email, phone, address, username, id, iban, card, license_plate.
+- Include names of people (first, last or full names), email addresses, phone numbers, street addresses and postcodes, usernames and handles, national ID or passport numbers, IBANs, card numbers and licence plates.
+- Leave out names of places, organisations, products and events, job titles, dates, years, amounts and counts.
+- Placeholders such as <redacted_email> are already safe; leave them out.
+- When there are none, answer {"spans":[]}.`;
+
+export const EDIT_REDACTION_LIMIT: Limit = {
+  name: "verify.edit_redaction",
+  capacity: 20,
+  windowSeconds: 600,
+};
+
+// Joining words of names (Dutch, German, Spanish, Portuguese, French, Italian, Arabic),
+// never redacted on their own: "los" of "Carlos de los Santos" stays elsewhere.
+const NAME_PARTICLES = new Set(
+  (
+    "van von der den ter ten het aan uit vom zum zur und " +
+    "del los las dos das des les une " +
+    "dei dal dai dall dalla dalle degli delle della dello " +
+    "bin ibn bint abu"
+  ).split(" "),
+);
+
+const PLACEHOLDER: Record<string, string> = {
+  name: "<redacted_name>",
+  email: "<redacted_email>",
+  phone: "<redacted_phone>",
+  address: "<redacted_address>",
+  username: "<redacted_username>",
+  id: "<redacted_id>",
+  iban: "<redacted_iban>",
+  card: "<redacted_card>",
+  license_plate: "<redacted_license_plate>",
+};
+
+/** The spans the model named, or null when its answer is not the JSON asked for. */
+function parseSpans(raw: string): { text: string; kind: string }[] | null {
+  const body = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/```$/, "");
+  try {
+    const spans = (JSON.parse(body) as { spans?: unknown }).spans;
+    if (!Array.isArray(spans)) return null;
+    return spans.filter(
+      (x): x is { text: string; kind: string } =>
+        typeof x?.text === "string" && typeof x?.kind === "string",
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A participant's hand edit on an anonymised project: the regex pass transcripts get, then
+ * the model names the personal details left (names above all) and code replaces exactly
+ * those, so the markdown and the rest of the words stay as typed. Not gated on the AI
+ * allowance: privacy is not a feature. Any failure saves nothing, so raw text never lands.
+ */
+async function redactEdit(
+  ctx: { readonly d: Pick<VerifyDeps, "models" | "limiter" | "logger"> },
+  conversationId: string,
+  text: string,
+): Promise<string> {
+  // Each check is a model call outside the AI allowance; cap them per conversation.
+  await ctx.d.limiter.check(EDIT_REDACTION_LIMIT, conversationId);
+  const fail = () =>
+    new StatusError(500, "verify.generation_failed", {
+      message: "Failed to redact the edited verification artifact",
+    });
+  let out = regexRedactPii(text);
+  let spans: { text: string; kind: string }[] | null = null;
+  for (let attempt = 0; attempt < 2 && spans === null; attempt++) {
+    try {
+      const { text: raw } = await withPayer({ ref: "conversation", id: conversationId }, () =>
+        generateText({
+          model: ctx.d.models.model("text_fast"),
+          system: EDIT_PII_SYSTEM,
+          messages: [{ role: "user", content: [{ type: "text", text: out }] }],
+          providerOptions: { vertex: { thinkingConfig: { thinkingBudget: 0 } } },
+        }),
+      );
+      spans = parseSpans(raw);
+    } catch (err) {
+      ctx.d.logger.error({ error: modelErrorShape(err) }, "verify edit redaction failed");
+      throw fail();
+    }
+  }
+  if (spans === null) {
+    ctx.d.logger.error({ conversationId }, "verify edit redaction answered no JSON");
+    throw fail();
+  }
+  // A span in any casing, then each capitalised part of a name ("Jan" of "Jan de Vries")
+  // in any casing too, but never a joining word alone, so "van" or "los" in a sentence
+  // stays. Whole words only, longest first.
+  const swaps: { value: string; placeholder: string }[] = [];
+  for (const span of spans) {
+    const value = span.text.trim();
+    if (value.length < 2 || /^<redacted_\w+>$/.test(value)) continue;
+    const placeholder = Object.hasOwn(PLACEHOLDER, span.kind)
+      ? (PLACEHOLDER[span.kind] as string)
+      : "<redacted_name>";
+    swaps.push({ value, placeholder });
+    if (span.kind === "name")
+      // A part written lowercase inside the name is a joining word too.
+      for (const part of value.split(/\s+/))
+        if (part.length >= 3 && /^\p{Lu}/u.test(part) && !NAME_PARTICLES.has(part.toLowerCase()))
+          swaps.push({ value: part, placeholder });
+  }
+  for (const { value, placeholder } of swaps.sort((a, b) => b.value.length - a.value.length)) {
+    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(
+      new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "giu"),
+      () => placeholder,
+    );
+  }
+  return out;
 }
 
 export { PARTICIPANT_TOKEN_HEADER };

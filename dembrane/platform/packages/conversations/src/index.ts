@@ -33,6 +33,17 @@ export { conversationWorker } from "./pipeline/worker";
 export { pipelineWorkflows, RETRIES, type RetryPolicy } from "./pipeline/workflows";
 export { requirePortalAi } from "./portal-ai";
 export { conversationRoutes } from "./routes";
+export { searchStorage } from "./search/storage";
+export {
+  type AnalysisClip,
+  audioForAnalysis,
+  improvesOf,
+  type SpeechKit,
+  type SpeechRouter,
+  speechKit,
+  withTranscriber,
+} from "./speech";
+export { buildSpeechKit, speechKits } from "./speech-kit";
 export {
   type ChunkRow,
   type ConversationRow,
@@ -43,11 +54,14 @@ export {
   transaction,
 } from "./storage";
 export {
+  adjacentConversations,
   ContentPolicyError,
   CURRENT_CONVERSATION_NAME,
   formatConversation,
   OTHER_CONVERSATION_NAME,
   type ReplyProject,
   replyPrompt,
+  replyProtocol,
   sampleReply,
 } from "./v1/reply";
+export { type V1Store, v1Store } from "./v1/storage";

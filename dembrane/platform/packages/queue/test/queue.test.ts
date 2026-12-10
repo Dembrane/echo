@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { createLogger, initTracing, withCorrelation } from "@dembrane/observability";
 import postgres from "postgres";
 import { z } from "zod";
@@ -55,11 +55,7 @@ run("queue on DBOS", () => {
   let ticks = 0;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe("drop database if exists queue_test with (force)");
-    await a.unsafe("create database queue_test");
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, "queue_test");
     await installQueueSchema(url);
     sql = postgres(url, { max: 2, onnotice: () => {} });
     queue = new Queue(url, logger, tracer, { pollingIntervalMs: 50 });
@@ -82,6 +78,11 @@ run("queue on DBOS", () => {
       ticks++;
     });
     await queue.schedule(tick, "* * * * * *", {});
+    // A schedule left by a job a previous release had.
+    await sql`insert into dbos.workflow_schedules
+      (schedule_id, schedule_name, workflow_name, schedule, context, application_name)
+      values ('gone-1', 'test.gone', 'test.gone.scheduled', '* * * * *', '{}', 'echo')`;
+    queue.retireSchedules(["test.gone"]);
     await queue.run();
   });
   afterAll(async () => {
@@ -139,6 +140,11 @@ run("queue on DBOS", () => {
 
   test("a schedule fires", async () => {
     await until(() => ticks >= 2);
+  });
+
+  test("a retired job's stored schedule is deleted, so nothing fires runs no worker can execute", async () => {
+    const names = await sql`select schedule_name from dbos.workflow_schedules order by 1`;
+    expect(names.map((r) => r.schedule_name)).toEqual(["test.tick"]);
   });
 
   test("health reports every queue", async () => {

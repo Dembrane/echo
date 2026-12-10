@@ -18,21 +18,24 @@ export interface EditStats {
   readonly outputTokens: number;
 }
 
-const BATCH = 30;
+/** Sentences a request asks the model to look over. The answer holds only what changed, so a longer list costs input and no output. */
+export const EDIT_BATCH = 80;
 const CONTEXT = 3;
 
-// The model sees the sentences as a numbered list and answers with the same ids; it never
-// sees or changes a time. The rules are why the output stays a transcript and not a rewrite.
+// The model sees the sentences as a numbered list and answers with the ids of the ones it
+// changed; it never sees or changes a time. A sentence it leaves out stays as Whisper wrote it,
+// so a reply that is cut short or loses its shape can only leave text alone. The rules are why
+// the output stays a transcript and not a rewrite.
 const SYSTEM = `You correct a speech-to-text transcript. You get numbered sentences; some are only context.
-Return every sentence you were asked to correct, with its id, in the same order.
-Edit only inside a sentence: spell the key terms the way they are listed, fix words that are clearly misheard given the sentences around them, and fix casing and punctuation.
+Return only the sentences you changed, each with its id and its corrected text, in the same order. A sentence you do not change is left out of the answer; if nothing needs a change, return an empty list.
+Edit only inside a sentence: spell the key terms the way they are listed, fix words that are clearly misheard given the sentences around them, and fix casing and punctuation. A sentence whose only fault is a missing capital letter or end mark is a change too: return it with that fixed.
 Never merge, split, move, add, drop or translate a sentence. Keep the language of each sentence: the speakers switch between languages, and a sentence in Dutch stays Dutch.
-Never answer, summarise or explain. If you are unsure, return the sentence unchanged.`;
+Never answer, summarise or explain. If you are unsure, leave the sentence out.`;
 
 const SCHEMA = {
   type: "object",
   properties: {
-    sentences: {
+    edits: {
       type: "array",
       items: {
         type: "object",
@@ -41,7 +44,7 @@ const SCHEMA = {
       },
     },
   },
-  required: ["sentences"],
+  required: ["edits"],
 } as const;
 
 const core = (t: string) =>
@@ -186,7 +189,7 @@ export interface EditInput {
 }
 
 export interface Proposals {
-  /** The model's text for each sentence, or null where it gave none (failed batch, missing or foreign id). */
+  /** The model's text for each sentence it changed, or null where it gave none (left as it was, failed batch, foreign id). */
   readonly proposals: (string | null)[];
   readonly failedBatches: number;
   /** Answers with an id the editor was not given, a repeated id or no text. */
@@ -195,13 +198,27 @@ export interface Proposals {
   readonly outputTokens: number;
 }
 
-/** The model's side of the text pass: what it would write for each sentence, before any guard. */
+/**
+ * The ids and texts a reply names. Only `edits` is the answer asked for; a model that answers
+ * with every sentence under `sentences` (the shape this pass used to ask for) is read the same
+ * way, since a sentence given back unchanged is no edit. Anything else is an unreadable reply.
+ */
+function editsOf(raw: string): ({ id?: unknown; text?: unknown } | null)[] {
+  const parsed = JSON.parse(raw) as { edits?: unknown; sentences?: unknown } | null;
+  const list = Array.isArray(parsed?.edits) ? parsed?.edits : parsed?.sentences;
+  if (!Array.isArray(list)) throw new Error("no edits in the answer");
+  return list as ({ id?: unknown; text?: unknown } | null)[];
+}
+
+/** The model's side of the text pass: what it would write for each sentence it changed, before any guard. */
 export async function proposeEdits(
   models: Models,
   sentences: readonly Sentence[],
   input: EditInput,
   logger: Logger,
+  opts: { batch?: number } = {},
 ): Promise<Proposals> {
+  const batch = opts.batch ?? EDIT_BATCH;
   const proposals: (string | null)[] = sentences.map(() => null);
   let failedBatches = 0;
   let strayIds = 0;
@@ -210,8 +227,11 @@ export async function proposeEdits(
   const terms = input.keyTerms?.length
     ? `Key terms, spelled exactly like this: ${input.keyTerms.join(", ")}.`
     : "No key terms are given.";
-  for (let from = 0; from < sentences.length; from += BATCH) {
-    const to = Math.min(from + BATCH, sentences.length);
+  for (let from = 0; from < sentences.length; from += batch) {
+    const to = Math.min(from + batch, sentences.length);
+    // What is the same for every batch of this transcript (the rules, the key terms, the language)
+    // leads, and what changes (the context, the sentences) follows: a provider that caches the
+    // start of a prompt reads the lead once.
     const lines = [
       terms,
       input.language ? `Main language of the project: ${input.language}.` : "",
@@ -220,7 +240,7 @@ export async function proposeEdits(
     ];
     for (let i = Math.max(0, from - CONTEXT); i < from; i++)
       lines.push(`${i}: ${sentences[i]?.text}`);
-    lines.push("", "Correct these:");
+    lines.push("", "Look over these:");
     for (let i = from; i < to; i++) lines.push(`${i}: ${sentences[i]?.text}`);
     try {
       const r: LanguageModelV4GenerateResult = await models.model("text_fast").doGenerate({
@@ -241,12 +261,12 @@ export async function proposeEdits(
         .filter((c): c is { type: "text"; text: string } => c.type === "text")
         .map((c) => c.text)
         .join("");
-      const parsed = JSON.parse(raw) as { sentences?: { id?: unknown; text?: unknown }[] };
-      if (!Array.isArray(parsed.sentences)) throw new Error("no sentences in the answer");
       const seen = new Set<number>();
-      for (const e of parsed.sentences) {
-        const id = Number(e.id);
+      for (const e of editsOf(raw)) {
+        const id = Number(e?.id);
         if (
+          !e ||
+          typeof e !== "object" ||
           !Number.isInteger(id) ||
           id < from ||
           id >= to ||
@@ -308,8 +328,9 @@ export function applyProposals(
 /**
  * One text pass over a transcript's sentences. The result has the same sentences in the same
  * order with the same times; only text inside a sentence can differ, and only by what the
- * guard accepts. A batch that fails (the model errors, or answers without parseable ids)
- * stays as Whisper wrote it, so the pass can only improve a transcript or leave it alone.
+ * guard accepts. A batch that fails (the model errors, or answers without a readable list)
+ * stays as Whisper wrote it, as does every sentence the answer leaves out, so the pass can only
+ * improve a transcript or leave it alone.
  */
 export async function editSentences(
   models: Models,

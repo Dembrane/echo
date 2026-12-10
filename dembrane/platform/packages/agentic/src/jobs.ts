@@ -20,9 +20,11 @@ import { z } from "zod";
 import { createAgent } from "./agent";
 import type { AgentData, TurnContext } from "./agent/data";
 import type { Agent } from "./agent/types";
+import type { OpenTicket } from "./data/deps";
 import { bindAgentData } from "./runs/binding";
-import { publishEvent } from "./runs/live";
+import { type EndDeps, endTurn } from "./runs/end";
 import { runsStorage } from "./runs/storage";
+import { releaseStuckRuns } from "./runs/stuck";
 import { runTurn, TURN_WORKFLOW, type TurnArgs, type TurnDeps } from "./runs/turn";
 
 /**
@@ -45,6 +47,15 @@ export const startTurn = defineJob(
 
 export const turnWorkflowId = (runId: string, turnSeq: number) =>
   `agentic-turn:${runId}:${turnSeq}`;
+/** The job a finishing turn queues for the message that arrived during it. */
+const nextTurnJobId = (runId: string, turnSeq: number) => `agentic-turn-job:${runId}:${turnSeq}`;
+
+/** Every ten minutes: count, and when switched on end, runs left open with nothing working on them. */
+export const releaseStuckAgentRuns = defineJob("agentic.stuck-runs", z.object({}), {
+  policy: "singleton",
+  retryLimit: 0,
+  expireInSeconds: 300,
+});
 
 export interface AgenticWorkerDeps {
   readonly db: Db;
@@ -59,6 +70,7 @@ export interface AgenticWorkerDeps {
   readonly now?: () => Date;
   /** ENABLE_PARTICIPANT_EMAIL, for the assistant's view of a project's settings. */
   readonly participantEmail?: boolean;
+  readonly openTicket: OpenTicket;
 }
 
 /** Jobs the API enqueues for this namespace. */
@@ -94,6 +106,7 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
             logger: deps.logger,
             enableCanvas: deps.config.canvas.enabled,
             participantEmail: deps.participantEmail ?? false,
+            openTicket: deps.openTicket,
           },
           who,
           ctx,
@@ -103,7 +116,20 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
     now,
     budgetLeft: async (projectId) =>
       (await aiBudgetForProject(deps.db, projectId, now()))?.exhausted !== true,
+    startNext: async (next, tx) => {
+      if (!queue) throw new Error("agentic worker is not registered");
+      // A fixed id, not a singleton key: the queue cannot join one inside a transaction. A Stream
+      // call that starts the same turn is harmless, the turn workflow's id is the same.
+      const job = nextTurnJobId(next.runId, next.turnSeq);
+      const [seen] = await tx`
+        select 1 from dbos.workflow_status
+        where workflow_uuid in (${job}, ${turnWorkflowId(next.runId, next.turnSeq)})`;
+      if (seen) return false;
+      await queue.enqueue(startTurn, next, { tx, workflowId: job });
+      return true;
+    },
   };
+  let queue: Queue | null = null;
   let client: Promise<DBOSClient> | null = null;
   const dbos = () => {
     if (!deps.databaseUrl) throw new Error("agentic worker needs databaseUrl to enqueue turns");
@@ -116,8 +142,23 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
     return client;
   };
   return {
-    jobs: agenticApiJobs,
-    async register(queue) {
+    jobs: [...agenticApiJobs, releaseStuckAgentRuns],
+    async register(registered) {
+      queue = registered;
+      // Three turn timeouts without a write, half an hour at least.
+      const quietMs = Math.max(30 * 60, 3 * deps.config.agentic.runTimeoutSeconds) * 1000;
+      await registered.work(releaseStuckAgentRuns, { concurrency: 1 }, async () => {
+        await releaseStuckRuns(
+          {
+            store: turnDeps.store,
+            logger: deps.logger,
+            now,
+            cancel: async (id) => (await dbos()).cancelWorkflow(id),
+          },
+          { apply: deps.config.agentic.releaseStuck, quietMs },
+        );
+      });
+      await registered.schedule(releaseStuckAgentRuns, "*/10 * * * *", {});
       workflow(
         TURN_WORKFLOW,
         async (args: TurnArgs) => {
@@ -132,7 +173,7 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
         },
         { payer: (args) => ({ ref: "agent_run", id: args.runId }) },
       );
-      await queue.work(
+      await registered.work(
         startTurn,
         { concurrency: deps.config.agentic.turnConcurrency },
         async (p) => {
@@ -152,20 +193,16 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
   };
 }
 
-/** A turn whose workflow failed outright ends visibly instead of showing "working" forever. */
-async function abandonTurn(d: TurnDeps, a: TurnArgs) {
-  const run = await d.store.get(a.runId);
-  if (run?.status !== "running") return;
-  const ev = await d.store.appendEvent(
-    a.runId,
-    "run.failed",
-    { error_code: "AGENT_UNEXPECTED_ERROR" },
-    d.now(),
-  );
-  await publishEvent(d.store.sql, a.runId, ev, d.logger);
-  await d.store.setStatus(a.runId, "failed", d.now(), {
+/**
+ * A turn whose workflow failed outright ends visibly instead of showing "working" forever,
+ * also one that failed before it could mark the run running.
+ */
+export async function abandonTurn(d: EndDeps, a: TurnArgs) {
+  await endTurn(d, a, {
+    from: ["queued", "running"],
+    status: "failed",
+    event: { type: "run.failed", payload: { error_code: "AGENT_UNEXPECTED_ERROR" } },
     latestError: "Turn workflow failed",
     latestErrorCode: "AGENT_UNEXPECTED_ERROR",
-    ifStatus: ["running"],
   });
 }

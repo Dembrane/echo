@@ -5,7 +5,14 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
-import { DEVICE_ID_HEADER, holdFor, type OnOverlap, oneBrowser, recordHeld } from "./overlap";
+import {
+  DEVICE_ID_HEADER,
+  holdFor,
+  type OnOverlap,
+  oneBrowser,
+  recordHeld,
+  STAFF_KEY_PREFIX,
+} from "./overlap";
 
 export interface AuthOptions {
   readonly db: Db;
@@ -63,12 +70,15 @@ export const AUTH_CLIENT_IP_HEADER = "x-client-ip";
  * Passwords keep the argon2id hashes Directus wrote, so nobody resets at cutover.
  */
 export function createAuth(opts: AuthOptions) {
-  return betterAuth({
+  const auth = betterAuth({
     appName: "dembrane",
     secret: opts.secret,
     baseURL: opts.baseURL,
     basePath: "/api/auth",
     trustedOrigins: [...opts.trustedOrigins],
+    // Passwords change through account settings, which also keeps Directus's copy and
+    // signs out the other sessions. Better Auth's own route does neither unasked.
+    disabledPaths: ["/change-password"],
     database: uuidVerificationIds(
       drizzleAdapter(opts.db, {
         provider: "pg",
@@ -275,6 +285,22 @@ export function createAuth(opts: AuthOptions) {
       },
     },
   });
+  return {
+    ...auth,
+    // /api/auth is for a person's own sign-in; API keys are not accepted there.
+    handler: async (request: Request): Promise<Response> => {
+      const found = await auth.api.getSession({
+        headers: request.headers,
+        query: { disableRefresh: true },
+      });
+      if (found?.session.userAgent?.startsWith(STAFF_KEY_PREFIX))
+        return Response.json(
+          { code: "FORBIDDEN", message: "API keys cannot use sign-in routes" },
+          { status: 403 },
+        );
+      return auth.handler(request);
+    },
+  };
 }
 
 type AdapterInstance = ReturnType<typeof drizzleAdapter>;

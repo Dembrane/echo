@@ -17,8 +17,16 @@ import type { Db } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { projectAllows, projectFor, projectSource } from "@dembrane/http";
 import { directusRow, pythonIso } from "@dembrane/legacy-shape";
+import { PROJECT_PROVIDER_EVENT } from "@dembrane/llm";
 import type { JobSink } from "@dembrane/queue";
-import { isExternalClient, legalBlock, legalWrite } from "./legal";
+import {
+  isExternalClient,
+  legalBlock,
+  legalWrite,
+  refreshShareGates,
+  shareGateHeld,
+  workspaceNamesOrganiser,
+} from "./legal";
 import { type ProjectsStorage, projectsStorage, type Row } from "./storage";
 
 export interface ProjectDeps {
@@ -29,6 +37,8 @@ export interface ProjectDeps {
   readonly now: () => Date;
   /** ENABLE_PARTICIPANT_EMAIL. Unset means off. */
   readonly participantEmail?: boolean;
+  /** Shared org-rename helper from tenancy (`confirmOrgName`), invoked inside the share-gate tx. */
+  readonly renameOrg?: (db: Db, orgId: string, name: string, now: Date) => Promise<void>;
 }
 
 const notFound = () => new NotFoundError("project.not_found");
@@ -122,11 +132,13 @@ async function writeClone(
       ?.split(",")
       .map((k) => renamed.get(k.trim()) ?? k.trim())
       .join(",") ?? null;
+  const gateRows = await store.legalCascade(src.workspace_id, src.directus_user_id);
   await store.insertProject({
     id,
     name: body.name || src.name,
     language: body.language || src.language,
     is_conversation_allowed: src.is_conversation_allowed,
+    is_share_gate_pending: shareGateHeld(gateRows, src),
     directus_user_id: src.directus_user_id,
     context: src.context,
     default_conversation_title: src.default_conversation_title,
@@ -396,6 +408,38 @@ async function moveUnderCap(
   });
 }
 
+/**
+ * A move clears the project's AI provider choices (they were made under the old account's
+ * setting), so each choice it clears is written as a change to null to the history of both
+ * accounts, the one it leaves and the one it joins: the daily provider check rebuilds a
+ * project's choice from these events, and a project that comes back to the account it left
+ * would otherwise still carry the choice that account last recorded for it.
+ */
+function clearedChoiceEvents(
+  p: { id: string; ai_transcription_provider: string | null; ai_analysis_provider: string | null },
+  orgIds: readonly (string | null | undefined)[],
+  who: Signed,
+  at: Date,
+) {
+  const before = { transcription: p.ai_transcription_provider, analysis: p.ai_analysis_provider };
+  const orgs = [...new Set(orgIds.filter((o): o is string => Boolean(o)))];
+  return (["transcription", "analysis"] as const).flatMap((job) =>
+    before[job] === null
+      ? []
+      : orgs.map((orgId) => ({
+          id: newId(),
+          orgId,
+          actorKind: who.isStaff ? "staff" : "customer",
+          actorUserId: who.directusUserId,
+          type: PROJECT_PROVIDER_EVENT,
+          subjectType: "project",
+          subjectId: p.id,
+          detail: { job, before: before[job], after: null, cause: "project_move" },
+          createdAt: at,
+        })),
+  );
+}
+
 export async function moveProject(
   d: ProjectDeps,
   who: Signed,
@@ -411,9 +455,16 @@ export async function moveProject(
   const fromLabel = src ? ((await d.store.workspace(src))?.name ?? null) : null;
   const now = d.now();
   const by = who.appUserId;
-  await moveUnderCap(d, who, targetId, [project], (store) =>
-    store.updateProject(projectId, {
+  await moveUnderCap(d, who, targetId, [project], async (store) => {
+    const from = src ? await store.workspace(src) : null;
+    // Read under the row lock, not from before the transaction: a choice made while the move
+    // waited is the one it clears and records.
+    const choices = (await store.lockProviderChoices(projectId)) ?? project;
+    await store.updateProject(projectId, {
       workspace_id: targetId,
+      // The choices were made under the old account's setting; the new account's defaults apply until a project admin chooses.
+      ai_transcription_provider: null,
+      ai_analysis_provider: null,
       move_history: moveEntry(
         project.move_history,
         {
@@ -427,8 +478,15 @@ export async function moveProject(
         now,
       ),
       updated_at: now.toISOString(),
-    }),
-  );
+    });
+    await refreshShareGates(store, { projectIds: [projectId] }, now.toISOString());
+    // Stamped here, as the last write before the commit and not when the request began: the
+    // daily check treats a project as cleared from this moment, so a call that started while
+    // the move waited for a lock, still on the old choice, is not read as made after it.
+    await store.insertAccountEvents(
+      clearedChoiceEvents(choices, [from?.org_id, target.org_id], who, d.now()),
+    );
+  });
   return { project_id: projectId, workspace_id: targetId };
 }
 
@@ -462,14 +520,25 @@ export async function bulkMoveProjects(
   const me = await d.store.appUser(who.appUserId);
   const byLabel = me?.display_name || me?.email || null;
   const names = new Map<string, string | null>();
+  const orgs = new Map<string, string | null>();
   const now = d.now();
   const moved: string[] = [];
   const projects = pending.map((x) => x.project);
+  const cleared = new Map<string, Parameters<typeof clearedChoiceEvents>[0]>();
   await moveUnderCap(d, who, targetId, projects, async (store) => {
     for (const { project, src } of pending) {
-      if (src && !names.has(src)) names.set(src, (await store.workspace(src))?.name ?? null);
+      // As in moveProject: what the move clears is read under the row lock.
+      cleared.set(project.id, (await store.lockProviderChoices(project.id)) ?? project);
+      if (src && !names.has(src)) {
+        const from = await store.workspace(src);
+        names.set(src, from?.name ?? null);
+        orgs.set(src, from?.org_id ?? null);
+      }
       await store.updateProject(project.id, {
         workspace_id: targetId,
+        // The choices were made under the old account's setting; the new account's defaults apply until a project admin chooses.
+        ai_transcription_provider: null,
+        ai_analysis_provider: null,
         move_history: moveEntry(
           project.move_history,
           {
@@ -486,6 +555,18 @@ export async function bulkMoveProjects(
       });
       moved.push(project.id);
     }
+    await refreshShareGates(store, { projectIds: moved }, now.toISOString());
+    // As in moveProject: stamped at the end of the transaction, after any wait for a lock.
+    const at = d.now();
+    for (const { project, src } of pending)
+      await store.insertAccountEvents(
+        clearedChoiceEvents(
+          cleared.get(project.id) ?? project,
+          [src ? orgs.get(src) : null, target.org_id],
+          who,
+          at,
+        ),
+      );
   });
   return { moved, count: moved.length };
 }
@@ -693,6 +774,35 @@ export function newlyEnabledEmailField(
  * feature. The legal basis can switch consent off, so it needs settings:manage (spec M-6:
  * the Python compared raw role strings) and dembrane-events a dembrane account.
  */
+async function resolveAuthorizedLegalWrite(
+  d: ProjectDeps,
+  who: Signed,
+  projectId: string,
+  project: { legal_basis: string | null; privacy_policy_url: string | null },
+  input: { legal_basis: string | null; privacy_policy_url: string | null },
+  fieldsSet: ReadonlySet<string>,
+) {
+  const legal = legalWrite({
+    fieldsSet,
+    legalBasis: input.legal_basis,
+    privacyPolicyUrl: input.privacy_policy_url,
+    storedLegalBasis: project.legal_basis,
+    storedPrivacyPolicyUrl: project.privacy_policy_url,
+  });
+  if (!legal) return null;
+  const canSetLegal = await d.access
+    .project(who, projectId, "settings:manage")
+    .then(() => true)
+    .catch(() => false);
+  if (!canSetLegal) throw new ForbiddenError("project.legal_basis_admin_only");
+  if (legal.requiresDembraneEmail) {
+    const email = (await d.store.directusUser(who.directusUserId))?.email ?? "";
+    if (!email.toLowerCase().endsWith("@dembrane.com"))
+      throw new ForbiddenError("project.events_dembrane_only");
+  }
+  return legal;
+}
+
 export async function updateProject(
   d: ProjectDeps,
   who: Signed,
@@ -715,26 +825,18 @@ export async function updateProject(
     if (tier === "free") throw new ForbiddenError("project.event_invite_paid");
   }
 
-  const legal = legalWrite({
+  const legal = await resolveAuthorizedLegalWrite(
+    d,
+    who,
+    projectId,
+    project,
+    {
+      legal_basis: (body.legal_basis as string | null) ?? null,
+      privacy_policy_url: (body.privacy_policy_url as string | null) ?? null,
+    },
     fieldsSet,
-    legalBasis: (body.legal_basis as string | null) ?? null,
-    privacyPolicyUrl: (body.privacy_policy_url as string | null) ?? null,
-    storedLegalBasis: project.legal_basis,
-    storedPrivacyPolicyUrl: project.privacy_policy_url,
-  });
-  if (legal) {
-    const canSetLegal = await d.access
-      .project(who, projectId, "settings:manage")
-      .then(() => true)
-      .catch(() => false);
-    if (!canSetLegal) throw new ForbiddenError("project.legal_basis_admin_only");
-    if (legal.requiresDembraneEmail) {
-      const email = (await d.store.directusUser(who.directusUserId))?.email ?? "";
-      if (!email.toLowerCase().endsWith("@dembrane.com"))
-        throw new ForbiddenError("project.events_dembrane_only");
-    }
-    Object.assign(payload, legal.payload);
-  }
+  );
+  if (legal) Object.assign(payload, legal.payload);
   // A blank name box label means the portal's own default ("Session name").
   if (typeof payload.conversation_ask_for_participant_name_label === "string")
     payload.conversation_ask_for_participant_name_label =
@@ -742,6 +844,93 @@ export async function updateProject(
   // tutorial_slug is accepted by the whitelist but has no column; Directus dropped it too.
   delete payload.tutorial_slug;
   void pa;
-  await d.store.updateProject(projectId, { ...payload, updated_at: d.now().toISOString() });
+  const nowIso = d.now().toISOString();
+  await d.store.transaction(async ({ store }) => {
+    await store.updateProject(projectId, { ...payload, updated_at: nowIso });
+    if (legal) await refreshShareGates(store, { projectIds: [projectId] }, nowIso);
+  });
   return (await d.store.projectItem(projectId)) ?? {};
+}
+
+/**
+ * Unlocks a project's pre-share organiser gate: confirms or updates the organisation's
+ * public host name (requiring `org:manage` via `d.access.org`), validates optional legal basis
+ * overrides through `legalWrite`, and clears `is_share_gate_pending`.
+ */
+export async function completeShareGate(
+  d: ProjectDeps,
+  who: Signed,
+  projectId: string,
+  body: {
+    host_name: string | null;
+    legal_basis: string | null;
+    privacy_policy_url: string | null;
+  },
+  fieldsSet: ReadonlySet<string>,
+) {
+  await projectFor(d.access, who, projectId, "project:update");
+  const project = await liveProject(d.store, projectId);
+  const cascade = await d.store.legalCascade(project.workspace_id, project.directus_user_id);
+
+  const normalizedHostName =
+    typeof body.host_name === "string" ? body.host_name.trim().replace(/\s+/g, " ") : null;
+  if (fieldsSet.has("host_name") && body.host_name !== null && !normalizedHostName)
+    throw new BadRequestError("request.field_empty", {
+      params: { field: "host_name" },
+      message: "Host name cannot be empty",
+    });
+
+  // An external-client workspace names the organiser itself; the org name is never shown,
+  // so it is neither required nor renamed here.
+  const orgRow = workspaceNamesOrganiser(cascade.workspace) ? null : cascade.org;
+  const orgUnconfirmed = Boolean(orgRow && !orgRow.name_confirmed_at);
+  const orgChanging = Boolean(
+    orgRow && normalizedHostName !== null && normalizedHostName !== orgRow.name,
+  );
+  const needsOrgWrite = orgUnconfirmed || orgChanging;
+
+  if (needsOrgWrite && orgRow) {
+    try {
+      await d.access.org(who, orgRow.id, "org:manage");
+    } catch (err) {
+      if (err instanceof ForbiddenError || err instanceof NotFoundError)
+        throw new ForbiddenError("share_gate.needs_org_admin");
+      throw err;
+    }
+    if (orgUnconfirmed && !normalizedHostName)
+      throw new BadRequestError("request.field_empty", {
+        params: { field: "host_name" },
+        message: "Host name is required",
+      });
+  }
+
+  const legal = await resolveAuthorizedLegalWrite(d, who, projectId, project, body, fieldsSet);
+
+  const nowDate = d.now();
+  const nowIso = nowDate.toISOString();
+  await d.store.transaction(async ({ db: txDb, store }) => {
+    if (needsOrgWrite && orgRow && normalizedHostName) {
+      if (d.renameOrg) {
+        await d.renameOrg(txDb, orgRow.id, normalizedHostName, nowDate);
+      } else {
+        await store.updateOrg(orgRow.id, {
+          name: normalizedHostName,
+          name_confirmed_at: nowIso,
+          updated_at: nowIso,
+        });
+      }
+    }
+    await store.updateProject(projectId, {
+      ...(legal?.payload ?? {}),
+      is_share_gate_pending: false,
+      updated_at: nowIso,
+    });
+  });
+
+  const updated = (await d.store.projectItem(projectId)) ?? {};
+  const legalOut = await legalBlock(
+    d.store,
+    updated as { workspace_id: string | null; directus_user_id: string | null } & Row,
+  );
+  return { ...updated, _legal: legalOut };
 }

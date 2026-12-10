@@ -12,6 +12,8 @@ import {
 	isSectionKey,
 	type SectionKey,
 } from "@/components/project/portal-editor/sectionKeys";
+import { SUPPORTED_LANGUAGES } from "@/config";
+import { useMyTicket } from "@/features/support/api";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useSidebarView } from "../hooks/useSidebarView";
 
@@ -36,6 +38,7 @@ const ADMIN_TAB_LABELS: Record<string, string> = {
 	"ai-costs": "AI costs",
 	"free-tier-limits": "Free tier limits",
 	partners: "Partners",
+	support: "Support",
 	upgrades: "Upgrades",
 	"usage-and-billing": "Usage and billing",
 };
@@ -105,10 +108,35 @@ const ORG_SETTINGS_LABELS: Record<string, string> = {
 	usage: "Usage and tier",
 };
 
+const AI_MODELS_LABELS: Record<string, string> = {
+	analysis: "Analysis",
+	changes: "Change log",
+	fast: "Analysis",
+	smart: "Analysis",
+	transcription: "Transcription",
+};
+
+const isLanguage = (v: string | undefined) =>
+	v === undefined || (SUPPORTED_LANGUAGES as readonly string[]).includes(v);
+
 // Render when there is at least 1 meaningful crumb to show.
 export const AppBreadcrumbs = () => {
 	const { t } = useLingui();
 	const isReleaseNotesPage = !!useMatch("/:language?/release-notes");
+	// Support's own pages sit under the user's home; name them in the trail.
+	// The optional segment is a language only when it is one: /admin/support/:id is the staff inbox.
+	const atSupport = (m: { params: { language?: string } } | null) =>
+		!!m && isLanguage(m.params.language);
+	const listMatch = useMatch("/:language?/support");
+	const newMatch = useMatch("/:language?/support/new");
+	const ticketMatch = useMatch("/:language?/support/:ticketId");
+	const supportPage = atSupport(listMatch);
+	const supportNew = atSupport(newMatch);
+	const supportTicketId = atSupport(ticketMatch)
+		? ticketMatch?.params.ticketId
+		: undefined;
+	const openTicket = supportNew ? "" : (supportTicketId ?? "");
+	const ticketQuery = useMyTicket(openTicket);
 	const { view, params } = useSidebarView();
 	const { pathname } = useLocation();
 	const isPopcornPath = pathname
@@ -142,6 +170,15 @@ export const AppBreadcrumbs = () => {
 		return workspaces.find((w) => w.org_id === id)?.org_name ?? null;
 	}, [workspaces, orgId, params.orgId]);
 
+	// Where in Support the page is, and the open ticket's number once it is known.
+	const support = useMemo(() => {
+		if (supportNew) return { number: undefined, where: "new" as const };
+		if (supportTicketId)
+			return { number: ticketQuery.data?.number, where: "ticket" as const };
+		if (supportPage) return { number: undefined, where: "list" as const };
+		return null;
+	}, [supportNew, supportTicketId, supportPage, ticketQuery.data?.number]);
+
 	const crumbs: Crumb[] = useMemo(() => {
 		// Always start with Home so the trail is anchored to a real
 		// clickable parent.
@@ -154,6 +191,17 @@ export const AppBreadcrumbs = () => {
 			}
 			out.push({ href: `/w/${ws.id}/home`, label: ws.name });
 		};
+		// Support is a page under Home of its own, whatever the sidebar shows.
+		if (support) {
+			out.push(
+				support.where === "list"
+					? { label: t`Support` }
+					: { href: "/support", label: t`Support` },
+			);
+			if (support.where === "new") out.push({ label: t`New ticket` });
+			if (support.number) out.push({ label: `#${support.number}` });
+			return out;
+		}
 		switch (view) {
 			case "inbox":
 			case "help":
@@ -200,6 +248,23 @@ export const AppBreadcrumbs = () => {
 				if (section && ORG_SETTINGS_LABELS[section]) {
 					out.push({ label: ORG_SETTINGS_LABELS[section] });
 				}
+				return out;
+			}
+			case "org-ai-models": {
+				const name = orgNameForId ?? "Organisation";
+				out.push({ href: `/o/${params.orgId}/overview`, label: name });
+				out.push({
+					href: `/o/${params.orgId}/settings/general`,
+					label: "Settings",
+				});
+				out.push({
+					href: `/o/${params.orgId}/settings/ai-models`,
+					label: "AI models",
+				});
+				const section = params.section;
+				out.push({
+					label: (section && AI_MODELS_LABELS[section]) || "Overview",
+				});
 				return out;
 			}
 			case "workspace-home": {
@@ -333,6 +398,7 @@ export const AppBreadcrumbs = () => {
 		canvasQuery.data?.name,
 		isPopcornPath,
 		isReleaseNotesPage,
+		support,
 		t,
 	]);
 

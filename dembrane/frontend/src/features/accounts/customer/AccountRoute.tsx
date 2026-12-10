@@ -95,7 +95,6 @@ export function AccountOverviewContact({ orgId }: { orgId: string }) {
 		<>
 			<TalkToUs
 				orgId={orgId}
-				tickets={data.tickets}
 				onBookCall={bookingIsAStep(data) ? undefined : () => setBooking(true)}
 			/>
 			<BookCall

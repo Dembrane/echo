@@ -16,6 +16,7 @@ export interface BindingDeps {
   readonly now?: () => Date;
   /** ENABLE_PARTICIPANT_EMAIL. Unset means off. */
   readonly participantEmail?: boolean;
+  readonly openTicket: data.OpenTicket;
 }
 
 const generationChannel = (reportId: string) => `canvas:generation:${reportId}`;
@@ -35,6 +36,7 @@ export function bindAgentData(deps: BindingDeps, who: Signed, ctx: TurnContext):
     logger: deps.logger,
     now,
     participantEmail: deps.participantEmail ?? false,
+    openTicket: deps.openTicket,
   };
   const store = canvasStorage(deps.db);
   const c: canvas.CanvasDeps = {
@@ -49,6 +51,7 @@ export function bindAgentData(deps: BindingDeps, who: Signed, ctx: TurnContext):
   const chat = ctx.chatId;
   return {
     projectSettings: () => data.projectSettings(d, who, p),
+    portalAdmission: () => data.portalAdmission(d, who, p),
     projectTags: () => data.projectTags(d, who, p),
     editProjectTags: (add, remove) => data.editProjectTags(d, who, p, add, remove),
     projectGoal: () => data.projectGoal(d, who, p),

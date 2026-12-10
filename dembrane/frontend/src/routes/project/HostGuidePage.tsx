@@ -1142,13 +1142,18 @@ export const HostGuidePage = () => {
 				"name",
 				"language",
 				"is_conversation_allowed",
+				"is_share_gate_pending",
 				"default_conversation_ask_for_participant_name",
 				"host_guide",
 			],
 		},
 	});
 
-	const sharingLink = useProjectSharingLink(project, "host_guide");
+	const isShareGatePending = project?.is_share_gate_pending === true;
+	const sharingLink = useProjectSharingLink(
+		isShareGatePending ? undefined : project,
+		"host_guide",
+	);
 	const langCode = (project?.language?.slice(0, 2) || "en") as LanguageCode;
 	const defaults = defaultTranslations[langCode] || defaultTranslations.en;
 	const askForName =
@@ -1732,17 +1737,27 @@ export const HostGuidePage = () => {
 							<BrandQRCode value={sharingLink} />
 						) : (
 							<div
+								data-testid={
+									isShareGatePending
+										? "host-guide-share-gate-locked"
+										: undefined
+								}
 								style={{
 									alignItems: "center",
 									backgroundColor: colors.quiet,
 									display: "flex",
 									height: "200px",
 									justifyContent: "center",
+									padding: "16px",
 									width: "200px",
 								}}
 							>
 								<Text size="xs" c="dimmed" ta="center">
-									<Trans>Enable participation</Trans>
+									{isShareGatePending ? (
+										<Trans>Set host name on Overview to unlock QR code</Trans>
+									) : (
+										<Trans>Enable participation</Trans>
+									)}
 								</Text>
 							</div>
 						)}

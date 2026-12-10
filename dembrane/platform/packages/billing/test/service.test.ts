@@ -227,6 +227,7 @@ describe("webhook", () => {
     });
     expect(link).toMatchObject({ amount_eur: 3600 });
     const p = await w.mollie.createRecurringPayment({
+      idempotencyKey: crypto.randomUUID(),
       customerId: "cst_x",
       amountEur: 3600,
       description: "x",
@@ -239,6 +240,7 @@ describe("webhook", () => {
       tier_expires_at: null,
     });
     const stray = await w.mollie.createRecurringPayment({
+      idempotencyKey: crypto.randomUUID(),
       customerId: "c",
       amountEur: 1,
       description: "x",
@@ -258,6 +260,7 @@ describe("seat reconcile", () => {
       ...extra,
     });
     const sub = await w.mollie.createSubscription({
+      idempotencyKey: crypto.randomUUID(),
       customerId: "cst_1",
       amountEur: 900,
       interval: "12 months",
@@ -327,6 +330,7 @@ describe("seat reconcile", () => {
   test("a failed proration charge rolls the watermark back and flags", async () => {
     const w = await active({ provisioned_seats: 2 });
     const p = await w.mollie.createRecurringPayment({
+      idempotencyKey: crypto.randomUUID(),
       customerId: "cst_1",
       amountEur: 10,
       description: "x",
@@ -358,6 +362,7 @@ describe("cancel, resume, retry", () => {
   test("cancel keeps the paid tier until the period end Mollie reports", async () => {
     const w = world({ status: "active", payment_mode: "mollie", mollie_customer_id: "cst_1" });
     const sub = await w.mollie.createSubscription({
+      idempotencyKey: crypto.randomUUID(),
       customerId: "cst_1",
       amountEur: 1,
       interval: "12 months",
@@ -409,7 +414,7 @@ describe("cancel, resume, retry", () => {
     });
   });
 
-  test("retry charges the full plan amount and only a paid charge recovers", async () => {
+  test("retry charges the account's discounted amount and only a paid charge recovers", async () => {
     const w = world({ status: "past_due", mollie_customer_id: "cst_1", percent_discount: 50 });
     expect(await w.service.retryCharge(ACC)).toBe("past_due"); // no mandate
     w.mollie.addMandate("cst_1");
@@ -418,8 +423,19 @@ describe("cancel, resume, retry", () => {
     w.mollie.recurringStatus = "paid";
     expect(await w.service.retryCharge(ACC)).toBe("active");
     const charges = w.mollie.callsOf("createRecurringPayment") as { amountEur: number }[];
-    expect(charges.map((c) => c.amountEur)).toEqual([3600, 3600]);
+    expect(charges.map((c) => c.amountEur)).toEqual([1800, 1800]);
     expect(await world({ status: "active" }).service.retryCharge(ACC)).toBe("active");
+  });
+
+  test("a new payment method retries a past-due plan at the discounted amount", async () => {
+    const w = world({ status: "past_due", mollie_customer_id: "cst_1", percent_discount: 20 });
+    await w.service.startUpdatePaymentMethod(ACC, back);
+    const [consent] = [...w.mollie.payments.values()];
+    w.mollie.settle(String(consent?.id), "paid");
+    await w.service.handleWebhook(String(consent?.id));
+    const charges = w.mollie.callsOf("createRecurringPayment") as { amountEur: number }[];
+    expect(charges.map((c) => c.amountEur)).toEqual([2880]);
+    expect(w.acc().status).toBe("active");
   });
 });
 
@@ -428,6 +444,7 @@ describe("read models", () => {
     const w = world({ mollie_customer_id: "cst_1" });
     for (let i = 0; i < 5; i++)
       await w.mollie.createRecurringPayment({
+        idempotencyKey: crypto.randomUUID(),
         customerId: "cst_1",
         amountEur: 10 + i,
         description: `charge ${i}`,
@@ -448,6 +465,7 @@ describe("read models", () => {
       percent_discount: 20,
     });
     const sub = await w.mollie.createSubscription({
+      idempotencyKey: crypto.randomUUID(),
       customerId: "cst_1",
       amountEur: 2880,
       interval: "12 months",

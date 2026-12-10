@@ -1,8 +1,8 @@
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Conn } from "../db";
 
-const { workspace_invite, org_invite } = schema;
+const { workspace_invite, org_invite, app_user, auth_user, notification, workspace } = schema;
 
 /** Not accepted, not revoked, not expired. */
 const livePendingWs = (nowIso: string) =>
@@ -88,4 +88,63 @@ export async function withdrawOrgInvite(db: Conn, id: string, nowIso: string) {
     )
     .returning({ id: org_invite.id });
   return rows.length > 0;
+}
+
+/**
+ * Removal ends every invite that would let the person back into the same place: their
+ * unaccepted ones, expired included since a resend revives those, and the unread notices.
+ * An organisation covers its workspaces. Matched on the sign-in email, as acceptance is.
+ */
+export async function revokeOpenInvites(
+  db: Conn,
+  appUserId: string,
+  scope: { workspaceId: string } | { orgId: string },
+  nowIso: string,
+) {
+  const emails = db
+    .select({ email: sql<string>`lower(${auth_user.email})` })
+    .from(app_user)
+    .innerJoin(auth_user, eq(auth_user.id, app_user.directus_user_id))
+    .where(eq(app_user.id, appUserId));
+  const workspaces =
+    "orgId" in scope
+      ? db.select({ id: workspace.id }).from(workspace).where(eq(workspace.org_id, scope.orgId))
+      : [scope.workspaceId];
+  await db
+    .update(workspace_invite)
+    .set({ deleted_at: nowIso })
+    .where(
+      and(
+        inArray(workspace_invite.workspace_id, workspaces),
+        inArray(sql`lower(${workspace_invite.email})`, emails),
+        isNull(workspace_invite.accepted_at),
+        isNull(workspace_invite.deleted_at),
+      ),
+    );
+  if ("orgId" in scope)
+    await db
+      .update(org_invite)
+      .set({ deleted_at: nowIso })
+      .where(
+        and(
+          eq(org_invite.org_id, scope.orgId),
+          inArray(sql`lower(${org_invite.email})`, emails),
+          isNull(org_invite.accepted_at),
+          isNull(org_invite.deleted_at),
+        ),
+      );
+  await db
+    .update(notification)
+    .set({ read_at: nowIso, updated_at: nowIso })
+    .where(
+      and(
+        eq(notification.audience_user_id, appUserId),
+        eq(notification.event_code, "INVITE_RECEIVED"),
+        isNull(notification.read_at),
+        or(
+          inArray(notification.ref_workspace_id, workspaces),
+          "orgId" in scope ? eq(notification.ref_org_id, scope.orgId) : undefined,
+        ),
+      ),
+    );
 }

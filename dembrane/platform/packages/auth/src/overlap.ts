@@ -3,7 +3,7 @@ import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, getSessionFromCtx } from "better-auth/api";
-import { and, eq, gt, isNull, ne, notLike, or } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, ne, notLike, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { browserDetails } from "./device";
 
@@ -16,7 +16,8 @@ export const DEVICE_ID_HEADER = "x-device-id";
 
 // Staff API keys are sessions too (accounts/staff-key.ts). They are never another browser
 // and are never replaced.
-const STAFF_KEY_AGENT = "staff-api-key:%";
+export const STAFF_KEY_PREFIX = "staff-api-key:";
+const STAFF_KEY_AGENT = `${STAFF_KEY_PREFIX}%`;
 const MAX_DEVICES = 2;
 
 export interface Overlap {
@@ -87,21 +88,26 @@ async function othersOf(
   }));
 }
 
-/** One selector per device; the session id is not its secret bearer token. */
-function devicesOf(others: readonly Other[]) {
+/** Each device's most recently active session, most recently active device first. */
+function latestPerDevice(others: readonly Other[]): Other[] {
   const devices = new Map<string, Other>();
   for (const other of others) {
     const key = other.deviceId ?? "";
     const previous = devices.get(key);
     if (!previous || other.seenAt > previous.seenAt) devices.set(key, other);
   }
-  return [...devices.values()]
-    .sort((a, b) => b.seenAt.getTime() - a.seenAt.getTime() || a.id.localeCompare(b.id))
-    .map((other) => ({
-      id: other.id,
-      ...browserDetails(other.deviceId ? other.userAgent : null),
-      lastActiveAt: other.seenAt.toISOString(),
-    }));
+  return [...devices.values()].sort(
+    (a, b) => b.seenAt.getTime() - a.seenAt.getTime() || a.id.localeCompare(b.id),
+  );
+}
+
+/** One selector per device; the session id is not its secret bearer token. */
+function devicesOf(others: readonly Other[]) {
+  return latestPerDevice(others).map((other) => ({
+    id: other.id,
+    ...browserDetails(other.deviceId ? other.userAgent : null),
+    lastActiveAt: other.seenAt.toISOString(),
+  }));
 }
 
 function summary(others: readonly Other[]) {
@@ -159,7 +165,8 @@ export async function recordHeld(
  * The two calls the login page makes after a sign-in:
  * GET /other-sessions lists the active devices while a sign-in is held. Only recognisable
  * browser/platform names and last-active times are returned, never tokens, addresses or IPs.
- * POST /other-sessions/replace-device signs out the selected device and releases the hold.
+ * POST /other-sessions/replace-device signs out the selected device, and any older ones still
+ * over the limit, and releases the hold.
  */
 export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) {
   const { db } = opts;
@@ -226,6 +233,7 @@ export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) 
             if (!row.held) return null;
             const others = await othersOf(tx, userId, row.deviceId ?? "", sessionId);
             let replaced = 0;
+            let alsoSignedOut = 0;
             if (summary(others).otherDevices >= MAX_DEVICES) {
               if (!ctx.body.sessionId)
                 throw new APIError("BAD_REQUEST", { message: "Choose a device to sign out" });
@@ -235,32 +243,42 @@ export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) 
                 throw new APIError("CONFLICT", {
                   message: "This device is no longer available. Choose again.",
                 });
-              const remaining = others.filter((other) => other.deviceId !== chosen.deviceId);
-              if (summary(remaining).otherDevices >= MAX_DEVICES)
-                throw new APIError("CONFLICT", {
-                  message: "The active devices changed. Choose again.",
-                });
-              // A browser may have several sessions. Revoke that whole device only,
-              // preserving every other browser and all staff API keys.
+              // An account can hold more devices than the limit (signed in before it existed).
+              // The chosen device goes, and so do the least recently active of the rest, until
+              // this browser fits: one choice always gets the person in. The chooser says which
+              // device stays, picking it by the same order.
+              const rest = latestPerDevice(
+                others.filter((other) => other.deviceId !== chosen.deviceId),
+              );
+              const extra = rest.slice(MAX_DEVICES - 1);
+              const out = [chosen.deviceId, ...extra.map((other) => other.deviceId)];
+              const ids = out.filter((id): id is string => id !== null);
+              const devices: SQL[] = [
+                ...(ids.length ? [inArray(s.deviceId, ids)] : []),
+                ...(out.includes(null) ? [isNull(s.deviceId)] : []),
+              ];
+              // A browser may have several sessions: each signed-out device goes whole. This
+              // browser and all staff API keys stay.
               const deleted = await tx
                 .delete(s)
                 .where(
                   and(
                     eq(s.userId, userId),
                     ne(s.id, sessionId),
-                    chosen.deviceId === null ? isNull(s.deviceId) : eq(s.deviceId, chosen.deviceId),
+                    or(...devices),
                     or(isNull(s.userAgent), notLike(s.userAgent, STAFF_KEY_AGENT)),
                   ),
                 )
                 .returning({ id: s.id });
               replaced = deleted.length;
+              alsoSignedOut = extra.length;
             }
             await tx.update(s).set({ held: false, lastSeenAt: now }).where(eq(s.id, sessionId));
             await tx
               .update(schema.auth_sign_in_overlap)
               .set({ replacedAt: now })
               .where(eq(schema.auth_sign_in_overlap.sessionId, sessionId));
-            return { replaced, deviceId: row.deviceId, counts: summary(others) };
+            return { replaced, alsoSignedOut, deviceId: row.deviceId, counts: summary(others) };
           });
           if (result)
             opts.onOverlap?.({
@@ -270,7 +288,11 @@ export function oneBrowser(opts: { db: Db; onOverlap?: OnOverlap | undefined }) 
               outcome: "replaced",
               ...result.counts,
             });
-          return ctx.json({ replaced: result?.replaced ?? 0 });
+          // alsoSignedOut: devices signed out besides the chosen one.
+          return ctx.json({
+            replaced: result?.replaced ?? 0,
+            alsoSignedOut: result?.alsoSignedOut ?? 0,
+          });
         },
       ),
     },

@@ -3,8 +3,8 @@ import { AudioError, durationOf, fileFormatOf, planPieces } from "@dembrane/audi
 import { NotFoundError, PaymentRequiredError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import type { Models } from "@dembrane/llm";
-import type { Logger } from "@dembrane/observability";
+import { type Models, routed } from "@dembrane/llm";
+import type { Logger, Payer } from "@dembrane/observability";
 import { isFinalAttempt } from "@dembrane/queue";
 import type { ObjectStorage } from "@dembrane/storage";
 import {
@@ -27,7 +27,14 @@ import { FREE_LIMIT_SKIPPED, LIVE_CHUNK_BYTES, LIVE_SOURCE, meterLiveChunk } fro
 import { afterResponse, hostEventStore, transcriptReady } from "../host-events";
 import { LIVENESS_TTL_SECONDS } from "../live/presence";
 import { mergeConversationAudio, NoContent, NoMergeableChunks } from "../merge";
-import { type ChunkRow, conversationStore, type Tx, transaction } from "../storage";
+import {
+  followingFinal,
+  followingTranscriber,
+  kitLimits,
+  type SpeechRouter,
+  speechKit,
+} from "../speech";
+import { type ChunkRow, conversationStore, pieceId, type Tx, transaction } from "../storage";
 import { NO_TRANSCRIPT_SUMMARY, summarizeAndStore } from "../v1/summary";
 import { computeTokenCount } from "../v1/token-count";
 import { finalizeConversation, finalTranscript, processChunk } from "./defs";
@@ -39,6 +46,7 @@ const {
   conversation_transcribe_retry,
   processing_status,
   project,
+  stranded_chunk_run_closed,
 } = schema;
 
 /** Everything the pipeline's steps touch; built once by the worker, faked in tests. */
@@ -65,20 +73,58 @@ export interface PipelineDeps {
     db: Tx["db"],
   ) => Promise<void>;
   /** The final pass over the whole recording; absent or empty means the live text is the record. */
-  readonly final?: FinalSettings;
+  readonly final?: FinalSettings | undefined;
+  /** The stuck-conversation sweep changes what it finds; off, it only counts and logs. */
+  readonly releaseStuck?: boolean;
   /** Product analytics for host events (server_transcript_ready); none in tests. */
   readonly capture?: Capture;
   /** Files above this are split before transcription; tests lower it to split small files. */
   /** Which speech model the live text goes to; its limits cut uploads. Defaults to whisper. */
-  readonly liveProvider?: SpeechProvider;
+  readonly liveProvider?: SpeechProvider | undefined;
+  /** Two consecutive live pieces go to the speech model as one call (pipeline/pair.ts). */
+  readonly pairLivePieces?: boolean | undefined;
+  /** Replaces how long a piece waits for its partner; tests shorten it. */
+  readonly partnerWaitMs?: number;
   /** Replaces the provider's limits; tests lower them to cut small files. */
-  readonly requestLimits?: RequestLimits;
+  readonly requestLimits?: RequestLimits | undefined;
+  /**
+   * One speech kit per AI provider. With it, the transcriber, live provider, pairing, request
+   * limits and final pass above are the default provider's, and each conversation's calls use
+   * the kit of the provider it resolves to at that moment.
+   */
+  readonly speech?: SpeechRouter;
 }
 
-// Namespace for the ids of split pieces: a retried split names its pieces the same way.
-const PIECE_NAMESPACE = "5d0f3f0e-8f0a-4c43-9d8c-7c9a1a0b6e21";
-export const pieceId = (chunkId: string, i: number) =>
-  Bun.randomUUIDv5(`${chunkId}:${i}`, PIECE_NAMESPACE);
+/**
+ * The deps as one conversation's provider sees them, and the routing scope its calls run in.
+ * Resolved at every call, never kept for the run: a conversation whose project goes back to
+ * Scaleway is on Whisper from its next piece of audio.
+ */
+export async function withSpeech<T>(
+  d: PipelineDeps,
+  conversationId: string,
+  fn: (d: PipelineDeps) => Promise<T>,
+): Promise<T> {
+  const who: Payer = { ref: "conversation", id: conversationId };
+  const router = d.speech;
+  const picked = router ? await speechKit(router, who) : null;
+  if (!router || !picked) return fn(d);
+  const { kit, decision } = picked;
+  return routed(decision, () =>
+    fn({
+      ...d,
+      transcriber: followingTranscriber(router, who, decision),
+      liveProvider: kit.liveProvider,
+      pairLivePieces: kit.pairLivePieces,
+      requestLimits: kit.requestLimits,
+      // The whole final pass decides again before every call to a provider that needs an opt-in.
+      final: kit.final && followingFinal(router, who, decision, kit.final),
+    }),
+  );
+}
+
+export { pieceId };
+
 // A chunk is split into at most this many pieces (15 MB each: over 20 GB of audio).
 const MAX_PIECES = 1500;
 // Convert refuses inputs above this, as convert_and_save_to_s3 did.
@@ -294,7 +340,7 @@ export async function prepareChunk(d: PipelineDeps, chunkId: string): Promise<st
       { conversationId: chunk.conversation_id },
       "task_process_conversation_chunk.split_audio_chunk",
       `for chunk ${chunkId}`,
-      () => convertAndSplit(d, chunk),
+      () => withSpeech(d, chunk.conversation_id, (kd) => convertAndSplit(kd, chunk)),
     );
   } catch (err) {
     // Bytes that will not change on a retry (an unsupported type, a file with no audio stream, a
@@ -388,15 +434,24 @@ async function convertAndSplit(d: PipelineDeps, chunk: ChunkRow): Promise<string
     if (r === "refused") return [];
     metered = r === "counted" || r === "already";
   }
-  const limits = d.requestLimits ?? requestLimits(d.liveProvider ?? "whisper");
+  // The pieces are cut for the provider that will read them: the conversation's provider now,
+  // not the one the step began with, since a conversion can take minutes.
+  const now = d.speech
+    ? (await speechKit(d.speech, { ref: "conversation", id: chunk.conversation_id }))?.kit
+    : undefined;
+  const liveProvider = now ? now.liveProvider : d.liveProvider;
+  const limits = now
+    ? kitLimits(now)
+    : (d.requestLimits ?? requestLimits(d.liveProvider ?? "whisper"));
+  const finalNow = now ? now.final : d.final;
   // An upload whose improved transcript is its own first reading is cut, at pauses, into pieces
   // short enough for Whisper's sentence times; anything else keeps the provider's limits.
   const conv = await conversationStore(d.db).conversation(chunk.conversation_id);
   const timedCap =
-    (d.liveProvider ?? "whisper") === "whisper" &&
+    (liveProvider ?? "whisper") === "whisper" &&
     conv?.source === UPLOAD_SOURCE &&
-    finalTreatment(d.final, conv.source) === "first-pass"
-      ? (d.final?.timedPieceSeconds ?? Number.POSITIVE_INFINITY)
+    finalTreatment(finalNow, conv.source) === "first-pass"
+      ? (finalNow?.timedPieceSeconds ?? Number.POSITIVE_INFINITY)
       : Number.POSITIVE_INFINITY;
   const maxSeconds = Math.min(limits.maxSeconds, timedCap);
   // The recorder cuts a live chunk at 30 seconds, and a small file cannot hold more than
@@ -534,6 +589,25 @@ export interface TranscribeOutcome {
   readonly reason?: string;
 }
 
+/** What the project tells the speech model about a conversation: its language and key terms. */
+export async function speechSettings(d: Pick<PipelineDeps, "db">, conversationId: string) {
+  const [row] = await d.db
+    .select({
+      language: project.language,
+      prompt: project.default_conversation_transcript_prompt,
+    })
+    .from(conversation)
+    .innerJoin(project, eq(project.id, conversation.project_id))
+    .where(eq(conversation.id, conversationId))
+    .limit(1);
+  if (!row) throw new Error("Conversation not found");
+  return {
+    language: row.language || "en",
+    hotwords: row.prompt ? row.prompt.split(",").map((w) => w.trim()) : null,
+    customGuidancePrompt: row.prompt,
+  };
+}
+
 /**
  * transcribe_conversation_chunk for one piece. A recoverable failure (no speech, bad audio,
  * truncated output) is saved on the chunk and returns normally so the run moves on; anything
@@ -551,53 +625,44 @@ export async function transcribePiece(
   const store = conversationStore(d.db);
   const chunk = await store.chunk(chunkId);
   if (!chunk) return { ok: false, reason: "gone" };
-  return withStatus(
-    d,
-    { conversationId: chunk.conversation_id },
-    "task_transcribe_chunk",
-    `for chunk ${chunkId}`,
-    async () => {
-      try {
-        if (!chunk.path) throw new Error(`chunk ${chunkId} has no path`);
-        const [conv] = await d.db
-          .select({
-            language: project.language,
-            prompt: project.default_conversation_transcript_prompt,
-          })
-          .from(conversation)
-          .innerJoin(project, eq(project.id, conversation.project_id))
-          .where(eq(conversation.id, chunk.conversation_id))
-          .limit(1);
-        if (!conv) throw new Error("Conversation not found");
-        const key = d.audioUrls.keyOf(chunk.path);
-        const blob = await d.audio.get(key);
-        if (!blob) throw new Error(`audio ${key} not found in storage`);
-        const result = await d.transcriber.transcribe({
-          audio: new Uint8Array(await blob.arrayBuffer()),
-          language: conv.language || "en",
-          hotwords: conv.prompt ? conv.prompt.split(",").map((w) => w.trim()) : null,
-          usePiiRedaction: opts.usePiiRedaction,
-          anonymizeTranscripts: opts.anonymize,
-          customGuidancePrompt: conv.prompt,
-          cutSpan: spanCutter(d, key, `chunk-${chunkId}`),
-          pauses: pausesOf(d, key),
-          priority: chunk.source === "PORTAL_AUDIO" ? "live" : "upload",
-        });
-        await recordRetries(d, chunk.conversation_id, "live", result.retry);
-        await updateChunk(d, chunkId, chunk.conversation_id, {
-          transcript: result.transcript,
-          // A new reading replaces the old times too; none (Gemini, redacted) clears them.
-          segments: result.segments ?? null,
-          diarization: {
-            schema: "Dembrane-26-07-gemini",
-            data: { note: result.note, raw: {}, error: null, models: result.models },
-          },
-        });
-        return { ok: true };
-      } catch (err) {
-        return failChunk(d, chunkId, chunk.conversation_id, err);
-      }
-    },
+  return withSpeech(d, chunk.conversation_id, (d) =>
+    withStatus(
+      d,
+      { conversationId: chunk.conversation_id },
+      "task_transcribe_chunk",
+      `for chunk ${chunkId}`,
+      async () => {
+        try {
+          if (!chunk.path) throw new Error(`chunk ${chunkId} has no path`);
+          const settings = await speechSettings(d, chunk.conversation_id);
+          const key = d.audioUrls.keyOf(chunk.path);
+          const blob = await d.audio.get(key);
+          if (!blob) throw new Error(`audio ${key} not found in storage`);
+          const result = await d.transcriber.transcribe({
+            audio: new Uint8Array(await blob.arrayBuffer()),
+            ...settings,
+            usePiiRedaction: opts.usePiiRedaction,
+            anonymizeTranscripts: opts.anonymize,
+            cutSpan: spanCutter(d, key, `chunk-${chunkId}`),
+            pauses: pausesOf(d, key),
+            priority: chunk.source === "PORTAL_AUDIO" ? "live" : "upload",
+          });
+          await recordRetries(d, chunk.conversation_id, "live", result.retry);
+          await updateChunk(d, chunkId, chunk.conversation_id, {
+            transcript: result.transcript,
+            // A new reading replaces the old times too; none (Gemini, redacted) clears them.
+            segments: result.segments ?? null,
+            diarization: {
+              schema: "Dembrane-26-07-gemini",
+              data: { note: result.note, raw: {}, error: null, models: result.models },
+            },
+          });
+          return { ok: true };
+        } catch (err) {
+          return failChunk(d, chunkId, chunk.conversation_id, err);
+        }
+      },
+    ),
   );
 }
 
@@ -641,6 +706,25 @@ async function failChunk(
 }
 
 /**
+ * Gives a chunk its terminal state when its step ran out of attempts. The last attempt
+ * normally saved its own error; this covers one that never got that far (a lost database
+ * read, an error write that failed). A chunk that has a transcript or an error is left alone,
+ * and the raw typed text goes with a redaction that never happened.
+ */
+export async function closeChunk(d: Pick<PipelineDeps, "db" | "now">, chunkId: string) {
+  await d.db
+    .update(conversation_chunk)
+    .set({ error: CHUNK_GAVE_UP, pending_text: null, updated_at: d.now().toISOString() })
+    .where(
+      and(
+        eq(conversation_chunk.id, chunkId),
+        isNull(conversation_chunk.transcript),
+        isNull(conversation_chunk.error),
+      ),
+    );
+}
+
+/**
  * The redaction of one typed chunk of an anonymised conversation: the same regex and model
  * passes a transcript of audio gets, then the redacted text becomes the chunk's transcript.
  * Until then the row has no transcript, so nothing reads the raw text and the conversation
@@ -659,42 +743,44 @@ export async function redactTypedChunk(
   if (!chunk) return { ok: false, reason: "gone" };
   const text = chunk.pending_text;
   if (chunk.transcript !== null || chunk.error !== null || text === null) return { ok: true };
-  return withStatus(
-    d,
-    { conversationId: chunk.conversation_id },
-    "task_transcribe_chunk",
-    `for chunk ${chunkId}`,
-    async () => {
-      try {
-        const [conv] = await d.db
-          .select({
-            language: project.language,
-            prompt: project.default_conversation_transcript_prompt,
-            anonymize: project.anonymize_transcripts,
-          })
-          .from(conversation)
-          .innerJoin(project, eq(project.id, conversation.project_id))
-          .where(eq(conversation.id, chunk.conversation_id))
-          .limit(1);
-        if (!conv) throw new Error("Conversation not found");
-        const result = await d.transcriber.redactText({
-          text,
-          language: conv.language || "en",
-          hotwords: conv.prompt ? conv.prompt.split(",").map((w) => w.trim()) : null,
-          usePiiRedaction: opts.usePiiRedaction,
-          anonymizeTranscripts: opts.anonymize || Boolean(conv.anonymize),
-          customGuidancePrompt: conv.prompt,
-        });
-        // One write: the redacted text arrives as the raw text goes.
-        await updateChunk(d, chunkId, chunk.conversation_id, {
-          transcript: result.transcript,
-          pending_text: null,
-        });
-        return { ok: true };
-      } catch (err) {
-        return failChunk(d, chunkId, chunk.conversation_id, err);
-      }
-    },
+  return withSpeech(d, chunk.conversation_id, (d) =>
+    withStatus(
+      d,
+      { conversationId: chunk.conversation_id },
+      "task_transcribe_chunk",
+      `for chunk ${chunkId}`,
+      async () => {
+        try {
+          const [conv] = await d.db
+            .select({
+              language: project.language,
+              prompt: project.default_conversation_transcript_prompt,
+              anonymize: project.anonymize_transcripts,
+            })
+            .from(conversation)
+            .innerJoin(project, eq(project.id, conversation.project_id))
+            .where(eq(conversation.id, chunk.conversation_id))
+            .limit(1);
+          if (!conv) throw new Error("Conversation not found");
+          const result = await d.transcriber.redactText({
+            text,
+            language: conv.language || "en",
+            hotwords: conv.prompt ? conv.prompt.split(",").map((w) => w.trim()) : null,
+            usePiiRedaction: opts.usePiiRedaction,
+            anonymizeTranscripts: opts.anonymize || Boolean(conv.anonymize),
+            customGuidancePrompt: conv.prompt,
+          });
+          // One write: the redacted text arrives as the raw text goes.
+          await updateChunk(d, chunkId, chunk.conversation_id, {
+            transcript: result.transcript,
+            pending_text: null,
+          });
+          return { ok: true };
+        } catch (err) {
+          return failChunk(d, chunkId, chunk.conversation_id, err);
+        }
+      },
+    ),
   );
 }
 
@@ -723,6 +809,11 @@ async function pendingChunks(db: Db, conversationId: string): Promise<number> {
  * transaction.
  */
 export async function handOver(d: PipelineDeps, conversationId: string): Promise<boolean> {
+  // The final pass that runs is the one of the provider the conversation is on now.
+  return withSpeech(d, conversationId, (d) => handOverWith(d, conversationId));
+}
+
+async function handOverWith(d: PipelineDeps, conversationId: string): Promise<boolean> {
   return transaction(d.db, async (tx) => {
     const locked = await tx.sql<
       {
@@ -738,14 +829,22 @@ export async function handOver(d: PipelineDeps, conversationId: string): Promise
     if ((await pendingChunks(tx.db, conversationId)) > 0) return false;
     // The run id names the conversation and the chunks it finalizes: a second hand-over
     // of the same state joins the first run, while more audio after a reopen gets its own.
+    // A run of the same list that has ended left it unfinalized (reopened, then back to
+    // these chunks), so it gets a numbered successor.
     const [set] = await tx.sql<{ ids: string | null }[]>`
       select string_agg(id::text, ',' order by id) as ids from conversation_chunk
       where conversation_id = ${conversationId}`;
     const state = chunkListHash(set?.ids ?? null);
+    const base = `conversations.finalize:${conversationId}:${state}`;
+    const runs = [base, ...Array.from({ length: 19 }, (_, i) => `${base}:${i + 2}`)];
+    const ended = await tx.sql<{ id: string }[]>`
+      select workflow_uuid as id from dbos.workflow_status
+      where workflow_uuid in ${tx.sql(runs)} and status not in ('ENQUEUED', 'PENDING', 'DELAYED')`;
+    const taken = new Set(ended.map((r) => r.id));
     await d.jobs.enqueue(
       finalizeConversation,
       { conversationId },
-      { tx: tx.sql, workflowId: `conversations.finalize:${conversationId}:${state}` },
+      { tx: tx.sql, workflowId: runs.find((id) => !taken.has(id)) ?? base },
     );
     // One run per provider and chunk list; the live text is never held for them. A kind of
     // conversation the profile does not improve keeps its live text and queues nothing.
@@ -767,14 +866,15 @@ export async function handOver(d: PipelineDeps, conversationId: string): Promise
 // ── finish ───────────────────────────────────────────────────────────
 
 /**
- * The finish signal (task_finish_conversation_hook): marks the conversation finished.
- * A conditional update is the claim, so of two concurrent finishes exactly one proceeds;
- * an already finished, missing or deleted conversation is left alone.
+ * The finish signal (task_finish_conversation_hook): marks the conversation finished and says
+ * whether to hand over. True for any live finished conversation, also one finished before:
+ * the queue may run this step again after its write committed, and the hand-over it leads to
+ * does nothing when there is nothing to do. A missing or deleted conversation is left alone.
  */
 export async function claimFinish(d: PipelineDeps, conversationId: string): Promise<boolean> {
   const conv = await conversationStore(d.db).conversation(conversationId);
   if (!conv) return false;
-  const rows = await d.db
+  await d.db
     .update(conversation)
     .set({ is_finished: true, updated_at: d.now().toISOString() })
     .where(
@@ -783,9 +883,12 @@ export async function claimFinish(d: PipelineDeps, conversationId: string): Prom
         isNull(conversation.deleted_at),
         or(isNull(conversation.is_finished), eq(conversation.is_finished, false)),
       ),
-    )
-    .returning({ id: conversation.id });
-  return rows.length > 0;
+    );
+  const [row] = await d.db
+    .select({ finished: conversation.is_finished })
+    .from(conversation)
+    .where(and(eq(conversation.id, conv.id), isNull(conversation.deleted_at)));
+  return row?.finished === true;
 }
 
 /** _stamp_over_cap: retired; kept as a no-op so the durable step replays by order. */
@@ -793,16 +896,22 @@ export async function stampOverCap(_d: PipelineDeps, _conversationId: string): P
 
 // ── finalize ─────────────────────────────────────────────────────────
 
+// The processing_status row that says which run flipped the flag.
+const CLAIMED = "task_finalize_conversation.claimed";
+
 /**
  * task_finalize_conversation's claim: is_all_chunks_transcribed flips once, under the row
  * lock, only when the conversation is finished and nothing is pending, and the
- * conversation.transcribed webhooks are queued in the same commit. False means another
- * run finalized it or it is not ready; the caller stops.
+ * conversation.transcribed webhooks are queued in the same commit. The commit also names the
+ * run, so the same run asking again (its step retried after the commit) goes on without a
+ * second webhook. Null means another run finalized it or it is not ready; the caller stops.
  */
 export async function claimFinalize(
   d: PipelineDeps,
   conversationId: string,
+  runId: string,
 ): Promise<string | null> {
+  let flipped = false;
   const projectId = await transaction(d.db, async (tx) => {
     const [row] = await tx.sql<
       {
@@ -812,19 +921,34 @@ export async function claimFinalize(
       }[]
     >`select project_id, is_finished, is_all_chunks_transcribed from conversation
       where id = ${conversationId} and deleted_at is null for update`;
-    if (!row || row.is_all_chunks_transcribed || !row.is_finished) return null;
+    if (!row?.is_finished) return null;
+    if (row.is_all_chunks_transcribed) {
+      const [mine] = await tx.sql`
+        select 1 from processing_status
+        where conversation_id = ${conversationId} and event = ${CLAIMED} and message = ${runId}
+        limit 1`;
+      return mine ? row.project_id : null;
+    }
     if ((await pendingChunks(tx.db, conversationId)) > 0) return null;
+    flipped = true;
     await tx.db
       .update(conversation)
       .set({ is_all_chunks_transcribed: true, updated_at: d.now().toISOString() })
       .where(eq(conversation.id, conversationId));
+    await tx.db.insert(processing_status).values({
+      conversation_id: conversationId,
+      event: CLAIMED,
+      message: runId,
+      duration_ms: 0,
+      timestamp: d.now().toISOString(),
+    });
     await webhook(d, tx, row.project_id, conversationId, "conversation.transcribed");
     await d.onTranscribed?.(tx.sql, row.project_id, conversationId, tx.db);
     return row.project_id;
   });
   // After the commit: the claim above flips once, so the event is sent once.
   const capture = d.capture;
-  if (projectId && capture)
+  if (flipped && projectId && capture)
     afterResponse(d.logger, "server_transcript_ready", () =>
       transcriptReady(
         { store: hostEventStore(d.db), capture, logger: d.logger, now: d.now },
@@ -1063,7 +1187,8 @@ export interface Rerunner {
 
 /**
  * Chunk runs that ended unfinished (cancelled, set aside, errored) and still hold up a recording.
- * A split chunk has no row of its own; the caller checks its pieces.
+ * A split chunk has no row of its own; the caller checks its pieces. Runs the sweep is done
+ * with are left out: their rows may look the same for the whole window and would fill the batch.
  */
 export async function strandedChunkRuns(
   db: Db,
@@ -1081,6 +1206,7 @@ export async function strandedChunkRuns(
       then substr(w.workflow_uuid, ${prefix.length + 1})::uuid end)
     left join conversation c on c.id = ch.conversation_id
     where w.name = ${processChunk.name} and w.created_at > ${since}
+      and not exists (select 1 from stranded_chunk_run_closed x where x.workflow_id = w.workflow_uuid)
       and w.status in ('CANCELLED', 'ERROR', 'MAX_RECOVERY_ATTEMPTS_EXCEEDED')
       and w.workflow_uuid not like '%:again'
       and (a.status is null or a.status in ('CANCELLED', 'ERROR', 'MAX_RECOVERY_ATTEMPTS_EXCEEDED'))
@@ -1098,46 +1224,66 @@ export async function strandedChunkRuns(
  */
 export async function releaseStrandedChunks(d: PipelineDeps, jobs: Rerunner): Promise<void> {
   for (const runInfo of await strandedChunkRuns(d.db, d.now())) {
-    const chunkId = runInfo.id.slice(`${processChunk.name}:`.length);
-    // A split chunk's row is gone; its pieces remain.
-    const ids = [chunkId, ...Array.from({ length: MAX_PIECES }, (_, i) => pieceId(chunkId, i))];
-    const chunks = await d.db
-      .select({
-        id: conversation_chunk.id,
-        conversationId: conversation_chunk.conversation_id,
-        pending: sql<boolean>`${conversation_chunk.transcript} is null and ${conversation_chunk.error} is null`,
-      })
-      .from(conversation_chunk)
-      .innerJoin(
-        conversation,
-        and(
-          eq(conversation.id, conversation_chunk.conversation_id),
-          isNull(conversation.deleted_at),
-        ),
-      )
-      .where(inArray(conversation_chunk.id, ids));
-    const conversationId = chunks[0]?.conversationId;
-    if (!conversationId) continue;
-    const pending = chunks.filter((c) => c.pending).map((c) => c.id);
-    const log = { chunkId, conversationId, workflowId: runInfo.id, pending: pending.length };
-    if (pending.length && runInfo.again === null && !runInfo.setAside) {
-      if (await jobs.rerun(processChunk, runInfo.id, `${runInfo.id}:again`))
-        d.logger.warn(
-          { ...log, signal: "chunk.run_again" },
-          "chunk run ended unfinished; running it again",
-        );
-      continue;
-    }
-    for (const id of pending)
-      await updateChunk(d, id, conversationId, { error: CHUNK_GAVE_UP }, false);
-    if (pending.length)
+    // One run that cannot be dealt with does not hold up the ones behind it.
+    try {
+      if (await releaseStrandedRun(d, jobs, runInfo))
+        await d.db
+          .insert(stranded_chunk_run_closed)
+          .values({ workflow_id: runInfo.id })
+          .onConflictDoNothing();
+    } catch (err) {
       d.logger.error(
-        { ...log, signal: "chunk.gave_up" },
-        "chunk run ended unfinished; chunk given up",
+        { err, workflowId: runInfo.id, signal: "chunk.release_failed" },
+        "releasing an unfinished chunk run failed",
       );
-    // Also with nothing pending: a run that failed at its hand-over never handed over.
-    await handOver(d, conversationId);
+    }
   }
+}
+
+/** True once nothing is left to do for the run; false while its second run is on its way. */
+async function releaseStrandedRun(
+  d: PipelineDeps,
+  jobs: Rerunner,
+  runInfo: { id: string; again: string | null; setAside: boolean },
+): Promise<boolean> {
+  const chunkId = runInfo.id.slice(`${processChunk.name}:`.length);
+  // A split chunk's row is gone; its pieces remain.
+  const ids = [chunkId, ...Array.from({ length: MAX_PIECES }, (_, i) => pieceId(chunkId, i))];
+  const chunks = await d.db
+    .select({
+      id: conversation_chunk.id,
+      conversationId: conversation_chunk.conversation_id,
+      pending: sql<boolean>`${conversation_chunk.transcript} is null and ${conversation_chunk.error} is null`,
+    })
+    .from(conversation_chunk)
+    .innerJoin(
+      conversation,
+      and(eq(conversation.id, conversation_chunk.conversation_id), isNull(conversation.deleted_at)),
+    )
+    .where(inArray(conversation_chunk.id, ids));
+  const conversationId = chunks[0]?.conversationId;
+  // The chunk and its pieces are gone, or the conversation was deleted.
+  if (!conversationId) return true;
+  const pending = chunks.filter((c) => c.pending).map((c) => c.id);
+  const log = { chunkId, conversationId, workflowId: runInfo.id, pending: pending.length };
+  if (pending.length && runInfo.again === null && !runInfo.setAside) {
+    if (await jobs.rerun(processChunk, runInfo.id, `${runInfo.id}:again`))
+      d.logger.warn(
+        { ...log, signal: "chunk.run_again" },
+        "chunk run ended unfinished; running it again",
+      );
+    return false;
+  }
+  for (const id of pending)
+    await updateChunk(d, id, conversationId, { error: CHUNK_GAVE_UP }, false);
+  if (pending.length)
+    d.logger.error(
+      { ...log, signal: "chunk.gave_up" },
+      "chunk run ended unfinished; chunk given up",
+    );
+  // Also with nothing pending: a run that failed at its hand-over never handed over.
+  await handOver(d, conversationId);
+  return true;
 }
 
 export type { Models };

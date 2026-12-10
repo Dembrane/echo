@@ -11,6 +11,16 @@ export {
   withDatabase,
 } from "./database-name";
 export {
+  inLandscapeRoom,
+  inRoomSql,
+  LANDSCAPE_REVIEWS,
+  LANDSCAPE_STATUSES,
+  type LandscapeGateRow,
+  type LandscapeReview,
+  type LandscapeStatus,
+  usesAcceptedText,
+} from "./landscape";
+export {
   ARCHIVE_EXEMPT_ENVS,
   ARCHIVE_SCRIPT,
   ContractArchiveMissing,
@@ -21,6 +31,11 @@ export {
   migrate,
   recordContractArchive,
 } from "./migrate";
+export {
+  createTestDatabase,
+  migrationSchemaHash,
+  type TestDatabaseOptions,
+} from "./test-database";
 export { schema };
 export type Db = ReturnType<typeof createDb>["db"];
 

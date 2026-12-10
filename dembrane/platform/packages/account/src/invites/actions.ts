@@ -1,8 +1,9 @@
-import { DrizzleAccessStore, resolveWorkspace, roleHas } from "@dembrane/access";
+import { DrizzleAccessStore, resolveWorkspace } from "@dembrane/access";
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { sendEmail } from "../jobs";
 import { type InviteCtx, onboardedUser } from "./accept";
+import { hasPolicy } from "./context";
 import { inviteHash, resendAcceptUrl } from "./hash";
 import { recipientLocale } from "./locale";
 import type { InviteStorage, OrgInvite, WorkspaceInvite } from "./storage";
@@ -70,7 +71,7 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
       { appUserId: me.id, directusUserId: who.directusUserId },
       now,
     );
-    stillMayInvite = Boolean(access && roleHas(access.role, "member:invite", access.extra));
+    stillMayInvite = Boolean(access && hasPolicy(access, "member:invite"));
   }
   if (!(stillMayInvite || orgAdmin)) throw new ForbiddenError("invite.resend_forbidden");
   await deps.limiter.check(RESEND_LIMIT, me.id);
@@ -145,6 +146,9 @@ export async function revokeInvite(ctx: InviteCtx, who: Signed, inviteId: string
       { appUserId: me.id, directusUserId: who.directusUserId },
       now,
     );
+    // A support visit holds the admin role to read; invites stay the customer's to manage.
+    if (access?.limitedTo)
+      throw new ForbiddenError("access.support_session_limited", { message: "Access denied" });
     wsAdmin = access?.role === "admin" || access?.role === "owner";
   }
   if (!(inviter || orgAdmin || wsAdmin)) throw new ForbiddenError("invite.revoke_forbidden");

@@ -183,6 +183,7 @@ const phosphorLightOnly = (): PluginOption => ({
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
 	const isDev = mode === "development";
+	const isTest = mode === "test";
 	const buildId = resolveBuildId();
 	const devApiProxyTarget =
 		process.env.VITE_DEV_API_PROXY || "http://localhost:8080/";
@@ -191,7 +192,11 @@ export default defineConfig(({ mode }) => {
 	// ENABLE_AGENTATION in src/config.ts (off in production). The cost of
 	// always shipping the JSX __source metadata is a slightly larger bundle;
 	// VITE_ENABLE_AGENTATION=0 is the escape hatch to build without it.
-	const enableAgentation = isDev || process.env.VITE_ENABLE_AGENTATION !== "0";
+	// Skipped under Vitest (mode === "test"): the overlay never mounts in unit
+	// tests, and skipping Babel JSX + __source injection avoids running Babel's
+	// React preset on every TSX file.
+	const enableAgentation =
+		!isTest && (isDev || process.env.VITE_ENABLE_AGENTATION !== "0");
 
 	// biome-ignore lint/suspicious/noExplicitAny: babel plugin entries are heterogeneous
 	const babelPlugins: any[] = ["macros", ["babel-plugin-react-compiler"]];
@@ -245,6 +250,11 @@ export default defineConfig(({ mode }) => {
 			// e2e/ holds Playwright specs; they run against a live app, not in vitest.
 			exclude: [...configDefaults.exclude, "e2e/**"],
 			pool: "threads",
+			// A loaded machine (several sessions, a browser) makes a first render that loads a
+			// heavy module outlast the 5 s default; the cut-off test's late render then lands in
+			// the next test and doubles its elements. Give tests and waits room under load.
+			testTimeout: 20_000,
+			setupFiles: ["./src/setupTests.ts"],
 			// These barrels resolve thousands of modules, and every isolated test file
 			// imports them again; prebundling them cuts the suite's CPU by about a third.
 			// React stays external to the bundle, so their hooks share the tests' React.

@@ -1,13 +1,12 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 const {
   account_document,
   account_event,
   account_signature,
-  account_ticket_message,
   agent_audit_event,
   agent_grant,
   agent_memory,
@@ -36,7 +35,8 @@ const {
   project_report_notification_participants,
   staff_audit_event,
   support_access_event,
-  support_request,
+  support_ticket,
+  support_ticket_message,
   usage_insight,
   workspace,
   workspace_invite,
@@ -79,7 +79,44 @@ export const AUTHOR_COLUMNS: readonly (readonly [string, string])[] = [
   ["verification_topic", "user_updated"],
 ];
 
+/** Staff notices whose message quotes what the actor answered in onboarding. */
+const ONBOARDING_NOTICES = ["ONBOARDING_FOLLOWUP", "ONBOARDING_PROBLEM_SHARED"];
+
 const lowerEq = (col: AnyPgColumn, email: string) => sql`lower(${col}) = ${email}`;
+
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+// Tickets the person raised: theirs as requester, or an older account question they wrote (support's raiserOf).
+const raisedBy = (id: string) =>
+  or(
+    eq(support_ticket.requesterUserId, id),
+    and(
+      isNull(support_ticket.requesterUserId),
+      eq(support_ticket.openedBy, id),
+      eq(support_ticket.scope, "account"),
+      ne(support_ticket.kind, "internal"),
+      ne(support_ticket.source, "staff"),
+      sql`exists (select 1 from ${support_ticket_message} where ${support_ticket_message.ticketId} = ${support_ticket.id} and ${support_ticket_message.authorUserId} = ${id} and not ${support_ticket_message.fromStaff})`,
+    ),
+  );
+
+const eraseTicketsWithThreads = (tx: Tx, personId: string) =>
+  tx.delete(support_ticket).where(raisedBy(personId));
+
+type ImageMeta = { key: string; filename: string; content_type: string; size: number };
+// Ticket message images (support_ticket_message.attachments); a malformed entry is skipped.
+const imagesOf = (raw: unknown): ImageMeta[] =>
+  Array.isArray(raw) ? raw.filter((a): a is ImageMeta => typeof a?.key === "string") : [];
+
+// support_request lives until the next release's contract drops it; its rows count until then.
+const legacyRequests = async (c: Pick<Tx, "execute">) =>
+  [
+    ...(await c.execute<{ v: boolean }>(
+      sql`select to_regclass('public.support_request') is not null as v`,
+    )),
+  ][0]?.v === true;
+const legacyRequestsOf = (ids: readonly string[]) =>
+  sql`support_request where directus_user_id in ${ids} or app_user_id in ${ids}`;
 
 /** Every query a data subject request needs: find one person, read their rows, erase them. */
 export function privacyStorage(db: Db) {
@@ -265,7 +302,6 @@ export function privacyStorage(db: Db) {
       }));
     },
 
-    /** Signatures they made, and documents naming them as the signer. */
     async documents(p: Person) {
       const signatures = await db
         .select()
@@ -301,12 +337,47 @@ export function privacyStorage(db: Db) {
           ),
         )
         .orderBy(asc(account_document.createdAt));
-      const tickets = await db
-        .select()
-        .from(account_ticket_message)
-        .where(eq(account_ticket_message.authorUserId, p.id))
-        .orderBy(asc(account_ticket_message.createdAt));
-      return { signatures, documents, tickets };
+      return { signatures, documents };
+    },
+
+    async supportTickets(p: Person) {
+      const rows = await db
+        .select({
+          id: support_ticket.id,
+          number: support_ticket.number,
+          subject: support_ticket.subject,
+          status: support_ticket.status,
+          created_at: support_ticket.createdAt,
+          context: support_ticket.context,
+        })
+        .from(support_ticket)
+        .where(raisedBy(p.id))
+        .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
+      const tickets = rows.map(({ id: _id, ...t }) => t);
+      const publicMessages = await db
+        .select({
+          id: support_ticket_message.id,
+          ticket_number: support_ticket.number,
+          body: support_ticket_message.body,
+          created_at: support_ticket_message.createdAt,
+          attachments: support_ticket_message.attachments,
+        })
+        .from(support_ticket_message)
+        .innerJoin(support_ticket, eq(support_ticket.id, support_ticket_message.ticketId))
+        .where(
+          and(
+            eq(support_ticket_message.authorUserId, p.id),
+            eq(support_ticket_message.visibility, "public"),
+          ),
+        )
+        .orderBy(asc(support_ticket_message.createdAt), asc(support_ticket_message.id));
+      return {
+        tickets,
+        publicMessages: publicMessages.map((m) => ({
+          ...m,
+          attachments: imagesOf(m.attachments).map(({ key: _, ...meta }) => meta),
+        })),
+      };
     },
 
     async audit(p: Person) {
@@ -379,16 +450,13 @@ export function privacyStorage(db: Db) {
         .from(model_response_feedback)
         .where(eq(model_response_feedback.user_id, p.id))
         .orderBy(asc(model_response_feedback.date_created));
-      const supportRequests = await db
-        .select()
-        .from(support_request)
-        .where(
-          or(
-            inArray(support_request.directus_user_id, ids),
-            inArray(support_request.app_user_id, ids),
-          ),
-        )
-        .orderBy(asc(support_request.created_at));
+      const supportRequests = (await legacyRequests(db))
+        ? [
+            ...(await db.execute(
+              sql`select * from ${legacyRequestsOf(ids)} order by created_at, id`,
+            )),
+          ]
+        : [];
       const pricing = await db
         .select()
         .from(pricing_configuration)
@@ -513,6 +581,22 @@ export function privacyStorage(db: Db) {
             ),
         ),
         projects_created: projects.length,
+        support_tickets: await n(db.select({ n: c }).from(support_ticket).where(raisedBy(p.id))),
+        // Their own messages plus every message on the tickets they raised, which go too.
+        support_ticket_messages: await n(
+          db
+            .select({ n: c })
+            .from(support_ticket_message)
+            .where(
+              or(
+                eq(support_ticket_message.authorUserId, p.id),
+                inArray(
+                  support_ticket_message.ticketId,
+                  db.select({ id: support_ticket.id }).from(support_ticket).where(raisedBy(p.id)),
+                ),
+              ),
+            ),
+        ),
         participant_conversations: await n(
           db
             .select({ n: c })
@@ -558,6 +642,40 @@ export function privacyStorage(db: Db) {
         }
         await tx.delete(agent_memory).where(eq(agent_memory.directus_user_id, p.id));
 
+        const threads = await tx
+          .select({ attachments: support_ticket_message.attachments })
+          .from(support_ticket_message)
+          .where(
+            or(
+              eq(support_ticket_message.authorUserId, p.id),
+              inArray(
+                support_ticket_message.ticketId,
+                tx.select({ id: support_ticket.id }).from(support_ticket).where(raisedBy(p.id)),
+              ),
+            ),
+          );
+        const images = threads.flatMap((m) => imagesOf(m.attachments).map((a) => a.key));
+        await eraseTicketsWithThreads(tx, p.id);
+        const lostMessages = await tx
+          .delete(support_ticket_message)
+          .where(eq(support_ticket_message.authorUserId, p.id))
+          .returning({ ticketId: support_ticket_message.ticketId });
+        // Each changed ticket moves on, so a staff tab opened before cannot write over the erase.
+        const bump = { version: sql`${support_ticket.version} + 1` };
+        if (lostMessages.length)
+          await tx
+            .update(support_ticket)
+            .set(bump)
+            .where(inArray(support_ticket.id, [...new Set(lostMessages.map((m) => m.ticketId))]));
+        await tx
+          .update(support_ticket)
+          .set({ openedBy: null, ...bump })
+          .where(eq(support_ticket.openedBy, p.id));
+        await tx
+          .update(support_ticket)
+          .set({ assigneeUserId: null, ...bump })
+          .where(eq(support_ticket.assigneeUserId, p.id));
+
         const ids = [p.id, ...(p.appId ? [p.appId] : [])];
         await tx
           .delete(usage_insight)
@@ -567,14 +685,7 @@ export function privacyStorage(db: Db) {
               inArray(usage_insight.app_user_id, ids),
             ),
           );
-        await tx
-          .delete(support_request)
-          .where(
-            or(
-              inArray(support_request.directus_user_id, ids),
-              inArray(support_request.app_user_id, ids),
-            ),
-          );
+        if (await legacyRequests(tx)) await tx.execute(sql`delete from ${legacyRequestsOf(ids)}`);
         await tx
           .delete(pricing_configuration)
           .where(
@@ -589,6 +700,17 @@ export function privacyStorage(db: Db) {
           .delete(project_report_notification_participants)
           .where(lowerEq(project_report_notification_participants.email, p.email));
         await tx.delete(auth_verification).where(lowerEq(auth_verification.identifier, p.email));
+        // Staff notices that quote the person's onboarding answers. Other notices they acted
+        // in keep their row and lose the actor link (ON DELETE SET NULL).
+        if (p.appId)
+          await tx
+            .delete(notification)
+            .where(
+              and(
+                eq(notification.actor_user_id, p.appId),
+                inArray(notification.event_code, ONBOARDING_NOTICES),
+              ),
+            );
 
         // Memberships, notifications, licences and access requests go with the app_user
         // (ON DELETE CASCADE); sessions, sign-in methods and 2FA with the auth_user.
@@ -602,7 +724,9 @@ export function privacyStorage(db: Db) {
               .where(inArray(directus_files.id, fileIds))
               .returning({ key: directus_files.filename_disk })
           : [];
-        return { files: files.map((f) => f.key).filter((k): k is string => Boolean(k)) };
+        return {
+          files: [...files.map((f) => f.key).filter((k): k is string => Boolean(k)), ...images],
+        };
       });
     },
   };

@@ -105,6 +105,8 @@ interface Conversation {
 	has_transcript?: boolean;
 	last_chunk_at?: string | null;
 	has_only_text_chunks?: boolean;
+	// Derived by the conversations BFF: why retranscribe cannot run, or null when it can.
+	retranscribe_blocked?: "no_audio" | "typed" | "over_free_limit" | null;
 	// Derived by the conversations BFF: at least one chunk failed to
 	// transcribe (error set, no transcript). Surfaced as a list-row badge.
 	has_transcription_error?: boolean;
@@ -261,6 +263,8 @@ interface Project {
 	// A sample copy dembrane seeds in every workspace: invented conversations,
 	// shown with a notice, closed to participants. Never set by the dashboard.
 	is_sample?: boolean | null;
+	// True until an unconfirmed organisation confirms its host name via the share gate.
+	is_share_gate_pending?: boolean;
 	selected_verification_key_list: string | null;
 	conversations: string[] | Conversation[];
 	tags: string[] | ProjectTag[];

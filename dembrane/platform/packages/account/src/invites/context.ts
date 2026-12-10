@@ -34,11 +34,15 @@ export async function workspaceAccess(
 
 /** The resolver's policy and tier rules, answered with the old API's "Access denied". */
 export function requirePolicy(access: WorkspaceAccess, policy: Policy): void {
+  // The code Access.check gives, so the dashboard says why a support visit may not.
+  if (access.limitedTo && !access.limitedTo.has(policy))
+    throw new ForbiddenError("access.support_session_limited", { message: "Access denied" });
   if (!hasPolicy(access, policy))
     throw new ForbiddenError("access.forbidden", { message: "Access denied" });
 }
 
 export function hasPolicy(access: WorkspaceAccess, policy: Policy): boolean {
+  if (access.limitedTo && !access.limitedTo.has(policy)) return false;
   const tier = TIER_REQUIRED[policy];
   return (
     roleHas(access.role, policy, access.extra) && (!tier || meetsTier(access.workspace.tier, tier))

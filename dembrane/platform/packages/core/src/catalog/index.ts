@@ -33,7 +33,9 @@ import { rate_limit } from "./rate_limit";
 import { report } from "./report";
 import { request } from "./request";
 import { room } from "./room";
+import { share_gate } from "./share_gate";
 import { staff } from "./staff";
+import { support } from "./support";
 import { tag } from "./tag";
 import { task } from "./task";
 import { template } from "./template";
@@ -95,6 +97,8 @@ export const ERROR_CATALOG = {
   ...privacy,
   ...question,
   ...room,
+  ...support,
+  ...share_gate,
 } as const;
 
 export type ErrorCatalog = typeof ERROR_CATALOG;

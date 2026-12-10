@@ -4,9 +4,14 @@ name: platform
 # serves. Checks and image builds run in parallel; images are built once and pushed, and a
 # deploy only migrates, rolls out and verifies.
 #
-# A run checks only the side it changed: 00-plan diffs the commit against its base (a PR's base
-# branch, or the previous commit of a push) and skips the server checks when only
-# dembrane/frontend changed, and the frontend checks the other way round. Each image is tagged
+# A run checks only the side it changed: 00-plan diffs the commit against its base (HEAD^1 for
+# PRs targeting main, the merge-base with origin/main for stacked PRs whose base is not main,
+# merge_group.base_sha for merge queue batches, or the previous commit of a push) and skips the
+# server checks when only dembrane/frontend changed, and the frontend checks the other way round.
+# 99-ci-gate aggregates every check and image build into one required status check so branch
+# protection and the merge queue never hang on path-skipped jobs. The support round trip end to
+# end (22-e2e-support) is its own workflow, e2e-support.yml, after each push to main and nightly,
+# and gates neither merges nor deploys. Each image is tagged
 # with a hash of its inputs, and an image whose inputs are already in the registry is tagged
 # for the new commit instead of built again (.github/scripts/build-images.sh). A PR preview rolls out
 # only the services whose image or settings changed (.github/scripts/deploy-env.sh).
@@ -25,15 +30,18 @@ name: platform
 # repository variable STAGING_DEPLOY_ON_MAIN is "true". Each deploy lists the PRs it carried in
 # #alerts-ci, under the dashboard's link, and comments on each PR.
 #
-# EU (Scaleway, Argo CD app dembrane-web-eu-prod) deploys on every push to main, with staging: it
-# runs the same images, copied by digest from staging's registry to Scaleway's, and the job sets
+# EU (Scaleway, Argo CD app dembrane-web-eu-prod) deploys main: by hand (target: eu), and on
+# every push to main once the repository variable EU_DEPLOY_ON_MAIN is "true". It runs the same
+# images, copied by digest from staging's registry to Scaleway's, and the job sets
 # global.imageTag in helm/dembrane-web/values-eu-prod.yaml of Dembrane/echo-gitops; Argo CD on
 # the Scaleway cluster rolls it out.
 #
 # prod runs on DigitalOcean Kubernetes through GitOps. A release tag vX.Y.Z on main, after the
 # prod environment's approval (by hand with the tag, and on pushing the tag once
 # PROD_DEPLOY_ON_TAG is "true"), pushes the images to registry.digitalocean.com/dbr-cr as
-# dembrane-web-<app> and sets global.imageTag in helm/dembrane-web/values-prod.yaml of
+# dembrane-web-<app>, copies them by digest to Scaleway's registry once the repository variable
+# PROD_SCW_REGISTRY names it (rg.nl-ams.scw.cloud/dembrane-prod), and sets global.imageTag in
+# helm/dembrane-web/values-prod.yaml of
 # Dembrane/echo-gitops; Argo CD migrates, rolls out and smoke-tests from there. The branch the
 # job commits to is GITOPS_PROD_BRANCH (prod-v3 until the cutover in echo-gitops' CUTOVER.md,
 # then main). Once PROD_WAIT_FOR_ROLLOUT is "true" the prod job waits for api.dembrane.com to
@@ -46,21 +54,16 @@ name: platform
 # when the deploy ends: created, updated, removed, or not updated and why. Checks on PRs
 # without a preview stay in the PR.
 #
-# Caches: pull request runs only restore them. Pushes to main (and runs by hand) check trusted
-# code and save them, so code from a PR never writes a cache that another run reads. Images
-# have no layer cache: 40-build-images builds each changed image once and pushes that build. A PR can
-# only read caches saved on its base branch, so until the cutover, when main starts running
-# this workflow, PR runs start cold. feat/bun-migration has no push run: its PR checks every
-# commit, and a second run would only duplicate every check.
+# Caches: pull request and merge group runs only restore them. Pushes to main (and runs by hand)
+# check trusted code and save them, so code from a PR never writes a cache that another run reads.
+# 40-build-images uses GitHub Actions BuildKit layer caches under the same rule (read-only on PRs
+# and merge groups, readwrite on main and manual runs) and builds each changed image once. A PR can
+# only read caches saved on its base branch.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled, closed]
-    paths:
-      - "dembrane/platform/**"
-      - "dembrane/frontend/**"
-      - "dembrane/infra/**"
-      - ".github/workflows/platform.yml"
-      - ".github/scripts/**"
+  merge_group:
+    branches: [main]
   push:
     branches: [main]
     # Tag pushes ignore the path filter.
@@ -76,7 +79,7 @@ on:
       target:
         description: What to deploy (PR previews come only from the "preview" label on a PR)
         type: choice
-        options: [staging, prod]
+        options: [staging, eu, prod]
         default: staging
       tag:
         description: "prod: the release tag to deploy (vX.Y.Z, on main, or a hotfix on release/vX.Y)"
@@ -96,8 +99,8 @@ permissions:
 
 concurrency:
   group: platform-${{ github.event.pull_request.number || inputs.target || github.ref }}
-  # A newer push replaces a running check or preview; a staging or prod rollout runs to the
-  # end.
+  # A newer push replaces a running PR check or preview; merge group, staging and prod runs
+  # finish untouched.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -112,7 +115,7 @@ env:
   REF: ${{ inputs.tag || github.sha }}
 
 jobs:
-  # Decides what this run does: checks only, a PR preview deploy or teardown, or a staging or
+  # Decides what this run does: checks only, a PR preview deploy or teardown, or a staging, EU or
   # prod deploy.
   plan:
     name: 00-plan
@@ -126,11 +129,14 @@ jobs:
       pr: ${{ steps.plan.outputs.pr }}
       deploy_pr: ${{ steps.plan.outputs.deploy_pr }}
       deploy_env: ${{ steps.plan.outputs.deploy_env }}
+      deploy_eu: ${{ steps.plan.outputs.deploy_eu }}
       release_tag: ${{ steps.plan.outputs.release_tag }}
       teardown: ${{ steps.plan.outputs.teardown }}
+      skip_checks: ${{ steps.plan.outputs.skip_checks }}
       server: ${{ steps.changes.outputs.server }}
       frontend: ${{ steps.changes.outputs.frontend }}
       images: ${{ steps.changes.outputs.images }}
+      test_base: ${{ steps.changes.outputs.test_base }}
     steps:
       - name: Plan the run
         id: plan
@@ -144,14 +150,16 @@ jobs:
           HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}
           EVENT_LABEL: ${{ github.event.label.name }}
           STAGING_ON_MAIN: ${{ vars.STAGING_DEPLOY_ON_MAIN }}
+          EU_ON_MAIN: ${{ vars.EU_DEPLOY_ON_MAIN }}
           PROD_ON_TAG: ${{ vars.PROD_DEPLOY_ON_TAG }}
         run: |
-          sha=$GITHUB_SHA pr='' deploy_pr=false deploy_env='' release_tag='' teardown=false
+          sha=$GITHUB_SHA pr='' deploy_pr=false deploy_env='' deploy_eu=false release_tag='' teardown=false skip_checks=false
           case "$EVENT" in
             workflow_dispatch)
               # The GCP trusts enforce the same refs; failing here says why before any build.
               [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::$TARGET deploys run from main, not $GITHUB_REF"; exit 1; }
-              deploy_env=$TARGET
+              if [ "$TARGET" = eu ]; then deploy_eu=true
+              else deploy_env=$TARGET; fi
               if [ "$TARGET" = prod ]; then release_tag=$TAG_INPUT
               elif [ -n "$TAG_INPUT" ]; then echo "::error::A tag is for prod; $TARGET deploys main"; exit 1; fi
               ;;
@@ -162,12 +170,17 @@ jobs:
                   else echo "::notice::Tag pushes deploy prod once the variable PROD_DEPLOY_ON_TAG is true; checks only"; fi ;;
                 refs/heads/main)
                   if [ "$STAGING_ON_MAIN" = true ]; then deploy_env=staging
-                  else echo "::notice::Pushes to main deploy staging once the variable STAGING_DEPLOY_ON_MAIN is true; checks only"; fi ;;
+                  else echo "::notice::Pushes to main deploy staging once the variable STAGING_DEPLOY_ON_MAIN is true; checks only"; fi
+                  if [ "$EU_ON_MAIN" = true ]; then deploy_eu=true
+                  else echo "Skipping EU deploy (set repository variable EU_DEPLOY_ON_MAIN=true to enable on main)"; fi ;;
               esac
+              ;;
+            merge_group)
+              # Merge queue batch: checks only, no preview or environment deploy.
               ;;
             pull_request)
               pr=$PR_EVENT
-              if [ "$ACTION" = closed ]; then teardown=true
+              if [ "$ACTION" = closed ]; then teardown=true skip_checks=true
               elif [ "$ACTION" = unlabeled ]; then
                 if [ "$EVENT_LABEL" = preview ]; then teardown=true; fi
               # Adding some other label to a preview PR is not a reason to redeploy it.
@@ -184,35 +197,57 @@ jobs:
             line=${release_tag%.*}
             on main || on "release/$line" || { echo "::error::$release_tag ($sha) is on neither main nor release/$line"; exit 1; }
           fi
-          echo "sha=$sha pr=$pr deploy_pr=$deploy_pr deploy_env=$deploy_env release_tag=$release_tag teardown=$teardown"
+          echo "sha=$sha pr=$pr deploy_pr=$deploy_pr deploy_env=$deploy_env deploy_eu=$deploy_eu release_tag=$release_tag teardown=$teardown skip_checks=$skip_checks"
           {
             echo "sha=$sha"; echo "pr=$pr"; echo "deploy_pr=$deploy_pr"; echo "deploy_env=$deploy_env"
-            echo "release_tag=$release_tag"; echo "teardown=$teardown"
+            echo "deploy_eu=$deploy_eu"; echo "release_tag=$release_tag"; echo "teardown=$teardown"; echo "skip_checks=$skip_checks"
           } >> "$GITHUB_OUTPUT"
-      # A pull request's merge commit has the base branch tip as its first parent, so two
-      # commits of history are enough to diff what the PR changes. Trees only, no file contents.
+      # A pull request targeting main has the base tip as its first parent, so two commits of
+      # history are enough. Stacked PRs (base != main) fetch full commit history (blobless) so
+      # we can diff the entire stack against origin/main.
       - name: Check out history for the diff
-        if: steps.plan.outputs.teardown != 'true'
+        if: steps.plan.outputs.skip_checks != 'true'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ env.REF }}
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && '0' || '2' }}
           filter: blob:none
           sparse-checkout: .github/scripts
       # Which sides this run checks and which images it builds. Runs by hand, tags and anything
       # the diff cannot be computed for check and build everything.
       - name: Find what changed
         id: changes
-        if: steps.plan.outputs.teardown != 'true'
+        if: steps.plan.outputs.skip_checks != 'true'
         env:
           EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          AFFECTED_TESTS: ${{ vars.AFFECTED_SERVER_TESTS }}
         run: |
-          all() { echo "server=true"; echo "frontend=true"; echo "images=api worker migrate media web"; }
+          all() { echo "server=true"; echo "frontend=true"; echo "images=api worker migrate media web"; echo "test_base="; }
           base=''
+          test_base=''
           case "$EVENT/$GITHUB_REF" in
-            pull_request/*) base=$(git rev-parse HEAD^1 2>/dev/null) || base='' ;;
+            pull_request/*)
+              if [ "$BASE_REF" != main ]; then
+                # Stacked PR: diff the whole stack against main so checks for earlier PRs in
+                # the stack are not skipped.
+                git fetch -q --filter=blob:none origin refs/heads/main:refs/remotes/origin/main 2>/dev/null || true
+                base=$(git merge-base origin/main HEAD 2>/dev/null) || base=''
+              else
+                base=$(git rev-parse HEAD^1 2>/dev/null) || base=''
+              fi
+              # Affected-only server tests stay off until the merge queue runs the full suite
+              # before main: shards already finish before images, so they save no wall
+              # time, and a superseded main run could leave a server change tested on its subset.
+              if [ "$AFFECTED_TESTS" = true ]; then test_base=$base; fi ;;
+            merge_group/*)
+              if [[ $MERGE_GROUP_BASE =~ ^[0-9a-f]{40}$ ]] &&
+                git fetch -q --depth=1 --filter=blob:none origin "$MERGE_GROUP_BASE" 2>/dev/null; then
+                base=$MERGE_GROUP_BASE
+              fi ;;
             push/refs/heads/*)
               if [[ $BEFORE =~ ^[0-9a-f]{40}$ && $BEFORE != 0000000000000000000000000000000000000000 ]] &&
                 git fetch -q --depth=1 --filter=blob:none origin "$BEFORE" 2>/dev/null; then base=$BEFORE; fi ;;
@@ -232,25 +267,17 @@ jobs:
           grep -qE '^dembrane/(platform|infra)/' <<<"$files" && server=true
           grep -q '^dembrane/frontend/' <<<"$files" && frontend=true
           images=$(.github/scripts/build-images.sh changed "$base" HEAD)
-          echo "server=$server frontend=$frontend images=[$images] (against ${base:0:7})"
-          { echo "server=$server"; echo "frontend=$frontend"; echo "images=$images"; } >> "$GITHUB_OUTPUT"
+          echo "server=$server frontend=$frontend images=[$images] test_base=${test_base:0:7} (against ${base:0:7})"
+          { echo "server=$server"; echo "frontend=$frontend"; echo "images=$images"; echo "test_base=$test_base"; } >> "$GITHUB_OUTPUT"
 
   check-server:
-    name: 10-check-server
+    name: 10-check-server-static
     needs: plan
-    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.server == 'true'
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.server == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    services:
-      postgres:
-        image: pgvector/pgvector:0.8.1-pg16
-        env: { POSTGRES_USER: echo, POSTGRES_PASSWORD: echo, POSTGRES_DB: postgres }
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U echo -d postgres" --health-interval 1s --health-retries 60
     env:
-      TEST_DATABASE_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -259,7 +286,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: dembrane/platform/.bun-version
-          no-cache: ${{ github.event_name == 'pull_request' }}
+          no-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
       - name: Restore Bun cache
         id: bun-cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -274,6 +301,72 @@ jobs:
           path: dembrane/platform/.cache
           key: tsc-${{ github.sha }}
           restore-keys: tsc-
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      # Shared with .github/scripts/ci-local.sh: lint, typecheck, config, package layers,
+      # Drizzle schema/migrations parity, and frontend API contract sync.
+      - name: Run static checks
+        working-directory: .
+        run: .github/scripts/check-server.sh
+      - name: Save Bun cache
+        if: env.SAVE_CACHE == 'true' && steps.bun-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
+      - name: Save type-check cache
+        if: env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/platform/.cache
+          key: tsc-${{ github.sha }}
+
+  test-server:
+    name: 11-test-server (${{ matrix.shard }}/4)
+    needs: plan
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      TEST_DATABASE_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ env.REF }}
+          persist-credentials: false
+          fetch-depth: ${{ needs.plan.outputs.test_base != '' && (github.base_ref != 'main' && '0' || '2') || '1' }}
+          filter: blob:none
+      # Ephemeral Postgres tuned for throwaway test databases (GitHub Actions `services:` has
+      # no `command:` field to pass `-c` flags such as max_connections=200 at server startup).
+      - name: Start ephemeral Postgres
+        run: |
+          docker run -d --name postgres -p 5432:5432 --shm-size=256m \
+            -e POSTGRES_USER=echo -e POSTGRES_PASSWORD=echo -e POSTGRES_DB=postgres \
+            pgvector/pgvector:0.8.1-pg16 \
+            -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=200
+          for _ in $(seq 1 60); do
+            docker exec postgres pg_isready -U echo -d postgres >/dev/null 2>&1 && exit 0
+            sleep 0.5
+          done
+          docker logs postgres
+          exit 1
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: dembrane/platform/.bun-version
+          no-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+      - name: Restore Bun cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
+          restore-keys: bun-
       # The pipeline and media tests run real ffmpeg: the same static build the media image
       # ships, copied out of its image once and cached.
       - name: Restore ffmpeg cache
@@ -291,7 +384,7 @@ jobs:
           docker rm "$id" >/dev/null
       # Saved before any repository code runs, so the cache holds only the upstream image's files.
       - name: Save ffmpeg cache
-        if: env.SAVE_CACHE == 'true' && steps.ffmpeg.outputs.cache-hit != 'true'
+        if: env.SAVE_CACHE == 'true' && matrix.shard == 1 && steps.ffmpeg.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/ffmpeg
@@ -300,53 +393,32 @@ jobs:
         run: echo ~/ffmpeg >> "$GITHUB_PATH"
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Lint and format
-        run: bunx biome ci .
-      - name: Type check
-        run: bun run typecheck
-      # Config is declared, valid in every environment, and read.
-      - name: Check config
-        run: bun run config check
-      # Packages import down the layers, and README.md's package map is current.
-      - name: Check package layers
-        run: bun run packages check
-      - name: Check schema matches migrations
-        working-directory: dembrane/platform/packages/db
-        run: bunx drizzle-kit generate < /dev/null | tee /dev/stderr | grep -q "No schema changes"
-      # The frontend keeps generated copies of the accounts contract and the error catalog. The
-      # scripts need only Node, so a server-only change is held to them without the frontend job.
-      - name: Check the frontend's API types are in sync
-        working-directory: dembrane/frontend
+      # Weight-balanced shard across 4 runners; each database test clones from a cached template DB.
+      # Every run tests the full suite by default. With the repository variable
+      # AFFECTED_SERVER_TESTS "true", pull requests run only affected packages plus workspace-wide
+      # invariant tests (falling back to ALL on shared, config, or preloaded changes);
+      # merge_group, main, tags and manual runs always run the full suite.
+      - name: Run tests (shard ${{ matrix.shard }}/4)
+        env:
+          TEST_BASE: ${{ github.event_name == 'pull_request' && needs.plan.outputs.test_base || '' }}
         run: |
-          node scripts/sync-accounts-contract.mjs --check
-          node scripts/sync-error-codes.mjs --check
-      # Files in parallel, each database test on its own database.
-      - name: Run tests
-        run: bun test --parallel
-      - name: Save Bun cache
-        if: env.SAVE_CACHE == 'true' && steps.bun-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.bun/install/cache
-          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
-      - name: Save type-check cache
-        if: env.SAVE_CACHE == 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: dembrane/platform/.cache
-          key: tsc-${{ github.sha }}
+          if [ -n "$TEST_BASE" ]; then
+            bun ../../.github/scripts/test-server-shard.ts ${{ matrix.shard }} 4 --base "$TEST_BASE" --head HEAD
+          else
+            bun ../../.github/scripts/test-server-shard.ts ${{ matrix.shard }} 4
+          fi
 
   check-frontend:
     name: 20-check-frontend
     needs: plan
-    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.frontend == 'true'
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: dembrane/frontend
     env:
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -368,48 +440,51 @@ jobs:
           path: ${{ steps.pnpm.outputs.store }}
           key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
           restore-keys: pnpm-${{ runner.os }}-
-      # A Mac's disk ignores case, Linux's doesn't: fails when a path or an import
-      # would mean a different file (or none) on one of them.
-      - name: Check path case
-        run: node scripts/check-path-case.mjs
+      # Incremental type-check state: a run after a small change re-checks only affected files.
+      - name: Restore type-check cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/.cache
+          key: frontend-tsc-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            frontend-tsc-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}-
+            frontend-tsc-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Lint
-        run: pnpm lint
-      - name: Type check
-        run: pnpm exec tsc
-      # Fails when extract or compile changes a catalog, or when a locale lacks a message
-      # English has. Fill gaps locally with `pnpm translations:fill` (Gemini EU; entries land
-      # in each catalog's machine-translations.json for review) and commit the result.
-      - name: Check translations
-        run: |
-          pnpm messages:extract
-          pnpm messages:compile
-          node scripts/check-translations.mjs --strict
-      # The frontend builds without the platform folder, so it keeps a generated copy of the API types.
-      - name: Check API types are in sync
-        run: |
-          node scripts/sync-accounts-contract.mjs --check
-          node scripts/sync-error-codes.mjs --check
+      # Shared with .github/scripts/ci-local.sh: path case, lint, typecheck, translations,
+      # and frontend API contract sync.
+      - name: Run static checks
+        working-directory: .
+        run: .github/scripts/check-frontend.sh
       - name: Save pnpm cache
         if: env.SAVE_CACHE == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ steps.pnpm.outputs.store }}
           key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
+      - name: Save type-check cache
+        if: env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/.cache
+          key: frontend-tsc-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}-${{ github.sha }}
 
   # The test suite runs beside the checks: together they took most of the frontend's time.
   test-frontend:
-    name: 21-test-frontend
+    name: 21-test-frontend (${{ matrix.shard }}/4)
     needs: plan
-    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.frontend == 'true'
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: dembrane/frontend
     env:
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -442,32 +517,32 @@ jobs:
           restore-keys: |
             vitest-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml', 'dembrane/frontend/vite.config.ts') }}-
             vitest-${{ runner.os }}-
-      # Every vitest file under src; the Playwright specs in e2e/ are excluded in vite.config.ts.
-      - name: Run tests
-        run: pnpm exec vitest run
+      # Every vitest file under src, sharded across 4 runners; Playwright specs in e2e/ are excluded.
+      - name: Run tests (shard ${{ matrix.shard }}/4)
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/4
       - name: Save pnpm cache
-        if: env.SAVE_CACHE == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
+        if: env.SAVE_CACHE == 'true' && matrix.shard == 1 && steps.pnpm-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ steps.pnpm.outputs.store }}
           key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
       - name: Save Vitest cache
-        if: env.SAVE_CACHE == 'true'
+        if: env.SAVE_CACHE == 'true' && matrix.shard == 1
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: dembrane/frontend/node_modules/.vite/vitest
           key: vitest-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml', 'dembrane/frontend/vite.config.ts') }}-${{ github.sha }}
 
   # Builds the images whose inputs changed and proves they start. A run that deploys a PR
-  # preview or staging also pushes them, to that environment's registry, and tags every image
+  # preview, staging or EU also pushes them, to that environment's registry, and tags every image
   # it did not need to build for this commit, so the deploy job only rolls out. prod pushes in
   # its own job, after the prod environment's approval.
   images:
     name: 40-build-images
     needs: plan
     if: >-
-      needs.plan.outputs.teardown != 'true'
-      && (needs.plan.outputs.images != '' || needs.plan.outputs.deploy_pr == 'true' || needs.plan.outputs.deploy_env == 'staging')
+      needs.plan.outputs.skip_checks != 'true'
+      && (needs.plan.outputs.images != '' || needs.plan.outputs.deploy_pr == 'true' || needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     # The preview trust accepts a PR's jobs only in this environment. It has no reviewers; it
@@ -478,9 +553,10 @@ jobs:
       id-token: write
     env:
       TAG: ${{ needs.plan.outputs.sha }}
-      PUSH: ${{ needs.plan.outputs.deploy_pr == 'true' && 'preview' || needs.plan.outputs.deploy_env == 'staging' && 'staging' || '' }}
-      REGISTRY: ${{ needs.plan.outputs.deploy_env == 'staging' && 'europe-west4-docker.pkg.dev/dembrane-web-staging/echo-staging' || 'europe-west4-docker.pkg.dev/dembrane-web-previews/echo-preview' }}
+      PUSH: ${{ needs.plan.outputs.deploy_pr == 'true' && 'preview' || (needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true') && 'staging' || '' }}
+      REGISTRY: ${{ (needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true') && 'europe-west4-docker.pkg.dev/dembrane-web-staging/echo-staging' || 'europe-west4-docker.pkg.dev/dembrane-web-previews/echo-preview' }}
       IMAGES: ${{ needs.plan.outputs.images }}
+      BUILDX_CACHE_MODE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' && 'readwrite' || 'read' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -508,6 +584,10 @@ jobs:
       - name: Configure Docker for Artifact Registry
         if: env.PUSH != ''
         run: gcloud auth configure-docker europe-west4-docker.pkg.dev --quiet
+      # Exposes ACTIONS_CACHE_URL, ACTIONS_RESULTS_URL and ACTIONS_RUNTIME_TOKEN to run steps
+      # so docker buildx --cache-from/--cache-to type=gha can reach the GitHub Actions cache.
+      - name: Expose GitHub runtime for BuildKit cache
+        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
       - name: Build images
         id: build
         run: |
@@ -568,7 +648,7 @@ jobs:
   deploy-pr:
     name: 50-deploy-pr-preview
     if: ${{ !cancelled() && needs.plan.outputs.deploy_pr == 'true' }}
-    needs: [plan, check-server, check-frontend, test-frontend, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: pr-preview
@@ -591,7 +671,8 @@ jobs:
         id: gate
         env:
           RESULTS: |
-            10-check-server=${{ needs.check-server.result }}
+            10-check-server-static=${{ needs.check-server.result }}
+            11-test-server=${{ needs.test-server.result }}
             20-check-frontend=${{ needs.check-frontend.result }}
             21-test-frontend=${{ needs.test-frontend.result }}
             40-build-images=${{ needs.images.result }}
@@ -707,7 +788,7 @@ jobs:
   deploy-staging:
     name: 60-deploy-staging
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'staging' }}
-    needs: [plan, check-server, check-frontend, test-frontend, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Records each deploy as a GitHub Deployment: the last successful one is where the next
@@ -774,12 +855,12 @@ jobs:
   # holds staging up. Argo CD on the Scaleway cluster does the rollout.
   deploy-eu:
     name: 61-deploy-dembrane-eu
-    if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'staging' }}
-    needs: [plan, check-server, check-frontend, test-frontend, images]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_eu == 'true' }}
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Records each deploy as a GitHub Deployment, where the next deploy's list of PRs starts. No
-    # reviewers, so it deploys with staging.
+    # reviewers; runs on main when EU_DEPLOY_ON_MAIN is true or via workflow_dispatch (target: eu).
     environment: eu
     concurrency:
       group: deploy-eu
@@ -892,7 +973,7 @@ jobs:
   deploy-prod:
     name: 70-deploy-prod
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'prod' }}
-    needs: [plan, check-server, check-frontend, test-frontend, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The prod environment's required reviewers approve each deploy before the job runs.
@@ -909,6 +990,7 @@ jobs:
       REGISTRY: registry.digitalocean.com/dbr-cr
       IMAGE_PREFIX: dembrane-web-
       GITOPS_BRANCH: ${{ inputs.gitops_branch || vars.GITOPS_PROD_BRANCH || 'prod-v3' }}
+      BUILDX_CACHE_MODE: read
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -932,10 +1014,38 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
         with: { cleanup: false }
+      # Exposes ACTIONS_CACHE_URL, ACTIONS_RESULTS_URL and ACTIONS_RUNTIME_TOKEN to run steps
+      # so docker buildx --cache-from type=gha can read the GitHub Actions cache.
+      - name: Expose GitHub runtime for BuildKit cache
+        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
       # Tags an image already in the registry with the same inputs; builds the rest.
       - name: Push images
         id: images
         run: $GITHUB_WORKSPACE/.github/scripts/build-images.sh --push
+      # Production on Scaleway pulls from its own registry. Both copies stay: the DigitalOcean
+      # cluster can then run the same release if production goes back there.
+      - name: Log in to the Scaleway registry
+        id: scw-login
+        if: vars.PROD_SCW_REGISTRY != ''
+        uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        with:
+          registry: rg.nl-ams.scw.cloud
+          username: nologin
+          password: ${{ secrets.SCW_EU_REGISTRY_KEY }}
+      # Registry to registry, manifest and layers unchanged: both clouds run one digest.
+      - name: Copy the images to the Scaleway registry
+        id: scw-copy
+        if: vars.PROD_SCW_REGISTRY != ''
+        env:
+          DEST: ${{ vars.PROD_SCW_REGISTRY }}
+        run: |
+          pids=()
+          for app in api worker media web migrate; do
+            docker buildx imagetools create --tag "$DEST/$IMAGE_PREFIX$app:$TAG" "$REGISTRY/$IMAGE_PREFIX$app:$TAG" & pids+=($!)
+          done
+          failed=0
+          for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+          exit $failed
       - name: Check out Dembrane/echo-gitops
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -984,7 +1094,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SLACK_TOKEN: ${{ secrets.SLACK_ALERTS_BOT_TOKEN }}
           SLACK_TS: ${{ steps.start.outputs.slack_ts }}
-          STOPPED: ${{ job.status == 'cancelled' && 'cancelled' || steps.login.outcome == 'failure' && 'Log in to the DigitalOcean registry' || steps.images.outcome == 'failure' && 'Push images' || steps.bump.outcome == 'failure' && 'Update the image tag in echo-gitops' || steps.wait.outcome == 'failure' && 'Wait for the rollout' || '' }}
+          STOPPED: ${{ job.status == 'cancelled' && 'cancelled' || steps.login.outcome == 'failure' && 'Log in to the DigitalOcean registry' || steps.images.outcome == 'failure' && 'Push images' || steps.scw-login.outcome == 'failure' && 'Log in to the Scaleway registry' || steps.scw-copy.outcome == 'failure' && 'Copy the images to the Scaleway registry' || steps.bump.outcome == 'failure' && 'Update the image tag in echo-gitops' || steps.wait.outcome == 'failure' && 'Wait for the rollout' || '' }}
         run: $GITHUB_WORKSPACE/.github/scripts/release.sh announce-failed prod "$RELEASE_TAG" "$STOPPED"
 
   # docs.dembrane.com changes with the release: the pages in docs/ at the release tag.
@@ -1012,10 +1122,10 @@ jobs:
     name: 90-notify-failure
     if: >-
       failure()
-      && ((github.event_name != 'pull_request' && needs.deploy-staging.result != 'failure' && needs.deploy-prod.result != 'failure')
+      && ((github.event_name != 'pull_request' && github.event_name != 'merge_group' && needs.deploy-staging.result != 'failure' && needs.deploy-prod.result != 'failure')
         || (needs.plan.outputs.deploy_pr == 'true' && needs.deploy-pr.result != 'failure')
         || needs.plan.outputs.teardown == 'true')
-    needs: [plan, check-server, check-frontend, test-frontend, images, deploy-pr, teardown-pr, deploy-staging, deploy-prod]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images, deploy-pr, teardown-pr, deploy-staging, deploy-prod]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -1037,3 +1147,50 @@ jobs:
           TEARDOWN: ${{ needs.plan.outputs.teardown }}
           NEEDS: ${{ toJSON(needs) }}
         run: $GITHUB_WORKSPACE/.github/scripts/ci-notify.sh failure
+
+  # Single required status check for branch protection and the merge queue. Path-filtered
+  # checks are skipped when their side did not change; this job always runs (except on closed
+  # PRs) and passes only when 00-plan succeeded and every check/build job either succeeded or
+  # was skipped.
+  ci-gate:
+    name: 99-ci-gate
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
+    if: ${{ always() && needs.plan.outputs.skip_checks != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Check gate results
+        env:
+          PLAN: ${{ needs.plan.result }}
+          CHECK_SERVER: ${{ needs.check-server.result }}
+          TEST_SERVER: ${{ needs.test-server.result }}
+          CHECK_FRONTEND: ${{ needs.check-frontend.result }}
+          TEST_FRONTEND: ${{ needs.test-frontend.result }}
+          IMAGES: ${{ needs.images.result }}
+        run: |
+          if [ "$PLAN" != "success" ]; then
+            echo "::error::00-plan did not succeed ($PLAN)"
+            exit 1
+          fi
+          failed=""
+          for entry in \
+            "10-check-server-static=$CHECK_SERVER" \
+            "11-test-server=$TEST_SERVER" \
+            "20-check-frontend=$CHECK_FRONTEND" \
+            "21-test-frontend=$TEST_FRONTEND" \
+            "40-build-images=$IMAGES"; do
+            name=${entry%%=*}
+            result=${entry#*=}
+            case "$result" in
+              success | skipped) ;;
+              *) failed="${failed:+$failed, }$name ($result)" ;;
+            esac
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::CI gate failed: $failed"
+            exit 1
+          fi
+          echo "CI gate passed (00-plan=success; all required checks succeeded or were skipped)"

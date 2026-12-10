@@ -43,7 +43,7 @@ vi.mock("@/portal/components/conversation/ConversationMessages", () => ({
 	ConversationMessages: () => null,
 }));
 
-vi.mock("@/components/project/ProjectQRCode", () => ({
+vi.mock("@/components/project/useProjectSharingLink", () => ({
 	useProjectSharingLink: () => null,
 }));
 

@@ -90,10 +90,11 @@ A feature asks for a group, never for a model name. Each group is a comma-separa
 | Use | Group |
 |---|---|
 | Transcription | `multi_modal_pro`, then `multi_modal_fast` on a retryable error |
-| Conversation summary and title, participant replies, verification | `multi_modal_pro` |
-| Reports | `multi_modal_pro`, and `multi_modal_fast` for summaries |
+| Conversation summary, participant replies, verification | `multi_modal_pro` |
+| Reports | `multi_modal_pro` |
 | Chat replies | `multi_modal_pro` |
-| Chat suggestions, analysis, popcorn, canvases | `multi_modal_fast` |
+| Chat and conversation titles, tags, chat suggestions, popcorn | `text_fast`, with thinking off where the call is a light one |
+| Analysis, canvases | `multi_modal_fast` |
 | The chat assistant | `AGENTIC_MODEL_GROUP`, default `multi_modal_pro` |
 | Translation of interface texts | `text_fast` |
 

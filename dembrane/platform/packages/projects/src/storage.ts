@@ -46,6 +46,7 @@ const {
   methodology,
   methodology_version,
   prompt_template,
+  account_event,
 } = schema;
 
 export type Row = Record<string, unknown>;
@@ -101,6 +102,7 @@ async function projectAliases(db: Db, id: string): Promise<Row> {
 
 /** A database handle plus the raw transaction, so jobs can be enqueued in the same commit. */
 export interface Tx {
+  readonly db: Db;
   readonly store: ProjectsStorage;
   readonly sql: postgres.TransactionSql;
 }
@@ -115,7 +117,7 @@ export function projectsStorage(db: Db) {
         // its own, so it borrows the pool's (already set up for string timestamps).
         const bound = Object.assign(txSql, { options: client.options }) as unknown as postgres.Sql;
         const txDb = drizzle(bound, { schema }) as unknown as Db;
-        return fn({ store: projectsStorage(txDb), sql: txSql });
+        return fn({ db: txDb, store: projectsStorage(txDb), sql: txSql });
       })) as T;
     },
 
@@ -134,8 +136,31 @@ export function projectsStorage(db: Db) {
       return { ...directusRow(row), ...(await projectAliases(db, id)) };
     },
 
+    /**
+     * The project's AI provider choices, its row locked until the transaction ends. Call inside
+     * one: a move reads what it clears here, so a choice made while the move waited is the one
+     * its history records.
+     */
+    async lockProviderChoices(id: string) {
+      const [row] = await db
+        .select({
+          id: project.id,
+          ai_transcription_provider: project.ai_transcription_provider,
+          ai_analysis_provider: project.ai_analysis_provider,
+        })
+        .from(project)
+        .where(eq(project.id, id))
+        .for("update");
+      return row ?? null;
+    },
+
     async updateProject(id: string, values: Partial<typeof project.$inferInsert>) {
       await db.update(project).set(values).where(eq(project.id, id));
+    },
+
+    /** Writes rows to an account's history; inside the transaction of the change they record. */
+    async insertAccountEvents(rows: (typeof account_event.$inferInsert)[]) {
+      if (rows.length) await db.insert(account_event).values(rows);
     },
 
     async insertProject(values: typeof project.$inferInsert) {
@@ -852,6 +877,41 @@ export function projectsStorage(db: Db) {
 
     async insertNotifications(rows: (typeof notification.$inferInsert)[]) {
       if (rows.length) await db.insert(notification).values(rows);
+    },
+
+    async updateOrg(id: string, values: Partial<typeof org.$inferInsert>) {
+      await db.update(org).set(values).where(eq(org.id, id));
+    },
+
+    /** Live projects whose share gate may change, with the fields the gate reads. */
+    async shareGateProjects(scope: { projectIds: string[] } | { workspaceId: string }) {
+      if ("projectIds" in scope && !scope.projectIds.length) return [];
+      return db
+        .select({
+          id: project.id,
+          workspace_id: project.workspace_id,
+          directus_user_id: project.directus_user_id,
+          legal_basis: project.legal_basis,
+          privacy_policy_url: project.privacy_policy_url,
+          is_share_gate_pending: project.is_share_gate_pending,
+        })
+        .from(project)
+        .where(
+          and(
+            isNull(project.deleted_at),
+            "projectIds" in scope
+              ? inArray(project.id, scope.projectIds)
+              : eq(project.workspace_id, scope.workspaceId),
+          ),
+        );
+    },
+
+    async setShareGatePending(ids: string[], held: boolean, nowIso: string) {
+      if (!ids.length) return;
+      await db
+        .update(project)
+        .set({ is_share_gate_pending: held, updated_at: nowIso })
+        .where(inArray(project.id, ids));
     },
 
     /** Directus rows for a project's workspace and org, for the legal basis cascade. */

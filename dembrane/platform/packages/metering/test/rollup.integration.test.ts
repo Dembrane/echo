@@ -7,7 +7,7 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type postgres from "postgres";
 import type { CostAlertMessage } from "../src";
 import { runSpendRollup } from "../src/jobs";
@@ -61,12 +61,7 @@ run("spend rollup", () => {
     runSpendRollup({ db: db.db, logger, alerts, now: () => now, batch: 2 });
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 1, onnotice: () => {} });
     db = createDb({ url, poolMax: 2 });
   });
@@ -260,14 +255,14 @@ run("spend rollup", () => {
       output: 1,
       cost,
     });
-    await insert(row(100, 7));
+    await insert(row(740, 7));
     await insert(row(40, 9));
 
     const first = await rollup();
     expect(first.rolledUp).toBe(2);
     expect(first.deleted).toBe(1);
     expect((await daily()).map((d) => [d.day, d.cost_micro_eur])).toEqual([
-      [at(100).slice(0, 10), 7],
+      [at(740).slice(0, 10), 7],
       [at(40).slice(0, 10), 9],
     ]);
 
@@ -277,11 +272,11 @@ run("spend rollup", () => {
     expect(await daily()).toHaveLength(2);
   });
 
-  test("rows older than 90 days are deleted in batches, newer ones kept", async () => {
+  test("rows older than 730 days are deleted in batches, newer ones kept", async () => {
     const at = (days: number) => new Date(NOW.getTime() - days * DAY).toISOString();
     for (let i = 0; i < 5; i++)
       await insert({
-        at: at(100 + i),
+        at: at(740 + i),
         account: A,
         payer: "account",
         operation: "x",
@@ -299,7 +294,7 @@ run("spend rollup", () => {
       cost: 1,
     });
     await insert({
-      at: at(89),
+      at: at(729),
       account: A,
       payer: "account",
       operation: "x",

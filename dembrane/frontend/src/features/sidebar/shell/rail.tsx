@@ -43,6 +43,15 @@ export const FullOnly = ({ children }: { children: ReactNode }) =>
 export const RAIL_ITEM_CLASS =
 	"relative flex h-10 w-10 shrink-0 items-center justify-center self-center transition-colors [-webkit-touch-callout:none] select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--app-action)] [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11";
 
+/** Something waits behind a rail item: a dot in its corner, as NavItem draws. */
+export const RailDot = () => (
+	<span
+		data-testid="rail-badge-dot"
+		aria-hidden="true"
+		className="absolute right-1.5 top-1.5 h-2 w-2 bg-[var(--app-action)] ring-2 ring-[var(--app-background)]"
+	/>
+);
+
 /** The item's name, beside it: on hover, on keyboard focus, and when a
  * finger holds it. A held item does not activate when the finger lifts; a
  * tap does. Escape closes the name. */

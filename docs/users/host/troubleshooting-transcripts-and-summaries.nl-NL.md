@@ -28,7 +28,7 @@ laat het gesprek opnieuw transcriberen.
    voor de transcriptie. dembrane schrijft op wat er gezegd wordt, en de hint helpt waar de
    audio ruimte laat voor twijfel.
 3. Transcribeer opnieuw. Open het gesprek en klik op de ronde pijl naast de kop
-   "Transcriptie", "Hertranscriptie gesprek" (Bèta). Vul "Nieuwe gespreksnaam" in en klik op
+   "Transcriptie", "Hertranscriptie gesprek". Vul "Nieuwe gespreksnaam" in en klik op
    "Hertranscriptie".
 
 Kernbegrippen toevoegen verandert bestaande transcripten niet. Opnieuw transcriberen wel.

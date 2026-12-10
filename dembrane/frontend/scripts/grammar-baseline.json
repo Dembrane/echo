@@ -67,9 +67,6 @@
 		"src/components/conversation/VerifiedArtefactsSection.tsx": {
 			"space.off-scale": 1
 		},
-		"src/components/feedback/AdminResponseFeedbackPanel.tsx": {
-			"words.denylist": 1
-		},
 		"src/components/form/MarkdownWYSIWYG/styles.css": {
 			"css.font-weight": 4
 		},
@@ -89,9 +86,6 @@
 		"src/components/map/renderers/MapChrome.tsx": {
 			"shape.shadow": 1
 		},
-		"src/portal/components/verify/VerifyArtefact.tsx": {
-			"words.denylist": 4
-		},
 		"src/components/popcorn/PopcornHistory.tsx": {
 			"space.off-scale": 1
 		},
@@ -110,9 +104,6 @@
 		},
 		"src/components/project/ProjectListItem.tsx": {
 			"color.blue-prop": 1
-		},
-		"src/components/release/ReleaseTimeline.tsx": {
-			"words.denylist": 1
 		},
 		"src/components/release/releaseHistory.ts": {
 			"words.denylist": 1
@@ -138,27 +129,11 @@
 			"space.off-scale": 1,
 			"type.title-order": 1
 		},
-		"src/features/accounts/customer/AccountRoute.tsx": {
-			"space.off-scale": 1,
-			"type.title-order": 1
-		},
-		"src/features/accounts/customer/DocumentsTable.tsx": {
-			"color.button-light": 2,
-			"space.off-scale": 5
-		},
 		"src/features/accounts/customer/NextSteps.tsx": {
-			"action.right-aligned": 1,
-			"icon.size": 2,
-			"space.off-scale": 2,
-			"type.fw-prop": 1
+			"action.right-aligned": 1
 		},
 		"src/features/accounts/customer/PageSection.tsx": {
 			"space.off-scale": 1
-		},
-		"src/features/accounts/customer/Questions.tsx": {
-			"action.right-aligned": 2,
-			"color.button-light": 1,
-			"space.off-scale": 2
 		},
 		"src/features/accounts/pdf/PdfPages.tsx": {
 			"color.button-light": 1,
@@ -171,19 +146,17 @@
 			"type.px-size": 1
 		},
 		"src/features/accounts/signing/SignRoute.tsx": {
-			"color.button-light": 2,
+			"color.button-light": 1,
 			"color.hex-literal": 2,
 			"icon.size": 3,
 			"shape.rounded": 1,
 			"shape.shadow": 1,
-			"space.off-scale": 7,
-			"type.title-order": 1,
-			"words.denylist": 2
+			"space.off-scale": 7
 		},
 		"src/features/accounts/staff/AccountCardRoute.tsx": {
 			"action.right-aligned": 1,
-			"icon.size": 2,
-			"space.off-scale": 4,
+			"icon.size": 1,
+			"space.off-scale": 3,
 			"type.title-order": 1
 		},
 		"src/features/accounts/staff/AccountsPanel.tsx": {
@@ -207,15 +180,9 @@
 			"type.below-floor": 1,
 			"type.px-size": 1
 		},
-		"src/features/accounts/staff/LinesEditor.tsx": {
-			"space.off-scale": 1
-		},
 		"src/features/accounts/staff/NewDemoRoute.tsx": {
 			"icon.size": 1,
 			"type.title-order": 1,
-			"words.denylist": 1
-		},
-		"src/features/accounts/staff/PushOfferModal.tsx": {
 			"words.denylist": 1
 		},
 		"src/features/accounts/staff/TaskModals.tsx": {
@@ -234,8 +201,11 @@
 		"src/lib/tiers.ts": {
 			"words.title-case": 1
 		},
-		"src/routes/auth/VerifyEmail.tsx": {
-			"color.blue-prop": 1
+		"src/portal/components/verify/VerifyArtefact.tsx": {
+			"words.denylist": 4
+		},
+		"src/portal/routes/ParticipantPostConversation.tsx": {
+			"words.denylist": 2
 		},
 		"src/routes/Debug.tsx": {
 			"color.hex-literal": 11,
@@ -251,9 +221,6 @@
 		"src/routes/organisation/OrganisationRoute.tsx": {
 			"icon.size": 5,
 			"space.off-scale": 1
-		},
-		"src/portal/routes/ParticipantPostConversation.tsx": {
-			"words.denylist": 2
 		},
 		"src/routes/project/canvas/CanvasRoute.tsx": {
 			"space.off-scale": 1
@@ -279,9 +246,6 @@
 		},
 		"src/routes/workspaces/WorkspaceSettingsRoute.tsx": {
 			"space.off-scale": 1
-		},
-		"src/portal/components/verify/VerifyArtefactError.tsx": {
-			"flow.steps-back-tertiary": 1
 		}
 	}
 }

@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { API_BASE_URL } from "@/config";
-import { ApiRequestError } from "@/lib/errors/read";
+import { ticketKey } from "@/features/support/staff/api";
+import { ApiRequestError, errorCode } from "@/lib/errors/read";
 
 /**
  * A staff member's support visit to one customer workspace (ECHO-863): whether they are in
@@ -90,16 +91,27 @@ export function useSupportVisitActions(workspaceId: string) {
 		},
 	});
 
+	// A ticket that offered access lets the join make changes, whatever the switch says.
 	const join = useMutation({
-		mutationFn: () =>
+		mutationFn: (ticketId?: string) =>
 			send<{
 				status: "joined" | "extended" | "already_member";
 				expires_at: string | null;
 			}>(`${base}/join-support`, {
+				...(ticketId && { body: JSON.stringify({ ticket_id: ticketId }) }),
 				headers: { "Content-Type": "application/json" },
 				method: "POST",
 			}),
-		onError: (e) => void notifyError(e),
+		onError: (e, ticketId) => {
+			void notifyError(e);
+			// Access was withdrawn: the ticket's offer and the switch read again, so Join goes.
+			if (errorCode(e) !== "staff.support_access_disabled") return;
+			refresh(supportRequestKey(workspaceId));
+			if (ticketId)
+				queryClient.invalidateQueries({
+					queryKey: ticketKey(ticketId),
+				});
+		},
 		onSuccess: (data) => {
 			if (data.status === "already_member") {
 				toast.success(t`You already have access to this workspace.`);

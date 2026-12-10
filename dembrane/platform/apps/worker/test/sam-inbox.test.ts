@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Writable } from "node:stream";
 import { overageInboxMessage } from "@dembrane/billing";
-import { runForwardSupport, type SupportRow, supportInboxMessage } from "@dembrane/feedback";
 import { postCostAlert } from "@dembrane/metering";
 import { createLogger } from "@dembrane/observability";
 import {
@@ -10,6 +9,7 @@ import {
   type PricingRow,
   runForwardBookings,
 } from "@dembrane/pricing";
+import { runForwardTickets, supportInboxMessage, type TicketRow } from "@dembrane/support";
 import {
   deliverSamMessage,
   httpSamInbox,
@@ -51,21 +51,25 @@ describe("outboxes to sam", () => {
 
   const team = () => httpForwarder(`${base}/team`, "team-token");
 
-  const supportRow = (id: string, source: string): SupportRow => ({
+  const ticketRow = (id: string, source: string): TicketRow => ({
     id,
-    message: `help ${id}`,
-    page_context: null,
-    source,
-    created_at: "2026-10-02T09:00:00.000Z",
-    chat_id: null,
-    project_id: null,
-    workspace_id: null,
-    app_user_id: null,
-    directus_user_id: null,
-    org_id: null,
+    number: 1,
+    source: source as TicketRow["source"],
+    subject: `help ${id}`,
+    body: `help ${id}`,
+    createdAt: "2026-10-02T09:00:00.000Z",
+    workspaceId: null,
+    orgId: null,
+    requesterUserId: null,
+    requesterEmail: null,
+    assigneeEmail: null,
+    pageUrl: null,
+    projectId: null,
+    chatId: null,
+    note: null,
   });
 
-  const supportOutbox = (rows: SupportRow[]) => {
+  const ticketOutbox = (rows: TicketRow[]) => {
     const stamped: string[] = [];
     return {
       stamped,
@@ -76,18 +80,20 @@ describe("outboxes to sam", () => {
         markForwarded: async (id: string) => {
           stamped.push(id);
         },
+        adoptRequests: async () => 0,
       },
     };
   };
 
-  test("support requests with the inbox on: queued by source code, delivered signed", async () => {
+  test("tickets with the inbox on: queued by source code, delivered signed", async () => {
     const q = new MemorySamQueue();
-    const o = supportOutbox([supportRow("s1", "dashboard"), supportRow("s2", "assistant")]);
-    await runForwardSupport({
+    const o = ticketOutbox([ticketRow("s1", "app"), ticketRow("s2", "assistant")]);
+    await runForwardTickets({
       outbox: o.outbox,
       forwarder: samInboxForwarder(q, supportInboxMessage),
       environment: "echo-next",
       dashboardUrl: "",
+      content: "full",
       logger,
     });
     expect(o.stamped).toEqual(["s1", "s2"]);
@@ -118,35 +124,37 @@ describe("outboxes to sam", () => {
     }
   });
 
-  test("fifty unsendable rows at the head of the outbox no longer hold back newer ones", async () => {
+  test("fifty unsendable tickets at the head of the outbox no longer hold back newer ones", async () => {
     const q = new MemorySamQueue();
     const rows = [
-      ...Array.from({ length: 55 }, (_, i) => supportRow(`old-${i}`, "legacy_source")),
-      supportRow("new", "dashboard"),
+      ...Array.from({ length: 55 }, (_, i) => ticketRow(`old-${i}`, "legacy_source")),
+      ticketRow("new", "app"),
     ];
-    const o = supportOutbox(rows);
+    const o = ticketOutbox(rows);
     const d = {
       outbox: o.outbox,
       forwarder: samInboxForwarder(q, supportInboxMessage),
       environment: "echo-next",
       dashboardUrl: "",
+      content: "full" as const,
       logger,
     };
-    await runForwardSupport(d);
-    await runForwardSupport(d);
+    await runForwardTickets(d);
+    await runForwardTickets(d);
     expect(o.stamped).toHaveLength(56);
     expect(q.of(quarantineSamMessage.name)).toHaveLength(55);
     expect(q.of<SamEnvelope>(deliverSamMessage.name).map((e) => e.id)).toEqual(["new"]);
   });
 
-  test("support requests with the inbox off: the team webhook, unchanged", async () => {
+  test("tickets with the inbox off: the team webhook, unchanged", async () => {
     seen.length = 0;
-    const o = supportOutbox([supportRow("s1", "dashboard"), supportRow("s2", "assistant")]);
-    await runForwardSupport({
+    const o = ticketOutbox([ticketRow("s1", "app"), ticketRow("s2", "assistant")]);
+    await runForwardTickets({
       outbox: o.outbox,
       forwarder: team(),
       environment: "echo-next",
       dashboardUrl: "",
+      content: "full",
       logger,
     });
     expect(o.stamped).toEqual(["s1", "s2"]);
@@ -154,6 +162,129 @@ describe("outboxes to sam", () => {
     expect(seen[0]?.headers.get("x-echo-support-token")).toBe("team-token");
     expect(seen[0]?.headers.get("x-webhook-signature")).toBeNull();
     expect(JSON.parse(seen[0]?.raw ?? "")).toMatchObject({ id: "s1", source: "dashboard" });
+  });
+
+  test("Support page and Give feedback tickets reach sam's inbox under the dashboard report code", async () => {
+    const q = new MemorySamQueue();
+    const stamped: string[] = [];
+    const page = {
+      id: "t1",
+      number: 7,
+      source: "app" as const,
+      subject: "Export fails",
+      body: "It spins forever",
+      createdAt: "2026-11-24T09:00:00.000Z",
+      workspaceId: null,
+      orgId: null,
+      requesterUserId: "d1",
+      requesterEmail: "host@example.org",
+      assigneeEmail: null,
+      pageUrl: null,
+      projectId: null,
+      chatId: null,
+      note: null,
+    };
+    // As the outbox reads a Give feedback idea: the first line as subject.
+    const idea = {
+      ...page,
+      id: "t2",
+      number: 8,
+      source: "feedback" as const,
+      subject: "Let me pin a conversation",
+      body: "Let me pin a conversation\nto the top of the list",
+    };
+    await runForwardTickets({
+      outbox: {
+        unforwarded: async () => [page, idea].filter((t) => !stamped.includes(t.id)),
+        markForwarded: async (id: string) => {
+          stamped.push(id);
+        },
+        adoptRequests: async () => 0,
+      },
+      forwarder: samInboxForwarder(q, supportInboxMessage),
+      environment: "echo-next",
+      dashboardUrl: "https://dashboard.echo-next.dembrane.com",
+      content: "full",
+      logger,
+    });
+    expect(stamped).toEqual(["t1", "t2"]);
+    const queued = q.of<SamEnvelope>(deliverSamMessage.name);
+    expect(queued.map((e) => [e.code, e.id])).toEqual([
+      ["echo_support_manual_escalated_v1", "t1"],
+      ["echo_support_manual_escalated_v1", "t2"],
+    ]);
+    const sent = queued.map((e) => JSON.parse(e.body).json.message as string);
+    for (const m of sent) expect(m).not.toContain("Session replay");
+    expect(sent[1]).toEndWith(
+      "Read it here: https://dashboard.echo-next.dembrane.com/en-US/admin/support/t2",
+    );
+    expect(q.of(quarantineSamMessage.name)).toHaveLength(0);
+  });
+
+  test("a staff ticket queues echo_support_manual_escalated_v1", async () => {
+    const q = new MemorySamQueue();
+    const row = { ...ticketRow("st1", "staff"), assigneeEmail: "anne@dembrane.com" };
+    const o = ticketOutbox([row]);
+    await runForwardTickets({
+      outbox: o.outbox,
+      forwarder: samInboxForwarder(q, supportInboxMessage),
+      environment: "echo-next",
+      dashboardUrl: "https://dashboard.echo-next.dembrane.com",
+      content: "full",
+      logger,
+    });
+    expect(o.stamped).toEqual(["st1"]);
+    const queued = q.of<SamEnvelope>(deliverSamMessage.name);
+    expect(queued.map((e) => [e.code, e.id])).toEqual([
+      ["echo_support_manual_escalated_v1", "st1"],
+    ]);
+    expect(JSON.parse(queued[0]?.body as string).json).toMatchObject({
+      number: 1,
+      subject: "help st1",
+      assignee_email: "anne@dembrane.com",
+    });
+  });
+
+  test("assistant and MCP tickets reach sam's inbox under the chat and MCP report codes", async () => {
+    const q = new MemorySamQueue();
+    const ticket = (id: string, source: TicketRow["source"]) => ({
+      id,
+      number: 9,
+      source,
+      subject: "Export fails",
+      body: "It spins forever",
+      createdAt: "2026-11-24T09:00:00.000Z",
+      workspaceId: null,
+      orgId: null,
+      requesterUserId: "d1",
+      requesterEmail: null,
+      assigneeEmail: null,
+      pageUrl: null,
+      projectId: null,
+      chatId: null,
+      note: null,
+    });
+    const stamped: string[] = [];
+    await runForwardTickets({
+      outbox: {
+        unforwarded: async () =>
+          [ticket("t3", "assistant"), ticket("t4", "mcp")].filter((t) => !stamped.includes(t.id)),
+        markForwarded: async (id: string) => {
+          stamped.push(id);
+        },
+        adoptRequests: async () => 0,
+      },
+      forwarder: samInboxForwarder(q, supportInboxMessage),
+      environment: "echo-next",
+      dashboardUrl: "https://dashboard.echo-next.dembrane.com",
+      content: "pointer",
+      logger,
+    });
+    expect(stamped).toEqual(["t3", "t4"]);
+    expect(q.of<SamEnvelope>(deliverSamMessage.name).map((e) => [e.code, e.id])).toEqual([
+      ["echo_support_chat_escalated_v1", "t3"],
+      ["echo_support_mcp_issue_reported_v1", "t4"],
+    ]);
   });
 
   test("an overage notice rebuilt with a changed peak resends the first envelope", async () => {

@@ -468,7 +468,7 @@ export async function acceptByHash(
  * (partial write or retry): the verified email plus the unforgeable hash prove ownership,
  * so the missing membership is created from the invite's own role. Only accepted invites
  * heal: an expired invite that was never accepted is refused rather than turned into a
- * membership, which the old heal path allowed.
+ * membership, which the old heal path allowed. Healing needs that no membership row exists.
  */
 async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: string) {
   const { store, now } = ctx;
@@ -481,9 +481,8 @@ async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: stri
   if (inv) {
     const ws = await store.workspace(inv.workspace_id);
     if (!ws || ws.deleted_at) throw new NotFoundError("workspace.deleted");
-    const already =
-      (await store.workspaceMemberships(inv.workspace_id, me.id, { activeOnly: true })).length > 0;
-    if (already) {
+    const rows = await store.workspaceMemberships(inv.workspace_id, me.id, { activeOnly: false });
+    if (rows.some((r) => r.deleted_at === null)) {
       if (ws.org_id)
         await consumePendingInOrg(ctx, {
           email,
@@ -495,19 +494,17 @@ async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: stri
     }
     const role = inv.role || "member";
     const outsider = isOutsider(role);
+    const orgRows = ws.org_id
+      ? await store.orgMemberships(ws.org_id, me.id, { activeOnly: false })
+      : [];
+    const inOrg = orgRows.some((r) => r.deleted_at === null);
+    if (rows.length || (!outsider && orgRows.length && !inOrg)) throw inviteGone();
     ctx.deps.logger?.warn(
       { inviteId: inv.id, workspaceId: inv.workspace_id },
       "accept-by-hash healed a missing workspace membership",
     );
-    if (!outsider && ws.org_id) {
-      const orgRows = await store.orgMemberships(ws.org_id, me.id, { activeOnly: true });
-      if (!orgRows.length)
-        await store.createMembership(
-          "org",
-          { orgId: ws.org_id, userId: me.id, role: "member" },
-          now,
-        );
-    }
+    if (!outsider && ws.org_id && !inOrg)
+      await store.createMembership("org", { orgId: ws.org_id, userId: me.id, role: "member" }, now);
     if (outsider && ws.org_id) await reconcileOutsider(store, ws.org_id, me.id, now);
     await store.createMembership(
       "workspace",
@@ -529,6 +526,8 @@ async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: stri
   if (orgInv) {
     const org = await store.org(orgInv.org_id);
     if (!org || org.deleted_at) throw new NotFoundError("organisation.deleted");
+    const rows = await store.orgMemberships(orgInv.org_id, me.id, { activeOnly: false });
+    if (rows.length && !rows.some((r) => r.deleted_at === null)) throw inviteGone();
     ctx.deps.logger?.warn(
       { inviteId: orgInv.id, orgId: orgInv.org_id },
       "accept-by-hash healed a missing org membership",
@@ -553,8 +552,11 @@ async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: stri
       org_name: org.name ?? "",
     };
   }
-  throw new NotFoundError("invite.not_found", { message: "Invite not found or already handled" });
+  throw inviteGone();
 }
+
+const inviteGone = () =>
+  new NotFoundError("invite.not_found", { message: "Invite not found or already handled" });
 
 // ── effects ──
 

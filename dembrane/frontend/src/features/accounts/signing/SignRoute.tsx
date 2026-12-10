@@ -336,7 +336,7 @@ function PartlySigned({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			<Header doc={doc} orgId={orgId} />
 			<Container size="xs" pt="10vh" px="md">
 				<Stack align="center" gap="md" ta="center" data-testid="sign-partly">
-					<Title order={3}>
+					<Title order={2} size="h4">
 						<Trans>Your signature is in</Trans>
 					</Title>
 					{doc.signatures.map((s) => {
@@ -1661,7 +1661,7 @@ function Signed({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 					<ThemeIcon size={56} color="green" variant="light">
 						<CheckIcon size={28} />
 					</ThemeIcon>
-					<Title order={3}>
+					<Title order={2} size="h4">
 						<Trans>Signed</Trans>
 					</Title>
 					<Text c="dimmed">

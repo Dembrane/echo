@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import postgres from "postgres";
@@ -70,12 +70,7 @@ run("the best-practices sample", () => {
   }
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${name} with (force)`);
-    await a.unsafe(`create database ${name}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, name);
     database = createDb({ url, poolMax: 3 });
     const email = "owner@example.test";
     await db().insert(schema.directus_users).values({ id: owner.userId, email });

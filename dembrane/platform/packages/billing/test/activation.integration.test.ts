@@ -55,6 +55,7 @@ run("activation from the first payment", () => {
         values (${acc}, 'free', 'pending', ${org})`;
       const customer = await mollie.createCustomer({ name: "Acme", email: "pay@acme.test" });
       const payment = await mollie.createFirstPayment({
+        idempotencyKey: crypto.randomUUID(),
         customerId: String(customer.id),
         amountEur: 3600,
         description: "Changemaker",

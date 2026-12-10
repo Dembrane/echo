@@ -100,7 +100,7 @@ describe("chat reply stream", () => {
       captured,
       models: {
         multi_modal_pro: fakeLanguageModel({ stream: ["Char", "ging é"], calls }),
-        multi_modal_fast: fakeLanguageModel({ text: "Charging needs" }),
+        text_fast: fakeLanguageModel({ text: "Charging needs" }),
       },
     });
     const res = await reply(

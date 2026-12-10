@@ -148,7 +148,7 @@ export const NavItem = ({
 			<span
 				data-testid={chit ? "rail-process-chit" : "rail-badge-dot"}
 				aria-hidden="true"
-				className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-[var(--app-background)]"
+				className="absolute right-1.5 top-1.5 h-2 w-2 ring-2 ring-[var(--app-background)]"
 				style={{ backgroundColor: dotColor }}
 			/>
 		) : null;
@@ -214,7 +214,7 @@ export const NavItem = ({
 				aria-disabled="true"
 			>
 				<span className="relative flex flex-1 items-center gap-2 truncate">
-					{Icon ? <Icon size={16} /> : null}
+					{Icon ? <Icon size={16} className="shrink-0" /> : null}
 					<span className="truncate">{label}</span>
 				</span>
 				{badge != null && (
@@ -256,7 +256,7 @@ export const NavItem = ({
 				/>
 			)}
 			<span className="relative flex flex-1 items-center gap-2 truncate">
-				{Icon ? <Icon size={16} /> : null}
+				{Icon ? <Icon size={16} className="shrink-0" /> : null}
 				<span className="truncate">{label}</span>
 			</span>
 			{/* The tool's work sits with its tags: the dial, then its count in

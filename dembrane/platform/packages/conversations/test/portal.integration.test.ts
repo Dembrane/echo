@@ -139,6 +139,76 @@ run("portal uploads and audio routes", () => {
     expect(links.map((l) => l.project_tag_id)).toEqual([tag]);
   });
 
+  test("initiate stamps recording consent columns from server legal basis and accepted consent payload", async () => {
+    await seed(sql, newId());
+    await sql`update project set legal_basis = 'consent' where id = ${PROJECT}`;
+    try {
+      const withConsent = await post(
+        `/api/participant/projects/${PROJECT}/conversations/initiate`,
+        {
+          name: "Consented",
+          pin: "",
+          consent: { accepted: true, version: "2026-11-30", basis: "spoofed" },
+        },
+      );
+      expect(withConsent.status).toBe(200);
+      const { id: acceptedId } = (await withConsent.json()) as { id: string };
+      const [acceptedRow] = await sql`
+        select consent_accepted_at, consent_version, consent_basis
+        from conversation
+        where id = ${acceptedId}
+      `;
+      expect(acceptedRow?.consent_basis).toBe("consent");
+      expect(acceptedRow?.consent_version).toBe("2026-11-30");
+      expect(acceptedRow?.consent_accepted_at).not.toBeNull();
+
+      const tooLong = await post(`/api/participant/projects/${PROJECT}/conversations/initiate`, {
+        name: "Overlong",
+        pin: "",
+        consent: { accepted: true, version: "x".repeat(33) },
+      });
+      expect(tooLong.status).toBe(422);
+    } finally {
+      await sql`update project set legal_basis = null where id = ${PROJECT}`;
+    }
+
+    // Without consent (e.g. older dembrane-go clients): backward-compatible, basis still stamped.
+    const withoutConsent = await post(
+      `/api/participant/projects/${PROJECT}/conversations/initiate`,
+      {
+        name: "LegacyClient",
+        pin: "",
+      },
+    );
+    expect(withoutConsent.status).toBe(200);
+    const { id: legacyId } = (await withoutConsent.json()) as { id: string };
+    const [legacyRow] = await sql`
+      select consent_accepted_at, consent_version, consent_basis
+      from conversation
+      where id = ${legacyId}
+    `;
+    expect(legacyRow?.consent_basis).toBe("client-managed");
+    expect(legacyRow?.consent_accepted_at).toBeNull();
+    expect(legacyRow?.consent_version).toBeNull();
+
+    // A notice-only card has no checkbox: the card version is kept, acceptance never is.
+    const noticeOnly = await post(`/api/participant/projects/${PROJECT}/conversations/initiate`, {
+      name: "NoticeOnly",
+      pin: "",
+      consent: { accepted: true, version: "2026-11-30" },
+    });
+    expect(noticeOnly.status).toBe(200);
+    const { id: noticeId } = (await noticeOnly.json()) as { id: string };
+    const [noticeRow] = await sql`
+      select consent_accepted_at, consent_version, consent_basis
+      from conversation
+      where id = ${noticeId}
+    `;
+    expect(noticeRow?.consent_basis).toBe("client-managed");
+    expect(noticeRow?.consent_version).toBe("2026-11-30");
+    expect(noticeRow?.consent_accepted_at).toBeNull();
+  });
+
   test("replies: oldest first, only through the conversation's own project", async () => {
     const conv = newId();
     await seed(sql, conv);
@@ -218,6 +288,43 @@ run("portal uploads and audio routes", () => {
         })
       ).status,
     ).toBe(200);
+  });
+
+  test("a repeated confirm of one upload returns the same chunk and stores it once", async () => {
+    const cid = newId();
+    await seed(sql, cid);
+    const issued = (await (
+      await post(`/api/participant/conversations/${cid}/get-upload-url`, {
+        filename: "rec.webm",
+        content_type: "audio/webm",
+        conversation_id: cid,
+      })
+    ).json()) as {
+      chunk_id: string;
+      upload_url: string;
+      fields: Record<string, string>;
+      file_url: string;
+    };
+    const form = new FormData();
+    for (const [k, v] of Object.entries(issued.fields)) form.append(k, v);
+    form.append("file", new Blob([new Uint8Array(5000)], { type: "audio/webm" }), "rec.webm");
+    await fetch(issued.upload_url, { method: "POST", body: form });
+    const confirm = () =>
+      post(`/api/participant/conversations/${cid}/confirm-upload`, {
+        chunk_id: issued.chunk_id,
+        file_url: issued.file_url,
+        timestamp: new Date().toISOString(),
+      });
+    const first = await confirm();
+    const again = await confirm();
+    expect([first.status, again.status]).toEqual([200, 200]);
+    const ids = [
+      ((await first.json()) as { id: string }).id,
+      ((await again.json()) as { id: string }).id,
+    ];
+    expect(ids).toEqual([issued.chunk_id, issued.chunk_id]);
+    const rows = await sql`select id from conversation_chunk where conversation_id = ${cid}`;
+    expect(rows.map((r) => r.id)).toEqual([issued.chunk_id]);
   });
 
   test("no file name or browser breaks an upload: long names, dots, over-long name and user agent", async () => {

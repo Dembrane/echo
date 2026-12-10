@@ -138,9 +138,13 @@ export async function summarizeConversation(d: ChatDeps, conversationId: string)
         existing_titles: await d.reads.recentTitles(projectId, 10),
         custom_prompt: project.conversation_title_prompt ?? null,
       });
-      const raw = await complete(d.models, "multi_modal_fast", [
-        { role: "user", content: titlePrompt },
-      ]);
+      const raw = await complete(
+        d.models,
+        "text_fast",
+        [{ role: "user", content: titlePrompt }],
+        undefined,
+        false,
+      );
       const title = raw ? cleanGeneratedTitle(raw) : "";
       if (title) update.title = title;
     } catch (err) {
@@ -155,9 +159,13 @@ export async function summarizeConversation(d: ChatDeps, conversationId: string)
           project_tags: tags,
           max_tags: 3,
         });
-        const raw = await complete(d.models, "multi_modal_fast", [
-          { role: "user", content: tagPrompt },
-        ]);
+        const raw = await complete(
+          d.models,
+          "text_fast",
+          [{ role: "user", content: tagPrompt }],
+          undefined,
+          false,
+        );
         const chosen = raw ? tagIdsFrom(raw, new Set(tags.map((t) => t.id))) : [];
         const current = await d.reads.conversationTagIds(conversationId);
         for (const id of chosen) {
@@ -173,9 +181,33 @@ export async function summarizeConversation(d: ChatDeps, conversationId: string)
   await d.reads.updateConversation(conversationId, update, d.now());
 }
 
+/** The most summaries one request writes while its caller waits. */
+export const SUMMARIES_PER_REQUEST = 20;
+
+/** Summaries being written now, so requests that overlap share one rather than each paying. */
+const writing = new Map<string, Promise<boolean>>();
+
+function summaryOf(d: ChatDeps, id: string): Promise<boolean> {
+  let running = writing.get(id);
+  if (!running) {
+    running = summarizeConversation(d, id)
+      .then(
+        () => true,
+        (err) => {
+          d.logger.warn({ err, conversationId: id }, "summary failed");
+          return false;
+        },
+      )
+      .finally(() => writing.delete(id));
+    writing.set(id, running);
+  }
+  return running;
+}
+
 /**
- * Makes sure each conversation has a summary, generating the missing ones five at a time.
- * Returns the ids that have one afterwards (existing or new) and those that failed.
+ * Writes missing summaries, five at a time and at most SUMMARIES_PER_REQUEST, in the order
+ * given; the worker's summary catch-up writes the rest. Returns the ids that have one
+ * afterwards (existing or new) and those that failed.
  */
 export async function ensureConversationSummaries(d: ChatDeps, ids: readonly string[]) {
   const succeeded: string[] = [];
@@ -186,20 +218,10 @@ export async function ensureConversationSummaries(d: ChatDeps, ids: readonly str
     [...existing].filter(([, s]) => s && String(s).trim().length > 0).map(([id]) => id),
   );
   succeeded.push(...have);
-  const todo = ids.filter((id) => !have.has(id));
+  const todo = ids.filter((id) => !have.has(id)).slice(0, SUMMARIES_PER_REQUEST);
   for (let i = 0; i < todo.length; i += 5) {
     const batch = todo.slice(i, i + 5);
-    const results = await Promise.all(
-      batch.map((id) =>
-        summarizeConversation(d, id).then(
-          () => true,
-          (err) => {
-            d.logger.warn({ err, conversationId: id }, "summary failed");
-            return false;
-          },
-        ),
-      ),
-    );
+    const results = await Promise.all(batch.map((id) => summaryOf(d, id)));
     batch.forEach((id, j) => {
       (results[j] ? succeeded : failed).push(id);
     });

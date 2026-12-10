@@ -25,6 +25,7 @@ import { bff } from "@/lib/bff";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import type { ListQuery } from "@/lib/listQuery";
 import { invalidateConversationCounts } from "@/lib/orgQueryKeys";
+import { isChunkTranscribing } from "../isChunkTranscribing";
 import type { FinalTranscriptData } from "../sentences";
 
 type ConversationBffListParams = {
@@ -123,7 +124,7 @@ export const transcriptRefetchInterval = (
 ): number | false => {
 	if (!isFinished) return interval;
 	const isTranscribing = (pages ?? []).some((page) =>
-		page.chunks.some((chunk) => !chunk.transcript?.trim() && !chunk.error),
+		page.chunks.some(isChunkTranscribing),
 	);
 	return isTranscribing ? interval : false;
 };
@@ -654,7 +655,7 @@ export const useRetranscribeConversationMutation = () => {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: ({
+		mutationFn: async ({
 			conversationId,
 			newConversationName,
 			usePiiRedaction,
@@ -664,13 +665,19 @@ export const useRetranscribeConversationMutation = () => {
 			newConversationName: string;
 			usePiiRedaction: boolean;
 			attachVerifiedArtifacts?: boolean;
-		}) =>
-			retranscribeConversation(
+		}) => {
+			const res = await retranscribeConversation(
 				conversationId,
 				newConversationName,
 				usePiiRedaction,
 				attachVerifiedArtifacts,
-			),
+			);
+			// The endpoint answers most failures with 200 and status "error": treat those as
+			// failures so the person sees one.
+			if (res?.status !== "success" || !res.new_conversation_id)
+				throw new Error(res?.message || "Retranscribe failed");
+			return res;
+		},
 		onError: (error) => {
 			// The modal opens the AI wall for a used-up budget.
 			if (isFreeTierLimitError(error) === "ai_budget") return;

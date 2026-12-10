@@ -90,6 +90,12 @@ export function sseResponse(
         let lastCheck = Date.now();
         const every = opts.recheckMs ?? RECHECK_MS;
         while (!closed) {
+          // A due check comes first, so a busy stream reaches it too.
+          if (opts.stillAllowed && Date.now() - lastCheck >= every) {
+            if (!(await opts.stillAllowed().catch(() => false))) break;
+            lastCheck = Date.now();
+            if (closed) break;
+          }
           if (queue.length) {
             await s.write(queue.shift() as string);
             continue;
@@ -99,11 +105,6 @@ export function sseResponse(
             if (opts.stillAllowed) setTimeout(r, Math.max(0, every - (Date.now() - lastCheck)));
           });
           wake = null;
-          if (closed || queue.length) continue;
-          if (opts.stillAllowed && Date.now() - lastCheck >= every) {
-            if (!(await opts.stillAllowed().catch(() => false))) break;
-            lastCheck = Date.now();
-          }
         }
       } finally {
         unsubscribe();

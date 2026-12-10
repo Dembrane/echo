@@ -35,6 +35,21 @@ export const processChunk = defineJob(
   { retryLimit: 0, expireInSeconds: 6 * 3600, lostWorkerLimit: LOST_WORKER_LIMIT },
 );
 
+/**
+ * One live piece read on its own, for a profile that otherwise reads two per call: the piece
+ * whose partner never came, one a failed pair gave back, or one whose partner was deleted.
+ * `stale` also takes a piece another run claimed and never wrote.
+ */
+export const transcribeAlone = defineJob(
+  "conversations.chunk-alone",
+  z.object({
+    chunkId: z.string(),
+    usePiiRedaction: z.boolean().default(false),
+    stale: z.boolean().optional(),
+  }),
+  { retryLimit: 0, expireInSeconds: 6 * 3600, lostWorkerLimit: LOST_WORKER_LIMIT },
+);
+
 /** The participant (or the idle sweep) finished: mark it, stamp the cap, maybe finalize. */
 export const finishConversation = defineJob(
   "conversations.finish",
@@ -45,6 +60,13 @@ export const finishConversation = defineJob(
     lostWorkerLimit: LOST_WORKER_LIMIT,
     payer: byConversation,
   },
+);
+
+/** A chunk was removed: the conversation may have nothing left to wait for. */
+export const handOverConversation = defineJob(
+  "conversations.hand-over",
+  z.object({ conversationId: z.string() }),
+  { retryLimit: 0, expireInSeconds: 3600, lostWorkerLimit: LOST_WORKER_LIMIT },
 );
 
 /** Every chunk is transcribed and the conversation is finished: flag, merge, summarise, count. */
@@ -111,3 +133,10 @@ export const releaseStrandedChunkRuns = defineJob("conversations.stranded-chunks
   retryLimit: 0,
   expireInSeconds: 300,
 });
+
+/** Every ten minutes: count, and when switched on release, finished conversations that are stuck. */
+export const releaseStuckConversationRuns = defineJob(
+  "conversations.stuck-conversations",
+  z.object({}),
+  { policy: "singleton", retryLimit: 0, expireInSeconds: 300 },
+);
