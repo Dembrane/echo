@@ -60,12 +60,13 @@ export class ExecutorHeartbeat {
     this.sql = connect(url, { max: 2, onnotice: () => {} });
   }
 
-  async start(): Promise<void> {
+  /** Writes the first beat. `canSweep` is false until DBOS can resume workflows here. */
+  async start(canSweep: () => boolean = () => true): Promise<void> {
     await this.beat();
     this.timer = setInterval(() => {
       const tick: Promise<void> = this.beat()
         // A leaving executor only beats: the sweep needs DBOS, which is shutting down.
-        .then(() => (this.leaving ? 0 : this.sweep()))
+        .then(() => (this.leaving || !canSweep() ? 0 : this.sweep()))
         .then(
           () => {},
           (err) => this.logger.warn({ err }, "executor heartbeat failed"),

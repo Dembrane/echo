@@ -149,7 +149,7 @@ run("a finish read outside a live session", () => {
     expect(maps).toEqual([ids.project]);
   });
 
-  test("a live session reads the finished conversation and the whole session, as before", async () => {
+  test("a live session reads the finished conversation and leaves the session-wide reading to its schedule", async () => {
     await raw`update agent_loop set status = 'active', expires_at = now() + interval '1 hour',
       popcorn_state = ${raw.json(afterFirstRead as never)} where id = ${ids.loop}`;
     maps.length = 0;
@@ -158,7 +158,11 @@ run("a finish read outside a live session", () => {
     expect(got.status).toBe("ok");
     const names = asked(from);
     expect(names).toContain("popcorn-v1.10");
-    expect(names).toContain("positions");
+    for (const n of [...SESSION_WIDE, "stakeholders-v0.9"]) expect(names).not.toContain(n);
+    expect(maps).toEqual([]);
+    const after = fake.calls.length;
+    expect((await runPopcornTick(deps(), ids.loop, "scheduled", newId())).status).toBe("ok");
+    expect(asked(after)).toContain("positions");
     expect(maps).toEqual([ids.project]);
   });
 

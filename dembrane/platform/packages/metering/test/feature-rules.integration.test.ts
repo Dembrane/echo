@@ -67,7 +67,7 @@ run("obs.ai_feature", () => {
     }
   });
 
-  test("register still registers both jobs when the sync fails", async () => {
+  test("register still registers every job when the sync fails", async () => {
     const errors: unknown[] = [];
     const worked: string[] = [];
     const broken = {
@@ -81,6 +81,7 @@ run("obs.ai_feature", () => {
       alerts: null,
       modelsDevUrl: "",
       ecbUrl: "",
+      spendAlert: { monthlyPriceEur: async () => null, pricePercent: 50, fallbackMonthlyEur: 200 },
     });
     const queue = {
       work: async (job: { name: string }) => void worked.push(job.name),
@@ -88,7 +89,11 @@ run("obs.ai_feature", () => {
     };
     await reg.register(queue as never);
     expect(errors).toHaveLength(1);
-    expect(worked).toEqual(["metering.price-sync", "metering.spend-rollup"]);
+    expect(worked).toEqual([
+      "metering.price-sync",
+      "metering.spend-rollup",
+      "metering.spend-alert",
+    ]);
   });
 
   test("the dashboard role can call the function and cannot read the table", async () => {

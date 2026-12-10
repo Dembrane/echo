@@ -12,6 +12,7 @@ import {
 import type postgres from "postgres";
 import { DEFAULT_LOST_WORKER_LIMIT, type JobDefinition, type Parsed, type Payload } from "./define";
 import { ExecutorHeartbeat, executorIdFor, type LostWorkflow } from "./recovery";
+import { ScheduleLocks } from "./schedule-lock";
 
 /**
  * Bumped by hand when a workflow's sequence of steps changes. DBOS resumes a crashed
@@ -40,6 +41,13 @@ export interface EnqueueOptions {
    * repeated trigger (a retried request, a second finish) is a no-op.
    */
   readonly workflowId?: string;
+}
+
+interface Scheduled {
+  readonly def: JobDefinition;
+  readonly cron: string;
+  readonly payload: unknown;
+  readonly tz: string;
 }
 
 export interface WorkOptions {
@@ -75,11 +83,11 @@ export class Queue {
   private readonly connectionString: string;
   private readonly dbosUrl: string;
   private readonly concurrency = new Map<string, number>();
-  private readonly schedules: { def: JobDefinition; cron: string; payload: unknown; tz: string }[] =
-    [];
+  private readonly schedules: Scheduled[] = [];
   private readonly retired: string[] = [];
   private client: DBOSClient | null = null;
   private heartbeat: ExecutorHeartbeat | null = null;
+  private locks: ScheduleLocks | null = null;
   private running = false;
 
   constructor(
@@ -207,13 +215,7 @@ export class Queue {
     DBOS.registerWorkflow(
       async (envelope: Envelope) => {
         let attempt = 0;
-        await DBOS.runStep(() => run(envelope, attempt++), {
-          name: def.name,
-          retriesAllowed: def.retryLimit > 0,
-          maxAttempts: def.retryLimit + 1,
-          intervalSeconds: def.retryDelaySeconds,
-          backoffRate: def.retryBackoff ? 2 : 1,
-        });
+        await DBOS.runStep(() => run(envelope, attempt++), retriesOf(def));
       },
       { name: def.name },
     );
@@ -240,7 +242,10 @@ export class Queue {
     DBOS.registerWorkflow(async (envelope: Envelope) => run(envelope, 0), { name: def.name });
   }
 
-  /** A cron schedule in a named timezone; each tick runs once across all instances. */
+  /**
+   * A cron schedule in a named timezone; each tick runs once across all instances, and a
+   * tick that comes due while the job's last run is still going is skipped.
+   */
   async schedule<J extends JobDefinition>(
     def: J,
     cron: string,
@@ -265,18 +270,59 @@ export class Queue {
         this.opts.release,
         `${process.env.HOSTNAME ?? "worker"}-${crypto.randomUUID().slice(0, 8)}`,
       );
+    this.locks = new ScheduleLocks(this.connectionString);
     const scheduled = this.schedules.map((s) => {
       const fn = DBOS.registerWorkflow(
         async (_at: Date, _ctx: unknown) => {
           const run = this.wrap(s.def, this.handlerFor(s.def));
-          await DBOS.runStep(() => run({ payload: s.payload, meta: { carrier: {} } }, 0), {
-            name: s.def.name,
-          });
+          let attempt = 0;
+          await DBOS.runStep(async () => {
+            const ran = await this.locks?.only(s.def.name, () =>
+              run({ payload: s.payload, meta: { carrier: {} } }, attempt++),
+            );
+            if (!ran) this.logger.info({ job: s.def.name }, "tick skipped, last run still going");
+          }, retriesOf(s.def));
         },
         { name: `${s.def.name}.scheduled` },
       );
       return { s, fn };
     });
+    const heartbeat = new ExecutorHeartbeat(
+      this.connectionString,
+      executorId,
+      this.logger,
+      this.opts.recovery,
+      (wf) => this.lostWorkerLimit(wf),
+    );
+    // Before DBOS takes any work: recovery only looks at executors that have a beat.
+    await heartbeat.start(() => this.running);
+    this.heartbeat = heartbeat;
+    try {
+      await this.launch(executorId, scheduled);
+    } catch (err) {
+      // Nothing will run here: hand over whatever was claimed on the way.
+      this.heartbeat = null;
+      await heartbeat
+        .stop(async () => {
+          if (this.running) await DBOS.shutdown();
+          this.running = false;
+        })
+        .catch(() => {});
+      throw err;
+    }
+    this.logger.info(
+      { executorId, jobs: [...this.concurrency.keys()], schedules: this.schedules.length },
+      "queue running",
+    );
+  }
+
+  private async launch(
+    executorId: string,
+    scheduled: readonly {
+      s: Scheduled;
+      fn: (at: Date, ctx: unknown) => Promise<void>;
+    }[],
+  ): Promise<void> {
     DBOS.setConfig({
       name: "echo",
       systemDatabaseUrl: this.dbosUrl,
@@ -307,18 +353,6 @@ export class Queue {
       })),
     );
     for (const name of this.retired) await DBOS.deleteSchedule(name);
-    this.heartbeat = new ExecutorHeartbeat(
-      this.connectionString,
-      executorId,
-      this.logger,
-      this.opts.recovery,
-      (wf) => this.lostWorkerLimit(wf),
-    );
-    await this.heartbeat.start();
-    this.logger.info(
-      { executorId, jobs: [...this.concurrency.keys()], schedules: this.schedules.length },
-      "queue running",
-    );
   }
 
   /**
@@ -345,6 +379,8 @@ export class Queue {
     const quiesce = async () => {
       if (this.running) await DBOS.shutdown();
       await beforeLeaving();
+      // Before the hand-over, so the worker that takes a scheduled run over can lock it.
+      await this.locks?.close();
     };
     if (this.heartbeat) await this.heartbeat.stop(quiesce);
     else await quiesce();
@@ -404,6 +440,17 @@ export class Queue {
       );
     };
   }
+}
+
+/** The job's own retry settings, for the step that runs its handler. */
+function retriesOf(def: JobDefinition) {
+  return {
+    name: def.name,
+    retriesAllowed: def.retryLimit > 0,
+    maxAttempts: def.retryLimit + 1,
+    intervalSeconds: def.retryDelaySeconds,
+    backoffRate: def.retryBackoff ? 2 : 1,
+  };
 }
 
 function timeoutOf(def: JobDefinition): number {

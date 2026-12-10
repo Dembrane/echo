@@ -251,6 +251,14 @@ export function popcornStore(sql: Sql) {
       });
     },
 
+    /** Whether the live chain has its next read booked and not yet claimed. */
+    async hasScheduledRead(loopId: string): Promise<boolean> {
+      const rows = await sql`select 1 from scheduled_task
+        where task_type = ${TASK_POPCORN_TICK} and status = 'scheduled'
+          and payload->>'loop_id' = ${loopId} and payload->>'tick_kind' = 'scheduled' limit 1`;
+      return rows.length > 0;
+    },
+
     /** A read booked by a finished conversation that has not started yet, locked against the worker's claim until the caller's transaction ends. */
     async pendingFinishRead(loopId: string): Promise<Row | null> {
       const [r] = await sql`select id, payload from scheduled_task

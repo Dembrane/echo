@@ -242,6 +242,25 @@ describe("delivery", () => {
     await runDispatch(deps, { webhookId: "w", payload: { event: "x" } });
     expect(seen.length).toBe(before);
   });
+
+  test("dispatch: a deleted webhook is skipped", async () => {
+    // As a delete leaves the row: still published, with the time it was deleted.
+    const hook = {
+      id: "w",
+      name: "n",
+      url: `http://127.0.0.1:${server.port}/in`,
+      secret: null,
+      status: "published",
+      deleted_at: "2026-12-08T10:00:00.000Z",
+    };
+    const store = { get: async () => hook } as unknown as WebhooksStorage;
+    const before = seen.length;
+    await runDispatch(
+      { store, deliver: httpDeliver({ allowPrivate: true }), logger: quiet },
+      { webhookId: "w", payload: { event: "x" } },
+    );
+    expect(seen.length).toBe(before);
+  });
 });
 
 // The certificate is made on the spot, so the test runs where openssl is installed.

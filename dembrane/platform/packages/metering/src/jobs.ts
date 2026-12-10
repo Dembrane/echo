@@ -13,6 +13,7 @@ import { type CostAlertSink, type FetchText, httpText, postCostAlert } from "./a
 import { syncFeatureRules } from "./feature-rules";
 import type { PriceBook } from "./prices/store";
 import { syncPrices } from "./prices/sync";
+import { logAccountSpend, runSpendAlert, type SpendAlertDeps } from "./spend-alert";
 
 /** Daily at 03:15 UTC, once across workers. */
 export const priceSync = defineJob("metering.price-sync", z.object({}), {
@@ -30,6 +31,14 @@ export const spendRollup = defineJob("metering.spend-rollup", z.object({}), {
 });
 const SPEND_ROLLUP_CRON = "30 0 * * *";
 
+/** Every 15 minutes, once across workers: reports accounts whose AI spend is high. */
+export const spendAlert = defineJob("metering.spend-alert", z.object({}), {
+  policy: "singleton",
+  retryLimit: 2,
+  expireInSeconds: 10 * 60,
+});
+const SPEND_ALERT_CRON = "*/15 * * * *";
+
 export interface MeteringJobDeps {
   readonly db: Db;
   readonly logger: Logger;
@@ -40,6 +49,10 @@ export interface MeteringJobDeps {
   /** This process's book, reloaded right after each sync. */
   readonly book?: PriceBook;
   readonly fetchText?: FetchText;
+  readonly spendAlert: Pick<
+    SpendAlertDeps,
+    "monthlyPriceEur" | "pricePercent" | "fallbackMonthlyEur"
+  >;
 }
 
 export function meteringRegistration(d: MeteringJobDeps): {
@@ -47,7 +60,7 @@ export function meteringRegistration(d: MeteringJobDeps): {
   register(queue: Queue): Promise<void>;
 } {
   return {
-    jobs: [priceSync, spendRollup],
+    jobs: [priceSync, spendRollup, spendAlert],
     async register(queue) {
       // The table only feeds dashboards: a failed sync never stops the jobs.
       try {
@@ -77,6 +90,16 @@ export function meteringRegistration(d: MeteringJobDeps): {
         });
       });
       await queue.schedule(spendRollup, SPEND_ROLLUP_CRON, {}, "UTC");
+      await queue.work(spendAlert, { concurrency: 1 }, async () => {
+        await runSpendAlert({
+          ...d.spendAlert,
+          db: d.db,
+          logger: d.logger,
+          alerts: d.alerts,
+          now: () => new Date(),
+        });
+      });
+      await queue.schedule(spendAlert, SPEND_ALERT_CRON, {}, "UTC");
     },
   };
 }
@@ -158,6 +181,7 @@ export async function runSpendRollup(d: {
   }
 
   d.logger.info({ day, rolledUp, deleted, unattributedShare }, "AI spend rolled up");
+  await logAccountSpend(d.db, d.logger, to);
   if (unattributedShare > UNATTRIBUTED_ALERT_SHARE) {
     const pct = (unattributedShare * 100).toFixed(1);
     const euros = `EUR ${(unattributed / 1_000_000).toFixed(2)}`;

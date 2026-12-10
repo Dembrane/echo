@@ -4,6 +4,13 @@ import type { DirectRow, OrgRow, WorkspaceForMembers } from "./members";
 export type AccountRow = typeof schema.billing_account.$inferSelect;
 export type AccountPatch = Partial<Omit<AccountRow, "id" | "created_at" | "updated_at">>;
 
+/** The state a row must still be in for a write to land. */
+export interface Expected {
+  readonly status?: readonly string[];
+  /** The subscription the row must carry; null means it has none. */
+  readonly mollie_subscription_id?: string | null;
+}
+
 export interface WorkspaceRow extends WorkspaceForMembers {
   readonly id: string;
   readonly name: string;
@@ -44,8 +51,11 @@ export interface NotificationRow {
  */
 export interface BillingStore {
   account(id: string): Promise<AccountRow | null>;
-  /** Writes the patch and stamps updated_at, as Directus did for this collection. */
-  updateAccount(id: string, patch: AccountPatch, now: Date): Promise<void>;
+  /**
+   * Writes the patch and stamps updated_at, as Directus did for this collection. With an
+   * expected state the write only lands on a row still in it; false when it did not.
+   */
+  updateAccount(id: string, patch: AccountPatch, now: Date, expected?: Expected): Promise<boolean>;
   /** Live workspaces billed through the account, in id order. */
   accountWorkspaceIds(accountId: string): Promise<string[]>;
   workspace(id: string): Promise<WorkspaceRow | null>;
