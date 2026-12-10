@@ -19,7 +19,8 @@ name: platform
 # PR previews and staging are each their own GCP project, reached through its own keyless GitHub
 # trust, and push images to their own registry: a preview identity has no role in staging.
 #
-# PR previews (dembrane-web-previews): adding the "preview" label deploys one (echo-pr-<n>-*,
+# PR previews (dembrane-web-previews), while the repository variable PREVIEW_DEPLOY_ON_LABEL is
+# "true": adding the "preview" label deploys one (echo-pr-<n>-*,
 # database echo_pr_<n>, dashboard-<n>, portal-<n> and api-<n>.preview.dembrane.com), each push
 # to a labelled PR redeploys it, and removing the label, closing or merging removes it. Every
 # deploy seeds the preview admin, the fictional sample project and the accounts demo. At most three
@@ -152,6 +153,7 @@ jobs:
           STAGING_ON_MAIN: ${{ vars.STAGING_DEPLOY_ON_MAIN }}
           EU_ON_MAIN: ${{ vars.EU_DEPLOY_ON_MAIN }}
           PROD_ON_TAG: ${{ vars.PROD_DEPLOY_ON_TAG }}
+          PREVIEW_ON_LABEL: ${{ vars.PREVIEW_DEPLOY_ON_LABEL }}
         run: |
           sha=$GITHUB_SHA pr='' deploy_pr=false deploy_env='' deploy_eu=false release_tag='' teardown=false skip_checks=false
           case "$EVENT" in
@@ -186,6 +188,12 @@ jobs:
               # Adding some other label to a preview PR is not a reason to redeploy it.
               elif [ "$ACTION" = labeled ] && [ "$EVENT_LABEL" != preview ]; then :
               elif [ "$HAS_LABEL" = true ]; then deploy_pr=true; fi
+              # Without the variable the previews project is stopped (its Cloud SQL too): a deploy
+              # or a teardown would fail, so the PR runs its checks only.
+              if [ "$PREVIEW_ON_LABEL" != true ] && [ "$deploy_pr$teardown" != falsefalse ]; then
+                deploy_pr=false teardown=false
+                echo "::notice::PR previews deploy and tear down once the variable PREVIEW_DEPLOY_ON_LABEL is true; checks only"
+              fi
               ;;
           esac
           if [ "$deploy_env" = prod ]; then
