@@ -111,6 +111,21 @@ const daysBetween = (from: string, to: string) =>
 		(Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 864e5,
 	);
 
+/** Only permit http(s) payment URLs so unsafe protocols (e.g. javascript:) cannot be rendered as links. */
+function safeHttpUrl(raw: string | null | undefined): string | null {
+	if (!raw) return null;
+	const trimmed = raw.trim();
+	if (!/^https?:\/\//i.test(trimmed)) return null;
+	try {
+		const parsed = new URL(trimmed);
+		return parsed.protocol === "http:" || parsed.protocol === "https:"
+			? trimmed
+			: null;
+	} catch {
+		return null;
+	}
+}
+
 /**
  * The pay step: the amount, paying online when there is a checkout, and the bank transfer
  * details, each value with its own copy button so it can be pasted into a banking app.
@@ -125,6 +140,7 @@ export function PayModal({
 	const { i18n } = useLingui();
 	const href = usePdfHref(doc?.file_url);
 	const invoice = doc?.invoice;
+	const paymentUrl = safeHttpUrl(invoice?.payment_url);
 	const money = (cents: number | null | undefined) =>
 		formatMoney(cents, doc?.currency, i18n.locale);
 	return (
@@ -148,10 +164,10 @@ export function PayModal({
 						)}
 					</Stack>
 					<SimpleGrid
-						cols={{ base: 1, sm: invoice.payment_url ? 2 : 1 }}
+						cols={{ base: 1, sm: paymentUrl ? 2 : 1 }}
 						spacing="xl"
 					>
-						{invoice.payment_url && (
+						{paymentUrl && (
 							<Stack gap="sm" align="flex-start">
 								<Text>
 									<Trans>Online</Trans>
@@ -159,7 +175,7 @@ export function PayModal({
 								<Button
 									variant="filled"
 									component="a"
-									href={invoice.payment_url}
+									href={paymentUrl}
 									target="_blank"
 									rel="noreferrer"
 									data-testid="pay-online"

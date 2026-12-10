@@ -20,6 +20,9 @@ export interface V2MeData {
 	// Gates internal-only UI (workspace tier-set, future audit controls).
 	// Derived from Directus Administrator role / JWT admin_access claim.
 	is_staff: boolean;
+	// Per-user granted staff policies returned by GET /api/v2/me once migration
+	// 0074 lands. Undefined before 0074 (backward compatible full staff access).
+	staff_policies?: string[];
 	// True if the user has projects from before workspaces existed. Drives
 	// the onboarding split: new users (false) see signup-time organisation name;
 	// legacy users (true) see the migration screen copy.
@@ -32,14 +35,14 @@ export interface V2MeData {
 	} | null;
 	// Training (ISSUE-020): per-user license status + the high-risk flag that,
 	// with no active license, drives the non-blocking Inbox nudge (ISSUE-014).
-		training_status?: {
-			trained: boolean;
-			trained_until: string | null;
-			expiring_soon: boolean;
-		};
-		high_risk_context?: boolean;
-		settings: Record<string, any>;
-	}
+	training_status?: {
+		trained: boolean;
+		trained_until: string | null;
+		expiring_soon: boolean;
+	};
+	high_risk_context?: boolean;
+	settings: Record<string, unknown>;
+}
 
 export const V2_ME_KEY = ["v2", "me"] as const;
 

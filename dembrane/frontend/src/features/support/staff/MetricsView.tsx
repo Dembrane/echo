@@ -8,14 +8,14 @@ import {
 	Paper,
 	SimpleGrid,
 	Stack,
-	Table,
 	Text,
 	Title,
 	Tooltip,
 } from "@mantine/core";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { roles } from "@/colors";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useLanguage } from "@/hooks/useLanguage";
 import { categoryLabel } from "../labels";
 import { type MonthMetrics, useSupportMetrics } from "./api";
@@ -211,39 +211,76 @@ function MonthTable({
 	monthName,
 	num,
 }: Fmt & { months: MonthMetrics[] }) {
+	const rows = useMemo(() => [...months].reverse(), [months]);
+	const columns = useMemo<StaffColumnDef<MonthMetrics>[]>(
+		() => [
+			{
+				accessor: (m) => m.month,
+				csvValue: (m) => monthName(m.month),
+				id: "month",
+				isPrimary: true,
+				kind: "text",
+				label: t`Month`,
+				render: (m) => (
+					<Text size="sm" data-testid="support-metrics-row">
+						{monthName(m.month)}
+					</Text>
+				),
+				width: 180,
+			},
+			{
+				accessor: (m) => m.opened,
+				align: "right",
+				id: "opened",
+				kind: "number",
+				label: t`Opened`,
+				render: (m) => num(m.opened),
+				width: 120,
+			},
+			{
+				accessor: (m) => m.resolved,
+				align: "right",
+				id: "resolved",
+				kind: "number",
+				label: t`Resolved`,
+				render: (m) => num(m.resolved),
+				width: 120,
+			},
+			{
+				accessor: (m) => m.median_first_response_minutes,
+				align: "right",
+				csvValue: (m) => duration(m.median_first_response_minutes),
+				id: "median_first_response",
+				kind: "number",
+				label: t`Median first response`,
+				render: (m) => duration(m.median_first_response_minutes),
+				width: 200,
+			},
+			{
+				accessor: (m) => m.median_resolve_minutes,
+				align: "right",
+				csvValue: (m) => duration(m.median_resolve_minutes),
+				id: "median_resolve",
+				kind: "number",
+				label: t`Median time to resolve`,
+				render: (m) => duration(m.median_resolve_minutes),
+				width: 200,
+			},
+		],
+		[monthName, num],
+	);
 	return (
-		<Table verticalSpacing={6} style={TABULAR}>
-			<Table.Thead>
-				<Table.Tr>
-					<Table.Th>
-						<Trans>Month</Trans>
-					</Table.Th>
-					<Table.Th>
-						<Trans>Opened</Trans>
-					</Table.Th>
-					<Table.Th>
-						<Trans>Resolved</Trans>
-					</Table.Th>
-					<Table.Th>
-						<Trans>Median first response</Trans>
-					</Table.Th>
-					<Table.Th>
-						<Trans>Median time to resolve</Trans>
-					</Table.Th>
-				</Table.Tr>
-			</Table.Thead>
-			<Table.Tbody>
-				{[...months].reverse().map((m) => (
-					<Table.Tr key={m.month} data-testid="support-metrics-row">
-						<Table.Td>{monthName(m.month)}</Table.Td>
-						<Table.Td>{num(m.opened)}</Table.Td>
-						<Table.Td>{num(m.resolved)}</Table.Td>
-						<Table.Td>{duration(m.median_first_response_minutes)}</Table.Td>
-						<Table.Td>{duration(m.median_resolve_minutes)}</Table.Td>
-					</Table.Tr>
-				))}
-			</Table.Tbody>
-		</Table>
+		<StaffDataView<MonthMetrics>
+			objectKey="support_monthly_metrics"
+			urlNamespace="metrics"
+			enableRemoteViews={false}
+			rows={rows}
+			columns={columns}
+			getRowId={(m) => m.month}
+			csvFilename="support-monthly-metrics.csv"
+			emptyTitle={t`No months yet`}
+			emptyDescription={t`Monthly support numbers will appear here.`}
+		/>
 	);
 }
 

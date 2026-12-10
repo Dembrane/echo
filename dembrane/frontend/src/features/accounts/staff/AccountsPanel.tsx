@@ -108,7 +108,7 @@ function AccountsTable() {
 					</Button>
 					<Button
 						size="xs"
-						onClick={() => navigate("/admin/accounts/new-demo")}
+						onClick={() => navigate("/staff/accounts/new-demo")}
 						data-testid="new-demo"
 					>
 						<Trans>New demo</Trans>
@@ -118,7 +118,7 @@ function AccountsTable() {
 			<NewOrganisationModal
 				opened={newOrgOpen}
 				onClose={() => setNewOrgOpen(false)}
-				onCreated={(orgId) => navigate(`/admin/accounts/${orgId}`)}
+				onCreated={(orgId) => navigate(`/staff/accounts/${orgId}`)}
 			/>
 			<OpenDemos />
 			{isLoading && <Loader size="sm" />}
@@ -176,13 +176,13 @@ function AccountsTable() {
 								<Table.Tr
 									key={a.id}
 									style={{ cursor: "pointer" }}
-									onClick={() => navigate(`/admin/accounts/${a.id}`)}
+									onClick={() => navigate(`/staff/accounts/${a.id}`)}
 									data-testid="account-row"
 								>
 									<Table.Td>
 										<Anchor
 											component={I18nLink}
-											to={`/admin/accounts/${a.id}`}
+											to={`/staff/accounts/${a.id}`}
 											size="sm"
 											onClick={(e) => e.stopPropagation()}
 										>
@@ -256,7 +256,7 @@ function OpenDemos() {
 				<Anchor
 					key={d.id}
 					component={I18nLink}
-					to={`/admin/accounts/demos/${d.id}`}
+					to={`/staff/accounts/demos/${d.id}`}
 					size="xs"
 				>
 					<Badge

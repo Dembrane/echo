@@ -219,7 +219,7 @@ export function resolveNotificationHref(
 		case "NAVIGATE_SUPPORT_TICKET": {
 			const id = params?.ticket_id;
 			if (typeof id !== "string") return null;
-			return params?.staff === true ? `/admin/support/${id}` : `/support/${id}`;
+			return params?.staff === true ? `/staff/support/${id}` : `/support/${id}`;
 		}
 		default:
 			return null;

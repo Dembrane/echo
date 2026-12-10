@@ -247,8 +247,8 @@ function SortableHeader({
  *
  * Rendered on the Organisation settings Usage and Tier tab for organisation admins +
  * billing + members. Members see raw numbers; admin/billing see the
- * same (this table intentionally hides euro amounts — the admin
- * surface at /admin is where price/overage figures live).
+ * same (this table intentionally hides euro amounts: the staff
+ * surface at /staff is where price/overage figures live).
  *
  * Table uses TanStack so it matches the fidelity of the admin panel:
  * sortable columns with a matrix-order tier sort, text search, tier

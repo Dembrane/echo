@@ -1,0 +1,271 @@
+.statStrip {
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	display: grid;
+	gap: 0;
+	grid-template-columns: repeat(var(--stat-cols, 4), minmax(0, 1fr));
+	max-width: 100%;
+	min-width: 0;
+}
+
+.statCell,
+.statCellButton {
+	align-items: flex-start;
+	background: transparent;
+	border: 0;
+	border-inline-start: 1px solid var(--mantine-color-default-border);
+	border-radius: 0;
+	color: var(--mantine-color-text);
+	display: flex;
+	flex-direction: column;
+	font: inherit;
+	gap: 4px;
+	margin: 0;
+	min-width: 0;
+	overflow: hidden;
+	padding: 16px;
+	text-align: left;
+	width: 100%;
+}
+
+.statLabel,
+.statHint {
+	max-width: 100%;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.statValue {
+	max-width: 100%;
+	min-width: 0;
+	overflow-wrap: normal;
+	white-space: nowrap;
+	word-break: normal;
+}
+
+.statCell:first-child,
+.statCellButton:first-child {
+	border-inline-start: 0;
+}
+
+.statCellButton {
+	cursor: pointer;
+}
+
+.statCellButton:hover {
+	background: var(--app-surface);
+}
+
+.statCellButton:active {
+	background: var(--app-quiet);
+}
+
+.statCellButton:focus-visible {
+	outline: 2px solid var(--mantine-color-primary-7);
+	outline-offset: -2px;
+	position: relative;
+	z-index: 1;
+}
+
+.statCell[data-active],
+.statCellButton[data-active] {
+	background: var(--app-action-tint);
+	box-shadow: inset 0 2px 0 var(--mantine-color-primary-7);
+}
+
+@media (max-width: 960px) {
+	.statStrip {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.statCell,
+	.statCellButton {
+		border-top: 1px solid var(--mantine-color-default-border);
+		padding: 12px;
+	}
+
+	.statValue {
+		font-size: 1.125rem;
+	}
+
+	.statCell:nth-child(-n + 2),
+	.statCellButton:nth-child(-n + 2) {
+		border-top: 0;
+	}
+
+	.statCell:nth-child(odd),
+	.statCellButton:nth-child(odd) {
+		border-inline-start: 0;
+	}
+
+	.statCell:last-child:nth-child(odd),
+	.statCellButton:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+
+.figure {
+	margin: 0;
+}
+
+.chartEmpty {
+	align-items: center;
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	display: flex;
+	justify-content: center;
+	padding: 16px;
+}
+
+.chartTooltip {
+	background: var(--app-surface);
+	border-bottom: 1px solid var(--app-control-rule);
+	border-radius: 0;
+	border-top: 1px solid var(--app-control-rule);
+	box-shadow: var(--app-float);
+	color: var(--mantine-color-text);
+	font-variant-numeric: tabular-nums;
+	padding: 8px 16px;
+}
+
+.funnelTrack {
+	background: var(--app-quiet);
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	display: flex;
+	height: 16px;
+	width: 100%;
+}
+
+.funnelSegment,
+.funnelSegmentButton {
+	border: 0;
+	border-inline-start: 1px solid var(--mantine-color-body);
+	border-radius: 0;
+	display: block;
+	height: 100%;
+	margin: 0;
+	min-width: 2px;
+	padding: 0;
+}
+
+.funnelSegment:first-child,
+.funnelSegmentButton:first-child {
+	border-inline-start: 0;
+}
+
+.funnelSegmentButton {
+	cursor: pointer;
+}
+
+.funnelSegmentButton:focus-visible {
+	outline: 2px solid var(--mantine-color-primary-7);
+	outline-offset: 2px;
+	position: relative;
+	z-index: 1;
+}
+
+.hairlineList {
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	display: flex;
+	flex-direction: column;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.hairlineItem {
+	border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.hairlineItem:first-child {
+	border-top: 0;
+}
+
+.funnelRow,
+.funnelRowButton {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--mantine-color-text);
+	display: flex;
+	font: inherit;
+	gap: 16px;
+	justify-content: space-between;
+	margin: 0;
+	padding: 8px 16px;
+	text-align: left;
+	width: 100%;
+}
+
+.funnelRowButton {
+	cursor: pointer;
+}
+
+.funnelRowButton:hover {
+	background: var(--app-surface);
+}
+
+.funnelRowButton:active {
+	background: var(--app-quiet);
+}
+
+.funnelRowButton:focus-visible {
+	outline: 2px solid var(--mantine-color-primary-7);
+	outline-offset: -2px;
+	position: relative;
+	z-index: 1;
+}
+
+.funnelRow[data-active],
+.funnelRowButton[data-active] {
+	background: var(--app-action-tint);
+}
+
+.meterRow,
+.meterRowButton {
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--mantine-color-text);
+	display: flex;
+	flex-direction: column;
+	font: inherit;
+	gap: 8px;
+	margin: 0;
+	padding: 8px 16px;
+	text-align: left;
+	width: 100%;
+}
+
+.meterRowButton {
+	cursor: pointer;
+}
+
+.meterRowButton:hover {
+	background: var(--app-surface);
+}
+
+.meterRowButton:active {
+	background: var(--app-quiet);
+}
+
+.meterRowButton:focus-visible {
+	outline: 2px solid var(--mantine-color-primary-7);
+	outline-offset: -2px;
+	position: relative;
+	z-index: 1;
+}
+
+.meterTrack {
+	background: var(--mantine-color-default-border);
+	height: 6px;
+	width: 100%;
+}
+
+.meterFill {
+	height: 100%;
+}

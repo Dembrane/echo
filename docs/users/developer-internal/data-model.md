@@ -12,11 +12,14 @@ The Drizzle schema in `dembrane/platform/packages/db/src/schema/` is the source 
 
 | File | Tables |
 |---|---|
-| `index.ts` | The product tables: organisations, workspaces, projects, conversations, chats, reports and the rest. |
+| `index.ts` | The product tables: organisations, workspaces, projects, conversations, chats, reports, trainings, feedback, and the rest. |
 | `auth.ts` | Better Auth's tables. |
 | `platform.ts` | Platform tables: worker heartbeats, rate limits, presence, model call metering. |
-| `accounts.ts` | Customer accounts, which the dembrane team uses for offers, signing and tasks. |
-| `staff.ts` | The staff audit trail. |
+| `accounts.ts` | Customer accounts, deals, quotes/documents, shared client workspaces, sales data rooms, and compliance records. |
+| `partners.ts` | Partner profiles, referrals, and commission ledger entries. |
+| `support.ts` | Support tickets, messages, labels, and canned macros. |
+| `staff.ts` | Staff audit trail, triage state, and assistant proposals. |
+| `views.ts` | Staff saved views, custom field definitions, and custom field values. |
 
 Migrations are SQL files in `packages/db/migrations`. DBOS, the job engine, keeps its own tables in a separate schema named `dbos`.
 
@@ -60,15 +63,18 @@ A chunk is pending while it has no transcript and no error. [The processing pipe
 |---|---|
 | Membership | `org_membership`, `org_invite`, `workspace_membership`, `workspace_invite`, `access_request`, `project_membership` |
 | Conversations | `conversation_reply`, `conversation_artifact`, `conversation_link`, `project_tag`, `conversation_project_tag`, `processing_status` |
-| Chat and the assistant | `project_chat`, `project_chat_message`, `project_chat_conversation`, `project_chat_message_conversation`, `project_agentic_run`, `project_agentic_run_event`, `agent_memory`, `prompt_template` |
+| Chat, feedback and the assistant | `project_chat`, `project_chat_message`, `project_chat_conversation`, `project_chat_message_conversation`, `project_agentic_run`, `project_agentic_run_event`, `agent_memory`, `prompt_template`, `model_response_feedback` |
 | Reports | `project_report`, `project_report_metric`, `project_report_notification_participants` |
 | Analysis, maps and canvases | `analysis_run`, `analysis_step`, `analysis_snapshot`, `analysis_object` and their siblings, `map_result`, `map_group`, `map_fact_check`, `map_embedding`, `canvas_generation`, `canvas_config_revision` |
 | Webhooks | `project_webhook` |
 | Agent access | `agent_client`, `agent_grant`, `agent_token`, `agent_audit_event` |
 | Billing | `billing_account`, `recording_overage`, `referral_ledger` |
+| Customer accounts, deals and rooms | `account_deal`, `account_document`, `account_task`, `account_shared_workspace`, `account_room_item`, `account_room_view_event`, `account_compliance_record`, `legal_text`, `legal_text_source` |
+| Partners | `partner_profile`, `partner_referral`, `partner_commission_entry` |
 | Notifications | `notification`, `announcement` and its translations |
-| Verification, goals and training | `verification_topic`, `methodology`, `methodology_version`, `project_goal_revision`, `training`, `training_license` |
-| Support and staff | `support_ticket` and `support_ticket_message`, `support_access_request`, `support_access_event`, and `staff_audit_event` with one row per use of a staff permission |
+| Verification, goals and training | `verification_topic`, `methodology`, `methodology_version`, `project_goal_revision`, `training`, `training_offering`, `training_session`, `training_attendance`, `training_license` |
+| Support and staff | `support_ticket`, `support_ticket_message`, `support_label`, `support_ticket_label`, `support_macro`, `support_access_request`, `support_access_event`, `staff_triage_state`, `staff_proposal`, and `staff_audit_event` with one row per use of a staff permission |
+| Staff views and custom fields | `staff_saved_view`, `staff_field_def`, `staff_field_value` |
 | Timers | `scheduled_task`: one-shot timers that a schedule claims |
 | Platform | `dbos_executor_heartbeat`, `platform_rate_limit`, `platform_presence`, `model_call` |
 
@@ -81,6 +87,7 @@ Details worth knowing:
 - `project_webhook` is soft deleted with `deleted_at`.
 - `map_embedding` holds the one pgvector column. The baseline migration creates the `vector` extension, so the database login that migrates needs the right to do that.
 - `model_call` gets one row per model call attempt: names and numbers only, never a prompt or an answer.
+- Migration `0068_expand_staff_dashboard_foundation.sql` adds the staff dashboard foundation tables (`staff_saved_view`, `staff_field_def`, `staff_field_value`, `account_deal`, `account_shared_workspace`, `account_room_item`, `account_room_view_event`, `account_compliance_record`, `partner_profile`, `partner_referral`, `partner_commission_entry`, `staff_triage_state`, `staff_proposal`, `support_label`, `support_ticket_label`, `support_macro`, `training_offering`, `training_session`, `training_attendance`), adds `deal_id` on `account_document`, `priority` / `snoozed_until` / `sla_due_at` on `support_ticket`, `reviewed_by` / `triage_status` / `linked_ticket_id` on `model_response_feedback`, `certificate_code` / `revoked_reason` on `training_license`, and changes `training_license.org_id` to `ON DELETE SET NULL` so practitioner licences survive organisation deletion.
 
 ## Identity in the data
 

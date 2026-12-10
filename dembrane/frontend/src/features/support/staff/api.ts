@@ -136,12 +136,43 @@ export interface MonthMetrics {
 	top_categories: { category: TicketCategory | null; count: number }[];
 }
 
+/** One staff member's tickets: resolved in the window and open now. */
+export interface StaffTicketMetrics {
+	staff_user_id: string | null;
+	staff_name: string;
+	resolved_count: number;
+	open_count: number;
+	avg_first_reply_minutes: number | null;
+}
+
+/** One organisation's ticket volume and SLA breaches. */
+export interface OrgTicketMetrics {
+	org_id: string | null;
+	org_name: string;
+	total_tickets: number;
+	open_tickets: number;
+	breached_sla: number;
+}
+
+/** SLA met and breached per UTC calendar month, YYYY-MM. */
+export interface SlaTrendPoint {
+	month: string;
+	met: number;
+	breached: number;
+	opened: number;
+	resolved: number;
+}
+
 export interface SupportMetrics {
 	months: MonthMetrics[];
 	open: Record<Exclude<Queue, "resolved">, number> & {
 		/** The longest wait on dembrane now, internal tickets left out. */
 		oldest_waiting_since: string | null;
 	};
+	/** Absent from servers that predate the insights; read as empty. */
+	by_staff?: StaffTicketMetrics[];
+	by_org?: OrgTicketMetrics[];
+	sla_trend?: SlaTrendPoint[];
 }
 
 const BASE = "/v2/admin/support";

@@ -22,6 +22,7 @@ import { mySigning } from "./room/model";
 import { ReadOnlyTasks } from "./room/ReadOnlyTasks";
 import { RoomCorner } from "./room/RoomCorner";
 import { RoomSection } from "./room/RoomSection";
+import { SharedWithDembraneCard } from "./SharedWithDembraneCard";
 import { TalkToUs } from "./TalkToUs";
 
 /**
@@ -70,11 +71,16 @@ export function AccountOverviewWork({ orgId }: { orgId: string }) {
 	);
 }
 
-/** Who is involved, under what is open on the organisation overview. */
+/** The people involved and the material shared with this organisation. */
 export function AccountOverviewRoom({ orgId }: { orgId: string }) {
 	const ready = useAccountsCatalog();
 	if (!ready) return null;
-	return <RoomSection orgId={orgId} />;
+	return (
+		<>
+			<SharedWithDembraneCard orgId={orgId} />
+			<RoomSection orgId={orgId} />
+		</>
+	);
 }
 
 /** The room's pictures, at the top corner of the organisation overview. */

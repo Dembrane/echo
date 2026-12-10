@@ -3,6 +3,7 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
+	Alert,
 	Button,
 	Checkbox,
 	Divider,
@@ -235,6 +236,8 @@ function OfferForm({
 	const error = push.error ?? update.error;
 	const fields = error instanceof AccountsApiError ? error.fields : {};
 
+	const [zeroTotalError, setZeroTotalError] = useState(false);
+
 	const hasOptions = lines.some(
 		(l) => l.kind === "optional" && l.option.trim(),
 	);
@@ -243,6 +246,8 @@ function OfferForm({
 		(a, l) => a + Math.round((lineCents(l) * l.vatPercent) / 100),
 		0,
 	);
+	const hasFilledLine = lines.some((l) => l.description.trim().length > 0);
+	const zeroTotalNeedsNoCharge = net <= 0 && !noCharge;
 
 	const introChanged = intro.trim() !== firstIntro.trim();
 	const body = {
@@ -307,6 +312,11 @@ function OfferForm({
 	};
 
 	const submit = (send: boolean) => {
+		if (hasFilledLine && zeroTotalNeedsNoCharge) {
+			setZeroTotalError(true);
+			return;
+		}
+		setZeroTotalError(false);
 		if (draft) {
 			update.mutate(
 				{ body, params: { docId: draft.id } },
@@ -703,6 +713,45 @@ function OfferForm({
 						</Button>
 					)}
 				</Stack>
+			)}
+
+			{zeroTotalNeedsNoCharge && (
+				<Alert
+					color={zeroTotalError ? "red" : "gray"}
+					variant="light"
+					data-testid="offer-zero-total-notice"
+				>
+					<Group justify="space-between" align="center" gap="sm" wrap="wrap">
+						<Text size="xs">
+							{zeroTotalError ? (
+								<Trans>
+									An offer with a {formatMoney(0, currency, i18n.locale)} total
+									cannot be invoiced. Enter a line-item price above 0, or mark
+									this offer as No charge.
+								</Trans>
+							) : (
+								<Trans>
+									Total is {formatMoney(0, currency, i18n.locale)}. Enter a
+									price above 0 or mark this offer as No charge before saving or
+									sending.
+								</Trans>
+							)}
+						</Text>
+						<Checkbox
+							size="xs"
+							label={t`No charge`}
+							checked={noCharge}
+							onChange={(e) => {
+								setZeroTotalError(false);
+								setPlan({
+									...plan,
+									kind: e.currentTarget.checked ? "none" : "once",
+								});
+							}}
+							data-testid="offer-no-charge-toggle"
+						/>
+					</Group>
+				</Alert>
 			)}
 
 			<Group justify="space-between" align="flex-end">

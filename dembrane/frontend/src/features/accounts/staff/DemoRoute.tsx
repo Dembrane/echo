@@ -65,7 +65,7 @@ export const demoKey = (id: string) => ["accounts", "demo", id] as const;
 
 /** The dashboard page that shows a demo's deck to staff before it is public. */
 export const demoDraftPath = (demoId: string, language: string) =>
-	`/admin/accounts/demos/${demoId}/draft/${language}`;
+	`/staff/accounts/demos/${demoId}/draft/${language}`;
 
 function Demo() {
 	const { demoId } = useParams<{ demoId: string }>();
@@ -122,7 +122,7 @@ function Demo() {
 				<Stack gap={4}>
 					<Anchor
 						component={I18nLink}
-						to="/admin/accounts"
+						to="/staff/accounts"
 						size="sm"
 						c="dimmed"
 					>
@@ -322,7 +322,7 @@ function Draft({
 				{demo.org_id && (
 					<Anchor
 						component={I18nLink}
-						to={`/admin/accounts/${demo.org_id}`}
+						to={`/staff/accounts/${demo.org_id}`}
 						size="sm"
 					>
 						<Trans>The account</Trans>

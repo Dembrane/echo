@@ -98,8 +98,8 @@ describe("signing drafts", () => {
 				...draft(),
 				values: {
 					name: "Ada",
-					sig: "data:image/png;base64,AAAA",
 					org: { x: 1 },
+					sig: "data:image/png;base64,AAAA",
 				},
 			}),
 		);

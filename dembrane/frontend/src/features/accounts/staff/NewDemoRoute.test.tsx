@@ -118,10 +118,10 @@ const open = () =>
 						new QueryClient({ defaultOptions: { queries: { retry: false } } })
 					}
 				>
-					<MemoryRouter initialEntries={["/en-US/admin/accounts/new-demo"]}>
+					<MemoryRouter initialEntries={["/en-US/staff/accounts/new-demo"]}>
 						<Routes>
 							<Route
-								path="/:language/admin/accounts/new-demo"
+								path="/:language/staff/accounts/new-demo"
 								element={<NewDemoRoute />}
 							/>
 						</Routes>
@@ -294,7 +294,7 @@ it("puts the contact's earlier demo under the contact and the same-named organis
 		"There is already a demo for jules@example-water.example: Example Water Board (sample). Open the demo",
 	);
 	expect(contactNotice.querySelector("a")?.getAttribute("href")).toBe(
-		`/en-US/admin/accounts/demos/${EARLIER.id}`,
+		`/en-US/staff/accounts/demos/${EARLIER.id}`,
 	);
 	const nameNotice = screen.getByTestId("demo-name-repeats");
 	const named = fx.demoCheckTwoOrganisations.organisations_named[0];
@@ -302,7 +302,7 @@ it("puts the contact's earlier demo under the contact and the same-named organis
 		"An organisation named Stichting Vrije Proef already exists. Open the account",
 	);
 	expect(nameNotice.querySelector("a")?.getAttribute("href")).toBe(
-		`/en-US/admin/accounts/${named?.id}`,
+		`/en-US/staff/accounts/${named?.id}`,
 	);
 	// Two organisations to choose from, the customer first and chosen.
 	const radios = screen

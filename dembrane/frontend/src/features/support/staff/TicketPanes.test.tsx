@@ -89,23 +89,23 @@ function show(
 		return latest();
 	});
 	renderAt(
-		`/en-US/admin/support/${latest().id}${o.search ?? ""}`,
+		`/en-US/staff/support/${latest().id}${o.search ?? ""}`,
 		<Routes>
 			<Route
-				path="/:language/admin/support/:ticketId"
+				path="/:language/staff/support/:ticketId"
 				element={<InboxPanel />}
 			/>
-			<Route path="/:language/admin/support" element={<InboxPanel />} />
+			<Route path="/:language/staff/support" element={<InboxPanel />} />
 		</Routes>,
 	);
 	return calls;
 }
 
-// Context and the customer each have a tab in the drawer.
+// Details, Customer 360 and Context each have a tab in the inspector rail.
 const openTab = async (name: string) =>
 	fireEvent.click(await screen.findByRole("tab", { name }));
 const openContext = () => openTab("Context");
-const openCustomer = () => openTab("Customer");
+const openCustomer = () => openTab("Customer 360");
 
 const sent = (calls: Call[], method: string) =>
 	waitFor(() => {
@@ -212,10 +212,10 @@ it("says why a ticket did not open, beside the list", async () => {
 		return { months: [], open: {} };
 	});
 	renderAt(
-		"/en-US/admin/support/missing",
+		"/en-US/staff/support/missing",
 		<Routes>
 			<Route
-				path="/:language/admin/support/:ticketId"
+				path="/:language/staff/support/:ticketId"
 				element={<InboxPanel />}
 			/>
 		</Routes>,
@@ -225,7 +225,9 @@ it("says why a ticket did not open, beside the list", async () => {
 	expect(notice.getAttribute("data-error-code")).toBe(
 		"support.ticket_not_found",
 	);
-	expect(await screen.findByText("No tickets here.")).toBeTruthy();
+	expect(screen.getByTestId("support-staff-close").textContent).toContain(
+		"Back to inbox",
+	);
 });
 
 it.each([
@@ -477,15 +479,18 @@ it("a resolved ticket keeps Reply but not Reply and resolve", async () => {
 
 it("names the list and the number at the top, and keeps the number out of the line under the subject", async () => {
 	show(staffTicket());
-	const head = await screen.findByRole("region", { name: "Details" });
-	expect(
-		screen.getByTestId("support-queue-name").parentElement?.textContent,
-	).toMatch(/\/#12$/);
-	expect(within(head).queryByText(/^#12 · /)).toBeNull();
-	expect(within(head).getByText(/^Ada Lovelace · /)).toBeTruthy();
+	expect((await screen.findByTestId("support-ticket-number")).textContent).toBe(
+		"#12",
+	);
+	const conversation = screen.getByRole("region", {
+		name: "Conversation",
+	});
+	expect(screen.getByTestId("support-queue-name").textContent).toBeTruthy();
+	expect(within(conversation).queryByText(/^#12 · /)).toBeNull();
+	expect(within(conversation).getByText(/^Ada Lovelace · /)).toBeTruthy();
 });
 
-it("links to the account from the drawer, and keeps Resolve out of its head", async () => {
+it("links to the account from the Customer 360 tab, and keeps Resolve out of the Details rail", async () => {
 	show(staffTicket());
 	const details = await screen.findByRole("region", { name: "Details" });
 	expect(
@@ -496,8 +501,8 @@ it("links to the account from the drawer, and keeps Resolve out of its head", as
 		(
 			await screen.findByRole("link", { name: "Open staff account card" })
 		).getAttribute("href"),
-	).toBe(`/en-US/admin/accounts/${staffTicket().org_id}`);
-	// Resolving is Reply and resolve under the conversation; the head has no button for it.
+	).toBe(`/en-US/staff/accounts/${staffTicket().org_id}`);
+	// Resolving is Reply and resolve under the conversation; the rail has no button for it.
 	expect(within(details).queryByRole("button", { name: "Resolve" })).toBeNull();
 });
 
@@ -506,42 +511,50 @@ const orgRow = (over: Partial<InboxListRow> = {}): InboxListRow => {
 	return { ...t, last_message: null, ...over } as InboxListRow;
 };
 
-it("triages in the drawer head and keeps the conversation, the customer and the context as tabs", async () => {
+it("keeps the conversation open beside a collapsible right Details rail with Details, Customer 360 and Context tabs", async () => {
 	show(staffTicket(), {
 		orgTickets: [
 			orgRow({ id: staffTicket().id }),
 			orgRow({ id: "o1", number: 9, status: "resolved", subject: "Old" }),
 		],
 	});
-	// Triage stays in view whichever tab is open.
 	const details = await screen.findByRole("region", { name: "Details" });
 	expect(
 		within(details)
 			.getAllByRole("tab")
 			.map((x) => [x.textContent, x.getAttribute("aria-selected")]),
 	).toEqual([
-		["Conversation", "true"],
-		["Customer", "false"],
+		["Details", "true"],
+		["Customer 360", "false"],
 		["Context", "false"],
 	]);
 	for (const name of ["Assignee", "Category"])
 		expect(within(details).getByText(new RegExp(`^${name}`))).toBeTruthy();
 	// The workspace is in the line under the subject, so it has no field of its own.
 	expect(within(details).queryByText(/^Workspace/)).toBeNull();
+	// Support access control is directly available inside the Details rail.
+	expect(within(details).getByTestId("support-details-access")).toBeTruthy();
 	expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy();
-	expect(screen.queryByRole("region", { name: "Customer" })).toBeNull();
+
 	await openCustomer();
-	const customer = screen.getByRole("region", { name: "Customer" });
-	expect(await within(customer).findByText("Ada Lovelace")).toBeTruthy();
-	expect(within(customer).getByText("ada@testdorp.example")).toBeTruthy();
-	expect(await within(customer).findByText("Also from Testdorp")).toBeTruthy();
-	expect(screen.queryByRole("region", { name: "Conversation" })).toBeNull();
-	expect(
-		within(details).getByRole("textbox", { name: "Assignee" }),
-	).toBeTruthy();
+	expect(await within(details).findByText("Ada Lovelace")).toBeTruthy();
+	expect(within(details).getByText("ada@testdorp.example")).toBeTruthy();
+	expect(await within(details).findByText("Also from Testdorp")).toBeTruthy();
+	// Conversation stays visible alongside the rail while switching inspector tabs.
+	expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy();
+
 	await openContext();
-	expect(screen.getByRole("region", { name: "Context" })).toBeTruthy();
-	expect(screen.queryByRole("region", { name: "Customer" })).toBeNull();
+	expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy();
+
+	// Collapsing the Details rail hides the right rail and keeps Conversation full width.
+	const toggle = screen.getByTestId("support-details-toggle");
+	expect(toggle.getAttribute("aria-expanded")).toBe("true");
+	fireEvent.click(toggle);
+	expect(toggle.getAttribute("aria-expanded")).toBe("false");
+	expect(screen.queryByRole("region", { name: "Details" })).toBeNull();
+	expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy();
+	fireEvent.click(toggle);
+	expect(screen.getByRole("region", { name: "Details" })).toBeTruthy();
 });
 
 it("marks the Context tab when the customer saw an error, and not otherwise", async () => {
@@ -601,10 +614,10 @@ it("lists up to three other tickets of the organisation, open first, each openin
 			"#10 Seats wrong2 d 2 h",
 			true,
 			false,
-			"/en-US/admin/support/o2?queue=mine",
+			"/en-US/staff/support/o2?queue=mine",
 		],
-		["#11 Login", false, false, "/en-US/admin/support/o3?queue=mine"],
-		["#9 Old", false, true, "/en-US/admin/support/o1?queue=mine"],
+		["#11 Login", false, false, "/en-US/staff/support/o3?queue=mine"],
+		["#9 Old", false, true, "/en-US/staff/support/o1?queue=mine"],
 	]);
 	// All of them: the ticket closes onto the whole list, filtered and labelled.
 	fireEvent.click(screen.getByRole("button", { name: "All 5 tickets" }));
@@ -2303,7 +2316,7 @@ it("keeps a send in flight reporting while staff look at another tab", async () 
 		target: { value: "Looking." },
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Reply" }));
-	await openTab("Customer");
+	await openCustomer();
 	await act(async () => {
 		fail(
 			new Response(JSON.stringify({ action: "retry", code: "internal" }), {
@@ -2312,7 +2325,6 @@ it("keeps a send in flight reporting while staff look at another tab", async () 
 		);
 		await new Promise((r) => setTimeout(r, 20));
 	});
-	await openTab("Conversation");
 	expect(await screen.findByRole("alert")).toBeTruthy();
 	expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe(
 		"Looking.",
@@ -2341,7 +2353,7 @@ it("Copy context copies the ticket alone, with no other tickets, and says Copied
 	expect(text).not.toContain("## Other tickets");
 	expect(text).not.toContain("#9 Old");
 	expect(text).toContain(
-		`- Link: ${window.location.origin}/en-US/admin/support/${staffTicket().id}`,
+		`- Link: ${window.location.origin}/en-US/staff/support/${staffTicket().id}`,
 	);
 	expect(toasted.success).toHaveBeenCalledWith("Copied");
 });
@@ -2365,4 +2377,168 @@ it("a second click on Assignee closes its list, as Category's does", async () =>
 	expect(
 		await screen.findByRole("option", { name: "Unassigned" }),
 	).toBeTruthy();
+});
+
+it("puts a canned response in the reply, sets its category and priority, and makes Reply and resolve the main button", async () => {
+	const t = staffTicket();
+	const calls = show(t, {
+		answer: (c) =>
+			c.path === "/v2/admin/support/macros"
+				? {
+						macros: [
+							{
+								body: "Fixed for {{requester_name}}.",
+								id: "m1",
+								set_category: "billing",
+								set_priority: "low",
+								set_status: "resolved",
+								shortcut: "/resolved",
+								title: "Resolved",
+								visibility: "public",
+							},
+						],
+					}
+				: undefined,
+	});
+	fireEvent.click(await screen.findByTestId("macro-picker-trigger"));
+	fireEvent.click(await screen.findByTestId("macro-option-/resolved"));
+	expect(
+		(screen.getByRole("textbox", { name: "Message" }) as HTMLTextAreaElement)
+			.value,
+	).toBe("Fixed for Ada Lovelace.");
+	const ticketPath = `/v2/admin/support/tickets/${t.id}`;
+	await waitFor(() =>
+		expect(
+			calls.find((c) => c.method === "PATCH" && c.path === ticketPath)?.body,
+		).toMatchObject({ category: "billing" }),
+	);
+	await waitFor(() =>
+		expect(calls.find((c) => c.path === `${ticketPath}/triage`)?.body).toEqual({
+			priority: "low",
+		}),
+	);
+	expect(
+		screen
+			.getByRole("button", { name: "Reply and resolve" })
+			.getAttribute("data-variant"),
+	).toBe("filled");
+});
+
+it("auto-translates a non-English ticket into English with inline original toggles and safe two-click outbound translation", async () => {
+	const frenchTicket = staffTicket({
+		client: { browser: "Firefox 130", locale: "fr-FR" },
+		messages: [
+			staffMessage({
+				body: "Le telechargement bloque a la fin.",
+				id: "msg-fr-1",
+			}),
+		],
+		subject: "Telechargement bloque",
+	});
+	let cached: {
+		detected_language_code: string;
+		detected_language_name: string;
+		messages_en: Record<string, string>;
+		subject_en: string;
+		translated_at: string;
+	} | null = null;
+
+	const calls = show(frenchTicket, {
+		answer: (c) => {
+			if (
+				c.method === "GET" &&
+				c.path === `/v2/admin/support/tickets/${frenchTicket.id}/translation`
+			) {
+				return {
+					cached,
+					client_locale: "fr-FR",
+					ticket_id: frenchTicket.id,
+				};
+			}
+			if (
+				c.method === "POST" &&
+				c.path ===
+					`/v2/admin/support/tickets/${frenchTicket.id}/translate-thread`
+			) {
+				cached = {
+					detected_language_code: "fr",
+					detected_language_name: "French",
+					messages_en: { "msg-fr-1": "The upload stalls at the end." },
+					subject_en: "Upload stalls",
+					translated_at: "2026-12-08T10:00:00.000Z",
+				};
+				return {
+					cached,
+					client_locale: "fr-FR",
+					from_cache: false,
+					ticket_id: frenchTicket.id,
+				};
+			}
+			if (
+				c.method === "POST" &&
+				c.path ===
+					`/v2/admin/support/tickets/${frenchTicket.id}/translate-reply`
+			) {
+				return {
+					back_translation_en: "We fixed the upload limit for your workspace.",
+					target_language_code: "fr",
+					target_language_name: "French",
+					translated_body:
+						"Nous avons corrige la limite de telechargement pour votre espace.",
+				};
+			}
+			return undefined;
+		},
+	});
+
+	// English subject and translated message appear automatically with language badge.
+	expect(await screen.findByText("Upload stalls")).toBeTruthy();
+	expect(screen.getByTestId("ticket-language-badge").textContent).toBe(
+		"French",
+	);
+	expect(screen.getByTestId("support-body").textContent).toBe(
+		"The upload stalls at the end.",
+	);
+
+	// Inline per-message toggle switches between English and original French.
+	fireEvent.click(screen.getByTestId("toggle-message-translation-msg-fr-1"));
+	expect(screen.getByTestId("support-body").textContent).toBe(
+		"Le telechargement bloque a la fin.",
+	);
+	fireEvent.click(screen.getByTestId("toggle-message-translation-msg-fr-1"));
+	expect(screen.getByTestId("support-body").textContent).toBe(
+		"The upload stalls at the end.",
+	);
+
+	// Outbound Auto-translate to French defaults ON.
+	const toggle = screen.getByTestId(
+		"auto-translate-toggle",
+	) as HTMLInputElement;
+	expect(toggle.checked).toBe(true);
+	fireEvent.change(screen.getByLabelText("Message"), {
+		target: { value: "We fixed the upload limit for your workspace." },
+	});
+	fireEvent.click(screen.getByTestId("preview-translation-button"));
+	expect(await screen.findByTestId("translated-reply-preview")).toHaveProperty(
+		"textContent",
+		"Nous avons corrige la limite de telechargement pour votre espace.",
+	);
+	expect(screen.getByTestId("back-translation-text").textContent).toBe(
+		"We fixed the upload limit for your workspace.",
+	);
+
+	// Second click sends the translated French reply.
+	fireEvent.click(screen.getByTestId("send-translated-button"));
+	const postMsg = await waitFor(() => {
+		const hit = calls.find(
+			(c) =>
+				c.method === "POST" &&
+				c.path === `/v2/admin/support/tickets/${frenchTicket.id}/messages`,
+		);
+		expect(hit).toBeTruthy();
+		return hit;
+	});
+	expect((postMsg?.body as { body: string }).body).toBe(
+		"Nous avons corrige la limite de telechargement pour votre espace.",
+	);
 });

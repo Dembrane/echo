@@ -1,0 +1,199 @@
+import { t } from "@lingui/core/macro";
+import { ActionIcon, Drawer, Group, Stack, Text, Title } from "@mantine/core";
+import { CaretDown, CaretUp, X } from "@phosphor-icons/react";
+import { type ReactNode, useEffect } from "react";
+
+export interface SplitDrawerProps {
+	readonly actions?: ReactNode;
+	readonly children: ReactNode;
+	readonly enableKeyboardShortcuts?: boolean;
+	readonly hasNext?: boolean;
+	readonly hasPrevious?: boolean;
+	readonly headerActions?: ReactNode;
+	readonly mode?: "drawer" | "split";
+	readonly onClose: () => void;
+	readonly onNext?: () => void;
+	readonly onPrevious?: () => void;
+	readonly opened: boolean;
+	readonly size?: string | number;
+	readonly subtitle?: ReactNode;
+	readonly title: ReactNode;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+	if (!(target instanceof HTMLElement)) return false;
+	const tag = target.tagName;
+	if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+	return target.isContentEditable;
+}
+
+export const SplitDrawer = ({
+	actions,
+	children,
+	enableKeyboardShortcuts = true,
+	hasNext,
+	hasPrevious,
+	headerActions,
+	mode = "drawer",
+	onClose,
+	onNext,
+	onPrevious,
+	opened,
+	size,
+	subtitle,
+	title,
+}: SplitDrawerProps) => {
+	const canGoPrevious = hasPrevious ?? Boolean(onPrevious);
+	const canGoNext = hasNext ?? Boolean(onNext);
+	const resolvedActions = actions ?? headerActions;
+
+	useEffect(() => {
+		if (!opened || !enableKeyboardShortcuts) return;
+
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+			if (event.key === "Escape") {
+				event.preventDefault();
+				onClose();
+				return;
+			}
+
+			if (isEditableTarget(event.target)) return;
+
+			if ((event.key === "j" || event.key === "J") && canGoNext && onNext) {
+				event.preventDefault();
+				onNext();
+			} else if (
+				(event.key === "k" || event.key === "K") &&
+				canGoPrevious &&
+				onPrevious
+			) {
+				event.preventDefault();
+				onPrevious();
+			}
+		};
+
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [
+		canGoNext,
+		canGoPrevious,
+		enableKeyboardShortcuts,
+		onClose,
+		onNext,
+		onPrevious,
+		opened,
+	]);
+
+	const headerBar = (
+		<div
+			className="flex shrink-0 items-start justify-between gap-4 p-6"
+			style={{
+				borderBottom: "1px solid var(--mantine-color-default-border)",
+			}}
+		>
+			<Stack gap="xs" className="min-w-0 flex-1">
+				<Title order={4}>{title}</Title>
+				{subtitle ? (
+					<Text size="sm" c="dimmed">
+						{subtitle}
+					</Text>
+				) : null}
+			</Stack>
+
+			<Group gap="xs" wrap="nowrap">
+				{resolvedActions}
+				{(onPrevious ||
+					onNext ||
+					hasPrevious !== undefined ||
+					hasNext !== undefined) && (
+					<>
+						<ActionIcon
+							variant="subtle"
+							color="gray"
+							disabled={!canGoPrevious || !onPrevious}
+							onClick={onPrevious}
+							aria-label={t`Previous item`}
+							data-testid="split-drawer-previous"
+						>
+							<CaretUp size={20} weight="light" />
+						</ActionIcon>
+						<ActionIcon
+							variant="subtle"
+							color="gray"
+							disabled={!canGoNext || !onNext}
+							onClick={onNext}
+							aria-label={t`Next item`}
+							data-testid="split-drawer-next"
+						>
+							<CaretDown size={20} weight="light" />
+						</ActionIcon>
+					</>
+				)}
+				<ActionIcon
+					variant="subtle"
+					color="gray"
+					onClick={onClose}
+					aria-label={t`Close detail pane`}
+					data-testid="split-drawer-close"
+				>
+					<X size={20} weight="light" />
+				</ActionIcon>
+			</Group>
+		</div>
+	);
+
+	if (mode === "split") {
+		if (!opened) return null;
+		const resolvedWidth =
+			typeof size === "number" ? `${size}px` : (size ?? "480px");
+		return (
+			<section
+				aria-label={typeof title === "string" ? title : t`Detail pane`}
+				data-testid="split-drawer"
+				className="flex h-full shrink-0 flex-col"
+				style={{
+					backgroundColor: "var(--mantine-color-body)",
+					borderLeft: "1px solid var(--mantine-color-default-border)",
+					width: resolvedWidth,
+				}}
+			>
+				{headerBar}
+				<div className="min-h-0 flex-1 overflow-y-auto p-6">{children}</div>
+			</section>
+		);
+	}
+
+	return (
+		<Drawer
+			opened={opened}
+			onClose={onClose}
+			position="right"
+			size={size ?? "lg"}
+			padding={0}
+			withCloseButton={false}
+			closeOnEscape={false}
+			styles={{
+				body: {
+					display: "flex",
+					flexDirection: "column",
+					height: "100%",
+					padding: 0,
+				},
+				content: {
+					borderLeft: "1px solid var(--mantine-color-default-border)",
+				},
+				inner: {
+					alignItems: "stretch",
+					justifyContent: "flex-end",
+				},
+			}}
+		>
+			<div data-testid="split-drawer" className="flex h-full min-h-0 flex-col">
+				{headerBar}
+				<div className="min-h-0 flex-1 overflow-y-auto p-6">{children}</div>
+			</div>
+		</Drawer>
+	);
+};

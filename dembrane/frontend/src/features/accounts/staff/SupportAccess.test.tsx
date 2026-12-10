@@ -83,10 +83,10 @@ const show = async (workspaces: OrgWorkspace[]) => {
 						new QueryClient({ defaultOptions: { queries: { retry: false } } })
 					}
 				>
-					<MemoryRouter initialEntries={[`/en-US/admin/accounts/${ORG}`]}>
+					<MemoryRouter initialEntries={[`/en-US/staff/accounts/${ORG}`]}>
 						<Routes>
 							<Route
-								path="/:language/admin/accounts/:orgId"
+								path="/:language/staff/accounts/:orgId"
 								element={<SupportAccess orgId={ORG} />}
 							/>
 						</Routes>

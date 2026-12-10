@@ -6,6 +6,7 @@ import {
 	Badge,
 	Box,
 	Button,
+	Flex,
 	Group,
 	Loader,
 	Paper,
@@ -208,7 +209,7 @@ function Editor() {
 			await call("sendDocument", { params: { docId, orgId } });
 			await queryClient.invalidateQueries({ queryKey: accountKeys.all });
 			toast.success(t`Sent. The customer has a signing task.`);
-			navigate(`/admin/accounts/${orgId}`);
+			navigate(`/staff/accounts/${orgId}`);
 		} catch (e) {
 			void notifyError(e);
 		} finally {
@@ -249,7 +250,7 @@ function Editor() {
 					<Stack gap={2} style={{ minWidth: 0 }}>
 						<Anchor
 							component={I18nLink}
-							to={`/admin/accounts/${orgId}`}
+							to={`/staff/accounts/${orgId}`}
 							size="sm"
 							c="dimmed"
 						>
@@ -300,18 +301,26 @@ function Editor() {
 					</Alert>
 				)}
 
-				<Group
+				<Flex
 					align="flex-start"
 					gap="lg"
-					wrap="nowrap"
-					style={{ flexDirection: "row" }}
+					direction={{ base: "column", md: "row" }}
 				>
 					<Box
+						w="100%"
 						style={{ flex: 1, maxWidth: 820, minWidth: 0 }}
 						data-testid="field-editor-pages"
 					>
-						{pdf.data ? (
+						{!doc.data.file_url ? (
+							<Alert color="gray" data-testid="field-editor-no-pdf">
+								<Trans>No PDF attached to this document.</Trans>
+							</Alert>
+						) : pdf.data ? (
 							<PdfPages data={pdf.data} overlay={overlay} links={false} />
+						) : pdf.isError ? (
+							<Alert color="gray">
+								<Trans>This document has no PDF.</Trans>
+							</Alert>
 						) : (
 							<Loader size="sm" />
 						)}
@@ -321,9 +330,9 @@ function Editor() {
 							withBorder
 							radius="md"
 							p="sm"
-							w={280}
-							pos="sticky"
-							top={88}
+							w={{ base: "100%", md: 280 }}
+							pos={{ base: "static", md: "sticky" }}
+							top={{ md: 88 }}
 							style={{ flexShrink: 0 }}
 							data-testid="field-panel"
 						>
@@ -472,7 +481,7 @@ function Editor() {
 							</Stack>
 						</Paper>
 					)}
-				</Group>
+				</Flex>
 			</Stack>
 		</Box>
 	);

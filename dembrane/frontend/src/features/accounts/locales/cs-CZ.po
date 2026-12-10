@@ -55,6 +55,11 @@ msgstr "{0} vč. DPH"
 msgid "{0} is signed"
 msgstr "{0} je podepsáno"
 
+#. placeholder {0}: r.read_minutes
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "{0} min read"
+msgstr ""
+
 #. placeholder {0}: r.name
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{0} no longer signs the DPA, and the link we sent them stops working."
@@ -76,6 +81,15 @@ msgstr "{0} z {1} hotovo"
 msgid "{0} pages"
 msgstr "{0} stran"
 
+#. placeholder {0}: workspace.projects_count
+#. placeholder {0}: ws.project_count
+#. placeholder {1}: workspace.conversations_count
+#. placeholder {1}: ws.conversation_count
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "{0} projects · {1} conversations"
+msgstr ""
+
 #. placeholder {0}: doc.signature.name
 #. placeholder {1}: formatDateTime(doc.signature.signed_at, i18n.locale)
 #: src/features/accounts/signing/SignRoute.tsx
@@ -86,6 +100,11 @@ msgstr "{0} podepsáno dne {1}. Podepsaná kopie je ve vašich dokumentech."
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "{0} signs it now."
 msgstr "Nyní podepisuje {0}."
+
+#. placeholder {0}: link.view_count ?? 0
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "{0} views"
+msgstr ""
 
 #. placeholder {0}: demo.organisation_name
 #: src/features/accounts/staff/DemoDraftRoute.tsx
@@ -109,6 +128,12 @@ msgstr "{days, plural, one {# den} few {# dny} many {# dne} other {# dní}}"
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "{domain} is not your own email domain. Check that the address is right."
 msgstr "{domain} není tvoje vlastní e-mailová doména. Zkontroluj, že je adresa správně."
+
+#. placeholder {0}: tasks.length
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "{done} of {0} steps done"
+msgstr ""
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "{done} of {total} filled"
@@ -207,6 +232,22 @@ msgstr "{reach, plural, one {{first} bude také členem # pracovního prostoru, 
 msgid "{signerName} is named to sign the offer."
 msgstr "{signerName} je určen k podpisu nabídky."
 
+#. placeholder {0}: tasks.length
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+msgid "{stepsDone} of {0} steps"
+msgstr ""
+
+#. placeholder {0}: compliance.length
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+msgid "{verified} of {0} verified"
+msgstr ""
+
+#. placeholder {0}: formatDate(person.last_opened_at)
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "{who} · opened {0}"
+msgstr ""
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "{who} invited you as “{own}”."
 msgstr "{who} tě pozval jako „{own}“."
@@ -223,17 +264,45 @@ msgstr "{who} tě pozval, abys {what}."
 msgid "{who} invited you. What do you do in this decision?"
 msgstr "{who} tě pozval. Jakou roli máš v tomto rozhodnutí?"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "1 mo"
+msgstr ""
+
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "1 page"
 msgstr "1 strana"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "2 mo"
+msgstr ""
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "2 questions"
 msgstr "2 otázky"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "3 mo"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "30 days"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "6 mo"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "7 days"
+msgstr ""
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "8 digits"
 msgstr "8 číslic"
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "90 days"
+msgstr ""
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "A draft on their account, for you to send after the demo."
@@ -327,6 +396,10 @@ msgstr "Účet byl vytvořen"
 msgid "Account enabled"
 msgstr "Účet aktivován"
 
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+msgid "Account lead"
+msgstr ""
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Account manager asked to check in"
 msgstr "Account manažer byl požádán, aby se ozval"
@@ -353,6 +426,10 @@ msgstr "Účty se nepodařilo načíst."
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Actions"
 msgstr "Akce"
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Active links"
+msgstr ""
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
@@ -428,9 +505,22 @@ msgstr "Rozpočet na AI tento měsíc: využito {percent} %"
 msgid "AI models"
 msgstr "Modely AI"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "All resources"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "All resources in this room"
+msgstr ""
+
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "All stages"
 msgstr "Všechny fáze"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "All subscriptions"
+msgstr ""
 
 #. placeholder {0}: card.open_tickets
 #. placeholder {1}: card.total_tickets
@@ -446,10 +536,19 @@ msgstr "Všechny požadavky"
 msgid "All tickets ({openCount} open)"
 msgstr "Všechny požadavky ({openCount} otevřených)"
 
+#: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
+msgid "All types"
+msgstr ""
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
 msgstr "Částka"
+
+#. placeholder {0}: formatMoney(0, currency, i18n.locale)
+#: src/features/accounts/staff/PushOfferModal.tsx
+msgid "An offer with a {0} total cannot be invoiced. Enter a line-item price above 0, or mark this offer as No charge."
+msgstr ""
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "An organisation named {name} already exists."
@@ -491,6 +590,19 @@ msgstr "Zodpovězeno"
 msgid "Any options"
 msgstr "Libovolné možnosti"
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Anyone with the link"
+msgstr ""
+
+#. placeholder {0}: resource.title
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Anyone with the link can read {0} without signing in. You can see how often it was opened and revoke it at any time."
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Apply tier"
+msgstr ""
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Approve"
 msgstr "Schválit"
@@ -501,8 +613,17 @@ msgstr "Schválit a umístit nabídku"
 
 #: src/features/accounts/customer/TalkToUs.tsx
 #: src/features/accounts/customer/AskDialog.tsx
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
 msgid "Ask a question"
 msgstr "Položit otázku"
+
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Ask a question about this document"
+msgstr ""
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Ask a workspace's admins to let you in. If they approve your request, you can edit for 24 hours. If they have turned support access on themselves, you can join to read, and still ask to edit."
@@ -516,9 +637,17 @@ msgstr "Požádej toho, kdo tě pozval, aby poslal novou."
 msgid "Ask to edit"
 msgstr "Požádat o úpravy"
 
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
+msgid "Asking about:"
+msgstr ""
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Asks for"
 msgstr "Požaduje"
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Assessment"
+msgstr ""
 
 #: src/features/accounts/customer/DocumentPreview.tsx
 msgid "Assigned to {who}. Only they can sign it."
@@ -563,6 +692,10 @@ msgstr "Základ"
 msgid "Before {due}"
 msgstr "Do {due}"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Billable seats"
+msgstr ""
+
 #: src/features/accounts/format.ts
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -580,6 +713,15 @@ msgstr "Fakturační údaje uloženy"
 msgid "Billing details updated"
 msgstr "Fakturační údaje aktualizovány"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Billing mode"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "BIO / ISO 27001"
+msgstr ""
+
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "Body"
 msgstr "Text"
@@ -587,6 +729,7 @@ msgstr "Text"
 #: src/features/accounts/customer/TalkToUs.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/BookCallModal.tsx
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "Book a call"
 msgstr "Rezervovat hovor"
 
@@ -614,6 +757,10 @@ msgstr "Vytváří se demo. Tato stránka sleduje průběh."
 msgid "Bullets"
 msgstr "Odrážky"
 
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Buying committee"
+msgstr ""
+
 #: src/features/accounts/customer/Pay.tsx
 msgid "By bank transfer"
 msgstr "Bankovním převodem"
@@ -635,6 +782,10 @@ msgstr "Hovor"
 msgid "Call booked"
 msgstr "Hovor domluven"
 
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "Call transcript"
+msgstr ""
+
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Can edit"
 msgstr "Může upravovat"
@@ -642,6 +793,7 @@ msgstr "Může upravovat"
 #: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/CustomerSigner.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
@@ -675,6 +827,10 @@ msgstr "Upravit koncept"
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "Change what {first} does"
 msgstr "Změnit, co dělá {first}"
+
+#: src/features/accounts/customer/room/PersonRow.tsx
+msgid "Change what I do"
+msgstr "Změnit, co dělám"
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
@@ -740,6 +896,11 @@ msgstr "Zaškrtávací políčko"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Checking the Peppol directory…"
 msgstr "Kontrolujeme adresář Peppol…"
+
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Checklist"
+msgstr ""
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "Checks IT and security"
@@ -816,6 +977,8 @@ msgstr "Vymazat"
 
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
 msgid "Close"
 msgstr "Zavřít"
 
@@ -827,9 +990,26 @@ msgstr "Společný vývoj"
 msgid "Coming up"
 msgstr "Co přijde"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Commercial"
+msgstr ""
+
+#. placeholder {0}: r.git_commit_sha.slice(0, 7)
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "Commit {0}"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Compliance readiness"
+msgstr ""
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Confirm"
 msgstr "Potvrdit"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Confirm downgrade to Free"
+msgstr ""
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Contact"
@@ -845,10 +1025,14 @@ msgstr "Kontaktní e-mail"
 msgid "Contact name"
 msgstr "Jméno kontaktu"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Contract & Purchasing"
+msgstr ""
+
 #: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Copied"
 msgstr "Zkopírováno"
@@ -865,17 +1049,21 @@ msgstr "Kopírovat"
 msgid "Copy {label}"
 msgstr "Kopírovat {label}"
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Copy link"
+msgstr ""
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Copy message"
-msgstr "Kopírovat zprávu"
+#~ msgid "Copy message"
+#~ msgstr "Kopírovat zprávu"
 
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "Copy the whole email"
 msgstr "Zkopírovat celý e-mail"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Copy this message and paste it in #team-customer_support."
-msgstr "Zkopírujte tuto zprávu a vložte ji do #team-customer_support."
+#~ msgid "Copy this message and paste it in #team-customer_support."
+#~ msgstr "Zkopírujte tuto zprávu a vložte ji do #team-customer_support."
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Corpus"
@@ -902,6 +1090,10 @@ msgstr "Platí jako jejich podpis."
 msgid "Create a project"
 msgstr "Vytvořte projekt"
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Create link"
+msgstr ""
+
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "Create organisation"
 msgstr "Vytvořit organizaci"
@@ -913,6 +1105,18 @@ msgstr "Vytvořit úkol"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Currency"
 msgstr "Měna"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Current tier"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Currently billed offline via managed invoices."
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Currently billed via Mollie self-serve checkout."
+msgstr ""
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Custom"
@@ -941,6 +1145,15 @@ msgstr "Reference zákazníka"
 msgid "Customer status"
 msgstr "Stav zákazníka"
 
+#. placeholder {0}: data.org.name
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Data room · {0} | dembrane"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Data room | dembrane"
+msgstr ""
+
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Date"
@@ -953,6 +1166,15 @@ msgstr "Datum přijetí"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Date signed"
 msgstr "Datum podpisu"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Deal won"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/personas.ts
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Decision Maker"
+msgstr ""
 
 #: src/features/accounts/format.ts
 msgid "Declined"
@@ -1031,12 +1253,21 @@ msgid "Description"
 msgstr "Popis"
 
 #: src/features/accounts/staff/LinesEditor.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Discount"
 msgstr "Sleva"
 
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Discount ({currency})"
 msgstr "Sleva ({currency})"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Discount type"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Discount updated"
+msgstr ""
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Do you need your own data protection impact assessment (DPIA)?"
@@ -1045,6 +1276,7 @@ msgstr "Potřebujete vlastní posouzení vlivu na ochranu osobních údajů (DPI
 #: src/features/accounts/format.ts
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
 msgid "Document"
 msgstr "Dokument"
 
@@ -1055,6 +1287,11 @@ msgstr "Dokument odmítnut"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Document drafted"
 msgstr "Dokument rozpracován"
+
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Document language"
+msgstr ""
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Document sent"
@@ -1087,12 +1324,27 @@ msgstr "Dokumenty, které tvoří součást smlouvy"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/staff/SendOfferModals.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Done"
 msgstr "Hotovo"
+
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Download available once signed"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+msgid "Download buyer pack"
+msgstr ""
+
+#. placeholder {0}: personaShortLabel(persona)
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+msgid "Download buyer pack for {0}"
+msgstr ""
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
@@ -1163,9 +1415,18 @@ msgstr "Nakreslete svůj podpis"
 msgid "Draw your signature in the box first."
 msgstr "Nejprve nakreslete do pole svůj podpis."
 
+#. placeholder {0}: formatDate(task.due_at)
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Due {0}"
+msgstr ""
+
 #: src/features/accounts/customer/Pay.tsx
 msgid "Due {due}"
 msgstr "Splatné {due}"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Duration"
+msgstr ""
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Dutch VAT"
@@ -1178,6 +1439,19 @@ msgstr "např. dodatek DPA podepsán 13. prosince"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Upravit"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Education"
+msgstr ""
+
+#. placeholder {0}: formatDate(r.effective_date)
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "Effective {0}"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Effective date"
+msgstr ""
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
@@ -1236,6 +1510,14 @@ msgstr "Ukončit návštěvu hned"
 msgid "Enter the six-digit code we sent to {email}."
 msgstr "Zadejte šestimístný kód, který jsme poslali na {email}."
 
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "EU AI Act"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "EU Data Residency"
+msgstr ""
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Event"
@@ -1248,6 +1530,10 @@ msgstr "Příklad události nebo zákazníka"
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 msgstr "Všichni, kdo jsou tu přidaní, mohou číst nabídku a DPA. Faktury a fakturační údaje zůstávají u vlastníků, adminů a Billingu."
+
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+msgid "Everything your team needs to review privacy, security and contract terms together, in one place."
+msgstr ""
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Evidence"
@@ -1338,6 +1624,10 @@ msgstr "Vyplňte DIČ"
 msgid "Fill this in."
 msgstr "Vyplňte toto pole."
 
+#: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
+msgid "Filter by what you are reviewing:"
+msgstr ""
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Find someone"
@@ -1346,6 +1636,10 @@ msgstr "Najít někoho"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "First name"
 msgstr "Jméno"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "First-visit question answered"
+msgstr "Otázka při první návštěvě zodpovězena"
 
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
@@ -1363,6 +1657,10 @@ msgstr "Například fakturační portál"
 msgid "For the attention of"
 msgstr "K rukám"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Free"
+msgstr ""
+
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx
 msgid "From dembrane: {note}"
 msgstr "Od dembrane: {note}"
@@ -1378,6 +1676,10 @@ msgstr "Získejte odpověď od našeho týmu."
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Get started"
 msgstr "Začínáme"
+
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Git commit SHA"
+msgstr ""
 
 #: src/features/accounts/customer/TalkToUs.tsx
 msgid "Give feedback"
@@ -1402,6 +1704,14 @@ msgstr "Přejít na úkoly"
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Goes on the invoice"
 msgstr "Bude na faktuře"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Grant time-bound trial"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Grant trial"
+msgstr ""
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "handle the contract"
@@ -1467,6 +1777,10 @@ msgstr "Ve splátkách"
 msgid "In progress (call booked)"
 msgstr "Probíhá (hovor domluven)"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "In review"
+msgstr ""
+
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "In use now"
 msgstr "Nyní používáno"
@@ -1517,6 +1831,7 @@ msgid "invited"
 msgstr "pozván"
 
 #: src/features/accounts/customer/room/PersonRow.tsx
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
 msgid "Invited"
 msgstr "Pozván"
 
@@ -1604,6 +1919,14 @@ msgstr "Zapojení do nákupu"
 msgid "Is that right?"
 msgstr "Je to tak?"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "IT & Security"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "IT & Security (CISO)"
+msgstr ""
+
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "It becomes a prospect in Accounts, with {email} as its admin."
 msgstr "Stane se potenciálním zákazníkem v Účtech, s {email} jako správcem."
@@ -1622,6 +1945,10 @@ msgstr "Jen číst"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "KBO number"
 msgstr "Číslo KBO"
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Keep this version, even when a newer one is published"
+msgstr ""
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/FieldEditorRoute.tsx
@@ -1648,6 +1975,10 @@ msgstr "Jazyk"
 msgid "Last name"
 msgstr "Příjmení"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Legal"
+msgstr ""
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Legal name"
 msgstr "Právní název"
@@ -1672,9 +2003,34 @@ msgstr "Celkem za položku"
 msgid "Lines"
 msgstr "Položky"
 
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "Link"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Link copied"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Link works for"
+msgstr ""
+
+#. placeholder {0}: formatDate(data.expires_at)
+#: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
+msgid "link works until {0}"
+msgstr ""
+
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "live"
 msgstr "aktivní"
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Live workspace"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Loading billing account..."
+msgstr ""
 
 #: src/features/accounts/format.ts
 msgid "Locked"
@@ -1706,9 +2062,30 @@ msgstr "Přihlaste se e-mailovou adresou, na kterou byla nabídka odeslána."
 msgid "Lost"
 msgstr "Ztraceno"
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Make another link"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Manage billing"
+msgstr ""
+
+#. placeholder {0}: card.organisation.name
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Manage plan & billing: {0}"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Managed offline"
+msgstr ""
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Můžete také odsouhlasit zpracování údajů za vaši organizaci?"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Member involved in procurement"
+msgstr "Člen zapojen do nákupu"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -1722,6 +2099,10 @@ msgstr "Zpráva"
 msgid "Monthly"
 msgstr "Měsíčně"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Monthly forecast"
+msgstr ""
+
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "Move {jobs} to {to}?"
 msgstr "Přesunout {jobs} pod {to}?"
@@ -1729,6 +2110,10 @@ msgstr "Přesunout {jobs} pod {to}?"
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "Move to {to}"
 msgstr "Přesunout pod {to}"
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Mutual action plan"
+msgstr ""
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
@@ -1795,6 +2180,10 @@ msgstr "Nový v dembrane. Ukázka dostane novou organizaci."
 msgid "Next"
 msgstr "Další"
 
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Next up"
+msgstr ""
+
 #: src/features/accounts/staff/UploadPdfModal.tsx
 msgid "Next you place the fields, then send it."
 msgstr "Dále rozmístíte pole a poté odešlete."
@@ -1820,6 +2209,17 @@ msgstr "Bez přístupu"
 msgid "No account"
 msgstr "Žádný účet"
 
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "No additional summary has been added to this item yet."
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "No billing account found for this organisation."
+msgstr ""
+
+#: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 msgid "No charge"
 msgstr "Zdarma"
@@ -1857,6 +2257,11 @@ msgstr "Žádné možnosti nevybrány. Celkem {total} vč. DPH."
 msgid "No organisations match."
 msgstr "Žádné odpovídající organizace."
 
+#: src/features/accounts/staff/FieldEditorRoute.tsx
+#: src/features/accounts/staff/DocumentRoute.tsx
+msgid "No PDF attached to this document."
+msgstr ""
+
 #: src/features/accounts/staff/Questions.tsx
 msgid "No questions yet."
 msgstr "Zatím žádné otázky."
@@ -1864,6 +2269,10 @@ msgstr "Zatím žádné otázky."
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "No tasks."
 msgstr "Žádné úkoly."
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "No workspace found for this organisation."
+msgstr ""
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "No workspaces."
@@ -1909,7 +2318,13 @@ msgstr "Nikdo na tomto účtu zatím nemá e-mailovou adresu."
 msgid "Nobody yet"
 msgstr "Zatím nikdo"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Non-profit"
+msgstr ""
+
 #: src/features/accounts/staff/PushOfferModal.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "None"
 msgstr "Žádný"
 
@@ -1938,6 +2353,10 @@ msgstr "Mimo součet"
 msgid "not live until you publish"
 msgstr "není aktivní, dokud nezveřejníte"
 
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Not mirrored"
+msgstr ""
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Not needed"
 msgstr "Není potřeba"
@@ -1946,6 +2365,10 @@ msgstr "Není potřeba"
 msgid "Not sent"
 msgstr "Neodesláno"
 
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Not set"
+msgstr ""
+
 #: src/features/accounts/format.ts
 msgid "Not yet a customer"
 msgstr "Zatím není zákazník"
@@ -1953,6 +2376,14 @@ msgstr "Zatím není zákazník"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Note"
 msgstr "Poznámka"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Note logged"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Nothing here matches your filters."
+msgstr ""
 
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx
 msgid "Nothing here yet."
@@ -2050,6 +2481,7 @@ msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Tuto stránku vidí jen správci a fakturační kontakty organizace."
 
 #: src/features/accounts/format.ts
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
 msgid "Open"
 msgstr "Otevřeno"
 
@@ -2066,14 +2498,30 @@ msgstr "Otevřít doklad"
 msgid "Open in your mail app"
 msgstr "Otevřít v poštovní aplikaci"
 
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
+msgid "Open live workspace"
+msgstr ""
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Open PDF"
 msgstr "Otevřít PDF"
+
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "Open sales data room"
+msgstr ""
+
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "Open shared workspace"
+msgstr ""
 
 #: src/features/accounts/staff/DocumentRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Open signed PDF"
 msgstr "Otevřít podepsané PDF"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Open subscriptions"
+msgstr ""
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Open the account"
@@ -2122,6 +2570,12 @@ msgstr "Otevřít návod"
 msgid "Open to sign"
 msgstr "Otevřít k podpisu"
 
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "Open workspace"
+msgstr ""
+
 #: src/features/accounts/staff/TaskModals.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Opens after signing"
@@ -2160,7 +2614,7 @@ msgstr "Nepovinné"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"
-msgstr "Volitelné, nahrazuje naši smlouvu o zpracování"
+msgstr "Volitelné, nahrazuje naši DPA"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Optional. A past event or customer to model the demo on."
@@ -2210,6 +2664,10 @@ msgstr "Jiné"
 msgid "Other members"
 msgstr "Ostatní členové"
 
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Other resources in this room"
+msgstr ""
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Outside the EU"
 msgstr "Mimo EU"
@@ -2243,6 +2701,10 @@ msgstr "Odloženo"
 msgid "part {0} of {1}"
 msgstr "splátka {0} z {1}"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Partner"
+msgstr ""
+
 #: src/features/accounts/customer/Pay.tsx
 msgid "Pay {amount}"
 msgstr "Zaplatit {amount}"
@@ -2269,6 +2731,14 @@ msgstr "PDF, nebo e-mail jako EML"
 msgid "Peppol ID"
 msgstr "Peppol ID"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Percent (%)"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Percent discount"
+msgstr ""
+
 #: src/features/accounts/customer/TalkToUs.tsx
 msgid "Pick a time that suits you."
 msgstr "Vyberte si čas, který vám vyhovuje."
@@ -2277,14 +2747,26 @@ msgstr "Vyberte si čas, který vám vyhovuje."
 msgid "Pick a time. {host} reads your account before the call."
 msgstr "Vyberte si čas. {host} se před hovorem podívá na váš účet."
 
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "Pinned"
+msgstr ""
+
 #: src/features/accounts/staff/DocumentRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Place fields"
 msgstr "Umístit pole"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Plan"
-msgstr "Tarif"
+#~ msgid "Plan"
+#~ msgstr "Tarif"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Plan tier"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Plan tier updated"
+msgstr ""
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -2312,10 +2794,45 @@ msgstr "Připravit nabídku"
 msgid "Price"
 msgstr "Cena"
 
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "Print / PDF"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+#: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
+msgid "Print / Save as PDF"
+msgstr ""
+
+#. placeholder {0}: personaShortLabel(persona)
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Prioritised for {0}"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Privacy & AI"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Privacy & AI (DPO)"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement hint dismissed"
+msgstr "Tip k nákupu skryt"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement invitation accepted"
+msgstr "Pozvánka k nákupu přijata"
+
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
 msgid "Progress"
 msgstr "Průběh"
+
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "Project"
+msgstr ""
 
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "Project {name} back on the account default"
@@ -2332,6 +2849,11 @@ msgstr "Projekt {name} byl přesunut k poskytovateli {provider}"
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "Project {name} moved to {provider} for {job}"
 msgstr "Projekt {name} byl přesunut k poskytovateli {provider} pro {job}"
+
+#: src/features/accounts/customer/dataroom/personas.ts
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Project & Rollout"
+msgstr ""
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Project AI provider changed"
@@ -2418,6 +2940,11 @@ msgstr "Uveďte referenci u převodu, abychom mohli vaši platbu spárovat."
 msgid "Quantity"
 msgstr "Množství"
 
+#. placeholder {0}: resource.title
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
+msgid "Question about {0}"
+msgstr ""
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Question answered"
 msgstr "Dotaz zodpovězen"
@@ -2440,6 +2967,7 @@ msgstr "Dotazy"
 
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
 msgid "Read"
 msgstr "Číst"
 
@@ -2472,6 +3000,10 @@ msgstr "Připraveno k fakturaci"
 msgid "ready to publish"
 msgstr "připraveno ke zveřejnění"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Ready to sign"
+msgstr ""
+
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Reason"
 msgstr "Důvod"
@@ -2490,6 +3022,7 @@ msgstr "Zaznamenat podpis"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
+#: src/features/accounts/customer/dataroom/personas.ts
 msgid "Reference"
 msgstr "Reference"
 
@@ -2600,6 +3133,8 @@ msgstr "Zkontrolovat a odeslat"
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/NextSteps.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
 msgid "Review and sign"
 msgstr "Zkontrolovat a podepsat"
 
@@ -2628,12 +3163,21 @@ msgstr "Upravit"
 msgid "Revise the offer"
 msgstr "Upravit nabídku"
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Revoke"
+msgstr ""
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Role"
 msgstr "Role"
+
+#. placeholder {0}: room.retention_notice_months
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Room activity is retained for {0} months so your team can see who has reviewed each document."
+msgstr ""
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "run the rollout"
@@ -2651,6 +3195,10 @@ msgstr "Uložit"
 msgid "Save billing details"
 msgstr "Uložit fakturační údaje"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Save discount"
+msgstr ""
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Save draft"
 msgstr "Uložit koncept"
@@ -2667,6 +3215,11 @@ msgstr "Scénář A"
 msgid "Search by name or member email"
 msgstr "Hledat podle jména nebo e-mailu člena"
 
+#: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
+#: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
+msgid "Search documents"
+msgstr ""
+
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "Search organisations"
 msgstr "Hledat organizace"
@@ -2678,6 +3231,10 @@ msgstr "Druhý podpis"
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Section"
 msgstr "Oddíl"
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Security"
+msgstr ""
 
 #: src/features/accounts/format.ts
 msgid "See how dembrane works, from setting up a project to reading what people said."
@@ -2691,9 +3248,21 @@ msgstr "Podívejte se na popcorn, napětí a mapu u ukázkových rozhovorů při
 msgid "Seeding"
 msgstr "Příprava dat"
 
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "Seen by"
+msgstr ""
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
 msgstr "Vyberte pole a nastavte jeho typ, popisek a zda je povinné. Přetažením ho posunete, tažením za roh změníte velikost."
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Select plan tier"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Self-serve (Mollie)"
+msgstr ""
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -2730,6 +3299,10 @@ msgstr "Odeslat nabídku"
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "Send offer to {org}"
 msgstr "Odeslat nabídku organizaci {org}"
+
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
+msgid "Send question"
+msgstr ""
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Send the sign-in invitation"
@@ -2805,6 +3378,16 @@ msgstr "Založte si vlastní projekt pro své první skutečné setkání."
 msgid "Share (%)"
 msgstr "Podíl (%)"
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Share a read-only link"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Share link"
+msgstr ""
+
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/signing/SignRoute.tsx
@@ -2814,6 +3397,15 @@ msgstr "Podíl (%)"
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "Share with a colleague"
 msgstr "Sdílet s kolegou"
+
+#. placeholder {0}: data.shared_by_email
+#: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
+msgid "Shared by {0}"
+msgstr ""
+
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "Shared with you by dembrane"
+msgstr ""
 
 #. placeholder {0}: totalBps / 100
 #: src/features/accounts/staff/InvoicePlanFields.tsx
@@ -2901,6 +3493,7 @@ msgstr "Podpisy"
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/dataroom/personas.ts
 msgid "Signed"
 msgstr "Podepsáno"
 
@@ -2961,6 +3554,14 @@ msgstr "Podepisující odebrán"
 msgid "Signing"
 msgstr "Podpis"
 
+#: src/features/accounts/format.ts
+msgid "Signing the DPA"
+msgstr "Podpis DPA"
+
+#: src/features/accounts/format.ts
+msgid "Signing the offer"
+msgstr "Podpis nabídky"
+
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -2996,6 +3597,10 @@ msgstr "Dál podepisuje někdo jiný z vaší organizace."
 msgid "Someone new"
 msgstr "Někdo nový"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Someone new involved in procurement"
+msgstr "Nový člověk zapojen do nákupu"
+
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
 msgstr "Podepisuje osoba oprávněná odsouhlasit zpracování údajů za vaši organizaci."
@@ -3008,6 +3613,10 @@ msgstr "Něco se pokazilo"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Staff"
 msgstr "Personál"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Staff discount"
+msgstr ""
 
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountsPanel.tsx
@@ -3040,12 +3649,17 @@ msgstr "Krok {count} ze 2"
 #: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/customer/Questions.tsx
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
 msgid "Subject"
 msgstr "Předmět"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Submitted"
 msgstr "Odesláno"
+
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Subprocessor Notice"
+msgstr ""
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/NewDemoRoute.tsx
@@ -3061,8 +3675,37 @@ msgid "Support access"
 msgstr "Přístup pro podporu"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Switch to managed offline"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Switch to managed offline invoicing for PO or Peppol contracts."
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Switch to self-serve"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Switched to managed offline billing"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Switched to self-serve billing"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "System"
 msgstr "Systém"
+
+#. placeholder {0}: personaShortLabel(persona)
+#: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
+msgid "Tailored for {0}"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Taken out of procurement"
+msgstr "Už nezapojen do nákupu"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -3116,6 +3759,11 @@ msgstr "Úkoly"
 msgid "Tasks | dembrane"
 msgstr "Úkoly | dembrane"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Team & Stakeholders"
+msgstr ""
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Tell us how your organisation receives invoices"
 msgstr "Napište nám, jak vaše organizace přijímá faktury"
@@ -3134,6 +3782,7 @@ msgstr "Řekněte nám, kdo podepíše nabídku roční licence {number}"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/NewDemoRoute.tsx
+#: src/features/accounts/customer/dataroom/personas.ts
 msgid "Template"
 msgstr "Šablona"
 
@@ -3148,6 +3797,10 @@ msgstr "Text"
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Thank you"
 msgstr "Děkujeme"
+
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
+msgid "Thank you. {accountLeadName} and the dembrane team will answer you directly by email."
+msgstr ""
 
 #: src/features/accounts/staff/OfferExtras.tsx
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
@@ -3199,6 +3852,10 @@ msgstr "Datum je prázdné."
 msgid "The dembrane team"
 msgstr "Tým dembrane"
 
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
+msgid "The dembrane team answers you directly. Write in your own language; we translate automatically."
+msgstr ""
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The document could not be loaded. Check your connection and try again."
 msgstr "Dokument se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
@@ -3248,6 +3905,10 @@ msgstr "Pozvánka byla odeslána na"
 msgid "The invitation was withdrawn, or a newer one replaced it. Ask the person who invited you to send it again."
 msgstr "Pozvánka byla zrušena nebo ji nahradila novější. Požádej toho, kdo tě pozval, aby ji poslal znovu."
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "The link could not be made. Try again in a moment."
+msgstr ""
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "The name is empty."
 msgstr "Jméno je prázdné."
@@ -3255,6 +3916,10 @@ msgstr "Jméno je prázdné."
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "The offer and its documents appear in {org}'s dembrane space."
 msgstr "Nabídka a její dokumenty se objeví v prostoru dembrane organizace {org}."
+
+#: src/features/accounts/customer/SharedWithDembraneCard.tsx
+msgid "The offer, privacy and security documents for your team, in one place."
+msgstr ""
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "The record keeps your reason."
@@ -3361,6 +4026,11 @@ msgstr "Tato část je určena pro tým dembrane."
 msgid "This document could not be loaded."
 msgstr "Tento dokument se nepodařilo načíst."
 
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "This document could not be loaded. Try again in a moment."
+msgstr ""
+
+#: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document has no PDF."
 msgstr "Tento dokument nemá PDF."
@@ -3401,14 +4071,34 @@ msgstr "Tato pozvánka je pro {invitee}"
 msgid "This is not an email address."
 msgstr "Toto není e-mailová adresa."
 
+#: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
+msgid "This link has expired or was revoked. Ask the person who shared it for a new one."
+msgstr ""
+
 #: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This link no longer works"
 msgstr "Tento odkaz už nefunguje"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "This organisation does not have an active workspace or billing account yet. Create a workspace first, or inspect all accounts on the subscriptions ledger."
+msgstr ""
+
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Stránku se nepodařilo načíst. Zkuste to za chvíli znovu."
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "This room could not be loaded. Try again in a moment."
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "This room is open to the organisation's members and the colleagues invited to it."
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
+msgid "this version"
+msgstr ""
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Through Peppol"
@@ -3421,6 +4111,11 @@ msgstr "Zaškrtněte políčko"
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "Tickets"
 msgstr "Tikety"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Tier"
+msgstr ""
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Timeline"
@@ -3475,11 +4170,29 @@ msgstr "Na váš fakturační e-mail"
 msgid "To: {0}"
 msgstr "Komu: {0}"
 
+#. placeholder {0}: formatMoney(0, currency, i18n.locale)
+#: src/features/accounts/staff/PushOfferModal.tsx
+msgid "Total is {0}. Enter a price above 0 or mark this offer as No charge before saving or sending."
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Trial"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Trial granted"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Trial tier"
+msgstr ""
+
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
 msgid "Try again"
 msgstr "Zkusit znovu"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Type"
 msgstr "Napsat"
@@ -3504,6 +4217,11 @@ msgstr "Jednotková cena ({currency})"
 msgid "Unpublish"
 msgstr "Zrušit zveřejnění"
 
+#. placeholder {0}: formatDate(link.expires_at)
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "until {0}"
+msgstr ""
+
 #: src/features/accounts/staff/SupportAccess.tsx
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Until {until}"
@@ -3513,13 +4231,22 @@ msgstr "Do {until}"
 msgid "Until {until}. Request to edit sent"
 msgstr "Do {until}. Žádost o úpravy odeslána"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Upgrade account"
-msgstr "Upgradovat účet"
+#. placeholder {0}: formatDate(resource.updated_at)
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Updated {0}"
+msgstr ""
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Upgrade this account"
-msgstr "Upgradovat tento účet"
+#~ msgid "Upgrade account"
+#~ msgstr "Upgradovat účet"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Upgrade plan"
+msgstr ""
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#~ msgid "Upgrade this account"
+#~ msgstr "Upgradovat tento účet"
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -3550,12 +4277,19 @@ msgstr "Použít tyto iniciály"
 msgid "Use this signature"
 msgstr "Použít tento podpis"
 
+#. placeholder {0}: v.version.replace(/^v/, "")
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "v{0} (current)"
+msgstr ""
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Valid for (days)"
 msgstr "Platnost (dny)"
 
 #. placeholder {0}: formatDate(d.valid_until, i18n.locale)
+#. placeholder {0}: formatDate(org.valid_until)
 #: src/features/accounts/staff/DocumentRoute.tsx
+#: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "Valid until {0}"
 msgstr "Platí do {0}"
 
@@ -3583,6 +4317,15 @@ msgstr "DIČ (VAT)"
 msgid "VAT or tax number"
 msgstr "DIČ (VAT) nebo jiné daňové číslo"
 
+#: src/features/accounts/customer/dataroom/personas.ts
+msgid "Verified"
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+#: src/features/accounts/customer/dataroom/ResourceReaderModal.tsx
+msgid "Version"
+msgstr ""
+
 #. placeholder {0}: d.version
 #. placeholder {0}: doc.version
 #: src/features/accounts/staff/DocumentRoute.tsx
@@ -3590,13 +4333,25 @@ msgstr "DIČ (VAT) nebo jiné daňové číslo"
 msgid "Version {0}"
 msgstr "Verze {0}"
 
+#: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
+msgid "Version history"
+msgstr ""
+
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View agreement"
 msgstr "Zobrazit smlouvu"
 
+#: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
+msgid "View details"
+msgstr ""
+
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View document"
 msgstr "Zobrazit dokument"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "View invoices"
+msgstr ""
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View offer"
@@ -3734,6 +4489,10 @@ msgstr "Co {first} dělá, je uloženo."
 msgid "What do you do in this decision?"
 msgstr "Jakou roli máš v tomto rozhodnutí?"
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "What do you do?"
+msgstr "Co děláš ty?"
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -3746,6 +4505,10 @@ msgstr "Co jednotlivé vaše organizace ještě musí pro dembrane udělat."
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "Co mění"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "What someone does changed"
+msgstr "Změněno, co někdo dělá"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -3779,6 +4542,10 @@ msgstr "Až e-mail odešlete, odpovězte \"sent\" ve vlákně nabídky na Slacku
 msgid "Where the demo goes"
 msgstr "Kam ukázka patří"
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Who is it for? (optional)"
+msgstr ""
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Who reads what"
 msgstr "Kdo co čte"
@@ -3790,6 +4557,10 @@ msgstr "Kdo podepisuje za zákazníka?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Kdo podepisuje DPA?"
+
+#: src/features/accounts/format.ts
+msgid "Who signs the offer and the DPA"
+msgstr "Kdo podepisuje nabídku a DPA"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
@@ -3821,6 +4592,11 @@ msgstr "Vzít zpět"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Withdrawn"
 msgstr "Vzato zpět"
+
+#. placeholder {0}: formatDate(created.expires_at)
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Works until {0}"
+msgstr ""
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Workspace"
@@ -3951,6 +4727,10 @@ msgstr "Vaše iniciály"
 msgid "Your job title is empty."
 msgstr "Pracovní pozice je prázdná."
 
+#: src/features/accounts/customer/dataroom/ShareLinkModal.tsx
+msgid "Your link is ready"
+msgstr ""
+
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Your name"
 msgstr "Vaše jméno"
@@ -3972,8 +4752,17 @@ msgid "Your PO number is empty."
 msgstr "Číslo objednávky je prázdné."
 
 #: src/features/accounts/customer/Questions.tsx
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
 msgid "Your question"
 msgstr "Váš dotaz"
+
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
+msgid "Your question could not be sent. Try again in a moment."
+msgstr ""
+
+#: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
+msgid "Your role"
+msgstr ""
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your signature completes the agreement."

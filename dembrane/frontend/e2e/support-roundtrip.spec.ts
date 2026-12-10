@@ -103,7 +103,7 @@ test("a customer's ticket gets a staff reply the customer sees, with the unread 
 	const unreadBefore = await unreadShown(anna);
 
 	const desk = await signedIn(browser, staff);
-	await desk.goto(`/admin/support/${ticketId}`);
+	await desk.goto(`/staff/support/${ticketId}`);
 	await expect(desk.getByRole("heading", { name: subject })).toBeVisible({
 		timeout: 15_000,
 	});

@@ -201,6 +201,12 @@
           },
           {
             "path": "users/staff/trainings-and-licences.md"
+          },
+          {
+            "path": "users/staff/partners-and-commissions.md"
+          },
+          {
+            "path": "users/staff/views-and-custom-fields.md"
           }
         ]
       }

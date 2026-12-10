@@ -96,17 +96,33 @@
 	background: var(--app-action-tint);
 	color: var(--app-action);
 }
-.queue[aria-pressed="true"] .count {
-	color: var(--app-action);
-}
 .count {
 	color: var(--app-muted);
+}
+.queue[aria-pressed="true"] .count {
+	color: var(--app-action);
 }
 .filters {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
+	min-width: 0;
+	max-width: 100%;
+}
+/* Search and the three selects share their side rules, one joined row. */
+.joined {
+	display: flex;
+	min-width: 0;
+	max-width: 100%;
+}
+/* Only the search gives up width, so a select never cuts its own label. */
+.joined > * {
+	flex-shrink: 0;
+}
+.joined > .searchField {
+	flex-shrink: 1;
+	min-width: 140px;
 }
 /* Search and category: as tall as the queues beside them, in their small type. */
 .filterInput {
@@ -119,7 +135,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	height: 36px;
+	height: 40px;
 	padding: 0 6px 0 12px;
 	background: var(--app-surface);
 	border: var(--app-stroke) solid var(--app-control-rule);
@@ -139,14 +155,14 @@
 	container-type: inline-size;
 }
 .grid {
-	min-width: 760px;
+	min-width: 870px;
 }
 .columns,
 .rowLink {
 	display: grid;
 	grid-template-columns:
-		52px minmax(220px, 1fr) 150px 120px 165px 96px
-		130px;
+		56px minmax(280px, 3fr) minmax(130px, 1fr) minmax(120px, 0.8fr)
+		168px 100px 128px;
 	gap: 16px;
 	align-items: center;
 	padding: 0 20px;
@@ -157,11 +173,18 @@
 	color: var(--app-muted);
 	font-size: var(--app-font-size-xs);
 }
+/* Rows grow with their content: a subject line and a meta line, never clipped. */
 .rowLink {
-	height: 52px;
+	min-height: 64px;
+	padding-top: 12px;
+	padding-bottom: 12px;
 	border-bottom: var(--app-stroke) solid var(--app-quiet);
 	color: inherit;
 	text-decoration: none;
+}
+/* Icons in a cell keep their size when the text beside them runs long. */
+.rowLink svg {
+	flex-shrink: 0;
 }
 .rowLink:hover {
 	background: var(--app-background);
@@ -177,31 +200,72 @@
 	outline-offset: -2px;
 }
 /* Narrow: category goes from the row (it is in the drawer), so the subject keeps its room. */
-@container (max-width: 1080px) {
+@container (max-width: 1140px) {
 	.columns,
 	.rowLink {
-		grid-template-columns: 52px minmax(200px, 1fr) 140px 160px 92px 120px;
+		grid-template-columns: 48px minmax(240px, 3fr) minmax(110px, 1fr) 160px 100px 112px;
+		gap: 12px;
 	}
-	.categoryCell {
+	.columns .categoryCell,
+	.rowLink .categoryCell {
 		display: none;
 	}
 }
-/* The subject, then the requester; the requester gives way first. */
+/* Line 1 the subject, line 2 who asked, then language and triage pills. */
 .ticketCell {
 	display: flex;
-	align-items: baseline;
-	gap: 10px;
+	flex-direction: column;
+	justify-content: center;
+	gap: 6px;
 	min-width: 0;
-	overflow: hidden;
-	white-space: nowrap;
+}
+.rowLine {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
 }
 .rowSubject {
-	flex-shrink: 1;
+	flex: 1;
+	min-width: 0;
 }
-.rowWho {
-	flex-shrink: 3;
-	max-width: 40%;
+.rowMeta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	min-width: 0;
 }
+/* Who asked, then their language after a middle dot: one line that truncates. */
+.rowWhoLine {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+	max-width: 100%;
+	margin-right: 2px;
+}
+.rowTriage {
+	display: contents;
+}
+/* The first label and its "+N" stay together on one line. */
+.rowLabels {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+/* Pills in the row: compact, so they sit on the meta line instead of stacking. */
+.rowMeta :global(.mantine-Badge-root) {
+	height: 20px;
+	padding: 0 6px;
+	font-size: var(--app-font-size-xs);
+}
+.rowMeta :global(.mantine-Badge-root) svg {
+	width: 12px;
+	height: 12px;
+}
+
 .cell {
 	display: flex;
 	align-items: center;
@@ -212,6 +276,17 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+/* Organisation, category and assignee wrap to a second line before they cut a word. */
+.clamp,
+.assigneeCell :global(.mantine-Text-root) {
+	display: -webkit-box;
+	min-width: 0;
+	overflow: hidden;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	white-space: normal;
+	overflow-wrap: break-word;
 }
 .rows {
 	list-style: none;
@@ -428,6 +503,9 @@
 }
 
 .composer {
+	flex-shrink: 0;
+	max-height: 55%;
+	overflow-y: auto;
 	padding: 10px 24px 14px;
 	border-top: var(--app-stroke) solid var(--app-quiet);
 }
@@ -666,6 +744,131 @@
 	white-space: pre-wrap;
 }
 
+/* The requester's language, quiet, after a middle dot. */
+.rowLang {
+	flex-shrink: 0;
+}
+.rowLang::before {
+	content: "·";
+	margin-right: 6px;
+}
+
+/* Full-page ticket workspace: compact top bar, spacious main column, collapsible right Details rail. */
+.workspacePage {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	height: calc(100dvh - 88px);
+	min-height: 560px;
+	max-height: calc(100dvh - 88px);
+	overflow: hidden;
+	background: var(--app-surface);
+	border: var(--app-stroke) solid var(--app-quiet);
+}
+.workspace {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+.workspaceTopBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 10px 20px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+	background: var(--app-surface);
+}
+.topBarLeft {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	min-width: 0;
+}
+.topBarRight {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+.backLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.backLink:hover {
+	color: var(--app-action);
+}
+.queueCrumb {
+	max-width: 180px;
+	padding-left: 10px;
+	border-left: var(--app-stroke) solid var(--app-quiet);
+}
+.workspaceBody {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+}
+.workspaceMain {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+.subjectHeader {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 16px 24px 12px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.subjectRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	min-width: 0;
+}
+.subjectRow h1,
+.subjectRow h3,
+.subjectRow h4 {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.detailsRail {
+	display: flex;
+	flex: 0 0 310px;
+	flex-direction: column;
+	width: 310px;
+	max-width: 320px;
+	min-height: 0;
+	overflow: hidden;
+	border-left: var(--app-stroke) solid var(--app-quiet);
+	background: var(--app-surface);
+}
+.railTabs {
+	padding: 0 16px;
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+.railPane {
+	padding: 8px 16px 24px;
+}
+.detailsRail .fields {
+	grid-auto-flow: row;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 10px;
+}
+
 /* Narrower desks: the drawer gives up its fixed width, the table its last columns. */
 @media (max-width: 1280px) {
 	.drawer {
@@ -685,4 +888,30 @@
 	.drawer {
 		width: 100%;
 	}
+	.detailsRail {
+		flex: 0 0 280px;
+		width: 280px;
+	}
+}
+@media (max-width: 860px) {
+	.workspacePage {
+		height: auto;
+		max-height: none;
+		overflow: visible;
+	}
+	.workspaceBody {
+		flex-direction: column;
+	}
+	.detailsRail {
+		flex: 0 0 auto;
+		width: 100%;
+		max-width: none;
+		border-left: 0;
+		border-top: var(--app-stroke) solid var(--app-quiet);
+	}
+}
+
+/* The triage controls in the rail: room between them and their hairlines. */
+.railPane :global([data-testid="ticket-triage-toolbar"] > .mantine-Group-root) {
+	padding-block: 8px;
 }

@@ -1,4 +1,37 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import {
+	Alert,
+	Badge,
+	Box,
+	Button,
+	Container,
+	Group,
+	Loader,
+	Stack,
+	Text,
+	Title,
+} from "@mantine/core";
+import {
+	Certificate,
+	CheckCircle,
+	Prohibit,
+	Warning,
+} from "@phosphor-icons/react";
+import {
+	lazy,
+	Suspense,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
+import {
+	createBrowserRouter,
+	Navigate,
+	useLocation,
+	useParams,
+} from "react-router";
 import {
 	createLazyNamedRoute,
 	createLazyRoute,
@@ -14,7 +47,15 @@ import { ProjectLibraryLayout } from "./components/layout/ProjectLibraryLayout";
 import { ProjectOverviewLayout } from "./components/layout/ProjectOverviewLayout";
 import { WorkspaceLayout } from "./components/layout/WorkspaceLayout";
 import { ProjectAccessGuard } from "./components/project/ProjectAccessGuard";
-import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "./config";
+import {
+	API_BASE_URL,
+	ENABLE_CANVAS,
+	ENABLE_MONITOR,
+	ENABLE_PRESENT,
+} from "./config";
+import { StaffI18n } from "./features/staff/i18n";
+import { resolveAdminToStaffPath } from "./features/staff/shell/navConfig";
+import { useV2Me } from "./hooks/useV2Me";
 import { LegacyProjectRedirect } from "./routes/project/LegacyProjectRedirect";
 import { NewProjectRedirect } from "./routes/project/NewProjectRedirect";
 import { ProjectHomeRoute } from "./routes/project/ProjectHomeRoute";
@@ -127,6 +168,376 @@ const UserSettingsRoute = createLazyNamedRoute(
 	() => import("./routes/settings/UserSettingsRoute"),
 	"UserSettingsRoute",
 );
+const PublicUnsubscribePage = createLazyNamedRoute(
+	() => import("./features/account/PublicUnsubscribePage"),
+	"PublicUnsubscribePage",
+);
+
+interface PublicCertificateRecord {
+	readonly certificateCode: string;
+	readonly status: "active" | "expired" | "revoked" | "unknown";
+	readonly holderName: string | null;
+	readonly offeringTitle: string | null;
+	readonly organisationName: string | null;
+	readonly issuedAt: string | null;
+	readonly expiresAt: string | null;
+	readonly revokedAt: string | null;
+}
+
+const VERIFY_CANVAS = {
+	background: "var(--app-background)",
+	minHeight: "100vh",
+	paddingBottom: "32px",
+	paddingTop: "32px",
+} as const;
+
+const VERIFY_CARD = {
+	background: "var(--app-surface)",
+	borderBottom: "1px solid var(--app-quiet)",
+	borderTop: "1px solid var(--app-quiet)",
+} as const;
+
+const VERIFY_HAIRLINE = { borderTop: "1px solid var(--app-quiet)" } as const;
+
+const VERIFY_MONO = {
+	fontFamily: "var(--mantine-font-family-monospace)",
+} as const;
+
+const VERIFY_TABULAR = { fontVariantNumeric: "tabular-nums" } as const;
+
+function readStringField(
+	record: Record<string, unknown>,
+	keys: readonly string[],
+): string | null {
+	for (const key of keys) {
+		const value = record[key];
+		if (typeof value === "string" && value.trim()) {
+			return value.trim();
+		}
+	}
+	return null;
+}
+
+function parseCertificateResponse(
+	raw: unknown,
+	fallbackCode: string,
+): PublicCertificateRecord | null {
+	if (!raw || typeof raw !== "object") return null;
+	const root = raw as Record<string, unknown>;
+	const nested =
+		root.certificate && typeof root.certificate === "object"
+			? (root.certificate as Record<string, unknown>)
+			: root;
+
+	const rawStatus = readStringField(nested, ["status"])?.toLowerCase() ?? "";
+	const expiresAt = readStringField(nested, ["expires_at", "expiresAt"]);
+	const revokedAt = readStringField(nested, ["revoked_at", "revokedAt"]);
+	const isExpiredByDate =
+		expiresAt !== null &&
+		!Number.isNaN(new Date(expiresAt).getTime()) &&
+		new Date(expiresAt).getTime() < Date.now();
+
+	let status: PublicCertificateRecord["status"] = "unknown";
+	if (rawStatus === "revoked" || revokedAt) {
+		status = "revoked";
+	} else if (rawStatus === "expired" || isExpiredByDate) {
+		status = "expired";
+	} else if (
+		rawStatus === "active" ||
+		rawStatus === "valid" ||
+		rawStatus === "completed" ||
+		root.valid === true
+	) {
+		status = "active";
+	}
+
+	return {
+		certificateCode:
+			readStringField(nested, [
+				"certificate_code",
+				"certificateCode",
+				"code",
+			]) ?? fallbackCode,
+		expiresAt,
+		holderName: readStringField(nested, [
+			"practitioner_name",
+			"practitionerName",
+			"holder_name",
+			"holderName",
+			"user_name",
+			"userName",
+			"name",
+		]),
+		issuedAt: readStringField(nested, [
+			"issued_at",
+			"issuedAt",
+			"completed_at",
+			"completedAt",
+		]),
+		offeringTitle: readStringField(nested, [
+			"offering_title",
+			"offeringTitle",
+			"training_title",
+			"trainingTitle",
+			"training_name",
+			"trainingName",
+			"title",
+		]),
+		organisationName: readStringField(nested, [
+			"org_name",
+			"orgName",
+			"originating_org_name",
+			"organisation_name",
+		]),
+		revokedAt,
+		status,
+	};
+}
+
+function formatVerifyDate(iso: string | null): string {
+	if (!iso) return "-";
+	const parsed = new Date(iso);
+	if (Number.isNaN(parsed.getTime())) return iso;
+	return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+		parsed,
+	);
+}
+
+function PublicCertificateVerifyRoute() {
+	const { code } = useParams<{ code: string }>();
+	const trimmedCode = code?.trim() ?? "";
+
+	const [loading, setLoading] = useState(true);
+	const [certificate, setCertificate] =
+		useState<PublicCertificateRecord | null>(null);
+	const [notFound, setNotFound] = useState(false);
+	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+	const abortRef = useRef<AbortController | null>(null);
+
+	const loadCertificate = useCallback(() => {
+		abortRef.current?.abort();
+		if (!trimmedCode) {
+			setLoading(false);
+			setNotFound(true);
+			setCertificate(null);
+			setErrorMsg(null);
+			return;
+		}
+		const controller = new AbortController();
+		abortRef.current = controller;
+		setLoading(true);
+		setNotFound(false);
+		setErrorMsg(null);
+		setCertificate(null);
+
+		fetch(
+			`${API_BASE_URL}/v2/public/certificates/${encodeURIComponent(trimmedCode)}`,
+			{
+				method: "GET",
+				signal: controller.signal,
+			},
+		)
+			.then(async (res) => {
+				if (res.status === 404) {
+					setNotFound(true);
+					setLoading(false);
+					return;
+				}
+				if (!res.ok) {
+					throw new Error(
+						t`Could not verify this certificate right now. Please try again later.`,
+					);
+				}
+				const json: unknown = await res.json();
+				const parsed = parseCertificateResponse(json, trimmedCode);
+				if (!parsed) {
+					setNotFound(true);
+				} else {
+					setCertificate(parsed);
+				}
+				setLoading(false);
+			})
+			.catch((err) => {
+				if (controller.signal.aborted) return;
+				setErrorMsg(
+					err instanceof Error
+						? err.message
+						: t`Could not verify this certificate right now.`,
+				);
+				setLoading(false);
+			});
+	}, [trimmedCode]);
+
+	useEffect(() => {
+		loadCertificate();
+		return () => abortRef.current?.abort();
+	}, [loadCertificate]);
+
+	const statusMeta =
+		certificate?.status === "active"
+			? {
+					color: "green",
+					icon: <CheckCircle size={20} weight="light" />,
+					label: t`Verified active`,
+				}
+			: certificate?.status === "revoked"
+				? {
+						color: "red",
+						icon: <Prohibit size={20} weight="light" />,
+						label: t`Revoked`,
+					}
+				: certificate?.status === "expired"
+					? {
+							color: "gray",
+							icon: <Warning size={20} weight="light" />,
+							label: t`Expired`,
+						}
+					: {
+							color: "gray",
+							icon: <Certificate size={20} weight="light" />,
+							label: t`Recorded`,
+						};
+
+	return (
+		<Box style={VERIFY_CANVAS}>
+			<Container size="sm">
+				<Stack gap="lg">
+					<Group gap="xs" align="center">
+						<Certificate size={20} weight="light" />
+						<Text size="md">
+							<b>dembrane</b>
+						</Text>
+					</Group>
+
+					<Box p="xl" style={VERIFY_CARD}>
+						{loading ? (
+							<Group gap="sm">
+								<Loader size="xs" />
+								<Text size="sm" c="dimmed">
+									<Trans>Verifying certificate...</Trans>
+								</Text>
+							</Group>
+						) : errorMsg ? (
+							<Stack gap="md">
+								<Title order={2}>
+									<Trans>Certificate verification</Trans>
+								</Title>
+								<Alert color="red" icon={<Warning size={16} weight="light" />}>
+									<Text size="sm">{errorMsg}</Text>
+								</Alert>
+								<Group>
+									<Button variant="default" size="xs" onClick={loadCertificate}>
+										<Trans>Try again</Trans>
+									</Button>
+								</Group>
+							</Stack>
+						) : notFound || !certificate ? (
+							<Stack gap="md">
+								<Title order={2}>
+									<Trans>Certificate not found</Trans>
+								</Title>
+								<Text size="sm" c="dimmed">
+									<Trans>
+										We could not find an active dembrane facilitator certificate
+										matching code{" "}
+										<Text span style={VERIFY_MONO}>
+											{trimmedCode || "-"}
+										</Text>
+										.
+									</Trans>
+								</Text>
+								<Box pt="md" style={VERIFY_HAIRLINE}>
+									<Text size="xs" c="dimmed">
+										<Trans>
+											If you believe this credential should be listed, check the
+											code and try again or contact support@dembrane.com.
+										</Trans>
+									</Text>
+								</Box>
+							</Stack>
+						) : (
+							<Stack gap="lg">
+								<Group justify="space-between" align="center" wrap="wrap">
+									<Group gap="xs" align="center">
+										{statusMeta.icon}
+										<Title order={2}>
+											<Trans>Certificate verification</Trans>
+										</Title>
+									</Group>
+									<Badge size="sm" variant="light" color={statusMeta.color}>
+										{statusMeta.label}
+									</Badge>
+								</Group>
+
+								<Stack gap="sm" pt="md" style={VERIFY_HAIRLINE}>
+									<Group justify="space-between" wrap="wrap" gap="xs">
+										<Text size="sm" c="dimmed">
+											<Trans>Certificate code</Trans>
+										</Text>
+										<Text size="sm" style={VERIFY_MONO}>
+											<b>{certificate.certificateCode}</b>
+										</Text>
+									</Group>
+									{certificate.holderName && (
+										<Group justify="space-between" wrap="wrap" gap="xs">
+											<Text size="sm" c="dimmed">
+												<Trans>Certified host</Trans>
+											</Text>
+											<Text size="sm">
+												<b>{certificate.holderName}</b>
+											</Text>
+										</Group>
+									)}
+									{certificate.offeringTitle && (
+										<Group justify="space-between" wrap="wrap" gap="xs">
+											<Text size="sm" c="dimmed">
+												<Trans>Credential</Trans>
+											</Text>
+											<Text size="sm">{certificate.offeringTitle}</Text>
+										</Group>
+									)}
+									{certificate.organisationName && (
+										<Group justify="space-between" wrap="wrap" gap="xs">
+											<Text size="sm" c="dimmed">
+												<Trans>Originating organisation</Trans>
+											</Text>
+											<Text size="sm">{certificate.organisationName}</Text>
+										</Group>
+									)}
+									<Group justify="space-between" wrap="wrap" gap="xs">
+										<Text size="sm" c="dimmed">
+											<Trans>Issued</Trans>
+										</Text>
+										<Text size="sm" style={VERIFY_TABULAR}>
+											{formatVerifyDate(certificate.issuedAt)}
+										</Text>
+									</Group>
+									<Group justify="space-between" wrap="wrap" gap="xs">
+										<Text size="sm" c="dimmed">
+											<Trans>Valid until</Trans>
+										</Text>
+										<Text size="sm" style={VERIFY_TABULAR}>
+											{formatVerifyDate(certificate.expiresAt)}
+										</Text>
+									</Group>
+								</Stack>
+
+								<Box pt="md" style={VERIFY_HAIRLINE}>
+									<Text size="xs" c="dimmed">
+										<Trans>
+											dembrane facilitator credentials are portable across
+											organisations for the duration of their validity window.
+										</Trans>
+									</Text>
+								</Box>
+							</Stack>
+						)}
+					</Box>
+				</Stack>
+			</Container>
+		</Box>
+	);
+}
 const AgentConsentRoute = createLazyNamedRoute(
 	() => import("./routes/settings/AgentConsentRoute"),
 	"AgentConsentRoute",
@@ -184,6 +595,32 @@ const OrganisationRoute = createLazyNamedRoute(
 	() => import("./routes/organisation/OrganisationRoute"),
 	"OrganisationRoute",
 );
+const LazyStaffCommandPalette = lazy(() =>
+	import("@/features/staff/shell/StaffCommandPalette").then((m) => ({
+		default: m.StaffCommandPalette,
+	})),
+);
+
+const StaffAdminChrome = () => {
+	const { data: me } = useV2Me();
+	if (me?.is_staff !== true) return null;
+	return (
+		<StaffI18n fallback={null}>
+			<Suspense fallback={null}>
+				<LazyStaffCommandPalette />
+			</Suspense>
+		</StaffI18n>
+	);
+};
+
+const AdminToStaffRedirect = () => {
+	const { language } = useParams();
+	const { pathname, search, hash } = useLocation();
+	const prefix = language ? `/${language}` : "";
+	const target = resolveAdminToStaffPath(pathname, search, hash);
+	return <Navigate to={`${prefix}${target}`} replace />;
+};
+
 const AdminSettingsRoute = createLazyNamedRoute(
 	() => import("./routes/admin/AdminSettingsRoute"),
 	"AdminSettingsRoute",
@@ -202,6 +639,14 @@ const AccountTasksRoute = createLazyNamedRoute(
 const AccountDocumentsRoute = createLazyNamedRoute(
 	() => import("./features/accounts/customer/AccountRoute"),
 	"AccountDocumentsRoute",
+);
+const SalesDataRoomPage = createLazyNamedRoute(
+	() => import("./features/accounts/customer/dataroom/SalesDataRoomPage"),
+	"SalesDataRoomPage",
+);
+const PublicShareResourcePage = createLazyNamedRoute(
+	() => import("./features/accounts/customer/dataroom/PublicShareResourcePage"),
+	"PublicShareResourcePage",
 );
 const RoomJoinGate = createLazyNamedRoute(
 	() => import("./features/accounts/signing/SignGate"),
@@ -577,6 +1022,10 @@ export const mainRouter = createBrowserRouter([
 						path: ":organisationId/account",
 					},
 					{
+						element: <SalesDataRoomPage />,
+						path: ":organisationId/room",
+					},
+					{
 						element: <AccountTasksRoute />,
 						path: ":organisationId/tasks",
 					},
@@ -687,6 +1136,21 @@ export const mainRouter = createBrowserRouter([
 				path: "o/:organisationId/account/join",
 			},
 			{
+				// A document forwarded from a data room: no sign-in, no dashboard chrome.
+				element: <PublicShareResourcePage />,
+				path: "r/:shareToken",
+			},
+			{
+				// Safe-Links-proof public email unsubscribe confirmation page: no sign-in, no dashboard chrome.
+				element: <PublicUnsubscribePage />,
+				path: "unsubscribe/:token",
+			},
+			{
+				// Public portable practitioner certificate verification: resolves both /verify/:code and /:language/verify/:code.
+				element: <PublicCertificateVerifyRoute />,
+				path: "verify/:code",
+			},
+			{
 				// OAuth consent step for agent access. The backend redirects the
 				// agent's browser here with ?request=<id>, without a language
 				// prefix, so this must resolve with :language unset. No sidebar:
@@ -768,14 +1232,27 @@ export const mainRouter = createBrowserRouter([
 				path: "support",
 			},
 			{
-				// Staff-only — billing rollup, at-risk watch, partners, upgrades.
+				// Staff-only: billing rollup, at-risk watch, partners, upgrades.
 				// Client-side guard lives inside AdminSettingsRoute (reads
 				// meV2.is_staff); backend /v2/admin/* also gates on is_admin.
 				children: [
-					{ element: <Navigate to="usage-and-billing" replace />, index: true },
+					{ element: <Navigate to="overview" replace />, index: true },
 					{ element: <AdminSettingsRoute />, path: ":tab" },
-					// The support inbox with a ticket open, inside the same admin page.
+					// Operational workflow views (/staff/workflows/sales, renewals, accounting, analytics, access).
+					{ element: <Navigate to="sales" replace />, path: "workflows" },
+					{ element: <AdminSettingsRoute />, path: "workflows/:workflow" },
+					// Object table views (/staff/objects/tickets, campaigns, policies, automations, ...).
+					{
+						element: <Navigate to="../organisations" replace />,
+						path: "objects",
+					},
+					{ element: <AdminSettingsRoute />, path: "objects/:object" },
+					// The support inbox with a ticket open, inside the same staff page.
 					{ element: <AdminSettingsRoute />, path: "support/:ticketId" },
+					// Record pages, inside the same staff page until each gets its own.
+					{ element: <AdminSettingsRoute />, path: "people/:personId" },
+					{ element: <AdminSettingsRoute />, path: "deals/:dealId" },
+					{ element: <AdminSettingsRoute />, path: "partners/:partnerOrgId" },
 					{ element: <NewDemoRoute />, path: "accounts/new-demo" },
 					{ element: <DemoRoute />, path: "accounts/demos/:demoId" },
 					{
@@ -795,9 +1272,18 @@ export const mainRouter = createBrowserRouter([
 				element: (
 					<Protected>
 						<BaseLayout />
+						<StaffAdminChrome />
 					</Protected>
 				),
+				path: "staff",
+			},
+			{
+				element: <AdminToStaffRedirect />,
 				path: "admin",
+			},
+			{
+				element: <AdminToStaffRedirect />,
+				path: "admin/*",
 			},
 			{
 				element: <ErrorPage />,

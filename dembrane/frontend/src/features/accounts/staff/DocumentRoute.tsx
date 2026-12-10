@@ -180,7 +180,7 @@ function DocumentPage() {
 					<Stack gap="xs" style={{ flex: "1 1 260px", minWidth: 0 }}>
 						<Anchor
 							component={I18nLink}
-							to={`/admin/accounts/${orgId}`}
+							to={`/staff/accounts/${orgId}`}
 							size="sm"
 							c="dimmed"
 						>
@@ -237,7 +237,7 @@ function DocumentPage() {
 							<Button
 								variant="default"
 								component={I18nLink}
-								to={`/admin/accounts/${orgId}/documents/${docId}/fields`}
+								to={`/staff/accounts/${orgId}/documents/${docId}/fields`}
 							>
 								<Trans>Place fields</Trans>
 							</Button>
@@ -363,10 +363,14 @@ function DocumentPage() {
 						))}
 					</Stack>
 				)}
-				{pdf.data ? (
+				{!d.file_url ? (
+					<Alert color="gray" data-testid="doc-no-pdf">
+						<Trans>No PDF attached to this document.</Trans>
+					</Alert>
+				) : pdf.data ? (
 					<PdfPages data={pdf.data} fileHref={fileHref} />
 				) : pdf.isError ? (
-					<Alert color="gray">
+					<Alert color="gray" data-testid="doc-pdf-error">
 						<Trans>This document has no PDF.</Trans>
 					</Alert>
 				) : (
@@ -451,7 +455,7 @@ function DocumentPage() {
 					orgId={orgId}
 					orgName={orgName}
 					revise={d}
-					onDraft={(id) => navigate(`/admin/accounts/${orgId}/documents/${id}`)}
+					onDraft={(id) => navigate(`/staff/accounts/${orgId}/documents/${id}`)}
 				/>
 			)}
 		</Box>

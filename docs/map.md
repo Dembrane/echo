@@ -91,10 +91,12 @@ works.
 - [The staff console](./users/staff/admin-panel-overview.md)
 - [Customer accounts](./users/staff/customer-accounts.md)
 - [Tiers and discounts](./users/staff/discounts-trials-and-tiers.md)
-- [Managed billing](./users/staff/managed-and-offline-billing.md)
+- [Managed and offline billing](./users/staff/managed-and-offline-billing.md)
 - [Usage, billing and payments](./users/staff/usage-and-billing-rollup.md)
-- [Support access](./users/staff/support-access.md)
+- [Support, triage and workspace access](./users/staff/support-access.md)
 - [Trainings and licences](./users/staff/trainings-and-licences.md)
+- [Partners and commissions](./users/staff/partners-and-commissions.md)
+- [Views and custom fields](./users/staff/views-and-custom-fields.md)
 
 ### Participant: recording on an invitation
 - [Participant overview](./users/participant/index.md)

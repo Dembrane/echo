@@ -86,11 +86,11 @@ const open = (demo: DemoStatusT) => {
 					}
 				>
 					<MemoryRouter
-						initialEntries={[`/en-US/admin/accounts/demos/${demo.id}`]}
+						initialEntries={[`/en-US/staff/accounts/demos/${demo.id}`]}
 					>
 						<Routes>
 							<Route
-								path="/:language/admin/accounts/demos/:demoId"
+								path="/:language/staff/accounts/demos/:demoId"
 								element={<DemoRoute />}
 							/>
 						</Routes>
@@ -126,7 +126,7 @@ it("says which organisation a demo placed there lives in, as plain text", async 
 	// The account link stays, the one way to the organisation's card.
 	expect(
 		screen.getByText("The account").closest("a")?.getAttribute("href"),
-	).toBe(`/en-US/admin/accounts/${inOrganisation.org_id}`);
+	).toBe(`/en-US/staff/accounts/${inOrganisation.org_id}`);
 });
 
 it("says nobody is added when the email is off", async () => {

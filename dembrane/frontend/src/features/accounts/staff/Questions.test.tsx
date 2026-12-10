@@ -43,7 +43,7 @@ const failed = (call: number, e: unknown) =>
 const succeeded = (call: number) => act(() => options(call).onSuccess?.());
 const open = (ticket = fx.ticket) => {
 	renderAt(
-		"/en-US/admin/accounts/x",
+		"/en-US/staff/accounts/x",
 		<Questions orgId="org" tickets={[ticket]} />,
 	);
 	fireEvent.click(screen.getByText(ticket.subject));

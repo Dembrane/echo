@@ -2,19 +2,33 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { useDebouncedValue } from "@mantine/hooks";
 import {
+	ArrowsClockwiseIcon,
+	BriefcaseIcon,
 	BuildingsIcon,
+	CertificateIcon,
 	ChatCircleIcon,
 	ChatsCircleIcon,
 	FileTextIcon,
 	FolderOpenIcon,
 	FoldersIcon,
 	GearIcon,
+	GraduationCapIcon,
+	HandshakeIcon,
 	type Icon,
+	KanbanIcon,
+	LifebuoyIcon,
+	ReceiptIcon,
+	ShieldCheckIcon,
+	ThumbsUpIcon,
+	UsersIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useLocation } from "react-router";
 import { API_BASE_URL } from "@/config";
+import { getStaffNavCommandItems } from "@/features/staff/shell/navConfig";
 import { useV2Me } from "@/hooks/useV2Me";
+import { stripLanguagePrefix } from "@/lib/language";
 import { useRecents } from "./useRecents";
 
 // Shared search-hit builder for the command palette (SearchBlock) and the
@@ -37,7 +51,7 @@ export interface SearchHit {
 	href: string;
 }
 
-// GET /api/home/search — deep search over projects, conversations,
+// GET /api/home/search: deep search over projects, conversations,
 // transcripts and chats, access-scoped server-side.
 interface HomeSearchResponse {
 	projects: {
@@ -69,6 +83,41 @@ interface HomeSearchResponse {
 	}[];
 }
 
+type StaffRecordKind =
+	| "organisation"
+	| "partner"
+	| "person"
+	| "deal"
+	| "quote"
+	| "invoice"
+	| "subscription"
+	| "shared_workspace"
+	| "certificate"
+	| "training"
+	| "ticket"
+	| "feedback"
+	| "compliance";
+
+interface StaffSearchApiItem {
+	readonly kind?: string | null;
+	readonly id?: string | number;
+	readonly title?: string | null;
+	readonly name?: string | null;
+	readonly label?: string | null;
+	readonly subject?: string | null;
+	readonly email?: string | null;
+	readonly subtitle?: string | null;
+	readonly status?: string | null;
+	readonly href?: string | null;
+	readonly to?: string | null;
+	readonly url?: string | null;
+}
+
+interface StaffSearchApiResponse {
+	readonly items?: readonly StaffSearchApiItem[];
+	readonly results?: readonly StaffSearchApiItem[];
+}
+
 const EMPTY_SEARCH: HomeSearchResponse = {
 	chats: [],
 	conversations: [],
@@ -86,6 +135,187 @@ const SETTINGS_LINKS: { href: string; label: () => string }[] = [
 	{ href: "/settings/appearance", label: () => t`Appearance` },
 ];
 
+const STAFF_KIND_ICONS: Readonly<Record<StaffRecordKind, Icon>> = {
+	certificate: CertificateIcon,
+	compliance: ShieldCheckIcon,
+	deal: KanbanIcon,
+	feedback: ThumbsUpIcon,
+	invoice: ReceiptIcon,
+	organisation: BuildingsIcon,
+	partner: HandshakeIcon,
+	person: UsersIcon,
+	quote: FileTextIcon,
+	shared_workspace: BriefcaseIcon,
+	subscription: ArrowsClockwiseIcon,
+	ticket: LifebuoyIcon,
+	training: GraduationCapIcon,
+};
+
+function normalizeStaffRecordKind(
+	rawKind: string | null | undefined,
+): StaffRecordKind {
+	switch (rawKind?.toLowerCase()) {
+		case "account":
+		case "org":
+		case "organisation":
+		case "organisations":
+			return "organisation";
+		case "partner":
+		case "partners":
+			return "partner";
+		case "contact":
+		case "member":
+		case "people":
+		case "person":
+		case "user":
+			return "person";
+		case "deal":
+		case "deals":
+		case "opportunity":
+			return "deal";
+		case "offer":
+		case "offers":
+		case "quote":
+		case "quotes":
+			return "quote";
+		case "invoice":
+		case "invoices":
+			return "invoice";
+		case "billing":
+		case "subscription":
+		case "subscriptions":
+			return "subscription";
+		case "shared-workspace":
+		case "shared_workspace":
+		case "shared_workspaces":
+			return "shared_workspace";
+		case "certificate":
+		case "certificates":
+		case "license":
+		case "licence":
+			return "certificate";
+		case "course":
+		case "training":
+		case "trainings":
+			return "training";
+		case "support":
+		case "ticket":
+		case "tickets":
+			return "ticket";
+		case "feedback":
+		case "response-feedback":
+		case "response_feedback":
+			return "feedback";
+		case "compliance":
+			return "compliance";
+		default:
+			return "organisation";
+	}
+}
+
+function getStaffRecordKindLabel(kind: StaffRecordKind): string {
+	switch (kind) {
+		case "organisation":
+			return t`Organisation`;
+		case "partner":
+			return t`Partner`;
+		case "person":
+			return t`Person`;
+		case "deal":
+			return t`Deal`;
+		case "quote":
+			return t`Quote`;
+		case "invoice":
+			return t`Invoice`;
+		case "subscription":
+			return t`Subscription`;
+		case "shared_workspace":
+			return t`Shared workspace`;
+		case "certificate":
+			return t`Certificate`;
+		case "training":
+			return t`Training`;
+		case "ticket":
+			return t`Ticket`;
+		case "feedback":
+			return t`Response feedback`;
+		case "compliance":
+			return t`Compliance`;
+	}
+}
+
+function defaultStaffRecordHref(kind: StaffRecordKind, id: string): string {
+	const encoded = encodeURIComponent(id);
+	switch (kind) {
+		case "organisation":
+			return `/staff/accounts/${encoded}`;
+		case "partner":
+			return `/staff/partners/${encoded}`;
+		case "person":
+			return `/staff/people/${encoded}`;
+		case "deal":
+			return `/staff/deals/${encoded}`;
+		case "quote":
+			return "/staff/quotes";
+		case "invoice":
+			return "/staff/invoices";
+		case "subscription":
+			return "/staff/subscriptions";
+		case "shared_workspace":
+			return "/staff/shared-workspaces";
+		case "certificate":
+		case "training":
+			return "/staff/training";
+		case "ticket":
+			return `/staff/support/${encoded}`;
+		case "feedback":
+			return "/staff/response-feedback";
+		case "compliance":
+			return "/staff/compliance";
+	}
+}
+
+function normalizeStaffRecordHref(path: string): string {
+	return path.replace(/^\/admin(?=\/|$|\?|#)/, "/staff");
+}
+
+function toStaffRecordHit(
+	item: StaffSearchApiItem,
+	index: number,
+): SearchHit | null {
+	const kind = normalizeStaffRecordKind(item.kind);
+	const rawId = item.id !== undefined ? String(item.id) : `${kind}-${index}`;
+	const label =
+		item.title?.trim() ||
+		item.label?.trim() ||
+		item.name?.trim() ||
+		item.subject?.trim() ||
+		item.email?.trim() ||
+		rawId;
+	if (!label) return null;
+
+	const rawHref = item.href ?? item.to ?? item.url;
+	const href =
+		rawHref && typeof rawHref === "string"
+			? normalizeStaffRecordHref(rawHref)
+			: defaultStaffRecordHref(kind, rawId);
+
+	const categoryLabel = getStaffRecordKindLabel(kind);
+	const rawSubtitle = item.subtitle?.trim() || item.status?.trim() || null;
+	const subtitle =
+		rawSubtitle && rawSubtitle.toLowerCase() !== categoryLabel.toLowerCase()
+			? `${categoryLabel} · ${rawSubtitle}`
+			: categoryLabel;
+
+	return {
+		href,
+		icon: STAFF_KIND_ICONS[kind],
+		id: `staff-record-${kind}-${rawId}`,
+		label,
+		subtitle,
+	};
+}
+
 export function useSearchHits(
 	query: string,
 	workspaces: SearchWorkspace[],
@@ -95,6 +325,15 @@ export function useSearchHits(
 	const { i18n } = useLingui();
 	const { items: recents } = useRecents();
 	const { data: me } = useV2Me();
+	const location = useLocation();
+
+	const cleanPath = stripLanguagePrefix(location.pathname);
+	const isStaffSurface =
+		me?.is_staff === true &&
+		(cleanPath === "/staff" ||
+			cleanPath.startsWith("/staff/") ||
+			cleanPath === "/admin" ||
+			cleanPath.startsWith("/admin/"));
 
 	const [debouncedQ] = useDebouncedValue(query.trim(), 250);
 	const deepSearch = useQuery({
@@ -113,11 +352,42 @@ export function useSearchHits(
 		staleTime: 30_000,
 	});
 
+	const staffSearch = useQuery({
+		enabled: enabled && isStaffSurface && debouncedQ.length >= 2,
+		queryFn: async ({ signal }): Promise<readonly StaffSearchApiItem[]> => {
+			const res = await fetch(
+				`${API_BASE_URL}/v2/admin/search?q=${encodeURIComponent(debouncedQ)}&limit=20`,
+				{ credentials: "include", signal },
+			);
+			if (!res.ok) return [];
+			const data = (await res.json()) as StaffSearchApiResponse;
+			if (Array.isArray(data.items)) return data.items;
+			if (Array.isArray(data.results)) return data.results;
+			return [];
+		},
+		queryKey: ["staff-search", debouncedQ],
+		retry: false,
+		staleTime: 15_000,
+	});
+
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `t` macro reads the active locale, so labels must recompute on language switch.
 	const hits = useMemo<SearchHit[]>(() => {
 		const needle = query.trim().toLowerCase();
 		// O(1) workspace lookups for the deep-result loops below.
 		const wsById = new Map(workspaces.map((w) => [w.id, w]));
+
+		const staffNavItems = isStaffSurface ? getStaffNavCommandItems(me) : [];
+		const toStaffNavHit = (
+			item: (typeof staffNavItems)[number],
+		): SearchHit => ({
+			href: item.to,
+			icon: item.icon,
+			id: `staff-${item.id}`,
+			label: item.label,
+			subtitle: item.subtitle
+				? `${item.sectionLabel} · ${item.subtitle}`
+				: item.sectionLabel,
+		});
 
 		const orgs = new Map<string, { name: string }>();
 		for (const ws of workspaces) {
@@ -158,7 +428,7 @@ export function useSearchHits(
 		}
 
 		if (!needle) {
-			// No query → show recents (translated to hits) then everything.
+			// No query: show staff pages (when on staff surface), recents, then everything.
 			const recentHits: SearchHit[] = recents.map((r) => {
 				const match = r.href.match(/\/w\/([^/]+)/);
 				const ws = match ? wsById.get(match[1]) : undefined;
@@ -178,13 +448,41 @@ export function useSearchHits(
 					subtitle,
 				};
 			});
+			const staffPageHits = staffNavItems.map(toStaffNavHit);
 			const seen = new Set(recentHits.map((h) => h.label.toLowerCase()));
 			const rest = all.filter((h) => !seen.has(h.label.toLowerCase()));
-			return [...recentHits, ...rest].slice(0, MAX_HITS);
+			return [...staffPageHits, ...recentHits, ...rest].slice(0, MAX_HITS);
 		}
 
 		// Split on whitespace so "Marketing Acme" matches "Acme Marketing".
 		const tokens = needle.split(/\s+/).filter(Boolean);
+
+		const staffRecordHits: SearchHit[] = [];
+		if (isStaffSurface && debouncedQ.length >= 2) {
+			const seenStaffRecordIds = new Set<string>();
+			const rawStaffItems = staffSearch.data ?? [];
+			for (let i = 0; i < rawStaffItems.length; i++) {
+				const hit = toStaffRecordHit(rawStaffItems[i], i);
+				if (!hit || seenStaffRecordIds.has(hit.id)) continue;
+				seenStaffRecordIds.add(hit.id);
+				staffRecordHits.push(hit);
+			}
+		}
+
+		const matchingStaffNavHits: SearchHit[] = staffNavItems
+			.filter((item) => {
+				const hay = [
+					item.label,
+					item.subtitle ?? "",
+					item.sectionLabel,
+					...(item.keywords ?? []),
+				]
+					.join(" ")
+					.toLowerCase();
+				return tokens.every((tok) => hay.includes(tok));
+			})
+			.map(toStaffNavHit);
+
 		const clientHits = all.filter((h) => {
 			const hay = `${h.label} ${h.subtitle ?? ""}`.toLowerCase();
 			return tokens.every((tok) => hay.includes(tok));
@@ -192,12 +490,17 @@ export function useSearchHits(
 
 		// Deep results from /home/search, deduped by destination so the same
 		// page never shows twice (e.g. a recents row + a project hit, or a
-		// conversation hit + its own transcript hit).
-		const merged: SearchHit[] = [...clientHits];
-		const seenHrefs = new Set(clientHits.map((h) => h.href));
+		// conversation hit + its own transcript hit). Staff record hits and staff
+		// pages sit above workspace/project/conversation/transcript hits.
+		const merged: SearchHit[] = [
+			...staffRecordHits,
+			...matchingStaffNavHits,
+			...clientHits,
+		];
+		const seenWorkspaceHrefs = new Set(clientHits.map((h) => h.href));
 		const push = (hit: SearchHit) => {
-			if (seenHrefs.has(hit.href)) return;
-			seenHrefs.add(hit.href);
+			if (seenWorkspaceHrefs.has(hit.href)) return;
+			seenWorkspaceHrefs.add(hit.href);
 			merged.push(hit);
 		};
 
@@ -267,7 +570,21 @@ export function useSearchHits(
 		}
 
 		return merged.slice(0, MAX_HITS);
-	}, [query, workspaces, recents, deepSearch.data, me, i18n.locale]);
+	}, [
+		query,
+		debouncedQ,
+		workspaces,
+		recents,
+		deepSearch.data,
+		staffSearch.data,
+		isStaffSurface,
+		me,
+		i18n.locale,
+	]);
 
-	return { hits, isFetching: deepSearch.isFetching };
+	return {
+		hits,
+		isFetching:
+			deepSearch.isFetching || (isStaffSurface && staffSearch.isFetching),
+	};
 }

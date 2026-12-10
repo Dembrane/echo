@@ -90,7 +90,7 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 					if (sentBefore(err)) setId(draftId());
 				},
 				onSuccess: (ticket) => {
-					navigate(`/admin/support/${ticket.id}`);
+					navigate(`/staff/support/${ticket.id}`);
 					onOpened();
 				},
 			},

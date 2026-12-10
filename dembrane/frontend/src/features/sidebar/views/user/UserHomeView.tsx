@@ -143,7 +143,7 @@ export const UserHomeView = () => {
 					</FullOnly>
 					{isStaff && (
 						<NavItem
-							to="/admin"
+							to="/staff"
 							label={<Trans>Admin dashboard</Trans>}
 							icon={ShieldStar}
 							pushes

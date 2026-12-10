@@ -8,12 +8,13 @@ import {
 	Box,
 	Button,
 	Container,
-	CopyButton,
+	Divider,
 	Flex,
 	Group,
 	Loader,
 	Menu,
 	Modal,
+	NumberInput,
 	Paper,
 	SegmentedControl,
 	Select,
@@ -24,14 +25,32 @@ import {
 	UnstyledButton,
 } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
-import { ArrowLeftIcon, DotsThreeIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import {
+	ArrowLeftIcon,
+	ArrowSquareOutIcon,
+	DotsThreeIcon,
+} from "@phosphor-icons/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
+import { apiJson } from "@/lib/apiJson";
+import { isComingSoon, TIER_ORDER } from "@/lib/tiers";
+import { useBillingRollup } from "../../staff/billing/api";
+import { StaffI18n } from "../../staff/i18n";
+import {
+	CrmNotesSection,
+	OrgComplianceSection,
+	OrgDealsSummarySection,
+	OrgWorkspacesAdminSection,
+	useOrgWorkspaces,
+} from "../../staff/org360";
+import { OrgDataRoomSection } from "../../staff/shared-workspaces";
+import { CustomFieldsSection } from "../../staff/views/CustomFieldsSection";
 import { openPdf } from "../api/client";
 import { useAccountCard, useAccountsMutation } from "../api/hooks";
 import type {
@@ -73,9 +92,11 @@ import { UploadPdfModal } from "./UploadPdfModal";
  */
 export const AccountCardRoute = () => (
 	<AccountsI18n>
-		<StaffOnly>
-			<Card />
-		</StaffOnly>
+		<StaffI18n>
+			<StaffOnly>
+				<Card />
+			</StaffOnly>
+		</StaffI18n>
 	</AccountsI18n>
 );
 
@@ -112,16 +133,16 @@ function Card() {
 	}
 	return (
 		<Container size="xl" px={{ base: "md", sm: "lg" }} py="xl">
-			<Stack gap="lg">
-				<Stack gap={4}>
+			<Stack gap="lg" style={{ minWidth: 0 }}>
+				<Stack gap={4} style={{ minWidth: 0 }}>
 					<Anchor
 						component={I18nLink}
-						to="/admin/accounts"
+						to="/staff/accounts"
 						size="sm"
 						c="dimmed"
 					>
 						<Group gap={4}>
-							<ArrowLeftIcon size={14} />
+							<ArrowLeftIcon size={16} weight="light" />
 							<Trans>Accounts</Trans>
 						</Group>
 					</Anchor>
@@ -139,7 +160,7 @@ function Card() {
 								</Badge>
 							)}
 						</Group>
-						<UpgradeAccount card={data} />
+						<ManageAccountBilling card={data} />
 					</Group>
 					<TicketCounts card={data} />
 				</Stack>
@@ -149,15 +170,50 @@ function Card() {
 					direction={{ base: "column", md: "row" }}
 					gap="xl"
 					align="flex-start"
+					style={{ maxWidth: "100%", minWidth: 0 }}
 				>
 					<Box
 						w={{ base: "100%", md: "auto" }}
-						style={{ flex: 2, minWidth: 0 }}
+						style={{ flex: 2, maxWidth: "100%", minWidth: 0 }}
 					>
-						<Stack gap={32}>
+						<Stack gap={32} style={{ minWidth: 0 }}>
+							<Box
+								w="100%"
+								style={{
+									maxWidth: "100%",
+									minWidth: 0,
+									overflowX: "auto",
+								}}
+								className="[&_[data-testid='org-deals-summary-section']]:max-w-full [&_[data-testid='org-deals-summary-section']]:overflow-x-auto [&_table]:min-w-max [&_th]:whitespace-nowrap [&_td_.mantine-Badge-root]:whitespace-nowrap [&_td_.mantine-Badge-root]:shrink-0 [&_td_.mantine-Badge-root]:w-max [&_td_.mantine-Badge-label]:overflow-visible [&_td_a]:whitespace-nowrap [&_td_a_span]:whitespace-nowrap"
+							>
+								<OrgDealsSummarySection
+									orgId={orgId}
+									orgName={data.organisation.name}
+								/>
+							</Box>
+							<CrmNotesSection orgId={orgId} />
 							<Documents orgId={orgId} card={data} />
+							<OrgDataRoomSection
+								orgId={orgId}
+								orgName={data.organisation.name}
+							/>
 							<Tasks orgId={orgId} card={data} />
+							<Box
+								w="100%"
+								style={{
+									maxWidth: "100%",
+									minWidth: 0,
+									overflowX: "auto",
+								}}
+								className="[&_[data-testid='org-compliance-section']]:max-w-full [&_[data-testid='org-compliance-section']]:overflow-x-auto [&_th]:whitespace-nowrap [&_td_.mantine-Badge-root]:whitespace-nowrap [&_td_.mantine-Badge-root]:shrink-0 [&_td_.mantine-Badge-root]:w-max [&_td_.mantine-Badge-label]:overflow-visible"
+							>
+								<OrgComplianceSection
+									orgId={orgId}
+									documents={data.documents}
+								/>
+							</Box>
 							<Questions orgId={orgId} tickets={data.tickets} />
+							<OrgWorkspacesAdminSection orgId={orgId} />
 							<SupportAccess orgId={orgId} />
 							<AiProviderSection
 								orgId={orgId}
@@ -167,12 +223,17 @@ function Card() {
 					</Box>
 					<Box
 						w={{ base: "100%", md: "auto" }}
-						style={{ flex: 1, minWidth: 0 }}
+						style={{ flex: 1, maxWidth: "100%", minWidth: 0 }}
 					>
-						<Stack gap={28}>
+						<Stack gap={24} style={{ minWidth: 0 }}>
 							{data.organisation.account_stage !== null && (
 								<Stage orgId={orgId} card={data} />
 							)}
+							<CustomFieldsSection
+								objectKey="organisation"
+								entityId={orgId}
+								allowSeedLegacy={false}
+							/>
 							<NeedsForm card={data} />
 							<Billing card={data} />
 							<Timeline card={data} />
@@ -189,7 +250,7 @@ function TicketCounts({ card }: { card: AccountCardT }) {
 	return (
 		<Anchor
 			component={I18nLink}
-			to={`/admin/support?${q}`}
+			to={`/staff/support?${q}`}
 			size="sm"
 			w="fit-content"
 			data-testid="account-ticket-counts"
@@ -224,7 +285,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 				{doc.status === "draft" && doc.kind === "offer" && (
 					<Menu.Item
 						onClick={() =>
-							navigate(`/admin/accounts/${orgId}/documents/${doc.id}`)
+							navigate(`/staff/accounts/${orgId}/documents/${doc.id}`)
 						}
 					>
 						<Trans>Review and send</Trans>
@@ -235,7 +296,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 						<Menu.Item
 							onClick={() =>
 								navigate(
-									`/admin/accounts/${orgId}/documents/${doc.id}?revise=1`,
+									`/staff/accounts/${orgId}/documents/${doc.id}?revise=1`,
 								)
 							}
 							data-testid="doc-revise"
@@ -248,7 +309,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 					doc.requires_signature && (
 						<Menu.Item
 							onClick={() =>
-								navigate(`/admin/accounts/${orgId}/documents/${doc.id}/fields`)
+								navigate(`/staff/accounts/${orgId}/documents/${doc.id}/fields`)
 							}
 						>
 							<Trans>Place fields</Trans>
@@ -374,79 +435,93 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 					<Trans>No documents yet.</Trans>
 				</Text>
 			) : (
-				<Table verticalSpacing="xs" layout="fixed">
-					<Table.Thead>
-						<Table.Tr>
-							<Table.Th>
-								<Trans>Document</Trans>
-							</Table.Th>
-							<Table.Th w={110}>
-								<Trans>Status</Trans>
-							</Table.Th>
-							<Table.Th w={110} ta="right" visibleFrom="sm">
-								<Trans>Amount</Trans>
-							</Table.Th>
-							<Table.Th w={44} />
-						</Table.Tr>
-					</Table.Thead>
-					<Table.Tbody>
-						{card.documents.map((doc) => (
-							<Table.Tr
-								key={doc.id}
-								data-testid="staff-doc"
-								data-status={doc.status}
-							>
-								<Table.Td>
-									{doc.file_url ? (
-										<Anchor
-											component={I18nLink}
-											to={`/admin/accounts/${orgId}/documents/${doc.id}`}
-											size="sm"
-											c="inherit"
-											truncate
-											display="block"
-											data-testid="staff-doc-open"
-										>
-											{doc.title}
-										</Anchor>
-									) : (
-										<Text size="sm" truncate>
-											{doc.title}
-										</Text>
-									)}
-									<Text size="xs" c="dimmed" truncate>
-										{documentKindLabel(doc.kind)} ·{" "}
-										{doc.version > 1 && `${t`Version ${doc.version}`} · `}
-										{formatDate(doc.signed_at ?? doc.sent_at, i18n.locale) ||
-											t`Not sent`}
-										{doc.accepted_outside
-											? ` · ${outsideViaLabel(doc.accepted_outside.via)}`
-											: doc.signer?.email
-												? ` · ${doc.signer.email}`
-												: ""}
-									</Text>
-								</Table.Td>
-								<Table.Td>
-									<Badge
-										size="sm"
-										variant="light"
-										color={documentStatusColor(doc)}
-									>
-										{doc.status === "draft"
-											? t`Draft`
-											: documentStatusLabel(doc)}
-									</Badge>
-								</Table.Td>
-								<Table.Td ta="right" visibleFrom="sm">
-									<Text size="sm">
-										{formatMoney(doc.total_cents, doc.currency, i18n.locale)}
-									</Text>
-								</Table.Td>
-								<Table.Td>{actions(doc)}</Table.Td>
+				<Table.ScrollContainer minWidth={480}>
+					<Table verticalSpacing="xs">
+						<Table.Thead>
+							<Table.Tr>
+								<Table.Th style={{ minWidth: 200, whiteSpace: "nowrap" }}>
+									<Trans>Document</Trans>
+								</Table.Th>
+								<Table.Th w={120} style={{ whiteSpace: "nowrap" }}>
+									<Trans>Status</Trans>
+								</Table.Th>
+								<Table.Th
+									w={120}
+									ta="right"
+									visibleFrom="sm"
+									style={{ whiteSpace: "nowrap" }}
+								>
+									<Trans>Amount</Trans>
+								</Table.Th>
+								<Table.Th w={44} />
 							</Table.Tr>
-						))}
-					</Table.Tbody>
-				</Table>
+						</Table.Thead>
+						<Table.Tbody>
+							{card.documents.map((doc) => (
+								<Table.Tr
+									key={doc.id}
+									data-testid="staff-doc"
+									data-status={doc.status}
+								>
+									<Table.Td>
+										{doc.file_url ? (
+											<Anchor
+												component={I18nLink}
+												to={`/staff/accounts/${orgId}/documents/${doc.id}`}
+												size="sm"
+												c="inherit"
+												truncate
+												display="block"
+												data-testid="staff-doc-open"
+											>
+												{doc.title}
+											</Anchor>
+										) : (
+											<Text size="sm" truncate>
+												{doc.title}
+											</Text>
+										)}
+										<Text size="xs" c="dimmed" truncate>
+											{documentKindLabel(doc.kind)} ·{" "}
+											{doc.version > 1 && `${t`Version ${doc.version}`} · `}
+											{formatDate(doc.signed_at ?? doc.sent_at, i18n.locale) ||
+												t`Not sent`}
+											{doc.accepted_outside
+												? ` · ${outsideViaLabel(doc.accepted_outside.via)}`
+												: doc.signer?.email
+													? ` · ${doc.signer.email}`
+													: ""}
+										</Text>
+									</Table.Td>
+									<Table.Td>
+										<Badge
+											size="sm"
+											variant="light"
+											color={documentStatusColor(doc)}
+											style={{ whiteSpace: "nowrap" }}
+										>
+											{doc.status === "draft"
+												? t`Draft`
+												: documentStatusLabel(doc)}
+										</Badge>
+									</Table.Td>
+									<Table.Td ta="right" visibleFrom="sm">
+										<Text
+											size="sm"
+											style={{
+												fontVariantNumeric: "tabular-nums",
+												whiteSpace: "nowrap",
+											}}
+										>
+											{formatMoney(doc.total_cents, doc.currency, i18n.locale)}
+										</Text>
+									</Table.Td>
+									<Table.Td>{actions(doc)}</Table.Td>
+								</Table.Tr>
+							))}
+						</Table.Tbody>
+					</Table>
+				</Table.ScrollContainer>
 			)}
 			<PushOfferModal
 				opened={offerOpen}
@@ -454,7 +529,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 				orgId={orgId}
 				orgName={card.organisation.name}
 				onDraft={(docId) =>
-					navigate(`/admin/accounts/${orgId}/documents/${docId}`)
+					navigate(`/staff/accounts/${orgId}/documents/${docId}`)
 				}
 			/>
 			<UploadPdfModal
@@ -462,7 +537,7 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 				onClose={() => setUploadOpen(false)}
 				orgId={orgId}
 				onDraft={(docId) =>
-					navigate(`/admin/accounts/${orgId}/documents/${docId}/fields`)
+					navigate(`/staff/accounts/${orgId}/documents/${docId}/fields`)
 				}
 			/>
 			<EmailCustomerModal
@@ -524,118 +599,124 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 					<Trans>No tasks.</Trans>
 				</Text>
 			) : (
-				<Table verticalSpacing="xs" layout="fixed">
-					<Table.Thead>
-						<Table.Tr>
-							<Table.Th>
-								<Trans>Task</Trans>
-							</Table.Th>
-							<Table.Th w={150} visibleFrom="sm">
-								<Trans>Status</Trans>
-							</Table.Th>
-							<Table.Th w={{ base: 120, sm: 190 }} />
-						</Table.Tr>
-					</Table.Thead>
-					<Table.Tbody>
-						{card.tasks.map((task) => (
-							<Table.Tr
-								key={task.id}
-								data-testid="staff-task"
-								data-status={task.status}
-							>
-								<Table.Td>
-									<Text size="sm" truncate>
-										{taskText(task).title}
-									</Text>
-									<Text size="xs" c="dimmed" truncate>
-										{task.status === "submitted"
-											? [task.response_text, task.response_file_name]
-													.filter(Boolean)
-													.join(" · ") || t`Submitted`
-											: task.next_reminder_at
-												? t`Check-in due ${formatDate(task.next_reminder_at, i18n.locale)}`
-												: (task.review_note ?? "")}
-									</Text>
-									{/* On a phone the status sits under the title. */}
-									<Badge
-										hiddenFrom="sm"
-										size="xs"
-										variant="light"
-										color={task.status === "submitted" ? "blue" : "gray"}
-										mt={2}
-									>
-										{taskStatusLabel(task.status)}
-									</Badge>
-								</Table.Td>
-								<Table.Td visibleFrom="sm">
-									<Badge
-										size="sm"
-										variant="light"
-										color={
-											task.status === "submitted"
-												? "blue"
-												: task.status === "done"
-													? "green"
-													: "gray"
-										}
-									>
-										{taskStatusLabel(task.status)}
-									</Badge>
-								</Table.Td>
-								<Table.Td>
-									<Group gap={4} justify="flex-end">
-										{task.status === "submitted" && (
-											<>
+				<Table.ScrollContainer minWidth={480}>
+					<Table verticalSpacing="xs">
+						<Table.Thead>
+							<Table.Tr>
+								<Table.Th style={{ minWidth: 200, whiteSpace: "nowrap" }}>
+									<Trans>Task</Trans>
+								</Table.Th>
+								<Table.Th
+									w={150}
+									visibleFrom="sm"
+									style={{ whiteSpace: "nowrap" }}
+								>
+									<Trans>Status</Trans>
+								</Table.Th>
+								<Table.Th w={{ base: 120, sm: 190 }} />
+							</Table.Tr>
+						</Table.Thead>
+						<Table.Tbody>
+							{card.tasks.map((task) => (
+								<Table.Tr
+									key={task.id}
+									data-testid="staff-task"
+									data-status={task.status}
+								>
+									<Table.Td>
+										<Text size="sm" truncate>
+											{taskText(task).title}
+										</Text>
+										<Text size="xs" c="dimmed" truncate>
+											{task.status === "submitted"
+												? [task.response_text, task.response_file_name]
+														.filter(Boolean)
+														.join(" · ") || t`Submitted`
+												: task.next_reminder_at
+													? t`Check-in due ${formatDate(task.next_reminder_at, i18n.locale)}`
+													: (task.review_note ?? "")}
+										</Text>
+										{/* On a phone the status sits under the title. */}
+										<Badge
+											hiddenFrom="sm"
+											size="xs"
+											variant="light"
+											color={task.status === "submitted" ? "primary" : "gray"}
+											mt={2}
+										>
+											{taskStatusLabel(task.status)}
+										</Badge>
+									</Table.Td>
+									<Table.Td visibleFrom="sm">
+										<Badge
+											size="sm"
+											variant="light"
+											color={
+												task.status === "submitted"
+													? "primary"
+													: task.status === "done"
+														? "green"
+														: "gray"
+											}
+										>
+											{taskStatusLabel(task.status)}
+										</Badge>
+									</Table.Td>
+									<Table.Td>
+										<Group gap={4} justify="flex-end">
+											{task.status === "submitted" && (
+												<>
+													<Button
+														size="compact-xs"
+														variant="default"
+														onClick={() => setSendingBack(task)}
+													>
+														<Trans>Send back</Trans>
+													</Button>
+													<Button
+														size="compact-xs"
+														onClick={() => decide(task, "approve")}
+														data-testid="task-approve"
+													>
+														<Trans>Approve</Trans>
+													</Button>
+												</>
+											)}
+											{(task.status === "open" ||
+												task.status === "changes_requested") && (
 												<Button
 													size="compact-xs"
 													variant="default"
-													onClick={() => setSendingBack(task)}
+													onClick={() =>
+														setEmailing({
+															kind: "task_reminder",
+															label: taskText(task).title,
+															task_id: task.id,
+														})
+													}
 												>
-													<Trans>Send back</Trans>
+													<Trans>Remind</Trans>
 												</Button>
+											)}
+											{(task.status === "open" ||
+												task.status === "locked" ||
+												task.status === "changes_requested") && (
 												<Button
 													size="compact-xs"
-													onClick={() => decide(task, "approve")}
-													data-testid="task-approve"
+													variant="subtle"
+													color="gray"
+													onClick={() => decide(task, "withdraw")}
 												>
-													<Trans>Approve</Trans>
+													<Trans>Withdraw</Trans>
 												</Button>
-											</>
-										)}
-										{(task.status === "open" ||
-											task.status === "changes_requested") && (
-											<Button
-												size="compact-xs"
-												variant="default"
-												onClick={() =>
-													setEmailing({
-														kind: "task_reminder",
-														label: taskText(task).title,
-														task_id: task.id,
-													})
-												}
-											>
-												<Trans>Remind</Trans>
-											</Button>
-										)}
-										{(task.status === "open" ||
-											task.status === "locked" ||
-											task.status === "changes_requested") && (
-											<Button
-												size="compact-xs"
-												variant="subtle"
-												color="gray"
-												onClick={() => decide(task, "withdraw")}
-											>
-												<Trans>Withdraw</Trans>
-											</Button>
-										)}
-									</Group>
-								</Table.Td>
-							</Table.Tr>
-						))}
-					</Table.Tbody>
-				</Table>
+											)}
+										</Group>
+									</Table.Td>
+								</Table.Tr>
+							))}
+						</Table.Tbody>
+					</Table>
+				</Table.ScrollContainer>
 			)}
 			<NewTaskModal
 				opened={newOpen}
@@ -685,71 +766,599 @@ function Milestones({ card }: { card: AccountCardT }) {
 	);
 }
 
-const PLANS = [
-	["innovator", "Innovator"],
-	["changemaker", "Changemaker"],
-	["guardian", "Guardian"],
-] as const;
+function formatMonthlyEur(amount: number): string {
+	return new Intl.NumberFormat("en-GB", {
+		currency: "EUR",
+		maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+		minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+		style: "currency",
+	}).format(amount);
+}
 
-/**
- * Staff do not switch an account on from here any more: the plan is asked of sam in
- * #team-customer_support, in the open, so the team sees who asked for which plan and when.
- */
-function UpgradeAccount({ card }: { card: AccountCardT }) {
+function formatTierName(tier: string): string {
+	const value = tier.trim().toLowerCase();
+	if (!value) return t`Free`;
+	return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function formatBillingModeLabel(mode: string | null | undefined): string {
+	const value = (mode ?? "").trim().toLowerCase();
+	if (value === "mollie") return t`Self-serve (Mollie)`;
+	if (value === "offline" || value === "managed") return t`Managed offline`;
+	return t`None`;
+}
+
+function ManageAccountBilling({ card }: { card: AccountCardT }) {
+	const orgId = card.organisation.id;
+	const qc = useQueryClient();
 	const [opened, setOpened] = useState(false);
-	const [plan, setPlan] = useState<string>("changemaker");
-	const name = PLANS.find(([value]) => value === plan)?.[1] ?? plan;
-	const message = `@sam upgrade ${card.organisation.name} to ${name}: ${window.location.origin}/admin/accounts/${card.organisation.id}`;
+
+	const rollupQuery = useBillingRollup(0);
+	const workspacesQuery = useOrgWorkspaces(orgId, { enabled: opened });
+
+	const account = useMemo(
+		() =>
+			rollupQuery.data?.accounts.find((acc) => acc.org_id === orgId) ?? null,
+		[rollupQuery.data?.accounts, orgId],
+	);
+
+	const primaryWorkspaceId = useMemo(() => {
+		const fromRollup = account?.workspaces[0]?.workspace_id;
+		if (fromRollup) return fromRollup;
+		return workspacesQuery.data?.[0]?.id ?? null;
+	}, [account, workspacesQuery.data]);
+
+	const currentTier = account?.tier ?? "free";
+	const [selectedTier, setSelectedTier] = useState<string>(currentTier);
+	const [confirmDowngrade, setConfirmDowngrade] = useState(false);
+	const [trialTier, setTrialTier] = useState<string>("changemaker");
+	const [trialMonths, setTrialMonths] = useState<string>("1");
+	const [typeDiscount, setTypeDiscount] = useState<string | null>(
+		account?.type_discount ?? null,
+	);
+	const [percentDiscount, setPercentDiscount] = useState<number | string>(
+		account?.percent_discount ?? "",
+	);
+
+	useEffect(() => {
+		if (!opened) return;
+		setSelectedTier(account?.tier ?? "free");
+		setConfirmDowngrade(false);
+		setTypeDiscount(account?.type_discount ?? null);
+		setPercentDiscount(account?.percent_discount ?? "");
+	}, [opened, account]);
+
+	const invalidateBilling = async () => {
+		await Promise.all([
+			qc.invalidateQueries({ queryKey: ["v2", "admin", "billing-rollup"] }),
+			qc.invalidateQueries({ queryKey: ["v2", "admin", "billing"] }),
+		]);
+	};
+
+	const tierMutation = useMutation({
+		mutationFn: async (nextTier: string) => {
+			if (!primaryWorkspaceId) {
+				throw new Error(t`No workspace found for this organisation.`);
+			}
+			const res = await apiJson<unknown>(
+				`/v2/workspaces/${encodeURIComponent(primaryWorkspaceId)}/tier`,
+				{
+					body: {
+						reason: "Staff Organisation 360 tier change",
+						tier: nextTier,
+					},
+					method: "PATCH",
+				},
+			);
+			await invalidateBilling();
+			return res;
+		},
+		onError: (err) => {
+			setConfirmDowngrade(false);
+			void notifyError(err);
+		},
+		onSuccess: () => {
+			setConfirmDowngrade(false);
+			toast.success(t`Plan tier updated`);
+		},
+	});
+
+	const trialMutation = useMutation({
+		mutationFn: async () => {
+			if (!account) {
+				throw new Error(t`No billing account found for this organisation.`);
+			}
+			const res = await apiJson<unknown>(
+				`/v2/admin/billing-accounts/${encodeURIComponent(account.billing_account_id)}/grant-trial`,
+				{
+					body: {
+						months: Number(trialMonths) || 1,
+						tier: trialTier,
+					},
+					method: "POST",
+				},
+			);
+			await invalidateBilling();
+			return res;
+		},
+		onError: (err) => {
+			void notifyError(err);
+		},
+		onSuccess: () => {
+			toast.success(t`Trial granted`);
+		},
+	});
+
+	const modeMutation = useMutation({
+		mutationFn: async (targetMode: "managed" | "saas") => {
+			if (!account) {
+				throw new Error(t`No billing account found for this organisation.`);
+			}
+			const path =
+				targetMode === "saas"
+					? `/v2/admin/billing-accounts/${encodeURIComponent(account.billing_account_id)}/set-saas`
+					: `/v2/admin/billing-accounts/${encodeURIComponent(account.billing_account_id)}/set-managed`;
+			const body =
+				targetMode === "saas"
+					? {}
+					: {
+							seats: account.seat_count + account.external_count,
+							tier: account.tier === "free" ? "changemaker" : account.tier,
+						};
+			const res = await apiJson<unknown>(path, {
+				body,
+				method: "POST",
+			});
+			await invalidateBilling();
+			return res;
+		},
+		onError: (err) => {
+			void notifyError(err);
+		},
+		onSuccess: (_data, targetMode) => {
+			toast.success(
+				targetMode === "saas"
+					? t`Switched to self-serve billing`
+					: t`Switched to managed offline billing`,
+			);
+		},
+	});
+
+	const discountMutation = useMutation({
+		mutationFn: async () => {
+			if (!account) {
+				throw new Error(t`No billing account found for this organisation.`);
+			}
+			const body: Record<string, unknown> = {};
+			if (typeDiscount !== (account.type_discount ?? null)) {
+				if (typeDiscount) {
+					body.type_discount = typeDiscount;
+				} else {
+					body.clear_type_discount = true;
+				}
+			}
+			const pct =
+				percentDiscount === "" || percentDiscount === null
+					? null
+					: Number(percentDiscount);
+			if (pct !== (account.percent_discount ?? null)) {
+				if (pct !== null && !Number.isNaN(pct)) {
+					body.percent_discount = pct;
+				} else {
+					body.clear_percent_discount = true;
+				}
+			}
+			const res = await apiJson<unknown>(
+				`/v2/admin/billing-accounts/${encodeURIComponent(account.billing_account_id)}/discount`,
+				{
+					body,
+					method: "PATCH",
+				},
+			);
+			await invalidateBilling();
+			return res;
+		},
+		onError: (err) => {
+			void notifyError(err);
+		},
+		onSuccess: () => {
+			toast.success(t`Discount updated`);
+		},
+	});
+
+	const tierOptions = useMemo(() => {
+		const options: Array<{ label: string; value: string }> = TIER_ORDER.filter(
+			(tier) => !isComingSoon(tier),
+		).map((tier) => ({
+			label: formatTierName(tier),
+			value: tier,
+		}));
+		if (currentTier && !options.some((opt) => opt.value === currentTier)) {
+			options.push({
+				label: formatTierName(currentTier),
+				value: currentTier,
+			});
+		}
+		return options;
+	}, [currentTier]);
+
+	const discountDirty =
+		account != null &&
+		(typeDiscount !== (account.type_discount ?? null) ||
+			(percentDiscount === "" ? null : Number(percentDiscount)) !==
+				(account.percent_discount ?? null));
+
+	const isManaged = account?.payment_mode === "offline";
+	const hasActiveMollie = account?.payment_mode === "mollie";
+
 	return (
 		<>
-			<Button
-				size="xs"
-				variant="default"
-				onClick={() => setOpened(true)}
-				data-testid="upgrade-account"
-			>
-				<Trans>Upgrade account</Trans>
-			</Button>
+			<Group gap="xs" wrap="wrap">
+				{account && (
+					<Badge
+						size="sm"
+						variant="light"
+						color={account.tier === "free" ? "gray" : "primary"}
+						data-testid="account-current-tier"
+					>
+						{formatTierName(account.tier)}
+					</Badge>
+				)}
+				<Button
+					size="xs"
+					variant="default"
+					onClick={() => setOpened(true)}
+					data-testid="upgrade-account"
+				>
+					{account && account.tier !== "free" ? (
+						<Trans>Manage billing</Trans>
+					) : (
+						<Trans>Upgrade plan</Trans>
+					)}
+				</Button>
+			</Group>
 			<Modal
 				opened={opened}
 				onClose={() => setOpened(false)}
-				title={t`Upgrade this account`}
+				title={t`Manage plan & billing: ${card.organisation.name}`}
+				size="lg"
+				data-testid="manage-billing-modal"
 			>
 				<Stack gap="md">
-					<Text size="sm">
-						<Trans>
-							Copy this message and paste it in #team-customer_support.
-						</Trans>
-					</Text>
-					<Group gap="sm">
-						<Text size="sm">
-							<Trans>Plan</Trans>
-						</Text>
-						<SegmentedControl
-							size="xs"
-							value={plan}
-							onChange={setPlan}
-							data={PLANS.map(([value, label]) => ({ label, value }))}
-						/>
-					</Group>
-					<Paper withBorder radius="sm" p="sm">
-						<Text
-							size="sm"
-							style={{ overflowWrap: "anywhere" }}
-							data-testid="upgrade-message"
-						>
-							{message}
-						</Text>
-					</Paper>
-					<Group justify="flex-end">
-						<CopyButton value={message}>
-							{({ copied, copy }) => (
-								<Button onClick={copy} data-testid="upgrade-copy">
-									{copied ? <Trans>Copied</Trans> : <Trans>Copy message</Trans>}
+					{rollupQuery.isLoading ? (
+						<Group gap="xs" py="sm">
+							<Loader size="xs" />
+							<Text size="sm" c="dimmed">
+								<Trans>Loading billing account...</Trans>
+							</Text>
+						</Group>
+					) : !account && !primaryWorkspaceId ? (
+						<Stack gap="sm">
+							<Alert color="gray">
+								<Text size="sm">
+									<Trans>
+										This organisation does not have an active workspace or
+										billing account yet. Create a workspace first, or inspect
+										all accounts on the subscriptions ledger.
+									</Trans>
+								</Text>
+							</Alert>
+							<Group justify="flex-end">
+								<Button
+									component={I18nLink}
+									to="/staff/subscriptions"
+									size="xs"
+									variant="default"
+									rightSection={<ArrowSquareOutIcon size={14} weight="light" />}
+								>
+									<Trans>Open subscriptions</Trans>
 								</Button>
+							</Group>
+						</Stack>
+					) : (
+						<>
+							{account && (
+								<Paper withBorder p="sm">
+									<Group justify="space-between" gap="md" wrap="wrap">
+										<Stack gap={2}>
+											<Text size="xs" c="dimmed">
+												<Trans>Current tier</Trans>
+											</Text>
+											<Text size="sm">
+												<b>{formatTierName(account.tier)}</b>
+											</Text>
+										</Stack>
+										<Stack gap={2}>
+											<Text size="xs" c="dimmed">
+												<Trans>Billing mode</Trans>
+											</Text>
+											<Text size="sm">
+												<b>{formatBillingModeLabel(account.payment_mode)}</b>
+											</Text>
+										</Stack>
+										<Stack gap={2}>
+											<Text size="xs" c="dimmed">
+												<Trans>Monthly forecast</Trans>
+											</Text>
+											<Text
+												size="sm"
+												style={{ fontVariantNumeric: "tabular-nums" }}
+											>
+												<b>{formatMonthlyEur(account.total_forecast_eur)}</b>
+											</Text>
+										</Stack>
+										<Stack gap={2}>
+											<Text size="xs" c="dimmed">
+												<Trans>Billable seats</Trans>
+											</Text>
+											<Text
+												size="sm"
+												style={{ fontVariantNumeric: "tabular-nums" }}
+											>
+												<b>{account.seat_count + account.external_count}</b>
+											</Text>
+										</Stack>
+									</Group>
+								</Paper>
 							)}
-						</CopyButton>
-					</Group>
+
+							{primaryWorkspaceId && (
+								<Stack gap="xs">
+									<Text size="sm">
+										<b>
+											<Trans>Plan tier</Trans>
+										</b>
+									</Text>
+									<Group align="flex-end" gap="sm" wrap="wrap">
+										<Select
+											aria-label={t`Select plan tier`}
+											label={t`Tier`}
+											data={tierOptions}
+											value={selectedTier}
+											onChange={(value) => {
+												if (value) {
+													setSelectedTier(value);
+													setConfirmDowngrade(false);
+												}
+											}}
+											allowDeselect={false}
+											size="xs"
+											style={{ flex: 1, minWidth: 180 }}
+										/>
+										{!confirmDowngrade ? (
+											<Button
+												size="xs"
+												disabled={
+													selectedTier === currentTier || tierMutation.isPending
+												}
+												loading={tierMutation.isPending}
+												onClick={() => {
+													if (
+														selectedTier === "free" &&
+														currentTier !== "free"
+													) {
+														setConfirmDowngrade(true);
+													} else {
+														tierMutation.mutate(selectedTier);
+													}
+												}}
+												data-testid="apply-tier-change"
+											>
+												<Trans>Apply tier</Trans>
+											</Button>
+										) : (
+											<Group gap="xs">
+												<Button
+													size="xs"
+													variant="subtle"
+													color="gray"
+													onClick={() => setConfirmDowngrade(false)}
+												>
+													<Trans>Cancel</Trans>
+												</Button>
+												<Button
+													size="xs"
+													color="red"
+													loading={tierMutation.isPending}
+													onClick={() => tierMutation.mutate(selectedTier)}
+													data-testid="confirm-tier-downgrade"
+												>
+													<Trans>Confirm downgrade to Free</Trans>
+												</Button>
+											</Group>
+										)}
+									</Group>
+								</Stack>
+							)}
+
+							{account && (
+								<>
+									<Divider />
+									<Stack gap="xs">
+										<Text size="sm">
+											<b>
+												<Trans>Grant time-bound trial</Trans>
+											</b>
+										</Text>
+										<Group align="flex-end" gap="sm" wrap="wrap">
+											<Select
+												aria-label={t`Trial tier`}
+												label={t`Tier`}
+												data={[
+													{
+														label: formatTierName("changemaker"),
+														value: "changemaker",
+													},
+												]}
+												value={trialTier}
+												onChange={(v) => v && setTrialTier(v)}
+												allowDeselect={false}
+												size="xs"
+												w={160}
+											/>
+											<Stack gap={4}>
+												<Text size="xs">
+													<Trans>Duration</Trans>
+												</Text>
+												<SegmentedControl
+													size="xs"
+													value={trialMonths}
+													onChange={setTrialMonths}
+													data={[
+														{ label: t`1 mo`, value: "1" },
+														{ label: t`2 mo`, value: "2" },
+														{ label: t`3 mo`, value: "3" },
+														{ label: t`6 mo`, value: "6" },
+													]}
+												/>
+											</Stack>
+											<Button
+												size="xs"
+												variant="outline"
+												loading={trialMutation.isPending}
+												onClick={() => trialMutation.mutate()}
+												data-testid="grant-trial-submit"
+											>
+												<Trans>Grant trial</Trans>
+											</Button>
+										</Group>
+									</Stack>
+
+									<Divider />
+									<Stack gap="xs">
+										<Text size="sm">
+											<b>
+												<Trans>Billing mode</Trans>
+											</b>
+										</Text>
+										<Group justify="space-between" align="center" wrap="wrap">
+											<Text size="xs" c="dimmed">
+												{isManaged ? (
+													<Trans>
+														Currently billed offline via managed invoices.
+													</Trans>
+												) : hasActiveMollie ? (
+													<Trans>
+														Currently billed via Mollie self-serve checkout.
+													</Trans>
+												) : (
+													<Trans>
+														Switch to managed offline invoicing for PO or Peppol
+														contracts.
+													</Trans>
+												)}
+											</Text>
+											{isManaged ? (
+												<Button
+													size="xs"
+													variant="outline"
+													loading={modeMutation.isPending}
+													onClick={() => modeMutation.mutate("saas")}
+													data-testid="switch-to-saas"
+												>
+													<Trans>Switch to self-serve</Trans>
+												</Button>
+											) : (
+												<Button
+													size="xs"
+													variant="outline"
+													loading={modeMutation.isPending}
+													onClick={() => modeMutation.mutate("managed")}
+													data-testid="switch-to-managed"
+												>
+													<Trans>Switch to managed offline</Trans>
+												</Button>
+											)}
+										</Group>
+									</Stack>
+
+									<Divider />
+									<Stack gap="xs">
+										<Text size="sm">
+											<b>
+												<Trans>Discount</Trans>
+											</b>
+										</Text>
+										<Group align="flex-end" gap="sm" wrap="wrap">
+											<Select
+												aria-label={t`Discount type`}
+												label={t`Type`}
+												placeholder={t`None`}
+												clearable
+												size="xs"
+												w={180}
+												value={typeDiscount}
+												onChange={setTypeDiscount}
+												data={[
+													{ label: t`Non-profit`, value: "nonprofit" },
+													{ label: t`Education`, value: "education" },
+													{ label: t`Partner`, value: "partner" },
+													{ label: t`Staff discount`, value: "staff_discount" },
+													{ label: t`Trial`, value: "trial" },
+												]}
+											/>
+											<NumberInput
+												aria-label={t`Percent discount`}
+												label={t`Percent (%)`}
+												placeholder="0"
+												min={0}
+												max={100}
+												size="xs"
+												w={110}
+												value={percentDiscount}
+												onChange={setPercentDiscount}
+											/>
+											<Button
+												size="xs"
+												variant="outline"
+												disabled={!discountDirty || discountMutation.isPending}
+												loading={discountMutation.isPending}
+												onClick={() => discountMutation.mutate()}
+												data-testid="save-discount-submit"
+											>
+												<Trans>Save discount</Trans>
+											</Button>
+										</Group>
+									</Stack>
+								</>
+							)}
+
+							<Divider />
+							<Group justify="space-between" gap="xs" wrap="wrap">
+								<Group gap="xs">
+									<Button
+										component={I18nLink}
+										to={`/staff/invoices?q=${encodeURIComponent(card.organisation.name)}`}
+										size="xs"
+										variant="subtle"
+										rightSection={
+											<ArrowSquareOutIcon size={14} weight="light" />
+										}
+									>
+										<Trans>View invoices</Trans>
+									</Button>
+									<Button
+										component={I18nLink}
+										to="/staff/subscriptions"
+										size="xs"
+										variant="subtle"
+										rightSection={
+											<ArrowSquareOutIcon size={14} weight="light" />
+										}
+									>
+										<Trans>All subscriptions</Trans>
+									</Button>
+								</Group>
+								<Button
+									size="xs"
+									variant="default"
+									onClick={() => setOpened(false)}
+								>
+									<Trans>Done</Trans>
+								</Button>
+							</Group>
+						</>
+					)}
 				</Stack>
 			</Modal>
 		</>
@@ -943,6 +1552,7 @@ const eventLabel = (type: string): string =>
 		"ai_providers.changed": t`AI models`,
 		"billing_details.updated": t`Billing details updated`,
 		"booking.recorded": t`Call booked`,
+		"deal.won": t`Deal won`,
 		"demo.opened": t`Demo opened by staff`,
 		"demo.published": t`Demo published`,
 		"demo.seeded": t`Demo seeded`,
@@ -968,6 +1578,7 @@ const eventLabel = (type: string): string =>
 		"onboarding.added": t`Onboarding tasks added`,
 		"onboarding.withdrawn": t`Onboarding tasks withdrawn`,
 		"project.ai_provider.changed": t`Project AI provider changed`,
+		"staff.note": t`Note logged`,
 		"task.approve": t`Task approved`,
 		"task.approved": t`Task approved`,
 		"task.check_in_asked": t`Account manager asked to check in`,

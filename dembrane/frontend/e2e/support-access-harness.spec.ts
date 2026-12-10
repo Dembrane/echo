@@ -386,7 +386,7 @@ for (const size of sizes)
 				localStorage.setItem("dembrane-language", l);
 			}, lang);
 			await answerStaffApi(page);
-			const account = `/e2e/account-harness.html?path=/${lang}/admin/accounts/${ORG}`;
+			const account = `/e2e/account-harness.html?path=/${lang}/staff/accounts/${ORG}`;
 			await page.goto(account);
 			const section = page.getByTestId("staff-support-access");
 			await expect(section.getByTestId("staff-support-workspace")).toHaveCount(

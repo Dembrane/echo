@@ -112,7 +112,10 @@ Guards worth knowing when you touch membership code:
 
 Staff permissions are named, and every use is written to `staff_audit_event` before the action runs. `requireStaff` in `staff.ts` does both.
 
-- The permissions are `staff:billing`, `staff:set_tier`, `staff:workspaces`, `staff:support_join`, `staff:training`, `staff:feedback`, `staff:accounts`, `staff:announcements`, `staff:privacy`, `staff:webhooks` and `staff:grant`.
+- The permissions are `staff:billing`, `staff:set_tier`, `staff:workspaces`, `staff:support_join`, `staff:training`, `staff:feedback`, `staff:support`, `staff:support_open`, `staff:accounts`, `staff:announcements`, `staff:privacy`, `staff:webhooks`, `staff:partners`, `staff:audit` and `staff:grant`.
+  - `staff:partners` governs partner profiles, referrals and the partner commission ledger.
+  - `staff:audit` governs reading the staff audit log (`staff_audit_event`) across staff members and resources.
+  - `staff:support_open` lets a key open support tickets and post internal notes without reading customer ticket threads.
 - A person with the `Administrator` role holds all of them. Nobody else holds any.
 - A staff API key is a staff session with a fixed list of these permissions, made from the command line with `bun run accounts:staff-key`. A key never causes an email to a customer: sending an offer with `notify`, sending a message or publishing a demo with the sign-in invitation answers 403 `staff.key_cannot_email` for a key and changes nothing. An offer sent without `notify` emails nobody, so a key may send it; the answer carries `customer_links` for the deal owner's own email. A signed-in person sends from the staff pages. `assertPersonSends` in the accounts package is the one place that decides it.
 - No route can make someone staff. It is done from the command line with database access: `bun run staff:access list`, `grant <email> --by <staff-email>` or `revoke <email> --by <staff-email>`.

@@ -167,7 +167,7 @@ export const UserMenu = () => {
 					{isStaff && (
 						<Menu.Item
 							leftSection={<ShieldStar size={16} />}
-							onClick={() => navigate("/admin")}
+							onClick={() => navigate("/staff")}
 						>
 							<Trans>Staff</Trans>
 						</Menu.Item>

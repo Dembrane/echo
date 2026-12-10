@@ -13,6 +13,11 @@ import {
 	type SectionKey,
 } from "@/components/project/portal-editor/sectionKeys";
 import { SUPPORTED_LANGUAGES } from "@/config";
+import {
+	findStaffNavItemByPath,
+	STAFF_NAV_BY_ID,
+	type StaffNavId,
+} from "@/features/staff/shell/navConfig";
 import { useMyTicket } from "@/features/support/api";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useSidebarView } from "../hooks/useSidebarView";
@@ -31,16 +36,6 @@ const truncateMiddle = (text: string, maxLength = MAX_CRUMB_LABEL_LENGTH) => {
 	const head = Math.ceil(visible / 2);
 	const tail = Math.floor(visible / 2);
 	return `${text.slice(0, head)}${ellipsis}${text.slice(text.length - tail)}`;
-};
-
-const ADMIN_TAB_LABELS: Record<string, string> = {
-	accounts: "Accounts",
-	"ai-costs": "AI costs",
-	"free-tier-limits": "Free tier limits",
-	partners: "Partners",
-	support: "Support",
-	upgrades: "Upgrades",
-	"usage-and-billing": "Usage and billing",
 };
 
 const WORKSPACE_SETTINGS_LABELS: Record<string, string> = {
@@ -124,7 +119,7 @@ export const AppBreadcrumbs = () => {
 	const { t } = useLingui();
 	const isReleaseNotesPage = !!useMatch("/:language?/release-notes");
 	// Support's own pages sit under the user's home; name them in the trail.
-	// The optional segment is a language only when it is one: /admin/support/:id is the staff inbox.
+	// The optional segment is a language only when it is one: /staff/support/:id is the staff inbox.
 	const atSupport = (m: { params: { language?: string } } | null) =>
 		!!m && isLanguage(m.params.language);
 	const listMatch = useMatch("/:language?/support");
@@ -218,14 +213,23 @@ export const AppBreadcrumbs = () => {
 				return out;
 			}
 			case "admin-home": {
-				out.push({
-					href: "/admin/usage-and-billing",
-					label: "Admin dashboard",
-				});
-				const section = params.section ?? "usage-and-billing";
-				if (ADMIN_TAB_LABELS[section]) {
-					out.push({ label: ADMIN_TAB_LABELS[section] });
+				out.push({ href: "/staff/overview", label: "Staff dashboard" });
+				// The organisation record pages still live under /staff/accounts.
+				const matchedByPath = findStaffNavItemByPath(pathname);
+				if (matchedByPath) {
+					if (
+						matchedByPath.section === "workflows" &&
+						matchedByPath.id !== "support"
+					) {
+						out.push({ label: "Workflows" });
+					}
+					out.push({ label: matchedByPath.label });
+					return out;
 				}
+				const section =
+					params.section === "accounts" ? "organisations" : params.section;
+				const item = STAFF_NAV_BY_ID[(section ?? "overview") as StaffNavId];
+				if (item) out.push({ label: item.label });
 				return out;
 			}
 			case "org-home": {
@@ -390,6 +394,7 @@ export const AppBreadcrumbs = () => {
 	}, [
 		view,
 		params,
+		pathname,
 		workspace,
 		orgNameForId,
 		projectQuery.data?.name,

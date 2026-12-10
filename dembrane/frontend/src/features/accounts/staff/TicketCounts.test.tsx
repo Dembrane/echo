@@ -82,7 +82,7 @@ const open = (url: string, path: string, element: React.ReactNode) =>
 	);
 
 it("the accounts list shows each organisation's open tickets", async () => {
-	open("/en-US/admin/accounts", "/:language/admin/accounts", <AccountsPanel />);
+	open("/en-US/staff/accounts", "/:language/staff/accounts", <AccountsPanel />);
 	const [row] = await screen.findAllByTestId("account-row");
 	expect(screen.getByRole("columnheader", { name: "Tickets" })).toBeTruthy();
 	expect(within(row).getByTestId("account-open-tickets").textContent).toBe("3");
@@ -90,11 +90,11 @@ it("the accounts list shows each organisation's open tickets", async () => {
 
 it("the card counts open and total tickets and links to the inbox filtered to the organisation", async () => {
 	open(
-		`/en-US/admin/accounts/${ORG}`,
-		"/:language/admin/accounts/:orgId",
+		`/en-US/staff/accounts/${ORG}`,
+		"/:language/staff/accounts/:orgId",
 		<AccountCardRoute />,
 	);
 	const link = await screen.findByTestId("account-ticket-counts");
 	expect(link.textContent).toBe("All support tickets: 2 open · 9 total");
-	expect(link.getAttribute("href")).toBe(`/en-US/admin/support?org=${ORG}`);
+	expect(link.getAttribute("href")).toBe(`/en-US/staff/support?org=${ORG}`);
 });

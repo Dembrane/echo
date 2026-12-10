@@ -1,0 +1,822 @@
+.toolbar {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+/* Primary view bar: single 38px row when space permits, wraps gracefully on narrow screens. */
+.bar {
+	align-items: center;
+	border-bottom: 1px solid var(--app-quiet);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	justify-content: space-between;
+	min-height: 38px;
+	min-width: 0;
+	width: 100%;
+}
+
+.tabsCluster {
+	align-items: stretch;
+	display: flex;
+	flex: 1 1 320px;
+	gap: 8px;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.tabsZone {
+	align-items: stretch;
+	display: flex;
+	flex: 0 1 auto;
+	gap: 4px;
+	-webkit-mask-image: linear-gradient(
+		to right,
+		#000 calc(100% - 20px),
+		transparent 100%
+	);
+	mask-image: linear-gradient(
+		to right,
+		#000 calc(100% - 20px),
+		transparent 100%
+	);
+	min-width: 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-inline-end: 24px;
+	scrollbar-width: thin;
+	scroll-padding-inline: 12px 24px;
+	-webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+	.tabsCluster {
+		flex: 1 1 100%;
+		flex-wrap: wrap;
+		gap: 2px 8px;
+	}
+
+	.tabsZone {
+		flex: 1 1 100%;
+	}
+}
+
+.tabGroup {
+	align-items: stretch;
+	display: flex;
+	flex-shrink: 0;
+	flex-wrap: nowrap;
+	gap: 2px;
+}
+
+.savedTabWrap {
+	align-items: stretch;
+	display: inline-flex;
+	flex-shrink: 0;
+	position: relative;
+}
+
+.tab {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 6px;
+	height: 38px;
+	margin: 0;
+	padding: 0 10px;
+	white-space: nowrap;
+}
+
+.tab:hover {
+	background: var(--app-surface);
+	color: var(--app-text);
+}
+
+.tab:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.tab[data-active] {
+	border-bottom-color: var(--app-action);
+	color: var(--app-text);
+	font-weight: 600;
+}
+
+.savedTabButton {
+	padding-right: 26px;
+}
+
+.tabBadge {
+	color: var(--app-muted);
+	font-variant-numeric: tabular-nums;
+	font-weight: 320;
+}
+
+.dirtyDot {
+	background: var(--app-action);
+	border-radius: 50%;
+	display: inline-block;
+	flex-shrink: 0;
+	height: 6px;
+	width: 6px;
+}
+
+.tabMenuTrigger {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	height: 24px;
+	justify-content: center;
+	opacity: 0;
+	padding: 0;
+	position: absolute;
+	right: 2px;
+	top: 6px;
+	transition: opacity 100ms ease;
+	width: 22px;
+}
+
+.savedTabWrap:hover .tabMenuTrigger,
+.savedTabWrap:focus-within .tabMenuTrigger,
+.tabMenuTrigger[data-open] {
+	opacity: 1;
+}
+
+.tabMenuTrigger:hover {
+	background: var(--app-quiet);
+	color: var(--app-text);
+}
+
+.tabMenuTrigger:focus-visible {
+	opacity: 1;
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.newViewBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 4px;
+	height: 38px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.newViewBtn:hover {
+	color: var(--app-text);
+}
+
+.newViewBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+/* Right zone: Filter, Sort, inline Search, View options (...), Primary CTA. */
+.actionsZone {
+	align-items: center;
+	display: flex;
+	flex-shrink: 0;
+	flex-wrap: wrap;
+	gap: 4px;
+	max-width: 100%;
+	padding: 2px 0;
+}
+
+.toolBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 4px;
+	height: 28px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.toolBtn:hover {
+	background: var(--app-surface);
+	color: var(--app-text);
+}
+
+.toolBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.toolBtn[data-active] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+	font-weight: 600;
+}
+
+.toolIconBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	height: 28px;
+	justify-content: center;
+	padding: 0;
+	width: 28px;
+}
+
+.toolIconBtn:hover {
+	background: var(--app-surface);
+	color: var(--app-text);
+}
+
+.toolIconBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.toolIconBtn[data-active] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+}
+
+.toolCount {
+	color: var(--app-action);
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+/* Collapsible inline search field. */
+.searchBox {
+	align-items: center;
+	border: 1px solid transparent;
+	display: inline-flex;
+	height: 28px;
+	position: relative;
+	transition:
+		width 140ms ease,
+		border-color 140ms ease,
+		background-color 140ms ease;
+	width: 28px;
+}
+
+.searchBox[data-expanded] {
+	background: var(--app-surface);
+	border-color: var(--app-control-rule);
+	width: 196px;
+}
+
+.searchBox[data-expanded]:focus-within {
+	border-color: var(--app-action);
+}
+
+.searchIconBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	height: 26px;
+	justify-content: center;
+	padding: 0;
+	width: 26px;
+}
+
+.searchIconBtn:hover {
+	background: var(--app-surface);
+	color: var(--app-text);
+}
+
+.searchIconBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.searchInput {
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-text);
+	flex: 1 1 auto;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	height: 26px;
+	min-width: 0;
+	opacity: 0;
+	outline: none;
+	padding: 0;
+	pointer-events: none;
+	width: 0;
+}
+
+.searchBox[data-expanded] .searchInput {
+	opacity: 1;
+	padding: 0 4px 0 2px;
+	pointer-events: auto;
+	width: 100%;
+}
+
+.searchClearBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	height: 24px;
+	justify-content: center;
+	padding: 0;
+	width: 24px;
+}
+
+.searchClearBtn:hover {
+	color: var(--app-text);
+}
+
+/* Conditional second strip: 32px tall when active, 0px when hidden. */
+.strip {
+	align-items: center;
+	border-bottom: 1px solid var(--app-quiet);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	justify-content: space-between;
+	min-height: 32px;
+	padding: 4px 0;
+}
+
+.stripLeft {
+	align-items: center;
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 6px;
+	min-width: 0;
+}
+
+.stripRight {
+	align-items: center;
+	display: flex;
+	flex-shrink: 0;
+	gap: 6px;
+	margin-left: auto;
+}
+
+/* Quick filter, filter clause, and sort pills. */
+.pill {
+	align-items: center;
+	background: var(--app-surface);
+	border: 1px solid var(--app-quiet);
+	border-radius: 0;
+	color: var(--app-text);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 4px;
+	height: 24px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.pill:hover {
+	border-color: var(--app-control-rule);
+}
+
+.pill:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.pill[data-active] {
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+	color: var(--app-action);
+}
+
+.clausePill {
+	align-items: stretch;
+	background: var(--app-surface);
+	border: 1px solid var(--app-quiet);
+	border-radius: 0;
+	display: inline-flex;
+	height: 24px;
+	max-width: 100%;
+}
+
+.clausePill:hover {
+	border-color: var(--app-control-rule);
+}
+
+.clausePill[data-active] {
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+}
+
+.clausePillBody {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-text);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 4px;
+	max-width: 260px;
+	overflow: hidden;
+	padding: 0 6px 0 8px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.clausePillBody:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.clauseOp {
+	color: var(--app-muted);
+}
+
+.pillRemove {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-left: 1px solid var(--app-quiet);
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	height: 100%;
+	justify-content: center;
+	padding: 0;
+	width: 22px;
+}
+
+.pillRemove:hover {
+	background: var(--app-quiet);
+	color: var(--app-text);
+}
+
+.pillRemove:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.addFilterBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 4px;
+	height: 24px;
+	padding: 0 6px;
+	white-space: nowrap;
+}
+
+.addFilterBtn:hover {
+	color: var(--app-text);
+}
+
+.addFilterBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.resetBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	height: 24px;
+	padding: 0 6px;
+	white-space: nowrap;
+}
+
+.resetBtn:hover {
+	color: var(--app-text);
+}
+
+.resetBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.saveActionBtn {
+	align-items: center;
+	background: var(--app-action-tint);
+	border: 1px solid var(--app-action);
+	border-radius: 0;
+	color: var(--app-action);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 600;
+	height: 24px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.saveActionBtn:hover {
+	background: var(--app-surface);
+}
+
+.saveActionBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
+}
+
+.mutationError {
+	align-items: center;
+	color: var(--app-danger);
+	display: flex;
+	font-size: var(--app-font-size-xs);
+	gap: 8px;
+	justify-content: space-between;
+	padding: 4px 0;
+}
+
+.mutationErrorInline {
+	color: var(--app-danger);
+	font-size: var(--app-font-size-xs);
+}
+
+/* Drill-down popover (ViewOptionsPopover) and property pickers. */
+.popoverList {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	max-height: 300px;
+	overflow-y: auto;
+}
+
+.menuRow {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-text);
+	cursor: pointer;
+	display: flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 8px;
+	justify-content: space-between;
+	min-height: 30px;
+	padding: 4px 8px;
+	text-align: left;
+	width: 100%;
+}
+
+.menuRow:hover {
+	background: var(--app-quiet);
+}
+
+.menuRow:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.menuRow[data-active] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+	font-weight: 600;
+}
+
+.menuRowLeft {
+	align-items: center;
+	display: inline-flex;
+	gap: 8px;
+	min-width: 0;
+}
+
+.menuRowLabel {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.menuRowRight {
+	align-items: center;
+	color: var(--app-muted);
+	display: inline-flex;
+	flex-shrink: 0;
+	gap: 4px;
+}
+
+.switchRow {
+	align-items: center;
+	display: flex;
+	font-size: var(--app-font-size-xs);
+	gap: 8px;
+	justify-content: space-between;
+	min-height: 30px;
+	padding: 4px 8px;
+}
+
+.divider {
+	border: 0;
+	border-top: 1px solid var(--app-quiet);
+	margin: 4px 0;
+}
+
+.subPanelHeader {
+	align-items: center;
+	border-bottom: 1px solid var(--app-quiet);
+	display: flex;
+	gap: 6px;
+	margin-bottom: 6px;
+	padding-bottom: 6px;
+}
+
+.backBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	height: 24px;
+	justify-content: center;
+	padding: 0;
+	width: 24px;
+}
+
+.backBtn:hover {
+	background: var(--app-quiet);
+	color: var(--app-text);
+}
+
+.backBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.propertyRow {
+	align-items: center;
+	background: var(--app-surface);
+	display: flex;
+	gap: 6px;
+	justify-content: space-between;
+	min-height: 30px;
+	padding: 2px 6px;
+}
+
+.propertyRow:hover {
+	background: var(--app-quiet);
+}
+
+.propertyRow[data-dragging] {
+	background: var(--app-action-tint);
+	opacity: 0.7;
+}
+
+.propertyRowLeft {
+	align-items: center;
+	display: inline-flex;
+	flex: 1 1 auto;
+	gap: 6px;
+	min-width: 0;
+}
+
+.dragHandle {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: grab;
+	display: inline-flex;
+	flex-shrink: 0;
+	height: 24px;
+	justify-content: center;
+	padding: 0;
+	width: 20px;
+}
+
+.dragHandle:active {
+	cursor: grabbing;
+}
+
+.dragHandle:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.eyeBtn {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	height: 24px;
+	justify-content: center;
+	padding: 0;
+	width: 24px;
+}
+
+.eyeBtn:hover {
+	color: var(--app-text);
+}
+
+.eyeBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.eyeBtn[data-hidden] {
+	color: var(--app-muted);
+	opacity: 0.55;
+}
+
+.layoutChoiceBtn {
+	align-items: center;
+	background: var(--app-surface);
+	border: 1px solid var(--app-control-rule);
+	border-radius: 0;
+	color: var(--app-text);
+	cursor: pointer;
+	display: inline-flex;
+	flex: 1 1 0;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 6px;
+	height: 30px;
+	justify-content: center;
+	padding: 0 8px;
+}
+
+.layoutChoiceBtn:hover {
+	background: var(--app-quiet);
+}
+
+.layoutChoiceBtn[data-active] {
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+	color: var(--app-action);
+	font-weight: 600;
+	position: relative;
+	z-index: 1;
+}
+
+.layoutChoiceBtn:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
