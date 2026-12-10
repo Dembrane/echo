@@ -97,10 +97,14 @@ titles" is on.
 
 ### Retranscribe
 
-The circular arrow next to the "Transcript" heading, "Retranscribe conversation" (Beta),
+The circular arrow next to the "Transcript" heading, "Retranscribe conversation",
 makes a new conversation from the same audio with a fresh transcript. The original stays as
 it is. Add your key terms first. The steps are in
 [troubleshooting transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
+
+The arrow is greyed out when there is nothing to retranscribe: a text-only conversation, one
+without audio, one whose audio went over the free plan's recording limit, or an anonymized
+one. Observers can't retranscribe. Hover or tap the arrow to see which applies.
 
 ## Ask about a selection
 
