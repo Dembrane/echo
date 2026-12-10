@@ -984,6 +984,10 @@ msgstr "{settings, plural, one {Navrženo # nastavení.} few {Navržena # nastav
 msgid "{share} of the total"
 msgstr "{share} z celku"
 
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "{stayingName} will stay signed in. Your other devices will be signed out."
+msgstr "{stayingName} zůstane přihlášené. Ostatní vaše zařízení budou odhlášena."
+
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "{stored} min"
 msgstr "{stored} min"
@@ -10234,6 +10238,10 @@ msgstr "Only workspace admins can change these settings. Ask an admin if somethi
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Only you can see this workspace."
 msgstr "Tento pracovní prostor vidíte pouze vy."
+
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "Only your most recently active other device will stay signed in."
+msgstr "Přihlášené zůstane jen vaše jiné zařízení, které bylo naposledy aktivní."
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx

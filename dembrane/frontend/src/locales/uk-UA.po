@@ -984,6 +984,10 @@ msgstr "{settings, plural, one {Запропоновано # налаштува�
 msgid "{share} of the total"
 msgstr "{share} від загального"
 
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "{stayingName} will stay signed in. Your other devices will be signed out."
+msgstr "На {stayingName} сеанс залишиться активним. На інших ваших пристроях буде виконано вихід."
+
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "{stored} min"
 msgstr "{stored} хв"
@@ -10234,6 +10238,10 @@ msgstr "Лише адміністратори робочого простору 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Only you can see this workspace."
 msgstr "Лише ви бачите цей робочий простір."
+
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "Only your most recently active other device will stay signed in."
+msgstr "Сеанс залишиться активним лише на іншому пристрої, який використовувався найнедавніше."
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx
