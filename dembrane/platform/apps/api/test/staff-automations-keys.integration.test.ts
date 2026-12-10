@@ -203,8 +203,8 @@ run("staff automations and API keys through buildApp", () => {
     expect(automations.map((a) => a.slug).sort()).toEqual(AUTOMATIONS.map((a) => a.slug).sort());
     // Deployed, an automation waits for staff to switch it on.
     expect(automations.every((a) => !a.enabled)).toBe(true);
-    expect(new Set(automations.map((a) => a.workflow_domain)).size).toBe(7);
-    expect((await sql`select count(*)::int as n from automation_definition`)[0]?.n).toBe(15);
+    expect(new Set(automations.map((a) => a.workflow_domain)).size).toBe(8);
+    expect((await sql`select count(*)::int as n from automation_definition`)[0]?.n).toBe(AUTOMATIONS.length);
   });
 
   test("a staff member's key signs in by its hash and acts with its scopes only", async () => {

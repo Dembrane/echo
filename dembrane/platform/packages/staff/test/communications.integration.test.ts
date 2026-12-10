@@ -36,6 +36,7 @@ describe("processor-data quarantine", () => {
   test("covers every communications file", () => {
     expect(files).toEqual([
       "communications-engine.ts",
+      "communications-jobs.ts",
       "communications-routes.ts",
       "communications-seed.ts",
       "communications-storage.ts",
