@@ -15,14 +15,18 @@ name: platform
 # with a hash of its inputs, and an image whose inputs are already in the registry is tagged
 # for the new commit instead of built again (.github/scripts/build-images.sh).
 #
-# staging (Scaleway, Argo CD app on the ops cluster) deploys main: by hand (target: staging, from
-# any branch, which deploys that branch's head), and on every push to main once the repository
-# variable STAGING_DEPLOY_ON_MAIN is "true". 40-build-images pushes the images once, to
+# staging (Scaleway, Argo CD app on the ops cluster) deploys main: by hand (target: staging, run
+# from main), and on every push to main once the repository variable STAGING_DEPLOY_ON_MAIN is
+# "true". 40-build-images pushes the images once, to
 # rg.nl-ams.scw.cloud/dembrane-staging, tagged by commit; the deploy sets global.imageTag in
 # helm/dembrane-web/values-staging.yaml on STAGING_GITOPS_BRANCH (default main) of
-# Dembrane/echo-gitops, then waits for api.staging.dembrane.com to serve the commit. Runs on main
-# list the PRs they carried in #alerts-ci, under the dashboard's link, and comment on each PR; a
-# run from any other ref announces nothing.
+# Dembrane/echo-gitops, then waits for api.staging.dembrane.com to serve the commit. Each run
+# lists the PRs it carried in #alerts-ci, under the dashboard's link, and comments on each PR.
+#
+# Writes to Dembrane/echo-gitops go over SSH with a write deploy key, GITOPS_DEPLOY_KEY: an
+# environment secret of staging (main only) and of prod (main and v* tags, approved by a reviewer),
+# one key each. Code on any other branch cannot read either key, and the release rehearsal needs
+# none.
 #
 # prod runs on Scaleway through GitOps and never builds: a release promotes what staging already
 # built. A release tag vX.Y.Z on main (or a hotfix on release/vX.Y) is deployed by hand with the
@@ -71,7 +75,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: What to deploy. staging runs from any branch and deploys its head; prod runs from main.
+        description: What to deploy. staging and prod run from main.
         type: choice
         options: [staging, prod]
         default: staging
@@ -149,9 +153,8 @@ jobs:
                 [ "$TARGET" = prod ] || { echo "::error::dry_run rehearses a prod release; target is $TARGET"; exit 1; }
                 # A rehearsal writes nothing outside the staging namespace, so any branch may run it.
                 skip_checks=true
-              elif [ "$TARGET" = staging ]; then
-                [ "$GITHUB_REF" = refs/heads/main ] || echo "::notice::Deploying staging from $GITHUB_REF at ${GITHUB_SHA:0:7}: this branch's head, announced nowhere"
               else
+                # The staging and prod environments admit main only: only they hold the echo-gitops key.
                 [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::$TARGET deploys run from main, not $GITHUB_REF"; exit 1; }
               fi
               deploy_env=$TARGET
@@ -186,8 +189,7 @@ jobs:
             line=${release_tag%.*}
             on main || on "release/$line" || { echo "::error::$release_tag ($sha) is on neither main nor release/$line"; exit 1; }
           fi
-          # Slack and PR comments only for runs of main and release tags, never for a rehearsal or a
-          # branch demo.
+          # Slack and PR comments only for runs of main and release tags, never for a rehearsal.
           announce=false
           case "$GITHUB_REF" in refs/heads/main | refs/tags/*) [ "$dry_run" = true ] || announce=true ;; esac
           echo "sha=$sha deploy_env=$deploy_env release_tag=$release_tag skip_checks=$skip_checks dry_run=$dry_run announce=$announce"
@@ -623,8 +625,7 @@ jobs:
 
   # staging is GitOps on Scaleway: this job points Dembrane/echo-gitops at the commit
   # 40-build-images pushed to the staging namespace, and Argo CD on the ops cluster rolls it out.
-  # A check the plan skipped counts as passed: its side did not change. Only runs of main
-  # announce; a run from another branch says nothing in Slack or on PRs.
+  # A check the plan skipped counts as passed: its side did not change.
   deploy-staging:
     name: 60-deploy-staging
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'staging' }}
@@ -632,9 +633,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Records each deploy of main as a GitHub Deployment: the last successful one is where the
-    # next deploy's list of PRs starts. A run from another branch takes no environment: the
-    # staging environment admits main only, and such a run must not move that starting point.
-    environment: ${{ needs.plan.outputs.announce == 'true' && 'staging' || '' }}
+    # next deploy's list of PRs starts. The environment admits main only and holds the
+    # echo-gitops deploy key.
+    environment: staging
     concurrency:
       group: deploy-staging
       cancel-in-progress: false
@@ -665,7 +666,7 @@ jobs:
         with:
           repository: Dembrane/echo-gitops
           ref: ${{ env.GITOPS_BRANCH }}
-          token: ${{ secrets.GITOPS_REPO_TOKEN }}
+          ssh-key: ${{ secrets.GITOPS_DEPLOY_KEY }}
           path: gitops
       - name: Update the image tag in echo-gitops
         id: bump
@@ -829,7 +830,7 @@ jobs:
         with:
           repository: Dembrane/echo-gitops
           ref: ${{ env.GITOPS_BRANCH }}
-          token: ${{ secrets.GITOPS_REPO_TOKEN }}
+          ssh-key: ${{ secrets.GITOPS_DEPLOY_KEY }}
           path: gitops
       - name: Update the image tag in echo-gitops
         id: bump
