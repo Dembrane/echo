@@ -5,6 +5,7 @@ import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { z } from "zod";
+import { ingestTouches, loadNetwork, TOUCH_SOURCES } from "./gtm-network";
 import {
   INTERMEDIARY_MODES,
   ORG_RELATION_KINDS,
@@ -71,6 +72,20 @@ const CreateCostBody = z.object({
   notes: z.string().trim().max(4000).nullable().optional(),
 });
 
+const IngestTouchesBody = z.object({
+  touches: z
+    .array(
+      z.object({
+        source: z.enum(TOUCH_SOURCES),
+        dedupe_key: z.string().regex(/^[0-9a-f]{64}$/, "Expected a hex SHA-256"),
+        occurred_at: z.iso.datetime({ offset: true }),
+        domains: z.array(z.string().max(320)).min(1).max(200),
+      }),
+    )
+    .min(1)
+    .max(500),
+});
+
 const PatchPartnerPlaybookBody = z.object({
   enablement_stage: z.enum(PARTNER_ENABLEMENT_STAGES).optional(),
   financing_model: z.enum(PARTNER_FINANCING_MODELS).optional(),
@@ -106,10 +121,11 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     action: string,
     target?: [string, string],
     detail?: Record<string, unknown>,
+    permission: "staff:accounts" | "staff:gtm_ingest" = "staff:accounts",
   ) {
     const who = requireUser(c);
     await requireStaff(deps.staffAudit, who, {
-      permission: "staff:accounts",
+      permission,
       action,
       ...(target && { targetType: target[0], targetId: target[1] }),
       ...(detail && { detail }),
@@ -126,6 +142,31 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     await staff(c, "gtm.overview.read");
     const overview = await storage.getOverview(clock().toISOString());
     return c.json(overview);
+  });
+
+  // ── 1b. GET /api/v2/admin/gtm/network?weeks=52 ───────────────────────
+  app.get(`${P}/network`, async (c) => {
+    const weeks = Number(c.req.query("weeks") ?? 52);
+    if (!Number.isInteger(weeks) || weeks < 8 || weeks > 260) {
+      throw new BadRequestError("request.invalid", { message: "weeks must be 8 to 260" });
+    }
+    await staff(c, "gtm.network.read");
+    if (!deps.db) throw new Error("the network needs db");
+    return c.json(await loadNetwork(deps.db, clock().toISOString(), weeks));
+  });
+
+  // ── 1c. POST /api/v2/admin/gtm/touches (the mail and calendar reader) ─
+  app.post(`${P}/touches`, async (c) => {
+    const data = await body(c, IngestTouchesBody);
+    await staff(
+      c,
+      "gtm.touches.ingest",
+      undefined,
+      { count: data.touches.length },
+      "staff:gtm_ingest",
+    );
+    if (!deps.db) throw new Error("touches need db");
+    return c.json(await ingestTouches(deps.db, data.touches));
   });
 
   // ── 2. POST /api/v2/admin/gtm/relations ───────────────────────────────

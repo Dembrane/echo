@@ -85,6 +85,19 @@ export {
   staffKeyStorage,
 } from "./governance-storage";
 export { GrantError, STAFF_ROLE, staffGrants } from "./grant";
+export {
+  buildNetwork,
+  type GtmNetwork,
+  type GtmNetworkEdge,
+  type GtmNetworkGroup,
+  type GtmNetworkNode,
+  ingestTouches,
+  loadNetwork,
+  MAX_TOUCH_DOMAINS,
+  momentumSeries,
+  TOUCH_SOURCES,
+  touchDomains,
+} from "./gtm-network";
 export { createStaffGtmRoutes, type StaffGtmRouteDeps } from "./gtm-routes";
 export {
   type CreateGtmCostInput,

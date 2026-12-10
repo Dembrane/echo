@@ -234,11 +234,11 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(await status(BILLING, { as: "noor" })).toBe(403);
     expect(await status(SET_TIER, { as: "noor" })).toBe(200);
     expect(await status(AUDIT, { as: "noor" })).toBe(200);
-    // The other 18 she held as an Administrator are written down, not lost.
+    // The other 19 she held as an Administrator are written down, not lost.
     const rows = await sql`select policy, revoked_at from staff_policy_grant
       where app_user_id = ${users.noor.app}`;
-    expect(rows).toHaveLength(19);
-    expect(rows.filter((r) => r.revoked_at === null)).toHaveLength(18);
+    expect(rows).toHaveLength(20);
+    expect(rows.filter((r) => r.revoked_at === null)).toHaveLength(19);
     const after = await me({ as: "noor" });
     expect(after.is_staff).toBe(true);
     expect(after.staff_policies).toEqual(
@@ -246,7 +246,7 @@ run("staff policies are enforced per person through buildApp", () => {
     );
     // Her colleagues are as they were.
     expect(await status(BILLING, { as: "ciso" })).toBe(200);
-    expect((await me({ as: "kai" })).staff_policies).toHaveLength(19);
+    expect((await me({ as: "kai" })).staff_policies).toHaveLength(STAFF_POLICIES.length);
 
     // The roster and the staff directory say the same as the matrix: what she really holds.
     const held = (list: { email: string | null; policies: string[] }[]) =>
@@ -255,13 +255,24 @@ run("staff policies are enforced per person through buildApp", () => {
           .filter((p) => p.email?.endsWith("@example.test"))
           .map((p) => [p.email?.split("@")[0], p.policies.length]),
       );
+    const all = STAFF_POLICIES.length;
     const roster = (await call("GET", "/api/v2/admin/governance/staff-roster", { as: "ciso" }))
       .data as { staff_principals: { email: string | null; policies: string[] }[] };
-    expect(held(roster.staff_principals)).toEqual({ ciso: 19, kai: 19, noor: 18, tess: 19 });
+    expect(held(roster.staff_principals)).toEqual({
+      ciso: all,
+      kai: all,
+      noor: all - 1,
+      tess: all,
+    });
     const directory = (await call("GET", "/api/v2/admin/staff-members", { as: "ciso" })).data as {
       staff_members: { email: string; policies: string[] }[];
     };
-    expect(held(directory.staff_members)).toEqual({ ciso: 19, kai: 19, noor: 18, tess: 19 });
+    expect(held(directory.staff_members)).toEqual({
+      ciso: all,
+      kai: all,
+      noor: all - 1,
+      tess: all,
+    });
     expect(
       directory.staff_members.find((m) => m.email === "noor@example.test")?.policies,
     ).not.toContain("staff:billing");

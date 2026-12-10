@@ -1,0 +1,380 @@
+import { newId } from "@dembrane/core";
+import type { Db } from "@dembrane/db";
+import { sql } from "drizzle-orm";
+
+/**
+ * The GTM network: organisations (and outside email domains that are not an organisation
+ * yet) linked by emails and meetings they shared with dembrane, by people they share, and by
+ * staff-logged relations. Metadata only: never reads customer workspace content.
+ */
+
+export const TOUCH_SOURCES = ["email", "meeting"] as const;
+export type TouchSource = (typeof TOUCH_SOURCES)[number];
+
+/** dembrane's own domains: never an outside party. */
+const INTERNAL_DOMAINS = new Set(["dembrane.com"]);
+/** Public mailboxes name a person, not an organisation. */
+const PERSONAL_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "live.nl",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "yahoo.com",
+  "proton.me",
+  "protonmail.com",
+  "ziggo.nl",
+  "kpnmail.nl",
+  "hetnet.nl",
+  "planet.nl",
+  "xs4all.nl",
+  "gmx.de",
+  "web.de",
+  "t-online.de",
+]);
+/** More outside organisations than this on one message reads as a newsletter or a mass invite. */
+export const MAX_TOUCH_DOMAINS = 8;
+const DOMAIN_RE =
+  /^(?=.{3,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
+
+/** The outside organisations' domains on a message, or null when it is not worth a touch. */
+export function touchDomains(raw: readonly string[]): string[] | null {
+  const out = new Set<string>();
+  for (const r of raw) {
+    const d = (r.trim().toLowerCase().split("@").at(-1) ?? "").replace(/^www\./, "");
+    if (!DOMAIN_RE.test(d) || INTERNAL_DOMAINS.has(d) || PERSONAL_DOMAINS.has(d)) continue;
+    out.add(d);
+  }
+  return out.size === 0 || out.size > MAX_TOUCH_DOMAINS ? null : [...out].sort();
+}
+
+export interface TouchInput {
+  readonly source: TouchSource;
+  /** Hex SHA-256 of the RFC Message-ID or the iCalUID (plus the instance start for a recurring meeting). */
+  readonly dedupe_key: string;
+  readonly occurred_at: string;
+  readonly domains: readonly string[];
+}
+
+/** Stores new touches; one already seen (from another mailbox, or a rerun) is skipped. */
+export async function ingestTouches(
+  db: Db,
+  touches: readonly TouchInput[],
+): Promise<{ inserted: number; skipped: number }> {
+  const rows = touches.flatMap((t) => {
+    const domains = touchDomains(t.domains);
+    return domains ? [{ ...t, domains }] : [];
+  });
+  if (rows.length === 0) return { inserted: 0, skipped: touches.length };
+  const values = sql.join(
+    rows.map(
+      (r) =>
+        sql`(${newId()}, ${r.source}, ${r.dedupe_key}, ${r.occurred_at}::timestamptz, string_to_array(${r.domains.join(",")}, ','))`,
+    ),
+    sql`, `,
+  );
+  const inserted = await db.execute<{ id: string }>(sql`
+    INSERT INTO gtm_touch (id, source, dedupe_key, occurred_at, external_domains)
+    VALUES ${values}
+    ON CONFLICT (dedupe_key) DO NOTHING
+    RETURNING id
+  `);
+  const n = [...inserted].length;
+  return { inserted: n, skipped: touches.length - n };
+}
+
+/** Each week's activity counts the week's own, plus last week's score halved every `halfLifeWeeks`. */
+export function momentumSeries(weekly: readonly number[], halfLifeWeeks = 4): number[] {
+  const keep = 0.5 ** (1 / halfLifeWeeks);
+  let s = 0;
+  return weekly.map((c) => {
+    s = s * keep + c;
+    return Math.round(s * 100) / 100;
+  });
+}
+
+export interface GtmNetworkNode {
+  /** The organisation id, or `domain:<domain>` for an outside domain that is no organisation yet. */
+  readonly key: string;
+  readonly org_id: string | null;
+  readonly name: string;
+  readonly is_customer: boolean;
+  /** Group of nodes that are connected through any chain of links. */
+  readonly group: number;
+  /** How many other nodes it is linked to. */
+  readonly links: number;
+  /** How many customers it is linked to directly. */
+  readonly customer_links: number;
+  readonly momentum: number;
+  /** Momentum now minus momentum four weeks ago. */
+  readonly momentum_change: number;
+  /** Momentum at the end of each week, oldest first; the last value is this week. */
+  readonly momentum_weekly: readonly number[];
+}
+
+export interface GtmNetworkGroup {
+  readonly group: number;
+  readonly size: number;
+  readonly customers: number;
+  readonly momentum: number;
+  /** The group's best-connected nodes, to name it by. */
+  readonly top_names: readonly string[];
+}
+
+export interface GtmNetworkEdge {
+  readonly a: string;
+  readonly b: string;
+  readonly weight: number;
+  readonly kinds: readonly ("email" | "meeting" | "shared_people" | "relation")[];
+}
+
+export interface GtmNetwork {
+  readonly weeks: number;
+  /** Monday of each week, oldest first; lines up with momentum_weekly. */
+  readonly week_starts: readonly string[];
+  /** Prospects first, most customer links and then most momentum first. */
+  readonly nodes: readonly GtmNetworkNode[];
+  readonly groups: readonly GtmNetworkGroup[];
+  readonly edges: readonly GtmNetworkEdge[];
+}
+
+export interface NetworkInputs {
+  readonly orgs: readonly { id: string; name: string; is_customer: boolean }[];
+  /** People's email domains per organisation, with how many people. */
+  readonly orgDomains: readonly { org_id: string; domain: string; people: number }[];
+  /** Organisation pairs that share a person. */
+  readonly sharedPeople: readonly { a: string; b: string; people: number }[];
+  readonly relations: readonly { a: string; b: string }[];
+  readonly touches: readonly { source: TouchSource; domains: readonly string[]; week: number }[];
+  /** Other activity of an organisation (app use, training) per week index. */
+  readonly orgActivity: readonly { org_id: string; week: number; n: number }[];
+}
+
+/**
+ * Builds the network from plain rows, so it can be tested without a database. `week` is an
+ * index into the window, 0 the oldest; a touch outside it still makes links.
+ */
+export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
+  const orgById = new Map(input.orgs.map((o) => [o.id, o]));
+  // A domain belongs to the organisation with most people on it (a consultant's domain
+  // can sit in many organisations; it stays one node).
+  const domainOrg = new Map<string, { org_id: string; people: number }>();
+  for (const d of input.orgDomains) {
+    if (touchDomains([d.domain]) === null || !orgById.has(d.org_id)) continue;
+    const cur = domainOrg.get(d.domain);
+    if (!cur || d.people > cur.people) domainOrg.set(d.domain, d);
+  }
+  const nodeOf = (domain: string) => domainOrg.get(domain)?.org_id ?? `domain:${domain}`;
+
+  const weekly = new Map<string, number[]>();
+  const bump = (key: string, week: number, n: number) => {
+    if (week < 0 || week >= weeks) return;
+    const w = getOr(weekly, key, () => new Array<number>(weeks).fill(0));
+    w[week] = (w[week] ?? 0) + n;
+  };
+  const edges = new Map<
+    string,
+    { a: string; b: string; weight: number; kinds: Set<GtmNetworkEdge["kinds"][number]> }
+  >();
+  const link = (x: string, y: string, kind: GtmNetworkEdge["kinds"][number], w = 1) => {
+    if (x === y) return;
+    const [a, b] = x < y ? [x, y] : [y, x];
+    const id = `${a}|${b}`;
+    const e = getOr(edges, id, () => ({ a, b, weight: 0, kinds: new Set() }));
+    e.weight += w;
+    e.kinds.add(kind);
+  };
+
+  for (const t of input.touches) {
+    const nodes = [...new Set(t.domains.map(nodeOf))];
+    for (const n of nodes) bump(n, t.week, 1);
+    nodes.forEach((x, i) => {
+      for (const y of nodes.slice(i + 1)) link(x, y, t.source);
+    });
+  }
+  for (const a of input.orgActivity) if (orgById.has(a.org_id)) bump(a.org_id, a.week, a.n);
+  for (const s of input.sharedPeople)
+    if (orgById.has(s.a) && orgById.has(s.b)) link(s.a, s.b, "shared_people", s.people);
+  for (const r of input.relations)
+    if (orgById.has(r.a) && orgById.has(r.b)) link(r.a, r.b, "relation");
+
+  // Groups: connected components (union-find).
+  // ponytail: components, not communities; one big hub joins everything. Add community detection if groups get too coarse.
+  const parent = new Map<string, string>();
+  const find = (x: string): string => {
+    const p = parent.get(x) ?? x;
+    if (p === x) return x;
+    const root = find(p);
+    parent.set(x, root);
+    return root;
+  };
+  const neighbours = new Map<string, Set<string>>();
+  for (const e of edges.values()) {
+    parent.set(find(e.a), find(e.b));
+    for (const [x, y] of [
+      [e.a, e.b],
+      [e.b, e.a],
+    ] as const) {
+      getOr(neighbours, x, () => new Set<string>()).add(y);
+    }
+  }
+
+  const keys = new Set([...weekly.keys(), ...neighbours.keys()]);
+  const isCustomer = (k: string) => orgById.get(k)?.is_customer ?? false;
+  const groupIds = new Map<string, number>();
+  const all: GtmNetworkNode[] = [...keys].map((key) => {
+    const root = find(key);
+    const group = getOr(groupIds, root, () => groupIds.size + 1);
+    const series = momentumSeries(weekly.get(key) ?? new Array<number>(weeks).fill(0));
+    const now = series.at(-1) ?? 0;
+    const before = series.at(-5) ?? 0;
+    const near = neighbours.get(key) ?? new Set();
+    const org = orgById.get(key);
+    return {
+      key,
+      org_id: org?.id ?? null,
+      name: org?.name ?? key.replace(/^domain:/, ""),
+      is_customer: isCustomer(key),
+      group,
+      links: near.size,
+      customer_links: [...near].filter(isCustomer).length,
+      momentum: now,
+      momentum_change: Math.round((now - before) * 100) / 100,
+      momentum_weekly: series,
+    };
+  });
+  all.sort(
+    (x, y) =>
+      Number(x.is_customer) - Number(y.is_customer) ||
+      y.customer_links - x.customer_links ||
+      y.momentum - x.momentum ||
+      x.name.localeCompare(y.name),
+  );
+
+  const groups = new Map<number, GtmNetworkNode[]>();
+  for (const n of all) {
+    const g = groups.get(n.group);
+    if (g) g.push(n);
+    else groups.set(n.group, [n]);
+  }
+  const nodes = all.slice(0, limit);
+  const shown = new Set(nodes.map((n) => n.key));
+  return {
+    nodes,
+    groups: [...groups.entries()]
+      .map(([group, members]) => ({
+        group,
+        size: members.length,
+        customers: members.filter((m) => m.is_customer).length,
+        momentum: Math.round(members.reduce((s, m) => s + m.momentum, 0) * 100) / 100,
+        top_names: [...members]
+          .sort((x, y) => y.links - x.links || y.momentum - x.momentum)
+          .slice(0, 3)
+          .map((m) => m.name),
+      }))
+      .sort((x, y) => y.customers - x.customers || y.momentum - x.momentum),
+    edges: [...edges.values()]
+      .filter((e) => shown.has(e.a) && shown.has(e.b))
+      .map((e) => ({ a: e.a, b: e.b, weight: e.weight, kinds: [...e.kinds].sort() })),
+  };
+}
+
+function getOr<K, V>(m: Map<K, V>, k: K, make: () => V): V {
+  const v = m.get(k);
+  if (v !== undefined) return v;
+  const made = make();
+  m.set(k, made);
+  return made;
+}
+
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+
+/** Monday 00:00 UTC of the week holding `d`. */
+function weekStart(d: Date): Date {
+  const day = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day));
+}
+
+/** The network as it stands at `nowIso`, with momentum over the `weeks` before it. */
+export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promise<GtmNetwork> {
+  const end = weekStart(new Date(nowIso));
+  const from = new Date(end.getTime() - (weeks - 1) * WEEK_MS);
+  const fromIso = from.toISOString();
+  const weekIdx = (iso: string | Date) =>
+    Math.floor((new Date(iso).getTime() - from.getTime()) / WEEK_MS);
+
+  const [orgs, orgDomains, sharedPeople, relations, touches, orgActivity] = await Promise.all([
+    db.execute<{ id: string; name: string; is_customer: boolean }>(sql`
+      SELECT o.id::text AS id, o.name,
+        (o.account_stage = 'customer'
+          OR EXISTS (SELECT 1 FROM account_deal d WHERE d.org_id = o.id AND d.stage = 'won')) AS is_customer
+      FROM org o WHERE o.deleted_at IS NULL
+    `),
+    db.execute<{ org_id: string; domain: string; people: number }>(sql`
+      SELECT org_id::text AS org_id, domain, COUNT(DISTINCT email)::int AS people FROM (
+        SELECT m.org_id, lower(u.email) AS email, lower(split_part(u.email, '@', 2)) AS domain
+        FROM org_membership m JOIN app_user u ON u.id = m.user_id
+        WHERE m.deleted_at IS NULL AND u.email LIKE '%@%'
+        UNION
+        SELECT p.org_id, lower(p.email), lower(split_part(p.email, '@', 2))
+        FROM account_room_person p WHERE p.email LIKE '%@%'
+      ) x GROUP BY org_id, domain
+    `),
+    db.execute<{ a: string; b: string; people: number }>(sql`
+      SELECT m1.org_id::text AS a, m2.org_id::text AS b, COUNT(DISTINCT m1.user_id)::int AS people
+      FROM org_membership m1
+      JOIN org_membership m2 ON m2.user_id = m1.user_id AND m2.org_id > m1.org_id
+      JOIN app_user u ON u.id = m1.user_id
+      WHERE m1.deleted_at IS NULL AND m2.deleted_at IS NULL
+        AND lower(split_part(coalesce(u.email, ''), '@', 2)) NOT IN ('dembrane.com')
+      GROUP BY m1.org_id, m2.org_id
+    `),
+    db.execute<{ a: string; b: string }>(sql`
+      SELECT source_org_id::text AS a, target_org_id::text AS b FROM org_relation
+    `),
+    db.execute<{ source: TouchSource; domains: string[]; occurred_at: string }>(sql`
+      SELECT source, external_domains AS domains, occurred_at
+      FROM gtm_touch WHERE occurred_at < ${new Date(end.getTime() + WEEK_MS).toISOString()}::timestamptz
+    `),
+    db.execute<{ org_id: string; week_start: string; n: number }>(sql`
+      SELECT org_id::text AS org_id, date_trunc('week', at) AS week_start, COUNT(*)::int AS n FROM (
+        SELECT org_id, created_at AS at FROM account_event
+        WHERE actor_kind = 'customer' AND created_at >= ${fromIso}::timestamptz
+        UNION ALL
+        SELECT org_id, attended_at FROM training_attendance
+        WHERE org_id IS NOT NULL AND attended_at >= ${fromIso}::timestamptz
+      ) x GROUP BY 1, 2
+    `),
+  ]);
+
+  const network = buildNetwork(
+    {
+      orgs: [...orgs],
+      orgDomains: [...orgDomains],
+      sharedPeople: [...sharedPeople],
+      relations: [...relations],
+      touches: [...touches].map((t) => ({
+        source: t.source,
+        domains: t.domains,
+        week: weekIdx(t.occurred_at),
+      })),
+      orgActivity: [...orgActivity].map((a) => ({
+        org_id: a.org_id,
+        week: weekIdx(a.week_start),
+        n: a.n,
+      })),
+    },
+    weeks,
+  );
+  return {
+    weeks,
+    week_starts: Array.from({ length: weeks }, (_, i) =>
+      new Date(from.getTime() + i * WEEK_MS).toISOString().slice(0, 10),
+    ),
+    ...network,
+  };
+}

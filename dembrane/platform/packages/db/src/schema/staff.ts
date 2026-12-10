@@ -378,3 +378,24 @@ export const gtm_acquisition_cost = pgTable(
     index("gtm_acquisition_cost_cluster_idx").on(t.cluster),
   ],
 );
+
+/** An email or meeting with people outside dembrane: when, and their email domains. Metadata only. */
+export const gtm_touch = pgTable(
+  "gtm_touch",
+  {
+    id: uuid("id").primaryKey(),
+    source: text("source").notNull(),
+    /** Hash of the RFC Message-ID or the iCalUID, so one message seen in many mailboxes is one row. */
+    dedupeKey: text("dedupe_key").notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    externalDomains: text("external_domains").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("gtm_touch_dedupe_key_unique").on(t.dedupeKey),
+    index("gtm_touch_occurred_at_idx").on(t.occurredAt),
+    index("gtm_touch_external_domains_idx").using("gin", t.externalDomains),
+    check("gtm_touch_source_check", sql`${t.source} IN ('email', 'meeting')`),
+    check("gtm_touch_domains_check", sql`cardinality(${t.externalDomains}) BETWEEN 1 AND 8`),
+  ],
+);

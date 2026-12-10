@@ -240,7 +240,7 @@ run("the authorisation matrix", () => {
     expect(m.principals.map((p) => p.display_name)).toEqual(["ciso", "noor", "sam", "tess"]);
     for (const p of m.principals) {
       expect(p.enforcement_mode).toBe("legacy_full_admin");
-      expect(p.active_policy_count).toBe(19);
+      expect(p.active_policy_count).toBe(20);
       expect(Object.values(p.grants).every((g) => g.granted && g.granted_at === null)).toBe(true);
     }
     expect((await principal("ciso")).job_title).toBe("CTO and interim CISO");
@@ -249,7 +249,7 @@ run("the authorisation matrix", () => {
     expect(m.last_review).toBeNull();
     expect(m.summary).toEqual({
       total_staff: 4,
-      total_policies: 19,
+      total_policies: 20,
       total_systems: 0,
       unowned_systems: 0,
       offboarding_alerts: 0,
@@ -257,13 +257,13 @@ run("the authorisation matrix", () => {
     });
   });
 
-  test("taking one policy from someone who held everything writes the other 18 down", async () => {
+  test("taking one policy from someone who held everything writes the other 19 down", async () => {
     expect(await policiesOf("noor")).toEqual([...STAFF_POLICIES]);
     const res = await revoke("ciso", "noor", "staff:billing", "Noor does not work on billing");
     expect([res.status, res.data]).toEqual([200, { ok: true }]);
 
     const rows = await grantRows("noor");
-    expect(rows).toHaveLength(19);
+    expect(rows).toHaveLength(20);
     expect(
       rows
         .filter((r) => r.revoked_at === null)
@@ -280,7 +280,7 @@ run("the authorisation matrix", () => {
     expect(await policiesOf("noor")).toEqual(STAFF_POLICIES.filter((p) => p !== "staff:billing"));
     const noor = await principal("noor");
     expect(noor.enforcement_mode).toBe("explicit_grants");
-    expect(noor.active_policy_count).toBe(18);
+    expect(noor.active_policy_count).toBe(19);
     expect(noor.grants["staff:billing"]).toEqual({
       granted: false,
       granted_by_email: null,
@@ -298,7 +298,7 @@ run("the authorisation matrix", () => {
     expect((await principal("tess")).enforcement_mode).toBe("legacy_full_admin");
     // Taking it twice changes nothing.
     expect((await revoke("ciso", "noor", "staff:billing")).status).toBe(200);
-    expect(await grantRows("noor")).toHaveLength(19);
+    expect(await grantRows("noor")).toHaveLength(20);
   });
 
   test("a grant carries its reason and end date, and replaces the one before it", async () => {
@@ -342,7 +342,7 @@ run("the authorisation matrix", () => {
     ])
       expect([bad, (await grant("ciso", "noor", "staff:billing", bad)).status]).toEqual([bad, 422]);
     expect((await revoke("ciso", "noor", "staff:billing", "short")).status).toBe(422);
-    expect(await grantRows("noor")).toHaveLength(21);
+    expect(await grantRows("noor")).toHaveLength(22);
   });
 
   test("an expired grant grants nothing, and the policy can be granted again", async () => {
@@ -358,7 +358,7 @@ run("the authorisation matrix", () => {
   test("with every grant revoked a staff member holds nothing, not everything", async () => {
     for (const policy of STAFF_POLICIES)
       expect([policy, (await revoke("ciso", "tess", policy)).status]).toEqual([policy, 200]);
-    expect(await grantRows("tess")).toHaveLength(19);
+    expect(await grantRows("tess")).toHaveLength(20);
     expect(await policiesOf("tess")).toEqual([]);
     expect((await signedIn("tess")).staffPolicies).toEqual([]);
     const tess = await principal("tess");
@@ -648,8 +648,8 @@ run("the authorisation matrix", () => {
     };
     expect([snapshot.version, snapshot.quarter_label]).toEqual([1, "2026-Q4"]);
     expect(snapshot.staff.map((s) => [s.email, s.enforcement_mode, s.policies.length])).toEqual([
-      ["ciso@dembrane.com", "explicit_grants", 18],
-      ["noor@dembrane.com", "explicit_grants", 18],
+      ["ciso@dembrane.com", "explicit_grants", 19],
+      ["noor@dembrane.com", "explicit_grants", 19],
       ["tess@dembrane.com", "explicit_grants", 0],
     ]);
     // The key is there by what names it, with what it can use today. Never the key or its hash.
@@ -717,7 +717,7 @@ run("the authorisation matrix", () => {
       "record,system,principal_name,principal_email,employment_status,entitlement,held,can_read,can_write,can_admin,basis,approved_by,approved_at,expires_at,reason,open_question,needs_revocation,system_owner,system_approver,system_status,exported_at",
     );
     // Every staff member against every policy, held or not.
-    expect(lines.filter((l) => l.startsWith("staff_policy,"))).toHaveLength(3 * 19);
+    expect(lines.filter((l) => l.startsWith("staff_policy,"))).toHaveLength(3 * 20);
     expect(csv.text).toContain(
       "staff_policy,dembrane app (staff policies),tess,tess@dembrane.com,active,staff:billing,false,,,,explicit_grants",
     );
@@ -991,7 +991,7 @@ run("the authorisation matrix", () => {
     // The trail shows each policy she held until now, and why it was taken.
     const taken = await sql`select policy, reason, revoked_reason from staff_policy_grant
       where app_user_id = ${app} and revoked_at is not null`;
-    expect(taken).toHaveLength(18);
+    expect(taken).toHaveLength(19);
     expect(
       taken.every(
         (r) => r.reason === CARRIED_OVER_REASON && r.revoked_reason === "Lena audits only",

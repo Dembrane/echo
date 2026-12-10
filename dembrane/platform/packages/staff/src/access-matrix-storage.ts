@@ -131,6 +131,12 @@ export const STAFF_POLICY_META: Record<
     description: "Point a project webhook at sam's inbox, or back at its own URL.",
     endpoint_summary: "Creating or updating a project webhook whose target is sam's inbox",
   },
+  "staff:gtm_ingest": {
+    domain: "Accounts & CRM",
+    description:
+      "Send email and meeting metadata (time and outside email domains, nothing else) to the go-to-market network. For the mail and calendar reader's key.",
+    endpoint_summary: "POST /api/v2/admin/gtm/touches",
+  },
   "staff:partners": {
     domain: "Accounts & CRM",
     description:

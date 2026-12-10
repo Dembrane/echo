@@ -37,6 +37,8 @@ export const STAFF_POLICIES = [
   "staff:privacy",
   /** Point a project webhook at sam's inbox (dembrane's own sales calls), or back at its URL. */
   "staff:webhooks",
+  /** Send email and meeting metadata (time and outside domains) to the GTM network (the mail reader's key). */
+  "staff:gtm_ingest",
   /** Partner profiles, referrals and commission ledger. */
   "staff:partners",
   /** Read the staff audit log across staff members and resources. */
