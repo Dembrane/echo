@@ -231,8 +231,9 @@ export const schema = defineSchema({
       description:
         "Lets the map fact-check ground claims with Google Search, for the projects whose AI provider is Google. A project on any other provider is refused, whatever this says; off here refuses every project.",
     }),
-    vertexProject: key("LLM_VERTEX_PROJECT", z.string().default("dembrane-web-previews"), {
-      description: "GCP project billed for language model calls.",
+    vertexProject: key("LLM_VERTEX_PROJECT", z.string().default(""), {
+      description:
+        "GCP project billed for language model calls on Google. No default: a deployment or a local run that calls Google sets its own, and the API and worker refuse to start on Google without one.",
     }),
     vertexLocation: key("LLM_VERTEX_LOCATION", z.string().default("eu"), {
       description: "Vertex location. eu uses the EU data residency endpoint.",
