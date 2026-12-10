@@ -4,11 +4,14 @@ name: platform
 # serves. Checks and image builds run in parallel; images are built once and pushed, and a
 # deploy only migrates, rolls out and verifies.
 #
-# A run checks only the side it changed: 00-plan diffs the commit against its base (a PR's base
-# branch, or the previous commit of a push) and skips the server checks when only
-# dembrane/frontend changed, and the frontend checks the other way round. 22-e2e-support drives
-# one support ticket through a whole stack it brings up itself, so it runs when either side
-# changed. Each image is tagged
+# A run checks only the side it changed: 00-plan diffs the commit against its base (HEAD^1 for
+# PRs targeting main, the merge-base with origin/main for stacked PRs whose base is not main,
+# merge_group.base_sha for merge queue batches, or the previous commit of a push) and skips the
+# server checks when only dembrane/frontend changed, and the frontend checks the other way round.
+# 22-e2e-support drives one support ticket through a whole stack it brings up itself, so it runs
+# when either side changed. 99-ci-gate aggregates every check and image build into one required
+# status check so branch protection and the merge queue never hang on path-skipped jobs. Each
+# image is tagged
 # with a hash of its inputs, and an image whose inputs are already in the registry is tagged
 # for the new commit instead of built again (.github/scripts/build-images.sh). A PR preview rolls out
 # only the services whose image or settings changed (.github/scripts/deploy-env.sh).
@@ -51,8 +54,8 @@ name: platform
 # when the deploy ends: created, updated, removed, or not updated and why. Checks on PRs
 # without a preview stay in the PR.
 #
-# Caches: pull request runs only restore them. Pushes to main (and runs by hand) check trusted
-# code and save them, so code from a PR never writes a cache that another run reads. Images
+# Caches: pull request and merge group runs only restore them. Pushes to main (and runs by hand)
+# check trusted code and save them, so unmerged PR code never writes a cache that another run reads. Images
 # have no layer cache: 40-build-images builds each changed image once and pushes that build. A PR can
 # only read caches saved on its base branch, so until the cutover, when main starts running
 # this workflow, PR runs start cold. feat/bun-migration has no push run: its PR checks every
@@ -60,12 +63,8 @@ name: platform
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled, closed]
-    paths:
-      - "dembrane/platform/**"
-      - "dembrane/frontend/**"
-      - "dembrane/infra/**"
-      - ".github/workflows/platform.yml"
-      - ".github/scripts/**"
+  merge_group:
+    branches: [main]
   push:
     branches: [main]
     # Tag pushes ignore the path filter.
@@ -101,8 +100,8 @@ permissions:
 
 concurrency:
   group: platform-${{ github.event.pull_request.number || inputs.target || github.ref }}
-  # A newer push replaces a running check or preview; a staging or prod rollout runs to the
-  # end.
+  # A newer push replaces a running PR check or preview; merge group, staging and prod runs
+  # finish untouched.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -134,6 +133,7 @@ jobs:
       deploy_eu: ${{ steps.plan.outputs.deploy_eu }}
       release_tag: ${{ steps.plan.outputs.release_tag }}
       teardown: ${{ steps.plan.outputs.teardown }}
+      skip_checks: ${{ steps.plan.outputs.skip_checks }}
       server: ${{ steps.changes.outputs.server }}
       frontend: ${{ steps.changes.outputs.frontend }}
       images: ${{ steps.changes.outputs.images }}
@@ -153,7 +153,7 @@ jobs:
           EU_ON_MAIN: ${{ vars.EU_DEPLOY_ON_MAIN }}
           PROD_ON_TAG: ${{ vars.PROD_DEPLOY_ON_TAG }}
         run: |
-          sha=$GITHUB_SHA pr='' deploy_pr=false deploy_env='' deploy_eu=false release_tag='' teardown=false
+          sha=$GITHUB_SHA pr='' deploy_pr=false deploy_env='' deploy_eu=false release_tag='' teardown=false skip_checks=false
           case "$EVENT" in
             workflow_dispatch)
               # The GCP trusts enforce the same refs; failing here says why before any build.
@@ -175,9 +175,12 @@ jobs:
                   else echo "Skipping EU deploy (set repository variable EU_DEPLOY_ON_MAIN=true to enable on main)"; fi ;;
               esac
               ;;
+            merge_group)
+              # Merge queue batch: checks only, no preview or environment deploy.
+              ;;
             pull_request)
               pr=$PR_EVENT
-              if [ "$ACTION" = closed ]; then teardown=true
+              if [ "$ACTION" = closed ]; then teardown=true skip_checks=true
               elif [ "$ACTION" = unlabeled ]; then
                 if [ "$EVENT_LABEL" = preview ]; then teardown=true; fi
               # Adding some other label to a preview PR is not a reason to redeploy it.
@@ -194,35 +197,51 @@ jobs:
             line=${release_tag%.*}
             on main || on "release/$line" || { echo "::error::$release_tag ($sha) is on neither main nor release/$line"; exit 1; }
           fi
-          echo "sha=$sha pr=$pr deploy_pr=$deploy_pr deploy_env=$deploy_env deploy_eu=$deploy_eu release_tag=$release_tag teardown=$teardown"
+          echo "sha=$sha pr=$pr deploy_pr=$deploy_pr deploy_env=$deploy_env deploy_eu=$deploy_eu release_tag=$release_tag teardown=$teardown skip_checks=$skip_checks"
           {
             echo "sha=$sha"; echo "pr=$pr"; echo "deploy_pr=$deploy_pr"; echo "deploy_env=$deploy_env"
-            echo "deploy_eu=$deploy_eu"; echo "release_tag=$release_tag"; echo "teardown=$teardown"
+            echo "deploy_eu=$deploy_eu"; echo "release_tag=$release_tag"; echo "teardown=$teardown"; echo "skip_checks=$skip_checks"
           } >> "$GITHUB_OUTPUT"
-      # A pull request's merge commit has the base branch tip as its first parent, so two
-      # commits of history are enough to diff what the PR changes. Trees only, no file contents.
+      # A pull request targeting main has the base tip as its first parent, so two commits of
+      # history are enough. Stacked PRs (base != main) fetch full commit history (blobless) so
+      # we can diff the entire stack against origin/main.
       - name: Check out history for the diff
-        if: steps.plan.outputs.teardown != 'true'
+        if: steps.plan.outputs.skip_checks != 'true'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ env.REF }}
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && '0' || '2' }}
           filter: blob:none
           sparse-checkout: .github/scripts
       # Which sides this run checks and which images it builds. Runs by hand, tags and anything
       # the diff cannot be computed for check and build everything.
       - name: Find what changed
         id: changes
-        if: steps.plan.outputs.teardown != 'true'
+        if: steps.plan.outputs.skip_checks != 'true'
         env:
           EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           all() { echo "server=true"; echo "frontend=true"; echo "images=api worker migrate media web"; }
           base=''
           case "$EVENT/$GITHUB_REF" in
-            pull_request/*) base=$(git rev-parse HEAD^1 2>/dev/null) || base='' ;;
+            pull_request/*)
+              if [ "$BASE_REF" != main ]; then
+                # Stacked PR: diff the whole stack against main so checks for earlier PRs in
+                # the stack are not skipped.
+                git fetch -q --filter=blob:none origin refs/heads/main:refs/remotes/origin/main 2>/dev/null || true
+                base=$(git merge-base origin/main HEAD 2>/dev/null) || base=''
+              else
+                base=$(git rev-parse HEAD^1 2>/dev/null) || base=''
+              fi ;;
+            merge_group/*)
+              if [[ $MERGE_GROUP_BASE =~ ^[0-9a-f]{40}$ ]] &&
+                git fetch -q --depth=1 --filter=blob:none origin "$MERGE_GROUP_BASE" 2>/dev/null; then
+                base=$MERGE_GROUP_BASE
+              fi ;;
             push/refs/heads/*)
               if [[ $BEFORE =~ ^[0-9a-f]{40}$ && $BEFORE != 0000000000000000000000000000000000000000 ]] &&
                 git fetch -q --depth=1 --filter=blob:none origin "$BEFORE" 2>/dev/null; then base=$BEFORE; fi ;;
@@ -248,11 +267,11 @@ jobs:
   check-server:
     name: 10-check-server-static
     needs: plan
-    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.server == 'true'
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.server == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -261,7 +280,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: dembrane/platform/.bun-version
-          no-cache: ${{ github.event_name == 'pull_request' }}
+          no-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
       - name: Restore Bun cache
         id: bun-cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -314,7 +333,7 @@ jobs:
   test-server:
     name: 11-test-server (${{ matrix.shard }}/4)
     needs: plan
-    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.server == 'true'
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.server == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:
@@ -323,7 +342,7 @@ jobs:
         shard: [1, 2, 3, 4]
     env:
       TEST_DATABASE_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -346,7 +365,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: dembrane/platform/.bun-version
-          no-cache: ${{ github.event_name == 'pull_request' }}
+          no-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
       - name: Restore Bun cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -386,14 +405,14 @@ jobs:
   check-frontend:
     name: 20-check-frontend
     needs: plan
-    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.frontend == 'true'
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: dembrane/frontend
     env:
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -449,7 +468,7 @@ jobs:
   test-frontend:
     name: 21-test-frontend (${{ matrix.shard }}/4)
     needs: plan
-    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.frontend == 'true'
+    if: needs.plan.outputs.skip_checks != 'true' && needs.plan.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -460,7 +479,7 @@ jobs:
       run:
         working-directory: dembrane/frontend
     env:
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -519,7 +538,7 @@ jobs:
     name: 22-e2e-support
     needs: plan
     if: >-
-      needs.plan.outputs.teardown != 'true'
+      needs.plan.outputs.skip_checks != 'true'
       && (needs.plan.outputs.server == 'true' || needs.plan.outputs.frontend == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -532,7 +551,7 @@ jobs:
           --health-cmd "pg_isready -U echo -d postgres" --health-interval 1s --health-retries 60
     env:
       E2E_DB_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -541,7 +560,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: dembrane/platform/.bun-version
-          no-cache: ${{ github.event_name == 'pull_request' }}
+          no-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
       - name: Restore Bun cache
         id: bun-cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -614,7 +633,7 @@ jobs:
     name: 40-build-images
     needs: plan
     if: >-
-      needs.plan.outputs.teardown != 'true'
+      needs.plan.outputs.skip_checks != 'true'
       && (needs.plan.outputs.images != '' || needs.plan.outputs.deploy_pr == 'true' || needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -1186,7 +1205,7 @@ jobs:
     name: 90-notify-failure
     if: >-
       failure()
-      && ((github.event_name != 'pull_request' && needs.deploy-staging.result != 'failure' && needs.deploy-prod.result != 'failure')
+      && ((github.event_name != 'pull_request' && github.event_name != 'merge_group' && needs.deploy-staging.result != 'failure' && needs.deploy-prod.result != 'failure')
         || (needs.plan.outputs.deploy_pr == 'true' && needs.deploy-pr.result != 'failure')
         || needs.plan.outputs.teardown == 'true')
     needs: [plan, check-server, test-server, check-frontend, test-frontend, e2e-support, images, deploy-pr, teardown-pr, deploy-staging, deploy-prod]
@@ -1211,3 +1230,52 @@ jobs:
           TEARDOWN: ${{ needs.plan.outputs.teardown }}
           NEEDS: ${{ toJSON(needs) }}
         run: $GITHUB_WORKSPACE/.github/scripts/ci-notify.sh failure
+
+  # Single required status check for branch protection and the merge queue. Path-filtered
+  # checks are skipped when their side did not change; this job always runs (except on closed
+  # PRs) and passes only when 00-plan succeeded and every check/build job either succeeded or
+  # was skipped.
+  ci-gate:
+    name: 99-ci-gate
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, e2e-support, images]
+    if: ${{ always() && needs.plan.outputs.skip_checks != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Check gate results
+        env:
+          PLAN: ${{ needs.plan.result }}
+          CHECK_SERVER: ${{ needs.check-server.result }}
+          TEST_SERVER: ${{ needs.test-server.result }}
+          CHECK_FRONTEND: ${{ needs.check-frontend.result }}
+          TEST_FRONTEND: ${{ needs.test-frontend.result }}
+          E2E_SUPPORT: ${{ needs.e2e-support.result }}
+          IMAGES: ${{ needs.images.result }}
+        run: |
+          if [ "$PLAN" != "success" ]; then
+            echo "::error::00-plan did not succeed ($PLAN)"
+            exit 1
+          fi
+          failed=""
+          for entry in \
+            "10-check-server-static=$CHECK_SERVER" \
+            "11-test-server=$TEST_SERVER" \
+            "20-check-frontend=$CHECK_FRONTEND" \
+            "21-test-frontend=$TEST_FRONTEND" \
+            "22-e2e-support=$E2E_SUPPORT" \
+            "40-build-images=$IMAGES"; do
+            name=${entry%%=*}
+            result=${entry#*=}
+            case "$result" in
+              success | skipped) ;;
+              *) failed="${failed:+$failed, }$name ($result)" ;;
+            esac
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::CI gate failed: $failed"
+            exit 1
+          fi
+          echo "CI gate passed (00-plan=success; all required checks succeeded or were skipped)"
