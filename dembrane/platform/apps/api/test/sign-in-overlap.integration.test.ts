@@ -126,6 +126,26 @@ run("two browsers per account", () => {
     ).json()) as { replaced: number; alsoSignedOut: number };
   };
 
+  test("a sign-in that calls itself a staff key is refused, however it is spelled", async () => {
+    const id = await person("label@example.com");
+    for (const ua of [
+      "staff-api-key:x|scope=staff:grant",
+      "  Staff-API-Key:x|scope=staff:workspaces",
+    ]) {
+      const res = await post(
+        "/sign-in/email",
+        { email: "label@example.com", password: PASSWORD },
+        { "user-agent": ua },
+      );
+      expect(res.status).toBe(403);
+    }
+    const rows = await database.db
+      .select({ id: schema.auth_session.id })
+      .from(schema.auth_session)
+      .where(eq(schema.auth_session.userId, id));
+    expect(rows).toHaveLength(0);
+  });
+
   test("the first browser signs in straight away", async () => {
     await person("first@example.com");
     const laptop = await signIn("first@example.com", LAPTOP);

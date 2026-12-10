@@ -235,7 +235,10 @@ export function createAuth(opts: AuthOptions) {
           // the email is verified and verifies it on a code sign-in.
           // A sign-in from the dashboard while the account is signed in on two other browsers
           // is created held: it signs nobody in until the person signs out a selected device.
+          // The staff key label is minted only by the database CLI, never by a sign-in.
           before: async (session, ctx) => {
+            if (isStaffKeyAgent(session.userAgent))
+              throw new APIError("FORBIDDEN", { message: "Sign-in is not available" });
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
               .from(schema.directus_users)
@@ -293,7 +296,7 @@ export function createAuth(opts: AuthOptions) {
         headers: request.headers,
         query: { disableRefresh: true },
       });
-      if (found?.session.userAgent?.startsWith(STAFF_KEY_PREFIX))
+      if (isStaffKeyAgent(found?.session.userAgent))
         return Response.json(
           { code: "FORBIDDEN", message: "API keys cannot use sign-in routes" },
           { status: 403 },
@@ -380,3 +383,8 @@ async function publicRegistrationRole(db: Db): Promise<string | null> {
 }
 
 export type Auth = ReturnType<typeof createAuth>;
+
+/** Trimmed and case-insensitive, so no spelling of the staff key label passes sign-in. */
+export function isStaffKeyAgent(userAgent: string | null | undefined): boolean {
+  return (userAgent ?? "").trim().toLowerCase().startsWith(STAFF_KEY_PREFIX);
+}
