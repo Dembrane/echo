@@ -87,7 +87,7 @@ if [ "$scope_explicit" = false ] && [ "$mode" != "changed" ]; then
 fi
 
 # --- Resolve repo paths -------------------------------------------------------
-root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 platform="$root/dembrane/platform"
 frontend="$root/dembrane/frontend"
 git_dir=$(git -C "$root" rev-parse --git-dir)
@@ -334,9 +334,11 @@ EOF
   fi
 }
 
-# Compute server test targets for --changed before starting so we can fail fast on missing DB URL.
-server_test_mode="none"   # none | full | dirs
-server_test_dirs=()
+# Compute server test targets for --changed via affected-packages.ts (the touched
+# packages, their reverse-dependency dependents, and workspace-wide invariant tests)
+# before starting so we can fail fast on a missing DB URL.
+server_test_mode="none"   # none | full | affected
+server_affected_count=0
 
 plan_server_tests() {
   if [ "$mode" = "fast" ]; then
@@ -348,26 +350,22 @@ plan_server_tests() {
     return 0
   fi
 
-  # --changed mode: if shared platform config/lockfile or workflow changed, run full suite.
-  if grep -qE '^(\.github/(workflows/platform\.yml$|scripts/)|dembrane/platform/[^/]+$)' <<<"$changed_files"; then
+  local out
+  out=$(cd "$platform" && bun scripts/affected-packages.ts --base "$merge_base")
+  if [ "$out" = "ALL" ]; then
     server_test_mode="full"
     return 0
   fi
 
-  local dir
-  while IFS= read -r dir; do
-    [ -n "$dir" ] || continue
-    if [ -d "$platform/$dir" ] && find "$platform/$dir" -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' \) -print -quit | grep -q .; then
-      server_test_dirs+=("$dir")
-    fi
-  done < <(
-    grep -oE '^dembrane/platform/(packages|apps)/[^/]+' <<<"$changed_files" \
-      | sed 's|^dembrane/platform/||' \
-      | sort -u || true
-  )
+  local count=0
+  local line
+  while IFS= read -r line; do
+    [ -n "$line" ] && count=$((count + 1))
+  done <<<"$out"
 
-  if [ "${#server_test_dirs[@]}" -gt 0 ]; then
-    server_test_mode="dirs"
+  if [ "$count" -gt 0 ]; then
+    server_test_mode="affected"
+    server_affected_count=$count
   else
     server_test_mode="none"
   fi
@@ -386,33 +384,6 @@ if [ "$run_frontend" = true ]; then
 fi
 
 # --- Step implementations -----------------------------------------------------
-check_drizzle_schema() {
-  local out
-  if ! out=$(cd "$platform/packages/db" && bun x drizzle-kit generate < /dev/null 2>&1); then
-    printf '%s\n' "$out" >&2
-    return 1
-  fi
-  printf '%s\n' "$out"
-  grep -q "No schema changes" <<<"$out"
-}
-
-check_contract_sync() {
-  (
-    cd "$frontend"
-    node scripts/sync-accounts-contract.mjs --check
-    node scripts/sync-error-codes.mjs --check
-  )
-}
-
-check_frontend_translations() {
-  (
-    cd "$frontend"
-    pnpm messages:extract
-    pnpm messages:compile
-    node scripts/check-translations.mjs --strict
-  )
-}
-
 run_frontend_changed_tests() {
   if grep -qE '^(\.github/(workflows/platform\.yml$|scripts/)|dembrane/frontend/(package\.json|pnpm-lock\.yaml|vite\.config\.ts|tsconfig.*\.json)$)' <<<"$changed_files"; then
     (cd "$frontend" && pnpm exec vitest run)
@@ -439,37 +410,30 @@ run_frontend_changed_tests() {
 contract_sync_done=false
 
 if [ "$run_server" = true ]; then
-  run_step "server: biome ci"        bash -c 'cd "$1" && bun x biome ci .' _ "$platform"
-  run_step "server: typecheck"       bash -c 'cd "$1" && bun run typecheck' _ "$platform"
-  run_step "server: config check"    bash -c 'cd "$1" && bun run config check' _ "$platform"
-  run_step "server: packages check"  bash -c 'cd "$1" && bun run packages check' _ "$platform"
-  run_step "server: drizzle schema"  check_drizzle_schema
-  run_step "shared: contract sync"   check_contract_sync
+  run_step "server: static checks" "$root/.github/scripts/check-server.sh"
   contract_sync_done=true
 
   case "$server_test_mode" in
     full)
-      run_step "server: bun test --parallel" bash -c 'cd "$1" && bun test --parallel' _ "$platform"
+      run_step "server: bun test --parallel" bash -c 'cd "$1" && bun run test' _ "$platform"
       ;;
-    dirs)
-      run_step "server: changed tests (${#server_test_dirs[@]} pkg)" \
-        bash -c 'cd "$1" && shift && bun test --parallel "$@"' _ "$platform" "${server_test_dirs[@]}"
+    affected)
+      run_step "server: affected tests ($server_affected_count targets)" \
+        bash -c 'cd "$1" && bun scripts/affected-packages.ts --run --base "$2"' _ "$platform" "$merge_base"
       ;;
     none)
       if [ "$mode" = "changed" ]; then
-        skip_step "server: changed tests" "no changed packages with test files"
+        skip_step "server: affected tests" "no affected platform packages"
       fi
       ;;
   esac
 fi
 
 if [ "$run_frontend" = true ]; then
-  run_step "frontend: path case"     bash -c 'cd "$1" && node scripts/check-path-case.mjs' _ "$frontend"
-  run_step "frontend: lint"          bash -c 'cd "$1" && pnpm lint' _ "$frontend"
-  run_step "frontend: typecheck"     bash -c 'cd "$1" && pnpm exec tsc' _ "$frontend"
-  run_step "frontend: translations"  check_frontend_translations
-  if [ "$contract_sync_done" = false ]; then
-    run_step "shared: contract sync" check_contract_sync
+  if [ "$contract_sync_done" = true ]; then
+    run_step "frontend: static checks" env SKIP_CONTRACT_SYNC=1 "$root/.github/scripts/check-frontend.sh"
+  else
+    run_step "frontend: static checks" "$root/.github/scripts/check-frontend.sh"
   fi
 
   case "$mode" in

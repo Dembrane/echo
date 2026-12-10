@@ -304,26 +304,11 @@ jobs:
           restore-keys: tsc-
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Lint and format
-        run: bunx biome ci .
-      - name: Type check
-        run: bun run typecheck
-      # Config is declared, valid in every environment, and read.
-      - name: Check config
-        run: bun run config check
-      # Packages import down the layers, and README.md's package map is current.
-      - name: Check package layers
-        run: bun run packages check
-      - name: Check schema matches migrations
-        working-directory: dembrane/platform/packages/db
-        run: bunx drizzle-kit generate < /dev/null | tee /dev/stderr | grep -q "No schema changes"
-      # The frontend keeps generated copies of the accounts contract and the error catalog. The
-      # scripts need only Node, so a server-only change is held to them without the frontend job.
-      - name: Check the frontend's API types are in sync
-        working-directory: dembrane/frontend
-        run: |
-          node scripts/sync-accounts-contract.mjs --check
-          node scripts/sync-error-codes.mjs --check
+      # Shared with .github/scripts/ci-local.sh: lint, typecheck, config, package layers,
+      # Drizzle schema/migrations parity, and frontend API contract sync.
+      - name: Run static checks
+        working-directory: .
+        run: .github/scripts/check-server.sh
       - name: Save Bun cache
         if: env.SAVE_CACHE == 'true' && steps.bun-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -456,29 +441,13 @@ jobs:
           path: ${{ steps.pnpm.outputs.store }}
           key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
           restore-keys: pnpm-${{ runner.os }}-
-      # A Mac's disk ignores case, Linux's doesn't: fails when a path or an import
-      # would mean a different file (or none) on one of them.
-      - name: Check path case
-        run: node scripts/check-path-case.mjs
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Lint
-        run: pnpm lint
-      - name: Type check
-        run: pnpm exec tsc
-      # Fails when extract or compile changes a catalog, or when a locale lacks a message
-      # English has. Fill gaps locally with `pnpm translations:fill` (Gemini EU; entries land
-      # in each catalog's machine-translations.json for review) and commit the result.
-      - name: Check translations
-        run: |
-          pnpm messages:extract
-          pnpm messages:compile
-          node scripts/check-translations.mjs --strict
-      # The frontend builds without the platform folder, so it keeps a generated copy of the API types.
-      - name: Check API types are in sync
-        run: |
-          node scripts/sync-accounts-contract.mjs --check
-          node scripts/sync-error-codes.mjs --check
+      # Shared with .github/scripts/ci-local.sh: path case, lint, typecheck, translations,
+      # and frontend API contract sync.
+      - name: Run static checks
+        working-directory: .
+        run: .github/scripts/check-frontend.sh
       - name: Save pnpm cache
         if: env.SAVE_CACHE == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

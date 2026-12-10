@@ -6,7 +6,7 @@ For brand and operational runbooks see [skills/](skills/).
 
 ## Local CI Parity
 
-Use `.github/scripts/ci-local.sh` as the single entry point for local verification. It mirrors `.github/workflows/platform.yml` (`10-check-server`, `20-check-frontend`, `21-test-frontend`), prints per-step timings, refuses to run server tests without `TEST_DATABASE_ADMIN_URL`, and locks the worktree against concurrent runs or mid-run git mutations.
+Use `.github/scripts/ci-local.sh` as the single entry point for local verification. It runs the same shared static-check scripts as `.github/workflows/platform.yml` (`.github/scripts/check-server.sh`, `.github/scripts/check-frontend.sh`, plus `dembrane/platform/scripts/affected-packages.ts` in `--changed` mode), prints per-step timings, refuses to run server tests without `TEST_DATABASE_ADMIN_URL`, and locks the worktree against concurrent runs or mid-run git mutations.
 
 ```sh
 # Fast static checks only (~8s warm, ~25s cold; no database required)
