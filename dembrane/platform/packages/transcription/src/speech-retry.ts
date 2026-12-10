@@ -97,9 +97,15 @@ const NAMES: Record<string, string> = {
   ukrainian: "uk",
   czech: "cs",
 };
-/** The two letter code of a language Whisper reported or a project names ("English", "en-US"). */
-export const isoOf = (l: string) =>
-  NAMES[l.trim().toLowerCase()] ?? l.trim().toLowerCase().slice(0, 2);
+/**
+ * The two letter code of a language Whisper reported or a project names ("English", "en-US").
+ * Null for anything else: a project set to "multi" has no language, and cutting it to "mu" made
+ * every piece look like a mismatch and forced a language Whisper does not have.
+ */
+export const isoOf = (l: string): string | null => {
+  const v = l.trim().toLowerCase();
+  return NAMES[v] ?? (/^[a-z]{2}(?:[-_][a-z0-9]{2,8})?$/.test(v) ? v.slice(0, 2) : null);
+};
 
 /** The length of a piece of audio and its pauses, measured by the media service. */
 export type Pauser = () => Promise<{
@@ -302,8 +308,10 @@ export async function transcribeChecked(
     ? [{ start: 0, end: total, indexes: first.segments.map((_, i) => i) }]
     : spansOf(first.segments, policy, total);
   const more = extra ? [...extra(first, total)] : [];
-  if (policy.language && opts.language && first.language && !policy.always) {
-    if (isoOf(first.language) !== isoOf(opts.language)) more.push({ start: 0, end: total });
+  // A project without one language (multi) has nothing to compare a detected language with.
+  const project = opts.language ? isoOf(opts.language) : null;
+  if (policy.language && project && first.language && !policy.always) {
+    if (isoOf(first.language) !== project) more.push({ start: 0, end: total });
   }
   if (policy.lowWords && measured && !policy.always)
     more.push(...lowWordSpans(first.segments, measured.silences, total, policy.lowWords));
@@ -352,12 +360,16 @@ export async function transcribeChecked(
       try {
         const bytes = await cut(from, to);
         const forced =
-          a.language === "detected" ? detected : a.language === "project" ? opts.language : null;
+          a.language === "detected"
+            ? detected && isoOf(detected)
+            : a.language === "project"
+              ? project
+              : null;
         const r = await stt.transcribeSegments(bytes, {
           language: opts.language ?? null,
           ...(opts.signal && { signal: opts.signal }),
           temperature: a.temperature,
-          ...(forced && { forceLanguage: isoOf(forced) }),
+          ...(forced && { forceLanguage: forced }),
           ...(opts.priority && { priority: opts.priority }),
           seconds: to - from,
         });

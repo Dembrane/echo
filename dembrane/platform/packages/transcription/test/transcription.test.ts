@@ -784,6 +784,102 @@ test("a piece in another language than the project's is read again in the projec
   expect(isoOf("English")).toBe("en");
 });
 
+/** A recording speech model: every request is kept, the first reading is clean and says it heard `heard`. */
+function recordingStt(heard: string, first: ReturnType<typeof seg>[]) {
+  const calls: { temperature?: number | undefined; forceLanguage?: string | undefined }[] = [];
+  const stt = {
+    model: "w",
+    transcribe: async () => "",
+    transcribeSegments: async (
+      _a: Uint8Array,
+      o: { temperature?: number; forceLanguage?: string } = {},
+    ) => {
+      calls.push({ temperature: o.temperature, forceLanguage: o.forceLanguage });
+      return {
+        text: "",
+        seconds: 10,
+        language: heard,
+        segments:
+          o.temperature === undefined ? first : [seg(0, 10, "a different reading of it", -0.3)],
+      };
+    },
+  } as never;
+  return { stt, calls };
+}
+const CLEAN = [seg(0, 10, "ten words in the language of the project, said clearly")];
+
+test("a language code is two letters or a known name, anything else is not a language", () => {
+  expect(isoOf("English")).toBe("en");
+  expect(isoOf(" nl ")).toBe("nl");
+  expect(isoOf("en-US")).toBe("en");
+  expect(isoOf("pt_BR")).toBe("pt");
+  expect(isoOf("multi")).toBeNull();
+  expect(isoOf("multilingual")).toBeNull();
+  expect(isoOf("welsh")).toBeNull();
+  expect(isoOf("")).toBeNull();
+  expect(isoOf("e")).toBeNull();
+});
+
+test("a piece of a multilingual project is read once and never forced into a language", async () => {
+  const cut = async () => new Uint8Array([1]);
+  for (const heard of ["dutch", "english", "welsh"]) {
+    const { stt, calls } = recordingStt(heard, CLEAN);
+    const out = await transcribeChecked(
+      stt,
+      new Uint8Array([0]),
+      { language: "multi" },
+      10,
+      cut,
+      DEFAULT_RETRY,
+    );
+    expect(calls).toHaveLength(1);
+    expect(out.stats.attempts).toBe(0);
+    expect(out.result.segments[0]?.text).toContain("project");
+  }
+});
+
+test("a doubtful stretch of a multilingual project is read again without a forced language", async () => {
+  const { stt, calls } = recordingStt("dutch", [
+    seg(0, 4, "fine and clear enough words here"),
+    seg(4, 10, "garbled", -1.6, 3.1),
+  ]);
+  const cut = async () => new Uint8Array([1]);
+  const out = await transcribeChecked(
+    stt,
+    new Uint8Array([0]),
+    { language: "multi" },
+    10,
+    cut,
+    DEFAULT_RETRY,
+  );
+  expect(out.stats.attempts).toBeGreaterThan(0);
+  expect(calls.slice(1).every((c) => c.forceLanguage === undefined)).toBe(true);
+});
+
+test("a piece in the project's language is read once, a piece in another one is read again in the project's", async () => {
+  const cut = async () => new Uint8Array([1]);
+  const same = recordingStt("english", CLEAN);
+  await transcribeChecked(
+    same.stt,
+    new Uint8Array([0]),
+    { language: "en-US" },
+    10,
+    cut,
+    DEFAULT_RETRY,
+  );
+  expect(same.calls).toHaveLength(1);
+  const other = recordingStt("welsh", [seg(0, 10, "gibberish", -1.5)]);
+  await transcribeChecked(
+    other.stt,
+    new Uint8Array([0]),
+    { language: "en-US" },
+    10,
+    cut,
+    DEFAULT_RETRY,
+  );
+  expect(other.calls.map((c) => c.forceLanguage)).toEqual([undefined, "en"]);
+});
+
 test("a window of loud audio with few words is read again", () => {
   const spans = lowWordSpans(
     [seg(0, 4, "one two three four five six seven eight"), seg(12, 16, "one")],
