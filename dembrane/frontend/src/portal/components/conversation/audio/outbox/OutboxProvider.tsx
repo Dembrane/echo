@@ -267,7 +267,12 @@ export const OutboxProvider = ({
 	useEffect(() => {
 		let cancelled = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
+		// Made up front, so an unmount that lands while this tab is still becoming the
+		// drainer releases the lock too, and the next page can drain.
 		let releaseLock = () => {};
+		const lockReleased = new Promise<void>((resolve) => {
+			releaseLock = resolve;
+		});
 		const lockAbort = new AbortController();
 
 		const storePromise = openStore().catch((error) => {
@@ -375,9 +380,7 @@ export const OutboxProvider = ({
 					if (cancelled) return;
 					await becomeDrainer(store);
 					// Hold the lock until this provider goes away.
-					await new Promise<void>((resolve) => {
-						releaseLock = resolve;
-					});
+					await lockReleased;
 				})
 				.catch(() => {}); // aborted on unmount
 		});

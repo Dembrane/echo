@@ -18,7 +18,11 @@ import {
 } from "@/lib/participantToken";
 import { createDrainer, type OutboxApi } from "./drainOutbox";
 import { type Outbox, OutboxProvider, useOutbox } from "./OutboxProvider";
-import { type OutboxStore, openOutboxStore } from "./outboxStore";
+import {
+	type ChunkItem,
+	type OutboxStore,
+	openOutboxStore,
+} from "./outboxStore";
 
 const capture = vi.fn();
 vi.mock("posthog-js", () => ({
@@ -191,6 +195,41 @@ it("keeps a chunk it couldn't send across a reload, and sends it then", async ()
 
 	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
 	await act(() => outbox.settled("conv-1"));
+});
+
+it("hands the queue to the next page when the first goes away while it's starting up", async () => {
+	const queued = await openSameStore();
+	await queued.enqueueChunk({
+		audio: new Uint8Array([1, 2, 3]).buffer,
+		conversationId: "conv-1",
+		mimeType: "audio/webm",
+		source: "PORTAL_AUDIO",
+		timestamp: STARTED_AT,
+	});
+	queued.close();
+	let reachedLastStep = () => {};
+	const lastStep = new Promise<void>((resolve) => {
+		reachedLastStep = resolve;
+	});
+	let finishStartup = () => {};
+	// The drainer's last startup step, held open until the page is gone.
+	const openStore = async () => ({
+		...(await openSameStore()),
+		purgeOlderThan: () => {
+			reachedLastStep();
+			return new Promise<ChunkItem[]>((resolve) => {
+				finishStartup = () => resolve([]);
+			});
+		},
+	});
+	const first = render(tree(openStore));
+	await act(() => lastStep);
+	first.unmount();
+	await act(async () => finishStartup());
+
+	render(tree());
+
+	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
 });
 
 it("sends a chunk with its participant token after the tab that recorded it is gone", async () => {
