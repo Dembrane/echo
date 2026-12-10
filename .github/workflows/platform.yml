@@ -27,8 +27,9 @@ name: platform
 # repository variable STAGING_DEPLOY_ON_MAIN is "true". Each deploy lists the PRs it carried in
 # #alerts-ci, under the dashboard's link, and comments on each PR.
 #
-# EU (Scaleway, Argo CD app dembrane-web-eu-prod) deploys on every push to main, with staging: it
-# runs the same images, copied by digest from staging's registry to Scaleway's, and the job sets
+# EU (Scaleway, Argo CD app dembrane-web-eu-prod) deploys main: by hand (target: eu), and on
+# every push to main once the repository variable EU_DEPLOY_ON_MAIN is "true". It runs the same
+# images, copied by digest from staging's registry to Scaleway's, and the job sets
 # global.imageTag in helm/dembrane-web/values-eu-prod.yaml of Dembrane/echo-gitops; Argo CD on
 # the Scaleway cluster rolls it out.
 #
@@ -80,7 +81,7 @@ on:
       target:
         description: What to deploy (PR previews come only from the "preview" label on a PR)
         type: choice
-        options: [staging, prod]
+        options: [staging, eu, prod]
         default: staging
       tag:
         description: "prod: the release tag to deploy (vX.Y.Z, on main, or a hotfix on release/vX.Y)"
@@ -116,7 +117,7 @@ env:
   REF: ${{ inputs.tag || github.sha }}
 
 jobs:
-  # Decides what this run does: checks only, a PR preview deploy or teardown, or a staging or
+  # Decides what this run does: checks only, a PR preview deploy or teardown, or a staging, EU or
   # prod deploy.
   plan:
     name: 00-plan
@@ -130,6 +131,7 @@ jobs:
       pr: ${{ steps.plan.outputs.pr }}
       deploy_pr: ${{ steps.plan.outputs.deploy_pr }}
       deploy_env: ${{ steps.plan.outputs.deploy_env }}
+      deploy_eu: ${{ steps.plan.outputs.deploy_eu }}
       release_tag: ${{ steps.plan.outputs.release_tag }}
       teardown: ${{ steps.plan.outputs.teardown }}
       server: ${{ steps.changes.outputs.server }}
@@ -148,14 +150,16 @@ jobs:
           HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}
           EVENT_LABEL: ${{ github.event.label.name }}
           STAGING_ON_MAIN: ${{ vars.STAGING_DEPLOY_ON_MAIN }}
+          EU_ON_MAIN: ${{ vars.EU_DEPLOY_ON_MAIN }}
           PROD_ON_TAG: ${{ vars.PROD_DEPLOY_ON_TAG }}
         run: |
-          sha=$GITHUB_SHA pr='' deploy_pr=false deploy_env='' release_tag='' teardown=false
+          sha=$GITHUB_SHA pr='' deploy_pr=false deploy_env='' deploy_eu=false release_tag='' teardown=false
           case "$EVENT" in
             workflow_dispatch)
               # The GCP trusts enforce the same refs; failing here says why before any build.
               [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::$TARGET deploys run from main, not $GITHUB_REF"; exit 1; }
-              deploy_env=$TARGET
+              if [ "$TARGET" = eu ]; then deploy_eu=true
+              else deploy_env=$TARGET; fi
               if [ "$TARGET" = prod ]; then release_tag=$TAG_INPUT
               elif [ -n "$TAG_INPUT" ]; then echo "::error::A tag is for prod; $TARGET deploys main"; exit 1; fi
               ;;
@@ -166,7 +170,9 @@ jobs:
                   else echo "::notice::Tag pushes deploy prod once the variable PROD_DEPLOY_ON_TAG is true; checks only"; fi ;;
                 refs/heads/main)
                   if [ "$STAGING_ON_MAIN" = true ]; then deploy_env=staging
-                  else echo "::notice::Pushes to main deploy staging once the variable STAGING_DEPLOY_ON_MAIN is true; checks only"; fi ;;
+                  else echo "::notice::Pushes to main deploy staging once the variable STAGING_DEPLOY_ON_MAIN is true; checks only"; fi
+                  if [ "$EU_ON_MAIN" = true ]; then deploy_eu=true
+                  else echo "Skipping EU deploy (set repository variable EU_DEPLOY_ON_MAIN=true to enable on main)"; fi ;;
               esac
               ;;
             pull_request)
@@ -188,10 +194,10 @@ jobs:
             line=${release_tag%.*}
             on main || on "release/$line" || { echo "::error::$release_tag ($sha) is on neither main nor release/$line"; exit 1; }
           fi
-          echo "sha=$sha pr=$pr deploy_pr=$deploy_pr deploy_env=$deploy_env release_tag=$release_tag teardown=$teardown"
+          echo "sha=$sha pr=$pr deploy_pr=$deploy_pr deploy_env=$deploy_env deploy_eu=$deploy_eu release_tag=$release_tag teardown=$teardown"
           {
             echo "sha=$sha"; echo "pr=$pr"; echo "deploy_pr=$deploy_pr"; echo "deploy_env=$deploy_env"
-            echo "release_tag=$release_tag"; echo "teardown=$teardown"
+            echo "deploy_eu=$deploy_eu"; echo "release_tag=$release_tag"; echo "teardown=$teardown"
           } >> "$GITHUB_OUTPUT"
       # A pull request's merge commit has the base branch tip as its first parent, so two
       # commits of history are enough to diff what the PR changes. Trees only, no file contents.
@@ -560,7 +566,7 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
 
   # Builds the images whose inputs changed and proves they start. A run that deploys a PR
-  # preview or staging also pushes them, to that environment's registry, and tags every image
+  # preview, staging or EU also pushes them, to that environment's registry, and tags every image
   # it did not need to build for this commit, so the deploy job only rolls out. prod pushes in
   # its own job, after the prod environment's approval.
   images:
@@ -568,7 +574,7 @@ jobs:
     needs: plan
     if: >-
       needs.plan.outputs.teardown != 'true'
-      && (needs.plan.outputs.images != '' || needs.plan.outputs.deploy_pr == 'true' || needs.plan.outputs.deploy_env == 'staging')
+      && (needs.plan.outputs.images != '' || needs.plan.outputs.deploy_pr == 'true' || needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     # The preview trust accepts a PR's jobs only in this environment. It has no reviewers; it
@@ -579,8 +585,8 @@ jobs:
       id-token: write
     env:
       TAG: ${{ needs.plan.outputs.sha }}
-      PUSH: ${{ needs.plan.outputs.deploy_pr == 'true' && 'preview' || needs.plan.outputs.deploy_env == 'staging' && 'staging' || '' }}
-      REGISTRY: ${{ needs.plan.outputs.deploy_env == 'staging' && 'europe-west4-docker.pkg.dev/dembrane-web-staging/echo-staging' || 'europe-west4-docker.pkg.dev/dembrane-web-previews/echo-preview' }}
+      PUSH: ${{ needs.plan.outputs.deploy_pr == 'true' && 'preview' || (needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true') && 'staging' || '' }}
+      REGISTRY: ${{ (needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true') && 'europe-west4-docker.pkg.dev/dembrane-web-staging/echo-staging' || 'europe-west4-docker.pkg.dev/dembrane-web-previews/echo-preview' }}
       IMAGES: ${{ needs.plan.outputs.images }}
     steps:
       - name: Check out code
@@ -876,12 +882,12 @@ jobs:
   # holds staging up. Argo CD on the Scaleway cluster does the rollout.
   deploy-eu:
     name: 61-deploy-dembrane-eu
-    if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'staging' }}
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_eu == 'true' }}
     needs: [plan, check-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Records each deploy as a GitHub Deployment, where the next deploy's list of PRs starts. No
-    # reviewers, so it deploys with staging.
+    # reviewers; runs on main when EU_DEPLOY_ON_MAIN is true or via workflow_dispatch (target: eu).
     environment: eu
     concurrency:
       group: deploy-eu
