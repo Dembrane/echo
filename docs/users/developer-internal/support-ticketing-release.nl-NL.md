@@ -3,7 +3,7 @@ title: Supporttickets uitbrengen
 description: De releasechecklist voor supporttickets. Volgorde van de deploy, de migraties die alleen toevoegen, de configuratie om voor de tag in te stellen, hoe de vorige release blijft werken tijdens de uitrol, hoe je terugdraait, de controles op staging en na de deploy, en de contract-stap in de volgende release.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:b874c899e7b5c6c6fbc6bc8a442a7c7f2fd68a61663c86d4dda23d8afbf574e3
+source_hash: sha256:b20747152615b1810af0c2bfe7ace8e27de05fa709e99adcf7f90557ad3935ad
 ---
 
 # Supporttickets uitbrengen
@@ -142,7 +142,7 @@ De vragen die de terugdraaistap op `closed` zette, blijven `closed`. Deze releas
 - Bezorging van e-mails met antwoorden. Maak een ticket aan als iemand met een echte mailbox. Antwoord als staff: de e-mail komt aan en de link opent het ticket.
 - E-mail bij oplossen. Druk als staff op **Resolve** bij dat ticket zonder te antwoorden: één e-mail zegt dat het ticket is opgelost. **Beantwoorden en oplossen** stuurt één e-mail, met het antwoord. Markeert de persoon een ticket als opgelost, dan krijgt niemand een e-mail.
 - Antwoord op een niet-toegewezen ticket. Antwoord als de klant op een niet-toegewezen ticket: sam plaatst één regel in Slack. Wijs het ticket toe en antwoord opnieuw: alleen de toegewezen persoon krijgt de e-mail.
-- Rondje van begin tot eind. Elke pull request draait deze spec al: `22-e2e-support` roept `.github/scripts/e2e-support.sh` aan, dat een eigen stack opzet (een wegwerpdatabase, de migraties, twee gevulde logins, de bun-API en het gebouwde dashboard), de spec ertegen draait en alles weer afbreekt. Hetzelfde script, gedraaid vanuit de root van de repository, doet hetzelfde lokaal. Staging is nog één run waard, omdat alleen staging het echte inloggen, e-mail en doorsturen heeft. Vanuit `dembrane/frontend`, met een klantlogin en een stafflogin:
+- Rondje van begin tot eind. Elke push naar main en elke nacht draait deze spec al (`.github/workflows/e2e-support.yml`, dat #alerts-ci laat weten als die faalt): `22-e2e-support` roept `.github/scripts/e2e-support.sh` aan, dat een eigen stack opzet (een wegwerpdatabase, de migraties, twee gevulde logins, de bun-API en het gebouwde dashboard), de spec ertegen draait en alles weer afbreekt. Hetzelfde script, gedraaid vanuit de root van de repository, doet hetzelfde lokaal. Staging is nog één run waard, omdat alleen staging het echte inloggen, e-mail en doorsturen heeft. Vanuit `dembrane/frontend`, met een klantlogin en een stafflogin:
 
   ```bash
   E2E_BASE_URL=https://<staging dashboard> \

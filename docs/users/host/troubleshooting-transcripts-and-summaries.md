@@ -21,7 +21,7 @@ You cannot edit the text of a transcript directly. Instead, give dembrane better
 
 1. Add key terms: open "Project brief" in the project sidebar (or press "Set key terms" on "Overview") and add the names of people, places, organisations and jargon that came out wrong under "Key terms". Press Enter after each term.
 2. Check the language: open "Portal editor", "Welcome" and check "Language". It acts as a hint for transcription when the audio leaves room for doubt.
-3. Retranscribe: open the conversation, click the circular arrow next to the "Transcript" heading ("Retranscribe conversation", Beta), enter a "New conversation name" and press "Retranscribe".
+3. Retranscribe: open the conversation, click the circular arrow next to the "Transcript" heading ("Retranscribe conversation"), enter a "New conversation name" and press "Retranscribe".
 
 Adding key terms does not change existing transcripts. Retranscribing creates a fresh transcript using your updated key terms.
 

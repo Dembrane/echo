@@ -3,7 +3,7 @@ title: Configuratie en LLM-aanbieders
 description: Hoe dembrane zijn instellingen leest, welke iemand die zelf host moet instellen, en de ene aanbieder van taalmodellen die het ondersteunt, Google Vertex AI.
 audience: developer-external
 generated_by: docs generator
-source_hash: sha256:20cd6e42f920a33b8d8dd8f8a63660d3b8412f0fa36dc17cd7faced817583aef
+source_hash: sha256:fd591902855b7931db3a44608cc0237b54496dc91b7ead47755f5e28d098edcb
 ---
 
 # Configuratie en LLM-aanbieders
@@ -72,7 +72,7 @@ dembrane ondersteunt één aanbieder: Google Vertex AI. Transcriptie, samenvatti
 
 | Variabele | Standaard | Wat het is |
 |---|---|---|
-| `LLM_VERTEX_PROJECT` | het eigen project van dembrane | Je Google Cloud-project. Stel dit in. |
+| `LLM_VERTEX_PROJECT` | geen | Je Google Cloud-project. Stel dit in: zonder start de API en de worker niet. |
 | `LLM_VERTEX_LOCATION` | `eu` | De Vertex-locatie. `eu` is het Europese eindpunt voor dataopslag. |
 | `LLM_TEXT_FAST` | `gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash` | De groep `text_fast`. |
 | `LLM_MULTI_MODAL_FAST` | dezelfde lijst | De groep `multi_modal_fast`. |

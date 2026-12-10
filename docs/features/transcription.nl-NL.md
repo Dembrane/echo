@@ -3,7 +3,7 @@ title: Transcriptie
 description: Hoe dembrane audio omzet in tekst. Wat de taal van het project doet, kernbegrippen, anonimiseren, opnieuw transcriberen en hoe een mislukt stuk eruitziet.
 audience: all
 generated_by: docs generator
-source_hash: sha256:d2bb46c02041cb20890f1dcab1ff0ac6d0d50f9304c6a65dc5c3c8f0d0719bc9
+source_hash: sha256:c16cab75e4ff2e7d1e6be1f87e3f497619201118339a4659d220b1ae18d61754
 ---
 
 # Transcriptie
@@ -68,7 +68,7 @@ Wat je moet weten voordat je hem aanzet:
 
 ## Opnieuw transcriberen
 
-Bij het transcript van een gesprek maakt de ronde pijl "Hertranscriptie gesprek" (bèta) een nieuw
+Bij het transcript van een gesprek maakt de ronde pijl "Hertranscriptie gesprek" een nieuw
 gesprek van dezelfde audio, met een nieuwe transcriptie. Het origineel blijft zoals het is, en de
 twee zijn aan elkaar gekoppeld.
 

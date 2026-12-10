@@ -3,7 +3,7 @@ title: Ontbrekende of onjuiste transcripten en samenvattingen oplossen
 description: Wat je doet als een transcript spelfouten heeft, een samenvatting de kern mist, of een gesprek geen tekst of een fout toont.
 audience: host
 generated_by: docs generator
-source_hash: sha256:913fe4f536076141a7be0ba43ad72d17029e78b166c898d6e7e8bbf96879ed48
+source_hash: sha256:772a0d78c107c97d58a62113233fc0dfa4aa6f9fa68df2a25f04aed9baf79aa7
 ---
 
 # Ontbrekende of onjuiste transcripten en samenvattingen oplossen
@@ -22,7 +22,7 @@ Je kunt de tekst van een transcript niet direct bewerken. Geef dembrane in plaat
 
 1. Voeg kernbegrippen toe: open "Projectbriefing" in de zijbalk van het project (of druk op "Kernbegrippen instellen" op "Overzicht") en voeg onder "Kernbegrippen" de namen van mensen, plaatsen, organisaties en vaktaal toe die fout gingen. Druk na elke term op Enter.
 2. Controleer de taal: open "Portaalbewerker", "Welkom" en kijk bij "Taal". De taal dient als hint voor de transcriptie als de audio ruimte laat voor twijfel.
-3. Transcribeer opnieuw: open het gesprek, klik op de ronde pijl naast de kop "Transcriptie" ("Hertranscriptie gesprek", bèta), vul een "Nieuwe gespreksnaam" in en druk op "Hertranscriptie".
+3. Transcribeer opnieuw: open het gesprek, klik op de ronde pijl naast de kop "Transcriptie" ("Hertranscriptie gesprek"), vul een "Nieuwe gespreksnaam" in en druk op "Hertranscriptie".
 
 Kernbegrippen toevoegen verandert bestaande transcripten niet. Opnieuw transcriberen maakt een nieuw transcript met je bijgewerkte kernbegrippen.
 

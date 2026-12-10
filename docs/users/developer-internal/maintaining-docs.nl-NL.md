@@ -3,7 +3,7 @@ title: De documentatie onderhouden
 description: Hoe deze documentatie trouw blijft aan het product. Waar de pagina's staan, de regel dat een productwijziging de pagina in dezelfde pull request bijwerkt, en hoe de site per omgeving wordt gebouwd en gepubliceerd.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:106cb3a5205d36180c27e1d1c15df47cb83772f7ecf94f2cfb73782f909c3357
+source_hash: sha256:73bae5c53990de6afb25edebaf160d5e3df257b61fb4c6e3939df097c5e5d23e
 ---
 
 # De documentatie onderhouden
@@ -56,16 +56,15 @@ Het product en de repository linken naar deze adressen. Een ervan hernoemen of v
 
 ## Hoe de site wordt gebouwd en gepubliceerd
 
-De site wordt met folder2website gebouwd uit `docs/`. Er is één site per omgeving, zodat elke site het product beschrijft dat die omgeving draait.
+De site wordt met folder2website gebouwd uit `docs/`. Die beschrijft het product dat productie draait.
 
 | Site | Gepubliceerd vanuit | Wanneer |
 |---|---|---|
-| `docs.staging.dembrane.com` | `main` | Bij elke push naar `main` die `docs/` wijzigt |
 | `docs.dembrane.com` | De releasetag | Bij elke release naar productie, na de deploy naar productie |
 
 Wat dit voor jou betekent:
 
-- Een samengevoegde wijziging aan de documentatie verschijnt eerst op de stagingsite. Die bereikt `docs.dembrane.com` met de volgende release, samen met de productwijziging die ze beschrijft.
+- Een samengevoegde wijziging aan de documentatie bereikt `docs.dembrane.com` met de volgende release, samen met de productwijziging die ze beschrijft. Wil je die eerder lezen, bouw de site dan op je eigen machine (hieronder).
 - Een correctie aan alleen de pagina's hoeft niet op een release te wachten. Een maintainer kan de workflow met de hand draaien om een gekozen ref naar productie te publiceren. Dat publiceert alles wat `docs/` op die ref zegt, dus controleer dat die niets beschrijft wat nog niet is uitgebracht.
 - De build heeft de volledige git-geschiedenis nodig, omdat folder2website de geschiedenis van elke pagina leest voor de datums.
 - De site wordt gebouwd met het adres waarop die wordt geleverd. De MCP-documentatietools hangen af van dat adres in `llms.txt`.

@@ -3,7 +3,7 @@ title: Lokaal ontwikkelen
 description: dembrane op je eigen machine draaien. Eén setupcommando met Postgres in Docker, of mprocs met een native Postgres, de poorten van elk proces, wat de lokale modus anders doet, en de commando's die je elke dag gebruikt.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:c9b79f56752500dcd398b3435c8cd3650945c135ebab8ab7a2bd8f6df611a9fa
+source_hash: sha256:e04414721b705ff9d1c09c787991a39a53e9da93a1e1e0422863e84927bc7a41
 ---
 
 # Lokaal ontwikkelen
@@ -69,7 +69,7 @@ Een vijfde proces, `migrate`, start niet vanzelf. Selecteer het en druk op `s` n
 - Worden cookies niet als secure gemarkeerd, omdat lokaal op gewoon `http` draait.
 - Mogen webhooks naar privéadressen gaan, zodat je er een kunt richten op een server op je eigen machine.
 
-Functies met een taalmodel (transcriptie, samenvattingen, chat, rapporten) roepen Google Vertex AI aan met de application default credentials van Google. `LLM_VERTEX_PROJECT` noemt het Google Cloud-project dat wordt gefactureerd. Zie [configuratie en aanbieders van taalmodellen](../developer-external/configuration-and-llm-providers.nl-NL.md).
+Functies met een taalmodel (transcriptie, samenvattingen, chat, rapporten) roepen Google Vertex AI aan met de application default credentials van Google. `LLM_VERTEX_PROJECT` noemt het Google Cloud-project dat wordt gefactureerd. Het heeft geen standaard: stel het in in `.env.local`, anders starten de API en de worker niet. Zie [configuratie en aanbieders van taalmodellen](../developer-external/configuration-and-llm-providers.nl-NL.md).
 
 ## Commando's die je gebruikt
 

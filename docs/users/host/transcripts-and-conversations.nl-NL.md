@@ -3,7 +3,7 @@ title: Transcripten bekijken, bewerken en exporteren
 description: Vind gesprekken, controleer statussen, lees transcripten en samenvattingen, ken tags toe, transcribeer opnieuw, verplaats, verwijder en exporteer transcripten in Markdown of audio als MP3.
 audience: host
 generated_by: docs generator
-source_hash: sha256:d72f66578e2c0cefa43479994cb1ad4a5cfb2d11483968b161dd9a83cb57c082
+source_hash: sha256:5420ce4ad2922d1316469a587bc7023af46de66c06fb87bcd98b563840a6e53b
 ---
 
 # Transcripten bekijken, bewerken en exporteren
@@ -42,7 +42,7 @@ Een samenvatting helpt je snel op weg. Als een precies punt ertoe doet, lees dan
 
 - Gegevens bewerken: druk op het bewerkicoon ("Beheren") bij een rij in de lijst om "Gesprek bewerken" te openen. Wijzig "Naam", "Titel", "Tags" of "Samenvatting". Wijzigingen worden automatisch opgeslagen.
 - Tags toekennen: maak eerst tags aan in de [portaalbewerker](./portal-editor.nl-NL.md) en ken ze daarna toe in "Gesprek bewerken" (of laat deelnemers ze aan het begin kiezen, of laat "Automatisch titels genereren" er tot drie toekennen).
-- Een transcript verbeteren: je kunt de tekst van een transcript niet direct bewerken. Voeg in plaats daarvan ontbrekende namen of vaktaal toe aan "Kernbegrippen" onder "Projectbriefing" in de zijbalk, en druk dan op de ronde pijl naast "Transcriptie" ("Hertranscriptie gesprek", bèta). Zo maak je een nieuwe versie van dezelfde audio. Zie [ontbrekende of onjuiste transcripten en samenvattingen oplossen](./troubleshooting-transcripts-and-summaries.nl-NL.md).
+- Een transcript verbeteren: je kunt de tekst van een transcript niet direct bewerken. Voeg in plaats daarvan ontbrekende namen of vaktaal toe aan "Kernbegrippen" onder "Projectbriefing" in de zijbalk, en druk dan op de ronde pijl naast "Transcriptie" ("Hertranscriptie gesprek"). Zo maak je een nieuwe versie van dezelfde audio. De pijl is grijs als er niets opnieuw te transcriberen valt: een gesprek met alleen tekst, een gesprek zonder audio, een gesprek waarvan de audio over de opnamelimiet van het gratis abonnement ging, of een geanonimiseerd gesprek. Waarnemers kunnen niet opnieuw transcriberen. Wijs of tik op de pijl om te zien wat er geldt. Zie [ontbrekende of onjuiste transcripten en samenvattingen oplossen](./troubleshooting-transcripts-and-summaries.nl-NL.md).
 
 ## 4. Vragen over een selectie
 

@@ -41,7 +41,7 @@ A summary is a quick way to orient yourself. When an exact point matters, read t
 
 - Edit metadata: press the edit icon ("Manage") on a row in the list to open "Edit conversation". Change "Name", "Title", "Tags" or "Summary"; changes save automatically.
 - Assign tags: create tags in the [portal editor](./portal-editor.md) first, then assign them in "Edit conversation" (or let participants pick them at the start, or let "Auto-generate titles" assign up to three).
-- Improve a transcript: you cannot edit transcript text directly. Instead, add missing names or jargon to "Key terms" under "Project brief" in the sidebar, then press the circular arrow next to "Transcript" ("Retranscribe conversation", Beta) to create a fresh copy from the same audio. See [fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
+- Improve a transcript: you cannot edit transcript text directly. Instead, add missing names or jargon to "Key terms" under "Project brief" in the sidebar, then press the circular arrow next to "Transcript" ("Retranscribe conversation") to create a fresh copy from the same audio. The arrow is greyed out when there is nothing to retranscribe: a text-only conversation, one without audio, one whose audio went over the free plan's recording limit, or an anonymised one. Observers can't retranscribe. Hover or tap the arrow to see which applies. See [fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
 
 ## 4. Ask about a selection
 

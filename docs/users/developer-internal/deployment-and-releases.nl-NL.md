@@ -1,33 +1,23 @@
 ---
 title: Deployment en releases
-description: Hoe een wijziging aan dembrane uitkomt. De controles op een pull request, previews per pull request via een label, staging vanuit main, productie vanuit een releasetag na goedkeuring, en hoe migraties daarin passen.
+description: Hoe een wijziging aan dembrane uitkomt. De controles op een pull request, staging vanuit main, productie vanuit een releasetag na goedkeuring, en hoe migraties daarin passen.
 audience: developer-internal
 generated_by: docs generator
-source_hash: sha256:a7b65f30115bbbcc0c45efa0d4db735302e451902932fe4368c85c643cd3c4f4
+source_hash: sha256:7677b2e74b9e408e9cf7e2d1c10811aa76569a93218d9a5ab7e6ee3891e8bc72
 ---
 
 # Deployment en releases
 
-Een wijziging bereikt mensen in drie stappen: een preview per pull request als je erom vraagt, staging als die in `main` is samengevoegd, en productie met de volgende releasetag. Eén workflow doet het allemaal: `.github/workflows/platform.yml`. Het commentaar bovenaan is de bron van waarheid, samen met `dembrane/infra/README.md`.
+Een wijziging bereikt mensen in twee stappen: staging als die in `main` is samengevoegd, en productie met de volgende releasetag. Eén workflow doet het allemaal: `.github/workflows/platform.yml`. Het commentaar bovenaan is de bron van waarheid, samen met `dembrane/infra/README.md`.
 
-## De drie omgevingen
+## De twee omgevingen
 
 | Omgeving | Hoe een wijziging er komt |
 |---|---|
-| Preview per pull request | Voeg het label `preview` toe aan een pull request. |
 | Staging | Deployt `main`: met de hand, en bij elke push naar `main` zodra de repositoryvariabele `STAGING_DEPLOY_ON_MAIN` op `true` staat. |
 | Productie | Een releasetag `vX.Y.Z` op `main`, na goedkeuring in de GitHub-omgeving `prod`. |
 
 Samenvoegen in `main` maakt een wijziging dus beschikbaar op staging. Productie krijgt die met de volgende release.
-
-### Previews per pull request
-
-- Het label `preview` toevoegen deployt een preview. Elke push naar een pull request met het label deployt die opnieuw.
-- Het label weghalen, of de pull request sluiten of samenvoegen, haalt die weg.
-- Er bestaan hooguit drie previews. Een vierde haalt de oudste weg, dus haal het label weg als je klaar bent.
-- Elke preview heeft een eigen database en wordt gevuld met verzonnen voorbeelddata.
-- De workflow plaatst één reactie op de pull request met de links.
-- Er is geen handmatige route. Previews komen alleen via het label.
 
 ### Productie
 
@@ -71,7 +61,7 @@ Drie controles laten mensen vaak struikelen:
 - In elke omgeving draait de app `migrate` voordat de nieuwe versie verkeer krijgt. Een mislukte migratie stopt de deploy.
 - De draaiende build meldt de release op `/health`.
 
-Previews per pull request en staging draaien op Google Cloud Run in `europe-west4`. Elke omgeving is een eigen cloudproject met eigen identiteiten, dus een preview kan niet bij staging of productie. Productie draait op Kubernetes via een GitOps-repository: de productietaak pusht de images en zet daar de tag van het image, en Argo CD migreert, rolt uit en doet de rooktests.
+Staging en productie draaien op Kubernetes via een GitOps-repository. De stagingtaak pusht de images en zet daar de imagetag van staging. Een release kopieert diezelfde images naar de registry van productie en zet de tag van productie. Argo CD migreert, rolt uit en doet de rooktests.
 
 `.github/scripts/build-images.sh --load` bouwt de images in je lokale Docker-daemon als je er een wilt testen.
 
