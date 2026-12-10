@@ -6,8 +6,8 @@ audience: host
 
 # Contact opnemen met support en supporttoegang beheren
 
-Hulp staat onderaan de zijbalk onder "Help" (of achter het vraagteken wanneer de zijbalk is
-ingeklapt):
+De hulpingangen staan onderaan de zijbalk, direct boven jouw profielicoon (of achter het
+vraagteken wanneer de zijbalk is ingeklapt):
 
 | Onderdeel | Gebruik dit om… |
 |---|---|
@@ -19,7 +19,7 @@ ingeklapt):
 
 ## Een supportticket openen
 
-1. Kies "Support" in de Help-zijbalk en druk op "+ New ticket" (als je nog geen tickets hebt,
+1. Kies "Support" in de zijbalk en druk op "New ticket" (als je nog geen tickets hebt,
    opent het formulier direct).
 2. Laat onder "What is it?" de standaardkeuze "Something seems wrong" staan, of kies "A
    question" of "An idea".
@@ -27,18 +27,19 @@ ingeklapt):
    keuzelijst onder "Subject", zodat je een bestaand gesprek kunt voortzetten in plaats van
    een duplicaat te maken.
 4. Controleer de velden "Workspace" en "About", en plak of voeg tot 4 afbeeldingen toe via "Add
-   images" (maximaal 10 MB per stuk). Klik op het `ⓘ`-icoon om te zien welke technische context
-   meegaat.
+   images" (maximaal 10 MB per stuk). Klik op de knop "What we send" (`ⓘ`) om te zien welke
+   technische context meegaat.
 5. Ben je werkruimte-admin, dan staat "Let dembrane support into this workspace" standaard uit.
-   Zet de schakelaar aan om voor dit ticket 24 uur supporttoegang aan te bieden. (Het aanbod
-   vervalt automatisch wanneer het ticket is opgelost of als je de schakelaar uitzet.)
+   Zet de schakelaar aan om voor dit ticket 24 uur admintoegang voor support aan te bieden,
+   zodat medewerkers kunnen meekijken en zo nodig iets aanpassen. (Het aanbod vervalt
+   automatisch wanneer het ticket is opgelost of als je de schakelaar uitzet.)
 6. Druk op "Send".
 
-Volg jouw tickets op "Support" onder "Open", "Answered", "Resolved" en "From my team" (tickets
-van teamgenoten in werkruimtes waar jij admin bent). Tickets tonen statussen zoals "We are on
-it" en "Resolved". Ongelezen antwoorden tonen een teller naast "Support" in de zijbalk en komen
-binnen per e-mail en in jouw "Inbox". Open een ticket om te reageren of druk op "Mark as
-solved"; een reactie op een opgelost ticket opent het weer.
+Volg jouw tickets op "Support" onder "Open", "Answered" en "Resolved". Een vierde tab, "From my
+team", verschijnt wanneer teamgenoten in werkruimtes waar jij admin bent tickets hebben. Tickets
+tonen statussen zoals "We are on it" en "Resolved". Ongelezen antwoorden tonen een teller naast
+"Support" in de zijbalk en komen binnen per e-mail en in jouw "Inbox". Open een ticket om te
+reageren of druk op "Mark as solved"; een reactie op een opgelost ticket opent het weer.
 
 ## Feedback geven
 
@@ -69,15 +70,20 @@ Vermeld de naam van jouw werkruimte en project, wat je deed en wat je verwachtte
 Standaard kunnen medewerkers van dembrane jouw projecten niet lezen. Een werkruimte-admin kan
 op drie manieren tijdelijke toegang voor 24 uur geven:
 
-1. **Via een supportticket:** laat "Let dembrane support into this workspace" aanstaan wanneer
-   je een ticket indient.
-2. **Met de schakelaar in de werkruimte:** open werkruimte "Settings" > "General" en zet "Allow
-   dembrane staff to access this workspace for support" aan (alleen-lezen toegang; eindigt
-   automatisch na 24 uur).
-3. **Door een toegangsverzoek goed te keuren:** als een medewerker iets moet aanpassen, stuurt
-   die een verzoek. Werkruimte-admins zien in de app direct het venster "Support access
-   request" (behalve in de Present-modus) en kiezen "Approve for 24 hours" of "Decline".
-   Verzoeken staan ook onder "Pending access requests" in werkruimte "Settings" > "General".
+1. **Via een supportticket (admintoegang):** zet "Let dembrane support into this workspace"
+   (standaard uit) aan wanneer je een ticket indient. Staat die aan, dan kan dembrane support
+   binnen 24 uur als admin meedraaien in de werkruimte om bij het ticket te helpen en zo nodig
+   aanpassingen doen, binnen de grenzen hieronder.
+2. **Met de schakelaar in de werkruimte (alleen-lezen toegang):** open eerst een werkruimte
+   (klik op het organisatieoverzicht op een werkruimte onder "Workspaces"), ga daarna naar
+   werkruimte "Settings" > "General" en zet "Allow dembrane staff to access this workspace for
+   support" aan. In organisatie "Settings" > "General" staat deze schakelaar niet. Elk bezoek
+   eindigt automatisch na 24 uur.
+3. **Door een toegangsverzoek goed te keuren (admintoegang):** als een medewerker buiten een
+   ticket om iets moet aanpassen, stuurt die een verzoek. Werkruimte-admins zien in de app
+   direct het venster "Support access request" (behalve in de Present-modus) en kiezen "Approve
+   for 24 hours" of "Decline". Verzoeken staan ook onder "Pending access requests" in
+   werkruimte "Settings" > "General".
 
 Zelfs met een goedgekeurd verzoek kunnen medewerkers geen leden uitnodigen of beheren,
 werkruimte-instellingen wijzigen, projecten delen of projecten, rapporten, gesprekken of de

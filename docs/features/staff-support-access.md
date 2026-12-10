@@ -9,8 +9,9 @@ audience: all
 By default dembrane staff cannot read your projects. They get into a workspace only when a
 workspace admin allows it, and each visit ends by itself after 24 hours.
 
-You find the controls in workspace settings, "General", below "Access". Only workspace
-admins see them.
+You find the controls in workspace settings, "General", below "Access". Open a workspace first
+(from the Organisation overview, click a workspace card under "Workspaces"); Organisation
+"Settings" > "General" does not contain these controls. Only workspace admins see them.
 
 ## Three ways to let staff in
 

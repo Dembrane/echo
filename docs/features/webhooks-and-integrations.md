@@ -21,12 +21,12 @@ Zapier or Make, receives the message and acts on it. You configure webhooks unde
 
 ## The four events
 
-| Event | Sent when |
-|---|---|
-| "Conversation started" | A participant starts a new conversation |
-| "Conversation transcribed" | All audio has been converted to text |
-| "Conversation summarized" | The summary is generated |
-| "Report generated" | A report has been generated |
+| Event | Technical key | Sent when |
+|---|---|---|
+| "Conversation started" | `conversation.started` | A participant starts a new conversation |
+| "Conversation transcribed" | `conversation.transcribed` | All audio has been converted to text |
+| "Conversation summarized" | `conversation.summarized` | The summary is generated |
+| "Report generated" | `report.generated` | A report has been generated |
 
 A conversation message carries the participant's name and email, the tags, timestamps and
 duration, the project's name, and a link to the conversation in the dashboard. The

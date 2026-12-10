@@ -59,7 +59,7 @@ Transcripten of audio exporteren:
 |---|---|---|
 | Een transcript | Het downloadicoon naast "Transcript" | Een Markdown-bestand |
 | Alle transcripten van een project | "Manage", "Export", "Download all transcripts" | Een zip-bestand met een Markdown-bestand per gesprek |
-| Een audio-opname | "Download audio" onderaan het gesprek | Een MP3-bestand (niet beschikbaar voor geanonimiseerde of alleen getypte gesprekken) |
+| Een audio-opname | "Download audio" onderaan het gesprek | Een MP3-bestand (de knop is uitgeschakeld voor geanonimiseerde of alleen getypte gesprekken, die geen audio hebben) |
 
 Bij geanonimiseerde gesprekken zijn audio afspelen, audio downloaden en opnieuw transcriberen uitgeschakeld om de privacy van deelnemers te beschermen. Voor meer over exportformaten, zie [export and data portability](../../features/export-and-data-portability.md).
 

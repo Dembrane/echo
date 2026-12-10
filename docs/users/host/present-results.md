@@ -73,7 +73,7 @@ screen yet". New findings from live reads appear automatically.
 - The room screen plays your opening slides ("Introduction", "Data policy", "Host guide" if
   enabled), followed by one tab per outcome.
 - Controls at the bottom handle play/pause, previous/next slide, fullscreen and light/dark
-  mode. Transcripts are never shown.
+  mode ("Dark screen"). Transcripts are never shown.
 - Opening the room screen requires a browser signed in to dembrane with project access. Your
   account can stay signed in on
   [two devices at a time](./account-and-settings.md#two-devices-at-a-time), so you can keep one

@@ -11,7 +11,7 @@ Met de portaalbewerker bepaal je wat deelnemers op hun telefoon zien en hoe hun 
 Zodra je "Portal editor" opent, vervangt het menu van de bewerker de zijbalk van je project met zes pagina's in de volgorde waarin deelnemers ze tegenkomen: "Welcome", "Privacy", "About", "Explore", "Verify" en "Finish". Naast de opties staat een live telefoonvoorbeeld waarmee je elke aanpassing direct kunt controleren.
 
 > [!TIP]
-> De QR-code en de deellink staan op "Overview" van je project, niet in de portaalbewerker. Om terug te gaan naar "Overview", klik je op het pijltje terug naast jouw projectnaam bovenaan de zijbalk (of op de projectnaam in het kruimelpad bovenaan).
+> De QR-code en de deellink staan op "Overview" van je project, niet in de portaalbewerker. Om terug te gaan naar "Overview", klik je op het pijltje terug naast "Portal editor" bovenaan de zijbalk, of op jouw projectnaam in het kruimelpad bovenaan.
 
 ![De pagina Welcome in de portaalbewerker met live mobiel voorbeeld](../../assets/screenshots/host-portal-editor.png)
 
@@ -19,7 +19,7 @@ Voor een eerste sessie zijn drie instellingen het belangrijkst: "Language", "Pag
 
 ## 1. Stel het scherm Welcome in
 
-Loop op "Welcome" de opties op volgorde langs:
+"Welcome" toont de opties als inklapbare rijen, waarvan er steeds een openstaat (standaard begint "Language" open en tonen de andere rijen hun huidige waarde, zoals "Nothing yet"). Klik op een rij om die te openen, of loop er doorheen met "Next" en "Back":
 
 1. "Language": kies uit Engels, Nederlands, Duits, Spaans, Frans, Italiaans, Oekraïens en Tsjechisch.
    - Dit bepaalt de taal van het portaal, de taal van samenvattingen en gegenereerde titels, en een hint voor de transcriptie (dembrane schrijft nog steeds op welke taal er wordt gesproken).
@@ -27,7 +27,7 @@ Loop op "Welcome" de opties op volgorde langs:
    - In het Oekraïens en Tsjechisch staan de tutorial- en privacykaarten in het Engels. De Italiaanse portaaltekst is vertaald, al toont het keuzemenu naast Oekraïens en Tsjechisch nog de korte taalopmerking.
 2. "Page title": de kop bovenaan het opnamescherm.
 3. "Page content": de opgemaakte tekst onder de titel die zichtbaar blijft terwijl deelnemers praten. Zet hier je hoofdvraag neer; dembrane leest deze tekst ook mee bij het schrijven van samenvattingen.
-4. "Tutorial cards": kies tussen geen tutorial (standaard, alleen de privacykaart), "Basic (essential tutorial slides)" of "Advanced (tips and best practices)". Voor een groep die voor het eerst opneemt legt "Advanced" uit over achtergrondgeluid, internetverbinding en het scherm aan laten staan.
+4. "Tutorial cards": kies onder "Select tutorial" uit "Default - no tutorial (only privacy statements)", "Basic (essential tutorial slides)" of "Advanced (tips and best practices)". Voor een groep die voor het eerst opneemt legt "Advanced" uit over achtergrondgeluid, internetverbinding en het scherm aan laten staan.
 
 ## 2. Stel Privacy in
 
@@ -75,7 +75,7 @@ Zet "Enable Verify" aan zodat deelnemers wat ze gezegd hebben kunnen omzetten in
 
 ## Controleer het voorbeeld en ga terug naar Overview
 
-Gebruik het schermmenu boven het telefoonvoorbeeld om het startscherm, de privacykaart, het opnamescherm en de bedankpagina na te lopen. Klopt alles? Klik dan op het pijltje terug naast jouw projectnaam bovenaan de zijbalk om terug te keren naar "Overview" en je link te kopiëren of de QR-code te downloaden in de kaart "Take part".
+Gebruik de schakelaar "Screen" boven het telefoonvoorbeeld om te wisselen tussen de schermen die bij deze pagina horen (op "Welcome" zijn dat "Start screen", "Tutorial cards" en "Recording screen"). Klopt alles? Klik dan op het pijltje terug naast "Portal editor" bovenaan de zijbalk (of op jouw projectnaam in het kruimelpad bovenaan) om terug te keren naar "Overview" en je link te kopiëren of de QR-code te downloaden in de kaart "Take part".
 
 Voor de volledige referentie van elke portaalinstelling, zie [the portal editor](../../features/portal-editor.md).
 

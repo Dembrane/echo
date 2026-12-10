@@ -12,10 +12,12 @@ Workspace admins and members can create projects. If you have the "External" or 
 
 ## 1. Open Create project
 
-You can start a new project in two ways:
+When you sign in, dembrane opens on the Organisation overview, which lists your workspaces under "Workspaces". Click a workspace card to open that workspace first.
 
-- On the workspace home, press "+ Create" and choose "Quick project" (skips straight to a blank form) or "Project from a template".
-- In the workspace sidebar, press "+ Create project".
+Once inside a workspace, you can start a new project in two ways:
+
+- On the workspace home, press "Create" and choose "Quick project" (skips straight to a blank form) or "Project from a template".
+- In the workspace sidebar, press "Create project".
 
 A brand-new workspace with no projects yet opens straight onto the Create project screen.
 
@@ -33,11 +35,11 @@ Only "Project name" is required. Point at or tap any "(i)" info tip beside a lab
 
 1. "Project name": name the project after your topic, event or question, for example "Rivertown Park Consultation". Participants do not see this name in the portal, though it is printed on the host guide.
 2. "Project context": describe what the project is about, who is taking part and what you want to learn. dembrane gives this context to the language model when it writes summaries, answers chat questions and replies to participants.
-3. Add supporting material if you have it:
+3. Press "Suggest key terms" (directly below "Project context") to have dembrane propose names, places and jargon from your context or supporting material. Proposed terms appear under "Key terms to add" and are not added until you press "Accept all" (or click individual term chips).
+4. Add supporting material if you have it:
    - "Add from a file": upload PDF, Word, PowerPoint or text files (up to 5 files of 10 MB each).
    - "Paste text": paste notes, an agenda or an invitation.
    - "Add a link": paste a link to an invitation or project page; dembrane reads it once.
-4. Press "Suggest key terms" to have dembrane propose names, places and jargon from your context or material.
 5. Open "More options" if you want to add or edit "Key terms" by hand, choose who can see the project ("Open to the workspace" or "Private", which needs the Innovator plan or higher), or switch on "Set up with the assistant after creating" where offered.
 6. Press "Create project".
 

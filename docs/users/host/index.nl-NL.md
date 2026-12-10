@@ -28,15 +28,17 @@ Je hoeft niet technisch te zijn. Als je een vergadering kunt leiden, kun je ook 
 
 ## Duiden en delen
 
-- [Chat en Ask](./chat-and-ask.nl-NL.md): stel vragen over jouw gesprekken met bronvermelding.
-- [Rapporten](./reports.nl-NL.md): maak en publiceer een geschreven rapport op basis van de gesprekken in je project.
-- [Present en Map](./present-and-map.md): toon live resultaten op een scherm in de zaal en verken argumenten op de Map.
+- [Vragen stellen over jouw gesprekken](./chat-and-ask.nl-NL.md): stel vragen op het scherm Ask, gebruik sjablonen en werk met de Agentic-assistent.
+- [Een rapport maken en publiceren](./reports.nl-NL.md): maak en publiceer een geschreven rapport op basis van de gesprekken in je project.
+- [Live resultaten presenteren aan een zaal](./present-results.md): toon live uitkomsten op een scherm in de zaal of deel een openbare pagina.
+- [Thema's en claims verkennen op de Map](./explore-argument-map.md): bekijk de argumentenkaart en citaten visueel.
 
 ## Je werkruimte beheren
 
 - [Je werkruimte beheren](./managing-your-workspace.md): nodig teamleden uit, wijs rollen toe en beheer werkruimte-instellingen.
 - [Account en instellingen](./account-and-settings.md): beheer aanmelden, beveiliging en voorkeuren.
 - [Abonnementen, facturatie en gebruik](./tiers-billing-and-usage.md): bekijk gebruik, maandelijkse uren en abonnementsopties.
+- [Webhooks en koppelingen](../../features/webhooks-and-integrations.md): stuur gebeurtenissen van gesprekken en rapporten naar Zapier, Make of een eigen systeem onder "Manage", "Advanced".
 - [Hulp krijgen](./getting-help.nl-NL.md): neem contact op met support, stuur feedback en beheer supporttoegang.
 
 Voor een volledig overzicht van wat elke werkruimterol mag doen, zie [rollen en rechten](../../features/roles-and-permissions.md).

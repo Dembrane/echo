@@ -59,7 +59,7 @@ To export transcripts or audio:
 |---|---|---|
 | One transcript | "Download transcript" icon next to "Transcript" | A Markdown file |
 | All transcripts in a project | "Manage", "Export", "Download all transcripts" | A zip archive with one Markdown file per conversation |
-| One audio recording | "Download audio" at the bottom of the conversation | An MP3 file (unavailable for anonymised or text-only conversations) |
+| One audio recording | "Download audio" at the bottom of the conversation | An MP3 file (button is disabled for anonymised or text-only conversations, which have no audio to download) |
 
 For anonymised conversations, audio playback, audio download and retranscription are switched off to protect participant privacy. For more on export formats, see [export and data portability](../../features/export-and-data-portability.md).
 

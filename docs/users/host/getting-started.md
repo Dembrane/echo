@@ -38,7 +38,7 @@ You now have an organisation with one workspace called "Default" on the free pla
 1. Under "Start from a template", pick "Quick start" for a blank setup, or pick a session format such as "Table conversations" or "Interviews". If you already have an agenda or invitation, you can drop it below the templates and let dembrane propose the setup.
 2. Enter a "Project name", for example "Rivertown Park Consultation".
 3. Add a few sentences in "Project context" describing what the session is about, who is taking part and what you want to learn. dembrane uses this context when it writes summaries and answers your questions.
-4. Optionally press "Suggest key terms" or open "More options" to add "Key terms" (names, places and jargon you expect to hear) so transcription spells them accurately.
+4. Optionally press "Suggest key terms" (then "Accept all", or click individual term chips to add them) or open "More options" to add "Key terms" (names, places and jargon you expect to hear) so transcription spells them accurately.
 5. Press "Create project".
 
 You land on the project's "Overview" page.
@@ -74,7 +74,7 @@ Once you have real conversations in your project, try the tools in the project s
 - Open "Ask" to ask questions about your conversations with citations. See [chat and Ask](./chat-and-ask.md).
 - Open "Report" to generate a written summary you can share with participants or colleagues. See [reports](./reports.md).
 - Open "Monitor" whilst a live room is recording to spot anyone who needs help. See [watch a live room with Monitor](./live-monitor.md).
-- Open "Present" to show live themes to the room, or "Map" to explore arguments. See [present and map](./present-and-map.md).
+- Open "Present" to show live themes to the room, or "Map" to explore arguments. See [present live results](./present-results.md) and [explore the Map](./explore-argument-map.md).
 
 Summaries, answers and reports are written by a language model. They point you to what is worth reading, whilst the judgement stays yours.
 

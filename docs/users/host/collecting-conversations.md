@@ -54,6 +54,8 @@ Share these five tips before anyone presses "Record":
 
 ### Spoken and typed contributions
 
+When participants open the portal link, they first confirm the privacy card ("I understand") and, when "Ask for name?" is switched on (the default), enter a "Session name" and press "Continue". On the recording screen:
+
 - Spoken: participants press "Record", talk, press "Stop" to pause ("Resume" or "Finish"), and press "Finish" when done. If a microphone gives no signal for 8 seconds, the portal opens the microphone test automatically (also available behind the gear icon).
 - Typed: participants press the text icon ("Switch to text"), write in "Type your response here", press "Submit", then press "Finish" and confirm "Finish" in the confirmation dialog. Spoken and typed parts can be mixed in the same conversation.
 

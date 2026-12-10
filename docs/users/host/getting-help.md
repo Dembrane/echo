@@ -6,8 +6,8 @@ audience: host
 
 # Contact support and manage support access
 
-Help sits at the bottom of the sidebar under "Help" (or behind the question mark when the
-sidebar is collapsed):
+Help entries sit at the bottom of the sidebar directly above your avatar (or behind the
+question mark when the sidebar is collapsed):
 
 | Entry | Use it to… |
 |---|---|
@@ -19,24 +19,26 @@ sidebar is collapsed):
 
 ## Open a support ticket
 
-1. Choose "Support" in the Help sidebar and press "+ New ticket" (if you have no tickets yet,
+1. Choose "Support" in the sidebar and press "New ticket" (if you have no tickets yet,
    the form opens straight away).
 2. Under "What is it?", keep the default "Something seems wrong", or pick "A question" or "An
    idea".
 3. Write a "Subject" and "Details". Similar open tickets appear as a dropdown under "Subject"
    so you can follow up on an existing thread instead of opening a duplicate.
 4. Check the "Workspace" and "About" fields, and paste or attach up to 4 images with "Add
-   images" (10 MB each). Press the `ⓘ` icon to see what technical context is attached.
+   images" (10 MB each). Press the "What we send" (`ⓘ`) info button to see what technical
+   context is attached.
 5. If you are a workspace admin, "Let dembrane support into this workspace" is off by default.
-   Switch it on to offer 24-hour support access for this ticket. (The offer withdraws
-   automatically when the ticket is resolved or if you turn it off.)
+   Switch it on to offer 24-hour admin support access for this ticket so staff can investigate
+   and make changes if needed. (The offer withdraws automatically when the ticket is resolved
+   or if you turn it off.)
 6. Press "Send".
 
-Track tickets on "Support" under "Open", "Answered", "Resolved" and "From my team" (tickets
-raised by teammates in workspaces you admin). Tickets show statuses such as "We are on it" and
-"Resolved", and unread replies show a badge beside "Support" in the sidebar and arrive by email
-and in your "Inbox". Open a ticket to reply or press "Mark as solved"; replying to a resolved
-ticket reopens it.
+Track tickets on "Support" under "Open", "Answered" and "Resolved". A fourth tab, "From my
+team", appears when teammates in workspaces you admin have tickets. Tickets show statuses such
+as "We are on it" and "Resolved", and unread replies show a badge beside "Support" in the
+sidebar and arrive by email and in your "Inbox". Open a ticket to reply or press "Mark as
+solved"; replying to a resolved ticket reopens it.
 
 ## Give feedback
 
@@ -67,15 +69,20 @@ Include your workspace and project name, what you did and what you expected.
 By default, dembrane staff cannot read your projects. A workspace admin can grant temporary
 24-hour access in three ways:
 
-1. **On a support ticket:** leave "Let dembrane support into this workspace" switched on when
-   submitting a ticket.
-2. **With the workspace switch:** open workspace "Settings" > "General" and switch on "Allow
-   dembrane staff to access this workspace for support" (read-only access; ends automatically
-   after 24 hours).
-3. **By approving a staff request:** if staff need to make a change, they send a request.
-   Workspace admins see an in-app "Support access request" dialog right where they are (except
-   in Present mode) and can press "Approve for 24 hours" or "Decline". Requests also appear
-   under "Pending access requests" in workspace "Settings" > "General".
+1. **On a support ticket (admin access):** switch on "Let dembrane support into this workspace"
+   (off by default) when submitting a ticket. When on, dembrane support can join that workspace
+   as an admin within 24 hours to help with the ticket and can make changes while there,
+   subject to the limits below.
+2. **With the workspace switch (read-only access):** open a workspace first (from the
+   Organisation overview, click a workspace card under "Workspaces"), then open workspace
+   "Settings" > "General" and switch on "Allow dembrane staff to access this workspace for
+   support". Organisation "Settings" > "General" does not have this switch. Each visit ends
+   automatically after 24 hours.
+3. **By approving a staff request (admin access):** if staff need to make a change outside a
+   ticket offer, they send a request. Workspace admins see an in-app "Support access request"
+   dialog right where they are (except in Present mode) and can press "Approve for 24 hours" or
+   "Decline". Requests also appear under "Pending access requests" in workspace "Settings" >
+   "General".
 
 Even with an approved request, staff cannot invite or manage members, change workspace
 settings, share projects or delete projects, reports, conversations or the workspace. Every

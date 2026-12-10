@@ -30,9 +30,11 @@ the sidebar.
 
 1. Open your project and choose "Ask" in the sidebar. The screen opens with "Where would you
    like to start?".
-2. Press "Select conversations" and tick the ones you want to ask about. "Select all visible"
-   ticks the whole list.
-3. Type your question and press "Send" or Enter. Shift + Enter adds a line.
+2. Press "Select conversations", tick the ones you want to ask about (or use "Select all
+   visible"), and close the modal with the "Close" (`X`) button to return to the question box.
+3. Type your question and press "Send" or Enter. Shift + Enter adds a line. Once the chat
+   starts, the heading changes to "Chat" and the box reads "Type a message or press / for
+   templates...".
 
 You can also start from "Start a chat" on the project's "Overview" page, or tick conversations
 on "Conversations" and press "Ask about these".

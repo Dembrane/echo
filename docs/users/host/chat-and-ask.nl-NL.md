@@ -30,9 +30,12 @@ niet in de zijbalk.
 
 1. Open jouw project en kies "Ask" in de zijbalk. Het scherm opent met "Where would you like
    to start?".
-2. Druk op "Select conversations" en vink de gesprekken aan waar je over wilt vragen. Met
-   "Select all visible" vink je de hele lijst aan.
+2. Druk op "Select conversations", vink de gesprekken aan waar je over wilt vragen (of gebruik
+   "Select all visible") en sluit het venster met de knop "Close" (`X`) om terug te keren naar
+   het vraagvak.
 3. Typ je vraag en druk op "Send" of Enter. Met Shift + Enter ga je naar een nieuwe regel.
+   Zodra de chat start, verandert de kop in "Chat" en toont het invoervak "Type a message or
+   press / for templates...".
 
 Je kunt ook starten via "Start a chat" op de pagina "Overview" van het project, of door
 gesprekken aan te vinken op "Conversations" en op "Ask about these" te drukken.

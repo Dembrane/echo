@@ -44,6 +44,7 @@ One task per page, matching the labels on screen.
 - [Explore themes and claims on the Map](./users/host/explore-argument-map.md)
 - [Present & Map overview](./users/host/present-and-map.md)
 - [Generate and publish a report](./users/host/reports.md)
+- [Configure webhooks and integrations](./features/webhooks-and-integrations.md)
 
 ### Manage workspace, billing and support
 - [Invite members and manage workspace access](./users/host/managing-your-workspace.md)

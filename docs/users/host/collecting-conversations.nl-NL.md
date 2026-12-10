@@ -54,6 +54,8 @@ Geef deze vijf tips voordat iemand op "Record" klikt:
 
 ### Gesproken en getypte bijdragen
 
+Wanneer deelnemers de portaallink openen, bevestigen ze eerst de privacykaart ("I understand") en vullen ze, als "Ask for name?" aan staat (de standaard), een "Session name" in en klikken ze op "Continue". Op het opnamescherm:
+
 - Gesproken: deelnemers klikken op "Record", praten, klikken op "Stop" om te pauzeren ("Resume" of "Finish") en klikken op "Finish" als ze klaar zijn. Geeft een microfoon 8 seconden geen signaal, dan opent het portaal vanzelf de microfoontest (ook bereikbaar via het tandwielicoon).
 - Getypt: deelnemers klikken op het teksticoon ("Switch to text"), schrijven in "Type your response here", klikken op "Submit", klikken op "Finish" en bevestigen "Finish" in het bevestigingsvenster. Gesproken en getypte delen kunnen in hetzelfde gesprek door elkaar worden gebruikt.
 

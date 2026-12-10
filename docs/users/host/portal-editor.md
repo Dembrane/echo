@@ -11,7 +11,7 @@ The portal editor controls what participants see on their phone and how their re
 Opening "Portal editor" replaces the project sidebar with the editor's six pages, in the order participants meet them: "Welcome", "Privacy", "About", "Explore", "Verify" and "Finish". A live phone preview sits beside the options so you can check every change before sharing.
 
 > [!TIP]
-> The QR code and share link live on the project's "Overview" page, not inside the portal editor. To get back to "Overview", click the back arrow beside your project name at the top of the sidebar (or click the project name in the top breadcrumb).
+> The QR code and share link live on the project's "Overview" page, not inside the portal editor. To get back to "Overview", click the back arrow beside "Portal editor" at the top of the sidebar, or click your project name in the top breadcrumb.
 
 ![Portal editor Welcome screen with live mobile preview](../../assets/screenshots/host-portal-editor.png)
 
@@ -19,7 +19,7 @@ For a first session, three settings matter most: "Language", "Page title" with "
 
 ## 1. Set the Welcome screen
 
-On "Welcome", work through the options in order:
+"Welcome" shows its options as collapsible rows, one open at a time (starting with "Language" open and the other rows collapsed showing their current value, such as "Nothing yet"). Click any row to expand it, or step through them with "Next" and "Back":
 
 1. "Language": choose from English, Dutch, German, Spanish, French, Italian, Ukrainian and Czech.
    - This sets the portal interface language, the language of summaries and generated titles, and a hint for transcription (dembrane still transcribes whatever language is spoken).
@@ -27,7 +27,7 @@ On "Welcome", work through the options in order:
    - Ukrainian and Czech show the tutorial and privacy cards in English. Italian portal text is translated, though the dropdown still shows the partial-language note alongside Ukrainian and Czech.
 2. "Page title": the heading at the top of the recording screen.
 3. "Page content": the formatted text under the title that stays visible whilst participants talk. Put your main question or prompt here; dembrane also reads it when writing summaries.
-4. "Tutorial cards": choose between no tutorial (the default, showing only the privacy card), "Basic (essential tutorial slides)" or "Advanced (tips and best practices)". For a room of first-time users, "Advanced" covers background noise, internet connection and keeping the screen awake.
+4. "Tutorial cards": under "Select tutorial", choose between "Default - no tutorial (only privacy statements)", "Basic (essential tutorial slides)" or "Advanced (tips and best practices)". For a room of first-time users, "Advanced" covers background noise, internet connection and keeping the screen awake.
 
 ## 2. Configure Privacy
 
@@ -75,7 +75,7 @@ Switch on "Enable Verify" to let participants turn what they said into a short w
 
 ## Check the preview and return to Overview
 
-Use the screen selector above the phone preview to step through the start screen, privacy card, recording screen and thank you page. When everything reads cleanly, click the project back arrow at the top of the sidebar to return to "Overview" and copy your link or download the QR code from the "Take part" card.
+Use the "Screen" selector above the phone preview to switch between the screens relevant to the editor page you are on (for example, "Start screen", "Tutorial cards" and "Recording screen" on "Welcome"). When everything reads cleanly, click the back arrow beside "Portal editor" at the top of the sidebar (or your project name in the top breadcrumb) to return to "Overview" and copy your link or download the QR code from the "Take part" card.
 
 For the full reference of every portal setting, see [the portal editor](../../features/portal-editor.md).
 

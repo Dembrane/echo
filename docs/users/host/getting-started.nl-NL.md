@@ -38,7 +38,7 @@ Je hebt nu een organisatie met een werkruimte genaamd "Default" op het gratis ab
 1. Kies onder "Start from a template" voor "Quick start" voor een lege basis, of kies een sessievorm zoals "Table conversations" of "Interviews". Heb je al een agenda of uitnodiging, dan kun je die onder de sjablonen neerzetten zodat dembrane de opzet voor je voorbereidt.
 2. Vul een "Project name" in, bijvoorbeeld "Rivertown Park Consultation".
 3. Schrijf een paar zinnen bij "Project context" over waar de sessie over gaat, wie er meedoen en wat je wilt leren. dembrane gebruikt deze context bij samenvattingen en antwoorden in de chat.
-4. Klik eventueel op "Suggest key terms" of open "More options" om kernbegrippen (namen, plaatsen en vaktermen die je verwacht te horen) toe te voegen zodat de transcriptie ze goed spelt.
+4. Klik eventueel op "Suggest key terms" (en daarna op "Accept all" of op losse termen om ze toe te voegen) of open "More options" om kernbegrippen (namen, plaatsen en vaktermen die je verwacht te horen) toe te voegen zodat de transcriptie ze goed spelt.
 5. Klik op "Create project".
 
 Je komt uit op de pagina "Overview" van je project.
@@ -74,7 +74,7 @@ Zodra er echte gesprekken in je project staan, kun je de hulpmiddelen in de zijb
 - Open "Ask" om vragen te stellen over jouw gesprekken, met bronvermelding. Zie [chat en Ask](./chat-and-ask.nl-NL.md).
 - Open "Report" om een geschreven rapport te maken voor deelnemers of collega's. Zie [rapporten](./reports.nl-NL.md).
 - Open "Monitor" tijdens een live sessie om te zien of iemand hulp nodig heeft. Zie [volg de zaal live met Monitor](./live-monitor.md).
-- Open "Present" om live thema's op een scherm in de zaal te tonen, of "Map" om argumenten te verkennen. Zie [Present en Map](./present-and-map.md).
+- Open "Present" om live thema's op een scherm in de zaal te tonen, of "Map" om argumenten te verkennen. Zie [live resultaten presenteren](./present-results.md) en [de Map verkennen](./explore-argument-map.md).
 
 Samenvattingen, antwoorden en rapporten worden geschreven door een taalmodel. Ze wijzen je op wat het lezen waard is, terwijl het oordeel bij jou blijft.
 

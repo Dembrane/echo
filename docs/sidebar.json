@@ -93,6 +93,10 @@
         "title": "Generate & publish a report"
       },
       {
+        "path": "features/webhooks-and-integrations.md",
+        "title": "Configure webhooks"
+      },
+      {
         "path": "users/host/managing-your-workspace.md",
         "title": "Invite members & manage access"
       },

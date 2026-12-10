@@ -12,7 +12,7 @@ badge appears next to "Support" in the sidebar whenever a ticket has a new reply
 
 ## Opening a ticket
 
-Open "Support" and choose "+ New ticket".
+Open "Support" and choose "New ticket".
 
 | Field | What it does |
 |---|---|
@@ -47,7 +47,8 @@ For general staff access outside a ticket, see
 ## Ticket list and statuses
 
 The "Support" page groups tickets into three tabs ("Open", "Answered" and "Resolved") with a
-"Search tickets" box.
+"Search tickets" box. A fourth tab, "From my team", appears when teammates in workspaces you
+admin have tickets.
 
 | Status | What it means |
 |---|---|

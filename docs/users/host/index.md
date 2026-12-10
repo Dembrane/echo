@@ -28,15 +28,17 @@ You do not need to be technical. If you can run a meeting, you can host a dembra
 
 ## Make sense and share
 
-- [Chat and Ask](./chat-and-ask.md): ask questions about your conversations with citations.
-- [Reports](./reports.md): generate and publish a written report from your project's conversations.
-- [Present and map](./present-and-map.md): show live results on a screen for the room, and explore arguments on the Map.
+- [Ask questions about your conversations](./chat-and-ask.md): query your conversations on the Ask screen, use templates and run the Agentic assistant.
+- [Generate and publish a report](./reports.md): create and publish a written report from your project's conversations.
+- [Present live results to a room](./present-results.md): show live findings on a room screen or share a public page.
+- [Explore themes and claims on the Map](./explore-argument-map.md): inspect the argument map and quotes visually.
 
 ## Run your workspace
 
 - [Managing your workspace](./managing-your-workspace.md): invite members, assign roles and configure workspace settings.
 - [Account and settings](./account-and-settings.md): manage sign-in, security and preferences.
 - [Tiers, billing and usage](./tiers-billing-and-usage.md): check usage, monthly hours and plan options.
+- [Webhooks and integrations](../../features/webhooks-and-integrations.md): send conversation and report events to Zapier, Make or your own system under "Manage", "Advanced".
 - [Getting help](./getting-help.md): contact support, send feedback and manage staff support access.
 
 For a full breakdown of what each workspace role can do, see [roles and permissions](../../features/roles-and-permissions.md).

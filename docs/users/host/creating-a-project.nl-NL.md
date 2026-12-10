@@ -12,10 +12,12 @@ Werkruimte-admins en leden kunnen projecten aanmaken. Heb je de rol "External" o
 
 ## 1. Open Create project
 
-Je kunt op twee manieren een nieuw project starten:
+Na het inloggen opent dembrane op het organisatieoverzicht, met jouw werkruimtes onder "Workspaces". Klik eerst op een werkruimte om die te openen.
 
-- Klik op de startpagina van je werkruimte op "+ Create" en kies "Quick project" (gaat direct naar het lege formulier) of "Project from a template".
-- Klik in de zijbalk van de werkruimte op "+ Create project".
+In een werkruimte kun je op twee manieren een nieuw project starten:
+
+- Klik op de startpagina van je werkruimte op "Create" en kies "Quick project" (gaat direct naar het lege formulier) of "Project from a template".
+- Klik in de zijbalk van de werkruimte op "Create project".
 
 Een gloednieuwe werkruimte zonder projecten opent direct op het scherm om een project te maken.
 
@@ -33,11 +35,11 @@ Alleen "Project name" is verplicht. Klik of tik op een "(i)"-icoon naast een vel
 
 1. "Project name": geef je project de naam van het onderwerp, het evenement of de vraag, bijvoorbeeld "Rivertown Park Consultation". Deelnemers zien deze naam niet in het portaal, maar hij staat wel op de hostgids.
 2. "Project context": beschrijf waar het project over gaat, wie er meedoen en wat je wilt leren. dembrane geeft deze context mee aan het taalmodel bij samenvattingen, antwoorden in de chat en reacties aan deelnemers.
-3. Voeg eventueel achtergrondmateriaal toe:
+3. Klik op "Suggest key terms" (direct onder "Project context") om dembrane namen, plaatsnamen en vaktermen uit jouw context of achtergrondmateriaal te laten voorstellen. Voorgestelde termen verschijnen onder "Key terms to add" en worden pas toegevoegd wanneer je op "Accept all" klikt (of op losse termen klikt).
+4. Voeg eventueel achtergrondmateriaal toe:
    - "Add from a file": upload PDF-, Word-, PowerPoint- of tekstbestanden (maximaal 5 bestanden van elk 10 MB).
    - "Paste text": plak aantekeningen, een agenda of een uitnodiging.
    - "Add a link": plak een link naar een uitnodiging of projectpagina; dembrane leest de pagina eenmalig.
-4. Klik op "Suggest key terms" om dembrane namen, plaatsnamen en vaktermen uit jouw context of materiaal te laten voorstellen.
 5. Open "More options" als je zelf "Key terms" wilt toevoegen of aanpassen, wilt instellen wie het project mag zien ("Open to the workspace" of "Private", vanaf het Innovator-abonnement) of, waar beschikbaar, "Set up with the assistant after creating" wilt aanzetten.
 6. Klik op "Create project".
 
