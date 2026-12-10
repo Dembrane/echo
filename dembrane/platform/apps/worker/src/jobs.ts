@@ -233,7 +233,10 @@ export function registrations(deps: {
       jobs: [dispatchWebhook],
       async register(queue) {
         const store = webhooksStorage(db);
-        const deliver = httpDeliver({ allowPrivate: config.webhooks.allowPrivateTargets });
+        const deliver = httpDeliver({
+          enabled: config.webhooks.enabled,
+          allowPrivate: config.webhooks.allowPrivateTargets,
+        });
         // Deliveries wait on other people's servers, so many run at once.
         const inbox = inboxAll ? queue : null;
         await queue.work(dispatchWebhook, { concurrency: 20 }, (p) =>
@@ -349,7 +352,9 @@ export function registrations(deps: {
       db,
       logger,
       jobs: deps.accountsJobs,
-      deliver: httpDeliver({ allowPrivate: config.webhooks.allowPrivateTargets }),
+      // Account events go to dembrane's own events endpoint, not to a customer's webhook,
+      // so ENABLE_WEBHOOKS does not stop them.
+      deliver: httpDeliver({ enabled: true, allowPrivate: config.webhooks.allowPrivateTargets }),
       dashboardUrl: deps.dashboardUrl,
       eventsUrl: config.accounts.eventsUrl ?? null,
       eventsSecret: config.accounts.eventsSecret ?? null,
