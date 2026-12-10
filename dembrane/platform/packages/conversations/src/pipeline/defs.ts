@@ -47,6 +47,13 @@ export const finishConversation = defineJob(
   },
 );
 
+/** A chunk was removed: the conversation may have nothing left to wait for. */
+export const handOverConversation = defineJob(
+  "conversations.hand-over",
+  z.object({ conversationId: z.string() }),
+  { retryLimit: 0, expireInSeconds: 3600, lostWorkerLimit: LOST_WORKER_LIMIT },
+);
+
 /** Every chunk is transcribed and the conversation is finished: flag, merge, summarise, count. */
 export const finalizeConversation = defineJob(
   "conversations.finalize",
@@ -111,3 +118,10 @@ export const releaseStrandedChunkRuns = defineJob("conversations.stranded-chunks
   retryLimit: 0,
   expireInSeconds: 300,
 });
+
+/** Every ten minutes: count, and when switched on release, finished conversations that are stuck. */
+export const releaseStuckConversationRuns = defineJob(
+  "conversations.stuck-conversations",
+  z.object({}),
+  { policy: "singleton", retryLimit: 0, expireInSeconds: 300 },
+);

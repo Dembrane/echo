@@ -57,6 +57,7 @@ const loaded = loadSections([
   "observability",
   "llm",
   "webhooks",
+  "conversations",
   "http",
   "mail",
   "audio",
@@ -273,6 +274,7 @@ const regs = registrations({
     media,
     transcriber,
     liveProvider: profile.live.provider,
+    releaseStuck: config.conversations.releaseStuck,
     ...(config.llm.whisperMaxRequestSeconds && {
       requestLimits: {
         ...liveLimits,

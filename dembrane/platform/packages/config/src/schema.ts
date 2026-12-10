@@ -423,6 +423,10 @@ export const schema = defineSchema({
     monitorEnabled: key("ENABLE_MONITOR", bool.default(true), {
       description: "Live participant monitor: pings are stored and host streams are fed.",
     }),
+    releaseStuck: key("RELEASE_STUCK_CONVERSATIONS", bool.default(false), {
+      description:
+        "Lets the ten-minute sweep release finished conversations that are stuck: it transcribes or gives up chunks nothing is working on and finalizes. Off: it only counts and logs them. Releasing sends the conversation's webhooks and writes its summary.",
+    }),
   },
   analysis: {
     enablePresent: key("ENABLE_PRESENT", bool.default(true), {
@@ -474,6 +478,10 @@ export const schema = defineSchema({
     }),
     turnConcurrency: key("AGENTIC_TURN_CONCURRENCY", int.min(1).default(8), {
       description: "Assistant turns one worker instance runs at once.",
+    }),
+    releaseStuck: key("RELEASE_STUCK_AGENT_RUNS", bool.default(false), {
+      description:
+        "Lets the ten-minute sweep end assistant runs left queued or running with nothing working on them, as failed. Off: it only counts and logs them.",
     }),
   },
   account: {

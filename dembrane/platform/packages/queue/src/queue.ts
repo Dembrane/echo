@@ -161,13 +161,22 @@ export class Queue {
 
   /**
    * Runs a job again under a new id from the first step its run did not finish; a plain
-   * enqueue cannot, the old id stays taken. False when the new id already exists.
+   * enqueue cannot, the old id stays taken. In a run that ended in an error that is the
+   * step that failed: it is recorded with its error, and keeping it would only repeat the
+   * failure. False when the new id already exists.
    */
   async rerun(def: JobDefinition, workflowId: string, newWorkflowId: string): Promise<boolean> {
     if (!this.client) throw new Error("queue not started");
     if (await this.client.getWorkflow(newWorkflowId)) return false;
     const steps = (await this.client.listWorkflowSteps(workflowId)) ?? [];
-    const next = steps.reduce((n, s) => Math.max(n, s.functionID + 1), 0);
+    const last = steps.reduce<(typeof steps)[number] | null>(
+      (a, s) => (a && a.functionID > s.functionID ? a : s),
+      null,
+    );
+    // Earlier errors were handled by the job and stay as they were. A cancelled run has no
+    // record of the step it was cut off in, so it goes on after the last one.
+    const failed = last?.error && (await this.client.getWorkflow(workflowId))?.status === "ERROR";
+    const next = last ? last.functionID + (failed ? 0 : 1) : 0;
     try {
       await this.client.forkWorkflow(workflowId, next, {
         newWorkflowID: newWorkflowId,
