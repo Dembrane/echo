@@ -19,6 +19,7 @@ const {
   account_room_person,
   account_room_view_event,
   account_shared_workspace,
+  project_conversation_link,
 } = schema;
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -211,6 +212,45 @@ export interface DataRoomConversationItem {
   readonly created_at: string | null;
   readonly recording_started_at: string | null;
   readonly recorded_at: string | null;
+  readonly is_linked?: boolean;
+}
+
+export interface LinkedConversationRecord {
+  readonly id: string;
+  readonly project_id: string;
+  readonly project_name: string | null;
+  readonly conversation_id: string;
+  readonly conversation_title: string | null;
+  readonly participant_name: string | null;
+  readonly summary: string | null;
+  readonly source_project_id: string;
+  readonly source_project_name: string | null;
+  readonly linked_by: string | null;
+  readonly created_at: string;
+}
+
+export interface LinkConversationInput {
+  readonly orgId: string;
+  readonly conversationId: string;
+  readonly targetProjectId?: string | null;
+  readonly dealId?: string | null;
+  readonly addRoomItem?: boolean;
+  readonly roomItemTitle?: string | null;
+  readonly linkedBy: string | null;
+  readonly configuredStaffOrgId?: string | null;
+  readonly now: Date;
+}
+
+export interface LinkConversationResult {
+  readonly link: LinkedConversationRecord;
+  readonly created: boolean;
+  readonly room_item: RoomItemRecord | null;
+}
+
+export interface UnlinkConversationResult {
+  readonly unlinked: boolean;
+  readonly removed_links: number;
+  readonly removed_room_items: number;
 }
 
 export interface DataRoomMemberItem {
@@ -389,6 +429,12 @@ export interface SharedWorkspacesStorage {
   recordRoomItemView(
     input: RecordRoomItemViewInput,
   ): Promise<{ readonly item: RoomItemRecord; readonly event: RoomViewEventRecord | null } | null>;
+  listLinkedConversations(orgId: string): Promise<readonly LinkedConversationRecord[]>;
+  linkConversationToSharedWorkspace(input: LinkConversationInput): Promise<LinkConversationResult>;
+  unlinkConversationFromSharedWorkspace(
+    orgId: string,
+    conversationId: string,
+  ): Promise<UnlinkConversationResult>;
 }
 
 const iso = (d: Date | string | null | undefined): string | null =>
@@ -995,7 +1041,30 @@ async function assertRoomItemTargetInSharedWorkspace(
       ),
     )
     .limit(1);
-  if (!row) {
+  if (row) return;
+
+  const [linkedRow] = await c
+    .select({ id: project_conversation_link.id })
+    .from(project_conversation_link)
+    .innerJoin(
+      conversation,
+      and(
+        eq(conversation.id, project_conversation_link.conversationId),
+        isNull(conversation.deleted_at),
+      ),
+    )
+    .innerJoin(
+      project,
+      and(eq(project.id, project_conversation_link.projectId), isNull(project.deleted_at)),
+    )
+    .where(
+      and(
+        eq(project_conversation_link.conversationId, targetId),
+        eq(project.workspace_id, shared.workspaceId),
+      ),
+    )
+    .limit(1);
+  if (!linkedRow) {
     throw new BadRequestError("request.invalid", {
       message: "Target conversation does not belong to this organisation's shared workspace",
     });
@@ -1601,8 +1670,9 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           .where(and(eq(project.workspace_id, shared.workspaceId), isNull(project.deleted_at)))
           .orderBy(desc(project.created_at));
 
-        const convRows =
-          projRows.length > 0
+        const projIds = projRows.map((p) => p.id);
+        const ownedConvRows =
+          projIds.length > 0
             ? await db
                 .select({
                   id: conversation.id,
@@ -1621,16 +1691,48 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
                 })
                 .from(conversation)
                 .where(
-                  and(
-                    inArray(
-                      conversation.project_id,
-                      projRows.map((p) => p.id),
-                    ),
-                    isNull(conversation.deleted_at),
-                  ),
+                  and(inArray(conversation.project_id, projIds), isNull(conversation.deleted_at)),
                 )
                 .orderBy(desc(conversation.created_at))
             : [];
+
+        const linkedConvRows =
+          projIds.length > 0
+            ? await db
+                .select({
+                  id: conversation.id,
+                  project_id: project_conversation_link.projectId,
+                  title: conversation.title,
+                  summary: conversation.summary,
+                  duration: conversation.duration,
+                  source: conversation.source,
+                  participant_name: conversation.participant_name,
+                  participant_email: conversation.participant_email,
+                  merged_transcript: conversation.merged_transcript,
+                  merged_audio_path: conversation.merged_audio_path,
+                  is_finished: conversation.is_finished,
+                  created_at: conversation.created_at,
+                  recording_started_at: conversation.recording_started_at,
+                })
+                .from(project_conversation_link)
+                .innerJoin(
+                  conversation,
+                  and(
+                    eq(conversation.id, project_conversation_link.conversationId),
+                    isNull(conversation.deleted_at),
+                  ),
+                )
+                .where(inArray(project_conversation_link.projectId, projIds))
+                .orderBy(desc(conversation.created_at))
+            : [];
+
+        const seenConvIds = new Set(ownedConvRows.map((c) => c.id));
+        const convRows = [
+          ...ownedConvRows.map((c) => ({ ...c, is_linked: false })),
+          ...linkedConvRows
+            .filter((c) => !seenConvIds.has(c.id))
+            .map((c) => ({ ...c, is_linked: true })),
+        ];
 
         const projectNames = new Map(projRows.map((p) => [p.id, p.name]));
         const convCountsByProject = new Map<string, number>();
@@ -1668,6 +1770,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           created_at: c.created_at,
           recording_started_at: c.recording_started_at,
           recorded_at: c.recording_started_at ?? c.created_at,
+          is_linked: c.is_linked,
         }));
 
         const nowIso = now.toISOString();
@@ -2158,6 +2261,327 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
             duration_seconds: insertedEvent.durationSeconds ?? null,
             viewed_at: isoReq(insertedEvent.viewedAt),
           },
+        };
+      });
+    },
+
+    async listLinkedConversations(orgId: string): Promise<readonly LinkedConversationRecord[]> {
+      const [shared] = await db
+        .select({ workspaceId: account_shared_workspace.workspaceId })
+        .from(account_shared_workspace)
+        .innerJoin(
+          workspace,
+          and(eq(workspace.id, account_shared_workspace.workspaceId), isNull(workspace.deleted_at)),
+        )
+        .where(eq(account_shared_workspace.orgId, orgId))
+        .limit(1);
+      if (!shared) return [];
+
+      const rows = await db
+        .select({
+          id: project_conversation_link.id,
+          project_id: project_conversation_link.projectId,
+          project_name: project.name,
+          conversation_id: project_conversation_link.conversationId,
+          conversation_title: conversation.title,
+          participant_name: conversation.participant_name,
+          summary: conversation.summary,
+          source_project_id: conversation.project_id,
+          linked_by: project_conversation_link.linkedBy,
+          created_at: project_conversation_link.createdAt,
+        })
+        .from(project_conversation_link)
+        .innerJoin(
+          project,
+          and(eq(project.id, project_conversation_link.projectId), isNull(project.deleted_at)),
+        )
+        .innerJoin(
+          conversation,
+          and(
+            eq(conversation.id, project_conversation_link.conversationId),
+            isNull(conversation.deleted_at),
+          ),
+        )
+        .where(eq(project.workspace_id, shared.workspaceId))
+        .orderBy(desc(project_conversation_link.createdAt));
+
+      const sourceProjectIds = [...new Set(rows.map((r) => r.source_project_id))];
+      const sourceProjects =
+        sourceProjectIds.length > 0
+          ? await db
+              .select({ id: project.id, name: project.name })
+              .from(project)
+              .where(inArray(project.id, sourceProjectIds))
+          : [];
+      const sourceNameById = new Map(sourceProjects.map((p) => [p.id, p.name]));
+
+      return rows.map((r) => ({
+        id: r.id,
+        project_id: r.project_id,
+        project_name: r.project_name,
+        conversation_id: r.conversation_id,
+        conversation_title: r.conversation_title,
+        participant_name: r.participant_name,
+        summary: r.summary,
+        source_project_id: r.source_project_id,
+        source_project_name: sourceNameById.get(r.source_project_id) ?? null,
+        linked_by: r.linked_by ?? null,
+        created_at: isoReq(r.created_at),
+      }));
+    },
+
+    async linkConversationToSharedWorkspace(
+      input: LinkConversationInput,
+    ): Promise<LinkConversationResult> {
+      const nowIso = input.now.toISOString();
+      return db.transaction(async (tx) => {
+        const [shared] = await tx
+          .select({ workspaceId: account_shared_workspace.workspaceId })
+          .from(account_shared_workspace)
+          .innerJoin(
+            workspace,
+            and(
+              eq(workspace.id, account_shared_workspace.workspaceId),
+              isNull(workspace.deleted_at),
+            ),
+          )
+          .where(eq(account_shared_workspace.orgId, input.orgId))
+          .limit(1);
+        if (!shared) {
+          throw new BadRequestError("request.invalid", {
+            message: "Provision a shared workspace before linking sales recordings",
+          });
+        }
+
+        const staffOrgId = input.configuredStaffOrgId ?? (await provisionedStaffOrgId(tx));
+        if (!staffOrgId) {
+          throw new BadRequestError("request.invalid", {
+            message: "Internal dembrane staff organisation is not configured",
+          });
+        }
+
+        const [source] = await tx
+          .select({
+            id: conversation.id,
+            title: conversation.title,
+            participant_name: conversation.participant_name,
+            summary: conversation.summary,
+            source_project_id: conversation.project_id,
+            source_project_name: project.name,
+            source_org_id: workspace.org_id,
+            source_workspace_id: project.workspace_id,
+          })
+          .from(conversation)
+          .innerJoin(
+            project,
+            and(eq(project.id, conversation.project_id), isNull(project.deleted_at)),
+          )
+          .innerJoin(
+            workspace,
+            and(eq(workspace.id, project.workspace_id), isNull(workspace.deleted_at)),
+          )
+          .where(and(eq(conversation.id, input.conversationId), isNull(conversation.deleted_at)))
+          .limit(1);
+        if (!source) {
+          throw new NotFoundError("conversation.not_found", {
+            message: "Conversation not found",
+          });
+        }
+        // Strict tenant boundary: only recordings owned by dembrane's internal staff
+        // organisation (and not another client's workspace) can be hotlinked across workspaces.
+        if (source.source_org_id !== staffOrgId) {
+          throw new BadRequestError("request.invalid", {
+            message:
+              "Only recordings from dembrane's internal staff organisation can be linked into a client shared workspace",
+          });
+        }
+
+        let targetProject: { id: string; name: string | null };
+        if (input.targetProjectId) {
+          const [explicit] = await tx
+            .select({ id: project.id, name: project.name })
+            .from(project)
+            .where(
+              and(
+                eq(project.id, input.targetProjectId),
+                eq(project.workspace_id, shared.workspaceId),
+                isNull(project.deleted_at),
+              ),
+            )
+            .limit(1);
+          if (!explicit) {
+            throw new BadRequestError("request.invalid", {
+              message: "Target project does not belong to this organisation's shared workspace",
+            });
+          }
+          targetProject = explicit;
+        } else {
+          const [existingProject] = await tx
+            .select({ id: project.id, name: project.name })
+            .from(project)
+            .where(and(eq(project.workspace_id, shared.workspaceId), isNull(project.deleted_at)))
+            .orderBy(asc(project.created_at))
+            .limit(1);
+          if (existingProject) {
+            targetProject = existingProject;
+          } else {
+            const projectId = newId();
+            const projectName = "Shared sales recordings";
+            await tx.insert(project).values({
+              id: projectId,
+              workspace_id: shared.workspaceId,
+              name: projectName,
+              visibility: "workspace",
+              is_sample: false,
+              is_conversation_allowed: true,
+              created_at: nowIso,
+              updated_at: nowIso,
+            });
+            targetProject = { id: projectId, name: projectName };
+          }
+        }
+
+        const linkId = newId();
+        const [inserted] = await tx
+          .insert(project_conversation_link)
+          .values({
+            id: linkId,
+            projectId: targetProject.id,
+            conversationId: source.id,
+            linkedBy: input.linkedBy,
+            createdAt: input.now,
+          })
+          .onConflictDoNothing({
+            target: [project_conversation_link.projectId, project_conversation_link.conversationId],
+          })
+          .returning();
+
+        const created = Boolean(inserted);
+        const linkRow =
+          inserted ??
+          (await tx
+            .select()
+            .from(project_conversation_link)
+            .where(
+              and(
+                eq(project_conversation_link.projectId, targetProject.id),
+                eq(project_conversation_link.conversationId, source.id),
+              ),
+            )
+            .limit(1)
+            .then((rows) => rows[0]));
+        if (!linkRow) throw new Error("Failed to resolve project_conversation_link");
+
+        let roomItem: RoomItemRecord | null = null;
+        if (input.addRoomItem !== false) {
+          const [existingItem] = await tx
+            .select()
+            .from(account_room_item)
+            .where(
+              and(
+                eq(account_room_item.orgId, input.orgId),
+                eq(account_room_item.kind, "conversation"),
+                eq(account_room_item.targetId, source.id),
+              ),
+            )
+            .limit(1);
+          if (existingItem) {
+            roomItem = mapRoomItemRow(existingItem);
+          } else {
+            const title =
+              input.roomItemTitle?.trim() ||
+              source.title?.trim() ||
+              source.participant_name?.trim() ||
+              "Sales call recording";
+            const [createdItem] = await tx
+              .insert(account_room_item)
+              .values({
+                id: newId(),
+                orgId: input.orgId,
+                dealId: input.dealId ?? null,
+                kind: "conversation",
+                title,
+                description: source.summary ?? null,
+                targetId: source.id,
+                visibleToClient: true,
+                pinned: false,
+                position: 0,
+                createdBy: input.linkedBy,
+                createdAt: input.now,
+              })
+              .returning();
+            if (createdItem) roomItem = mapRoomItemRow(createdItem);
+          }
+        }
+
+        return {
+          created,
+          room_item: roomItem,
+          link: {
+            id: linkRow.id,
+            project_id: targetProject.id,
+            project_name: targetProject.name,
+            conversation_id: source.id,
+            conversation_title: source.title,
+            participant_name: source.participant_name,
+            summary: source.summary,
+            source_project_id: source.source_project_id,
+            source_project_name: source.source_project_name,
+            linked_by: linkRow.linkedBy ?? null,
+            created_at: isoReq(linkRow.createdAt),
+          },
+        };
+      });
+    },
+
+    async unlinkConversationFromSharedWorkspace(
+      orgId: string,
+      conversationId: string,
+    ): Promise<UnlinkConversationResult> {
+      return db.transaction(async (tx) => {
+        const [shared] = await tx
+          .select({ workspaceId: account_shared_workspace.workspaceId })
+          .from(account_shared_workspace)
+          .where(eq(account_shared_workspace.orgId, orgId))
+          .limit(1);
+        if (!shared) {
+          return { unlinked: false, removed_links: 0, removed_room_items: 0 };
+        }
+
+        const wsProjects = await tx
+          .select({ id: project.id })
+          .from(project)
+          .where(eq(project.workspace_id, shared.workspaceId));
+        const projIds = wsProjects.map((p) => p.id);
+
+        const deletedLinks =
+          projIds.length > 0
+            ? await tx
+                .delete(project_conversation_link)
+                .where(
+                  and(
+                    inArray(project_conversation_link.projectId, projIds),
+                    eq(project_conversation_link.conversationId, conversationId),
+                  ),
+                )
+                .returning({ id: project_conversation_link.id })
+            : [];
+
+        const deletedItems = await tx
+          .delete(account_room_item)
+          .where(
+            and(
+              eq(account_room_item.orgId, orgId),
+              eq(account_room_item.kind, "conversation"),
+              eq(account_room_item.targetId, conversationId),
+            ),
+          )
+          .returning({ id: account_room_item.id });
+
+        return {
+          unlinked: deletedLinks.length > 0 || deletedItems.length > 0,
+          removed_links: deletedLinks.length,
+          removed_room_items: deletedItems.length,
         };
       });
     },

@@ -18,7 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 // Circular on purpose: org lives in the baseline file, and the foreign key callbacks run
 // only after both modules have loaded.
-import { app_user, org, org_invite, workspace } from "./index";
+import { app_user, conversation, org, org_invite, project, workspace } from "./index";
 
 // Customer accounts: everything between dembrane and one customer
 // organisation. Echo owns these rows; sam reads and writes them through the staff API.
@@ -647,6 +647,45 @@ export const account_shared_workspace = pgTable(
       foreignColumns: [workspace.id],
       name: "account_shared_workspace_workspace_id_foreign",
     }).onDelete("cascade"),
+  ],
+);
+
+/**
+ * Live read-only shortcut placing one canonical conversation into another project (for example
+ * sharing a single internal dembrane sales recording into a client's shared workspace without
+ * exposing any sibling recordings from the internal sales project).
+ */
+export const project_conversation_link = pgTable(
+  "project_conversation_link",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id").notNull(),
+    conversationId: uuid("conversation_id").notNull(),
+    linkedBy: uuid("linked_by"),
+    createdAt: created(),
+  },
+  (t) => [
+    unique("project_conversation_link_project_conversation_unique").on(
+      t.projectId,
+      t.conversationId,
+    ),
+    index("project_conversation_link_project_id_index").on(t.projectId),
+    index("project_conversation_link_conversation_id_index").on(t.conversationId),
+    foreignKey({
+      columns: [t.projectId],
+      foreignColumns: [project.id],
+      name: "project_conversation_link_project_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.conversationId],
+      foreignColumns: [conversation.id],
+      name: "project_conversation_link_conversation_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.linkedBy],
+      foreignColumns: [app_user.id],
+      name: "project_conversation_link_linked_by_foreign",
+    }).onDelete("set null"),
   ],
 );
 

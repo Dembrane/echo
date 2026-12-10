@@ -86,9 +86,59 @@ export function searchRoutes(d: ConversationsDeps) {
       return out;
     }
 
+    const linkIds = [
+      ...new Set([
+        ...conversations.map((r) => r.id),
+        ...chunks.map((r) => r.conversation_id).filter((id): id is string => Boolean(id)),
+      ]),
+    ];
+    const linkedMap = await store.linkedProjectsFor(linkIds);
+
+    const resolveConversationAccess = async <
+      T extends {
+        project_id: string | null;
+        workspace_id: string | null;
+        project_name?: string | null;
+      },
+    >(
+      rows: T[],
+      convIdOf: (r: T) => string | null,
+    ): Promise<T[]> => {
+      const out: T[] = [];
+      for (const r of rows) {
+        if (await can(r.project_id)) {
+          out.push(r);
+        } else {
+          const cid = convIdOf(r);
+          const links = cid ? (linkedMap.get(cid) ?? []) : [];
+          let matched: {
+            projectId: string;
+            projectName: string | null;
+            workspaceId: string | null;
+          } | null = null;
+          for (const link of links) {
+            if (await can(link.projectId)) {
+              matched = link;
+              break;
+            }
+          }
+          if (matched) {
+            out.push({
+              ...r,
+              project_id: matched.projectId,
+              workspace_id: matched.workspaceId,
+              ...("project_name" in r ? { project_name: matched.projectName } : {}),
+            });
+          }
+        }
+        if (out.length >= limit) break;
+      }
+      return out;
+    };
+
     const ps = await scope(projects, (r) => r.id);
-    const cs = await scope(conversations, (r) => r.project_id);
-    const ks = await scope(chunks, (r) => r.project_id);
+    const cs = await resolveConversationAccess(conversations, (r) => r.id);
+    const ks = await resolveConversationAccess(chunks, (r) => r.conversation_id);
     const hs = await scope(chats, (r) => r.project_id);
 
     return c.json({

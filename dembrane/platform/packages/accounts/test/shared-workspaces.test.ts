@@ -715,6 +715,34 @@ function createMemorySharedWorkspacesStorage() {
       viewEvents.push(event);
       return { item: updated, event };
     },
+
+    async listLinkedConversations() {
+      return [];
+    },
+
+    async linkConversationToSharedWorkspace(input) {
+      return {
+        created: true,
+        room_item: null,
+        link: {
+          id: newId(),
+          project_id: input.targetProjectId ?? newId(),
+          project_name: "Shared sales recordings",
+          conversation_id: input.conversationId,
+          conversation_title: "Sales call",
+          participant_name: null,
+          summary: null,
+          source_project_id: newId(),
+          source_project_name: "Sales meetings",
+          linked_by: input.linkedBy,
+          created_at: input.now.toISOString(),
+        },
+      };
+    },
+
+    async unlinkConversationFromSharedWorkspace() {
+      return { unlinked: true, removed_links: 1, removed_room_items: 1 };
+    },
   };
 
   return {
@@ -1841,6 +1869,147 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         email: "authonly@zwolle.nl",
         name: "Auth Only Observer",
       });
+
+      // Live read-only sales recording shortcut (Option A: project_conversation_link)
+      const internalSalesWsId = newId();
+      const internalSalesProjId = newId();
+      const salesConvId = newId();
+      const secondClientWsId = newId();
+      const secondClientProjId = newId();
+      const otherClientConvId = newId();
+      const [staffBilling] = await db
+        .select({ id: schema.billing_account.id })
+        .from(schema.billing_account)
+        .where(eq(schema.billing_account.org_id, staffOrgId))
+        .limit(1);
+      const secondClientBillingId = newId();
+      await db.insert(schema.billing_account).values({
+        id: secondClientBillingId,
+        org_id: secondClientOrgId,
+        tier: "free",
+        payment_mode: "none",
+        status: "active",
+        created_at: "2026-12-08T10:00:00.000Z",
+        updated_at: "2026-12-08T10:00:00.000Z",
+      });
+      await db.insert(schema.workspace).values([
+        {
+          id: internalSalesWsId,
+          name: "Internal Sales Meetings",
+          org_id: staffOrgId,
+          billing_account_id: staffBilling!.id,
+          visibility: "private",
+          created_at: "2026-12-08T10:00:00.000Z",
+          updated_at: "2026-12-08T10:00:00.000Z",
+        },
+        {
+          id: secondClientWsId,
+          name: "Deventer Private Workspace",
+          org_id: secondClientOrgId,
+          billing_account_id: secondClientBillingId,
+          visibility: "private",
+          created_at: "2026-12-08T10:00:00.000Z",
+          updated_at: "2026-12-08T10:00:00.000Z",
+        },
+      ]);
+      await db.insert(schema.project).values([
+        {
+          id: internalSalesProjId,
+          name: "Sales Calls 2026",
+          workspace_id: internalSalesWsId,
+          visibility: "workspace",
+          is_sample: false,
+          is_conversation_allowed: true,
+          created_at: "2026-12-08T10:00:00.000Z",
+          updated_at: "2026-12-08T10:00:00.000Z",
+        },
+        {
+          id: secondClientProjId,
+          name: "Deventer Calls",
+          workspace_id: secondClientWsId,
+          visibility: "workspace",
+          is_sample: false,
+          is_conversation_allowed: true,
+          created_at: "2026-12-08T10:00:00.000Z",
+          updated_at: "2026-12-08T10:00:00.000Z",
+        },
+      ]);
+      await db.insert(schema.conversation).values([
+        {
+          id: salesConvId,
+          project_id: internalSalesProjId,
+          title: "Zwolle Intro Discovery Call",
+          summary: "Discussed municipality rollout",
+          created_at: "2026-12-08T10:30:00.000Z",
+          updated_at: "2026-12-08T10:30:00.000Z",
+        },
+        {
+          id: otherClientConvId,
+          project_id: secondClientProjId,
+          title: "Deventer Confidential Call",
+          summary: "Must never be linkable to Zwolle",
+          created_at: "2026-12-08T10:30:00.000Z",
+          updated_at: "2026-12-08T10:30:00.000Z",
+        },
+      ]);
+
+      // Rejects linking another client's recording across tenant boundaries.
+      await expect(
+        storage.linkConversationToSharedWorkspace({
+          orgId: clientOrgId,
+          conversationId: otherClientConvId,
+          linkedBy: staffAppId,
+          configuredStaffOrgId: staffOrgId,
+          now: new Date("2026-12-08T12:35:00.000Z"),
+        }),
+      ).rejects.toBeInstanceOf(BadRequestError);
+
+      // Links the internal staff sales recording cleanly and idempotently.
+      const linked = await storage.linkConversationToSharedWorkspace({
+        orgId: clientOrgId,
+        conversationId: salesConvId,
+        dealId: dealA,
+        linkedBy: staffAppId,
+        configuredStaffOrgId: staffOrgId,
+        now: new Date("2026-12-08T12:36:00.000Z"),
+      });
+      expect(linked.created).toBe(true);
+      expect(linked.link.conversation_id).toBe(salesConvId);
+      expect(linked.room_item?.kind).toBe("conversation");
+      expect(linked.room_item?.target_id).toBe(salesConvId);
+
+      const linkedAgain = await storage.linkConversationToSharedWorkspace({
+        orgId: clientOrgId,
+        conversationId: salesConvId,
+        dealId: dealA,
+        linkedBy: staffAppId,
+        configuredStaffOrgId: staffOrgId,
+        now: new Date("2026-12-08T12:37:00.000Z"),
+      });
+      expect(linkedAgain.created).toBe(false);
+
+      const roomWithLink = await storage.getAdminDataRoom({
+        orgId: clientOrgId,
+        configuredStaffOrgId: staffOrgId,
+        now: new Date("2026-12-08T12:38:00.000Z"),
+      });
+      const surfaced = roomWithLink?.conversations.find((c) => c.id === salesConvId);
+      expect(surfaced?.is_linked).toBe(true);
+      expect(surfaced?.project_id).not.toBe(internalSalesProjId);
+
+      const unlinked = await storage.unlinkConversationFromSharedWorkspace(
+        clientOrgId,
+        salesConvId,
+      );
+      expect(unlinked.unlinked).toBe(true);
+      expect(unlinked.removed_links).toBe(1);
+      expect(unlinked.removed_room_items).toBe(1);
+      // Canonical recording in internal sales project remains intact.
+      const [stillThere] = await db
+        .select({ id: schema.conversation.id })
+        .from(schema.conversation)
+        .where(eq(schema.conversation.id, salesConvId));
+      expect(stillThere?.id).toBe(salesConvId);
     } finally {
       await close();
       await dropDatabase(SHARED_WS_DB);

@@ -93,6 +93,14 @@ const RecordRoomItemViewBody = z.object({
   viewer_email: z.string().trim().email().max(255).nullable().optional(),
 });
 
+const LinkConversationBody = z.object({
+  conversation_id: z.string().uuid(),
+  target_project_id: z.string().uuid().nullable().optional(),
+  deal_id: z.string().uuid().nullable().optional(),
+  add_room_item: z.boolean().optional().default(true),
+  title: z.string().trim().min(1).max(500).nullable().optional(),
+});
+
 function nonEmptyQuery(c: Ctx, name: string): string | undefined {
   const raw = c.req.query(name);
   if (raw === undefined) return undefined;
@@ -454,6 +462,75 @@ export function createSharedWorkspacesRoutes(deps: SharedWorkspacesRouteDeps) {
   };
   app.delete(`${A}/orgs/:org_id/data-room/items/:item_id`, handleDeleteRoomItem);
   app.delete(`${A}/orgs/:org_id/room-items/:item_id`, handleDeleteRoomItem);
+
+  // ── 5d. Live read-only sales recording shortcuts (project_conversation_link) ──
+  app.get(`${A}/orgs/:org_id/shared-workspace/linked-conversations`, async (c) => {
+    const orgId = c.req.param("org_id");
+    await staff(c, "staff.shared_workspace.linked_conversations_list", ["org", orgId]);
+    if (!isUuid(orgId)) {
+      throw new NotFoundError("organisation.not_found", { message: "Organisation not found" });
+    }
+    const orgInfo = await storage.getLiveOrg(orgId);
+    if (!orgInfo) {
+      throw new NotFoundError("organisation.not_found", { message: "Organisation not found" });
+    }
+    const items = await storage.listLinkedConversations(orgInfo.id);
+    return c.json({ items });
+  });
+
+  app.post(`${A}/orgs/:org_id/shared-workspace/linked-conversations`, async (c) => {
+    const orgId = c.req.param("org_id");
+    const who = await staff(c, "staff.shared_workspace.link_conversation", ["org", orgId]);
+    if (!isUuid(orgId)) {
+      throw new NotFoundError("organisation.not_found", { message: "Organisation not found" });
+    }
+    const orgInfo = await storage.getLiveOrg(orgId);
+    if (!orgInfo) {
+      throw new NotFoundError("organisation.not_found", { message: "Organisation not found" });
+    }
+    const data = await body(c, LinkConversationBody);
+    const result = await storage.linkConversationToSharedWorkspace({
+      orgId: orgInfo.id,
+      conversationId: data.conversation_id,
+      targetProjectId: data.target_project_id ?? null,
+      dealId: data.deal_id ?? null,
+      addRoomItem: data.add_room_item,
+      roomItemTitle: data.title ?? null,
+      linkedBy: who.appUserId ?? null,
+      configuredStaffOrgId: resolveConfiguredStaffOrgId(deps),
+      now: clock(),
+    });
+    return c.json(result, result.created ? 201 : 200);
+  });
+
+  app.delete(
+    `${A}/orgs/:org_id/shared-workspace/linked-conversations/:conversation_id`,
+    async (c) => {
+      const orgId = c.req.param("org_id");
+      const conversationId = c.req.param("conversation_id");
+      await staff(
+        c,
+        "staff.shared_workspace.unlink_conversation",
+        ["project_conversation_link", conversationId],
+        { org_id: orgId },
+      );
+      if (!isUuid(orgId)) {
+        throw new NotFoundError("organisation.not_found", { message: "Organisation not found" });
+      }
+      const orgInfo = await storage.getLiveOrg(orgId);
+      if (!orgInfo) {
+        throw new NotFoundError("organisation.not_found", { message: "Organisation not found" });
+      }
+      if (!isUuid(conversationId)) {
+        throw new NotFoundError("conversation.not_found", { message: "Conversation not found" });
+      }
+      const result = await storage.unlinkConversationFromSharedWorkspace(
+        orgInfo.id,
+        conversationId,
+      );
+      return c.json(result);
+    },
+  );
 
   // ── 6a. GET /api/v2/orgs/:org_id/shared-room ────────────────────────
   app.get("/api/v2/orgs/:org_id/shared-room", async (c) => {

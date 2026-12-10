@@ -29,6 +29,7 @@ const {
   conversation_reply,
   project_chat_conversation,
   project_chat_message_conversation,
+  project_conversation_link,
   processing_status,
   project,
   project_tag,
@@ -107,7 +108,10 @@ const nonEmpty = (col: SQL | typeof conversation_chunk.transcript) =>
 
 function conversationWhere(f: ListFilter): SQL {
   const parts: (SQL | undefined)[] = [
-    eq(conversation.project_id, f.projectId),
+    or(
+      eq(conversation.project_id, f.projectId),
+      sql`exists (select 1 from ${project_conversation_link} where ${project_conversation_link.projectId} = ${f.projectId} and ${project_conversation_link.conversationId} = ${conversation.id})`,
+    ),
     isNull(conversation.deleted_at),
   ];
   if (f.sources?.length) parts.push(inArray(conversation.source, [...f.sources]));
