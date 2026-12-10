@@ -39,4 +39,29 @@ describe("layoutNetwork", () => {
 				]).toEqual([x.key, y.key, false]);
 			}
 	});
+
+	it("clumps organisations together below density 1 and spreads them above it", () => {
+		// Two hubs of 10 spokes each, joined: space per card is what the dial changes.
+		const hubs = ["h0", "h1"];
+		const net = [
+			...hubs.map((key) => ({ group: 1, key, links: 11 })),
+			...Array.from({ length: 20 }, (_, i) => ({
+				group: 1,
+				key: `s${i}`,
+				links: 1,
+			})),
+		];
+		const links = [
+			{ a: "h0", b: "h1" },
+			...Array.from({ length: 20 }, (_, i) => ({ a: hubs[i % 2], b: `s${i}` })),
+		];
+		const area = (density: number) => {
+			const p = [...layoutNetwork(net, links, 1, density).values()];
+			const span = (axis: "x" | "y") =>
+				Math.max(...p.map((q) => q[axis])) - Math.min(...p.map((q) => q[axis]));
+			return span("x") * span("y");
+		};
+		expect(area(1 / 4)).toBeLessThan(area(1));
+		expect(area(1)).toBeLessThan(area(16));
+	});
 });

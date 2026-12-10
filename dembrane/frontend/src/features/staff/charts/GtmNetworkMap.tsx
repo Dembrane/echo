@@ -11,7 +11,8 @@ import {
 	Text,
 } from "@mantine/core";
 import { Buildings, Handshake, Target } from "@phosphor-icons/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { DensityDial } from "@/components/map/panels/MapToolbar";
 import { d3 } from "@/components/map/renderers/d3";
 import type { GtmNetworkNode, GtmNetworkResponse } from "@/features/staff/gtm";
 import { CARD, layoutNetwork } from "./gtmNetworkLayout";
@@ -97,6 +98,9 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const [hovered, setHovered] = useState<string | null>(null);
 	/** The zoom level, updated when a zoom gesture ends; it picks what the cards show. */
 	const [zoomK, setZoomK] = useState(1);
+	const [density, setDensity] = useState(1);
+	// The layout follows the dial a moment behind, so dragging it stays smooth.
+	const layoutDensity = useDeferredValue(density);
 	const svgRef = useRef<SVGSVGElement>(null);
 	const layerRef = useRef<SVGGElement>(null);
 
@@ -123,8 +127,8 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		[data.edges, keys],
 	);
 	const positions = useMemo(
-		() => layoutNetwork(nodes, edges, ASPECT),
-		[nodes, edges],
+		() => layoutNetwork(nodes, edges, ASPECT, layoutDensity),
+		[nodes, edges, layoutDensity],
 	);
 	const maxMomentum = useMemo(
 		() => Math.max(0, ...nodes.map((n) => n.momentum)),
@@ -234,6 +238,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 					]}
 				/>
 				<Group gap="md">
+					<DensityDial density={density} onChange={setDensity} />
 					<Text size="xs" c="dimmed">
 						<Trans>
 							{nodes.length} organisations, {edges.length} links, {communities}{" "}

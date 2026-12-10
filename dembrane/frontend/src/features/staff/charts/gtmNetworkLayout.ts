@@ -3,6 +3,8 @@ import {
 	MST_FORCE_DEFAULTS,
 	mstLinkDistance,
 	mstViewportForces,
+	treeForceParams,
+	treeSpreadFor,
 } from "@/components/map/graph/forces";
 import { calculateInitialPositions } from "@/components/map/graph/layout";
 import { mstHopDistances } from "@/components/map/graph/mst";
@@ -16,7 +18,7 @@ export type Point = { x: number; y: number };
 /** One organisation's card in map units, and the least room between two cards. */
 export const CARD = { gap: 14, h: 52, w: 120 };
 /** Space per card while the forces run, in map units. */
-const SPACING = 90;
+const SPACING = 105;
 const GROUP_GAP = 40;
 const TICKS = 260;
 const COLLISION_PASSES = 60;
@@ -35,6 +37,8 @@ export function layoutNetwork(
 	edges: readonly LayoutEdge[],
 	/** Width over height of the view the map is shown in; groups are packed to that shape. */
 	aspect = 1,
+	/** The conversation map's density dial: below 1 clumps organisations together, above 1 spreads them. */
+	density = 1,
 ): Map<string, Point> {
 	const byGroup = new Map<number, LayoutNode[]>();
 	for (const n of [...nodes].sort((x, y) => x.key.localeCompare(y.key))) {
@@ -50,7 +54,7 @@ export function layoutNetwork(
 
 	const laidOut = [...byGroup.values()]
 		.sort((x, y) => y.length - x.length || x[0].key.localeCompare(y[0].key))
-		.map((members) => layoutGroup(members, edges, adjacency));
+		.map((members) => layoutGroup(members, edges, adjacency, density));
 
 	// Shelf packing: rows of groups, about as wide as the whole map is tall.
 	const area = laidOut.reduce(
@@ -79,7 +83,10 @@ function layoutGroup(
 	members: LayoutNode[],
 	edges: readonly LayoutEdge[],
 	adjacency: Map<string, string[]>,
+	density: number,
 ) {
+	const params = treeForceParams(MST_FORCE_DEFAULTS, density);
+	const spread = treeSpreadFor(density);
 	const ids = new Set(members.map((m) => m.key));
 	if (members.length === 1) {
 		return {
@@ -128,7 +135,10 @@ function layoutGroup(
 			target: e.b,
 			tree: treeKey.has([e.a, e.b].sort().join("|")),
 		}));
-	const linkLength = mstLinkDistance(0.5, MST_FORCE_DEFAULTS.link, viewport.k);
+	// Cards cannot get closer than their own size, so the dial scales link length fully
+	// (not by its square root, as on the conversation map) to clump cards edge to edge.
+	const linkLength =
+		mstLinkDistance(0.5, MST_FORCE_DEFAULTS.link, viewport.k) * spread;
 	d3.forceSimulation<SimNode>(simNodes)
 		.force(
 			"link",
@@ -142,7 +152,7 @@ function layoutGroup(
 			"charge",
 			d3
 				.forceManyBody<SimNode>()
-				.strength(-viewport.k / 2)
+				.strength((-viewport.k / 2) * spread)
 				.distanceMax(viewport.chargeDistanceMax),
 		)
 		.force(
@@ -160,7 +170,7 @@ function layoutGroup(
 					members.map((m) => ({ id: m.key })),
 					tree,
 				),
-				MST_FORCE_DEFAULTS.mstRepulsionCoeff * viewport.k,
+				params.mstRepulsionCoeff * viewport.k,
 			).setMaxDistance(viewport.mstRepulsionMaxDistance),
 		)
 		.stop()
