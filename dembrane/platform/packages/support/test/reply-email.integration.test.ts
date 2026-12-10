@@ -3,7 +3,7 @@ import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { render, sendEmail } from "@dembrane/account";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { installQueueSchema, Queue } from "@dembrane/queue";
 import postgres from "postgres";
@@ -58,12 +58,7 @@ run("reply emails to the requester", () => {
   let queue: Queue;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     await installQueueSchema(url);
     database = createDb({ url, poolMax: 4 });
     db = database.db;

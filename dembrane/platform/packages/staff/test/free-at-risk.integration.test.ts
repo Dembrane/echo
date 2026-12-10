@@ -12,7 +12,7 @@ import { DrizzleStaffAudit } from "@dembrane/access";
 import { invalidateFreeLimits, setFreeLimit } from "@dembrane/allowance";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { MemoryMailer } from "@dembrane/mail";
 import { createLogger } from "@dembrane/observability";
@@ -59,12 +59,7 @@ run("staff at-risk free audio", () => {
   let app: Hono<Env>;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 3 });
     sql = connect(url, { max: 2, onnotice: () => {} });
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { connect, createDb, migrate, schema } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, schema } from "@dembrane/db";
 import { type AuditScope, auditStorage } from "../src/audit-storage";
 
 // A scratch database per run: TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
@@ -23,12 +23,7 @@ run("audit pages", () => {
   let mineFiltered: number[];
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 2 });
     store = auditStorage(database.db);
 

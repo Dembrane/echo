@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { Writable } from "node:stream";
 import { DrizzleStaffAudit } from "@dembrane/access";
 import { PlatformError, unzip } from "@dembrane/core";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
 import { FilesystemStorage } from "@dembrane/storage";
@@ -96,12 +96,7 @@ run("data subject export and erasure against Postgres", () => {
     });
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     const root = mkdtempSync(join(tmpdir(), "privacy-"));
     files = new FilesystemStorage(join(root, "files"), "http://files.test");

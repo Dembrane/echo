@@ -1,7 +1,7 @@
 // A seeded live Popcorn session of N tables with realistic transcript length and a fake model that
 // answers every request shape of the tick (one phrase at a time, or batched), counting calls and
 // estimated tokens per kind. Copied into packages/popcorn/test/fixtures/tick/ to run (see run-measure.sh).
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import type { Json } from "../../../src/py";
@@ -82,7 +82,6 @@ export async function costSession(
   const sentences = o.sentences ?? 60;
   const phrasesPerConv = o.phrases ?? 10;
   const url = await freshDatabase(admin, name);
-  await migrate(url, { appEnv: "test" });
   const database = createDb({ url, poolMax: 6 });
   const raw = postgres(url, { max: 2, onnotice: () => {} });
   const asked: Asked[] = [];

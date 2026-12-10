@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
 import { LocalMedia, type Media } from "@dembrane/audio";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { fakeModels as sharedFakeModels } from "@dembrane/llm";
 import { createLogger, initTracing, type Logger } from "@dembrane/observability";
 import { installQueueSchema, Queue } from "@dembrane/queue";
@@ -37,14 +37,10 @@ export const FAST: RetryPolicy = {
 };
 
 export async function freshDatabase(name: string): Promise<string> {
-  const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${name} with (force)`);
-  await a.unsafe(`create database ${name}`);
-  await a.end();
-  const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-  await migrate(url, { appEnv: "test" });
-  await installQueueSchema(url);
-  return url;
+  return createTestDatabase(admin as string, name, {
+    templateSuffix: "queue",
+    prepare: installQueueSchema,
+  });
 }
 
 export const PROJECT = "f7000000-0000-4000-8000-000000000001";

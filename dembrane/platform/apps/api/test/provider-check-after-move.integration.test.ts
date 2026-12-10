@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { setOrg } from "@dembrane/ai-providers";
 import { PlatformError } from "@dembrane/core";
-import { connect, createDb, type Db, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, type Db } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { routingPolicyOf } from "@dembrane/llm";
 import { runProviderCheck } from "@dembrane/metering";
@@ -35,12 +35,7 @@ run("the daily provider check after a project moves between accounts", () => {
   let wsB: string;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 2, onnotice: () => {} });
     const made = createDb({ url, poolMax: 4 });
     db = made.db;

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import type { Json } from "../src/py";
@@ -85,7 +85,6 @@ run("a finish read outside a live session", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_finish_read_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 6 });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await seed(raw);

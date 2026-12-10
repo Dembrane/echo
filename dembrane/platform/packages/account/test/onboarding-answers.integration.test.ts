@@ -9,7 +9,7 @@ import {
 } from "bun:test";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { Notifier } from "@dembrane/notifications";
 import { Hono } from "hono";
@@ -54,12 +54,7 @@ run("onboarding answers and the problem to solve", () => {
   let notifierDown = false;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 3 });
     sql = connect(url, { max: 2, onnotice: () => {} });
 

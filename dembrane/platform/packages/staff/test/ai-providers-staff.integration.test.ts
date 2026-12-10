@@ -4,7 +4,7 @@ import { Writable } from "node:stream";
 import { DrizzleStaffAudit } from "@dembrane/access";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
-import { connect, createDb, migrate, schema } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { routingPolicyOf } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
@@ -82,12 +82,7 @@ run("staff AI providers", () => {
   };
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 3 });
     sql = connect(url, { max: 2, onnotice: () => {} });
     app = build(

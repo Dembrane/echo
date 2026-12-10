@@ -8,7 +8,7 @@ import {
   speechKits,
   withTranscriber,
 } from "@dembrane/conversations";
-import { connect, createDb, type Db, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, type Db } from "@dembrane/db";
 import {
   completerIdentity,
   decide,
@@ -133,12 +133,7 @@ run("four projects in one process: each provider for both jobs, and each job on 
   const ids: Record<string, Record<"s" | "g" | "t" | "a", string>> = {};
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 2, onnotice: () => {} });
     const made = createDb({ url, poolMax: 4 });
     db = made.db;
@@ -552,12 +547,7 @@ run("the models an account chose are the models called, recorded and priced, per
   >;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${name} with (force)`);
-    await a.unsafe(`create database ${name}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, name);
     sql = connect(url, { max: 2, onnotice: () => {} });
     const made = createDb({ url, poolMax: 4 });
     db = made.db;

@@ -11,16 +11,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { createLogger, initTracing, type Payer, payer, withPayer } from "@dembrane/observability";
-import postgres from "postgres";
 import { z } from "zod";
 import { defineJob, installQueueSchema, Queue, startWorkflow, step, workflow } from "../src";
 import { paidWorkflow } from "./fixtures/payer-jobs";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
-const base = admin ? admin.slice(0, admin.lastIndexOf("/")) : "";
 const PROJECT = "a1000000-0000-4000-8000-000000000001";
 
 setDefaultTimeout(60_000);
@@ -32,12 +30,7 @@ const quiet = createLogger(
 const { tracer } = initTracing({ service: "t", release: "r", env: "test", sampleRatio: 0 });
 
 async function freshDatabase(name: string): Promise<string> {
-  const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${name} with (force)`);
-  await a.unsafe(`create database ${name}`);
-  await a.end();
-  const url = `${base}/${name}`;
-  await migrate(url, { appEnv: "test" });
+  const url = await createTestDatabase(admin as string, name);
   await installQueueSchema(url);
   return url;
 }

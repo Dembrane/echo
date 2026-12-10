@@ -1,4 +1,4 @@
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import type { Json } from "../../../src/py";
@@ -50,7 +50,6 @@ export const SESSION_WIDE = ["collisions", "tension-verify"];
 
 export async function session(admin: string, name: string, conversations: number) {
   const url = await freshDatabase(admin, name);
-  await migrate(url, { appEnv: "test" });
   const database = createDb({ url, poolMax: 6 });
   const raw = postgres(url, { max: 2, onnotice: () => {} });
   const asked: { label: string; user: string }[] = [];

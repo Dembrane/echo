@@ -7,7 +7,7 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import postgres from "postgres";
 import { runDueTasks, scheduledTasks } from "../src/scheduled-tasks";
 
@@ -21,11 +21,7 @@ run("scheduled tasks", () => {
   setDefaultTimeout(60_000);
   let sql: postgres.Sql;
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe("drop database if exists queue_scheduled_tasks_test with (force)");
-    await a.unsafe("create database queue_scheduled_tasks_test");
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, "queue_scheduled_tasks_test");
     sql = postgres(url, { max: 2, onnotice: () => {} });
   });
   beforeEach(async () => {

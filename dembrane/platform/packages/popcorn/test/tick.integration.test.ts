@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { type CompletionRequest, FakeCompleter } from "@dembrane/llm";
 import postgres from "postgres";
 import { type Json, pyIso } from "../src/py";
@@ -160,7 +160,6 @@ run("popcorn tick against Postgres", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_tick_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 6 });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await seed(raw);

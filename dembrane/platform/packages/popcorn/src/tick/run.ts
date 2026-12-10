@@ -187,6 +187,8 @@ export interface TickDeps {
   readonly callTimeoutMs?: number;
   /** Overrides FINISH_TICK_CALLS. */
   readonly finishCallCap?: number;
+  /** Skip intermediate state flushes during a tick, persisting once at the end (tests). */
+  readonly deferFlushes?: boolean;
 }
 
 export interface TickOutcome {
@@ -497,7 +499,8 @@ class TickWriter {
     public state: Json,
   ) {}
 
-  async flush(): Promise<void> {
+  async flush(force = false): Promise<void> {
+    if (this.d.deferFlushes && !force) return;
     await this.lock.run(async () => {
       await this.d.store.updateLoop(
         this.loopId,
@@ -1864,7 +1867,7 @@ export async function runPopcornTick(
     if (publishOnly && publisher) state.publish_idle = unattemptable(state, transcripts);
     if (transcripts.length) {
       state.quotes = referencedQuotes(state, book.quotes);
-      await writer.flush();
+      await writer.flush(true);
     }
     let translated: string | null = null;
     // A publishing read asks no language model, translation included: the next full read translates.

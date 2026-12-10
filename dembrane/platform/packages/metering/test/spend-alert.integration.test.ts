@@ -8,7 +8,7 @@ import {
   test,
 } from "bun:test";
 import { Writable } from "node:stream";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { createModels } from "@dembrane/llm";
 import { createLogger, withPayer } from "@dembrane/observability";
 import postgres from "postgres";
@@ -68,11 +68,7 @@ run("account AI spend alerts", () => {
       values (${at}, 'echo-worker', 'g', ${provider}, ${model}, 'generate', 'ok', 1, 1, ${who}, 'account', ${Math.round(euros * 1_000_000)})`;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     sql = postgres(url, { max: 1, onnotice: () => {} });
     for (const n of [1, 2, 3]) {

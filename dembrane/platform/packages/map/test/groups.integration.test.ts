@@ -7,9 +7,8 @@ import {
   type Snapshot,
 } from "@dembrane/analysis";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { FakeCompleter, lastPayer, takeUnscopedFakeCalls } from "@dembrane/llm";
-import postgres from "postgres";
 import { runGroup } from "../src/groups";
 import * as service from "../src/service";
 import { MapStore } from "../src/store";
@@ -70,12 +69,7 @@ run("map groups", () => {
   const target: service.SnapshotTarget = { kind: "snapshot", snapshot, resultId: null };
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${DB} with (force)`);
-    await a.unsafe(`create database ${DB}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${DB}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, DB);
     database = createDb({ url, poolMax: 2 });
     const sql = clientOf(database.db);
     const org = newId();

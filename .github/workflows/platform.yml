@@ -246,20 +246,12 @@ jobs:
           { echo "server=$server"; echo "frontend=$frontend"; echo "images=$images"; } >> "$GITHUB_OUTPUT"
 
   check-server:
-    name: 10-check-server
+    name: 10-check-server-static
     needs: plan
     if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.server == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    services:
-      postgres:
-        image: pgvector/pgvector:0.8.1-pg16
-        env: { POSTGRES_USER: echo, POSTGRES_PASSWORD: echo, POSTGRES_DB: postgres }
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U echo -d postgres" --health-interval 1s --health-retries 60
     env:
-      TEST_DATABASE_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
       SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
     steps:
       - name: Check out code
@@ -284,30 +276,6 @@ jobs:
           path: dembrane/platform/.cache
           key: tsc-${{ github.sha }}
           restore-keys: tsc-
-      # The pipeline and media tests run real ffmpeg: the same static build the media image
-      # ships, copied out of its image once and cached.
-      - name: Restore ffmpeg cache
-        id: ffmpeg
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/ffmpeg
-          key: ffmpeg-static-7.1.1
-      - name: Download ffmpeg
-        if: steps.ffmpeg.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/ffmpeg
-          id=$(docker create mwader/static-ffmpeg:7.1.1)
-          docker cp "$id:/ffmpeg" ~/ffmpeg/ffmpeg && docker cp "$id:/ffprobe" ~/ffmpeg/ffprobe
-          docker rm "$id" >/dev/null
-      # Saved before any repository code runs, so the cache holds only the upstream image's files.
-      - name: Save ffmpeg cache
-        if: env.SAVE_CACHE == 'true' && steps.ffmpeg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/ffmpeg
-          key: ffmpeg-static-7.1.1
-      - name: Add ffmpeg to PATH
-        run: echo ~/ffmpeg >> "$GITHUB_PATH"
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Lint and format
@@ -330,9 +298,6 @@ jobs:
         run: |
           node scripts/sync-accounts-contract.mjs --check
           node scripts/sync-error-codes.mjs --check
-      # Files in parallel, each database test on its own database.
-      - name: Run tests
-        run: bun test --parallel
       - name: Save Bun cache
         if: env.SAVE_CACHE == 'true' && steps.bun-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -345,6 +310,78 @@ jobs:
         with:
           path: dembrane/platform/.cache
           key: tsc-${{ github.sha }}
+
+  test-server:
+    name: 11-test-server (${{ matrix.shard }}/4)
+    needs: plan
+    if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      TEST_DATABASE_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
+      SAVE_CACHE: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { ref: "${{ env.REF }}", persist-credentials: false }
+      # Ephemeral Postgres tuned for throwaway test databases (GitHub Actions `services:` has
+      # no `command:` field to pass `-c` flags such as max_connections=200 at server startup).
+      - name: Start ephemeral Postgres
+        run: |
+          docker run -d --name postgres -p 5432:5432 --shm-size=256m \
+            -e POSTGRES_USER=echo -e POSTGRES_PASSWORD=echo -e POSTGRES_DB=postgres \
+            pgvector/pgvector:0.8.1-pg16 \
+            -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=200
+          for _ in $(seq 1 60); do
+            docker exec postgres pg_isready -U echo -d postgres >/dev/null 2>&1 && exit 0
+            sleep 0.5
+          done
+          docker logs postgres
+          exit 1
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: dembrane/platform/.bun-version
+          no-cache: ${{ github.event_name == 'pull_request' }}
+      - name: Restore Bun cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
+          restore-keys: bun-
+      # The pipeline and media tests run real ffmpeg: the same static build the media image
+      # ships, copied out of its image once and cached.
+      - name: Restore ffmpeg cache
+        id: ffmpeg
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-static-7.1.1
+      - name: Download ffmpeg
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/ffmpeg
+          id=$(docker create mwader/static-ffmpeg:7.1.1)
+          docker cp "$id:/ffmpeg" ~/ffmpeg/ffmpeg && docker cp "$id:/ffprobe" ~/ffmpeg/ffprobe
+          docker rm "$id" >/dev/null
+      # Saved before any repository code runs, so the cache holds only the upstream image's files.
+      - name: Save ffmpeg cache
+        if: env.SAVE_CACHE == 'true' && matrix.shard == 1 && steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-static-7.1.1
+      - name: Add ffmpeg to PATH
+        run: echo ~/ffmpeg >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      # Weight-balanced shard across 4 runners; each database test clones from a cached template DB.
+      - name: Run tests (shard ${{ matrix.shard }}/4)
+        run: bun ../../.github/scripts/test-server-shard.ts ${{ matrix.shard }} 4
 
   check-frontend:
     name: 20-check-frontend
@@ -410,11 +447,15 @@ jobs:
 
   # The test suite runs beside the checks: together they took most of the frontend's time.
   test-frontend:
-    name: 21-test-frontend
+    name: 21-test-frontend (${{ matrix.shard }}/4)
     needs: plan
     if: needs.plan.outputs.teardown != 'true' && needs.plan.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: dembrane/frontend
@@ -452,17 +493,17 @@ jobs:
           restore-keys: |
             vitest-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml', 'dembrane/frontend/vite.config.ts') }}-
             vitest-${{ runner.os }}-
-      # Every vitest file under src; the Playwright specs in e2e/ are excluded in vite.config.ts.
-      - name: Run tests
-        run: pnpm exec vitest run
+      # Every vitest file under src, sharded across 4 runners; Playwright specs in e2e/ are excluded.
+      - name: Run tests (shard ${{ matrix.shard }}/4)
+        run: pnpm exec vitest run --shard=${{ matrix.shard }}/4
       - name: Save pnpm cache
-        if: env.SAVE_CACHE == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
+        if: env.SAVE_CACHE == 'true' && matrix.shard == 1 && steps.pnpm-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ steps.pnpm.outputs.store }}
           key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
       - name: Save Vitest cache
-        if: env.SAVE_CACHE == 'true'
+        if: env.SAVE_CACHE == 'true' && matrix.shard == 1
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: dembrane/frontend/node_modules/.vite/vitest
@@ -675,7 +716,7 @@ jobs:
   deploy-pr:
     name: 50-deploy-pr-preview
     if: ${{ !cancelled() && needs.plan.outputs.deploy_pr == 'true' }}
-    needs: [plan, check-server, check-frontend, test-frontend, e2e-support, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, e2e-support, images]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: pr-preview
@@ -698,7 +739,8 @@ jobs:
         id: gate
         env:
           RESULTS: |
-            10-check-server=${{ needs.check-server.result }}
+            10-check-server-static=${{ needs.check-server.result }}
+            11-test-server=${{ needs.test-server.result }}
             20-check-frontend=${{ needs.check-frontend.result }}
             21-test-frontend=${{ needs.test-frontend.result }}
             22-e2e-support=${{ needs.e2e-support.result }}
@@ -815,7 +857,7 @@ jobs:
   deploy-staging:
     name: 60-deploy-staging
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'staging' }}
-    needs: [plan, check-server, check-frontend, test-frontend, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Records each deploy as a GitHub Deployment: the last successful one is where the next
@@ -883,7 +925,7 @@ jobs:
   deploy-eu:
     name: 61-deploy-dembrane-eu
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_eu == 'true' }}
-    needs: [plan, check-server, check-frontend, test-frontend, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Records each deploy as a GitHub Deployment, where the next deploy's list of PRs starts. No
@@ -1000,7 +1042,7 @@ jobs:
   deploy-prod:
     name: 70-deploy-prod
     if: ${{ !cancelled() && !failure() && needs.plan.outputs.deploy_env == 'prod' }}
-    needs: [plan, check-server, check-frontend, test-frontend, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The prod environment's required reviewers approve each deploy before the job runs.
@@ -1147,7 +1189,7 @@ jobs:
       && ((github.event_name != 'pull_request' && needs.deploy-staging.result != 'failure' && needs.deploy-prod.result != 'failure')
         || (needs.plan.outputs.deploy_pr == 'true' && needs.deploy-pr.result != 'failure')
         || needs.plan.outputs.teardown == 'true')
-    needs: [plan, check-server, check-frontend, test-frontend, e2e-support, images, deploy-pr, teardown-pr, deploy-staging, deploy-prod]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, e2e-support, images, deploy-pr, teardown-pr, deploy-staging, deploy-prod]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
