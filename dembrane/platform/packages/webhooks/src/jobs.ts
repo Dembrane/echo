@@ -52,6 +52,11 @@ export async function runDispatch(
     deps.logger.warn({ webhook_id: p.webhookId }, "webhook not found, skipping");
     return;
   }
+  // A delete keeps the row and its status, so queued deliveries have to look here too.
+  if (hook.deleted_at) {
+    deps.logger.info({ webhook_id: p.webhookId }, "webhook deleted, skipping");
+    return;
+  }
   if (hook.status !== "published") {
     deps.logger.info({ webhook_id: p.webhookId }, "webhook not published, skipping");
     return;

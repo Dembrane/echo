@@ -668,6 +668,18 @@ export const schema = defineSchema({
       z.url().default("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"),
       { description: "Where the daily price sync reads the ECB's USD to EUR reference rate." },
     ),
+    spendAlertPricePercent: key("AI_SPEND_ALERT_PRICE_PERCENT", int.min(0).default(50), {
+      description:
+        "Alerts once a month when an account's model calls this month cost this percentage of what it pays a month. 0 turns it off. Alerts only: calls are not affected.",
+    }),
+    spendAlertFallbackMonthlyEur: key(
+      "AI_SPEND_ALERT_FALLBACK_MONTHLY_EUR",
+      int.min(0).default(200),
+      {
+        description:
+          "Monthly price in euros assumed for accounts without one, alerted at AI_SPEND_ALERT_PRICE_PERCENT of it. 0 turns it off. Alerts only: calls are not affected.",
+      },
+    ),
   },
 });
 

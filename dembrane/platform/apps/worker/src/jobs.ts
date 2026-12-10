@@ -290,6 +290,11 @@ export function registrations(deps: {
       modelsDevUrl: config.metering.modelsDevUrl,
       ecbUrl: config.metering.ecbRatesUrl,
       book: deps.prices,
+      spendAlert: {
+        monthlyPriceEur: (id) => deps.billing.service.monthlyPriceEur(id),
+        pricePercent: config.metering.spendAlertPricePercent,
+        fallbackMonthlyEur: config.metering.spendAlertFallbackMonthlyEur,
+      },
     }),
     ticketForwardRegistration({
       outbox: ticketOutbox(db),

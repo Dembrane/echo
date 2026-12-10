@@ -48,6 +48,13 @@ export {
   syncPrices,
 } from "./prices/sync";
 export { type Resolution, type ResolvedPayer, resolvePayers } from "./resolve";
+export {
+  type AccountSpend,
+  accountSpend,
+  logAccountSpend,
+  runSpendAlert,
+  type SpendAlertDeps,
+} from "./spend-alert";
 
 /** A model_call row as stored: the call plus who made it and under which operation. */
 export type ModelCallRow = typeof schema.model_call.$inferInsert;

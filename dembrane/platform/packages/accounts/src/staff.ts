@@ -862,7 +862,7 @@ async function sendOfferIn(
     if (replaced) throw new ConflictError("document.already_replaced");
     await supersede(d, tx, orgId, prev.id, "offer");
   }
-  await store.updateDocument(tx, docId, { status: "sent", sentAt: now, updatedAt: now });
+  await sendDraft(tx, docId, now);
   // The customer must sign it, so a contact held by an unpublished demo is let in now.
   await releaseHeldContacts(tx, orgId, now);
   const content = doc.content as OfferContent | null;
@@ -1172,6 +1172,13 @@ export async function pushDocument(
   };
 }
 
+/** Only a draft goes out: one voided or sent meanwhile stops the send. */
+async function sendDraft(tx: Conn, docId: string, now: Date) {
+  const patch = { status: "sent" as const, sentAt: now, updatedAt: now };
+  if (!(await store.moveDocument(tx, docId, ["draft"], patch)))
+    throw new ConflictError("document.already_sent");
+}
+
 /** Draft to sent: the PDF and fields freeze, the timeline notes it, and its task opens. */
 async function markSent(
   d: AccountsDeps,
@@ -1183,7 +1190,7 @@ async function markSent(
 ): Promise<string | null> {
   const now = d.now();
   const doc = (await store.document(tx, orgId, docId)) as DocumentRow;
-  await store.updateDocument(tx, docId, { status: "sent", sentAt: now, updatedAt: now });
+  await sendDraft(tx, docId, now);
   // A document to sign needs the customer to act, so a held contact is let in now.
   if (doc.requiresSignature) await releaseHeldContacts(tx, orgId, now);
   let taskId: string | null = null;
@@ -1259,7 +1266,10 @@ export async function sendDocument(
     if (notify || namesOnSend(doc)) assertPersonSends(who);
     await freshenDraftOffer(d, doc);
     doc = await staffDocument(d, orgId, docId);
-    await d.db.transaction((tx) => sendOfferIn(d, tx, who, doc.orgId, doc.id, notify));
+    await d.db.transaction(async (tx) => {
+      await store.lockOrg(tx, doc.orgId);
+      await sendOfferIn(d, tx, who, doc.orgId, doc.id, notify);
+    });
     return documentDetail(
       d,
       (await store.document(d.db, doc.orgId, doc.id)) as DocumentRow,
@@ -1270,7 +1280,10 @@ export async function sendDocument(
   const fields = await store.fields(d.db, doc.id);
   const problem = fieldProblems(fields, doc.pageCount, doc.requiresSignature);
   if (problem) throw new ValidationError("document.fields_invalid", { params: { problem } });
-  await d.db.transaction((tx) => markSent(d, tx, who, doc.orgId, doc.id, task));
+  await d.db.transaction(async (tx) => {
+    await store.lockOrg(tx, doc.orgId);
+    await markSent(d, tx, who, doc.orgId, doc.id, task);
+  });
   return documentDetail(
     d,
     (await store.document(d.db, doc.orgId, doc.id)) as DocumentRow,
@@ -1303,6 +1316,7 @@ export async function voidDocument(
   }
   if (doc.status === "void") return documentDetail(d, doc, "staff", who);
   await d.db.transaction(async (tx) => {
+    await store.lockOrg(tx, org.id);
     await supersede(d, tx, org.id, doc.id, doc.kind);
     await emit(d, tx, {
       orgId: org.id,

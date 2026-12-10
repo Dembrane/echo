@@ -291,16 +291,22 @@ export async function markViewed(d: AccountsDeps, who: Signed, orgId: string, do
   const a = await documentFor(d, who, orgId, docId, "account:read");
   if (a.doc.status !== "sent") return { status: a.doc.status };
   const now = d.now();
-  await d.db.transaction(async (tx) => {
-    await store.updateDocument(tx, a.doc.id, { status: "viewed", viewedAt: now, updatedAt: now });
+  const opened = await d.db.transaction(async (tx) => {
+    // Organisation before document, the order every status change takes them in.
+    await store.lockOrg(tx, a.org.id);
+    const patch = { status: "viewed" as const, viewedAt: now, updatedAt: now };
+    if (!(await store.moveDocument(tx, a.doc.id, ["sent"], patch))) return false;
     await emit(d, tx, {
       orgId: a.org.id,
       actor: { kind: "customer", userId: who.directusUserId },
       type: "document.viewed",
       subject: { type: "document", id: a.doc.id },
     });
+    return true;
   });
-  return { status: "viewed" };
+  if (opened) return { status: "viewed" };
+  const doc = await store.document(d.db, a.org.id, a.doc.id);
+  return { status: doc?.status ?? a.doc.status };
 }
 
 export async function declineDocument(
@@ -319,12 +325,14 @@ export async function declineDocument(
     });
   const now = d.now();
   await d.db.transaction(async (tx) => {
-    await store.updateDocument(tx, a.doc.id, {
+    await store.lockOrg(tx, a.org.id);
+    const declined = await store.moveDocument(tx, a.doc.id, ["sent", "viewed"], {
       status: "declined",
       declinedAt: now,
       declineReason: reason,
       updatedAt: now,
     });
+    if (!declined) throw new ConflictError("document.not_declinable");
     for (const t of await store.tasks(tx, a.org.id))
       if (
         (t.kind === "sign" || t.code === "who_signs") &&
