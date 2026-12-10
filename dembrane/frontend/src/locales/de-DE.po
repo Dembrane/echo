@@ -984,6 +984,10 @@ msgstr "{settings, plural, one {# Einstellung vorgeschlagen.} other {# Einstellu
 msgid "{share} of the total"
 msgstr "{share} der Gesamtsumme"
 
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "{stayingName} will stay signed in. Your other devices will be signed out."
+msgstr "{stayingName} bleibt angemeldet. Deine anderen Geräte werden abgemeldet."
+
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "{stored} min"
 msgstr "{stored} Min."
@@ -10234,6 +10238,10 @@ msgstr "Nur Arbeitsbereichs-Administratoren können diese Einstellungen ändern.
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Only you can see this workspace."
 msgstr "Nur du kannst diesen Arbeitsbereich sehen."
+
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "Only your most recently active other device will stay signed in."
+msgstr "Nur dein zuletzt aktives anderes Gerät bleibt angemeldet."
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx

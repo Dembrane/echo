@@ -984,6 +984,10 @@ msgstr "{settings, plural, one {# instelling voorgesteld.} other {# instellingen
 msgid "{share} of the total"
 msgstr "{share} van het totaal"
 
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "{stayingName} will stay signed in. Your other devices will be signed out."
+msgstr "{stayingName} blijft ingelogd. Je andere apparaten worden uitgelogd."
+
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "{stored} min"
 msgstr "{stored} min"
@@ -10231,6 +10235,10 @@ msgstr "Alleen werkruimtebeheerders kunnen deze instellingen wijzigen. Vraag een
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Only you can see this workspace."
 msgstr "Alleen jij kunt deze werkruimte zien."
+
+#: src/components/auth/SignedInElsewhere.tsx
+msgid "Only your most recently active other device will stay signed in."
+msgstr "Alleen je andere apparaat dat het laatst actief was, blijft ingelogd."
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/PermissionErrorModal.tsx
