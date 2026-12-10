@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Points an environment at a commit: sets global.imageTag in its values file of
 # Dembrane/echo-gitops' helm/dembrane-web and pushes the commit to the branch Argo CD tracks.
-# Called by .github/workflows/platform.yml after the images are pushed.
+# Called by .github/workflows/platform.yml after the images are pushed. The push goes over SSH
+# with the deploy key the checkout was given (GITOPS_DEPLOY_KEY of the staging or prod
+# environment); no other credential can write to echo-gitops.
 #
 #   gitops-bump.sh <echo-gitops checkout> <branch> prod <sha> <release tag>
 #   gitops-bump.sh <echo-gitops checkout> <branch> eu <sha>
@@ -50,6 +52,10 @@ if [ "${PUSH:-1}" = 0 ]; then
   git --no-pager diff HEAD~1 -- "$file"
   exit 0
 fi
+case "$(git remote get-url origin)" in
+  git@github.com:*) ;;
+  *) echo "echo-gitops was checked out without its deploy key; only the staging and prod environments hold GITOPS_DEPLOY_KEY" >&2; exit 1 ;;
+esac
 # Another commit may land on the branch between checkout and push: rebase onto it and retry.
 for try in 1 2 3 4 5; do
   if git push -q origin "HEAD:$branch"; then
