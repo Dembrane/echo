@@ -49,6 +49,10 @@ export const ORG_RELATION_KINDS = [
   "co_delivered_with",
   "association_hub_member",
   "regional_consortium",
+  "client_of",
+  "partner_of",
+  "member_of",
+  "funded_by",
 ] as const;
 export type OrgRelationKind = (typeof ORG_RELATION_KINDS)[number];
 
@@ -63,7 +67,12 @@ export type IntermediaryMode = (typeof INTERMEDIARY_MODES)[number];
 export const RELATION_CONFIDENCES = ["verified", "reported"] as const;
 export type RelationConfidence = (typeof RELATION_CONFIDENCES)[number];
 
-export const RELATION_PROVENANCES = ["staff_logged", "attio_sync", "notion_import"] as const;
+export const RELATION_PROVENANCES = [
+  "staff_logged",
+  "attio_sync",
+  "notion_import",
+  "llm_research",
+] as const;
 export type RelationProvenance = (typeof RELATION_PROVENANCES)[number];
 
 export type GtmClusterStatus = "tipping" | "emerging" | "cold";

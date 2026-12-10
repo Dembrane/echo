@@ -297,6 +297,10 @@ export const GTM_RELATION_LISTS = {
     "co_delivered_with",
     "association_hub_member",
     "regional_consortium",
+    "client_of",
+    "partner_of",
+    "member_of",
+    "funded_by",
   ],
   intermediaryMode: [
     "direct_unmediated",
@@ -305,7 +309,7 @@ export const GTM_RELATION_LISTS = {
     "agency_co_delivered_handoff",
   ],
   confidence: ["verified", "reported"],
-  provenance: ["staff_logged", "attio_sync", "notion_import"],
+  provenance: ["staff_logged", "attio_sync", "notion_import", "llm_research"],
 } as const;
 
 export const org_relation = pgTable(
@@ -325,6 +329,8 @@ export const org_relation = pgTable(
     confidence: text("confidence").notNull().default("verified"),
     provenance: text("provenance").notNull().default("staff_logged"),
     notes: text("notes"),
+    /** The public page a researched link was read from. */
+    sourceUrl: text("source_url"),
     createdBy: uuid("created_by").references(() => app_user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

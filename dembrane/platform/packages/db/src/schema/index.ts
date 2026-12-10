@@ -2137,6 +2137,7 @@ export const org = pgTable(
     sector: text(),
     acquisition_channel: text(),
     attributed_partner_id: uuid(),
+    website: text(),
   },
   (table): PgTableExtraConfigValue[] => [
     index("org_gtm_cluster_idx").using("btree", table.country_code, table.region, table.sector),

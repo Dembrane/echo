@@ -40,7 +40,11 @@ export type GtmRelationKind =
 	| "shared_dpia"
 	| "co_delivered_with"
 	| "association_hub_member"
-	| "regional_consortium";
+	| "regional_consortium"
+	| "client_of"
+	| "partner_of"
+	| "member_of"
+	| "funded_by";
 
 export type GtmIntermediaryMode =
 	| "direct_unmediated"
@@ -53,7 +57,8 @@ export type GtmRelationConfidence = "verified" | "reported";
 export type GtmRelationProvenance =
 	| "staff_logged"
 	| "attio_sync"
-	| "notion_import";
+	| "notion_import"
+	| "llm_research";
 
 export interface GtmOverviewKpis {
 	tipping_clusters: number;
@@ -300,6 +305,10 @@ export const GTM_RELATION_KIND_OPTIONS = [
 	{ label: "Co-delivered with", value: "co_delivered_with" },
 	{ label: "Association hub member", value: "association_hub_member" },
 	{ label: "Regional consortium", value: "regional_consortium" },
+	{ label: "Client of", value: "client_of" },
+	{ label: "Partner of", value: "partner_of" },
+	{ label: "Member of", value: "member_of" },
+	{ label: "Funded by", value: "funded_by" },
 ] as const;
 
 export const GTM_INTERMEDIARY_MODE_OPTIONS = [

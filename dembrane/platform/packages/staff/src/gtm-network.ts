@@ -337,6 +337,11 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
         SELECT p.org_id, lower(p.email), lower(split_part(p.email, '@', 2))
         FROM account_room_person p WHERE p.email LIKE '%@%'
       ) x GROUP BY org_id, domain
+      UNION ALL
+      -- The organisation's own website outranks any count of people on a domain.
+      SELECT id::text, lower(regexp_replace(regexp_replace(website, '^[a-zA-Z]+://(www\.)?', ''), '[/:?#].*$', '')),
+        1000000
+      FROM org WHERE website IS NOT NULL AND deleted_at IS NULL
     `),
       db.execute<{ a: string; b: string; people: number }>(sql`
       SELECT m1.org_id::text AS a, m2.org_id::text AS b, COUNT(DISTINCT m1.user_id)::int AS people
