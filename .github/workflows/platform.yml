@@ -8,10 +8,10 @@ name: platform
 # PRs targeting main, the merge-base with origin/main for stacked PRs whose base is not main,
 # merge_group.base_sha for merge queue batches, or the previous commit of a push) and skips the
 # server checks when only dembrane/frontend changed, and the frontend checks the other way round.
-# 22-e2e-support drives one support ticket through a whole stack it brings up itself, so it runs
-# when either side changed. 99-ci-gate aggregates every check and image build into one required
-# status check so branch protection and the merge queue never hang on path-skipped jobs. Each
-# image is tagged
+# 99-ci-gate aggregates every check and image build into one required status check so branch
+# protection and the merge queue never hang on path-skipped jobs. The support round trip end to
+# end (22-e2e-support) is its own workflow, e2e-support.yml, after each push to main and nightly,
+# and gates neither merges nor deploys. Each image is tagged
 # with a hash of its inputs, and an image whose inputs are already in the registry is tagged
 # for the new commit instead of built again (.github/scripts/build-images.sh). A PR preview rolls out
 # only the services whose image or settings changed (.github/scripts/deploy-env.sh).
@@ -240,7 +240,7 @@ jobs:
                 base=$(git rev-parse HEAD^1 2>/dev/null) || base=''
               fi
               # Affected-only server tests stay off until the merge queue runs the full suite
-              # before main: shards already finish before e2e and images, so they save no wall
+              # before main: shards already finish before images, so they save no wall
               # time, and a superseded main run could leave a server change tested on its subset.
               if [ "$AFFECTED_TESTS" = true ]; then test_base=$base; fi ;;
             merge_group/*)
@@ -533,125 +533,6 @@ jobs:
           path: dembrane/frontend/node_modules/.vite/vitest
           key: vitest-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml', 'dembrane/frontend/vite.config.ts') }}-${{ github.sha }}
 
-  # One support ticket end to end, through the real UI and the real API: a customer raises it,
-  # staff reply, the customer sees the reply and the badge, and opening the ticket clears it.
-  # The job owns a whole stack (.github/scripts/e2e-support.sh brings it up and tears it down):
-  # its own Postgres, the migrations, two seeded logins, the bun API, and the built dashboard
-  # served by the web server, which forwards /api so the sign-in cookie stays first-party. It
-  # runs whenever either side changed, because the round trip crosses both.
-  e2e-support:
-    name: 22-e2e-support
-    needs: plan
-    if: >-
-      needs.plan.outputs.skip_checks != 'true'
-      && (needs.plan.outputs.server == 'true' || needs.plan.outputs.frontend == 'true')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: pgvector/pgvector:0.8.1-pg16
-        env: { POSTGRES_USER: echo, POSTGRES_PASSWORD: echo, POSTGRES_DB: postgres }
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U echo -d postgres" --health-interval 1s --health-retries 60
-    env:
-      E2E_DB_ADMIN_URL: postgres://echo:echo@localhost:5432/postgres
-      SAVE_CACHE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
-    steps:
-      - name: Check out code
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with: { ref: "${{ env.REF }}", persist-credentials: false }
-      # Exact Git tree SHA of dembrane/frontend plus Node version and E2E script hash: skips vite
-      # build on server-only runs with a bundle that is functionally equivalent for the support E2E
-      # round trip (not byte-for-byte identical because vite.config.ts embeds GITHUB_SHA into
-      # __APP_BUILD_ID__ and version.json).
-      - name: Frontend tree hash
-        id: frontend-tree
-        working-directory: .
-        run: echo "sha=$(git rev-parse HEAD:dembrane/frontend)" >> "$GITHUB_OUTPUT"
-      - name: Restore frontend dist cache
-        id: frontend-dist
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: dembrane/frontend/dist
-          key: frontend-dist-${{ steps.frontend-tree.outputs.sha }}-${{ hashFiles('.tool-versions', '.github/scripts/e2e-support.sh') }}
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: dembrane/platform/.bun-version
-          no-cache: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
-      - name: Restore Bun cache
-        id: bun-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.bun/install/cache
-          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
-          restore-keys: bun-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-        with: { version: 10 }
-      - name: Set up Node
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version-file: .tool-versions
-      - name: Find pnpm store
-        id: pnpm
-        working-directory: dembrane/frontend
-        run: echo "store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - name: Restore pnpm cache
-        id: pnpm-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ${{ steps.pnpm.outputs.store }}
-          key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
-          restore-keys: pnpm-${{ runner.os }}-
-      # The browser the spec drives. Only Chromium: the spec checks behaviour, not rendering.
-      - name: Restore Playwright cache
-        id: playwright-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
-          restore-keys: playwright-${{ runner.os }}-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-      - name: Install frontend dependencies
-        working-directory: dembrane/frontend
-        run: pnpm install --frozen-lockfile
-      - name: Install Chromium
-        working-directory: dembrane/frontend
-        run: pnpm exec playwright install --with-deps chromium
-      # Brings the stack up, runs the spec, and stops everything it started.
-      - name: Support round trip
-        working-directory: .
-        env:
-          E2E_SKIP_BUILD: ${{ steps.frontend-dist.outputs.cache-hit == 'true' && '1' || '' }}
-        run: .github/scripts/e2e-support.sh
-      - name: Save frontend dist cache
-        if: env.SAVE_CACHE == 'true' && steps.frontend-dist.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: dembrane/frontend/dist
-          key: frontend-dist-${{ steps.frontend-tree.outputs.sha }}-${{ hashFiles('.tool-versions', '.github/scripts/e2e-support.sh') }}
-      - name: Save pnpm cache
-        if: env.SAVE_CACHE == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ${{ steps.pnpm.outputs.store }}
-          key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
-      - name: Save Bun cache
-        if: env.SAVE_CACHE == 'true' && steps.bun-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.bun/install/cache
-          key: bun-${{ hashFiles('dembrane/platform/bun.lock') }}
-      - name: Save Playwright cache
-        if: env.SAVE_CACHE == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
-
   # Builds the images whose inputs changed and proves they start. A run that deploys a PR
   # preview, staging or EU also pushes them, to that environment's registry, and tags every image
   # it did not need to build for this commit, so the deploy job only rolls out. prod pushes in
@@ -767,7 +648,7 @@ jobs:
   deploy-pr:
     name: 50-deploy-pr-preview
     if: ${{ !cancelled() && needs.plan.outputs.deploy_pr == 'true' }}
-    needs: [plan, check-server, test-server, check-frontend, test-frontend, e2e-support, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: pr-preview
@@ -794,7 +675,6 @@ jobs:
             11-test-server=${{ needs.test-server.result }}
             20-check-frontend=${{ needs.check-frontend.result }}
             21-test-frontend=${{ needs.test-frontend.result }}
-            22-e2e-support=${{ needs.e2e-support.result }}
             40-build-images=${{ needs.images.result }}
         run: |
           failed=$(awk -F= '$2 != "success" && $2 != "skipped" { printf "%s%s", (n++ ? ", " : ""), $1 }' <<<"$RESULTS")
@@ -1245,7 +1125,7 @@ jobs:
       && ((github.event_name != 'pull_request' && github.event_name != 'merge_group' && needs.deploy-staging.result != 'failure' && needs.deploy-prod.result != 'failure')
         || (needs.plan.outputs.deploy_pr == 'true' && needs.deploy-pr.result != 'failure')
         || needs.plan.outputs.teardown == 'true')
-    needs: [plan, check-server, test-server, check-frontend, test-frontend, e2e-support, images, deploy-pr, teardown-pr, deploy-staging, deploy-prod]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images, deploy-pr, teardown-pr, deploy-staging, deploy-prod]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -1274,7 +1154,7 @@ jobs:
   # was skipped.
   ci-gate:
     name: 99-ci-gate
-    needs: [plan, check-server, test-server, check-frontend, test-frontend, e2e-support, images]
+    needs: [plan, check-server, test-server, check-frontend, test-frontend, images]
     if: ${{ always() && needs.plan.outputs.skip_checks != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -1289,7 +1169,6 @@ jobs:
           TEST_SERVER: ${{ needs.test-server.result }}
           CHECK_FRONTEND: ${{ needs.check-frontend.result }}
           TEST_FRONTEND: ${{ needs.test-frontend.result }}
-          E2E_SUPPORT: ${{ needs.e2e-support.result }}
           IMAGES: ${{ needs.images.result }}
         run: |
           if [ "$PLAN" != "success" ]; then
@@ -1302,7 +1181,6 @@ jobs:
             "11-test-server=$TEST_SERVER" \
             "20-check-frontend=$CHECK_FRONTEND" \
             "21-test-frontend=$TEST_FRONTEND" \
-            "22-e2e-support=$E2E_SUPPORT" \
             "40-build-images=$IMAGES"; do
             name=${entry%%=*}
             result=${entry#*=}
