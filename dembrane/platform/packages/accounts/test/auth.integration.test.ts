@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createAuth } from "@dembrane/auth";
 import { schema } from "@dembrane/db";
-import { eq } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { codeSignInGate, createAccount } from "../src/prospect";
 import { accountsRoutes } from "../src/routes";
 import { KEY_DEFAULT_SCOPE, mintStaffKey, revokeStaffKeys, staffKeyClaims } from "../src/staff-key";
@@ -141,15 +141,24 @@ run("accounts sign-in", () => {
     expect(await revokeStaffKeys(w.db, "sam-open")).toBe(1);
   });
 
-  test("a key never grants staff or joins a customer workspace, minted or written into its label", async () => {
-    for (const p of ["staff:grant", "staff:support_join"] as const)
+  test("no key is minted with a policy no key may hold, and no session's claim to one is read", async () => {
+    for (const never of ["staff:grant", "staff:support_join"] as const) {
       await expect(
-        mintStaffKey(w.db, "staff@example.test", "sam-x", { scope: ["staff:accounts", p] }),
-      ).rejects.toThrow(/never carries/);
-    const claims = staffKeyClaims(
-      "staff-api-key:x|until=4102444800|scope=staff:grant,staff:support_join,staff:accounts",
-      new Date(),
-    );
-    expect(claims?.scope).toEqual(["staff:accounts"]);
+        mintStaffKey(w.db, "staff@example.test", "too-much", {
+          scope: ["staff:accounts", never],
+        }),
+      ).rejects.toThrow(`scope: a key never holds ${never}`);
+      expect(
+        staffKeyClaims(`staff-api-key:cli|scope=staff:accounts,${never}`, new Date())?.scope,
+      ).toEqual(["staff:accounts"]);
+    }
+    expect(
+      staffKeyClaims("staff-api-key:cli|scope=staff:grant,staff:support_join", new Date())?.scope,
+    ).toEqual([]);
+    const rows = await w.db
+      .select({ id: schema.auth_session.id })
+      .from(schema.auth_session)
+      .where(like(schema.auth_session.userAgent, "staff-api-key:too-much%"));
+    expect(rows).toEqual([]);
   });
 });

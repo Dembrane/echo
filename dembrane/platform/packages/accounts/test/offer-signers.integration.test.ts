@@ -268,7 +268,9 @@ run("annexes and a second signature", () => {
     expect(revision.status).toBe(409);
     const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
     expect(card.documents.find((x) => x.id === doc.id)?.signed_pdf_url).toBeNull();
-    const signedNow = K.DocumentDetail.parse((await call(w, "POST", path, "staff", body)).data);
+    // The staff member named signs as themselves. Holding stored grants instead of every
+    // policy does not make them a key.
+    const signedNow = K.DocumentDetail.parse((await call(w, "POST", path, "scoped", body)).data);
     expect(signedNow.status).toBe("signed");
     expect(signedNow.signatures.map((s) => [s.slot, s.name])).toEqual([
       ["customer", "Anna de Vries"],

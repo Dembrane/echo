@@ -1,3 +1,4 @@
+import { safeHttpUrl } from "@dembrane/core";
 import { type Ticket, type ViewerFacts, visibleMessages } from "@dembrane/support";
 import type { Delivery } from "./billing-rules";
 import type { Company } from "./deps";
@@ -19,7 +20,10 @@ import { isTaskCode, type TaskCode } from "./task-text";
 export const iso = (d: Date | string | null | undefined) =>
   d ? (d instanceof Date ? d : new Date(d)).toISOString() : null;
 
-/** Bank transfer details: always on an invoice; the Mollie link only when there is one. */
+/**
+ * Bank transfer details: always on an invoice; the Mollie link only when there is one. The
+ * link is shown as a button, so a stored value that is not http or https is never served.
+ */
 export function paymentView(doc: DocumentRow, company: Company) {
   return {
     bank_transfer: {
@@ -28,7 +32,7 @@ export function paymentView(doc: DocumentRow, company: Company) {
       account_name: company.accountName,
       reference: doc.paymentReference ?? doc.reference,
     },
-    payment_url: doc.paymentUrl,
+    payment_url: safeHttpUrl(doc.paymentUrl),
   };
 }
 

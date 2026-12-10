@@ -77,6 +77,8 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   [`${P}/upload`, page("Upload")],
   ["settings/*", page("User settings")],
   ["support/*", page("Support")],
+  ["staff/accounts/*", page("Accounts")],
+  ["staff/*", page("Staff")],
   ["admin/accounts/*", page("Accounts")],
   ["admin/*", page("Admin")],
   ["release-notes", page("Release notes")],

@@ -1,3 +1,4 @@
+/// <reference path="./asset-modules.d.ts" />
 import { brand } from "@dembrane/mail";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, type PDFFont, type PDFImage, type PDFPage, PDFString, rgb } from "pdf-lib";

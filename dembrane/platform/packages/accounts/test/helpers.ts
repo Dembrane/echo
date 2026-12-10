@@ -110,7 +110,7 @@ export interface World {
   files: FilesystemStorage;
   clock: { now: Date };
   people: Record<
-    "admin" | "billing" | "member" | "outsider" | "staff" | "signer" | "key",
+    "admin" | "billing" | "member" | "outsider" | "staff" | "signer" | "key" | "scoped",
     Signed & { email: string }
   >;
   orgId: string;
@@ -200,7 +200,15 @@ export async function world(name: string, routes: (d: AccountsDeps) => Hono<Env>
   }
   // A staff API key held by the staff member, as apps/api's session middleware presents
   // one: never the blanket staff flag, only the permissions the key was minted with.
-  people.key = { ...people.staff, isStaff: false, staffPolicies: ["staff:accounts"] };
+  people.key = {
+    ...people.staff,
+    isStaff: false,
+    authKind: "staff_api_key",
+    staffPolicies: ["staff:accounts"],
+  };
+  // The same staff member signed in, holding stored grants instead of every policy (apps/api
+  // principals): a list of permissions like the key's, but a person.
+  people.scoped = { ...people.staff, authKind: "session", staffPolicies: ["staff:accounts"] };
   const orgId = newId();
   const otherOrgId = newId();
   for (const [id, n] of [

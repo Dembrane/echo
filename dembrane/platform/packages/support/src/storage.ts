@@ -67,10 +67,23 @@ export type Conn = Db | Tx;
 type NewTicket = Omit<Ticket, "number" | "messages" | "version" | "requesterSeenAt"> & {
   context: Record<string, unknown>;
   forwardedAt: string | null;
+  slaDueAt?: string | null;
 };
+
+const DEFAULT_SLA_MS = 24 * 60 * 60 * 1000;
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 const date = (s: string | null) => (s === null ? null : new Date(s));
+
+export function defaultTicketSlaDueAt(
+  t: Pick<NewTicket, "scope" | "status" | "createdAt" | "slaDueAt">,
+): Date | null {
+  if (t.slaDueAt !== undefined) return date(t.slaDueAt);
+  if (t.scope !== "internal" && t.status === "waiting_on_dembrane") {
+    return new Date(new Date(t.createdAt).getTime() + DEFAULT_SLA_MS);
+  }
+  return null;
+}
 
 function oneOf<T extends string>(allowed: readonly T[], stored: string): T {
   const hit = allowed.find((a) => a === stored);
@@ -79,13 +92,15 @@ function oneOf<T extends string>(allowed: readonly T[], stored: string): T {
 }
 
 export async function insertTicket(c: Conn, t: NewTicket): Promise<void> {
+  const createdAt = new Date(t.createdAt);
   await c.insert(ticket).values({
     ...t,
     firstResponseAt: date(t.firstResponseAt),
     resolvedAt: date(t.resolvedAt),
     forwardedAt: date(t.forwardedAt),
     supportAccessUntil: date(t.supportAccessUntil),
-    createdAt: new Date(t.createdAt),
+    slaDueAt: defaultTicketSlaDueAt(t),
+    createdAt,
     updatedAt: new Date(t.updatedAt),
   });
 }
@@ -124,6 +139,8 @@ export async function writeQuietFields(c: Conn, id: string, f: QuietFields): Pro
 }
 
 export async function writeClock(c: Conn, id: string, k: Clock, now: string): Promise<void> {
+  const waitingOnDembrane = k.status === "waiting_on_dembrane";
+  const clearsSla = k.status === "waiting_on_customer" || k.status === "resolved";
   await c
     .update(ticket)
     .set({
@@ -131,6 +148,16 @@ export async function writeClock(c: Conn, id: string, k: Clock, now: string): Pr
       firstResponseAt: date(k.firstResponseAt),
       resolvedAt: date(k.resolvedAt),
       updatedAt: new Date(now),
+      ...(clearsSla && { slaDueAt: null }),
+      ...(waitingOnDembrane && {
+        snoozedUntil: null,
+        slaDueAt: sql`coalesce(${ticket.slaDueAt}, case ${ticket.priority}
+          when 'urgent' then ${now}::timestamptz + interval '2 hours'
+          when 'high' then ${now}::timestamptz + interval '4 hours'
+          when 'low' then ${now}::timestamptz + interval '72 hours'
+          else ${now}::timestamptz + interval '24 hours'
+        end)`,
+      }),
       // A resolved ticket no longer offers access; reopening does not offer it again.
       ...(k.status === "resolved" && { supportAccessUntil: null }),
       ...bumped,

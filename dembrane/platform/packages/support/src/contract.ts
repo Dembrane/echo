@@ -369,6 +369,39 @@ export const SupportMetrics = z.object({
     /** The longest wait on dembrane now, internal tickets left out. */
     oldest_waiting_since: IsoTime.nullable(),
   }),
+  /** Per staff member, internal tickets left out; a null id is the unassigned tickets. At most 50. */
+  by_staff: z.array(
+    z.object({
+      staff_user_id: z.string().nullable(),
+      staff_name: z.string(),
+      /** Resolved in the months asked for. */
+      resolved_count: z.number().int(),
+      /** Open now. */
+      open_count: z.number().int(),
+      avg_first_reply_minutes: Minutes,
+    }),
+  ),
+  /** The 15 organisations with the most open tickets; a null id is tickets of no organisation. */
+  by_org: z.array(
+    z.object({
+      org_id: z.string().nullable(),
+      org_name: z.string(),
+      total_tickets: z.number().int(),
+      open_tickets: z.number().int(),
+      /** Requests whose first reply took, or is taking, more than 24 hours. */
+      breached_sla: z.number().int(),
+    }),
+  ),
+  /** The 24-hour first-reply deadline per UTC month, oldest month first. */
+  sla_trend: z.array(
+    z.object({
+      month: z.string(),
+      met: z.number().int(),
+      breached: z.number().int(),
+      opened: z.number().int(),
+      resolved: z.number().int(),
+    }),
+  ),
 });
 
 /** Active staff, by name: who a ticket can be assigned to. */

@@ -1981,7 +1981,7 @@ run("support routes", () => {
     );
     const seeded = [internal.id];
     try {
-      expect([internal.status, internal.waiting_since]).toEqual(["waiting_on_customer", null]);
+      expect([internal.status, internal.waiting_since]).toEqual(["waiting_on_dembrane", null]);
       expect(await open()).toMatchObject({ answered: before.answered, all: before.all + 1 });
       await sql`update support_ticket set status = 'waiting_on_dembrane', created_at = '2000-01-01'
         where id = ${internal.id}`;
@@ -2604,12 +2604,10 @@ run("support routes", () => {
     const key = (r: K.InboxListRow) => r.waiting_since ?? "9999";
     for (const [a, b] of rows.slice(1).map((r, i) => [rows[i] as K.InboxListRow, r] as const))
       expect(key(a) < key(b) || (key(a) === key(b) && a.updated_at >= b.updated_at)).toBe(true);
-    expect(
-      rows
-        .slice(-internal.length)
-        .map((r) => r.id)
-        .sort(),
-    ).toEqual([...internal].sort());
+    // No wait, so last: this test's twenty and the internal tickets earlier tests opened.
+    const noWait = rows.filter((r) => r.waiting_since === null).map((r) => r.id);
+    expect(rows.slice(-noWait.length).map((r) => r.id)).toEqual(noWait);
+    expect(internal.filter((id) => !noWait.includes(id))).toEqual([]);
 
     // Staff resolve tickets from the first page before asking for the next.
     const all = await walk(staff, `${S}/tickets?queue=all`, inbox, async (page) => {

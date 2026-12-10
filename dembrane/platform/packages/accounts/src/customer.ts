@@ -1084,7 +1084,7 @@ export async function openTicket(
  * A customer's question to dembrane with its first message, told to sam and Slack. The one
  * way a question starts, whichever screen it was written on.
  */
-async function insertQuestion(
+export async function insertQuestion(
   d: AccountsDeps,
   tx: Tx,
   org: Awaited<ReturnType<typeof customerOrg>>,
@@ -1094,6 +1094,8 @@ async function insertQuestion(
     subject: string;
     body: string;
     id?: string | undefined;
+    /** Where it was asked from (a data room document), shown to staff with the ticket. */
+    context?: Record<string, unknown> | undefined;
     ai_provider?: string | undefined;
   },
 ): Promise<Ticket> {
@@ -1110,6 +1112,7 @@ async function insertQuestion(
     openedBy: who.directusUserId,
     by: "requester",
     requesterUserId: who.directusUserId,
+    ...(input.context && { context: input.context }),
     now: d.now().toISOString(),
     notices: supportEmail(d),
     // A replayed question is told to nobody again.

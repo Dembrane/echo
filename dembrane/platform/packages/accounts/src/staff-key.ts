@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { STAFF_POLICIES, type StaffPolicy } from "@dembrane/access";
+import { NEVER_API_KEY_POLICIES, STAFF_POLICIES, type StaffPolicy } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
@@ -20,12 +20,6 @@ export const KEY_DEFAULT_SCOPE: readonly StaffPolicy[] = [
   "staff:announcements",
 ];
 
-/**
- * Never on a key, whatever its label says: granting staff, and joining a customer
- * workspace, which opens customer data. A key carrying them in its label is read without them.
- */
-export const KEY_NEVER: readonly StaffPolicy[] = ["staff:grant", "staff:support_join"];
-
 const DEFAULT_DAYS = 365;
 
 export interface StaffKeyClaims {
@@ -35,10 +29,16 @@ export interface StaffKeyClaims {
   readonly scope: readonly StaffPolicy[];
 }
 
+/** A named policy that a key may hold: never one of NEVER_API_KEY_POLICIES. */
+const keyPolicy = (p: string): p is StaffPolicy =>
+  (STAFF_POLICIES as readonly string[]).includes(p) &&
+  !(NEVER_API_KEY_POLICIES as readonly string[]).includes(p);
+
 /**
  * The claims a staff key session carries in its user agent, or null for any other
  * session. Keys minted before scopes existed read as the default scope, valid for a
- * year from creation.
+ * year from creation. A policy no key may hold is never among them, whatever the
+ * session says.
  */
 export function staffKeyClaims(
   userAgent: string | null | undefined,
@@ -51,10 +51,7 @@ export function staffKeyClaims(
     ? new Date(Number(fields.get("until")) * 1000)
     : new Date(createdAt.getTime() + DEFAULT_DAYS * 86_400_000);
   const scope = fields.has("scope")
-    ? (fields.get("scope") ?? "")
-        .split(",")
-        .filter((p): p is StaffPolicy => (STAFF_POLICIES as readonly string[]).includes(p))
-        .filter((p) => !KEY_NEVER.includes(p))
+    ? (fields.get("scope") ?? "").split(",").filter(keyPolicy)
     : KEY_DEFAULT_SCOPE;
   return { label, until: Number.isNaN(until.getTime()) ? new Date(0) : until, scope };
 }
@@ -79,8 +76,8 @@ export async function mintStaffKey(
   const unknown = scope.filter((p) => !(STAFF_POLICIES as readonly string[]).includes(p));
   if (unknown.length || !scope.length)
     throw new Error(`scope: unknown policies ${unknown.join(",")}`);
-  const barred = scope.filter((p) => KEY_NEVER.includes(p));
-  if (barred.length) throw new Error(`scope: a key never carries ${barred.join(",")}`);
+  const never = scope.filter((p) => NEVER_API_KEY_POLICIES.includes(p));
+  if (never.length) throw new Error(`scope: a key never holds ${never.join(" or ")}`);
   const [user] = await db
     .select({ id: schema.auth_user.id, role: schema.directus_roles.name })
     .from(schema.auth_user)

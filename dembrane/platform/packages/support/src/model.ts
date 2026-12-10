@@ -148,7 +148,7 @@ export type Queue = (typeof INBOX_QUEUES)[number];
 export type CategoryFilter = TicketCategory | "none";
 
 export type TicketEvent =
-  | { type: "opened"; by: "requester" | "staff" }
+  | { type: "opened"; by: "requester" | "staff"; internal?: boolean }
   | { type: "staff_replied" }
   | { type: "requester_replied" }
   | { type: "resolved" }

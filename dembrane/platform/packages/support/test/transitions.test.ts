@@ -27,6 +27,8 @@ test("staff-opened ticket starts its clock at the first requester message", () =
   const r = next(s, { type: "requester_replied" }, T2, true);
   expect(next(r, { type: "staff_replied" }, T3, true).firstResponseAt).toBe(T3);
 });
+test("an internal ticket staff open waits on dembrane: it has no customer to wait for", () =>
+  expect(next(null, { type: "opened", by: "staff", internal: true }, T0, false)).toEqual(open));
 test("resolve stamps resolved time", () =>
   expect(next(open, { type: "resolved" }, T4, true)).toMatchObject({
     status: "resolved",

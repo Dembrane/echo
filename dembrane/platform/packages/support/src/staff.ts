@@ -1,6 +1,8 @@
 import type { Principal } from "@dembrane/access";
-import { ConflictError, isUuid, NotFoundError, ValidationError } from "@dembrane/core";
+import { ConflictError, isUuid, NotFoundError, newId, ValidationError } from "@dembrane/core";
+import { type Db, schema } from "@dembrane/db";
 import { fieldErrors } from "@dembrane/http/zod";
+import { inArray } from "drizzle-orm";
 import type { Attach } from "./attachments";
 import type {
   CategoryFilter,
@@ -25,7 +27,10 @@ import {
   userIdByEmail,
   writeQuietFields,
 } from "./storage";
+import { extractInboxTranslationMeta, type InboxTranslationMeta } from "./translate";
 import { workspacesOf } from "./viewer";
+
+export type InboxRowWithTranslation = InboxRow & InboxTranslationMeta;
 
 const INBOX_LIMIT = 200;
 // Nine digits always fit the integer ticket number.
@@ -58,7 +63,7 @@ export async function inbox(
   orgId: string | null = null,
   category: CategoryFilter | null = null,
   before: InboxKey | null = null,
-): Promise<{ rows: InboxRow[]; more: boolean; next: InboxKey | null }> {
+): Promise<{ rows: InboxRowWithTranslation[]; more: boolean; next: InboxKey | null }> {
   const { rows, next } = await inboxRows(c, {
     queue,
     staffUserId,
@@ -68,7 +73,34 @@ export async function inbox(
     limit: INBOX_LIMIT,
     before,
   });
-  return { rows, more: next !== null, next };
+  const metaById = new Map<string, InboxTranslationMeta>();
+  if (rows.length > 0) {
+    const contextRows = await c
+      .select({
+        id: schema.support_ticket.id,
+        context: schema.support_ticket.context,
+      })
+      .from(schema.support_ticket)
+      .where(
+        inArray(
+          schema.support_ticket.id,
+          rows.map((r) => r.id),
+        ),
+      );
+    for (const ctxRow of contextRows) {
+      metaById.set(ctxRow.id, extractInboxTranslationMeta(ctxRow.context));
+    }
+  }
+  const enriched: InboxRowWithTranslation[] = rows.map((row) => ({
+    ...row,
+    ...(metaById.get(row.id) ?? {
+      subjectEn: null,
+      detectedLanguageCode: null,
+      detectedLanguageName: null,
+      locale: null,
+    }),
+  }));
+  return { rows: enriched, more: next !== null, next };
 }
 
 /** Every message, internal notes included. */
@@ -216,6 +248,62 @@ export async function staffOpen(
     requesterUserId,
   });
   return staffTicket(c, t.id);
+}
+
+const isoNow = () => new Date().toISOString();
+
+/**
+ * Opens the internal ticket a staff proposal becomes (a change to an automation, a new one):
+ * no requester, no organisation, waiting on dembrane, so it shows in the inbox and in Triage
+ * like any internal ticket. The labels are made if they do not exist and are attached in the
+ * same transaction as the ticket. Nobody is emailed: an internal ticket never notifies.
+ */
+export function staffProposalTicket(db: Db, notices: ReplyEmail, now: When = isoNow) {
+  return async (i: {
+    readonly subject: string;
+    readonly body: string;
+    /** Directus user id of the staff member who proposes. */
+    readonly openedBy: string;
+    readonly labels: readonly { readonly slug: string; readonly name: string }[];
+    readonly context: Record<string, unknown>;
+  }): Promise<{ id: string; number: number; subject: string }> => {
+    const t = await openTicket(db, {
+      orgId: null,
+      scope: "internal",
+      kind: "internal",
+      source: "staff",
+      subject: i.subject,
+      body: i.body,
+      openedBy: i.openedBy,
+      by: "staff",
+      requesterUserId: null,
+      suggestedCategory: "idea",
+      context: i.context,
+      now,
+      replyEmail: notices,
+      onWritten: async (tx, ticket) => {
+        if (!i.labels.length) return;
+        await tx
+          .insert(schema.support_label)
+          .values(i.labels.map((l) => ({ id: newId(), slug: l.slug, name: l.name })))
+          .onConflictDoNothing({ target: schema.support_label.slug });
+        const labels = await tx
+          .select({ id: schema.support_label.id })
+          .from(schema.support_label)
+          .where(
+            inArray(
+              schema.support_label.slug,
+              i.labels.map((l) => l.slug),
+            ),
+          );
+        await tx
+          .insert(schema.support_ticket_label)
+          .values(labels.map((l) => ({ ticketId: ticket.id, labelId: l.id })))
+          .onConflictDoNothing();
+      },
+    });
+    return { id: t.id, number: t.number, subject: t.subject };
+  };
 }
 
 export async function placeTicket(

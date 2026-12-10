@@ -48,7 +48,7 @@ export async function countersign(
     throw new ConflictError("document.countersign_not_asked");
   const identity = await store.identity(d.db, who.directusUserId);
   const email = identity?.email?.toLowerCase() ?? null;
-  if (who.staffPolicies || email !== second.email.toLowerCase())
+  if (who.authKind === "staff_api_key" || email !== second.email.toLowerCase())
     throw new ForbiddenError("document.countersign_not_you", { params: { email: second.email } });
   const file = doc.fileKey ? await d.files.get(doc.fileKey) : null;
   const unsigned = file ? new Uint8Array(await file.arrayBuffer()) : null;
