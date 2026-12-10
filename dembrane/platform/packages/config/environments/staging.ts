@@ -2,8 +2,8 @@ import type { Environment } from "../src";
 
 export default {
   http: {
-    // The staging load balancer's address (dembrane/infra/staging, output lb_ip).
-    trustedProxies: ["136.81.232.104"],
+    // No trusted proxies, as in production: on Scaleway the ingress takes each visitor's address
+    // from the load balancer's PROXY protocol header and sends it as the only X-Forwarded-For hop.
     publicUrl: "https://api.staging.dembrane.com",
     dashboardUrl: "https://dashboard.staging.dembrane.com",
     portalUrl: "https://portal.staging.dembrane.com",

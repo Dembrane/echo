@@ -83,7 +83,7 @@ const databaseUrl = withDatabase(config.database.url, config.database.name);
 const database = createDb({ url: databaseUrl, poolMax: config.database.poolMax });
 
 // Auth emails go out inside the request: the person is waiting for the code or the link.
-const sender = mailerFromSettings(config.mail);
+const sender = mailerFromSettings(config.mail, undefined, logger);
 const mailer: Mailer = sender ?? new MemoryMailer();
 if (!sender) logger.warn(`no ${missingMailKey(config.mail)}: emails are kept in memory, not sent`);
 
