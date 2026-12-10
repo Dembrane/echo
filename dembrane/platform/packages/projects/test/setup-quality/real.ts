@@ -19,8 +19,12 @@ export function realCompleter(): Completer {
     .map((m) => m.trim())
     .filter(Boolean);
   const groups = { text_fast: fast, multi_modal_fast: fast, multi_modal_pro: fast };
+  // No default project: the calls bill whichever project the person running them names.
+  const project = env.LLM_VERTEX_PROJECT;
+  if (!project)
+    throw new Error("--real needs LLM_VERTEX_PROJECT, the Google Cloud project to bill");
   const models = createModels({
-    vertexProject: env.LLM_VERTEX_PROJECT ?? "dembrane-web-previews",
+    vertexProject: project,
     vertexLocation: env.LLM_VERTEX_LOCATION ?? "eu",
     groups,
     embeddingModel: "text-embedding-005",

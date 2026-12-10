@@ -10,8 +10,7 @@ export default {
     docsUrl: "https://docs.staging.dembrane.com",
   },
   database: { poolMax: 5, queuePoolMax: 3 },
-  observability: { gcpProject: "dembrane-web-staging", traceSampleRatio: 0 },
-  llm: { vertexProject: "dembrane-web-staging" },
+  observability: { traceSampleRatio: 0 },
   auth: { cookieDomain: "staging.dembrane.com", cookiePrefix: "dembrane-staging" },
   // The dashboard and portal forward /api here, server to server, so the browser stays on
   // one origin and the deploy's check works before the certificate is active.

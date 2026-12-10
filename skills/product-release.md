@@ -10,16 +10,15 @@ description: Ship a release of the dembrane platform (dembrane/platform, the Bun
 `.github/workflows/platform.yml`:
 
 - Every PR and every push to `main`: `00-plan` diffs the commit against its base and picks what runs. `10-check-server` (`biome ci`, typecheck, config, package layers, drizzle "No schema changes", every test, the frontend's API type copies) runs when `dembrane/platform` or `dembrane/demos` changed; `20-check-frontend` (lint, `tsc`, translations, API types in sync) and `21-test-frontend` (vitest) when `dembrane/frontend` changed; a change to the workflow runs everything. `40-build-images` builds the images whose inputs changed, smoke tests them and checks the portal's first-load size on the web image's bundle.
-- A PR with the `preview` label: `40-build-images` pushes to the preview registry (an image whose inputs are already there is only tagged), then `50-deploy-pr-preview` rolls out only the services whose image or settings changed, to dashboard-<n>, portal-<n> and api-<n>.preview.dembrane.com, and edits one comment on the PR with the links. Removing the label or closing the PR runs `51-teardown-pr-preview`.
 - staging: `60-deploy-staging` from main, by hand (and on each push to main once `STAGING_DEPLOY_ON_MAIN` is `true`). It lists the PRs it carried in #alerts-ci, under the dashboard's link, and comments on each.
 - prod: `70-deploy-prod` from a release tag `vX.Y.Z` on main, by hand with the tag (and on pushing the tag once `PROD_DEPLOY_ON_TAG` is `true`), after the `prod` environment's approval. It creates the GitHub Release (an annotated tag's first line becomes its headline), posts to #team-engineering, comments "Released in vX.Y.Z" on each PR and sends `release.published` to sam.
-- #alerts-ci says when an environment was created, updated or removed, and when it was not updated and why: one message per PR preview, edited to its current state with its history in the thread, and one per staging or prod deploy listing its PRs, posted as the deploy begins and edited when it ends.
+- #alerts-ci says when an environment was updated, and when it was not updated and why: one message per staging or prod deploy listing its PRs, posted as the deploy begins and edited when it ends.
 
 `.github/scripts/release.sh` and `.github/scripts/ci-notify.sh` with `DRY_RUN=1` print any of these messages without sending them.
 
 ## The order
 
-scope → review → translations → local checks → merge (deploys preview) → QA on preview → production → announcement
+scope → review → translations → local checks → merge (deploys staging) → QA on staging → production → announcement
 
 ## 1. Scope
 
@@ -60,13 +59,12 @@ Migrations:
 - A contract migration drops what the old stack still reads. Outside local, test and preview it runs only after `packages/db/scripts/archive-tables.sh` has recorded an archive of what it drops.
 - Config: add a key before the code that reads it ships; remove one only after the release that stopped reading it is live.
 
-## 5. Merge and QA on preview
+## 5. Merge and QA on staging
 
-Merge in the order you tested. Admin-merging past branch protection needs a person's explicit yes. Then:
+Merge in the order you tested. Admin-merging past branch protection needs a person's explicit yes. Then check staging serves the merge:
 
 ```sh
-curl -sf https://echo-preview-api-218237812097.europe-west4.run.app/health | jq .release
-gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="echo-preview-api" AND severity>=ERROR' --project dembrane-web-previews --limit 50
+curl -sf https://api.staging.dembrane.com/api/health | jq .release
 ```
 
 Walk the flows the release touches as a host and as a participant, and the screens next to them. Recording needs a real phone on a real network; no agent can do that part. A defect found here goes back to step 2.
