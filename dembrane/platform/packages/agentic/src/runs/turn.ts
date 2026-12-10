@@ -9,6 +9,7 @@ import type { AgentData, TurnContext } from "../agent/data";
 import { chatModelEnd, toolEnd, toolError, toolStart } from "../agent/events";
 import type { Agent, StepEvent } from "../agent/types";
 import { canvasEnabled, distinctIdFor, principalFor } from "./context";
+import { type EndDeps, endTurn } from "./end";
 import { buildMessageHistory, type TextTurn, turnMessages } from "./history";
 import { stableUuid } from "./ids";
 import { publishDraft, publishEvent, watchers } from "./live";
@@ -88,6 +89,8 @@ export interface TurnDeps {
   readonly budgetLeft: (projectId: string) => Promise<boolean>;
   /** How often a running step re-reads the run to notice Stop. */
   readonly cancelPollMs?: number;
+  /** See EndDeps. */
+  readonly startNext: EndDeps["startNext"];
 }
 
 /** Runs fn as one checkpointed step: a DBOS step in the worker, a plain call in tests. */
@@ -648,19 +651,14 @@ async function finishTurn(
     httpStatus?: number,
   ) => {
     await chatError(code);
-    const ev = await d.store.appendEvent(
-      a.runId,
-      type,
-      runFailurePayload(code, httpStatus),
-      d.now(),
-    );
-    await publishEvent(d.store.sql, a.runId, ev, d.logger);
-    await d.store.setStatus(a.runId, status, d.now(), {
+    const ended = await endTurn(d, a, {
+      from: ["running"],
+      status,
+      event: { type, payload: runFailurePayload(code, httpStatus) },
       latestError: message,
       latestErrorCode: code,
-      ifStatus: ["running"],
     });
-    await notifyIfUnwatched(d, a, begin, false);
+    if (ended === status) await notifyIfUnwatched(d, a, begin, false);
   };
   if (end?.kind === "timeout") {
     d.logger.warn({ runId: a.runId }, "turn timed out");
@@ -670,20 +668,12 @@ async function finishTurn(
     d.logger.warn({ runId: a.runId, code: end.code }, "turn failed");
     return failWith("run.failed", "failed", end.code, end.message, end.status);
   }
-  const latestUser = await d.store.latestEvent(a.runId, "user.message");
-  const latestSeq = Number(latestUser?.seq ?? 0);
-  if (latestSeq > a.turnSeq) {
-    await d.store.setStatus(a.runId, "queued", d.now(), {
-      latestOutput: s.latestOutput,
-      ifStatus: ["running"],
-    });
-  } else {
-    await d.store.setStatus(a.runId, "completed", d.now(), {
-      latestOutput: s.latestOutput,
-      ifStatus: ["running"],
-    });
-    await notifyIfUnwatched(d, a, begin, true);
-  }
+  const ended = await endTurn(d, a, {
+    from: ["running"],
+    status: "completed",
+    latestOutput: s.latestOutput,
+  });
+  if (ended === "completed") await notifyIfUnwatched(d, a, begin, true);
   await d.capture(begin.distinctId, "server_chat_response_received", {
     run_id: a.runId,
     project_id: a.projectId,

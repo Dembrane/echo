@@ -37,6 +37,15 @@ export const dbos_workflow_lost_worker = pgTable("dbos_workflow_lost_worker", {
 });
 
 /**
+ * Unfinished chunk runs the stranded-chunk sweep has dealt with for good, so they no longer
+ * take a place in its batch. A run stays visible to DBOS as it ended.
+ */
+export const stranded_chunk_run_closed = pgTable("stranded_chunk_run_closed", {
+  workflow_id: text("workflow_id").primaryKey(),
+  closed_at: timestamp("closed_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * What a large popcorn session's tensions keep between reads (popcorn tick/scale.ts): positions
  * per conversation, the pairs found and their verdicts. Kept apart from agent_loop so the
  * deck's frequent reads and writes never carry it. Written only by the popcorn tick.

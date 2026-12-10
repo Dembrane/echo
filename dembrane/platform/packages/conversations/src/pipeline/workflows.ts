@@ -17,6 +17,7 @@ import {
 import {
   claimFinalize,
   claimFinish,
+  closeChunk,
   handOver,
   loadChunk,
   measureDuration,
@@ -77,6 +78,8 @@ export function pipelineWorkflows(d: PipelineDeps, retry: RetryPolicy = RETRIES)
       // The job names only its chunk: its calls are billed to the conversation the load
       // found, a checkpoint, so a recovered run gets the same one.
       await withPayer({ ref: "conversation", id: conversationId }, async () => {
+        // Chunks whose step ran out of attempts, closed with the hand-over below.
+        const failed: string[] = [];
         if (!loaded.skip && typed) {
           try {
             await step(
@@ -89,8 +92,9 @@ export function pipelineWorkflows(d: PipelineDeps, retry: RetryPolicy = RETRIES)
               retry.transcribe,
             );
           } catch {
-            // Out of retries: the last attempt saved its error on the chunk, so it counts as
-            // done and holds no text: the raw text is cleared with it, never kept.
+            // Out of retries: the chunk counts as done and holds no text: the raw text is
+            // cleared with its error, never kept.
+            failed.push(p.chunkId);
           }
         } else if (!loaded.skip) {
           let pieces: string[] = [];
@@ -118,12 +122,20 @@ export function pipelineWorkflows(d: PipelineDeps, retry: RetryPolicy = RETRIES)
                 retry.transcribe,
               );
             } catch {
-              // Out of retries: the last attempt saved its error on the chunk, which is
-              // what makes it count as done rather than pending.
+              // Out of retries: the chunk's error is what makes it count as done.
+              failed.push(piece);
             }
           }
         }
-        await step("hand-over", () => handOver(d, conversationId), retry.db);
+        // Inside the hand-over step, so the step order of runs already under way is unchanged.
+        await step(
+          "hand-over",
+          async () => {
+            for (const id of failed) await closeChunk(d, id);
+            return handOver(d, conversationId);
+          },
+          retry.db,
+        );
       });
     },
 
@@ -135,9 +147,18 @@ export function pipelineWorkflows(d: PipelineDeps, retry: RetryPolicy = RETRIES)
       await step("hand-over", () => handOver(d, p.conversationId), retry.db);
     },
 
+    /** conversations.hand-over: after a chunk was removed. */
+    async handOver(p: { conversationId: string }): Promise<void> {
+      await step("hand-over", () => handOver(d, p.conversationId), retry.db);
+    },
+
     /** conversations.finalize: claim (and the transcribed webhook), merge, summarise, count, measure. */
     async finalize(p: { conversationId: string }, runId: string): Promise<void> {
-      const projectId = await step("claim", () => claimFinalize(d, p.conversationId), retry.db);
+      const projectId = await step(
+        "claim",
+        () => claimFinalize(d, p.conversationId, runId),
+        retry.db,
+      );
       if (!projectId) return;
       const run = Bun.randomUUIDv5(runId, RUN_NAMESPACE);
       try {

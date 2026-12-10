@@ -477,6 +477,13 @@
       "when": 1796311448536,
       "tag": "0067_expand_support_access_offer",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796734385213,
+      "tag": "0068_expand_stranded_chunk_run_closed",
+      "breakpoints": true
     }
   ]
 }

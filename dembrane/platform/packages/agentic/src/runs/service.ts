@@ -25,14 +25,10 @@ import type { Queue } from "@dembrane/queue";
 import { agentProject } from "../access";
 import { startTurn } from "../jobs";
 import { currentGoal, liveProject, workspaceContext } from "./context";
+import { userTurnOf } from "./end";
 import { type Focused, followupPrompt, initialPrompt, nonEmpty } from "./focus";
 import { publishEvent } from "./live";
-import {
-  AGENT_CANCELLED_ERROR_CODE,
-  AGENT_CANCELLED_MESSAGE,
-  payloadToDict,
-  runFailurePayload,
-} from "./sanitize";
+import { AGENT_CANCELLED_ERROR_CODE, AGENT_CANCELLED_MESSAGE, runFailurePayload } from "./sanitize";
 import { type Row, type RunsStorage, TERMINAL_RUN_STATUSES } from "./storage";
 
 /** A turn is a typed question, not a document; hosts attach conversations for bulk text. */
@@ -272,33 +268,16 @@ export async function appendMessage(
   }
   await undoOnFailure(d, gated, () => d.store.appendEvent(runId, "user.message", payload, d.now()));
   scheduleTitle(d, chatId, body.message, body.language);
-  if (run.status === "running") return runOr404(d, runId);
-  return (await d.store.setStatus(runId, "queued", d.now())) as Row;
+  // A running turn queues this message itself when it ends. The condition is on the status at
+  // the write, not on the one read before the message was admitted.
+  const queued = await d.store.setStatus(runId, "queued", d.now(), {
+    ifStatus: ["queued", "completed", "failed", "timeout"],
+  });
+  return queued ?? runOr404(d, runId);
 }
 
-interface LatestTurn {
-  readonly seq: number;
-  readonly agentMessage: string;
-  readonly hostMessage: string;
-}
-
-/**
- * The newest user turn, model input and host text kept apart: the prompt carries
- * participant-controlled names and is model input only; the host's own words are the only
- * text that may be shown back to them.
- */
-async function latestUserTurn(d: RunsDeps, runId: string): Promise<LatestTurn | null> {
-  const ev = await d.store.latestEvent(runId, "user.message");
-  if (!ev) return null;
-  const p = payloadToDict(ev.payload);
-  const host = typeof p.content === "string" && p.content.trim() ? p.content : "";
-  let agent = typeof p.agent_prompt_content === "string" ? p.agent_prompt_content : "";
-  // Runs that predate the assembled prompt used the host's text as model input.
-  if (!agent.trim()) agent = host;
-  if (!agent) return null;
-  const seq = Number(ev.seq ?? 0);
-  if (!(seq > 0)) return null;
-  return { seq, agentMessage: agent, hostMessage: host };
+async function latestUserTurn(d: RunsDeps, runId: string) {
+  return userTurnOf(await d.store.latestEvent(runId, "user.message"));
 }
 
 /**
@@ -339,19 +318,19 @@ export async function stopRun(d: RunsDeps, who: Signed, runId: string) {
   await authorizeRun(d, who, run);
   const turn = await latestUserTurn(d, runId);
   if (!turn) throw new ConflictError("agent.no_active_turn");
-  if (!TERMINAL_RUN_STATUSES.has(String(run.status ?? ""))) {
-    const ev = await d.store.appendEvent(
-      runId,
-      "run.failed",
-      runFailurePayload(AGENT_CANCELLED_ERROR_CODE),
-      d.now(),
-    );
-    await publishEvent(d.store.sql, runId, ev, d.logger);
-    await d.store.setStatus(runId, "failed", d.now(), {
+  // A run that has ended meanwhile keeps its ending and gets no second one.
+  const stopped = await d.store.transaction(async (tx) => {
+    const changed = await d.store.setStatus(runId, "failed", d.now(), {
+      ifStatus: ["queued", "running"],
       latestError: AGENT_CANCELLED_MESSAGE,
       latestErrorCode: AGENT_CANCELLED_ERROR_CODE,
+      tx,
     });
-  }
+    if (!changed) return null;
+    const payload = runFailurePayload(AGENT_CANCELLED_ERROR_CODE);
+    return d.store.appendEvent(runId, "run.failed", payload, d.now(), tx);
+  });
+  if (stopped) await publishEvent(d.store.sql, runId, stopped, d.logger);
   return { run_id: runId, turn_seq: turn.seq, status: "stopped" };
 }
 

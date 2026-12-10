@@ -39,6 +39,7 @@ const {
   conversation_transcribe_retry,
   processing_status,
   project,
+  stranded_chunk_run_closed,
 } = schema;
 
 /** Everything the pipeline's steps touch; built once by the worker, faked in tests. */
@@ -66,6 +67,8 @@ export interface PipelineDeps {
   ) => Promise<void>;
   /** The final pass over the whole recording; absent or empty means the live text is the record. */
   readonly final?: FinalSettings;
+  /** The stuck-conversation sweep changes what it finds; off, it only counts and logs. */
+  readonly releaseStuck?: boolean;
   /** Product analytics for host events (server_transcript_ready); none in tests. */
   readonly capture?: Capture;
   /** Files above this are split before transcription; tests lower it to split small files. */
@@ -639,6 +642,25 @@ async function failChunk(
 }
 
 /**
+ * Gives a chunk its terminal state when its step ran out of attempts. The last attempt
+ * normally saved its own error; this covers one that never got that far (a lost database
+ * read, an error write that failed). A chunk that has a transcript or an error is left alone,
+ * and the raw typed text goes with a redaction that never happened.
+ */
+export async function closeChunk(d: Pick<PipelineDeps, "db" | "now">, chunkId: string) {
+  await d.db
+    .update(conversation_chunk)
+    .set({ error: CHUNK_GAVE_UP, pending_text: null, updated_at: d.now().toISOString() })
+    .where(
+      and(
+        eq(conversation_chunk.id, chunkId),
+        isNull(conversation_chunk.transcript),
+        isNull(conversation_chunk.error),
+      ),
+    );
+}
+
+/**
  * The redaction of one typed chunk of an anonymised conversation: the same regex and model
  * passes a transcript of audio gets, then the redacted text becomes the chunk's transcript.
  * Until then the row has no transcript, so nothing reads the raw text and the conversation
@@ -736,14 +758,22 @@ export async function handOver(d: PipelineDeps, conversationId: string): Promise
     if ((await pendingChunks(tx.db, conversationId)) > 0) return false;
     // The run id names the conversation and the chunks it finalizes: a second hand-over
     // of the same state joins the first run, while more audio after a reopen gets its own.
+    // A run of the same list that has ended left it unfinalized (reopened, then back to
+    // these chunks), so it gets a numbered successor.
     const [set] = await tx.sql<{ ids: string | null }[]>`
       select string_agg(id::text, ',' order by id) as ids from conversation_chunk
       where conversation_id = ${conversationId}`;
     const state = chunkListHash(set?.ids ?? null);
+    const base = `conversations.finalize:${conversationId}:${state}`;
+    const runs = [base, ...Array.from({ length: 19 }, (_, i) => `${base}:${i + 2}`)];
+    const ended = await tx.sql<{ id: string }[]>`
+      select workflow_uuid as id from dbos.workflow_status
+      where workflow_uuid in ${tx.sql(runs)} and status not in ('ENQUEUED', 'PENDING', 'DELAYED')`;
+    const taken = new Set(ended.map((r) => r.id));
     await d.jobs.enqueue(
       finalizeConversation,
       { conversationId },
-      { tx: tx.sql, workflowId: `conversations.finalize:${conversationId}:${state}` },
+      { tx: tx.sql, workflowId: runs.find((id) => !taken.has(id)) ?? base },
     );
     // One run per provider and chunk list; the live text is never held for them. A kind of
     // conversation the profile does not improve keeps its live text and queues nothing.
@@ -765,14 +795,15 @@ export async function handOver(d: PipelineDeps, conversationId: string): Promise
 // ── finish ───────────────────────────────────────────────────────────
 
 /**
- * The finish signal (task_finish_conversation_hook): marks the conversation finished.
- * A conditional update is the claim, so of two concurrent finishes exactly one proceeds;
- * an already finished, missing or deleted conversation is left alone.
+ * The finish signal (task_finish_conversation_hook): marks the conversation finished and says
+ * whether to hand over. True for any live finished conversation, also one finished before:
+ * the queue may run this step again after its write committed, and the hand-over it leads to
+ * does nothing when there is nothing to do. A missing or deleted conversation is left alone.
  */
 export async function claimFinish(d: PipelineDeps, conversationId: string): Promise<boolean> {
   const conv = await conversationStore(d.db).conversation(conversationId);
   if (!conv) return false;
-  const rows = await d.db
+  await d.db
     .update(conversation)
     .set({ is_finished: true, updated_at: d.now().toISOString() })
     .where(
@@ -781,9 +812,12 @@ export async function claimFinish(d: PipelineDeps, conversationId: string): Prom
         isNull(conversation.deleted_at),
         or(isNull(conversation.is_finished), eq(conversation.is_finished, false)),
       ),
-    )
-    .returning({ id: conversation.id });
-  return rows.length > 0;
+    );
+  const [row] = await d.db
+    .select({ finished: conversation.is_finished })
+    .from(conversation)
+    .where(and(eq(conversation.id, conv.id), isNull(conversation.deleted_at)));
+  return row?.finished === true;
 }
 
 /** _stamp_over_cap: retired; kept as a no-op so the durable step replays by order. */
@@ -791,16 +825,22 @@ export async function stampOverCap(_d: PipelineDeps, _conversationId: string): P
 
 // ── finalize ─────────────────────────────────────────────────────────
 
+// The processing_status row that says which run flipped the flag.
+const CLAIMED = "task_finalize_conversation.claimed";
+
 /**
  * task_finalize_conversation's claim: is_all_chunks_transcribed flips once, under the row
  * lock, only when the conversation is finished and nothing is pending, and the
- * conversation.transcribed webhooks are queued in the same commit. False means another
- * run finalized it or it is not ready; the caller stops.
+ * conversation.transcribed webhooks are queued in the same commit. The commit also names the
+ * run, so the same run asking again (its step retried after the commit) goes on without a
+ * second webhook. Null means another run finalized it or it is not ready; the caller stops.
  */
 export async function claimFinalize(
   d: PipelineDeps,
   conversationId: string,
+  runId: string,
 ): Promise<string | null> {
+  let flipped = false;
   const projectId = await transaction(d.db, async (tx) => {
     const [row] = await tx.sql<
       {
@@ -810,19 +850,34 @@ export async function claimFinalize(
       }[]
     >`select project_id, is_finished, is_all_chunks_transcribed from conversation
       where id = ${conversationId} and deleted_at is null for update`;
-    if (!row || row.is_all_chunks_transcribed || !row.is_finished) return null;
+    if (!row?.is_finished) return null;
+    if (row.is_all_chunks_transcribed) {
+      const [mine] = await tx.sql`
+        select 1 from processing_status
+        where conversation_id = ${conversationId} and event = ${CLAIMED} and message = ${runId}
+        limit 1`;
+      return mine ? row.project_id : null;
+    }
     if ((await pendingChunks(tx.db, conversationId)) > 0) return null;
+    flipped = true;
     await tx.db
       .update(conversation)
       .set({ is_all_chunks_transcribed: true, updated_at: d.now().toISOString() })
       .where(eq(conversation.id, conversationId));
+    await tx.db.insert(processing_status).values({
+      conversation_id: conversationId,
+      event: CLAIMED,
+      message: runId,
+      duration_ms: 0,
+      timestamp: d.now().toISOString(),
+    });
     await webhook(d, tx, row.project_id, conversationId, "conversation.transcribed");
     await d.onTranscribed?.(tx.sql, row.project_id, conversationId, tx.db);
     return row.project_id;
   });
   // After the commit: the claim above flips once, so the event is sent once.
   const capture = d.capture;
-  if (projectId && capture)
+  if (flipped && projectId && capture)
     afterResponse(d.logger, "server_transcript_ready", () =>
       transcriptReady(
         { store: hostEventStore(d.db), capture, logger: d.logger, now: d.now },
@@ -1061,7 +1116,8 @@ export interface Rerunner {
 
 /**
  * Chunk runs that ended unfinished (cancelled, set aside, errored) and still hold up a recording.
- * A split chunk has no row of its own; the caller checks its pieces.
+ * A split chunk has no row of its own; the caller checks its pieces. Runs the sweep is done
+ * with are left out: their rows may look the same for the whole window and would fill the batch.
  */
 export async function strandedChunkRuns(
   db: Db,
@@ -1079,6 +1135,7 @@ export async function strandedChunkRuns(
       then substr(w.workflow_uuid, ${prefix.length + 1})::uuid end)
     left join conversation c on c.id = ch.conversation_id
     where w.name = ${processChunk.name} and w.created_at > ${since}
+      and not exists (select 1 from stranded_chunk_run_closed x where x.workflow_id = w.workflow_uuid)
       and w.status in ('CANCELLED', 'ERROR', 'MAX_RECOVERY_ATTEMPTS_EXCEEDED')
       and w.workflow_uuid not like '%:again'
       and (a.status is null or a.status in ('CANCELLED', 'ERROR', 'MAX_RECOVERY_ATTEMPTS_EXCEEDED'))
@@ -1096,46 +1153,66 @@ export async function strandedChunkRuns(
  */
 export async function releaseStrandedChunks(d: PipelineDeps, jobs: Rerunner): Promise<void> {
   for (const runInfo of await strandedChunkRuns(d.db, d.now())) {
-    const chunkId = runInfo.id.slice(`${processChunk.name}:`.length);
-    // A split chunk's row is gone; its pieces remain.
-    const ids = [chunkId, ...Array.from({ length: MAX_PIECES }, (_, i) => pieceId(chunkId, i))];
-    const chunks = await d.db
-      .select({
-        id: conversation_chunk.id,
-        conversationId: conversation_chunk.conversation_id,
-        pending: sql<boolean>`${conversation_chunk.transcript} is null and ${conversation_chunk.error} is null`,
-      })
-      .from(conversation_chunk)
-      .innerJoin(
-        conversation,
-        and(
-          eq(conversation.id, conversation_chunk.conversation_id),
-          isNull(conversation.deleted_at),
-        ),
-      )
-      .where(inArray(conversation_chunk.id, ids));
-    const conversationId = chunks[0]?.conversationId;
-    if (!conversationId) continue;
-    const pending = chunks.filter((c) => c.pending).map((c) => c.id);
-    const log = { chunkId, conversationId, workflowId: runInfo.id, pending: pending.length };
-    if (pending.length && runInfo.again === null && !runInfo.setAside) {
-      if (await jobs.rerun(processChunk, runInfo.id, `${runInfo.id}:again`))
-        d.logger.warn(
-          { ...log, signal: "chunk.run_again" },
-          "chunk run ended unfinished; running it again",
-        );
-      continue;
-    }
-    for (const id of pending)
-      await updateChunk(d, id, conversationId, { error: CHUNK_GAVE_UP }, false);
-    if (pending.length)
+    // One run that cannot be dealt with does not hold up the ones behind it.
+    try {
+      if (await releaseStrandedRun(d, jobs, runInfo))
+        await d.db
+          .insert(stranded_chunk_run_closed)
+          .values({ workflow_id: runInfo.id })
+          .onConflictDoNothing();
+    } catch (err) {
       d.logger.error(
-        { ...log, signal: "chunk.gave_up" },
-        "chunk run ended unfinished; chunk given up",
+        { err, workflowId: runInfo.id, signal: "chunk.release_failed" },
+        "releasing an unfinished chunk run failed",
       );
-    // Also with nothing pending: a run that failed at its hand-over never handed over.
-    await handOver(d, conversationId);
+    }
   }
+}
+
+/** True once nothing is left to do for the run; false while its second run is on its way. */
+async function releaseStrandedRun(
+  d: PipelineDeps,
+  jobs: Rerunner,
+  runInfo: { id: string; again: string | null; setAside: boolean },
+): Promise<boolean> {
+  const chunkId = runInfo.id.slice(`${processChunk.name}:`.length);
+  // A split chunk's row is gone; its pieces remain.
+  const ids = [chunkId, ...Array.from({ length: MAX_PIECES }, (_, i) => pieceId(chunkId, i))];
+  const chunks = await d.db
+    .select({
+      id: conversation_chunk.id,
+      conversationId: conversation_chunk.conversation_id,
+      pending: sql<boolean>`${conversation_chunk.transcript} is null and ${conversation_chunk.error} is null`,
+    })
+    .from(conversation_chunk)
+    .innerJoin(
+      conversation,
+      and(eq(conversation.id, conversation_chunk.conversation_id), isNull(conversation.deleted_at)),
+    )
+    .where(inArray(conversation_chunk.id, ids));
+  const conversationId = chunks[0]?.conversationId;
+  // The chunk and its pieces are gone, or the conversation was deleted.
+  if (!conversationId) return true;
+  const pending = chunks.filter((c) => c.pending).map((c) => c.id);
+  const log = { chunkId, conversationId, workflowId: runInfo.id, pending: pending.length };
+  if (pending.length && runInfo.again === null && !runInfo.setAside) {
+    if (await jobs.rerun(processChunk, runInfo.id, `${runInfo.id}:again`))
+      d.logger.warn(
+        { ...log, signal: "chunk.run_again" },
+        "chunk run ended unfinished; running it again",
+      );
+    return false;
+  }
+  for (const id of pending)
+    await updateChunk(d, id, conversationId, { error: CHUNK_GAVE_UP }, false);
+  if (pending.length)
+    d.logger.error(
+      { ...log, signal: "chunk.gave_up" },
+      "chunk run ended unfinished; chunk given up",
+    );
+  // Also with nothing pending: a run that failed at its hand-over never handed over.
+  await handOver(d, conversationId);
+  return true;
 }
 
 export type { Models };

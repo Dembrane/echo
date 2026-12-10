@@ -4,6 +4,7 @@ import {
   finalizeConversation,
   finishConversation,
   finishIdleConversations,
+  handOverConversation,
   processChunk,
   summarizeConversation,
 } from "./pipeline/defs";
@@ -23,4 +24,5 @@ export const conversationApiJobs: readonly JobDefinition[] = [
   finishConversation,
   finalizeConversation,
   summarizeConversation,
+  handOverConversation,
 ];
