@@ -137,6 +137,7 @@ jobs:
       server: ${{ steps.changes.outputs.server }}
       frontend: ${{ steps.changes.outputs.frontend }}
       images: ${{ steps.changes.outputs.images }}
+      test_base: ${{ steps.changes.outputs.test_base }}
     steps:
       - name: Plan the run
         id: plan
@@ -224,9 +225,11 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
           MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          AFFECTED_TESTS: ${{ vars.AFFECTED_SERVER_TESTS }}
         run: |
-          all() { echo "server=true"; echo "frontend=true"; echo "images=api worker migrate media web"; }
+          all() { echo "server=true"; echo "frontend=true"; echo "images=api worker migrate media web"; echo "test_base="; }
           base=''
+          test_base=''
           case "$EVENT/$GITHUB_REF" in
             pull_request/*)
               if [ "$BASE_REF" != main ]; then
@@ -236,7 +239,11 @@ jobs:
                 base=$(git merge-base origin/main HEAD 2>/dev/null) || base=''
               else
                 base=$(git rev-parse HEAD^1 2>/dev/null) || base=''
-              fi ;;
+              fi
+              # Affected-only server tests stay off until the merge queue runs the full suite
+              # before main: shards already finish before e2e and images, so they save no wall
+              # time, and a superseded main run could leave a server change tested on its subset.
+              if [ "$AFFECTED_TESTS" = true ]; then test_base=$base; fi ;;
             merge_group/*)
               if [[ $MERGE_GROUP_BASE =~ ^[0-9a-f]{40}$ ]] &&
                 git fetch -q --depth=1 --filter=blob:none origin "$MERGE_GROUP_BASE" 2>/dev/null; then
@@ -261,8 +268,8 @@ jobs:
           grep -qE '^dembrane/(platform|infra)/' <<<"$files" && server=true
           grep -q '^dembrane/frontend/' <<<"$files" && frontend=true
           images=$(.github/scripts/build-images.sh changed "$base" HEAD)
-          echo "server=$server frontend=$frontend images=[$images] (against ${base:0:7})"
-          { echo "server=$server"; echo "frontend=$frontend"; echo "images=$images"; } >> "$GITHUB_OUTPUT"
+          echo "server=$server frontend=$frontend images=[$images] test_base=${test_base:0:7} (against ${base:0:7})"
+          { echo "server=$server"; echo "frontend=$frontend"; echo "images=$images"; echo "test_base=$test_base"; } >> "$GITHUB_OUTPUT"
 
   check-server:
     name: 10-check-server-static
@@ -346,7 +353,11 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with: { ref: "${{ env.REF }}", persist-credentials: false }
+        with:
+          ref: ${{ env.REF }}
+          persist-credentials: false
+          fetch-depth: ${{ needs.plan.outputs.test_base != '' && (github.base_ref != 'main' && '0' || '2') || '1' }}
+          filter: blob:none
       # Ephemeral Postgres tuned for throwaway test databases (GitHub Actions `services:` has
       # no `command:` field to pass `-c` flags such as max_connections=200 at server startup).
       - name: Start ephemeral Postgres
@@ -399,8 +410,19 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       # Weight-balanced shard across 4 runners; each database test clones from a cached template DB.
+      # Every run tests the full suite by default. With the repository variable
+      # AFFECTED_SERVER_TESTS "true", pull requests run only affected packages plus workspace-wide
+      # invariant tests (falling back to ALL on shared, config, or preloaded changes);
+      # merge_group, main, tags and manual runs always run the full suite.
       - name: Run tests (shard ${{ matrix.shard }}/4)
-        run: bun ../../.github/scripts/test-server-shard.ts ${{ matrix.shard }} 4
+        env:
+          TEST_BASE: ${{ github.event_name == 'pull_request' && needs.plan.outputs.test_base || '' }}
+        run: |
+          if [ -n "$TEST_BASE" ]; then
+            bun ../../.github/scripts/test-server-shard.ts ${{ matrix.shard }} 4 --base "$TEST_BASE" --head HEAD
+          else
+            bun ../../.github/scripts/test-server-shard.ts ${{ matrix.shard }} 4
+          fi
 
   check-frontend:
     name: 20-check-frontend
