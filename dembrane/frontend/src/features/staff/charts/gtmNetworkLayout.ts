@@ -20,7 +20,7 @@ export type LayoutEdge = { a: string; b: string };
 export type Point = { x: number; y: number };
 
 /** Space per node, in map units; node radii are drawn on the same scale. */
-const SPACING = 46;
+const SPACING = 52;
 const GROUP_GAP = 60;
 const TICKS = 260;
 
@@ -38,6 +38,8 @@ type SimLink = { source: string; target: string; tree: boolean };
 export function layoutNetwork(
 	nodes: readonly LayoutNode[],
 	edges: readonly LayoutEdge[],
+	/** Width over height of the view the map is shown in; groups are packed to that shape. */
+	aspect = 1,
 ): Map<string, Point> {
 	const byGroup = new Map<number, LayoutNode[]>();
 	for (const n of [...nodes].sort((x, y) => x.key.localeCompare(y.key))) {
@@ -60,7 +62,7 @@ export function layoutNetwork(
 		(s, g) => s + (g.w + GROUP_GAP) * (g.h + GROUP_GAP),
 		0,
 	);
-	const rowWidth = Math.max(Math.sqrt(area) * 1.3, laidOut[0]?.w ?? 0);
+	const rowWidth = Math.max(Math.sqrt(area * aspect) * 1.1, laidOut[0]?.w ?? 0);
 	const out = new Map<string, Point>();
 	let x = 0;
 	let y = 0;

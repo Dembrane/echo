@@ -64,9 +64,15 @@ const kindOf = (k: string) =>
 	KIND[k] ?? { color: MUTED, label: () => k.replace(/_/g, " ") };
 
 const HEIGHT = 560;
+/** The usual width of the map over its height on a desktop screen. */
+const ASPECT = 2.4;
 
-const showsLabel = (n: GtmNetworkNode) =>
-	n.links >= 6 || (n.status !== "other" && n.links >= 2);
+/**
+ * Labels at the starting zoom: hubs and customers. Zooming in by `zoom` (relative to the
+ * fitted view) labels smaller organisations too; hover and click always label.
+ */
+const showsLabel = (n: GtmNetworkNode, zoom = 1) =>
+	n.status === "customer" || n.links >= 6 / zoom || zoom >= 3;
 
 /** The network as a map: organisations placed by their links, coloured by cluster, status or sector. */
 export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
@@ -74,19 +80,28 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const [showSingles, setShowSingles] = useState(false);
 	const [selected, setSelected] = useState<string | null>(null);
 	const [hovered, setHovered] = useState<string | null>(null);
+	/** Zoom relative to the fitted view, updated when a zoom gesture ends. */
+	const [zoom, setZoom] = useState(1);
 	const svgRef = useRef<SVGSVGElement>(null);
 	const layerRef = useRef<SVGGElement>(null);
 
 	// Organisations with a single link and no place in the CRM are most of the research finds;
 	// hidden by default so the clusters and the bridges between them stand out.
-	const nodes = useMemo(
-		() =>
-			data.nodes.filter(
-				(n) =>
-					n.links > 0 && (showSingles || n.links > 1 || n.status !== "other"),
-			),
-		[data.nodes, showSingles],
-	);
+	const nodes = useMemo(() => {
+		const first = data.nodes.filter(
+			(n) =>
+				n.links > 0 && (showSingles || n.links > 1 || n.status !== "other"),
+		);
+		// Drop what is left without a visible link, so the map shows only connections.
+		const keep = new Set(first.map((n) => n.key));
+		const linked = new Set<string>();
+		for (const e of data.edges)
+			if (keep.has(e.a) && keep.has(e.b)) {
+				linked.add(e.a);
+				linked.add(e.b);
+			}
+		return first.filter((n) => linked.has(n.key));
+	}, [data.nodes, data.edges, showSingles]);
 	const keys = useMemo(() => new Set(nodes.map((n) => n.key)), [nodes]);
 	const edges = useMemo(
 		() => data.edges.filter((e) => keys.has(e.a) && keys.has(e.b)),
@@ -101,6 +116,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 					labelWidth: showsLabel(n) ? Math.min(n.name.length, 32) * 6.5 + 6 : 0,
 				})),
 				edges,
+				ASPECT,
 			),
 		[nodes, edges],
 	);
@@ -163,15 +179,18 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		}
 		const width = svg.clientWidth || 900;
 		const k = Math.min(width / (maxX + 40), HEIGHT / (maxY + 40), 2);
-		const zoom = d3
+		const behaviour = d3
 			.zoom<SVGSVGElement>()
-			.scaleExtent([0.1, 8])
-			.on("zoom", (event) =>
-				layer.setAttribute("transform", event.transform.toString()),
-			);
+			.scaleExtent([k / 2, k * 12])
+			.on("zoom", (event) => {
+				layer.setAttribute("transform", event.transform.toString());
+				// Labels keep their on-screen size at every zoom level.
+				layer.style.setProperty("--map-k", String(event.transform.k));
+			})
+			.on("end", (event) => setZoom(event.transform.k / k));
 		const selection = d3.select(svg);
-		zoom(selection);
-		zoom.transform(
+		behaviour(selection);
+		behaviour.transform(
 			selection,
 			d3.zoomIdentity
 				.translate((width - maxX * k) / 2, (HEIGHT - maxY * k) / 2)
@@ -267,12 +286,12 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 							if (!p) return null;
 							const r = nodeRadius(n.links);
 							const dim = near && !near.has(n.key);
-							const showLabel = near?.has(n.key) || showsLabel(n);
+							const showLabel = near?.has(n.key) || showsLabel(n, zoom);
 							return (
 								// biome-ignore lint/a11y/useSemanticElements: an SVG node cannot be a <button>; it takes the button role and keys instead.
 								<g
 									key={n.key}
-									transform={`translate(${p.x},$p.y)`}
+									transform={`translate(${p.x},${p.y})`}
 									opacity={dim ? 0.2 : 1}
 									style={{ cursor: "pointer" }}
 									role="button"
@@ -308,14 +327,14 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 									{showLabel && (
 										<text
 											x={r + 3}
-											y={4}
-											fontSize={11}
+											dy="0.35em"
 											fill="var(--mantine-color-text)"
 											style={{
+												fontSize: "calc(12px / var(--map-k, 1))",
 												paintOrder: "stroke",
 												pointerEvents: "none",
 												stroke: "var(--mantine-color-body)",
-												strokeWidth: 3,
+												strokeWidth: "calc(3px / var(--map-k, 1))",
 											}}
 										>
 											{n.name.length > 32 ? `${n.name.slice(0, 31)}…` : n.name}
