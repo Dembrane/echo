@@ -20,6 +20,12 @@ export const KEY_DEFAULT_SCOPE: readonly StaffPolicy[] = [
   "staff:announcements",
 ];
 
+/**
+ * Never on a key, whatever its label says: granting staff, and joining a customer
+ * workspace, which opens customer data. A key carrying them in its label is read without them.
+ */
+export const KEY_NEVER: readonly StaffPolicy[] = ["staff:grant", "staff:support_join"];
+
 const DEFAULT_DAYS = 365;
 
 export interface StaffKeyClaims {
@@ -48,6 +54,7 @@ export function staffKeyClaims(
     ? (fields.get("scope") ?? "")
         .split(",")
         .filter((p): p is StaffPolicy => (STAFF_POLICIES as readonly string[]).includes(p))
+        .filter((p) => !KEY_NEVER.includes(p))
     : KEY_DEFAULT_SCOPE;
   return { label, until: Number.isNaN(until.getTime()) ? new Date(0) : until, scope };
 }
@@ -72,7 +79,8 @@ export async function mintStaffKey(
   const unknown = scope.filter((p) => !(STAFF_POLICIES as readonly string[]).includes(p));
   if (unknown.length || !scope.length)
     throw new Error(`scope: unknown policies ${unknown.join(",")}`);
-  if (scope.includes("staff:grant")) throw new Error("scope: a key never grants staff");
+  const barred = scope.filter((p) => KEY_NEVER.includes(p));
+  if (barred.length) throw new Error(`scope: a key never carries ${barred.join(",")}`);
   const [user] = await db
     .select({ id: schema.auth_user.id, role: schema.directus_roles.name })
     .from(schema.auth_user)
