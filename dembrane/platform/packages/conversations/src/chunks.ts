@@ -4,6 +4,7 @@ import { schema } from "@dembrane/db";
 import { and, eq, gt, isNull, ne, or } from "drizzle-orm";
 import type { ConversationsDeps } from "./deps";
 import { handOverConversation, processChunk } from "./pipeline/defs";
+import { pairOf, unpairInTransaction } from "./pipeline/pair";
 import {
   type ChunkRow,
   type ConversationRow,
@@ -174,7 +175,8 @@ export async function stampRecordingStartedAt(
 /**
  * delete_chunk: the row goes; a chunk that carried transcript text clears the token count. A
  * chunk that was still pending may be all a finished conversation waited for, so the same
- * commit asks for a hand-over.
+ * commit asks for a hand-over. Half of a pair read in one call takes the shared text with it:
+ * the other half is read again alone, in the same commit.
  */
 export async function deleteChunk(
   d: Pick<ConversationsDeps, "db" | "jobs" | "now">,
@@ -186,7 +188,8 @@ export async function deleteChunk(
       .where(eq(conversation_chunk.id, chunkId))
       .returning();
     if (!chunk?.conversation_id) return;
-    if ((chunk.transcript ?? "").trim())
+    await unpairInTransaction(d, tx, chunk);
+    if ((chunk.transcript ?? "").trim() || pairOf(chunk))
       await tx.db
         .update(conversation)
         .set({ token_count: null, updated_at: d.now().toISOString() })

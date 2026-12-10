@@ -118,6 +118,8 @@ export async function startWorker(
     /** Lowers the request limits so small files are cut. */
     requestLimits?: { maxBytes?: number; maxSeconds?: number };
     final?: PipelineDeps["final"];
+    /** Reads two live pieces per call, waiting this long for a partner. */
+    pairWaitMs?: number;
     executorId?: string;
     bucketRoot?: string;
   } = {},
@@ -145,6 +147,7 @@ export async function startWorker(
       requestLimits: { ...requestLimits("whisper"), ...opts.requestLimits },
     }),
     ...(opts.final && { final: opts.final }),
+    ...(opts.pairWaitMs && { pairLivePieces: true, partnerWaitMs: opts.pairWaitMs }),
   };
   const worker = conversationWorker(deps, { retry: FAST });
   await queue.start(worker.jobs);

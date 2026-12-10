@@ -34,6 +34,7 @@ import {
 	useConversationFinalTranscript,
 	useInfiniteConversationChunks,
 } from "./hooks";
+import { isChunkTranscribing } from "./isChunkTranscribing";
 import { LockedTranscriptOverlay } from "./LockedTranscriptOverlay";
 import { RetranscribeConversationModalActionIcon } from "./RetranscribeConversation";
 import { scrollToTranscriptEnd } from "./scrollToTranscriptEnd";
@@ -203,9 +204,7 @@ export const ConversationTranscriptSection = ({
 	);
 
 	// A piece without text and without an error is still being transcribed: say so, not "Empty".
-	const isTranscribing = allChunks.some(
-		(chunk) => !chunk.transcript?.trim() && !chunk.error,
-	);
+	const isTranscribing = allChunks.some(isChunkTranscribing);
 	const isEmptyConversation =
 		!hasValidTranscripts && isFinished && !isTranscribing;
 
@@ -348,7 +347,7 @@ export const ConversationTranscriptSection = ({
 											id: chunk.id,
 											path: chunk.path ?? "",
 											timestamp: chunk.timestamp ?? "",
-											transcript: chunk.transcript ?? "",
+											transcript: chunk.transcript ?? null,
 										}}
 										highlighted={highlightedChunkId === chunk.id}
 										showAudioPlayer={isAnonymized ? false : partsPlayer}

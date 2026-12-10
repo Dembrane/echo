@@ -463,7 +463,7 @@ export async function gatherProjectMonitor(
   if (convIds.length) {
     const counts = await sql<{ conversation_id: string; n: number; t: number }[]>`
       select conversation_id, count(*)::int as n,
-             count(*) filter (where transcript is not null and transcript <> '')::int as t
+             count(*) filter (where transcript is not null)::int as t
       from conversation_chunk
       where conversation_id = any(${convIds}) and source not in ${sql(PORTAL_ONLY)}
       group by conversation_id`;

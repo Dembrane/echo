@@ -35,6 +35,21 @@ export const processChunk = defineJob(
   { retryLimit: 0, expireInSeconds: 6 * 3600, lostWorkerLimit: LOST_WORKER_LIMIT },
 );
 
+/**
+ * One live piece read on its own, for a profile that otherwise reads two per call: the piece
+ * whose partner never came, one a failed pair gave back, or one whose partner was deleted.
+ * `stale` also takes a piece another run claimed and never wrote.
+ */
+export const transcribeAlone = defineJob(
+  "conversations.chunk-alone",
+  z.object({
+    chunkId: z.string(),
+    usePiiRedaction: z.boolean().default(false),
+    stale: z.boolean().optional(),
+  }),
+  { retryLimit: 0, expireInSeconds: 6 * 3600, lostWorkerLimit: LOST_WORKER_LIMIT },
+);
+
 /** The participant (or the idle sweep) finished: mark it, stamp the cap, maybe finalize. */
 export const finishConversation = defineJob(
   "conversations.finish",

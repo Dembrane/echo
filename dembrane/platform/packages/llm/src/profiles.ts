@@ -21,6 +21,8 @@ export interface TranscriptionProfile {
     readonly language: "auto" | "project";
     /** A doubtful stretch of Whisper's answer is read again alone and the better reading kept. Whisper only. */
     readonly secondListen: boolean;
+    /** Two consecutive 30 second pieces of a recording are read in one call. */
+    readonly pairPieces: boolean;
   };
   /**
    * After a conversation recorded in the portal ends. redo: the whole recording is heard again
@@ -48,7 +50,13 @@ export const PROFILES = {
   // listen, 14.0 after the redo and the clean-up.
   "dembrane-26-10-whisper-eu": {
     name: "dembrane-26-10-whisper-eu",
-    live: { provider: "whisper", model: "whisper-large-v3", language: "auto", secondListen: true },
+    live: {
+      provider: "whisper",
+      model: "whisper-large-v3",
+      language: "auto",
+      secondListen: true,
+      pairPieces: false,
+    },
     recordings: "redo",
     uploads: "first-pass",
     redo: { provider: "whisper", model: "whisper-large-v3" },
@@ -64,6 +72,25 @@ export const PROFILES = {
       model: "gemini-3.8-flash",
       language: "project",
       secondListen: false,
+      pairPieces: false,
+    },
+    recordings: "none",
+    uploads: "none",
+    redo: null,
+    cleanUp: null,
+    timedPieceSeconds: 60,
+  },
+  // The same on Vertex with two live pieces per call: about a third cheaper per hour of audio,
+  // and on the meeting test set 23.6 words wrong per 100 against 23.1. Thinking stays at the
+  // model's default: "low" cost another 1.4 words per 100.
+  "dembrane-26-12-gemini": {
+    name: "dembrane-26-12-gemini",
+    live: {
+      provider: "gemini",
+      model: "gemini-3.8-flash",
+      language: "project",
+      secondListen: false,
+      pairPieces: true,
     },
     recordings: "none",
     uploads: "none",
@@ -84,7 +111,7 @@ export function profileOf(s: {
   const name = s.transcriptionProfile?.trim();
   if (!name)
     return s.provider === "vertex"
-      ? PROFILES["dembrane-26-10-gemini"]
+      ? PROFILES["dembrane-26-12-gemini"]
       : PROFILES["dembrane-26-10-whisper-eu"];
   const p = (PROFILES as Record<string, TranscriptionProfile>)[name];
   if (!p)

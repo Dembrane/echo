@@ -388,6 +388,45 @@ test("a chunk every deployment refuses ends with a refusal, not a parse error", 
   expect(seen).toHaveLength(2);
 });
 
+// gemini-3.5-flash, last in the chain, rejects settings the newer models take (thinkingBudget 0):
+// a 60 s pair that falls back to it must carry none.
+test("the fallback group gets no thinking setting", async () => {
+  const seen: LanguageModelV4CallOptions[] = [];
+  const pro = new FallbackModel(
+    "multi_modal_pro",
+    [
+      {
+        label: "p",
+        model: fakeLanguageModel({
+          fail: Object.assign(new Error("503"), { statusCode: 503, isRetryable: true }),
+        }),
+      },
+    ],
+    { ...noWait, attemptsPerDeployment: 1 },
+  );
+  const fast = new FallbackModel(
+    "multi_modal_fast",
+    [
+      {
+        label: "f",
+        model: refusing(
+          "gemini-3.5-flash",
+          ['{"corrected_transcript": "hallo", "note": ""}'],
+          seen,
+        ),
+      },
+    ],
+    noWait,
+  );
+  const t = new Transcriber(
+    { model: (g) => (g === "multi_modal_pro" ? pro : fast), embedding: () => ({}) as never },
+    logger,
+  );
+  const out = await t.transcribe({ audio: new Uint8Array([1]) });
+  expect(out.models).toEqual(["gemini-3.5-flash"]);
+  expect(seen.map((o) => o.providerOptions?.vertex)).toEqual([{ threshold: "OFF" }]);
+});
+
 test("a refusal on the multi_modal_fast detour is a refusal too", async () => {
   const seen: LanguageModelV4CallOptions[] = [];
   const overloaded = fakeLanguageModel({
