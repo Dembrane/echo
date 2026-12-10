@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { join } from "node:path";
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
+import { currentWorkflowId } from "@dembrane/queue";
 import { FakeTranscriber } from "@dembrane/transcription";
 import { createChunk } from "../src/chunks";
 import { finishConversation } from "../src/pipeline/defs";
@@ -25,8 +26,12 @@ run("a chunk whose last attempt could not record its failure", () => {
   let h: Harness;
   const transcriber = new FakeTranscriber();
   // The model fails every attempt but the last, whose first read of the database fails.
+  // Only a read in this chunk's own run is dropped: the database handle is shared with every
+  // other run on the worker, such as the previous test's finalize, and one of their reads
+  // taking the drop would let the last attempt succeed.
   let failing = 0;
   let dropRead = false;
+  let chunkUnderTest = "";
   const fail = () => {
     failing--;
     if (failing === 0) dropRead = true;
@@ -43,7 +48,7 @@ run("a chunk whose last attempt could not record its failure", () => {
     const real = h.deps.db;
     (h.deps as { db: Db }).db = new Proxy(real, {
       get(target, prop) {
-        if (prop === "select" && dropRead) {
+        if (prop === "select" && dropRead && currentWorkflowId()?.includes(chunkUnderTest)) {
           dropRead = false;
           return () => {
             throw new Error("connection lost");
@@ -87,6 +92,7 @@ run("a chunk whose last attempt could not record its failure", () => {
     ["typed text", true],
   ])("%s: the chunk gets an error and the recording finalizes", async (_kind, typed) => {
     const [cid, chunkId] = [newId(), newId()];
+    chunkUnderTest = chunkId;
     await seed(h.sql, cid, { anonymise: typed });
     failing = (FAST.transcribe.maxAttempts as number) - 1;
     await addChunk(cid, chunkId, typed);
