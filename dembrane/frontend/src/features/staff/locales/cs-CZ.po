@@ -1863,6 +1863,10 @@ msgstr "Základní cena (EUR)"
 #~ msgid "Best-connected members"
 #~ msgstr ""
 
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Bigger, stronger-coloured card: more momentum. Shorter, thicker line: stronger link. Dark band: customer. Drag cards to move them; zoom in to read names."
+msgstr ""
+
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 msgid "Bilingual notices published to every user's in-app inbox until expiry or retirement."
 msgstr ""
@@ -12771,8 +12775,8 @@ msgid "Strategic & certified"
 msgstr "Strategické a certifikované"
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
-msgid "Stronger colour: more momentum. Dark band: customer. Zoom in to read names."
-msgstr ""
+#~ msgid "Stronger colour: more momentum. Dark band: customer. Zoom in to read names."
+#~ msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Structured detail"

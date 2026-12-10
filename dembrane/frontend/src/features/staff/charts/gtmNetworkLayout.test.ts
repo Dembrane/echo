@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cardsOverlap, layoutNetwork } from "./gtmNetworkLayout";
+import {
+	CARD,
+	cardSide,
+	cardsOverlap,
+	layoutNetwork,
+} from "./gtmNetworkLayout";
 
 const nodes = [
-	{ group: 1, key: "a", links: 3 },
+	{ group: 1, key: "a", links: 3, size: CARD.side * CARD.maxScale },
 	{ group: 1, key: "b", links: 1 },
 	{ group: 1, key: "c", links: 1 },
 	{ group: 1, key: "d", links: 1 },
@@ -35,7 +40,12 @@ describe("layoutNetwork", () => {
 				expect([
 					x.key,
 					y.key,
-					cardsOverlap(p.get(x.key) as never, p.get(y.key) as never),
+					cardsOverlap(
+						p.get(x.key) as never,
+						p.get(y.key) as never,
+						x.size ?? CARD.side,
+						y.size ?? CARD.side,
+					),
 				]).toEqual([x.key, y.key, false]);
 			}
 	});
@@ -63,5 +73,35 @@ describe("layoutNetwork", () => {
 		};
 		expect(area(1 / 4)).toBeLessThan(area(1));
 		expect(area(1)).toBeLessThan(area(16));
+	});
+
+	it("draws a heavier link shorter", () => {
+		// One hub, two spokes: the spoke with 20 shared emails sits closer than the one with 1.
+		const star = [
+			{ group: 1, key: "hub", links: 6 },
+			...["near", "far", "x1", "x2", "x3", "x4"].map((key) => ({
+				group: 1,
+				key,
+				links: 1,
+			})),
+		];
+		const p = layoutNetwork(star, [
+			{ a: "hub", b: "near", weight: 20 },
+			{ a: "hub", b: "far", weight: 1 },
+			...["x1", "x2", "x3", "x4"].map((b) => ({ a: "hub", b })),
+		]);
+		const dist = (key: string) =>
+			Math.hypot(
+				(p.get(key)?.x ?? 0) - (p.get("hub")?.x ?? 0),
+				(p.get(key)?.y ?? 0) - (p.get("hub")?.y ?? 0),
+			);
+		expect(dist("near")).toBeLessThan(dist("far"));
+	});
+
+	it("sizes cards from momentum: the base with none, up to the most for the busiest", () => {
+		expect(cardSide(0, 0)).toBe(CARD.side);
+		expect(cardSide(0, 10)).toBe(CARD.side);
+		expect(cardSide(10, 10)).toBeCloseTo(CARD.side * CARD.maxScale);
+		expect(cardSide(2.5, 10)).toBeGreaterThan(CARD.side);
 	});
 });

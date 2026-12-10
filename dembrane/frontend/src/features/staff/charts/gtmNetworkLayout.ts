@@ -11,26 +11,48 @@ import { mstHopDistances } from "@/components/map/graph/mst";
 import { d3, type SimulationNodeDatum } from "@/components/map/renderers/d3";
 import type { Edge } from "@/components/map/types";
 
-export type LayoutNode = { key: string; group: number; links: number };
-export type LayoutEdge = { a: string; b: string };
+export type LayoutNode = {
+	key: string;
+	group: number;
+	links: number;
+	/** The card's side in map units; CARD.side when left out. */
+	size?: number;
+};
+/** A link; a heavier one (more emails, meetings, shared people) is drawn shorter. */
+export type LayoutEdge = { a: string; b: string; weight?: number };
 export type Point = { x: number; y: number };
 
-/** One organisation's card in map units, and the least room between two cards. */
-export const CARD = { gap: 14, h: 52, w: 120 };
+/** A square card's side in map units at the least momentum, the most it grows, and the least room between two cards. */
+export const CARD = { gap: 12, maxScale: 1.8, side: 72 };
+
+/** A card's side: the base for no momentum, up to CARD.maxScale times it for the busiest organisation. */
+export const cardSide = (momentum: number, maxMomentum: number) =>
+	maxMomentum > 0
+		? CARD.side *
+			(1 + (CARD.maxScale - 1) * Math.sqrt(Math.max(0, momentum) / maxMomentum))
+		: CARD.side;
+
 /** Space per card while the forces run, in map units. */
-const SPACING = 105;
-const GROUP_GAP = 40;
+const SPACING = 70;
+const GROUP_GAP = 36;
 const TICKS = 260;
 const COLLISION_PASSES = 60;
 
-type SimNode = SimulationNodeDatum & { id: string };
-type SimLink = { source: string; target: string; tree: boolean };
+type SimNode = SimulationNodeDatum & { id: string; size: number };
+type SimLink = {
+	source: string;
+	target: string;
+	tree: boolean;
+	weight: number;
+};
+
+const sizeOf = (n: { size?: number }) => n.size ?? CARD.side;
 
 /**
  * The map's layout, the same energy model as the conversation map: springs along a spanning
- * tree, repulsion that grows with tree distance, charge, centring and collision. Each connected
- * group is laid out on its own and the groups are packed in rows, largest first. Deterministic
- * for the same input.
+ * tree, repulsion that grows with tree distance, charge, centring and collision. Heavier links
+ * are shorter and pull harder. Each connected group is laid out on its own and the groups are
+ * packed in rows, largest first. Points are card centres. Deterministic for the same input.
  */
 export function layoutNetwork(
 	nodes: readonly LayoutNode[],
@@ -89,10 +111,11 @@ function layoutGroup(
 	const spread = treeSpreadFor(density);
 	const ids = new Set(members.map((m) => m.key));
 	if (members.length === 1) {
+		const s = sizeOf(members[0]);
 		return {
-			h: CARD.h,
-			points: new Map([[members[0].key, { x: CARD.w / 2, y: CARD.h / 2 }]]),
-			w: CARD.w,
+			h: s,
+			points: new Map([[members[0].key, { x: s / 2, y: s / 2 }]]),
+			w: s,
 		};
 	}
 	// Spanning tree by breadth-first search from the best-connected node.
@@ -125,28 +148,47 @@ function layoutGroup(
 	const viewport = mstViewportForces(side, side, members.length);
 	const simNodes: SimNode[] = members.map((m) => ({
 		id: m.key,
+		size: sizeOf(m),
 		x: start.get(m.key)?.x ?? side / 2,
 		y: start.get(m.key)?.y ?? side / 2,
 	}));
+	const sizeById = new Map(simNodes.map((n) => [n.id, n.size]));
 	const links: SimLink[] = edges
 		.filter((e) => ids.has(e.a) && ids.has(e.b))
 		.map((e) => ({
 			source: e.a,
 			target: e.b,
 			tree: treeKey.has([e.a, e.b].sort().join("|")),
+			weight: Math.max(1, e.weight ?? 1),
 		}));
 	// Cards cannot get closer than their own size, so the dial scales link length fully
 	// (not by its square root, as on the conversation map) to clump cards edge to edge.
 	const linkLength =
 		mstLinkDistance(0.5, MST_FORCE_DEFAULTS.link, viewport.k) * spread;
+	const endOf = (end: string | SimNode) =>
+		typeof end === "string" ? end : end.id;
 	d3.forceSimulation<SimNode>(simNodes)
 		.force(
 			"link",
 			d3
 				.forceLink<SimNode, SimLink>(links)
 				.id((d) => d.id)
-				.distance(linkLength)
-				.strength((l) => (l.tree ? 1 : 0.15)),
+				// A heavier link is shorter, but never shorter than the two cards side by side.
+				.distance((l) => {
+					const touching =
+						((sizeById.get(endOf(l.source)) ?? CARD.side) +
+							(sizeById.get(endOf(l.target)) ?? CARD.side)) /
+							2 +
+						CARD.gap;
+					return Math.max(
+						touching,
+						(linkLength / (1 + Math.log(l.weight))) *
+							(touching / (CARD.side + CARD.gap)),
+					);
+				})
+				.strength((l) =>
+					Math.min(1, (l.tree ? 0.7 : 0.15) * (1 + Math.log(l.weight))),
+				),
 		)
 		.force(
 			"charge",
@@ -161,7 +203,7 @@ function layoutGroup(
 		)
 		.force(
 			"collision",
-			d3.forceCollide<SimNode>().radius(Math.hypot(CARD.w, CARD.h) / 2),
+			d3.forceCollide<SimNode>().radius((d) => (d.size * Math.SQRT2) / 2),
 		)
 		.force(
 			"mstRepulsion",
@@ -183,10 +225,10 @@ function layoutGroup(
 	let maxX = Number.NEGATIVE_INFINITY;
 	let maxY = Number.NEGATIVE_INFINITY;
 	for (const n of simNodes) {
-		minX = Math.min(minX, (n.x ?? 0) - CARD.w / 2);
-		minY = Math.min(minY, (n.y ?? 0) - CARD.h / 2);
-		maxX = Math.max(maxX, (n.x ?? 0) + CARD.w / 2);
-		maxY = Math.max(maxY, (n.y ?? 0) + CARD.h / 2);
+		minX = Math.min(minX, (n.x ?? 0) - n.size / 2);
+		minY = Math.min(minY, (n.y ?? 0) - n.size / 2);
+		maxX = Math.max(maxX, (n.x ?? 0) + n.size / 2);
+		maxY = Math.max(maxY, (n.y ?? 0) + n.size / 2);
 	}
 	return {
 		h: maxY - minY,
@@ -200,39 +242,44 @@ function layoutGroup(
 	};
 }
 
-/** Whether two cards, grown by the gap, overlap. */
-export const cardsOverlap = (a: Point, b: Point) =>
-	Math.abs(a.x - b.x) < CARD.w + CARD.gap &&
-	Math.abs(a.y - b.y) < CARD.h + CARD.gap;
+/** Whether two square cards of the given sides, grown by the gap, overlap. */
+export const cardsOverlap = (
+	a: Point,
+	b: Point,
+	sizeA: number = CARD.side,
+	sizeB: number = CARD.side,
+) => {
+	const span = (sizeA + sizeB) / 2 + CARD.gap;
+	return Math.abs(a.x - b.x) < span && Math.abs(a.y - b.y) < span;
+};
 
 /**
  * Moves overlapping cards apart along their smaller overlap until none overlap, as the
  * conversation map does; if that does not settle, scales the group by what separates them.
  */
 function separateCards(nodes: SimNode[]) {
-	const spanX = CARD.w + CARD.gap;
-	const spanY = CARD.h + CARD.gap;
-	const pos = (n: SimNode) => ({ x: n.x ?? 0, y: n.y ?? 0 });
 	for (let pass = 0; pass < COLLISION_PASSES; pass++) {
 		let moved = false;
 		for (let i = 0; i < nodes.length; i++) {
 			for (let j = i + 1; j < nodes.length; j++) {
 				const a = nodes[i];
 				const b = nodes[j];
+				const span = (a.size + b.size) / 2 + CARD.gap;
 				const dx = (b.x ?? 0) - (a.x ?? 0);
 				const dy = (b.y ?? 0) - (a.y ?? 0);
-				const ox = spanX - Math.abs(dx);
-				const oy = spanY - Math.abs(dy);
+				const ox = span - Math.abs(dx);
+				const oy = span - Math.abs(dy);
 				if (ox <= 0 || oy <= 0) continue;
 				moved = true;
-				if (ox / spanX < oy / spanY) {
+				const tie = i % 2 ? -1 : 1;
+				if (ox < oy) {
 					const push = (ox + 1e-6) / 2;
-					const sign = dx < 0 ? -1 : dx > 0 ? 1 : i % 2 ? -1 : 1;
+					const sign = dx < 0 ? -1 : dx > 0 ? 1 : tie;
 					a.x = (a.x ?? 0) - sign * push;
 					b.x = (b.x ?? 0) + sign * push;
 				} else {
 					const push = (oy + 1e-6) / 2;
-					const sign = dy < 0 ? -1 : dy > 0 ? 1 : i % 2 ? -1 : 1;
+					const sign = dy < 0 ? -1 : dy > 0 ? 1 : tie;
 					a.y = (a.y ?? 0) - sign * push;
 					b.y = (b.y ?? 0) + sign * push;
 				}
@@ -244,12 +291,13 @@ function separateCards(nodes: SimNode[]) {
 	let scale = 1;
 	for (let i = 0; i < nodes.length; i++)
 		for (let j = i + 1; j < nodes.length; j++) {
-			const dx = Math.abs(pos(nodes[j]).x - pos(nodes[i]).x);
-			const dy = Math.abs(pos(nodes[j]).y - pos(nodes[i]).y);
-			if (dx >= spanX || dy >= spanY) continue;
+			const span = (nodes[i].size + nodes[j].size) / 2 + CARD.gap;
+			const dx = Math.abs((nodes[j].x ?? 0) - (nodes[i].x ?? 0));
+			const dy = Math.abs((nodes[j].y ?? 0) - (nodes[i].y ?? 0));
+			if (dx >= span || dy >= span) continue;
 			const need = Math.min(
-				dx > 0 ? spanX / dx : Number.POSITIVE_INFINITY,
-				dy > 0 ? spanY / dy : Number.POSITIVE_INFINITY,
+				dx > 0 ? span / dx : Number.POSITIVE_INFINITY,
+				dy > 0 ? span / dy : Number.POSITIVE_INFINITY,
 			);
 			if (Number.isFinite(need)) scale = Math.max(scale, need);
 		}

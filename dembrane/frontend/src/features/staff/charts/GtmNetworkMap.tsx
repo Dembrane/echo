@@ -15,7 +15,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { DensityDial } from "@/components/map/panels/MapToolbar";
 import { d3 } from "@/components/map/renderers/d3";
 import type { GtmNetworkNode, GtmNetworkResponse } from "@/features/staff/gtm";
-import { CARD, layoutNetwork } from "./gtmNetworkLayout";
+import { CARD, cardSide, layoutNetwork, type Point } from "./gtmNetworkLayout";
 
 type ColorBy = "community" | "status" | "sector";
 
@@ -69,12 +69,15 @@ const HEIGHT = 560;
 /** The usual width of the map over its height on a desktop screen. */
 const ASPECT = 2.4;
 
-/** What a card shows at a zoom: an icon from afar, the name closer, the name and counts close up. */
+/**
+ * What a card shows at its size on screen: an icon from afar, the name closer, the name and
+ * counts close up. A bigger card (more momentum) resolves sooner.
+ */
 type Tier = "icon" | "name" | "detail";
-const NAME_K = 0.75;
-const DETAIL_K = 1.4;
-const tierOf = (k: number): Tier =>
-	k < NAME_K ? "icon" : k < DETAIL_K ? "name" : "detail";
+const tierOf = (screenPx: number): Tier =>
+	screenPx < 64 ? "icon" : screenPx < 136 ? "name" : "detail";
+/** A drag moves a card once the pointer has gone this far; less is a click. */
+const DRAG_PX = 4;
 const STATUS_ICON = {
 	customer: Handshake,
 	other: Buildings,
@@ -103,6 +106,16 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const layoutDensity = useDeferredValue(density);
 	const svgRef = useRef<SVGSVGElement>(null);
 	const layerRef = useRef<SVGGElement>(null);
+	/** Cards the viewer has dragged, by key; cleared when the layout changes. */
+	const [dragged, setDragged] = useState<ReadonlyMap<string, Point>>(new Map());
+	const drag = useRef<{
+		key: string;
+		x: number;
+		y: number;
+		from: Point;
+		k: number;
+		moved: boolean;
+	} | null>(null);
 
 	// Organisations with a single link and no place in the CRM are most of the research finds;
 	// hidden by default so the clusters and the bridges between them stand out.
@@ -126,15 +139,29 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		() => data.edges.filter((e) => keys.has(e.a) && keys.has(e.b)),
 		[data.edges, keys],
 	);
-	const positions = useMemo(
-		() => layoutNetwork(nodes, edges, ASPECT, layoutDensity),
-		[nodes, edges, layoutDensity],
-	);
 	const maxMomentum = useMemo(
 		() => Math.max(0, ...nodes.map((n) => n.momentum)),
 		[nodes],
 	);
-	const tier = tierOf(zoomK);
+	// More momentum, bigger card.
+	const sizes = useMemo(
+		() => new Map(nodes.map((n) => [n.key, cardSide(n.momentum, maxMomentum)])),
+		[nodes, maxMomentum],
+	);
+	const positions = useMemo(
+		() =>
+			layoutNetwork(
+				nodes.map((n) => ({ ...n, size: sizes.get(n.key) })),
+				edges,
+				ASPECT,
+				layoutDensity,
+			),
+		[nodes, edges, sizes, layoutDensity],
+	);
+	useEffect(() => {
+		if (positions) setDragged(new Map());
+	}, [positions]);
+	const at = (key: string) => dragged.get(key) ?? positions.get(key);
 	// Cluster colours go to the largest clusters on the map, not the largest overall.
 	const paletteSlot = useMemo(() => {
 		const size = new Map<number, number>();
@@ -188,15 +215,22 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		if (!svg || !layer || positions.size === 0) return;
 		let maxX = 0;
 		let maxY = 0;
-		for (const p of positions.values()) {
-			maxX = Math.max(maxX, p.x + CARD.w / 2);
-			maxY = Math.max(maxY, p.y + CARD.h / 2);
+		for (const [key, p] of positions) {
+			const half = (sizes.get(key) ?? CARD.side) / 2;
+			maxX = Math.max(maxX, p.x + half);
+			maxY = Math.max(maxY, p.y + half);
 		}
 		const width = svg.clientWidth || 900;
 		const k = Math.min(width / (maxX + 40), HEIGHT / (maxY + 40), 2);
 		const behaviour = d3
 			.zoom<SVGSVGElement>()
 			.scaleExtent([k / 2, k * 12])
+			// A press on a card drags the card, not the map.
+			.filter(
+				(event) =>
+					event.type === "wheel" ||
+					!(event.target as Element | null)?.closest?.("[data-card]"),
+			)
 			.on("zoom", (event) =>
 				layer.setAttribute("transform", event.transform.toString()),
 			)
@@ -209,7 +243,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 				.translate((width - maxX * k) / 2, (HEIGHT - maxY * k) / 2)
 				.scale(k),
 		);
-	}, [positions]);
+	}, [positions, sizes]);
 
 	const selectedNode = selected ? byKey.get(selected) : undefined;
 	const selectedLinks = selected
@@ -275,8 +309,8 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 				>
 					<g ref={layerRef}>
 						{edges.map((e) => {
-							const a = positions.get(e.a);
-							const b = positions.get(e.b);
+							const a = at(e.a);
+							const b = at(e.b);
 							if (!a || !b) return null;
 							const lit =
 								near?.has(e.a) &&
@@ -290,26 +324,38 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 									x2={b.x}
 									y2={b.y}
 									stroke={kindOf(e.kinds[0] ?? "").color}
-									strokeWidth={lit ? 2.2 : 1}
+									// Stronger links are thicker; screen px at any zoom.
+									strokeWidth={
+										(lit ? 1.8 : 1) * (1 + Math.log(Math.max(1, e.weight)))
+									}
+									vectorEffect="non-scaling-stroke"
 									strokeOpacity={near ? (lit ? 0.95 : 0.08) : 0.45}
 								/>
 							);
 						})}
 						{nodes.map((n) => {
-							const p = positions.get(n.key);
+							const p = at(n.key);
 							if (!p) return null;
 							const dim = near && !near.has(n.key);
 							const color = colorOf(n);
 							const Icon = STATUS_ICON[n.status];
-							// Icons keep about 20 screen px at every zoom.
-							const icon = Math.min(CARD.h * 0.62, 22 / zoomK);
+							const size = sizes.get(n.key) ?? CARD.side;
+							const tier = tierOf(size * zoomK);
+							// Icons keep about 22 screen px at every zoom.
+							const icon = Math.min(size * 0.5, 22 / zoomK);
+							const band = n.status === "customer" ? size * 0.07 : 0;
 							return (
 								// biome-ignore lint/a11y/useSemanticElements: an SVG node cannot be a <button>; it takes the button role and keys instead.
 								<g
 									key={n.key}
-									transform={`translate(${p.x - CARD.w / 2},${p.y - CARD.h / 2})`}
+									data-card
+									transform={`translate(${p.x - size / 2},${p.y - size / 2})`}
 									opacity={dim ? 0.2 : 1}
-									style={{ cursor: "pointer" }}
+									style={{
+										cursor: "grab",
+										outline: "none",
+										touchAction: "none",
+									}}
 									role="button"
 									tabIndex={0}
 									aria-label={n.name}
@@ -323,15 +369,47 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 									}}
 									onMouseEnter={() => setHovered(n.key)}
 									onMouseLeave={() => setHovered(null)}
-									onClick={(ev) => {
-										ev.stopPropagation();
-										setSelected(n.key === selected ? null : n.key);
+									onPointerDown={(ev) => {
+										if (ev.button !== 0 || !svgRef.current) return;
+										ev.currentTarget.setPointerCapture(ev.pointerId);
+										drag.current = {
+											from: p,
+											k: d3.zoomTransform(svgRef.current).k,
+											key: n.key,
+											moved: false,
+											x: ev.clientX,
+											y: ev.clientY,
+										};
 									}}
+									onPointerMove={(ev) => {
+										const d = drag.current;
+										if (!d || d.key !== n.key) return;
+										const dx = ev.clientX - d.x;
+										const dy = ev.clientY - d.y;
+										if (!d.moved && Math.hypot(dx, dy) < DRAG_PX) return;
+										d.moved = true;
+										setDragged((prev) =>
+											new Map(prev).set(n.key, {
+												x: d.from.x + dx / d.k,
+												y: d.from.y + dy / d.k,
+											}),
+										);
+									}}
+									onPointerUp={(ev) => {
+										const d = drag.current;
+										drag.current = null;
+										if (ev.currentTarget.hasPointerCapture(ev.pointerId))
+											ev.currentTarget.releasePointerCapture(ev.pointerId);
+										if (d && !d.moved)
+											setSelected(n.key === selected ? null : n.key);
+									}}
+									// The press is handled above; this only keeps the map from clearing the selection.
+									onClick={(ev) => ev.stopPropagation()}
 								>
 									<title>{n.name}</title>
 									<rect
-										width={CARD.w}
-										height={CARD.h}
+										width={size}
+										height={size}
 										fill={tint(color, strength(n.momentum, maxMomentum))}
 										stroke={
 											focus === n.key
@@ -342,14 +420,14 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 									/>
 									{n.status === "customer" && (
 										<rect
-											width={CARD.w}
-											height={5}
+											width={size}
+											height={band}
 											fill="var(--mantine-color-text)"
 										/>
 									)}
 									{tier === "icon" ? (
 										<g
-											transform={`translate(${(CARD.w - icon) / 2},${(CARD.h - icon) / 2})`}
+											transform={`translate(${(size - icon) / 2},${(size - icon) / 2})`}
 										>
 											<Icon
 												size={icon}
@@ -360,11 +438,13 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 									) : (
 										<foreignObject
 											x={0}
-											y={n.status === "customer" ? 5 : 0}
-											width={CARD.w}
-											height={CARD.h - (n.status === "customer" ? 5 : 0)}
+											y={band}
+											width={size}
+											height={size - band}
 										>
+											{/* Most organisation names are Dutch; this picks the Dutch hyphenation. */}
 											<div
+												lang="nl"
 												style={{
 													color: "var(--mantine-color-text)",
 													display: "flex",
@@ -373,24 +453,25 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 													height: "100%",
 													justifyContent: "center",
 													overflow: "hidden",
-													padding: "3px 7px",
+													padding: size * 0.06,
 												}}
 											>
 												<div
 													style={{
 														display: "-webkit-box",
-														fontSize: tier === "detail" ? 11 : 13,
+														fontSize: size * (tier === "detail" ? 0.125 : 0.14),
+														hyphens: "auto",
 														lineHeight: 1.15,
 														overflow: "hidden",
-														overflowWrap: "anywhere",
+														overflowWrap: "break-word",
 														WebkitBoxOrient: "vertical",
-														WebkitLineClamp: tier === "detail" ? 2 : 3,
+														WebkitLineClamp: tier === "detail" ? 3 : 4,
 													}}
 												>
 													{n.name}
 												</div>
 												{tier === "detail" && (
-													<div style={{ fontSize: 8, opacity: 0.75 }}>
+													<div style={{ fontSize: size * 0.1, opacity: 0.75 }}>
 														{plural(n.links, {
 															one: "# link",
 															other: "# links",
@@ -503,8 +584,9 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 				))}
 				<Text size="xs" c="dimmed">
 					<Trans>
-						Stronger colour: more momentum. Dark band: customer. Zoom in to read
-						names.
+						Bigger, stronger-coloured card: more momentum. Shorter, thicker
+						line: stronger link. Dark band: customer. Drag cards to move them;
+						zoom in to read names.
 					</Trans>
 				</Text>
 			</Group>
