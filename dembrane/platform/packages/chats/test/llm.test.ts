@@ -62,7 +62,7 @@ describe("suggestions", () => {
       store: store(true),
       models: { multi_modal_fast: fakeLanguageModel({ text: answer, calls }) },
     });
-    const out = await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    const out = await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(out).toHaveLength(3);
     expect(out[0]?.label).toBe("x".repeat(50));
     const user = JSON.stringify(calls[0]?.prompt);
@@ -72,16 +72,16 @@ describe("suggestions", () => {
 
   test("no mode, bad output or a failing model answer an empty list", async () => {
     const d = fakeDeps({ store: store(true), model: fakeLanguageModel({ text: "not json" }) });
-    expect(await generateSuggestions(d, "p1", "chat", null, "en")).toEqual([]);
-    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en")).toEqual([]);
+    expect(await generateSuggestions(d, "p1", "chat", null, "en", "u1")).toEqual([]);
+    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1")).toEqual([]);
   });
 
   test("a fresh chat's suggestions are cached", async () => {
     const calls: LanguageModelV4CallOptions[] = [];
     const answer = JSON.stringify({ suggestions: [{ icon: "sparkles", label: "a", prompt: "p" }] });
     const d = fakeDeps({ store: store(false), model: fakeLanguageModel({ text: answer, calls }) });
-    await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
-    await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
+    await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(calls).toHaveLength(1);
   });
 });
@@ -100,7 +100,7 @@ describe("suggestions limits", () => {
     const stalled = fakeLanguageModel({ delayMs: Number.POSITIVE_INFINITY });
     const d = { ...fakeDeps({ store, model: stalled }), suggestionTimeoutMs: 50 };
     const started = Date.now();
-    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en")).toEqual([]);
+    expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1")).toEqual([]);
     expect(Date.now() - started).toBeLessThan(2_000);
     expect(SUGGESTIONS_TIMEOUT_MS).toBe(15_000);
   });
@@ -112,12 +112,12 @@ describe("suggestions limits", () => {
       store: { ...store, lastAssistantMessage: async () => reply },
       model: fakeLanguageModel({ text: answer, calls }),
     });
-    const first = await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
-    const again = await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    const first = await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
+    const again = await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(again).toEqual(first);
     expect(calls).toHaveLength(1);
     reply = "Trams run until midnight.";
-    await generateSuggestions(d, "p1", "chat", "deep_dive", "en");
+    await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(calls).toHaveLength(2);
   });
 });
