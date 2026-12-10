@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutNetwork, nodeRadius } from "./gtmNetworkLayout";
+import { cardsOverlap, layoutNetwork } from "./gtmNetworkLayout";
 
 const nodes = [
 	{ group: 1, key: "a", links: 3 },
@@ -27,18 +27,16 @@ describe("layoutNetwork", () => {
 		expect([...layoutNetwork(nodes, edges)]).toEqual([...first]);
 	});
 
-	it("keeps nodes apart and separate groups from overlapping", () => {
+	it("never lets two cards overlap, inside a group or between groups", () => {
 		const p = layoutNetwork(nodes, edges);
 		for (const x of nodes)
 			for (const y of nodes) {
 				if (x.key >= y.key) continue;
-				const d = Math.hypot(
-					(p.get(x.key)?.x ?? 0) - (p.get(y.key)?.x ?? 0),
-					(p.get(x.key)?.y ?? 0) - (p.get(y.key)?.y ?? 0),
-				);
-				expect(d).toBeGreaterThan(
-					nodeRadius(x.links) + nodeRadius(y.links) - 1,
-				);
+				expect([
+					x.key,
+					y.key,
+					cardsOverlap(p.get(x.key) as never, p.get(y.key) as never),
+				]).toEqual([x.key, y.key, false]);
 			}
 	});
 });

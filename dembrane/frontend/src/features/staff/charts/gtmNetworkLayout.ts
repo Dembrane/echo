@@ -9,24 +9,19 @@ import { mstHopDistances } from "@/components/map/graph/mst";
 import { d3, type SimulationNodeDatum } from "@/components/map/renderers/d3";
 import type { Edge } from "@/components/map/types";
 
-export type LayoutNode = {
-	key: string;
-	group: number;
-	links: number;
-	/** Width of the node's label in map units; counted so packed groups do not overlap labels. */
-	labelWidth?: number;
-};
+export type LayoutNode = { key: string; group: number; links: number };
 export type LayoutEdge = { a: string; b: string };
 export type Point = { x: number; y: number };
 
-/** Space per node, in map units; node radii are drawn on the same scale. */
-const SPACING = 52;
-const GROUP_GAP = 60;
+/** One organisation's card in map units, and the least room between two cards. */
+export const CARD = { gap: 14, h: 52, w: 120 };
+/** Space per card while the forces run, in map units. */
+const SPACING = 90;
+const GROUP_GAP = 40;
 const TICKS = 260;
+const COLLISION_PASSES = 60;
 
-export const nodeRadius = (links: number) => 4 + Math.sqrt(links) * 2.4;
-
-type SimNode = SimulationNodeDatum & { id: string; r: number };
+type SimNode = SimulationNodeDatum & { id: string };
 type SimLink = { source: string; target: string; tree: boolean };
 
 /**
@@ -87,11 +82,10 @@ function layoutGroup(
 ) {
 	const ids = new Set(members.map((m) => m.key));
 	if (members.length === 1) {
-		const r = nodeRadius(members[0].links);
 		return {
-			h: 2 * r,
-			points: new Map([[members[0].key, { x: r, y: r }]]),
-			w: 2 * r + (members[0].labelWidth ?? 0),
+			h: CARD.h,
+			points: new Map([[members[0].key, { x: CARD.w / 2, y: CARD.h / 2 }]]),
+			w: CARD.w,
 		};
 	}
 	// Spanning tree by breadth-first search from the best-connected node.
@@ -124,7 +118,6 @@ function layoutGroup(
 	const viewport = mstViewportForces(side, side, members.length);
 	const simNodes: SimNode[] = members.map((m) => ({
 		id: m.key,
-		r: nodeRadius(m.links),
 		x: start.get(m.key)?.x ?? side / 2,
 		y: start.get(m.key)?.y ?? side / 2,
 	}));
@@ -158,7 +151,7 @@ function layoutGroup(
 		)
 		.force(
 			"collision",
-			d3.forceCollide<SimNode>().radius((d) => d.r + 3),
+			d3.forceCollide<SimNode>().radius(Math.hypot(CARD.w, CARD.h) / 2),
 		)
 		.force(
 			"mstRepulsion",
@@ -173,16 +166,17 @@ function layoutGroup(
 		.stop()
 		.tick(TICKS);
 
+	separateCards(simNodes);
+
 	let minX = Number.POSITIVE_INFINITY;
 	let minY = Number.POSITIVE_INFINITY;
 	let maxX = Number.NEGATIVE_INFINITY;
 	let maxY = Number.NEGATIVE_INFINITY;
-	const labelOf = new Map(members.map((m) => [m.key, m.labelWidth ?? 0]));
 	for (const n of simNodes) {
-		minX = Math.min(minX, (n.x ?? 0) - n.r);
-		minY = Math.min(minY, (n.y ?? 0) - n.r);
-		maxX = Math.max(maxX, (n.x ?? 0) + n.r + (labelOf.get(n.id) ?? 0));
-		maxY = Math.max(maxY, (n.y ?? 0) + n.r);
+		minX = Math.min(minX, (n.x ?? 0) - CARD.w / 2);
+		minY = Math.min(minY, (n.y ?? 0) - CARD.h / 2);
+		maxX = Math.max(maxX, (n.x ?? 0) + CARD.w / 2);
+		maxY = Math.max(maxY, (n.y ?? 0) + CARD.h / 2);
 	}
 	return {
 		h: maxY - minY,
@@ -194,4 +188,63 @@ function layoutGroup(
 		),
 		w: maxX - minX,
 	};
+}
+
+/** Whether two cards, grown by the gap, overlap. */
+export const cardsOverlap = (a: Point, b: Point) =>
+	Math.abs(a.x - b.x) < CARD.w + CARD.gap &&
+	Math.abs(a.y - b.y) < CARD.h + CARD.gap;
+
+/**
+ * Moves overlapping cards apart along their smaller overlap until none overlap, as the
+ * conversation map does; if that does not settle, scales the group by what separates them.
+ */
+function separateCards(nodes: SimNode[]) {
+	const spanX = CARD.w + CARD.gap;
+	const spanY = CARD.h + CARD.gap;
+	const pos = (n: SimNode) => ({ x: n.x ?? 0, y: n.y ?? 0 });
+	for (let pass = 0; pass < COLLISION_PASSES; pass++) {
+		let moved = false;
+		for (let i = 0; i < nodes.length; i++) {
+			for (let j = i + 1; j < nodes.length; j++) {
+				const a = nodes[i];
+				const b = nodes[j];
+				const dx = (b.x ?? 0) - (a.x ?? 0);
+				const dy = (b.y ?? 0) - (a.y ?? 0);
+				const ox = spanX - Math.abs(dx);
+				const oy = spanY - Math.abs(dy);
+				if (ox <= 0 || oy <= 0) continue;
+				moved = true;
+				if (ox / spanX < oy / spanY) {
+					const push = (ox + 1e-6) / 2;
+					const sign = dx < 0 ? -1 : dx > 0 ? 1 : i % 2 ? -1 : 1;
+					a.x = (a.x ?? 0) - sign * push;
+					b.x = (b.x ?? 0) + sign * push;
+				} else {
+					const push = (oy + 1e-6) / 2;
+					const sign = dy < 0 ? -1 : dy > 0 ? 1 : i % 2 ? -1 : 1;
+					a.y = (a.y ?? 0) - sign * push;
+					b.y = (b.y ?? 0) + sign * push;
+				}
+			}
+		}
+		if (!moved) return;
+	}
+	// Last resort: spread the whole group by the factor that clears every pair.
+	let scale = 1;
+	for (let i = 0; i < nodes.length; i++)
+		for (let j = i + 1; j < nodes.length; j++) {
+			const dx = Math.abs(pos(nodes[j]).x - pos(nodes[i]).x);
+			const dy = Math.abs(pos(nodes[j]).y - pos(nodes[i]).y);
+			if (dx >= spanX || dy >= spanY) continue;
+			const need = Math.min(
+				dx > 0 ? spanX / dx : Number.POSITIVE_INFINITY,
+				dy > 0 ? spanY / dy : Number.POSITIVE_INFINITY,
+			);
+			if (Number.isFinite(need)) scale = Math.max(scale, need);
+		}
+	for (const n of nodes) {
+		n.x = (n.x ?? 0) * scale * 1.000001;
+		n.y = (n.y ?? 0) * scale * 1.000001;
+	}
 }

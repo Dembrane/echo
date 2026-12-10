@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Badge,
@@ -10,10 +10,11 @@ import {
 	Switch,
 	Text,
 } from "@mantine/core";
+import { Buildings, Handshake, Target } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { d3 } from "@/components/map/renderers/d3";
 import type { GtmNetworkNode, GtmNetworkResponse } from "@/features/staff/gtm";
-import { layoutNetwork, nodeRadius } from "./gtmNetworkLayout";
+import { CARD, layoutNetwork } from "./gtmNetworkLayout";
 
 type ColorBy = "community" | "status" | "sector";
 
@@ -67,12 +68,26 @@ const HEIGHT = 560;
 /** The usual width of the map over its height on a desktop screen. */
 const ASPECT = 2.4;
 
+/** What a card shows at a zoom: an icon from afar, the name closer, the name and counts close up. */
+type Tier = "icon" | "name" | "detail";
+const NAME_K = 0.75;
+const DETAIL_K = 1.4;
+const tierOf = (k: number): Tier =>
+	k < NAME_K ? "icon" : k < DETAIL_K ? "name" : "detail";
+const STATUS_ICON = {
+	customer: Handshake,
+	other: Buildings,
+	prospect: Target,
+} as const;
+
 /**
- * Labels at the starting zoom: hubs and customers. Zooming in by `zoom` (relative to the
- * fitted view) labels smaller organisations too; hover and click always label.
+ * Colour strength from momentum: a quiet organisation is washed out, a busy one vivid.
+ * Without any momentum on the map every card takes a middle strength.
  */
-const showsLabel = (n: GtmNetworkNode, zoom = 1) =>
-	n.status === "customer" || n.links >= 6 / zoom || zoom >= 3;
+const strength = (momentum: number, max: number) =>
+	max > 0 ? Math.round(18 + 57 * Math.sqrt(Math.max(0, momentum) / max)) : 40;
+const tint = (color: string, pct: number) =>
+	`color-mix(in oklab, ${color} ${pct}%, var(--mantine-color-body))`;
 
 /** The network as a map: organisations placed by their links, coloured by cluster, status or sector. */
 export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
@@ -80,8 +95,8 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const [showSingles, setShowSingles] = useState(false);
 	const [selected, setSelected] = useState<string | null>(null);
 	const [hovered, setHovered] = useState<string | null>(null);
-	/** Zoom relative to the fitted view, updated when a zoom gesture ends. */
-	const [zoom, setZoom] = useState(1);
+	/** The zoom level, updated when a zoom gesture ends; it picks what the cards show. */
+	const [zoomK, setZoomK] = useState(1);
 	const svgRef = useRef<SVGSVGElement>(null);
 	const layerRef = useRef<SVGGElement>(null);
 
@@ -108,18 +123,14 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		[data.edges, keys],
 	);
 	const positions = useMemo(
-		() =>
-			layoutNetwork(
-				nodes.map((n) => ({
-					...n,
-					// About 6.5 map units per character at the 11px label size, plus the gap.
-					labelWidth: showsLabel(n) ? Math.min(n.name.length, 32) * 6.5 + 6 : 0,
-				})),
-				edges,
-				ASPECT,
-			),
+		() => layoutNetwork(nodes, edges, ASPECT),
 		[nodes, edges],
 	);
+	const maxMomentum = useMemo(
+		() => Math.max(0, ...nodes.map((n) => n.momentum)),
+		[nodes],
+	);
+	const tier = tierOf(zoomK);
 	// Cluster colours go to the largest clusters on the map, not the largest overall.
 	const paletteSlot = useMemo(() => {
 		const size = new Map<number, number>();
@@ -174,20 +185,18 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		let maxX = 0;
 		let maxY = 0;
 		for (const p of positions.values()) {
-			maxX = Math.max(maxX, p.x);
-			maxY = Math.max(maxY, p.y);
+			maxX = Math.max(maxX, p.x + CARD.w / 2);
+			maxY = Math.max(maxY, p.y + CARD.h / 2);
 		}
 		const width = svg.clientWidth || 900;
 		const k = Math.min(width / (maxX + 40), HEIGHT / (maxY + 40), 2);
 		const behaviour = d3
 			.zoom<SVGSVGElement>()
 			.scaleExtent([k / 2, k * 12])
-			.on("zoom", (event) => {
-				layer.setAttribute("transform", event.transform.toString());
-				// Labels keep their on-screen size at every zoom level.
-				layer.style.setProperty("--map-k", String(event.transform.k));
-			})
-			.on("end", (event) => setZoom(event.transform.k / k));
+			.on("zoom", (event) =>
+				layer.setAttribute("transform", event.transform.toString()),
+			)
+			.on("end", (event) => setZoomK(event.transform.k));
 		const selection = d3.select(svg);
 		behaviour(selection);
 		behaviour.transform(
@@ -284,14 +293,16 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 						{nodes.map((n) => {
 							const p = positions.get(n.key);
 							if (!p) return null;
-							const r = nodeRadius(n.links);
 							const dim = near && !near.has(n.key);
-							const showLabel = near?.has(n.key) || showsLabel(n, zoom);
+							const color = colorOf(n);
+							const Icon = STATUS_ICON[n.status];
+							// Icons keep about 20 screen px at every zoom.
+							const icon = Math.min(CARD.h * 0.62, 22 / zoomK);
 							return (
 								// biome-ignore lint/a11y/useSemanticElements: an SVG node cannot be a <button>; it takes the button role and keys instead.
 								<g
 									key={n.key}
-									transform={`translate(${p.x},${p.y})`}
+									transform={`translate(${p.x - CARD.w / 2},${p.y - CARD.h / 2})`}
 									opacity={dim ? 0.2 : 1}
 									style={{ cursor: "pointer" }}
 									role="button"
@@ -312,33 +323,79 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 										setSelected(n.key === selected ? null : n.key);
 									}}
 								>
-									<circle
-										r={r}
-										fill={colorOf(n)}
+									<title>{n.name}</title>
+									<rect
+										width={CARD.w}
+										height={CARD.h}
+										fill={tint(color, strength(n.momentum, maxMomentum))}
 										stroke={
-											n.status === "customer"
+											focus === n.key
 												? "var(--mantine-color-text)"
-												: "var(--mantine-color-body)"
+												: "var(--mantine-color-default-border)"
 										}
-										strokeWidth={n.status === "customer" ? 2 : 1}
-									>
-										<title>{n.name}</title>
-									</circle>
-									{showLabel && (
-										<text
-											x={r + 3}
-											dy="0.35em"
+										strokeWidth={focus === n.key ? 2.5 / zoomK : 1 / zoomK}
+									/>
+									{n.status === "customer" && (
+										<rect
+											width={CARD.w}
+											height={5}
 											fill="var(--mantine-color-text)"
-											style={{
-												fontSize: "calc(12px / var(--map-k, 1))",
-												paintOrder: "stroke",
-												pointerEvents: "none",
-												stroke: "var(--mantine-color-body)",
-												strokeWidth: "calc(3px / var(--map-k, 1))",
-											}}
+										/>
+									)}
+									{tier === "icon" ? (
+										<g
+											transform={`translate(${(CARD.w - icon) / 2},${(CARD.h - icon) / 2})`}
 										>
-											{n.name.length > 32 ? `${n.name.slice(0, 31)}…` : n.name}
-										</text>
+											<Icon
+												size={icon}
+												weight="regular"
+												color="var(--mantine-color-text)"
+											/>
+										</g>
+									) : (
+										<foreignObject
+											x={0}
+											y={n.status === "customer" ? 5 : 0}
+											width={CARD.w}
+											height={CARD.h - (n.status === "customer" ? 5 : 0)}
+										>
+											<div
+												style={{
+													color: "var(--mantine-color-text)",
+													display: "flex",
+													flexDirection: "column",
+													gap: 1,
+													height: "100%",
+													justifyContent: "center",
+													overflow: "hidden",
+													padding: "3px 7px",
+												}}
+											>
+												<div
+													style={{
+														display: "-webkit-box",
+														fontSize: tier === "detail" ? 11 : 13,
+														lineHeight: 1.15,
+														overflow: "hidden",
+														overflowWrap: "anywhere",
+														WebkitBoxOrient: "vertical",
+														WebkitLineClamp: tier === "detail" ? 2 : 3,
+													}}
+												>
+													{n.name}
+												</div>
+												{tier === "detail" && (
+													<div style={{ fontSize: 8, opacity: 0.75 }}>
+														{plural(n.links, {
+															one: "# link",
+															other: "# links",
+														})}
+														{n.customer_links > 0 &&
+															` · ${plural(n.customer_links, { one: "# customer", other: "# customers" })}`}
+													</div>
+												)}
+											</div>
+										</foreignObject>
 									)}
 								</g>
 							);
@@ -440,7 +497,10 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 					</Group>
 				))}
 				<Text size="xs" c="dimmed">
-					<Trans>Size: number of links. Dark ring: customer.</Trans>
+					<Trans>
+						Stronger colour: more momentum. Dark band: customer. Zoom in to read
+						names.
+					</Trans>
 				</Text>
 			</Group>
 		</Stack>

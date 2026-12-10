@@ -31,10 +31,20 @@ msgstr "({0} candidates evaluated)"
 msgid "(1 candidate evaluated)"
 msgstr "(1 candidate evaluated)"
 
+#. placeholder {0}: n.customer_links
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "{0, plural, one {# customer} other {# customers}}"
+msgstr "{0, plural, one {# customer} other {# customers}}"
+
 #. placeholder {0}: awaitingSignature.length
 #: src/features/staff/org360/OrgFocusPanel.tsx
 msgid "{0, plural, one {# document waiting for a signature} other {# documents waiting for a signature}}"
 msgstr "{0, plural, one {# document waiting for a signature} other {# documents waiting for a signature}}"
+
+#. placeholder {0}: n.links
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "{0, plural, one {# link} other {# links}}"
+msgstr "{0, plural, one {# link} other {# links}}"
 
 #. placeholder {0}: openTasks.length
 #: src/features/staff/org360/OrgFocusPanel.tsx
@@ -12224,8 +12234,8 @@ msgid "Site preview"
 msgstr "Site preview"
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
-msgid "Size: number of links. Dark ring: customer."
-msgstr "Size: number of links. Dark ring: customer."
+#~ msgid "Size: number of links. Dark ring: customer."
+#~ msgstr "Size: number of links. Dark ring: customer."
 
 #: src/features/staff/automations/api.ts
 msgid "Skipped"
@@ -12759,6 +12769,10 @@ msgstr "Strategic"
 #: src/features/staff/partners/PartnersHubPanel.tsx
 msgid "Strategic & certified"
 msgstr "Strategic & certified"
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Stronger colour: more momentum. Dark band: customer. Zoom in to read names."
+msgstr "Stronger colour: more momentum. Dark band: customer. Zoom in to read names."
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Structured detail"

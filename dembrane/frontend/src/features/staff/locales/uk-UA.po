@@ -31,9 +31,19 @@ msgstr ""
 msgid "(1 candidate evaluated)"
 msgstr ""
 
+#. placeholder {0}: n.customer_links
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "{0, plural, one {# customer} other {# customers}}"
+msgstr ""
+
 #. placeholder {0}: awaitingSignature.length
 #: src/features/staff/org360/OrgFocusPanel.tsx
 msgid "{0, plural, one {# document waiting for a signature} other {# documents waiting for a signature}}"
+msgstr ""
+
+#. placeholder {0}: n.links
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "{0, plural, one {# link} other {# links}}"
 msgstr ""
 
 #. placeholder {0}: openTasks.length
@@ -12224,8 +12234,8 @@ msgid "Site preview"
 msgstr ""
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
-msgid "Size: number of links. Dark ring: customer."
-msgstr ""
+#~ msgid "Size: number of links. Dark ring: customer."
+#~ msgstr ""
 
 #: src/features/staff/automations/api.ts
 msgid "Skipped"
@@ -12758,6 +12768,10 @@ msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
 msgid "Strategic & certified"
+msgstr ""
+
+#: src/features/staff/charts/GtmNetworkMap.tsx
+msgid "Stronger colour: more momentum. Dark band: customer. Zoom in to read names."
 msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
