@@ -36,7 +36,7 @@ A migration whose name contains `_contract_` drops something. Outside the local,
 
 ## The spine
 
-```
+```text
 org
   workspace                (workspace.org_id)
     project                (project.workspace_id)

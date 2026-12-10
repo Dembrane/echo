@@ -26,8 +26,8 @@ then keep talking.
 
 The portal describes it as: "Check what we captured together".
 
-1. Under "What do you want to verify?", choose a topic. Two examples: "What we actually agreed
-   on" and "Hidden gems". Press "Continue". If there is only one topic, the portal skips this
+1. Under "What do you want to verify?", choose a topic. Two examples: "Table check" and
+   "Decisions and actions". Press "Continue". If there is only one topic, the portal skips this
    choice.
 2. A language model writes a short text from what you said. The portal calls it an outcome.
 3. Read it aloud and say what you want to change. Then press "Revise", and the text is rewritten

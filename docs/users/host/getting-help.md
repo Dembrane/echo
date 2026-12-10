@@ -39,7 +39,7 @@ Track tickets on "Support" under "Open", "Answered" and "Resolved". A fourth tab
 team", appears when teammates in workspaces you admin have tickets. Tickets show statuses such
 as "We are on it" and "Resolved", and unread replies show a badge beside "Support" in the
 sidebar and arrive by email and in your "Inbox". Open a ticket to reply or press "Mark as
-solved"; replying to a resolved ticket reopens it.
+resolved"; replying to a resolved ticket reopens it.
 
 ## Give feedback
 

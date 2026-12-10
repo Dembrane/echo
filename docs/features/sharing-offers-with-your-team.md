@@ -8,7 +8,7 @@ generated_by: docs generator
 # Sharing an offer with your team
 
 A decision about dembrane is rarely one person's. On your organisation's "Overview",
-"Who is involved" lists the colleagues who read the offer and the DPA with you, and what
+"Involved in procurement" lists the colleagues who read the offer and the DPA with you, and what
 each of them does in the decision. Add someone with "Add someone", the "+" next to the
 pictures at the top of the page, or "Share with a colleague" on any document.
 
@@ -35,7 +35,7 @@ When you add someone, you can say what they do. Choose any number, or none:
 - "Will run the rollout"
 - "Checks IT and security"
 - "Checks privacy and AI rules"
-- "Handles contract and purchasing"
+- "Handles contract"
 - "Represents staff or stakeholders"
 - "Other", in your own words
 

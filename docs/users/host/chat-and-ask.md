@@ -86,7 +86,7 @@ A template is a saved prompt you drop into the question box.
 Give the language model a short structure in square brackets so answers across conversations
 stay comparable:
 
-```
+```text
 For each conversation, give me:
 [Title]
 [Description, max 100 words]

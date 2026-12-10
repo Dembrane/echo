@@ -61,7 +61,7 @@
           "pattern": "\\bDirectus\\b",
           "flags": "gi",
           "severity": "error",
-          "allow": ["users/developer-internal/*", "users/developer-external/self-hosting.md"],
+          "allow": ["users/developer-internal/*", "users/developer-external/self-hosting.md", "users/developer-external/self-hosting.nl-NL.md"],
           "message": "Directus is retired in v3; do not reference it in user documentation."
         },
         {

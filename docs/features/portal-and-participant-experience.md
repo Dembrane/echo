@@ -80,8 +80,8 @@ during a recording after 60 seconds of audio:
 - "Explore" gives an immediate reply from dembrane to help the group go deeper. A language
   model writes it from the conversation so far and the project's context in
   "[Project brief](./project-brief.md)". Recording continues.
-- "Verify" writes an outcome on a topic the participant picks, for example "What we
-  actually agreed on", using the project's key terms from
+- "Verify" writes an outcome on a topic the participant picks, for example "Table
+  check", using the project's key terms from
   "[Project brief](./project-brief.md)". They read it, talk about what should change, choose
   "Revise" to have it rewritten from what was said since, and choose "Approve" when it is
   right. The host sees approved outcomes only.
