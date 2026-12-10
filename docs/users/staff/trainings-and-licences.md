@@ -2,6 +2,7 @@
 title: Trainings and licences
 description: How dembrane staff schedule a training, mark who attended to grant one-year licences, revoke a licence, and cancel or reopen a training.
 audience: staff
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Trainings and licences

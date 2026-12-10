@@ -2,6 +2,7 @@
 title: Present live results to a room
 description: How to set up a presentation in dembrane, book a start time, review findings before they appear, run the room screen and share a public page.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Present live results to a room

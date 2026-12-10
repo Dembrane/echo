@@ -2,6 +2,7 @@
 title: Recording
 description: How audio gets into dembrane. Recording in the participant portal, uploading audio files, the real limits, the free plan's monthly hours, and what happens on a bad connection.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Recording
@@ -145,7 +146,7 @@ See [tiers and billing](./tiers-and-billing.md).
 ## The iOS app
 
 dembrane Go, the iOS app, cannot sign in to the current version of dembrane. Record through
-the portal in a phone browser instead. See [dembrane Go](./mobile-app-dembrane-go.md).
+the portal in a phone browser instead.
 
 ## Related
 

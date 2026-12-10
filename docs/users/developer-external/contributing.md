@@ -2,6 +2,7 @@
 title: Contributing
 description: How to contribute to dembrane. What is wanted, the checks to run, the contributor agreement, translations and how to report a security issue.
 audience: developer-external
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Contributing

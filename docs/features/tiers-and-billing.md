@@ -2,6 +2,7 @@
 title: Tiers & billing
 description: The dembrane plans, what the free plan includes, what needs a paid plan, how seats are counted, how you get a paid plan, and what the billing pages show.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Tiers & billing

@@ -2,6 +2,7 @@
 title: Set up a workspace for a client
 description: How to create a workspace for a client who owns the data, and what that changes for billing, limits and access.
 audience: host-partner
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Set up a workspace for a client

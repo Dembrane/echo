@@ -2,6 +2,7 @@
 title: Jouw privacy en jouw gegevens
 description: Wat de privacykaart je vertelt voordat je opneemt, wie kan zien wat je deelt en welke keuzes je hebt.
 audience: participant
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Jouw privacy en jouw gegevens

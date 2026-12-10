@@ -2,6 +2,7 @@
 title: Het deelnemersportaal aanpassen
 description: Stel in wat deelnemers zien en invullen wanneer ze jouw portaallink openen. Kies de taal, welkomsttekst, privacykaart, trefwoorden, Explore en Verify.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Het deelnemersportaal aanpassen

@@ -2,6 +2,7 @@
 title: Licensing
 description: dembrane is source available under the Business Source License 1.1. The production use grant, the definitions, the change to GPL v3 and who to contact, in the words of the LICENSE file.
 audience: developer-external
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Licensing

@@ -2,6 +2,7 @@
 title: Guides by who you are
 description: Pick the dembrane start page that matches your role. Organiser, researcher, participant, admin, partner or developer.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Guides by who you are

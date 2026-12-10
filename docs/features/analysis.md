@@ -2,6 +2,7 @@
 title: Analysis
 description: The Analysis page lists every finding in a project with its evidence. You can reword or withdraw a finding with a reason, and the history of each change is kept.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Analysis
@@ -105,5 +106,4 @@ Analysis needs no paid plan. See [roles & permissions](./roles-and-permissions.m
 - [Present](./present.md): review results before you show them, and hide a finding from the
   presentation.
 - [Map](./argument-map.md): where a reworded or withdrawn argument shows.
-- [Library & analysis](./library-and-analysis.md): the old library, removed in v3.
-- [Present and Map for hosts](../users/host/present-and-map.md): the walkthrough.
+- [Present live results](../users/host/present-results.md) and [Explore the Map](../users/host/explore-argument-map.md): the host walkthroughs.

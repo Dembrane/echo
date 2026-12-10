@@ -2,6 +2,7 @@
 title: For hosts
 description: Guides for running listening sessions, interviews and workshops in dembrane. Set up a project, collect conversations, review transcripts and turn them into answers and reports.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # For hosts

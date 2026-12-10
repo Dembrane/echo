@@ -2,6 +2,7 @@
 title: Authentication
 description: The three credentials dembrane accepts (a signed-in session, an OAuth token for agents, the participant token) and what none of them is, an API key.
 audience: developer-external
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Authentication

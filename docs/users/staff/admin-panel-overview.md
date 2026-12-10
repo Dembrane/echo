@@ -2,6 +2,7 @@
 title: The staff console
 description: Where the dembrane staff console is, what each section is for, how the actions on an account and a workspace are laid out, and what is recorded.
 audience: staff
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # The staff console

@@ -2,6 +2,7 @@
 title: dembrane documentation
 description: Capture, transcribe and make sense of conversations at scale. Tutorials, how-to guides, explanations and reference for every kind of dembrane user.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # dembrane documentation

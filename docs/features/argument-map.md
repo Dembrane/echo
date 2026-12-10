@@ -2,6 +2,7 @@
 title: Map
 description: Map (Beta) reads a project's transcripts, finds the arguments people make and places related arguments close together, with quotes, colours, filters and fact-checks.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Map
@@ -131,4 +132,4 @@ Observers see the map without the "Generate map" button. See
 - [Analysis](./analysis.md): reword or withdraw an argument, and read its history.
 - [Conversations & transcripts](./conversations-and-transcripts.md): the source of every
   quote.
-- [Present and Map for hosts](../users/host/present-and-map.md): the walkthrough.
+- [Explore the Map](../users/host/explore-argument-map.md): the host walkthrough.

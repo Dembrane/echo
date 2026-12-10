@@ -2,6 +2,7 @@
 title: Notifications
 description: How dembrane tells you things. The inbox in the sidebar, the emails it sends and when, announcements from dembrane, and release notes.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Notifications

@@ -21,9 +21,58 @@
     "i18n": {
       "defaultLocale": "en-UK",
       "locales": [
-        { "code": "en-UK", "label": "EN" },
-        { "code": "nl-NL", "label": "NL" }
+        { "code": "en-UK", "label": "English" },
+        { "code": "nl-NL", "label": "Nederlands" }
       ]
+    },
+    "redirects": {
+      "features/mobile-app-dembrane-go": "features/recording.html",
+      "users/host/using-dembrane-go-mobile": "users/host/collecting-conversations.html",
+      "features/library-and-analysis": "features/analysis.html",
+      "users/host/present-and-map": "users/host/present-results.html",
+      "README": "index.html",
+      "README.nl-NL": "index.nl-NL.html"
+    },
+    "lint": {
+      "forbidden": [
+        {
+          "id": "no-scaleway-or-eu-move",
+          "pattern": "\\b(scaleway|kapsule|scw\\.cloud|sub-?processor|eu\\s+move|eu\\s+migration|eu\\s+cluster)\\b",
+          "flags": "gi",
+          "severity": "error",
+          "message": "Do not mention Scaleway, subprocessors, or the EU move in public documentation."
+        },
+        {
+          "id": "no-allcaps-dembrane",
+          "pattern": "\\bDEMBRANE\\b",
+          "flags": "g",
+          "severity": "error",
+          "message": "Write \"dembrane\" in lowercase, never \"DEMBRANE\"."
+        },
+        {
+          "id": "clean-copy-boilerplate",
+          "pattern": "\\b(we are pleased to inform you|please be advised|we apologize for any inconvenience|click here to)\\b",
+          "flags": "gi",
+          "severity": "error",
+          "message": "Remove boilerplate phrase; use direct, plain language."
+        },
+        {
+          "id": "no-legacy-directus-in-user-docs",
+          "pattern": "\\bDirectus\\b",
+          "flags": "gi",
+          "severity": "error",
+          "allow": ["users/developer-internal/*", "users/developer-external/self-hosting.md"],
+          "message": "Directus is retired in v3; do not reference it in user documentation."
+        },
+        {
+          "id": "no-em-dash",
+          "pattern": "—",
+          "flags": "g",
+          "severity": "warn",
+          "message": "Avoid em dashes; rewrite with a full stop, colon, brackets, or 'and'."
+        }
+      ],
+      "required": []
     },
     "comments": {
       "provider": "giscus",

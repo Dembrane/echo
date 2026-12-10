@@ -2,6 +2,7 @@
 title: Invite clients and outside collaborators
 description: What the free, read-only observer and the paid external collaborator can each do, how to invite them, and how to change a role.
 audience: host-partner
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Invite clients and outside collaborators

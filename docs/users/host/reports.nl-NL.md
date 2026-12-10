@@ -2,6 +2,7 @@
 title: Een rapport maken en publiceren
 description: Hoe je een rapport genereert uit jouw gesprekken, de tekst bewerkt of inplant, publiceert via een link en deelnemers per e-mail informeert.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Een rapport maken en publiceren

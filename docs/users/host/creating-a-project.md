@@ -2,6 +2,7 @@
 title: Create a project from a template or agenda
 description: How to start a new project from a template or existing agenda, add context and key terms, and rename, clone, move or delete a project afterwards.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Create a project from a template or agenda

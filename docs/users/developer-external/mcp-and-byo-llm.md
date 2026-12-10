@@ -2,6 +2,7 @@
 title: MCP & bring-your-own-LLM
 description: Connect an assistant to dembrane over MCP. The address, the OAuth flow and consent page, the organisation switch, the fifteen tools and their limits.
 audience: developer-external
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # MCP & bring-your-own-LLM

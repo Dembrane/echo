@@ -2,6 +2,7 @@
 title: Customise the participant portal
 description: Configure what participants see and are asked when they open your portal link. Set the language, welcome prompt, privacy card, tags, Explore and Verify.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Customise the participant portal

@@ -2,6 +2,7 @@
 title: Account & security
 description: Your own dembrane account. Creating it, signing in with a password or an emailed code, two-factor authentication, the two-device limit, password reset, audit logs and your personal settings.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Account & security

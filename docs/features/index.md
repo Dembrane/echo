@@ -2,6 +2,7 @@
 title: Feature catalogue
 description: Every dembrane capability on its own page. What it is, when you would use it, and who it is for.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Feature catalogue
@@ -87,7 +88,5 @@ Turning hours of dialogue into something a group can act on.
 
 ## Retired features
 
-- *[dembrane Go](./mobile-app-dembrane-go.md)*: the iOS app, which cannot sign in to the
-  current version of dembrane.
-- *[Library & analysis](./library-and-analysis.md)*: removed in dembrane v3, with links to
-  what does that job now.
+Older links for *dembrane Go* (the retired iOS app) redirect to [Recording](./recording.md),
+and older links for *Library & analysis* (removed in dembrane v3) redirect to [Analysis](./analysis.md).

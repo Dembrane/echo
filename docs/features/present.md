@@ -2,6 +2,7 @@
 title: Present
 description: Present (Beta) is where a host prepares what a room sees and opens the room screen, with popcorn, Tensions, Map and Stakeholders, and an optional public page.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Present
@@ -221,4 +222,4 @@ See [roles & permissions](./roles-and-permissions.md) and
 - [Canvases](./canvas.md): a live page built by the assistant, as an experiment.
 - [The live monitor](./live-monitor.md): watch the recordings while a session runs.
 - [Reports](./reports.md): a written article with its own public page.
-- [Present and Map for hosts](../users/host/present-and-map.md): the walkthrough.
+- [Present live results](../users/host/present-results.md): the host walkthrough.

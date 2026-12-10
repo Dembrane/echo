@@ -2,6 +2,7 @@
 title: Review, edit and export transcripts
 description: Find conversations, check statuses, read transcripts and summaries, assign tags, retranscribe, move, delete and export Markdown transcripts or MP3 audio.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Review, edit and export transcripts

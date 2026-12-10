@@ -2,6 +2,7 @@
 title: For researchers
 description: Guides for qualitative researchers who upload interviews or field recordings, anonymise transcripts, query with citations and export data from dembrane.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # For researchers

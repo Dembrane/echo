@@ -2,6 +2,7 @@
 title: Jouw rapport
 description: Wat het rapport is dat jouw host na de gesprekken kan publiceren, hoe je het ontvangt en hoe je de e-mails stopzet.
 audience: participant
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Jouw rapport

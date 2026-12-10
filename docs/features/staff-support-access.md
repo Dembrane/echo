@@ -2,6 +2,7 @@
 title: Staff support access
 description: dembrane staff reach a workspace only when a workspace admin allows it. How you allow it, what staff can then do, how you see it, and how it ends after 24 hours.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Staff support access

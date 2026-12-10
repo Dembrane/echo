@@ -2,6 +2,7 @@
 title: Een project maken vanuit een sjabloon of agenda
 description: Hoe je een nieuw project start vanuit een sjabloon of bestaande agenda, context en kernbegrippen toevoegt en een project later hernoemt, kloont, verplaatst of verwijdert.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Een project maken vanuit een sjabloon of agenda

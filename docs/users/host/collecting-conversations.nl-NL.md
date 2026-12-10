@@ -2,6 +2,7 @@
 title: Opnames, uploads en tekst verzamelen
 description: Deel het deelnemersportaal via QR-code of link, bereid een groep voor, werk veilig bij slechte verbinding, verzamel getypte bijdragen en upload bestaande audiobestanden.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Opnames, uploads en tekst verzamelen

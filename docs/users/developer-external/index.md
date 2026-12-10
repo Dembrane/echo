@@ -2,6 +2,7 @@
 title: Building on dembrane (external developers)
 description: Integrate with dembrane through webhooks, MCP and export, run the code yourself, or contribute to the source-available repository. Start here.
 audience: developer-external
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Building on dembrane

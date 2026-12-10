@@ -2,6 +2,7 @@
 title: Architecture
 description: The five apps and three layers of packages that make up dembrane, and how a request, a background job and a live update travel through them.
 audience: developer-internal
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Architecture

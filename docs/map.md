@@ -2,6 +2,7 @@
 title: Documentation map
 description: Every page in the dembrane documentation, organised by reader and Diataxis type (tutorials, how-to guides, explanation and reference).
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Documentation map
@@ -42,7 +43,6 @@ One task per page, matching the labels on screen.
 - [Ask questions about your conversations](./users/host/chat-and-ask.md)
 - [Present live results to a room](./users/host/present-results.md)
 - [Explore themes and claims on the Map](./users/host/explore-argument-map.md)
-- [Present & Map overview](./users/host/present-and-map.md)
 - [Generate and publish a report](./users/host/reports.md)
 - [Configure webhooks and integrations](./features/webhooks-and-integrations.md)
 
@@ -159,8 +159,8 @@ Concise facts, limits, roles and settings for every capability ([full feature ca
 
 ## Retired features
 
-Kept for people arriving from older bookmarks or version 2:
+Kept as permanent redirects for people arriving from older bookmarks or version 2:
 
-- [dembrane Go (the mobile app)](./features/mobile-app-dembrane-go.md)
-- [Using dembrane Go on mobile](./users/host/using-dembrane-go-mobile.md)
-- [Library & analysis (retired)](./features/library-and-analysis.md)
+- Old `dembrane Go` links redirect to [Recording](./features/recording.md) and [Collecting conversations](./users/host/collecting-conversations.md)
+- Old `Library & analysis` links redirect to [Analysis](./features/analysis.md)
+- Old `Present & Map` links redirect to [Present live results](./users/host/present-results.md)

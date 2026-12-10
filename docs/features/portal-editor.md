@@ -2,6 +2,7 @@
 title: The portal editor
 description: Every setting a host has for the participant portal, page by page. Welcome, Privacy, About, Explore, Verify and Finish, with a live preview of each.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # The portal editor

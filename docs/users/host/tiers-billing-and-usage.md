@@ -2,6 +2,7 @@
 title: Check usage, plans and invoices
 description: How to check monthly audio and seat usage in dembrane, understand the free plan allowance, manage invoices and move to a paid plan.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Check usage, plans and invoices

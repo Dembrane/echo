@@ -2,6 +2,7 @@
 title: How language models work in dembrane
 description: How dembrane uses language models across Ask, Agentic, Present, Map and Reports, how findings stay traceable to transcripts and why dembrane never pre-writes consensus.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # How language models work in dembrane

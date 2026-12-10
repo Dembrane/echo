@@ -2,6 +2,7 @@
 title: Your privacy & your data
 description: What the privacy card tells you before you record, who can see what you share, and the choices you have.
 audience: participant
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Your privacy & your data

@@ -2,6 +2,7 @@
 title: For workspace and organisation admins
 description: Start page for admins managing roles, seats, billing, procurement, GDPR legal basis, webhooks, MCP access, support access and audit logs in dembrane.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # For workspace and organisation admins

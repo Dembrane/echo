@@ -2,6 +2,7 @@
 title: Usage, billing and payments
 description: The staff view of every billing account for a month (tier, hours, seats and forecast), its filters and CSV export, the payments screen, and AI costs per account.
 audience: staff
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Usage, billing and payments
@@ -148,7 +149,7 @@ Below €1 they show up to four decimals (€0.035, €0.0035). Anything under �
     Any other provider shows as recorded.
 - The three-dot button at the end of a row opens the account actions, where "AI budget" sets
   the account's own budget. See
-  [tiers and discounts](./discounts-trials-and-tiers.md#set-an-accounts-ai-budget). Clicking
+  [tiers and discounts](./discounts-trials-and-tiers.md#set-an-account-8217-s-ai-budget). Clicking
   the row itself only opens the breakdown.
 - On a phone, each account is a card with the same figures, the same three-dot button and
   the same breakdown.

@@ -2,6 +2,7 @@
 title: Support tickets
 description: Getting help inside dembrane. Opening a support ticket, offering 24-hour workspace access, tracking statuses and receiving replies in your inbox.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Support tickets

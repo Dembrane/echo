@@ -2,6 +2,7 @@
 title: Trainings
 description: What a dembrane training means for you today. Who arranges it, the one-year licence it gives, and what it does not change.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Trainings

@@ -2,6 +2,7 @@
 title: Support access
 description: How dembrane staff get into a customer's workspace to help, by joining when the customer allows it or by requesting access, what a session can do, and how it ends.
 audience: staff
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Support access

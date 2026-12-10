@@ -2,6 +2,7 @@
 title: MCP & bring-your-own-LLM
 description: Connect an assistant such as Claude or ChatGPT to your dembrane conversations through MCP. How to connect, what you consent to, the organisation switch, and what the tools can do.
 audience: all
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # MCP & bring-your-own-LLM

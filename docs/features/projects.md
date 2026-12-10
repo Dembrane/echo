@@ -2,6 +2,7 @@
 title: Projects
 description: A project holds a set of conversations and everything made from them. How to create one, where its settings live, and how to share, clone, move and delete it.
 audience: host
+generated_by: echo-docs-refresh-2026-12
 ---
 
 # Projects
