@@ -8,3 +8,4 @@ platform/packages/db/introspected
 infra
 **/*.local.ts
 **/*.tsbuildinfo
+**/.cache

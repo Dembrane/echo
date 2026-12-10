@@ -55,11 +55,10 @@ name: platform
 # without a preview stay in the PR.
 #
 # Caches: pull request and merge group runs only restore them. Pushes to main (and runs by hand)
-# check trusted code and save them, so unmerged PR code never writes a cache that another run reads. Images
-# have no layer cache: 40-build-images builds each changed image once and pushes that build. A PR can
-# only read caches saved on its base branch, so until the cutover, when main starts running
-# this workflow, PR runs start cold. feat/bun-migration has no push run: its PR checks every
-# commit, and a second run would only duplicate every check.
+# check trusted code and save them, so code from a PR never writes a cache that another run reads.
+# 40-build-images uses GitHub Actions BuildKit layer caches under the same rule (read-only on PRs
+# and merge groups, readwrite on main and manual runs) and builds each changed image once. A PR can
+# only read caches saved on its base branch.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled, closed]
@@ -441,6 +440,15 @@ jobs:
           path: ${{ steps.pnpm.outputs.store }}
           key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
           restore-keys: pnpm-${{ runner.os }}-
+      # Incremental type-check state: a run after a small change re-checks only affected files.
+      - name: Restore type-check cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/.cache
+          key: frontend-tsc-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            frontend-tsc-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}-
+            frontend-tsc-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       # Shared with .github/scripts/ci-local.sh: path case, lint, typecheck, translations,
@@ -454,6 +462,12 @@ jobs:
         with:
           path: ${{ steps.pnpm.outputs.store }}
           key: pnpm-${{ runner.os }}-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}
+      - name: Save type-check cache
+        if: env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/.cache
+          key: frontend-tsc-${{ hashFiles('dembrane/frontend/pnpm-lock.yaml') }}-${{ github.sha }}
 
   # The test suite runs beside the checks: together they took most of the frontend's time.
   test-frontend:
@@ -547,6 +561,20 @@ jobs:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with: { ref: "${{ env.REF }}", persist-credentials: false }
+      # Exact Git tree SHA of dembrane/frontend plus Node version and E2E script hash: skips vite
+      # build on server-only runs with a bundle that is functionally equivalent for the support E2E
+      # round trip (not byte-for-byte identical because vite.config.ts embeds GITHUB_SHA into
+      # __APP_BUILD_ID__ and version.json).
+      - name: Frontend tree hash
+        id: frontend-tree
+        working-directory: .
+        run: echo "sha=$(git rev-parse HEAD:dembrane/frontend)" >> "$GITHUB_OUTPUT"
+      - name: Restore frontend dist cache
+        id: frontend-dist
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/dist
+          key: frontend-dist-${{ steps.frontend-tree.outputs.sha }}-${{ hashFiles('.tool-versions', '.github/scripts/e2e-support.sh') }}
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -596,7 +624,15 @@ jobs:
       # Brings the stack up, runs the spec, and stops everything it started.
       - name: Support round trip
         working-directory: .
+        env:
+          E2E_SKIP_BUILD: ${{ steps.frontend-dist.outputs.cache-hit == 'true' && '1' || '' }}
         run: .github/scripts/e2e-support.sh
+      - name: Save frontend dist cache
+        if: env.SAVE_CACHE == 'true' && steps.frontend-dist.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dembrane/frontend/dist
+          key: frontend-dist-${{ steps.frontend-tree.outputs.sha }}-${{ hashFiles('.tool-versions', '.github/scripts/e2e-support.sh') }}
       - name: Save pnpm cache
         if: env.SAVE_CACHE == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -639,6 +675,7 @@ jobs:
       PUSH: ${{ needs.plan.outputs.deploy_pr == 'true' && 'preview' || (needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true') && 'staging' || '' }}
       REGISTRY: ${{ (needs.plan.outputs.deploy_env == 'staging' || needs.plan.outputs.deploy_eu == 'true') && 'europe-west4-docker.pkg.dev/dembrane-web-staging/echo-staging' || 'europe-west4-docker.pkg.dev/dembrane-web-previews/echo-preview' }}
       IMAGES: ${{ needs.plan.outputs.images }}
+      BUILDX_CACHE_MODE: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' && 'readwrite' || 'read' }}
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -666,6 +703,10 @@ jobs:
       - name: Configure Docker for Artifact Registry
         if: env.PUSH != ''
         run: gcloud auth configure-docker europe-west4-docker.pkg.dev --quiet
+      # Exposes ACTIONS_CACHE_URL, ACTIONS_RESULTS_URL and ACTIONS_RUNTIME_TOKEN to run steps
+      # so docker buildx --cache-from/--cache-to type=gha can reach the GitHub Actions cache.
+      - name: Expose GitHub runtime for BuildKit cache
+        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
       - name: Build images
         id: build
         run: |
@@ -1069,6 +1110,7 @@ jobs:
       REGISTRY: registry.digitalocean.com/dbr-cr
       IMAGE_PREFIX: dembrane-web-
       GITOPS_BRANCH: ${{ inputs.gitops_branch || vars.GITOPS_PROD_BRANCH || 'prod-v3' }}
+      BUILDX_CACHE_MODE: read
     steps:
       - name: Check out code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -1092,6 +1134,10 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
         with: { cleanup: false }
+      # Exposes ACTIONS_CACHE_URL, ACTIONS_RESULTS_URL and ACTIONS_RUNTIME_TOKEN to run steps
+      # so docker buildx --cache-from type=gha can read the GitHub Actions cache.
+      - name: Expose GitHub runtime for BuildKit cache
+        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
       # Tags an image already in the registry with the same inputs; builds the rest.
       - name: Push images
         id: images
