@@ -26,6 +26,10 @@ import { DensityDial } from "@/components/map/panels/MapToolbar";
 import { d3 } from "@/components/map/renderers/d3";
 import type { GtmNetworkNode, GtmNetworkResponse } from "@/features/staff/gtm";
 import { CARD, cardSide, type Point } from "./gtmNetworkLayout";
+import {
+	createLiveSimulation,
+	type LiveSimulation,
+} from "./liveNetworkSimulation";
 import { useNetworkLayout } from "./useNetworkLayout";
 import { wrapName } from "./wrapName";
 
@@ -270,8 +274,9 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const svgRef = useRef<SVGSVGElement>(null);
 	const layerRef = useRef<SVGGElement>(null);
 	const iconBase = `gtm-icon${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-	/** Cards the viewer has dragged, by key; cleared when the layout changes. */
-	const [dragged, setDragged] = useState<ReadonlyMap<string, Point>>(new Map());
+	/** Where each card is right now in the live simulation; rendering reads it so it never fights the motion. */
+	const live = useRef(new Map<string, Point>());
+	const simRef = useRef<LiveSimulation | null>(null);
 
 	// Organisations with a single link and no place in the CRM are most of the research finds;
 	// hidden by default so the clusters and the bridges between them stand out.
@@ -324,10 +329,75 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		ASPECT,
 		layoutDensity,
 	);
+	const at = (key: string) => live.current.get(key) ?? positions?.get(key);
+
+	// The live simulation: cards glide from where they are to the new layout, and react to drags.
+	// Each frame moves the cards and lines on the page directly; React is not involved.
+	const simInputs = useRef({ layoutEdges, layoutNodes });
+	simInputs.current = { layoutEdges, layoutNodes };
 	useEffect(() => {
-		if (positions) setDragged(new Map());
+		const layer = layerRef.current;
+		if (!positions || !layer) return;
+		const { layoutEdges, layoutNodes } = simInputs.current;
+		const cards = new Map(
+			[...layer.querySelectorAll("[data-card]")].map((el) => [
+				el.getAttribute("data-key") ?? "",
+				el,
+			]),
+		);
+		const lines = [...layer.querySelectorAll("line[data-a]")].map((el) => ({
+			a: el.getAttribute("data-a") ?? "",
+			b: el.getAttribute("data-b") ?? "",
+			el,
+		}));
+		const placed = layoutNodes.flatMap((n) => {
+			const anchor = positions.get(n.key);
+			return anchor
+				? [
+						{
+							anchor,
+							key: n.key,
+							size: n.size ?? CARD.side,
+							start: live.current.get(n.key) ?? anchor,
+						},
+					]
+				: [];
+		});
+		const sim = createLiveSimulation({
+			edges: layoutEdges.map((e) => ({ ...e, weight: e.weight ?? 1 })),
+			nodes: placed,
+			onTick: (ns) => {
+				for (const n of ns) {
+					const x = n.x ?? 0;
+					const y = n.y ?? 0;
+					live.current.set(n.key, { x, y });
+					cards
+						.get(n.key)
+						?.setAttribute(
+							"transform",
+							`translate(${x - n.size / 2},${y - n.size / 2})`,
+						);
+				}
+				for (const l of lines) {
+					const a = live.current.get(l.a);
+					const b = live.current.get(l.b);
+					if (!a || !b) continue;
+					l.el.setAttribute("x1", String(a.x));
+					l.el.setAttribute("y1", String(a.y));
+					l.el.setAttribute("x2", String(b.x));
+					l.el.setAttribute("y2", String(b.y));
+				}
+			},
+			still:
+				window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
+				false,
+		});
+		simRef.current = sim;
+		return () => {
+			sim.stop();
+			simRef.current = null;
+		};
 	}, [positions]);
-	const at = (key: string) => dragged.get(key) ?? positions?.get(key);
 
 	// Cluster colours go to the largest clusters on the map, not the largest overall.
 	const paletteSlot = useMemo(() => {
@@ -437,16 +507,13 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		);
 	}, [positions, sizes]);
 
-	// Dragging moves the card and its lines on the page; the map re-renders once, on release.
+	// Dragging pins the card in the live simulation; its links pull the neighbours along.
 	const drag = useRef<{
 		key: string;
 		el: SVGGElement;
-		lines: { el: Element; end: "1" | "2" }[];
-		size: number;
 		x: number;
 		y: number;
 		from: Point;
-		to: Point;
 		k: number;
 		moved: boolean;
 	} | null>(null);
@@ -458,31 +525,12 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		const from = key ? at(key) : undefined;
 		if (!el || !key || !from || ev.button !== 0 || !svgRef.current) return;
 		el.setPointerCapture(ev.pointerId);
-		const layer = layerRef.current;
 		drag.current = {
 			el,
 			from,
 			k: d3.zoomTransform(svgRef.current).k,
 			key,
-			lines: layer
-				? [
-						...[...layer.querySelectorAll(`line[data-a="${esc(key)}"]`)].map(
-							(l) => ({
-								el: l,
-								end: "1" as const,
-							}),
-						),
-						...[...layer.querySelectorAll(`line[data-b="${esc(key)}"]`)].map(
-							(l) => ({
-								el: l,
-								end: "2" as const,
-							}),
-						),
-					]
-				: [],
 			moved: false,
-			size: sizes.get(key) ?? CARD.side,
-			to: from,
 			x: ev.clientX,
 			y: ev.clientY,
 		};
@@ -493,16 +541,12 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		const dx = ev.clientX - d.x;
 		const dy = ev.clientY - d.y;
 		if (!d.moved && Math.hypot(dx, dy) < DRAG_PX) return;
+		if (!d.moved) simRef.current?.grab(d.key);
 		d.moved = true;
-		d.to = { x: d.from.x + dx / d.k, y: d.from.y + dy / d.k };
-		d.el.setAttribute(
-			"transform",
-			`translate(${d.to.x - d.size / 2},${d.to.y - d.size / 2})`,
-		);
-		for (const line of d.lines) {
-			line.el.setAttribute(`x${line.end}`, String(d.to.x));
-			line.el.setAttribute(`y${line.end}`, String(d.to.y));
-		}
+		simRef.current?.move(d.key, {
+			x: d.from.x + dx / d.k,
+			y: d.from.y + dy / d.k,
+		});
 	};
 	const onPointerUp = (ev: PointerEvent<SVGGElement>) => {
 		const d = drag.current;
@@ -510,7 +554,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		if (!d) return;
 		if (d.el.hasPointerCapture(ev.pointerId))
 			d.el.releasePointerCapture(ev.pointerId);
-		if (d.moved) setDragged((prev) => new Map(prev).set(d.key, d.to));
+		if (d.moved) simRef.current?.drop(d.key);
 		else setSelected((s) => (s === d.key ? null : d.key));
 	};
 	const onPointerOver = (ev: PointerEvent<SVGGElement>) => {
