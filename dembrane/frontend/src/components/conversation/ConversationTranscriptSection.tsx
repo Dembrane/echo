@@ -69,13 +69,11 @@ const CLOSE_DELAY_MS = 150;
 
 /**
  * The info mark beside the line or the switch: hover, focus or tap shows how the improved
- * transcript is made. The card stays open while the pointer is on it, and its loop holds on
- * the current line there so it can be read. A tap toggles it, and a tap or click outside or
- * Escape closes it.
+ * transcript is made. The card stays open while the pointer is on it, and its loop keeps
+ * playing to the end there. A tap toggles it, and a tap or click outside or Escape closes it.
  */
 function HowItImproves() {
 	const [opened, setOpened] = useState(false);
-	const [held, setHeld] = useState(false);
 	const over = useRef({ card: false, mark: false });
 	const closing = useRef<ReturnType<typeof setTimeout> | null>(null);
 	// Hover is a mouse's alone: a phone fires mouse events around a tap too. A tap focuses the
@@ -151,19 +149,17 @@ function HowItImproves() {
 					if (e.pointerType !== "mouse") return;
 					over.current.card = true;
 					cancelClose();
-					setHeld(true);
 				}}
 				onPointerLeave={(e) => {
 					if (e.pointerType !== "mouse") return;
 					over.current.card = false;
-					setHeld(false);
 					closeSoon();
 				}}
 				{...testId("transcript-how-it-improves-card")}
 			>
 				{opened && (
 					<Suspense fallback={<div style={{ aspectRatio: "360 / 176" }} />}>
-						<ImproveTranscriptAnimation paused={held} />
+						<ImproveTranscriptAnimation />
 					</Suspense>
 				)}
 			</Popover.Dropdown>

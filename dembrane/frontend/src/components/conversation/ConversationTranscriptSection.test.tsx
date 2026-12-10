@@ -58,9 +58,7 @@ vi.mock("./RetranscribeConversation", () => ({
 }));
 vi.mock("./FinalTranscript", () => ({ FinalTranscript: () => null }));
 vi.mock("./ImproveTranscriptAnimation", () => ({
-	ImproveTranscriptAnimation: ({ paused }: { paused?: boolean }) => (
-		<div data-testid="improve-loop" data-paused={String(Boolean(paused))} />
-	),
+	ImproveTranscriptAnimation: () => <div data-testid="improve-loop" />,
 }));
 vi.mock("./LockedTranscriptOverlay", () => ({
 	LockedTranscriptOverlay: () => null,
@@ -123,12 +121,13 @@ describe("ConversationTranscriptSection how it improves", () => {
 
 	const card = () => screen.queryByTestId("improve-loop");
 
-	it("stays open while the conversation is fetched again", async () => {
+	it("stays open, with the same loop, while the conversation is fetched again", async () => {
 		const { rerender } = renderSection();
 		fireEvent.pointerEnter(screen.getByTestId("transcript-how-it-improves"), {
 			pointerType: "mouse",
 		});
 		await waitFor(() => expect(card()).not.toBeNull());
+		const loop = card();
 
 		// A poll answers with the same content in new objects, as every refetch does.
 		for (let i = 0; i < 3; i++) {
@@ -137,7 +136,8 @@ describe("ConversationTranscriptSection how it improves", () => {
 			rerender(section());
 		}
 		await new Promise((r) => setTimeout(r, 300));
-		expect(card()).not.toBeNull();
+		// The same element: a new one would be a new mount, which starts its loop over.
+		expect(card()).toBe(loop);
 	});
 
 	it("opens on a tap and closes on the next, as a phone fires them", async () => {
@@ -158,7 +158,7 @@ describe("ConversationTranscriptSection how it improves", () => {
 		await waitFor(() => expect(card()).toBeNull());
 	});
 
-	it("stays open with the pointer on the card, holding its loop there", async () => {
+	it("stays open with the pointer on the card", async () => {
 		renderSection();
 		const mark = screen.getByTestId("transcript-how-it-improves");
 		fireEvent.pointerEnter(mark, { pointerType: "mouse" });
@@ -169,7 +169,7 @@ describe("ConversationTranscriptSection how it improves", () => {
 			{ pointerType: "mouse" },
 		);
 		await new Promise((r) => setTimeout(r, 300));
-		expect(card()?.dataset.paused).toBe("true");
+		expect(card()).not.toBeNull();
 
 		fireEvent.pointerLeave(
 			screen.getByTestId("transcript-how-it-improves-card"),
