@@ -74,6 +74,10 @@ export interface PipelineDeps {
   /** Files above this are split before transcription; tests lower it to split small files. */
   /** Which speech model the live text goes to; its limits cut uploads. Defaults to whisper. */
   readonly liveProvider?: SpeechProvider;
+  /** Two consecutive live pieces go to the speech model as one call (pipeline/pair.ts). */
+  readonly pairLivePieces?: boolean;
+  /** Replaces how long a piece waits for its partner; tests shorten it. */
+  readonly partnerWaitMs?: number;
   /** Replaces the provider's limits; tests lower them to cut small files. */
   readonly requestLimits?: RequestLimits;
 }
@@ -535,6 +539,25 @@ export interface TranscribeOutcome {
   readonly reason?: string;
 }
 
+/** What the project tells the speech model about a conversation: its language and key terms. */
+export async function speechSettings(d: Pick<PipelineDeps, "db">, conversationId: string) {
+  const [row] = await d.db
+    .select({
+      language: project.language,
+      prompt: project.default_conversation_transcript_prompt,
+    })
+    .from(conversation)
+    .innerJoin(project, eq(project.id, conversation.project_id))
+    .where(eq(conversation.id, conversationId))
+    .limit(1);
+  if (!row) throw new Error("Conversation not found");
+  return {
+    language: row.language || "en",
+    hotwords: row.prompt ? row.prompt.split(",").map((w) => w.trim()) : null,
+    customGuidancePrompt: row.prompt,
+  };
+}
+
 /**
  * transcribe_conversation_chunk for one piece. A recoverable failure (no speech, bad audio,
  * truncated output) is saved on the chunk and returns normally so the run moves on; anything
@@ -560,26 +583,15 @@ export async function transcribePiece(
     async () => {
       try {
         if (!chunk.path) throw new Error(`chunk ${chunkId} has no path`);
-        const [conv] = await d.db
-          .select({
-            language: project.language,
-            prompt: project.default_conversation_transcript_prompt,
-          })
-          .from(conversation)
-          .innerJoin(project, eq(project.id, conversation.project_id))
-          .where(eq(conversation.id, chunk.conversation_id))
-          .limit(1);
-        if (!conv) throw new Error("Conversation not found");
+        const settings = await speechSettings(d, chunk.conversation_id);
         const key = d.audioUrls.keyOf(chunk.path);
         const blob = await d.audio.get(key);
         if (!blob) throw new Error(`audio ${key} not found in storage`);
         const result = await d.transcriber.transcribe({
           audio: new Uint8Array(await blob.arrayBuffer()),
-          language: conv.language || "en",
-          hotwords: conv.prompt ? conv.prompt.split(",").map((w) => w.trim()) : null,
+          ...settings,
           usePiiRedaction: opts.usePiiRedaction,
           anonymizeTranscripts: opts.anonymize,
-          customGuidancePrompt: conv.prompt,
           cutSpan: spanCutter(d, key, `chunk-${chunkId}`),
           pauses: pausesOf(d, key),
           priority: chunk.source === "PORTAL_AUDIO" ? "live" : "upload",

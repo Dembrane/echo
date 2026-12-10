@@ -10,6 +10,7 @@ import {
   releaseStrandedChunkRuns,
   releaseStuckConversationRuns,
   summarizeConversation,
+  transcribeAlone,
 } from "./defs";
 import {
   idleConversations,
@@ -43,9 +44,11 @@ export function conversationWorker(
       releaseStrandedChunkRuns,
       handOverConversation,
       releaseStuckConversationRuns,
+      transcribeAlone,
     ],
     async register(queue) {
       await queue.workflow(processChunk, { concurrency: conc("chunk", 20) }, (p) => wf.chunk(p));
+      await queue.workflow(transcribeAlone, { concurrency: conc("chunk", 20) }, (p) => wf.alone(p));
       await queue.workflow(finishConversation, { concurrency: conc("finish", 10) }, (p) =>
         wf.finish(p),
       );

@@ -13,7 +13,7 @@ const eu = PROFILES["dembrane-26-10-whisper-eu"];
 const gcp = PROFILES["dembrane-26-10-gemini"];
 
 test("a stack without a named profile gets its own: Gemini on Vertex, the EU profile on a compatible provider", () => {
-  expect(profileOf({ provider: "vertex" }).name).toBe(gcp.name);
+  expect(profileOf({ provider: "vertex" }).name).toBe("dembrane-26-12-gemini");
   expect(profileOf({ provider: "openai-compatible" }).name).toBe(eu.name);
   expect(profileOf({ provider: "vertex", transcriptionProfile: eu.name }).name).toBe(eu.name);
   expect(() => profileOf({ provider: "vertex", transcriptionProfile: "nope" })).toThrow(
@@ -91,4 +91,13 @@ test("Whisper's model and language come from the profile", () => {
   const c = modelsConfigOf(base).openaiCompatible;
   expect(c?.transcriptionModel).toBe("whisper-large-v3");
   expect(c?.transcriptionLanguage).toBe("auto");
+});
+
+test("only the Gemini profile of December reads two live pieces per call", () => {
+  expect(
+    Object.values(PROFILES)
+      .filter((p) => p.live.pairPieces)
+      .map((p) => p.name),
+  ).toEqual(["dembrane-26-12-gemini"]);
+  expect(profileOf({ provider: "vertex", transcriptionProfile: gcp.name })).toBe(gcp);
 });

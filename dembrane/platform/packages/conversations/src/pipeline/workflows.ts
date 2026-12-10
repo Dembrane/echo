@@ -14,6 +14,7 @@ import {
   storeFinal,
   transcribeFinalPiece,
 } from "./final";
+import { releaseHeld, transcribeLivePiece, transcribeUnpaired } from "./pair";
 import {
   claimFinalize,
   claimFinish,
@@ -28,7 +29,6 @@ import {
   stampOverCap,
   summarize,
   summarizedWebhook,
-  transcribePiece,
   updateChunk,
   warmTokenCount,
 } from "./steps";
@@ -115,7 +115,7 @@ export function pipelineWorkflows(d: PipelineDeps, retry: RetryPolicy = RETRIES)
               await step(
                 "transcribe",
                 () =>
-                  transcribePiece(d, piece, {
+                  transcribeLivePiece(d, piece, {
                     usePiiRedaction: p.usePiiRedaction,
                     anonymize: loaded.anonymize,
                   }),
@@ -139,12 +139,60 @@ export function pipelineWorkflows(d: PipelineDeps, retry: RetryPolicy = RETRIES)
       });
     },
 
+    /** conversations.chunk-alone: one held live piece, then hand over. */
+    async alone(p: {
+      chunkId: string;
+      usePiiRedaction: boolean;
+      stale?: boolean | undefined;
+    }): Promise<void> {
+      const loaded = await step("load", () => loadChunk(d, p.chunkId), retry.db);
+      const conversationId = loaded.conversationId;
+      if (!conversationId) return;
+      await withPayer({ ref: "conversation", id: conversationId }, async () => {
+        let failed = false;
+        if (!loaded.skip) {
+          try {
+            await step(
+              "transcribe",
+              () =>
+                transcribeUnpaired(d, p.chunkId, {
+                  usePiiRedaction: p.usePiiRedaction,
+                  anonymize: loaded.anonymize,
+                  stale: p.stale === true,
+                }),
+              retry.transcribe,
+            );
+          } catch {
+            // Out of retries: closed with the hand-over below, as in a chunk run, so a
+            // failure that could not be saved on the chunk still lets the recording finish.
+            failed = true;
+          }
+        }
+        await step(
+          "hand-over",
+          async () => {
+            if (failed) await closeChunk(d, p.chunkId);
+            return handOver(d, conversationId);
+          },
+          retry.db,
+        );
+      });
+    },
+
     /** conversations.finish: claim, stamp the cap, hand over. */
     async finish(p: { conversationId: string }): Promise<void> {
       const claimed = await step("claim", () => claimFinish(d, p.conversationId), retry.db);
       if (!claimed) return;
       await step("stamp-over-cap", () => stampOverCap(d, p.conversationId), retry.db);
-      await step("hand-over", () => handOver(d, p.conversationId), retry.db);
+      // Inside the hand-over step, so runs in flight across a deploy replay the same step order.
+      await step(
+        "hand-over",
+        async () => {
+          await releaseHeld(d, p.conversationId);
+          return handOver(d, p.conversationId);
+        },
+        retry.db,
+      );
     },
 
     /** conversations.hand-over: after a chunk was removed. */

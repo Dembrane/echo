@@ -275,6 +275,7 @@ const regs = registrations({
     transcriber,
     liveProvider: profile.live.provider,
     releaseStuck: config.conversations.releaseStuck,
+    pairLivePieces: profile.live.pairPieces,
     ...(config.llm.whisperMaxRequestSeconds && {
       requestLimits: {
         ...liveLimits,

@@ -188,7 +188,7 @@ export const schema = defineSchema({
     ),
     transcriptionProfile: key("TRANSCRIPTION_PROFILE", z.string().optional(), {
       description:
-        "The transcription pipeline by name, defined in code (packages/llm/src/profiles.ts): which model writes the live text, what a finished recording and a finished upload get, and which model cleans up. dembrane-26-10-whisper-eu on Scaleway, dembrane-26-10-gemini on Vertex. Unset picks the provider's own: gemini on vertex, whisper-eu on openai-compatible. The worker and the API refuse to start when the deployment lacks what the profile needs.",
+        "The transcription pipeline by name, defined in code (packages/llm/src/profiles.ts): which model writes the live text, what a finished recording and a finished upload get, and which model cleans up. dembrane-26-10-whisper-eu on Scaleway, dembrane-26-12-gemini on Vertex (two 30 second pieces per call; dembrane-26-10-gemini reads one at a time). Unset picks the provider's own: gemini on vertex, whisper-eu on openai-compatible. The worker and the API refuse to start when the deployment lacks what the profile needs.",
     }),
     transcriptionKeyTerms: key("LLM_WHISPER_KEY_TERMS", bool.default(false), {
       description:

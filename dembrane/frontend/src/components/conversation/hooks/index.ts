@@ -25,6 +25,7 @@ import { bff } from "@/lib/bff";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import type { ListQuery } from "@/lib/listQuery";
 import { invalidateConversationCounts } from "@/lib/orgQueryKeys";
+import { isChunkTranscribing } from "../isChunkTranscribing";
 import type { FinalTranscriptData } from "../sentences";
 
 type ConversationBffListParams = {
@@ -123,7 +124,7 @@ export const transcriptRefetchInterval = (
 ): number | false => {
 	if (!isFinished) return interval;
 	const isTranscribing = (pages ?? []).some((page) =>
-		page.chunks.some((chunk) => !chunk.transcript?.trim() && !chunk.error),
+		page.chunks.some(isChunkTranscribing),
 	);
 	return isTranscribing ? interval : false;
 };
