@@ -394,6 +394,10 @@ export const schema = defineSchema({
     fromEmail: key("EMAIL_FROM", z.email().default("do-not-reply@dembrane.com"), {
       description: "Sender address of every transactional email.",
     }),
+    allowedRecipients: key("MAIL_ALLOWED_RECIPIENTS", list.optional(), {
+      description:
+        "Only these recipients get email: full addresses (qa@example.com) or domains (dembrane.com or @dembrane.com, that exact domain, not its subdomains), case-insensitive. Mail to anyone else is dropped and logged with the address masked. Unset: everyone, as in production. Set it on staging, which runs on a copy of real data.",
+    }),
     fromName: key("EMAIL_FROM_NAME", z.string().default("dembrane"), {
       description: "Sender name of every transactional email.",
     }),

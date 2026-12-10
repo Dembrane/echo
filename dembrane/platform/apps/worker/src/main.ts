@@ -80,7 +80,7 @@ const queue = new Queue(databaseUrl, logger, tracing.tracer, {
 });
 const database = createDb({ url: databaseUrl, poolMax: config.database.poolMax });
 // Without a sender configured (local, preview) mail is logged, never sent.
-const mailer: Mailer = mailerFromSettings(config.mail) ?? {
+const mailer: Mailer = mailerFromSettings(config.mail, undefined, logger) ?? {
   send: async (msg) =>
     logger.warn(
       { subject: msg.subject, tags: msg.tags },
