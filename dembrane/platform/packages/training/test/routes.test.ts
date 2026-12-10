@@ -81,3 +81,8 @@ test("validation runs before the staff check, as FastAPI did", async () => {
   expect(res.status).toBe(422);
   expect(((await res.json()) as { detail: { type: string }[] }).detail[0]?.type).toBe("too_short");
 });
+
+test("cohort routes are mounted under trainingRoutes and staff-gated", async () => {
+  const res = await app(user, new MemoryStaffAudit()).request("/api/v2/admin/training/offerings");
+  expect(res.status).toBe(403);
+});

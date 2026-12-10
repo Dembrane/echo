@@ -6,12 +6,12 @@ import { APIError } from "better-auth/api";
 import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
 import {
+  claimsStaffKey,
   DEVICE_ID_HEADER,
   holdFor,
   type OnOverlap,
   oneBrowser,
   recordHeld,
-  STAFF_KEY_PREFIX,
 } from "./overlap";
 
 export interface AuthOptions {
@@ -237,7 +237,7 @@ export function createAuth(opts: AuthOptions) {
           // is created held: it signs nobody in until the person signs out a selected device.
           // The staff key label is minted only by the database CLI, never by a sign-in.
           before: async (session, ctx) => {
-            if (isStaffKeyAgent(session.userAgent))
+            if (claimsStaffKey(session.userAgent))
               throw new APIError("FORBIDDEN", { message: "Sign-in is not available" });
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
@@ -296,7 +296,7 @@ export function createAuth(opts: AuthOptions) {
         headers: request.headers,
         query: { disableRefresh: true },
       });
-      if (isStaffKeyAgent(found?.session.userAgent))
+      if (claimsStaffKey(found?.session.userAgent))
         return Response.json(
           { code: "FORBIDDEN", message: "API keys cannot use sign-in routes" },
           { status: 403 },
@@ -383,8 +383,3 @@ async function publicRegistrationRole(db: Db): Promise<string | null> {
 }
 
 export type Auth = ReturnType<typeof createAuth>;
-
-/** Trimmed and case-insensitive, so no spelling of the staff key label passes sign-in. */
-export function isStaffKeyAgent(userAgent: string | null | undefined): boolean {
-  return (userAgent ?? "").trim().toLowerCase().startsWith(STAFF_KEY_PREFIX);
-}

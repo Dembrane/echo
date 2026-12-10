@@ -1,0 +1,19 @@
+{
+  "name": "@dembrane/views",
+  "description": "Filter, sort, saved-view codec, rollups and custom field definitions for staff data views.",
+  "private": true,
+  "type": "module",
+  "dembrane": {
+    "layer": "capability"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@dembrane/core": "workspace:*",
+    "zod": "^4.1.0"
+  }
+}

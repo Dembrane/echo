@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineSchema, key } from "./define";
+import type { Rule } from "./load";
 
 const int = z.coerce.number().int();
 const bool = z
@@ -402,6 +403,42 @@ export const schema = defineSchema({
     fromName: key("EMAIL_FROM_NAME", z.string().default("dembrane"), {
       description: "Sender name of every transactional email.",
     }),
+    broadcastProvider: key(
+      "BROADCAST_MAIL_PROVIDER",
+      z.enum(["none", "sendgrid"]).default("none"),
+      {
+        description:
+          "Which service sends announcement campaigns and automated email flows (the broadcast stream), on a sender of their own. none: outside local and test no such email leaves. Transactional email never uses this sender.",
+      },
+    ),
+    broadcastFromEmail: key("BROADCAST_EMAIL_FROM", z.email().optional(), {
+      description:
+        "Sender address of broadcast email, such as updates@updates.dembrane.com. Unset: no broadcast sender. On prod it is refused on the domain of EMAIL_FROM: a subdomain or another domain keeps complaints about an announcement away from sign-in codes and invitations.",
+    }),
+    broadcastSendgridApiKey: key("BROADCAST_SENDGRID_API_KEY", z.string().optional(), {
+      description:
+        "SendGrid key of the broadcast sender, best a subuser of its own. Unset: SENDGRID_API_KEY is used, and only when BROADCAST_MAIL_PROVIDER is sendgrid and BROADCAST_EMAIL_FROM is on another domain or subdomain than EMAIL_FROM.",
+      secret: true,
+    }),
+    unsubscribeSecret: key("MAIL_UNSUBSCRIBE_SECRET", z.string().min(32).optional(), {
+      description:
+        "Signs the unsubscribe and email preference links in announcement emails. Unset outside local and test: campaigns, flows and the unsubscribe pages answer 503. Changing it breaks the links in emails already sent.",
+      secret: true,
+    }),
+    suppressionHmacKey: key("EMAIL_SUPPRESSION_HMAC_KEY", z.string().min(32).optional(), {
+      description:
+        "Key of the hash an email address is stored under in the suppression list and the consent ledger. Unset outside local and test: campaigns, flows and the unsubscribe pages answer 503. Never change it: every stored hash stops matching, so unsubscribed and erased people could be written to again.",
+      secret: true,
+    }),
+    webhookSecret: key("MAIL_WEBHOOK_SECRET", z.string().min(32).optional(), {
+      description:
+        "Verifies the delivery events (bounces, complaints) a mail provider posts to /api/v2/webhooks/mail/events. Unset outside local and test: that route answers 503.",
+      secret: true,
+    }),
+    sendingEnabled: key("EMAIL_SENDING_ENABLED", bool.default(true), {
+      description:
+        "Kill switch for announcement campaigns and automated email flows. Off: nothing is sent and queued emails wait; sign-in codes, invitations and other transactional email still go out, and unsubscribe links keep working.",
+    }),
   },
   files: {
     directusLocation: key("FILES_DIRECTUS_LOCATION", z.string().default("s3"), {
@@ -682,6 +719,10 @@ export const schema = defineSchema({
       description:
         "Staff's workspace for demos made in echo, so staff can review them in the dashboard. Unset puts each demo in a workspace of the prospect's organisation.",
     }),
+    staffOrgId: key("STAFF_ORG_ID", z.uuid().optional(), {
+      description:
+        "dembrane's own organisation id hosting staff-client shared workspaces; unset uses an internal dembrane staff organisation.",
+    }),
     demoFeedbackUrl: key(
       "ACCOUNTS_DEMO_FEEDBACK_URL",
       z
@@ -758,6 +799,29 @@ export const schema = defineSchema({
 /** Keys that mean nothing alone: a partial set fails at boot instead of sending unsigned. */
 export const together: readonly (readonly string[])[] = [
   ["samInbox.url", "samInbox.secret", "samInbox.from"],
+];
+
+/** The domain of an email address, lowercased. */
+const domainOf = (email: string) => email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+
+/** What must hold between keys; a deployment that breaks one fails at boot. */
+export const rules: readonly Rule[] = [
+  {
+    // A mailbox provider scores a sending domain as one. On prod an announcement that draws
+    // complaints must never share that score with sign-in codes and invitations.
+    paths: ["app.env", "mail.fromEmail", "mail.broadcastFromEmail"],
+    problem: (value) => {
+      const [env, from, broadcast] = [
+        value("app.env"),
+        value("mail.fromEmail"),
+        value("mail.broadcastFromEmail"),
+      ];
+      if (env !== "prod" || typeof from !== "string" || typeof broadcast !== "string") return null;
+      return domainOf(from) === domainOf(broadcast)
+        ? `BROADCAST_EMAIL_FROM is on the domain of EMAIL_FROM (${domainOf(from)}); on prod broadcast email is sent from a domain or subdomain of its own`
+        : null;
+    },
+  },
 ];
 
 export type Schema = typeof schema;

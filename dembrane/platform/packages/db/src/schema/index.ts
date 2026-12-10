@@ -2281,8 +2281,11 @@ export const model_response_feedback = pgTable(
     reason: varchar({ length: 255 }).default(sql`NULL`),
     reasons: json(),
     response_snapshot: text(),
+    reviewed_by: uuid(),
     target_id: varchar({ length: 255 }).default(sql`NULL`).notNull(),
     target_type: varchar({ length: 255 }).default(sql`NULL`).notNull(),
+    triage_status: varchar({ length: 32 }).default("untriaged").notNull(),
+    linked_ticket_id: uuid(),
     user_id: uuid(),
   },
   (table): PgTableExtraConfigValue[] => [
@@ -3122,12 +3125,14 @@ export const training_license = pgTable(
   "training_license",
   {
     app_user_id: uuid(),
+    certificate_code: varchar({ length: 64 }),
     completed_at: timestamp({ withTimezone: true, mode: "string" }),
     created_at: timestamp({ withTimezone: true, mode: "string" }),
     expires_at: timestamp({ withTimezone: true, mode: "string" }),
     granted_by: uuid(),
     id: uuid().primaryKey().notNull(),
     org_id: uuid(),
+    revoked_reason: text(),
     status: varchar({ length: 255 }).default("active"),
     training_id: uuid(),
   },
@@ -3146,7 +3151,7 @@ export const training_license = pgTable(
       columns: [table.org_id],
       foreignColumns: [org.id],
       name: "training_license_org_id_foreign",
-    }).onDelete("cascade"),
+    }).onDelete("set null"),
     foreignKey({
       columns: [table.training_id],
       foreignColumns: [training.id],
@@ -3348,6 +3353,134 @@ export const training = pgTable(
       columns: [table.requested_by],
       foreignColumns: [app_user.id],
       name: "training_requested_by_foreign",
+    }).onDelete("set null"),
+  ],
+);
+
+export const training_offering = pgTable(
+  "training_offering",
+  {
+    active: boolean().default(true).notNull(),
+    coming_soon: boolean().default(false).notNull(),
+    created_at: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    description: text(),
+    duration_minutes: integer().default(120).notNull(),
+    extra_participant_cents: integer(),
+    format: varchar({ length: 64 }).default("remote").notNull(),
+    grants_license: boolean().default(true).notNull(),
+    id: uuid().primaryKey().notNull(),
+    included_participants: integer().default(5).notNull(),
+    level: varchar({ length: 64 }).default("foundational").notNull(),
+    license_duration_days: integer().default(365).notNull(),
+    max_participants: integer(),
+    name: varchar({ length: 255 }).notNull(),
+    position: integer().default(0).notNull(),
+    price_cents: integer().default(0).notNull(),
+    slug: varchar({ length: 64 }).notNull(),
+    syllabus: jsonb().default([]).notNull(),
+    updated_at: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (table): PgTableExtraConfigValue[] => [unique("training_offering_slug_unique").on(table.slug)],
+);
+
+export const training_session = pgTable(
+  "training_session",
+  {
+    capacity: integer(),
+    created_at: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    ends_at: timestamp({ withTimezone: true, mode: "string" }),
+    id: uuid().primaryKey().notNull(),
+    location: text(),
+    meeting_url: text(),
+    notes: text(),
+    offering_id: uuid(),
+    org_id: uuid(),
+    starts_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+    status: varchar({ length: 64 }).default("scheduled").notNull(),
+    timezone: varchar({ length: 64 }).default("Europe/Amsterdam").notNull(),
+    title: varchar({ length: 255 }).notNull(),
+    trainer_name: varchar({ length: 255 }),
+    trainer_user_id: uuid(),
+    training_id: uuid(),
+    updated_at: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (table): PgTableExtraConfigValue[] => [
+    index("training_session_starts_at_index").on(table.starts_at),
+    index("training_session_training_id_index").on(table.training_id),
+    foreignKey({
+      columns: [table.offering_id],
+      foreignColumns: [training_offering.id],
+      name: "training_session_offering_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [table.org_id],
+      foreignColumns: [org.id],
+      name: "training_session_org_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [table.training_id],
+      foreignColumns: [training.id],
+      name: "training_session_training_id_foreign",
+    }).onDelete("cascade"),
+  ],
+);
+
+export const training_attendance = pgTable(
+  "training_attendance",
+  {
+    app_user_id: uuid(),
+    attended_at: timestamp({ withTimezone: true, mode: "string" }),
+    created_at: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    email: varchar({ length: 255 }),
+    id: uuid().primaryKey().notNull(),
+    license_id: uuid(),
+    name: varchar({ length: 255 }),
+    notes: text(),
+    org_id: uuid(),
+    session_id: uuid().notNull(),
+    status: varchar({ length: 64 }).default("registered").notNull(),
+    training_id: uuid(),
+    updated_at: timestamp({ withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (table): PgTableExtraConfigValue[] => [
+    index("training_attendance_session_id_index").on(table.session_id),
+    index("training_attendance_app_user_id_index").on(table.app_user_id),
+    foreignKey({
+      columns: [table.app_user_id],
+      foreignColumns: [app_user.id],
+      name: "training_attendance_app_user_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [table.license_id],
+      foreignColumns: [training_license.id],
+      name: "training_attendance_license_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [table.org_id],
+      foreignColumns: [org.id],
+      name: "training_attendance_org_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [table.session_id],
+      foreignColumns: [training_session.id],
+      name: "training_attendance_session_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [table.training_id],
+      foreignColumns: [training.id],
+      name: "training_attendance_training_id_foreign",
     }).onDelete("set null"),
   ],
 );
@@ -3673,6 +3806,10 @@ export const verification_topic = pgTable(
 );
 export * from "./accounts";
 export * from "./auth";
+export * from "./automations";
+export * from "./communications";
+export * from "./partners";
 export * from "./platform";
 export * from "./staff";
 export * from "./support";
+export * from "./views";

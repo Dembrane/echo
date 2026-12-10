@@ -27,17 +27,164 @@ export const STAFF_POLICIES = [
   "staff:support_open",
   /** Customer accounts: documents, tasks, tickets, invoice mirrors, stage (sam's staff key). */
   "staff:accounts",
-  /** Publish and end the in-app announcements every user sees. */
+  /** Publish immutable company-wide legal, assessment, security and checklist resources + mirror to dembrane-site. */
+  "staff:resources_publish",
+  /** Publish and end the in-app announcements every user sees; draft, preview and test email campaigns. */
   "staff:announcements",
+  /** Approve and send email campaigns, switch automated flows on, import and add suppressions. */
+  "staff:communications_send",
   /** Export everything tied to one person, and erase it (data subject requests). */
   "staff:privacy",
   /** Point a project webhook at sam's inbox (dembrane's own sales calls), or back at its URL. */
   "staff:webhooks",
-  /** Grant or revoke staff. Only the database CLI uses it; no route can grant staff. */
+  /** Partner profiles, referrals and commission ledger. */
+  "staff:partners",
+  /** Read the staff audit log across staff members and resources. */
+  "staff:audit",
+  /** Read automations and their runs, switch them off, dry-run them, propose changes. */
+  "staff:automations",
+  /**
+   * Start a live automation run, retry a failed run from one of its steps, read runs and, with
+   * staff:automations, switch an automation on or change when it runs.
+   */
+  "staff:automations_run",
+  /** Grant or revoke staff, and mint or revoke staff API keys. No route can grant staff. */
   "staff:grant",
 ] as const;
 
+/**
+ * Permissions no API key may hold, whoever mints it: a key never grants staff or mints
+ * keys, and never opens a support session into a customer's workspace.
+ */
+export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = ["staff:grant", "staff:support_join"];
+
 export type StaffPolicy = (typeof STAFF_POLICIES)[number];
+
+/** The policies one kind of staff work needs, to give a staff member in one go. */
+export interface StaffRoleBundle {
+  readonly key: string;
+  readonly label: string;
+  readonly description: string;
+  readonly policies: readonly StaffPolicy[];
+}
+
+/**
+ * The default staff roles. A role is a starting point, not a second permission system: what
+ * is enforced is still each named policy a staff member holds, so one can hold a role's
+ * policies and one more, or all but one.
+ */
+export const STAFF_ROLE_BUNDLES: readonly StaffRoleBundle[] = [
+  {
+    key: "support",
+    label: "Support",
+    description:
+      "Answer support tickets and feedback, visit a customer's workspace for support, and look up the customer's account.",
+    policies: [
+      "staff:support",
+      "staff:support_open",
+      "staff:support_join",
+      "staff:feedback",
+      "staff:accounts",
+    ],
+  },
+  {
+    key: "account_manager",
+    label: "Account manager",
+    description:
+      "Customer accounts, partners and training, opening support tickets, the resources and announcements customers read, and automations.",
+    policies: [
+      "staff:accounts",
+      "staff:support_open",
+      "staff:training",
+      "staff:partners",
+      "staff:resources_publish",
+      "staff:announcements",
+      "staff:automations",
+    ],
+  },
+  {
+    key: "marketing",
+    label: "Marketing & comms",
+    description:
+      "Announcements, email campaigns and automated flows, published resources, and the customer accounts they reach.",
+    policies: [
+      "staff:announcements",
+      "staff:communications_send",
+      "staff:resources_publish",
+      "staff:automations",
+      "staff:accounts",
+    ],
+  },
+  {
+    key: "billing",
+    label: "Billing & finance",
+    description:
+      "Billing, invoices and payments, tiers and trials, customer accounts and partner commissions, and the staff audit log.",
+    policies: [
+      "staff:billing",
+      "staff:set_tier",
+      "staff:accounts",
+      "staff:partners",
+      "staff:audit",
+    ],
+  },
+  {
+    key: "cto_security",
+    label: "CTO / Security",
+    description: "Every staff policy, including granting policies and minting staff API keys.",
+    policies: [...STAFF_POLICIES],
+  },
+  {
+    key: "auditor",
+    label: "Auditor",
+    description:
+      "Read the staff roster, the staff audit log and the authorisation matrix, and record access reviews.",
+    policies: ["staff:audit"],
+  },
+];
+
+/**
+ * The role closest to what someone holds: the one with the fewest policies to add or take
+ * away to get there, and of two equally close, the one they hold more of. Nothing for someone
+ * who holds no policy of any role. `extra_policies` are held outside the role,
+ * `missing_policies` are the role's they do not hold; both in the order of STAFF_POLICIES.
+ */
+export function matchStaffRoleBundle(activePolicies: ReadonlySet<StaffPolicy>): {
+  best_role_key: string | null;
+  exact_match: boolean;
+  extra_policies: StaffPolicy[];
+  missing_policies: StaffPolicy[];
+} {
+  let best: { key: string; extra: StaffPolicy[]; missing: StaffPolicy[]; held: number } | null =
+    null;
+  for (const bundle of STAFF_ROLE_BUNDLES) {
+    const missing = STAFF_POLICIES.filter(
+      (p) => bundle.policies.includes(p) && !activePolicies.has(p),
+    );
+    const held = bundle.policies.length - missing.length;
+    if (!held) continue;
+    const extra = STAFF_POLICIES.filter(
+      (p) => activePolicies.has(p) && !bundle.policies.includes(p),
+    );
+    const distance = extra.length + missing.length;
+    const bestDistance = best ? best.extra.length + best.missing.length : Number.POSITIVE_INFINITY;
+    if (distance < bestDistance || (distance === bestDistance && best && held > best.held))
+      best = { key: bundle.key, extra, missing, held };
+  }
+  if (!best)
+    return {
+      best_role_key: null,
+      exact_match: false,
+      extra_policies: STAFF_POLICIES.filter((p) => activePolicies.has(p)),
+      missing_policies: [],
+    };
+  return {
+    best_role_key: best.key,
+    exact_match: !best.extra.length && !best.missing.length,
+    extra_policies: best.extra,
+    missing_policies: best.missing,
+  };
+}
 
 /** What a caller carries for staff decisions. `staffPolicies`, once stored, replaces the derivation. */
 export interface StaffSubject {
@@ -47,14 +194,55 @@ export interface StaffSubject {
 }
 
 /**
- * The staff permissions a caller holds. Until a per-user store exists, a Directus
- * Administrator holds all of them and nobody else holds any, which is exactly who
- * passes `auth.is_admin` today, so behaviour is unchanged while every use is named.
+ * The staff permissions a caller holds. A list on the caller is exact, even when empty: a
+ * staff member's stored grants (grantedStaffPolicies), or a staff API key's scopes. Without
+ * one, a Directus Administrator holds all of them and nobody else holds any.
  */
 export function staffPoliciesOf(who: StaffSubject | null): ReadonlySet<StaffPolicy> {
   if (!who) return new Set();
   if (who.staffPolicies) return new Set(who.staffPolicies);
   return new Set(who.isStaff ? STAFF_POLICIES : []);
+}
+
+/** As much of a stored grant (staff_policy_grant) as decides whether it counts. */
+export interface StoredStaffGrant {
+  readonly policy: string;
+  readonly revokedAt: Date | null;
+  readonly expiresAt: Date | null;
+}
+
+/**
+ * What a staff member's stored grants come to. With no row at all they were never given
+ * named policies and hold every one: undefined, so the derivation in staffPoliciesOf applies.
+ * With any row, revoked ones included, they hold exactly the rows neither revoked nor
+ * expired at `now`. That may be none, and is then an empty list, never undefined.
+ */
+export function grantedStaffPolicies(
+  rows: readonly StoredStaffGrant[],
+  now: Date,
+): StaffPolicy[] | undefined {
+  if (!rows.length) return undefined;
+  const live = new Set(
+    rows
+      .filter((r) => !r.revokedAt && (!r.expiresAt || r.expiresAt.getTime() > now.getTime()))
+      .map((r) => r.policy),
+  );
+  return STAFF_POLICIES.filter((p) => live.has(p));
+}
+
+/**
+ * What a staff API key may use: its own scopes, within what the staff member it acts as
+ * holds right now, and never a policy no key may hold. Taking a policy from the person
+ * takes it from their keys with the same request.
+ */
+export function keyStaffPolicies(
+  scopes: readonly StaffPolicy[],
+  holder: StaffSubject,
+): StaffPolicy[] {
+  const held = staffPoliciesOf(holder);
+  return STAFF_POLICIES.filter(
+    (p) => scopes.includes(p) && held.has(p) && !NEVER_API_KEY_POLICIES.includes(p),
+  );
 }
 
 export function hasStaffPolicy(who: StaffSubject | null, policy: StaffPolicy): boolean {

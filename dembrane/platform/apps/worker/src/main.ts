@@ -81,13 +81,15 @@ const queue = new Queue(databaseUrl, logger, tracing.tracer, {
 const database = createDb({ url: databaseUrl, poolMax: config.database.poolMax });
 // Without a sender configured (local, preview) mail is logged, never sent.
 const mailer: Mailer = mailerFromSettings(config.mail, undefined, logger) ?? {
-  send: async (msg) =>
+  send: async (msg) => {
     logger.warn(
-      { subject: msg.subject, tags: msg.tags },
+      { tags: msg.tags },
       config.mail.provider === "scaleway"
         ? `mail not sent: no ${missingMailKey(config.mail)}`
         : "mail not sent: no SendGrid key",
-    ),
+    );
+    return { provider: "log", messageId: null };
+  },
 };
 const billing = createBilling({
   db: database.db,

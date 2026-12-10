@@ -519,6 +519,55 @@
       "when": 1796827997049,
       "tag": "0073_expand_ai_fast_smart_model",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796830000000,
+      "tag": "0074_expand_staff_dashboard_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796840000000,
+      "tag": "0075_expand_resources_ssot_and_dataroom",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796850000000,
+      "tag": "0076_expand_email_communications",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796860000000,
+      "tag": "0077_expand_email_consent_wording_usage_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796870000000,
+      "tag": "0078_expand_staff_member_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796880000000,
+      "tag": "0079_expand_automations_and_staff_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796890000000,
+      "tag": "0080_expand_authorisation_matrix",
+      "breakpoints": true
     }
   ]
 }

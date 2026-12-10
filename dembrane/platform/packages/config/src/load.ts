@@ -23,18 +23,26 @@ export interface Loaded<T extends Section> {
   readonly resolved: readonly Resolved[];
 }
 
+/** A check across keys: the paths it reads, and what is wrong with their values, if anything. */
+export interface Rule {
+  readonly paths: readonly string[];
+  readonly problem: (value: (path: string) => unknown) => string | null;
+}
+
 /**
  * Resolves every key from, in rising precedence: the schema default, the environment
  * file, the process environment. Collects every problem before failing so one boot
  * shows the whole list, and refuses secrets that arrive from a checked-in file.
- * `together` lists groups of key paths that are all set or all unset; a group whose
- * keys are not all in `schema` (a process that loads only some sections) is not checked.
+ * `together` lists groups of key paths that are all set or all unset, and `rules` what must
+ * hold between keys; a group or a rule whose keys are not all in `schema` (a process that
+ * loads only some sections) is not checked.
  */
 export function load<T extends Section>(
   schema: T,
   environmentFile: unknown,
   processEnv: Record<string, string | undefined>,
   together: readonly (readonly string[])[] = [],
+  rules: readonly Rule[] = [],
 ): Loaded<T> {
   const problems: string[] = [];
   const resolved: Resolved[] = [];
@@ -82,6 +90,11 @@ export function load<T extends Section>(
       problems.push(
         `${group.map((p) => declared.get(p)).join(", ")} are set together or not at all; missing ${unset.map((p) => declared.get(p)).join(", ")}`,
       );
+  }
+  for (const rule of rules) {
+    if (!rule.paths.every((p) => byPath.has(p))) continue;
+    const problem = rule.problem((p) => byPath.get(p)?.value);
+    if (problem) problems.push(problem);
   }
 
   if (problems.length) throw new ConfigError(problems);

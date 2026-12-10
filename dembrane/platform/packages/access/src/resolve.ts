@@ -13,6 +13,12 @@ export interface Principal {
   /** Null until onboarding creates the app_user row; such users reach only legacy projects. */
   readonly appUserId: string | null;
   readonly directusUserId: string;
+  /**
+   * How the caller proved who they are: signed in themselves, or presented a staff API key.
+   * Absent reads as a session. A key is never the person it acts as: it sends no customer
+   * email, signs nothing and grants nothing, whatever staff policies it holds.
+   */
+  readonly authKind?: "session" | "staff_api_key";
 }
 
 export interface WorkspaceAccess {

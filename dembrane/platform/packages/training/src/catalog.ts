@@ -5,7 +5,7 @@
  */
 export const LICENSE_DURATION_DAYS = 365;
 /** Inside this window before expiry a licence reads as expiring soon. */
-export const EXPIRING_SOON_DAYS = 30;
+export const EXPIRING_SOON_DAYS = 60;
 
 export interface TrainingProduct {
   readonly type: string;

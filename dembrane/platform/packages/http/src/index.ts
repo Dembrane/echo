@@ -22,8 +22,13 @@ export {
 /** A signed-in caller as routes see it. */
 export interface Signed extends Principal {
   readonly isStaff: boolean;
-  /** Set for a staff API key: exactly the staff permissions it holds, instead of all of them. */
+  /**
+   * Exactly the staff permissions the caller holds, instead of all of them: a staff member's
+   * stored grants, or a staff API key's scopes. Whether the caller is a key is `authKind`.
+   */
   readonly staffPolicies?: readonly StaffPolicy[];
+  /** Set when the caller presented a staff API key instead of signing in. */
+  readonly apiKey?: { readonly id: string; readonly kind: "staff_api_key" | "legacy" };
 }
 
 /** Per-request values every route can read; set by the API's middleware. */

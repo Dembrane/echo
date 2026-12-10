@@ -33,14 +33,21 @@ export {
 export { staffGuestTakesNoSeat } from "./seats";
 export {
   DrizzleStaffAudit,
+  grantedStaffPolicies,
   hasStaffPolicy,
+  keyStaffPolicies,
   MemoryStaffAudit,
+  matchStaffRoleBundle,
+  NEVER_API_KEY_POLICIES,
   requireStaff,
   STAFF_POLICIES,
+  STAFF_ROLE_BUNDLES,
   type StaffAudit,
   type StaffAuditEntry,
   type StaffPolicy,
+  type StaffRoleBundle,
   type StaffSubject,
+  type StoredStaffGrant,
   staffPoliciesOf,
 } from "./staff";
 export {

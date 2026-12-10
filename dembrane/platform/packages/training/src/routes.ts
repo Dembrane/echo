@@ -6,6 +6,7 @@ import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
 import type { Mailer } from "@dembrane/mail";
 import type { Logger } from "@dembrane/observability";
 import { Hono } from "hono";
+import { createTrainingCohortsRoutes } from "./cohorts-routes";
 import {
   catalog,
   completeTraining,
@@ -196,5 +197,9 @@ export function trainingRoutes(deps: TrainingRouteDeps) {
       const id = c.req.param("license_id");
       await staff(c, "training_license.revoke", "training_license", id);
       return c.json(await revokeLicense(d, idOrNull(id)));
-    });
+    })
+    .route(
+      "/",
+      createTrainingCohortsRoutes({ db: deps.db, staffAudit: deps.staffAudit, clock: d.clock }),
+    );
 }
