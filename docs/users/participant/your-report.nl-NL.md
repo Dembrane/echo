@@ -2,7 +2,7 @@
 title: Jouw rapport
 description: Wat het rapport is dat jouw host na de gesprekken kan publiceren, hoe je het ontvangt en hoe je de e-mails stopzet.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Jouw rapport

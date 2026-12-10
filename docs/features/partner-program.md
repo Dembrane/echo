@@ -2,7 +2,7 @@
 title: The partner programme
 description: How an organisation runs dembrane for a client. A workspace for an external organisation, its data owner, free observers, separate billing, and what you can and cannot move.
 audience: host-partner
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # The partner programme

@@ -2,7 +2,7 @@
 title: Projects
 description: A project holds a set of conversations and everything made from them. How to create one, where its settings live, and how to share, clone, move and delete it.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Projects

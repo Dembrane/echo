@@ -2,7 +2,7 @@
 title: Het deelnemersportaal aanpassen
 description: Stel in wat deelnemers zien en invullen wanneer ze jouw portaallink openen. Kies de taal, welkomsttekst, privacykaart, trefwoorden, Explore en Verify.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Het deelnemersportaal aanpassen

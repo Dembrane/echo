@@ -2,7 +2,7 @@
 title: Refining & verifying
 description: The "ECHO" button on the recording screen and its two options, "Explore" for a reply to think with and "Verify" for a short outcome you approve.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Refining & verifying

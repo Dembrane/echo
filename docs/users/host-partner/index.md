@@ -2,7 +2,7 @@
 title: Partner overview
 description: How to run dembrane for a client who owns the data, set up separate client workspaces, and manage access and handoff.
 audience: host-partner
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Partner overview

@@ -2,7 +2,7 @@
 title: Analysis
 description: The Analysis page lists every finding in a project with its evidence. You can reword or withdraw a finding with a reason, and the history of each change is kept.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Analysis

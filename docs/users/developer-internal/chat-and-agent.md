@@ -2,7 +2,7 @@
 title: Chat and the assistant
 description: How plain chat and the assistant work in code. The chats and agentic packages, where a reply and a turn run, the assistant's tools and limits, and the files to read.
 audience: developer-internal
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Chat and the assistant

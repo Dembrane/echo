@@ -2,7 +2,7 @@
 title: What to expect
 description: Each step of taking part in a dembrane session, from opening the link or scanning the QR code to the thank-you page.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # What to expect

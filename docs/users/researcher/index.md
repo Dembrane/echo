@@ -2,7 +2,7 @@
 title: For researchers
 description: Guides for qualitative researchers who upload interviews or field recordings, anonymise transcripts, query with citations and export data from dembrane.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # For researchers

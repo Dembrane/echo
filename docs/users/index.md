@@ -2,7 +2,7 @@
 title: Guides by who you are
 description: Pick the dembrane start page that matches your role. Organiser, researcher, participant, admin, partner or developer.
 audience: all
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Guides by who you are

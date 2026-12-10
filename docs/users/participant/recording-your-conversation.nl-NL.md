@@ -2,7 +2,7 @@
 title: Je gesprek opnemen
 description: Hoe je opneemt, pauzeert en afrondt, hoe offline opslag je audio beschermt, hoe je je microfoon test of liever typt, en wat je doet bij een melding.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Je gesprek opnemen

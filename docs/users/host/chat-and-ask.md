@@ -2,7 +2,7 @@
 title: Ask questions about your conversations
 description: How to query your project's conversations on the Ask screen, use templates, switch to the Agentic assistant and check sources.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Ask questions about your conversations

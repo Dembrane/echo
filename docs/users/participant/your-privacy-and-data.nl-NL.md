@@ -2,7 +2,7 @@
 title: Jouw privacy en jouw gegevens
 description: Wat de privacykaart je vertelt voordat je opneemt, wie kan zien wat je deelt en welke keuzes je hebt.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Jouw privacy en jouw gegevens

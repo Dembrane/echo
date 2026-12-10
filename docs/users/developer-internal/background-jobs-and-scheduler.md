@@ -2,7 +2,7 @@
 title: Background jobs and schedules
 description: How dembrane runs background work on the Postgres queue. Defining and enqueuing a job, single-step jobs and durable workflows, recovery after a crash, cron schedules, and how to add a job.
 audience: developer-internal
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Background jobs and schedules

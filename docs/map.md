@@ -2,7 +2,7 @@
 title: Documentation map
 description: Every page in the dembrane documentation, organised by reader and Diataxis type (tutorials, how-to guides, explanation and reference).
 audience: all
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Documentation map

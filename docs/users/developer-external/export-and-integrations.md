@@ -2,7 +2,7 @@
 title: Export & integrations
 description: The ways to move data out of dembrane. Webhooks for a push, MCP for an agent, and the export routes a signed-in person can call.
 audience: developer-external
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Export & integrations

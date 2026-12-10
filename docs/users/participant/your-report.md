@@ -2,7 +2,7 @@
 title: Your report
 description: What the report your host may publish after the conversations is, how you get it, and how to stop the emails.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Your report

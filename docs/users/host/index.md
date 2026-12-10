@@ -2,7 +2,7 @@
 title: For hosts
 description: Guides for running listening sessions, interviews and workshops in dembrane. Set up a project, collect conversations, review transcripts and turn them into answers and reports.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # For hosts

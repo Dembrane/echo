@@ -2,7 +2,7 @@
 title: Voor deelnemers
 description: Je bent uitgenodigd om je gedachten te delen via dembrane. Op deze korte pagina's lees je wat je kunt verwachten, hoe je opneemt en wat er met jouw gegevens gebeurt.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Voor deelnemers

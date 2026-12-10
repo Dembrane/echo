@@ -2,7 +2,7 @@
 title: For staff
 description: For people who work at dembrane, a guide to the staff console, customer accounts, tiers and billing, support access to a customer workspace, and trainings.
 audience: staff
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # For staff

@@ -2,7 +2,7 @@
 title: Customer accounts
 description: How dembrane staff run a customer account in the staff console, from building a demo and sending an offer to tasks, questions and the invoice.
 audience: staff
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Customer accounts

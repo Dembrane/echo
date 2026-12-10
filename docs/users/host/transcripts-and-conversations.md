@@ -2,7 +2,7 @@
 title: Review, edit and export transcripts
 description: Find conversations, check statuses, read transcripts and summaries, assign tags, retranscribe, move, delete and export Markdown transcripts or MP3 audio.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Review, edit and export transcripts

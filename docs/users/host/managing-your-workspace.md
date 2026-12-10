@@ -2,7 +2,7 @@
 title: Invite members and manage workspace access
 description: How a workspace admin invites people, assigns roles, controls workspace and project visibility and sets standing context for the assistant.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Invite members and manage workspace access

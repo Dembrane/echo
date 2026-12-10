@@ -2,7 +2,7 @@
 title: Houd je eerste luistersessie
 description: Een stapsgewijze tutorial van aanmelden tot je eerste getranscribeerde gesprek. Maak een account, zet een project op, neem een proefgesprek op en lees wat er terugkomt.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Houd je eerste luistersessie

@@ -2,7 +2,7 @@
 title: Export & data portability
 description: Every way to get your data out of dembrane. Transcripts as Markdown, audio as MP3, and webhooks or MCP for other systems. There is no CSV, Excel or PDF transcript export.
 audience: all
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Export & data portability

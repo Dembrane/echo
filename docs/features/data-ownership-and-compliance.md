@@ -2,7 +2,7 @@
 title: Data ownership & compliance
 description: Who owns the conversations in a workspace, the legal basis of a project and what participants are told, anonymisation, who at dembrane can reach your data, and requests about personal data.
 audience: all
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Data ownership & compliance

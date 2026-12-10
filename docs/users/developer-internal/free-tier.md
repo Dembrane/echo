@@ -2,7 +2,7 @@
 title: The free tier in code
 description: How the free plan's limits work. Audio and projects counted in a ledger under a per-account lock, the monthly AI budget that every AI call spends from, how calls are recorded and priced, where each limit is enforced, the 402 the dashboard turns into a wall, and how to add a new limit.
 audience: developer-internal
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # The free tier in code

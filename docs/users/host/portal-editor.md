@@ -2,7 +2,7 @@
 title: Customise the participant portal
 description: Configure what participants see and are asked when they open your portal link. Set the language, welcome prompt, privacy card, tags, Explore and Verify.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Customise the participant portal

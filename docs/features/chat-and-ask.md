@@ -2,7 +2,7 @@
 title: Chat & Ask
 description: Ask questions about the conversations in a project with the default Specific Details chat or the Beta Agentic assistant, and reuse prompts with templates.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Chat & Ask

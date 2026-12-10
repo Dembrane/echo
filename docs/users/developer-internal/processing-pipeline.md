@@ -2,7 +2,7 @@
 title: The processing pipeline
 description: What happens between an uploaded audio chunk and a finished, summarised conversation. Durable workflows and recovery schedules on the Postgres queue, their steps and retries, and the media app that does the audio work.
 audience: developer-internal
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # The processing pipeline

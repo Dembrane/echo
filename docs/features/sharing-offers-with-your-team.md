@@ -2,7 +2,7 @@
 title: Sharing an offer with your team
 description: Bring colleagues in to read dembrane's offer and DPA, say what each of them does in the decision, choose who signs, and take someone out again.
 audience: all
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Sharing an offer with your team

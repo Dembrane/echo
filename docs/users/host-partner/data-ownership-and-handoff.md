@@ -2,7 +2,7 @@
 title: Manage client data ownership and handoff
 description: Where a workspace's data owner is set, what the data owner can do, why projects stay in their workspace, and how to hand work over to a client.
 audience: host-partner
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Manage client data ownership and handoff

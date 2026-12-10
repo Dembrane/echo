@@ -2,7 +2,7 @@
 title: Gegevenseigendom en naleving
 description: Wie eigenaar is van de gesprekken in een werkruimte, de rechtsgrondslag van een project en wat deelnemers te zien krijgen, anonimisering, wie bij dembrane bij jouw gegevens kan en verzoeken over persoonsgegevens.
 audience: all
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Gegevenseigendom en naleving

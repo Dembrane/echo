@@ -2,7 +2,7 @@
 title: The portal editor
 description: Every setting a host has for the participant portal, page by page. Welcome, Privacy, About, Explore, Verify and Finish, with a live preview of each.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # The portal editor

@@ -2,7 +2,7 @@
 title: Een rapport maken en publiceren
 description: Hoe je een rapport genereert uit jouw gesprekken, de tekst bewerkt of inplant, publiceert via een link en deelnemers per e-mail informeert.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Een rapport maken en publiceren

@@ -2,7 +2,7 @@
 title: Canvases
 description: A canvas (Beta) is a live page built from the recent conversations in a project and redrawn on a rhythm. You ask the assistant for one in chat.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Canvases

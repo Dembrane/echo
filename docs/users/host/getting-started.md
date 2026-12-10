@@ -2,7 +2,7 @@
 title: Run your first listening session
 description: A step-by-step tutorial from sign-up to your first transcribed conversation. Create an account, set up a project, record a test conversation and read what comes back.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Run your first listening session

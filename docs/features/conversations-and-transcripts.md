@@ -2,7 +2,7 @@
 title: Conversations & transcripts
 description: Find, read, summarise, edit, move, download and delete the conversations in a project, and what each status and badge means.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Conversations & transcripts

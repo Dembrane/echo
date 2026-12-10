@@ -2,7 +2,7 @@
 title: Opnames, uploads en tekst verzamelen
 description: Deel het deelnemersportaal via QR-code of link, bereid een groep voor, werk veilig bij slechte verbinding, verzamel getypte bijdragen en upload bestaande audiobestanden.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Opnames, uploads en tekst verzamelen

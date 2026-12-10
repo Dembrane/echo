@@ -2,7 +2,7 @@
 title: Project brief
 description: Where you describe what a project is about. Name, project context, goal, key terms, methodology and assistant memory.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Project brief

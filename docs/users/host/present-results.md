@@ -2,7 +2,7 @@
 title: Present live results to a room
 description: How to set up a presentation in dembrane, book a start time, review findings before they appear, run the room screen and share a public page.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Present live results to a room

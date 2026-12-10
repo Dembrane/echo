@@ -2,7 +2,7 @@
 title: Your privacy & your data
 description: What the privacy card tells you before you record, who can see what you share, and the choices you have.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Your privacy & your data

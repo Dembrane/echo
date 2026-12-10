@@ -2,7 +2,7 @@
 title: Wat je kunt verwachten
 description: Elke stap van deelnemen aan een dembrane-sessie, van het openen van de link of QR-code tot de bedankpagina.
 audience: participant
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Wat je kunt verwachten

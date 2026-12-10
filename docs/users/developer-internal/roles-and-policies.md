@@ -2,7 +2,7 @@
 title: Roles and policies in code
 description: How the access package decides who may do what. Roles, policy sets, tier gates, how a role is resolved for a workspace or a project, staff permissions, and how to add a policy.
 audience: developer-internal
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Roles and policies in code

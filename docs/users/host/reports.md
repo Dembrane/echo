@@ -2,7 +2,7 @@
 title: Generate and publish a report
 description: How to generate a report from your project's conversations, edit or schedule it, publish it on a public link and notify participants by email.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Generate and publish a report

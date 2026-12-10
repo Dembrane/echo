@@ -2,7 +2,7 @@
 title: The staff console
 description: Where the dembrane staff console is, what each section is for, how the actions on an account and a workspace are laid out, and what is recorded.
 audience: staff
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # The staff console

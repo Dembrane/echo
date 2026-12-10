@@ -2,7 +2,7 @@
 title: Usage, billing and payments
 description: The staff view of every billing account for a month (tier, hours, seats and forecast), its filters and CSV export, the payments screen, and AI costs per account.
 audience: staff
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Usage, billing and payments

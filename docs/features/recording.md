@@ -2,7 +2,7 @@
 title: Recording
 description: How audio gets into dembrane. Recording in the participant portal, uploading audio files, the real limits, the free plan's monthly hours, and what happens on a bad connection.
 audience: all
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Recording

@@ -2,7 +2,7 @@
 title: Managed billing
 description: How dembrane staff put an account on managed billing, name an account manager, issue a payment link or an invoice, record a paid invoice, and move an account off managed billing.
 audience: staff
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Managed billing

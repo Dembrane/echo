@@ -2,7 +2,7 @@
 title: Vragen stellen over jouw gesprekken
 description: Hoe je vragen stelt op het scherm Ask, sjablonen gebruikt, overschakelt naar de Agentic-assistent en bronnen controleert.
 audience: host
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Vragen stellen over jouw gesprekken

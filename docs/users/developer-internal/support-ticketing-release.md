@@ -2,7 +2,7 @@
 title: Releasing support ticketing
 description: The release checklist for support ticketing. Deploy order, the expand-only migrations, the config to set before the tag, how the previous release keeps working during rollout, how to roll back, the checks on staging and after the deploy, and the contract step in the next release.
 audience: developer-internal
-generated_by: an AI agent
+generated_by: docs generator
 ---
 
 # Releasing support ticketing
