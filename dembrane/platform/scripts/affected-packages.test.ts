@@ -83,7 +83,10 @@ describe("resolveAffected", () => {
       all: false,
       packages: ["api", "billing"],
       dirs: ["apps/api", "packages/billing"],
-      extraFiles: ["packages/core/test/assets.test.ts"],
+      extraFiles: [
+        "packages/core/test/assets.test.ts",
+        "packages/core/test/project-context.test.ts",
+      ],
     });
   });
 
@@ -102,7 +105,10 @@ describe("resolveAffected", () => {
         "packages/declared-only",
         "packages/reports",
       ],
-      extraFiles: ["packages/core/test/assets.test.ts"],
+      extraFiles: [
+        "packages/core/test/assets.test.ts",
+        "packages/core/test/project-context.test.ts",
+      ],
     });
   });
 
@@ -182,7 +188,10 @@ describe("resolveAffected", () => {
       all: false,
       packages: ["api", "billing"],
       dirs: ["apps/api", "packages/billing"],
-      extraFiles: ["packages/core/test/assets.test.ts"],
+      extraFiles: [
+        "packages/core/test/assets.test.ts",
+        "packages/core/test/project-context.test.ts",
+      ],
     });
   });
 
@@ -226,6 +235,7 @@ describe("live workspace integration", () => {
 
     const REL_LITERAL_RE = /["'`](\.\.\/[^"'`\s]+)["'`]/g;
     const PKG_DIR_RE = /^(apps|packages)\/([^/]+)\//;
+    const TEST_FILE_RE = /\.(?:test|spec)\.[jt]sx?$/;
     const untracked: string[] = [];
 
     for (const p of pkgs) {
@@ -243,6 +253,20 @@ describe("live workspace integration", () => {
           if (!relToPkg.startsWith("..")) continue;
 
           const relToPlatform = relative(platformRoot, targetAbs).replaceAll("\\", "/");
+          // A test that climbs to a directory holding many packages (or the platform root itself)
+          // reads every package: only listing it in ALWAYS_RUN_TESTS keeps selection sound.
+          if (
+            TEST_FILE_RE.test(f) &&
+            (relToPlatform === "" || /^(apps|packages)\/?$/.test(relToPlatform))
+          ) {
+            const fileRel = `${p.dir}/${f}`;
+            if (!ALWAYS_RUN_TESTS.includes(fileRel)) {
+              untracked.push(
+                `${fileRel} -> ${lit} (climbs to ${relToPlatform || "the platform root"}, not in ALWAYS_RUN_TESTS)`,
+              );
+            }
+            continue;
+          }
           const pkgMatch = relToPlatform.match(PKG_DIR_RE);
           if (pkgMatch) {
             const targetPkg = byDir.get(`${pkgMatch[1]}/${pkgMatch[2]}`);
@@ -287,7 +311,10 @@ describe("live workspace integration", () => {
       all: false,
       packages: ["api", "reports", "worker"],
       dirs: ["apps/api", "apps/worker", "packages/reports"],
-      extraFiles: ["packages/core/test/assets.test.ts"],
+      extraFiles: [
+        "packages/core/test/assets.test.ts",
+        "packages/core/test/project-context.test.ts",
+      ],
     });
 
     const preloaded = await computeAffectedForWorkspace(platformRoot, repoRoot, {

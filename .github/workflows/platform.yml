@@ -225,6 +225,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
           MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          AFFECTED_TESTS: ${{ vars.AFFECTED_SERVER_TESTS }}
         run: |
           all() { echo "server=true"; echo "frontend=true"; echo "images=api worker migrate media web"; echo "test_base="; }
           base=''
@@ -239,7 +240,10 @@ jobs:
               else
                 base=$(git rev-parse HEAD^1 2>/dev/null) || base=''
               fi
-              test_base=$base ;;
+              # Affected-only server tests stay off until the merge queue runs the full suite
+              # before main: shards already finish before e2e and images, so they save no wall
+              # time, and a superseded main run could leave a server change tested on its subset.
+              if [ "$AFFECTED_TESTS" = true ]; then test_base=$base; fi ;;
             merge_group/*)
               if [[ $MERGE_GROUP_BASE =~ ^[0-9a-f]{40}$ ]] &&
                 git fetch -q --depth=1 --filter=blob:none origin "$MERGE_GROUP_BASE" 2>/dev/null; then
@@ -406,9 +410,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       # Weight-balanced shard across 4 runners; each database test clones from a cached template DB.
-      # Pull requests run only affected packages plus workspace-wide invariant tests (falling back
-      # to ALL on shared, config, or preloaded changes); merge_group, main, tags and manual runs
-      # always run the full suite.
+      # Every run tests the full suite by default. With the repository variable
+      # AFFECTED_SERVER_TESTS "true", pull requests run only affected packages plus workspace-wide
+      # invariant tests (falling back to ALL on shared, config, or preloaded changes);
+      # merge_group, main, tags and manual runs always run the full suite.
       - name: Run tests (shard ${{ matrix.shard }}/4)
         env:
           TEST_BASE: ${{ github.event_name == 'pull_request' && needs.plan.outputs.test_base || '' }}

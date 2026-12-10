@@ -23,13 +23,16 @@ import { Glob } from "bun";
 import { type Pkg, readWorkspace } from "./package-map";
 
 /**
- * Workspace-wide invariant tests that inspect files across every package (assets/templates
- * and API error responses). Always run whenever any platform package is affected, unless
- * their owning package directory is already in `dirs`.
+ * Workspace-wide invariant tests that inspect files across every package (assets/templates,
+ * API error responses, and every prompt reading the project context through one budget).
+ * Always run whenever any platform package is affected, unless their owning package
+ * directory is already in `dirs`. The live guard test fails when a test climbs to
+ * `packages/`, `apps/` or the platform root without being listed here.
  */
 export const ALWAYS_RUN_TESTS: readonly string[] = [
   "apps/api/test/app.test.ts",
   "packages/core/test/assets.test.ts",
+  "packages/core/test/project-context.test.ts",
 ];
 
 export type AffectedResult =
