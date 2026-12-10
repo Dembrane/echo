@@ -1065,7 +1065,12 @@ export async function openTicket(
   d: AccountsDeps,
   who: Signed,
   orgId: string,
-  input: { subject: string; body: string; id?: string | undefined },
+  input: {
+    subject: string;
+    body: string;
+    id?: string | undefined;
+    ai_provider?: string | undefined;
+  },
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
   const me = await store.identity(d.db, who.directusUserId);
@@ -1085,7 +1090,12 @@ async function insertQuestion(
   org: Awaited<ReturnType<typeof customerOrg>>,
   who: Signed,
   email: string | null,
-  input: { subject: string; body: string; id?: string | undefined },
+  input: {
+    subject: string;
+    body: string;
+    id?: string | undefined;
+    ai_provider?: string | undefined;
+  },
 ): Promise<Ticket> {
   const content = d.settings.ticketContent;
   const link = staffAccountUrl(d.settings.dashboardUrl, org.id);
@@ -1109,6 +1119,7 @@ async function insertQuestion(
         actor: { kind: "customer", userId: who.directusUserId },
         type: "ticket.opened",
         subject: { type: "ticket", id: ticket.id },
+        ...(input.ai_provider && { detail: { ai_provider: input.ai_provider } }),
         webhook: {
           event: "account.ticket.opened",
           org: orgPayload(org),

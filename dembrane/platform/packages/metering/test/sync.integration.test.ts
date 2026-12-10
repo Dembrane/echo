@@ -59,6 +59,7 @@ run("price sync", () => {
     logger,
     alerts,
     modelsDevUrl: MODELS_DEV,
+    vertexLocation: "global",
     ecbUrl: ECB,
     now: () => new Date(),
   });
@@ -152,7 +153,7 @@ run("price sync", () => {
     posts.length = 0;
     const first = await syncPrices(deps(serve(fixture)));
     const stored = await rows();
-    expect(stored.map((r) => `${r.provider}/${r.model}`).sort()).toEqual(configured);
+    expect([...new Set(stored.map((r) => `${r.provider}/${r.model}`))].sort()).toEqual(configured);
     expect(first.changed.slice().sort()).toEqual(fromModelsDev);
     expect(first.rejected).toEqual([]);
     expect(first.fxChanged).toBe(true);
@@ -175,7 +176,8 @@ run("price sync", () => {
       from ai_price where provider = 'openai-compatible' and model = 'glm-5.3'`;
     expect(glm).toEqual({ currency: "EUR", source: "override", input: 1.8, output: 5.5 });
     const [flash] = await sql`
-      select currency, source from ai_price where model = 'gemini-3.8-flash'`;
+      select currency, source from ai_price where model = 'gemini-3.8-flash'
+      order by effective_from limit 1`;
     expect(flash).toEqual({ currency: "USD", source: "models.dev" });
   });
 
@@ -223,7 +225,7 @@ run("price sync", () => {
     expect(res.rejected).toEqual([]);
     const flash = await sql`
       select input_per_m::float8 as input from ai_price where model = 'gemini-3.8-flash'
-      order by effective_from`;
+        and effective_from <= now() order by effective_from`;
     expect(flash.map((x) => x.input)).toEqual([0.75, 3]);
     expect(posts).toHaveLength(1);
     expect(posts[0]).toStartWith("Large change: ");
@@ -408,5 +410,99 @@ run("price sync", () => {
     expect(book.current().prices.has("vertex/gemini-3.8-flash")).toBe(true);
     expect(logs.filter((l) => l.level === "error")).toHaveLength(0);
     expect(posts.filter((p) => p.startsWith("No AI price"))).toEqual([]);
+  });
+
+  describe("the regional uplift and dated prices", () => {
+    const usd = (inputPerM: number, outputPerM: number) => ({
+      currency: "USD" as const,
+      inputPerM,
+      cachedInputPerM: null,
+      audioInputPerM: null,
+      outputPerM,
+      longContext: null,
+      perAudioSecond: null,
+      perSearchQuery: null,
+    });
+    const eu = (d: ReturnType<typeof deps>) => ({ ...d, vertexLocation: "eu" });
+    const stored = (model: string) =>
+      sql`select input_per_m::float8 as input, output_per_m::float8 as output, effective_from, source
+        from ai_price where model = ${model} order by effective_from`;
+    const base = loadOverrides();
+
+    test("eu prices are 10% above list on synced and hand Vertex prices, and not on other providers", async () => {
+      const overrides: OverrideFile = {
+        models: {
+          "vertex/gemini-5-synced": {
+            provider: "vertex",
+            modelsDev: "google-vertex/gemini-3.8-flash",
+          },
+          "vertex/gemini-5-hand": { provider: "vertex", prices: usd(1, 10) },
+          "vertex/text-embedding-9": { provider: "vertex", prices: usd(0.1, 0) },
+          "openai-compatible/gemini-5-compat": {
+            provider: "openai-compatible",
+            prices: usd(1, 10),
+          },
+        },
+        searchQuery: base.searchQuery,
+      };
+      await syncPrices({ ...eu(deps(serve(fixture))), overrides });
+      expect((await stored("gemini-5-synced"))[0]).toMatchObject({ input: 0.825, output: 4.125 });
+      expect((await stored("gemini-5-hand"))[0]).toMatchObject({ input: 1.1, output: 11 });
+      expect((await stored("text-embedding-9"))[0]).toMatchObject({ input: 0.1 });
+      expect((await stored("gemini-5-compat"))[0]).toMatchObject({ input: 1, output: 10 });
+      // Same prices again: nothing new stored.
+      const again = await syncPrices({ ...eu(deps(serve(fixture))), overrides });
+      expect(again.changed).toEqual([]);
+    });
+
+    test("a dated price is stored ahead at its own time, uplifted, and the price in force stays the old one", async () => {
+      const overrides: OverrideFile = {
+        models: {
+          "vertex/gemini-6-flash": {
+            provider: "vertex",
+            prices: usd(0.75, 3.75),
+            schedule: [{ effectiveFrom: "2999-01-01T00:00:00+01:00", prices: usd(1.5, 7.5) }],
+          },
+        },
+        searchQuery: base.searchQuery,
+      };
+      await syncPrices({ ...eu(deps(offline)), overrides });
+      const rows = await stored("gemini-6-flash");
+      expect(rows.map((r) => [r.input, r.output])).toEqual([
+        [0.825, 4.125],
+        [1.65, 8.25],
+      ]);
+      expect(new Date(rows[1]?.effective_from).toISOString()).toBe("2998-12-31T23:00:00.000Z");
+      const book = priceBook(db.db, logger);
+      await book.reload();
+      expect(book.current().prices.get("vertex/gemini-6-flash")?.inputPerM).toBe(0.825);
+      expect(book.current().history?.get("vertex/gemini-6-flash")).toHaveLength(2);
+      // A second sync stores nothing.
+      expect((await syncPrices({ ...eu(deps(offline)), overrides })).changed).toEqual([]);
+    });
+
+    test("once the date has passed the scheduled price holds against a models.dev price that lags", async () => {
+      const overrides: OverrideFile = {
+        models: {
+          "vertex/gemini-7-flash": {
+            provider: "vertex",
+            modelsDev: "google-vertex/gemini-3.8-flash",
+            schedule: [{ effectiveFrom: "2027-01-01T00:00:00+01:00", prices: usd(1.5, 7.5) }],
+          },
+        },
+        searchQuery: base.searchQuery,
+      };
+      const at = (iso: string) => ({ ...eu(deps(serve(fixture))), now: () => new Date(iso) });
+      // December: models.dev's introductory price, uplifted; January's row is stored ahead.
+      await syncPrices({ ...at("2026-12-08T10:00:00Z"), overrides });
+      // After the date the stored row is the one in force; the lagging models.dev price adds nothing.
+      await syncPrices({ ...at("2027-01-03T10:00:00Z"), overrides });
+      await syncPrices({ ...at("2027-01-04T10:00:00Z"), overrides });
+      const rows = await stored("gemini-7-flash");
+      expect(rows.map((r) => [r.input, new Date(r.effective_from).toISOString()])).toEqual([
+        [0.825, "2026-12-08T10:00:00.000Z"],
+        [1.65, "2026-12-31T23:00:00.000Z"],
+      ]);
+    });
   });
 });

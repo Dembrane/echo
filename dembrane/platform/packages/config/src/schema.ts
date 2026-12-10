@@ -161,6 +161,14 @@ export const schema = defineSchema({
       description:
         "Where model calls go. vertex is Google Vertex AI. openai-compatible is any OpenAI-style API (for example Scaleway), with audio turned to text by its speech-to-text endpoint first.",
     }),
+    providers: key("LLM_PROVIDERS", list.optional(), {
+      description:
+        "The AI providers this deployment can call, from scaleway and google, each needing its credentials (scaleway: LLM_BASE_URL and LLM_API_KEY; google: LLM_VERTEX_PROJECT). LLM_PROVIDER stays the default. Unset: the default provider, and google beside a scaleway default where GOOGLE_APPLICATION_CREDENTIALS is set (production on Scaleway); without that key the default stays alone, as every deployment ran before accounts could choose. The database chooses among these, per account and per project, and can never add one: an account the database lets use Google gets nothing where google is not listed.",
+    }),
+    googleKeyFile: key("GOOGLE_APPLICATION_CREDENTIALS", z.string().optional(), {
+      description:
+        "The Google service account key file, which Google's client libraries read. The deployment chart sets it wherever it mounts the key and leaves it out where the deployment has no Google. With LLM_PROVIDERS unset, a Scaleway default that has it also offers Google.",
+    }),
     baseUrl: key("LLM_BASE_URL", z.url().optional(), {
       description:
         "Base URL of the OpenAI-compatible API, such as https://api.scaleway.ai/v1. Used when LLM_PROVIDER is openai-compatible.",
@@ -221,7 +229,7 @@ export const schema = defineSchema({
     }),
     searchGrounding: key("LLM_SEARCH_GROUNDING", bool.default(true), {
       description:
-        "Lets the map fact-check ground claims with Google Search. Always off when LLM_PROVIDER is not vertex; with it off, fact-check requests are refused.",
+        "Lets the map fact-check ground claims with Google Search, for the projects whose AI provider is Google. A project on any other provider is refused, whatever this says; off here refuses every project.",
     }),
     vertexProject: key("LLM_VERTEX_PROJECT", z.string().default("dembrane-web-previews"), {
       description: "GCP project billed for language model calls.",
@@ -250,6 +258,64 @@ export const schema = defineSchema({
       {
         description:
           "multi_modal_pro group, in fallback order. A transcription the model refuses moves down this list; gemini-3.5-flash is the one that answered refused chunks in the ECHO-980 replay, so keep it last.",
+      },
+    ),
+    googleTranscriptionModels: key(
+      "LLM_GOOGLE_TRANSCRIPTION_MODELS",
+      list.default(["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"]),
+      {
+        description:
+          "The models an account can choose on Google for transcription, the first being what an account that chose none uses. Each id must answer on Vertex at LLM_VERTEX_LOCATION and have a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    googleFastModels: key(
+      "LLM_GOOGLE_FAST_MODELS",
+      list.default(["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"]),
+      {
+        description:
+          "The models an account can choose on Google for its fast model, the first being the default. The chosen model leads the text_fast and multi_modal_fast groups and the rest of each group follows as fallback. Each id needs a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    googleSmartModels: key(
+      "LLM_GOOGLE_SMART_MODELS",
+      list.default(["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon"]),
+      {
+        description:
+          "The models an account can choose on Google for its smart model, the first being the default. The chosen model leads the multi_modal_pro group (chat replies and reports) and the rest of the group follows as fallback. Each id needs a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    scalewayTranscriptionModels: key(
+      "LLM_SCALEWAY_TRANSCRIPTION_MODELS",
+      list.default(["whisper-large-v3"]),
+      {
+        description:
+          "The models an account can choose on Scaleway for transcription, the first being the default. Scaleway has one speech-to-text model.",
+      },
+    ),
+    scalewayFastModels: key(
+      "LLM_SCALEWAY_FAST_MODELS",
+      list.default([
+        "glm-5.3",
+        "deepseek-v4.1-flash-1017",
+        "qwen3.5-397b-a17b",
+        "mistral-medium-3.5-128b",
+      ]),
+      {
+        description:
+          "The models an account can choose on Scaleway for its fast model, the first being the default. glm-5.3 leads because the transcript clean-up and the light calls have been measured on it; an account moves to the flash model by choosing it. The chosen model leads the text_fast and multi_modal_fast groups, which on Scaleway only ever carry text, and the rest of each group follows as fallback. Each id must be listed by the API at LLM_BASE_URL and have a price in packages/metering/prices/overrides.json.",
+      },
+    ),
+    scalewaySmartModels: key(
+      "LLM_SCALEWAY_SMART_MODELS",
+      list.default([
+        "glm-5.3",
+        "deepseek-v4.1-flash-1017",
+        "qwen3.5-397b-a17b",
+        "mistral-medium-3.5-128b",
+      ]),
+      {
+        description:
+          "The models an account can choose on Scaleway for its smart model, the first being the default. The chosen model leads the multi_modal_pro group (chat replies and reports) and the rest of the group follows as fallback. Each id must be listed by the API at LLM_BASE_URL and have a price in packages/metering/prices/overrides.json.",
       },
     ),
     embeddingModel: key("EMBEDDING_MODEL", z.string().default("text-embedding-004"), {
@@ -450,7 +516,7 @@ export const schema = defineSchema({
     }),
     setupWebSearch: key("PROJECT_SETUP_WEB_SEARCH", bool.default(false), {
       description:
-        "Lets the project setup suggestions look up the organisation or topic a host names with Google Search grounding, before proposing key terms. Sends the project name and the start of the host's description to the search provider. Only takes effect where LLM_SEARCH_GROUNDING is on and LLM_PROVIDER is vertex.",
+        "Lets the project setup suggestions look up the organisation or topic a host names with Google Search grounding, before proposing key terms. Sends the project name and the start of the host's description to the search provider. Only takes effect where LLM_SEARCH_GROUNDING is on, and per project: only for a project whose AI provider is Google.",
     }),
   },
   canvas: {

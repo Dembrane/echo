@@ -18,6 +18,7 @@ import { AudioUrls } from "../src/audio-urls";
 import type { PipelineDeps } from "../src/pipeline/steps";
 import { conversationWorker } from "../src/pipeline/worker";
 import type { RetryPolicy } from "../src/pipeline/workflows";
+import type { SpeechRouter } from "../src/speech";
 
 export const admin = process.env.TEST_DATABASE_ADMIN_URL;
 
@@ -120,6 +121,8 @@ export async function startWorker(
     final?: PipelineDeps["final"];
     /** Reads two live pieces per call, waiting this long for a partner. */
     pairWaitMs?: number;
+    /** One speech kit per AI provider; the conversation's provider picks which one runs. */
+    speech?: SpeechRouter;
     executorId?: string;
     bucketRoot?: string;
   } = {},
@@ -148,6 +151,7 @@ export async function startWorker(
     }),
     ...(opts.final && { final: opts.final }),
     ...(opts.pairWaitMs && { pairLivePieces: true, partnerWaitMs: opts.pairWaitMs }),
+    ...(opts.speech && { speech: opts.speech }),
   };
   const worker = conversationWorker(deps, { retry: FAST });
   await queue.start(worker.jobs);

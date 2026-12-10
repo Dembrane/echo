@@ -14,36 +14,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/billing.ts
-#~ msgid "error.billing.tax_id_required"
-#~ msgstr "Geben Sie mindestens eine Ihrer VAT-, KvK- oder KBO-Nummern ein."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/support.ts
-#~ msgid "error.support.only_requester"
-#~ msgstr "Nur die Person, die dieses Ticket erstellt hat, kann die Sichtbarkeit ändern."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.save_failed"
-#~ msgstr "Wir konnten deinen Bericht nicht senden. Versuche es noch einmal."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.message_required"
-#~ msgstr "Schreibe eine kurze Nachricht über das Problem."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.too_many_attachments"
-#~ msgstr "Du kannst höchstens {max} Screenshots hinzufügen."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/feedback.ts
-#~ msgid "error.feedback.message_too_long"
-#~ msgstr "Deine Nachricht ist zu lang. Kürze sie und sende sie erneut ab."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
 msgid "error.request.field_empty"
 msgstr "{field} darf nicht leer sein. Fülle es aus oder entferne es."

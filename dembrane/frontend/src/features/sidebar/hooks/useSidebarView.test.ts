@@ -50,3 +50,22 @@ describe("project navigation groups", () => {
 		});
 	});
 });
+
+describe("organisation settings", () => {
+	it("opens each part of AI models in its own menu, back to Settings", () => {
+		for (const [path, section] of [
+			["/en-US/o/org/settings/ai-models", undefined],
+			["/en-US/o/org/settings/ai-models/analysis", "analysis"],
+			["/en-US/o/org/settings/ai-models/changes", "changes"],
+		] as const) {
+			expect(resolveSidebarView(path)).toMatchObject({
+				backTo: "/o/org/settings/general",
+				params: { orgId: "org", section },
+				view: "org-ai-models",
+			});
+		}
+		expect(resolveSidebarView("/o/org/settings/billing")).toMatchObject({
+			view: "org-settings",
+		});
+	});
+});

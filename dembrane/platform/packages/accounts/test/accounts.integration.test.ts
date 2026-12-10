@@ -1375,6 +1375,21 @@ run("accounts routes against Postgres", () => {
       ticket: { id: ticket.id, subject: "Kwartaalfacturen?", message: "Kan dat?" },
     });
     expect(w.jobs.of("accounts.notify-slack")[0]?.text).toContain("Kwartaalfacturen?");
+    // A question from the AI models page says which provider it is about, for that page.
+    const about = K.Ticket.parse(
+      (
+        await call(w, "POST", `${C()}/tickets`, "admin", {
+          subject: "Google Cloud",
+          body: "We would like to use it.",
+          ai_provider: "google",
+        })
+      ).data,
+    );
+    const [event] = await w.db
+      .select({ detail: schema.account_event.detail })
+      .from(schema.account_event)
+      .where(eq(schema.account_event.subjectId, about.id));
+    expect(event?.detail).toEqual({ ai_provider: "google" });
     const answered = K.Ticket.parse(
       (await call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", { body: "Ja." }))
         .data,
@@ -1946,6 +1961,31 @@ run("accounts routes against Postgres", () => {
     expect(nameOf(rows.staff)).toBe("staff");
     expect(nameOf(rows.gone)).toBeNull();
     expect(nameOf(rows.customer)).toBeNull();
+  });
+
+  test("the staff card gives a project's change the project's name", async () => {
+    const projectId = newId();
+    await w.db
+      .insert(schema.project)
+      .values({ id: projectId, name: "Example town", is_conversation_allowed: true });
+    const eventId = newId();
+    await store.insertEvent(w.db, {
+      id: eventId,
+      orgId: w.orgId,
+      type: "project.ai_provider.changed",
+      actorKind: "customer",
+      subjectType: "project",
+      subjectId: projectId,
+      detail: { job: "analysis", before: null, after: "google" },
+      createdAt: w.clock.now,
+    });
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
+    expect(card.timeline.find((e) => e.id === eventId)?.detail).toEqual({
+      job: "analysis",
+      before: null,
+      after: "google",
+      project_name: "Example town",
+    });
   });
 
   test("reminding the named signer sends the same link again and keeps the wait", async () => {

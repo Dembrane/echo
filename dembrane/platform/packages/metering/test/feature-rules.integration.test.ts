@@ -80,6 +80,7 @@ run("obs.ai_feature", () => {
       logger: { info() {}, warn() {}, error: (o: unknown) => errors.push(o), debug() {} } as never,
       alerts: null,
       modelsDevUrl: "",
+      vertexLocation: "global",
       ecbUrl: "",
       spendAlert: { monthlyPriceEur: async () => null, pricePercent: 50, fallbackMonthlyEur: 200 },
     });
@@ -93,6 +94,7 @@ run("obs.ai_feature", () => {
       "metering.price-sync",
       "metering.spend-rollup",
       "metering.spend-alert",
+      "metering.provider-check",
     ]);
   });
 
