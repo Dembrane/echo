@@ -40,6 +40,7 @@ import {
   insertOrgInvite,
   pendingOrgInvites,
   pendingWorkspaceInvites,
+  revokeOpenInvites,
 } from "../storage/invites";
 import {
   conversationDurationsBetween,
@@ -729,9 +730,12 @@ export function orgService(deps: TenancyDeps) {
       const target = isUuid(userId) ? await activeOrgMembership(db, orgId, userId) : null;
       if (!target) {
         const removed = isUuid(userId)
-          ? await db.transaction((tx) =>
-              softDeleteMembershipsInOrg(tx, orgId, userId, iso(now), ["external", "observer"]),
-            )
+          ? await db.transaction(async (tx) => {
+              const guest = ["external", "observer"];
+              const rows = await softDeleteMembershipsInOrg(tx, orgId, userId, iso(now), guest);
+              if (rows.length) await revokeOpenInvites(tx, userId, { orgId }, iso(now));
+              return rows;
+            })
           : [];
         if (!removed.length) throw new NotFoundError("member.not_found");
         return { status: "removed", workspace_memberships_deleted: removed.length };
@@ -752,6 +756,7 @@ export function orgService(deps: TenancyDeps) {
       const affected = await db.transaction(async (tx) => {
         await updateOrgMembership(tx, target.id, { deleted_at: iso(now), updated_at: iso(now) });
         const rows = await softDeleteMembershipsInOrg(tx, orgId, userId, iso(now));
+        await revokeOpenInvites(tx, userId, { orgId }, iso(now));
         const wsIds = [...new Set(rows.map((r) => r.workspace_id))];
         for (const a of await distinctAccountsOf(tx, wsIds)) await reconcileSeats(deps.jobs, tx, a);
         if (userId !== member.appUserId) {
