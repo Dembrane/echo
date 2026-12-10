@@ -6,9 +6,11 @@ import postgres from "postgres";
 import { type Json, pyIso } from "../src/py";
 import { goLive, type PopcornDeps, popcornPayload, stopLive } from "../src/service";
 import { popcornStore, type Row } from "../src/storage";
+import { promptText } from "../src/tick/model";
 import { enqueueNextIfDue, reconcileMissingTicks, type TickDeps } from "../src/tick/run";
 import { tickDeps, tickWorkflowId } from "../src/worker";
 import { NO_ANALYSIS } from "./fixtures/tick/analysis";
+import { answerPhrases, oldUser, phrasesRequest } from "./fixtures/tick/batch";
 import { runPopcornTick } from "./fixtures/tick/scoped";
 import {
   type Call,
@@ -26,6 +28,13 @@ import {
 // Needs a scratch Postgres with pgvector: TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
+
+// The prompts the Python tick sent for one phrase at a time, still on disk: their text keys the recordings.
+const OLD_PROMPT = {
+  validate: "popcorn-validate",
+  classify: "popcorn-kind",
+  rewrite: "popcorn-question",
+} as const;
 
 /**
  * Answers exactly the requests the Python made, and checks the knobs it set on each. A
@@ -57,12 +66,32 @@ function recorded(ticks: readonly Tick[], translated: string[] = []) {
           translations: payload.texts.map((t) => ({ i: t.i, text: `NL ${t.text}` })),
         });
       }
+      // The second pass asks for a conversation's phrases together; each phrase gets the answer the
+      // Python tick recorded for it alone, so the state it leaves is the one the Python left.
+      const batch = phrasesRequest(r);
+      if (batch) {
+        expect(r.maxTokens).toBe(batch.judgement === "validate" ? 16000 : 8000);
+        // Every popcorn request is answered without thinking.
+        expect(r.thinkingBudget).toBe(0);
+        expect(r.temperature).toBe(0);
+        expect(r.group).toBe("text_fast");
+        const system = promptText(OLD_PROMPT[batch.judgement]);
+        return answerPhrases(batch, (phrase) => {
+          const one = answers.get(`${system}\u0000${oldUser(batch, phrase)}`);
+          if (!one)
+            throw new Error(`no recorded answer: ${batch.judgement} ${phrase.slice(0, 100)}`);
+          // The rewrite answers a statement with the question under its own name.
+          return batch.judgement === "rewrite"
+            ? { question: (one.answer as Json).phrase }
+            : (one.answer as Json);
+        });
+      }
       const call = answers.get(`${r.system}\u0000${r.user as string}`);
       if (!call) throw new Error(`no recorded answer: ${String(r.user).slice(0, 200)}`);
       expect(r.maxTokens).toBe(call.max_tokens);
-      expect(r.thinkingBudget).toBe(call.fast ? 0 : undefined);
+      expect(r.thinkingBudget).toBe(0);
       expect(r.temperature).toBe(0);
-      expect(r.group).toBe("multi_modal_fast");
+      expect(r.group).toBe("text_fast");
       return JSON.stringify(call.answer);
     },
   );
@@ -158,6 +187,8 @@ run("popcorn tick against Postgres", () => {
         NO_ANALYSIS,
       ),
       heartbeatMs: 50,
+      // The recordings are the Python tick's, which asked a small session one call at a time.
+      smallSessionCache: false,
     };
   }
 
@@ -183,13 +214,19 @@ run("popcorn tick against Postgres", () => {
           return p.texts.map((t) => `${p.target}|${t.text}`);
         });
       expect([...translated].sort()).toEqual(askedPython.sort());
-      // Every other call the Python made, and no more.
+      // Every judgement the Python made, and no more: the second pass asks for a conversation's
+      // phrases together, so each batched request counts as the one-phrase requests it holds.
       const judged = (calls: readonly { user: unknown }[]) =>
         calls
-          .map((c) => String(c.user))
+          .flatMap((c) => {
+            const batch = phrasesRequest(c as CompletionRequest);
+            return batch ? batch.phrases.map((p) => oldUser(batch, p)) : [String(c.user)];
+          })
           .filter((u) => !u.startsWith('{"target"'))
           .sort();
       expect(judged(completer.calls.slice(before))).toEqual(judged(expected.calls));
+      // ...in no more calls than the Python made.
+      expect(completer.calls.slice(before).length).toBeLessThanOrEqual(expected.calls.length);
       const [loop] = await raw`select * from agent_loop where id = ${ids.loop}`;
       expect(canonical(loop?.popcorn_state as Json)).toEqual(canonical(expected.state));
       expect(loop?.status).toBe(expected.loop.status);

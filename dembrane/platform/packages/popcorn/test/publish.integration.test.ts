@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { type ExecutorDeps, PRODUCERS_KEY, type ProducerServices } from "@dembrane/analysis";
 import { FakeCompleter } from "@dembrane/llm";
+import { withPayer } from "@dembrane/observability";
 import type postgres from "postgres";
 // The analysis package's own harness and recorded Python answers: the tick publishes
 // through the same recipes, so it is checked against the same fixtures.
@@ -97,9 +98,13 @@ run("the tick publishes through the analysis executor", () => {
     }));
     const book = new QuoteBook(new Map(transcripts.map((t) => [t.id, t.text])));
     const outcomes: string[] = [];
-    const slide = await publisher(outcomes).stakeholders(transcripts, book);
+    const slide = await withPayer({ ref: "popcorn_loop", id: "l1" }, () =>
+      publisher(outcomes).stakeholders(transcripts, book),
+    );
     expect(outcomes).toEqual([]);
     expect(fake.calls.length).toBe(2);
+    // Both of the recipe's calls for a popcorn read go without thinking.
+    expect(fake.calls.map((c) => c.thinkingBudget)).toEqual([0, 0]);
     const people = (slide?.stakeholders as Json[]) ?? [];
     expect(people.map((p) => p.name).sort()).toEqual(
       ((S.slide as Json).stakeholders as Json[]).map((p) => p.name).sort(),

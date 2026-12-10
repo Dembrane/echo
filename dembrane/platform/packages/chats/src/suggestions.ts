@@ -1,3 +1,4 @@
+import { THINKING_OFF } from "@dembrane/llm";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import type { ChatDeps, Suggestion } from "./deps";
@@ -106,7 +107,8 @@ export async function generateSuggestions(
       conversation_count: conversations.length,
     });
     const res = await generateText({
-      model: d.models.model("multi_modal_fast"),
+      model: d.models.model("text_fast"),
+      providerOptions: THINKING_OFF,
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },

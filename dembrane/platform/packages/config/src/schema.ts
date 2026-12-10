@@ -170,7 +170,8 @@ export const schema = defineSchema({
       secret: true,
     }),
     compatTextFast: key("LLM_COMPAT_TEXT_FAST", list.default(["glm-5.3"]), {
-      description: "text_fast group on the OpenAI-compatible provider, in fallback order.",
+      description:
+        "text_fast group on the OpenAI-compatible provider, in fallback order: the lightweight calls (titles, tags, suggestions, dedupe, Popcorn) with thinking off, and the transcript clean-up pass. It falls back to the multi_modal_pro list after these. Set deepseek-v4.1-flash-1017 (Scaleway, takes input prompt caching) to move them to the flash model; the default stays glm-5.3 because the clean-up pass has not been measured on flash.",
     }),
     compatMultiModalFast: key("LLM_COMPAT_MULTI_MODAL_FAST", list.default(["glm-5.3"]), {
       description: "multi_modal_fast group on the OpenAI-compatible provider, in fallback order.",

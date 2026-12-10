@@ -53,6 +53,13 @@ export interface Embedder {
 
 const MAX_SOURCES = 5;
 
+/**
+ * Provider options that turn thinking off for a call that goes through the AI SDK instead of a
+ * completer: Vertex reads the budget, and an OpenAI-compatible provider gets it as no reasoning
+ * effort (compat.ts). Lightweight calls (titles, tags, suggestions) pay for thinking they never use.
+ */
+export const THINKING_OFF = { vertex: { thinkingConfig: { thinkingBudget: 0 } } } as const;
+
 function prompt(request: CompletionRequest): LanguageModelV4Prompt {
   const users = typeof request.user === "string" ? [request.user] : [...request.user];
   return [

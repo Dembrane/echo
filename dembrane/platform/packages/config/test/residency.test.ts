@@ -47,9 +47,24 @@ test("providers default to today's, and the Scaleway switches load", () => {
     WEB_STORAGE_ORIGINS: "https://*.s3.fr-par.scw.cloud",
   }).values;
   expect(eu.llm.compatMultiModalPro).toEqual(["glm-5.3"]);
+  // The light calls and the clean-up pass stay on glm-5.3 unless a deployment names the flash model.
+  expect(eu.llm.compatTextFast).toEqual(["glm-5.3"]);
+  expect(eu.llm.compatMultiModalFast).toEqual(["glm-5.3"]);
   expect(eu.llm.compatEmbeddingModel).toBe("qwen3-embedding-8b");
   expect(eu.llm.transcriptionProfile).toBeUndefined();
   expect(eu.mail.provider).toBe("scaleway");
   expect(eu.web.analytics).toBe(false);
   expect(eu.web.storageOrigins).toEqual(["https://*.s3.fr-par.scw.cloud"]);
+});
+
+test("the light calls move to the flash model only when a deployment says so", () => {
+  const scaleway = {
+    APP_ENV: "prod",
+    ...secrets,
+    LLM_PROVIDER: "openai-compatible",
+    LLM_BASE_URL: "https://api.scaleway.ai/v1",
+  };
+  expect(loadConfig(scaleway).values.llm.compatTextFast).toEqual(["glm-5.3"]);
+  const flash = loadConfig({ ...scaleway, LLM_COMPAT_TEXT_FAST: "deepseek-v4.1-flash-1017" });
+  expect(flash.values.llm.compatTextFast).toEqual(["deepseek-v4.1-flash-1017"]);
 });

@@ -63,7 +63,7 @@ import {
   translatableTexts,
   translatedBundle,
 } from "../translate";
-import { applyResults, enrichItem } from "./enrichment";
+import { applyResults, ENRICH_BATCH, enrichBatch, enrichCalls } from "./enrichment";
 import { gateItems, introducedNames, type ShownText, shownIndex } from "./flags";
 import { islandFlags, nameFlags } from "./gates";
 import { groundItems } from "./grounding";
@@ -159,6 +159,8 @@ export interface TickDeps {
   readonly adoptResults?:
     | ((report: Row, projectId: string, newest: boolean) => Promise<void>)
     | null;
+  /** False reads a session at or under the cap the one-call-each way, keeping nothing; on unless a test turns it off. */
+  readonly smallSessionCache?: boolean;
   /** The most collisions calls a large session's read makes; tests lower it. */
   readonly collisionCalls?: number;
   /** Vectors for texts, kept per project; null leaves large sessions on the full listing. */
@@ -692,20 +694,26 @@ async function enrichOne(
   const started = performance.now();
   let results: Json[];
   try {
-    results = await Promise.all(
-      items.map((item) =>
-        slots.run(() =>
-          enrichItem(item, {
-            transcriptId: cid,
-            transcript: window,
-            names,
-            validate: (o) => d.model.validate(o),
-            classify: (o) => d.model.classify(o),
-            rewrite: (o) => d.model.rewrite(o),
-          }),
+    // The conversation's phrases go to the model together, a batch to a call.
+    const batches: Json[][] = [];
+    for (let at = 0; at < items.length; at += ENRICH_BATCH)
+      batches.push(items.slice(at, at + ENRICH_BATCH));
+    results = (
+      await Promise.all(
+        batches.map((batch) =>
+          slots.run(() =>
+            enrichBatch(batch, {
+              transcriptId: cid,
+              transcript: window,
+              names,
+              validate: (o) => d.model.validate(o),
+              classify: (o) => d.model.classify(o),
+              rewrite: (o) => d.model.rewrite(o),
+            }),
+          ),
         ),
-      ),
-    );
+      )
+    ).flat();
   } catch (exc) {
     outcomes.push(`enrich ${cid.slice(0, 8)}: FAILED ${errText(exc)}`);
     return;
@@ -1037,22 +1045,28 @@ class KeptTensions {
   }
 }
 
-/** A large session's tensions context; a session at or under the cap keeps no cache. */
+/**
+ * A session's tensions context: what it keeps between reads, so a read asks only about what
+ * changed. A session over the cap reads a fixed slice of each conversation and lists the
+ * nearest positions; one at or under it is read whole and lists every position.
+ */
 async function largeSession(
   d: TickDeps,
   kept: KeptTensions,
   projectId: string,
   transcripts: readonly Json[],
 ): Promise<LargeSession | null> {
-  if (!isLarge(transcripts.length)) {
+  const whole = !isLarge(transcripts.length);
+  if (!transcripts.length || (whole && d.smallSessionCache === false)) {
     kept.forget();
     return null;
   }
-  const similar = d.similar ?? null;
+  const similar = whole ? null : (d.similar ?? null);
   return {
     cache: await kept.get(),
     texts: new Map(transcripts.map((t) => [String(t.id), String(t.text)])),
     similar: similar ? (texts) => similar(projectId, texts) : null,
+    ...(whole && { whole }),
     ...(d.collisionCalls !== undefined && { maxCalls: d.collisionCalls }),
   };
 }
@@ -1756,12 +1770,13 @@ export async function runPopcornTick(
     const secondPass = async () => {
       let pending = preparesPopcorn ? pendingEnrichment(state, transcripts).filter(readable) : [];
       if (callCap !== null) {
-        // The first reads and their positions are spoken for; a phrase takes up to four calls.
+        // The first reads and their positions are spoken for; a batch of phrases takes up to four calls.
         let left = callCap - extractionWork.length * 2;
         pending = pending.filter((t) => {
           const items = list((conversations[String(t.id)] as Json).items).filter(needsPass);
-          if (items.length * 4 > left) return false;
-          left -= items.length * 4;
+          const calls = enrichCalls(items.length);
+          if (calls > left) return false;
+          left -= calls;
           return true;
         });
       }
@@ -1804,7 +1819,8 @@ export async function runPopcornTick(
     const preparePass = async () => {
       if (!cut || !analysisViews.includes("tensions")) return;
       const large = await largeSession(d, kept, projectId, transcripts);
-      if (!large) return;
+      // A session read whole asks for what changed at its own read: a finish read does not.
+      if (!large || large.whole) return;
       try {
         const asked = await preparePositions(
           (o) => d.model.analysis(o),

@@ -550,7 +550,7 @@ test("the text pass keeps ids and times and takes a small edit, refusing a rewri
     model: () =>
       editModel(
         () => ({
-          sentences: [
+          edits: [
             { id: 0, text: "Ik werk bij Dembrane en praat met Jorim." },
             {
               id: 1,

@@ -215,7 +215,8 @@ async function summarizeNow(d: SummarizeDeps, conv: Record<string, unknown>) {
         custom_prompt: project.conversation_title_prompt ?? null,
       });
       const title = cleanGeneratedTitle(
-        (await d.completer.complete({ group: "multi_modal_fast", user: titlePrompt })).text,
+        (await d.completer.complete({ group: "text_fast", user: titlePrompt, thinkingBudget: 0 }))
+          .text,
       );
       if (title) update.title = title;
     } catch (err) {
@@ -235,7 +236,11 @@ async function summarizeNow(d: SummarizeDeps, conv: Record<string, unknown>) {
           project_tags: tags,
           max_tags: 3,
         });
-        const answer = await d.completer.complete({ group: "multi_modal_fast", user: tagPrompt });
+        const answer = await d.completer.complete({
+          group: "text_fast",
+          user: tagPrompt,
+          thinkingBudget: 0,
+        });
         const ids = selectTagIds(answer.text, new Set(tags.map((t) => t.id)));
         const current = new Set(
           (

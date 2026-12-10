@@ -1,11 +1,10 @@
-import type { Models } from "@dembrane/llm";
+import { type Models, THINKING_OFF } from "@dembrane/llm";
 import { renderPrompt } from "@dembrane/prompts";
 import { generateText } from "ai";
 
 /**
  * The conversation LLM helpers of stateless.py: summary on multi_modal_pro, title and
- * draft tags on multi_modal_fast, each one user message with the rendered prompt and no
- * other parameters, as router_completion sent them.
+ * draft tags on text_fast with thinking off, each one user message with the rendered prompt.
  */
 
 const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
@@ -17,16 +16,13 @@ const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   it: "Italian",
 };
 
-async function complete(
-  models: Models,
-  group: "multi_modal_pro" | "multi_modal_fast",
-  prompt: string,
-) {
+async function complete(models: Models, group: "multi_modal_pro" | "text_fast", prompt: string) {
   // Retries and fallback live in the model group, as they did in the LiteLLM router.
   const { text } = await generateText({
     model: models.model(group),
     messages: [{ role: "user", content: prompt }],
     maxRetries: 0,
+    ...(group === "text_fast" && { providerOptions: THINKING_OFF }),
   });
   return text;
 }
@@ -97,7 +93,7 @@ export async function generateConversationTitle(
     existing_titles: existingTitles,
     custom_prompt: customPrompt,
   });
-  return cleanGeneratedTitle(await complete(models, "multi_modal_fast", prompt));
+  return cleanGeneratedTitle(await complete(models, "text_fast", prompt));
 }
 
 function extractJson(content: string): unknown {
@@ -164,5 +160,5 @@ export async function generateConversationTagIds(
     project_tags: projectTags,
     max_tags: 3,
   });
-  return selectValidTagIds(await complete(models, "multi_modal_fast", prompt), allowed);
+  return selectValidTagIds(await complete(models, "text_fast", prompt), allowed);
 }

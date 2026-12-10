@@ -19,6 +19,7 @@ import { parseArgs } from "node:util";
 
 import { loadSections } from "@dembrane/config";
 import { createModels, vertexCompleter } from "@dembrane/llm";
+import type { Json } from "../src/py";
 import { pySplit } from "../src/text";
 import { evidenceFrom } from "../src/tick/enrichment";
 import { gateItems, introducedNames } from "../src/tick/flags";
@@ -208,11 +209,19 @@ async function runCases(): Promise<Saved[]> {
       let unrooted: string[] | null = null;
       if (args.validate) {
         unrooted = [];
-        for (const item of items) {
-          const phrase = String(item.phrase);
-          const answer = await model.validate({ transcriptId: tid, transcript: text, phrase });
-          if (!evidenceFrom(answer, phrase, text).grounded) unrooted.push(phrase);
-        }
+        const phrases = items.map((item) => String(item.phrase));
+        // The conversation's phrases together, as the tick asks.
+        const answer = await model.validate({ transcriptId: tid, transcript: text, phrases });
+        const rows = new Map(
+          (Array.isArray(answer.results) ? answer.results : []).map((r) => [
+            Number((r as Json).id),
+            r as Json,
+          ]),
+        );
+        phrases.forEach((phrase, k) => {
+          const row = rows.get(k + 1);
+          if (!row || !evidenceFrom(row, phrase, text).grounded) unrooted?.push(phrase);
+        });
       }
       const saved = score(c, {
         case: c.id,
