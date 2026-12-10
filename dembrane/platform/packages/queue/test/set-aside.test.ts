@@ -9,7 +9,8 @@ import { defineJob, installQueueSchema, type JobDefinition, Queue } from "../src
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
-const url = admin ? `${admin.slice(0, admin.lastIndexOf("/"))}/queue_set_aside_test` : "";
+const dbName = `queue_set_aside_test_${process.pid}_${crypto.randomUUID().slice(0, 8)}`;
+const url = admin ? `${admin.slice(0, admin.lastIndexOf("/"))}/${dbName}` : "";
 
 const lines: Record<string, unknown>[] = [];
 const logger = createLogger(
@@ -43,8 +44,8 @@ run("a job that keeps losing its worker", () => {
 
   beforeAll(async () => {
     const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe("drop database if exists queue_set_aside_test with (force)");
-    await a.unsafe("create database queue_set_aside_test");
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.unsafe(`create database ${dbName}`);
     await a.end();
     await migrate(url, { appEnv: "test" });
     await installQueueSchema(url);
@@ -57,6 +58,9 @@ run("a job that keeps losing its worker", () => {
   afterAll(async () => {
     await queue.stop();
     await sql.end();
+    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.end();
   });
 
   const enqueue = async (def: JobDefinition) => (await queue.enqueue(def, {})) as string;
