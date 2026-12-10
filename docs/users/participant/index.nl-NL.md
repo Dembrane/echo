@@ -3,6 +3,7 @@ title: Voor deelnemers
 description: Je bent uitgenodigd om je gedachten te delen via dembrane. Op deze korte pagina's lees je wat je kunt verwachten, hoe je opneemt en wat er met jouw gegevens gebeurt.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:7efe79fa6ed909005cf370d1b3f3005e4a99f9a4f3574067368f7573d19cf3b7
 ---
 
 # Voor deelnemers
@@ -33,5 +34,5 @@ Jouw host heeft de sessie ingericht. Is iets niet duidelijk, vraag het dan eerst
 
 ## Gerelateerd
 
-- [The portal and participant experience (Engels)](../../features/portal-and-participant-experience.md):
+- [The portal and participant experience (Engels)](../../features/portal-and-participant-experience.nl-NL.md):
   dezelfde stappen, beschreven voor hosts.

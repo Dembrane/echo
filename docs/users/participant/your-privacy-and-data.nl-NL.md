@@ -3,6 +3,7 @@ title: Jouw privacy en jouw gegevens
 description: Wat de privacykaart je vertelt voordat je opneemt, wie kan zien wat je deelt en welke keuzes je hebt.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:e17aa24c8be0d3a7ae77ca123007707ad9e119035c52ce780a110b5e6aa8a2f4
 ---
 
 # Jouw privacy en jouw gegevens
@@ -57,7 +58,7 @@ dembrane is ISO 27001 gecertificeerd.
   opname om in tekst.
 - Jouw host, en de mensen met wie zij samenwerken in dembrane, kunnen die tekst lezen en de opname
   beluisteren.
-- Heeft jouw host anonimiseren (Beta) aangezet, dan staat op het opnamescherm: "Je transcriptie
+- Heeft jouw host anonimiseren (bèta) aangezet, dan staat op het opnamescherm: "Je transcriptie
   wordt geanonimiseerd en je host kan niet naar je opname luisteren." Namen, e-mailadressen,
   telefoonnummers en adressen in de tekst worden vervangen door tijdelijke aanduidingen. Handmatige
   bewerkingen aan resultaten bij Verifiëren worden op dezelfde manier geanonimiseerd voordat ze

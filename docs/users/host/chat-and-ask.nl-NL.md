@@ -1,157 +1,155 @@
 ---
-title: Vragen stellen over jouw gesprekken
-description: Hoe je vragen stelt op het scherm Ask, sjablonen gebruikt, overschakelt naar de Agentic-assistent en bronnen controleert.
+title: Vragen stellen over je gesprekken
+description: Hoe je de gesprekken van je project bevraagt op het scherm Stel vraag, sjablonen gebruikt, overstapt op de Agentic-assistent en bronnen controleert.
 audience: host
 generated_by: docs generator
+source_hash: sha256:d8e79a91f14d55c578362209d4cd0f95d6ad669f9b9e072bb5b4075c82434f03
 ---
 
-# Vragen stellen over jouw gesprekken
+# Vragen stellen over je gesprekken
 
-"Ask" is het chatscherm van een project. Je kiest gesprekken, stelt een vraag en een taalmodel
-antwoordt op basis van wat deelnemers hebben gezegd. Het vervangt het lezen van de transcripten
-niet. Het helpt je vinden wat de moeite waard is om te lezen.
+"Stel vraag" is het chatscherm van een project. Kies gesprekken, stel een vraag, en een taalmodel
+antwoordt op basis van wat mensen daarin zeiden. Het vervangt het lezen van de transcripten niet.
+Het helpt je vinden wat het lezen waard is.
 
-![Het Ask-scherm met sjabloonknoppen, de gesprekskeuze en de optie voor Agentic](../../assets/screenshots/host-chat.png)
+![Het scherm Stel vraag met sjabloonknoppen, de gesprekskiezer en de optie Agentic](../../assets/screenshots/host-chat.png)
 
 | Je wilt… | Gebruik |
 |---|---|
-| Citaten, details en samenvattingen vinden in gekozen gesprekken | De standaardchat (modus Specific Details) |
-| Stap voor stap een grotere vraag uitwerken over veel gesprekken | "Try Agentic instead" (Beta) |
-| Steeds dezelfde vraag in een vast format stellen | Sjablonen |
+| Citaten, details en samenvattingen vinden in gesprekken die je kiest | De standaardchat (modus Specifieke details) |
+| Stap voor stap een grotere vraag uitwerken over veel gesprekken | "Probeer Agentic" (bèta) |
+| Veel gesprekken hetzelfde vragen in een vaste vorm | Sjablonen |
 
-Ask schrijft geen rapport, maakt geen kaart en past geen presentatie aan. Gebruik daarvoor
+Stel vraag schrijft geen rapport, maakt geen kaart en bewerkt geen presentatie. Gebruik daarvoor
 [een rapport maken en publiceren](./reports.nl-NL.md),
-[live resultaten presenteren aan een zaal](./present-results.md) en
-[thema's en claims verkennen op de Map](./explore-argument-map.md).
+[live resultaten aan een zaal presenteren](./present-results.nl-NL.md) en
+[thema's en claims verkennen op de Map](./explore-argument-map.nl-NL.md).
 
-Mensen met de rol "Admin", "Member" of "External" kunnen Ask gebruiken. Observers zien Ask
+Mensen met de rol "Beheerder", "Lid" of "Extern" kunnen Stel vraag gebruiken. Waarnemers zien het
 niet in de zijbalk.
 
 ## Een chat starten
 
-1. Open jouw project en kies "Ask" in de zijbalk. Het scherm opent met "Where would you like
-   to start?".
-2. Druk op "Select conversations", vink de gesprekken aan waar je over wilt vragen (of gebruik
-   "Select all visible") en sluit het venster met de knop "Close" (`X`) om terug te keren naar
-   het vraagvak.
-3. Typ je vraag en druk op "Send" of Enter. Met Shift + Enter ga je naar een nieuwe regel.
-   Zodra de chat start, verandert de kop in "Chat" en toont het invoervak "Type a message or
-   press / for templates...".
+1. Open je project en kies "Stel vraag" in de zijbalk. Het scherm opent met "Waar wil je
+   beginnen?".
+2. Druk op "Gesprekken selecteren", vink de gesprekken aan waarover je iets wilt vragen (of gebruik
+   "Selecteer alle zichtbare"), en sluit het venster met de knop "Sluiten" (`X`) om terug te gaan
+   naar het vraagvak.
+3. Typ je vraag en druk op "Verzenden" of Enter. Met Shift + Enter maak je een nieuwe regel. Zodra
+   de chat begint, verandert de kop in "Chat" en staat er in het vak "Typ een bericht of druk / voor
+   templates...".
 
-Je kunt ook starten via "Start a chat" op de pagina "Overview" van het project, of door
-gesprekken aan te vinken op "Conversations" en op "Ask about these" te drukken.
+Je kunt ook beginnen met "Start een chat" op de pagina "Overzicht" van het project, of gesprekken
+aanvinken op "Gesprekken" en op "Hierover vragen" drukken.
 
-De standaardchat werkt in de modus Specific Details (ook al staat die naam niet op het
+De standaardchat werkt in de modus Specifieke details (ook al staat die naam niet bij het
 invoervak). Goed om te weten:
 
-- Er is niets vooraf geselecteerd. De chat antwoordt alleen op basis van de gesprekken die je
-  hebt gekozen.
-- Het taalmodel leest de volledige transcripten van die gesprekken, eventuele uitkomsten die
-  deelnemers bij verificatie hebben goedgekeurd, en de naam, taal, context en kernbegrippen
-  van jouw project. Duidelijke context in "Project brief" maakt elk antwoord scherper.
-- Een chat kan een beperkte hoeveelheid transcript bevatten. De balk boven het vak laat zien
-  hoeveel ruimte elk gesprek inneemt. Kies bij een groot project de gesprekken die er voor
-  jouw vraag toe doen.
-- Je kunt later in dezelfde chat extra gesprekken toevoegen. Start een nieuwe chat voor een
-  andere selectie.
-- Antwoorden zijn platte tekst zonder bronlinks. Vraag om citaten en controleer ze in het
-  [transcript](./transcripts-and-conversations.md). De melding onder het vak zegt het ook:
-  "dembrane uses AI and can make mistakes. Please double-check responses with participants."
-- Blijf op de pagina tot het antwoord klaar is. Als je eerder weggaat, gaat een onafgemaakt
-  antwoord verloren. Met "Stop" blijft het geschreven deel bewaard.
+- Er wordt niets voor je geselecteerd. De chat antwoordt alleen uit de gesprekken die je hebt
+  toegevoegd.
+- Het taalmodel leest de volledige transcripten van die gesprekken, eventuele resultaten die
+  deelnemers bij het verifiëren hebben goedgekeurd, en de naam, taal, context en kernbegrippen van
+  je project. Heldere context in "Projectbriefing" maakt elk antwoord scherper.
+- Een chat kan maar een beperkte hoeveelheid transcript bevatten. De balk boven het vak toont
+  hoeveel elk gesprek inneemt. Voeg in een groot project de gesprekken toe die voor je vraag
+  belangrijk zijn.
+- Je kunt later meer gesprekken aan dezelfde chat toevoegen. Voor een andere set start je een
+  nieuwe chat.
+- Antwoorden zijn platte tekst, zonder bronlinks. Vraag om citaten en controleer ze in het
+  [transcript](./transcripts-and-conversations.nl-NL.md). De melding onder het vak zegt het duidelijk:
+  "dembrane gebruikt AI en kan fouten maken. Controleer antwoorden altijd even bij deelnemers."
+- Blijf op de pagina tot het antwoord klaar is. Ga je eerder weg, dan raak je een onaf antwoord
+  kwijt. "Stop" bewaart wat er al geschreven is.
 
-Jouw chats staan onder "Chats", met een zoekveld "Search chats". Elke chat krijgt de titel van
-je eerste vraag. Via het menu kun je een chat hernoemen ("Rename") of verwijderen ("Delete").
+Je chats staan onder "Chats", met een zoekveld "Zoek chats". Elke chat krijgt als titel je eerste
+vraag, en via het menu kun je hem een "Naam wijzigen" of "Verwijder" kiezen.
 
 ## Goede eerste vragen
 
-Begin breed, zoom in en vraag daarna om bewijs:
+Begin breed, maak het smaller en vraag dan om bewijs:
 
 1. "Wat zijn de belangrijkste thema's?"
-2. "Welke zorgen kwamen naar voren over de buslijn?"
+2. "Welke zorgen kwamen er op over de busroute?"
 3. "Laat me de citaten zien."
 
-Na elk antwoord verschijnen boven het invoervak tot drie vervolgvragen onder "Suggested:".
+Na elk antwoord verschijnen boven het vak tot drie vervolgvragen onder "Aanbevelingen:".
 
 ## Sjablonen gebruiken
 
-Een sjabloon is een opgeslagen prompt die je direct in het vraagvak plaatst.
+Een sjabloon is een opgeslagen prompt die je in het vraagvak zet.
 
-- Boven het invoervak staan vastgepinde sjablonen, te beginnen met "Summarize", "Compare &
-  Contrast" en "Meeting Notes". Klik op het tandwiel ernaast (of typ `/` in een leeg vak) om
-  sjablonen te beheren en er tot vijf vast te pinnen.
-- "Create template" vraagt om een "Template name" en een "Prompt". Je kunt ook "Save as
+- Boven het vak beginnen de vastgezette sjabloonknoppen met "Samenvatten", "Vergelijk" en
+  "Vergadernotities". Druk op het tandwielicoon ernaast (of typ `/` in een leeg vak) om sjablonen te
+  beheren en er tot vijf vast te zetten.
+- "Template aanmaken" vraagt om een "Template naam" en een "Prompt". Je kunt ook "Opslaan als
   template" kiezen bij een vraag die je al hebt verstuurd.
-- Zet "Share with workspace" aan (nodig: "Member" of "Admin") om een sjabloon beschikbaar te
-  maken voor iedereen in de werkruimte.
-- Na het kiezen van een sjabloon zie je "Template applied" met "Undo".
+- Zet "Deel met werkruimte" aan (vereist "Lid" of "Beheerder") om een sjabloon voor iedereen in de
+  werkruimte beschikbaar te maken.
+- Kies je een sjabloon, dan zie je "Template toegepast" met "Ongedaan maken".
 
-Geef het taalmodel een korte structuur tussen vierkante haken, zodat antwoorden over meerdere
-gesprekken goed vergelijkbaar blijven:
+Geef het taalmodel een korte structuur tussen vierkante haken, zodat antwoorden over gesprekken
+heen vergelijkbaar blijven:
 
-```
+```text
 Geef me voor elk gesprek:
 [Titel]
-[Beschrijving, maximaal 100 woorden]
-[Eén letterlijk citaat uit het transcript]
+[Beschrijving, max. 100 woorden]
+[Eén citaat letterlijk uit het transcript, in de oorspronkelijke taal, met een Nederlandse vertaling]
 ```
 
 ## De Agentic-assistent gebruiken
 
-Voor vragen over een groot project klik je onder het invoervak op "Try Agentic instead" (Beta)
-en daarna op "Start a new chat".
+Voor vragen over een groot project druk je onder het vraagvak op "Probeer Agentic" (bèta), en
+daarna op "Start een nieuwe chat".
 
-Wat anders is dan in de standaardchat:
+Zo verschilt hij van de standaardchat:
 
-- De assistent maakt een "Plan" van maximaal zes stappen en vinkt ze af tijdens het werk.
-- Hij leest door het hele project zonder de transcriptlimiet van de standaardchat, met de
-  gekozen gesprekken als focus. Hij kan ook samenvattingen, rapporten, tags, instellingen en
-  eerdere chats lezen.
-- Hij werkt door als je de pagina sluit en stuurt een melding naar jouw "Inbox" zodra hij klaar
-  is.
-- Uitspraken krijgen genummerde bronverwijzingen. Klik op een nummer en daarna op "Open
-  conversation" om direct naar de geciteerde plek in het transcript te gaan.
-- Voorgestelde aanpassingen aan projectinstellingen, tags, verificatievragen of het
-  projectdoel verschijnen als kaart. Er verandert niets tot je op "Accept" of "Apply" drukt.
-- Je kunt een vraag inspreken met de spraakknop (tot vijf minuten, uitgeschreven in het vak
-  zodat je de tekst eerst kunt controleren).
+- Hij maakt een "Plan" van maximaal zes stappen en vinkt ze af terwijl hij werkt.
+- Hij leest het hele project, zonder de transcriptlimiet van de standaardchat, en gebruikt de
+  gesprekken die je hebt geselecteerd als focus. Hij kan ook samenvattingen, rapporten, tags,
+  instellingen en eerdere chats lezen.
+- Hij werkt door als je de pagina sluit en stuurt een bericht naar je "Inbox" als hij klaar is.
+- Beweringen hebben genummerde bronlinks. Klik op een nummer en dan op "Gesprek openen" om naar het
+  geciteerde deel van het transcript te gaan.
+- Elke voorgestelde wijziging aan projectinstellingen, tags, verificatieprompts of het projectdoel
+  komt als een kaart. Er verandert niets tot je op "Accepteren" of "Toepassen" drukt.
+- Je kunt een prompt inspreken met de spraakknop (tot vijf minuten). De tekst komt in het vak, zodat
+  je hem kunt nalezen voordat je verstuurt.
 
-Een lege Agentic-chat biedt startvragen ("List my conversations", "What themes came up?",
-"Improve my setup") en ingebouwde sjablonen zoals "Narratieven (Nederlands)". Met "Cancel"
-stop je een lopende taak.
+Een lege Agentic-chat biedt startvragen ("Toon mijn gesprekken", "Welke thema's kwamen naar
+voren?", "Verbeter mijn instellingen") en ingebouwde sjablonen zoals "Project Meta Samenvatting".
+Druk op "Annuleren" om een run te stoppen.
 
 ### Wat de assistent onthoudt
 
-De assistent bewaart korte notities over chats heen op drie plekken:
+De assistent bewaart korte notities over chats heen, op drie plekken:
 
 | Notities over | Waar je ze ziet | Wie ze ziet |
 |---|---|---|
-| Jou | Gebruikersinstellingen, "Assistant" | Alleen jij |
-| Het project | "Project brief", "Assistant memory" | Iedereen die in het project chat |
-| De werkruimte | Werkruimte-instellingen, "Assistant memory" | Iedereen in de werkruimte |
+| Jou | Gebruikersinstellingen, "Assistent" | Alleen jij |
+| Het project | "Projectbriefing", "Assistent-geheugen" | Iedereen die in het project chat |
+| De werkruimte | Werkruimte-instellingen, "Assistent-geheugen" | Iedereen in de werkruimte |
 
-Je kunt een notitie niet bewerken, alleen verwijderen met "Remove" zodat de assistent deze niet
-meer gebruikt. Werkruimte-admins kunnen ook
-[vaste context toevoegen](./managing-your-workspace.md#give-the-assistant-standing-context).
+Je kunt een notitie niet bewerken, alleen "Verwijderen", zodat de assistent hem niet meer gebruikt.
+Werkruimtebeheerders kunnen ook [vaste context](./managing-your-workspace.nl-NL.md#geef-de-assistent-vaste-context) toevoegen.
 
 ## Limieten en privacy
 
-Beide chatmodi zijn beschikbaar in elk abonnement. In het gratis abonnement gebruiken de chat
-en de assistent jouw maandelijkse tegoed (zie
-[verbruik, abonnementen en facturen bekijken](./tiers-billing-and-usage.md)).
+Beide chatmodi zijn beschikbaar op elk abonnement. Op het gratis abonnement gebruiken de chat en de
+assistent het maandtegoed van je account (zie [gebruik, abonnementen en facturen bekijken](./tiers-billing-and-usage.nl-NL.md)).
 
-Antwoorden in beide modi komen van Gemini-taalmodellen via het EU-eindpunt voor
-gegevensresidentie van Google Vertex AI.
+Antwoorden in beide modi komen van Gemini-taalmodellen via het Europese eindpunt voor dataopslag van
+Google Vertex AI.
 
-Elk antwoord heeft knoppen voor "Good response" en "Poor response" om kwaliteitsfeedback naar
-het dembrane-team te sturen.
+Elk antwoord heeft de knoppen "Goed antwoord" en "Slecht antwoord", waarmee je het dembrane-team
+laat weten hoe goed het was.
 
 ## Gerelateerd
 
-- [Chat & Ask functiereferentie](../../features/chat-and-ask.md): alle details en limieten.
-- [Hoe taalmodellen werken in dembrane](../../explanation/how-language-models-work.md): kiezen tussen Ask, Agentic, Present, Map en Reports.
-- [Een rapport maken en publiceren](./reports.nl-NL.md): het hele project omzetten in één geschreven artikel.
-- [Live resultaten presenteren aan een zaal](./present-results.md): uitkomsten live op een groot scherm tonen.
-- [Thema's en claims verkennen op de Map](./explore-argument-map.md): argumenten en citaten visueel bekijken.
-- [Problemen met transcripten en samenvattingen](./troubleshooting-transcripts-and-summaries.nl-NL.md): veelvoorkomende problemen zelf oplossen.
-- [Contact opnemen met support en supporttoegang beheren](./getting-help.nl-NL.md): een probleem melden of hulp vragen.
+- [Naslag Chat en Stel vraag](../../features/chat-and-ask.nl-NL.md): de volledige naslag voor beide modi en de limieten.
+- [Hoe taalmodellen werken in dembrane](../../explanation/how-language-models-work.nl-NL.md): kiezen tussen Stel vraag, Agentic, Presenteren, Map en Rapporten.
+- [Een rapport maken en publiceren](./reports.nl-NL.md): zet het hele project om in een geschreven artikel.
+- [Live resultaten aan een zaal presenteren](./present-results.nl-NL.md): toon live uitkomsten op een groot scherm.
+- [Thema's en claims verkennen op de Map](./explore-argument-map.nl-NL.md): bekijk argumenten en citaten visueel.
+- [Transcripten en gesprekken](./transcripts-and-conversations.nl-NL.md): controleer citaten in hun volledige context.
+- [Contact opnemen met support en supporttoegang beheren](./getting-help.nl-NL.md): meld een probleem of vraag om hulp.

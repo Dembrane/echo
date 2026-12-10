@@ -3,6 +3,7 @@ title: Wat je kunt verwachten
 description: Elke stap van deelnemen aan een dembrane-sessie, van het openen van de link of QR-code tot de bedankpagina.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:409381494b86e74cb98a225d86761da6506aba72022faf3114cb3d5f2e8fd5a4
 ---
 
 # Wat je kunt verwachten
@@ -13,7 +14,7 @@ korter zijn.
 1. Open de link of scan de QR-code. Het portaal opent in je browser, in de taal die jouw host heeft
    gekozen.
 2. Lees eventuele welkomstkaarten. Sommige hosts tonen eerst een korte uitleg. Elke kaart heeft een
-   knop om verder te gaan, zoals "Begrepen". Met "Terug" ga je een kaart terug.
+   knop om verder te gaan, zoals "Aan de slag!" of "Begrepen". Met "Terug" ga je een kaart terug.
 3. Lees de privacykaart met de titel "Gegevensbeheer, gebruik en beveiliging.". Daarin staat wie
    verantwoordelijk is voor jouw gegevens. Druk op "Ik begrijp het". Vraagt jouw host om
    toestemming, vink dan eerst "Ik geef toestemming voor het opnemen en verwerken van mijn gesprek."

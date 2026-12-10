@@ -3,62 +3,60 @@ title: dembrane documentatie
 description: Gesprekken op grote schaal vastleggen, transcriberen en begrijpen. Tutorials, handleidingen, uitleg en naslag voor elk type dembrane-gebruiker.
 audience: all
 generated_by: docs generator
+source_hash: sha256:c2120f66cf5b60a1385bb568ad4e63fa477146d84f7cddfb80f230bd17b420dc
 ---
 
 # dembrane documentatie
 
-dembrane helpt groepen om wat mensen *zeggen* om te zetten in iets waar ze *naar kunnen
-handelen*. Mensen praten in een werksessie, een inspraakavond, een burgerpanel of een
+dembrane helpt groepen om wat mensen *zeggen* om te zetten in iets waar ze *mee aan de slag
+kunnen*. Mensen praten in een werksessie, een inspraakavond, een burgerpanel of een
 onderzoeksinterview. dembrane neemt op en transcribeert wat er gezegd is, en zet uren aan
-dialoog om in samenvattingen, rapporten, een live presentatie voor de zaal en een chat waar
-je vragen aan kunt stellen.
+gesprek om in samenvattingen, rapporten, een live presentatie voor de zaal en een chat waar je
+vragen aan kunt stellen.
 
-We bouwen op één overtuiging: *mensen weten hoe.* Gemeenschappen bezitten de kennis al om
-hun eigen uitdagingen op te lossen. dembrane brengt de intelligentie naar boven die er al
-is, en houdt de mensen in de zaal stevig aan het roer.
+We bouwen op één overtuiging: *mensen weten hoe.* Gemeenschappen hebben de kennis al om hun
+eigen uitdagingen op te lossen. dembrane brengt de intelligentie naar boven die al in de zaal is,
+en houdt de mensen stevig aan het roer.
 
-dembrane heette vroeger ECHO. Die oude naam duikt hier en daar nog op in ouder materiaal en
-in enkele schermteksten.
+dembrane heette vroeger ECHO. Die oude naam duikt hier en daar nog op in ouder materiaal en in
+een paar schermteksten.
 
 > [!NOTE]
-> Nieuw hier? Volg de *[tutorial voor je eerste luistersessie](./users/host/getting-started.nl-NL.md)*.
+> Nieuw hier? Volg de *[tutorial voor je eerste luistersessie](./users/host/getting-started.nl-NL.md)*
+> of, als je geüploade interviews analyseert, de *[tutorial voor onderzoekers](./users/researcher/getting-started.nl-NL.md)*.
 > Uitgenodigd om op te nemen? Begin bij *[voor deelnemers](./users/participant/index.nl-NL.md)*.
 
-> [!IMPORTANT]
-> Alle deelnemersgidsen, de belangrijkste host-handleidingen en het overzicht over
-> [data-eigenaarschap en compliance](./features/data-ownership-and-compliance.nl-NL.md) zijn
-> beschikbaar in het Nederlands. Overige naslag- en ontwikkelaarspagina's openen in het
-> Engels.
+## Begin bij wie je bent
 
-## Begin bij jouw rol
+Kies de startpagina die past bij je werk:
 
-Kies de startpagina die past bij wat je doet:
+- *[Organisatoren en gespreksleiders](./users/host/index.nl-NL.md)*: maak projecten, pas het
+  deelnemersportaal aan, volg een zaal live, presenteer resultaten en publiceer rapporten.
+- *[Onderzoekers](./users/researcher/index.nl-NL.md)*: upload opnames, verfijn transcripten met
+  kernbegrippen en anonimiseren, stel onderbouwde vragen met bronverwijzingen, exporteer data of
+  koppel via MCP.
+- *[Deelnemers](./users/participant/index.nl-NL.md)*: wat je kunt verwachten, hoe je een bijdrage
+  opneemt of typt, en wat er met je woorden gebeurt.
+- *[Werkruimte- en organisatiebeheerders](./users/admin/index.nl-NL.md)*: beheer teamrollen,
+  facturatie, offertes en facturen, de AVG-grondslag, webhooks, MCP-toegang, auditlogboeken en
+  supporttoegang.
+- *[Partners](./users/host-partner/index.nl-NL.md)*: run dembrane in de werkruimte van een klant,
+  nodig gratis waarnemers uit en draag data netjes over.
+- *[Ontwikkelaars](./users/developer-external/index.nl-NL.md)*: webhooks, MCP, deelnemers-API,
+  exports, zelf hosten, configuratie en bijdragen.
 
-- *[Organisatoren & gespreksleiders](./users/host/index.nl-NL.md)*: projecten maken, het
-  deelnemersportaal aanpassen, gesprekken verzamelen, vragen stellen en rapporten maken.
-- *[Deelnemers](./users/participant/index.nl-NL.md)*: wat je kunt verwachten, hoe je opneemt
-  of typt, en wat er met jouw woorden gebeurt.
-- *[Onderzoekers](./users/researcher/index.md)*: opnames uploaden, transcripten verfijnen,
-  vragen stellen met bronverwijzingen, exporteren of koppelen via MCP (Engels).
-- *[Werkruimte- & organisatiebeheerders](./users/admin/index.md)*: rollen, facturatie,
-  offertes, AVG-grondslag, webhooks, MCP en supporttoegang (Engels).
-- *[Partners](./users/host-partner/index.md)*: werken in een klantwerkruimte, gratis
-  observers uitnodigen en data overdragen (Engels).
-- *[Ontwikkelaars](./users/developer-external/index.md)*: webhooks, MCP, API, export,
-  zelf hosten en bijdragen (Engels).
+## Zoek op wat je nodig hebt
 
-## Direct naar een Nederlands onderwerp
+- *[Tutorials](./users/host/getting-started.nl-NL.md)*: stap voor stap van nul naar je eerste sessie
+  of onderzoeksanalyse.
+- *[Handleidingen](./map.nl-NL.md#handleidingen)*: één taak per pagina, met de teksten die je op het
+  scherm ziet.
+- *[Uitleg](./explanation/how-language-models-work.nl-NL.md)*: hoe taalmodellen werken in dembrane,
+  [vijf manieren om dembrane te gebruiken](./features/five-ways-to-use-dembrane.nl-NL.md), en
+  [data-eigendom en compliance](./features/data-ownership-and-compliance.nl-NL.md).
+- *[Naslag](./features/index.nl-NL.md)*: beknopte feiten, limieten, rollen en instellingen voor elke
+  functie.
 
-- *[Je eerste luistersessie draaien](./users/host/getting-started.nl-NL.md)*
-- *[Een project maken vanuit een sjabloon of agenda](./users/host/creating-a-project.nl-NL.md)*
-- *[Het deelnemersportaal aanpassen](./users/host/portal-editor.nl-NL.md)*
-- *[Opnames, uploads en tekst verzamelen](./users/host/collecting-conversations.nl-NL.md)*
-- *[Transcripten bekijken, bewerken en exporteren](./users/host/transcripts-and-conversations.nl-NL.md)*
-- *[Problemen met transcripten en samenvattingen oplossen](./users/host/troubleshooting-transcripts-and-summaries.nl-NL.md)*
-- *[Vragen stellen over je gesprekken](./users/host/chat-and-ask.nl-NL.md)*
-- *[Een rapport genereren en publiceren](./users/host/reports.nl-NL.md)*
-- *[Hulp krijgen en supporttoegang beheren](./users/host/getting-help.nl-NL.md)*
-- *[Data-eigenaarschap en compliance](./features/data-ownership-and-compliance.nl-NL.md)*
-
-Op zoek naar het volledige overzicht van alle pagina's, inclusief naslag, interne
-ontwikkelaars en dembrane staff? Bekijk de *[documentatiekaart](./map.md)*.
+Zoek je de volledige lijst met pagina's, inclusief documentatie voor
+*[interne ontwikkelaars](./users/developer-internal/index.nl-NL.md)* en
+*[dembrane staff](./users/staff/index.nl-NL.md)*? Bekijk de *[documentatiekaart](./map.nl-NL.md)*.

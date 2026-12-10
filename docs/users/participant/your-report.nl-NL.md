@@ -3,6 +3,7 @@ title: Jouw rapport
 description: Wat het rapport is dat jouw host na de gesprekken kan publiceren, hoe je het ontvangt en hoe je de e-mails stopzet.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:7a89834f106ee016423764a23261215eb6cc2db90089e6becd70cf2cb50a1712
 ---
 
 # Jouw rapport
@@ -17,7 +18,7 @@ Niet elke host publiceert een rapport.
 
 - Per e-mail. Vraagt het eindscherm "Wil je op de hoogte blijven?", typ dan je e-mailadres, druk op
   "Toevoegen" en daarna op "Stuur in". Zodra jouw host een rapport publiceert, krijg je een e-mail
-  met een knop om het rapport te bekijken. Een groep kan meerdere adressen toevoegen.
+  met de titel "Er is een rapport klaar met jouw inbreng" en een knop "Rapport bekijken". Een groep kan meerdere adressen toevoegen.
 - Via een link of QR-code, als jouw host die deelt.
 
 Je hebt geen account nodig om het te lezen.

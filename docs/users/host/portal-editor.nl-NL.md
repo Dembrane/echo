@@ -1,89 +1,90 @@
 ---
 title: Het deelnemersportaal aanpassen
-description: Stel in wat deelnemers zien en invullen wanneer ze jouw portaallink openen. Kies de taal, welkomsttekst, privacykaart, trefwoorden, Explore en Verify.
+description: Stel in wat deelnemers zien en wat hun gevraagd wordt als ze je portallink openen. Kies de taal, de welkomsttekst, de privacykaart, tags, Verkennen en Verifiëren.
 audience: host
 generated_by: docs generator
+source_hash: sha256:cdafa53c9e0fb7b1cd968f616fef6c979ff9090eaa4023439aae8c128dee3a69
 ---
 
 # Het deelnemersportaal aanpassen
 
-Met de portaalbewerker bepaal je wat deelnemers op hun telefoon zien en hoe hun opname wordt verwerkt. Open "Portal editor" in de zijbalk van het project. Wijzigingen worden automatisch opgeslagen, een seconde nadat je stopt met typen.
+Met de portaalbewerker bepaal je wat deelnemers op hun telefoon zien en hoe hun opname wordt verwerkt. Open "Portaalbewerker" in de zijbalk van het project. Wijzigingen worden automatisch opgeslagen, een seconde nadat je stopt met typen.
 
-Zodra je "Portal editor" opent, vervangt het menu van de bewerker de zijbalk van je project met zes pagina's in de volgorde waarin deelnemers ze tegenkomen: "Welcome", "Privacy", "About", "Explore", "Verify" en "Finish". Naast de opties staat een live telefoonvoorbeeld waarmee je elke aanpassing direct kunt controleren.
+Als je "Portaalbewerker" opent, maakt de zijbalk van het project plaats voor de zes pagina's van de bewerker, in de volgorde waarin deelnemers ze tegenkomen: "Welkom", "Privacy", "Over", "Verkennen", "Verifiëren" en "Afronden". Naast de opties staat een live voorvertoning van een telefoon, zodat je elke wijziging controleert voordat je deelt.
 
 > [!TIP]
-> De QR-code en de deellink staan op "Overview" van je project, niet in de portaalbewerker. Om terug te gaan naar "Overview", klik je op het pijltje terug naast "Portal editor" bovenaan de zijbalk, of op jouw projectnaam in het kruimelpad bovenaan.
+> De QR-code en de deellink staan op de pagina "Overzicht" van het project, niet in de portaalbewerker. Terug naar "Overzicht" ga je met de pijl terug naast "Portaalbewerker" bovenaan de zijbalk, of door op je projectnaam in het kruimelpad bovenaan te klikken.
 
-![De pagina Welcome in de portaalbewerker met live mobiel voorbeeld](../../assets/screenshots/host-portal-editor.png)
+![Welkomstscherm van de portaalbewerker met live mobiele voorvertoning](../../assets/screenshots/host-portal-editor.png)
 
-Voor een eerste sessie zijn drie instellingen het belangrijkst: "Language", "Page title" met "Page content", en jouw "Key terms" (die je instelt onder "Project brief" in de projectzijbalk). Gebruikers met de rol "Observer" kunnen de instellingen lezen maar niet aanpassen.
+Voor een eerste sessie tellen drie instellingen het meest: "Taal", "Paginatitel" met "Pagina-inhoud", en je "Kernbegrippen" (die stel je in onder "Projectbriefing" in de zijbalk van het project). Waarnemers kunnen de portaalinstellingen bekijken maar niet wijzigen.
 
-## 1. Stel het scherm Welcome in
+## 1. Stel het welkomstscherm in
 
-"Welcome" toont de opties als inklapbare rijen, waarvan er steeds een openstaat (standaard begint "Language" open en tonen de andere rijen hun huidige waarde, zoals "Nothing yet"). Klik op een rij om die te openen, of loop er doorheen met "Next" en "Back":
+"Welkom" toont de opties als inklapbare rijen, één tegelijk open. Eerst staat "Taal" open, en de andere rijen zijn ingeklapt met hun huidige waarde, zoals "Nog niets". Klik op een rij om die te openen, of loop ze door met "Volgende" en "Terug":
 
-1. "Language": kies uit Engels, Nederlands, Duits, Spaans, Frans, Italiaans, Oekraïens en Tsjechisch.
-   - Dit bepaalt de taal van het portaal, de taal van samenvattingen en gegenereerde titels, en een hint voor de transcriptie (dembrane schrijft nog steeds op welke taal er wordt gesproken).
-   - De taal zit verwerkt in de deellink en de QR-code. Pas je de taal later aan, deel of print dan de nieuwe QR-code.
-   - In het Oekraïens en Tsjechisch staan de tutorial- en privacykaarten in het Engels. De Italiaanse portaaltekst is vertaald, al toont het keuzemenu naast Oekraïens en Tsjechisch nog de korte taalopmerking.
-2. "Page title": de kop bovenaan het opnamescherm.
-3. "Page content": de opgemaakte tekst onder de titel die zichtbaar blijft terwijl deelnemers praten. Zet hier je hoofdvraag neer; dembrane leest deze tekst ook mee bij het schrijven van samenvattingen.
-4. "Tutorial cards": kies onder "Select tutorial" uit "Default - no tutorial (only privacy statements)", "Basic (essential tutorial slides)" of "Advanced (tips and best practices)". Voor een groep die voor het eerst opneemt legt "Advanced" uit over achtergrondgeluid, internetverbinding en het scherm aan laten staan.
+1. "Taal": kies uit Engels, Nederlands, Duits, Spaans, Frans, Italiaans, Oekraïens en Tsjechisch.
+   - Dit bepaalt de taal van de portal, de taal van samenvattingen en gegenereerde titels, en een hint voor de transcriptie (dembrane transcribeert nog steeds elke taal die gesproken wordt).
+   - De taal zit vast in de deellink en de QR-code. Wijzig je die later, deel of print dan de nieuwe QR-code.
+   - Oekraïens en Tsjechisch tonen de uitlegkaarten en privacykaarten in het Engels. De portaltekst in het Italiaans is vertaald, maar de keuzelijst toont nog steeds dezelfde opmerking over gedeeltelijke ondersteuning als bij Oekraïens en Tsjechisch.
+2. "Paginatitel": de kop bovenaan het opnamescherm.
+3. "Pagina-inhoud": de opgemaakte tekst onder de titel, die zichtbaar blijft terwijl deelnemers praten. Zet hier je hoofdvraag of opdracht neer. dembrane leest die ook als het samenvattingen schrijft.
+4. "Uitlegkaarten": kies onder "Selecteer tutorial" uit "Standaard - geen tutorial (alleen privacyverklaringen)", "Basis (essentiële tutorialslides)" of "Geavanceerd (tips en best practices)". Voor een zaal met mensen die het voor het eerst doen, behandelt "Geavanceerd" achtergrondgeluid, de internetverbinding en het scherm aan houden.
 
 ## 2. Stel Privacy in
 
-1. "Legal basis": bepaalt de AVG-rechtsgrondslag en welke privacykaart deelnemers zien voordat ze opnemen.
-   - "Client-managed" (standaard als er niets anders is ingesteld): vermeldt dat jouw organisatie verantwoordelijk is voor het gebruik van de gegevens, met de knop "I understand".
-   - "Consent": voegt een verplicht vinkje toe ("I consent to my conversation being recorded and processed.") en een link naar jouw "Privacy policy URL".
-   - Alleen werkruimte-admins kunnen de rechtsgrondslag wijzigen of op "Override for this project" klikken. Overleg altijd met de privacyverantwoordelijke in jouw organisatie voordat je dit aanpast. Zie [data-eigenaarschap en compliance](../../features/data-ownership-and-compliance.nl-NL.md).
-2. "Anonymize transcripts" (Beta): zet "Enable transcript anonymization" aan om persoonsgegevens (namen, e-mailadressen, telefoonnummers, adressen) in nieuwe transcripten te vervangen door plaatshouders zoals `<redacted_name>`.
-   - Bij geanonimiseerde gesprekken kun je de audio niet afspelen, niet downloaden en niet opnieuw transcriberen.
-   - Namen die je als kernbegrip hebt opgegeven worden ook vervangen.
-   - Zet dit aan voordat de sessie begint; achteraf terugdraaien kan niet.
+1. "Rechtsgrondslag": bepaalt de AVG-grondslag en de privacykaart die deelnemers zien voordat ze opnemen.
+   - "Door client beheerd" (standaard als er niets anders is ingesteld): zegt dat jouw organisatie verantwoordelijk is voor hoe de gegevens worden gebruikt, met een knop "Ik begrijp het".
+   - "Toestemming": voegt een verplicht vinkje toe ("Ik geef toestemming voor het opnemen en verwerken van mijn gesprek.") en een link naar je "URL van het privacybeleid".
+   - Alleen werkruimtebeheerders kunnen de rechtsgrondslag wijzigen of op "Overschrijven voor dit project" drukken. Overleg met de privacyverantwoordelijke van je organisatie voordat je die wijzigt. Zie [data-eigenaarschap en compliance](../../features/data-ownership-and-compliance.nl-NL.md).
+2. "Transcripten anoniem maken" (bèta): zet "Transcriptanoniem maken inschakelen" aan om persoonsgegevens (namen, e-mailadressen, telefoonnummers, adressen) in nieuwe transcripten te vervangen door plaatshouders zoals `<redacted_name>`.
+   - Anonieme gesprekken hebben geen audio-afspelen en geen audiodownload, en kunnen niet opnieuw worden getranscribeerd.
+   - Namen die je als kernbegrip hebt opgegeven, worden ook vervangen.
+   - Zet dit aan voordat je sessie begint. Eenmaal verwerkt kun je het niet ongedaan maken.
 
-## 3. Kies wat je vraagt op About
+## 3. Kies wat je vraagt op Over
 
-- "Ask for name?" (standaard aan): vraagt deelnemers om een "Session name" voor ze opnemen. Met "What the name box asks for" pas je het label aan (bijvoorbeeld "Tafelnummer of groepsnaam").
-- "Tags": voeg trefwoorden toe waar deelnemers op het startscherm uit kunnen kiezen, zoals tafelnummers of thema's. Scheid meerdere met komma's en sleep om de volgorde aan te passen. Een trefwoord verwijderen haalt het ook weg bij gesprekken die dat trefwoord al hadden.
-- "Auto-generate titles" (Beta): geeft elk gesprek na de samenvatting een korte titel over het onderwerp en kent tot drie bestaande trefwoorden toe. Met "Custom title prompt" stuur je de stijl.
-- "Ask for email?": voegt een optioneel e-mailveld toe op de bedankpagina zodat deelnemers op de hoogte kunnen blijven.
+- "Vraag om naam?" (standaard aan): vraagt deelnemers om een "Sessienaam" voordat ze opnemen. Pas met "Waar het naamveld om vraagt" het label aan (bijvoorbeeld "Tafelnummer of groepsnaam").
+- "Tags": voeg tags toe die deelnemers op het startscherm kunnen kiezen, zoals tafelnummers of workshoprondes. Scheid meerdere tags met komma's en sleep om de volgorde te veranderen. Verwijder je een tag, dan verdwijnt die ook van alle gesprekken die hem hebben.
+- "Automatisch titels genereren" (bèta): schrijft een korte titel over het onderwerp van elk gesprek nadat het is samengevat, en kent tot drie van je bestaande tags toe. Stuur de stijl met "Aangepaste titelprompt".
+- "Vraag om e-mail?": voegt een optioneel e-mailveld toe op de bedankpagina, zodat deelnemers op de hoogte kunnen blijven.
 
-## 4. Zet Explore aan (optioneel, Beta)
+## 4. Zet Verkennen aan (optioneel, bèta)
 
-Zet "Enable Explore" aan zodat deelnemers na 60 seconden opnemen een taalmodel om een korte vervolgreactie kunnen vragen terwijl hun opname doorloopt:
+Zet "Verkennen inschakelen" aan. Deelnemers kunnen dan na 60 seconden opnemen een taalmodel om een geschreven vervolgvraag vragen, terwijl hun opname doorloopt:
 
-1. Kies een "Mode": "One question", "Brainstorm ideas" of "Custom" (waarbij een veld "Reply prompt" verschijnt).
-2. Laat "Cross-pollination" aan om reacties te laten putten uit samenvattingen van andere gesprekken in het project, of zet het uit om reacties beperkt te houden tot het eigen gesprek van de deelnemer.
-3. Klik op "Try it" om direct in de bewerker te testen hoe Explore reageert op een voorbeeldgesprek.
+1. Kies een "Modus": "Eén vraag", "Ideeën brainstormen" of "Aangepast" (die opent een veld "Antwoordprompt").
+2. Laat "Kruisbestuiving" aan als antwoorden mogen putten uit samenvattingen van andere gesprekken in het project, of zet het uit om antwoorden strikt bij het eigen gesprek van de deelnemer te houden.
+3. Druk op "Probeer het" om in de bewerker te testen hoe Verkennen reageert op een voorbeeldgesprek.
 
-Na elke reactie pauzeert Explore 2 minuten voordat een deelnemer opnieuw iets kan vragen.
+Na elk antwoord pauzeert Verkennen 2 minuten voordat de deelnemer opnieuw kan vragen.
 
-## 5. Zet Verify aan (optioneel, Beta)
+## 5. Zet Verifiëren aan (optioneel, bèta)
 
-Zet "Enable Verify" aan zodat deelnemers wat ze gezegd hebben kunnen omzetten in een korte geschreven uitkomst, die kunnen bijwerken en goedkeuren voor ze afronden:
+Zet "Verifiëren inschakelen" aan. Deelnemers kunnen dan wat ze zeiden omzetten in een kort geschreven resultaat, dat herzien en goedkeuren voordat ze afronden:
 
-1. Vink de standaard "Verify topics" aan waaruit deelnemers kunnen kiezen (minimaal een blijft aangevinkt), of klik op "Add topic" voor een eigen onderwerp met label, prompt en emoji.
-2. Zet eventueel "Remind users to verify before finishing" aan zodat mensen die nog niets hebben geverifieerd bij "Finish" de vraag krijgen om alsnog te verifiëren of over te slaan.
-3. Klik op "Try it" om Verify direct in de bewerker op een voorbeeldgesprek te testen.
+1. Vink de ingebouwde "Onderwerpen voor Verifiëren" aan waar deelnemers uit kunnen kiezen (er blijft er minstens één aangevinkt), of druk op "Onderwerp toevoegen" om je eigen onderwerp te maken met een label, een prompt en een emoji.
+2. Zet eventueel "Gebruikers herinneren om te verifiëren voordat ze klaar zijn" aan. Wie nog niet heeft geverifieerd, krijgt dan bij "Afronden" de vraag om te verifiëren of over te slaan.
+3. Druk op "Probeer het" om Verifiëren in de bewerker te testen op een voorbeeldgesprek.
 
-"Key terms" staat hier alleen-lezen zodat je ziet welke spelling Verify gebruikt; klik op de link naar "Project brief" om ze aan te passen. Alleen goedgekeurde uitkomsten verschijnen op de gesprekspagina onder "Outcomes". Zie [verfijnen en verifiëren](../participant/refining-and-verifying.nl-NL.md).
+"Kernbegrippen" staat hier alleen ter inzage, zodat je ziet hoe de concepten van Verifiëren woorden zullen spellen. Klik op de link naar "Projectbriefing" om ze te bewerken. Alleen goedgekeurde resultaten verschijnen op de gesprekspagina onder "Resultaten". Zie [verdiepen en verifiëren](../participant/refining-and-verifying.nl-NL.md).
 
-## 6. Pas het scherm Finish aan
+## 6. Pas het afrondscherm aan
 
-- "Thank you page content": voeg opgemaakte tekst toe die na "Finish" verschijnt. Je kunt `{{CONVERSATION_ID}}` en `{{PROJECT_ID}}` opnemen om die waarden mee te geven in een link naar een vervolgvragenlijst.
-- "Report notifications" (zichtbaar als "Ask for email?" aan staat): zet "Enable report notifications" aan om deelnemers te laten weten dat ze alleen een bericht krijgen wanneer er een rapport wordt gepubliceerd.
-- "dembrane event invitation": toont een kaart die deelnemers uitnodigt zelf een sessie met dembrane te organiseren. Met een betaald abonnement kun je "Show the invitation" uitzetten.
+- "Inhoud bedankpagina": voeg opgemaakte tekst toe die na "Afronden" verschijnt. Je kunt `{{CONVERSATION_ID}}` en `{{PROJECT_ID}}` gebruiken om kenmerken door te geven aan een link naar een vervolgenquête.
+- "Rapportmeldingen" (zichtbaar als "Vraag om e-mail?" aan staat): zet "Rapportmeldingen inschakelen" aan om deelnemers te laten weten dat ze alleen iets van je horen als er een rapport wordt gepubliceerd.
+- "dembrane event-uitnodiging": toont een kaart die deelnemers uitnodigt om zelf een event te organiseren. Met een betaald abonnement kun je "Toon de uitnodiging" uitzetten.
 
-## Controleer het voorbeeld en ga terug naar Overview
+## Bekijk de voorvertoning en ga terug naar Overzicht
 
-Gebruik de schakelaar "Screen" boven het telefoonvoorbeeld om te wisselen tussen de schermen die bij deze pagina horen (op "Welcome" zijn dat "Start screen", "Tutorial cards" en "Recording screen"). Klopt alles? Klik dan op het pijltje terug naast "Portal editor" bovenaan de zijbalk (of op jouw projectnaam in het kruimelpad bovenaan) om terug te keren naar "Overview" en je link te kopiëren of de QR-code te downloaden in de kaart "Take part".
+Gebruik de keuze "Scherm" boven de telefoonvoorvertoning om te wisselen tussen de schermen die horen bij de pagina van de bewerker waar je bent (bijvoorbeeld "Startscherm", "Uitlegkaarten" en "Opnamescherm" bij "Welkom"). Leest alles goed, klik dan op de pijl terug naast "Portaalbewerker" bovenaan de zijbalk (of op je projectnaam in het kruimelpad) om terug te gaan naar "Overzicht". Kopieer daar je link of download de QR-code vanaf de kaart "Doe mee".
 
-Voor de volledige referentie van elke portaalinstelling, zie [the portal editor](../../features/portal-editor.md).
+De volledige naslag van elke portalinstelling vind je bij [de portaalbewerker](../../features/portal-editor.nl-NL.md).
 
 ## Gerelateerd
 
-- [Opnames, uploads en tekst verzamelen](./collecting-conversations.nl-NL.md): de QR-code delen, de hostgids printen en de zaal voorbereiden.
-- [Een project maken vanuit een sjabloon of agenda](./creating-a-project.nl-NL.md): projectbrief, kernbegrippen en standaardinstellingen.
-- [The portal editor](../../features/portal-editor.md): de volledige functiereferentie.
-- [The participant portal](../../features/portal-and-participant-experience.md): scherm-voor-scherm overzicht voor deelnemers.
+- [Opnames, uploads en tekst verzamelen](./collecting-conversations.nl-NL.md): deel de QR-code, print de hostgids en bereid je zaal voor.
+- [Een project maken vanuit een sjabloon of agenda](./creating-a-project.nl-NL.md): projectbriefing, kernbegrippen en standaardinstellingen.
+- [De portaalbewerker](../../features/portal-editor.nl-NL.md): de naslag over deze functie.
+- [Het deelnemersportaal](../../features/portal-and-participant-experience.nl-NL.md): naslag per scherm voor deelnemers.
 - [Data-eigenaarschap en compliance](../../features/data-ownership-and-compliance.nl-NL.md): rechtsgrondslag en anonimiseren.
