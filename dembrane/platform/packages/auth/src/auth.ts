@@ -76,6 +76,9 @@ export function createAuth(opts: AuthOptions) {
     baseURL: opts.baseURL,
     basePath: "/api/auth",
     trustedOrigins: [...opts.trustedOrigins],
+    // Passwords change through account settings, which also keeps Directus's copy and
+    // signs out the other sessions. Better Auth's own route does neither unasked.
+    disabledPaths: ["/change-password"],
     database: uuidVerificationIds(
       drizzleAdapter(opts.db, {
         provider: "pg",

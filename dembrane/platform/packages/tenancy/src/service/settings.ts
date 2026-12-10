@@ -26,7 +26,7 @@ import { clock, type TenancyDeps } from "../deps";
 import { PaymentRequiredError } from "../errors";
 import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { emit } from "../notify";
-import { pendingWorkspaceInvites } from "../storage/invites";
+import { pendingWorkspaceInvites, revokeOpenInvites } from "../storage/invites";
 import { appUser, appUsersByIds, avatars } from "../storage/people";
 import {
   cancelPendingTasks,
@@ -510,10 +510,13 @@ export function settingsService(deps: TenancyDeps) {
       const ws = await workspaceById(db, ctx.workspaceId);
       await db.transaction(async (tx) => {
         await updateMembership(tx, m.id, { deleted_at: iso(now), updated_at: iso(now) });
+        // A support row is not a membership, so leaving it says nothing about their invites.
         if (m.source === "staff_support") {
           await endSupportApprovals(tx, m.id);
           // Removing staff withdraws the tickets' offers too, or they could join straight back.
           await withdrawTicketOffers(tx, ctx.workspaceId);
+        } else {
+          await revokeOpenInvites(tx, m.user_id, { workspaceId: ctx.workspaceId }, iso(now));
         }
         await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)

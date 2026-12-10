@@ -4,8 +4,9 @@ import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { generateRandomString, symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, ne, notLike, or } from "drizzle-orm";
 import type { Auth } from "./auth";
+import { STAFF_KEY_PREFIX } from "./overlap";
 
 const { auth_user, auth_account, auth_session, auth_two_factor, directus_users } = schema;
 
@@ -52,11 +53,15 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
   return {
     passwordMatches,
 
-    /** Verifies the current password, then stores the new hash in both places. */
+    /**
+     * Verifies the current password, then stores the new hash in both places and signs out
+     * every other session, as a password reset does. API keys are not sign-ins and stay.
+     */
     async changePassword(
       userId: string,
       current: string,
       next: string,
+      keepSessionId: string | null,
     ): Promise<"ok" | "wrong_current"> {
       if (!(await passwordMatches(userId, current))) return "wrong_current";
       const hash = await (await ctx()).password.hash(next);
@@ -70,6 +75,18 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .update(directus_users)
           .set({ password: hash })
           .where(eq(directus_users.id, userId));
+        await tx
+          .delete(auth_session)
+          .where(
+            and(
+              eq(auth_session.userId, userId),
+              keepSessionId ? ne(auth_session.id, keepSessionId) : undefined,
+              or(
+                isNull(auth_session.userAgent),
+                notLike(auth_session.userAgent, `${STAFF_KEY_PREFIX}%`),
+              ),
+            ),
+          );
       });
       return "ok";
     },
