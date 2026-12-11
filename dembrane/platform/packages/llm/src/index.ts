@@ -54,6 +54,15 @@ export {
   ModelRefusalError,
 } from "./fallback";
 export {
+  inOutputLanguage,
+  keepToLanguage,
+  type LanguageRequest,
+  type OutputLanguage,
+  outputLanguage,
+  plainLanguage,
+  templateLanguage,
+} from "./language";
+export {
   createModels,
   LabelledVertexModel,
   type ModelGroup,

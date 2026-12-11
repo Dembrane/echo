@@ -1,6 +1,14 @@
 import { expect, test } from "bun:test";
+import type { LanguageModelV4CallOptions, LanguageModelV4Prompt } from "@ai-sdk/provider";
+import { fakeModels } from "@dembrane/llm";
+import { renderPrompt } from "@dembrane/prompts";
 import { isConversationLocked } from "../src/tiers";
-import { cleanGeneratedTitle, selectValidTagIds } from "../src/v1/llm";
+import {
+  cleanGeneratedTitle,
+  generateConversationTitle,
+  generateSummary,
+  selectValidTagIds,
+} from "../src/v1/llm";
 import { buildTranscript, formatConversation, withStatus } from "../src/v1/reply";
 import { countTokens } from "../src/v1/token-count";
 import fixtures from "./v1-token-fixtures.json";
@@ -75,4 +83,103 @@ test("a slow first part is preceded by one high-load event", async () => {
   }
   for await (const l of withStatus(quick(), 1000)) fast.push(l);
   expect(fast).toEqual(["x"]);
+});
+
+const DUTCH =
+  "De buurt wil een moestuin achter de speeltuin, maar niemand wil de sleutel beheren. " +
+  "Ze spraken af dat de gemeente het hek betaalt en dat drie bewoners samen het rooster maken.";
+const ENGLISH =
+  "The neighbourhood wants a vegetable garden behind the playground, but nobody wants to hold " +
+  "the key. They agreed that the council pays for the fence and three residents share the rota.";
+
+const sent = (o: LanguageModelV4CallOptions | undefined) =>
+  (o?.prompt ?? []).map((m) => ({
+    role: m.role,
+    text:
+      typeof m.content === "string"
+        ? m.content
+        : m.content.map((c) => ("text" in c ? c.text : "")).join(""),
+  }));
+const userText = (p: LanguageModelV4Prompt) =>
+  sent({ prompt: p } as LanguageModelV4CallOptions).at(-1)?.text ?? "";
+
+test("a summary for a fixed language names it before the prompt and again at its end", async () => {
+  const calls: LanguageModelV4CallOptions[] = [];
+  const out = await generateSummary(
+    fakeModels({ text: DUTCH, calls }),
+    "q",
+    "nl-NL",
+    null,
+    [],
+    null,
+  );
+  expect(out).toBe(DUTCH);
+  expect(calls).toHaveLength(1);
+  const [system, user] = sent(calls[0]);
+  expect(system).toEqual({ role: "system", text: "Always write in Dutch." });
+  const template = renderPrompt("generate_conversation_summary", "nl", {
+    quote_text_joined: "q",
+    project_context: null,
+    verified_artifacts: [],
+    conversation_title: null,
+  });
+  expect(user?.text).toBe(
+    `Write your answer in Dutch.\n\n${template}\n\nWrite the summary in Dutch, even if the text above is in another language.`,
+  );
+});
+
+test("a project without a fixed language gets exactly the summary prompt it got before", async () => {
+  for (const language of ["multi", null, ""]) {
+    const calls: LanguageModelV4CallOptions[] = [];
+    await generateSummary(fakeModels({ text: DUTCH, calls }), "q", language, null, [], null);
+    expect(calls).toHaveLength(1);
+    expect(sent(calls[0])).toEqual([
+      {
+        role: "user",
+        text: renderPrompt("generate_conversation_summary", language || "en", {
+          quote_text_joined: "q",
+          project_context: null,
+          verified_artifacts: [],
+          conversation_title: null,
+        }),
+      },
+    ]);
+  }
+});
+
+test("a summary that comes back in another language is rewritten once", async () => {
+  const calls: LanguageModelV4CallOptions[] = [];
+  const models = fakeModels({
+    calls,
+    text: (p) => (userText(p).startsWith("Rewrite this summary in English.") ? ENGLISH : DUTCH),
+  });
+  expect(await generateSummary(models, "q", "en", null, [], null)).toBe(ENGLISH);
+  expect(calls).toHaveLength(2);
+});
+
+test("titles name the project language in words and repeat it, Czech included", async () => {
+  const calls: LanguageModelV4CallOptions[] = [];
+  await generateConversationTitle(fakeModels({ text: "Titulek", calls }), ENGLISH, "cs", [], null);
+  const [system, user] = sent(calls[0]);
+  expect(system?.text).toBe("Always write in Czech.");
+  expect(user?.text).toContain("- The title should be in Czech language");
+  expect(
+    user?.text.endsWith("Write the title in Czech, even if the text above is in another language."),
+  ).toBe(true);
+});
+
+test("titles for a project without a fixed language keep the old English prompt", async () => {
+  const calls: LanguageModelV4CallOptions[] = [];
+  await generateConversationTitle(fakeModels({ text: "T", calls }), ENGLISH, "multi", [], null);
+  expect(sent(calls[0])).toEqual([
+    {
+      role: "user",
+      text: renderPrompt("generate_conversation_title", "en", {
+        summary: ENGLISH,
+        language_name: "English",
+        existing_titles: [],
+        custom_prompt: null,
+      }),
+    },
+  ]);
 });

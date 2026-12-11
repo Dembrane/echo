@@ -1,18 +1,16 @@
 import { contextForPrompt } from "@dembrane/core";
+import {
+  inOutputLanguage,
+  keepToLanguage,
+  type LanguageRequest,
+  outputLanguage,
+  templateLanguage,
+} from "@dembrane/llm";
 import { conversationTranscript } from "./context";
 import type { ChatDeps } from "./deps";
 import { complete } from "./llm";
 import { renderPrompt } from "./prompts/render";
 import { conversationIsLocked } from "./tiers";
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: "English",
-  nl: "Dutch",
-  de: "German",
-  fr: "French",
-  es: "Spanish",
-  it: "Italian",
-};
 
 /** project_service.get_context_for_prompt: the host's framing, or null when there is none. */
 export function projectContextForPrompt(project: Record<string, unknown>): string | null {
@@ -110,7 +108,7 @@ export async function summarizeConversation(d: ChatDeps, conversationId: string)
     throw new Error("Conversation is locked. Upgrade to generate a summary.");
   const project = (await d.reads.project(projectId)) ?? {};
   const transcript = await conversationTranscript(d, conversationId);
-  const language = (project.language as string | null) || "en";
+  const language = (project.language as string | null) ?? null;
   if (transcript === "") {
     if (conv.is_all_chunks_transcribed || conv.is_finished)
       await d.reads.updateConversation(
@@ -120,28 +118,40 @@ export async function summarizeConversation(d: ChatDeps, conversationId: string)
       );
     return;
   }
-  const prompt = renderPrompt("generate_conversation_summary", language, {
+  const prompt = renderPrompt("generate_conversation_summary", templateLanguage(language), {
     quote_text_joined: transcript,
     project_context: projectContextForPrompt(project),
     verified_artifacts: await d.reads.verifiedArtifacts(conversationId),
     conversation_title: conv.title ?? null,
   });
-  const summary =
-    (await complete(d.models, "multi_modal_pro", [{ role: "user", content: prompt }])) ?? "";
+  const ask = ({ system, prompt }: LanguageRequest) =>
+    complete(d.models, "multi_modal_pro", [
+      ...(system ? [{ role: "system" as const, content: system }] : []),
+      { role: "user" as const, content: prompt },
+    ]);
+  const first = (await ask(inOutputLanguage(prompt, "summary", language))) ?? "";
+  const summary = await keepToLanguage(first, "summary", language, ask);
   const update: Record<string, unknown> = { summary };
   if (project.enable_ai_title_and_tags && summary) {
-    const languageName = LANGUAGE_NAMES[language] ?? "English";
+    const languageName = outputLanguage(language)?.name ?? "English";
     try {
-      const titlePrompt = renderPrompt("generate_conversation_title", "en", {
-        summary,
-        language_name: languageName,
-        existing_titles: await d.reads.recentTitles(projectId, 10),
-        custom_prompt: project.conversation_title_prompt ?? null,
-      });
+      const titlePrompt = inOutputLanguage(
+        renderPrompt("generate_conversation_title", "en", {
+          summary,
+          language_name: languageName,
+          existing_titles: await d.reads.recentTitles(projectId, 10),
+          custom_prompt: project.conversation_title_prompt ?? null,
+        }),
+        "title",
+        language,
+      );
       const raw = await complete(
         d.models,
         "text_fast",
-        [{ role: "user", content: titlePrompt }],
+        [
+          ...(titlePrompt.system ? [{ role: "system" as const, content: titlePrompt.system }] : []),
+          { role: "user", content: titlePrompt.prompt },
+        ],
         undefined,
         false,
       );
