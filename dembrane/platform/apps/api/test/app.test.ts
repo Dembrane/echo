@@ -383,14 +383,30 @@ test("no handler writes an error response by hand", async () => {
   expect(offenders).toEqual([]);
 });
 
-test("a public popcorn deck may be framed by any site; the rest of the API may not", async () => {
-  const app = buildApp(deps());
+test("a public popcorn deck may be framed only by the agreed sites; the rest of the API may not", async () => {
+  const config = {
+    ...loaded.values,
+    popcorn: {
+      ...loaded.values.popcorn,
+      embedOrigins: ["https://openstad.dev", "https://*.openstad.dev"],
+    },
+  };
+  const app = buildApp(deps({ config }));
   const deck = await app.request("/api/v2/popcorn/public/abcdefghijklmnop1234/");
   expect(deck.headers.get("x-frame-options")).toBeNull();
-  expect(deck.headers.get("content-security-policy")).toContain("frame-ancestors *");
+  expect(deck.headers.get("content-security-policy")).toContain(
+    "frame-ancestors 'self' https://openstad.dev https://*.openstad.dev",
+  );
   expect(deck.headers.get("cross-origin-resource-policy")).toBe("cross-origin");
 
   const health = await app.request("/api/health");
   expect(health.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+  expect(health.headers.get("content-security-policy")).toBeNull();
   expect(health.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+});
+
+test("with no embed origins a public popcorn deck keeps SAMEORIGIN", async () => {
+  const deck = await buildApp(deps()).request("/api/v2/popcorn/public/abcdefghijklmnop1234/");
+  expect(deck.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+  expect(deck.headers.get("content-security-policy")).toBeNull();
 });

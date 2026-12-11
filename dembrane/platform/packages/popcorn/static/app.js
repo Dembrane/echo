@@ -1114,6 +1114,10 @@
   let introScreens = [];
   let introStep = 0;          // the screen on show, as in #intro/N
   let introReached = 0;       // the furthest screen this page load has shown
+  // The tab the address asked for (#tensions, #stakeholders), read before the
+  // opening takes the address over, so an embed can choose where the deck
+  // opens once its disclosure has been read. Used once.
+  let openingTarget = parseHash();
   const isSynthetic = () => state.session?.demo?.synthetic === true;
   // The room reads a synthetic demo's disclosure through before its tabs open.
   // The host's preview on the Present page is not the room: the server marks
@@ -1432,7 +1436,10 @@
     introDone = true;
     closeIntroduction();
     state.pop.countdown = { startedAt: Date.now() };
-    showSlide("popcorn", null, { replace: true });
+    const target = openingTarget;
+    openingTarget = null;
+    if (target?.slide) showSlide(target.slide, target.sub, { replace: true });
+    else showSlide("popcorn", null, { replace: true });
     stage.focus();
   }
 

@@ -632,6 +632,25 @@ export const schema = defineSchema({
       description:
         "Serves the page that shows what a popcorn read does to a session's words, and links the host deck to it. On in local and echo-next, off on prod.",
     }),
+    embedOrigins: key(
+      "POPCORN_EMBED_ORIGINS",
+      list
+        .pipe(
+          z.array(
+            z
+              .string()
+              .regex(
+                /^https?:\/\/(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*(:\d+)?$/,
+                "an origin such as https://openstad.dev or https://*.openstad.dev",
+              ),
+          ),
+        )
+        .default([]),
+      {
+        description:
+          "Sites that may show a published popcorn deck in an iframe (CSP frame-ancestors), each an origin with an optional *. for its subdomains. Empty: decks keep SAMEORIGIN like the rest of the API.",
+      },
+    ),
   },
   accounts: {
     bankIban: key("ACCOUNTS_BANK_IBAN", z.string().default("NL49 RABO 0318910535"), {

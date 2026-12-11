@@ -89,7 +89,7 @@ export const projectSetupWebSearch = (config: Deps["config"], routed = false): b
   config.projects.setupWebSearch &&
   (routed ? config.llm.searchGrounding : searchGroundingOn(config.llm));
 
-/** Public popcorn decks: every route under here may be framed by any site. */
+/** Public popcorn decks: routes under here may be framed by the sites in popcorn.embedOrigins. */
 export const EMBEDDABLE_PREFIX = "/api/v2/popcorn/public/";
 
 export function buildApp(deps: Deps) {
@@ -105,13 +105,16 @@ export function buildApp(deps: Deps) {
   const headers = secureHeaders();
   const localStoreHeaders = secureHeaders({ crossOriginResourcePolicy: "same-site" });
   // A published popcorn deck is made to be pasted into another site (the share card hands out
-  // an iframe snippet; partners place it in their CMS or on a municipality's page), so any
-  // site may frame it. The token is the capability and the deck is read-only.
-  const embeddableHeaders = secureHeaders({
-    xFrameOptions: false,
-    contentSecurityPolicy: { frameAncestors: ["*"] },
-    crossOriginResourcePolicy: "cross-origin",
-  });
+  // an iframe snippet; partners place it in their CMS or on a municipality's page). Only the
+  // sites we have agreed to may frame it; with none configured it keeps SAMEORIGIN.
+  const embedOrigins = deps.config.popcorn.embedOrigins;
+  const embeddableHeaders = embedOrigins.length
+    ? secureHeaders({
+        xFrameOptions: false,
+        contentSecurityPolicy: { frameAncestors: ["'self'", ...embedOrigins] },
+        crossOriginResourcePolicy: "cross-origin",
+      })
+    : headers;
   app.use((c, next) => {
     if (localStorePaths.some((p) => c.req.path === p || c.req.path.startsWith(`${p}/`)))
       return localStoreHeaders(c, next);
