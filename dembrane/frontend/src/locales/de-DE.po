@@ -131,6 +131,11 @@ msgstr "{0, plural, one {# Audioübertragung gestoppt} other {# Audioübertragun
 msgid "{0, plural, one {# conversation could not be added to this chat.} other {# conversations could not be added to this chat.}}"
 msgstr "{0, plural, one {# Gespräch konnte diesem Chat nicht hinzugefügt werden.} other {# Gespräche konnten diesem Chat nicht hinzugefügt werden.}}"
 
+#. placeholder {0}: note.omitted
+#: src/components/chat/ChatHistoryMessage.tsx
+msgid "{0, plural, one {# conversation did not fit and was left out.} other {# conversations did not fit and were left out.}}"
+msgstr "{0, plural, one {# Gespräch passte nicht hinein und wurde weggelassen.} other {# Gespräche passten nicht hinein und wurden weggelassen.}}"
+
 #. placeholder {0}: hiddenConversations.size
 #: src/components/map/MapPage.tsx
 msgid "{0, plural, one {# conversation is hidden from the map.} other {# conversations are hidden from the map.}}"
@@ -330,6 +335,11 @@ msgstr "{0, plural, one {Änderungen anzeigen (# Feld)} other {Änderungen anzei
 #: src/components/conversation/SelectAllConfirmationModal.tsx
 msgid "select.all.modal.tags"
 msgstr "{0, plural, one {Tag:} other {Tags:}}"
+
+#. placeholder {0}: note.summarized
+#: src/components/chat/ChatHistoryMessage.tsx
+msgid "{0, plural, one {To fit this chat, # conversation was read as a summary, without its exact words.} other {To fit this chat, # conversations were read as summaries, without their exact words.}}"
+msgstr "{0, plural, one {Damit dieser Chat passt, wurde # Gespräch als Zusammenfassung gelesen, ohne den genauen Wortlaut.} other {Damit dieser Chat passt, wurden # Gespräche als Zusammenfassung gelesen, ohne den genauen Wortlaut.}}"
 
 #. placeholder {0}: contextToBeAdded.conversations.length
 #: src/routes/project/chat/ProjectChatRoute.tsx
@@ -2430,6 +2440,7 @@ msgid "Approaching a limit this month"
 msgstr "Ein Limit wird diesen Monat bald erreicht"
 
 #. placeholder {0}: input.length.toLocaleString()
+#: src/components/chat/messageLimit.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Approaching limit: {0} / 32,000 characters"
 msgstr "Limit wird bald erreicht: {0} / 32.000 Zeichen"
@@ -8697,6 +8708,7 @@ msgstr "Gedächtniseintrag entfernt"
 msgid "Message"
 msgstr "Nachricht"
 
+#: src/components/chat/messageLimit.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Message is too long (maximum 32,000 characters). Please attach conversations or shorten your message."
 msgstr "Nachricht ist zu lang (maximal 32.000 Zeichen). Bitte hänge Gespräche an oder kürze deine Nachricht."
@@ -10196,6 +10208,10 @@ msgstr "Es können nur Bilder angehängt werden"
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Only organisation admins and owners can create workspaces. Ask an admin on your organisation to create one, or to promote you first."
 msgstr "Nur Organisations-Administratoren und -Eigentümer können Arbeitsbereiche erstellen. Bitte einen Administrator deiner Organisation, einen zu erstellen oder dich zuerst zu befördern."
+
+#: src/components/chat/ChatHistoryMessage.tsx
+msgid "Only the latest messages of this chat were read."
+msgstr "Nur die neuesten Nachrichten dieses Chats wurden gelesen."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Only the people you add can see it. The organisation owner can also find and join."

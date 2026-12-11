@@ -65,7 +65,11 @@ describe("suggestions", () => {
     });
     const out = await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1");
     expect(out).toHaveLength(3);
-    expect(calls[0]?.providerOptions).toEqual(THINKING_OFF);
+    expect(calls[0]?.providerOptions).toEqual({
+      ...THINKING_OFF,
+      // A request stuck in the provider's queue is cut early so the next one gets a turn.
+      fallback: { attemptTimeoutMs: 5_000, finalAttemptTimeoutMs: 20_000 },
+    });
     expect(out[0]?.label).toBe("x".repeat(50));
     const user = JSON.stringify(calls[0]?.prompt);
     expect(user).toContain("- Resident 1: Wants later buses.");
@@ -104,7 +108,7 @@ describe("suggestions limits", () => {
     const started = Date.now();
     expect(await generateSuggestions(d, "p1", "chat", "deep_dive", "en", "u1")).toEqual([]);
     expect(Date.now() - started).toBeLessThan(2_000);
-    expect(SUGGESTIONS_TIMEOUT_MS).toBe(15_000);
+    expect(SUGGESTIONS_TIMEOUT_MS).toBe(20_000);
   });
 
   test("reopening a chat with history reuses its suggestions; a new reply asks again", async () => {

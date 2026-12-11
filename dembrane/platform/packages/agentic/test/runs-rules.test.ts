@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { APICallError } from "@ai-sdk/provider";
+import { ContextTooLongError } from "@dembrane/llm";
 import { pyJson } from "../src/agent/events";
 import {
   FOCUS_BLOCK_CLOSE,
@@ -207,6 +208,16 @@ describe("model errors", () => {
     expect(upstreamError(call(undefined))).toMatchObject({ code: "AGENT_UPSTREAM_TRANSPORT" });
     expect(upstreamError(new Error("x"))).toBeNull();
     expect(upstreamError({ lastError: call(503) })).toMatchObject({ status: 503 });
+    // Refused by the model guard before sending: an overflow, retried with the latest turns.
+    const refused = upstreamError(
+      new ContextTooLongError("glm-5.3", 300_000, {
+        maxInput: 262_144,
+        maxTotal: 262_144,
+        maxOutput: 24_576,
+      }),
+    );
+    expect(refused).toMatchObject({ code: "AGENT_UPSTREAM_413", status: 413 });
+    expect(isContextOverflow(refused as NonNullable<typeof refused>)).toBe(true);
   });
 
   test("transient and overflow classification", () => {

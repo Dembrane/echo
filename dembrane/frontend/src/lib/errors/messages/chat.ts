@@ -37,6 +37,15 @@ export const chat = {
 		id: "error.chat.not_found",
 		message: "We could not find this chat. It may have been deleted.",
 	}),
+	"chat.message_too_long": msg({
+		id: "error.chat.message_too_long",
+		message:
+			"This message is too long. Shorten it to {max} characters or fewer.",
+	}),
+	"chat.too_long_to_answer": msg({
+		id: "error.chat.too_long_to_answer",
+		message: "This chat is too long to answer. Start a new chat.",
+	}),
 	"chat.too_many_conversations": msg({
 		id: "error.chat.too_many_conversations",
 		message:

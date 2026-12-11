@@ -2,7 +2,7 @@ import { Writable } from "node:stream";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import { Access, MemoryAccessStore } from "@dembrane/access";
 import { freeLimitError } from "@dembrane/allowance";
-import { fakeLanguageModel } from "@dembrane/llm";
+import { fakeLanguageModel, type GroupLimits, limitsOf } from "@dembrane/llm";
 import { createLogger, type Logger } from "@dembrane/observability";
 import type { ChatDeps } from "../src/deps";
 import type { Admitted, FreeChats, UserTurn } from "../src/free";
@@ -55,7 +55,10 @@ export function fakeDeps(parts: {
   captured?: unknown[][];
   freeChats?: FreeChats;
   requireAiBudget?: ChatDeps["requireAiBudget"];
+  /** The model the reply is sized for, as production's settings send it (16,384 answer tokens). */
+  limits?: string;
 }): ChatDeps {
+  const limits = parts.limits;
   let n = 0;
   return {
     store: parts.store as never,
@@ -65,6 +68,13 @@ export function fakeDeps(parts: {
     access: hostAccess(),
     models: {
       model: (g: string) => (parts.models?.[g] ?? parts.model ?? fakeLanguageModel()) as never,
+      ...(limits && {
+        limits: async (): Promise<GroupLimits> => ({
+          model: limits,
+          ...limitsOf(limits),
+          defaultOutput: limits.startsWith("gemini") ? undefined : 16_384,
+        }),
+      }),
     },
     limiter: { check: async () => {} },
     capture: async (...args) => {

@@ -1,4 +1,4 @@
-import { THINKING_OFF } from "@dembrane/llm";
+import { attemptTimeout, THINKING_OFF } from "@dembrane/llm";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import type { ChatDeps, Suggestion } from "./deps";
@@ -15,11 +15,19 @@ const HISTORY_CACHE_TTL_MS = 30 * 60_000;
 const CACHE_MAX_ENTRIES = 1000;
 
 /**
- * Longest a suggestions call may take. Suggestions are a nicety, so a stalled model must
+ * Longest a suggestions call may take in all. Suggestions are a nicety, so a stalled model must
  * not hold the chat screen: past this the call answers an empty list.
- * Production timings: p90 12 s, 5% of successful calls exceed 15 s, 14 days to 2026-10-25.
  */
-export const SUGGESTIONS_TIMEOUT_MS = 15_000;
+export const SUGGESTIONS_TIMEOUT_MS = 20_000;
+
+/**
+ * Each attempt is cut after this, and the next attempt or the next model of the group gets the
+ * rest of the time. On Scaleway (24 h to 11 Dec 2026) deepseek-v4.1-flash answered 58% of these
+ * calls within 6 s and 15% not within 15 s, nearly all of it waiting for the first token, while
+ * the same request answers in about 2 s once it is served; under one long limit a stalled
+ * request used it all and the glm-5.3 behind it never got a turn.
+ */
+export const SUGGESTIONS_ATTEMPT_MS = 5_000;
 
 const schema = z.object({
   suggestions: z.array(
@@ -106,16 +114,18 @@ export async function generateSuggestions(
       conversation_summaries: summaries,
       conversation_count: conversations.length,
     });
+    const total = d.suggestionTimeoutMs ?? SUGGESTIONS_TIMEOUT_MS;
     const res = await generateText({
       model: d.models.model("text_fast"),
-      providerOptions: THINKING_OFF,
+      // The last attempt of the list is not cut short: nothing is left to fall back to.
+      providerOptions: { ...THINKING_OFF, ...attemptTimeout(SUGGESTIONS_ATTEMPT_MS, total) },
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
       ],
       allowSystemInMessages: true,
       output: Output.object({ schema, name: "suggestions_response" }),
-      timeout: d.suggestionTimeoutMs ?? SUGGESTIONS_TIMEOUT_MS,
+      timeout: total,
     });
     const out = res.output.suggestions.slice(0, 3).map((s) => ({
       icon: s.icon,

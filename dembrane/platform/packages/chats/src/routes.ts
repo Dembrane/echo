@@ -20,7 +20,7 @@ import { chatsStorage } from "./storage";
 export interface ChatRoutesDeps {
   readonly db: Db;
   readonly access: Access;
-  readonly models: Pick<Models, "model">;
+  readonly models: Pick<Models, "model" | "limits">;
   readonly limiter: Pick<RateLimiter, "check">;
   readonly capture: Capture;
   readonly logger: Logger;

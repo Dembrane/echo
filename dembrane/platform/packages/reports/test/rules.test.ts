@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { ContextTooLongError } from "@dembrane/llm";
 import {
   buildReportPrompt,
   type ConversationRow,
@@ -58,6 +59,15 @@ describe("the model's answer", () => {
   test("provider failures read as the Python pipeline recorded them", () => {
     expect(
       modelFailure({ statusCode: 400, message: "input token count exceeds the maximum" }).message,
+    ).toBe("Report content too large for the language model");
+    expect(
+      modelFailure(
+        new ContextTooLongError("glm-5.3", 400_000, {
+          maxInput: 262_144,
+          maxTotal: 262_144,
+          maxOutput: 24_576,
+        }),
+      ).message,
     ).toBe("Report content too large for the language model");
     expect(modelFailure({ statusCode: 400, message: "bad" }).message).toBe(
       "Invalid request to language model: bad",

@@ -1,4 +1,5 @@
-{% if is_overview_mode %}GESPRÄCHSZUSAMMENFASSUNGEN:{% else %}GESPRÄCHSTRANSKRIPTE:{% endif %}
+{% if is_overview_mode %}GESPRÄCHSZUSAMMENFASSUNGEN:{% else %}GESPRÄCHSTRANSKRIPTE:{% endif %}{% if has_summaries %}
+Einige Gespräche passten nicht vollständig hinein, daher stehen sie als Zusammenfassung in <summary>-Tags. Du hast ihren genauen Wortlaut nicht, also zitiere sie nicht.{% endif %}
 {% if conversations|length == 0 %}
 Noch keine Gespräche vom Benutzer hinzugefügt. Ermutige sie vorsichtig, einige auszuwählen, indem du Gespräche aus der Seitenleiste auswählst.
 {% else %}
