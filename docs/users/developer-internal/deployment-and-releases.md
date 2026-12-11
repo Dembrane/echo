@@ -2,6 +2,7 @@
 title: Deployment and releases
 description: How a change to dembrane ships. The checks on a pull request, staging from main, production from a release tag after approval, and how migrations fit in.
 audience: developer-internal
+generated_by: docs generator
 ---
 
 # Deployment and releases
@@ -33,6 +34,7 @@ The workflow runs on pull requests that touch `dembrane/platform`, `dembrane/fro
 | `10-check-server` | Biome lint and format, the type check, `bun run config check`, `bun run packages check`, that the schema matches the migrations, that the frontend's generated API types are in sync, and `bun test --parallel`. |
 | `20-check-frontend` | Path case, `pnpm lint`, `tsc`, the translations, and the generated API types. |
 | `21-test-frontend` | `vitest run`. |
+| `22-e2e-support` | Runs the end-to-end support ticketing round-trip spec against a throwaway stack (Postgres, migrations, seeded logins, API and built dashboard). |
 | `40-build-images` | Builds the five images once, smoke tests them, and checks the portal's first-load bundle size. |
 
 A separate workflow, `.github/workflows/check-cla.yml`, checks that the author is listed in `contributors.yml`.

@@ -2,6 +2,7 @@
 title: Your report
 description: What the report your host may publish after the conversations is, how you get it, and how to stop the emails.
 audience: participant
+generated_by: docs generator
 ---
 
 # Your report
@@ -14,7 +15,7 @@ Not every host publishes one.
 
 ## How you get it
 
-- By email. If the thank-you page asks "Do you want to stay in the loop?", type your email
+- By email. If the finish screen asks "Do you want to stay in the loop?", type your email
   address, press "Add", then "Submit". When your host publishes a report, you get an email titled
   "A report featuring your input is ready", with a "View report" button. A group can add several
   addresses.

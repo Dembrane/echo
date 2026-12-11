@@ -2,6 +2,7 @@
 title: Internal developer overview
 description: Orientation for engineers who work on the dembrane codebase. The stack in one screen, the repository layout, and a map of the guides in this section.
 audience: developer-internal
+generated_by: docs generator
 ---
 
 # Internal developer overview

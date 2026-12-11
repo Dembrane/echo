@@ -1,109 +1,84 @@
 ---
-title: Troubleshooting transcripts & summaries
-description: What to do when a transcript has mistakes, a summary misses the point, or a conversation shows no text or an error.
+title: Fix missing or inaccurate transcripts and summaries
+description: What to do when a transcript has spelling mistakes, a summary misses the point, or a conversation shows no text or an error.
 audience: host
+generated_by: docs generator
 ---
 
-# Troubleshooting transcripts & summaries
+# Fix missing or inaccurate transcripts and summaries
 
-Almost every problem is one of three: the transcript has mistakes, the summary misses the
-point, or there is no text at all. Find yours below.
+Almost every transcript or summary issue falls into one of three cases: the transcript has mistakes, the summary misses the point, or there is no text at all. Find yours below.
 
 | What you see | Go to |
 |---|---|
-| Names or jargon are misspelt, or passages read badly | 1. The transcript has mistakes |
-| The summary is vague, off topic or in the wrong language | 2. The summary misses the point |
-| "Transcribing", "Empty", "Transcription error", or nothing at all | 3. There is no transcript or summary |
+| Names or jargon are misspelt, or passages read poorly | 1. Fix mistakes in a transcript |
+| The summary is vague, off topic or in the wrong language | 2. Improve a summary |
+| "Transcribing", "Empty", "Transcription error" or nothing at all | 3. Resolve missing transcripts or summaries |
 
-## 1. The transcript has mistakes
+## 1. Fix mistakes in a transcript
 
-You cannot edit the text of a transcript. Instead you give dembrane better information and
-let it transcribe again.
+You cannot edit the text of a transcript directly. Instead, give dembrane better context and transcribe the audio again.
 
-1. Add key terms. Open "Brief", "Key terms", or press "Set key
-   terms" on "Overview". Add the names of people, places and organisations and the jargon
-   that came out wrong. Press Enter after each one.
-2. Check the language. "Language" on the portal editor's "Welcome" page is a hint for
-   transcription. dembrane writes down what is spoken, and the hint helps where the audio
-   leaves room for doubt.
-3. Retranscribe. Open the conversation and click the circular arrow next to the "Transcript"
-   heading, "Retranscribe conversation". Fill in "New conversation name" and press
-   "Retranscribe".
+1. Add key terms: open "Project brief" in the project sidebar (or press "Set key terms" on "Overview") and add the names of people, places, organisations and jargon that came out wrong under "Key terms". Press Enter after each term.
+2. Check the language: open "Portal editor", "Welcome" and check "Language". It acts as a hint for transcription when the audio leaves room for doubt.
+3. Retranscribe: open the conversation, click the circular arrow next to the "Transcript" heading ("Retranscribe conversation"), enter a "New conversation name" and press "Retranscribe".
 
-Adding key terms does not change transcripts that already exist. Retranscribing does.
+Adding key terms does not change existing transcripts. Retranscribing creates a fresh transcript using your updated key terms.
 
 ### What retranscribing does
 
-- It makes a new conversation from the same audio, with a fresh transcript. The original
-  stays as it is, and each of the two links to the other. Delete the old one yourself when
-  the new one is good.
-- You see "Retranscription started. New conversation will be available soon." Press "Go to
-  new conversation".
-- "Anonymize transcript" starts on the project's setting. With it on, the new conversation
-  has no audio playback, no audio download and cannot be retranscribed again.
-- "Attach verified artifacts" shows when the original has approved outcomes. Switch it on to
-  copy them to the new conversation.
-- The new conversation shows in your usage like any other. On the free plan it does not use
-  up the month's hours, but it uses the monthly AI allowance. When that is used up,
-  "Retranscribe" opens the upgrade popup until the 1st.
+- It creates a new conversation from the same audio, with a fresh transcript. The original stays intact and both conversations link to each other. Delete the original once you are happy with the new one.
+- You see "Retranscription started. New conversation will be available soon." Press "Go to new conversation".
+- "Anonymize transcript" defaults to the project setting. If switched on, the new conversation has no audio playback, no audio download and cannot be retranscribed again.
+- "Attach verified artifacts" appears when the original has approved Verify outcomes; switch it on to copy them across.
+- On the free plan, retranscribing does not use up your 5 monthly audio hours, though it counts towards the monthly allowance for language-model features. When that allowance is used up, "Retranscribe" opens an upgrade prompt until the 1st of the next month.
 - An anonymised conversation cannot be retranscribed.
 
-### Marks you can find in a transcript
+### Marks you may see in a transcript
 
 | Mark | Meaning |
 |---|---|
-| `[unclear]` or `[crosstalk]` | Words dembrane could not make out. It leaves a passage out before it guesses. |
-| `[Nothing to transcribe]` | That piece of audio had no speech in it. This is not an error. |
-| `<redacted_name>` and similar | The conversation is anonymised and personal details were replaced. Names you listed as key terms are replaced too. |
-| "Unable to process this chunk" | That piece of audio failed. See section 3. |
+| `[unclear]` or `[crosstalk]` | Words dembrane could not make out; it leaves a passage out rather than guessing. |
+| `[Nothing to transcribe]` | That piece of audio contained no speech. This is not an error. |
+| `<redacted_name>` and similar | The conversation is anonymised and personal details were replaced (names in your key terms are replaced too). |
+| "Unable to process this chunk" | That piece of audio failed to transcribe. See section 3. |
 
-For the next session: keep the phone close to the people who speak and away from background
-noise.
+For future sessions, keep the phone close to the speakers and away from loud background noise.
 
-## 2. The summary misses the point
+## 2. Improve a summary
 
-A language model writes the summary from the transcript, the project's name and "Project
-context", the key terms, the "Page title" and "Page content" of the portal, and the outcomes
-a participant approved. It writes in the project's language.
+A language model writes the summary from the transcript, the project's name and "Project context", your key terms, the portal's "Page title" and "Page content", and any approved Verify outcomes. It writes in the project's language.
 
-1. Get the transcript right first (section 1). A summary cannot be better than the text
-   under it.
-2. Sharpen the "Project context". Open "Brief", or press "Set project context"
-   on "Overview". Say what the project is about and what you want to learn.
-3. Open the conversation and press "Regenerate summary" next to "Summary", then
-   "Regenerate". The new summary replaces the current one, which is lost.
+1. Fix the transcript first (section 1). A summary can only be as good as the transcript underneath it.
+2. Sharpen "Project context": open "Project brief" in the sidebar (or press "Set project context" on "Overview") and state clearly what the project is about and what you want to learn.
+3. Open the conversation and press "Regenerate summary" next to "Summary", then confirm "Regenerate". The new summary replaces the previous one.
 
-Other things to know:
+Other options:
 
-- With "Auto-generate titles" on, regenerating also writes the title again and can add tags.
-- You can write the summary yourself. Press "Manage" on the conversation's row to open "Edit
-  conversation" and type over the text.
-- A summary in the wrong language follows the project's "Language". Change it in the portal
-  editor, then regenerate.
-- A summary that reads `[No transcript available]` means the conversation has no text. See
-  section 3.
+- With "Auto-generate titles" on, regenerating also rewrites the title and can add tags.
+- To write or edit the summary yourself, press "Manage" on the conversation row to open "Edit conversation" and type over the text.
+- If the summary is in the wrong language, change "Language" on "Welcome" in the portal editor, then regenerate.
+- A summary reading `[No transcript available]` means the conversation has no transcript text. See section 3.
 
-## 3. There is no transcript or summary
+## 3. Resolve missing transcripts or summaries
 
 | What you see | What it means | What to do |
 |---|---|---|
-| "Transcribing" in the list, or "Transcribing..." on a piece | dembrane is working on it. | Wait. A piece that fails is tried again for about 15 minutes before dembrane gives up. |
-| "No transcript exists for this conversation yet. Please check back later." | No piece of audio has arrived. | During a recording, wait: the first piece arrives after 30 seconds. On a finished conversation, see "Empty". |
-| "Empty" | In the list: no audio has arrived. On the conversation's page: the conversation is finished and has no text. | A recording that just started fills in by itself. A finished conversation without audio has nothing to recover, so ask the participant to record again. If it also shows "Transcription error", follow the next row. |
-| "Transcription error", and "Unable to process this chunk" in the transcript | Part of the audio could not be transcribed. The rest was transcribed and summarised, and the recording is saved. | Retranscribe to give the whole recording a fresh pass. If the same part fails again, tell us with "Give feedback". |
-| "Generate summary" is greyed out | The summary needs transcript text first. | Wait for the transcript, then press "Generate summary". |
-| A finished conversation has no summary yet | The summary is not written yet, or the attempt failed. | dembrane tries again every 5 minutes. You can also press "Generate summary". |
+| "Transcribing" in the list, or "Transcribing..." on a block | dembrane is still processing the audio. | Wait. A piece that fails is retried for about 15 minutes before dembrane stops trying. |
+| "No transcript exists for this conversation yet. Please check back later." | No audio piece has arrived yet. | During a recording, wait at least 30 seconds for the first piece. On a finished conversation, see "Empty". |
+| "Empty" | In the list: no audio has arrived. On the conversation page: the conversation is finished with no text. | A recording that just started fills in on its own. A finished conversation with no audio has nothing to recover; ask the participant to record again. If it also shows "Transcription error", see the next row. |
+| "Transcription error", and "Unable to process this chunk" | Part of the audio could not be transcribed. The rest was transcribed and summarised, and the recording is saved. | Retranscribe to give the full recording a fresh pass. If the same part fails again, let us know via "Give feedback". |
+| "Generate summary" is greyed out | A summary needs transcript text first. | Wait for the transcript to finish, then press "Generate summary". |
+| A finished conversation has no summary yet | The summary is still queued or the first attempt failed. | dembrane retries every 5 minutes, or you can press "Generate summary". |
 
 ## Still stuck?
 
-Open the conversation and press "Give feedback" under "Help" at the bottom of the sidebar.
-Your current page is sent along, so the dembrane team can find the conversation. Other ways
-to reach us are in [getting help](./getting-help.md).
+Open the conversation and press "Give feedback" under "Help" at the bottom of the sidebar. Your current page is included so the dembrane team can find the exact conversation. You can also open a support ticket from "Support" in the same menu. See [getting help](./getting-help.md).
 
 ## Related
 
-- [Transcripts & conversations](./transcripts-and-conversations.md)
-- [Setting up the portal](./portal-editor.md)
-- [Collecting conversations](./collecting-conversations.md)
+- [Review, edit and export transcripts](./transcripts-and-conversations.md)
+- [Customise the participant portal](./portal-editor.md)
+- [Collect recordings, uploads and text](./collecting-conversations.md)
 - [Tiers, billing and usage](./tiers-billing-and-usage.md)
 - [Getting help](./getting-help.md)

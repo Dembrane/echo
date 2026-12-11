@@ -1,161 +1,73 @@
 ---
-title: Transcripts & conversations
-description: Find, read and tidy what you collected. Statuses, search and filters, the conversation page, editing, tags, retranscribing, moving, deleting and downloading.
+title: Review, edit and export transcripts
+description: Find conversations, check statuses, read transcripts and summaries, assign tags, retranscribe, move, delete and export Markdown transcripts or MP3 audio.
 audience: host
+generated_by: docs generator
 ---
 
-# Transcripts & conversations
+# Review, edit and export transcripts
 
-Every recording and every upload becomes a conversation with a transcript and a summary. You
-find them in two places: the short list on the project's "Overview", and the full list under
-"Conversations" in the project sidebar.
+Every spoken recording, typed response and uploaded audio file becomes a conversation with a transcript and a summary. Open "Conversations" in the project sidebar for the full list, or skim recent entries on "Overview".
 
-## When the text appears
+![Conversations list with search, sort, tag filters and Select conversations](../../assets/screenshots/host-conversations-list.png)
 
-The portal sends audio in pieces of 30 seconds, and dembrane transcribes each piece as it
-arrives. While that work runs, "Conversations" in the sidebar shows a progress ring with the
-number of conversations recording or the number of parts still to transcribe. When it ends
-you see "Transcription done", or "Transcription failed" when a conversation could not be
-transcribed.
+Audio from the portal arrives in 30-second pieces and is transcribed as it comes in. Whilst transcription runs, "Conversations" in the sidebar shows a progress ring. Once the participant presses "Finish" (or after 5 minutes with no new audio), dembrane writes the summary.
 
-The summary is written when the conversation is finished: when the participant presses
-"Finish", or when no new audio has arrived for five minutes. If audio arrives after that, the
-conversation opens again and is summarised again.
-
-## What the statuses mean
-
-On "Overview", each conversation has one status.
-
-| Status | Meaning |
-|---|---|
-| "Live" | A portal conversation that is not finished and sent something in the last 30 seconds. |
-| "Transcription error" | At least one piece of audio could not be transcribed. |
-| "Empty" | No audio has arrived. Normal in the first half minute of a recording. |
-| "Transcribing" | Audio has arrived and dembrane is still working on it. |
-| "Verified" | The participant approved at least one outcome. |
-| "Done" | Ready to read. |
-
-On the "Conversations" page a row can carry several badges at once.
-
-| Badge | Meaning |
-|---|---|
-| "Ongoing" | The same as "Live" above. |
-| "Upload" | You uploaded this file in the dashboard. |
-| "Text" | Everything in it was typed. |
-| A time, such as 12:40 | The length of the audio. |
-| "Transcription error" | At least one piece failed. Open the conversation to see which. |
-| A seal | It has approved outcomes. |
-| A detective | It is anonymised. |
-
-On the conversation's own page you can also meet "Empty" (the conversation is finished and
-has no text). It is explained in
-[troubleshooting transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
-
-## Find a conversation
+## 1. Find and filter conversations
 
 On the "Conversations" page:
 
-- "Search" looks in the title, the participant's name and email, and the summary. It does not
-  look inside transcripts.
-- "Sort" orders by date, name or length.
-- "Tags" and the "Verified" switch narrow the list. "Reset filters" clears them.
+- Use "Search" to look across titles, participant names, emails and summaries.
+- Use "Sort" to order by newest, oldest, name or length.
+- Filter by "Tags" or toggle "Verified" to show only conversations with approved Verify outcomes.
 
-To search inside transcripts, use "Search" in the sidebar, or press Ctrl K (⌘K on a Mac). It
-searches project names, conversations, transcript text and chats in everything you can open.
+To search inside transcript text across every project you can open, use "Search" at the top of the sidebar or press Ctrl K (⌘K on Mac).
 
-A conversation is listed under its generated title when it has one, otherwise under the name
-the participant entered, otherwise as "Untitled conversation".
+For the full list of status badges and what each one means, see [conversations and transcripts](../../features/conversations-and-transcripts.md).
 
-## Read a conversation
+## 2. Read a transcript and summary
 
-Open one to see, from top to bottom:
+Open any row to view the conversation page:
 
-- The title, the participant's name, the start date and time, and the tags.
-- "Summary": written by a language model. Copy it, or press "Regenerate summary" for a new
-  one. That replaces the current summary.
-- "Outcomes": what the participant approved, when your portal uses Verify.
-- "Transcript": one block for each piece of audio, with its clock time. "Show audio player"
-  puts a player under each block, so you can check a passage against the recording.
-- At the bottom: "Move to another project", "Download audio" and "Delete conversation".
+- "Summary" sits at the top. Copy it, or press "Regenerate summary" to replace it with a fresh version written by the language model.
+- "Outcomes" appears when your portal uses Verify and the participant approved outcomes.
+- "Transcript" sits below, with one timestamped block per piece of audio. Toggle "Show audio player" to listen to any block alongside the text.
 
-A summary is a place to start. When a point matters, read the transcript.
+![Conversation page showing Summary, Transcript controls and bottom actions](../../assets/screenshots/host-transcript-view.png)
 
-## Edit a conversation
+A summary is a quick way to orient yourself. When an exact point matters, read the transcript and check the audio.
 
-Press "Manage" on a row to open "Edit conversation". You can change the "Name", the "Title",
-the "Tags" and the "Summary". Changes save by themselves.
+## 3. Edit details, tags or retranscribe
 
-You cannot edit the text of a transcript. To get a better transcript, add key terms and
-retranscribe.
+- Edit metadata: press the edit icon ("Manage") on a row in the list to open "Edit conversation". Change "Name", "Title", "Tags" or "Summary"; changes save automatically.
+- Assign tags: create tags in the [portal editor](./portal-editor.md) first, then assign them in "Edit conversation" (or let participants pick them at the start, or let "Auto-generate titles" assign up to three).
+- Improve a transcript: you cannot edit transcript text directly. Instead, add missing names or jargon to "Key terms" under "Project brief" in the sidebar, then press the circular arrow next to "Transcript" ("Retranscribe conversation") to create a fresh copy from the same audio. The arrow is greyed out when there is nothing to retranscribe: a text-only conversation, one without audio, one whose audio went over the free plan's recording limit, or an anonymised one. Observers can't retranscribe. Hover or tap the arrow to see which applies. See [fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
 
-### Tags
+## 4. Ask about a selection
 
-Create tags in the [portal editor](./portal-editor.md) first, then assign them here. A
-conversation gets tags in three ways: the participant picks them on the start screen, you
-assign them in "Edit conversation", or dembrane assigns up to three when "Auto-generate
-titles" is on.
+Press "Select conversations" on the "Conversations" page, tick the conversations you want, and press "Ask about these" to open a chat scoped to just those conversations. See [chat and Ask](./chat-and-ask.md).
 
-### Retranscribe
+## 5. Move, delete or export
 
-The circular arrow next to the "Transcript" heading, "Retranscribe conversation",
-makes a new conversation from the same audio with a fresh transcript. The original stays as
-it is. Add your key terms first. The steps are in
-[troubleshooting transcripts and summaries](./troubleshooting-transcripts-and-summaries.md).
+At the bottom of a conversation page you will find:
 
-The arrow is greyed out when there is nothing to retranscribe: a text-only conversation, one
-without audio, one whose audio went over the free plan's recording limit, or an anonymized
-one. Observers can't retranscribe. Hover or tap the arrow to see which applies.
+- "Move to another project": moves one conversation (with its tags, chats and outcomes) to another project you can edit. Conversations cannot move into or out of an external-client workspace.
+- "Delete conversation": permanently removes the conversation (admins and members only). Deleting a conversation does not return hours to the free plan's 5 hours per month; deleted audio remains counted under "Deleted" in project usage.
 
-## Ask about a selection
+To export transcripts or audio:
 
-"Select conversations" puts a tick box on each row. Tick the ones you want and press "Ask
-about these" to start a chat about them. That is the only thing you can do with a selection:
-moving and deleting go one conversation at a time. See [chat and Ask](./chat-and-ask.md).
-
-## Move or delete
-
-- "Move to another project" sends one conversation to another project you can edit. Its tags,
-  chats and outcomes stay with it. A conversation cannot move into or out of a workspace you
-  run for an external client.
-- "Delete conversation" cannot be undone. Admins and members can delete. The conversation
-  leaves every list.
-
-> [!NOTE]
-> Deleting does not give hours back. A deleted conversation still counts toward the free
-> plan's hour, and stays in the project's usage under "Deleted".
-
-## Download
-
-| What | Where | You get |
+| What you want | Where to click | What you get |
 |---|---|---|
-| One transcript | "Download transcript" on the conversation page | A Markdown file |
-| All transcripts of a project | "Manage", "Export", "Download all transcripts" | A zip with one Markdown file for each conversation that has text |
-| The audio of one conversation | "Download audio" | One MP3. Not for anonymised or typed conversations |
+| One transcript | "Download transcript" icon next to "Transcript" | A Markdown file |
+| All transcripts in a project | "Manage", "Export", "Download all transcripts" | A zip archive with one Markdown file per conversation |
+| One audio recording | "Download audio" at the bottom of the conversation | An MP3 file (button is disabled for anonymised or text-only conversations, which have no audio to download) |
 
-There is no spreadsheet export. More in
-[export and data portability](../../features/export-and-data-portability.md).
-
-## Anonymised conversations
-
-An anonymised conversation has personal details replaced in the transcript. You cannot play
-or download its audio, and you cannot retranscribe it.
-
-No plan hides a transcript or a summary. The free plan limits how much audio comes in. See
-[tiers, billing and usage](./tiers-billing-and-usage.md).
-
-## After a session
-
-1. Skim the list and delete the test recordings.
-2. Open anything marked "Transcription error" or "Empty".
-3. Retranscribe what reads badly, after adding key terms.
-4. Tag the conversations the way you want to compare them later.
-5. Go on to [Ask](./chat-and-ask.md) or a [report](./reports.md).
+For anonymised conversations, audio playback, audio download and retranscription are switched off to protect participant privacy. For more on export formats, see [export and data portability](../../features/export-and-data-portability.md).
 
 ## Related
 
-- [Troubleshooting transcripts and summaries](./troubleshooting-transcripts-and-summaries.md): wrong or missing text.
-- [Collecting conversations](./collecting-conversations.md): how conversations come in.
-- [Setting up the portal](./portal-editor.md): key terms, tags, anonymisation and titles.
-- [Conversations & transcripts](../../features/conversations-and-transcripts.md): the feature reference.
-- [Transcription](../../features/transcription.md): how audio becomes text.
-- [Export and data portability](../../features/export-and-data-portability.md): every way to take data out.
+- [Fix missing or inaccurate transcripts and summaries](./troubleshooting-transcripts-and-summaries.md): add key terms, retranscribe and resolve errors.
+- [Collect recordings, uploads and text](./collecting-conversations.md): how conversations enter a project.
+- [Chat and Ask](./chat-and-ask.md): ask questions across your conversations.
+- [Conversations and transcripts](../../features/conversations-and-transcripts.md): canonical feature reference.
+- [Export and data portability](../../features/export-and-data-portability.md): every way to export your data.

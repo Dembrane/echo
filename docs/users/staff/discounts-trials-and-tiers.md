@@ -2,6 +2,7 @@
 title: Tiers and discounts
 description: How dembrane staff change an account's tier, set a discount, give an account its own AI budget and mark a partner organisation from the account actions, and change the free tier limits.
 audience: staff
+generated_by: docs generator
 ---
 
 # Tiers and discounts

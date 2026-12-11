@@ -2,6 +2,7 @@
 title: Transcription
 description: How dembrane turns audio into text. What the project language does, key terms, anonymisation, retranscribing, and what a failed piece looks like.
 audience: all
+generated_by: docs generator
 ---
 
 # Transcription
@@ -38,8 +39,9 @@ Without them, a name the model does not know often comes out misspelt, and that 
 into summaries, chats and reports.
 
 Add the people, places, organisations and jargon you expect to hear. You can do it while
-you create the project, or later under "Key terms" in the portal editor's "Advanced
-settings". Press Enter after each term, or separate several with commas.
+you create the project (under "More options" or with "Suggest key terms"), or later under
+"Key terms" in "[Project brief](./project-brief.md)". Press Enter after each term, or
+separate several with commas.
 
 > [!TIP]
 > Add key terms before the session. They apply to audio transcribed after you add them.
@@ -96,15 +98,16 @@ Every conversation is transcribed and summarised, on every plan. The free plan l
 much audio comes in: 5 hours a month for the account, and 1 hour per conversation. Nothing
 that was recorded is hidden. See [recording](./recording.md).
 
-Transcription, summaries, titles and tags use the account's monthly AI allowance. Audio
-that was already received is always transcribed and summarised, even when the allowance
-runs out on the way. When it is used up, new recordings stop and "Retranscribe" opens the
-upgrade popup until the 1st.
+Transcription, summaries, titles and tags draw from the account's monthly language-model
+allowance (shown as "AI this month" in usage settings). Audio that was already received is
+always transcribed and summarised, even when the allowance runs out on the way. When it is
+used up, new recordings stop and "Retranscribe" opens the upgrade popup until the 1st.
 
 ## Related
 
 - [Recording](./recording.md): where the audio comes from.
-- [The portal editor](./portal-editor.md): language, key terms and anonymisation.
+- [Project brief](./project-brief.md): key terms, project context and goal.
+- [The portal editor](./portal-editor.md): language and anonymisation.
 - [Conversations and transcripts](./conversations-and-transcripts.md): reading and
   downloading the result.
 - [Data ownership and compliance](./data-ownership-and-compliance.md): where data is

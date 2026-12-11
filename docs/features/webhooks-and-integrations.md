@@ -1,32 +1,33 @@
 ---
 title: Webhooks & integrations
-description: Project webhooks, called Automation in the product. Who can use them, the plan they need, the four events, and how to add and test one.
+description: Project webhooks under Manage, Advanced. Who can use them, the plan they need, the four events, and how to add and test one.
 audience: all
+generated_by: docs generator
 ---
 
 # Webhooks & integrations
 
 A webhook sends a message to a web address of yours when something happens in a project,
 for example when a conversation has been summarised. Your own system, or a tool such as
-Zapier or Make, receives the message and acts on it. In the product the page is called
-"Automation" (Beta).
+Zapier or Make, receives the message and acts on it. You configure webhooks under "Manage",
+"Advanced" in each project.
 
 ## Who can use it
 
-- "Automation" is in the project sidebar for workspace admins and owners only. Other roles
-  who open the page read "Only workspace admins can manage project automation."
+- Project webhooks live under "Manage", "Advanced" in the project sidebar, for workspace
+  admins and owners only. Other roles cannot manage webhooks.
 - The workspace must be on Changemaker or higher. Below that, the page shows an upgrade
   prompt. See [tiers and billing](./tiers-and-billing.md).
 - A webhook belongs to one project.
 
 ## The four events
 
-| Event | Sent when |
-|---|---|
-| "Conversation started" | A participant starts a new conversation |
-| "Conversation transcribed" | All audio has been converted to text |
-| "Conversation summarized" | The summary is generated |
-| "Report generated" | A report has been generated |
+| Event | Technical key | Sent when |
+|---|---|---|
+| "Conversation started" | `conversation.started` | A participant starts a new conversation |
+| "Conversation transcribed" | `conversation.transcribed` | All audio has been converted to text |
+| "Conversation summarized" | `conversation.summarized` | The summary is generated |
+| "Report generated" | `report.generated` | A report has been generated |
 
 A conversation message carries the participant's name and email, the tags, timestamps and
 duration, the project's name, and a link to the conversation in the dashboard. The
@@ -39,7 +40,8 @@ transcript and the summary.
 
 ## Add and test a webhook
 
-1. Open "Automation" in the project and choose "Add webhook".
+1. Open "Manage", then "Advanced" in the project sidebar, and under "Webhooks" choose
+   "Add webhook".
 2. Choose "Start fresh". Or choose "Clone from another project" to copy the address and
    events of a webhook on another project you manage. A secret is not copied.
 3. Fill in "Name" and "Webhook URL". The address must start with http:// or https://, and

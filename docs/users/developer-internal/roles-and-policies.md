@@ -2,6 +2,7 @@
 title: Roles and policies in code
 description: How the access package decides who may do what. Roles, policy sets, tier gates, how a role is resolved for a workspace or a project, staff permissions, and how to add a policy.
 audience: developer-internal
+generated_by: docs generator
 ---
 
 # Roles and policies in code
@@ -112,7 +113,7 @@ Guards worth knowing when you touch membership code:
 
 Staff permissions are named, and every use is written to `staff_audit_event` before the action runs. `requireStaff` in `staff.ts` does both.
 
-- The permissions are `staff:billing`, `staff:set_tier`, `staff:workspaces`, `staff:support_join`, `staff:training`, `staff:feedback`, `staff:accounts`, `staff:announcements`, `staff:privacy`, `staff:webhooks` and `staff:grant`.
+- There are 13 staff permissions: `staff:billing`, `staff:set_tier`, `staff:workspaces`, `staff:support_join`, `staff:support`, `staff:support_open`, `staff:training`, `staff:feedback`, `staff:accounts`, `staff:announcements`, `staff:privacy`, `staff:webhooks` and `staff:grant`.
 - A person with the `Administrator` role holds all of them. Nobody else holds any.
 - A staff API key is a staff session with a fixed list of these permissions, made from the command line with `bun run accounts:staff-key`. A key never causes an email to a customer: sending an offer with `notify`, sending a message or publishing a demo with the sign-in invitation answers 403 `staff.key_cannot_email` for a key and changes nothing. An offer sent without `notify` emails nobody, so a key may send it; the answer carries `customer_links` for the deal owner's own email. A signed-in person sends from the staff pages. `assertPersonSends` in the accounts package is the one place that decides it.
 - No route can make someone staff. It is done from the command line with database access: `bun run staff:access list`, `grant <email> --by <staff-email>` or `revoke <email> --by <staff-email>`.

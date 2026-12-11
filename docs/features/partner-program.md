@@ -1,10 +1,11 @@
 ---
-title: The partner program
+title: The partner programme
 description: How an organisation runs dembrane for a client. A workspace for an external organisation, its data owner, free observers, separate billing, and what you can and cannot move.
 audience: host-partner
+generated_by: docs generator
 ---
 
-# The partner program
+# The partner programme
 
 If you run sessions for someone else (a municipality, a client, a community), make a
 workspace "For an external organisation". It names the client as the owner of the data, is
@@ -78,9 +79,7 @@ the data owner.
 - You can move projects between your internal workspaces, or inside one client workspace's
   account. You cannot move a project between an internal workspace and a client workspace,
   or between two clients. You need to be an admin of both workspaces.
-- The create screen says a client workspace "can be handed off to that organisation later
-  with no data movement." The dashboard has no control for that handover. Ask dembrane
-  before you promise one to a client.
+- To transfer a client workspace to your client's organisation, contact support@dembrane.com.
 
 ## Related
 

@@ -2,6 +2,7 @@
 title: Present
 description: Present (Beta) is where a host prepares what a room sees and opens the room screen, with popcorn, Tensions, Map and Stakeholders, and an optional public page.
 audience: host
+generated_by: docs generator
 ---
 
 # Present
@@ -28,8 +29,8 @@ nothing else.
 | "Map" | "Ideas and how they connect" | A switch. It is the audience's view of the [argument map](./argument-map.md). |
 | "Stakeholders" | "People, groups and what matters to them" | A switch. |
 
-A new presentation starts with "Popcorn" only. You switch the others on in the "Outcomes"
-tab of the editor.
+A new presentation starts with "Popcorn" only. You switch the others on under "Outcomes" in
+the "Presentation editor" dropdown.
 
 On the room screen, popcorn is described as "moments of recognition from the conversations".
 One phrase is at most 21 words or 140 characters. The screen carries this note:
@@ -82,9 +83,10 @@ There is no minimum number of conversations or words.
 The page has three parts: the "Audience preview", the "Presentation editor" and "Review
 results". In the preview, "Not on the room screen yet" marks what the room has not seen.
 
-The editor has a "Presentation title" and six tabs.
+The "Presentation editor" has a "Presentation title" and a section dropdown with six
+sections.
 
-| Tab | What you set |
+| Section | What you set |
 |---|---|
 | "Intro" | "Show introduction": a title and subtitle before the countdown. "Show a frame": a blue bar across the top of every tab, with your text and a link back to the opening. |
 | "Data policy" | "Show a disclosure": a screen before the countdown that says what the room is looking at. "Show what happens to the data": a screen that explains, step by step, what happens to the recordings. "Names on the legend": off numbers the conversations, on shows the name typed on the phone, which may be a person's. |
@@ -114,9 +116,10 @@ Italian, Ukrainian and Czech.
 
 ### Review results
 
-"Review results" lists the findings in the presentation: "Change the wording, read the
-evidence, or keep a finding out of this presentation. Shared results stay available in
-Analysis."
+"Review results" lists the findings in the presentation across four tabs: "Popcorn",
+"Tensions", "Arguments" and "Stakeholders". The page describes it as: "Change the wording,
+read the evidence, or keep a finding out of this presentation. Shared results stay available
+in Analysis."
 
 For each finding you can:
 
@@ -219,4 +222,4 @@ See [roles & permissions](./roles-and-permissions.md) and
 - [Canvases](./canvas.md): a live page built by the assistant, as an experiment.
 - [The live monitor](./live-monitor.md): watch the recordings while a session runs.
 - [Reports](./reports.md): a written article with its own public page.
-- [Present and Map for hosts](../users/host/present-and-map.md): the walkthrough.
+- [Present live results](../users/host/present-results.md): the host walkthrough.

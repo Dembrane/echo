@@ -2,6 +2,7 @@
 title: Chat and the assistant
 description: How plain chat and the assistant work in code. The chats and agentic packages, where a reply and a turn run, the assistant's tools and limits, and the files to read.
 audience: developer-internal
+generated_by: docs generator
 ---
 
 # Chat and the assistant
@@ -32,7 +33,7 @@ Both paths need the `chat:use` policy on the project. See [roles and policies in
 - The model receives the full transcripts of the attached conversations, their approved verification artefacts, and the project's name, language, context and key terms. There is no retrieval step and no automatic selection of conversations.
 - The context budget is 80% of 1,048,576 tokens, shared by all attached conversations (`MAX_CHAT_CONTEXT_LENGTH` in `packages/chats/src/tokens.ts`). A conversation that does not fit is skipped.
 - The host's message is stored first and removed again when the reply fails. The reply itself is written by the dashboard through the chat BFF (`/api/v2/bff/chat-messages`) when the stream ends.
-- Replies run on the `multi_modal_pro` model group. Chat titles and follow-up suggestions run on `multi_modal_fast`.
+- Replies run on the `multi_modal_pro` model group. Chat titles and follow-up suggestions run on `text_fast` (with thinking off for titles).
 - One reply may take 300 seconds.
 - The free tier gate is `freeChats` in `packages/chats/src/free.ts`: the AI budget check (samples skip it) and the sample project cap from `packages/chats/src/tiers.ts` (`FREE_TIER_MAX_SAMPLE_USER_TURNS`). A failed reply removes the stored message (`undoTurn`).
 
@@ -54,14 +55,14 @@ When a run ends and nobody has the chat open, the person who asked gets an in-ap
 
 - The agent is built on the AI SDK's `streamText`, in `packages/agentic/src/agent/agent.ts`.
 - It runs on the model group named by `AGENTIC_MODEL_GROUP`, which defaults to `multi_modal_pro`.
-- One turn may run 600 seconds (`AGENTIC_RUN_TIMEOUT_SECONDS`). A worker runs 8 turns at once (`AGENTIC_TURN_CONCURRENCY`).
+- One turn may run 600 seconds (`AGENTIC_RUN_TIMEOUT_SECONDS`). A worker runs 8 turns at once (`AGENTIC_TURN_CONCURRENCY`). The `agentic.stuck-runs` schedule monitors stuck runs and releases them when `RELEASE_STUCK_AGENT_RUNS` is enabled.
 - Safety caps: 150 tool calls per turn and 1,500 per run. The plan and progress tools do not count. The agent's own repetition guard normally ends a runaway turn first.
 - Selected conversations are a focus, not a preload. The assistant reads what it needs with tools, so the context budget of plain chat does not apply.
 - The first message of a run carries the project name, the workspace's "Assistant context", the project context and the project goal.
 
 ### The tools
 
-There are 46 tools in release 3.1.0, and 37 when canvases are off for the project. They are defined in `packages/agentic/src/agent/tools.ts`, which is the list to trust.
+There are 46 tools, and 37 when canvases are off for the project. They are defined in `packages/agentic/src/agent/tools.ts`, which is the list to trust.
 
 | Group | Examples | What they do |
 |---|---|---|
@@ -71,7 +72,7 @@ There are 46 tools in release 3.1.0, and 37 when canvases are off for the projec
 | Proposals | `proposeProjectUpdate`, `proposeTagsUpdate`, `proposeCustomVerificationTopic`, `proposeGoal`, `navigateTo` | Show a card the host accepts or dismisses. `navigateTo` shows a shortcut to a page. |
 | Progress | `ack`, `updatePlan`, `sendProgressUpdate` | The plan and the progress messages. A plan has at most six steps. |
 | Memory | `readMemory`, `remember`, `amendMemory`, `forgetMemory` | Read and keep notes across chats. |
-| dembrane team | `reachOutToDembraneSupport`, `noteInsight` | Log a support request, or draft a note for the dembrane team. |
+| dembrane team | `reachOutToDembraneSupport`, `noteInsight` | Opens a support ticket and returns its link (`/support/<id>`), or drafts a note for the dembrane team. |
 | Canvas | `proposeCanvas`, `editCanvas`, `pauseCanvasLoop` | Propose, read and change canvases. Only when canvases are on for the project. |
 
 Rules that hold for every tool:
