@@ -80,6 +80,22 @@ Accents are decorative and categorical, never semantic. Green does not mean succ
 - Icons: PhosphorIcons.
 - Real over abstract: real clients, real events, people in dialogue over product screenshots. Video over stills.
 
+### Navigation
+
+- A page is one thing. No tabs or other subdivisions inside a page to switch between its parts.
+- An area with several parts gets them in the sidebar: the area drills in, with a back link at the top and one item per part (Settings and Workspace settings work this way).
+- Each part has its own address, heading and browser title, so a link lands on it and the sidebar shows where you are.
+- A task with steps (setting something up, importing) may be its own page with its steps on it; it ends on the page it set up.
+
+### Risky actions
+
+Guard each action by what a slip costs. Guarding more than this trains people to click through the ones that matter.
+
+- Everyday (save, rename, add): no confirmation; the result shows where the click happened.
+- Weighty (remove a member, delete a role, delete with a restore window): one dialog naming what happens and to whom; the button repeats the verb.
+- Risky (stop requiring Microsoft sign-in; while it is required, remove the connection or any verified domain, or change the tenant or app; remove the owners' backup; turn off or lengthen the session timeout; delete permanently; shorten audit retention or the time to restore): its own section at the end of the page, a dialog naming who is affected, typing the name or domain, signing in again after 10 minutes, a red button, an audit entry, and an email to every owner. A control on one item or one value keeps its place and its dialog carries the guard.
+- The guard is enforced by the server on every route to the same outcome, including support's, which needs a fresh sign-in too and never an API key.
+
 ## Working with named people
 
 When output will be published under a real person's name (a comment, a reply, a post), keep it to 2 to 4 sentences in their voice and strip any AI scaffolding. Longer drafts go to the person to edit and paste themselves. And spell-check everything before it propagates into filenames, titles, and links.
