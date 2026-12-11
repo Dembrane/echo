@@ -22,6 +22,12 @@ export const AUTOMATIC_NUDGE_TEMPLATE =
   "You have made {tool_call_count} tool calls without telling the host anything. Choose exactly one: (a) if you have enough evidence, write your final answer to the host now, or (b) call `ack` with one short sentence on what you found so far, then continue.";
 export const POST_NUDGE_CONTINUATION_SYSTEM_PROMPT =
   "Your last attempt answered nobody: it was neither a tool call nor an answer for the host. If the task is complete, write your final answer to the host now. If not, call `ack` and continue with the next tool call.";
+export const READING_BUDGET_NOTE =
+  "This question has read as much as one answer can carry. No tools are offered now, updatePlan and ack included: the app closes the plan itself. Reply with your final answer to the host as plain text, from what you have read, and say in one sentence what you could not check, if anything.";
+export const READING_BUDGET_EMPTY_REPLY_NOTE =
+  "Your last attempt was empty. Write your final answer to the host now, in text.";
+export const READING_BUDGET_FALLBACK_ANSWER =
+  "I read more for this question than one answer can hold and could not finish it. Ask again about fewer conversations, or about one part of the question at a time.";
 export const RUNTIME_NOTE_HEADING = "## Runtime note (from the app, not the host)";
 
 export const TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
