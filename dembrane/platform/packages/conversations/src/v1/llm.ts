@@ -1,4 +1,12 @@
-import { type Models, THINKING_OFF } from "@dembrane/llm";
+import {
+  inOutputLanguage,
+  keepToLanguage,
+  type LanguageRequest,
+  type Models,
+  outputLanguage,
+  THINKING_OFF,
+  templateLanguage,
+} from "@dembrane/llm";
 import { renderPrompt } from "@dembrane/prompts";
 import { generateText } from "ai";
 
@@ -7,19 +15,18 @@ import { generateText } from "ai";
  * draft tags on text_fast with thinking off, each one user message with the rendered prompt.
  */
 
-const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
-  en: "English",
-  nl: "Dutch",
-  de: "German",
-  fr: "French",
-  es: "Spanish",
-  it: "Italian",
-};
+/** The language prompts name for the title and tags; English where the project fixes none. */
+const languageName = (language: string | null) => outputLanguage(language)?.name ?? "English";
 
-async function complete(models: Models, group: "multi_modal_pro" | "text_fast", prompt: string) {
+async function complete(
+  models: Models,
+  group: "multi_modal_pro" | "text_fast",
+  { system, prompt }: LanguageRequest,
+) {
   // Retries and fallback live in the model group, as they did in the LiteLLM router.
   const { text } = await generateText({
     model: models.model(group),
+    ...(system && { system }),
     messages: [{ role: "user", content: prompt }],
     maxRetries: 0,
     ...(group === "text_fast" && { providerOptions: THINKING_OFF }),
@@ -35,13 +42,20 @@ export async function generateSummary(
   verifiedArtifacts: readonly Record<string, unknown>[],
   conversationTitle: string | null,
 ): Promise<string> {
-  const prompt = renderPrompt("generate_conversation_summary", language || "en", {
+  const prompt = renderPrompt("generate_conversation_summary", templateLanguage(language), {
     quote_text_joined: transcript,
     project_context: projectContext,
     verified_artifacts: verifiedArtifacts,
     conversation_title: conversationTitle,
   });
-  return complete(models, "multi_modal_pro", prompt);
+  const summary = await complete(
+    models,
+    "multi_modal_pro",
+    inOutputLanguage(prompt, "summary", language),
+  );
+  return keepToLanguage(summary, "summary", language, (r) =>
+    complete(models, "multi_modal_pro", r),
+  );
 }
 
 /**
@@ -89,11 +103,13 @@ export async function generateConversationTitle(
 ): Promise<string> {
   const prompt = renderPrompt("generate_conversation_title", "en", {
     summary,
-    language_name: LANGUAGE_NAMES[language || "en"] ?? "English",
+    language_name: languageName(language),
     existing_titles: existingTitles,
     custom_prompt: customPrompt,
   });
-  return cleanGeneratedTitle(await complete(models, "text_fast", prompt));
+  return cleanGeneratedTitle(
+    await complete(models, "text_fast", inOutputLanguage(prompt, "title", language)),
+  );
 }
 
 function extractJson(content: string): unknown {
@@ -156,9 +172,9 @@ export async function generateConversationTagIds(
   if (!summary.trim() || !allowed.size) return [];
   const prompt = renderPrompt("generate_conversation_tag_ids", "en", {
     summary,
-    language_name: LANGUAGE_NAMES[language || "en"] ?? "English",
+    language_name: languageName(language),
     project_tags: projectTags,
     max_tags: 3,
   });
-  return selectValidTagIds(await complete(models, "text_fast", prompt), allowed);
+  return selectValidTagIds(await complete(models, "text_fast", { prompt }), allowed);
 }

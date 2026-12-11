@@ -1,5 +1,12 @@
 import { contextForPrompt } from "@dembrane/core";
-import type { Completer } from "@dembrane/llm";
+import {
+  type Completer,
+  inOutputLanguage,
+  keepToLanguage,
+  type LanguageRequest,
+  outputLanguage,
+  templateLanguage,
+} from "@dembrane/llm";
 import type { Logger } from "@dembrane/observability";
 import type postgres from "postgres";
 import { renderPrompt } from "./prompts";
@@ -22,15 +29,6 @@ export interface SummarizeDeps {
   /** Sends conversation.summarized to the project's webhooks. */
   readonly onSummarized?: (projectId: string, conversationId: string) => Promise<unknown>;
 }
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: "English",
-  nl: "Dutch",
-  de: "German",
-  fr: "French",
-  es: "Spanish",
-  it: "Italian",
-};
 
 /** _clean_generated_title: the first candidate of a list or preamble answer, as plain text. */
 export function cleanGeneratedTitle(content: string): string {
@@ -192,31 +190,54 @@ async function summarizeNow(d: SummarizeDeps, conv: Record<string, unknown>) {
   const artifacts = await sql`select id, key, content from conversation_artifact
     where conversation_id = ${conversationId} and approved_at is not null
     order by approved_at desc nulls last limit 3`;
-  const language = (project.language as string | null) || "en";
-  const summaryPrompt = renderPrompt("generate_conversation_summary", language, {
+  const language = (project.language as string | null) ?? null;
+  const languageName = outputLanguage(language)?.name ?? "English";
+  const summaryPrompt = renderPrompt("generate_conversation_summary", templateLanguage(language), {
     quote_text_joined: transcript,
     project_context: projectContext(project),
     // Rendered with Python's repr, as the Jinja template printed the Directus dicts.
     verified_artifacts: artifacts.map((a) => ({ id: a.id, key: a.key, content: a.content })),
     conversation_title: conv.title ?? null,
   });
-  const summary = (await d.completer.complete({ group: "multi_modal_pro", user: summaryPrompt }))
-    .text;
+  const ask = async ({ system, prompt }: LanguageRequest) =>
+    (
+      await d.completer.complete({
+        group: "multi_modal_pro",
+        ...(system && { system }),
+        user: prompt,
+      })
+    ).text;
+  const summary = await keepToLanguage(
+    await ask(inOutputLanguage(summaryPrompt, "summary", language)),
+    "summary",
+    language,
+    ask,
+  );
   const update: Record<string, unknown> = { summary };
   if (project.enable_ai_title_and_tags && summary) {
     try {
       const titles = await sql`select title from conversation
         where project_id = ${project.id as string} and title is not null and deleted_at is null
         order by created_at desc nulls last limit 10`;
-      const titlePrompt = renderPrompt("generate_conversation_title", "en", {
-        summary,
-        language_name: LANGUAGE_NAMES[language] ?? "English",
-        existing_titles: titles.map((t) => t.title),
-        custom_prompt: project.conversation_title_prompt ?? null,
-      });
+      const titlePrompt = inOutputLanguage(
+        renderPrompt("generate_conversation_title", "en", {
+          summary,
+          language_name: languageName,
+          existing_titles: titles.map((t) => t.title),
+          custom_prompt: project.conversation_title_prompt ?? null,
+        }),
+        "title",
+        language,
+      );
       const title = cleanGeneratedTitle(
-        (await d.completer.complete({ group: "text_fast", user: titlePrompt, thinkingBudget: 0 }))
-          .text,
+        (
+          await d.completer.complete({
+            group: "text_fast",
+            ...(titlePrompt.system && { system: titlePrompt.system }),
+            user: titlePrompt.prompt,
+            thinkingBudget: 0,
+          })
+        ).text,
       );
       if (title) update.title = title;
     } catch (err) {
@@ -232,7 +253,7 @@ async function summarizeNow(d: SummarizeDeps, conv: Record<string, unknown>) {
       if (tags.length && summary.trim()) {
         const tagPrompt = renderPrompt("generate_conversation_tag_ids", "en", {
           summary,
-          language_name: LANGUAGE_NAMES[language] ?? "English",
+          language_name: languageName,
           project_tags: tags,
           max_tags: 3,
         });
