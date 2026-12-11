@@ -56,11 +56,12 @@ function getSelectedFocusLabels(
 	instructions: string,
 	language: string,
 ): string[] {
+	const code = (language ?? "").split("-")[0]?.toLowerCase();
 	return focusOptionsData.options
 		.filter((opt) => instructions.includes(opt.instruction))
 		.map(
 			(opt) =>
-				(opt.labels as Record<string, string>)[language] ?? opt.labels.en,
+				(opt.labels as Record<string, string>)[code] ?? opt.labels.en,
 		);
 }
 
