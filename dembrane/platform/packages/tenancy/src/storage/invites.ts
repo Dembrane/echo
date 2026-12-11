@@ -75,6 +75,22 @@ export async function insertOrgInvite(db: Conn, row: typeof org_invite.$inferIns
 }
 
 /**
+ * Withdraws a pending org invitation (soft delete); one taken up or withdrawn stays as it is.
+ * True when this withdrew it. The same query as store.withdrawOrgInvite in
+ * packages/accounts/src/storage.ts: change both together.
+ */
+export async function withdrawOrgInvite(db: Conn, id: string, nowIso: string) {
+  const rows = await db
+    .update(org_invite)
+    .set({ deleted_at: nowIso })
+    .where(
+      and(eq(org_invite.id, id), isNull(org_invite.accepted_at), isNull(org_invite.deleted_at)),
+    )
+    .returning({ id: org_invite.id });
+  return rows.length > 0;
+}
+
+/**
  * Removal ends every invite that would let the person back into the same place: their
  * unaccepted ones, expired included since a resend revives those, and the unread notices.
  * An organisation covers its workspaces. Matched on the sign-in email, as acceptance is.

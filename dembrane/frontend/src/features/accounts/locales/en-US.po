@@ -676,6 +676,10 @@ msgstr "Change the draft"
 msgid "Change what {first} does"
 msgstr "Change what {first} does"
 
+#: src/features/accounts/customer/room/PersonRow.tsx
+msgid "Change what I do"
+msgstr "Change what I do"
+
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
 msgstr "Change who signs"
@@ -1347,6 +1351,10 @@ msgstr "Find someone"
 msgid "First name"
 msgstr "First name"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "First-visit question answered"
+msgstr "First-visit question answered"
+
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
 msgstr "Follow it on <0>Support</0>."
@@ -1709,6 +1717,10 @@ msgstr "Lost"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "May you also agree to data processing for your organisation?"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Member involved in procurement"
+msgstr "Member involved in procurement"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -2311,6 +2323,14 @@ msgstr "Prepare an offer"
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Price"
 msgstr "Price"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement hint dismissed"
+msgstr "Procurement hint dismissed"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement invitation accepted"
+msgstr "Procurement invitation accepted"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
@@ -2961,6 +2981,14 @@ msgstr "Signer taken off"
 msgid "Signing"
 msgstr "Signing"
 
+#: src/features/accounts/format.ts
+msgid "Signing the DPA"
+msgstr "Signing the DPA"
+
+#: src/features/accounts/format.ts
+msgid "Signing the offer"
+msgstr "Signing the offer"
+
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -2995,6 +3023,10 @@ msgstr "Someone else from your organisation signs next."
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Someone new"
 msgstr "Someone new"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Someone new involved in procurement"
+msgstr "Someone new involved in procurement"
 
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
@@ -3063,6 +3095,10 @@ msgstr "Support access"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "System"
 msgstr "System"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Taken out of procurement"
+msgstr "Taken out of procurement"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -3734,6 +3770,10 @@ msgstr "What {first} does is saved."
 msgid "What do you do in this decision?"
 msgstr "What do you do in this decision?"
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "What do you do?"
+msgstr "What do you do?"
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -3746,6 +3786,10 @@ msgstr "What each of your organisations still has to do for dembrane."
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "What it changes"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "What someone does changed"
+msgstr "What someone does changed"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -3790,6 +3834,10 @@ msgstr "Who signs for the customer?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Who signs the DPA?"
+
+#: src/features/accounts/format.ts
+msgid "Who signs the offer and the DPA"
+msgstr "Who signs the offer and the DPA"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."

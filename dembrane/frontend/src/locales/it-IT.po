@@ -29,16 +29,6 @@ msgstr "Preparing your dashboard"
 msgid "Welcome back"
 msgstr "Bentornato"
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.modal.uploading"
-#~ msgstr "Caricamento dell'audio..."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RecordingInterruptedModal.tsx
-#~ msgid "participant.modal.interruption.uploading"
-#~ msgstr "Caricamento dell'audio..."
-
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} trattenuti"
@@ -47,7 +37,6 @@ msgstr "· {heldBack} trattenuti"
 msgid " · failed"
 msgstr "· non riuscito"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "· suggested: {suggested}"
 #~ msgstr "· suggerito: {suggested}"
 
@@ -105,7 +94,6 @@ msgstr "(sconosciuto)"
 msgid "(You)"
 msgstr "(Tu)"
 
-#: src/components/workspace/DiscoverableWorkspaces.tsx
 #~ msgid "{0, plural, one {(# workspace)} other {(# workspaces)}}"
 #~ msgstr "{0, plural, one {(# spazio di lavoro)} other {(# spazi di lavoro)}}"
 
@@ -243,7 +231,6 @@ msgstr "{0, plural, one {# selezionato} other {# selezionati}}"
 msgid "{0, plural, one {# tag} other {# tags}}"
 msgstr "{0, plural, one {# tag} other {# tags}}"
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "{0, plural, one {# ticket} other {# tickets}}"
 #~ msgstr "{0, plural, one {# ticket} other {# ticket}}"
 
@@ -465,7 +452,6 @@ msgstr "{0} perde immediatamente l'accesso. Per riconnetterlo, ricomincia dall'a
 msgid "{0} min ago"
 msgstr "{0} min fa"
 
-#: src/features/support/staff/copyContext.ts
 #~ msgid "{0} more in the inbox"
 #~ msgstr "Altri {0} nella posta in arrivo"
 
@@ -695,7 +681,6 @@ msgstr "{conversations, plural, one {# conversazione} other {# conversazioni}}"
 msgid "{count, plural, one {# argument} other {# arguments}}"
 msgstr "{count, plural, one {# argomento} other {# argomenti}}"
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "{count, plural, one {# ticket} other {# tickets}}"
 #~ msgstr "{count, plural, one {# ticket} other {# ticket}}"
 
@@ -811,7 +796,6 @@ msgstr "{m} min"
 msgid "{m}m"
 msgstr "{m} min"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "{mod}+Enter sends · J/K next/previous · Esc list"
 #~ msgstr "{mod}+Invio invia · J/K successivo/precedente · Esc elenco"
 
@@ -819,7 +803,6 @@ msgstr "{m} min"
 msgid "{mod}+Enter sends · K next · J previous · Esc list"
 msgstr "{mod}+Invio per inviare · K successivo · J precedente · Esc elenco"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "{mod}+Enter sends. J and K open the next and previous ticket, Esc goes back to the list."
 #~ msgstr "{mod}+Invio per inviare. J e K aprono il ticket successivo e precedente, Esc torna all'elenco."
 
@@ -908,7 +891,6 @@ msgstr "{place} ×{count}, la prima volta alle {time}"
 msgid "{place}, at {time}"
 msgstr "{place}, alle {time}"
 
-#: src/components/project/ShareGateModal.tsx
 #~ msgid "{previewName} is responsible for how your data is used in this project. dembrane processes your conversation on their behalf."
 #~ msgstr "{previewName} è responsabile di come vengono utilizzati i tuoi dati in questo progetto. dembrane elabora la tua conversazione per suo conto."
 
@@ -916,7 +898,6 @@ msgstr "{place}, alle {time}"
 msgid "{price} / hr"
 msgstr "{price} / ora"
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "{price} per hour"
 #~ msgstr "{price} all'ora"
 
@@ -1185,7 +1166,6 @@ msgstr "Un downgrade applica gli effetti del downgrade e avvisa gli amministrato
 msgid "A downgrade limits features immediately."
 msgstr "Un downgrade limita le funzionalità immediatamente."
 
-#: src/features/support/AskBox.tsx
 #~ msgid "a few details"
 #~ msgstr "qualche dettaglio"
 
@@ -1230,7 +1210,6 @@ msgstr "Un nuovo piano gratuito"
 msgid "A new report will be automatically generated and published at the scheduled time."
 msgstr "A new report will be automatically generated and published at the scheduled time."
 
-#: src/components/release/releases.ts
 #~ msgid "A new workspace opens on Create project, ready for your first project."
 #~ msgstr "Un nuovo spazio di lavoro si apre su Crea progetto, pronto per il tuo primo progetto."
 
@@ -1251,7 +1230,6 @@ msgstr "Un portale per i partecipanti per registrare conversazioni."
 msgid "A privacy policy link is required for consent-based processing. It must start with http:// or https:// and be at most 255 characters."
 msgstr "Per il trattamento basato sul consenso serve un link all'informativa sulla privacy. Deve iniziare con http:// o https:// e avere al massimo 255 caratteri."
 
-#: src/routes/project/ProjectsHome.tsx
 #~ msgid "A project holds everything for one topic. Share its link with participants, gather voices, then let dembrane turn them into insights."
 #~ msgstr "Un progetto racchiude tutto ciò che riguarda un argomento. Condividi il link con i partecipanti, raccogli le voci e lascia che dembrane le trasformi in insight."
 
@@ -1285,8 +1263,8 @@ msgid "A screen that explains, step by step, what happens to the recordings. Its
 msgstr "Una schermata che spiega passo dopo passo cosa succede alle registrazioni. Il testo segue le impostazioni di anonimizzazione e la base giuridica di questo progetto."
 
 #: src/components/billing/BillingManager.tsx
-msgid "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
-msgstr "Una postazione corrisponde a un membro. Aggiungi o rimuovi membri nella scheda Persone di ciascuno spazio di lavoro; l'addebito successivo si adegua in automatico."
+msgid "A seat is one member. Add or remove members in each workspace's Members tab; your next charge follows automatically."
+msgstr "Una postazione corrisponde a un membro. Aggiungi o rimuovi membri nella scheda Membri di ciascuno spazio di lavoro; l'addebito successivo si adegua in automatico."
 
 #: src/components/billing/BillingManager.tsx
 msgid "A seat is one member. Seats stay available until the plan ends; changes won't be charged."
@@ -1308,7 +1286,6 @@ msgstr "Un breve testo mostrato nella panoramica dell'organizzazione."
 msgid "A smoother conversation workspace"
 msgstr "Uno spazio per le conversazioni più semplice"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "a subject"
 #~ msgstr "un oggetto"
 
@@ -1337,11 +1314,9 @@ msgstr "uno spazio di lavoro"
 msgid "About"
 msgstr "Informazioni"
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "About {price} at last month's use"
 #~ msgstr "Circa {price} in base all'uso del mese scorso"
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "About a third fewer errors in our tests"
 #~ msgstr "Circa un terzo di errori in meno nei nostri test"
 
@@ -1374,11 +1349,9 @@ msgstr "Informazioni su questo ticket"
 msgid "About you"
 msgstr "Chi sei"
 
-#: src/features/support/AboutPicker.tsx
 #~ msgid "About: {label}"
 #~ msgstr "Riguardo a: {label}"
 
-#: src/features/support/AboutPicker.tsx
 #~ msgid "About: Nothing specific"
 #~ msgstr "Riguardo a: Niente in particolare"
 
@@ -2114,7 +2087,6 @@ msgstr "Già membro"
 msgid "Already added to this chat"
 msgstr "Already added to this chat"
 
-#: src/features/support/SupportRoute.tsx
 #~ msgid "Already asked? Your open tickets"
 #~ msgstr "Hai già fatto una domanda? I tuoi ticket aperti"
 
@@ -2155,7 +2127,6 @@ msgstr "Sempre attivo, vive sul nostro sito web"
 msgid "Always on. The screen opens here, so the room has something to read while the rest gets ready."
 msgstr "Sempre attivo. Lo schermo si apre qui, così i partecipanti in sala hanno qualcosa da leggere mentre il resto si prepara."
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "American"
 #~ msgstr "Americano"
 
@@ -2577,7 +2548,6 @@ msgstr "Chiedi a un amministratore dello spazio di lavoro di creare il progetto 
 msgid "Ask a workspace admin to invite this collaborator."
 msgstr "Chiedi a un admin del workspace di invitare questa persona."
 
-#: src/features/support/AskBox.tsx
 #~ msgid "Ask a workspace admin to turn this on."
 #~ msgstr "Chiedi a un amministratore dello spazio di lavoro di attivarlo."
 
@@ -2602,7 +2572,6 @@ msgstr "Fai domande sulle tue conversazioni..."
 msgid "Ask could not answer"
 msgstr "Ask non ha potuto rispondere"
 
-#: src/components/release/releases.ts
 #~ msgid "Ask dembrane support anything from Help in the sidebar. We reply in the app and by email."
 #~ msgstr "Chiedi qualsiasi cosa all'assistenza di dembrane da Aiuto nella barra laterale. Rispondiamo nell'app e via email."
 
@@ -2634,7 +2603,6 @@ msgstr "Chiedi il nome ai partecipanti"
 msgid "ask the assistant"
 msgstr "chiedere all'assistente"
 
-#: src/components/release/releases.ts
 #~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
 #~ msgstr "Chiedici qualsiasi cosa da Assistenza, sotto Aiuto nella barra laterale. Rispondiamo nell'app e via email."
 
@@ -2888,7 +2856,6 @@ msgstr "Torna a Connetti il tuo agente"
 msgid "Back to conversations"
 msgstr "Torna alle conversazioni"
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Back to list"
 #~ msgstr "Torna all'elenco"
 
@@ -2944,7 +2911,6 @@ msgstr "Prima di connettere un agente"
 msgid "participant.modal.verify_reminder.title"
 msgstr "Prima di finire"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "Before you send"
 #~ msgstr "Prima di inviare"
 
@@ -3061,8 +3027,6 @@ msgstr "Prenota una formazione certificata per continuare a usare dembrane in co
 msgid "Both"
 msgstr "Entrambi"
 
-#: src/features/support/SupportTicketRoute.tsx
-#: src/features/support/SupportRoute.tsx
 #~ msgid "Breadcrumb"
 #~ msgstr "Percorso di navigazione"
 
@@ -3344,7 +3308,6 @@ msgstr "Recupero {0}"
 msgid "Category"
 msgstr "Categoria"
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Category not set"
 #~ msgstr "Categoria non impostata"
 
@@ -3442,7 +3405,6 @@ msgstr "Modificato da"
 msgid "Changemaker plan takes it off"
 msgstr "Il piano Changemaker lo rimuove"
 
-#: src/components/ai-provider/ChangesTable.tsx
 #~ msgid "Changes"
 #~ msgstr "Modifiche"
 
@@ -3494,7 +3456,6 @@ msgstr "Chat {name}"
 msgid "Chat | dembrane"
 msgstr "Chat | dembrane"
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "Chat and reports."
 #~ msgstr "Chat e report."
 
@@ -3547,11 +3508,9 @@ msgstr "La chat avvisa prima di inviare un messaggio che supera il limite di car
 msgid "Chat with individual conversations."
 msgstr "Chat con singole conversazioni."
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "Chat, reports and summaries."
 #~ msgstr "Chat, report e riassunti."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "Chat, summaries, reports and the map"
 #~ msgstr "Chat, riassunti, report e la mappa"
 
@@ -3948,7 +3907,6 @@ msgstr "Common use cases:"
 msgid "Compact footnotes keep conversation sources within reach."
 msgstr "Le note a piè di pagina compatte tengono a portata di mano le fonti delle conversazioni."
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "Company"
 #~ msgstr "Azienda"
 
@@ -4025,7 +3983,6 @@ msgstr "Conferma chi organizza questo progetto prima di condividere il link per 
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Conferma chi organizza questo progetto in Panoramica per sbloccare il codice QR."
 
-#: src/components/release/releases.ts
 #~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
 #~ msgstr "Conferma il nome della tua organizzazione prima di condividere un nuovo progetto, così i partecipanti vedono chi organizza nella schermata del consenso."
 
@@ -4076,7 +4033,6 @@ msgstr "Connessione persa. Il tuo audio continuerà a essere salvato sul disposi
 msgid "Connection revoked"
 msgstr "Connessione revocata"
 
-#: src/components/common/ConnectionHealthStatus.tsx
 #~ msgid "Connection unhealthy"
 #~ msgstr "Connection unhealthy"
 
@@ -4830,7 +4786,6 @@ msgstr "Modalità scura"
 msgid "Dashboard URL (direct link to conversation overview)"
 msgstr "Dashboard URL (direct link to conversation overview)"
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "Data centres"
 #~ msgstr "Data center"
 
@@ -5036,8 +4991,8 @@ msgid "Deleted successfully"
 msgstr "Eliminazione completata"
 
 #: src/routes/organisation/OrganisationRoute.tsx
-msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
-msgstr "L'eliminazione di un'organizzazione richiede l'assistenza del supporto. Scrivi a <0>support@dembrane.com</0> e ti guideremo passo passo: tutti gli spazi di lavoro devono essere prima svuotati ed eliminati."
+msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you. All workspaces must be empty and deleted first."
+msgstr "L'eliminazione di un'organizzazione richiede l'assistenza del supporto. Scrivi a <0>support@dembrane.com</0> e ti guideremo passo passo. Tutti gli spazi di lavoro devono essere prima svuotati ed eliminati."
 
 #: src/features/support/staff/labels.ts
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
@@ -5058,9 +5013,6 @@ msgstr "dembrane al tuo evento?"
 msgid "dembrane B.V. {0}, all rights reserved."
 msgstr "dembrane B.V. {0}, tutti i diritti riservati."
 
-#: src/routes/project/chat/ProjectChatRoute.tsx
-#: src/routes/project/chat/ProjectChatRoute.tsx
-#: src/components/chat/AgenticChatPanel.tsx
 #~ msgid "dembrane can make mistakes. Please double-check responses."
 #~ msgstr "dembrane può commettere errori. Verifica le risposte."
 
@@ -5858,7 +5810,6 @@ msgstr "Costo stimato"
 msgid "Estimated total: €{estimated}"
 msgstr "Totale stimato: €{estimated}"
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "EU"
 #~ msgstr "UE"
 
@@ -5866,7 +5817,6 @@ msgstr "Totale stimato: €{estimated}"
 msgid "EU hosted LLMs included"
 msgstr "LLM ospitati nell'UE inclusi"
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "European"
 #~ msgstr "Europeo"
 
@@ -6188,7 +6138,6 @@ msgstr "Failed to mark announcement as read"
 msgid "Failed to mark announcement as unread"
 msgstr "Impossibile contrassegnare l'annuncio come non letto"
 
-#: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 #~ msgid "Failed to reconnect. Please try reloading the page."
 #~ msgstr "Impossibile riconnettersi. Prova a ricaricare la pagina."
 
@@ -6271,7 +6220,6 @@ msgstr "Feedback portal"
 msgid "Feedback sent"
 msgstr "Commento inviato"
 
-#: src/components/feedback/ReportIssueModal.tsx
 #~ msgid "Feedback sent. Thank you"
 #~ msgstr "Feedback inviato. Grazie"
 
@@ -6427,7 +6375,6 @@ msgstr "Prima pagina"
 msgid "First reply"
 msgstr "Prima risposta"
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "First reply from us"
 #~ msgstr "La nostra prima risposta"
 
@@ -6859,7 +6806,6 @@ msgstr "Vai alla panoramica"
 msgid "Go to portal editor"
 msgstr "Vai all'editor del portale"
 
-#: src/components/release/ReleaseVideoModal.tsx
 #~ msgid "Go to previous release notes"
 #~ msgstr "Vai alle note di rilascio precedenti"
 
@@ -6949,7 +6895,6 @@ msgstr "Aiuto"
 msgid "Help setting up your project."
 msgstr "Aiuto per configurare il tuo progetto."
 
-#: src/features/sidebar/blocks/HelpBlock.tsx
 #~ msgid "Help, {waiting} waiting on you"
 #~ msgstr "Aiuto, {waiting} in attesa di te"
 
@@ -7195,7 +7140,6 @@ msgstr "Idee citate solo di sfuggita che potrebbero contare."
 msgid "Idle"
 msgstr "Inattivo"
 
-#: src/components/release/releases.ts
 #~ msgid "If a participant's connection drops or their phone restarts, their recording waits on the device and uploads once they are back online."
 #~ msgstr "Se la connessione di un partecipante cade o il suo telefono si riavvia, la registrazione resta sul dispositivo e viene caricata appena torna online."
 
@@ -7276,7 +7220,6 @@ msgstr "Miglioramenti"
 msgid "Improvements and bug fixes"
 msgstr "Miglioramenti e correzioni di bug"
 
-#: src/features/support/staff/StaffNewTicketModal.tsx
 #~ msgid "In {0}"
 #~ msgstr "In {0}"
 
@@ -7920,7 +7863,6 @@ msgstr "Ultima lettura {startedLabel}"
 msgid "Last reply"
 msgstr "Ultima risposta"
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "Last reply from us"
 #~ msgstr "La nostra ultima risposta"
 
@@ -8018,8 +7960,6 @@ msgstr "Legenda"
 msgid "Let dembrane support into this workspace"
 msgstr "Consenti l'accesso all'assistenza di dembrane a questo spazio di lavoro"
 
-#: src/features/support/AskBox.tsx
-#: src/features/support/AskBox.tsx
 #~ msgid "Let dembrane support into this workspace for 24 hours"
 #~ msgstr "Consenti al supporto di dembrane di accedere a questo spazio di lavoro per 24 ore"
 
@@ -8027,8 +7967,6 @@ msgstr "Consenti l'accesso all'assistenza di dembrane a questo spazio di lavoro"
 msgid "Let's find what fits you"
 msgstr "Troviamo quello che fa per te"
 
-#: src/routes/project/ProjectsHome.tsx
-#: src/routes/project/ProjectsHome.tsx
 #~ msgid "Let's hear your first conversation."
 #~ msgstr "Ascoltiamo la tua prima conversazione."
 
@@ -8537,7 +8475,6 @@ msgstr "Mark as read"
 msgid "Mark as resolved"
 msgstr "Segna come risolto"
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "Mark as solved"
 #~ msgstr "Segna come risolto"
 
@@ -8562,7 +8499,6 @@ msgstr "Segna formazione come completata"
 msgid "Marked as resolved"
 msgstr "Risolto"
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "Marked as solved"
 #~ msgstr "Contrassegnato come risolto"
 
@@ -8675,7 +8611,6 @@ msgstr "membri"
 msgid "Members"
 msgstr "Membri"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #~ msgid "Members can let dembrane support in when they ask for help"
 #~ msgstr "I membri possono consentire l'accesso al supporto di dembrane quando chiedono aiuto"
 
@@ -8781,7 +8716,6 @@ msgstr "Mode"
 msgid "Model"
 msgstr "Modello"
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "Models"
 #~ msgstr "Modelli"
 
@@ -8831,7 +8765,6 @@ msgstr "Anonimizzazione e registrazione più affidabili"
 msgid "More options"
 msgstr "Altre opzioni"
 
-#: src/features/support/staff/StaffNewTicketModal.tsx
 #~ msgid "More people match. Type more to narrow it down."
 #~ msgstr "Ci sono altre persone corrispondenti. Scrivi ancora per restringere la ricerca."
 
@@ -9476,7 +9409,6 @@ msgstr "Nessuna persona ancora aggiunta"
 msgid "No one else in this organisation yet"
 msgstr "Nessun altro in questa organizzazione per ora"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "No one gets an email about this reply. The ticket has no requester email."
 #~ msgstr "Nessuno riceverà un'email per questa risposta. Il ticket non ha un'email del richiedente."
 
@@ -9515,7 +9447,6 @@ msgstr "Ancora nessun membro in questa organizzazione."
 msgid "No one shared yet"
 msgstr "Non hai ancora condiviso con nessuno"
 
-#: src/features/support/staff/StaffNewTicketModal.tsx
 #~ msgid "No one with this email"
 #~ msgstr "Nessuno con questa email"
 
@@ -9677,7 +9608,6 @@ msgstr "Nessun ticket qui."
 msgid "No tickets match your search."
 msgstr "Nessun ticket corrisponde alla ricerca."
 
-#: src/features/support/SupportRoute.tsx
 #~ msgid "No tickets yet. Ask us anything, we answer here."
 #~ msgstr "Nessun ticket ancora. Chiedici qualsiasi cosa, ti rispondiamo qui."
 
@@ -9730,7 +9660,6 @@ msgstr "No webhooks found"
 msgid "No webhooks yet. Add a webhook to automatically receive conversation data when events happen."
 msgstr "Ancora nessun webhook. Aggiungi un webhook per ricevere automaticamente i dati delle conversazioni quando si verificano degli eventi."
 
-#: src/features/support/staff/StaffNewTicketModal.tsx
 #~ msgid "No workspace"
 #~ msgstr "Nessuno spazio di lavoro"
 
@@ -9998,7 +9927,6 @@ msgstr "Niente da suggerire da questo testo. Nomi, luoghi e sigle aiutano di pi�
 msgid "Nothing waits on you."
 msgstr "Nessuna richiesta in attesa da parte tua."
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Number, subject, organisation or email"
 #~ msgstr "Numero, oggetto, organizzazione o email"
 
@@ -10230,11 +10158,9 @@ msgstr "Solo gli amministratori del workspace possono cambiare la base giuridica
 msgid "Only workspace admins can change these settings. Ask an admin if something needs updating."
 msgstr "Solo gli amministratori dello spazio di lavoro possono modificare queste impostazioni. Chiedi a un amministratore se qualcosa va aggiornato."
 
-#: src/features/support/labels.ts
 #~ msgid "Only you and dembrane"
 #~ msgstr "Solo tu e dembrane"
 
-#: src/features/support/labels.ts
 #~ msgid "Only you and dembrane can see this ticket."
 #~ msgstr "Solo tu e dembrane potete vedere questo ticket."
 
@@ -10329,7 +10255,6 @@ msgstr "Apri la mappa"
 msgid "Open menu"
 msgstr "Apri il menu"
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "Open model"
 #~ msgstr "Modello aperto"
 
@@ -10598,7 +10523,6 @@ msgstr "Le pagine dell'organizzazione sono accessibili solo ai suoi membri."
 msgid "Organisation usage"
 msgstr "Utilizzo dell'organizzazione"
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Organisation: {0}"
 #~ msgstr "Organizzazione: {0}"
 
@@ -10645,7 +10569,6 @@ msgstr "Lingua originale"
 msgid "Other"
 msgstr "Altro"
 
-#: src/features/support/staff/copyContext.ts
 #~ msgid "Other tickets from {org}"
 #~ msgstr "Altri ticket di {org}"
 
@@ -10710,7 +10633,6 @@ msgstr "Overview"
 msgid "Overview - Themes & patterns"
 msgstr "Overview - Themes & patterns"
 
-#: src/features/support/labels.ts
 #~ msgid "Owners, admins, billing, dembrane"
 #~ msgstr "Proprietari, amministratori, fatturazione, dembrane"
 
@@ -10747,7 +10669,6 @@ msgstr "Piano a pagamento"
 msgid "Paid separately"
 msgstr "A pagamento separato"
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "Paris"
 #~ msgstr "Parigi"
 
@@ -10801,6 +10722,12 @@ msgstr "Iscrizione agli aggiornamenti dei partecipanti"
 msgid "Participant verification"
 msgstr "Verifica del partecipante"
 
+#~ msgid "participant.modal.interruption.uploading"
+#~ msgstr "Caricamento dell'audio..."
+
+#~ msgid "participant.modal.uploading"
+#~ msgstr "Caricamento dell'audio..."
+
 #: src/components/training/StaffTrainingPanel.tsx
 msgid "Participants"
 msgstr "Partecipanti"
@@ -10829,7 +10756,6 @@ msgstr "I partecipanti ricevono un promemoria per verificare prima di terminare 
 msgid "Participants see this exact name before recording starts."
 msgstr "I partecipanti vedono esattamente questo nome prima dell'inizio della registrazione."
 
-#: src/components/release/releases.ts
 #~ msgid "Participants using the portal in Italian no longer see parts of it in English."
 #~ msgstr "Chi usa il portale in italiano non vede più parti in inglese."
 
@@ -11056,7 +10982,6 @@ msgstr "Scegline uno"
 msgid "Pick the approach that fits your question"
 msgstr "Pick the approach that fits your question"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "Pick what it is"
 #~ msgstr "Scegli di cosa si tratta"
 
@@ -11246,11 +11171,9 @@ msgstr "Popcorn pronto alle {ready}"
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn mostra a una stanza le sue stesse parole mentre si parla: diapositive in tempo reale dalle conversazioni di questo progetto, per il grande schermo. È ancora agli inizi e puoi disattivarlo nelle impostazioni del progetto."
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "Popcorn, summaries and other quick tasks."
 #~ msgstr "Popcorn, riassunti e altre attività rapide."
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "Popcorn, titles, tags and suggestions."
 #~ msgstr "Popcorn, titoli, tag e suggerimenti."
 
@@ -11430,7 +11353,6 @@ msgstr "Pagina precedente"
 msgid "Previous ticket"
 msgstr "Ticket precedente"
 
-#: src/components/ai-provider/ProviderList.tsx
 #~ msgid "Price"
 #~ msgstr "Prezzo"
 
@@ -12101,7 +12023,6 @@ msgstr "La registrazione attende il caricamento dell'audio prima di terminare, e
 msgid "Recordings are paused for this project on the free plan. New recordings go to {name}."
 msgstr "Le registrazioni sono in pausa per questo progetto con il piano Free. Le nuove registrazioni vanno su {name}."
 
-#: src/components/release/releases.ts
 #~ msgid "Recordings are saved on the participant's device until they upload, so a dropped connection or a restarted phone loses nothing."
 #~ msgstr "Le registrazioni restano sul dispositivo del partecipante finché non vengono caricate, così non si perde nulla se la connessione cade o il telefono si riavvia."
 
@@ -12268,7 +12189,6 @@ msgstr "Rimuovi {0}"
 msgid "Remove {0} from this workspace? They'll lose access to all projects inside it."
 msgstr "Rimuovere {0} da questo spazio di lavoro? Perderà l'accesso a tutti i progetti al suo interno."
 
-#: src/features/support/AboutPicker.tsx
 #~ msgid "Remove {label}"
 #~ msgstr "Rimuovi {label}"
 
@@ -12593,7 +12513,6 @@ msgstr "Formazioni richieste e programmate. Segna una formazione come completata
 msgid "Requester"
 msgstr "Richiedente"
 
-#: src/features/support/staff/StaffNewTicketModal.tsx
 #~ msgid "Requester email"
 #~ msgstr "Email del richiedente"
 
@@ -12664,7 +12583,6 @@ msgstr "Reset to default"
 msgid "Resets on {resets}"
 msgstr "Si ripristina il {resets}"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "Resolve"
 #~ msgstr "Risolvi"
 
@@ -12692,11 +12610,9 @@ msgstr "Risolto"
 msgid "Resolved {when}"
 msgstr "Risolto {when}"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "Resolved {when}. Replying reopens it."
 #~ msgstr "Risolto {when}. Rispondendo lo riaprirai."
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "Resolved. Replying reopens it."
 #~ msgstr "Risolto. Rispondendo lo riaprirai."
 
@@ -13305,7 +13221,6 @@ msgstr "Ricerca nelle conversazioni"
 msgid "Searching conversations for \"{0}\""
 msgstr "Ricerca di \"{0}\" nelle conversazioni"
 
-#: src/features/support/SupportRoute.tsx
 #~ msgid "Searching only your {shown} most recent tickets."
 #~ msgstr "Ricerca solo tra i tuoi {shown} ticket più recenti."
 
@@ -14082,11 +13997,9 @@ msgstr "Sono mostrati gli argomenti di un risultato."
 msgid "Showing the first {0} of {shownCount} matches. Narrow the search to see the rest."
 msgstr "Mostrati i primi {0} di {shownCount} risultati. Restringi la ricerca per vedere il resto."
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Showing the first {count} tickets. Search or filter to find the rest."
 #~ msgstr "Mostrati i primi {count} ticket. Cerca o filtra per trovare il resto."
 
-#: src/features/support/SupportRoute.tsx
 #~ msgid "Showing your {shown} most recent tickets."
 #~ msgstr "Ecco i tuoi {shown} ticket più recenti."
 
@@ -14160,8 +14073,6 @@ msgstr "Modello avanzato"
 msgid "Smoother recording and quicker questions"
 msgstr "Registrazioni più semplici, domande più veloci"
 
-#: src/features/support/SupportTicketRoute.tsx
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "Solved"
 #~ msgstr "Risolto"
 
@@ -14281,7 +14192,6 @@ msgstr "Si è verificato un errore che dobbiamo risolvere. Contatta il supporto 
 msgid "Something went wrong while transcribing. Try again."
 msgstr "Si è verificato un errore durante la trascrizione. Riprova."
 
-#: src/portal/components/conversation/ConversationMessages.tsx
 #~ msgid "Something went wrong with the conversation. Please try refreshing the page or contact support if the issue persists"
 #~ msgstr "Si è verificato un problema con la conversazione. Prova ad aggiornare la pagina o contatta l'assistenza se il problema persiste"
 
@@ -14307,7 +14217,6 @@ msgstr "Qualcosa è andato storto. Riprova e contatta il supporto se il problema
 msgid "Something went wrong. Try again, and contact support if it keeps happening."
 msgstr "Qualcosa è andato storto. Riprova e contatta il supporto se il problema persiste."
 
-#: src/features/support/labels.ts
 #~ msgid "Something's wrong"
 #~ msgstr "C'è qualcosa che non va"
 
@@ -14655,7 +14564,6 @@ msgstr "Interrompere durante la richiesta di accesso libera il microfono, così 
 msgid "Strategic Planning"
 msgstr "Strategic Planning"
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "Strong in English and Dutch"
 #~ msgstr "Ottimo in inglese e olandese"
 
@@ -14844,11 +14752,9 @@ msgstr "Accesso di supporto disattivato al termine della sessione"
 msgid "Support access turned on"
 msgstr "Accesso di supporto attivato"
 
-#: src/components/release/releases.ts
 #~ msgid "Support in the app and safer recordings"
 #~ msgstr "Assistenza nell'app e registrazioni più sicure"
 
-#: src/components/release/releases.ts
 #~ msgid "Support in the app, and recordings that survive dropouts"
 #~ msgstr "Assistenza nell'app e registrazioni che resistono alle interruzioni"
 
@@ -15001,7 +14907,6 @@ msgstr "Solo team"
 msgid "Tell the admins of {workspaceName} what you need access for. This note is optional."
 msgstr "Spiega agli amministratori di {workspaceName} perché ti serve l'accesso. Questa nota è facoltativa."
 
-#: src/components/workspace/JoinSupportControl.tsx
 #~ msgid "Tell the workspace admins what you need access for. This note is optional."
 #~ msgstr "Spiega agli amministratori dello spazio di lavoro perché ti serve l'accesso. Questa nota è facoltativa."
 
@@ -15163,7 +15068,6 @@ msgstr "I pulsanti per saltare di 15 secondi ora stanno insieme, così è più f
 msgid "The account rows below"
 msgstr "Le righe degli account qui sotto"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "the address of the page you came from"
 #~ msgstr "l'indirizzo della pagina da cui provieni"
 
@@ -15424,7 +15328,6 @@ msgstr "Il microfono è bloccato nel browser, quindi la registrazione è disatti
 msgid "The microphone is still blocked. Change it in your browser settings, then check again."
 msgstr "Il microfono è ancora bloccato. Modifica le impostazioni del browser, poi ricontrolla."
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "The model echo used until December"
 #~ msgstr "Il modello usato da ECHO fino a dicembre"
 
@@ -15441,7 +15344,6 @@ msgstr "La nuova barra laterale riunisce organizzazioni, spazi di lavoro, membri
 msgid "The node budget must be a whole number above zero, so {applied} applies."
 msgstr "Il budget dei nodi deve essere un numero intero maggiore di zero, quindi si applica {applied}."
 
-#: src/features/support/labels.ts
 #~ msgid "The opener, your admins, dembrane"
 #~ msgstr "Chi ha aperto la richiesta, i tuoi amministratori, dembrane"
 
@@ -15450,7 +15352,6 @@ msgstr "Il budget dei nodi deve essere un numero intero maggiore di zero, quindi
 msgid "The organisation this invite was for has been deleted. There's nothing to join."
 msgstr "L'organizzazione a cui si riferiva questo invito è stata eliminata. Non c'è nulla a cui unirsi."
 
-#: src/components/project/ShareGateModal.tsx
 #~ msgid "the organiser"
 #~ msgstr "l'organizzatore"
 
@@ -15468,11 +15369,9 @@ msgstr "L’altro dispositivo resterà connesso."
 msgid "The other side of this tension"
 msgstr "L'altro lato di questa tensione"
 
-#: src/features/support/labels.ts
 #~ msgid "The owners, admins and billing members of {org} and dembrane can see this ticket."
 #~ msgstr "I proprietari, gli amministratori e i membri della fatturazione di {org} e dembrane possono vedere questo ticket."
 
-#: src/features/support/labels.ts
 #~ msgid "The owners, admins and billing members of your organisation and dembrane can see this ticket."
 #~ msgstr "I proprietari, gli amministratori e i membri della fatturazione della tua organizzazione e dembrane possono vedere questo ticket."
 
@@ -15493,11 +15392,9 @@ msgstr "le pagine che hai visitato negli ultimi 30 minuti"
 msgid "The participant flow has clearer microphone checks."
 msgstr "Il percorso dei partecipanti include controlli del microfono più chiari."
 
-#: src/components/release/releases.ts
 #~ msgid "The participant portal is now fully translated into Italian."
 #~ msgstr "Il portale per i partecipanti è ora interamente tradotto in italiano."
 
-#: src/features/support/labels.ts
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "La persona che l'ha aperto, gli amministratori di {place} e dembrane possono vedere questo ticket."
 
@@ -15521,7 +15418,6 @@ msgstr "Il progetto adotta la licenza Business Source License 1.1."
 msgid "The project context is read by transcription, chat answers and canvas generation, so a change here reaches more than one screen."
 msgstr "Il contesto del progetto viene letto da trascrizione, risposte della chat e generazione del canvas; quindi una modifica qui si riflette su più schermate."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "The provider decides where your data goes."
 #~ msgstr "Il provider decide dove vanno i tuoi dati."
 
@@ -15665,7 +15561,6 @@ msgstr "Lo schermo è bloccato o la scheda è nascosta. La registrazione resta i
 msgid "Theme"
 msgstr "Tema"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "Then open the next ticket"
 #~ msgstr "Poi apri il ticket successivo"
 
@@ -15928,7 +15823,6 @@ msgstr "È urgente"
 msgid "This isn't available to you"
 msgstr "Non hai accesso a questa sezione"
 
-#: src/routes/auth/VerifyEmail.tsx
 #~ msgid "This link has already been used. You're signed in and ready to go."
 #~ msgstr "Questo link è già stato usato. Hai effettuato l'accesso e puoi iniziare."
 
@@ -16002,7 +15896,6 @@ msgstr "L'AI di questo mese è esaurita. Nuove registrazioni e caricamenti sono 
 msgid "This moves the workspace into its own billing and data context. Its projects will no longer move freely with the rest of your organisation."
 msgstr "Questo sposta lo spazio di lavoro in un contesto autonomo di dati e fatturazione. I suoi progetti non potranno più spostarsi liberamente con il resto della tua organizzazione."
 
-#: src/features/support/staff/copyContext.ts
 #~ msgid "this organisation"
 #~ msgstr "questa organizzazione"
 
@@ -16164,19 +16057,15 @@ msgstr "Questo imposta la lingua visualizzata dai partecipanti nel portale, comp
 msgid "This stakeholder's role"
 msgstr "Il ruolo di questa parte interessata"
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "This ticket"
 #~ msgstr "Questo ticket"
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "This ticket is resolved. A reply opens it again."
 #~ msgstr "Questo ticket è risolto. Se rispondi, verrà riaperto."
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "This ticket: received {received}"
 #~ msgstr "Questo ticket: ricevuto {received}"
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "This ticket: received {received}, last reply {0}"
 #~ msgstr "Questo ticket: ricevuto {received}, ultima risposta {0}"
 
@@ -16389,7 +16278,6 @@ msgstr "Da risolvere"
 msgid "To resolve:"
 msgstr "Da risolvere:"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "To send, add {0}."
 #~ msgstr "Per inviare, aggiungi {0}."
 
@@ -16397,11 +16285,9 @@ msgstr "Da risolvere:"
 msgid "To talk about what you need, email <0>support@dembrane.com</0>."
 msgstr "Per parlarci delle tue esigenze, scrivi a <0>support@dembrane.com</0>."
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "To: {name} ({email}). The email says there is a reply and links to it."
 #~ msgstr "A: {name} ({email}). L'email segnala la presenza di una risposta e include il link."
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "To: {name}. The email says there is a reply and links to it."
 #~ msgstr "A: {name}. L'email segnala la presenza di una risposta e include il link."
 
@@ -16707,7 +16593,6 @@ msgstr "Albero"
 msgid "Tree repulsion factor: {0}"
 msgstr "Fattore di repulsione dell'albero: {0}"
 
-#: src/features/support/staff/TicketPanes.tsx
 #~ msgid "Triage"
 #~ msgstr "Triage"
 
@@ -16807,7 +16692,6 @@ msgstr "Attivo"
 msgid "Turning your voice note into text"
 msgstr "Trascrizione della nota vocale in corso"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "Turns recordings into text"
 #~ msgstr "Trasforma le registrazioni in testo"
 
@@ -16885,7 +16769,6 @@ msgstr "Non attribuito"
 msgid "Under {price} at last month's usage"
 msgstr "Meno di {price} in base all'uso del mese scorso"
 
-#: src/components/ai-provider/hooks.ts
 #~ msgid "Under {price} at last month's use"
 #~ msgstr "Meno di {price} in base all'uso del mese scorso"
 
@@ -17297,7 +17180,6 @@ msgstr "Utilizzo in questo ciclo"
 msgid "Use {provider}"
 msgstr "Usa {provider}"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "Use {provider} for {what}?"
 #~ msgstr "Usare {provider} per {what}?"
 
@@ -17305,7 +17187,6 @@ msgstr "Usa {provider}"
 msgid "Use {provider} for analysis?"
 msgstr "Vuoi usare {provider} per l'analisi?"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "Use {provider} for the fast and smart models?"
 #~ msgstr "Vuoi usare {provider} per i modelli veloci e avanzati?"
 
@@ -17313,7 +17194,6 @@ msgstr "Vuoi usare {provider} per l'analisi?"
 msgid "Use {provider} for transcription?"
 msgstr "Vuoi usare {provider} per la trascrizione?"
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "Use {provider}?"
 #~ msgstr "Usare {provider}?"
 
@@ -17680,7 +17560,6 @@ msgstr "In attesa del prossimo nodo"
 msgid "Waiting on dembrane"
 msgstr "In attesa di dembrane"
 
-#: src/features/support/staff/InboxPanel.tsx
 #~ msgid "Waiting or updated"
 #~ msgstr "In attesa o aggiornati"
 
@@ -17708,7 +17587,6 @@ msgstr "Rispondiamo qui e ti invieremo un'email appena lo facciamo."
 msgid "We are on it"
 msgstr "Ci stiamo lavorando"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "We can open the pages and conversations you're asking about and see what you see, so we can usually answer without asking you for screenshots or steps. Access ends automatically after 24 hours."
 #~ msgstr "Possiamo aprire le pagine e le conversazioni di cui parli e vedere ciò che vedi tu, così di solito possiamo risponderti senza chiederti screenshot o passaggi. L'accesso scade automaticamente dopo 24 ore."
 
@@ -17978,7 +17856,6 @@ msgstr "Di cosa si tratta?"
 msgid "What is it?"
 msgstr "Di cosa si tratta?"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "what it is"
 #~ msgstr "di cosa si tratta"
 
@@ -18036,7 +17913,6 @@ msgstr "Di che cosa parla questa tensione"
 msgid "What we send"
 msgstr "Cosa inviamo"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "What we send with it"
 #~ msgstr "Cosa inviamo insieme"
 
@@ -18121,7 +17997,6 @@ msgstr "When are webhooks triggered?"
 msgid "When do you need dembrane?"
 msgstr "Quando ti serve dembrane?"
 
-#: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #~ msgid "When off, only workspace admins can offer access on a ticket."
 #~ msgstr "Se disattivato, solo gli amministratori dello spazio di lavoro possono concedere l'accesso su un ticket."
 
@@ -18129,7 +18004,6 @@ msgstr "Quando ti serve dembrane?"
 msgid "When on, dembrane support can join this workspace as an admin within 24 hours to help with this ticket, and can make changes while there. Each visit ends automatically after 24 hours."
 msgstr "Quando attiva, l'assistenza di dembrane può accedere a questo spazio di lavoro come amministratore entro 24 ore per aiutarti con questa richiesta, e potrà apportare modifiche. Ogni visita termina automaticamente dopo 24 ore."
 
-#: src/features/support/AskBox.tsx
 #~ msgid "When on, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
 #~ msgstr "Se attiva, l'assistenza di dembrane può accedere a questo spazio di lavoro per aiutarti con questo ticket. L'accesso scade automaticamente dopo 24 ore."
 
@@ -18158,7 +18032,6 @@ msgstr "Quando viene generato il riepilogo"
 msgid "When the summary is ready (includes both transcript and summary)"
 msgstr "When the summary is ready (includes both transcript and summary)"
 
-#: src/features/support/AskBox.tsx
 #~ msgid "When ticked, dembrane support staff can join this workspace to help with this ticket. Their access ends automatically after 24 hours."
 #~ msgstr "Se selezionato, il team di supporto di dembrane potrà accedere a questo spazio di lavoro per aiutarti con questo ticket. L'accesso scade automaticamente dopo 24 ore."
 
@@ -18166,7 +18039,6 @@ msgstr "When the summary is ready (includes both transcript and summary)"
 msgid "When you upgrade, the pricing calculator on dembrane.com helps you pick a plan."
 msgstr "Quando passi a un piano superiore, il calcolatore dei prezzi su dembrane.com ti aiuta a scegliere."
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "Where"
 #~ msgstr "Dove"
 
@@ -18174,7 +18046,6 @@ msgstr "Quando passi a un piano superiore, il calcolatore dei prezzi su dembrane
 msgid "Where views stayed different, each side in one line."
 msgstr "Dove le opinioni sono rimaste diverse, ogni posizione in una riga."
 
-#: src/routes/workspaces/WorkspaceSelectorRoute.tsx
 #~ msgid "Where would you like to go?"
 #~ msgstr "Dove vorresti andare?"
 
@@ -18204,7 +18075,6 @@ msgstr "Mentre le persone parlano, il testo appare a poco a poco."
 msgid "Who can see and collaborate on this project."
 msgstr "Chi può vedere questo progetto e collaborarvi."
 
-#: src/features/support/SupportTicketRoute.tsx
 #~ msgid "Who can see it"
 #~ msgstr "Chi può vederlo"
 
@@ -18497,7 +18367,6 @@ msgstr "You"
 msgid "You already have access to this workspace."
 msgstr "Hai già accesso a questo spazio di lavoro."
 
-#: src/features/support/AskBox.tsx
 #~ msgid "You and dembrane can see this ticket."
 #~ msgstr "Solo tu e dembrane potete vedere questo ticket."
 
@@ -18720,11 +18589,9 @@ msgstr "Hai interrotto questa esecuzione."
 msgid "You were trying to {action}."
 msgstr "Stavi cercando di {action}."
 
-#: src/features/support/labels.ts
 #~ msgid "You, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "Tu, gli amministratori di {place} e dembrane potete vedere questo ticket."
 
-#: src/features/support/labels.ts
 #~ msgid "You, your admins and dembrane can see this ticket."
 #~ msgstr "Tu, i tuoi amministratori e dembrane potete vedere questo ticket."
 
@@ -18732,7 +18599,6 @@ msgstr "Stavi cercando di {action}."
 msgid "You, your admins and dembrane can see this."
 msgstr "Solo tu, i tuoi amministratori e dembrane potete vedere questo."
 
-#: src/features/support/labels.ts
 #~ msgid "You, your admins, dembrane"
 #~ msgstr "Tu, i tuoi amministratori, dembrane"
 
@@ -18953,7 +18819,6 @@ msgstr "Il tuo messaggio precedente è stato inviato. Invia di nuovo per aggiung
 msgid "Your edits to this guide are lost and it goes back to the default text."
 msgstr "Le modifiche a questa guida andranno perse e tornerà al testo predefinito."
 
-#: src/routes/auth/VerifyEmail.tsx
 #~ msgid "Your email is already verified"
 #~ msgstr "La tua email è già verificata"
 
@@ -19019,7 +18884,6 @@ msgstr "Il tuo microfono potrebbe non funzionare dentro {appName}."
 msgid "Your name"
 msgstr "Your name"
 
-#: src/components/feedback/ReportIssueModal.tsx
 #~ msgid "Your name, email and current page are included so we can follow up."
 #~ msgstr "Includiamo il tuo nome, la tua email e la pagina attuale, così possiamo ricontattarti."
 
@@ -19117,7 +18981,6 @@ msgstr "La tua registrazione, {0}"
 msgid "Your recordings will be processed by {provider} in the EU."
 msgstr "Le tue registrazioni saranno elaborate da {provider} nell'UE."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "Your recordings will be processed by {provider} in the EU. This is paid separately."
 #~ msgstr "Le tue registrazioni saranno elaborate da {provider} nell'UE. Questo servizio si paga a parte."
 
@@ -19138,7 +19001,6 @@ msgstr "La sessione è scaduta. Accedi di nuovo per continuare."
 msgid "Your transcripts will be processed by {provider} in the EU."
 msgstr "Le tue trascrizioni saranno elaborate da {provider} nell'UE."
 
-#: src/components/ai-provider/OrgAiProviderPanel.tsx
 #~ msgid "Your transcripts will be processed by {provider} in the EU. This is paid separately."
 #~ msgstr "Le tue trascrizioni saranno elaborate da {provider} nell'UE. Questo servizio si paga a parte."
 

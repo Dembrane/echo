@@ -1,17 +1,18 @@
+#
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-09-28 13:40+0200\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: de-DE\n"
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-28 13:40+0200\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: de-DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: \n"
+"X-Generator: @lingui/cli\n"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
@@ -797,11 +798,6 @@ msgstr "Für diesen Arbeitsbereich steht keine Übergabe aus."
 #: src/lib/errors/messages/billing.ts
 msgid "error.billing.no_payment_profile"
 msgstr "Es gibt noch keine Zahlungsmethode zum Aktualisieren. Wähle zuerst einen Tarif."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/room.ts
-msgid "error.room.no_labels_question"
-msgstr "Hier gibt es nichts zu beantworten."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/demo.ts
@@ -1702,11 +1698,6 @@ msgstr "Schreibe etwas für die Erkenntnis."
 #: src/lib/errors/messages/memory.ts
 msgid "error.memory.content_required"
 msgstr "Schreibe etwas, das behalten werden soll."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/room.ts
-msgid "error.room.labels_already_answered"
-msgstr "Du hast schon gesagt, was du hier tust."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts

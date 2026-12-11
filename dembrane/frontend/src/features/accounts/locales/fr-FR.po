@@ -676,6 +676,10 @@ msgstr "Modifier le brouillon"
 msgid "Change what {first} does"
 msgstr "Modifier ce que fait {first}"
 
+#: src/features/accounts/customer/room/PersonRow.tsx
+msgid "Change what I do"
+msgstr "Modifier ce que je fais"
+
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
 msgstr "Changer de signataire"
@@ -1347,6 +1351,10 @@ msgstr "Chercher quelqu’un"
 msgid "First name"
 msgstr "Prénom"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "First-visit question answered"
+msgstr "Réponse à la question de la première visite"
+
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
 msgstr "Suivez-la dans <0>Support</0>."
@@ -1709,6 +1717,10 @@ msgstr "Perdu"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Pouvez-vous également accepter le traitement des données pour votre organisation ?"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Member involved in procurement"
+msgstr "Membre impliqué dans l’achat"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -2311,6 +2323,14 @@ msgstr "Préparer une offre"
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Price"
 msgstr "Prix"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement hint dismissed"
+msgstr "Conseil sur l’achat masqué"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement invitation accepted"
+msgstr "Invitation à l’achat acceptée"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
@@ -2961,6 +2981,14 @@ msgstr "Signataire retiré"
 msgid "Signing"
 msgstr "Signature"
 
+#: src/features/accounts/format.ts
+msgid "Signing the DPA"
+msgstr "Signature du DPA"
+
+#: src/features/accounts/format.ts
+msgid "Signing the offer"
+msgstr "Signature de l’offre"
+
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -2995,6 +3023,10 @@ msgstr "Une autre personne de votre organisation signe ensuite."
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Someone new"
 msgstr "Quelqu’un de nouveau"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Someone new involved in procurement"
+msgstr "Nouvelle personne impliquée dans l’achat"
 
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
@@ -3063,6 +3095,10 @@ msgstr "Accès pour l'assistance"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "System"
 msgstr "Système"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Taken out of procurement"
+msgstr "Retiré de l’achat"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -3734,6 +3770,10 @@ msgstr "Le rôle de {first} est enregistré."
 msgid "What do you do in this decision?"
 msgstr "Quel est ton rôle dans cette décision ?"
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "What do you do?"
+msgstr "Que fais-tu ?"
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -3746,6 +3786,10 @@ msgstr "Ce qu'il reste à faire pour dembrane dans chacune de vos organisations.
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "Ce que cela modifie"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "What someone does changed"
+msgstr "Ce que fait quelqu’un a changé"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -3790,6 +3834,10 @@ msgstr "Qui signe pour le client ?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Qui signe le DPA ?"
+
+#: src/features/accounts/format.ts
+msgid "Who signs the offer and the DPA"
+msgstr "Qui signe l’offre et le DPA"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
