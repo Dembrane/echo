@@ -30,6 +30,7 @@ const reg = agenticWorker({
       runTimeoutSeconds: 600,
       sseHeartbeatSeconds: 10,
       turnConcurrency: 2,
+      readingBudgetTokens: 60_000,
       releaseStuck: false,
     },
     http: {

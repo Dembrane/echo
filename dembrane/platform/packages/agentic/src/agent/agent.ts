@@ -17,6 +17,7 @@ import {
   HOST_UPDATE_TOOL_NAMES,
   IDENTICAL_RESULTS_BEFORE_NOTE,
   identicalResultsNote,
+  mayReread,
   messageText,
   REPEAT_CALLS_BEFORE_STOP,
   resultDigest,
@@ -32,9 +33,20 @@ import {
   withRuntimeNote,
 } from "./prompt";
 import {
+  condensedCallIds,
+  condenseEarlierResults,
+  DEFAULT_READING_BUDGET_TOKENS,
+  estimateRequest,
+  hasReadThisTurn,
+} from "./reading";
+import {
   POST_NUDGE_CONTINUATION_SYSTEM_PROMPT,
+  READING_BUDGET_EMPTY_REPLY_NOTE,
+  READING_BUDGET_FALLBACK_ANSWER,
+  READING_BUDGET_NOTE,
   REPEATED_CALL_MESSAGE,
   REPEATED_CALL_STOP_MESSAGE,
+  RUNTIME_NOTE_HEADING,
 } from "./text";
 import {
   keywordCacheKey,
@@ -51,6 +63,11 @@ export interface AgentOptions {
   readonly now?: () => Date;
   readonly logger?: { warn(obj: unknown, msg?: string): void };
   readonly knowledge?: Knowledge;
+  /**
+   * Input tokens one model call may carry once the question has read something; past it the
+   * call is told to answer with what it has and is offered no tools. 0 turns it off.
+   */
+  readonly readingBudgetTokens?: number;
 }
 
 /**
@@ -271,6 +288,32 @@ export function createAgent(opts: AgentOptions = {}): Agent {
     return p;
   };
 
+  const budget = opts.readingBudgetTokens ?? DEFAULT_READING_BUDGET_TOKENS;
+  // The tool definitions as sent, and their text for the input estimate; built once per list
+  // (two lists: canvas on or off).
+  const toolSets = new Map<string, { set: Record<string, Tool>; text: string }>();
+  const toolSetOf = (tools: readonly ToolDef[]) => {
+    const key = tools.map((t) => t.name).join(",");
+    let v = toolSets.get(key);
+    if (!v) {
+      // Arguments are validated by the tool runner, not by the SDK: the model's raw input is
+      // what the dashboard shows and what history replays.
+      const set: Record<string, Tool> = {};
+      const defs: unknown[] = [];
+      for (const t of tools) {
+        const schema = z.toJSONSchema(t.schema, { io: "input", target: "draft-7" });
+        set[t.name] = {
+          description: t.description,
+          inputSchema: jsonSchema(schema as never),
+        } as Tool;
+        defs.push({ name: t.name, description: t.description, parameters: schema });
+      }
+      v = { set, text: JSON.stringify(defs) };
+      toolSets.set(key, v);
+    }
+    return v;
+  };
+
   async function callModel(
     input: StepInput,
     tools: readonly ToolDef[],
@@ -279,21 +322,12 @@ export function createAgent(opts: AgentOptions = {}): Agent {
     messageId: string,
     emit: (e: StepEvent) => Promise<void>,
   ): Promise<ModelCall> {
-    // Arguments are validated by the tool runner, not by the SDK: the model's raw input is
-    // what the dashboard shows and what history replays.
-    const toolSet: Record<string, Tool> = {};
-    for (const t of tools)
-      toolSet[t.name] = {
-        description: t.description,
-        inputSchema: jsonSchema(
-          z.toJSONSchema(t.schema, { io: "input", target: "draft-7" }) as never,
-        ),
-      } as Tool;
     const result = streamText({
       model: input.model as LanguageModelV4,
       system,
       messages,
-      tools: toolSet,
+      // A call past the reading budget is offered no tools at all.
+      ...(tools.length && { tools: toolSetOf(tools).set }),
       maxRetries: 0,
       abortSignal: input.signal,
     });
@@ -324,6 +358,58 @@ export function createAgent(opts: AgentOptions = {}): Agent {
     };
   }
 
+  /**
+   * The call past the reading budget: told to answer now and offered no tools, so the turn
+   * ends here with an answer. An empty reply is retried once; should that be empty too, the
+   * host is told plainly instead of being left with nothing.
+   */
+  async function answerWithinBudget(
+    input: StepInput,
+    base: string,
+    sent: ModelMessage[],
+    messageId: string,
+    emit: (e: StepEvent) => Promise<void>,
+  ): Promise<StepResult> {
+    // The note also closes the request as the app's own message: in the system prompt alone,
+    // glm-5.3 still reached for updatePlan (its prompt asks for one after every step) and,
+    // with no tools offered, replied with nothing. Only the request carries it, never history.
+    const closing: ModelMessage = {
+      role: "user",
+      content: `${RUNTIME_NOTE_HEADING}\n${READING_BUDGET_NOTE}`,
+    };
+    const request = [...sent, closing];
+    let call = await callModel(
+      input,
+      [],
+      withRuntimeNote(base, READING_BUDGET_NOTE),
+      request,
+      messageId,
+      emit,
+    );
+    if (!call.text.trim())
+      call = await callModel(
+        input,
+        [],
+        withRuntimeNote(base, `${READING_BUDGET_NOTE}\n${READING_BUDGET_EMPTY_REPLY_NOTE}`),
+        request,
+        messageId,
+        emit,
+      );
+    const text = call.text.trim() ? call.text : READING_BUDGET_FALLBACK_ANSWER;
+    await emit({
+      type: "model-end",
+      messageId,
+      content: text,
+      toolCalls: [],
+      model: call.model,
+      ...(call.usage && { usage: call.usage }),
+    });
+    return {
+      responseMessages: [{ role: "assistant", content: [{ type: "text", text }] }],
+      done: true,
+    };
+  }
+
   return {
     async step(input, emit): Promise<StepResult> {
       const { ctx, data } = input;
@@ -342,13 +428,22 @@ export function createAgent(opts: AgentOptions = {}): Agent {
         .join("\n\n");
       const raw = [...input.messages];
       const history = raw.filter((m) => !isEmptyAssistantTurn(m));
+      // What the model is sent: earlier results condensed. The turn's messages stay whole.
+      const sent = condenseEarlierResults(history);
+
+      if (
+        budget > 0 &&
+        hasReadThisTurn(sent, turnStart(sent)) &&
+        estimateRequest(base, toolSetOf(tools).text, sent) > budget
+      )
+        return answerWithinBudget(input, base, sent, messageId, emit);
 
       const nudge = automaticNudge(raw);
       let call = await callModel(
         input,
         tools,
         nudge ? withRuntimeNote(base, nudge.note) : base,
-        history,
+        sent,
         messageId,
         emit,
       );
@@ -359,7 +454,7 @@ export function createAgent(opts: AgentOptions = {}): Agent {
           input,
           tools,
           withRuntimeNote(base, `${nudge.note}\n${POST_NUDGE_CONTINUATION_SYSTEM_PROMPT}`),
-          history,
+          sent,
           messageId,
           emit,
         );
@@ -388,10 +483,15 @@ export function createAgent(opts: AgentOptions = {}): Agent {
 
       // Repetition guard: an identical call already made this turn is answered with a note
       // instead of running again; after a few, the model is told to answer.
-      const guard = guardState(raw);
+      const guard = guardState(raw, condensedCallIds(history));
       const plan = calls.map((c) => {
         if (HOST_UPDATE_TOOL_NAMES.has(c.name)) return { call: c, skip: null as string | null };
         const key = callKey(c.name, c.args);
+        // A result the model was sent only as a stand-in is read again; once per step.
+        if (guard.seenKeys.has(key) && mayReread(guard, key)) {
+          guard.condensedOnly.delete(key);
+          return { call: c, skip: null as string | null };
+        }
         if (guard.seenKeys.has(key)) {
           guard.skippedRepeats++;
           return {

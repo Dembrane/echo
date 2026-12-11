@@ -29,7 +29,7 @@ export {
   vertexEmbedder,
   vertexName,
 } from "./complete";
-export { AUDIO_TOKENS_PER_SECOND } from "./estimate";
+export { AUDIO_TOKENS_PER_SECOND, estimateInput } from "./estimate";
 export {
   type FakeAnswer,
   type FakeCall,
