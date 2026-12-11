@@ -1,4 +1,5 @@
-{% if is_overview_mode %}SHRNUTÍ ROZHOVORŮ:{% else %}PŘEPISY ROZHOVORŮ:{% endif %}
+{% if is_overview_mode %}SHRNUTÍ ROZHOVORŮ:{% else %}PŘEPISY ROZHOVORŮ:{% endif %}{% if has_summaries %}
+Některé rozhovory se nevešly celé, proto jsou uvedeny jako shrnutí ve značkách <summary>. Nemáš jejich přesná slova, takže je necituj.{% endif %}
 {% if conversations|length == 0 %}
 Uživatel zatím nepřidal žádné rozhovory. Jemně ho vybídni, ať nějaké přidá výběrem rozhovorů v postranním panelu.
 {% else %}

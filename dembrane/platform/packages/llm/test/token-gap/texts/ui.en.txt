@@ -1,0 +1,191 @@
+ur report...
+Get a question to go deeper
+Get a question to go deeper.
+Get a reply during a conversation
+Get started
+get started.
+Give {0} from dembrane admin access to this workspace for 24 hours? Access ends automatically.
+Give chat responses a thumbs up or thumbs down.
+Give feedback
+Give the session a title
+Go back
+Go fullscreen
+Go home
+Go to billing
+Go to chats
+Go to conversations
+Go to dashboard
+Go to host guide
+Go to library
+Go to monitor
+Go to new conversation
+Go to overview
+Go to portal editor
+Go to project home
+Go to report
+Go to settings
+Go to the upload page
+Goal
+Goal saved
+Good finding
+Good response
+Got it
+Got your answer?
+Grant licenses
+Group 1, Table 3, etc.
+Group by
+Guide report writing with your own instructions.
+Guide the report
+Guided
+Has verified artifacts
+Have you completed a training?
+Help
+Help setting up your project.
+Hi
+Hi {firstName}
+Hidden
+Hidden by the Objects filter
+Hidden from organisation members. Organisation admins can still find and join.
+hidden from this presentation
+Hidden gem
+Hide
+Hide data
+Hide detail
+Hide from this presentation
+Hide missing arguments
+Hide projects
+Hide revision data
+Hide steps
+Hide the changes
+Hiding the dembrane event invitation comes with a paid plan
+Hiding the dembrane event invitation comes with a paid plan.
+High-demand messages explain longer waits for responses.
+Highlight
+Highlight specific Concept
+history
+History / details
+History note
+Holds position
+Home
+Host
+host guide
+Host guide
+Host guides are saved with the project and print with a white background.
+Host's feedback
+Hosts can enable replies and customise their prompt in portal settings.
+Hours
+Hours from now
+How Ask works and what it can do.
+How dembrane improves your transcript
+How it works:
+How many recordings do you expect in your first year?
+How should the phrases sound?
+However you would say it. A date, a season, or that you do not know yet.
+https://www.youtube.com/watch?v=XSFAF3uSvMg
+I applied the canvas.
+I applied the goal.
+I have lots of big events coming up
+I have read and accept the <0>terms</0>
+I need a specific language to be supported
+I need strict privacy guarantees
+I understand
+I understand
+I understand that {0} and its provider will receive this data
+I will know in a week or two
+IBAN
+ID
+Idea
+Ideas and how they connect
+Ideas mentioned only briefly that could matter.
+Idle
+If an account exists for <0>{0}</0>, we sent it a link to reset your password. Check your inbox and spam folder.
+If what you've spotted involves data visible to the wrong people, someone having access they shouldn't, or a possible security vulnerability, please use our <0>security reporting form</0> instead. It reaches a different team on a faster track. For anything urgent, email <1>privacy@dembrane.com</1>
+If you are happy with the {objectLabel} click "Approve" to show you feel heard.
+If you need something different, we will draft an offer for your use case.
+If you were expecting access, please ask the person who invited you to send it again.
+If you're not sure, you probably don't need it yet. Webhooks are an advanced feature typically used by developers or teams with custom integrations. You can always set them up later.
+If you're setting up webhook integrations, we'd love to learn about your use case. We're also building observability features including audit logs and delivery tracking.
+If you're trying to join an existing organisation, you should not create a new one. Some reasons that you may accidentally end up here are:
+Image style
+Images must be under {MAX_FILE_MB}MB
+Important
+Imported
+Imported from an earlier analysis
+Imported from an earlier analysis, {day}
+Improve my setup
+Improved
+Improvements
+Improvements and bug fixes
+In progress
+In the analysis
+In use
+In which organisations
+In your own words
+Inactive
+Inbox
+incl. {deleted} from removed accounts
+Include portal link
+Included
+Included hours used up
+Included hours used up this month
+Included in your plan
+Inconclusive
+Incorrect or made up
+Inferred
+inherited from organisation
+Initial
+Innovator or higher
+Inputs and instructions
+Inputs: {inputRevisions}
+insight {0}
+Inspect missing arguments
+Instructions for generating the verification outcome
+Internal
+Internal note
+Internal ticket, no customer sees it.
+interview
+Intro
+Introducing Popcorn
+Introduction subtitle
+Introduction title
+Invalid code. Please request a new one.
+Invalid credentials.
+Invalid email
+Invalid invite link
+Invalid PIN or email. Please try again.
+Invitations waiting for you. Accept to get started.
+Invite
+Invite declined
+Invite external collaborators and observers with their own access roles.
+Invite members to collaborate on projects and conversations in this workspace.
+Invite only
+Invite people
+Invite people to {orgName}
+Invite resent
+Invite revoked
+Invite sent
+Invite sent.
+Invite sent. The project is shared once they join.
+Invite to a workspace, or just the organisation.
+Invite to this workspace, or just the organisation.
+Invite your team
+Invite-only workspace
+invited by {0}
+Invites expire after 7 days. Ask {inviterName} to send a new one.
+Invoice amount, EUR
+Invoice recorded as paid.
+Invoiced offline, no Mollie mandate.
+Invoices
+Invoicing
+IP address
+Is this for your organisation's internal use, or for an external organisation?
+Is this workspace for your organisation's internal use, or for an external organisation that owns its data?
+Issue invoice
+Issue payment link
+It has its own plan and seats, not {0}'s pooled plan. Changes here only affect this workspace.
+It is asking to
+It looks like the conversation was deleted while you were recording. We've stopped the recording to prevent any issues. You can start a new one anytime.
+It looks like we couldn't load this outcome. This might be a temporary issue. You can try reloading or go back to select a different topic.
+It looks like you don't have a report for this project yet. Generate one to get an overview of your conversations.
+It may have already been used or expired. If your email is verified, log in to continue.
+It may hav

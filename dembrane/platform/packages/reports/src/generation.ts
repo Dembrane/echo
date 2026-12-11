@@ -1,3 +1,4 @@
+import { ContextTooLongError } from "@dembrane/llm";
 import { renderPrompt } from "./prompts";
 
 /** A failure the page may show as the report's error, recorded as GENERATION_FAILED. */
@@ -123,6 +124,9 @@ export function extractArticle(response: string): string {
  * exception it would have raised for the provider's answer.
  */
 export function modelFailure(err: unknown): ReportGenerationError {
+  // Refused by the model guard before sending, as the provider would have refused it.
+  if (err instanceof ContextTooLongError)
+    return new ReportGenerationError("Report content too large for the language model");
   const e = (err ?? {}) as { statusCode?: number; name?: string; message?: string };
   const message = e.message ?? String(err);
   if (e.statusCode === 400) {

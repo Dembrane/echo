@@ -1,4 +1,5 @@
-{% if is_overview_mode %}RIASSUNTI DELLE CONVERSAZIONI:{% else %}TRASCRIZIONI DELLE CONVERSAZIONI:{% endif %}
+{% if is_overview_mode %}RIASSUNTI DELLE CONVERSAZIONI:{% else %}TRASCRIZIONI DELLE CONVERSAZIONI:{% endif %}{% if has_summaries %}
+Alcune conversazioni non entravano per intero, quindi sono riportate come riassunto nei tag <summary>. Non hai le loro parole esatte, quindi non citarle.{% endif %}
 {% if conversations|length == 0 %}
 Nessuna conversazione aggiunta dall'utente ancora. Invitalo gentilmente ad aggiungerne alcune selezionando le conversazioni dalla barra laterale.
 {% else %}

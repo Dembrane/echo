@@ -83,6 +83,18 @@ export const chat = {
     detail: "Chat context is too long. Remove other conversations to proceed.",
     description: "Adding the conversation would overflow the chat's context.",
   },
+  "chat.message_too_long": {
+    action: "fix_input",
+    detail: "Message is too long (maximum {max} characters).",
+    description:
+      "The host's new chat message is longer than a chat reply takes; the dashboard stops it before sending.",
+  },
+  "chat.too_long_to_answer": {
+    action: "none",
+    detail: "This chat is too long to answer. Start a new chat.",
+    description:
+      "Even the instructions, the project and the new message alone do not fit the model; the message limit should make this unreachable.",
+  },
   "chat.conversation_not_in_chat": {
     action: "none",
     detail: "Conversation not found in the chat",

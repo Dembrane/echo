@@ -849,6 +849,11 @@ msgid "error.chat.context_full"
 msgstr "Tento chat je plný. Chcete-li udělat místo pro tento rozhovor, některé rozhovory odeberte."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.too_long_to_answer"
+msgstr "Tento chat je příliš dlouhý na odpověď. Začněte nový chat."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/pricing.ts
 msgid "error.pricing.configuration_not_owned"
 msgstr "Tato konfigurace patří někomu jinému. Vytvořte novou."
@@ -1027,6 +1032,11 @@ msgstr "Tento odkaz ještě není otevřený. Organizátor ho stále nastavuje. 
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Tento odkaz na logo je příliš dlouhý. Použijte kratší odkaz."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.message_too_long"
+msgstr "Tato zpráva je příliš dlouhá. Zkraťte ji nejvýše na {max} znaků."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts

@@ -63,7 +63,23 @@ export {
   templateLanguage,
 } from "./language";
 export {
+  ContextTooLongError,
+  estimatePrompt,
+  estimateTokens,
+  LimitedModel,
+  limitsOf,
+  MESSAGE_OVERHEAD,
+  MIN_OUTPUT_TOKENS,
+  MODEL_LIMITS,
+  type ModelLimits,
+  outputRoom,
+  PROMPT_OVERHEAD,
+  UNKNOWN_MODEL_LIMITS,
+  utf8Bytes,
+} from "./limits";
+export {
   createModels,
+  type GroupLimits,
   LabelledVertexModel,
   type ModelGroup,
   type Models,

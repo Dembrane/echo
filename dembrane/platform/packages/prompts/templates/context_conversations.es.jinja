@@ -1,4 +1,5 @@
-{% if is_overview_mode %}RESÚMENES DE CONVERSACIONES:{% else %}TRANSCRIPCIONES DE CONVERSACIONES:{% endif %}
+{% if is_overview_mode %}RESÚMENES DE CONVERSACIONES:{% else %}TRANSCRIPCIONES DE CONVERSACIONES:{% endif %}{% if has_summaries %}
+Algunas conversaciones no cabían completas, así que aparecen como resumen en etiquetas <summary>. No tiene sus palabras exactas, así que no las cite.{% endif %}
 {% if conversations|length == 0 %}
 No hay conversaciones añadidas por el usuario todavía. Anímelos suavemente a agregar algunas seleccionando conversaciones de la barra lateral.
 {% else %}

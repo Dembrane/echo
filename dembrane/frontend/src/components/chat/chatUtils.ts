@@ -1,4 +1,5 @@
 import { formatDate } from "date-fns";
+import { contextNoteOf } from "./contextNote";
 
 export const formatMessage = (
 	message: ChatHistory[number],
@@ -18,6 +19,8 @@ export const formatMessage = (
 	if (!["user", "assistant", "dembrane"].includes(message.role)) {
 		return "";
 	}
+	// A note about a cut reply is for the screen, not for a copied chat.
+	if (contextNoteOf(message.content)) return "";
 
 	return `*${message.role === "user" ? userName : assistantName} at ${date}:*\n\n${message.content}\n\n\n\n---`;
 };

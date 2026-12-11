@@ -17,6 +17,7 @@ import {
   type PinnedEmbedder,
 } from "./complete";
 import { watched } from "./fallback";
+import { limitsOf } from "./limits";
 import type { Heads, ModelGroup, Models } from "./models";
 import {
   fallsBackTo,
@@ -371,6 +372,13 @@ export function routingModels(
         groups.set(g, m);
       }
       return m;
+    },
+    // Decided as a call on the group would be: the same payer, the same provider and models.
+    limits: async (g) => {
+      const d = await decide(resolver, policy, "analysis");
+      const scoped = within(registry[d.provider] ?? def, d);
+      if (scoped.limits) return scoped.limits(g);
+      return { model: "", ...limitsOf(""), defaultOutput: undefined };
     },
     embedding: () => ({ model: embedding, dimensions: def.embedding().dimensions }),
     // Provider options naming the spoken language; the Gemini models ignore them.
