@@ -10,6 +10,7 @@ import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
+import { carryOverStaffGrants } from "@dembrane/db/testing";
 import { fakeModels } from "@dembrane/llm";
 import { MemoryMailer, StreamRouterMailer } from "@dembrane/mail";
 import { Notifier } from "@dembrane/notifications";
@@ -102,6 +103,8 @@ run("staff dashboard routes through buildApp", () => {
     };
     users.staff = await person("staff@example.test", "Sam Staff", role);
     users.customer = await person("pat@example.test", "Pat Rivers");
+    // Staff who existed before named grants, as migration 0084 wrote them down.
+    await carryOverStaffGrants(db);
 
     const loaded = loadConfig({
       APP_ENV: "test",
@@ -152,7 +155,14 @@ run("staff dashboard routes through buildApp", () => {
           const userAgent = headers.get("x-test-agent");
           return {
             user: { id },
-            session: { id: `s-${id}`, held: false, userAgent, createdAt: new Date() },
+            session: {
+              id: `s-${id}`,
+              held: false,
+              userAgent,
+              // A staff sign-in that passed the authenticator code, unless a test says otherwise.
+              secondFactor: headers.get("x-test-second-factor") !== "0",
+              createdAt: new Date(headers.get("x-test-signed-in-at") ?? Date.now()),
+            },
           };
         },
       },

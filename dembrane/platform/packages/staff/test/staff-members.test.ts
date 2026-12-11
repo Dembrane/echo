@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { DrizzleStaffAudit, type StaffPolicy } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES, type StaffPolicy } from "@dembrane/access";
 import { newId, PlatformError } from "@dembrane/core";
 import { connect, createDb, migrate, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -232,6 +232,7 @@ run("staff members routes against Postgres", () => {
       appUserId: JORIM_APP_ID,
       directusUserId: JORIM_DIRECTUS_ID,
       isStaff: true,
+      staffPolicies: STAFF_POLICIES,
     });
 
     // Unauthenticated -> 401; non-staff -> 403; staff without allowed policy -> 403.
@@ -338,6 +339,7 @@ run("staff members routes against Postgres", () => {
       appUserId: JORIM_APP_ID,
       directusUserId: JORIM_DIRECTUS_ID,
       isStaff: true,
+      staffPolicies: STAFF_POLICIES,
     });
     const supportOnlyNoor = caller({
       appUserId: NOOR_APP_ID,

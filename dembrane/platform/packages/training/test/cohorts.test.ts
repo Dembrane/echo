@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { MemoryStaffAudit } from "@dembrane/access";
+import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { ConflictError, NotFoundError, newId, PlatformError } from "@dembrane/core";
 import { connect, createDb, migrate } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -33,6 +33,7 @@ const STAFF: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000001",
   directusUserId: "d0000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 
 const CUSTOMER: Signed = {

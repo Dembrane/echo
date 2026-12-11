@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
-import { DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { PlatformError, unzip } from "@dembrane/core";
 import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -101,7 +101,12 @@ run("data subject export and erasure against Postgres", () => {
   let database: ReturnType<typeof createDb>;
   let app: Hono<Env>;
   let files: FilesystemStorage;
-  let as: Signed = { appUserId: STAFF.app, directusUserId: STAFF.id, isStaff: true };
+  let as: Signed = {
+    appUserId: STAFF.app,
+    directusUserId: STAFF.id,
+    isStaff: true,
+    staffPolicies: STAFF_POLICIES,
+  };
   const db = () => database.db;
 
   const call = (path: string, body: unknown) =>
@@ -166,7 +171,12 @@ run("data subject export and erasure against Postgres", () => {
     as = { appUserId: BOB.app, directusUserId: BOB.id, isStaff: false };
     expect((await call("/api/v2/admin/people/export", { email: ALICE.email })).status).toBe(403);
     expect((await call("/api/v2/admin/people/export", { email: "no@one.test" })).status).toBe(403);
-    as = { appUserId: STAFF.app, directusUserId: STAFF.id, isStaff: true };
+    as = {
+      appUserId: STAFF.app,
+      directusUserId: STAFF.id,
+      isStaff: true,
+      staffPolicies: STAFF_POLICIES,
+    };
     expect((await call("/api/v2/admin/people/export", { email: "no@one.test" })).status).toBe(404);
   });
 

@@ -10847,6 +10847,10 @@ msgstr "Voir l'enregistrement"
 msgid "Open report"
 msgstr "Ouvrir le rapport"
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Open settings"
+msgstr ""
+
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Open staff account card"
 msgstr "Ouvrir la fiche de membre de l'équipe"
@@ -14803,6 +14807,14 @@ msgstr "Côte à côte"
 msgid "Sidebar couldn't load."
 msgstr "Impossible de charger la barre latérale."
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Sign in with your authenticator code"
+msgstr ""
+
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Sign out"
+msgstr ""
+
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Sign out selected device and continue"
 msgstr "Déconnecter l’appareil sélectionné et continuer"
@@ -15099,6 +15111,10 @@ msgstr ""
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "Staff"
 msgstr "Équipe dembrane"
+
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
+msgstr ""
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "Staff dashboard"

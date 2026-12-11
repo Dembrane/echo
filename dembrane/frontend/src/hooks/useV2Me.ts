@@ -20,9 +20,13 @@ export interface V2MeData {
 	// Gates internal-only UI (workspace tier-set, future audit controls).
 	// Derived from Directus Administrator role / JWT admin_access claim.
 	is_staff: boolean;
-	// Per-user granted staff policies returned by GET /api/v2/me once migration
-	// 0074 lands. Undefined before 0074 (backward compatible full staff access).
+	// The staff policies the caller may use. Being staff alone grants none.
 	staff_policies?: string[];
+	// Of those, the ones held read only: the server refuses any change made with them.
+	staff_read_only?: string[];
+	// An Administrator whose session was not made with the authenticator code: no staff access
+	// until they sign in again with it.
+	staff_needs_second_factor?: boolean;
 	// True if the user has projects from before workspaces existed. Drives
 	// the onboarding split: new users (false) see signup-time organisation name;
 	// legacy users (true) see the migration screen copy.

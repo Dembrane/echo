@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MemoryStaffAudit } from "@dembrane/access";
+import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { FakeMollie, type Mollie, MollieError, type MollieObject } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
 import type { Env, Signed } from "@dembrane/http";
@@ -27,6 +27,7 @@ const STAFF_USER: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000010",
   directusUserId: "d0000000-0000-4000-8000-000000000010",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 
 const CUSTOMER_USER: Signed = {

@@ -357,8 +357,8 @@ const person = (i: number, o: Partial<Signed> = {}): Signed => ({
 /** Who calls, by the `x-as` header. */
 const PEOPLE = {
   // A signed-in staff member: every permission.
-  admin: person(1, { isStaff: true }),
-  second: person(2, { isStaff: true }),
+  admin: person(1, { isStaff: true, staffPolicies: STAFF_POLICIES }),
+  second: person(2, { isStaff: true, staffPolicies: STAFF_POLICIES }),
   // Reads, switches, dry-runs and proposes; may not start a live run.
   operator: person(3, { staffPolicies: ["staff:automations"] }),
   // Starts live runs and retries, and reads runs; may not change or dry-run.

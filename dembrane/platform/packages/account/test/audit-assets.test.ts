@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { STAFF_POLICIES } from "@dembrane/access";
 import type { Signed } from "@dembrane/http";
 import { mayRead } from "../src/assets";
 import { auditOptions, auditPage, auditScope, csv } from "../src/audit";
@@ -6,7 +7,7 @@ import type { AuditScope, AuditStorage } from "../src/audit-storage";
 
 const me = "d0000000-0000-4000-8000-000000000002";
 const user: Signed = { appUserId: "x", directusUserId: me, isStaff: false };
-const staff: Signed = { ...user, isStaff: true };
+const staff: Signed = { ...user, isStaff: true, staffPolicies: STAFF_POLICIES };
 
 test("audit scope: everyone, staff included, sees the rows by or about themselves (H-14)", () => {
   expect(auditScope(staff)).toEqual({ all: false, userId: me });

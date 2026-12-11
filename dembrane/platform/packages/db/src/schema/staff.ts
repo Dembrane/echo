@@ -141,10 +141,10 @@ export const staff_api_key = pgTable(
 
 /**
  * One named staff policy held by one staff member, with who granted it and why. This is what
- * the API enforces (apps/api principals): a staff member with any row here, revoked ones
- * included, holds exactly their rows that are neither revoked nor expired; one with no row at
- * all holds every policy, as every Administrator did before this table. A grant is never
- * deleted: revoking sets `revokedAt`, so the trail of who held what stays.
+ * the API enforces (apps/api principals): a staff member holds exactly their rows that are
+ * neither revoked nor expired, and nothing without one. A grant is never deleted and the only
+ * change is revoking it (`revokedAt`); a trigger refuses anything else (migration 0084), so the
+ * trail of who held what, at which level, stays.
  */
 export const staff_policy_grant = pgTable(
   "staff_policy_grant",
@@ -155,6 +155,8 @@ export const staff_policy_grant = pgTable(
       .references(() => app_user.id, { onDelete: "cascade" }),
     /** One of STAFF_POLICIES in @dembrane/access; a name the code no longer knows grants nothing. */
     policy: text("policy").notNull(),
+    /** "read" or "write"; write includes read. */
+    access: text("access").$type<"read" | "write">().notNull().default("write"),
     grantedBy: uuid("granted_by").references(() => app_user.id, { onDelete: "set null" }),
     /** Kept beside the id so the trail still names the approver after their account is gone. */
     grantedByEmail: text("granted_by_email"),
@@ -170,6 +172,7 @@ export const staff_policy_grant = pgTable(
       .on(t.appUserId, t.policy)
       .where(sql`${t.revokedAt} IS NULL`),
     index("staff_policy_grant_app_user_id_index").on(t.appUserId),
+    check("staff_policy_grant_access_check", sql`${t.access} IN ('read', 'write')`),
   ],
 );
 

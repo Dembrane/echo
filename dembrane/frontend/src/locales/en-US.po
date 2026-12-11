@@ -10847,6 +10847,10 @@ msgstr "Open replay"
 msgid "Open report"
 msgstr "Open report"
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Open settings"
+msgstr "Open settings"
+
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Open staff account card"
 msgstr "Open staff account card"
@@ -14803,6 +14807,14 @@ msgstr "Side by side"
 msgid "Sidebar couldn't load."
 msgstr "Sidebar couldn't load."
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Sign in with your authenticator code"
+msgstr "Sign in with your authenticator code"
+
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Sign out selected device and continue"
 msgstr "Sign out selected device and continue"
@@ -15099,6 +15111,10 @@ msgstr "SSO on org domains, custom contract/DPA/SLA, DPIA & security questionnai
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "Staff"
 msgstr "Staff"
+
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
+msgstr "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "Staff dashboard"

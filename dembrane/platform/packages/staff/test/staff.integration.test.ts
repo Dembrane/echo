@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
-import { DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
 import { createDb, schema } from "@dembrane/db";
@@ -27,6 +27,7 @@ const STAFF: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000001",
   directusUserId: "d0000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 const ALICE: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000002",

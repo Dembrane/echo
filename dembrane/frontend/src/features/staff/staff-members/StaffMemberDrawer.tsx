@@ -14,11 +14,13 @@ import {
 	TextInput,
 	Title,
 } from "@mantine/core";
-import { ArrowSquareOut, Buildings } from "@phosphor-icons/react";
+import { ArrowSquareOut, Buildings, Key } from "@phosphor-icons/react";
 import { type FormEvent, useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
+import { useAccessMatrix } from "@/features/staff/access-matrix";
 import { SplitDrawer } from "@/features/staff/shell";
+import { useV2Me } from "@/hooks/useV2Me";
 import {
 	isValidHttpsUrl,
 	type StaffMemberRecord,
@@ -205,6 +207,8 @@ function StaffMemberForm({
 				</Stack>
 			</form>
 
+			<StaffMemberPolicies member={member} />
+
 			<Box pt="md" style={HAIRLINE}>
 				<Stack gap="sm">
 					<Group gap="xs" align="center">
@@ -264,5 +268,113 @@ function StaffMemberForm({
 				</Stack>
 			</Box>
 		</Stack>
+	);
+}
+
+/** Who may read the access matrix, as the server decides it. */
+const MATRIX_READERS = ["staff:audit", "staff:grant", "staff:accounts"];
+
+/**
+ * The staff policies this person holds: each grant with its level, who gave it and until when,
+ * read from the access matrix. Without the matrix, only the names.
+ */
+function StaffMemberPolicies({
+	member,
+}: {
+	readonly member: StaffMemberRecord;
+}) {
+	const { data: me } = useV2Me();
+	const canRead = MATRIX_READERS.some((p) => me?.staff_policies?.includes(p));
+	const { data: matrix } = useAccessMatrix(canRead);
+	const principal = matrix?.principals.find(
+		(p) => p.app_user_id === member.app_user_id,
+	);
+	const grants = principal
+		? matrix?.policies.flatMap((meta) => {
+				const grant = principal.grants[meta.policy];
+				return grant?.granted ? [{ grant, meta }] : [];
+			})
+		: null;
+	const count = grants?.length ?? member.policies.length;
+
+	return (
+		<Box pt="md" style={HAIRLINE} data-testid="staff-member-policies">
+			<Stack gap="sm">
+				<Group gap="xs" align="center" justify="space-between">
+					<Group gap="xs" align="center">
+						<Key size={16} weight="light" />
+						<Title order={5}>
+							<Trans>Staff policies</Trans>
+						</Title>
+						<Badge size="sm" variant="outline" color="gray" style={TABULAR}>
+							{count}
+						</Badge>
+					</Group>
+					{canRead && (
+						<Anchor component={I18nLink} to="/staff/workflows/access" size="xs">
+							<Trans>Change in the access matrix</Trans>
+						</Anchor>
+					)}
+				</Group>
+
+				{count === 0 ? (
+					<Text size="sm" c="dimmed">
+						<Trans>No staff policies. This person has no staff access.</Trans>
+					</Text>
+				) : grants ? (
+					<Stack gap={0}>
+						{grants.map(({ grant, meta }) => (
+							<Box key={meta.policy} py="xs" style={HAIRLINE}>
+								<Group justify="space-between" gap="sm" wrap="wrap">
+									<Group gap="xs" wrap="wrap">
+										<Text size="sm" ff="monospace">
+											{meta.policy}
+										</Text>
+										<Badge
+											size="xs"
+											variant="outline"
+											color={grant.access === "read" ? "limeYellow" : "green"}
+										>
+											{grant.access === "read" ? t`Read only` : t`Can change`}
+										</Badge>
+									</Group>
+									<Text size="xs" c="dimmed" style={TABULAR}>
+										{[
+											grant.granted_by_email
+												? t`Granted by ${grant.granted_by_email}`
+												: t`Carried over`,
+											grant.expires_at
+												? t`until ${grant.expires_at.slice(0, 10)}`
+												: null,
+										]
+											.filter(Boolean)
+											.join(" · ")}
+									</Text>
+								</Group>
+								{grant.reason && (
+									<Text size="xs" c="dimmed">
+										{grant.reason}
+									</Text>
+								)}
+							</Box>
+						))}
+					</Stack>
+				) : (
+					<Group gap="xs" wrap="wrap">
+						{member.policies.map((policy) => (
+							<Badge
+								key={policy}
+								size="sm"
+								variant="outline"
+								color="gray"
+								ff="monospace"
+							>
+								{policy}
+							</Badge>
+						))}
+					</Group>
+				)}
+			</Stack>
+		</Box>
 	);
 }

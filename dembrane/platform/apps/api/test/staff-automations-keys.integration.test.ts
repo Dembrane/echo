@@ -10,6 +10,7 @@ import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
+import { carryOverStaffGrants } from "@dembrane/db/testing";
 import { fakeModels } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
 import { Notifier } from "@dembrane/notifications";
@@ -101,6 +102,8 @@ run("staff automations and API keys through buildApp", () => {
     users.staff = await person("staff@example.test", "Sam Staff", role);
     users.colleague = await person("noor@example.test", "Noor van Dijk", role);
     users.customer = await person("pat@example.test", "Pat Rivers");
+    // Staff who existed before named grants, as migration 0084 wrote them down.
+    await carryOverStaffGrants(db);
 
     const loaded = loadConfig({
       APP_ENV: "test",
@@ -121,7 +124,9 @@ run("staff automations and API keys through buildApp", () => {
               id: `s-${id}`,
               held: false,
               userAgent: headers.get("x-test-agent"),
-              createdAt: new Date(),
+              // A staff sign-in that passed the authenticator code, unless a test says otherwise.
+              secondFactor: headers.get("x-test-second-factor") !== "0",
+              createdAt: new Date(headers.get("x-test-signed-in-at") ?? Date.now()),
             },
           };
         },
@@ -204,7 +209,9 @@ run("staff automations and API keys through buildApp", () => {
     // Deployed, an automation waits for staff to switch it on.
     expect(automations.every((a) => !a.enabled)).toBe(true);
     expect(new Set(automations.map((a) => a.workflow_domain)).size).toBe(8);
-    expect((await sql`select count(*)::int as n from automation_definition`)[0]?.n).toBe(AUTOMATIONS.length);
+    expect((await sql`select count(*)::int as n from automation_definition`)[0]?.n).toBe(
+      AUTOMATIONS.length,
+    );
   });
 
   test("a staff member's key signs in by its hash and acts with its scopes only", async () => {

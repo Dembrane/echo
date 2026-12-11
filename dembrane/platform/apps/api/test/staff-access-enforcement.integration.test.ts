@@ -10,6 +10,7 @@ import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
 import { createDb, migrate, schema } from "@dembrane/db";
+import { carryOverStaffGrants } from "@dembrane/db/testing";
 import { fakeModels } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
 import { Notifier } from "@dembrane/notifications";
@@ -49,13 +50,22 @@ run("staff policies are enforced per person through buildApp", () => {
   const users = {} as Record<Name, { id: string; app: string }>;
   let role: string;
 
-  type Who = { as?: Name; bearer?: string; agent?: string };
+  type Who = {
+    as?: Name;
+    bearer?: string;
+    agent?: string;
+    /** The session was not made with the authenticator code. */
+    noSecondFactor?: boolean;
+    signedInAt?: Date;
+  };
   const call = async (method: string, path: string, who: Who = {}, body?: unknown) => {
     const res = await app.request(path, {
       method,
       headers: {
         ...(who.as && { "x-test-user": users[who.as].id }),
         ...(who.agent && { "x-test-agent": who.agent }),
+        ...(who.noSecondFactor && { "x-test-second-factor": "0" }),
+        ...(who.signedInAt && { "x-test-signed-in-at": who.signedInAt.toISOString() }),
         ...(who.bearer && { authorization: `Bearer ${who.bearer}` }),
         ...(body !== undefined && { "content-type": "application/json" }),
       },
@@ -131,6 +141,8 @@ run("staff policies are enforced per person through buildApp", () => {
     };
     for (const name of ["ciso", "noor", "tess", "kai"] as const) await person(name, role);
     await person("pat");
+    // Staff who existed before named grants, as migration 0084 wrote them down.
+    await carryOverStaffGrants(db);
 
     const loaded = loadConfig({
       APP_ENV: "test",
@@ -151,7 +163,9 @@ run("staff policies are enforced per person through buildApp", () => {
               id: `s-${id}`,
               held: false,
               userAgent: headers.get("x-test-agent"),
-              createdAt: new Date(),
+              // A staff sign-in that passed the authenticator code, unless a test says otherwise.
+              secondFactor: headers.get("x-test-second-factor") !== "0",
+              createdAt: new Date(headers.get("x-test-signed-in-at") ?? Date.now()),
             },
           };
         },
@@ -234,7 +248,7 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(await status(BILLING, { as: "noor" })).toBe(403);
     expect(await status(SET_TIER, { as: "noor" })).toBe(200);
     expect(await status(AUDIT, { as: "noor" })).toBe(200);
-    // The other 19 she held as an Administrator are written down, not lost.
+    // The other 19 stay, and the one taken stays on the trail.
     const rows = await sql`select policy, revoked_at from staff_policy_grant
       where app_user_id = ${users.noor.app}`;
     expect(rows).toHaveLength(20);
@@ -279,17 +293,61 @@ run("staff policies are enforced per person through buildApp", () => {
   });
 
   test("a granted policy opens exactly its routes, until it expires", async () => {
-    const soon = new Date(Date.now() + 3_600_000).toISOString();
+    const soon = new Date(Date.now() + 1500).toISOString();
     expect(
       (await grant({ as: "ciso" }, "noor", "staff:billing", { expires_at: soon })).status,
     ).toBe(201);
     expect(await status(BILLING, { as: "noor" })).toBe(200);
-    await sql`update staff_policy_grant set expires_at = now() - interval '1 second'
-      where app_user_id = ${users.noor.app} and policy = 'staff:billing' and revoked_at is null`;
+    await Bun.sleep(1600);
     expect(await status(BILLING, { as: "noor" })).toBe(403);
     expect((await me({ as: "noor" })).staff_policies).not.toContain("staff:billing");
     expect((await grant({ as: "ciso" }, "noor", "staff:billing")).status).toBe(201);
     expect(await status(BILLING, { as: "noor" })).toBe(200);
+  });
+
+  test("a staff sign-in without the authenticator code has no staff standing until it has one", async () => {
+    const skipped = { as: "ciso" as const, noSecondFactor: true };
+    expect(await me(skipped)).toMatchObject({
+      is_staff: false,
+      staff_policies: [],
+      staff_needs_second_factor: true,
+    });
+    for (const path of [BILLING, AUDIT, `${X}/matrix`])
+      expect([path, await status(path, skipped)]).toEqual([path, 403]);
+    expect((await grant(skipped, "noor", "staff:audit")).status).toBe(403);
+    expect(await me({ as: "ciso" })).toMatchObject({
+      is_staff: true,
+      staff_needs_second_factor: false,
+    });
+  });
+
+  test("a staff sign-in lasts one day, however recently it was used", async () => {
+    const day = 24 * 3600_000;
+    expect(
+      await status(BILLING, { as: "ciso", signedInAt: new Date(Date.now() - day + 60_000) }),
+    ).toBe(200);
+    const stale = { as: "ciso" as const, signedInAt: new Date(Date.now() - day - 60_000) };
+    expect(await status(BILLING, stale)).toBe(401);
+    expect((await call("GET", "/api/v2/me", stale)).status).toBe(401);
+    // A customer's sign-in is not held to a day.
+    expect(
+      (await call("GET", "/api/v2/me", { as: "pat", signedInAt: new Date(Date.now() - 6 * day) }))
+        .status,
+    ).toBe(200);
+  });
+
+  test("a read-only grant opens a policy's reads and refuses its changes", async () => {
+    expect((await revoke({ as: "ciso" }, "kai", "staff:billing")).status).toBe(200);
+    expect((await grant({ as: "ciso" }, "kai", "staff:billing", { access: "read" })).status).toBe(
+      201,
+    );
+    expect(await status(BILLING, { as: "kai" })).toBe(200);
+    expect(await me({ as: "kai" })).toMatchObject({ staff_read_only: ["staff:billing"] });
+    // A change under staff:billing: refused for read level, while a writer gets past the
+    // policy check to the missing invoice.
+    const remind = `/api/v2/admin/billing/invoices/${newId()}/remind`;
+    expect((await call("POST", remind, { as: "kai" }, {})).status).toBe(403);
+    expect((await call("POST", remind, { as: "ciso" }, {})).status).toBe(404);
   });
 
   test("with every grant revoked a staff member reaches no staff route", async () => {
@@ -298,7 +356,8 @@ run("staff policies are enforced per person through buildApp", () => {
         policy,
         200,
       ]);
-    expect(await me({ as: "tess" })).toMatchObject({ is_staff: true, staff_policies: [] });
+    // No grant left: no staff standing at all, not even the general staff exceptions.
+    expect(await me({ as: "tess" })).toMatchObject({ is_staff: false, staff_policies: [] });
     for (const path of [BILLING, SET_TIER, AUDIT, `${X}/matrix`, "/api/v2/admin/automations"])
       expect([path, await status(path, { as: "tess" })]).toEqual([path, 403]);
   });
@@ -410,7 +469,7 @@ run("staff policies are enforced per person through buildApp", () => {
         await sql`select count(*)::int as n from staff_policy_grant
         where app_user_id = ${users.ciso.app}`
       )[0]?.n,
-    ).toBe(0);
+    ).toBe(STAFF_POLICIES.length);
     expect((await grant({ as: "ciso" }, "kai", "staff:grant")).status).toBe(201);
     expect((await revoke({ as: "ciso" }, "ciso", "staff:grant")).status).toBe(200);
     expect((await grant({ as: "ciso" }, "noor", "staff:grant")).status).toBe(403);

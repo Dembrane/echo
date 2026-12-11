@@ -7,6 +7,7 @@ import {
 	Button,
 	Group,
 	Modal,
+	SegmentedControl,
 	Select,
 	Stack,
 	Text,
@@ -42,6 +43,7 @@ import {
 	getAccessMatrixExportUrl,
 	resolvePrincipalRoleMatch,
 	STAFF_ROLE_BUNDLES,
+	type StaffAccessLevel,
 	type StaffRoleBundle,
 	type StaffRoleMatch,
 	useAccessMatrix,
@@ -64,6 +66,7 @@ const DOMAIN_OPTIONS: SelectOption[] = [
 const MIN_REASON_LENGTH = 8;
 
 const EMPTY_GRANT: AccessMatrixGrant = {
+	access: null,
 	expires_at: null,
 	granted: false,
 	granted_at: null,
@@ -274,15 +277,20 @@ export function StaffPolicyMatrixTab() {
 				render: (row) => {
 					const grant = principal.grants[row.policy] ?? EMPTY_GRANT;
 					const isGranted = grant.granted;
+					const readOnly = isGranted && grant.access === "read";
 					const cellLabel = isGranted
-						? t`Granted: ${row.policy} for ${principal.display_name}. Activate to inspect or revoke.`
+						? readOnly
+							? t`Read only: ${row.policy} for ${principal.display_name}. Activate to inspect or revoke.`
+							: t`Granted: ${row.policy} for ${principal.display_name}. Activate to inspect or revoke.`
 						: t`Not granted: ${row.policy} for ${principal.display_name}. Activate to grant.`;
 					const tooltipText = isGranted
-						? grant.expires_at
-							? t`Expires ${formatShortDate(grant.expires_at)}`
-							: grant.granted_by_email
-								? t`Granted by ${grant.granted_by_email}`
-								: t`Granted`
+						? readOnly
+							? t`Read only: can view, cannot change`
+							: grant.expires_at
+								? t`Expires ${formatShortDate(grant.expires_at)}`
+								: grant.granted_by_email
+									? t`Granted by ${grant.granted_by_email}`
+									: t`Granted`
 						: t`Grant ${row.policy} to ${principal.display_name}`;
 
 					return (
@@ -303,7 +311,9 @@ export function StaffPolicyMatrixTab() {
 									paddingInline: 4,
 								}}
 							>
-								{isGranted ? (
+								{readOnly ? (
+									<SelectPill label={t`Read only`} color="limeYellow" />
+								) : isGranted ? (
 									<SelectPill label={t`Granted`} color="green" />
 								) : (
 									<EmptyCell />
@@ -553,6 +563,7 @@ function GrantRevokePolicyModal({
 	const revokeMutation = useRevokeStaffPolicy();
 	const [reason, setReason] = useState("");
 	const [expiresAt, setExpiresAt] = useState("");
+	const [access, setAccess] = useState<StaffAccessLevel>("write");
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
 	const isGranted = cell?.grant.granted ?? false;
@@ -563,6 +574,7 @@ function GrantRevokePolicyModal({
 	const handleClose = () => {
 		setReason("");
 		setExpiresAt("");
+		setAccess("write");
 		setErrorMsg(null);
 		onClose();
 	};
@@ -579,6 +591,7 @@ function GrantRevokePolicyModal({
 				});
 			} else {
 				await grantMutation.mutateAsync({
+					access,
 					app_user_id: cell.principal.app_user_id,
 					expires_at: expiresAt.trim()
 						? new Date(`${expiresAt.trim()}T23:59:59Z`).toISOString()
@@ -696,17 +709,18 @@ function GrantRevokePolicyModal({
 												: ""}
 											{cell.grant.reason ? `: ${cell.grant.reason}` : ""}
 										</Trans>
-									) : cell.principal.enforcement_mode ===
-										"legacy_full_admin" ? (
-										<Trans>
-											Held via legacy full-admin fallback. Revoking this policy
-											switches the account to explicit per-policy enforcement.
-										</Trans>
 									) : (
 										<Trans>
 											Active grant recorded
 											{cell.grant.reason ? `: ${cell.grant.reason}` : "."}
 										</Trans>
+									)}
+								</Text>
+								<Text size="xs">
+									{cell.grant.access === "read" ? (
+										<Trans>Level: read only. Can view, cannot change.</Trans>
+									) : (
+										<Trans>Level: can change.</Trans>
 									)}
 								</Text>
 								{cell.grant.expires_at ? (
@@ -734,6 +748,29 @@ function GrantRevokePolicyModal({
 						onChange={(e) => setReason(e.currentTarget.value)}
 						data-testid="policy-rationale-input"
 					/>
+
+					{!isGranted ? (
+						<Stack gap={4}>
+							<Text size="sm" fw={500}>
+								<Trans>Level</Trans>
+							</Text>
+							<SegmentedControl
+								value={access}
+								onChange={(value) => setAccess(value as StaffAccessLevel)}
+								data={[
+									{ label: t`Can change`, value: "write" },
+									{ label: t`Read only`, value: "read" },
+								]}
+								data-testid="policy-access-input"
+							/>
+							<Text size="xs" c="dimmed">
+								<Trans>
+									Read only opens what this policy shows and refuses every
+									change it would allow.
+								</Trans>
+							</Text>
+						</Stack>
+					) : null}
 
 					{!isGranted ? (
 						<TextInput

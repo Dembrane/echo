@@ -10844,6 +10844,10 @@ msgstr "Opname bekijken"
 msgid "Open report"
 msgstr "Rapport openen"
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Open settings"
+msgstr ""
+
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Open staff account card"
 msgstr "Medewerkerskaart openen"
@@ -14800,6 +14804,14 @@ msgstr "Naast elkaar"
 msgid "Sidebar couldn't load."
 msgstr "De zijbalk kon niet worden geladen."
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Sign in with your authenticator code"
+msgstr ""
+
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Sign out"
+msgstr ""
+
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Sign out selected device and continue"
 msgstr "Geselecteerd apparaat uitloggen en doorgaan"
@@ -15096,6 +15108,10 @@ msgstr ""
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "Staff"
 msgstr "Personeel"
+
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
+msgstr ""
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "Staff dashboard"

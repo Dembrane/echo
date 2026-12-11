@@ -21,12 +21,14 @@ const STAFF_A: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000001",
   directusUserId: "d0000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 
 const STAFF_B: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000002",
   directusUserId: "d0000000-0000-4000-8000-000000000002",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 
 // A full staff member's permissions, for the search calls that are not about gating.

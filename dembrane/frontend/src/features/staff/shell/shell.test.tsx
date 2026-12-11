@@ -341,8 +341,15 @@ describe("navConfig", () => {
 		expect(visibleIds).not.toContain("deals");
 
 		expect(getVisibleStaffNavSections({ is_staff: false })).toHaveLength(0);
+		// Being staff alone grants nothing: only what needs no policy shows.
 		expect(
 			getVisibleStaffNavSections({ is_staff: true }).flatMap((s) => s.items),
+		).toHaveLength(2);
+		expect(
+			getVisibleStaffNavSections({
+				is_staff: true,
+				staff_policies: [...STAFF_POLICIES],
+			}).flatMap((s) => s.items),
 		).toHaveLength(38);
 
 		const automationsOnly = { staff_policies: ["staff:automations"] };
@@ -540,7 +547,9 @@ describe("StaffPageHeader and StaffCommandPalette", () => {
 					hideCommandTrigger={false}
 					primaryAction={<Button variant="filled">New organisation</Button>}
 				/>
-				<StaffCommandPalette subject={{ is_staff: true }} />
+				<StaffCommandPalette
+					subject={{ is_staff: true, staff_policies: [...STAFF_POLICIES] }}
+				/>
 			</div>,
 			"/en-US/staff/organisations",
 		);
@@ -599,7 +608,10 @@ describe("StaffPageHeader and StaffCommandPalette", () => {
 		vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Offline"));
 
 		renderWithProviders(
-			<StaffCommandPalette defaultOpened subject={{ is_staff: true }} />,
+			<StaffCommandPalette
+				defaultOpened
+				subject={{ is_staff: true, staff_policies: [...STAFF_POLICIES] }}
+			/>,
 			"/en-US/staff/overview",
 		);
 
@@ -678,7 +690,9 @@ describe("StaffPageHeader and StaffCommandPalette", () => {
 	it("opens KeyboardShortcutsModal on '?' in /staff/*, guards editable targets, and ignores Ctrl+K on StaffCommandPalette", async () => {
 		renderWithProviders(
 			<div>
-				<StaffCommandPalette subject={{ is_staff: true }} />
+				<StaffCommandPalette
+					subject={{ is_staff: true, staff_policies: [...STAFF_POLICIES] }}
+				/>
 				<input aria-label="Search input" />
 				<textarea aria-label="Note input" />
 				<select aria-label="Stage select">
@@ -733,7 +747,9 @@ describe("StaffPageHeader and StaffCommandPalette", () => {
 
 	it("does not open KeyboardShortcutsModal on '?' outside /staff/* routes", () => {
 		renderWithProviders(
-			<StaffCommandPalette subject={{ is_staff: true }} />,
+			<StaffCommandPalette
+				subject={{ is_staff: true, staff_policies: [...STAFF_POLICIES] }}
+			/>,
 			"/en-US/projects",
 		);
 

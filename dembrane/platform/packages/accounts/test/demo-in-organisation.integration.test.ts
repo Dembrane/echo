@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { heldForDemo, resolveProject, shownToOrganisation } from "@dembrane/access";
+import { heldForDemo, resolveProject, STAFF_POLICIES, shownToOrganisation } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { resolveLocale } from "@dembrane/i18n";
@@ -713,6 +713,7 @@ run("a demo placed in an organisation the contact already works in", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: true,
+        staffPolicies: STAFF_POLICIES,
         email: "maker@dembrane.com",
       };
     });

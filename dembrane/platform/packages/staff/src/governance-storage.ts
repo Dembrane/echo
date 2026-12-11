@@ -243,13 +243,20 @@ export async function storedStaffPolicies(
     .select({
       appUserId: staff_policy_grant.appUserId,
       policy: staff_policy_grant.policy,
+      access: staff_policy_grant.access,
       revokedAt: staff_policy_grant.revokedAt,
       expiresAt: staff_policy_grant.expiresAt,
     })
     .from(staff_policy_grant);
   const held = new Map<string, StaffPolicy[]>();
   for (const [appUserId, grants] of Map.groupBy(rows, (r) => r.appUserId))
-    held.set(appUserId, grantedStaffPolicies(grants, now) ?? []);
+    held.set(
+      appUserId,
+      (({ staffPolicies, staffReadOnly }) =>
+        STAFF_POLICIES.filter((p) => staffPolicies.includes(p) || staffReadOnly.includes(p)))(
+        grantedStaffPolicies(grants, now),
+      ),
+    );
   return held;
 }
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { heldForDemo } from "@dembrane/access";
+import { heldForDemo, STAFF_POLICIES } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { FakeCompleter, fakeCalls, takeUnscopedFakeCalls } from "@dembrane/llm";
@@ -407,6 +407,7 @@ run("demos made in echo", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: true,
+        staffPolicies: STAFF_POLICIES,
         email: "maker@dembrane.com",
       };
     });
@@ -1097,7 +1098,13 @@ run("demos made in echo", () => {
           nowIso: w.clock.now.toISOString(),
         }),
       );
-      return { appUserId: u.appUserId, directusUserId: u.userId, isStaff: true, email };
+      return {
+        appUserId: u.appUserId,
+        directusUserId: u.userId,
+        isStaff: true,
+        staffPolicies: STAFF_POLICIES,
+        email,
+      };
     };
     /** Every row a person has in a workspace, by app user, a removed one included. */
     const rowsOf = (workspaceId: string, appUserId: string) =>

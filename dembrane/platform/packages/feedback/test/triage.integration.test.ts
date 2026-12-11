@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
+import { Access, DrizzleAccessStore, DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { connect, createDb, migrate } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -20,7 +20,12 @@ run("response-feedback triage on Postgres", () => {
   let database: ReturnType<typeof createDb>;
   let app: Hono<Env>;
   const ADMIN_ROLE = newId();
-  const staff: Signed = { directusUserId: newId(), appUserId: newId(), isStaff: true };
+  const staff: Signed = {
+    directusUserId: newId(),
+    appUserId: newId(),
+    isStaff: true,
+    staffPolicies: STAFF_POLICIES,
+  };
   const fb = [newId(), newId()];
 
   const call = async (method: string, path: string, body?: unknown) => {

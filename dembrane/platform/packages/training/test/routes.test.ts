@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { Writable } from "node:stream";
-import { MemoryStaffAudit } from "@dembrane/access";
+import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import type { Billing } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
@@ -41,7 +41,12 @@ function app(principal: Signed | null, audit: MemoryStaffAudit) {
   return a;
 }
 
-const staff: Signed = { appUserId: "a1", directusUserId: "d1", isStaff: true };
+const staff: Signed = {
+  appUserId: "a1",
+  directusUserId: "d1",
+  isStaff: true,
+  staffPolicies: STAFF_POLICIES,
+};
 const user: Signed = { appUserId: "a2", directusUserId: "d2", isStaff: false };
 
 test("staff routes record the permission use before acting", async () => {

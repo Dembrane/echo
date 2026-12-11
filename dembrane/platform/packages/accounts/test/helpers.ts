@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
 import { deflateSync } from "node:zlib";
-import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
+import { Access, DrizzleAccessStore, DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -195,6 +195,7 @@ export async function world(name: string, routes: (d: AccountsDeps) => Hono<Env>
       appUserId: u.appUserId,
       directusUserId: u.userId,
       isStaff: who === "staff",
+      staffPolicies: who === "staff" ? STAFF_POLICIES : [],
       email,
     };
   }

@@ -6,13 +6,21 @@ import {
   NEVER_API_KEY_POLICIES,
   STAFF_POLICIES,
   STAFF_ROLE_BUNDLES,
+  type StaffAccess,
   type StaffPolicy,
   type StaffRoleBundle,
 } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
 import { staffKeyStorage } from "./governance-storage";
+import {
+  decideGrant,
+  type GrantEvent,
+  type GrantWrite,
+  grantsForGood,
+  type GrantRefusal as MachineRefusal,
+} from "./policy-grant-machine";
 import { pgErrorCode } from "./views-storage";
 
 const {
@@ -28,10 +36,9 @@ const {
 } = schema;
 
 const STAFF_ROLE_NAME = "Administrator";
-/** The reason on the grants written when a staff member first gets named policies. */
+/** The reason on the grants written for Administrators who held every policy before named grants (migration 0084). */
 export const CARRIED_OVER_REASON =
   "Carried over: held every policy as an Administrator before named grants";
-const REPLACED_REASON = "Replaced by a new grant";
 // Any fixed number works; every change to who holds what takes it, so two cannot interleave.
 const GRANTS_LOCK = 74_1405_2026;
 
@@ -184,14 +191,16 @@ export interface MatrixPolicy {
 
 export interface MatrixGrant {
   readonly granted: boolean;
+  /** The level held: write includes read. Null when not held. */
+  readonly access: StaffAccess | null;
   readonly granted_by_email: string | null;
   readonly granted_at: string | null;
   readonly reason: string | null;
   readonly expires_at: string | null;
 }
 
-/** Whether a staff member holds stored grants, or every policy for having none stored. */
-export type EnforcementMode = "explicit_grants" | "legacy_full_admin";
+/** How a staff member's access is decided: always their stored grants (none means none). */
+export type EnforcementMode = "explicit_grants";
 
 /** The default role closest to what a staff member holds, and how they differ from it. */
 export interface MatrixRoleMatch {
@@ -308,6 +317,7 @@ export interface StoredGrant {
   readonly id: string;
   readonly app_user_id: string;
   readonly policy: StaffPolicy;
+  readonly access: StaffAccess;
   readonly reason: string;
   readonly granted_by_email: string | null;
   readonly granted_at: string;
@@ -320,7 +330,7 @@ export interface StoredGrant {
  * - no_app_user: the staff member never finished onboarding, and grants hang on the app user;
  * - last_grant_holder: nobody would be left who holds staff:grant without an end date.
  */
-export type GrantRefusal = "not_staff" | "no_app_user" | "last_grant_holder";
+export type GrantRefusal = "not_staff" | "no_app_user" | MachineRefusal;
 
 export interface GrantChange {
   /** The staff member, by app user id or Directus user id. */
@@ -406,6 +416,12 @@ export const systemSlug = (name: string) =>
 
 type Conn = Pick<Db, "select">;
 type GrantRow = typeof staff_policy_grant.$inferSelect;
+type StoredGrantRow = typeof staff_policy_grant.$inferInsert & {
+  readonly id: string;
+  readonly appUserId: string;
+  readonly reason: string;
+  readonly grantedByEmail: string | null;
+};
 
 interface StaffPerson {
   readonly directusUserId: string;
@@ -420,13 +436,18 @@ interface StaffPerson {
 const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
 const isLive = (r: GrantRow, now: Date) =>
   !r.revokedAt && (!r.expiresAt || r.expiresAt.getTime() > now.getTime());
-/** What a staff member holds at `now`, as the API enforces it (apps/api principals). */
-const heldBy = (p: StaffPerson, now: Date): readonly StaffPolicy[] =>
-  grantedStaffPolicies(p.rows, now) ?? STAFF_POLICIES;
-/** Holds staff:grant with no end date: through a grant that does not expire, or for having no grants. */
-const grantsForGood = (p: StaffPerson, now: Date) =>
-  !p.rows.length ||
-  p.rows.some((r) => r.policy === "staff:grant" && isLive(r, now) && !r.expiresAt);
+/** What a staff member holds at `now`, at either level, as the API enforces it (apps/api principals). */
+const heldBy = (p: StaffPerson, now: Date): readonly StaffPolicy[] => {
+  const held = grantedStaffPolicies(p.rows, now);
+  return STAFF_POLICIES.filter(
+    (x) => held.staffPolicies.includes(x) || held.staffReadOnly.includes(x),
+  );
+};
+/** What a staff member holds at `now` at write level, or at read level only. */
+const heldAt = (p: StaffPerson, now: Date, access: StaffAccess): readonly StaffPolicy[] => {
+  const held = grantedStaffPolicies(p.rows, now);
+  return access === "write" ? held.staffPolicies : held.staffReadOnly;
+};
 
 /**
  * Every staff member the API treats as staff (the Administrator role, neither suspended nor
@@ -597,6 +618,7 @@ export function accessMatrixStorage(db: Db) {
       const row = live.get(policy);
       grants[policy] = {
         granted: held.has(policy),
+        access: row && held.has(policy) ? row.access : null,
         granted_by_email: row?.grantedByEmail ?? null,
         granted_at: iso(row?.createdAt),
         reason: row?.reason ?? null,
@@ -609,7 +631,7 @@ export function accessMatrixStorage(db: Db) {
       display_name: p.displayName,
       email: p.email,
       job_title: p.jobTitle,
-      enforcement_mode: p.rows.length ? "explicit_grants" : "legacy_full_admin",
+      enforcement_mode: "explicit_grants",
       grants,
       active_policy_count: held.size,
       role_match: {
@@ -670,11 +692,17 @@ export function accessMatrixStorage(db: Db) {
           scopes: k.scopes,
           // A key whose staff member is no longer staff is nobody's: it can use nothing.
           effective_scopes: holder
-            ? keyStaffPolicies(k.scopes, {
-                directusUserId: holder.directusUserId,
-                isStaff: true,
-                staffPolicies: heldBy(holder, now),
-              })
+            ? (() => {
+                const may = keyStaffPolicies(k.scopes, {
+                  directusUserId: holder.directusUserId,
+                  isStaff: true,
+                  staffPolicies: heldAt(holder, now, "write"),
+                  staffReadOnly: heldAt(holder, now, "read"),
+                });
+                return STAFF_POLICIES.filter(
+                  (p) => may.staffPolicies.includes(p) || may.staffReadOnly.includes(p),
+                );
+              })()
             : [],
           expires_at: k.expires_at,
           legacy: k.legacy,
@@ -685,25 +713,14 @@ export function accessMatrixStorage(db: Db) {
 
   /**
    * One change to who holds what, alone: a transaction that holds the grants lock, so the
-   * people it reads are the people it decides on. `apply` refuses before it writes anything:
-   * a refusal is answered, not thrown, so whatever was written before it would be kept.
+   * people it reads are the people it decides on. Every event is decided by the policy grant
+   * machine (policy-grant-machine.ts) before anything is written, and the machine's writes are
+   * the only writes: a refusal leaves the table as it was.
    */
   const change = <T>(
-    c: Omit<GrantChange, "policy"> & { readonly policy?: StaffPolicy },
-    apply: (at: {
-      readonly tx: Parameters<Parameters<Db["transaction"]>[0]>[0];
-      readonly person: StaffPerson & { readonly appUserId: string };
-      /** Nobody else holds staff:grant for good: this person must keep it. */
-      readonly onlyGranter: boolean;
-      /** Who made the change, as the grant rows name them. */
-      readonly by: { readonly appUserId: string | null; readonly email: string | null };
-      /**
-       * Writes down every other policy of someone who never had named ones (every policy,
-       * when the change names none), so changing one policy never takes the rest away.
-       * Nothing for someone who already has grants.
-       */
-      readonly carryOver: () => Promise<void>;
-    }) => Promise<T | GrantRefusal>,
+    c: { readonly target: string; readonly actorDirectusUserId: string; readonly now: Date },
+    events: (held: readonly StaffPolicy[]) => readonly GrantEvent[],
+    done: (opened: readonly StoredGrantRow[], held: readonly StaffPolicy[]) => T,
   ): Promise<T | GrantRefusal> =>
     db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${GRANTS_LOCK})`);
@@ -714,26 +731,43 @@ export function accessMatrixStorage(db: Db) {
       if (!appUserId) return "no_app_user";
       const actor = people.find((p) => p.directusUserId === c.actorDirectusUserId);
       const by = { appUserId: actor?.appUserId ?? null, email: actor?.email || null };
-      return apply({
-        tx,
-        person: { ...person, appUserId },
-        onlyGranter: !people.some((p) => p !== person && grantsForGood(p, c.now)),
-        by,
-        carryOver: async () => {
-          if (person.rows.length) return;
-          await tx.insert(staff_policy_grant).values(
-            STAFF_POLICIES.filter((p) => p !== c.policy).map((policy) => ({
-              id: newId(),
-              appUserId,
-              policy,
-              grantedBy: by.appUserId,
-              grantedByEmail: by.email,
-              reason: CARRIED_OVER_REASON,
-              createdAt: c.now,
-            })),
-          );
-        },
-      });
+      const ctx = {
+        now: c.now,
+        rows: person.rows,
+        actorMayGrant: !!actor && heldAt(actor, c.now, "write").includes("staff:grant"),
+        targetIsOnlyGranter: !people.some((p) => p !== person && grantsForGood(p.rows, c.now)),
+      };
+      const held = heldBy(person, c.now);
+      const decided: GrantWrite[] = [];
+      for (const event of events(held)) {
+        const d = decideGrant(event, ctx);
+        if (typeof d === "string") return d;
+        decided.push(...d.writes);
+      }
+      const opened: StoredGrantRow[] = [];
+      for (const w of decided) {
+        if (w.kind === "close") {
+          await tx
+            .update(staff_policy_grant)
+            .set({ revokedAt: c.now, revokedBy: by.appUserId, revokedReason: w.reason })
+            .where(eq(staff_policy_grant.id, w.rowId));
+          continue;
+        }
+        const row = {
+          id: newId(),
+          appUserId,
+          policy: w.policy,
+          access: w.access,
+          grantedBy: by.appUserId,
+          grantedByEmail: by.email,
+          reason: w.reason,
+          expiresAt: w.expiresAt,
+          createdAt: c.now,
+        };
+        await tx.insert(staff_policy_grant).values(row);
+        opened.push(row);
+      }
+      return done(opened, held);
     });
 
   return {
@@ -760,141 +794,75 @@ export function accessMatrixStorage(db: Db) {
     evidence,
 
     /**
-     * Gives a staff member a policy. A grant they already hold for it, expired or not, is
-     * closed and replaced, so the reason and end date on the trail are the latest decision.
-     * Giving staff:grant an end date is refused where it would leave nobody holding it for good.
+     * Gives a staff member a policy at a level. A grant they already hold for it, expired or
+     * not, is closed and replaced, so the reason, level and end date on the trail are the
+     * latest decision.
      */
-    grant(c: GrantChange & { readonly expiresAt: Date | null }) {
-      return change<StoredGrant>(c, async ({ tx, person, onlyGranter, by, carryOver }) => {
-        if (
-          c.policy === "staff:grant" &&
-          c.expiresAt &&
-          onlyGranter &&
-          grantsForGood(person, c.now)
-        )
-          return "last_grant_holder";
-        await carryOver();
-        await tx
-          .update(staff_policy_grant)
-          .set({ revokedAt: c.now, revokedBy: by.appUserId, revokedReason: REPLACED_REASON })
-          .where(
-            and(
-              eq(staff_policy_grant.appUserId, person.appUserId),
-              eq(staff_policy_grant.policy, c.policy),
-              isNull(staff_policy_grant.revokedAt),
-            ),
-          );
-        const row = {
-          id: newId(),
-          appUserId: person.appUserId,
-          policy: c.policy,
-          grantedBy: by.appUserId,
-          grantedByEmail: by.email,
-          reason: c.reason,
-          expiresAt: c.expiresAt,
-          createdAt: c.now,
-        };
-        await tx.insert(staff_policy_grant).values(row);
-        return {
-          id: row.id,
-          app_user_id: row.appUserId,
-          policy: c.policy,
-          reason: row.reason,
-          granted_by_email: row.grantedByEmail,
-          granted_at: c.now.toISOString(),
-          expires_at: iso(c.expiresAt),
-        };
-      });
-    },
-
-    /**
-     * Takes a policy from a staff member, from their next request on. Refused for staff:grant
-     * where nobody else holds it for good: somebody must stay able to grant. `changed` is
-     * false when they did not hold it.
-     */
-    revoke(c: GrantChange) {
-      return change<{ changed: boolean }>(c, async ({ tx, person, onlyGranter, by, carryOver }) => {
-        const held = heldBy(person, c.now).includes(c.policy);
-        if (c.policy === "staff:grant" && held && onlyGranter) return "last_grant_holder";
-        await carryOver();
-        const revoked = { revokedAt: c.now, revokedBy: by.appUserId, revokedReason: c.reason };
-        // Someone whose policies were only now written down held this one too: it is
-        // recorded as held until this moment, so the trail shows what was taken.
-        if (!person.rows.length)
-          await tx.insert(staff_policy_grant).values({
-            id: newId(),
-            appUserId: person.appUserId,
+    grant(c: GrantChange & { readonly expiresAt: Date | null; readonly access: StaffAccess }) {
+      return change<StoredGrant>(
+        c,
+        () => [
+          {
+            type: "GRANT",
             policy: c.policy,
-            grantedBy: by.appUserId,
-            grantedByEmail: by.email,
-            reason: CARRIED_OVER_REASON,
-            createdAt: c.now,
-            ...revoked,
-          });
-        else
-          await tx
-            .update(staff_policy_grant)
-            .set(revoked)
-            .where(
-              and(
-                eq(staff_policy_grant.appUserId, person.appUserId),
-                eq(staff_policy_grant.policy, c.policy),
-                isNull(staff_policy_grant.revokedAt),
-              ),
-            );
-        return { changed: held };
-      });
+            access: c.access,
+            expiresAt: c.expiresAt,
+            reason: c.reason,
+          },
+        ],
+        ([row]) => {
+          if (!row) throw new Error("a granted policy always opens a grant row");
+          return {
+            id: row.id,
+            app_user_id: row.appUserId,
+            policy: c.policy,
+            access: c.access,
+            reason: row.reason,
+            granted_by_email: row.grantedByEmail,
+            granted_at: c.now.toISOString(),
+            expires_at: iso(c.expiresAt),
+          };
+        },
+      );
+    },
+
+    /** Takes a policy from a staff member, from their next request on. `changed` is false when they did not hold it. */
+    revoke(c: GrantChange) {
+      return change<{ changed: boolean }>(
+        c,
+        () => [{ type: "REVOKE", policy: c.policy, reason: c.reason }],
+        (_opened, held) => ({ changed: held.includes(c.policy) }),
+      );
     },
 
     /**
-     * Makes a staff member hold exactly `policies`, as one change: what they hold outside
-     * them is revoked, what is missing is granted without an end date, and what they hold
-     * already stays as it was granted. Refused, with nothing written, where it would take
-     * staff:grant from the last person who holds it for good.
+     * Makes a staff member hold exactly `policies`, as one change: what they hold outside them
+     * is revoked, what is missing is granted to change without an end date, and what they hold
+     * already stays as it was granted, at its level. All or nothing.
      */
     applyRole(
       c: Omit<GrantChange, "policy"> & { readonly policies: readonly StaffPolicy[] },
     ): Promise<{ added: StaffPolicy[]; removed: StaffPolicy[] } | GrantRefusal> {
-      return change(c, async ({ tx, person, onlyGranter, by, carryOver }) => {
-        const held = heldBy(person, c.now);
-        const added = STAFF_POLICIES.filter((p) => c.policies.includes(p) && !held.includes(p));
-        const removed = STAFF_POLICIES.filter((p) => held.includes(p) && !c.policies.includes(p));
-        if (removed.includes("staff:grant") && onlyGranter) return "last_grant_holder";
-        const theirs = (policies: readonly StaffPolicy[]) =>
-          and(
-            eq(staff_policy_grant.appUserId, person.appUserId),
-            inArray(staff_policy_grant.policy, policies),
-            isNull(staff_policy_grant.revokedAt),
-          );
-        if (removed.length) {
-          // Someone who held everything has it written down first, so the trail shows what
-          // was taken and the policies they keep are grants like any other.
-          await carryOver();
-          await tx
-            .update(staff_policy_grant)
-            .set({ revokedAt: c.now, revokedBy: by.appUserId, revokedReason: c.reason })
-            .where(theirs(removed));
-        }
-        if (added.length) {
-          // An expired grant still holds the one unrevoked place of its policy.
-          await tx
-            .update(staff_policy_grant)
-            .set({ revokedAt: c.now, revokedBy: by.appUserId, revokedReason: REPLACED_REASON })
-            .where(theirs(added));
-          await tx.insert(staff_policy_grant).values(
-            added.map((policy) => ({
-              id: newId(),
-              appUserId: person.appUserId,
+      let added: StaffPolicy[] = [];
+      let removed: StaffPolicy[] = [];
+      return change(
+        c,
+        (held) => {
+          added = STAFF_POLICIES.filter((p) => c.policies.includes(p) && !held.includes(p));
+          removed = STAFF_POLICIES.filter((p) => held.includes(p) && !c.policies.includes(p));
+          return [
+            ...removed.map((policy) => ({ type: "REVOKE" as const, policy, reason: c.reason })),
+            ...added.map((policy) => ({
+              type: "GRANT" as const,
               policy,
-              grantedBy: by.appUserId,
-              grantedByEmail: by.email,
+              access: "write" as const,
+              expiresAt: null,
               reason: c.reason,
-              createdAt: c.now,
             })),
-          );
-        }
-        return { added, removed };
-      });
+          ];
+        },
+        () => ({ added, removed }),
+      );
     },
 
     /**

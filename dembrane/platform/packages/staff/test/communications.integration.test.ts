@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { createHmac } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { MemoryStaffAudit } from "@dembrane/access";
+import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
 import { connect, migrate, schema } from "@dembrane/db";
 import { countingDb } from "@dembrane/db/testing";
@@ -665,8 +665,18 @@ run("email communications against Postgres", () => {
   const memory = new MemoryMailer();
   const audit = new MemoryStaffAudit();
   const db = () => database.db;
-  const staffA: Signed = { appUserId: STAFF_A.app, directusUserId: STAFF_A.id, isStaff: true };
-  const staffB: Signed = { appUserId: STAFF_B.app, directusUserId: STAFF_B.id, isStaff: true };
+  const staffA: Signed = {
+    appUserId: STAFF_A.app,
+    directusUserId: STAFF_A.id,
+    isStaff: true,
+    staffPolicies: STAFF_POLICIES,
+  };
+  const staffB: Signed = {
+    appUserId: STAFF_B.app,
+    directusUserId: STAFF_B.id,
+    isStaff: true,
+    staffPolicies: STAFF_POLICIES,
+  };
   const ctx = (): engine.CommunicationsContext => ({
     db: db(),
     mailer: new StreamRouterMailer({ transactional: memory, allowDevFallback: true }),

@@ -1035,14 +1035,9 @@ export function staffSubjectFromMe(
 		return { is_staff: false, policies: [], staff_policies: [] };
 	}
 	const explicit = me.staff_policies ?? me.staffPolicies ?? me.policies;
-	if (Array.isArray(explicit)) {
-		return {
-			is_staff: true,
-			policies: explicit,
-			staff_policies: explicit,
-		};
-	}
-	return { is_staff: true };
+	// Being staff alone grants nothing, as on the server: no list means no policy.
+	const policies = Array.isArray(explicit) ? explicit : [];
+	return { is_staff: true, policies, staff_policies: policies };
 }
 
 export function resolveStaffPolicySet(
@@ -1051,13 +1046,7 @@ export function resolveStaffPolicySet(
 	if (!subject) return new Set();
 	const explicit =
 		subject.staff_policies ?? subject.staffPolicies ?? subject.policies;
-	if (Array.isArray(explicit)) {
-		return new Set(explicit);
-	}
-	if (subject.is_staff === true || subject.isStaff === true) {
-		return new Set(STAFF_POLICIES);
-	}
-	return new Set();
+	return new Set(Array.isArray(explicit) ? explicit : []);
 }
 
 export function canViewStaffNavItem(

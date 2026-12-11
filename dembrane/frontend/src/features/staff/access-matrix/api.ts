@@ -18,15 +18,19 @@ export interface AccessMatrixPolicy {
 	endpoint_summary: string;
 }
 
+export type StaffAccessLevel = "read" | "write";
+
 export interface AccessMatrixGrant {
 	granted: boolean;
+	/** The level held; write includes read. Null when not held. */
+	access: StaffAccessLevel | null;
 	granted_by_email: string | null;
 	granted_at: string | null;
 	reason: string | null;
 	expires_at: string | null;
 }
 
-export type EnforcementMode = "explicit_grants" | "legacy_full_admin";
+export type EnforcementMode = "explicit_grants";
 
 export interface StaffRoleBundle {
 	key: string;
@@ -256,6 +260,7 @@ export interface ApplyStaffRoleResponse {
 export interface GrantStaffPolicyPayload {
 	app_user_id: string;
 	policy: string;
+	access: StaffAccessLevel;
 	reason: string;
 	expires_at?: string | null;
 }

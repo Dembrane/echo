@@ -32,6 +32,9 @@ export const auth_session = pgTable(
     held: boolean("held").notNull().default(false),
     // When the session last made a request, to the nearest few minutes.
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    // True when this session was made by the second-factor step (a TOTP or backup code).
+    // Staff standing needs it.
+    secondFactor: boolean("second_factor").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

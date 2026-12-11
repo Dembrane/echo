@@ -3,7 +3,7 @@ import { wrapName } from "./wrapName";
 
 describe("wrapName", () => {
 	it("keeps a short name on one line", () => {
-		expect(wrapName("Tante Netty", 12, 3)).toEqual(["Tante Netty"]);
+		expect(wrapName("Tante Mieke", 12, 3)).toEqual(["Tante Mieke"]);
 	});
 
 	it("breaks at spaces before it splits a word", () => {

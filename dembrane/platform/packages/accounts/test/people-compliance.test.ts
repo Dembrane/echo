@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MemoryStaffAudit } from "@dembrane/access";
+import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, type Db, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -28,6 +28,7 @@ const STAFF: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000001",
   directusUserId: "d0000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 
 const STAFF_KEY_ACCOUNTS: Signed = {

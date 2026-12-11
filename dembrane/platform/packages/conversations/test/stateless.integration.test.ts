@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
-import { Access, DrizzleAccessStore } from "@dembrane/access";
+import { Access, DrizzleAccessStore, STAFF_POLICIES } from "@dembrane/access";
 import type { Media } from "@dembrane/audio";
 import { PlatformError } from "@dembrane/core";
 import { createDb } from "@dembrane/db";
@@ -99,7 +99,11 @@ run("stateless transcription against the seed", () => {
       const who = c.req.header("x-as");
       c.set(
         "principal",
-        who === "alice" ? { ...alice } : who === "staff" ? { ...alice, isStaff: true } : null,
+        who === "alice"
+          ? { ...alice }
+          : who === "staff"
+            ? { ...alice, isStaff: true, staffPolicies: STAFF_POLICIES }
+            : null,
       );
       await next();
     });

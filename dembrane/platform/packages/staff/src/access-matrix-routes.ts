@@ -58,6 +58,8 @@ const Reason = z.string().trim().min(8).max(500);
 const GrantBody = z.object({
   app_user_id: z.guid(),
   policy: z.enum(STAFF_POLICIES),
+  /** Write includes read; read-only counts only on requests that change nothing. */
+  access: z.enum(["read", "write"]).default("write"),
   reason: Reason,
   expires_at: z.iso.datetime({ offset: true }).nullable().optional(),
 });
@@ -249,8 +251,6 @@ const yesNo = (v: boolean) => (v ? "yes" : "no");
  */
 export function formatAccessMarkdown(e: AccessEvidence, now: Date, exportedBy: string): string {
   const review = e.last_review;
-  const explicit = e.principals.filter((p) => p.enforcement_mode === "explicit_grants");
-  const everything = e.principals.filter((p) => p.enforcement_mode === "legacy_full_admin");
   const alerts = e.entries.filter(isOffboardingAlert);
   const unowned = e.systems.filter((s) => !s.owner_email?.trim());
   const questions = e.entries.filter((a) => a.open_question?.trim());
@@ -280,19 +280,15 @@ export function formatAccessMarkdown(e: AccessEvidence, now: Date, exportedBy: s
         ...e.principals.map((p) => {
           const g = p.grants[meta.policy];
           if (!g.granted) return "no";
-          return g.expires_at ? `yes, until ${day(g.expires_at)}` : "yes";
+          const level = g.access === "read" ? "read only" : "yes";
+          return g.expires_at ? `${level}, until ${day(g.expires_at)}` : level;
         }),
       ]),
     ),
-    ...(everything.length
-      ? [
-          `Holding every policy without named grants: ${everything.map((p) => `${cell(p.display_name)} (${cell(p.email)})`).join(", ")}.`,
-        ]
-      : []),
     "## Grants in force",
     table(
       ["Staff member", "Email", "Policy", "Granted by", "Granted on", "Expires", "Reason"],
-      explicit.flatMap((p) =>
+      e.principals.flatMap((p) =>
         e.policies
           .filter((meta) => p.grants[meta.policy].granted)
           .map((meta) => {
@@ -398,8 +394,15 @@ const refusedGrant = (why: GrantRefusal) => {
     return new BadRequestError("request.invalid", {
       message: "This staff member has not finished onboarding, so their policies cannot be set yet",
     });
+  if (why === "not_a_granter")
+    return new ForbiddenError("access.staff_only", { message: "Staff-only" });
+  if (why === "reason_too_short")
+    return fieldErrors([{ field: "reason", code: "field.too_short" }]);
+  if (why === "end_date_passed")
+    return fieldErrors([{ field: "expires_at", code: "field.invalid_date" }]);
   return new ConflictError("request.invalid", {
-    message: "staff:grant must stay with at least one staff member whose grant has no end date",
+    message:
+      "staff:grant must stay with at least one staff member who holds it to change, with no end date",
   });
 };
 const refusedRow = (why: RowRefusal, duplicate: string) =>
@@ -503,12 +506,14 @@ export function createStaffAccessMatrixRoutes(deps: StaffAccessMatrixRouteDeps) 
       throw fieldErrors([{ field: "expires_at", code: "field.invalid_date" }]);
     await audited(c, who, permission, "access.policy.grant", ["app_user", input.app_user_id], {
       policy: input.policy,
+      access: input.access,
       reason: input.reason,
       expires_at: expiresAt?.toISOString() ?? null,
     });
     const grant = await storage.grant({
       target: input.app_user_id,
       policy: input.policy,
+      access: input.access,
       reason: input.reason,
       expiresAt,
       actorDirectusUserId: who.directusUserId,

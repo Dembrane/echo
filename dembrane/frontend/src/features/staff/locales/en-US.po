@@ -2115,6 +2115,11 @@ msgstr "Campaigns"
 msgid "Campaigns & announcements"
 msgstr "Campaigns & announcements"
 
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Can change"
+msgstr "Can change"
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -2229,6 +2234,10 @@ msgstr "Capacity & renewal pressure"
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Captures an immutable SHA-256 snapshot of all echo staff grants, active API keys, and company system access for ISO 27001 A.5.18 evidence."
 msgstr "Captures an immutable SHA-256 snapshot of all echo staff grants, active API keys, and company system access for ISO 27001 A.5.18 evidence."
+
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "Carried over"
+msgstr "Carried over"
 
 #: src/features/staff/resources/OrgRoomCuration.tsx
 msgid "Catalog and overrides"
@@ -2385,6 +2394,10 @@ msgstr "Change admin"
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "Change in 4 weeks"
 msgstr "Change in 4 weeks"
+
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "Change in the access matrix"
+msgstr "Change in the access matrix"
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Change the logic"
@@ -5763,6 +5776,7 @@ msgid "Granted"
 msgstr "Granted"
 
 #. placeholder {0}: grant.granted_by_email
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Granted by {0}"
 msgstr "Granted by {0}"
@@ -5882,8 +5896,8 @@ msgid "Headline"
 msgstr "Headline"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Held via legacy full-admin fallback. Revoking this policy switches the account to explicit per-policy enforcement."
-msgstr "Held via legacy full-admin fallback. Revoking this policy switches the account to explicit per-policy enforcement."
+#~ msgid "Held via legacy full-admin fallback. Revoking this policy switches the account to explicit per-policy enforcement."
+#~ msgstr "Held via legacy full-admin fallback. Revoking this policy switches the account to explicit per-policy enforcement."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Hello {{first_name}}, ..."
@@ -6555,8 +6569,17 @@ msgid "Legal, security and assessment documents with versions and the public mir
 msgstr "Legal, security and assessment documents with versions and the public mirror."
 
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Level"
 msgstr "Level"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Level: can change."
+msgstr "Level: can change."
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Level: read only. Can view, cannot change."
+msgstr "Level: read only. Can view, cannot change."
 
 #: src/features/staff/communications/labels.tsx
 msgid "Licence renewed"
@@ -8285,6 +8308,10 @@ msgstr "No staff members available"
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 msgid "No staff members found"
 msgstr "No staff members found"
+
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "No staff policies. This person has no staff access."
+msgstr "No staff policies. This person has no staff access."
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 msgid "No staff principals found"
@@ -10380,10 +10407,27 @@ msgid "Read levels"
 msgstr "Read levels"
 
 #: src/features/staff/workflows/AccessWorkflowView.tsx
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Read only"
 msgstr "Read only"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Read only opens what this policy shows and refuses every change it would allow."
+msgstr "Read only opens what this policy shows and refuses every change it would allow."
+
+#. placeholder {0}: row.policy
+#. placeholder {1}: principal.display_name
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Read only: {0} for {1}. Activate to inspect or revoke."
+msgstr "Read only: {0} for {1}. Activate to inspect or revoke."
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Read only: can view, cannot change"
+msgstr "Read only: can view, cannot change"
 
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Read or viewer"
@@ -12511,6 +12555,10 @@ msgstr "Staff overview metrics"
 #~ msgid "Staff permissions, service keys, and webhook routing."
 #~ msgstr "Staff permissions, service keys, and webhook routing."
 
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "Staff policies"
+msgstr "Staff policies"
+
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Staff principal"
 msgstr "Staff principal"
@@ -13739,6 +13787,11 @@ msgstr "Unsubscribed from this topic"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Unsubscribed: {0}"
 msgstr "Unsubscribed: {0}"
+
+#. placeholder {0}: grant.expires_at.slice(0, 10)
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "until {0}"
+msgstr "until {0}"
 
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/objects/InAppBannersObjectPage.tsx

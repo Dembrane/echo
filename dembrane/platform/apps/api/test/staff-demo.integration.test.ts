@@ -3,7 +3,13 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
-import { Access, DrizzleAccessStore, DrizzleStaffAudit, resolveProject } from "@dembrane/access";
+import {
+  Access,
+  DrizzleAccessStore,
+  DrizzleStaffAudit,
+  resolveProject,
+  STAFF_POLICIES,
+} from "@dembrane/access";
 import { type AccountApiDeps, accountRoutes } from "@dembrane/account";
 import {
   type AccountsDeps,
@@ -179,6 +185,7 @@ run("a staff demo where the deployment is production", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
+        staffPolicies: directusRoleId ? STAFF_POLICIES : [],
         email,
       };
       byId.set(p.directusUserId, p);
@@ -1346,7 +1353,13 @@ run("a staff demo where the deployment is production", () => {
       const u = await db.transaction((tx) =>
         ensureUser(tx, { email, name, passwordHash: null, nowIso }),
       );
-      const p: Person = { appUserId: u.appUserId, directusUserId: u.userId, isStaff, email };
+      const p: Person = {
+        appUserId: u.appUserId,
+        directusUserId: u.userId,
+        isStaff,
+        staffPolicies: isStaff ? STAFF_POLICIES : [],
+        email,
+      };
       byId.set(u.userId, p);
       return p;
     };

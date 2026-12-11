@@ -8,7 +8,7 @@ import {
   test,
 } from "bun:test";
 import { Writable } from "node:stream";
-import { DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import {
   FREE_LIMIT_DEFAULTS,
   freeLimits,
@@ -34,6 +34,7 @@ const STAFF: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000001",
   directusUserId: "d0000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 const ALICE: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000002",

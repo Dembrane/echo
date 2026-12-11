@@ -349,6 +349,8 @@ async function seed(d: DemoBuildDeps, row: Row, input: DemoInput) {
     appUserId: staffApp?.id ?? null,
     directusUserId: row.createdBy,
     isStaff: true,
+    // Acts only as account work needs: being an Administrator alone grants nothing.
+    staffPolicies: ["staff:accounts"],
   };
   const slug = row.slug ?? demoSlug(input.organisation_name, row.id);
   const placed = input.org_id ? await placement(d.db, input.org_id, input.contact_email) : null;

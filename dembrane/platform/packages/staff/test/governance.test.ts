@@ -49,6 +49,7 @@ const USERS: Record<string, Signed | null> = {
     directusUserId: STAFF_ADMIN_ID,
     appUserId: "a1111111-1111-4111-8111-111111111111",
     isStaff: true,
+    staffPolicies: STAFF_POLICIES,
   },
   auditorOnly: {
     directusUserId: STAFF_AUDITOR_ID,

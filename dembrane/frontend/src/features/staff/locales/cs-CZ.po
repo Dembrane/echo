@@ -2115,6 +2115,11 @@ msgstr ""
 msgid "Campaigns & announcements"
 msgstr ""
 
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Can change"
+msgstr ""
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -2228,6 +2233,10 @@ msgstr ""
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Captures an immutable SHA-256 snapshot of all echo staff grants, active API keys, and company system access for ISO 27001 A.5.18 evidence."
+msgstr ""
+
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "Carried over"
 msgstr ""
 
 #: src/features/staff/resources/OrgRoomCuration.tsx
@@ -2384,6 +2393,10 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "Change in 4 weeks"
+msgstr ""
+
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "Change in the access matrix"
 msgstr ""
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
@@ -5763,6 +5776,7 @@ msgid "Granted"
 msgstr ""
 
 #. placeholder {0}: grant.granted_by_email
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Granted by {0}"
 msgstr ""
@@ -5882,8 +5896,8 @@ msgid "Headline"
 msgstr ""
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Held via legacy full-admin fallback. Revoking this policy switches the account to explicit per-policy enforcement."
-msgstr ""
+#~ msgid "Held via legacy full-admin fallback. Revoking this policy switches the account to explicit per-policy enforcement."
+#~ msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Hello {{first_name}}, ..."
@@ -6555,7 +6569,16 @@ msgid "Legal, security and assessment documents with versions and the public mir
 msgstr ""
 
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Level"
+msgstr ""
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Level: can change."
+msgstr ""
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Level: read only. Can view, cannot change."
 msgstr ""
 
 #: src/features/staff/communications/labels.tsx
@@ -8284,6 +8307,10 @@ msgstr ""
 
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 msgid "No staff members found"
+msgstr ""
+
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "No staff policies. This person has no staff access."
 msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
@@ -10380,10 +10407,27 @@ msgid "Read levels"
 msgstr ""
 
 #: src/features/staff/workflows/AccessWorkflowView.tsx
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Read only"
 msgstr "Jen pro čtení"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Read only opens what this policy shows and refuses every change it would allow."
+msgstr ""
+
+#. placeholder {0}: row.policy
+#. placeholder {1}: principal.display_name
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Read only: {0} for {1}. Activate to inspect or revoke."
+msgstr ""
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Read only: can view, cannot change"
+msgstr ""
 
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Read or viewer"
@@ -12511,6 +12555,10 @@ msgstr "Přehledové metriky personálu"
 #~ msgid "Staff permissions, service keys, and webhook routing."
 #~ msgstr "Oprávnění personálu, servisní klíče a směrování webhooků."
 
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "Staff policies"
+msgstr ""
+
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Staff principal"
 msgstr "Identita personálu"
@@ -13738,6 +13786,11 @@ msgstr ""
 #. placeholder {0}: audiencePreview.excludedCounts.unsubscribedTopic
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Unsubscribed: {0}"
+msgstr ""
+
+#. placeholder {0}: grant.expires_at.slice(0, 10)
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "until {0}"
 msgstr ""
 
 #: src/features/staff/resources/ResourcesPage.tsx

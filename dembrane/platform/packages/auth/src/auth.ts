@@ -69,6 +69,12 @@ export const AUTH_CLIENT_IP_HEADER = "x-client-ip";
  * Identity: who someone is, never what they may do (that is the access package).
  * Passwords keep the argon2id hashes Directus wrote, so nobody resets at cutover.
  */
+/** The sign-in steps that create a session only after a TOTP or backup code checks out. */
+export const SECOND_FACTOR_PATHS: ReadonlySet<string> = new Set([
+  "/two-factor/verify-totp",
+  "/two-factor/verify-backup-code",
+]);
+
 export function createAuth(opts: AuthOptions) {
   const auth = betterAuth({
     appName: "dembrane",
@@ -175,6 +181,8 @@ export function createAuth(opts: AuthOptions) {
         deviceId: { type: "string", required: false, input: false },
         held: { type: "boolean", required: false, defaultValue: false, input: false },
         lastSeenAt: { type: "date", required: false, input: false },
+        // Whether the sign-in passed the second factor; the API's staff standing needs it.
+        secondFactor: { type: "boolean", required: false, defaultValue: false, input: false },
       },
     },
     advanced: {
@@ -251,7 +259,10 @@ export function createAuth(opts: AuthOptions) {
               session.userId,
               ctx?.headers ?? ctx?.request?.headers,
             );
-            return { data: { ...session, ...hold, lastSeenAt: new Date() } };
+            // The two-factor plugin creates the session on these two paths only after the
+            // code checks out. Staff standing needs a session made there.
+            const secondFactor = SECOND_FACTOR_PATHS.has(ctx?.path ?? "");
+            return { data: { ...session, ...hold, lastSeenAt: new Date(), secondFactor } };
           },
           after: async (session) => {
             if (typeof session.deviceId !== "string") return;

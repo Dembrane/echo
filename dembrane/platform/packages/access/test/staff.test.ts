@@ -10,46 +10,42 @@ import {
   STAFF_POLICIES,
   STAFF_ROLE_BUNDLES,
   type StaffPolicy,
+  staffForRequest,
   staffPoliciesOf,
 } from "../src";
 
-const staff = { directusUserId: "d1", isStaff: true };
+const staff = { directusUserId: "d1", isStaff: true, staffPolicies: STAFF_POLICIES };
 const user = { directusUserId: "d2", isStaff: false };
 
-test("a Directus administrator holds every named staff permission, nobody else holds any", () => {
+test("being an Administrator grants nothing: a caller holds exactly the list it carries", () => {
+  expect(staffPoliciesOf({ directusUserId: "d1", isStaff: true }).size).toBe(0);
   expect([...staffPoliciesOf(staff)]).toEqual([...STAFF_POLICIES]);
   expect(staffPoliciesOf(user).size).toBe(0);
   expect(staffPoliciesOf(null).size).toBe(0);
+  expect(hasStaffPolicy({ directusUserId: "d1", isStaff: true }, "staff:grant")).toBe(false);
 });
 
 test("staff answer support tickets, other users do not", () => {
   expect(hasStaffPolicy(staff, "staff:support")).toBe(true);
   expect(hasStaffPolicy(user, "staff:support")).toBe(false);
-  expect(hasStaffPolicy(staff, "staff:partners")).toBe(true);
-  expect(hasStaffPolicy(user, "staff:partners")).toBe(false);
   expect(hasStaffPolicy(staff, "staff:audit")).toBe(true);
   expect(hasStaffPolicy(user, "staff:audit")).toBe(false);
 });
 
-test("a stored policy set replaces the derivation", () => {
-  const narrow = { ...staff, staffPolicies: ["staff:training"] as const };
-  expect([...staffPoliciesOf(narrow)]).toEqual(["staff:training"]);
-});
-
-test("stored grants: none at all means every policy, any at all means exactly the live ones", () => {
+test("stored grants: exactly the live ones at their level, and no rows means nothing", () => {
   const now = new Date("2026-12-09T12:00:00Z");
   const row = (
     policy: string,
     revokedAt: string | null = null,
     expiresAt: string | null = null,
+    access: "read" | "write" = "write",
   ) => ({
     policy,
+    access,
     revokedAt: revokedAt ? new Date(revokedAt) : null,
     expiresAt: expiresAt ? new Date(expiresAt) : null,
   });
-  // Never given named policies: undefined, so an Administrator still holds all of them.
-  expect(grantedStaffPolicies([], now)).toBeUndefined();
-  expect([...staffPoliciesOf({ ...staff })]).toEqual([...STAFF_POLICIES]);
+  expect(grantedStaffPolicies([], now)).toEqual({ staffPolicies: [], staffReadOnly: [] });
 
   const held = grantedStaffPolicies(
     [
@@ -58,38 +54,50 @@ test("stored grants: none at all means every policy, any at all means exactly th
       row("staff:privacy", null, "2026-12-09T11:59:59Z"),
       row("staff:audit", null, "2026-12-09T12:00:01Z"),
       row("staff:accounts", null, "2026-12-09T12:00:00Z"),
+      row("staff:partners", null, null, "read"),
       row("staff:no_longer_a_policy"),
     ],
     now,
   );
   // In the order of STAFF_POLICIES; revoked, expired and unknown ones grant nothing.
-  expect(held).toEqual(["staff:support", "staff:audit"]);
-
-  // Every grant revoked or expired is an empty list, which holds nothing: never "all".
-  const none = grantedStaffPolicies(
-    [
-      row("staff:support", "2026-12-01T00:00:00Z"),
-      row("staff:audit", null, "2026-01-01T00:00:00Z"),
-    ],
-    now,
-  );
-  expect(none).toEqual([]);
-  expect(staffPoliciesOf({ ...staff, staffPolicies: none ?? [] }).size).toBe(0);
+  expect(held).toEqual({
+    staffPolicies: ["staff:support", "staff:audit"],
+    staffReadOnly: ["staff:partners"],
+  });
 });
 
-test("a key uses its scopes only within what its staff member holds, and never grants or joins", () => {
-  // Someone who holds everything: the key keeps its scopes, minus the two no key may hold.
+test("a read-only policy counts on a request that changes nothing, never on a change", () => {
+  const reader = {
+    directusUserId: "d3",
+    isStaff: true,
+    staffPolicies: ["staff:support"] as StaffPolicy[],
+    staffReadOnly: ["staff:billing"] as StaffPolicy[],
+  };
+  for (const method of ["GET", "head", "OPTIONS"])
+    expect(hasStaffPolicy(staffForRequest(reader, method), "staff:billing")).toBe(true);
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"])
+    expect(hasStaffPolicy(staffForRequest(reader, method), "staff:billing")).toBe(false);
+  expect(hasStaffPolicy(reader, "staff:billing")).toBe(false);
+  expect(hasStaffPolicy(staffForRequest(reader, "POST"), "staff:support")).toBe(true);
+});
+
+test("a key uses its scopes only within what its staff member holds, at their level, never grants or joins", () => {
   expect(
     keyStaffPolicies(["staff:accounts", "staff:grant", "staff:support_join", "staff:audit"], staff),
-  ).toEqual(["staff:accounts", "staff:audit"]);
-  // Someone narrowed: the key is narrowed with them, from their next request.
-  const narrowed = { ...staff, staffPolicies: ["staff:accounts", "staff:grant"] as const };
-  expect(keyStaffPolicies(["staff:accounts", "staff:audit", "staff:grant"], narrowed)).toEqual([
-    "staff:accounts",
-  ]);
-  expect(keyStaffPolicies(["staff:audit"], { ...staff, staffPolicies: [] })).toEqual([]);
-  // Nobody who is not staff lends a key anything.
-  expect(keyStaffPolicies(["staff:accounts"], user)).toEqual([]);
+  ).toEqual({ staffPolicies: ["staff:accounts", "staff:audit"], staffReadOnly: [] });
+  const narrowed = {
+    ...staff,
+    staffPolicies: ["staff:accounts", "staff:grant"] as StaffPolicy[],
+    staffReadOnly: ["staff:audit"] as StaffPolicy[],
+  };
+  expect(keyStaffPolicies(["staff:accounts", "staff:audit", "staff:grant"], narrowed)).toEqual({
+    staffPolicies: ["staff:accounts"],
+    staffReadOnly: ["staff:audit"],
+  });
+  expect(keyStaffPolicies(["staff:accounts"], user)).toEqual({
+    staffPolicies: [],
+    staffReadOnly: [],
+  });
 });
 
 test("the default roles are six sets of known policies, and only one holds staff:grant", () => {

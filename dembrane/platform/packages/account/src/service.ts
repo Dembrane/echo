@@ -33,6 +33,11 @@ export async function getMe(store: AccountStorage, who: StaffSubject, now: Date)
     // checks, so the dashboard shows exactly what the server will allow. Empty for anyone
     // who is not staff.
     staff_policies: [...staffPoliciesOf(who)].sort(),
+    // Of those, the ones held at read level: the server refuses any change made with them.
+    staff_read_only: [...(who.staffReadOnly ?? [])].sort(),
+    // An Administrator whose session was not made with the authenticator code: no staff access until
+    // they sign in again with it (and enrol first if they have not).
+    staff_needs_second_factor: who.staffNeedsSecondFactor === true,
     has_legacy_projects: false,
     onboarding_answer_json: null as Record<string, unknown> | null,
     training_status: {

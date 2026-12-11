@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { STAFF_POLICIES } from "@dembrane/access";
 import { NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import {
@@ -20,7 +21,7 @@ const a1 = "a1000000-0000-4000-8000-000000000001";
 const a2 = "a1000000-0000-4000-8000-000000000002";
 const a3 = "a1000000-0000-4000-8000-000000000003";
 const user: Signed = { appUserId: "x", directusUserId: me, isStaff: false };
-const staff: Signed = { ...user, isStaff: true };
+const staff: Signed = { ...user, isStaff: true, staffPolicies: STAFF_POLICIES };
 const now = new Date("2026-09-28T12:00:00Z");
 
 /** In-memory store with the storage's contract: activity reads are scoped to one user. */

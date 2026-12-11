@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
-import { DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleAccessStore, DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { ensureUser } from "@dembrane/accounts";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { newId, PlatformError } from "@dembrane/core";
@@ -87,6 +87,7 @@ run("a ticket's access offer ends when the customer withdraws consent", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
+        staffPolicies: directusRoleId ? STAFF_POLICIES : [],
       };
       byId.set(p.directusUserId, p);
       return p;

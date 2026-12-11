@@ -10,6 +10,7 @@ import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
 import { createDb, schema } from "@dembrane/db";
+import { carryOverStaffGrants } from "@dembrane/db/testing";
 import type { Models } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
 import { Notifier } from "@dembrane/notifications";
@@ -176,6 +177,8 @@ export async function startHarness(
   };
   const app = buildApp(deps);
 
+  // The parity fixtures' staff existed before named grants: write them down as 0084 did.
+  await carryOverStaffGrants(database.db);
   const tokens = new Map<string, string>();
   const now = new Date();
   for (const [key, u] of Object.entries(U)) {
@@ -185,6 +188,8 @@ export async function startHarness(
       userId: u.directus,
       token,
       expiresAt: new Date(now.getTime() + 86_400_000),
+      // Every fixture signed in with their authenticator code, as staff must.
+      secondFactor: true,
       createdAt: now,
       updatedAt: now,
     });

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
+import { Access, DrizzleAccessStore, DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -38,6 +38,7 @@ run("staff support parity on Postgres", () => {
       directusUserId: newId(),
       appUserId: newId(),
       isStaff: o.staff ?? false,
+      staffPolicies: (o.staff ?? false) ? STAFF_POLICIES : [],
       email: `p${newId().slice(-12)}@example.test`,
     };
     await sql`insert into directus_users (id, first_name, email, role, status)

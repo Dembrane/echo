@@ -227,6 +227,8 @@ export async function seedAccountsDemo(o: SeedOptions): Promise<SeedSummary> {
     appUserId: staffUser.appUserId,
     directusUserId: staffUser.userId,
     isStaff: true,
+    // Acts only as account work needs: being an Administrator alone grants nothing.
+    staffPolicies: ["staff:accounts"],
   };
 
   const account = await createAccount(

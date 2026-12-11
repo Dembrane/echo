@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   DrizzleStaffAudit,
   grantedStaffPolicies,
@@ -6,6 +8,8 @@ import {
   STAFF_POLICIES,
   STAFF_ROLE_BUNDLES,
   type StaffPolicy,
+  staffForRequest,
+  staffPoliciesOf,
 } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
 import { connect, createDb, migrate } from "@dembrane/db";
@@ -36,6 +40,15 @@ const directusId = (who: Name) => n("d0", who === "customer" ? 9 : STAFF[who]);
 const appId = (who: Name) => n("a0", who === "customer" ? 9 : STAFF[who]);
 const A = "/api/v2/admin/access";
 const REASON = "Quarterly review, approved by the CISO";
+/** Migration 0084's carry-over of Administrators who held every policy, run as written. */
+const CARRY_OVER = (() => {
+  const file = readFileSync(
+    join(import.meta.dir, "..", "..", "db", "migrations", "0084_expand_staff_security.sql"),
+    "utf8",
+  );
+  const start = file.indexOf('INSERT INTO "staff_policy_grant"');
+  return file.slice(start, file.indexOf("--> statement-breakpoint", start));
+})();
 
 run("the authorisation matrix", () => {
   setDefaultTimeout(60_000);
@@ -45,33 +58,38 @@ run("the authorisation matrix", () => {
 
   /**
    * A signed-in person as apps/api's principal lookup builds one: staff for the
-   * Administrator role while not suspended, with their stored grants when they have any (the
-   * same helper), and every policy otherwise.
+   * Administrator role while not suspended, holding exactly their live stored grants (the
+   * same helper), and nothing without one. `method` applies read-level grants as the
+   * session middleware does.
    */
-  const signedIn = async (who: Name): Promise<Signed> => {
+  const signedIn = async (who: Name, method = "POST"): Promise<Signed> => {
     const [user] = await sql`select u.status, r.name as role, a.id as app_user_id
       from directus_users u left join directus_roles r on r.id = u.role
       left join app_user a on a.directus_user_id = u.id where u.id = ${directusId(who)}`;
     const isStaff = user?.role === "Administrator" && user.status === "active";
-    const rows = await sql`select policy, revoked_at, expires_at from staff_policy_grant
+    const rows = await sql`select policy, access, revoked_at, expires_at from staff_policy_grant
       where app_user_id = ${user?.app_user_id ?? null}`;
-    const staffPolicies = isStaff
+    const held = isStaff
       ? grantedStaffPolicies(
           rows.map((r) => ({
             policy: r.policy as string,
+            access: r.access as "read" | "write",
             revokedAt: r.revoked_at as Date | null,
             expiresAt: r.expires_at as Date | null,
           })),
           new Date(),
         )
-      : undefined;
-    return {
-      appUserId: (user?.app_user_id as string | null) ?? null,
-      directusUserId: directusId(who),
-      isStaff,
-      authKind: "session",
-      ...(staffPolicies && { staffPolicies }),
-    };
+      : { staffPolicies: [], staffReadOnly: [] };
+    return staffForRequest<Signed>(
+      {
+        appUserId: (user?.app_user_id as string | null) ?? null,
+        directusUserId: directusId(who),
+        isStaff,
+        authKind: "session" as const,
+        ...held,
+      },
+      method,
+    );
   };
   /** The CISO's API key, were one ever to carry staff:grant: a list of policies, no person. */
   const key = async (): Promise<Signed> => ({
@@ -130,6 +148,7 @@ run("the authorisation matrix", () => {
       string,
       {
         granted: boolean;
+        access: string | null;
         reason: string | null;
         granted_by_email: string | null;
         granted_at: string | null;
@@ -191,6 +210,8 @@ run("the authorisation matrix", () => {
     await sql`insert into directus_users (id, email) values (${directusId("customer")}, 'pat@example.test')`;
     await sql`insert into app_user (id, directus_user_id, email, display_name)
       values (${appId("customer")}, ${directusId("customer")}, 'pat@example.test', 'Pat')`;
+    // The staff above existed before named grants: migration 0084 writes their policies down.
+    await sql.unsafe(CARRY_OVER);
 
     app = new Hono<Env>();
     app.use(async (c, next) => {
@@ -221,7 +242,7 @@ run("the authorisation matrix", () => {
     await a.end();
   });
 
-  test("every policy is described, and staff without named grants hold all of them", async () => {
+  test("every policy is described; carried-over staff hold all of them, staff without an app user none", async () => {
     expect((await call(null, "GET", "/matrix")).status).toBe(401);
     expect((await call("customer", "GET", "/matrix")).status).toBe(403);
     const m = await matrix();
@@ -238,14 +259,21 @@ run("the authorisation matrix", () => {
       "staff:grant",
     ]);
     expect(m.principals.map((p) => p.display_name)).toEqual(["ciso", "noor", "sam", "tess"]);
-    for (const p of m.principals) {
-      expect(p.enforcement_mode).toBe("legacy_full_admin");
+    for (const p of m.principals.filter((x) => x.display_name !== "sam")) {
+      expect(p.enforcement_mode).toBe("explicit_grants");
       expect(p.active_policy_count).toBe(20);
-      expect(Object.values(p.grants).every((g) => g.granted && g.granted_at === null)).toBe(true);
+      expect(
+        Object.values(p.grants).every(
+          (g) => g.granted && g.access === "write" && g.reason === CARRIED_OVER_REASON,
+        ),
+      ).toBe(true);
     }
     expect((await principal("ciso")).job_title).toBe("CTO and interim CISO");
-    // Someone without an app user is listed by their Directus user id: they hold everything.
-    expect((await principal("sam")).app_user_id).toBe(directusId("sam"));
+    // Someone without an app user is listed by their Directus user id, and holds nothing:
+    // being an Administrator alone grants no policy.
+    const sam = await principal("sam");
+    expect([sam.app_user_id, sam.active_policy_count]).toEqual([directusId("sam"), 0]);
+    expect((await signedIn("sam")).staffPolicies).toEqual([]);
     expect(m.last_review).toBeNull();
     expect(m.summary).toEqual({
       total_staff: 4,
@@ -257,7 +285,7 @@ run("the authorisation matrix", () => {
     });
   });
 
-  test("taking one policy from someone who held everything writes the other 19 down", async () => {
+  test("taking one policy leaves the other 19, and the trail keeps the one taken", async () => {
     expect(await policiesOf("noor")).toEqual([...STAFF_POLICIES]);
     const res = await revoke("ciso", "noor", "staff:billing", "Noor does not work on billing");
     expect([res.status, res.data]).toEqual([200, { ok: true }]);
@@ -273,7 +301,7 @@ run("the authorisation matrix", () => {
     expect(rows.find((r) => r.policy === "staff:billing")).toMatchObject({
       reason: CARRIED_OVER_REASON,
       revoked_reason: "Noor does not work on billing",
-      granted_by_email: "ciso@dembrane.com",
+      granted_by_email: null,
     });
 
     // Enforcement reads the same rows: only the one policy is gone.
@@ -283,6 +311,7 @@ run("the authorisation matrix", () => {
     expect(noor.active_policy_count).toBe(19);
     expect(noor.grants["staff:billing"]).toEqual({
       granted: false,
+      access: null,
       granted_by_email: null,
       granted_at: null,
       reason: null,
@@ -290,12 +319,13 @@ run("the authorisation matrix", () => {
     });
     expect(noor.grants["staff:audit"]).toMatchObject({
       granted: true,
-      granted_by_email: "ciso@dembrane.com",
+      access: "write",
+      granted_by_email: null,
       reason: CARRIED_OVER_REASON,
       expires_at: null,
     });
     // Nobody else changed.
-    expect((await principal("tess")).enforcement_mode).toBe("legacy_full_admin");
+    expect((await principal("tess")).active_policy_count).toBe(20);
     // Taking it twice changes nothing.
     expect((await revoke("ciso", "noor", "staff:billing")).status).toBe(200);
     expect(await grantRows("noor")).toHaveLength(20);
@@ -345,9 +375,24 @@ run("the authorisation matrix", () => {
     expect(await grantRows("noor")).toHaveLength(22);
   });
 
+  test("a grant is a trail: Postgres refuses any change but a revoke, and any delete", async () => {
+    const live = sql`app_user_id = ${appId("noor")} and policy = 'staff:billing' and revoked_at is null`;
+    for (const change of [
+      sql`update staff_policy_grant set expires_at = now() + interval '1 year' where ${live}`,
+      sql`update staff_policy_grant set access = 'read' where ${live}`,
+      sql`update staff_policy_grant set reason = 'Rewritten afterwards' where ${live}`,
+      sql`update staff_policy_grant set revoked_at = null where app_user_id = ${appId("noor")}`,
+      sql`delete from staff_policy_grant where app_user_id = ${appId("noor")}`,
+      sql`truncate staff_policy_grant`,
+    ])
+      await expect((async () => change)()).rejects.toThrow("staff_policy_grant");
+    expect(await grantRows("noor")).toHaveLength(22);
+  });
+
   test("an expired grant grants nothing, and the policy can be granted again", async () => {
-    await sql`update staff_policy_grant set expires_at = now() - interval '1 minute'
-      where app_user_id = ${appId("noor")} and policy = 'staff:billing' and revoked_at is null`;
+    const soon = new Date(Date.now() + 1500).toISOString();
+    expect((await grant("ciso", "noor", "staff:billing", { expires_at: soon })).status).toBe(201);
+    await Bun.sleep(1600);
     expect(await policiesOf("noor")).toEqual(STAFF_POLICIES.filter((p) => p !== "staff:billing"));
     expect((await principal("noor")).grants["staff:billing"]?.granted).toBe(false);
     // The expired row still holds the one unrevoked place: a new grant closes it first.
@@ -397,17 +442,16 @@ run("the authorisation matrix", () => {
       "tess",
     ]);
 
-    // The CISO is now the only one. Still without named grants, they cannot drop it, and
-    // the refusal writes nothing: their other policies are not quietly written down.
+    // The CISO is now the only one: they cannot drop it, and the refusal writes nothing.
     const last = await revoke("ciso", "ciso", "staff:grant");
     expect(last.status).toBe(409);
     expect(String(last.data.detail)).toContain("staff:grant must stay");
-    expect(await grantRows("ciso")).toHaveLength(0);
+    expect(await grantRows("ciso")).toHaveLength(20);
     expect(await policiesOf("ciso")).toEqual([...STAFF_POLICIES]);
 
-    // The same once the CISO holds named grants, and for an end date on the last one.
+    // Nor move it to read only, nor give the last one an end date.
+    expect((await grant("ciso", "ciso", "staff:grant", { access: "read" })).status).toBe(409);
     expect((await revoke("ciso", "ciso", "staff:webhooks")).status).toBe(200);
-    expect((await principal("ciso")).enforcement_mode).toBe("explicit_grants");
     expect((await revoke("ciso", "ciso", "staff:grant")).status).toBe(409);
     const soon = new Date(Date.now() + 86_400_000).toISOString();
     expect((await grant("ciso", "ciso", "staff:grant", { expires_at: soon })).status).toBe(409);
@@ -919,8 +963,9 @@ run("the authorisation matrix", () => {
     });
     expect((await grantRows("tess")).length).toBe(rows);
     // A grant of the role that ran out is missing again, and is replaced by a new one.
-    await sql`update staff_policy_grant set expires_at = now() - interval '1 minute'
-      where app_user_id = ${tess} and policy = 'staff:training' and revoked_at is null`;
+    const soon = new Date(Date.now() + 1500).toISOString();
+    expect((await grant("noor", "tess", "staff:training", { expires_at: soon })).status).toBe(201);
+    await Bun.sleep(1600);
     expect((await principal("tess")).role_match).toMatchObject({
       best_role_key: "account_manager",
       exact_match: false,
@@ -953,8 +998,7 @@ run("the authorisation matrix", () => {
     });
   });
 
-  test("someone who held every policy has them written down when a role narrows them", async () => {
-    // A new colleague: staff by role alone, so every policy without a single named grant.
+  test("a new Administrator holds nothing until granted, and a role gives exactly its policies", async () => {
     const [directus, app] = [n("d0", 5), n("a0", 5)];
     await sql`insert into directus_users (id, email, first_name, role)
       values (${directus}, 'lena@dembrane.com', 'lena', ${ROLE})`;
@@ -967,19 +1011,17 @@ run("the authorisation matrix", () => {
       return found;
     };
     expect(await lena()).toMatchObject({
-      enforcement_mode: "legacy_full_admin",
-      role_match: { best_role_key: "cto_security", exact_match: true },
+      enforcement_mode: "explicit_grants",
+      active_policy_count: 0,
     });
-    // The role of everything is hers already: nothing changes, and nothing is written.
+    expect((await call("noor", "GET", "/matrix")).status).toBe(200);
+
     expect((await applyRole("ciso", app, "cto_security")).data).toEqual({
       ok: true,
       role_key: "cto_security",
-      added: [],
+      added: [...STAFF_POLICIES],
       removed: [],
     });
-    expect(await liveGrants(app)).toEqual([]);
-    expect((await lena()).enforcement_mode).toBe("legacy_full_admin");
-
     const auditor = await applyRole("ciso", app, "auditor", { reason: "Lena audits only" });
     expect(auditor.data).toEqual({
       ok: true,
@@ -987,16 +1029,14 @@ run("the authorisation matrix", () => {
       added: [],
       removed: STAFF_POLICIES.filter((p) => p !== "staff:audit"),
     });
-    expect(await liveGrants(app)).toEqual([`staff:audit: ${CARRIED_OVER_REASON}`]);
+    expect(await liveGrants(app)).toEqual([`staff:audit: ${REASON}`]);
     // The trail shows each policy she held until now, and why it was taken.
     const taken = await sql`select policy, reason, revoked_reason from staff_policy_grant
       where app_user_id = ${app} and revoked_at is not null`;
     expect(taken).toHaveLength(19);
-    expect(
-      taken.every(
-        (r) => r.reason === CARRIED_OVER_REASON && r.revoked_reason === "Lena audits only",
-      ),
-    ).toBe(true);
+    expect(taken.every((r) => r.reason === REASON && r.revoked_reason === "Lena audits only")).toBe(
+      true,
+    );
     expect(await lena()).toMatchObject({
       enforcement_mode: "explicit_grants",
       active_policy_count: 1,
@@ -1062,5 +1102,38 @@ run("the authorisation matrix", () => {
     expect((await grant("ciso", "noor", "staff:grant")).status).toBe(201);
     expect((await applyRole("noor", appId("ciso"), "billing")).status).toBe(200);
     expect(await policiesOf("ciso")).not.toContain("staff:grant");
+  });
+  test("a read-only grant opens the reads of a policy and none of its changes", async () => {
+    const tessReads = async () => staffPoliciesOf(await signedIn("tess", "GET"));
+    const tessWrites = async () => staffPoliciesOf(await signedIn("tess", "POST"));
+    expect(
+      (await grant("noor", "tess", "staff:billing", { access: "read", reason: "Reads invoices" }))
+        .status,
+    ).toBe(201);
+    expect((await tessReads()).has("staff:billing")).toBe(true);
+    expect((await tessWrites()).has("staff:billing")).toBe(false);
+    expect((await principal("tess")).grants["staff:billing"]).toMatchObject({
+      granted: true,
+      access: "read",
+    });
+    // A staff:grant held to read lets her see the matrix, never change it.
+    expect(
+      (await grant("noor", "tess", "staff:grant", { access: "read", reason: "Reads the matrix" }))
+        .status,
+    ).toBe(201);
+    expect((await call("tess", "GET", "/matrix")).status).toBe(200);
+    expect((await grant("tess", "tess", "staff:billing")).status).toBe(403);
+  });
+
+  test("erasing a person still works: their grants go, and grants they gave keep the approver's email", async () => {
+    const given = await sql`select count(*)::int as n from staff_policy_grant
+      where granted_by = ${appId("noor")}`;
+    expect(given[0]?.n).toBeGreaterThan(0);
+    await sql`delete from app_user where id = ${appId("noor")}`;
+    expect(await grantRows("noor")).toHaveLength(0);
+    const kept = await sql`select granted_by, granted_by_email from staff_policy_grant
+      where granted_by_email = 'noor@dembrane.com'`;
+    expect(kept.length).toBe(given[0]?.n);
+    expect(kept.every((r) => r.granted_by === null)).toBe(true);
   });
 });

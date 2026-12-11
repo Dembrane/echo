@@ -188,63 +188,95 @@ export function matchStaffRoleBundle(activePolicies: ReadonlySet<StaffPolicy>): 
   };
 }
 
-/** What a caller carries for staff decisions. `staffPolicies`, once stored, replaces the derivation. */
+/** A grant's level: write includes read. */
+export type StaffAccess = "read" | "write";
+
+/**
+ * What a caller carries for staff decisions. `staffPolicies` is everything the caller may use
+ * on this request and nothing else: without it they hold no policy, whatever `isStaff` says.
+ * `staffReadOnly` are policies held at read level; they count only for a request that changes
+ * nothing (staffForRequest), so they are never in `staffPolicies` for a write.
+ */
 export interface StaffSubject {
   readonly directusUserId: string;
   readonly isStaff: boolean;
   readonly staffPolicies?: readonly StaffPolicy[];
+  readonly staffReadOnly?: readonly StaffPolicy[];
+  /** An Administrator whose sign-in did not pass the second factor, so holds no staff standing. */
+  readonly staffNeedsSecondFactor?: boolean;
 }
 
 /**
- * The staff permissions a caller holds. A list on the caller is exact, even when empty: a
- * staff member's stored grants (grantedStaffPolicies), or a staff API key's scopes. Without
- * one, a Directus Administrator holds all of them and nobody else holds any.
+ * The staff permissions a caller may use: exactly the list on the caller, even when empty, and
+ * none without one. Being an Administrator alone grants nothing.
  */
 export function staffPoliciesOf(who: StaffSubject | null): ReadonlySet<StaffPolicy> {
-  if (!who) return new Set();
-  if (who.staffPolicies) return new Set(who.staffPolicies);
-  return new Set(who.isStaff ? STAFF_POLICIES : []);
+  return new Set(who?.staffPolicies ?? []);
 }
 
 /** As much of a stored grant (staff_policy_grant) as decides whether it counts. */
 export interface StoredStaffGrant {
   readonly policy: string;
+  readonly access: StaffAccess;
   readonly revokedAt: Date | null;
   readonly expiresAt: Date | null;
 }
 
+/** What a staff member holds, split by level. A policy is in one list at most. */
+export interface HeldStaffPolicies {
+  readonly staffPolicies: StaffPolicy[];
+  readonly staffReadOnly: StaffPolicy[];
+}
+
 /**
- * What a staff member's stored grants come to. With no row at all they were never given
- * named policies and hold every one: undefined, so the derivation in staffPoliciesOf applies.
- * With any row, revoked ones included, they hold exactly the rows neither revoked nor
- * expired at `now`. That may be none, and is then an empty list, never undefined.
+ * What a staff member's stored grants come to at `now`: the rows neither revoked nor expired,
+ * and nothing else. No rows means no policies.
  */
 export function grantedStaffPolicies(
   rows: readonly StoredStaffGrant[],
   now: Date,
-): StaffPolicy[] | undefined {
-  if (!rows.length) return undefined;
-  const live = new Set(
-    rows
-      .filter((r) => !r.revokedAt && (!r.expiresAt || r.expiresAt.getTime() > now.getTime()))
-      .map((r) => r.policy),
+): HeldStaffPolicies {
+  const live = rows.filter(
+    (r) => !r.revokedAt && (!r.expiresAt || r.expiresAt.getTime() > now.getTime()),
   );
-  return STAFF_POLICIES.filter((p) => live.has(p));
+  const write = new Set(live.filter((r) => r.access === "write").map((r) => r.policy));
+  const read = new Set(live.map((r) => r.policy));
+  return {
+    staffPolicies: STAFF_POLICIES.filter((p) => write.has(p)),
+    staffReadOnly: STAFF_POLICIES.filter((p) => read.has(p) && !write.has(p)),
+  };
 }
 
 /**
  * What a staff API key may use: its own scopes, within what the staff member it acts as
- * holds right now, and never a policy no key may hold. Taking a policy from the person
- * takes it from their keys with the same request.
+ * holds right now and at their level, and never a policy no key may hold. Taking a policy from
+ * the person takes it from their keys with the same request.
  */
 export function keyStaffPolicies(
   scopes: readonly StaffPolicy[],
   holder: StaffSubject,
-): StaffPolicy[] {
-  const held = staffPoliciesOf(holder);
-  return STAFF_POLICIES.filter(
-    (p) => scopes.includes(p) && held.has(p) && !NEVER_API_KEY_POLICIES.includes(p),
-  );
+): HeldStaffPolicies {
+  const may = (held: readonly StaffPolicy[] | undefined) =>
+    STAFF_POLICIES.filter(
+      (p) => scopes.includes(p) && held?.includes(p) && !NEVER_API_KEY_POLICIES.includes(p),
+    );
+  return {
+    staffPolicies: may(holder.staffPolicies),
+    staffReadOnly: may(holder.staffReadOnly),
+  };
+}
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+/**
+ * The caller as one request may act: a request that changes nothing (GET, HEAD, OPTIONS) may
+ * also use read-level policies; any other request uses write-level ones only. The one place
+ * read-only grants are applied, so no route decides it on its own.
+ */
+export function staffForRequest<T extends StaffSubject>(who: T, method: string): T {
+  if (!who.staffReadOnly?.length || !SAFE_METHODS.has(method.toUpperCase())) return who;
+  const may = new Set([...(who.staffPolicies ?? []), ...who.staffReadOnly]);
+  return { ...who, staffPolicies: STAFF_POLICIES.filter((p) => may.has(p)) };
 }
 
 export function hasStaffPolicy(who: StaffSubject | null, policy: StaffPolicy): boolean {

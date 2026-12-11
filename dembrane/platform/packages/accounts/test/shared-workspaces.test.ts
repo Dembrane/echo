@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type Access, MemoryStaffAudit } from "@dembrane/access";
+import { type Access, MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import {
   BadRequestError,
   errorBody,
@@ -38,6 +38,7 @@ const STAFF_USER: Signed = {
   appUserId: "10000000-0000-4000-8000-000000000001",
   directusUserId: "20000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffPolicies: STAFF_POLICIES,
 };
 
 const STAFF_ACCOUNTS: Signed = {

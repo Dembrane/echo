@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
+import { Access, DrizzleAccessStore, DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -69,6 +69,7 @@ run("support routes", () => {
       directusUserId: newId(),
       appUserId: newId(),
       isStaff: o.staff ?? false,
+      staffPolicies: (o.staff ?? false) ? STAFF_POLICIES : [],
       email: `${wordToken()}@example.test`,
     };
     await sql`insert into directus_users (id, first_name, last_name, email, role, status)

@@ -1,4 +1,4 @@
-import { keyStaffPolicies, type StaffPolicy } from "@dembrane/access";
+import { keyStaffPolicies, type StaffPolicy, staffForRequest } from "@dembrane/access";
 import { staffKeyClaims } from "@dembrane/accounts";
 import { schema } from "@dembrane/db";
 import { findUsableStaffKey, STAFF_KEY_PREFIX } from "@dembrane/staff";
@@ -9,6 +9,8 @@ import type { Deps, Env, Signed } from "../deps";
 /**
  * Reads the session (cookie or bearer token) once per request and exposes the principal.
  * It never rejects: routes that need a user call requireUser from @dembrane/http.
+ * Staff standing from a sign-in needs a session that passed the second factor and is under a
+ * day old (staffSession). Read-level policies count only on a request that changes nothing.
  * A staff API key is held to its hard expiry and acts with its scope only, within what its
  * staff member holds: it is never the blanket staff flag, so it reaches no customer data
  * through staff bypasses. It works only while its holder is staff.
@@ -18,13 +20,11 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
     const bearer = /^Bearer\s+(\S+)$/i.exec(c.req.header("authorization") ?? "")?.[1];
     if (bearer?.startsWith(STAFF_KEY_PREFIX)) {
       // A hashed key is nobody's session: it is this key or nothing, and a fault is nothing.
-      c.set(
-        "principal",
-        await staffKeyPrincipal(deps, bearer).catch((err: unknown) => {
-          deps.logger.warn({ err }, "staff API key not checked");
-          return null;
-        }),
-      );
+      const keyed = await staffKeyPrincipal(deps, bearer).catch((err: unknown) => {
+        deps.logger.warn({ err }, "staff API key not checked");
+        return null;
+      });
+      c.set("principal", keyed && staffForRequest(keyed, c.req.method));
       await next();
       return;
     }
@@ -46,7 +46,17 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
         principal.isStaff && key.until.getTime() > Date.now()
           ? asKey(principal, key.scope, { id: found.session.id, kind: "legacy" })
           : null;
-    c.set("principal", principal);
+    else if (principal && found) {
+      principal = staffSession(principal, found.session, new Date());
+      // A staff sign-in past its day is signed out here, so the dashboard's next session
+      // check finds none and shows the sign-in page.
+      if (!principal)
+        await deps.db
+          .delete(schema.auth_session)
+          .where(eq(schema.auth_session.id, found.session.id))
+          .catch((err: unknown) => deps.logger.warn({ err }, "expired staff session not removed"));
+    }
+    c.set("principal", principal && staffForRequest(principal, c.req.method));
     await next();
   };
 }
@@ -77,8 +87,37 @@ function asKey(
     ...who,
     isStaff: false,
     authKind: "staff_api_key",
-    staffPolicies: keyStaffPolicies(scopes, who),
+    ...keyStaffPolicies(scopes, who),
     apiKey,
+  };
+}
+
+/** How long a staff member's sign-in lasts, however recently it was used. */
+export const STAFF_SESSION_MS = 24 * 3600_000;
+
+/**
+ * An Administrator's sign-in as the API lets it act. Over a day old, it is nobody: they sign in
+ * again. Not made by the second-factor step (any other sign-in, or before enrolling),
+ * they are themselves with no staff standing and no policy, and can still enrol. Anyone else
+ * passes unchanged.
+ */
+export function staffSession(
+  who: Signed,
+  session: {
+    readonly createdAt: Date | string;
+    readonly secondFactor?: boolean | null | undefined;
+  },
+  now: Date,
+): Signed | null {
+  if (!who.isStaff) return who;
+  if (now.getTime() - new Date(session.createdAt).getTime() > STAFF_SESSION_MS) return null;
+  if (session.secondFactor === true) return who;
+  return {
+    ...who,
+    isStaff: false,
+    staffPolicies: [],
+    staffReadOnly: [],
+    staffNeedsSecondFactor: true,
   };
 }
 

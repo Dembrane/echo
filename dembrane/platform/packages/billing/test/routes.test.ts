@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Access, MemoryAccessStore, MemoryStaffAudit } from "@dembrane/access";
+import { Access, MemoryAccessStore, MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
 import type { Env, Signed } from "@dembrane/http";
 import { Hono } from "hono";
@@ -10,6 +10,7 @@ const who = (appUserId: string, isStaff = false): Signed => ({
   appUserId,
   directusUserId: `d-${appUserId}`,
   isStaff,
+  staffPolicies: isStaff ? STAFF_POLICIES : [],
 });
 
 /** A workspace-scoped account on WS1 (billed separately), plus the access rows around it. */

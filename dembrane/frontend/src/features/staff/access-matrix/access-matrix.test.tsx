@@ -127,6 +127,7 @@ const SAMPLE_MATRIX: AccessMatrixResponse = {
 			enforcement_mode: "explicit_grants",
 			grants: {
 				"staff:billing": {
+					access: "write",
 					expires_at: null,
 					granted: true,
 					granted_at: "2026-09-15T09:00:00Z",
@@ -134,6 +135,7 @@ const SAMPLE_MATRIX: AccessMatrixResponse = {
 					reason: "Founder billing oversight",
 				},
 				"staff:grant": {
+					access: "write",
 					expires_at: null,
 					granted: true,
 					granted_at: "2026-09-15T09:00:00Z",
@@ -151,6 +153,7 @@ const SAMPLE_MATRIX: AccessMatrixResponse = {
 			enforcement_mode: "explicit_grants",
 			grants: {
 				"staff:billing": {
+					access: null,
 					expires_at: null,
 					granted: false,
 					granted_at: null,
@@ -158,6 +161,7 @@ const SAMPLE_MATRIX: AccessMatrixResponse = {
 					reason: null,
 				},
 				"staff:grant": {
+					access: null,
 					expires_at: null,
 					granted: false,
 					granted_at: null,
@@ -457,6 +461,7 @@ describe("Authorisation Matrix frontend module", () => {
 					...SAMPLE_MATRIX.principals[1],
 					grants: {
 						"staff:accounts": {
+							access: "write",
 							expires_at: null,
 							granted: true,
 							granted_at: "2026-09-10T09:00:00Z",
@@ -464,6 +469,7 @@ describe("Authorisation Matrix frontend module", () => {
 							reason: "Account management",
 						},
 						"staff:billing": {
+							access: null,
 							expires_at: null,
 							granted: false,
 							granted_at: null,
@@ -471,6 +477,7 @@ describe("Authorisation Matrix frontend module", () => {
 							reason: null,
 						},
 						"staff:grant": {
+							access: null,
 							expires_at: null,
 							granted: false,
 							granted_at: null,
@@ -478,6 +485,7 @@ describe("Authorisation Matrix frontend module", () => {
 							reason: null,
 						},
 						"staff:support": {
+							access: "write",
 							expires_at: null,
 							granted: true,
 							granted_at: "2026-09-10T09:00:00Z",

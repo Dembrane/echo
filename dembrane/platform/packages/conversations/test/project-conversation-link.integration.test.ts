@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { Access, DrizzleAccessStore } from "@dembrane/access";
+import { Access, DrizzleAccessStore, STAFF_POLICIES } from "@dembrane/access";
 import { ForbiddenError, newId } from "@dembrane/core";
 import { createDb, schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
@@ -31,6 +31,7 @@ run("project_conversation_link live read-only shortcuts", () => {
     appUserId: newId(),
     directusUserId: newId(),
     isStaff: true,
+    staffPolicies: STAFF_POLICIES,
   };
   const clientUser: Signed = {
     appUserId: newId(),

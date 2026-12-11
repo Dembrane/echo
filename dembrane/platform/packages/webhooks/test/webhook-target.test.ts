@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Writable } from "node:stream";
-import { Access, MemoryAccessStore, MemoryStaffAudit } from "@dembrane/access";
+import { Access, MemoryAccessStore, MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import type { Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
 import {
@@ -42,7 +42,13 @@ const row = (extra: Partial<WebhookRow> = {}): WebhookRow =>
   }) as WebhookRow;
 
 const who = (isStaff: boolean): Signed =>
-  ({ directusUserId: "d1", appUserId: "a1", isStaff, email: "x@dembrane.com" }) as Signed;
+  ({
+    directusUserId: "d1",
+    appUserId: "a1",
+    isStaff,
+    staffPolicies: isStaff ? STAFF_POLICIES : [],
+    email: "x@dembrane.com",
+  }) as Signed;
 
 function deps(samInbox = true) {
   let current = row();

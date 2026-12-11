@@ -7,7 +7,7 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
-import { DrizzleAccessStore } from "@dembrane/access";
+import { DrizzleAccessStore, STAFF_POLICIES } from "@dembrane/access";
 import { invalidateFreeLimits } from "@dembrane/allowance";
 import { newId, PlatformError } from "@dembrane/core";
 import { connect, createDb, createTestDatabase } from "@dembrane/db";
@@ -46,6 +46,7 @@ run("free caps", () => {
           appUserId: app_,
           directusUserId: c.req.header("x-directus") ?? null,
           isStaff: c.req.header("x-staff") === "1",
+          staffPolicies: c.req.header("x-staff") === "1" ? STAFF_POLICIES : [],
         } as Signed);
       await next();
     });
