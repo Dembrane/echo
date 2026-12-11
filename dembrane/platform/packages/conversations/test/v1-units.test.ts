@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { LanguageModelV4CallOptions, LanguageModelV4Prompt } from "@ai-sdk/provider";
 import { fakeModels } from "@dembrane/llm";
+import { withPayer } from "@dembrane/observability";
 import { renderPrompt } from "@dembrane/prompts";
 import { isConversationLocked } from "../src/tiers";
 import {
@@ -92,6 +93,8 @@ const ENGLISH =
   "The neighbourhood wants a vegetable garden behind the playground, but nobody wants to hold " +
   "the key. They agreed that the council pays for the fence and three residents share the rota.";
 
+const paid = <T>(f: () => Promise<T>) => withPayer({ internal: "test" }, f);
+
 const sent = (o: LanguageModelV4CallOptions | undefined) =>
   (o?.prompt ?? []).map((m) => ({
     role: m.role,
@@ -105,13 +108,8 @@ const userText = (p: LanguageModelV4Prompt) =>
 
 test("a summary for a fixed language names it before the prompt and again at its end", async () => {
   const calls: LanguageModelV4CallOptions[] = [];
-  const out = await generateSummary(
-    fakeModels({ text: DUTCH, calls }),
-    "q",
-    "nl-NL",
-    null,
-    [],
-    null,
+  const out = await paid(() =>
+    generateSummary(fakeModels({ text: DUTCH, calls }), "q", "nl-NL", null, [], null),
   );
   expect(out).toBe(DUTCH);
   expect(calls).toHaveLength(1);
@@ -131,7 +129,9 @@ test("a summary for a fixed language names it before the prompt and again at its
 test("a project without a fixed language gets exactly the summary prompt it got before", async () => {
   for (const language of ["multi", null, ""]) {
     const calls: LanguageModelV4CallOptions[] = [];
-    await generateSummary(fakeModels({ text: DUTCH, calls }), "q", language, null, [], null);
+    await paid(() =>
+      generateSummary(fakeModels({ text: DUTCH, calls }), "q", language, null, [], null),
+    );
     expect(calls).toHaveLength(1);
     expect(sent(calls[0])).toEqual([
       {
@@ -153,13 +153,15 @@ test("a summary that comes back in another language is rewritten once", async ()
     calls,
     text: (p) => (userText(p).startsWith("Rewrite this summary in English.") ? ENGLISH : DUTCH),
   });
-  expect(await generateSummary(models, "q", "en", null, [], null)).toBe(ENGLISH);
+  expect(await paid(() => generateSummary(models, "q", "en", null, [], null))).toBe(ENGLISH);
   expect(calls).toHaveLength(2);
 });
 
 test("titles name the project language in words and repeat it, Czech included", async () => {
   const calls: LanguageModelV4CallOptions[] = [];
-  await generateConversationTitle(fakeModels({ text: "Titulek", calls }), ENGLISH, "cs", [], null);
+  await paid(() =>
+    generateConversationTitle(fakeModels({ text: "Titulek", calls }), ENGLISH, "cs", [], null),
+  );
   const [system, user] = sent(calls[0]);
   expect(system?.text).toBe("Always write in Czech.");
   expect(user?.text).toContain("- The title should be in Czech language");
@@ -170,7 +172,9 @@ test("titles name the project language in words and repeat it, Czech included", 
 
 test("titles for a project without a fixed language keep the old English prompt", async () => {
   const calls: LanguageModelV4CallOptions[] = [];
-  await generateConversationTitle(fakeModels({ text: "T", calls }), ENGLISH, "multi", [], null);
+  await paid(() =>
+    generateConversationTitle(fakeModels({ text: "T", calls }), ENGLISH, "multi", [], null),
+  );
   expect(sent(calls[0])).toEqual([
     {
       role: "user",
