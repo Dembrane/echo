@@ -15,7 +15,13 @@ import { createAgent, stepMessageId } from "../src/agent/agent";
 import type { AgentData, Json, TurnContext } from "../src/agent/data";
 import { createKnowledge, type Knowledge, NO_DOCS, safePattern } from "../src/agent/knowledge";
 import { systemPromptFor } from "../src/agent/prompt";
-import { REPEATED_CALL_MESSAGE, REPEATED_CALL_STOP_MESSAGE } from "../src/agent/text";
+import { condenseEarlierResults } from "../src/agent/reading";
+import {
+  READING_BUDGET_FALLBACK_ANSWER,
+  READING_BUDGET_NOTE,
+  REPEATED_CALL_MESSAGE,
+  REPEATED_CALL_STOP_MESSAGE,
+} from "../src/agent/text";
 import { CANVAS_TOOL_NAMES, TOOLS, toolsFor } from "../src/agent/tools";
 import type { StepEvent, StepInput } from "../src/agent/types";
 
@@ -170,10 +176,15 @@ async function runStep(
   over: Partial<StepInput> & { model: LanguageModelV4 },
   data?: AgentData,
   knowledge: Knowledge = withoutDocs,
+  readingBudgetTokens?: number,
 ) {
   const events: StepEvent[] = [];
   const calls: Calls = [];
-  const agent = createAgent({ now: () => new Date("2026-09-27T12:00:00.000Z"), knowledge });
+  const agent = createAgent({
+    now: () => new Date("2026-09-27T12:00:00.000Z"),
+    knowledge,
+    ...(readingBudgetTokens !== undefined && { readingBudgetTokens }),
+  });
   // A step runs inside the turn workflow, which bills the run.
   const result = await withPayer({ ref: "agent_run", id: "run-1" }, () =>
     agent.step(
@@ -487,6 +498,235 @@ describe("agent step", () => {
       "## Canvas activity since last turn\n- The wall (cv1)\n  - ok at t: added 2",
     );
     expect(system).toContain("Available skills (read the body with readSkill when one applies):");
+  });
+});
+
+/** One finished step: the model's tool call and its result, as the turn keeps them. */
+const stepOf = (id: string, name: string, input: unknown, value: string): ModelMessage[] => [
+  { role: "assistant", content: [{ type: "tool-call", toolCallId: id, toolName: name, input }] },
+  {
+    role: "tool",
+    content: [
+      { type: "tool-result", toolCallId: id, toolName: name, output: { type: "text", value } },
+    ],
+  },
+];
+const sentResults = (m: { doStreamCalls: LanguageModelV4CallOptions[] }, n = 0) =>
+  (m.doStreamCalls[n]?.prompt ?? [])
+    .filter((p) => p.role === "tool")
+    .flatMap((p) => p.content as { toolCallId: string; output: { value: string } }[])
+    .map((c) => [c.toolCallId, c.output.value] as const);
+const systemOf = (m: { doStreamCalls: LanguageModelV4CallOptions[] }, n = 0) =>
+  m.doStreamCalls[n]?.prompt.find((p) => p.role === "system")?.content as string;
+const resultsOf = (r: { responseMessages: ModelMessage[] }) =>
+  (r.responseMessages[1] as { content: { output: { value: string } }[] }).content.map(
+    (c) => c.output.value,
+  );
+
+describe("what a model call is sent", () => {
+  const long = (tag: string) =>
+    `${tag}: ${"they said a great deal about the harbour. ".repeat(120)}`;
+
+  test("with one step the request is the turn's messages as they are, byte for byte", async () => {
+    const messages: ModelMessage[] = [
+      { role: "user", content: "Read c1" },
+      ...stepOf("a", "listConversationFullTranscript", { conversation_id: "c1" }, long("c1")),
+    ];
+    expect(condenseEarlierResults(messages)).toBe(messages);
+    const m = model(turn(...text("Done")));
+    await runStep({ model: m, messages, stepIndex: 1 });
+    expect(sentResults(m)).toEqual([["a", long("c1")]]);
+    expect(m.doStreamCalls[0]?.tools).toHaveLength(46);
+    expect(systemOf(m)).not.toContain("Runtime note");
+  });
+
+  test("results before the newest step go as stand-ins; the turn's messages stay whole", async () => {
+    const messages: ModelMessage[] = [
+      { role: "user", content: "Compare c1 and c2" },
+      ...stepOf("a", "listConversationFullTranscript", { conversation_id: "c1" }, long("c1")),
+      ...stepOf("b", "listReports", {}, "short result"),
+      ...stepOf("c", "listConversationFullTranscript", { conversation_id: "c2" }, long("c2")),
+    ];
+    const before = structuredClone(messages);
+    const m = model(turn(...text("Both talk about the harbour.")));
+    const { result } = await runStep({ model: m, messages, stepIndex: 3 });
+    const sent = new Map(sentResults(m));
+    // The older transcript is a stand-in naming the call, its arguments and its size.
+    expect(sent.get("a")).toBe(
+      `[Earlier result of listConversationFullTranscript({"conversation_id":"c1"}), ${long("c1").length.toLocaleString("en")} characters, left out here to keep this request small. You saw it in full when it came in. To read it again, call listConversationFullTranscript again with the same arguments.]`,
+    );
+    // Short results and the newest step's go as they are.
+    expect(sent.get("b")).toBe("short result");
+    expect(sent.get("c")).toBe(long("c2"));
+    // What the turn keeps (and the dashboard replays) is untouched.
+    expect(messages).toEqual(before);
+    expect(result.done).toBe(true);
+  });
+
+  test("snippet-sized results stay whole; a transcript's stand-in keeps who it was", async () => {
+    const snippet = JSON.stringify({
+      participant_name: "Rob Hoekstra",
+      matches: ["x".repeat(1_500)],
+    });
+    const transcript = JSON.stringify({
+      conversation_id: "c1",
+      participant_name: "Ingrid Bakker",
+      transcript: long("c1"),
+    });
+    const messages: ModelMessage[] = [
+      { role: "user", content: "Who said what?" },
+      ...stepOf("a", "grepConversationSnippets", { conversation_id: "c9", query: "bus" }, snippet),
+      ...stepOf("b", "listConversationFullTranscript", { conversation_id: "c1" }, transcript),
+      ...stepOf("c", "listReports", {}, long("reports")),
+    ];
+    const m = model(turn(...text("Done")));
+    await runStep({ model: m, messages, stepIndex: 3 });
+    const sent = new Map(sentResults(m));
+    expect(sent.get("a")).toBe(snippet);
+    expect(sent.get("b")).toStartWith(
+      '[Earlier result of listConversationFullTranscript({"conversation_id":"c1"}) about Ingrid Bakker, ',
+    );
+  });
+
+  test("plan and progress steps do not push what was just read out of view", async () => {
+    const messages: ModelMessage[] = [
+      { role: "user", content: "Compare c1 and c2" },
+      ...stepOf("a", "listConversationFullTranscript", { conversation_id: "c1" }, long("c1")),
+      ...stepOf("b", "listConversationFullTranscript", { conversation_id: "c2" }, long("c2")),
+      ...stepOf("p1", "updatePlan", { done: 2 }, long("plan")),
+      ...stepOf("p2", "ack", { message: "Writing it up" }, "ok"),
+    ];
+    const m = model(turn(...text("Both talk about the harbour.")));
+    await runStep({ model: m, messages, stepIndex: 4 });
+    const sent = new Map(sentResults(m));
+    expect(sent.get("a")).toStartWith("[Earlier result of listConversationFullTranscript");
+    expect(sent.get("b")).toBe(long("c2"));
+    expect(sent.get("p1")).toBe(long("plan"));
+  });
+
+  test("a condensed result is read again by calling the tool again; a visible one is not", async () => {
+    const calls: Calls = [];
+    const data = fakeData(calls, { transcript: long("c1") });
+    const messages: ModelMessage[] = [
+      { role: "user", content: "Compare c1 and c2" },
+      ...stepOf("a", "listConversationFullTranscript", { conversation_id: "c1" }, long("c1")),
+      ...stepOf("b", "listConversationFullTranscript", { conversation_id: "c2" }, long("c2")),
+    ];
+    const m = model(
+      turn(
+        call("x", "listConversationFullTranscript", { conversation_id: "c1" }),
+        call("y", "listConversationFullTranscript", { conversation_id: "c2" }),
+      ),
+    );
+    const { events, result } = await runStep({ model: m, messages, stepIndex: 2 }, data);
+    // c1 ran again and came back whole; c2 is still in view, so the guard answers it.
+    expect(events.filter((e) => e.type === "tool-start").map((e) => e.input)).toEqual([
+      { conversation_id: "c1" },
+    ]);
+    const [reread, repeat] = resultsOf(result);
+    expect(JSON.parse(reread as string).transcript).toBe(long("c1"));
+    expect(repeat).toBe(REPEATED_CALL_MESSAGE);
+  });
+
+  test("rereads of one call are bounded", async () => {
+    const q = { conversation_id: "c1" };
+    const messages: ModelMessage[] = [{ role: "user", content: "Read c1" }];
+    // Read three times (once, then two rereads), each pushed out of view by another step.
+    for (const id of ["a", "b", "c"])
+      messages.push(
+        ...stepOf(id, "listConversationFullTranscript", q, long("c1")),
+        ...stepOf(`${id}2`, "listReports", {}, long("reports")),
+      );
+    const m = model(turn(call("x", "listConversationFullTranscript", q)));
+    const { events, result } = await runStep(
+      { model: m, messages, stepIndex: 6 },
+      undefined,
+      withoutDocs,
+      0,
+    );
+    expect(events.map((e) => e.type)).toEqual(["model-end"]);
+    expect(resultsOf(result)[0]).not.toContain("harbour");
+  });
+});
+
+describe("reading budget", () => {
+  const big = "Westerkade residents talk about the rail yard and the night bus. ".repeat(400);
+  const read: ModelMessage[] = [
+    { role: "user", content: "What do people want?" },
+    ...stepOf("a", "listConversationFullTranscript", { conversation_id: "c1" }, big),
+  ];
+
+  test("past the budget the call is told to answer, is offered no tools, and the turn ends with its answer", async () => {
+    const m = model(turn(...text("People want a park on the rail yard.")));
+    const { events, result } = await runStep(
+      { model: m, messages: read, stepIndex: 1 },
+      undefined,
+      withoutDocs,
+      2_000,
+    );
+    expect(m.doStreamCalls).toHaveLength(1);
+    expect(m.doStreamCalls[0]?.tools ?? []).toHaveLength(0);
+    expect(systemOf(m)).toContain(READING_BUDGET_NOTE);
+    // The request still carries what was read, and ends with the app's note to answer.
+    expect(sentResults(m)).toEqual([["a", big]]);
+    const last = m.doStreamCalls[0]?.prompt.at(-1);
+    expect(last?.role).toBe("user");
+    expect(JSON.stringify(last?.content)).toContain("updatePlan and ack included");
+    expect(result.done).toBe(true);
+    expect(result.responseMessages).toEqual([
+      {
+        role: "assistant",
+        content: [{ type: "text", text: "People want a park on the rail yard." }],
+      },
+    ]);
+    const end = events.at(-1) as Extract<StepEvent, { type: "model-end" }>;
+    expect(end).toMatchObject({ content: "People want a park on the rail yard.", toolCalls: [] });
+  });
+
+  test("an empty reply past the budget is retried, and the host always gets an answer", async () => {
+    const retried = model(turn(), turn(...text("Here is what I have.")));
+    const r1 = await runStep(
+      { model: retried, messages: read, stepIndex: 1 },
+      undefined,
+      withoutDocs,
+      2_000,
+    );
+    expect(retried.doStreamCalls).toHaveLength(2);
+    expect(systemOf(retried, 1)).toContain("Your last attempt was empty.");
+    expect((r1.events.at(-1) as { content: string }).content).toBe("Here is what I have.");
+    expect(r1.result.done).toBe(true);
+
+    const silent = model(turn(), turn());
+    const r2 = await runStep(
+      { model: silent, messages: read, stepIndex: 1 },
+      undefined,
+      withoutDocs,
+      2_000,
+    );
+    expect(r2.result.done).toBe(true);
+    expect((r2.events.at(-1) as { content: string }).content).toBe(READING_BUDGET_FALLBACK_ANSWER);
+    expect(r2.result.responseMessages).toHaveLength(1);
+  });
+
+  test("a question's first call always gets its tools, however long the chat", async () => {
+    const m = model(turn(...text("Hi")));
+    await runStep(
+      { model: m, messages: [{ role: "user", content: big }], stepIndex: 0 },
+      undefined,
+      withoutDocs,
+      2_000,
+    );
+    expect(m.doStreamCalls[0]?.tools).toHaveLength(46);
+    expect(systemOf(m)).not.toContain(READING_BUDGET_NOTE);
+  });
+
+  test("under the budget, or with it off, nothing changes", async () => {
+    for (const budget of [1_000_000, 0]) {
+      const m = model(turn(...text("Fine")));
+      await runStep({ model: m, messages: read, stepIndex: 1 }, undefined, withoutDocs, budget);
+      expect(m.doStreamCalls[0]?.tools).toHaveLength(46);
+      expect(systemOf(m)).not.toContain(READING_BUDGET_NOTE);
+    }
   });
 });
 

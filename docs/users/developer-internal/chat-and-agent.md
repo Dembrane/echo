@@ -56,6 +56,8 @@ When a run ends and nobody has the chat open, the person who asked gets an in-ap
 - It runs on the model group named by `AGENTIC_MODEL_GROUP`, which defaults to `multi_modal_pro`.
 - One turn may run 600 seconds (`AGENTIC_RUN_TIMEOUT_SECONDS`). A worker runs 8 turns at once (`AGENTIC_TURN_CONCURRENCY`).
 - Safety caps: 150 tool calls per turn and 1,500 per run. The plan and progress tools do not count. The agent's own repetition guard normally ends a runaway turn first.
+- Each step resends the turn so far, and the provider does no prompt caching, so what a call is sent is kept small. Long tool results (4,000 characters or more: transcripts, long lists, searches with summaries) from before the newest step that looked something up go as a one-line stand-in naming the tool, its arguments, the participant and the result's size; plan and progress calls do not count as a step, and snippet searches stay whole because they carry the quotes an answer is built from; the model calls the tool again to reread one (at most twice per call in a turn). The run's stored events, which the dashboard replays, keep every result whole.
+- Reading budget: once a question has looked something up, a model call whose input would pass 60,000 tokens by the local estimate (`AGENTIC_READING_BUDGET_TOKENS`, 0 turns it off) is told to answer with what it has and is offered no tools, so the turn ends with that answer.
 - Selected conversations are a focus, not a preload. The assistant reads what it needs with tools, so the context budget of plain chat does not apply.
 - The first message of a run carries the project name, the workspace's "Assistant context", the project context and the project goal.
 

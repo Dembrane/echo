@@ -7,13 +7,17 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Writable } from "node:stream";
-import { APICallError } from "@ai-sdk/provider";
+import { APICallError, type LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { createDb } from "@dembrane/db";
-import { fakeModels } from "@dembrane/llm";
+import { fakeLanguageModel, fakeModels, type Models } from "@dembrane/llm";
 import type { Emit } from "@dembrane/notifications";
-import { createLogger } from "@dembrane/observability";
+import { createLogger, withPayer } from "@dembrane/observability";
+import { createAgent } from "../src/agent/agent";
 import type { AgentData } from "../src/agent/data";
+import { createKnowledge } from "../src/agent/knowledge";
 import type { Agent } from "../src/agent/types";
 import { watchers, watchRun } from "../src/runs/live";
 import { runsStorage } from "../src/runs/storage";
@@ -22,6 +26,7 @@ import { fakeAgent } from "./fixtures/fake-agent";
 import { ids, prepareDb, seedRun } from "./fixtures/runs-db";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
+const CONVERSATION = "c0000000-0000-4000-8000-00000000e001";
 const run = admin ? describe : describe.skip;
 const logger = createLogger(
   { service: "test", release: "r", env: "test", level: "error" },
@@ -134,6 +139,61 @@ run("turn workflow on a fake model", () => {
       title: "Your answer is ready",
       refChatId: ids.chat,
     });
+  });
+
+  test("past the reading budget the turn still ends with an answer, and the stored events keep every result whole", async () => {
+    const transcript = "Ingrid: the night bus 14 stops too early for the market. ".repeat(300);
+    const calls: LanguageModelV4CallOptions[] = [];
+    const scripted = [
+      [
+        {
+          type: "tool-call" as const,
+          toolCallId: "t1",
+          toolName: "listConversationFullTranscript",
+          input: JSON.stringify({ conversation_id: CONVERSATION }),
+        },
+      ],
+      ["People want the night bus to run later."],
+    ];
+    let n = 0;
+    const model = fakeLanguageModel({ stream: () => scripted[n++] ?? [], calls });
+    const conv = { conversation_id: CONVERSATION, participant_name: "Ingrid" };
+    const data = new Proxy({} as AgentData, {
+      get: (_t, method: string) => async () =>
+        method === "transcript"
+          ? transcript
+          : method === "conversations"
+            ? { project_id: ids.project, count: 1, conversations: [conv] }
+            : method === "memory"
+              ? { memories: [] }
+              : {},
+    });
+    const agent = createAgent({
+      knowledge: createKnowledge({ docsDir: join(tmpdir(), "no-docs-folder-here") }),
+      readingBudgetTokens: 2_000,
+    });
+    // The worker bills a turn to its run.
+    await withPayer({ ref: "agent_run", id: ids.run }, () =>
+      runTurn(
+        deps(agent, {
+          models: { ...fakeModels(), model: () => model } as unknown as Models,
+          bindData: () => data,
+        }),
+        args,
+        direct,
+      ),
+    );
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.tools ?? []).toHaveLength(0);
+    const r = await runRow();
+    expect(r.status).toBe("completed");
+    expect(r.latest_output).toBe("People want the night bus to run later.");
+    const ev = await events();
+    expect(ev.at(-1)?.event_type).toBe("on_chat_model_end");
+    const stored = ev.find((e) => e.event_type === "on_tool_end")?.payload as {
+      data: { output: { kwargs: { content: string } } };
+    };
+    expect(JSON.parse(stored.data.output.kwargs.content).transcript).toBe(transcript);
   });
 
   test("a replayed step clears what its dead attempt wrote", async () => {

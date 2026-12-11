@@ -551,6 +551,10 @@ export const schema = defineSchema({
     turnConcurrency: key("AGENTIC_TURN_CONCURRENCY", int.min(1).default(8), {
       description: "Assistant turns one worker instance runs at once.",
     }),
+    readingBudgetTokens: key("AGENTIC_READING_BUDGET_TOKENS", int.min(0).default(60_000), {
+      description:
+        "Input tokens one assistant model call may carry once the question has looked something up, by the local estimate. Past it, that call is told to answer with what it has and is offered no tools, so a question that keeps opening transcripts ends with an answer instead of resending them all at every step. 0 turns it off.",
+    }),
     releaseStuck: key("RELEASE_STUCK_AGENT_RUNS", bool.default(false), {
       description:
         "Lets the ten-minute sweep end assistant runs left queued or running with nothing working on them, as failed. Off: it only counts and logs them.",
