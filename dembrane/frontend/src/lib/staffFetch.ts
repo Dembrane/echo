@@ -15,6 +15,7 @@ function canConfirm(url: string, method?: string) {
 	if (method === "PUT")
 		return /^billing-accounts\/[a-f0-9-]{36}\/billing-details$/i.test(path);
 	if (method !== "POST") return false;
+	if (path === "workspaces") return true;
 	return (
 		/^orgs\/[a-f0-9-]{36}\/data-room\/share-links$/i.test(path) ||
 		/^billing-accounts\/[a-f0-9-]{36}\/(?:cancel|resume|retry-charge|checkout|payment-method\/checkout|sync(?:\?flow=(?:checkout|method))?)$/i.test(

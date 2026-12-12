@@ -109,7 +109,7 @@ export const STAFF_POLICY_META: Record<string, StaffPolicyMeta> = {
 	},
 	"staff:workspaces": {
 		description:
-			"Inspect shared customer workspaces, usage counters, and access state.",
+			"Provision workspaces for customer owners, manage admins and usage, and set AI providers and partner status.",
 		domain: "Accounts & CRM",
 	},
 };

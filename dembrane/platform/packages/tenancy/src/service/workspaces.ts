@@ -56,6 +56,7 @@ import {
   type WorkspaceRowFull,
   workspaceById,
   workspaceMembers,
+  workspaceOwnerForCreation,
   workspacesByIds,
 } from "../storage/tenancy";
 import {
@@ -363,6 +364,8 @@ export function workspaceService(deps: TenancyDeps) {
       const member = requireOnboarded(who);
       const now = clock(deps);
       let orgId = body.org_id;
+      let onBehalf = false;
+      const wsId = newId();
       if (!orgId) {
         const first = await firstManagedOrg(db, member.appUserId);
         if (!first)
@@ -371,6 +374,7 @@ export function workspaceService(deps: TenancyDeps) {
           });
         orgId = first;
       } else if (!(await adminsOrg(orgId, member.appUserId))) {
+        onBehalf = true;
         // Staff creating inside a customer's organisation is a named, audited staff action
         // (spec H-14); everyone else gets the old refusal.
         await requireStaff(
@@ -379,6 +383,7 @@ export function workspaceService(deps: TenancyDeps) {
           {
             permission: "staff:workspaces",
             action: "workspace.create",
+            detail: { workspace_id: wsId },
             targetType: "org",
             targetId: orgId,
           },
@@ -390,6 +395,8 @@ export function workspaceService(deps: TenancyDeps) {
       const dataOwnerOrgName = (body.data_owner_org_name ?? "").trim() || null;
       const separate = Boolean(dataOwnerEmail);
       if (separate) {
+        // Staff provisioning never accepts a partner agreement for the customer.
+        if (onBehalf) throw new ForbiddenError("workspace.data_ownership_admin_only");
         if (!dataOwnerOrgName) throw new BadRequestError("workspace.data_owner_org_required");
         if (!body.partner_agreement_accepted)
           throw new BadRequestError("workspace.partner_agreement_required", {
@@ -404,6 +411,8 @@ export function workspaceService(deps: TenancyDeps) {
       }
 
       const created = await db.transaction(async (tx) => {
+        const owner = await workspaceOwnerForCreation(tx, orgId, member.appUserId, onBehalf);
+        if (!owner) throw new ForbiddenError("organisation.admin_only");
         let accountId: string;
         if (separate) {
           accountId = await createWorkspaceAccount(tx, now, {
@@ -432,7 +441,6 @@ export function workspaceService(deps: TenancyDeps) {
           if (!["innovator", "changemaker", "guardian"].includes(tier))
             throw new PaymentRequiredError("workspace.visibility_requires_tier");
         }
-        const wsId = newId();
         await insertWorkspace(tx, {
           id: wsId,
           org_id: orgId,
@@ -454,7 +462,7 @@ export function workspaceService(deps: TenancyDeps) {
         await insertMembership(tx, {
           id: newId(),
           workspace_id: wsId,
-          user_id: member.appUserId,
+          user_id: owner,
           role: "owner",
           source: "direct",
           created_at: iso(now),

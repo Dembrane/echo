@@ -46,6 +46,7 @@ run("free caps", () => {
           appUserId: app_,
           directusUserId: c.req.header("x-directus") ?? null,
           isStaff: c.req.header("x-staff") === "1",
+          staffConfirmed: c.req.header("x-confirmed") === "1",
           staffPolicies: c.req.header("x-staff") === "1" ? STAFF_POLICIES : [],
         } as Signed);
       await next();
@@ -161,6 +162,89 @@ run("free caps", () => {
     expect(body.detail.limit).toBe(limit);
     return body.detail;
   }
+
+  describe("customer workspace ownership", () => {
+    const create = (
+      user: Person,
+      orgId: string,
+      staff = false,
+      confirmed = false,
+      extra: object = {},
+    ) =>
+      app.request("/api/v2/workspaces", {
+        method: "POST",
+        headers: { ...headers(user, staff), ...(confirmed && { "x-confirmed": "1" }) },
+        body: JSON.stringify({ name: "New workspace", org_id: orgId, ...extra }),
+      });
+
+    test("staff need confirmation and never acquire membership by creating a workspace", async () => {
+      const actor = await person();
+      const customer = await person();
+      const orgId = await org();
+      await account("changemaker", orgId);
+      await orgMember(orgId, customer, "owner");
+      const stale = await create(actor, orgId, true);
+      expect(stale.status).toBe(403);
+      expect(((await stale.json()) as { code: string }).code).toBe("staff.confirmation_required");
+      expect(
+        (
+          await create(actor, orgId, true, true, {
+            data_owner_email: actor.email,
+            data_owner_org_name: "External",
+            partner_agreement_accepted: true,
+          })
+        ).status,
+      ).toBe(403);
+      const created = await create(actor, orgId, true, true, { visibility: "private" });
+      expect(created.status).toBe(200);
+      const { id } = (await created.json()) as { id: string };
+      const memberships =
+        await sql`select user_id, role from workspace_membership where workspace_id = ${id} and deleted_at is null`;
+      expect([...memberships]).toEqual([{ user_id: customer.app, role: "owner" }]);
+      const rows = await sql`select created_by from workspace where org_id=${orgId}`;
+      expect([...rows]).toEqual([{ created_by: actor.app }]);
+      const log =
+        await sql`select 1 from staff_audit_event where staff_user_id=${actor.directus} and target_id=${orgId} and action='workspace.create' and detail->>'workspace_id'=${id}`;
+      expect(log).toHaveLength(1);
+      expect((await createProject(actor, id, true)).status).toBe(403);
+      expect((await createProject(actor, id)).status).toBe(403);
+      expect((await createProject(customer, id)).status).toBe(200);
+    });
+
+    test("absent, deleted, staff and suspended owners cannot receive customer workspaces", async () => {
+      const actor = await person();
+      const customer = await person();
+      const colleague = await person();
+      const orgId = await org();
+      await account("changemaker", orgId);
+      const role = newId();
+      await sql`insert into directus_roles (id,name) values (${role},'Administrator')`;
+      await sql`update directus_users set role=${role} where id=${colleague.directus}`;
+      await orgMember(orgId, colleague, "owner");
+      await orgMember(orgId, customer, "owner", true);
+      expect((await create(actor, orgId, true, true)).status).toBe(403);
+      await sql`update org_membership set deleted_at=null where user_id=${customer.app}`;
+      await sql`update directus_users set status='suspended' where id=${customer.directus}`;
+      expect((await create(actor, orgId, true, true)).status).toBe(403);
+      await sql`update directus_users set status='active' where id=${customer.directus}`;
+      await sql`update org set deleted_at=now() where id=${orgId}`;
+      expect((await create(actor, orgId, true, true)).status).toBe(403);
+      expect(await sql`select 1 from workspace where org_id=${orgId}`).toHaveLength(0);
+    });
+
+    test("an organisation admin creating their own workspace still owns it", async () => {
+      const manager = await person();
+      const orgId = await org();
+      await account("changemaker", orgId);
+      await orgMember(orgId, manager, "admin");
+      const created = await create(manager, orgId);
+      expect(created.status).toBe(200);
+      const { id } = (await created.json()) as { id: string };
+      expect([
+        ...(await sql`select user_id, role from workspace_membership where workspace_id = ${id}`),
+      ]).toEqual([{ user_id: manager.app, role: "owner" }]);
+    });
+  });
 
   describe("projects", () => {
     test("the first project of a free account is created", async () => {

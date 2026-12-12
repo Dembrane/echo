@@ -365,6 +365,7 @@ const sensitiveActions = new Set([
   "staff.data_room.share_link_create",
   "staff.data_room.grant_access",
   "staff.shared_workspace.link_conversation",
+  "workspace.create",
   "workspace.admin.change",
   "workspace.usage.reset",
   "workspace.discount.update",

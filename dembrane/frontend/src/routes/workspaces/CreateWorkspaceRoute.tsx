@@ -37,6 +37,7 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { ApiRequestError } from "@/lib/errors/read";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import { openConfirm } from "@/lib/openConfirm";
+import { staffFetch } from "@/lib/staffFetch";
 import type { Tier } from "@/lib/tiers";
 
 interface CreatedWorkspace {
@@ -54,7 +55,7 @@ async function createWorkspace(payload: {
 	data_owner_email?: string;
 	partner_agreement_accepted?: boolean;
 }): Promise<CreatedWorkspace> {
-	const res = await fetch(`${API_BASE_URL}/v2/workspaces`, {
+	const res = await staffFetch(`${API_BASE_URL}/v2/workspaces`, {
 		body: JSON.stringify(payload),
 		credentials: "include",
 		headers: { "Content-Type": "application/json" },

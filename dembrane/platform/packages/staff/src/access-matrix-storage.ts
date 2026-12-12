@@ -68,9 +68,9 @@ export const STAFF_POLICY_META: Record<
   "staff:workspaces": {
     domain: "Accounts & CRM",
     description:
-      "An organisation's partner flag, a workspace's member list, change of admin and usage reset, and popcorn demos.",
+      "Provision a workspace for an existing customer owner, manage workspace admins and usage, set AI providers and partner status, and create popcorn demos.",
     endpoint_summary:
-      "PATCH /api/v2/admin/orgs/:id/partner; /api/v2/admin/workspaces/:id/{members,change-admin,reset-usage}; POST /api/v2/admin/popcorn/demos",
+      "POST /api/v2/workspaces; PATCH /api/v2/admin/orgs/:id/partner; /api/v2/admin/orgs/:id/ai-providers; /api/v2/admin/workspaces/:id/{members,change-admin,reset-usage}; POST /api/v2/admin/popcorn/demos",
   },
   "staff:support_join": {
     domain: "Support",
