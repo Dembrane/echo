@@ -12,6 +12,7 @@ import {
   hmacEmail,
   MemoryMailer,
   StreamRouterMailer,
+  withRecipientAllowlist,
 } from "@dembrane/mail";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { sql } from "drizzle-orm";
@@ -1358,6 +1359,28 @@ run("email communications against Postgres", () => {
     await engine.runCommunicationsTick(ctx());
     expect(memory.sent.length).toBe(mark + 6);
     now = TUESDAY;
+  });
+
+  test("staging restrictions suppress campaign recipients without retries or false sent counts", async () => {
+    now = TUESDAY;
+    const mark = memory.sent.length;
+    const id = await approved("Local delivery test");
+    await db().execute(sql`update email_campaign set status='sending' where id=${id}::uuid`);
+    const guarded = {
+      ...ctx(),
+      mailer: new StreamRouterMailer({
+        transactional: memory,
+        broadcast: withRecipientAllowlist(memory, ["qa@example.test"]),
+      }),
+    };
+    await engine.fanOutCampaign(guarded, id);
+    expect(await engine.dispatchCampaign(guarded, id)).toMatchObject({ sent: 0, suppressed: 2 });
+    expect(await store.sendsSummary(db(), id)).toMatchObject({ sent: 0, suppressed: 2, queued: 0 });
+    expect(
+      await rows(sql`select sent_count,suppressed_count from email_campaign where id=${id}::uuid`),
+    ).toEqual([{ sent_count: 0, suppressed_count: 2 }]);
+    expect(await engine.dispatchCampaign(guarded, id)).toMatchObject({ sent: 0, suppressed: 0 });
+    expect(memory.sent).toHaveLength(mark);
   });
 
   test("a crash before the recipient ledger never counts as sent and concurrent retries freeze one audience", async () => {

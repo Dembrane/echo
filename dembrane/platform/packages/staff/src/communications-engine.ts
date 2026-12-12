@@ -1039,6 +1039,14 @@ export async function dispatchSend(
         tags: [`email_${messageClass}`],
         ...(opts.replyToEmail && { replyTo: { email: opts.replyToEmail } }),
       });
+      if (result.suppressed) {
+        await store.settleSend(tx, row.id, {
+          status: "suppressed",
+          provider: result.provider,
+          errorMessage: result.suppressed,
+        });
+        return "suppressed";
+      }
       await store.settleSend(tx, row.id, {
         status: "sent",
         provider: result.provider,

@@ -829,10 +829,6 @@ msgstr "Concept wijzigen"
 msgid "Change what {first} does"
 msgstr "Aanpassen wat {first} doet"
 
-#: src/features/accounts/customer/room/PersonRow.tsx
-msgid "Change what I do"
-msgstr "Aanpassen wat ik doe"
-
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
 msgstr "Ondertekenaar wijzigen"
@@ -1647,10 +1643,6 @@ msgstr "Zoek iemand"
 msgid "First name"
 msgstr "Voornaam"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "First-visit question answered"
-msgstr "Vraag bij eerste bezoek beantwoord"
-
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
 msgstr "Volg het via <0>Support</0>."
@@ -2096,10 +2088,6 @@ msgstr "Handmatige facturatie"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Mag je ook verwerkingsafspraken maken voor je organisatie?"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Member involved in procurement"
-msgstr "Lid betrokken bij inkoop"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -2835,14 +2823,6 @@ msgstr "Privacy en AI"
 msgid "Privacy & AI (DPO)"
 msgstr "Privacy en AI (FG)"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Procurement hint dismissed"
-msgstr "Tip over inkoop weggeklikt"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Procurement invitation accepted"
-msgstr "Uitnodiging voor inkoop aangenomen"
-
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
 msgid "Progress"
@@ -3572,14 +3552,6 @@ msgstr "Ondertekenaar weggehaald"
 msgid "Signing"
 msgstr "Ondertekenen"
 
-#: src/features/accounts/format.ts
-msgid "Signing the DPA"
-msgstr "Ondertekening van de DPA"
-
-#: src/features/accounts/format.ts
-msgid "Signing the offer"
-msgstr "Ondertekening van de offerte"
-
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -3614,10 +3586,6 @@ msgstr "Iemand anders van uw organisatie ondertekent hierna."
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Someone new"
 msgstr "Iemand anders uitnodigen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Someone new involved in procurement"
-msgstr "Iemand nieuw betrokken bij inkoop"
 
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
@@ -3720,10 +3688,6 @@ msgstr "Systeem"
 #: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
 msgid "Tailored for {0}"
 msgstr "Afgestemd op {0}"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Taken out of procurement"
-msgstr "Niet meer betrokken bij inkoop"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -4508,10 +4472,6 @@ msgstr "Wat {first} doet, is opgeslagen."
 msgid "What do you do in this decision?"
 msgstr "Wat doe je bij dit besluit?"
 
-#: src/features/accounts/customer/room/AddPersonModal.tsx
-msgid "What do you do?"
-msgstr "Wat doe jij?"
-
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -4524,10 +4484,6 @@ msgstr "Wat elk van je organisaties nog moet doen voor dembrane."
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "Wat het wijzigt"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "What someone does changed"
-msgstr "Wat iemand doet aangepast"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -4576,10 +4532,6 @@ msgstr "Wie ondertekent namens de klant?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Wie tekent de DPA?"
-
-#: src/features/accounts/format.ts
-msgid "Who signs the offer and the DPA"
-msgstr "Wie de offerte en de DPA ondertekent"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."

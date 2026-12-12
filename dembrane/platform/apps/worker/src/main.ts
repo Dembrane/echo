@@ -301,7 +301,7 @@ try {
     unsubscribeSecret: config.mail.unsubscribeSecret,
     webhookSecret: config.mail.webhookSecret,
   });
-  const broadcastMailer = broadcastMailerFromSettings(config.mail);
+  const broadcastMailer = broadcastMailerFromSettings(config.mail, undefined, logger);
   if (config.mail.broadcastProvider !== "none" && !broadcastMailer)
     logger.warn(
       "broadcast mail not sent: BROADCAST_EMAIL_FROM or a SendGrid key for it is missing",
@@ -360,7 +360,7 @@ const emailSecretsForAutomations = communicationsSecrets(config.app.env, {
   unsubscribeSecret: config.mail.unsubscribeSecret,
   webhookSecret: config.mail.webhookSecret,
 });
-const broadcastMailerForAutomations = broadcastMailerFromSettings(config.mail);
+const broadcastMailerForAutomations = broadcastMailerFromSettings(config.mail, undefined, logger);
 const automationsEmailContext = emailSecretsForAutomations && {
   db: database.db,
   mailer: new StreamRouterMailer({

@@ -829,10 +829,6 @@ msgstr "Upravit koncept"
 msgid "Change what {first} does"
 msgstr "Změnit, co dělá {first}"
 
-#: src/features/accounts/customer/room/PersonRow.tsx
-msgid "Change what I do"
-msgstr "Změnit, co dělám"
-
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
 msgstr "Změnit, kdo podepisuje"
@@ -1647,10 +1643,6 @@ msgstr "Najít někoho"
 msgid "First name"
 msgstr "Jméno"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "First-visit question answered"
-msgstr "Otázka při první návštěvě zodpovězena"
-
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
 msgstr "Sledujte jej v sekci <0>Podpora</0>."
@@ -2096,10 +2088,6 @@ msgstr "Ruční fakturace"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Můžete také odsouhlasit zpracování údajů za vaši organizaci?"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Member involved in procurement"
-msgstr "Člen zapojen do nákupu"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -2835,14 +2823,6 @@ msgstr "Soukromí a AI"
 msgid "Privacy & AI (DPO)"
 msgstr "Soukromí a AI (DPO)"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Procurement hint dismissed"
-msgstr "Tip k nákupu skryt"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Procurement invitation accepted"
-msgstr "Pozvánka k nákupu přijata"
-
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
 msgid "Progress"
@@ -3572,14 +3552,6 @@ msgstr "Podepisující odebrán"
 msgid "Signing"
 msgstr "Podpis"
 
-#: src/features/accounts/format.ts
-msgid "Signing the DPA"
-msgstr "Podpis DPA"
-
-#: src/features/accounts/format.ts
-msgid "Signing the offer"
-msgstr "Podpis nabídky"
-
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -3614,10 +3586,6 @@ msgstr "Dál podepisuje někdo jiný z vaší organizace."
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Someone new"
 msgstr "Někdo nový"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Someone new involved in procurement"
-msgstr "Nový člověk zapojen do nákupu"
 
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
@@ -3720,10 +3688,6 @@ msgstr "Systém"
 #: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
 msgid "Tailored for {0}"
 msgstr "Přizpůsobeno pro {0}"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Taken out of procurement"
-msgstr "Už nezapojen do nákupu"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -4508,10 +4472,6 @@ msgstr "Co {first} dělá, je uloženo."
 msgid "What do you do in this decision?"
 msgstr "Jakou roli máš v tomto rozhodnutí?"
 
-#: src/features/accounts/customer/room/AddPersonModal.tsx
-msgid "What do you do?"
-msgstr "Co děláš ty?"
-
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -4524,10 +4484,6 @@ msgstr "Co jednotlivé vaše organizace ještě musí pro dembrane udělat."
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "Co mění"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "What someone does changed"
-msgstr "Změněno, co někdo dělá"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -4576,10 +4532,6 @@ msgstr "Kdo podepisuje za zákazníka?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Kdo podepisuje DPA?"
-
-#: src/features/accounts/format.ts
-msgid "Who signs the offer and the DPA"
-msgstr "Kdo podepisuje nabídku a DPA"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."

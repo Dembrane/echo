@@ -511,11 +511,11 @@ run("two browsers per account", () => {
       "  staff-api-key:forged",
     ]) {
       const res = await forge(agent);
-      expect([agent, res.status]).toEqual([agent, 400]);
+      expect([agent, res.status]).toEqual([agent, 403]);
       expect(res.headers.getSetCookie().join(";")).not.toContain("session_token");
     }
     await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
-    expect((await forge("staff-api-key:forged", undefined, codes.get(email))).status).toBe(400);
+    expect((await forge("staff-api-key:forged", undefined, codes.get(email))).status).toBe(403);
     // Nothing was written: there is no session to be a key, or to sit outside the count.
     expect(await sessions()).toEqual([]);
 
@@ -524,7 +524,7 @@ run("two browsers per account", () => {
     await signIn(email, PHONE);
     const tablet = await signIn(email, TABLET);
     expect((await others(tablet)).held).toBe(true);
-    expect((await forge("staff-api-key:forged", "browser-fourth-0004")).status).toBe(400);
+    expect((await forge("staff-api-key:forged", "browser-fourth-0004")).status).toBe(403);
     const now = await sessions();
     expect(now).toHaveLength(3);
     expect(now.some((s) => s.userAgent?.toLowerCase().includes("staff-api-key"))).toBe(false);

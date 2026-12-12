@@ -186,6 +186,7 @@ run("accounts sign-in", () => {
       "staff:gtm_signals",
       "staff:gtm_match",
       "staff:support",
+      "staff:resources_publish",
     ] as const) {
       await expect(
         mintStaffKey(w.db, "staff@example.test", "too-much", {
@@ -196,6 +197,12 @@ run("accounts sign-in", () => {
         staffKeyClaims(`staff-api-key:cli|scope=staff:accounts,${never}`, new Date())?.scope,
       ).toEqual(["staff:accounts"]);
     }
+    expect(
+      staffKeyClaims(
+        "staff-api-key:x|until=4102444800|scope=staff:grant,staff:support_join,staff:accounts",
+        new Date(),
+      )?.scope,
+    ).toEqual(["staff:accounts"]);
     expect(
       staffKeyClaims("staff-api-key:cli|scope=staff:grant,staff:support_join", new Date())?.scope,
     ).toEqual([]);

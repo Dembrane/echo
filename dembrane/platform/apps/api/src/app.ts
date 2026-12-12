@@ -351,7 +351,7 @@ export function buildApp(options: Deps) {
     unsubscribeSecret: deps.config.mail.unsubscribeSecret,
     webhookSecret: deps.config.mail.webhookSecret,
   });
-  const broadcastMailer = broadcastMailerFromSettings(deps.config.mail);
+  const broadcastMailer = broadcastMailerFromSettings(deps.config.mail, undefined, deps.logger);
   if (deps.config.mail.broadcastProvider !== "none" && !broadcastMailer)
     deps.logger.warn(
       "broadcast mail not sent: BROADCAST_EMAIL_FROM or a SendGrid key for it is missing",
