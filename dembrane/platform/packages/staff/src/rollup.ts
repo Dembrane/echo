@@ -261,7 +261,12 @@ function aggregateAccounts(
  * per-workspace usage and seats, then one row per billing account with pooled seats and
  * the discounted forecast. Trials and comped accounts forecast EUR 0.
  */
-async function billingRows(s: StaffStorage, now: Date, monthOffset: number, orgId?: string) {
+async function billingRows(
+  s: StaffStorage,
+  now: Date,
+  monthOffset: number,
+  { orgId, includeContacts = false }: { orgId?: string; includeContacts?: boolean } = {},
+) {
   const [cycleStart, cycleEnd] = monthWindow(now, monthOffset);
   const workspaces = await s.rollupWorkspaces(orgId);
   const orgIds = workspaces.map((w) => w.org_id).filter(Boolean);
@@ -315,7 +320,7 @@ async function billingRows(s: StaffStorage, now: Date, monthOffset: number, orgI
     const direct = directByWs.get(ws.id) ?? [];
     membersByWs.set(ws.id, effectiveMembersFromRows(ws, direct, orgRowsByOrg.get(ws.org_id) ?? []));
     // The full billing report lists contacts. The account card does not.
-    if (orgId === undefined)
+    if (includeContacts)
       adminUidsByWs.set(
         ws.id,
         direct
@@ -469,7 +474,7 @@ async function billingRows(s: StaffStorage, now: Date, monthOffset: number, orgI
 
 /** The account card shows one organisation's plans, without the ledger or contact list. */
 export async function orgBillingSummary(s: StaffStorage, now: Date, orgId: string) {
-  const { accounts } = await billingRows(s, now, 0, orgId);
+  const { accounts } = await billingRows(s, now, 0, { orgId });
   return {
     accounts: accounts
       .filter((a) => a.org_id === orgId)
@@ -490,15 +495,74 @@ export async function orgBillingSummary(s: StaffStorage, now: Date, orgId: strin
   };
 }
 
+function monthlyRecurringRevenue(accounts: AccountRow[]) {
+  return pyRound(
+    accounts
+      .filter((a) => !a.is_comped && a.tier !== "pilot")
+      .reduce((sum, a) => sum + a.total_forecast_eur, 0),
+    2,
+  );
+}
+
+/** Only the six meters on the overview need organisation names. */
+export async function billingOverview(
+  s: StaffStorage,
+  now: Date,
+  freeUsage: ReadonlyMap<string, Meter & { accountId: string }>,
+) {
+  const { accounts, rows } = await billingRows(s, now, 0);
+  const warnings = new Map<
+    string,
+    {
+      org_id: string;
+      org_name: string;
+      tier: string;
+      at_cap: boolean;
+      approaching_cap: boolean;
+      audio_hours: number;
+      audio_hours_included: number;
+    }
+  >();
+  for (const row of rows) {
+    const free = freeUsage.get(row.workspace_id);
+    const included = free ? free.limit / 3600 : row.audio_hours_included;
+    if (!included || included <= 0) continue;
+    const hours = free ? free.used / 3600 : row.audio_hours;
+    const atCap = free ? free.used >= free.limit : row.at_cap;
+    const approaching = free ? free.used >= 0.8 * free.limit && !atCap : row.approaching_cap;
+    if (!atCap && !approaching) continue;
+    // The full at-risk report lists affected workspaces. This chart counts
+    // a shared allowance once and links to the organisation.
+    const key = free ? `pool:${free.accountId}` : `workspace:${row.workspace_id}`;
+    if (warnings.has(key)) continue;
+    warnings.set(key, {
+      org_id: row.org_id,
+      org_name: row.org_name,
+      tier: row.tier,
+      at_cap: atCap,
+      approaching_cap: approaching,
+      audio_hours: hours,
+      audio_hours_included: included,
+    });
+  }
+  return {
+    mrr_eur: monthlyRecurringRevenue(accounts),
+    rows: [...warnings.values()]
+      .sort(
+        (a, b) => b.audio_hours / b.audio_hours_included - a.audio_hours / a.audio_hours_included,
+      )
+      .slice(0, 6),
+  };
+}
+
 export async function billingRollup(s: StaffStorage, now: Date, monthOffset: number) {
-  const { accounts, rows, cycleStart, cycleEnd } = await billingRows(s, now, monthOffset);
+  const { accounts, rows, cycleStart, cycleEnd } = await billingRows(s, now, monthOffset, {
+    includeContacts: true,
+  });
   // Both totals over the same accounts and seats: the base is the forecast before discounts,
   // trials and comps, so the forecast never exceeds it.
   const totalBase = accounts.reduce((s2, a) => s2 + (a.base_price_eur ?? 0), 0);
   const totalForecast = accounts.reduce((s2, a) => s2 + a.total_forecast_eur, 0);
-  const mrr = accounts
-    .filter((a) => !a.is_comped && a.tier !== "pilot")
-    .reduce((s2, a) => s2 + a.total_forecast_eur, 0);
   const since = pyIso(new Date(now.getTime() - 30 * 86_400_000));
   return {
     cycle_start: cycleStart,
@@ -513,7 +577,7 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
     total_base_eur: pyRound(totalBase, 2),
     total_overage_eur: 0,
     total_forecast_eur: pyRound(totalForecast, 2),
-    mrr_eur: pyRound(mrr, 2),
+    mrr_eur: monthlyRecurringRevenue(accounts),
     logins_last_30d: await s.recentLoginCount(since),
     accounts,
     rows,

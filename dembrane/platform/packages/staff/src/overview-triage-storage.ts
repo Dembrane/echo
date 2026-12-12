@@ -173,7 +173,7 @@ export interface DecideProposalInput {
 }
 
 export interface StaffOverviewTriageStorage {
-  getOverview(now: Date): Promise<StaffOverviewResponse>;
+  getOverview(now: Date, allowedKinds?: readonly TriageItemKind[]): Promise<StaffOverviewResponse>;
   listTriage(query: StaffTriageQuery): Promise<StaffTriageResponse>;
   actOnTriageItem(input: ActTriageInput): Promise<StaffTriageStateRecord>;
   createProposal(input: CreateProposalInput): Promise<StaffProposal>;
@@ -1051,7 +1051,7 @@ export function staffOverviewTriageStorage(db: Db): StaffOverviewTriageStorage {
   }
 
   return {
-    async getOverview(now) {
+    async getOverview(now, allowedKinds) {
       const nowIso = now.toISOString();
       const { months, startIso, endIso } = lastSixMonthWindow(now);
 
@@ -1181,7 +1181,7 @@ export function staffOverviewTriageStorage(db: Db): StaffOverviewTriageStorage {
             ORDER BY count DESC, tier ASC
           `),
         ),
-        loadTriageCandidates(now, false),
+        loadTriageCandidates(now, false, allowedKinds && new Set(allowedKinds)),
       ]);
 
       const triageSummary = assembleTriageResponse(triageCandidates, {

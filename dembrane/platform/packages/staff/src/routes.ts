@@ -47,7 +47,7 @@ import type { Logger } from "@dembrane/observability";
 import { inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { aiCosts } from "./ai-costs";
-import { atRisk, billingRollup, orgBillingSummary } from "./rollup";
+import { atRisk, billingOverview, billingRollup, orgBillingSummary } from "./rollup";
 import { cancelPendingTasks, SUPPORT_TASKS, scheduleTask } from "./scheduled";
 import { staffStorage } from "./storage";
 import { EVENTS, membershipExpired, REQUEST_TTL_MS, SupportAccess } from "./support";
@@ -141,20 +141,23 @@ export function staffRoutes(deps: StaffRouteDeps) {
   const clock = deps.clock ?? (() => new Date());
   const { service: billing, store: billingStore } = deps.billing;
 
-  // Free workspaces at their monthly audio limit, read from the allowance ledger.
-  async function freeAudioAtCap(now: Date) {
+  // Use the effective allowance pool. A workspace can draw on another plan's free hours.
+  async function freeAudioUsage(now: Date, threshold: number) {
     const limit = (await freeLimits(deps.db, clock, deps.logger)).audio_seconds_month;
-    const out = new Map<string, Meter>();
-    for (const acc of await s.freeAudioAccountsAtLeast(limit, monthStart(now).toISOString()))
+    const minimum = Math.ceil(limit * threshold);
+    const out = new Map<string, Meter & { accountId: string }>();
+    for (const acc of await s.freeAudioAccountsAtLeast(minimum, monthStart(now).toISOString())) {
+      let used: number | undefined;
       for (const wsId of await accountWorkspaceIds(deps.db, {
         accountId: acc.id,
         orgId: acc.org_id,
       })) {
         const a = await allowanceForWorkspace(deps.db, wsId, now);
         if (a?.accountId !== acc.id) continue;
-        const used = (await usedThisPeriod(deps.db, a)).audio_seconds;
-        if (used >= limit) out.set(wsId, { used, limit });
+        used ??= (await usedThisPeriod(deps.db, a)).audio_seconds;
+        if (used >= minimum) out.set(wsId, { accountId: acc.id, used, limit });
       }
+    }
     return out;
   }
 
@@ -266,6 +269,12 @@ export function staffRoutes(deps: StaffRouteDeps) {
     return c.json(await billingRollup(s, clock(), query.month_offset));
   });
 
+  app.get(`${A}/billing-overview`, async (c) => {
+    await staff(c, "staff:billing", "admin.billing_overview.read");
+    const now = clock();
+    return c.json(await billingOverview(s, now, await freeAudioUsage(now, 0.8)));
+  });
+
   app.get(`${A}/orgs/:org_id/billing-summary`, async (c) => {
     const id = c.req.param("org_id");
     await staff(c, "staff:billing", "admin.org_billing.read", ["org", id]);
@@ -277,7 +286,7 @@ export function staffRoutes(deps: StaffRouteDeps) {
   app.get(`${A}/at-risk`, async (c) => {
     await staff(c, "staff:billing", "admin.at_risk.read");
     const now = clock();
-    return c.json(await atRisk(s, now, await freeAudioAtCap(now)));
+    return c.json(await atRisk(s, now, await freeAudioUsage(now, 1)));
   });
 
   app.get(`${A}/referral-ledger`, async (c) => {

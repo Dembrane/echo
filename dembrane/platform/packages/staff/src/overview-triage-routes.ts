@@ -150,11 +150,30 @@ export function createStaffOverviewTriageRoutes(deps: StaffOverviewTriageRouteDe
 
   // 1. GET /overview
   app.get(`${A}/overview`, async (c) => {
-    await staffRead(c, "staff.overview.read", undefined, undefined, "staff:accounts", [
+    const who = await staffRead(c, "staff.overview.read", undefined, undefined, "staff:accounts", [
       "staff:accounts",
     ]);
-    const overview = await storage.getOverview(clock());
-    return c.json(overview);
+    const { kpis, ...charts } = await storage.getOverview(clock(), allowedTriageKindsFor(who));
+    const billing = hasStaffPolicy(who, "staff:billing");
+    const support = hasStaffPolicy(who, "staff:support");
+    return c.json({
+      kpis: {
+        active_orgs: kpis.active_orgs,
+        open_pipeline_cents: kpis.open_pipeline_cents,
+        open_triage_count: kpis.open_triage_count,
+        pending_proposals: kpis.pending_proposals,
+        ...(billing && { paid_accounts: kpis.paid_accounts }),
+        ...(support && { unassigned_tickets: kpis.unassigned_tickets }),
+        ...(hasStaffPolicy(who, "staff:training") && {
+          active_practitioners: kpis.active_practitioners,
+          expiring_practitioners_60d: kpis.expiring_practitioners_60d,
+        }),
+      },
+      deal_stages: charts.deal_stages,
+      signups_monthly: charts.signups_monthly,
+      ...(support && { tickets_monthly: charts.tickets_monthly }),
+      ...(billing && { tier_breakdown: charts.tier_breakdown }),
+    });
   });
 
   // 2. GET /triage

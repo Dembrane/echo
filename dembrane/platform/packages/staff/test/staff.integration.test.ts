@@ -340,6 +340,11 @@ run("staff console against Postgres", () => {
     const b = body.accounts.find((x) => x.tier === "free");
     expect(b).toMatchObject({ is_comped: false, total_forecast_eur: 0 });
     expect(body.mrr_eur).toBe(309.6);
+    const overviewPath = "/api/v2/admin/billing-overview";
+    expect((await call("alice", "GET", overviewPath)).status).toBe(403);
+    const compact = await call("staff", "GET", overviewPath);
+    expect(compact.status).toBe(200);
+    expect(await compact.json()).toEqual({ mrr_eur: body.mrr_eur, rows: [] });
 
     const [ws] = await db().select().from(schema.workspace).where(eq(schema.workspace.id, WS));
     if (!ws) throw new Error("Missing seeded workspace");

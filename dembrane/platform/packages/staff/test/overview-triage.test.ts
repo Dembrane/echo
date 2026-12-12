@@ -22,6 +22,7 @@ import {
   type StaffTriageStateRecord,
   sortTriageItems,
   staffOverviewTriageStorage,
+  type TriageItemKind,
   type TriageItemState,
 } from "../src/overview-triage-storage";
 
@@ -277,12 +278,20 @@ function createMemoryOverviewTriageStorage() {
     proposals,
     feedbacks,
 
-    async getOverview(now: Date): Promise<StaffOverviewResponse> {
+    async getOverview(
+      now: Date,
+      allowedKinds?: readonly TriageItemKind[],
+    ): Promise<StaffOverviewResponse> {
       const { months } = lastSixMonthWindow(now);
-      const triage = assembleTriageResponse(baseCandidates(now, false), {
-        kind: "all",
-        state: "open",
-      });
+      const triage = assembleTriageResponse(
+        baseCandidates(now, false).filter(
+          (item) => !allowedKinds || allowedKinds.includes(item.item_kind),
+        ),
+        {
+          kind: "all",
+          state: "open",
+        },
+      );
       const pendingProposals = [...proposals.values()].filter((p) => p.status === "pending").length;
 
       return {
@@ -616,6 +625,15 @@ describe("auth and staff policy gate", () => {
 
     const accountsOk = await call("accountsOnly", "GET", "/api/v2/admin/overview");
     expect(accountsOk.status).toBe(200);
+    const limited = (await accountsOk.json()) as { kpis: Partial<StaffOverviewResponse["kpis"]> };
+    expect(limited.kpis).toEqual({
+      active_orgs: 18,
+      open_pipeline_cents: 4_250_000,
+      open_triage_count: 2,
+      pending_proposals: 0,
+    });
+    expect(limited).not.toHaveProperty("tickets_monthly");
+    expect(limited).not.toHaveProperty("tier_breakdown");
 
     expect(staffAudit.entries).toHaveLength(2);
     expect(staffAudit.entries[0]).toMatchObject({

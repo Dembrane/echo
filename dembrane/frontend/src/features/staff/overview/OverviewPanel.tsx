@@ -29,7 +29,17 @@ function formatNumber(value: number): string {
 
 export function OverviewPanel() {
 	const navigate = useI18nNavigate();
-	const { data, isLoading, isError, refetch } = useStaffOverview();
+	const {
+		data,
+		isLoading,
+		isError,
+		refetch,
+		billing,
+		billingReady,
+		support,
+		training,
+		canEdit,
+	} = useStaffOverview();
 
 	if (isLoading) {
 		return (
@@ -85,7 +95,7 @@ export function OverviewPanel() {
 		);
 	}
 
-	const kpiItems: StatStripItem[] = [
+	const metrics: StatStripItem[] = [
 		{
 			id: "mrr",
 			label: t`Monthly recurring revenue`,
@@ -131,6 +141,13 @@ export function OverviewPanel() {
 			value: formatNumber(data.certifiedPractitioners),
 		},
 	];
+
+	const kpiItems = metrics.filter(({ id }) => {
+		if (id === "mrr") return billingReady;
+		if (id === "support") return support;
+		if (id === "training") return training;
+		return true;
+	});
 
 	const funnelItems: StageFunnelItem[] = data.dealStages.map((stage) => ({
 		count: stage.count,
@@ -179,14 +196,16 @@ export function OverviewPanel() {
 
 			<Box className={classes.quickActionsBar}>
 				<Group gap="sm" wrap="wrap">
-					<Button
-						size="xs"
-						variant="filled"
-						leftSection={<Kanban size={16} weight="light" />}
-						onClick={() => navigate("/staff/deals?new=1")}
-					>
-						<Trans>New deal</Trans>
-					</Button>
+					{canEdit && (
+						<Button
+							size="xs"
+							variant="filled"
+							leftSection={<Kanban size={16} weight="light" />}
+							onClick={() => navigate("/staff/deals?new=1")}
+						>
+							<Trans>New deal</Trans>
+						</Button>
+					)}
 					<Button
 						size="xs"
 						variant="outline"
@@ -195,33 +214,37 @@ export function OverviewPanel() {
 					>
 						<Trans>Open triage</Trans>
 					</Button>
-					<Button
-						size="xs"
-						variant="outline"
-						leftSection={<Folders size={16} weight="light" />}
-						onClick={() => navigate("/staff/shared-workspaces?new=1")}
-					>
-						<Trans>Provision shared workspace</Trans>
-					</Button>
+					{canEdit && (
+						<Button
+							size="xs"
+							variant="outline"
+							leftSection={<Folders size={16} weight="light" />}
+							onClick={() => navigate("/staff/shared-workspaces?new=1")}
+						>
+							<Trans>Provision shared workspace</Trans>
+						</Button>
+					)}
 				</Group>
 			</Box>
 
 			<div className={classes.analyticsGrid}>
-				<div className={classes.analyticsCell}>
-					<TrendChart
-						title={t`Support volume: opened vs resolved`}
-						data={data.supportVolume}
-						xKey="label"
-						kind="bar"
-						format="number"
-						height={220}
-						emptyMessage={t`No support activity recorded yet`}
-						series={[
-							{ key: "opened", label: t`Opened`, tone: "primary" },
-							{ key: "resolved", label: t`Resolved`, tone: "positive" },
-						]}
-					/>
-				</div>
+				{support && (
+					<div className={classes.analyticsCell}>
+						<TrendChart
+							title={t`Support volume: opened vs resolved`}
+							data={data.supportVolume}
+							xKey="label"
+							kind="bar"
+							format="number"
+							height={220}
+							emptyMessage={t`No support activity recorded yet`}
+							series={[
+								{ key: "opened", label: t`Opened`, tone: "primary" },
+								{ key: "resolved", label: t`Resolved`, tone: "positive" },
+							]}
+						/>
+					</div>
+				)}
 
 				<div className={classes.analyticsCell}>
 					<TrendChart
@@ -251,20 +274,24 @@ export function OverviewPanel() {
 					/>
 				</div>
 
-				<div className={classes.analyticsCell}>
-					<Stack gap="lg">
-						<MeterList
-							title={t`Tier distribution`}
-							items={tierMeterItems}
-							emptyMessage={t`No active tiers yet`}
-						/>
-						<MeterList
-							title={t`Accounts approaching cap`}
-							items={capMeterItems}
-							emptyMessage={t`No accounts approaching their usage cap`}
-						/>
-					</Stack>
-				</div>
+				{billing && (
+					<div className={classes.analyticsCell}>
+						<Stack gap="lg">
+							<MeterList
+								title={t`Tier distribution`}
+								items={tierMeterItems}
+								emptyMessage={t`No active tiers yet`}
+							/>
+							{billingReady && (
+								<MeterList
+									title={t`Accounts approaching cap`}
+									items={capMeterItems}
+									emptyMessage={t`No accounts approaching their usage cap`}
+								/>
+							)}
+						</Stack>
+					</div>
+				)}
 			</div>
 		</Stack>
 	);

@@ -141,6 +141,44 @@ run("staff at-risk free audio", () => {
     sql`insert into free_usage (billing_account_id, period_start, key, amount)
       values (${account}, ${period}, 'audio_seconds', ${seconds})`;
 
+  test("the overview shows one warning per pool at 80% of the current limit without contact details", async () => {
+    const overview = async () => {
+      const res = await app.request("/api/v2/admin/billing-overview", {
+        headers: { "x-as": "staff" },
+      });
+      expect(res.status).toBe(200);
+      return ((await res.json()) as { rows: unknown[] }).rows;
+    };
+    await audio(POOL, "2026-10-01T00:00:00Z", 7200);
+    await audio(LAST_MONTH_BA, "2026-09-01T00:00:00Z", 30000);
+    expect(await overview()).toEqual([]);
+    await setFreeLimit(database.db, "audio_seconds_month", 9000, null);
+    expect(await overview()).toEqual([
+      {
+        org_id: ORG,
+        org_name: "Org",
+        tier: "free",
+        at_cap: false,
+        approaching_cap: true,
+        audio_hours: 2,
+        audio_hours_included: 2.5,
+      },
+    ]);
+    expect(await atRisk()).toEqual([]);
+    await setFreeLimit(database.db, "audio_seconds_month", 7200, null);
+    expect(await overview()).toEqual([
+      {
+        org_id: ORG,
+        org_name: "Org",
+        tier: "free",
+        at_cap: true,
+        approaching_cap: false,
+        audio_hours: 2,
+        audio_hours_included: 2,
+      },
+    ]);
+  });
+
   test("below the limit nothing is at cap", async () => {
     await audio(POOL, "2026-10-01T00:00:00Z", 17999);
     expect(await atRisk()).toEqual([]);

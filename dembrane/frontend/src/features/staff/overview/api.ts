@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { StageTone } from "@/features/staff/charts";
 import { apiJson } from "@/lib/apiJson";
+import { useStaffPermissions } from "../shell/useStaffGrant";
 
 export interface OverviewSupportPoint extends Record<string, string | number> {
 	label: string;
@@ -364,7 +365,7 @@ export function normalizeOverviewResponse(
 			.slice(0, 6)
 			.map((row, idx) => ({
 				hint: row.tier ? formatTierLabel(row.tier) : undefined,
-				id: row.workspace_id ?? row.org_id ?? `rollup-cap-${idx + 1}`,
+				id: row.workspace_id ?? `rollup-cap-${idx + 1}`,
 				includedHours: row.audio_hours_included ?? 100,
 				label: row.org_name || row.workspace_name || "Organisation",
 				orgId: row.org_id ?? null,
@@ -403,40 +404,71 @@ export function normalizeOverviewResponse(
 }
 
 export const staffOverviewKeys = {
-	billingRollup: ["v2", "admin", "billing-rollup", 0] as const,
+	billing: ["v2", "admin", "billing-rollup", "overview"] as const,
 	overview: ["v2", "admin", "overview"] as const,
 };
 
 export function useStaffOverview() {
+	const { read, write, viewerId } = useStaffPermissions();
+	const accounts = read("staff:accounts");
+	const billing = accounts && read("staff:billing");
+	const support = read("staff:support");
+	const training = read("staff:training");
+	const feedback = read("staff:feedback");
 	const overviewQuery = useQuery({
+		enabled: accounts,
+		gcTime: 0,
 		queryFn: ({ signal }) => apiJson<unknown>("/v2/admin/overview", { signal }),
-		queryKey: staffOverviewKeys.overview,
+		queryKey: [
+			...staffOverviewKeys.overview,
+			viewerId,
+			billing,
+			support,
+			training,
+			feedback,
+		],
 		staleTime: 30_000,
 	});
 
 	const billingQuery = useQuery({
+		enabled: billing,
+		gcTime: 0,
 		queryFn: ({ signal }) =>
-			apiJson<RawBillingRollupResponse>(
-				"/v2/admin/billing-rollup?month_offset=0",
-				{ signal },
-			),
-		queryKey: staffOverviewKeys.billingRollup,
+			apiJson<RawBillingRollupResponse>("/v2/admin/billing-overview", {
+				signal,
+			}),
+		queryKey: [...staffOverviewKeys.billing, viewerId],
 		retry: false,
 		staleTime: 60_000,
 	});
 
-	const data = overviewQuery.data
-		? normalizeOverviewResponse(overviewQuery.data, billingQuery.data)
-		: null;
+	const figures =
+		billing &&
+		!billingQuery.isError &&
+		typeof billingQuery.data?.mrr_eur === "number"
+			? billingQuery.data
+			: undefined;
+	const data =
+		accounts && overviewQuery.data
+			? normalizeOverviewResponse(overviewQuery.data, figures)
+			: null;
 
 	return {
-		billingLoading: billingQuery.isLoading,
+		billing,
+		billingReady: Boolean(figures),
+		canEdit: write("staff:accounts"),
 		data,
 		error: overviewQuery.error,
 		isError: overviewQuery.isError,
 		isLoading: overviewQuery.isLoading,
 		refetch: async () => {
-			await Promise.all([overviewQuery.refetch(), billingQuery.refetch()]);
+			if (!accounts) return;
+			await Promise.all([
+				overviewQuery.refetch(),
+				billing && billingQuery.refetch(),
+			]);
 		},
+		support,
+		training,
 	};
 }

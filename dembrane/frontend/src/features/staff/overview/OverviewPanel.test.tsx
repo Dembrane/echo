@@ -25,17 +25,31 @@ const LocationDisplay = () => {
 	);
 };
 
-function renderOverview(initialEntry = "/en-US/staff/overview") {
+function renderOverview(
+	policies = [
+		"staff:accounts",
+		"staff:billing",
+		"staff:support",
+		"staff:training",
+	],
+	readOnly: string[] = [],
+) {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false },
 		},
 	});
+	queryClient.setQueryData(["v2", "me"], {
+		directus_user_id: "staff",
+		is_staff: true,
+		staff_policies: policies,
+		staff_read_only: readOnly,
+	});
 	return render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider env="test">
 				<QueryClientProvider client={queryClient}>
-					<MemoryRouter initialEntries={[initialEntry]}>
+					<MemoryRouter initialEntries={["/en-US/staff/overview"]}>
 						<OverviewPanel />
 						<LocationDisplay />
 					</MemoryRouter>
@@ -132,10 +146,10 @@ const MOCK_BILLING_ROLLUP = {
 };
 
 describe("OverviewPanel", () => {
-	it("loads overview and billing-rollup metrics, renders 6 KPIs, 2x2 charts, and quick actions", async () => {
+	it("loads the overview and billing summary, renders six metrics, charts and quick actions", async () => {
 		vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
 			const url = String(input);
-			if (url.includes("/v2/admin/billing-rollup")) {
+			if (url.includes("/v2/admin/billing-overview")) {
 				return new Response(JSON.stringify(MOCK_BILLING_ROLLUP), {
 					headers: { "Content-Type": "application/json" },
 					status: 200,
@@ -202,6 +216,49 @@ describe("OverviewPanel", () => {
 			STAFF_COMMAND_PALETTE_OPEN_EVENT,
 			paletteListener,
 		);
+	});
+
+	it("requests only the overview for an accounts reader and hides unrelated metrics and edits", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockImplementation(async () => Response.json(MOCK_OVERVIEW));
+		renderOverview(["staff:accounts"], ["staff:accounts"]);
+		await screen.findByTestId("staff-overview-panel");
+		expect(screen.getByText("Active organisations")).toBeTruthy();
+		for (const text of [
+			"Monthly recurring revenue",
+			"Unassigned tickets",
+			"Certified hosts",
+			"Tier distribution",
+			"Accounts approaching cap",
+			"New deal",
+			"Provision shared workspace",
+		])
+			expect(screen.queryByText(text)).toBeNull();
+		expect(screen.queryByRole("figure", { name: /Support volume/ })).toBeNull();
+		expect(fetchSpy.mock.calls.map(([url]) => String(url))).toEqual([
+			expect.stringMatching(/\/v2\/admin\/overview$/),
+		]);
+	});
+
+	it("keeps unavailable revenue and usage out of the totals if billing fails", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockImplementation(async (url) =>
+				String(url).endsWith("/billing-overview")
+					? Response.json({}, { status: 403 })
+					: Response.json(MOCK_OVERVIEW),
+			);
+		renderOverview();
+		await screen.findByTestId("staff-overview-panel");
+		expect(
+			fetchSpy.mock.calls.map(([url]) => String(url)).join(" "),
+		).not.toContain("/billing-rollup");
+		expect(screen.queryByText("Monthly recurring revenue")).toBeNull();
+		expect(
+			screen.queryByText("No accounts approaching their usage cap"),
+		).toBeNull();
+		expect(screen.getByText("Active organisations")).toBeTruthy();
 	});
 
 	it("renders an error state with a retry action when overview fails to load", async () => {
