@@ -187,8 +187,12 @@ msgid "{name} · invited, not joined yet"
 msgstr "{name} · uitgenodigd, nog niet binnen"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
-msgstr "{name} ({email}) is al lid en krijgt direct toegang tot de offerte, de DPA en de antwoorden bij de bijbehorende taken."
+#~ msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
+#~ msgstr "{name} ({email}) is al lid en krijgt direct toegang tot de offerte, de DPA en de antwoorden bij de bijbehorende taken."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} ({email}) is already a member. They get room access immediately."
+msgstr "{name} ({email}) is al lid en krijgt meteen toegang tot de dataroom."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{name} (you)"
@@ -2956,8 +2960,18 @@ msgstr "Deel (%)"
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
-msgid "Share with a colleague"
-msgstr "Delen met een collega"
+msgid "Share the data room"
+msgstr "Dataroom delen"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/AccountRoute.tsx
+#~ msgid "Share with a colleague"
+#~ msgstr "Delen met een collega"
 
 #. placeholder {0}: totalBps / 100
 #: src/features/accounts/staff/InvoicePlanFields.tsx
@@ -3509,6 +3523,10 @@ msgstr "Je kunt deze taken alleen lezen. Ben je aangewezen als ondertekenaar? Op
 msgid "These win over our standard terms"
 msgstr "Deze gaan voor onze standaardvoorwaarden"
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "They can see everyone in the room, all offers and DPAs, signed copies and replies to shared tasks."
+msgstr "Deze persoon ziet wie er in de dataroom zit, alle offertes en DPA's, ondertekende exemplaren en antwoorden op gedeelde taken."
+
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "They can sign the offer"
 msgstr "Deze persoon kan de offerte ondertekenen"
@@ -3546,6 +3564,10 @@ msgstr "Dit document kon niet worden geladen."
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document has no PDF."
 msgstr "Dit document heeft geen pdf."
+
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "This document is no longer available."
+msgstr "Dit document is niet meer beschikbaar."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
@@ -3935,8 +3957,12 @@ msgid "We have no VAT number"
 msgstr "We hebben geen btw-nummer"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
-msgstr "We nodigen {name} ({email}) uit om lid te worden van je organisatie en de offerte, de DPA en de bijbehorende taakantwoorden te lezen. De link is 30 dagen geldig."
+#~ msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
+#~ msgstr "We nodigen {name} ({email}) uit om lid te worden van je organisatie en de offerte, de DPA en de bijbehorende taakantwoorden te lezen. De link is 30 dagen geldig."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We invite {name} ({email}) to join your organisation as a member. The room invitation expires in 30 days."
+msgstr "We nodigen {name} ({email}) uit om lid te worden van je organisatie. De uitnodiging voor de dataroom is 30 dagen geldig."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "We queue a separate signing email for each selected document."

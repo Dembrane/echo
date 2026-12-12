@@ -187,8 +187,12 @@ msgid "{name} · invited, not joined yet"
 msgstr "{name} · pozván, zatím nepřipojen"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
-msgstr "{name} ({email}) již má členství. Ihned získá přístup k nabídce, DPA a odpovědím u souvisejících úkolů."
+#~ msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
+#~ msgstr "{name} ({email}) již má členství. Ihned získá přístup k nabídce, DPA a odpovědím u souvisejících úkolů."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} ({email}) is already a member. They get room access immediately."
+msgstr "{name} ({email}) už je členem a ihned získá přístup do datové místnosti."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{name} (you)"
@@ -2956,8 +2960,18 @@ msgstr "Podíl (%)"
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
-msgid "Share with a colleague"
-msgstr "Sdílet s kolegou"
+msgid "Share the data room"
+msgstr "Sdílet datovou místnost"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/AccountRoute.tsx
+#~ msgid "Share with a colleague"
+#~ msgstr "Sdílet s kolegou"
 
 #. placeholder {0}: totalBps / 100
 #: src/features/accounts/staff/InvoicePlanFields.tsx
@@ -3509,6 +3523,10 @@ msgstr "Tyto úkoly jsou jen pro čtení. Pokud máte dokument podepsat, otevře
 msgid "These win over our standard terms"
 msgstr "Mají přednost před našimi standardními podmínkami"
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "They can see everyone in the room, all offers and DPAs, signed copies and replies to shared tasks."
+msgstr "Uvidí všechny účastníky datové místnosti, všechny nabídky a DPA, podepsané kopie a odpovědi na sdílené úkoly."
+
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "They can sign the offer"
 msgstr "Tato osoba může nabídku podepsat"
@@ -3546,6 +3564,10 @@ msgstr "Tento dokument se nepodařilo načíst."
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document has no PDF."
 msgstr "Tento dokument nemá PDF."
+
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "This document is no longer available."
+msgstr "Tento dokument už není k dispozici."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
@@ -3935,8 +3957,12 @@ msgid "We have no VAT number"
 msgstr "Nemáme DIČ"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
-msgstr "Pozveme {name} ({email}) ke členství ve vaší organizaci a ke čtení nabídky, DPA a odpovědí na související úkoly. Odkaz platí 30 dní."
+#~ msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
+#~ msgstr "Pozveme {name} ({email}) ke členství ve vaší organizaci a ke čtení nabídky, DPA a odpovědí na související úkoly. Odkaz platí 30 dní."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We invite {name} ({email}) to join your organisation as a member. The room invitation expires in 30 days."
+msgstr "Pozveme {name} ({email}) do vaší organizace jako člena. Pozvánka do datové místnosti platí 30 dní."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "We queue a separate signing email for each selected document."

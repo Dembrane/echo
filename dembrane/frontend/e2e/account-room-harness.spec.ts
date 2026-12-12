@@ -241,6 +241,65 @@ for (const [locale, width, height] of [
 			await expect(page.getByTestId("signer-row-offer")).toContainText(email);
 		});
 
+		test("Share names the whole room and offers the selected document only", async ({
+			page,
+		}) => {
+			await open(page, locale, { route: "documents" });
+			const share = page.getByTestId("doc-offer").getByTestId("doc-share");
+			await expect(share).toHaveAccessibleName(
+				locale === "nl-NL" ? "Dataroom delen" : "Share the data room",
+			);
+			await share.press("Enter");
+			await page.getByTestId("person-email").fill("signer@example.test");
+			await page.getByTestId("person-name").fill("Signer Example");
+			await page.getByTestId("person-next").click();
+			await expect(page.getByTestId("sign-offer")).toHaveAccessibleDescription(
+				/DMB-DEMO-1/,
+			);
+			await expect(page.getByTestId("sign-dpa")).toHaveCount(0);
+			await checkPage(page);
+			await page.getByTestId("person-next").click();
+			await expect(page.getByTestId("person-review")).toContainText(
+				locale === "nl-NL" ? "ondertekende exemplaren" : "signed copies",
+			);
+		});
+
+		test("an invitation cannot be used from the wrong account or after it closes", async ({
+			page,
+		}) => {
+			await open(page, locale, {
+				actor: "admin",
+				join: "open",
+				route: "account/join",
+			});
+			await expect(page.getByTestId("invite-not-you")).toBeVisible();
+			await expect(page.getByTestId("invite-switch-account")).toBeVisible();
+			await expect(page.getByTestId("invite-join")).toHaveCount(0);
+			await checkPage(page);
+			await open(page, locale, {
+				actor: "admin",
+				route: `account/documents/0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b/sign?invite=${"a".repeat(32)}`,
+			});
+			await expect(page.getByTestId("invite-gone")).toBeVisible();
+			await expect(page.getByTestId("doc-share")).toHaveCount(0);
+			await checkPage(page);
+		});
+
+		test("a closed room invitation shows no address or login form", async ({
+			page,
+		}) => {
+			await open(page, locale, {
+				actor: "invitee",
+				join: "closed",
+				route: "account/join",
+				signedOut: true,
+			});
+			await expect(page.getByTestId("invite-closed")).toBeVisible();
+			await expect(page.locator("body")).not.toContainText(addresses.invitee);
+			await expect(page.getByTestId("invite-send-code")).toHaveCount(0);
+			await checkPage(page);
+		});
+
 		test("a room member sees read-only tasks and the way to their documents", async ({
 			page,
 		}) => {

@@ -187,8 +187,12 @@ msgid "{name} · invited, not joined yet"
 msgstr "{name} · запрошений, ще не приєднався"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
-msgstr "{name} ({email}) уже в організації й одразу отримає доступ до пропозиції, DPA та відповідей на пов’язані завдання."
+#~ msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
+#~ msgstr "{name} ({email}) уже в організації й одразу отримає доступ до пропозиції, DPA та відповідей на пов’язані завдання."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} ({email}) is already a member. They get room access immediately."
+msgstr "{name} ({email}) уже є учасником організації та відразу отримає доступ до кімнати даних."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{name} (you)"
@@ -2956,8 +2960,18 @@ msgstr "Частка (%)"
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
-msgid "Share with a colleague"
-msgstr "Поділитися з колегою"
+msgid "Share the data room"
+msgstr "Поділитися кімнатою даних"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/AccountRoute.tsx
+#~ msgid "Share with a colleague"
+#~ msgstr "Поділитися з колегою"
 
 #. placeholder {0}: totalBps / 100
 #: src/features/accounts/staff/InvoicePlanFields.tsx
@@ -3509,6 +3523,10 @@ msgstr "Ці завдання можна лише переглядати. Якщ
 msgid "These win over our standard terms"
 msgstr "Мають перевагу над нашими стандартними умовами"
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "They can see everyone in the room, all offers and DPAs, signed copies and replies to shared tasks."
+msgstr "Ця особа бачитиме всіх учасників кімнати, усі пропозиції й DPA, підписані копії та відповіді на спільні завдання."
+
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "They can sign the offer"
 msgstr "Ця особа може підписати пропозицію"
@@ -3546,6 +3564,10 @@ msgstr "Не вдалося завантажити цей документ."
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document has no PDF."
 msgstr "Цей документ не має PDF."
+
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "This document is no longer available."
+msgstr "Цей документ більше не доступний."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
@@ -3935,8 +3957,12 @@ msgid "We have no VAT number"
 msgstr "У нас немає номера VAT"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
-msgstr "Ми запросимо {name} ({email}) приєднатися до вашої організації та прочитати пропозицію, DPA й відповіді на пов’язані завдання. Посилання діє 30 днів."
+#~ msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
+#~ msgstr "Ми запросимо {name} ({email}) приєднатися до вашої організації та прочитати пропозицію, DPA й відповіді на пов’язані завдання. Посилання діє 30 днів."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We invite {name} ({email}) to join your organisation as a member. The room invitation expires in 30 days."
+msgstr "Ми запрошуємо {name} ({email}) стати учасником вашої організації. Запрошення до кімнати даних діє 30 днів."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "We queue a separate signing email for each selected document."

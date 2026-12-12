@@ -53,6 +53,7 @@ export interface Signing {
 			SignKind,
 			{
 				documentId: string;
+				title: string;
 				signer: {
 					email: string;
 					name: string | null;
@@ -455,6 +456,7 @@ export function AddPersonSteps({
 							hint={self ? "you" : "them"}
 						/>
 						<SigningChoice
+							docs={signing?.docs}
 							kinds={kinds}
 							chosen={signs}
 							own={own}
@@ -499,6 +501,19 @@ export function AddPersonSteps({
 								<Text size="sm">
 									{whatHappens(theirName, address, known, newSigns)}
 								</Text>
+								{(!known || known.room === "none") && (
+									<Text size="sm">
+										<Trans>
+											They can see everyone in the room, all offers and DPAs,
+											signed copies and replies to shared tasks.
+										</Trans>
+									</Text>
+								)}
+								{newSigns.map((kind) => (
+									<Text key={kind} size="sm">
+										{signing?.docs[kind]?.title}
+									</Text>
+								))}
 								<PersonTags
 									labels={what.labels}
 									other={what.other}
@@ -616,9 +631,9 @@ function whatHappens(
 ): string {
 	const sign = alsoSigns(signs);
 	const base = !known
-		? t`We invite ${name} (${email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days.`
+		? t`We invite ${name} (${email}) to join your organisation as a member. The room invitation expires in 30 days.`
 		: known.room === "none"
-			? t`${name} (${email}) is already a member. They get immediate access to the offer, the DPA and their task replies.`
+			? t`${name} (${email}) is already a member. They get room access immediately.`
 			: signs.length
 				? t`${name} is already here.`
 				: t`${name} is already here. Only what they do changes.`;

@@ -187,8 +187,12 @@ msgid "{name} · invited, not joined yet"
 msgstr "{name} · eingeladen, noch nicht beigetreten"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
-msgstr "{name} ({email}) ist bereits Mitglied und hat sofort Zugriff auf das Angebot, die DPA und die Antworten zu den zugehörigen Aufgaben."
+#~ msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
+#~ msgstr "{name} ({email}) ist bereits Mitglied und hat sofort Zugriff auf das Angebot, die DPA und die Antworten zu den zugehörigen Aufgaben."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} ({email}) is already a member. They get room access immediately."
+msgstr "{name} ({email}) ist bereits Mitglied und erhält sofort Zugang zum Datenraum."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{name} (you)"
@@ -2956,8 +2960,18 @@ msgstr "Anteil (%)"
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
-msgid "Share with a colleague"
-msgstr "Mit einer Kollegin oder einem Kollegen teilen"
+msgid "Share the data room"
+msgstr "Datenraum teilen"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/AccountRoute.tsx
+#~ msgid "Share with a colleague"
+#~ msgstr "Mit einer Kollegin oder einem Kollegen teilen"
 
 #. placeholder {0}: totalBps / 100
 #: src/features/accounts/staff/InvoicePlanFields.tsx
@@ -3509,6 +3523,10 @@ msgstr "Diese Aufgaben sind schreibgeschützt. Wenn Sie als unterzeichnende Pers
 msgid "These win over our standard terms"
 msgstr "Diese gehen unseren Standardbedingungen vor"
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "They can see everyone in the room, all offers and DPAs, signed copies and replies to shared tasks."
+msgstr "Die Person sieht alle Beteiligten im Datenraum, alle Angebote und DPAs, unterzeichnete Kopien und Antworten auf geteilte Aufgaben."
+
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "They can sign the offer"
 msgstr "Diese Person kann das Angebot unterschreiben"
@@ -3546,6 +3564,10 @@ msgstr "Dieses Dokument konnte nicht geladen werden."
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document has no PDF."
 msgstr "Dieses Dokument hat kein PDF."
+
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "This document is no longer available."
+msgstr "Dieses Dokument ist nicht mehr verfügbar."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
@@ -3935,8 +3957,12 @@ msgid "We have no VAT number"
 msgstr "Wir haben keine USt-IdNr."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
-msgstr "Wir laden {name} ({email}) als Mitglied deiner Organisation ein, um das Angebot, die DPA und die Antworten auf die zugehörigen Aufgaben zu lesen. Der Link gilt 30 Tage."
+#~ msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
+#~ msgstr "Wir laden {name} ({email}) als Mitglied deiner Organisation ein, um das Angebot, die DPA und die Antworten auf die zugehörigen Aufgaben zu lesen. Der Link gilt 30 Tage."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We invite {name} ({email}) to join your organisation as a member. The room invitation expires in 30 days."
+msgstr "Wir laden {name} ({email}) als Mitglied Ihrer Organisation ein. Die Einladung zum Datenraum gilt 30 Tage."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "We queue a separate signing email for each selected document."

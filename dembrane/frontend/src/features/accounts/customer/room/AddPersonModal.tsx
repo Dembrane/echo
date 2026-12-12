@@ -4,14 +4,10 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useAccountPage, useAccountsMutation, useRoom } from "../../api/hooks";
-import type {
-	AccountPageT,
-	RoomPageT,
-	RoomPersonT,
-} from "../../contract/contract.gen";
+import type { AccountPageT, RoomPersonT } from "../../contract/contract.gen";
 import { StepsModal } from "../StepsModal";
 import { AddPersonSteps, type Signing } from "./AddPersonSteps";
-import { firstName, mayNameSigner, type SignKind } from "./model";
+import { firstName, mayNameSigner } from "./model";
 import type { AddPreset } from "./PeopleList";
 
 /**
@@ -29,6 +25,7 @@ export function AddPersonModal({
 	title,
 	change = null,
 	signDocumentId,
+	shareDocumentId,
 }: {
 	orgId: string;
 	opened: boolean;
@@ -40,6 +37,8 @@ export function AddPersonModal({
 	change?: RoomPersonT | null;
 	/** One exact document, with no change to the recipient's room access or labels. */
 	signDocumentId?: string;
+	/** Share the room from one document. Offer only that document for signing. */
+	shareDocumentId?: string;
 }) {
 	const { data: room, error: roomError } = useRoom(orgId, opened);
 	const { data: page, error: pageError } = useAccountPage(
@@ -62,7 +61,9 @@ export function AddPersonModal({
 		? page?.documents.find((d) => d.id === signDocumentId)
 		: undefined;
 	const docs =
-		room && page && !change && !signDocumentId ? signable(room, page) : {};
+		room && page && !change && !signDocumentId
+			? signable(page, shareDocumentId)
+			: {};
 	const signing: Signing | undefined = Object.keys(docs).length
 		? { docs }
 		: undefined;
@@ -85,12 +86,21 @@ export function AddPersonModal({
 				<ErrorNotice error={roomError ?? pageError} />
 			) : !room || !roomMe || (!page && !change) ? (
 				<Loader size="sm" role="status" />
+			) : shareDocumentId &&
+				!page?.documents.some(
+					(d) =>
+						d.id === shareDocumentId &&
+						(d.kind === "offer" || d.kind === "dpa"),
+				) ? (
+				<Text role="alert">{t`This document is no longer available.`}</Text>
 			) : signDocumentId && !mayNameSigner(target) ? (
 				<Text role="alert">{t`This document is no longer open for signing.`}</Text>
 			) : (
 				opened && (
 					<AddPersonSteps
-						key={signDocumentId ?? change?.id ?? String(opened)}
+						key={
+							signDocumentId ?? shareDocumentId ?? change?.id ?? String(opened)
+						}
 						assignment={
 							target
 								? {
@@ -139,27 +149,35 @@ export function AddPersonModal({
 	);
 }
 
-/**
- * The offer and the DPA a signer can still be named on (sent or viewed, waiting for a
- * signature) by the person asking (the server's may_name_signer), each with who is named
- * now: the room's signer of that document.
- */
-export function signable(room: RoomPageT, page: AccountPageT): Signing["docs"] {
+/** The selected document, or the current offer and only its linked, pending DPA. */
+export function signable(
+	page: AccountPageT,
+	shareDocumentId?: string,
+): Signing["docs"] {
 	const out: Signing["docs"] = {};
-	for (const kind of ["offer", "dpa"] as SignKind[]) {
-		const named = room.signers[kind];
-		const doc =
-			page.documents.find((d) => d.id === named?.document_id) ??
-			page.documents.find((d) => d.kind === kind);
+	const current = page.documents.find(
+		(d) =>
+			d.kind === "offer" && ["sent", "viewed", "signed"].includes(d.status),
+	);
+	for (const doc of page.documents) {
 		if (
-			!doc ||
-			doc.kind !== kind ||
+			shareDocumentId
+				? doc.id !== shareDocumentId
+				: doc.id !== current?.id && doc.id !== current?.pending_dpa_id
+		)
+			continue;
+		if (
+			(doc.kind !== "offer" && doc.kind !== "dpa") ||
 			!mayNameSigner(doc) ||
 			!doc.requires_signature ||
 			(doc.status !== "sent" && doc.status !== "viewed")
 		)
 			continue;
-		out[kind] = { documentId: doc.id, signer: doc.signer };
+		out[doc.kind] = {
+			documentId: doc.id,
+			signer: doc.signer,
+			title: doc.title,
+		};
 	}
 	return out;
 }

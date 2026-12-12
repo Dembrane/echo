@@ -185,12 +185,12 @@ function DocumentRow({
 						)
 					)}
 					{onShare && inRoom && (
-						<Tooltip label={t`Share with a colleague`}>
+						<Tooltip label={t`Share the data room`}>
 							<ActionIcon
 								variant="subtle"
 								size="lg"
 								onClick={() => onShare(doc)}
-								aria-label={t`Share with a colleague`}
+								aria-label={t`Share the data room`}
 								data-testid="doc-share"
 							>
 								<ShareNetworkIcon size={20} />

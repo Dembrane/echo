@@ -117,6 +117,7 @@ export function Choice({
 	children,
 	testId,
 	icon,
+	describedBy,
 	fixed = false,
 }: {
 	pressed: boolean;
@@ -124,6 +125,7 @@ export function Choice({
 	children: ReactNode;
 	testId: string;
 	icon?: ReactNode;
+	describedBy?: string;
 	fixed?: boolean;
 }) {
 	return (
@@ -132,6 +134,7 @@ export function Choice({
 			className={`app-do app-choice ${classes.choice}`}
 			data-density="compact"
 			aria-pressed={pressed}
+			aria-describedby={describedBy}
 			aria-disabled={fixed || undefined}
 			data-selected={pressed || undefined}
 			onClick={fixed ? undefined : onClick}

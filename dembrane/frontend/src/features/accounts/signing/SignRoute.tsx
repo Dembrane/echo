@@ -147,7 +147,11 @@ function Header({
 	const phone = useMediaQuery("(max-width: 48em)") ?? false;
 	// Those who run the account and room members share it; a named signer from outside
 	// has no room to bring anyone into.
-	const shares = doc.access === "member" || doc.access === "room";
+	const shares =
+		(doc.access === "member" || doc.access === "room") &&
+		(doc.kind === "offer" || doc.kind === "dpa") &&
+		doc.status !== "void" &&
+		doc.status !== "draft";
 	return (
 		<Paper
 			radius={0}
@@ -177,11 +181,11 @@ function Header({
 					{children}
 					{shares &&
 						(phone ? (
-							<Tooltip label={t`Share with a colleague`}>
+							<Tooltip label={t`Share the data room`}>
 								<ActionIcon
 									variant="subtle"
 									size="lg"
-									aria-label={t`Share with a colleague`}
+									aria-label={t`Share the data room`}
 									onClick={() => setSharing(true)}
 									data-testid="doc-share"
 								>
@@ -195,7 +199,7 @@ function Header({
 								onClick={() => setSharing(true)}
 								data-testid="doc-share"
 							>
-								<Trans>Share with a colleague</Trans>
+								<Trans>Share the data room</Trans>
 							</Button>
 						))}
 				</Group>
@@ -205,8 +209,9 @@ function Header({
 				<AddPersonModal
 					orgId={orgId}
 					opened={sharing}
+					shareDocumentId={doc.id}
 					onClose={() => setSharing(false)}
-					title={t`Share with a colleague`}
+					title={t`Share the data room`}
 				/>
 			)}
 		</Paper>

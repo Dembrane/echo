@@ -300,6 +300,9 @@ describe("send", () => {
 			"2 workspaces",
 		);
 		expect(screen.getByTestId("person-review").textContent).toContain(
+			"signed copies",
+		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
 			"transcripts",
 		);
 		next();
@@ -381,7 +384,11 @@ describe("signing, in the same flow", () => {
 									? undefined
 									: {
 											docs: {
-												dpa: { documentId: DPA, signer: null },
+												dpa: {
+													documentId: DPA,
+													signer: null,
+													title: "DPA Testdorp",
+												},
 												offer: {
 													documentId: OFFER,
 													signer: offerSigner
@@ -390,6 +397,7 @@ describe("signing, in the same flow", () => {
 																named_at: "2026-09-10T12:15:00.000Z",
 															}
 														: null,
+													title: "Testdorp 2026",
 												},
 											},
 										}
@@ -467,6 +475,12 @@ describe("signing, in the same flow", () => {
 		fireEvent.click(screen.getByTestId("sign-offer"));
 		type("person-job", "Wethouder");
 		next();
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"Testdorp 2026",
+		);
+		expect(screen.getByTestId("person-review").textContent).not.toContain(
+			"DPA Testdorp",
+		);
 		next();
 		await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 		expect(onName).not.toHaveBeenCalled();
@@ -556,6 +570,45 @@ describe("signing, in the same flow", () => {
 		expect(screen.getByTestId("person-job")).toBeTruthy();
 	});
 
+	it("never suggests an unrelated DPA when adding someone to the room", () => {
+		const offer = {
+			...fx.offerDetail,
+			may_name_signer: true,
+			pending_dpa_id: null,
+		};
+		const separate = {
+			...fx.signedDpaDetail,
+			may_name_signer: true,
+			requires_signature: true,
+			status: "sent" as const,
+		};
+		const page = { ...fx.accountPage, documents: [separate, offer] };
+		expect(signable(page).dpa).toBeUndefined();
+		const linked = {
+			...separate,
+			id: "linked",
+			title: "DPA Gemeente Testdorp",
+		};
+		const withLinked = {
+			...page,
+			documents: [separate, { ...offer, pending_dpa_id: linked.id }, linked],
+		};
+		expect(signable(withLinked).dpa).toMatchObject({
+			documentId: linked.id,
+			title: linked.title,
+		});
+	});
+
+	it("only offers the chosen document for signing from Share, even with multiple offers", () => {
+		const offer = { ...fx.offerDetail, may_name_signer: true };
+		const previous = { ...offer, id: "other", title: "Testdorp 2025" };
+		const page = { ...fx.accountPage, documents: [offer, previous] };
+		expect(signable(page, previous.id)).toMatchObject({
+			offer: { documentId: previous.id, title: previous.title },
+		});
+		expect(signable(page, "gone")).toEqual({});
+	});
+
 	it("offers no document to sign where the server says no signer may be named", async () => {
 		const open = {
 			...fx.accountPage,
@@ -565,11 +618,11 @@ describe("signing, in the same flow", () => {
 				status: "sent" as const,
 			})),
 		};
-		expect(Object.keys(signable(fx.roomPage, open)).length).toBeGreaterThan(0);
+		expect(Object.keys(signable(open)).length).toBeGreaterThan(0);
 		const refused = {
 			...open,
 			documents: open.documents.map((d) => ({ ...d, may_name_signer: false })),
 		};
-		expect(signable(fx.roomPage, refused)).toEqual({});
+		expect(signable(refused)).toEqual({});
 	});
 });
