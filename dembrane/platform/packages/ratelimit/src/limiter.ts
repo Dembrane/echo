@@ -1,4 +1,4 @@
-import { ForbiddenError, RateLimitedError } from "@dembrane/core";
+import { ForbiddenError, RateLimitedError, UnavailableError } from "@dembrane/core";
 
 /**
  * Counts hits per key in fixed windows. `hit` returns the count after this hit; the
@@ -37,8 +37,10 @@ export class RateLimiter {
   constructor(
     private readonly counter: RateCounter,
     private readonly clock: () => Date = () => new Date(),
-    /** Told when the counter store fails; the request then proceeds unlimited. */
+    /** A counter failure rejects sensitive requests, while ordinary limits fail open. */
     private readonly onError: (err: unknown, limit: Limit) => void = () => {},
+    /** The first denied sensitive request per counter window, across API replicas. */
+    private readonly onSensitiveLimit?: (limit: Limit, userId: string) => void,
   ) {}
 
   /**
@@ -47,8 +49,19 @@ export class RateLimiter {
    * to wait. Only the report: the limit itself is the same either way.
    */
   async check(limit: Limit, identifier: string): Promise<void> {
-    const verdict = await this.consume(limit, identifier);
+    await this.enforce(limit, identifier, false);
+  }
+
+  /** For security boundaries a missing counter cannot give anyone unlimited attempts. */
+  async checkSensitive(limit: Limit, userId: string): Promise<void> {
+    if (!userId) throw new ForbiddenError("auth.user_required");
+    await this.enforce(limit, userId, true);
+  }
+
+  private async enforce(limit: Limit, identifier: string, strict: boolean): Promise<void> {
+    const verdict = await this.consume(limit, identifier, strict);
     if (verdict.allowed) return;
+    if (strict && verdict.firstDenied) this.onSensitiveLimit?.(limit, identifier);
     if (verdict.retryAfterSeconds === undefined) throw new RateLimitedError("rate_limit.exceeded");
     throw new RateLimitedError("rate_limit.exceeded", {
       params: { retry_after_seconds: verdict.retryAfterSeconds },
@@ -73,22 +86,28 @@ export class RateLimiter {
   private async consume(
     limit: Limit,
     identifier: string,
-  ): Promise<{ allowed: boolean; retryAfterSeconds?: number }> {
+    strict = false,
+  ): Promise<{ allowed: boolean; retryAfterSeconds?: number; firstDenied?: boolean }> {
     if (!identifier) return { allowed: true };
     const key = `${limit.name}:${identifier}`;
     const now = this.clock();
     try {
       if (!this.counter.hitWindow) {
         const count = await this.counter.hit(key, limit.windowSeconds, now);
-        return { allowed: count <= limit.capacity };
+        return { allowed: count <= limit.capacity, firstDenied: count === limit.capacity + 1 };
       }
       const w = await this.counter.hitWindow(key, limit.windowSeconds, now);
       if (w.count <= limit.capacity) return { allowed: true };
       // Whole seconds, at least one: a refusal never says "try again in 0 seconds".
       const left = Math.ceil((w.resetAt.getTime() - now.getTime()) / 1000);
-      return { allowed: false, retryAfterSeconds: Math.max(1, left) };
+      return {
+        allowed: false,
+        firstDenied: w.count === limit.capacity + 1,
+        retryAfterSeconds: Math.max(1, left),
+      };
     } catch (err) {
       this.onError(err, limit);
+      if (strict) throw new UnavailableError("internal.unavailable");
       return { allowed: true };
     }
   }

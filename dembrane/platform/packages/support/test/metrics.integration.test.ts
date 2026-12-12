@@ -4,6 +4,7 @@ import { createDb, createTestDatabase } from "@dembrane/db";
 import { sql as q } from "drizzle-orm";
 import postgres from "postgres";
 import { inbox, type Queue, supportMetrics } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -30,8 +31,10 @@ run("support metrics", () => {
     // Assignees are active staff, or their tickets count as unassigned.
     const role = newId();
     await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
-    await sql`insert into directus_users (id, email, role)
-      values (${me}, 'me@dembrane.test', ${role}), (${other}, 'other@dembrane.test', ${role})`;
+    await sql`insert into directus_users (id, email, role, first_name, last_name)
+      values (${me}, 'me@dembrane.test', ${role}, 'Noor', 'van Dijk'),
+             (${other}, 'other@dembrane.test', ${role}, null, null)`;
+    for (const id of [me, other]) await grantSupport(sql, id);
     await seed({
       created: "2026-11-02T10:00:00Z",
       category: "billing",
@@ -292,5 +295,83 @@ run("support metrics", () => {
     });
     expect(shifted).toEqual(utc);
     expect(utc.months[1]?.opened).toBe(1);
+  });
+
+  // The same seed, read across objects. now is 15 November 2026 with six months asked for, so
+  // the period is 1 June to the end of November: December's tickets and May's are outside it.
+  const acrossObjects = () =>
+    supportMetrics(database.db, { now: "2026-11-15T12:00:00Z", months: 6, staffUserId: me });
+
+  test("per staff member: resolved in the period, open now and the mean first reply; internal tickets left out", async () => {
+    expect((await acrossObjects()).byStaff).toEqual([
+      // Four resolved in November and the legacy closed one of September; four open. The
+      // mean is of customers' requests only: 60, 30, 10 and 90 minutes, never feedback, a
+      // ticket staff opened, or December's.
+      {
+        staffUserId: null,
+        staffName: "Unassigned",
+        resolvedCount: 5,
+        openCount: 4,
+        avgFirstReplyMinutes: 48,
+      },
+      {
+        staffUserId: me,
+        staffName: "Noor van Dijk",
+        resolvedCount: 0,
+        openCount: 1,
+        avgFirstReplyMinutes: null,
+      },
+      // Assigned before the period and still open: it counts as open. With the same counts
+      // the email is used when a staff member has no display name.
+      {
+        staffUserId: other,
+        staffName: "other@dembrane.test",
+        resolvedCount: 0,
+        openCount: 1,
+        avgFirstReplyMinutes: null,
+      },
+    ]);
+  });
+
+  test("per organisation: tickets of the period or still open, and requests past the 24 hour first reply", async () => {
+    // Ten opened in the period and May's that is still open. Six are open. Five are past the
+    // deadline: four never answered and the closed one, resolved unanswered after two days.
+    expect((await acrossObjects()).byOrg).toEqual([
+      { orgId, orgName: "Acme", totalTickets: 11, openTickets: 6, breachedSla: 5 },
+    ]);
+    const none = newId();
+    await sql`insert into support_ticket (id, kind, scope, subject, status, source, created_at, updated_at)
+      values (${none}, 'request', 'unplaced', 'Seeded', 'waiting_on_dembrane', 'app',
+        '2026-11-15T11:00:00Z', '2026-11-15T11:00:00Z')`;
+    try {
+      // Opened an hour ago: counted, and not past the deadline yet.
+      expect((await acrossObjects()).byOrg[1]).toEqual({
+        orgId: null,
+        orgName: "No organisation",
+        totalTickets: 1,
+        openTickets: 1,
+        breachedSla: 0,
+      });
+    } finally {
+      await sql`delete from support_ticket where id = ${none}`;
+    }
+  });
+
+  test("the first-reply deadline per month, oldest first, beside what was opened and resolved", async () => {
+    const m = await acrossObjects();
+    expect(m.slaTrend).toEqual([
+      { month: "2026-06", met: 0, breached: 1, opened: 1, resolved: 0 },
+      { month: "2026-07", met: 1, breached: 0, opened: 1, resolved: 0 },
+      { month: "2026-08", met: 0, breached: 0, opened: 0, resolved: 0 },
+      { month: "2026-09", met: 0, breached: 1, opened: 1, resolved: 1 },
+      { month: "2026-10", met: 1, breached: 0, opened: 1, resolved: 0 },
+      // Two requests answered within the day, two still unanswered; feedback and the ticket
+      // staff opened have no deadline.
+      { month: "2026-11", met: 2, breached: 2, opened: 6, resolved: 4 },
+    ]);
+    // The same months the monthly counts report, read the other way round.
+    expect(m.slaTrend.map((x) => [x.month, x.opened, x.resolved]).reverse()).toEqual(
+      m.months.map((x) => [x.month, x.opened, x.resolved]),
+    );
   });
 });

@@ -80,7 +80,7 @@ export function popcornDemoRoutes(deps: DemoRoutesDeps) {
         dryRun: b.dry_run,
       });
     }
-    const out: Record<string, { state: Json; settings: Json }> = {};
+    const out: Record<string, { state: Json; settings: Json }> = Object.create(null);
     for (const [language, files] of Object.entries(b.out)) {
       const f = dict(files);
       out[language] = { state: dict(f.state), settings: dict(f.settings) };

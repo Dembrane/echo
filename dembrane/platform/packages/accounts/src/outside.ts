@@ -3,7 +3,7 @@ import type { Signed } from "@dembrane/http";
 import { staffOrg } from "./access";
 import { documentDetail } from "./customer";
 import { type AccountsDeps, isUuid } from "./deps";
-import { sha256Hex } from "./documents";
+import { sha256Hex, verifiedDocumentBytes } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
 import { requestInvoices } from "./invoice";
 import { amsterdamDay } from "./invoice-plan";
@@ -105,7 +105,7 @@ export async function acceptOutside(
   // so the record reads as a signature made here would.
   const content = kind === "offer" ? (doc.content as OfferContent | null) : null;
   const fields = await store.fields(d.db, doc.id);
-  const ticks: Record<string, boolean> = {};
+  const ticks: Record<string, boolean> = Object.create(null);
   const options = content ? optionsOf(content.items) : [];
   for (const name of input.chosen_options ?? [])
     if (!options.some((o) => o.label === name))
@@ -206,7 +206,7 @@ export async function acceptOutside(
         // An acceptance outside says nothing about data processing: the DPA stands alone.
         dpaAuthorised: false,
         sha256: doc.sha256 as string,
-        fieldValues: ticks,
+        fieldValues: { ...ticks },
         method: "outside",
         imageKey: null,
         imageSha256: null,
@@ -366,7 +366,7 @@ export async function staffEvidence(d: AccountsDeps, orgId: string, docId: strin
   const blob = sig?.evidenceKey ? await d.files.get(sig.evidenceKey) : null;
   if (!sig || !blob) throw new NotFoundError("document.no_evidence");
   return {
-    bytes: new Uint8Array(await blob.arrayBuffer()),
+    bytes: await verifiedDocumentBytes(d, doc.id, "evidence", blob, sig.evidenceSha256),
     name: sig.evidenceName ?? "evidence",
     type: sig.evidenceType ?? "application/octet-stream",
   };

@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Potvrďte, že jste oprávněni schválit zpracování osobních údajů za svou organizaci."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Pokračujte ověřením své totožnosti v ověřovací aplikaci."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Rozhovory lze přesouvat pouze do pracovních prostorů se stejným vlastníkem fakturace a dat. Vyberte projekt v jiném pracovním prostoru."
@@ -1667,6 +1672,11 @@ msgstr "Nahrávání se nepodařilo spustit. Zkuste to znovu."
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.transcription_failed"
 msgstr "Tento zvuk se nepodařilo převést na text. Zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "Tento soubor se nepodařilo ověřit. Obraťte se na podporu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts

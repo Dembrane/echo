@@ -23,7 +23,8 @@ import {
 import { useDebouncedValue, useDocumentTitle } from "@mantine/hooks";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
@@ -42,7 +43,7 @@ import { emptyLine, type Line, LinesEditor, toItems } from "./LinesEditor";
  */
 export const NewDemoRoute = () => (
 	<AccountsI18n>
-		<StaffOnly>
+		<StaffOnly requireWrite>
 			<NewDemo />
 		</StaffOnly>
 	</AccountsI18n>
@@ -123,6 +124,9 @@ function useDemoCheck(email: string, organisationName: string) {
 function NewDemo() {
 	useDocumentTitle(t`New demo | dembrane`);
 	const navigate = useI18nNavigate();
+	const [searchParams] = useSearchParams();
+	const preselectedOrgId = searchParams.get("org_id")?.trim() || null;
+	const prefilledOrgRef = useRef<string | null>(null);
 	const [form, setForm] = useState({
 		brief: "",
 		contact_email: "",
@@ -143,21 +147,51 @@ function NewDemo() {
 	const [error, setError] = useState<AccountsApiError | Error | null>(null);
 	const fields = error instanceof AccountsApiError ? error.fields : {};
 
+	const preselectedCard = useQuery({
+		enabled: Boolean(preselectedOrgId),
+		queryFn: () =>
+			call("accountCard", { params: { orgId: preselectedOrgId as string } }),
+		queryKey: ["accounts", "staff", "card", preselectedOrgId ?? ""],
+		retry: false,
+	});
+
+	useEffect(() => {
+		const card = preselectedCard.data;
+		if (!preselectedOrgId || !card) return;
+		if (prefilledOrgRef.current === preselectedOrgId) return;
+		prefilledOrgRef.current = preselectedOrgId;
+		const primaryMember =
+			card.members.find((m) => Boolean(m.email) && m.role === "owner") ??
+			card.members.find((m) => Boolean(m.email) && m.role === "admin") ??
+			card.members.find((m) => Boolean(m.email)) ??
+			null;
+		setForm((f) => ({
+			...f,
+			contact_email: f.contact_email || primaryMember?.email || "",
+			contact_name: f.contact_name || primaryMember?.name || "",
+			organisation_name: f.organisation_name || card.organisation.name,
+		}));
+	}, [preselectedCard.data, preselectedOrgId]);
+
 	const check = useDemoCheck(form.contact_email, form.organisation_name);
 	const contact = check.contact;
 	const organisations = contact?.organisations ?? [];
 	// The choice belongs to the address it was made for; a new address starts from the
-	// first of its organisations again.
+	// pre-selected organisation if present, otherwise the first of its organisations.
 	const [picked, setPicked] = useState<{ email: string; value: string } | null>(
 		null,
 	);
+	const defaultDestination =
+		(preselectedOrgId && organisations.some((o) => o.id === preselectedOrgId)
+			? preselectedOrgId
+			: organisations[0]?.id) ?? NEW_ORGANISATION;
 	const destination =
 		picked &&
 		picked.email === check.email &&
 		(picked.value === NEW_ORGANISATION ||
 			organisations.some((o) => o.id === picked.value))
 			? picked.value
-			: (organisations[0]?.id ?? NEW_ORGANISATION);
+			: defaultDestination;
 	const existing = organisations.find((o) => o.id === destination) ?? null;
 	const subject = form.organisation_name.trim();
 
@@ -227,7 +261,7 @@ function NewDemo() {
 					sign_in: signIn,
 				},
 			});
-			navigate(`/admin/accounts/demos/${demo.id}`);
+			navigate(`/staff/accounts/demos/${demo.id}`);
 		} catch (e) {
 			setError(e instanceof Error ? e : new Error(String(e)));
 		} finally {
@@ -241,7 +275,7 @@ function NewDemo() {
 				<Stack gap={4}>
 					<Anchor
 						component={I18nLink}
-						to="/admin/accounts"
+						to="/staff/accounts"
 						size="sm"
 						c="dimmed"
 					>
@@ -497,7 +531,7 @@ function Repeats({
 							)}{" "}
 							<Anchor
 								component={I18nLink}
-								to={`/admin/accounts/demos/${d.id}`}
+								to={`/staff/accounts/demos/${d.id}`}
 								className="whitespace-nowrap"
 								inherit
 							>
@@ -511,7 +545,7 @@ function Repeats({
 						<Trans>An organisation named {name} already exists.</Trans>{" "}
 						<Anchor
 							component={I18nLink}
-							to={`/admin/accounts/${id}`}
+							to={`/staff/accounts/${id}`}
 							className="whitespace-nowrap"
 							inherit
 						>

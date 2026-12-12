@@ -157,7 +157,7 @@ export function dataScreen(project: Json, language: string): Json {
 /** Keep provenance on individual files, including published-object overlays. */
 export function markSyntheticFiles(files: Json): Json {
   if (!truthy(dict(dict(files["session.json"]).demo).synthetic)) return files;
-  const out: Json = {};
+  const out: Json = Object.create(null);
   for (const [name, file] of Object.entries(files)) {
     if (!isRecord(file)) {
       out[name] = file;
@@ -180,7 +180,7 @@ export function markSyntheticFiles(files: Json): Json {
  * the legend when the setting says so. Newer runs pass through unchanged.
  */
 export function roomFiles(files: Json, neutralLabels: boolean): Json {
-  const out: Json = {};
+  const out: Json = Object.create(null);
   for (const [name, file] of Object.entries(files)) {
     if (!isRecord(file)) {
       out[name] = file;

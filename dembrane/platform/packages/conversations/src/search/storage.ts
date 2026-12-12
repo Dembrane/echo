@@ -1,9 +1,10 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, desc, eq, isNull, or, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, type SQL, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
-const { project, conversation, conversation_chunk, project_chat } = schema;
+const { project, conversation, conversation_chunk, project_chat, project_conversation_link } =
+  schema;
 
 /** Directus _icontains: LOWER(col) LIKE '%term%', wildcards in the term left as they are. */
 function icontains(col: AnyPgColumn, term: string): SQL {
@@ -38,23 +39,73 @@ export interface Searcher {
  */
 async function reachableConversations(db: Db, who: Searcher): Promise<string[]> {
   const rows = await db.execute<{ id: string }>(sql`
-    select c.id from conversation c
-    join project p on p.id = c.project_id
-    where p.deleted_at is null and c.deleted_at is null and (
-      p.workspace_id in (
-        select wm.workspace_id from workspace_membership wm
-        where wm.user_id = ${who.appUserId} and wm.deleted_at is null)
-      or p.workspace_id in (
-        select w.id from workspace w
-        join org_membership om on om.org_id = w.org_id
-        where om.user_id = ${who.appUserId} and om.deleted_at is null and w.deleted_at is null)
-      or (p.workspace_id is null and p.directus_user_id = ${who.directusUserId}))`);
+    select distinct id from (
+      select c.id from conversation c
+      join project p on p.id = c.project_id
+      where p.deleted_at is null and c.deleted_at is null and (
+        p.workspace_id in (
+          select wm.workspace_id from workspace_membership wm
+          where wm.user_id = ${who.appUserId} and wm.deleted_at is null)
+        or p.workspace_id in (
+          select w.id from workspace w
+          join org_membership om on om.org_id = w.org_id
+          where om.user_id = ${who.appUserId} and om.deleted_at is null and w.deleted_at is null)
+        or (p.workspace_id is null and p.directus_user_id = ${who.directusUserId}))
+      union
+      select pcl.conversation_id as id from project_conversation_link pcl
+      join conversation c on c.id = pcl.conversation_id
+      join project p on p.id = pcl.project_id
+      where p.deleted_at is null and c.deleted_at is null and (
+        p.workspace_id in (
+          select wm.workspace_id from workspace_membership wm
+          where wm.user_id = ${who.appUserId} and wm.deleted_at is null)
+        or p.workspace_id in (
+          select w.id from workspace w
+          join org_membership om on om.org_id = w.org_id
+          where om.user_id = ${who.appUserId} and om.deleted_at is null and w.deleted_at is null)
+        or (p.workspace_id is null and p.directus_user_id = ${who.directusUserId}))
+    ) reachable`);
   return [...rows].map((r) => r.id);
 }
 
 /** The four home search sources, newest first, over-fetched so access filtering can trim them. */
 export function searchStorage(db: Db) {
   return {
+    async linkedProjectsFor(conversationIds: readonly string[]) {
+      if (!conversationIds.length)
+        return new Map<
+          string,
+          { projectId: string; projectName: string | null; workspaceId: string | null }[]
+        >();
+      const rows = await db
+        .select({
+          conversationId: project_conversation_link.conversationId,
+          projectId: project.id,
+          projectName: project.name,
+          workspaceId: project.workspace_id,
+        })
+        .from(project_conversation_link)
+        .innerJoin(
+          project,
+          and(eq(project.id, project_conversation_link.projectId), isNull(project.deleted_at)),
+        )
+        .where(inArray(project_conversation_link.conversationId, [...conversationIds]));
+      const out = new Map<
+        string,
+        { projectId: string; projectName: string | null; workspaceId: string | null }[]
+      >();
+      for (const r of rows) {
+        const list = out.get(r.conversationId) ?? [];
+        list.push({
+          projectId: r.projectId,
+          projectName: r.projectName,
+          workspaceId: r.workspaceId,
+        });
+        out.set(r.conversationId, list);
+      }
+      return out;
+    },
+
     projects(term: string, limit: number) {
       return db
         .select({

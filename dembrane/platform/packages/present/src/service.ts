@@ -469,7 +469,7 @@ export async function conversationLegend(
   const state = normalizeState(loop?.popcorn_state);
   const conversations = dict(state.conversations);
   const order = (state.order as unknown[]).map((c) => pyStr(c));
-  const names: Record<string, string> = {};
+  const names: Record<string, string> = Object.create(null);
   for (const cid of order) {
     const label = orStr(dict(conversations[cid]).label).trim();
     if (label) names[cid] = label;

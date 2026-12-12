@@ -2,6 +2,7 @@ import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { directusRow } from "@dembrane/legacy-shape";
 import { and, asc, desc, eq, isNull, ne, sql } from "drizzle-orm";
+import { INBOX_SCHEME, SALES_TRANSCRIPT_CODE } from "./sam-inbox";
 
 const { project_webhook, project, conversation, conversation_chunk, conversation_project_tag } =
   schema;
@@ -11,8 +12,77 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type WebhookRow = typeof project_webhook.$inferSelect;
 
-export function webhooksStorage(db: Db) {
+export function parseEvents(raw: unknown): string[] {
+  try {
+    const list: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
+    return Array.isArray(list)
+      ? list.filter((value): value is string => typeof value === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function webhooksStorage(db: Db, staffOrgId?: string | null) {
+  // Use the same ownership boundary as shared recordings. A hosted client
+  // room or a project moved to another organisation cannot be a sales source.
+  const staffSource = (hookId: string, projectId: string, workspaceId?: string) =>
+    and(
+      eq(project_webhook.id, hookId),
+      eq(project_webhook.project_id, projectId),
+      isNull(project_webhook.deleted_at),
+      sql`exists (
+        select 1 from project src join org host on host.id=${staffOrgId}::uuid and host.deleted_at is null
+        where src.id=${project_webhook.project_id} and src.deleted_at is null
+          ${workspaceId ? sql`and src.workspace_id=${workspaceId}::uuid` : sql``}
+          and staff_internal_recording_source(src.workspace_id, host.id)
+      )`,
+    );
   return {
+    /** Check the authorised project and workspace again in the update itself. */
+    async updateStaffTarget(
+      hookId: string,
+      projectId: string,
+      workspaceId: string,
+      values: Pick<typeof project_webhook.$inferInsert, "url" | "user_updated" | "date_updated">,
+    ) {
+      if (!staffOrgId || ![hookId, projectId, workspaceId, staffOrgId].every((id) => UUID.test(id)))
+        return null;
+      const [row] = await db
+        .update(project_webhook)
+        .set(values)
+        .where(staffSource(hookId, projectId, workspaceId))
+        .returning();
+      return row ?? null;
+    },
+    /** Check the current target, subscription and original recording again on every retry. */
+    async allowsSalesTranscript(
+      hookId: string,
+      projectId: string,
+      conversationId: string,
+      event: string,
+    ) {
+      if (
+        !staffOrgId ||
+        ![hookId, projectId, conversationId, staffOrgId].every((id) => UUID.test(id))
+      )
+        return false;
+      const [row] = await db
+        .select({ events: project_webhook.events })
+        .from(project_webhook)
+        .where(
+          and(
+            staffSource(hookId, projectId),
+            eq(project_webhook.status, "published"),
+            eq(project_webhook.url, INBOX_SCHEME + SALES_TRANSCRIPT_CODE),
+            sql`exists (select 1 from conversation c where c.id=${conversationId}::uuid
+            and c.project_id=${project_webhook.project_id} and c.deleted_at is null)`,
+          ),
+        )
+        .limit(1);
+      return !!row && parseEvents(row.events).includes(event);
+    },
+
     async forProject(projectId: string) {
       return db
         .select()

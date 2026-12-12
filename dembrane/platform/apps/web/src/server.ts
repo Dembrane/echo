@@ -17,9 +17,9 @@ export interface WebOptions {
   readonly analytics?: boolean | undefined;
 }
 
-/** index.html without the Tally embed script, for deployments that switch analytics off. */
+/** Remove the eager form script from older web builds when analytics is off. */
 export function withoutTally(html: string): string {
-  // Line by line, not a regex: the page is ours and puts the embed on a line of its own.
+  // Older dashboard builds put the embed on a separate line.
   return html
     .split("\n")
     .filter((line) => {
@@ -119,8 +119,7 @@ export function createHandler(opts: WebOptions) {
       target.search = url.search;
       return withHeaders(new Response(null, { status: 302, headers: { Location: target.href } }));
     }
-    // Without analytics the page is rewritten, so the precompressed copies (which still carry
-    // the Tally script) are not used for it.
+    // Apply the same opt-out when serving an older build with an inline form loader.
     return withHeaders(
       opts.analytics === false
         ? new Response(withoutTally(await Bun.file(indexPath).text()), {

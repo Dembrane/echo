@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { STAFF_POLICIES } from "@dembrane/access";
 import type { Signed } from "@dembrane/http";
 import { mayRead } from "../src/assets";
 import { auditOptions, auditPage, auditScope, csv } from "../src/audit";
@@ -6,7 +7,7 @@ import type { AuditScope, AuditStorage } from "../src/audit-storage";
 
 const me = "d0000000-0000-4000-8000-000000000002";
 const user: Signed = { appUserId: "x", directusUserId: me, isStaff: false };
-const staff: Signed = { ...user, isStaff: true };
+const staff: Signed = { ...user, isStaff: true, staffPolicies: STAFF_POLICIES };
 
 test("audit scope: everyone, staff included, sees the rows by or about themselves (H-14)", () => {
   expect(auditScope(staff)).toEqual({ all: false, userId: me });
@@ -72,6 +73,13 @@ test("audit page: the page the settings card renders, deltas for staff only", as
     user: { id: me, email: "a@example.com", first_name: "A", last_name: null },
     revisions: [],
   });
+  const unrelated = await auditPage(
+    fakeStore([]),
+    { ...staff, staffPolicies: ["staff:accounts"] },
+    f,
+    q,
+  );
+  expect(unrelated.items[0]?.revisions).toEqual([]);
   const all = await auditPage(fakeStore(scopes), staff, f, q);
   expect(all.items[0]?.revisions).toEqual([{ delta: { first_name: "A" } }]);
   expect(scopes).toEqual([

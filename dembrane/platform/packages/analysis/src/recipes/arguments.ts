@@ -241,7 +241,7 @@ export async function execute(ctx: RecipeContext): Promise<void> {
         "extract",
         async () => {
           const read = await readConversation(services, transcript);
-          const usage: Record<string, number> = {};
+          const usage: Record<string, number> = Object.create(null);
           for (const [, used] of read)
             for (const [k, v] of Object.entries(used)) usage[k] = (usage[k] ?? 0) + v;
           return stepResult({
@@ -300,7 +300,7 @@ export async function execute(ctx: RecipeContext): Promise<void> {
   const grounded = await ctx.step<Json>(
     "ground",
     async () => {
-      const per: Json = {};
+      const per: Json = Object.create(null);
       let kept = 0;
       let dropped = 0;
       for (const t of transcripts) {

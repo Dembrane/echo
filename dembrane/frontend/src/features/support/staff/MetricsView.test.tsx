@@ -48,7 +48,7 @@ const metrics: SupportMetrics = {
 
 function show(data: SupportMetrics = metrics) {
 	const calls = fakeApi(() => data);
-	renderAt("/en-US/admin/support", <MetricsView />);
+	renderAt("/en-US/staff/support", <MetricsView />);
 	return calls;
 }
 
@@ -89,12 +89,15 @@ it("charts opened and resolved per month, oldest first, with a legend", async ()
 it("shows the same months as a table on request, newest first", async () => {
 	show();
 	fireEvent.click(await screen.findByRole("button", { name: "Show table" }));
-	const rows = screen.getAllByTestId("support-metrics-row");
+	const rows = screen
+		.getAllByTestId("support-metrics-row")
+		.map((m) => m.closest("tr") as HTMLElement);
 	expect(
 		rows.map((r) =>
 			within(r)
 				.getAllByRole("cell")
-				.map((c) => c.textContent),
+				.map((c) => c.textContent)
+				.filter(Boolean),
 		),
 	).toEqual([
 		["November 2026", "7", "4", "3 h 20 min", "None"],

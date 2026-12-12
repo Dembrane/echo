@@ -18,7 +18,15 @@ import {
 } from "drizzle-orm/pg-core";
 // Circular on purpose: org lives in the baseline file, and the foreign key callbacks run
 // only after both modules have loaded.
-import { app_user, org, org_invite } from "./index";
+import {
+  app_user,
+  conversation,
+  org,
+  org_invite,
+  project,
+  training_session,
+  workspace,
+} from "./index";
 
 // Customer accounts: everything between dembrane and one customer
 // organisation. Echo owns these rows; sam reads and writes them through the staff API.
@@ -95,6 +103,59 @@ export const offer_template = pgTable(
   ],
 );
 
+export const account_deal = pgTable(
+  "account_deal",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    name: text("name").notNull(),
+    kind: text("kind").notNull().default("plan"),
+    stage: text("stage").notNull().default("prospect"),
+    motion: text("motion").notNull().default("new_logo"),
+    acquisitionChannel: text("acquisition_channel"),
+    /** Time of the first recorded win. Reopening or editing never resets it. */
+    wonAt: timestamp("won_at", { withTimezone: true }),
+    /** Confirmed increase in annual recurring plan revenue, excluding one-off fees. */
+    newArrEurCents: integer("new_arr_eur_cents"),
+    firstTouchAt: timestamp("first_touch_at", { withTimezone: true }),
+    attributedTrainingSessionId: uuid("attributed_training_session_id"),
+    ownerUserId: uuid("owner_user_id"),
+    expectedValueCents: integer("expected_value_cents"),
+    expectedCloseDate: text("expected_close_date"),
+    partnerOrgId: uuid("partner_org_id"),
+    lostReason: text("lost_reason"),
+    notes: text("notes"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    index("account_deal_org_id_index").on(t.orgId),
+    index("account_deal_stage_index").on(t.stage),
+    index("account_deal_partner_org_id_index").on(t.partnerOrgId),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_deal_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.partnerOrgId],
+      foreignColumns: [org.id],
+      name: "account_deal_partner_org_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [t.attributedTrainingSessionId],
+      foreignColumns: [training_session.id],
+      name: "account_deal_attributed_training_session_id_foreign",
+    }).onDelete("set null"),
+    check(
+      "account_deal_recurring_revenue_check",
+      sql`${t.newArrEurCents} is null or (${t.newArrEurCents} >=0 and ${t.kind}='plan' and ${t.motion}<>'renewal')`,
+    ),
+    index("account_deal_org_won_at_idx").on(t.orgId, t.wonAt).where(sql`${t.kind}='plan'`),
+    check("account_deal_motion_check", sql`${t.motion} IN ('new_logo', 'expansion', 'renewal')`),
+  ],
+);
+
 /**
  * An offer, DPA, invoice or other document. Once sent, what the customer reads is frozen
  * by a trigger (migration 0008): a change is a new document that supersedes this one.
@@ -104,6 +165,7 @@ export const account_document = pgTable(
   {
     id: uuid("id").primaryKey(),
     orgId: uuid("org_id").notNull(),
+    dealId: uuid("deal_id"),
     kind: text("kind").notNull(),
     title: text("title").notNull(),
     language: text("language").notNull().default("en"),
@@ -166,6 +228,7 @@ export const account_document = pgTable(
   },
   (t) => [
     index("account_document_org_id_index").on(t.orgId),
+    index("account_document_deal_id_index").on(t.dealId),
     index("account_document_signer_email_index").on(t.signerEmail),
     unique("account_document_exact_id_unique").on(t.exactId),
     foreignKey({
@@ -173,6 +236,11 @@ export const account_document = pgTable(
       foreignColumns: [org.id],
       name: "account_document_org_id_foreign",
     }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.dealId],
+      foreignColumns: [account_deal.id],
+      name: "account_document_deal_id_foreign",
+    }).onDelete("set null"),
     foreignKey({
       columns: [t.supersedesId],
       foreignColumns: [t.id],
@@ -583,5 +651,488 @@ export const account_room_hint = pgTable(
       "account_room_hint_label_check",
       sql`${t.label} in ('go_ahead', 'it_security', 'privacy_ai', 'contract_purchasing')`,
     ),
+  ],
+);
+
+export const account_shared_workspace = pgTable(
+  "account_shared_workspace",
+  {
+    orgId: uuid("org_id").primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    createdBy: uuid("created_by"),
+    createdAt: created(),
+  },
+  (t) => [
+    unique("account_shared_workspace_workspace_id_unique").on(t.workspaceId),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_shared_workspace_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.workspaceId],
+      foreignColumns: [workspace.id],
+      name: "account_shared_workspace_workspace_id_foreign",
+    }).onDelete("cascade"),
+  ],
+);
+
+/**
+ * Live read-only shortcut placing one canonical conversation into another project (for example
+ * sharing a single internal dembrane sales recording into a client's shared workspace without
+ * exposing any sibling recordings from the internal sales project).
+ */
+export const project_conversation_link = pgTable(
+  "project_conversation_link",
+  {
+    id: uuid("id").primaryKey(),
+    projectId: uuid("project_id").notNull(),
+    conversationId: uuid("conversation_id").notNull(),
+    linkedBy: uuid("linked_by"),
+    createdAt: created(),
+  },
+  (t) => [
+    unique("project_conversation_link_project_conversation_unique").on(
+      t.projectId,
+      t.conversationId,
+    ),
+    index("project_conversation_link_project_id_index").on(t.projectId),
+    index("project_conversation_link_conversation_id_index").on(t.conversationId),
+    foreignKey({
+      columns: [t.projectId],
+      foreignColumns: [project.id],
+      name: "project_conversation_link_project_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.conversationId],
+      foreignColumns: [conversation.id],
+      name: "project_conversation_link_conversation_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.linkedBy],
+      foreignColumns: [app_user.id],
+      name: "project_conversation_link_linked_by_foreign",
+    }).onDelete("set null"),
+  ],
+);
+
+export const account_room_item = pgTable(
+  "account_room_item",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    dealId: uuid("deal_id"),
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    description: text("description"),
+    targetId: uuid("target_id"),
+    externalUrl: text("external_url"),
+    visibleToClient: boolean("visible_to_client").notNull().default(true),
+    pinned: boolean("pinned").notNull().default(false),
+    position: integer("position").notNull().default(0),
+    viewCount: integer("view_count").notNull().default(0),
+    lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
+    lastViewedByEmail: text("last_viewed_by_email"),
+    createdBy: uuid("created_by"),
+    createdAt: created(),
+  },
+  (t) => [
+    index("account_room_item_org_id_index").on(t.orgId),
+    index("account_room_item_deal_id_index").on(t.dealId),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_room_item_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.dealId],
+      foreignColumns: [account_deal.id],
+      name: "account_room_item_deal_id_foreign",
+    }).onDelete("set null"),
+  ],
+);
+
+export const account_room_view_event = pgTable(
+  "account_room_view_event",
+  {
+    id: uuid("id").primaryKey(),
+    roomItemId: uuid("room_item_id").notNull(),
+    orgId: uuid("org_id"),
+    viewerEmail: text("viewer_email"),
+    viewerUserId: uuid("viewer_user_id"),
+    durationSeconds: integer("duration_seconds"),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("account_room_view_event_room_item_id_index").on(t.roomItemId),
+    index("account_room_view_event_org_id_index").on(t.orgId),
+    foreignKey({
+      columns: [t.roomItemId],
+      foreignColumns: [account_room_item.id],
+      name: "account_room_view_event_room_item_id_foreign",
+    }).onDelete("cascade"),
+  ],
+);
+
+export const account_compliance_record = pgTable(
+  "account_compliance_record",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    framework: text("framework").notNull(),
+    status: text("status").notNull().default("not_started"),
+    documentId: uuid("document_id"),
+    resourceId: uuid("resource_id"),
+    pinnedVersionId: uuid("pinned_version_id"),
+    pinnedSha256: text("pinned_sha256"),
+    pinnedGitCommitSha: text("pinned_git_commit_sha"),
+    externalUrl: text("external_url"),
+    ownerEmail: text("owner_email"),
+    effectiveAt: timestamp("effective_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    notes: text("notes"),
+    updatedBy: uuid("updated_by"),
+    updatedAt: updated(),
+  },
+  (t) => [
+    index("account_compliance_record_org_id_index").on(t.orgId),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_compliance_record_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.documentId],
+      foreignColumns: [account_document.id],
+      name: "account_compliance_record_document_id_foreign",
+    }).onDelete("set null"),
+  ],
+);
+
+export const resource_item = pgTable(
+  "resource_item",
+  {
+    id: uuid("id").primaryKey(),
+    slug: text("slug").notNull(),
+    resourceType: text("resource_type").notNull(),
+    visibility: text("visibility").notNull().default("room_member"),
+    orgId: uuid("org_id"),
+    audiences: text("audiences").array().notNull().default(sql`'{}'::text[]`),
+    complianceFrameworks: text("compliance_frameworks")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    ownerEmail: text("owner_email").notNull(),
+    contractSignable: boolean("contract_signable").notNull().default(false),
+    defaultInRoom: boolean("default_in_room").notNull().default(true),
+    publishToTrustPage: boolean("publish_to_trust_page").notNull().default(false),
+    publicSection: text("public_section").notNull().default("assessments"),
+    assetKind: text("asset_kind").notNull().default("document"),
+    editorialStage: text("editorial_stage").notNull().default("published"),
+    externalUrl: text("external_url"),
+    partnerKitEligible: boolean("partner_kit_eligible").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(100),
+    archived: boolean("archived").notNull().default(false),
+    createdBy: uuid("created_by"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    unique("resource_item_slug_unique").on(t.slug),
+    index("resource_item_visibility_index").on(t.visibility),
+    index("resource_item_org_id_index").on(t.orgId),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "resource_item_org_id_foreign",
+    }).onDelete("cascade"),
+    check(
+      "resource_item_type_check",
+      sql`${t.resourceType} in ('legal', 'assessment', 'checklist', 'security', 'commercial', 'template')`,
+    ),
+    check(
+      "resource_item_visibility_check",
+      sql`${t.visibility} in ('public', 'room_member', 'org_specific', 'staff_only')`,
+    ),
+    check(
+      "resource_item_org_scope_check",
+      sql`(${t.visibility} <> 'org_specific') OR (${t.orgId} IS NOT NULL)`,
+    ),
+    check(
+      "resource_item_public_section_check",
+      sql`${t.publicSection} in ('legal', 'assessments', 'security', 'templates')`,
+    ),
+    check(
+      "resource_item_asset_kind_check",
+      sql`${t.assetKind} IN ('document', 'video', 'article', 'deck', 'training_pack')`,
+    ),
+    check(
+      "resource_item_editorial_stage_check",
+      sql`${t.editorialStage} IN ('idea', 'draft', 'review', 'published', 'distributed')`,
+    ),
+  ],
+);
+
+export const resource_draft = pgTable(
+  "resource_draft",
+  {
+    resourceId: uuid("resource_id").notNull(),
+    locale: text("locale").notNull().default("en"),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    bodyMarkdown: text("body_markdown").notNull(),
+    attachmentFileKey: text("attachment_file_key"),
+    attachmentMime: text("attachment_mime"),
+    attachmentName: text("attachment_name"),
+    plannedVersion: text("planned_version").notNull().default("1.0"),
+    plannedEffectiveDate: date("planned_effective_date"),
+    releaseNotes: text("release_notes").notNull().default(""),
+    updatedBy: uuid("updated_by"),
+    updatedAt: updated(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.resourceId, t.locale], name: "resource_draft_resource_id_locale_pk" }),
+    foreignKey({
+      columns: [t.resourceId],
+      foreignColumns: [resource_item.id],
+      name: "resource_draft_resource_id_foreign",
+    }).onDelete("cascade"),
+    check("resource_draft_locale_check", sql`${t.locale} in ('en', 'nl', 'de', 'fr')`),
+  ],
+);
+
+export const resource_version = pgTable(
+  "resource_version",
+  {
+    id: uuid("id").primaryKey(),
+    resourceId: uuid("resource_id").notNull(),
+    locale: text("locale").notNull().default("en"),
+    version: text("version").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    bodyMarkdown: text("body_markdown").notNull(),
+    renderedHtml: text("rendered_html").notNull(),
+    sha256: text("sha256").notNull(),
+    attachmentFileKey: text("attachment_file_key"),
+    attachmentMime: text("attachment_mime"),
+    attachmentName: text("attachment_name"),
+    effectiveDate: date("effective_date"),
+    releaseNotes: text("release_notes").notNull().default(""),
+    publishedBy: uuid("published_by"),
+    publishedByEmail: text("published_by_email"),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+    gitMirrorRepo: text("git_mirror_repo"),
+    gitMirrorBranch: text("git_mirror_branch"),
+    gitMirrorPath: text("git_mirror_path"),
+    gitCommitSha: text("git_commit_sha"),
+    gitCommitMessage: text("git_commit_message"),
+  },
+  (t) => [
+    unique("resource_version_resource_locale_version_unique").on(t.resourceId, t.locale, t.version),
+    index("resource_version_resource_locale_published_index").on(
+      t.resourceId,
+      t.locale,
+      t.publishedAt,
+    ),
+    foreignKey({
+      columns: [t.resourceId],
+      foreignColumns: [resource_item.id],
+      name: "resource_version_resource_id_foreign",
+    }).onDelete("restrict"),
+    check("resource_version_locale_check", sql`${t.locale} in ('en', 'nl', 'de', 'fr')`),
+  ],
+);
+
+export const resource_active_pointer = pgTable(
+  "resource_active_pointer",
+  {
+    resourceId: uuid("resource_id").notNull(),
+    locale: text("locale").notNull(),
+    currentVersionId: uuid("current_version_id").notNull(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    primaryKey({
+      columns: [t.resourceId, t.locale],
+      name: "resource_active_pointer_resource_id_locale_pk",
+    }),
+    foreignKey({
+      columns: [t.resourceId],
+      foreignColumns: [resource_item.id],
+      name: "resource_active_pointer_resource_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.currentVersionId],
+      foreignColumns: [resource_version.id],
+      name: "resource_active_pointer_current_version_id_foreign",
+    }).onDelete("restrict"),
+    check("resource_active_pointer_locale_check", sql`${t.locale} in ('en', 'nl', 'de', 'fr')`),
+  ],
+);
+
+export const account_room_resource_override = pgTable(
+  "account_room_resource_override",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    resourceId: uuid("resource_id").notNull(),
+    hidden: boolean("hidden").notNull().default(false),
+    pinned: boolean("pinned").notNull().default(false),
+    position: integer("position"),
+    pinnedVersionId: uuid("pinned_version_id"),
+    audienceOverride: text("audience_override").array(),
+    staffNote: text("staff_note"),
+    updatedBy: uuid("updated_by"),
+    updatedAt: updated(),
+  },
+  (t) => [
+    unique("account_room_resource_override_org_resource_unique").on(t.orgId, t.resourceId),
+    index("account_room_resource_override_org_id_index").on(t.orgId),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_room_resource_override_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.resourceId],
+      foreignColumns: [resource_item.id],
+      name: "account_room_resource_override_resource_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.pinnedVersionId],
+      foreignColumns: [resource_version.id],
+      name: "account_room_resource_override_pinned_version_id_foreign",
+    }).onDelete("restrict"),
+  ],
+);
+
+export const account_resource_share_link = pgTable(
+  "account_resource_share_link",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    resourceId: uuid("resource_id").notNull(),
+    pinnedVersionId: uuid("pinned_version_id"),
+    locale: text("locale").notNull().default("en"),
+    tokenHash: text("token_hash").notNull(),
+    recipientHintEmail: text("recipient_hint_email"),
+    createdBy: uuid("created_by"),
+    createdByEmail: text("created_by_email"),
+    allowDownload: boolean("allow_download").notNull().default(true),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    viewCount: integer("view_count").notNull().default(0),
+    lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
+    createdAt: created(),
+  },
+  (t) => [
+    unique("account_resource_share_link_token_hash_unique").on(t.tokenHash),
+    index("account_resource_share_link_org_id_index").on(t.orgId),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_resource_share_link_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.resourceId],
+      foreignColumns: [resource_item.id],
+      name: "account_resource_share_link_resource_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.pinnedVersionId],
+      foreignColumns: [resource_version.id],
+      name: "account_resource_share_link_pinned_version_id_foreign",
+    }).onDelete("restrict"),
+  ],
+);
+
+export const account_resource_open = pgTable(
+  "account_resource_open",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: uuid("org_id").notNull(),
+    resourceId: uuid("resource_id"),
+    documentId: uuid("document_id"),
+    versionId: uuid("version_id"),
+    viewerUserId: uuid("viewer_user_id"),
+    viewerEmail: text("viewer_email").notNull(),
+    viewerName: text("viewer_name"),
+    viewerLabels: text("viewer_labels").array().notNull().default(sql`'{}'::text[]`),
+    shareLinkId: uuid("share_link_id"),
+    openCount: integer("open_count").notNull().default(1),
+    totalDurationSeconds: integer("total_duration_seconds").notNull().default(0),
+    firstOpenedAt: timestamp("first_opened_at", { withTimezone: true }).notNull().defaultNow(),
+    lastOpenedAt: timestamp("last_opened_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("account_resource_open_org_id_index").on(t.orgId),
+    index("account_resource_open_resource_id_index").on(t.resourceId),
+    index("account_resource_open_document_id_index").on(t.documentId),
+    index("account_resource_open_last_opened_at_index").on(t.lastOpenedAt),
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_resource_open_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.resourceId],
+      foreignColumns: [resource_item.id],
+      name: "account_resource_open_resource_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.documentId],
+      foreignColumns: [account_document.id],
+      name: "account_resource_open_document_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.versionId],
+      foreignColumns: [resource_version.id],
+      name: "account_resource_open_version_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [t.viewerUserId],
+      foreignColumns: [app_user.id],
+      name: "account_resource_open_viewer_user_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.shareLinkId],
+      foreignColumns: [account_resource_share_link.id],
+      name: "account_resource_open_share_link_id_foreign",
+    }).onDelete("set null"),
+  ],
+);
+
+export const account_room_config = pgTable(
+  "account_room_config",
+  {
+    orgId: uuid("org_id").primaryKey(),
+    headline: text("headline"),
+    welcomeNote: text("welcome_note"),
+    dealId: uuid("deal_id"),
+    showComplianceStrip: boolean("show_compliance_strip").notNull().default(true),
+    accountLeadUserId: uuid("account_lead_user_id"),
+    accountLeadName: text("account_lead_name"),
+    accountLeadEmail: text("account_lead_email"),
+    bookingUrl: text("booking_url"),
+    updatedBy: uuid("updated_by"),
+    updatedAt: updated(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.orgId],
+      foreignColumns: [org.id],
+      name: "account_room_config_org_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.dealId],
+      foreignColumns: [account_deal.id],
+      name: "account_room_config_deal_id_foreign",
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [t.accountLeadUserId],
+      foreignColumns: [app_user.id],
+      name: "account_room_config_account_lead_user_id_fkey",
+    }).onDelete("set null"),
+    index("account_room_config_account_lead_user_id_index").on(t.accountLeadUserId),
   ],
 );

@@ -5,6 +5,7 @@ import { notifyError } from "@/components/error/notifyError";
 import { API_BASE_URL } from "@/config";
 import { ticketKey } from "@/features/support/staff/api";
 import { ApiRequestError, errorCode } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 /**
  * A staff member's support visit to one customer workspace (ECHO-863): whether they are in
@@ -41,7 +42,7 @@ export const orgWorkspacesKey = (orgId: string) =>
 const ORG_WORKSPACES = ["v2", "admin", "org-workspaces"] as const;
 
 async function send<T>(url: string, init: RequestInit): Promise<T> {
-	const res = await fetch(url, { credentials: "include", ...init });
+	const res = await staffFetch(url, { credentials: "include", ...init });
 	if (!res.ok) {
 		const err = await res.json().catch(() => ({}));
 		throw new ApiRequestError(res.status, err);

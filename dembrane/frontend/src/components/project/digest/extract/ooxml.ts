@@ -1,5 +1,6 @@
 import { strFromU8, unzipSync } from "fflate";
-import { attr, paragraphs, tokens } from "./xml";
+import { hasOwn } from "@/lib/hasOwn";
+import { paragraphs, tokens, UnreadableFile } from "./xml";
 
 /**
  * Text from Word (.docx) and PowerPoint (.pptx) files: they are zip archives of XML, read
@@ -8,9 +9,7 @@ import { attr, paragraphs, tokens } from "./xml";
  * Headers, footers, comments, slide numbers and deleted text are left out.
  */
 
-export class UnreadableFile extends Error {
-	override name = "UnreadableFile";
-}
+export { UnreadableFile };
 
 function unzip(bytes: Uint8Array): Record<string, Uint8Array> {
 	try {
@@ -21,7 +20,7 @@ function unzip(bytes: Uint8Array): Record<string, Uint8Array> {
 }
 
 const read = (files: Record<string, Uint8Array>, path: string) => {
-	const f = files[path];
+	const f = hasOwn(files, path) ? files[path] : undefined;
 	return f ? strFromU8(f) : null;
 };
 
@@ -55,12 +54,12 @@ function relationships(
 	if (!xml) return out;
 	for (const t of tokens(xml)) {
 		if (t.type !== "open" || !t.name.endsWith("Relationship")) continue;
-		const id = attr(t.attrs, "Id");
-		const target = attr(t.attrs, "Target");
+		const id = t.attrs["Id"];
+		const target = t.attrs["Target"];
 		if (!id || !target) continue;
 		out.set(id, {
 			target: resolve(base, target),
-			type: attr(t.attrs, "Type") ?? "",
+			type: t.attrs["Type"] ?? "",
 		});
 	}
 	return out;
@@ -87,9 +86,9 @@ function slideOrder(files: Record<string, Uint8Array>): string[] {
 	if (presentation)
 		for (const t of tokens(presentation)) {
 			if (t.type !== "open" || t.name !== "p:sldId") continue;
-			const id = attr(t.attrs, "r:id");
+			const id = t.attrs["r:id"];
 			const target = id ? rels.get(id)?.target : undefined;
-			if (target && files[target]) ordered.push(target);
+			if (target && hasOwn(files, target)) ordered.push(target);
 		}
 	if (ordered.length) return ordered;
 	const number = (p: string) => Number(/slide(\d+)\.xml$/.exec(p)?.[1] ?? 0);

@@ -3,8 +3,8 @@ import { type Conn, iso } from "./db";
 import {
   insertNotification,
   orgAdminIds,
+  partnerAlertRecipients,
   projectName,
-  staffAppUserIds,
 } from "./storage/notifications";
 import { orgById, workspaceById } from "./storage/tenancy";
 
@@ -96,4 +96,4 @@ export async function emitToAll(db: Conn, now: Date, audience: readonly string[]
 }
 
 export const orgAdmins = orgAdminIds;
-export const staffAppUsers = staffAppUserIds;
+export { partnerAlertRecipients };

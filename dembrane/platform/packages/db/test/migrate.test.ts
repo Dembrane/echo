@@ -46,6 +46,9 @@ run("migrate", () => {
       "mig_constraints",
       "mig_adopt",
       "mig_hold",
+      "mig_gtm",
+      "mig_demo_grant",
+      "mig_staff_key",
       "mig_guard",
       "mig_preview",
       "mig_release",
@@ -403,6 +406,155 @@ run("migrate", () => {
     const [row] = await db`select to_regclass('public.project_analysis_run') is not null as kept`;
     await db.end();
     expect(row?.kept).toBe(true);
+  }, 30_000);
+
+  test("binds only original live grants on previously issued hashed keys when the upgrade is replayed", async () => {
+    const url = `${base}/mig_staff_key`;
+    await migrate(url, { appEnv: "test" });
+    const db = postgres(url, { max: 1, onnotice: () => {} });
+    try {
+      const file = await Bun.file(
+        new URL("../migrations/0098_expand_staff_key_grants.sql", import.meta.url),
+      ).text();
+      const user = crypto.randomUUID();
+      const member = crypto.randomUUID();
+      const original = crypto.randomUUID();
+      const issued = crypto.randomUUID();
+      await db`INSERT INTO directus_roles(id,name) VALUES (gen_random_uuid(),'Administrator')`;
+      await db`INSERT INTO directus_users (id,role,status)
+        SELECT ${user},id,'active' FROM directus_roles WHERE name='Administrator' LIMIT 1`;
+      await db`INSERT INTO auth_user (id,name,email) VALUES (${user},'Operator','operator@example.test')`;
+      await db`INSERT INTO app_user (id,directus_user_id) VALUES (${member},${user})`;
+      await db`INSERT INTO staff_policy_grant (id,app_user_id,policy,access,reason,created_at,expires_at)
+        VALUES (${original},${member},'staff:accounts','read','original grant',now()-interval '4 days',null),
+          (gen_random_uuid(),${member},'staff:billing','write','later grant',now()-interval '1 day',null),
+          (gen_random_uuid(),${member},'staff:workspaces','write','expired grant',now()-interval '4 days',now()-interval '1 hour'),
+          (gen_random_uuid(),${member},'staff:audit','read','outside scope',now()-interval '4 days',null)`;
+      await db`INSERT INTO staff_api_key (id,label,token_prefix,token_hash,principal_user_id,scopes,created_by,expires_at,created_at)
+        VALUES (${issued},'current','prefix','hash1',${user},ARRAY['staff:accounts','staff:billing','staff:workspaces'],${user},now()+interval '1 day',now()-interval '2 days'),
+          (gen_random_uuid(),'expired','prefix2','hash2',${user},ARRAY['staff:accounts'],${user},now()-interval '1 day',now()-interval '2 days')`;
+      await db`INSERT INTO auth_session (id,user_id,token,user_agent,expires_at)
+        VALUES (gen_random_uuid(),${user},'test-token','staff-api-key:old-session|scope=staff:accounts',now()+interval '1 day')`;
+      const upgrade = async () => {
+        for (const statement of file.split("--> statement-breakpoint"))
+          if (statement.trim()) await db.unsafe(statement);
+      };
+      const bindings = async () => [
+        ...(await db`SELECT key_id,session_id,grant_id FROM staff_key_grant`),
+      ];
+      const expected = [{ key_id: issued, session_id: null, grant_id: original }];
+      await upgrade();
+      expect(await bindings()).toEqual(expected);
+      await db`UPDATE staff_policy_grant SET revoked_at=now(),revoked_reason='Access changed' WHERE id=${original}`;
+      await db`INSERT INTO staff_policy_grant (id,app_user_id,policy,access,reason)
+        VALUES (gen_random_uuid(),${member},'staff:accounts','write','replacement')`;
+      await upgrade();
+      expect(await bindings()).toEqual(expected);
+    } finally {
+      await db.end();
+    }
+  }, 30_000);
+
+  test("binds only proven demo maker rows to their original grant, including on upgrade retries", async () => {
+    const url = `${base}/mig_demo_grant`;
+    await migrate(url, { appEnv: "test" });
+    const db = postgres(url, { max: 1, onnotice: () => {} });
+    try {
+      const file = await Bun.file(
+        new URL("../migrations/0096_expand_demo_workspace_access.sql", import.meta.url),
+      ).text();
+      const fixture = async (original: boolean, changed = false) => {
+        const ids = Array.from({ length: 8 }, () => crypto.randomUUID());
+        const [u, p, o, b, w, d, m, g] = ids as [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+        ];
+        await db`INSERT INTO directus_users (id,role,status) SELECT ${u},id,'active' FROM directus_roles WHERE name='Administrator' LIMIT 1`;
+        await db`INSERT INTO app_user (id,directus_user_id) VALUES (${p},${u})`;
+        await db`INSERT INTO org (id,name) VALUES (${o},'Example organisation')`;
+        await db`INSERT INTO billing_account (id,org_id,tier) VALUES (${b},${o},'free')`;
+        await db`INSERT INTO workspace (id,org_id,billing_account_id,name) VALUES (${w},${o},${b},'Demo')`;
+        const seed = { workspace_id: w, contact_user_id: crypto.randomUUID() };
+        await db`INSERT INTO account_demo (id,created_by,org_id,steps,input,seed,created_at)
+          VALUES (${d},${u},${o},'{}','{}',${db.json(seed)},now()-interval '2 days')`;
+        await db`INSERT INTO staff_policy_grant (id,app_user_id,policy,access,reason,created_at)
+          VALUES (${g},${p},'staff:accounts','write','demo maker',now()- ${original ? 3 : 1} * interval '1 day')`;
+        await db`INSERT INTO workspace_membership (id,workspace_id,user_id,role,source,created_at,updated_at)
+          VALUES (${m},${w},${p},'admin','direct',now()-interval '1 day',now()-${changed ? 0 : 1} * interval '1 day')`;
+        const detail = { demo_id: d, staff_member_added_to_workspace: p };
+        await db`INSERT INTO account_event (id,org_id,actor_kind,actor_user_id,type,detail)
+          VALUES (gen_random_uuid(),${o},'staff',${u},'demo.seeded',${db.json(detail)})`;
+        return { member: m, grant: g };
+      };
+      await db`INSERT INTO directus_roles(id,name) VALUES (gen_random_uuid(),'Administrator')`;
+      const live = await fixture(true);
+      const later = await fixture(false);
+      const independent = await fixture(true, true);
+      for (let n = 0; n < 2; n++)
+        for (const statement of file.split("--> statement-breakpoint"))
+          if (statement.trim()) await db.unsafe(statement);
+      const state = async (id: string) =>
+        (
+          await db`SELECT source,deleted_at IS NULL AS live FROM workspace_membership WHERE id=${id}`
+        )[0];
+      expect(await state(live.member)).toEqual({ source: "staff_demo", live: true });
+      expect(await state(later.member)).toEqual({ source: "staff_demo", live: false });
+      expect(await state(independent.member)).toEqual({ source: "direct", live: true });
+      expect([
+        ...(await db`SELECT membership_id,grant_id FROM staff_demo_workspace_access`),
+      ]).toEqual([{ membership_id: live.member, grant_id: live.grant }]);
+      await db`UPDATE staff_policy_grant SET revoked_at=now(),revoked_reason='Ended demo duties' WHERE id=${live.grant}`;
+      expect(await state(live.member)).toEqual({ source: "staff_demo", live: false });
+      expect(await state(independent.member)).toEqual({ source: "direct", live: true });
+    } finally {
+      await db.end();
+    }
+  }, 30_000);
+
+  test("rolls old GTM signals up once, drains late deliveries and drops the empty event table on release", async () => {
+    const url = `${base}/mig_gtm`;
+    await migrate(url, { holdContract: true, appEnv: "test" });
+    const db = postgres(url, { max: 1, onnotice: () => {} });
+    try {
+      await db`INSERT INTO gtm_touch(id,source,dedupe_key,occurred_at,external_domains) VALUES
+        (gen_random_uuid(),'email','old',now(),ARRAY['Alpha.test','www.alpha.test','beta.test','sub.dembrane.com','gmail.com','proton.me']),
+        (gen_random_uuid(),'meeting','future',now()+interval '1 day',ARRAY['future.test']),
+        (gen_random_uuid(),'email','ancient',now()-interval '6 years',ARRAY['expired.test'])`;
+      await db`SELECT staff_rollup_legacy_gtm()`;
+      await db`SELECT staff_rollup_legacy_gtm()`;
+      expect([...(await db`SELECT name FROM gtm_domain ORDER BY name`)]).toEqual([
+        { name: "alpha.test" },
+        { name: "beta.test" },
+      ]);
+      expect([...(await db`SELECT kind,n FROM gtm_pair_daily`)]).toEqual([
+        { kind: "email_unknown", n: 1 },
+      ]);
+      expect((await db`SELECT * FROM gtm_touch`).length).toBe(0);
+      expect((await db`SELECT * FROM gtm_contact_daily`).length).toBe(0);
+      await db`INSERT INTO gtm_touch(id,source,dedupe_key,occurred_at,external_domains) VALUES
+        (gen_random_uuid(),'meeting','late',now(),ARRAY['alpha.test','beta.test'])`;
+      await migrate(url, { appEnv: "test" });
+      expect((await migrate(url, { appEnv: "test" })).applied).toBe(0);
+      expect((await db`SELECT to_regclass('public.gtm_touch') AS old`)[0]?.old).toBeNull();
+      expect([...(await db`SELECT kind,n FROM gtm_pair_daily ORDER BY kind`)]).toEqual([
+        { kind: "email_unknown", n: 1 },
+        { kind: "meeting_held", n: 1 },
+      ]);
+      expect([
+        ...(await db`SELECT kind,sum(n)::int AS n FROM gtm_activity_daily GROUP BY kind ORDER BY kind`),
+      ]).toEqual([
+        { kind: "email_unknown", n: 2 },
+        { kind: "meeting_held", n: 2 },
+      ]);
+    } finally {
+      await db.end();
+    }
   }, 30_000);
 
   test("refuses a contract migration outside local, test and preview until its archive is recorded", async () => {

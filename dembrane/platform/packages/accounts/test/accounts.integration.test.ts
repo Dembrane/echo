@@ -1408,11 +1408,15 @@ run("accounts routes against Postgres", () => {
     // Staff see who wrote each customer message, as the support inbox names them.
     const authors = (t: K.TicketT | undefined) => t?.messages.map((m) => m.author_name);
     const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
-    expect(authors(card.tickets.find((t) => t.id === ticket.id))).toEqual([
-      "admin",
-      null,
-      "billing",
-    ]);
+    expect(card.tickets.find((t) => t.id === ticket.id)).toMatchObject({
+      subject: ticket.subject,
+      summary_only: true,
+      messages: [],
+    });
+    const detail = K.Ticket.parse(
+      (await call(w, "GET", `${S()}/tickets/${ticket.id}`, "staff")).data,
+    );
+    expect(authors(detail)).toEqual(["admin", null, "billing"]);
     const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
     expect(authors(page.tickets.find((t) => t.id === ticket.id))).toEqual([null, null, null]);
     expect(
@@ -1430,7 +1434,15 @@ run("accounts routes against Postgres", () => {
     ).toBe(404);
   });
 
-  test("a customer reply on a question someone took emails its assignee", async () => {
+  test("a customer reply alerts an authorised support assignee without copying the question", async () => {
+    await w.db.insert(schema.staff_policy_grant).values({
+      id: newId(),
+      appUserId: w.people.staff.appUserId as string,
+      policy: "staff:support",
+      access: "write",
+      reason: "Handle support replies",
+      createdAt: w.clock.now,
+    });
     const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
       subject: "BTW?",
       body: "Hoe?",
@@ -1446,6 +1458,8 @@ run("accounts routes against Postgres", () => {
         .of(sendEmail.name)
         .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
     ).toEqual([["support_requester_replied", w.people.staff.email]]);
+    expect(w.jobs.of(sendEmail.name)[0]).toMatchObject({ data: { content: "pointer" } });
+    expect(JSON.stringify(w.jobs.of(sendEmail.name))).not.toContain("Nog iets");
   });
 
   // main's frontend/src/features/accounts/contract/contract.gen.ts, which tabs opened before this release run.
@@ -1598,9 +1612,49 @@ run("accounts routes against Postgres", () => {
       (await call(w, "POST", `${S()}/tickets/${id}/messages`, "staff", { body: "x" })).status,
     ).toBe(404);
     expect((await call(w, "POST", `${S()}/tickets/${id}/close`, "staff")).status).toBe(404);
+    expect((await call(w, "GET", `${S()}/tickets/${id}`, "staff")).status).toBe(404);
+    const privateId = newId();
+    await w.db.execute(sql`insert into support_ticket(id,org_id,scope,kind,subject,status)
+      values (${privateId},${w.orgId},'account','internal','Private topic','waiting_on_dembrane')`);
+    expect((await call(w, "GET", `${S()}/tickets/${privateId}`, "staff")).status).toBe(404);
+    expect((await call(w, "POST", `${S()}/tickets/${privateId}/close`, "staff")).status).toBe(404);
+    expect(JSON.stringify((await call(w, "GET", S(), "staff")).data)).not.toContain(
+      "Private topic",
+    );
     const [row] = await w.db.execute(sql`select status from support_ticket where id = ${id}`);
     expect(row).toMatchObject({ status: "waiting_on_dembrane" });
     expect(w.jobs.of(sendEmail.name)).toHaveLength(0);
+  });
+
+  test("account keys cannot read questions or write through endpoints that can email customers", async () => {
+    const body = "Confidential account message";
+    const ticket = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets`, "admin", { subject: "Billing period", body })).data,
+    );
+    const path = `${S()}/tickets/${ticket.id}`;
+    const question = { subject: "From the team", body: "Checking in" };
+    w.jobs.jobs.length = 0;
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "key")).data);
+    expect(card.tickets).toEqual([]);
+    expect(JSON.stringify(card)).not.toContain(body);
+    expect((await call(w, "GET", path, "key")).status).toBe(403);
+    for (const result of [
+      await call(w, "POST", `${S()}/tickets`, "key", question),
+      await call(w, "POST", `${path}/messages`, "key", { body: question.body }),
+      await call(w, "POST", `${path}/close`, "key"),
+    ])
+      expect(result).toMatchObject({ status: 403, data: { code: "staff.key_cannot_email" } });
+    expect(w.jobs.of(sendEmail.name)).toHaveLength(0);
+    expect((await call(w, "GET", path, "admin")).status).toBe(403);
+    expect(
+      (await call(w, "GET", `/api/v2/admin/accounts/${w.otherOrgId}/tickets/${ticket.id}`, "staff"))
+        .status,
+    ).toBe(404);
+    const summary = K.AccountCard.parse((await call(w, "GET", S(), "scoped")).data);
+    expect(JSON.stringify(summary)).not.toContain(body);
+    const detail = K.Ticket.parse((await call(w, "GET", path, "scoped")).data);
+    expect(detail.messages.map((m) => m.body)).toEqual([body]);
+    expect(detail.status).toBe("waiting_on_dembrane");
   });
 
   test("a staff answer on a question emails the customer who asked, and only them", async () => {
@@ -1661,6 +1715,10 @@ run("accounts routes against Postgres", () => {
         .data,
     );
     expect(bodies(answered)).not.toContain(note);
+    const detail = K.Ticket.parse(
+      (await call(w, "GET", `${S()}/tickets/${ticket.id}`, "staff")).data,
+    );
+    expect(bodies(detail)).toEqual(["When?", "And?", "March."]);
     const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
     const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
     for (const listed of [page.tickets, card.tickets])
@@ -1722,6 +1780,106 @@ run("accounts routes against Postgres", () => {
   });
 
   // ── invoices ────────────────────────────────────────────────────────
+  test("a failed invoice upload leaves no file, status change or payment URL behind", async () => {
+    const invoice = {
+      number: "2026-0423",
+      issued_on: "2026-09-28",
+      due_on: "2026-10-28",
+      subtotal_cents: 10000,
+      vat_cents: 2100,
+      total_cents: 12100,
+      status: "open",
+    };
+    const path = `${S()}/invoices/EX-RETRY`;
+    const initial = await call(w, "PUT", path, "key", invoice);
+    expect(initial.status).toBe(200);
+    const original = w.files.put;
+    const staged: string[] = [];
+    w.files.put = async (key, bytes, type) => {
+      staged.push(key);
+      await original.call(w.files, key, bytes, type);
+      throw new Error("test storage could not confirm upload");
+    };
+    const next = {
+      ...invoice,
+      status: "paid",
+      payment_url: "https://www.mollie.com/checkout/test",
+      pdf_base64: Buffer.from("%PDF-test").toString("base64"),
+    };
+    try {
+      expect((await call(w, "PUT", path, "key", next)).status).toBe(500);
+    } finally {
+      w.files.put = original;
+    }
+    expect(staged).toHaveLength(1);
+    expect(await w.files.exists(staged[0]!)).toBe(false);
+    expect(await store.documentByExactId(w.db, "EX-RETRY")).toMatchObject({
+      invoiceStatus: "open",
+      paymentUrl: null,
+      fileKey: null,
+    });
+    expect((await call(w, "PUT", path, "key", next)).status).toBe(200);
+  });
+
+  test("a legacy invoice with only the terms hash remains readable at its original key", async () => {
+    const invoice = {
+      number: "2026-0419",
+      issued_on: "2026-09-28",
+      due_on: "2026-10-28",
+      subtotal_cents: 10000,
+      vat_cents: 2100,
+      total_cents: 12100,
+      status: "open",
+    };
+    const path = `${S()}/invoices/EX-LEGACY`;
+    const doc = K.DocumentDetail.parse((await call(w, "PUT", path, "staff", invoice)).data);
+    const key = `accounts/${w.orgId}/invoices/${doc.id}.pdf`;
+    await w.files.put(key, "%PDF-legacy", "application/pdf");
+    await store.updateDocument(w.db, doc.id, { fileKey: key });
+    const read = () => call(w, "GET", `${C()}/documents/${doc.id}/file`, "billing");
+    const legacy = await read();
+    expect(legacy.status).toBe(200);
+    expect(new TextDecoder().decode(legacy.data as Uint8Array)).toBe("%PDF-legacy");
+    const replace = await call(w, "PUT", path, "staff", {
+      ...invoice,
+      pdf_base64: Buffer.from("%PDF-different").toString("base64"),
+    });
+    expect(replace.status).toBe(409);
+    expect((await read()).status).toBe(200);
+  });
+
+  test("concurrent first uploads keep exactly one invoice PDF and retries preserve it", async () => {
+    const invoice = {
+      number: "2026-0422",
+      issued_on: "2026-09-28",
+      due_on: "2026-10-28",
+      subtotal_cents: 10000,
+      vat_cents: 2100,
+      total_cents: 12100,
+      status: "open",
+    };
+    const path = `${S()}/invoices/EX-CONCURRENT`;
+    const upload = async (data: string) =>
+      call(w, "PUT", path, "key", { ...invoice, pdf_base64: Buffer.from(data).toString("base64") });
+    const pdfs = ["%PDF-file-A", "%PDF-file-B"];
+    const results = await Promise.all(pdfs.map(upload));
+    expect(results.map((x) => x.status).sort()).toEqual([200, 409]);
+    const winner = results.findIndex((r) => r.status === 200);
+    const doc = K.DocumentDetail.parse(results[winner]?.data);
+    const stored = await call(w, "GET", `${C()}/documents/${doc.id}/file`, "billing");
+    expect(Buffer.from(stored.data as Uint8Array).toString()).toBe(pdfs[winner]!);
+    const repeat = await upload(pdfs[winner]!);
+    expect(repeat.status).toBe(200);
+    expect(K.DocumentDetail.parse(repeat.data).id).toBe(doc.id);
+    // The attachment binds its own digest. The invoice row hashes the terms.
+    const persisted = await store.documentByExactId(w.db, "EX-CONCURRENT");
+    await w.files.put(persisted!.fileKey!, "%PDF-wrong", "application/pdf");
+    const tampered = await call(w, "GET", `${C()}/documents/${doc.id}/file`, "billing");
+    expect(tampered.status).toBe(409);
+    expect(tampered.data).toMatchObject({ code: "document.file_integrity" });
+    expect((await upload(pdfs[winner]!)).status).toBe(409);
+  });
+
   test("invoice mirrors: sam upserts on the Exact id; bank details always, Mollie only when present", async () => {
     const inv = {
       number: "2026-0421",
@@ -1765,12 +1923,30 @@ run("accounts routes against Postgres", () => {
       (
         await call(w, "PUT", path, "staff", {
           ...inv,
+          pdf_base64: Buffer.from("%PDF-wrong amount").toString("base64"),
           subtotal_cents: 100000,
           vat_cents: 21000,
           total_cents: 121000,
         })
       ).status,
     ).toBe(409);
+    const customerFile = async () =>
+      (await call(w, "GET", `${C()}/documents/${created.id}/file`, "billing")).data;
+    expect(await customerFile()).toEqual(new Uint8Array(pdf));
+    const replacement = await call(w, "PUT", path, "staff", {
+      ...inv,
+      pdf_base64: Buffer.from("%PDF-replacement").toString("base64"),
+    });
+    expect(replacement.status).toBe(409);
+    expect(replacement.data).toMatchObject({ code: "billing.invoice_immutable" });
+    expect(await customerFile()).toEqual(new Uint8Array(pdf));
+    const replay = await call(w, "PUT", path, "staff", {
+      ...inv,
+      status: "paid",
+      pdf_base64: pdf.toString("base64"),
+    });
+    expect(replay.status).toBe(200);
+    expect(await customerFile()).toEqual(new Uint8Array(pdf));
     expect(
       (await call(w, "PUT", `/api/v2/admin/accounts/${w.otherOrgId}/invoices/EX-1`, "staff", inv))
         .status,

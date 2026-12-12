@@ -200,18 +200,25 @@ export function sectionsOf<L extends PricedLine>(lines: readonly L[]): Section<L
   }));
 }
 
+/** Group the whole part in threes, from the right, for both invoices and offers. */
+export function groupedWhole(cents: number, separator: string): string {
+  const digits = Math.floor(cents / 100).toString();
+  const first = digits.length % 3 || 3;
+  const groups = [digits.slice(0, first)];
+  for (let i = first; i < digits.length; i += 3) groups.push(digits.slice(i, i + 3));
+  return groups.join(separator);
+}
+
 /** 123456 cents as "1.234,56" for Dutch-reading documents, with the currency code before it. */
 export function formatMoney(cents: number, currency: string): string {
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(cents);
-  const whole = Math.floor(abs / 100)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const whole = groupedWhole(abs, ".");
   const frac = String(abs % 100).padStart(2, "0");
   return `${currency} ${sign}${whole},${frac}`;
 }
 
 /** 2100 as "21%", 950 as "9.5%". */
 export function formatRate(bps: number): string {
-  return `${bps % 100 === 0 ? bps / 100 : (bps / 100).toFixed(2).replace(/0+$/, "")}%`;
+  return `${bps % 100 === 0 ? bps / 100 : (bps / 100).toFixed(2).replace(/0$/, "")}%`;
 }

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { Writable } from "node:stream";
-import { DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { AI_SPEND_KEY, aiBudgetForProject, invalidateFreeLimits } from "@dembrane/allowance";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
@@ -24,6 +24,8 @@ const STAFF: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000001",
   directusUserId: "d0000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffConfirmed: true,
+  staffPolicies: STAFF_POLICIES,
 };
 const ALICE: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000002",

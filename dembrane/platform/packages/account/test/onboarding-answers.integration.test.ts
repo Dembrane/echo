@@ -40,6 +40,8 @@ const P = {
   olga: person(2, "olga", null),
   staffA: person(3, "staff-a", "Staff A"),
   staffB: person(4, "staff-b", "Staff B"),
+  legacy: person(5, "old-policy", "Former admin"),
+  unassigned: person(6, "unassigned", "No grants"),
 };
 const STAFF = [P.staffA, P.staffB];
 
@@ -62,11 +64,18 @@ run("onboarding answers and the problem to solve", () => {
       await sql`insert into directus_users (id, email) values (${p.directus}, ${p.email})`;
       await sql`insert into app_user (id, directus_user_id, email, display_name) values (${p.app}, ${p.directus}, ${p.email}, ${p.name})`;
     }
-    // Staff are the app users holding an admin-access policy.
+    // A legacy Directus policy and the administrator role alone confer no access.
     await sql`insert into directus_policies (id, name, admin_access) values (${POLICY}, 'Test admin', true)`;
     let k = 0;
-    for (const s of STAFF)
+    for (const s of [...STAFF, P.legacy])
       await sql`insert into directus_access (id, "user", policy) values (${n("b1", ++k)}, ${s.directus}, ${POLICY})`;
+    const role = n("b2", 1);
+    await sql`insert into directus_roles (id,name) values (${role},'Administrator')`;
+    for (const s of [...STAFF, P.unassigned])
+      await sql`update directus_users set role=${role} where id=${s.directus}`;
+    await sql`insert into staff_policy_grant (id,app_user_id,policy,access,reason,created_at) values
+      (gen_random_uuid(),${P.staffA.app},'staff:accounts','read','customer questions',now()-interval '1 day'),
+      (gen_random_uuid(),${P.staffB.app},'staff:training','write','training',now()-interval '1 day')`;
 
     const real = new Notifier(database.db);
     const deps = {
@@ -185,14 +194,14 @@ run("onboarding answers and the problem to solve", () => {
     expect((await stored(P.nina)).data).toEqual(plain);
   });
 
-  test("each staff member gets one notice quoting the problem, named by display name", async () => {
+  test("only account staff receive the customer problem, named by display name", async () => {
     const r = await submit(P.nina, {
       data: [...plain, { q4: "  We lose what people say in workshops.  " }],
       skipped: false,
     });
     expect(r.status).toBe(200);
     const rows = await notices("ONBOARDING_PROBLEM_SHARED");
-    expect(rows.map((x) => x.audience_user_id)).toEqual(STAFF.map((s) => s.app).sort());
+    expect(rows.map((x) => x.audience_user_id)).toEqual([P.staffA.app]);
     for (const row of rows)
       expect(row).toMatchObject({
         actor_user_id: P.nina.app,
@@ -209,7 +218,7 @@ run("onboarding answers and the problem to solve", () => {
   test("without a display name the notice is titled with the email", async () => {
     await submit(P.olga, { data: [...plain, { q4: "Hearing residents" }], skipped: false });
     const rows = await notices("ONBOARDING_PROBLEM_SHARED");
-    expect(rows).toHaveLength(STAFF.length);
+    expect(rows).toHaveLength(1);
     expect(rows[0]?.title).toBe(`Problem to solve: ${P.olga.email}`);
     expect(rows[0]?.message).toBe(`${P.olga.email}: Hearing residents`);
   });
@@ -224,8 +233,10 @@ run("onboarding answers and the problem to solve", () => {
 
   test("the flagged follow-up fires as before and its mail quotes the problem", async () => {
     await submit(P.nina, { data: [...flagged, { q4: " Consent in care homes " }], skipped: false });
-    expect(await notices("ONBOARDING_FOLLOWUP")).toHaveLength(STAFF.length);
-    expect(await notices("ONBOARDING_PROBLEM_SHARED")).toHaveLength(STAFF.length);
+    expect((await notices("ONBOARDING_FOLLOWUP")).map((r) => r.audience_user_id)).toEqual([
+      P.staffB.app,
+    ]);
+    expect(await notices("ONBOARDING_PROBLEM_SHARED")).toHaveLength(1);
     expect(mails).toHaveLength(1);
     expect(mails[0]?.to).toBe(INBOX);
     expect(mails[0]?.data.text).toContain("- Problem they want to solve: Consent in care homes");
@@ -233,7 +244,7 @@ run("onboarding answers and the problem to solve", () => {
 
   test("a flagged answer without a problem mails as before, with no problem line", async () => {
     await submit(P.nina, { data: flagged, skipped: false });
-    expect(await notices("ONBOARDING_FOLLOWUP")).toHaveLength(STAFF.length);
+    expect(await notices("ONBOARDING_FOLLOWUP")).toHaveLength(1);
     expect(await notices("ONBOARDING_PROBLEM_SHARED")).toHaveLength(0);
     expect(mails).toHaveLength(1);
     expect(mails[0]?.data.text).not.toContain("Problem they want to solve");
@@ -244,11 +255,11 @@ run("onboarding answers and the problem to solve", () => {
     await submit(P.olga, { data: [...plain, { q4: "Hearing residents" }], skipped: false });
     // A retry, with different spacing: the cleaned answer is the same.
     await submit(P.olga, { data: [...plain, { q4: "  Hearing residents " }], skipped: false });
-    expect(await notices("ONBOARDING_PROBLEM_SHARED")).toHaveLength(STAFF.length);
+    expect(await notices("ONBOARDING_PROBLEM_SHARED")).toHaveLength(1);
 
     await submit(P.olga, { data: [...plain, { q4: "Hearing young residents" }], skipped: false });
     const rows = await notices("ONBOARDING_PROBLEM_SHARED");
-    expect(rows).toHaveLength(2 * STAFF.length);
+    expect(rows).toHaveLength(2);
     expect(rows.map((r) => r.message)).toContain(`${P.olga.email}: Hearing young residents`);
   });
 

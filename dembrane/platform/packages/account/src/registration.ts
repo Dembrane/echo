@@ -1,6 +1,6 @@
+import { EMAIL_RE } from "@dembrane/core";
 import { directusTime } from "@dembrane/http";
 import { localeOfEmail } from "@dembrane/i18n";
-import { EMAIL_RE } from "./email";
 import type { InviteCtx } from "./invites/accept";
 import { hashMatches, urlencode } from "./invites/hash";
 import { sendEmail } from "./jobs";

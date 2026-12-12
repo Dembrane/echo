@@ -29,9 +29,8 @@ export async function conversationTokenCount(d: ChatDeps, conversationId: string
 }
 
 /**
- * Counts for many conversations. The stored column is trusted only for live rows of the
- * chat's own project; anything else is counted on the per-conversation path, which
- * re-checks that the caller may read it. Failed ids are left out and callers decide.
+ * Count only live recordings owned by or linked to the readable target project.
+ * Both the cached and uncached paths use the same project boundary.
  */
 export async function conversationTokenCounts(
   d: ChatDeps,
@@ -39,6 +38,7 @@ export async function conversationTokenCounts(
   ids: readonly string[],
   projectId: string,
 ): Promise<Map<string, number>> {
+  if (!(await projectAllows(d.access, who, projectId, "conversation:read"))) return new Map();
   const out = await d.reads.storedTokenCounts(ids, projectId);
   const rest = ids.filter((id) => !out.has(id));
   // Bounded, as before: a cold select-all must not open hundreds of reads at once.
@@ -46,9 +46,7 @@ export async function conversationTokenCounts(
     await Promise.all(
       rest.slice(i, i + 10).map(async (id) => {
         try {
-          const conv = await d.reads.liveConversation(id);
-          const pid = typeof conv?.project_id === "string" ? conv.project_id : null;
-          if (!pid || !(await projectAllows(d.access, who, pid, "conversation:read")))
+          if (!(await d.reads.isConversationInProject(projectId, id)))
             throw new Error("not readable");
           out.set(id, await conversationTokenCount(d, id));
         } catch (err) {

@@ -1,5 +1,5 @@
 import { HELD_FOR_DEMO, MADE_FOR_DEMO } from "@dembrane/access";
-import { newId, ValidationError } from "@dembrane/core";
+import { asciiSlug, newId, trimEdges, ValidationError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import type { Completer } from "@dembrane/llm";
@@ -123,14 +123,8 @@ export function demoProjectPath(language: Language, workspaceId: string, project
 
 /** A readable, unique slug: the organisation's name and the demo's id. */
 export function demoSlug(name: string, demoId: string): string {
-  const words = name
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40)
-    .replace(/-+$/g, "");
+  const base = name.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  const words = trimEdges(asciiSlug(base, "-").slice(0, 40), "-", "end");
   return `${words || "demo"}-${demoId.replace(/-/g, "").slice(-6)}`;
 }
 
@@ -349,6 +343,8 @@ async function seed(d: DemoBuildDeps, row: Row, input: DemoInput) {
     appUserId: staffApp?.id ?? null,
     directusUserId: row.createdBy,
     isStaff: true,
+    // Acts only as account work needs: being an Administrator alone grants nothing.
+    staffPolicies: ["staff:accounts"],
   };
   const slug = row.slug ?? demoSlug(input.organisation_name, row.id);
   const placed = input.org_id ? await placement(d.db, input.org_id, input.contact_email) : null;
@@ -499,17 +495,15 @@ async function seed(d: DemoBuildDeps, row: Row, input: DemoInput) {
   const contact = await store.identityByEmail(d.db, input.contact_email);
   if (!contact) throw new ValidationError("demo.contact_not_created");
   await d.db.transaction(async (tx) => {
-    // The staff member who made the demo, as an admin of its own workspace from the draft
-    // on, under joinDemoWorkspace's rule (any row of theirs there is left as it is). Only a
-    // @dembrane.com user, as for defaultManager. A held workspace stays held: a direct row
-    // opens it to them alone, and it takes no seat (MADE_FOR_DEMO). A maker who is also the
-    // demo's contact is held like any contact and gets their place at hand-over or release.
+    // The maker's row is bound to the original staff grant. A customer
+    // membership or earlier removal wins. A maker who is also the contact
+    // waits for the handover like any other contact.
     const staffAdded =
       !sharedWorkspace &&
       staffApp !== null &&
       isStaffEmail(staffApp.email) &&
       row.createdBy !== contact.id &&
-      (await joinDemoWorkspace(tx, orgId, workspaceId, staffApp.id, d.now().toISOString()));
+      (await joinDemoWorkspace(tx, orgId, workspaceId, staffApp.id, d.now().toISOString(), row.id));
     // The prospect's way from the demo into the product. Only a demo in their own
     // workspace can be opened by them; one in staff's workspace has no "Explore" step. An
     // organisation people already work in is no newcomer and gets no onboarding.

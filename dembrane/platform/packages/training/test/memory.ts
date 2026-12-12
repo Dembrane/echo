@@ -79,10 +79,14 @@ export class MemoryTrainingStore implements TrainingStore {
       [...this.licenses.values()].filter((l) => l.app_user_id === appUserId),
     );
   }
-  async licensesOfOrgUsers(orgId: string, userIds: readonly string[]) {
+  /** Like the real store: a person's active licence counts in every org they belong to. */
+  async licensesOfOrgUsers(_orgId: string, userIds: readonly string[]) {
     return this.sortedByExpiry(
       [...this.licenses.values()].filter(
-        (l) => l.org_id === orgId && l.app_user_id !== null && userIds.includes(l.app_user_id),
+        (l) =>
+          l.app_user_id !== null &&
+          userIds.includes(l.app_user_id) &&
+          (l.status === null || l.status === "active"),
       ),
     );
   }

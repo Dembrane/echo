@@ -86,7 +86,9 @@ run("a support visit does not manage invites", () => {
         c.set("principal", {
           appUserId: who.app,
           directusUserId: who.directus,
-          isStaff: false,
+          isStaff: who !== P.alice,
+          authKind: "session",
+          staffPolicies: who === P.alice ? [] : ["staff:support_join"],
         } satisfies Signed);
       await next();
     });

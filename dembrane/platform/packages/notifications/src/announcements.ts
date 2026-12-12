@@ -1,3 +1,4 @@
+import { hasStaffPolicy } from "@dembrane/access";
 import { BadRequestError, NotFoundError, newId } from "@dembrane/core";
 import { directusTime, type Signed } from "@dembrane/http";
 import type { ActivityRow, AnnouncementStorage } from "./announcements-storage";
@@ -16,7 +17,7 @@ function naive(v: string | null): string | null {
 
 /**
  * Directus scoped Basic Users to unexpired announcements by permission and let admins read
- * all of them; a caller asking for expired ones gets them only if staff, as before.
+ * all of them. Historical notices require an explicit announcement grant.
  */
 export async function listAnnouncements(
   store: AnnouncementStorage,
@@ -26,7 +27,7 @@ export async function listAnnouncements(
 ) {
   const rows = await store.list({
     nowIso: now.toISOString(),
-    live: !(q.include_expired && who.isStaff),
+    live: !(q.include_expired && who.isStaff && hasStaffPolicy(who, "staff:announcements")),
     limit: q.limit,
     offset: q.offset,
   });

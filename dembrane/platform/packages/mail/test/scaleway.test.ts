@@ -106,3 +106,59 @@ test("the provider setting picks the sender, and missing credentials pick none",
   expect(mailerFromSettings({ ...base, provider: "scaleway", sendgridApiKey: "k" })).toBeNull();
   expect(mailerFromSettings({ ...base, provider: "sendgrid" })).toBeNull();
 });
+
+// A line break in a value is the start of a new header: an address or a subject that carries
+// one could add a Bcc, or a body of its own, to any email this transport sends.
+test("scaleway: no header or envelope value keeps a line break or a control character", async () => {
+  let body: Record<string, unknown> = {};
+  const mailer = new ScalewayMailer({
+    secretKey: "k",
+    projectId: "p",
+    fromEmail: "do-not-reply@example.eu\r\nBcc: thief@evil.test",
+    fromName: "dembrane\nX-Injected: 1",
+    region: "fr-par",
+    fetch: (async (_url: string, init: RequestInit) => {
+      body = JSON.parse(String(init.body));
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch,
+  });
+  await mailer.send({
+    to: ["a@x.nl\r\nBcc: thief@evil.test", "<b@x.nl>"],
+    subject: "Your invoice\r\nBcc: thief@evil.test\u0000\x07",
+    html: "<p>h</p>",
+    text: "t",
+    replyTo: {
+      email: "owner@dembrane.com\r\nBcc: thief@evil.test",
+      name: 'Noor "N"\r\n<x@evil.test>\x7f',
+    },
+    headers: {
+      "X-Ok": "fine",
+      "X-Bad\r\nBcc": "thief@evil.test\r\nSubject: hijacked",
+      "Reply-To": "thief@evil.test",
+    },
+  });
+  // Nothing that reaches the provider holds a character below a space, DEL included.
+  const control = (value: string) =>
+    [...value].some((ch) => ch.charCodeAt(0) < 32 || ch === "\x7f");
+  const strings: string[] = [];
+  const collect = (value: unknown, key = "") => {
+    // The text and HTML bodies are content, not headers: they keep their line breaks.
+    if (typeof value === "string" && key !== "text" && key !== "html") strings.push(value);
+    else if (value && typeof value === "object")
+      for (const [k, v] of Object.entries(value)) collect(v, k);
+  };
+  collect(body);
+  expect(strings.filter(control)).toEqual([]);
+  expect(body.from).toEqual({
+    email: "do-not-reply@example.euBcc: thief@evil.test",
+    name: "dembrane X-Injected: 1",
+  });
+  expect(body.to).toEqual([{ email: "a@x.nlBcc: thief@evil.test" }, { email: "b@x.nl" }]);
+  expect(body.subject).toBe("Your invoice Bcc: thief@evil.test");
+  // The reply address is one header, and a Reply-To among the extra headers never replaces it.
+  expect(body.additional_headers).toEqual([
+    { key: "Reply-To", value: "Noor N x@evil.test <owner@dembrane.comBcc: thief@evil.test>" },
+    { key: "X-Ok", value: "fine" },
+    { key: "X-BadBcc", value: "thief@evil.testSubject: hijacked" },
+  ]);
+});

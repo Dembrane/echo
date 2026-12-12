@@ -35,6 +35,7 @@ import { SentAlong } from "@/features/support/SentAlong";
 import { useTrail } from "@/features/support/trail";
 import { ApiRequestError } from "@/lib/errors/read";
 import { recentError } from "@/lib/errors/recent";
+import { canRecordSupportPath } from "@/lib/privatePaths";
 
 type Category = FeedbackReport["suggested_category"];
 const CATEGORIES: Category[] = ["problem", "idea"];
@@ -115,7 +116,9 @@ export const ReportIssueModal = ({
 				files: images.files,
 				id: draft.id,
 				message: message.trim(),
-				page_url: `${window.location.origin}${window.location.pathname}`,
+				page_url: canRecordSupportPath(window.location.pathname)
+					? `${window.location.origin}${window.location.pathname}`
+					: null,
 				project_id: projectId ?? null,
 				suggested_category: category,
 				trail,

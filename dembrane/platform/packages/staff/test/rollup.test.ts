@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { accountMonthlyForecast, atRisk, billingRollup, isTrialAccount, monthWindow } from "../src";
+import {
+  accountMonthlyBase,
+  accountMonthlyForecast,
+  atRisk,
+  billingRollup,
+  isTrialAccount,
+  monthWindow,
+} from "../src";
 import type { StaffStorage } from "../src/storage";
 
 test("month windows walk across year boundaries", () => {
@@ -131,4 +138,117 @@ test("at-risk lists a free workspace at its monthly audio limit from the ledger"
       detail: "5.0h / 5h free monthly limit",
     },
   ]);
+});
+
+test("the base is the forecast before discounts, in the same unit: seats per month", () => {
+  expect(accountMonthlyBase("changemaker", 4, "annual")).toBe(300);
+  // Monthly billing carries its premium in the base too, so base and forecast compare.
+  expect(accountMonthlyBase("changemaker", 4, "monthly")).toBe(344);
+  expect(accountMonthlyForecast("changemaker", 4, "monthly", 10)).toBe(309.6);
+  expect(accountMonthlyBase("guardian", 0, null)).toBe(150);
+  // No per-seat price: no base, where the old flat sticker prices used to stand.
+  for (const tier of ["free", "pilot", "pioneer"])
+    expect([tier, accountMonthlyBase(tier, 10, "annual")]).toEqual([tier, null]);
+});
+
+// One Changemaker account with three workspaces and four people, one of them in two
+// workspaces; a comped Guardian account; an Innovator account billed monthly with a discount.
+function seatStorage(): StaffStorage {
+  const ws = (id: string, account: string, tier: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    name: id,
+    org_id: null,
+    visibility: null,
+    settings: {},
+    billed_to_team_id: null,
+    account_id: account,
+    account_org_id: null,
+    account_workspace_id: id,
+    payment_mode: "mollie",
+    label: null,
+    tier,
+    tier_expires_at: null,
+    downgraded_at: null,
+    downgraded_from_tier: null,
+    percent_discount: null,
+    type_discount: null,
+    billing_period: "annual",
+    ai_budget_micro_eur: null,
+    ai_budget_unlimited: false,
+    ai_budget_until: null,
+    ...extra,
+  });
+  const seat = (workspace_id: string, user_id: string, role = "member") => ({
+    id: `${workspace_id}-${user_id}`,
+    workspace_id,
+    user_id,
+    role,
+    source: "direct",
+  });
+  const fake = {
+    rollupWorkspaces: async () => [
+      ws("cm-1", "acc-cm", "changemaker"),
+      ws("cm-2", "acc-cm", "changemaker"),
+      ws("cm-3", "acc-cm", "changemaker"),
+      ws("gd-1", "acc-gd", "guardian", { payment_mode: "none" }),
+      ws("in-1", "acc-in", "innovator", { billing_period: "monthly", percent_discount: 50 }),
+      ws("free-1", "acc-free", "free", { payment_mode: null }),
+    ],
+    orgs: async () => [],
+    liveProjects: async () => [],
+    memberships: async () => [
+      seat("cm-1", "u1", "admin"),
+      seat("cm-1", "u2"),
+      seat("cm-2", "u2"),
+      seat("cm-2", "u3"),
+      seat("cm-3", "u4", "external"),
+      seat("cm-3", "u9", "observer"),
+      seat("gd-1", "u5", "admin"),
+      seat("in-1", "u6", "admin"),
+      seat("in-1", "u7"),
+    ],
+    orgMembershipsIn: async () => [],
+    secondsByProject: async () => [],
+    appUsers: async () => [],
+    recentLoginCount: async () => 0,
+  };
+  return fake as unknown as StaffStorage;
+}
+
+test("base and forecast add up over the same accounts and seats, with no flat tier prices", async () => {
+  const rollup = await billingRollup(seatStorage(), new Date("2026-10-25T00:00:00Z"), 0);
+  const account = (id: string) => rollup.accounts.find((a) => a.billing_account_id === id);
+
+  // Four people on Changemaker at EUR 75: 300 a month, however many workspaces hold them.
+  expect(account("acc-cm")).toMatchObject({
+    workspace_count: 3,
+    base_price_eur: 300,
+    total_forecast_eur: 300,
+    is_comped: false,
+  });
+  // Comped: the base says what it would cost, the forecast that nothing comes in.
+  expect(account("acc-gd")).toMatchObject({
+    base_price_eur: 150,
+    total_forecast_eur: 0,
+    is_comped: true,
+  });
+  // Two seats, billed monthly (EUR 23 a seat), half off.
+  expect(account("acc-in")).toMatchObject({ base_price_eur: 46, total_forecast_eur: 23 });
+  expect(account("acc-free")).toMatchObject({ base_price_eur: null, total_forecast_eur: 0 });
+
+  expect(rollup.total_base_eur).toBe(496);
+  expect(rollup.total_forecast_eur).toBe(323);
+  expect(rollup.mrr_eur).toBe(323);
+  for (const a of rollup.accounts)
+    expect(a.total_forecast_eur).toBeLessThanOrEqual(a.base_price_eur ?? 0);
+  // The old rollup added EUR 1,500 for each Changemaker workspace and 5,000 for Guardian.
+  expect(rollup.total_base_eur).toBeLessThan(1500);
+
+  // A workspace row carries its own seats in the same unit.
+  const row = (id: string) => rollup.rows.find((r) => r.workspace_id === id);
+  expect(row("cm-1")).toMatchObject({ base_price_eur: 150, total_forecast_eur: 150 });
+  expect(row("cm-3")).toMatchObject({ base_price_eur: 75, total_forecast_eur: 75 });
+  expect(row("gd-1")).toMatchObject({ base_price_eur: 150, total_forecast_eur: 0 });
+  expect(row("in-1")).toMatchObject({ base_price_eur: 46, total_forecast_eur: 23 });
+  expect(row("free-1")).toMatchObject({ base_price_eur: null, total_forecast_eur: null });
 });

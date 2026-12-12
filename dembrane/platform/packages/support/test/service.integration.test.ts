@@ -20,6 +20,7 @@ import {
   resolveTicket,
 } from "../src/service";
 import { staffOpen } from "../src/staff";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -507,6 +508,7 @@ run("support service", () => {
       : [null];
     await sql`insert into directus_users (id, email, role, status)
       values (${id}, ${o.email}, ${role?.id ?? null}, ${o.status ?? "active"})`;
+    if (o.staff) await grantSupport(sql, id);
     return id;
   };
   const tag = () => newId().slice(-12);
@@ -544,6 +546,17 @@ run("support service", () => {
       `cust-${t}@example.test`,
     ])
       expect(await opensWith(notices(email))).toBeNull();
+  });
+
+  test("an administrator without a current support write grant cannot receive cases by default", async () => {
+    const email = `limited-${tag()}@example.test`;
+    const who = await userWith({ email, staff: true });
+    const d = notices(email);
+    await sql`update staff_policy_grant set revoked_at=now(),revoked_reason='removed'
+      where app_user_id in (select id from app_user where directus_user_id=${who})`;
+    expect(await opensWith(d)).toBeNull();
+    await grantSupport(sql, who, "read");
+    expect(await opensWith(d)).toBeNull();
   });
 
   test("the default applies to app, feedback, assistant, staff and accounts sources", async () => {

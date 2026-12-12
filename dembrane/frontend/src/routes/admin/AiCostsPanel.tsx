@@ -11,7 +11,6 @@ import {
 	SimpleGrid,
 	Skeleton,
 	Stack,
-	Table,
 	Text,
 	Title,
 	Tooltip,
@@ -22,8 +21,10 @@ import {
 	CaretRightIcon,
 	DotsThreeIcon,
 } from "@phosphor-icons/react";
-import { Fragment, type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { MemoryRouter, useInRouterContext } from "react-router";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import {
 	type AiCostAccount,
 	formatMicroEur,
@@ -38,8 +39,6 @@ import {
 	providerName,
 	sharePercents,
 } from "./aiCostBreakdown";
-
-const COLUMNS = 7;
 
 const nowrap = { whiteSpace: "nowrap" } as const;
 // A value with more behind it on hover.
@@ -422,52 +421,77 @@ function TopGroup({ account: a }: { account: AiCostAccount }) {
 	);
 }
 
-const budgetGap = { paddingLeft: 24 } as const;
-
-function CostRow({ account: a, open, onToggle, onOpenAccount }: RowProps) {
-	const id = a.billing_account_id;
+function UsedBarCell({ account: a }: { account: AiCostAccount }) {
+	const percent = a.percent_used;
+	if (percent === null) {
+		return (
+			<Text size="xs" c="dimmed">
+				-
+			</Text>
+		);
+	}
+	const color = percent >= 100 ? "red" : percent >= 80 ? "yellow" : "primary";
 	return (
-		<Fragment>
-			<Table.Tr
-				data-testid={`ai-cost-row-${id}`}
-				onClick={onToggle}
-				style={{ cursor: "pointer" }}
-			>
-				<Table.Td>
-					<ToggleButton open={open} onToggle={onToggle} />
-				</Table.Td>
-				<Table.Td>
-					<AccountName account={a} />
-				</Table.Td>
-				<Table.Td style={{ textAlign: "right" }}>
-					<Tooltip label={exactAiCost(a.cost_micro_eur)}>
-						<Text span size="xs" style={hover}>
-							{formatAiCost(a.cost_micro_eur)}
-						</Text>
-					</Tooltip>
-				</Table.Td>
-				<Table.Td style={budgetGap}>
-					<BudgetText account={a} />
-				</Table.Td>
-				<Table.Td>
-					<UsedCell account={a} />
-				</Table.Td>
-				<Table.Td>
-					<TopGroup account={a} />
-				</Table.Td>
-				<Table.Td>
-					<ActionsButton id={id} onOpenAccount={onOpenAccount} />
-				</Table.Td>
-			</Table.Tr>
-			{open && (
-				<Table.Tr data-testid={`ai-cost-detail-${id}`}>
-					<Table.Td colSpan={COLUMNS} bg="var(--mantine-color-default-hover)">
-						<Breakdown account={a} />
-					</Table.Td>
-				</Table.Tr>
-			)}
-		</Fragment>
+		<Group gap="xs" wrap="nowrap">
+			<Progress
+				value={Math.min(100, percent)}
+				color={color}
+				size="sm"
+				w={72}
+				aria-hidden
+			/>
+			<Text size="xs" c={percent >= 100 ? "red" : undefined}>
+				{`${percent}%`}
+			</Text>
+		</Group>
 	);
+}
+
+function BudgetCountedCell({ account: a }: { account: AiCostAccount }) {
+	const spent = a.budget_spent_micro_eur ?? null;
+	if (a.percent_used === null || spent === null || spent === a.cost_micro_eur) {
+		return (
+			<Text size="xs" c="dimmed">
+				-
+			</Text>
+		);
+	}
+	const counted = formatAiCost(spent);
+	const exact = exactAiCost(spent);
+	return (
+		<Tooltip
+			multiline
+			w={260}
+			label={t`The budget counted ${exact} this period; the cost column covers every call this month.`}
+		>
+			<Text
+				size="xs"
+				c="dimmed"
+				w="fit-content"
+				style={hover}
+				data-testid="ai-cost-counted"
+			>
+				<Trans>{counted} counted</Trans>
+			</Text>
+		</Tooltip>
+	);
+}
+
+function RowTestIdAnchor({
+	id,
+	children,
+}: {
+	id: string;
+	children: ReactNode;
+}) {
+	const setRef = useCallback(
+		(node: HTMLSpanElement | null) => {
+			const tr = node?.closest("tr");
+			if (tr) tr.setAttribute("data-testid", `ai-cost-row-${id}`);
+		},
+		[id],
+	);
+	return <span ref={setRef}>{children}</span>;
 }
 
 const cardStyle = {
@@ -534,6 +558,7 @@ export function AiCostsPanel({
 	onOpenAccount?: (billingAccountId: string) => void;
 }) {
 	const { i18n } = useLingui();
+	const inRouter = useInRouterContext();
 	const [offset, setOffset] = useState<0 | 1>(0);
 	const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 	const { data, error, isLoading, refetch } = useAiCosts(offset);
@@ -550,16 +575,152 @@ export function AiCostsPanel({
 		() => (data?.by_provider ?? []).reduce((s, p) => s + p.cost_micro_eur, 0),
 		[data],
 	);
+	const toggleRow = useCallback((id: string) => {
+		setExpanded((x) => ({ ...x, [id]: !(x[id] ?? false) }));
+	}, []);
 	const rowProps = (a: AiCostAccount): RowProps => {
 		const id = a.billing_account_id;
 		const open = expanded[id] ?? false;
 		return {
 			account: a,
 			onOpenAccount,
-			onToggle: () => setExpanded((x) => ({ ...x, [id]: !open })),
+			onToggle: () => toggleRow(id),
 			open,
 		};
 	};
+
+	const accountColumns = useMemo<StaffColumnDef<AiCostAccount>[]>(
+		() => [
+			{
+				accessor: (a) => a.name || a.billing_account_id,
+				id: "account",
+				isPrimary: true,
+				kind: "text",
+				label: t`Account`,
+				render: (a) => (
+					<RowTestIdAnchor id={a.billing_account_id}>
+						<Text
+							size="xs"
+							truncate
+							maw={260}
+							title={a.name || a.billing_account_id}
+						>
+							{a.name || a.billing_account_id}
+						</Text>
+					</RowTestIdAnchor>
+				),
+				width: 220,
+			},
+			{
+				accessor: (a) => accountContext(a),
+				id: "context",
+				kind: "text",
+				label: t`Plan`,
+				render: (a) => (
+					<Text size="xs" c="dimmed" style={nowrap}>
+						{accountContext(a)}
+					</Text>
+				),
+				width: 190,
+			},
+			{
+				accessor: (a) => (a.deleted ? "deleted" : "active"),
+				id: "state",
+				kind: "text",
+				label: t`State`,
+				render: (a) =>
+					a.deleted ? (
+						<Badge
+							size="xs"
+							color="gray"
+							variant="light"
+							data-testid="ai-cost-deleted"
+						>
+							<Trans>Deleted</Trans>
+						</Badge>
+					) : (
+						<Text size="xs" c="dimmed">
+							-
+						</Text>
+					),
+				width: 90,
+			},
+			{
+				accessor: (a) => a.cost_micro_eur,
+				align: "right",
+				id: "cost",
+				kind: "number",
+				label: t`Cost`,
+				render: (a) => (
+					<Tooltip label={exactAiCost(a.cost_micro_eur)}>
+						<Text span size="xs" style={hover}>
+							{formatAiCost(a.cost_micro_eur)}
+						</Text>
+					</Tooltip>
+				),
+				width: 110,
+			},
+			{
+				accessor: (a) => budgetLine(a, i18n.locale),
+				id: "budget",
+				kind: "text",
+				label: t`Budget`,
+				render: (a) => <BudgetText account={a} />,
+				width: 180,
+			},
+			{
+				accessor: (a) => a.percent_used ?? -1,
+				id: "used",
+				kind: "number",
+				label: t`Used`,
+				render: (a) => <UsedBarCell account={a} />,
+				width: 140,
+			},
+			{
+				accessor: (a) => a.budget_spent_micro_eur ?? -1,
+				id: "counted",
+				kind: "number",
+				label: t`Counted`,
+				render: (a) => <BudgetCountedCell account={a} />,
+				width: 130,
+			},
+			{
+				accessor: (a) => groupFeatures(a.by_feature)[0]?.label ?? "",
+				id: "top_group",
+				kind: "text",
+				label: t`Top feature group`,
+				render: (a) => <TopGroup account={a} />,
+				width: 180,
+			},
+			{
+				accessor: () => "",
+				align: "right",
+				filterable: false,
+				id: "actions",
+				kind: "text",
+				label: t`Actions`,
+				minWidth: 110,
+				render: (a) => {
+					const id = a.billing_account_id;
+					const open = expanded[id] ?? false;
+					return (
+						<Group gap={4} justify="flex-end" wrap="nowrap">
+							<ToggleButton open={open} onToggle={() => toggleRow(id)} />
+							<ActionsButton id={id} onOpenAccount={onOpenAccount} />
+						</Group>
+					);
+				},
+				sortable: false,
+				width: 110,
+			},
+		],
+		[expanded, i18n.locale, onOpenAccount, toggleRow],
+	);
+
+	const expandedAccounts = useMemo(
+		() => accounts.filter((a) => expanded[a.billing_account_id]),
+		[accounts, expanded],
+	);
 	const charged =
 		accounts.reduce((s, a) => s + a.cost_micro_eur, 0) +
 		(data?.deleted_accounts_micro_eur ?? 0);
@@ -713,40 +874,40 @@ export function AiCostsPanel({
 										))}
 									</Box>
 								) : (
-									// Native scroll: no reserved scrollbar strip under the last row.
-									<Table.ScrollContainer minWidth={820} type="native">
-										<Table verticalSpacing="xs" fz="xs" highlightOnHover>
-											<Table.Thead>
-												<Table.Tr>
-													<Table.Th style={{ width: 36 }} />
-													<Table.Th>
-														<Trans>Account</Trans>
-													</Table.Th>
-													<Table.Th style={{ textAlign: "right", width: 110 }}>
-														<Trans>Cost</Trans>
-													</Table.Th>
-													<Table.Th style={{ ...budgetGap, width: 210 }}>
-														<Trans>Budget</Trans>
-													</Table.Th>
-													<Table.Th style={{ width: 150 }}>
-														<Trans>Used</Trans>
-													</Table.Th>
-													<Table.Th style={{ width: 190 }}>
-														<Trans>Top feature group</Trans>
-													</Table.Th>
-													<Table.Th style={{ width: 36 }} />
-												</Table.Tr>
-											</Table.Thead>
-											<Table.Tbody>
-												{accounts.map((a) => (
-													<CostRow
-														key={a.billing_account_id}
-														{...rowProps(a)}
-													/>
-												))}
-											</Table.Tbody>
-										</Table>
-									</Table.ScrollContainer>
+									<Stack gap="sm">
+										{(() => {
+											const dataView = (
+												<StaffDataView
+													objectKey="ai_costs_by_account"
+													urlNamespace="ai_costs"
+													rows={accounts}
+													columns={accountColumns}
+													getRowId={(a) => a.billing_account_id}
+													onRowClick={(a) => toggleRow(a.billing_account_id)}
+													enableRemoteViews={false}
+													enableCsvExport
+													searchPlaceholder={t`Search accounts, plans, features...`}
+													emptyTitle={t`No accounts charged`}
+													emptyDescription={t`Billing accounts with AI calls will appear here.`}
+												/>
+											);
+											return inRouter ? (
+												dataView
+											) : (
+												<MemoryRouter>{dataView}</MemoryRouter>
+											);
+										})()}
+										{expandedAccounts.map((a) => (
+											<Box
+												key={a.billing_account_id}
+												data-testid={`ai-cost-detail-${a.billing_account_id}`}
+												bg="var(--mantine-color-default-hover)"
+												style={{ border: `1px solid ${LINE}` }}
+											>
+												<Breakdown account={a} />
+											</Box>
+										))}
+									</Stack>
 								)}
 							</Stack>
 						</Stack>

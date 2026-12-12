@@ -1,8 +1,10 @@
+import { markdownHeader, markdownRow } from "@dembrane/core";
 import { type BillTo, billToLines } from "./bill-to";
 import { amsterdamDay, type InvoicePlan, invoiceParts } from "./invoice-plan";
 import { dutchDate } from "./legal/parse";
 import {
   charged,
+  groupedWhole,
   type OfferLine,
   type PricedLine,
   priceLines,
@@ -852,9 +854,7 @@ export function euro(cents: number, currency = "EUR", language: Language = "en")
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(cents);
   const [group, decimal] = language === "nl" ? [".", ","] : [",", "."];
-  const whole = Math.floor(abs / 100)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, group);
+  const whole = groupedWhole(abs, group);
   const frac = String(abs % 100).padStart(2, "0");
   const symbol = currency === "EUR" ? (language === "nl" ? "€ " : "€") : `${currency} `;
   return `${sign}${symbol}${whole}${decimal}${frac}`;
@@ -1257,12 +1257,11 @@ function signedBlock(copy: Copy, s: DembraneSignature | undefined): OfferLayout[
 /** Table rows as markdown: a heading row per section, its lines, then its subtotal. */
 function groupLines(groups: readonly OfferGroup[]): string[] {
   return groups.flatMap((g) => [
-    ...(g.title ? [`| **${g.title}** |  |  |  |`] : []),
-    ...g.rows.map(
-      (r) =>
-        `| ${[r.description, ...r.bullets.map((b) => `• ${b}`)].join("<br>")} | ${r.cells.join(" | ")} |`,
+    ...(g.title ? [markdownRow([{ bold: g.title }, "", "", ""])] : []),
+    ...g.rows.map((r) =>
+      markdownRow([{ lines: [r.description, ...r.bullets.map((b) => `• ${b}`)] }, ...r.cells]),
     ),
-    ...(g.subtotal ? [`| ${g.subtotal[0]} |  |  | ${g.subtotal[1]} |`] : []),
+    ...(g.subtotal ? [markdownRow([g.subtotal[0], "", "", g.subtotal[1]])] : []),
   ]);
 }
 
@@ -1280,9 +1279,7 @@ export function offerText(content: OfferContent): string {
     l.greeting,
     "",
     ...l.intro.flatMap((p) => [p, ""]),
-    ...(l.groups.length
-      ? [`| ${l.columns.join(" | ")} |`, "| --- | --- | --- | --- |", ...groupLines(l.groups)]
-      : []),
+    ...(l.groups.length ? [...markdownHeader(l.columns), ...groupLines(l.groups)] : []),
   ];
   out.push(
     "",
@@ -1295,8 +1292,7 @@ export function offerText(content: OfferContent): string {
           `## ${l.optional.title}`,
           l.optional.note,
           "",
-          `| ${l.columns.join(" | ")} |`,
-          "| --- | --- | --- | --- |",
+          ...markdownHeader(l.columns),
           ...groupLines(l.optional.groups),
           "",
         ]
@@ -1308,8 +1304,7 @@ export function offerText(content: OfferContent): string {
           "",
           ...l.choices.options.flatMap((o) => [
             `### ${o.label}`,
-            `| ${l.columns.join(" | ")} |`,
-            "| --- | --- | --- | --- |",
+            ...markdownHeader(l.columns),
             ...groupLines([{ title: null, rows: o.rows, subtotal: null }]),
             "",
             `${o.amount[0]}: ${o.amount[1]}`,
@@ -1322,9 +1317,8 @@ export function offerText(content: OfferContent): string {
     ...(l.parts
       ? [
           `## ${l.parts.title}`,
-          `| ${l.parts.columns.join(" | ")} |`,
-          "| --- | --- | --- |",
-          ...l.parts.rows.map((r) => `| ${r.join(" | ")} |`),
+          ...markdownHeader(l.parts.columns),
+          ...l.parts.rows.map(markdownRow),
           "",
         ]
       : []),

@@ -30,10 +30,10 @@ export const storeLanguage = (language: string): void => {
 	}
 };
 
-// Strip a leading /<lang> segment; the lookahead avoids false matches like /en-USA.
-const LANGUAGE_PREFIX_RE = new RegExp(
-	`^/(?:${SUPPORTED_LANGUAGES.join("|")})(?=/|$|\\?|#)`,
-);
-
-export const stripLanguagePrefix = (path: string): string =>
-	path.replace(LANGUAGE_PREFIX_RE, "");
+/** Remove only a complete supported language segment, preserving query strings and fragments. */
+export function stripLanguagePrefix(path: string): string {
+	const match = /^\/([^/?#]+)/.exec(path);
+	return match && isSupportedLanguage(match[1])
+		? path.slice(match[0].length)
+		: path;
+}

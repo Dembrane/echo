@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { assetPath } from "@dembrane/core";
+import { sql } from "drizzle-orm";
 import { createDb } from "./index";
 
 export { createTestDatabase, migrationSchemaHash, type TestDatabaseOptions } from "./test-database";
@@ -17,4 +20,20 @@ export function countingDb(url: string, poolMax = 2) {
   };
   Object.assign(made.client.options, { debug });
   return { ...made, log };
+}
+
+/**
+ * For tests that add staff after migrating: writes every policy down for each Administrator
+ * who has none, exactly as migration 0084 did for the staff who existed then. Being an
+ * Administrator alone grants nothing.
+ */
+export async function carryOverStaffGrants(db: {
+  execute: (q: ReturnType<typeof sql.raw>) => Promise<unknown>;
+}): Promise<void> {
+  const file = readFileSync(
+    assetPath("db", "migrations", "0084_expand_staff_security.sql"),
+    "utf8",
+  );
+  const start = file.indexOf('INSERT INTO "staff_policy_grant"');
+  await db.execute(sql.raw(file.slice(start, file.indexOf("--> statement-breakpoint", start))));
 }

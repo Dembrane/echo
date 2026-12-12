@@ -50,7 +50,7 @@ export const INTERNAL_PLACEHOLDER_CONTENTS: ReadonlySet<string> = new Set(["(cal
 const TRAILING_CURSOR_ARTIFACT = /([.!?…。！？]["')\]}»”’]*)(?:[_▁▂▃▔|¦]+)$/u;
 const LEADING_STRAY_TOKEN_CLUSTER =
   // biome-ignore lint/suspicious/noControlCharactersInRegex: stray control tokens are what it removes
-  /^[\s﻿\u0000-\u001f一-鿿㐀-䶿]+(?=\s*[([]?[A-Za-z])/u;
+  /^[\s﻿\u0000-\u001f一-鿿㐀-䶿]+(?=[([]?[A-Za-z])/u;
 const SUCCESSFULLY_AT_START = /^successfully\s+/i;
 const SUCCESSFULLY = /\bsuccessfully\s+/gi;
 const PARENTHETICAL_PLANNING =
@@ -65,13 +65,17 @@ const STATUS_NARRATION_SENTENCE = new RegExp(
     "|(?:checking|reviewing|reading|searching|looking)\\b[^,]*" +
     "|to\\s+help\\s+you\\b.*\\bi\\s*(?:will|'ll)\\s+" +
     "(?:start|begin|first|now|help|guide|look|check|review|read|search)\\b.*" +
-    ")\\s*$",
+    ")$",
   "is",
 );
-const OPTION_LINE = /^\s*(?:[-*]|\d+[.)])\s+\S+/m;
+const OPTION_LINE = /^(?:[-*]|\d+[.)])\s+\S+/;
 
 export function isPureStatusNarration(content: string): boolean {
-  if (content.includes("?") || OPTION_LINE.test(content)) return false;
+  if (
+    content.includes("?") ||
+    content.split(/[\n\r\u2028\u2029]/).some((line) => OPTION_LINE.test(line.trimStart()))
+  )
+    return false;
   const sentences = content
     .split(STATUS_NARRATION_SPLIT)
     .map((s) => (s ?? "").trim())

@@ -2,12 +2,13 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import type postgres from "postgres";
 import { resolveBudgets } from "../src/budgets";
 import { type Json, RevisionConflict } from "../src/contracts";
-import { cancelRun, type ExecutorDeps, execute, requestRun } from "../src/executor";
+import { cancelRun, type ExecutorDeps, requestRun } from "../src/executor";
 import { advanceMapView, graphPayload, MapViewReads } from "../src/mapview";
 import { RevisionService } from "../src/revisions";
 import {
   appClient,
   dropDatabase,
+  executeRun,
   executorDeps,
   extractionFake,
   freshDatabase,
@@ -51,7 +52,7 @@ run("the executor against the seed", () => {
     expect(sources.length).toBe(2);
     firstRunId = outcome.run.id;
 
-    expect(await execute(deps, outcome.run.id, "lease-one")).toBe("ready");
+    expect(await executeRun(deps, outcome.run.id, "lease-one")).toBe("ready");
     const ready = await deps.store.getRun(outcome.run.id);
     expect(ready?.status).toBe("ready");
     const objects = (ready?.outputManifest?.objects as Json[]) ?? [];
@@ -86,7 +87,7 @@ run("the executor against the seed", () => {
       deps,
     );
     expect(outcome.outcome).toBe("created");
-    expect(await execute(deps, outcome.run.id, "lease-two")).toBe("ready");
+    expect(await executeRun(deps, outcome.run.id, "lease-two")).toBe("ready");
     expect(fake.calls.length).toBe(before + 2);
     const second = await deps.store.getRun(outcome.run.id);
     const ids = (m: Json | null | undefined) =>
@@ -165,7 +166,7 @@ run("the executor against the seed", () => {
       },
       deps,
     );
-    expect(await execute(deps, outcome.run.id, "lease-three")).toBe("ready");
+    expect(await executeRun(deps, outcome.run.id, "lease-three")).toBe("ready");
     const done = await deps.store.getRun(outcome.run.id);
     const [payload] = (done?.outputManifest?.objects as Json[]) ?? [];
     const revision = (await deps.store.getRevisions(P1, [String(payload?.revisionId)])).get(
@@ -181,6 +182,6 @@ run("the executor against the seed", () => {
     );
     const cancelled = await cancelRun(outcome.run.id, deps);
     expect(cancelled?.status).toBe("cancelled");
-    expect(await execute(deps, outcome.run.id, "lease-four")).toBe("cancelled");
+    expect(await executeRun(deps, outcome.run.id, "lease-four")).toBe("cancelled");
   });
 });

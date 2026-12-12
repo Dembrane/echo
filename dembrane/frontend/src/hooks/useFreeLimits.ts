@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 export type FreeLimitKey =
 	| "audio_seconds_month"
@@ -29,7 +30,9 @@ const PATH = `${API_BASE_URL}/v2/admin/free-limits`;
 export const useFreeLimits = () =>
 	useQuery({
 		queryFn: async () => {
-			const res = await ensureOk(await fetch(PATH, { credentials: "include" }));
+			const res = await ensureOk(
+				await staffFetch(PATH, { credentials: "include" }),
+			);
 			return ((await res.json()) as FreeLimitsResponse).limits;
 		},
 		queryKey: FREE_LIMITS_QUERY_KEY,
@@ -47,7 +50,7 @@ export const useSetFreeLimit = () => {
 			value: number;
 		}) => {
 			const res = await ensureOk(
-				await fetch(`${PATH}/${key}`, {
+				await staffFetch(`${PATH}/${key}`, {
 					body: JSON.stringify({ value }),
 					credentials: "include",
 					headers: { "Content-Type": "application/json" },

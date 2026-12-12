@@ -532,10 +532,13 @@ class IncrementalTranslator {
     private readonly targets: readonly string[],
   ) {
     const state = writer.state;
-    if (!isRecord(state.translations)) state.translations = {};
-    const translations = state.translations as Json;
+    const translations: Json = Object.assign(
+      Object.create(null),
+      isRecord(state.translations) ? state.translations : {},
+    );
+    state.translations = translations;
     for (const target of targets) {
-      if (!isRecord(translations[target])) translations[target] = {};
+      if (!isRecord(translations[target])) translations[target] = Object.create(null);
       this.tables.set(target, translations[target] as Json);
     }
   }
@@ -551,7 +554,7 @@ class IncrementalTranslator {
       for (const text of texts) {
         if (typeof text !== "string" || !text.trim()) continue;
         const key = cacheKey(text, target);
-        if (key in table || this.inFlight.has(key)) continue;
+        if (Object.hasOwn(table, key) || this.inFlight.has(key)) continue;
         this.inFlight.add(key);
         out.push([key, text]);
       }

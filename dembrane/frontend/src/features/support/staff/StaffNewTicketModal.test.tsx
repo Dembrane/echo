@@ -63,7 +63,7 @@ function open() {
 		return new Response("{}", { status: 404 });
 	});
 	renderAt(
-		"/en-US/admin/support",
+		"/en-US/staff/support",
 		<StaffNewTicketModal opened onClose={() => {}} />,
 	);
 	return calls;
@@ -207,7 +207,7 @@ it("a failed open offers Try again, never Contact support, and keeps what was wr
 		return new Response(JSON.stringify({ detail: "boom" }), { status: 500 });
 	});
 	renderAt(
-		"/en-US/admin/support",
+		"/en-US/staff/support",
 		<StaffNewTicketModal opened onClose={() => {}} />,
 	);
 	fireEvent.click(screen.getByRole("switch", { name: /^Internal/ }));

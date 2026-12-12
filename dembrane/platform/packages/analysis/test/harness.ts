@@ -1,11 +1,11 @@
 import { Writable } from "node:stream";
 import { createDb } from "@dembrane/db";
 import { FakeCompleter, FakeEmbedder } from "@dembrane/llm";
-import { createLogger, type Logger } from "@dembrane/observability";
+import { createLogger, type Logger, withPayer } from "@dembrane/observability";
 import postgres from "postgres";
 import type { Json } from "../src/contracts";
 import { clientOf } from "../src/db";
-import type { ExecutorDeps } from "../src/executor";
+import { type ExecutorDeps, execute } from "../src/executor";
 import { defaultProducerServices, PRODUCERS_KEY } from "../src/recipes";
 import { AnalysisStore } from "../src/store";
 
@@ -45,6 +45,11 @@ export async function freshDatabase(name: string): Promise<string> {
 export function appClient(url: string): { sql: postgres.Sql; close: () => Promise<void> } {
   const database = createDb({ url, poolMax: 4 });
   return { sql: clientOf(database.db), close: database.close };
+}
+
+/** A direct test call bypasses the worker which normally supplies the payer. */
+export function executeRun(deps: ExecutorDeps, id: string, lease: string) {
+  return withPayer({ ref: "analysis_run", id }, () => execute(deps, id, lease));
 }
 
 export async function dropDatabase(name: string): Promise<void> {

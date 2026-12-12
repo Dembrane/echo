@@ -37,6 +37,7 @@ import { TierBadge } from "@/components/workspace/TierBadge";
 import { API_BASE_URL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { ApiRequestError } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 import type { BillingPeriod, Tier } from "@/lib/tiers";
 
 export function tierLabel(tier: string | null | undefined): string {
@@ -242,7 +243,10 @@ function invoiceStatusMeta(status: string): {
  * for the in-app invoice list so each row stays factual.
  */
 function cleanInvoiceDescription(desc: string): string {
-	return desc.replace(/\s*Cancel anytime\.?\s*$/i, "").trim();
+	return desc
+		.trim()
+		.replace(/Cancel anytime\.?$/i, "")
+		.trimEnd();
 }
 
 function SectionRow({
@@ -398,7 +402,7 @@ function BillingDetailsForm({
 	const save = async () => {
 		setSaving(true);
 		try {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/billing-accounts/${accountId}/billing-details`,
 				{
 					body: JSON.stringify(form),
@@ -538,7 +542,7 @@ function CancelSubscriptionModal({
 	const submit = async () => {
 		setSubmitting(true);
 		try {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/billing-accounts/${accountId}/cancel`,
 				{
 					body: JSON.stringify({ feedback: feedback || null, reason }),
@@ -716,7 +720,7 @@ function NothingToBillPanel({ tier }: { tier: string }) {
 /** Open the downloadable PDF for a Mollie sales invoice (ISSUE-004). */
 async function openInvoicePdf(accountId: string, salesInvoiceId: string) {
 	try {
-		const res = await fetch(
+		const res = await staffFetch(
 			`${API_BASE_URL}/v2/billing-accounts/${accountId}/invoices/${salesInvoiceId}/pdf`,
 			{ credentials: "include" },
 		);
@@ -889,7 +893,7 @@ export function BillingManager({
 	const { data: overview, isLoading } = useQuery<Overview | null>({
 		enabled: !!accountId,
 		queryFn: async () => {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/billing-accounts/${accountId}/overview`,
 				{ credentials: "include" },
 			);
@@ -914,7 +918,7 @@ export function BillingManager({
 		queryFn: async ({ pageParam }): Promise<InvoicePage> => {
 			const qs = new URLSearchParams({ limit: "8" });
 			if (pageParam) qs.set("cursor", pageParam);
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/billing-accounts/${accountId}/invoices?${qs}`,
 				{ credentials: "include" },
 			);
@@ -956,7 +960,7 @@ export function BillingManager({
 				const syncUrl = `${API_BASE_URL}/v2/billing-accounts/${accountId}/sync${
 					flow ? `?flow=${encodeURIComponent(flow)}` : ""
 				}`;
-				const res = await fetch(syncUrl, {
+				const res = await staffFetch(syncUrl, {
 					credentials: "include",
 					method: "POST",
 				});
@@ -997,7 +1001,7 @@ export function BillingManager({
 		if (!accountId) return;
 		setSubmitting(true);
 		try {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/billing-accounts/${accountId}/resume`,
 				{ credentials: "include", method: "POST" },
 			);
@@ -1029,7 +1033,7 @@ export function BillingManager({
 		setUpdatingMethod(true);
 		try {
 			posthog.capture("payment_method_update_started", { source });
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/billing-accounts/${accountId}/payment-method/checkout`,
 				{
 					body: JSON.stringify({
@@ -1059,7 +1063,7 @@ export function BillingManager({
 		setRetrying(true);
 		try {
 			posthog.capture("payment_retry_clicked", { source });
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/billing-accounts/${accountId}/retry-charge`,
 				{ credentials: "include", method: "POST" },
 			);
@@ -1487,7 +1491,7 @@ export function OrgBillingTab({ orgId }: { orgId: string }) {
 		separate_workspaces?: SeparateWorkspaceAccount[];
 	} | null>({
 		queryFn: async () => {
-			const res = await fetch(`${API_BASE_URL}/v2/orgs/${orgId}/billing`, {
+			const res = await staffFetch(`${API_BASE_URL}/v2/orgs/${orgId}/billing`, {
 				credentials: "include",
 			});
 			if (!res.ok) return null;

@@ -1,7 +1,7 @@
-import { shownToOrganisation } from "@dembrane/access";
+import { liveDemoMembership, shownToOrganisation } from "@dembrane/access";
 import { schema } from "@dembrane/db";
 import { and, asc, desc, eq, gte, inArray, isNull, ne, or, type SQL, sql } from "drizzle-orm";
-import { type Conn, isUuid } from "../db";
+import { type Conn, isUuid, type Tx } from "../db";
 
 const { org, org_membership, workspace, workspace_membership, billing_account } = schema;
 
@@ -210,6 +210,7 @@ export async function membershipsOfUser(
       and(
         eq(workspace_membership.user_id, userId),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         opts.workspaceIds
           ? inArray(workspace_membership.workspace_id, [...opts.workspaceIds])
           : undefined,
@@ -230,6 +231,7 @@ export async function activeMembership(db: Conn, workspaceId: string, userId: st
         eq(workspace_membership.workspace_id, workspaceId),
         eq(workspace_membership.user_id, userId),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
       ),
     )
     .orderBy(asc(workspace_membership.id))
@@ -263,6 +265,7 @@ export async function workspaceMembers(
       and(
         eq(workspace_membership.workspace_id, workspaceId),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         opts.includeSupport ? undefined : ne(workspace_membership.source, "staff_support"),
         opts.roles ? inArray(workspace_membership.role, [...opts.roles]) : undefined,
       ),
@@ -284,6 +287,7 @@ export async function membershipsIn(
       and(
         inArray(workspace_membership.workspace_id, [...workspaceIds]),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         opts.userIds ? inArray(workspace_membership.user_id, [...opts.userIds]) : undefined,
         opts.role ? eq(workspace_membership.role, opts.role) : undefined,
       ),
@@ -363,10 +367,52 @@ export async function countManagers(db: Conn, workspaceId: string, roles: readon
         eq(workspace_membership.workspace_id, workspaceId),
         inArray(workspace_membership.role, [...roles]),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         ne(workspace_membership.source, "staff_support"),
+        ne(workspace_membership.source, "staff_demo"),
       ),
     );
   return row?.n ?? 0;
+}
+
+/**
+ * An ordinary creator owns their workspace. Staff provisioning for a customer
+ * must leave it with a current customer owner, never the staff actor. Keep the
+ * organisation, user and membership live until the creation commits.
+ */
+export async function workspaceOwnerForCreation(
+  tx: Tx,
+  orgId: string,
+  actorId: string,
+  onBehalf: boolean,
+): Promise<string | null> {
+  if (!isUuid(orgId)) return null;
+  const { app_user, directus_users, directus_roles } = schema;
+  const [owner] = await tx
+    .select({ id: org_membership.user_id, role: org_membership.role })
+    .from(org_membership)
+    .innerJoin(org, eq(org.id, org_membership.org_id))
+    .innerJoin(app_user, eq(app_user.id, org_membership.user_id))
+    .innerJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
+    .where(
+      and(
+        eq(org_membership.org_id, orgId),
+        isNull(org_membership.deleted_at),
+        isNull(org.deleted_at),
+        onBehalf
+          ? and(
+              ne(org_membership.user_id, actorId),
+              eq(org_membership.role, "owner"),
+              eq(directus_users.status, "active"),
+              sql`not exists (select 1 from ${directus_roles} where ${directus_roles.id} = ${directus_users.role} and ${directus_roles.name} = 'Administrator')`,
+            )
+          : eq(org_membership.user_id, actorId),
+      ),
+    )
+    .orderBy(...(onBehalf ? [asc(org_membership.created_at)] : []), asc(org_membership.id))
+    .limit(1)
+    .for("share");
+  return owner && (owner.role === "admin" || owner.role === "owner") ? owner.id : null;
 }
 
 /** The caller's first org (by row) where they are admin or owner. */
@@ -417,6 +463,7 @@ export async function memberIdsByWorkspace(db: Conn, workspaceIds: readonly stri
       and(
         inArray(workspace_membership.workspace_id, [...workspaceIds]),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
       ),
     );
 }

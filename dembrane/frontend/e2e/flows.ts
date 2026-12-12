@@ -94,42 +94,7 @@ export const flows: Record<string, Flow> = {
 	"/account": {},
 
 	"/admin": REDIRECT,
-	"/admin/:tab": {
-		params: {
-			tab: [
-				"usage-and-billing",
-				"payments",
-				"accounts",
-				"support",
-				"partners",
-				"managed-billing",
-				"training",
-				"response-feedback",
-			],
-		},
-		roles: ["staff"],
-	},
-	"/admin/accounts/:orgId": { params: { orgId: "$org" }, roles: ["staff"] },
-	"/admin/accounts/:orgId/documents/:docId": {
-		params: { docId: "$doc", orgId: "$org" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/:orgId/documents/:docId/fields": {
-		params: { docId: "$doc", orgId: "$org" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/demos/:demoId": {
-		params: { demoId: "$demo" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/demos/:demoId/draft/:deckLanguage": {
-		params: { deckLanguage: "en", demoId: "$demo" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/new-demo": { roles: ["staff"] },
-	"/admin/support/:ticketId": {
-		skip: "needs a support ticket; no fixture raises one",
-	},
+	"/admin/*": REDIRECT,
 	"/check-your-email": { auth: false },
 	"/connect-agent": {},
 	"/invite/accept": TOKEN("invite"),
@@ -148,6 +113,7 @@ export const flows: Record<string, Flow> = {
 	},
 	"/o/:organisationId/account/join": TOKEN("room invitation"),
 	"/o/:organisationId/documents": { params: { organisationId: "$org" } },
+	"/o/:organisationId/room": { params: { organisationId: "$org" } },
 	"/o/:organisationId/tasks": { params: { organisationId: "$org" } },
 	"/onboarding": {
 		skip: "shown only before onboarding completes; the check's login has completed it",
@@ -160,6 +126,9 @@ export const flows: Record<string, Flow> = {
 	"/projects": REDIRECT,
 	"/projects/:projectId/*": REDIRECT,
 	"/projects/new": REDIRECT,
+	"/r/:shareToken": {
+		skip: "requires a private room link from the organisation",
+	},
 	"/register": { auth: false },
 	"/release-notes": {},
 	"/request-password-reset": { auth: false },
@@ -170,16 +139,114 @@ export const flows: Record<string, Flow> = {
 	"/settings/agents/authorize": {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
 	},
-	"/support": {
-		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
+	"/staff": REDIRECT,
+	"/staff/:tab": {
+		params: {
+			tab: [
+				"overview",
+				"triage",
+				"support",
+				"communications",
+				"organisations",
+				"people",
+				"staff-members",
+				"deals",
+				"quotes",
+				"partners",
+				"subscriptions",
+				"invoices",
+				"plans",
+				"shared-workspaces",
+				"resources",
+				"training",
+				"compliance",
+				"response-feedback",
+			],
+		},
+		roles: ["staff"],
 	},
-	"/support/new": {
+	"/staff/accounts/:orgId": { params: { orgId: "$org" }, roles: ["staff"] },
+	"/staff/accounts/:orgId/documents/:docId": {
+		params: { docId: "$doc", orgId: "$org" },
+		roles: ["staff"],
+	},
+	"/staff/accounts/:orgId/documents/:docId/fields": {
+		params: { docId: "$doc", orgId: "$org" },
+		roles: ["staff"],
+	},
+	"/staff/accounts/demos/:demoId": {
+		params: { demoId: "$demo" },
+		roles: ["staff"],
+	},
+	"/staff/accounts/demos/:demoId/draft/:deckLanguage": {
+		params: { deckLanguage: "en", demoId: "$demo" },
+		roles: ["staff"],
+	},
+	"/staff/accounts/new-demo": { roles: ["staff"] },
+	"/staff/deals/:dealId": {
+		skip: "needs a deal; no fixture makes one",
+	},
+	"/staff/objects": REDIRECT,
+	"/staff/objects/:object": {
+		params: {
+			object: [
+				"tickets",
+				"support-sessions",
+				"canned-replies",
+				"campaigns",
+				"in-app-banners",
+				"email-consent",
+				"email-suppressions",
+				"policies",
+				"policy-grants",
+				"systems",
+				"system-access",
+				"staff-api-keys",
+				"audit-log",
+				"automations",
+				"automation-runs",
+			],
+		},
+		roles: ["staff"],
+	},
+	"/staff/partners/:partnerOrgId": {
+		params: { partnerOrgId: "$org" },
+		roles: ["staff"],
+	},
+	"/staff/people/:personId": {
+		skip: "needs a person record; no fixture makes one",
+	},
+	"/staff/support/:ticketId": {
+		skip: "needs a support ticket; no fixture raises one",
+	},
+	"/staff/workflows": REDIRECT,
+	"/staff/workflows/:workflow": {
+		params: {
+			workflow: [
+				"sales",
+				"gtm",
+				"renewals",
+				"accounting",
+				"analytics",
+				"access",
+			],
+		},
+		roles: ["staff"],
+	},
+	"/support": {
 		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
 	"/support/:ticketId": {
 		skip: "needs a support ticket the check's login can see; no fixture raises one",
 	},
+	"/support/new": {
+		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
+	},
+	"/unsubscribe/:token": {
+		skip: "requires a recipient-specific unsubscribe link",
+	},
 	"/verify-email": TOKEN("email-verification"),
+	"/verify/:code": { skip: "requires an issued practitioner certificate" },
 
 	"/w/:workspaceId": REDIRECT,
 	"/w/:workspaceId/home": {

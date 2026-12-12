@@ -40,7 +40,11 @@ run("the email to send the customer", () => {
     K.DocumentDetail.parse(
       (await call(w, "POST", `${S(org)}/documents/${docId}/send`, as, {})).data,
     );
-  const read = async (docId: string, as: "staff" | "key" | "admin" = "staff", org = w.orgId) =>
+  const read = async (
+    docId: string,
+    as: "staff" | "key" | "scoped" | "admin" = "staff",
+    org = w.orgId,
+  ) =>
     K.DocumentDetail.parse(
       (
         await call(
@@ -130,6 +134,10 @@ run("the email to send the customer", () => {
     );
     // A person still signs with their own first name.
     expect((await read(doc.id)).customer_email?.body.endsWith("Kind regards,\nSam")).toBe(true);
+    // So does a staff member who holds stored grants: a list of permissions, but a person.
+    expect((await read(doc.id, "scoped")).customer_email?.body.endsWith("Kind regards,\nSam")).toBe(
+      true,
+    );
   });
 
   test("it is null wherever there is nobody to send it to or nothing to send", async () => {

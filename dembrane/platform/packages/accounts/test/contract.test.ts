@@ -104,6 +104,34 @@ describe("contract fixtures", () => {
     expect(C.AccountCard.parse(old)).toMatchObject({ open_tickets: 0, total_tickets: 0 });
   });
 
+  test("an invoice's payment link is http or https, never a script or data link", () => {
+    const invoice = (payment_url: unknown) =>
+      C.InvoiceUpsertRequest.safeParse({
+        number: "2026-0421",
+        issued_on: "2026-12-01",
+        due_on: "2026-12-31",
+        subtotal_cents: 125_000,
+        vat_cents: 26_250,
+        total_cents: 151_250,
+        status: "open",
+        payment_url,
+      });
+    for (const ok of ["https://www.mollie.com/checkout/abc", "http://localhost:3000/pay", null])
+      expect([ok, invoice(ok).success]).toEqual([ok, true]);
+    expect(invoice(undefined).data?.payment_url).toBeNull();
+    for (const bad of [
+      "javascript:alert(document.cookie)",
+      "JaVaScRiPt:alert(1)",
+      "data:text/html,<script>alert(1)</script>",
+      "vbscript:msgbox(1)",
+      "file:///etc/passwd",
+      "mailto:finance@example.test",
+      "https://pay.example.test/a b",
+      "not a link",
+    ])
+      expect([bad, invoice(bad).success]).toEqual([bad, false]);
+  });
+
   test("every route names a permission and zod schemas", () => {
     for (const [name, r] of Object.entries(C.ROUTES)) {
       expect(r.path.startsWith("/api/v2/")).toBe(true);

@@ -18,7 +18,7 @@ export async function listNotifications(
   now: Date,
 ) {
   const me = onboarded(who);
-  const rows = await store.list(me, now, q.unread_only, Math.max(1, Math.min(q.limit, 200)));
+  const rows = await store.list(me, now, q.unread_only, Math.max(1, Math.min(q.limit, 200)), who);
   if (!rows.length) return [];
   const actorIds = [...new Set(rows.map((r) => r.actor_user_id).filter((x): x is string => !!x))];
   const actors = new Map(
@@ -58,20 +58,20 @@ export async function listNotifications(
 }
 
 export async function unreadCount(store: NotificationStorage, who: Signed, now: Date) {
-  return { unread: await store.unreadCount(onboarded(who), now) };
+  return { unread: await store.unreadCount(onboarded(who), now, who) };
 }
 
 /** Only the recipient may mark a row read; anyone else gets the same 404 as a missing row. */
 export async function markRead(store: NotificationStorage, who: Signed, id: string, now: Date) {
   const me = onboarded(who);
-  const row = UUID.test(id) ? await store.byId(id) : null;
+  const row = UUID.test(id) ? await store.byId(id, who) : null;
   if (!row || row.audience !== me) throw new NotFoundError("notification.not_found");
   if (!row.readAt) await store.markRead([id], now);
   return { status: "read" };
 }
 
 export async function markAllRead(store: NotificationStorage, who: Signed, now: Date) {
-  const ids = await store.unreadIds(onboarded(who));
+  const ids = await store.unreadIds(onboarded(who), who);
   await store.markRead(ids, now);
   return { status: "read", marked: ids.length };
 }

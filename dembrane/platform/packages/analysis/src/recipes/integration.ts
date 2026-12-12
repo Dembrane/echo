@@ -81,7 +81,7 @@ export function buildBody(o: { destination: string; projectId: string; items: Js
     if (!r.ok) throw new Error("a delivery item does not match its schema");
     return JSON.parse(JSON.stringify(r.value)) as Json;
   });
-  const counts: Record<string, number> = {};
+  const counts: Record<string, number> = Object.create(null);
   for (const i of normalised) counts[String(i.type)] = (counts[String(i.type)] ?? 0) + 1;
   const body = {
     destination: o.destination,

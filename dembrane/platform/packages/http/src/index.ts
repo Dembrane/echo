@@ -22,13 +22,37 @@ export {
 /** A signed-in caller as routes see it. */
 export interface Signed extends Principal {
   readonly isStaff: boolean;
-  /** Set for a staff API key: exactly the staff permissions it holds, instead of all of them. */
+  /**
+   * Exactly the staff permissions the caller may use on this request, and none without it: a
+   * staff member's stored grants, or a staff API key's scopes within them. Whether the caller
+   * is a key is `authKind`.
+   */
   readonly staffPolicies?: readonly StaffPolicy[];
+  /** Policies held at read level: they count only for a GET, HEAD or OPTIONS request. */
+  readonly staffReadOnly?: readonly StaffPolicy[];
+  /**
+   * Set on an Administrator whose session did not pass the second factor: they are signed in
+   * as themselves, without staff standing, until they sign in with their authenticator code.
+   */
+  readonly staffNeedsSecondFactor?: boolean;
+  /** A verified staff sign-in can be unlocked after inactivity with a fresh code. */
+  readonly staffLocked?: boolean;
+  readonly staffIdleUntil?: number;
+  /** True only during the short window after this browser verified its second factor. */
+  readonly staffConfirmed?: boolean;
+  /** Set when the caller presented a staff API key instead of signing in. */
+  readonly apiKey?: { readonly id: string; readonly kind: "staff_api_key" | "legacy" };
 }
 
 /** Per-request values every route can read; set by the API's middleware. */
 export type Env = {
-  Variables: { requestId: string; logger: Logger; principal: Signed | null; clientIp: string };
+  Variables: {
+    requestId: string;
+    logger: Logger;
+    principal: Signed | null;
+    clientIp: string;
+    staffSessionId?: string;
+  };
 };
 
 export type Ctx = Context<Env>;

@@ -15,14 +15,47 @@ const {
 
 type Conn = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
+/** Customer memberships are independent. Generated demo access must still
+ * belong to its original account grant and to the same organisation. */
+export const liveDemoMembership = (now?: Date) =>
+  sql`(${workspace_membership.source} <> 'staff_demo' or staff_demo_access_live(
+    ${workspace_membership.id}, ${workspace_membership.user_id}, ${workspace_membership.workspace_id},
+    ${now ? sql`${now.toISOString()}::timestamptz` : sql`now()`}))`;
+
 export const liveWorkspaceMembership = (now: Date) =>
   and(
     isNull(workspace_membership.deleted_at),
+    liveDemoMembership(now),
     or(
       isNull(workspace_membership.expires_at),
       gt(workspace_membership.expires_at, now.toISOString()),
     ),
   );
+
+/** Only the exact write grant used to open the visit counts, even after rehire. */
+export async function sharedWorkspaceVisits(
+  db: Pick<Db, "select">,
+  appUserId: string,
+  now: Date,
+  workspaceId?: string,
+) {
+  const { staff_shared_workspace_visit: v, staff_policy_grant: g } = schema;
+  return db
+    .select({ workspace_id: v.workspaceId })
+    .from(v)
+    .innerJoin(g, eq(g.id, v.grantId))
+    .where(
+      and(
+        eq(g.appUserId, appUserId),
+        eq(g.policy, "staff:accounts"),
+        eq(g.access, "write"),
+        isNull(g.revokedAt),
+        or(isNull(g.expiresAt), gt(g.expiresAt, now)),
+        gt(v.expiresAt, now),
+        workspaceId ? eq(v.workspaceId, workspaceId) : undefined,
+      ),
+    );
+}
 
 /** How long an approved support request lets its visit make changes. */
 const SUPPORT_APPROVAL_MS = 86_400_000;
@@ -39,7 +72,7 @@ export async function endSupportApprovals(db: Conn, membershipId: string) {
 }
 
 export class DrizzleAccessStore implements AccessStore {
-  constructor(private readonly db: Db) {}
+  constructor(private readonly db: Pick<Db, "select">) {}
 
   async workspace(id: string) {
     const [row] = await this.db
@@ -104,6 +137,10 @@ export class DrizzleAccessStore implements AccessStore {
       ? new Date(new Date(approval.resolvedAt).getTime() + SUPPORT_APPROVAL_MS).toISOString()
       : null;
     return { ...membership, supportApproved: until !== null, supportChangeUntil: until };
+  }
+
+  async hasSharedVisit(workspaceId: string, appUserId: string, now: Date) {
+    return (await sharedWorkspaceVisits(this.db, appUserId, now, workspaceId)).length > 0;
   }
 
   async orgRole(orgId: string, appUserId: string) {

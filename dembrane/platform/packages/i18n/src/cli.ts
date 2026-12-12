@@ -24,6 +24,7 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 const platform = path.resolve(here, "../../..");
 const frontend = path.resolve(platform, "../frontend");
 // Smallest and most user-facing first, so a run cut short has filled what matters most.
+// `src/features/staff/locales` is intentionally omitted: the staff UI is English-only.
 const DIRS = [
   path.join(frontend, "src/lib/errors/locales"),
   path.join(platform, "packages/i18n/locales"),

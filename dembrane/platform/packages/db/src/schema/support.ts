@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -58,6 +59,9 @@ export const support_ticket = pgTable(
     requesterSeenAt: timestamp("requester_seen_at", { withTimezone: true }),
     // Until when the customer let any staff member join the ticket's workspace.
     supportAccessUntil: timestamp("support_access_until", { withTimezone: true }),
+    priority: text("priority").notNull().default("normal"),
+    snoozedUntil: timestamp("snoozed_until", { withTimezone: true }),
+    slaDueAt: timestamp("sla_due_at", { withTimezone: true }),
     createdAt: created(),
     updatedAt: updated(),
   },
@@ -129,4 +133,56 @@ export const support_ticket_message = pgTable(
       sql`${t.visibility} in ${inList(L.visibility)}`,
     ),
   ],
+);
+
+export const support_label = pgTable(
+  "support_label",
+  {
+    id: uuid("id").primaryKey(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    color: text("color"),
+    createdAt: created(),
+  },
+  (t) => [unique("support_label_slug_unique").on(t.slug)],
+);
+
+export const support_ticket_label = pgTable(
+  "support_ticket_label",
+  {
+    ticketId: uuid("ticket_id").notNull(),
+    labelId: uuid("label_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.ticketId, t.labelId] }),
+    index("support_ticket_label_label_id_index").on(t.labelId),
+    foreignKey({
+      columns: [t.ticketId],
+      foreignColumns: [support_ticket.id],
+      name: "support_ticket_label_ticket_id_foreign",
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.labelId],
+      foreignColumns: [support_label.id],
+      name: "support_ticket_label_label_id_foreign",
+    }).onDelete("cascade"),
+  ],
+);
+
+export const support_macro = pgTable(
+  "support_macro",
+  {
+    id: uuid("id").primaryKey(),
+    shortcut: text("shortcut").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    visibility: text("visibility").notNull().default("public"),
+    setCategory: text("set_category"),
+    setPriority: text("set_priority"),
+    setStatus: text("set_status"),
+    createdBy: uuid("created_by"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [unique("support_macro_shortcut_unique").on(t.shortcut)],
 );

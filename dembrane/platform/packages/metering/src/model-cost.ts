@@ -22,7 +22,11 @@ export interface ModelCost {
 /** For each slot (transcription, fast, smart), the cost of each model by id. */
 export type ModelCosts = Record<Slot, Record<string, ModelCost>>;
 
-export const NO_MODEL_COSTS = (): ModelCosts => ({ transcription: {}, fast: {}, smart: {} });
+export const NO_MODEL_COSTS = (): ModelCosts => ({
+  transcription: Object.create(null),
+  fast: Object.create(null),
+  smart: Object.create(null),
+});
 
 /** Tokens of one tier's calls, whichever model answered. */
 export interface TierTokens {
@@ -138,11 +142,12 @@ export function modelCosts(
     };
   }
   for (const slot of ["fast", "smart"] as const) {
+    const costs = out[slot];
     const tokens = usage[slot];
     const used = tokens.inputTokens + tokens.outputTokens > 0;
     for (const model of models[slot]) {
       const rate = tokenRates(snap, model, now);
-      out[slot][model] = {
+      costs[model] = {
         per_hour_micro_eur: null,
         month_micro_eur:
           rate === null || !used

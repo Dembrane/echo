@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Підтвердьте, що ви маєте право погоджувати обробку даних для вашої організації."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Щоб продовжити, підтвердьте свою особу в застосунку для автентифікації."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Розмови можна переміщувати лише до робочих просторів з тим самим власником даних і платником. Виберіть проєкт в іншому робочому просторі."
@@ -1667,6 +1672,11 @@ msgstr "Не вдалося почати завантаження. Спробу�
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.transcription_failed"
 msgstr "Не вдалося перетворити це аудіо на текст. Спробуйте ще раз."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "Не вдалося перевірити цей файл. Зверніться до служби підтримки."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts

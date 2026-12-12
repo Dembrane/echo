@@ -1,4 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { trimEdges } from "@dembrane/core";
+import { W, WB_END, WB_START } from "@dembrane/core/patterns";
 import type { Json } from "../contracts";
 import { sha256Hex } from "../hashing";
 import { groundQuote } from "../maprecipe";
@@ -27,9 +29,6 @@ import {
   screenFlags,
   tablesOf,
   trimPositions,
-  W,
-  WB_END,
-  WB_START,
 } from "./tensions-stages";
 
 /**
@@ -256,7 +255,7 @@ const shortHash = (text: string) => `sha256:${sha256Hex(text).slice(0, 16)}`;
 export function promptVersions(
   prompts: Readonly<Record<string, string>> = PROMPTS,
 ): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const name of PROMPT_NAMES) {
     const text = prompts[name];
     if (text === undefined) continue;
@@ -811,7 +810,7 @@ const ELIDED = /(?:^|[;:,]\s*)(?:don't|don’t|dont|do not|not|otherwise)\s*[,;.
 const CLAUSE_BREAK = /[;:]|\s[-–—]\s/u;
 const PAYS_BOTH = new RegExp(`[;,]|${WB_START}(?:and|but|while|whereas|or)${WB_END}`, "iu");
 const REPEATED = new RegExp(`${WB_START}(${W}+)\\s+\\1${WB_END}`, "iu");
-const TRAILING = /[^\p{L}\p{N}_']+$/u;
+const TRAILING = /[^\p{L}\p{N}_']/u;
 const DANGLING = new Set([
   "and",
   "or",
@@ -865,7 +864,7 @@ export function completenessFlags(tension: Json): string[] {
     ["knot", knot],
     ["toResolve", question],
   ] as const) {
-    const ws = pySplit(text.replace(TRAILING, ""));
+    const ws = pySplit(trimEdges(text, TRAILING, "end"));
     const last = ws[ws.length - 1];
     if (last && DANGLING.has(casefold(last)))
       flags.push(`${tid} ${name}: ends on ${pyRepr(last)}: ${pyRepr(text)}`);

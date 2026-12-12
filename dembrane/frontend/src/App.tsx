@@ -96,6 +96,11 @@ const audienceEntry = /^\/present\/(screen|public)\//.test(
 	window.location.pathname,
 );
 
+const publicStandaloneEntry =
+	/^(?:\/[a-z]{2}(?:-[a-zA-Z]{2})?)?\/(?:r|unsubscribe|verify)\//.test(
+		window.location.pathname,
+	);
+
 export const App = ({ router }: { router: AppRouter }) => {
 	// Pageviews (including SPA history changes) are captured by PostHog via
 	// the `defaults` option in posthog.init (src/main.tsx).
@@ -103,8 +108,9 @@ export const App = ({ router }: { router: AppRouter }) => {
 	useEffect(() => watchForNewVersion(router), [router]);
 
 	useEffect(() => {
-		// Warms the dashboard's routes; a participant never visits them.
-		if (audienceEntry || USE_PARTICIPANT_ROUTER) return;
+		// Warms the dashboard's routes; a participant or public-link visitor never visits them.
+		if (audienceEntry || publicStandaloneEntry || USE_PARTICIPANT_ROUTER)
+			return;
 		const preloadRoutes = () => {
 			const loaders = [
 				() => import("./routes/project/ProjectsHome"),
@@ -169,6 +175,30 @@ export const App = ({ router }: { router: AppRouter }) => {
 						</I18nProvider>
 					</IconContext.Provider>
 					<LoadingStage />
+				</MantineProvider>
+			</QueryClientProvider>
+		);
+	}
+
+	if (publicStandaloneEntry) {
+		return (
+			<QueryClientProvider client={queryClient}>
+				{/* Standalone public pages (/r/..., /unsubscribe/..., /verify/...)
+				    never mount WorkspaceProvider so unauthenticated visitors do not
+				    trigger 401 requests to /api/v2/me or /api/v2/workspaces. */}
+				<MantineProvider
+					theme={theme}
+					cssVariablesResolver={cssVariablesResolver}
+					defaultColorScheme="auto"
+				>
+					<IconContext.Provider value={{ weight: "light" }}>
+						<AppPreferencesProvider>
+							<I18nProvider>
+								<RouterProvider router={router} />
+							</I18nProvider>
+							<LoadingStage />
+						</AppPreferencesProvider>
+					</IconContext.Provider>
 				</MantineProvider>
 			</QueryClientProvider>
 		);

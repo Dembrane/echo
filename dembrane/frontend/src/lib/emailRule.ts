@@ -1,6 +1,6 @@
 /**
  * The shape registration accepts for an email address, mirrored from
- * platform/packages/account/src/email.ts. The server drops an address it refuses without
+ * platform/packages/core/src/email.ts. The server drops an address it refuses without
  * saying so (it never tells whether an address is registered), so the form must refuse
  * the same addresses first. Tests on both sides fail when the two patterns differ.
  */

@@ -8,7 +8,7 @@ import { AudioUrls, ParticipantTokens } from "@dembrane/conversations";
 import { PlatformError } from "@dembrane/core";
 import { createDb } from "@dembrane/db";
 import { fakeModels } from "@dembrane/llm";
-import { createLogger } from "@dembrane/observability";
+import { createLogger, withPayer } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import { Hono } from "hono";
@@ -185,10 +185,13 @@ run("verify generation against the seed", () => {
       },
     });
     answers.push("Revised outcome");
-    const res = await post(path, {
-      useConversation: { conversationId: c1, timestamp: "2026-09-01T09:21:00Z" },
-      approvedAt: "2026-09-27T12:00:00Z",
-    });
+    // Direct test requests omit the API middleware that resolves the artifact's payer.
+    const res = await withPayer({ ref: "conversation", id: c1 }, () =>
+      post(path, {
+        useConversation: { conversationId: c1, timestamp: "2026-09-01T09:21:00Z" },
+        approvedAt: "2026-09-27T12:00:00Z",
+      }),
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       content: "Revised outcome",

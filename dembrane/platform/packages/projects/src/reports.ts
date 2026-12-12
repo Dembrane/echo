@@ -34,7 +34,7 @@ function reportId(raw: number): bigint {
 /** First markdown heading of a report, which the dashboard shows as its title. */
 export function reportTitle(content: string | null): string | null {
   if (!content) return null;
-  const m = /^#\s+(.+)$/m.exec(content);
+  const m = /^#[ \t]+(\S.*)$/m.exec(content);
   return m?.[1]?.trim() ?? null;
 }
 

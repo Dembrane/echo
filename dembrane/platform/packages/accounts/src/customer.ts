@@ -35,6 +35,7 @@ import {
 import { checkBilling, countryCodeOf, countryName, type Delivery } from "./billing-rules";
 import { customerEmailFor } from "./customer-email";
 import { type AccountsDeps, type Conn, isUuid, supportEmail, type Tx } from "./deps";
+import { sha256Hex, verifiedDocumentBytes } from "./documents";
 import { type Actor, billingPayload, emit, orgPayload, taskPayload } from "./events";
 import { signerInviteUrl } from "./invite";
 import { customerSignUrl, requestInvoices, staffAccountUrl, staffDocumentUrl } from "./invoice";
@@ -793,21 +794,36 @@ export async function mySigningRequests(d: AccountsDeps, who: Signed) {
 export async function fileBytes(d: AccountsDeps, doc: DocumentRow): Promise<Uint8Array> {
   const blob = doc.fileKey ? await d.files.get(doc.fileKey) : null;
   if (!blob) throw new NotFoundError("document.no_pdf");
-  return new Uint8Array(await blob.arrayBuffer());
+  // Invoice mirrors bind the text before a PDF exists. Older mirrors have
+  // no recorded attachment digest. A missing digest cannot be reconstructed.
+  if (doc.kind === "invoice" && doc.exactId && doc.sha256 === sha256Hex(doc.body)) {
+    const legacy = `accounts/${doc.orgId}/invoices/${doc.id}.pdf`;
+    if (doc.fileKey === legacy) return new Uint8Array(await blob.arrayBuffer());
+    const hash = doc.fileKey?.match(/\/([0-9a-f]{64})\.pdf$/)?.[1];
+    return verifiedDocumentBytes(d, doc.id, "original", blob, hash ?? null);
+  }
+  return verifiedDocumentBytes(d, doc.id, "original", blob, doc.sha256);
 }
 
 /**
  * The signed PDF, once signed: the copy the last signature made, which carries every
  * signature of a document that asked for more than one.
  */
-export async function signedBytes(d: AccountsDeps, doc: DocumentRow): Promise<Uint8Array> {
+export async function signedBytes(
+  d: AccountsDeps,
+  doc: DocumentRow,
+  viewer: "customer" | { checkEvidence: () => Promise<unknown> },
+): Promise<Uint8Array> {
   const done = doc.status !== "sent" && doc.status !== "viewed";
   const all = done ? await store.signaturesOf(d.db, doc.id) : [];
   // dembrane's signature applied when sending is not a signed copy of its own.
   const sig = all.some((x) => x.slot === "customer") ? all.at(-1) : null;
+  // A later countersignature can preserve an earlier attachment inside the PDF.
+  if (viewer !== "customer" && all.some((s) => s.outsideVia || s.evidenceKey))
+    await viewer.checkEvidence();
   const blob = sig ? await d.files.get(sig.signedPdfKey) : null;
-  if (!blob) throw new NotFoundError("document.not_signed");
-  return new Uint8Array(await blob.arrayBuffer());
+  if (!sig || !blob) throw new NotFoundError("document.not_signed");
+  return verifiedDocumentBytes(d, doc.id, "signed", blob, sig.signedPdfSha256);
 }
 
 export async function customerFile(
@@ -820,7 +836,7 @@ export async function customerFile(
   const a = await documentFor(d, who, orgId, docId, "account:read");
   return {
     doc: a.doc,
-    bytes: which === "file" ? await fileBytes(d, a.doc) : await signedBytes(d, a.doc),
+    bytes: which === "file" ? await fileBytes(d, a.doc) : await signedBytes(d, a.doc, "customer"),
   };
 }
 
@@ -1084,7 +1100,7 @@ export async function openTicket(
  * A customer's question to dembrane with its first message, told to sam and Slack. The one
  * way a question starts, whichever screen it was written on.
  */
-async function insertQuestion(
+export async function insertQuestion(
   d: AccountsDeps,
   tx: Tx,
   org: Awaited<ReturnType<typeof customerOrg>>,
@@ -1094,6 +1110,8 @@ async function insertQuestion(
     subject: string;
     body: string;
     id?: string | undefined;
+    /** Where it was asked from (a data room document), shown to staff with the ticket. */
+    context?: Record<string, unknown> | undefined;
     ai_provider?: string | undefined;
   },
 ): Promise<Ticket> {
@@ -1110,6 +1128,7 @@ async function insertQuestion(
     openedBy: who.directusUserId,
     by: "requester",
     requesterUserId: who.directusUserId,
+    ...(input.context && { context: input.context }),
     now: d.now().toISOString(),
     notices: supportEmail(d),
     // A replayed question is told to nobody again.

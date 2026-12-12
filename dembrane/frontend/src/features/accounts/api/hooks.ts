@@ -26,6 +26,11 @@ export const accountKeys = {
 	list: (stage: string | null) =>
 		["accounts", "staff", "list", stage ?? "all"] as const,
 	page: (orgId: string) => ["accounts", "page", orgId] as const,
+	question: (
+		orgId: string,
+		ticketId: string | undefined,
+		viewerId: string | undefined,
+	) => ["accounts", "staff", "question", orgId, ticketId, viewerId] as const,
 	room: (orgId: string) => ["accounts", "room", orgId] as const,
 };
 
@@ -78,6 +83,24 @@ export const useAccountList = (dealStage: string | null, q = "") =>
 		queryKey: [...accountKeys.list(dealStage), q],
 	});
 
+/** Only subscribe to the open question. The last observer releases the body on close. */
+export const useAccountQuestion = (
+	orgId: string,
+	ticketId: string | undefined,
+	viewerId: string | undefined,
+) =>
+	useQuery({
+		enabled: Boolean(ticketId && viewerId),
+		gcTime: 0,
+		queryFn: ({ signal }) =>
+			call("staffReadTicket", {
+				params: { orgId, ticketId: ticketId as string },
+				signal,
+			}),
+		queryKey: accountKeys.question(orgId, ticketId, viewerId),
+		retry: false,
+	});
+
 export const useAccountCard = (orgId: string | undefined) =>
 	useQuery({
 		enabled: Boolean(orgId),
@@ -104,6 +127,11 @@ export function useAccountsMutation<N extends RouteName>(
 		Error,
 		{ body?: RequestOf<N>; params?: Record<string, string> }
 	>({
+		...(name === "staffReplyTicket" ||
+		name === "staffOpenTicket" ||
+		name === "closeTicket"
+			? { gcTime: 0 }
+			: {}),
 		meta: inline ? { errorToast: false } : undefined,
 		mutationFn: ({ body, params: extra }) =>
 			call(name, { body, params: { ...params, ...extra } } as CallOptions<N>),

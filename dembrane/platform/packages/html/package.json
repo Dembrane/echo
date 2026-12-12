@@ -1,0 +1,21 @@
+{
+  "name": "@dembrane/html",
+  "description": "HTML parsing for document text, email and stored canvas fragments.",
+  "private": true,
+  "type": "module",
+  "dembrane": {
+    "layer": "capability"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./canvas": "./src/canvas.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@csstools/css-tokenizer": "4.0.0",
+    "entities": "8.0.0",
+    "parse5": "8.0.1"
+  }
+}

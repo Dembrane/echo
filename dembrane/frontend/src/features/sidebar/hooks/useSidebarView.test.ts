@@ -49,6 +49,27 @@ describe("project navigation groups", () => {
 			view: "project-home",
 		});
 	});
+
+	it("opens /staff/* and legacy /admin/* in the staff sidebar view", () => {
+		expect(resolveSidebarView("/en-US/staff/overview")).toMatchObject({
+			backTo: "/",
+			params: { section: "overview" },
+			scope: "admin",
+			view: "admin-home",
+		});
+		expect(resolveSidebarView("/staff/workflows/sales")).toMatchObject({
+			backTo: "/",
+			params: { section: "workflows" },
+			scope: "admin",
+			view: "admin-home",
+		});
+		expect(resolveSidebarView("/en-US/admin/deals/deal-1")).toMatchObject({
+			backTo: "/",
+			params: { section: "deals" },
+			scope: "admin",
+			view: "admin-home",
+		});
+	});
 });
 
 describe("organisation settings", () => {

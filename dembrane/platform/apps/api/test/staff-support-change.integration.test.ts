@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
-import { Access, type AccessStore, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
+import {
+  Access,
+  type AccessStore,
+  DrizzleAccessStore,
+  DrizzleStaffAudit,
+  STAFF_POLICIES,
+} from "@dembrane/access";
 import { ensureUser } from "@dembrane/accounts";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { newId, PlatformError } from "@dembrane/core";
@@ -70,6 +76,8 @@ run("staff ask to make changes while support access is on", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
+        staffConfirmed: Boolean(directusRoleId),
+        staffPolicies: directusRoleId ? STAFF_POLICIES : [],
       };
       byId.set(p.directusUserId, p);
       return p;

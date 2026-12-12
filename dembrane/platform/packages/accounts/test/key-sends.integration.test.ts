@@ -108,6 +108,32 @@ run("a staff key never causes an email", () => {
     expect(emails()).toBeGreaterThan(before);
   });
 
+  test("a signed-in staff member with stored grants is a person, not a key: they send", async () => {
+    // What the key above is refused: an offer that emails the customer, and a message.
+    const before = emails();
+    const pushed = await call(w, "POST", `${S()}/offers`, "scoped", {
+      template: "subscription",
+      language: "en",
+      offer_name: "Gemeente Testdorp",
+      person_name: "Anna",
+      items: [{ description: "Licence", quantity: 1, unit_price_cents: 1000, vat_rate_bps: 2100 }],
+      notify: true,
+    });
+    expect(pushed.status).toBe(201);
+    expect(emails()).toBeGreaterThan(before);
+
+    const withdrawn = K.PushOfferResponse.parse(pushed.data).document;
+    await call(w, "POST", `${S()}/documents/${withdrawn.id}/void`, "scoped", {});
+    const told = emails();
+    const message = await call(w, "POST", `${S()}/messages`, "scoped", {
+      kind: "document_withdrawn",
+      document_id: withdrawn.id,
+    });
+    expect(message.status).toBe(200);
+    expect(K.SendMessageResponse.parse(message.data).queued).toBeGreaterThan(0);
+    expect(emails()).toBeGreaterThan(told);
+  });
+
   test("a demo: the key publishes without an invitation, only a person invites", async () => {
     const draft = async (signIn: boolean) => {
       const id = newId();

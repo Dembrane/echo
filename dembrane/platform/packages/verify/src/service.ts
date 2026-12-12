@@ -9,6 +9,7 @@ import {
 import {
   BadRequestError,
   contextForPrompt,
+  escapeRegExp,
   ForbiddenError,
   NotFoundError,
   newId,
@@ -66,7 +67,7 @@ const iso = (v: string | null | undefined) => isoTimestamp(v ?? null);
 export async function topicsFor(ctx: Ctx, projectId: string): Promise<TopicView[]> {
   const rows = await ctx.store.topics(projectId);
   const views = rows.map(({ topic, translations }) => {
-    const map: Record<string, { label: string }> = {};
+    const map: Record<string, { label: string }> = Object.create(null);
     for (const t of translations)
       if (t.languages_code && t.label) map[t.languages_code] = { label: t.label };
     return {
@@ -849,9 +850,8 @@ async function redactEdit(
           swaps.push({ value: part, placeholder });
   }
   for (const { value, placeholder } of swaps.sort((a, b) => b.value.length - a.value.length)) {
-    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out.replace(
-      new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "giu"),
+      new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(value)}(?![\\p{L}\\p{N}])`, "giu"),
       () => placeholder,
     );
   }

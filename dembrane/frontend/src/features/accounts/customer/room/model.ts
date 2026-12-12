@@ -1,4 +1,5 @@
 import type { z } from "zod4";
+import { isValidEmail } from "@/lib/emailRule";
 import {
 	HintLabel,
 	RoomLabel,
@@ -27,8 +28,7 @@ export const HINT_LABELS: readonly HintLabelT[] = HintLabel.options;
 export type Lens = "decision" | "access";
 
 // Enough to catch a slip; the server has the final word.
-export const looksLikeEmail = (v: string) =>
-	/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+export const looksLikeEmail = isValidEmail;
 
 /** The labels in the contract's order, whatever order they were chosen in. */
 export const inLabelOrder = (labels: readonly RoomLabelT[]): RoomLabelT[] =>

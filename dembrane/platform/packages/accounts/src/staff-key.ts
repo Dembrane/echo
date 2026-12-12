@@ -1,30 +1,20 @@
 import { randomBytes } from "node:crypto";
-import { STAFF_POLICIES, type StaffPolicy } from "@dembrane/access";
+import {
+  bindStaffKeyGrants,
+  DEFAULT_STAFF_KEY_POLICIES,
+  NEVER_API_KEY_POLICIES,
+  STAFF_POLICIES,
+  type StaffPolicy,
+} from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { eq, like, or, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 /** The label prefix that marks a session as a staff API key. */
 export const KEY_AGENT = "staff-api-key:";
 
-/**
- * What a key may do when minted without a scope: the operational skills (customer
- * accounts, data subject requests, demos, announcements). Never support sessions,
- * billing, tiers or staff grants: a leaked key must not open customer data.
- */
-export const KEY_DEFAULT_SCOPE: readonly StaffPolicy[] = [
-  "staff:accounts",
-  "staff:privacy",
-  "staff:workspaces",
-  "staff:announcements",
-];
-
-/**
- * Never on a key, whatever its label says: granting staff, and joining a customer
- * workspace, which opens customer data. A key carrying them in its label is read without them.
- */
-export const KEY_NEVER: readonly StaffPolicy[] = ["staff:grant", "staff:support_join"];
+export const KEY_DEFAULT_SCOPE = DEFAULT_STAFF_KEY_POLICIES;
 
 const DEFAULT_DAYS = 365;
 
@@ -35,10 +25,16 @@ export interface StaffKeyClaims {
   readonly scope: readonly StaffPolicy[];
 }
 
+/** A named policy that a key may hold: never one of NEVER_API_KEY_POLICIES. */
+const keyPolicy = (p: string): p is StaffPolicy =>
+  (STAFF_POLICIES as readonly string[]).includes(p) &&
+  !(NEVER_API_KEY_POLICIES as readonly string[]).includes(p);
+
 /**
  * The claims a staff key session carries in its user agent, or null for any other
  * session. Keys minted before scopes existed read as the default scope, valid for a
- * year from creation.
+ * year from creation. A policy no key may hold is never among them, whatever the
+ * session says.
  */
 export function staffKeyClaims(
   userAgent: string | null | undefined,
@@ -51,10 +47,7 @@ export function staffKeyClaims(
     ? new Date(Number(fields.get("until")) * 1000)
     : new Date(createdAt.getTime() + DEFAULT_DAYS * 86_400_000);
   const scope = fields.has("scope")
-    ? (fields.get("scope") ?? "")
-        .split(",")
-        .filter((p): p is StaffPolicy => (STAFF_POLICIES as readonly string[]).includes(p))
-        .filter((p) => !KEY_NEVER.includes(p))
+    ? (fields.get("scope") ?? "").split(",").filter(keyPolicy)
     : KEY_DEFAULT_SCOPE;
   return { label, until: Number.isNaN(until.getTime()) ? new Date(0) : until, scope };
 }
@@ -75,12 +68,17 @@ export async function mintStaffKey(
 ): Promise<{ key: string; userId: string; expiresAt: Date; scope: readonly StaffPolicy[] }> {
   if (!/^[a-z0-9-]{2,40}$/.test(label))
     throw new Error("label: 2-40 lowercase letters, digits, dashes");
-  const scope = opts.scope ?? KEY_DEFAULT_SCOPE;
+  const days = opts.days ?? DEFAULT_DAYS;
+  if (!Number.isInteger(days) || days < 1 || days > DEFAULT_DAYS)
+    throw new Error("days: use a whole number from 1 to 365");
+  const scope = [...new Set(opts.scope ?? KEY_DEFAULT_SCOPE)];
   const unknown = scope.filter((p) => !(STAFF_POLICIES as readonly string[]).includes(p));
   if (unknown.length || !scope.length)
     throw new Error(`scope: unknown policies ${unknown.join(",")}`);
-  const barred = scope.filter((p) => KEY_NEVER.includes(p));
-  if (barred.length) throw new Error(`scope: a key never carries ${barred.join(",")}`);
+  if (scope.includes("staff:gtm_ingest"))
+    throw new Error("scope: GTM delivery requires a dedicated hashed service key");
+  const never = scope.filter((p) => NEVER_API_KEY_POLICIES.includes(p));
+  if (never.length) throw new Error(`scope: a key never holds ${never.join(" or ")}`);
   const [user] = await db
     .select({ id: schema.auth_user.id, role: schema.directus_roles.name })
     .from(schema.auth_user)
@@ -91,16 +89,20 @@ export async function mintStaffKey(
   if (!user) throw new Error(`no user ${email}`);
   if (user.role !== "Administrator") throw new Error(`${email} is not staff (Administrator role)`);
   const now = opts.now ?? new Date();
-  const expiresAt = new Date(now.getTime() + (opts.days ?? DEFAULT_DAYS) * 86_400_000);
+  const expiresAt = new Date(now.getTime() + days * 86_400_000);
   const key = randomBytes(32).toString("base64url");
-  await db.insert(schema.auth_session).values({
-    id: newId(),
-    userId: user.id,
-    token: key,
-    expiresAt,
-    userAgent: `${KEY_AGENT}${label}|until=${Math.floor(expiresAt.getTime() / 1000)}|scope=${scope.join(",")}`,
-    createdAt: now,
-    updatedAt: now,
+  await db.transaction(async (tx) => {
+    const id = newId();
+    await tx.insert(schema.auth_session).values({
+      id,
+      userId: user.id,
+      token: key,
+      expiresAt,
+      userAgent: `${KEY_AGENT}${label}|until=${Math.floor(expiresAt.getTime() / 1000)}|scope=${scope.join(",")}`,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await bindStaffKeyGrants(tx, { id, kind: "legacy" }, user.id, scope, now);
   });
   return { key, userId: user.id, expiresAt, scope };
 }
@@ -109,12 +111,8 @@ export async function mintStaffKey(
 export async function revokeStaffKeys(db: Db, label: string): Promise<number> {
   const gone = await db
     .delete(schema.auth_session)
-    .where(
-      or(
-        eq(schema.auth_session.userAgent, `${KEY_AGENT}${label}`),
-        like(schema.auth_session.userAgent, `${KEY_AGENT}${label}|%`),
-      ),
-    )
+    // Older keys carry the label alone. Treat all label characters literally.
+    .where(sql`split_part(${schema.auth_session.userAgent}, '|', 1) = ${KEY_AGENT + label}`)
     .returning({ id: schema.auth_session.id });
   return gone.length;
 }

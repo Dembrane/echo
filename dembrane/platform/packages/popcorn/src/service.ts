@@ -880,7 +880,7 @@ export async function bundleForReport(
 
 /** A project row as the Python dicts held it: ids as strings, timestamps as Directus text. */
 export function projectJson(project: Row): Json {
-  const out: Json = {};
+  const out: Json = Object.create(null);
   for (const [k, v] of Object.entries(project)) out[k] = v instanceof Date ? v.toISOString() : v;
   return out;
 }

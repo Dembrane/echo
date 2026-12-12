@@ -7,6 +7,9 @@
 :root[data-mantine-color-scheme="dark"] {
 	--app-scrollbar-thumb: #4a4947;
 	--app-scrollbar-thumb-hover: #7d7b78;
+	--border-subtle: var(--app-quiet, var(--mantine-color-default-border));
+	--surface-hover: var(--app-quiet, var(--mantine-color-default-hover));
+	--app-tag-lime: #2c2f18;
 }
 
 /* Markdown (Tailwind's .prose) takes its own inverted palette in dark, so the

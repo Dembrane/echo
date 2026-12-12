@@ -1,3 +1,4 @@
+import { safeHttpUrl } from "@dembrane/core";
 import { type Ticket, type ViewerFacts, visibleMessages } from "@dembrane/support";
 import type { Delivery } from "./billing-rules";
 import type { Company } from "./deps";
@@ -19,7 +20,10 @@ import { isTaskCode, type TaskCode } from "./task-text";
 export const iso = (d: Date | string | null | undefined) =>
   d ? (d instanceof Date ? d : new Date(d)).toISOString() : null;
 
-/** Bank transfer details: always on an invoice; the Mollie link only when there is one. */
+/**
+ * Bank transfer details: always on an invoice; the Mollie link only when there is one. The
+ * link is shown as a button, so a stored value that is not http or https is never served.
+ */
 export function paymentView(doc: DocumentRow, company: Company) {
   return {
     bank_transfer: {
@@ -28,7 +32,7 @@ export function paymentView(doc: DocumentRow, company: Company) {
       account_name: company.accountName,
       reference: doc.paymentReference ?? doc.reference,
     },
-    payment_url: doc.paymentUrl,
+    payment_url: safeHttpUrl(doc.paymentUrl),
   };
 }
 
@@ -270,10 +274,8 @@ export function taskView(t: TaskRow, docs: readonly DocumentRow[] = []) {
   };
 }
 
-export function ticketView(
-  t: Ticket,
-  v: ViewerFacts,
-  names: ReadonlyMap<string, string> = new Map(),
+export function ticketHeader(
+  t: Pick<Ticket, "id" | "subject" | "status" | "createdAt" | "updatedAt" | "resolvedAt">,
 ) {
   return {
     id: t.id,
@@ -284,6 +286,16 @@ export function ticketView(
     updated_at: t.updatedAt,
     resolved_at: t.resolvedAt,
     closed_at: t.resolvedAt,
+  };
+}
+
+export function ticketView(
+  t: Ticket,
+  v: ViewerFacts,
+  names: ReadonlyMap<string, string> = new Map(),
+) {
+  return {
+    ...ticketHeader(t),
     messages: visibleMessages(v, t.messages).map((m) => ({
       id: m.id,
       body: m.body,

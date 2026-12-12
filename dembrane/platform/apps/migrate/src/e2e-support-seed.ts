@@ -15,6 +15,7 @@
 import { administratorRole, ensureUser } from "@dembrane/accounts";
 import { connect, createDb, migrate, schema, withDatabase } from "@dembrane/db";
 import { installQueueSchema } from "@dembrane/queue";
+import { accessMatrixStorage, staffGrants } from "@dembrane/staff";
 import { and, eq, isNull } from "drizzle-orm";
 
 const E2E_DATABASE = /^echo_e2e_[a-z0-9_]+$/;
@@ -73,6 +74,19 @@ try {
   const db = database.db;
   const role = await administratorRole(db);
   const nowIso = new Date().toISOString();
+  // A separate synthetic approver has no password and never signs in.
+  // Use the ordinary bootstrap and grant transitions on the empty database.
+  const approverEmail = `e2e-grants-${crypto.randomUUID()}@dembrane.com`;
+  const approver = await db.transaction((tx) =>
+    ensureUser(tx, {
+      email: approverEmail,
+      name: "Test grant approver",
+      passwordHash: null,
+      nowIso,
+      directusRoleId: role,
+    }),
+  );
+  await staffGrants(db).bootstrap(approverEmail);
   for (const who of people) {
     const passwordHash = await Bun.password.hash(who.password, { algorithm: "argon2id" });
     const person = await db.transaction((tx) =>
@@ -84,6 +98,20 @@ try {
         ...(who.staff && { directusRoleId: role }),
       }),
     );
+    // Exercise the same named grant as the support desk. The test enrols
+    // this disposable login through the settings API before signing in again.
+    if (who.staff) {
+      const result = await accessMatrixStorage(db).grant({
+        actorDirectusUserId: approver.userId,
+        target: person.appUserId,
+        now: new Date(),
+        expiresAt: null,
+        policy: "staff:support",
+        access: "write",
+        reason: "Disposable support round-trip test",
+      });
+      if (typeof result === "string") throw new Error(`Could not grant test access: ${result}`);
+    }
     // Past the sign-up questionnaire, which the dashboard otherwise opens on every login.
     await db
       .update(schema.app_user)

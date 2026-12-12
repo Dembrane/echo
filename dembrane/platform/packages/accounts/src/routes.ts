@@ -1,11 +1,13 @@
+import { requireStaffConfirmation } from "@dembrane/access";
 import { UnavailableError, ValidationError } from "@dembrane/core";
 import { type Ctx, clientIp, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
-import { assertPersonSends, staffCan } from "./access";
+import { assertPersonSends, roomOrg, staffCan } from "./access";
 import { addAnnex, removeAnnex } from "./annex";
 import * as K from "./contract";
 import { countersign } from "./countersign";
+import { createCrmDealsRoutes } from "./crm-deals-routes";
 import {
   accountPage,
   answerWhoSigns,
@@ -44,7 +46,9 @@ import { acceptSignerInvite, signerInvite } from "./invite";
 import { sendMessage } from "./messages";
 import { changeOfferTemplate, listOfferTemplates, resetOfferTemplate } from "./offer-template";
 import { acceptOutside, staffEvidence } from "./outside";
+import { createPeopleComplianceRoutes } from "./people-compliance-routes";
 import { createAccount } from "./prospect";
+import { createResourcesRoutes } from "./resources-routes";
 import {
   acceptRoomInvite,
   addRoomPerson,
@@ -55,6 +59,7 @@ import {
   roomInvite,
   staffRoom,
 } from "./room";
+import { createSharedWorkspacesRoutes } from "./shared-workspaces-routes";
 import { signDocument } from "./signing";
 import {
   accountCard,
@@ -73,6 +78,7 @@ import {
   staffFile,
   staffNameSigner,
   staffOpenTicket,
+  staffReadTicket,
   staffReply,
   updateAccount,
   updateOffer,
@@ -140,7 +146,7 @@ const p = (c: Ctx, name: string) => c.req.param(name) as string;
  * Bodies parse with the contract's schemas; access is decided in access.ts through the
  * service each route calls, never here.
  */
-export function accountsRoutes(d: AccountsDeps) {
+export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string | null }) {
   const app = new Hono<Env>();
   const R = K.ROUTES;
 
@@ -375,13 +381,19 @@ export function accountsRoutes(d: AccountsDeps) {
   });
   app.patch(R.updateAccount.path, async (c) => {
     const who = await staff(c, "accounts.update");
-    return c.json(
-      await updateAccount(d, who, p(c, "orgId"), await body(c, K.UpdateAccountRequest)),
-    );
+    const b = await body(c, K.UpdateAccountRequest);
+    if (
+      who.authKind !== "staff_api_key" &&
+      (b.invoice_delivery !== undefined || b.account_manager_id !== undefined)
+    )
+      requireStaffConfirmation(who);
+    return c.json(await updateAccount(d, who, p(c, "orgId"), b));
   });
   app.post(R.pushOffer.path, async (c) => {
     const who = await staff(c, "accounts.offer.push");
-    return c.json(await pushOffer(d, who, p(c, "orgId"), await body(c, K.PushOfferRequest)), 201);
+    const b = await body(c, K.PushOfferRequest);
+    if (b.send && who.authKind !== "staff_api_key") requireStaffConfirmation(who);
+    return c.json(await pushOffer(d, who, p(c, "orgId"), b), 201);
   });
   app.put(R.updateOffer.path, async (c) => {
     const who = await staff(c, "accounts.offer.update");
@@ -391,6 +403,7 @@ export function accountsRoutes(d: AccountsDeps) {
   app.post(R.pushDocument.path, async (c) => {
     const who = await staff(c, "accounts.document.push");
     const b = await body(c, K.PushDocumentRequest);
+    if (b.send && who.authKind !== "staff_api_key") requireStaffConfirmation(who);
     return c.json(
       await pushDocument(d, who, p(c, "orgId"), {
         ...b,
@@ -413,7 +426,9 @@ export function accountsRoutes(d: AccountsDeps) {
   });
   app.get(R.staffSignedPdf.path, async (c) => {
     await staff(c, "accounts.document.signed_pdf");
-    const r = await staffFile(d, p(c, "orgId"), p(c, "docId"), "signed");
+    const r = await staffFile(d, p(c, "orgId"), p(c, "docId"), {
+      checkEvidence: () => staff(c, "accounts.document.evidence"),
+    });
     return pdfResponse(c, r.bytes, `${r.doc.title} (signed)`);
   });
   app.get(R.staffDocumentFields.path, async (c) => {
@@ -514,6 +529,20 @@ export function accountsRoutes(d: AccountsDeps) {
     const b = await body(c, K.ReviewTaskRequest);
     return c.json(await reviewTask(d, who, p(c, "orgId"), p(c, "taskId"), b.decision, b.note));
   });
+  app.get(R.staffReadTicket.path, async (c) => {
+    const who = requireUser(c);
+    const ticketId = p(c, "ticketId");
+    const orgId = p(c, "orgId");
+    await staffCan(
+      d,
+      who,
+      "accounts.ticket.read",
+      { type: "ticket", id: ticketId },
+      c.get("requestId"),
+      { org_id: orgId },
+    );
+    return c.json(await staffReadTicket(d, who, orgId, ticketId));
+  });
   app.post(R.staffOpenTicket.path, async (c) => {
     const who = await staff(c, "accounts.ticket.open");
     return c.json(
@@ -530,5 +559,31 @@ export function accountsRoutes(d: AccountsDeps) {
     const who = await staff(c, "accounts.ticket.close");
     return c.json(await closeTicket(d, who, p(c, "orgId"), p(c, "ticketId")));
   });
+
+  // ── CRM, people, compliance and shared workspaces ───────────────────
+  // Full /api/v2 paths, so they mount at the root: /api/v2/admin/crm/*,
+  // /api/v2/admin/compliance, /api/v2/admin/shared-workspaces, /api/v2/admin/orgs/:org_id/*
+  // and the customer's /api/v2/orgs/:org_id/shared-room.
+  const shared = { db: d.db, staffAudit: d.staffAudit, now: d.now };
+  app.route("/", createCrmDealsRoutes(shared));
+  app.route("/", createPeopleComplianceRoutes(shared));
+  // The resources library, its public manifest, the sales data room and its share links.
+  app.route("/", createResourcesRoutes(d));
+  app.route(
+    "/",
+    createSharedWorkspacesRoutes({
+      ...shared,
+      access: d.access,
+      // A member brought into the room reads the offer and the DPA there too.
+      roomAccess: async (who, orgId) => {
+        try {
+          return (await roomOrg(d, who, orgId)).via === "room";
+        } catch {
+          return false;
+        }
+      },
+      ...(d.staffOrgId !== undefined && { staffOrgId: d.staffOrgId }),
+    }),
+  );
   return app;
 }

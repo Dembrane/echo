@@ -20,6 +20,15 @@ export const STAFF_KEY_PREFIX = "staff-api-key:";
 const STAFF_KEY_AGENT = `${STAFF_KEY_PREFIX}%`;
 const MAX_DEVICES = 2;
 
+/**
+ * Whether a user agent would pass for a staff API key's. Only the CLI writes such a session,
+ * straight into the table. A sign-in that sends one is asking to be a key: outside the two
+ * browsers counted here, never offered for sign-out, and listed among the staff keys. Sign-in
+ * refuses it (auth.ts), so what a browser sends never decides any of that.
+ */
+export const claimsStaffKey = (userAgent: string | null | undefined): boolean =>
+  (userAgent ?? "").trimStart().toLowerCase().startsWith(STAFF_KEY_PREFIX);
+
 export interface Overlap {
   readonly userId: string;
   readonly sessionId: string;

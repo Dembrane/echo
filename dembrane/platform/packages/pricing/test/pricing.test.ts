@@ -3,7 +3,7 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
-import { MemoryStaffAudit } from "@dembrane/access";
+import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -404,7 +404,12 @@ test("the staff enquiry list: staff only, audited, external rows that moved in t
   const host = { appUserId: null, directusUserId: "u1", isStaff: false };
   expect((await get(siteApp("tok", host).a)).status).toBe(403);
 
-  const { a, rows, staffAudit } = siteApp("tok", { ...host, directusUserId: "s1", isStaff: true });
+  const { a, rows, staffAudit } = siteApp("tok", {
+    ...host,
+    directusUserId: "s1",
+    isStaff: true,
+    staffPolicies: STAFF_POLICIES,
+  });
   const now = Date.now();
   const row = (id: string, over: Partial<PricingRow>) =>
     rows.set(id, {

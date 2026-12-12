@@ -1,8 +1,9 @@
+import { staffNoticeRecipients } from "@dembrane/access";
 import { schema } from "@dembrane/db";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Conn } from "../db";
 
-const { notification, project, directus_users, directus_roles, app_user, org_membership } = schema;
+const { notification, project, org_membership } = schema;
 
 export async function insertNotification(db: Conn, row: typeof notification.$inferInsert) {
   await db.insert(notification).values(row);
@@ -33,17 +34,5 @@ export async function orgAdminIds(db: Conn, orgId: string): Promise<string[]> {
   return rows.map((r) => r.user_id);
 }
 
-/**
- * app_user ids of staff, in primary key order. Staff is the Directus Administrator role, the
- * same rule the API's principal lookup applies.
- */
-export async function staffAppUserIds(db: Conn): Promise<string[]> {
-  const rows = await db
-    .select({ id: app_user.id })
-    .from(app_user)
-    .innerJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
-    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(eq(directus_roles.name, "Administrator"))
-    .orderBy(asc(app_user.id));
-  return rows.map((r) => r.id);
-}
+export const partnerAlertRecipients = (db: Conn) =>
+  staffNoticeRecipients(db, "EXTERNAL_CREATED_ORG");

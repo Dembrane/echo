@@ -5,6 +5,7 @@ import { createDb, createTestDatabase } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import postgres from "postgres";
 import { openTicket, runForwardTickets, type TicketForwarder, ticketOutbox } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -200,7 +201,10 @@ run("the ticket outbox on Postgres", () => {
     const org = newId();
     await sql`insert into org (id, name) values (${org}, 'Card Org')`;
     const anne = newId();
-    await sql`insert into directus_users (id, email) values (${anne}, 'anne@dembrane.com')`;
+    const role = newId();
+    await sql`insert into directus_roles(id,name) values(${role}, 'Administrator')`;
+    await sql`insert into directus_users (id, email,role,status) values (${anne}, 'anne@dembrane.com',${role},'active')`;
+    await grantSupport(sql, anne);
     const open = (
       source: "staff" | "accounts",
       scope: "workspace" | "internal" | "account" | "unplaced",
@@ -221,21 +225,48 @@ run("the ticket outbox on Postgres", () => {
     const internal = await open("staff", "internal");
     const staffCard = await open("staff", "account");
     const customerCard = await open("accounts", "account");
-    await sql`update support_ticket set assignee_user_id = ${anne} where id = ${staff.id}`;
+    const publicId = await ticket(hoursAgo(4));
+    await sql`update support_ticket set assignee_user_id = ${anne} where id in (${staff.id},${publicId})`;
     expect(await forwardedAt("support_ticket", staff.id)).toBeNull();
     expect(await forwardedAt("support_ticket", internal.id)).toBeNull();
     expect(await forwardedAt("support_ticket", staffCard.id)).toEqual(NOW);
     expect(await forwardedAt("support_ticket", customerCard.id)).toEqual(NOW);
+    // An old writer or a missing stamp must not forward account records.
+    await sql`update support_ticket set forwarded_at=null where id in (${staffCard.id},${customerCard.id})`;
     const pending = (await ticketOutbox(database.db).unforwarded(1000)).filter((r) =>
       [staff.id, internal.id, staffCard.id, customerCard.id].includes(r.id),
     );
     const rows = pending.map((r) => [r.id, r.source, r.assigneeEmail]);
     expect(rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])))).toEqual(
       [
-        [staff.id, "staff", "anne@dembrane.com"],
+        [staff.id, "staff", null],
         [internal.id, "staff", null],
       ].sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     );
+    const outbox = ticketOutbox(database.db);
+    const assigned = (await outbox.unforwarded(1000, "full")).find((r) => r.id === publicId);
+    expect(assigned).toMatchObject({
+      subject: "Hi",
+      body: "Hello",
+      assigneeEmail: "anne@dembrane.com",
+    });
+    const pointer = (await outbox.unforwarded(1000, "pointer")).find((r) => r.id === publicId);
+    expect(pointer).toMatchObject({ subject: "", body: "", assigneeEmail: null });
+    await sql`update staff_policy_grant set revoked_at=now(),revoked_reason='left support'
+      where app_user_id in (select id from app_user where directus_user_id=${anne})`;
+    const again = (await ticketOutbox(database.db).unforwarded(1000)).find(
+      (r) => r.id === publicId,
+    );
+    expect(again?.assigneeEmail).toBeNull();
+  });
+
+  test("an erased opening message is never replaced with an internal note or a later reply", async () => {
+    const id = await ticket(hoursAgo(6));
+    await sql`update support_ticket_message set body='private', visibility='internal_note' where ticket_id=${id}`;
+    await sql`insert into support_ticket_message(id,ticket_id,body,created_at)
+      values(${newId()},${id},'subsequent customer reply',${hoursAgo(5).toISOString()})`;
+    const row = (await ticketOutbox(database.db).unforwarded(1000)).find((t) => t.id === id);
+    expect(row?.body).toBe("");
   });
 
   test("one run adopts at most 50 support requests; the next run takes the rest", async () => {

@@ -1,4 +1,5 @@
 import { dataBlock, jsonFromText } from "@dembrane/analysis";
+import { trimEdges } from "@dembrane/core";
 import type { Completer } from "@dembrane/llm";
 import classifyPrompt from "./prompts/map-factcheck-classify-v2.md" with { type: "text" };
 import investigatePrompt from "./prompts/map-factcheck-investigate-v2.md" with { type: "text" };
@@ -32,14 +33,8 @@ export const FACTCHECK_SCHEMA = {
 
 const collapse = (s: string) => s.split(/\s+/).filter(Boolean).join(" ");
 
-/** `s.replace(/^["'“”]+|["'“”]+$/g, "")` as a loop: the regex is quadratic on a run of quotes. */
 export function stripQuotes(s: string): string {
-  const quotes = `"'“”`;
-  let a = 0;
-  let b = s.length;
-  while (a < b && quotes.includes(s[a] as string)) a++;
-  while (b > a && quotes.includes(s[b - 1] as string)) b--;
-  return s.slice(a, b);
+  return trimEdges(s, /["'“”]/);
 }
 
 function projectBlock(name: string, context: string): string[] {

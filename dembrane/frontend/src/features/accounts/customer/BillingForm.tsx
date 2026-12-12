@@ -264,7 +264,7 @@ export function BillingForm({
 			peppol_id: delivery === "peppol" && !lookup.match ? typedPeppol : "",
 		};
 		// Every gap at once, so nobody fixes one field to be told about the next.
-		const gaps: Problems = {};
+		const gaps: Problems = Object.create(null);
 		for (const k of REQUIRED) if (!form[k].trim()) gaps[k] = "missing";
 		for (const p of checkBilling(answers).problems) gaps[p.field] ??= p.kind;
 		if (delivery === "peppol" && !lookup.match && !typedPeppol)

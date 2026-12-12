@@ -1,0 +1,136 @@
+.controlsBar {
+	align-items: center;
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: space-between;
+	padding-bottom: 16px;
+}
+
+.workbench {
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	display: flex;
+	min-height: 480px;
+}
+
+.listPane {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.queueList {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.queueItem {
+	border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.queueItem:first-child {
+	border-top: 0;
+}
+
+.queueRowButton {
+	align-items: flex-start;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	color: var(--mantine-color-text);
+	cursor: pointer;
+	display: flex;
+	font: inherit;
+	gap: 16px;
+	justify-content: space-between;
+	margin: 0;
+	padding: 16px;
+	text-align: left;
+	width: 100%;
+}
+
+.queueRowButton:hover {
+	background: var(--app-surface);
+}
+
+.queueRowButton:focus-visible {
+	outline: 2px solid var(--mantine-color-primary-7);
+	outline-offset: -2px;
+	position: relative;
+	z-index: 1;
+}
+
+.queueRowButton[data-selected] {
+	background: var(--app-action-tint);
+	box-shadow: inset 2px 0 0 var(--mantine-color-primary-7);
+}
+
+.priorityDot {
+	display: inline-block;
+	flex-shrink: 0;
+	height: 8px;
+	margin-top: 4px;
+	width: 8px;
+}
+
+.priorityDotUrgent {
+	background: var(--mantine-color-red-7);
+}
+
+.priorityDotHigh {
+	background: var(--mantine-color-primary-7);
+}
+
+.priorityDotNormal {
+	background: var(--mantine-color-dimmed);
+}
+
+.shortcutsFooter {
+	border-top: 1px solid var(--mantine-color-default-border);
+	margin-top: auto;
+	padding: 8px 16px;
+}
+
+.emptyPane {
+	padding: 32px 16px;
+}
+
+.payloadList {
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	margin: 0;
+	padding: 0;
+}
+
+.payloadRow {
+	border-top: 1px solid var(--mantine-color-default-border);
+	display: grid;
+	gap: 8px;
+	grid-template-columns: minmax(112px, 35%) minmax(0, 1fr);
+	padding: 8px 0;
+}
+
+.payloadRow:first-child {
+	border-top: 0;
+}
+
+.detailSection {
+	border-top: 1px solid var(--mantine-color-default-border);
+	padding-top: 16px;
+}
+
+.errorBox {
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	padding: 24px;
+}
+
+@media (max-width: 960px) {
+	.workbench {
+		flex-direction: column;
+	}
+}

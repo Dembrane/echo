@@ -1,4 +1,5 @@
 import type { CaptureResult } from "posthog-js";
+import { mayCaptureUrl } from "./privatePaths";
 
 // Browser and extension noise that says nothing about our code. Each row is
 // one known source: add a row to silence another. Matching is on the
@@ -75,13 +76,35 @@ export function isKnownNoise(properties: Record<string, unknown>): boolean {
 	);
 }
 
-// Only `$exception` events are touched; every other event passes unchanged.
+// The page can change after analytics starts. Check both the current location
+// and URL properties retained from an earlier page before passing an event on.
+function includesPrivatePage(properties: Record<string, unknown>) {
+	for (const source of [properties, properties.$set, properties.$set_once]) {
+		if (!source || typeof source !== "object") continue;
+		for (const [name, value] of Object.entries(source)) {
+			if (
+				typeof value === "string" &&
+				/(?:url|pathname|referrer|href)$/i.test(name) &&
+				!mayCaptureUrl(value)
+			)
+				return true;
+		}
+	}
+	return false;
+}
+
 export function createErrorFilter(maxRepeats = MAX_REPEATS_PER_MESSAGE) {
 	const seen = new Map<string, number>();
 
 	return (event: CaptureResult | null): CaptureResult | null => {
-		if (!event || event.event !== "$exception") return event;
+		if (!event) return null;
 		const properties = (event.properties ?? {}) as Record<string, unknown>;
+		if (
+			(typeof window !== "undefined" && !mayCaptureUrl(window.location.href)) ||
+			includesPrivatePage(properties)
+		)
+			return null;
+		if (event.event !== "$exception") return event;
 
 		if (isKnownNoise(properties)) return null;
 

@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
-import { DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { PlatformError, unzip } from "@dembrane/core";
 import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -27,6 +27,10 @@ const STAFF = { id: n("d0", 1), app: n("a0", 1), email: "staff@dembrane.com" };
 const ALICE = { id: n("d0", 2), app: n("a0", 2), email: "alice@example.com" };
 const BOB = { id: n("d0", 3), app: n("a0", 3), email: "bob@example.com" };
 const CAROL = { id: n("d0", 4), app: n("a0", 4), email: "carol@dembrane.com" };
+// Left Org B: what he made there is that organisation's, not his to be handed.
+const DAVE = { id: n("d0", 5), app: n("a0", 5), email: "dave@example.com" };
+// Added to a data room and never made an account: known by that row alone.
+const BUYER = { room: n("f1", 3), email: "buyer@prospect.test" };
 const ORG_A = n("b0", 1);
 const ORG_B = n("b0", 2);
 const WS_A = n("c0", 1);
@@ -35,6 +39,18 @@ const P_ALICE = n("f0", 1);
 const P_BOB = n("f0", 2);
 const C_OWN = n("c1", 1);
 const C_PART = n("c1", 2);
+const P_DAVE = n("f0", 3);
+const P_DAVE_OWN = n("f0", 4);
+const C_DAVE_PROJECT = n("c1", 3);
+const C_DAVE_PART = n("c1", 4);
+const ROOM_ALICE_BY_EMAIL = n("f1", 1);
+const ROOM_ALICE_BY_ACCOUNT = n("f1", 2);
+const ROOM_BOB = n("f1", 4);
+const RESOURCE = n("f2", 1);
+const LINK_TO_ALICE = n("f3", 1);
+const LINK_BY_ALICE = n("f3", 2);
+const FIELD_PERSON = n("f4", 1);
+const FIELD_ORG = n("f4", 2);
 const CHAT_PRIVATE = n("c3", 1);
 const CHAT_SHARED = n("c3", 2);
 const DOC = n("d1", 1);
@@ -74,6 +90,7 @@ const N_FOLLOWUP = n("d6", 1);
 const N_PROBLEM = n("d6", 2);
 const N_OTHER = n("d6", 3);
 const N_BOB_PROBLEM = n("d6", 4);
+const N_PARTNER = n("d6", 5);
 
 const logger = createLogger(
   { service: "t", release: "r", env: "test", level: "error" },
@@ -85,7 +102,13 @@ run("data subject export and erasure against Postgres", () => {
   let database: ReturnType<typeof createDb>;
   let app: Hono<Env>;
   let files: FilesystemStorage;
-  let as: Signed = { appUserId: STAFF.app, directusUserId: STAFF.id, isStaff: true };
+  let as: Signed = {
+    appUserId: STAFF.app,
+    directusUserId: STAFF.id,
+    isStaff: true,
+    staffConfirmed: true,
+    staffPolicies: STAFF_POLICIES,
+  };
   const db = () => database.db;
 
   const call = (path: string, body: unknown) =>
@@ -150,7 +173,13 @@ run("data subject export and erasure against Postgres", () => {
     as = { appUserId: BOB.app, directusUserId: BOB.id, isStaff: false };
     expect((await call("/api/v2/admin/people/export", { email: ALICE.email })).status).toBe(403);
     expect((await call("/api/v2/admin/people/export", { email: "no@one.test" })).status).toBe(403);
-    as = { appUserId: STAFF.app, directusUserId: STAFF.id, isStaff: true };
+    as = {
+      appUserId: STAFF.app,
+      directusUserId: STAFF.id,
+      isStaff: true,
+      staffConfirmed: true,
+      staffPolicies: STAFF_POLICIES,
+    };
     expect((await call("/api/v2/admin/people/export", { email: "no@one.test" })).status).toBe(404);
   });
 
@@ -171,9 +200,9 @@ run("data subject export and erasure against Postgres", () => {
       "memberships.json",
       "projects.json",
       "conversations.json",
-      `transcripts/${C_OWN}.txt`,
       `transcripts/${C_PART}.txt`,
       "chats.json",
+      "data_room.json",
       "documents.json",
       `documents/${DOC}-signed.pdf`,
       "activity.json",
@@ -192,14 +221,19 @@ run("data subject export and erasure against Postgres", () => {
     expect(account.user.password).toBeUndefined();
     expect(account.user.tfa_secret).toBeUndefined();
     expect(JSON.stringify(account)).not.toContain("secret-session-token");
+    // Only the conversation she took part in: her words and her voice.
     const conversations = JSON.parse(entries.get("conversations.json") as string);
-    expect(conversations.map((c: { id: string; relation: string }) => [c.id, c.relation])).toEqual([
-      [C_OWN, "in_your_project"],
-      [C_PART, "you_took_part"],
-    ]);
+    expect(conversations.map((c: { id: string }) => c.id)).toEqual([C_PART]);
     expect(conversations[0].merged_transcript).toBeUndefined();
-    expect(conversations[0].audio_download_url).toContain("audio-conversations/own.mp3");
-    expect(entries.get(`transcripts/${C_OWN}.txt`)).toBe("First words.\n\nSecond words.\n");
+    expect(conversations[0].audio_download_url).toContain("audio-conversations/alice-voice.mp3");
+    expect(entries.get(`transcripts/${C_PART}.txt`)).toBe("Alice answered.\n");
+    // What someone else recorded in her project is theirs: no name, transcript or audio link.
+    const everything = [...entries.values()].join("\n");
+    for (const theirs of ["Someone", "First words.", "Second words.", "own.mp3", C_OWN])
+      expect([theirs, everything.includes(theirs)]).toEqual([theirs, false]);
+    // She still belongs to Org A, so the project she created there is listed.
+    const projects = JSON.parse(entries.get("projects.json") as string);
+    expect(projects.map((x: { id: string }) => x.id)).toEqual([P_ALICE]);
     const documents = JSON.parse(entries.get("documents.json") as string);
     expect(documents.signatures[0].typedName).toBe("Alice Owner");
     expect(documents.signatures[0].signedPdfKey).toBeUndefined();
@@ -244,9 +278,31 @@ run("data subject export and erasure against Postgres", () => {
       },
     ]);
     expect(documents.account_ticket_messages).toBeUndefined();
+    // Her private chat with its messages; the shared one listed without what colleagues wrote.
     const chats = JSON.parse(entries.get("chats.json") as string);
-    expect(chats.map((c: { messages: unknown[] }) => c.messages.length)).toEqual([1, 1]);
+    expect(
+      chats.map((c: { id: string; messages: { text: string }[] | null }) => [
+        c.id,
+        c.messages?.map((m) => m.text) ?? null,
+      ]),
+    ).toEqual([
+      [CHAT_PRIVATE, ["mine"]],
+      [CHAT_SHARED, null],
+    ]);
+    expect(everything).not.toContain("ours");
+    // The data rooms she was added to, what she opened, and the link she forwarded, without
+    // the address she sent it to.
+    const room = JSON.parse(entries.get("data_room.json") as string);
+    expect(room.people.map((x: { org_name: string }) => x.org_name).sort()).toEqual([
+      "Org A",
+      "Org B",
+    ]);
+    expect(room.opens).toHaveLength(1);
+    expect(room.opens[0]).toMatchObject({ open_count: 3, total_duration_seconds: 120 });
+    expect(room.share_links).toHaveLength(1);
+    expect(everything).not.toContain("legal@lawfirm.test");
     expect(out.counts.signatures).toBe(1);
+    expect(out.counts.data_room_contacts).toBe(2);
 
     const [row] = await db()
       .select()
@@ -256,16 +312,219 @@ run("data subject export and erasure against Postgres", () => {
     expect(JSON.stringify(row?.detail)).not.toContain(ALICE.email);
   });
 
+  test("export: what a person made in an organisation they left stays with that organisation", async () => {
+    const res = await call("/api/v2/admin/people/export", { email: DAVE.email });
+    expect(res.status).toBe(201);
+    const out = (await res.json()) as { key: string; files: string[] };
+    const blob = await files.get(out.key);
+    const entries = new Map(
+      unzip(new Uint8Array(await (blob as Blob).arrayBuffer())).map((e) => [
+        e.name,
+        new TextDecoder().decode(e.data),
+      ]),
+    );
+    // That he was a member, and until when, is his own history.
+    const memberships = JSON.parse(entries.get("memberships.json") as string);
+    expect(memberships.orgs).toHaveLength(1);
+    expect(memberships.orgs[0].deleted_at).not.toBeNull();
+    // Of the two projects he created, only the one outside any organisation is his.
+    const projects = JSON.parse(entries.get("projects.json") as string);
+    expect(projects.map((x: { id: string }) => x.id)).toEqual([P_DAVE_OWN]);
+    // The conversation he took part in, not the one a citizen recorded in his old project.
+    const conversations = JSON.parse(entries.get("conversations.json") as string);
+    expect(conversations.map((c: { id: string }) => c.id)).toEqual([C_DAVE_PART]);
+    expect(out.files.filter((f) => f.startsWith("transcripts/"))).toEqual([
+      `transcripts/${C_DAVE_PART}.txt`,
+    ]);
+    // No chat from the organisation he left, private or shared.
+    expect(out.files).not.toContain("chats.json");
+    // His thumbs-down and what he wrote about it are his; the AI answer he rated quoted the
+    // project, and stays with it. In his own project the answer comes along.
+    const assistant = JSON.parse(entries.get("assistant.json") as string);
+    expect(
+      assistant.feedback.map(
+        (f: { comment: string; response_snapshot: string | null; context: unknown }) => [
+          f.comment,
+          f.response_snapshot,
+          f.context,
+        ],
+      ),
+    ).toEqual([
+      ["Dave: this quote is wrong", null, null],
+      ["Dave: good summary", "A summary of my own notes.", { chat: "own" }],
+    ]);
+    const everything = [...entries.values()].join("\n");
+    for (const theirs of [
+      "citizen@example.test",
+      "Citizen Jansen",
+      "The citizen spoke.",
+      "citizen.mp3",
+      "Org B listening",
+      "what the citizen said",
+      "a colleague wrote this",
+      "the citizen told us",
+      C_DAVE_PROJECT,
+    ])
+      expect([theirs, everything.includes(theirs)]).toEqual([theirs, false]);
+  });
+
+  test("a buyer known only from a data room is found, exported and erased", async () => {
+    expect(
+      (await call("/api/v2/admin/people/export", { email: "nobody@prospect.test" })).status,
+    ).toBe(404);
+    const exported = await call("/api/v2/admin/people/export", { email: "Buyer@Prospect.test" });
+    expect(exported.status).toBe(201);
+    const out = (await exported.json()) as { key: string; files: string[] };
+    // The room row's id stands in for a user id, in the path and on the audit trail.
+    expect(out.key).toStartWith(`exports/people/${BUYER.room}/`);
+    // The room's data, and the staff trail of this very request.
+    expect(out.files).toEqual(["README.md", "manifest.json", "data_room.json", "activity.json"]);
+    const zip = unzip(new Uint8Array(await ((await files.get(out.key)) as Blob).arrayBuffer()));
+    const room = JSON.parse(
+      new TextDecoder().decode(zip.find((e) => e.name === "data_room.json")?.data),
+    );
+    expect(room.people).toHaveLength(1);
+    expect(room.people[0]).toMatchObject({ name: "Bea Buyer", labels: ["contract_purchasing"] });
+    expect(room.opens).toHaveLength(1);
+    expect(room.item_views).toHaveLength(1);
+
+    const plan = (await (
+      await call("/api/v2/admin/people/erase", { email: BUYER.email })
+    ).json()) as { status: string; user_id: string; removes: { data_room_contacts: number } };
+    expect(plan).toMatchObject({ status: "dry_run", user_id: BUYER.room });
+    expect(plan.removes.data_room_contacts).toBe(1);
+
+    const res = await call("/api/v2/admin/people/erase", {
+      email: BUYER.email,
+      dry_run: false,
+      confirm_email: BUYER.email,
+    });
+    expect(res.status).toBe(200);
+    const db0 = database.client;
+    const left = async (table: string, where: string) =>
+      Number((await db0.unsafe(`select count(*)::int as n from ${table} where ${where}`))[0]?.n);
+    expect(await left("account_room_person", `id = '${BUYER.room}'`)).toBe(0);
+    expect(await left("account_resource_open", `viewer_email = '${BUYER.email}'`)).toBe(0);
+    expect(await left("account_room_view_event", `viewer_email = '${BUYER.email}'`)).toBe(0);
+    expect(await left("staff_field_value", `entity_id = '${BUYER.room}'`)).toBe(0);
+    expect(await files.exists(out.key)).toBe(false);
+    // Gone, so not found any more; and someone else's room row was not touched.
+    expect((await call("/api/v2/admin/people/export", { email: BUYER.email })).status).toBe(404);
+    expect(await left("account_room_person", `id = '${ROOM_BOB}'`)).toBe(1);
+    const trail = await db()
+      .select({ action: schema.staff_audit_event.action })
+      .from(schema.staff_audit_event)
+      .where(eq(schema.staff_audit_event.targetId, BUYER.room));
+    expect(trail.map((t) => t.action).sort()).toEqual([
+      "person.erase",
+      "person.erase.plan",
+      "person.export",
+    ]);
+  });
+
+  test("someone known only by an address is found for their request, and erased", async () => {
+    // None of them has an account or a place in a data room: an attendee of a training, the
+    // address an organisation's invoices go to, a workspace's data owner, and a reader the
+    // email ledgers name. Each used to be answered "no such person".
+    const ATTENDEE = { id: n("f5", 1), email: "attendee@extern.test" };
+    const FINANCE = { email: "finance@klant.test" };
+    const OWNER = { email: "fg@klant.test" };
+    const READER = { id: n("f5", 4), email: "lezer@klant.test" };
+    const s = schema;
+    await db()
+      .insert(s.training_offering)
+      .values({ id: n("f5", 9), name: "Facilitation basics", slug: "facilitation-basics" });
+    await db()
+      .insert(s.training_session)
+      .values({
+        id: n("f5", 8),
+        offering_id: n("f5", 9),
+        title: "Facilitation basics, December",
+        starts_at: "2026-12-15T09:00:00.000Z",
+        ends_at: "2026-12-15T11:00:00.000Z",
+      });
+    await db()
+      .insert(s.training_attendance)
+      .values({
+        id: ATTENDEE.id,
+        session_id: n("f5", 8),
+        email: "Attendee@Extern.test",
+        name: "Ann Tendee",
+      });
+    await db()
+      .update(s.billing_account)
+      .set({ billing_email: FINANCE.email })
+      .where(eq(s.billing_account.id, n("ba", 2)));
+    await db()
+      .update(s.workspace)
+      .set({ data_owner_email: OWNER.email })
+      .where(eq(s.workspace.id, WS_B));
+    await db()
+      .insert(s.email_consent_event)
+      .values({
+        id: READER.id,
+        emailHash: "h".repeat(64),
+        email: READER.email,
+        topic: "product_updates",
+        action: "opt_out",
+        legalBasis: "explicit_consent",
+        source: "unsubscribe_page",
+      });
+    const db0 = database.client;
+    const left = async (table: string, where: string) =>
+      Number((await db0.unsafe(`select count(*)::int as n from ${table} where ${where}`))[0]?.n);
+
+    // Found, under the id of the row that names them.
+    const planOf = async (email: string) =>
+      (await (await call("/api/v2/admin/people/erase", { email })).json()) as {
+        status: string;
+        user_id: string;
+      };
+    expect(await planOf(ATTENDEE.email)).toMatchObject({ status: "dry_run", user_id: ATTENDEE.id });
+    expect(await planOf(FINANCE.email)).toMatchObject({ status: "dry_run", user_id: n("ba", 2) });
+    expect(await planOf(OWNER.email)).toMatchObject({ status: "dry_run", user_id: WS_B });
+    expect(await planOf(READER.email)).toMatchObject({ status: "dry_run", user_id: READER.id });
+    expect((await call("/api/v2/admin/people/export", { email: ATTENDEE.email })).status).toBe(201);
+
+    // Erased: the row or the address goes, and what it stood beside stays.
+    for (const email of [ATTENDEE.email, FINANCE.email, OWNER.email, READER.email]) {
+      const res = await call("/api/v2/admin/people/erase", {
+        email,
+        dry_run: false,
+        confirm_email: email,
+      });
+      expect([email, res.status]).toEqual([email, 200]);
+      expect([email, (await call("/api/v2/admin/people/export", { email })).status]).toEqual([
+        email,
+        404,
+      ]);
+    }
+    expect(await left("training_attendance", `id = '${ATTENDEE.id}'`)).toBe(0);
+    expect(await left("training_session", `id = '${n("f5", 8)}'`)).toBe(1);
+    expect(await left("billing_account", `id = '${n("ba", 2)}' and billing_email is null`)).toBe(1);
+    expect(await left("workspace", `id = '${WS_B}' and data_owner_email is null`)).toBe(1);
+    expect(await left("email_consent_event", `id = '${READER.id}' and email is null`)).toBe(1);
+    // An address nobody holds is still not found.
+    expect(
+      (await call("/api/v2/admin/people/export", { email: "nobody@nowhere.test" })).status,
+    ).toBe(404);
+  });
+
   test("erase: a dry run by default; refuses staff and the last admin of an organisation", async () => {
     const plan = (await (
       await call("/api/v2/admin/people/erase", { email: ALICE.email })
     ).json()) as {
       status: string;
-      removes: { support_tickets: number; support_ticket_messages: number };
+      removes: {
+        support_tickets: number;
+        support_ticket_messages: number;
+        data_room_contacts: number;
+      };
       keeps: { signatures: number };
       sole_admin_orgs: unknown[];
     };
     expect(plan.status).toBe("dry_run");
+    expect(plan.removes.data_room_contacts).toBe(2);
     expect(plan.keeps.signatures).toBe(1);
     expect(plan.removes.support_tickets).toBe(2);
     expect(plan.removes.support_ticket_messages).toBe(7);
@@ -331,6 +590,14 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from support_ticket where id = '${T_ALICE_ALONE}'`,
       `select count(*) n from support_ticket where subject like '%Alice%'`,
       `select count(*) n from support_ticket_message where ticket_id = '${T_ALICE_ALONE}'`,
+      // The data rooms' copy of her: the rows she was added with, by address and by account,
+      // what she opened, the custom fields staff kept on her, and her address on links.
+      `select count(*) n from account_room_person where id in ('${ROOM_ALICE_BY_EMAIL}', '${ROOM_ALICE_BY_ACCOUNT}')`,
+      `select count(*) n from account_room_person where lower(email) = '${ALICE.email}'`,
+      `select count(*) n from account_resource_open where lower(viewer_email) = '${ALICE.email}'`,
+      `select count(*) n from staff_field_value where entity_id in ('${ALICE.app}', '${ROOM_ALICE_BY_EMAIL}')`,
+      `select count(*) n from account_resource_share_link where lower(recipient_hint_email) = '${ALICE.email}' or lower(created_by_email) = '${ALICE.email}'`,
+      `select count(*) n from account_room_config where lower(account_lead_email) = '${ALICE.email}' or account_lead_name = 'Alice Owner'`,
     ];
     for (const q of gone) expect([q, await count(q)]).toEqual([q, 0]);
     const kept = [
@@ -344,7 +611,16 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from support_ticket where id = '${T_BOB}' and requester_user_id = '${BOB.id}'`,
       `select count(*) n from support_ticket_message where ticket_id = '${T_BOB}' and author_user_id = '${BOB.id}'`,
       // A ticket the erase changed moves on, so a staff tab opened before cannot write over it.
-      `select count(*) n from support_ticket where id = '${T_BOB}' and version > 0`,
+      `select count(*) n from support_ticket where id = '${T_BOB}' and version > 0 and not (context ? 'staff_translation')`,
+      // The links themselves stay, and so does everything the rooms hold about other people.
+      `select count(*) n from account_resource_share_link where id = '${LINK_TO_ALICE}' and recipient_hint_email is null and created_by_email = '${BOB.email}'`,
+      `select count(*) n from account_resource_share_link where id = '${LINK_BY_ALICE}' and created_by_email is null and recipient_hint_email = 'legal@lawfirm.test'`,
+      `select count(*) n from account_room_person where id = '${ROOM_BOB}'`,
+      `select count(*) n from account_resource_open where viewer_email = '${BOB.email}'`,
+      `select count(*) n from staff_field_value where entity_id = '${BOB.app}'`,
+      `select count(*) n from staff_field_value where field_id = '${FIELD_ORG}' and entity_id = '${ORG_A}'`,
+      `select count(*) n from account_room_config where org_id = '${ORG_A}' and account_lead_email = '${BOB.email}' and account_lead_name = 'Bob'`,
+      `select count(*) n from account_room_config where org_id = '${ORG_B}' and account_lead_email is null and account_lead_name is null and headline = 'Welcome'`,
     ];
     for (const q of kept) expect([q, (await count(q)) > 0]).toEqual([q, true]);
     expect(await files.exists(exportKey.key)).toBe(false);
@@ -471,7 +747,7 @@ run("data subject export and erasure against Postgres", () => {
     }
   });
 
-  test("erase: staff notices quoting the person's onboarding answers go, other notices stay", async () => {
+  test("erase: staff notices with onboarding answers or partner relationships go, other notices stay", async () => {
     // Runs after the erase above.
     const rows = await db()
       .select({ id: schema.notification.id, actor: schema.notification.actor_user_id })
@@ -480,6 +756,7 @@ run("data subject export and erasure against Postgres", () => {
     const byId = new Map(rows.map((r) => [r.id, r.actor]));
     expect(byId.has(N_FOLLOWUP)).toBe(false);
     expect(byId.has(N_PROBLEM)).toBe(false);
+    expect(byId.has(N_PARTNER)).toBe(false);
     // Other codes keep today's behaviour: the row stays, the actor link is cleared.
     expect(byId.has(N_OTHER)).toBe(true);
     expect(byId.get(N_OTHER)).toBeNull();
@@ -488,7 +765,15 @@ run("data subject export and erasure against Postgres", () => {
   });
 
   test("staff grants: dembrane addresses only, audited, and revoke returns the signup role", async () => {
-    const grants = staffGrants(db(), new DrizzleStaffAudit(db()));
+    await db()
+      .insert(schema.staff_policy_grant)
+      .values({
+        id: n("bf", 1),
+        appUserId: STAFF.app,
+        policy: "staff:grant",
+        reason: "Test role administrator",
+      });
+    const grants = staffGrants(db());
     await expect(grants.grant(BOB.email, STAFF.email)).rejects.toBeInstanceOf(GrantError);
     await expect(grants.grant(CAROL.email, BOB.email)).rejects.toThrow("is not staff");
     expect(await grants.grant(CAROL.email, STAFF.email)).toEqual({
@@ -554,6 +839,7 @@ async function seed(
     },
     { id: BOB.id, email: BOB.email, role: ROLE_BASIC },
     { id: CAROL.id, email: CAROL.email, role: ROLE_BASIC },
+    { id: DAVE.id, email: DAVE.email, role: ROLE_BASIC },
   ]);
   await db
     .update(s.directus_files)
@@ -562,6 +848,7 @@ async function seed(
   await db.insert(s.auth_user).values([
     { id: ALICE.id, name: "Alice", email: ALICE.email },
     { id: BOB.id, name: "Bob", email: BOB.email },
+    { id: DAVE.id, name: "Dave", email: DAVE.email },
   ]);
   await db.insert(s.auth_session).values({
     id: n("a1", 1),
@@ -575,6 +862,7 @@ async function seed(
     { id: ALICE.app, directus_user_id: ALICE.id, email: ALICE.email, display_name: "Alice" },
     { id: BOB.app, directus_user_id: BOB.id, email: BOB.email },
     { id: CAROL.app, directus_user_id: CAROL.id, email: CAROL.email },
+    { id: DAVE.app, directus_user_id: DAVE.id, email: DAVE.email },
   ]);
   await db.insert(s.org).values([
     { id: ORG_A, name: "Org A" },
@@ -584,18 +872,40 @@ async function seed(
     { id: n("b1", 1), org_id: ORG_A, user_id: ALICE.app, role: "owner" },
     { id: n("b1", 2), org_id: ORG_A, user_id: CAROL.app, role: "admin" },
     { id: n("b1", 3), org_id: ORG_B, user_id: BOB.app, role: "owner" },
+    // Dave left Org B in October.
+    {
+      id: n("b1", 4),
+      org_id: ORG_B,
+      user_id: DAVE.app,
+      role: "member",
+      deleted_at: "2026-10-01T00:00:00Z",
+    },
   ]);
   await db.insert(s.billing_account).values([{ id: n("ba", 1) }, { id: n("ba", 2) }]);
   await db.insert(s.workspace).values([
     { id: WS_A, org_id: ORG_A, billing_account_id: n("ba", 1), name: "A" },
     { id: WS_B, org_id: ORG_B, billing_account_id: n("ba", 2), name: "B" },
   ]);
-  await db.insert(s.workspace_membership).values({
-    id: n("b2", 1),
-    workspace_id: WS_A,
-    user_id: ALICE.app,
-    role: "admin",
-  });
+  await db.insert(s.workspace_membership).values([
+    { id: n("b2", 1), workspace_id: WS_A, user_id: ALICE.app, role: "admin" },
+    // Dave's own membership of the workspace ended with the organisation's.
+    {
+      id: n("b2", 2),
+      workspace_id: WS_B,
+      user_id: DAVE.app,
+      role: "member",
+      deleted_at: "2026-10-01T00:00:00Z",
+    },
+    // A support visit to a workspace is not belonging to it, live as it may be.
+    {
+      id: n("b2", 3),
+      workspace_id: WS_B,
+      user_id: DAVE.app,
+      role: "admin",
+      source: "staff_support",
+      expires_at: new Date(now.getTime() + 86_400_000).toISOString(),
+    },
+  ]);
   await db.insert(s.project).values([
     {
       id: P_ALICE,
@@ -609,6 +919,21 @@ async function seed(
       name: "Bob's",
       workspace_id: WS_B,
       directus_user_id: BOB.id,
+      is_conversation_allowed: true,
+    },
+    // Created by Dave while he was at Org B.
+    {
+      id: P_DAVE,
+      name: "Org B listening",
+      workspace_id: WS_B,
+      directus_user_id: DAVE.id,
+      is_conversation_allowed: true,
+    },
+    // And one from before workspaces: in no organisation, his alone.
+    {
+      id: P_DAVE_OWN,
+      name: "Dave's first",
+      directus_user_id: DAVE.id,
       is_conversation_allowed: true,
     },
   ]);
@@ -625,7 +950,23 @@ async function seed(
       id: C_PART,
       project_id: P_BOB,
       participant_email: "ALICE@example.com",
+      merged_audio_path: "https://audio.test/bucket/audio-conversations/alice-voice.mp3",
       created_at: "2026-09-02T10:00:00Z",
+    },
+    // A citizen's recording in the project Dave created at Org B.
+    {
+      id: C_DAVE_PROJECT,
+      project_id: P_DAVE,
+      participant_name: "Citizen Jansen",
+      participant_email: "citizen@example.test",
+      merged_audio_path: "https://audio.test/bucket/audio-conversations/citizen.mp3",
+      created_at: "2026-09-03T10:00:00Z",
+    },
+    {
+      id: C_DAVE_PART,
+      project_id: P_BOB,
+      participant_email: DAVE.email,
+      created_at: "2026-09-04T10:00:00Z",
     },
   ]);
   await db.insert(s.conversation_chunk).values([
@@ -645,7 +986,19 @@ async function seed(
       id: n("c2", 3),
       conversation_id: C_PART,
       timestamp: "2026-09-02T10:00:00Z",
-      transcript: "Bob asked.",
+      transcript: "Alice answered.",
+    },
+    {
+      id: n("c2", 4),
+      conversation_id: C_DAVE_PROJECT,
+      timestamp: "2026-09-03T10:00:00Z",
+      transcript: "The citizen spoke.",
+    },
+    {
+      id: n("c2", 5),
+      conversation_id: C_DAVE_PART,
+      timestamp: "2026-09-04T10:00:00Z",
+      transcript: "Dave spoke.",
     },
   ]);
   await db.insert(s.project_chat).values([
@@ -663,10 +1016,160 @@ async function seed(
       is_private: false,
       date_created: "2026-09-04T10:00:00Z",
     },
+    // Dave's chats in the project at Org B: about its conversations, so Org B's.
+    {
+      id: n("c3", 3),
+      project_id: P_DAVE,
+      user_created: DAVE.id,
+      is_private: true,
+      date_created: "2026-09-05T10:00:00Z",
+    },
+    {
+      id: n("c3", 4),
+      project_id: P_DAVE,
+      user_created: DAVE.id,
+      is_private: false,
+      date_created: "2026-09-06T10:00:00Z",
+    },
   ]);
   await db.insert(s.project_chat_message).values([
     { id: n("c4", 1), project_chat_id: CHAT_PRIVATE, message_from: "user", text: "mine" },
     { id: n("c4", 2), project_chat_id: CHAT_SHARED, message_from: "user", text: "ours" },
+    {
+      id: n("c4", 3),
+      project_chat_id: n("c3", 3),
+      message_from: "assistant",
+      text: "Here is what the citizen said about the dike.",
+    },
+    {
+      id: n("c4", 4),
+      project_chat_id: n("c3", 4),
+      message_from: "user",
+      text: "a colleague wrote this",
+    },
+  ]);
+  const rated = (
+    i: number,
+    project_id: string,
+    comment: string,
+    snapshot: string,
+    chat: string,
+  ) => ({
+    id: n("c5", i),
+    user_id: DAVE.id,
+    project_id,
+    rating: "negative",
+    target_type: "chat_response",
+    target_id: `msg-${i}`,
+    comment,
+    response_snapshot: snapshot,
+    context: { chat },
+    date_created: `2026-09-0${i}T12:00:00Z`,
+  });
+  await db
+    .insert(s.model_response_feedback)
+    .values([
+      rated(1, P_DAVE, "Dave: this quote is wrong", "This is what the citizen told us.", "org-b"),
+      rated(2, P_DAVE_OWN, "Dave: good summary", "A summary of my own notes.", "own"),
+    ]);
+  await audio.put("audio-conversations/alice-voice.mp3", "mp3", "audio/mpeg");
+  await audio.put("audio-conversations/citizen.mp3", "mp3", "audio/mpeg");
+
+  // The data rooms: Alice by her address in Org B's and by her account in Org A's, a buyer
+  // without an account, and Bob, whose rows an erasure of someone else must leave alone.
+  await db.insert(s.account_room_person).values([
+    { id: ROOM_ALICE_BY_EMAIL, orgId: ORG_B, email: ALICE.email, name: "Alice Owner" },
+    {
+      id: ROOM_ALICE_BY_ACCOUNT,
+      orgId: ORG_A,
+      // An older address on the row: found by her account.
+      email: "alice.old@example.com",
+      name: "Alice",
+      appUserId: ALICE.app,
+      accessGrantedAt: now,
+    },
+    {
+      id: BUYER.room,
+      orgId: ORG_B,
+      email: BUYER.email,
+      name: "Bea Buyer",
+      labels: ["contract_purchasing"],
+    },
+    { id: ROOM_BOB, orgId: ORG_A, email: BOB.email, name: "Bob", appUserId: BOB.app },
+  ]);
+  await db.insert(s.resource_item).values({
+    id: RESOURCE,
+    slug: "dpia-template",
+    resourceType: "assessment",
+    ownerEmail: STAFF.email,
+  });
+  const opened = (id: string, orgId: string, viewerEmail: string) => ({
+    id,
+    orgId,
+    resourceId: RESOURCE,
+    viewerEmail,
+    openCount: 3,
+    totalDurationSeconds: 120,
+  });
+  await db
+    .insert(s.account_resource_open)
+    .values([
+      opened(n("f5", 1), ORG_B, ALICE.email),
+      opened(n("f5", 2), ORG_B, BUYER.email),
+      opened(n("f5", 3), ORG_A, BOB.email),
+    ]);
+  await db.insert(s.account_resource_share_link).values([
+    {
+      id: LINK_TO_ALICE,
+      orgId: ORG_B,
+      resourceId: RESOURCE,
+      tokenHash: "hash-1",
+      recipientHintEmail: ALICE.email,
+      createdBy: BOB.app,
+      createdByEmail: BOB.email,
+    },
+    {
+      id: LINK_BY_ALICE,
+      orgId: ORG_A,
+      resourceId: RESOURCE,
+      tokenHash: "hash-2",
+      recipientHintEmail: "legal@lawfirm.test",
+      createdBy: ALICE.app,
+      createdByEmail: "Alice@Example.com",
+    },
+  ]);
+  await db.insert(s.account_room_config).values([
+    { orgId: ORG_A, accountLeadName: "Bob", accountLeadEmail: BOB.email },
+    {
+      orgId: ORG_B,
+      headline: "Welcome",
+      accountLeadName: "Alice Owner",
+      accountLeadEmail: "ALICE@example.com",
+    },
+  ]);
+  const itemId = n("f6", 1);
+  await db
+    .insert(s.account_room_item)
+    .values({ id: itemId, orgId: ORG_B, kind: "link", title: "Offer" });
+  await db
+    .insert(s.account_room_view_event)
+    .values({ id: n("f6", 2), roomItemId: itemId, orgId: ORG_B, viewerEmail: BUYER.email });
+  await db.insert(s.staff_field_def).values([
+    { id: FIELD_PERSON, objectKey: "person", slug: "phone", label: "Phone", fieldType: "text" },
+    {
+      id: FIELD_ORG,
+      objectKey: "organisation",
+      slug: "sector",
+      label: "Sector",
+      fieldType: "text",
+    },
+  ]);
+  await db.insert(s.staff_field_value).values([
+    { fieldId: FIELD_PERSON, entityId: ALICE.app, value: "+31 6 1111 1111" },
+    { fieldId: FIELD_PERSON, entityId: ROOM_ALICE_BY_EMAIL, value: "+31 6 2222 2222" },
+    { fieldId: FIELD_PERSON, entityId: BUYER.room, value: "+31 6 3333 3333" },
+    { fieldId: FIELD_PERSON, entityId: BOB.app, value: "+31 6 4444 4444" },
+    { fieldId: FIELD_ORG, entityId: ORG_A, value: "Municipality" },
   ]);
   await db.insert(s.announcement).values({ id: ANN, level: "info", user_created: ALICE.id });
   await db.insert(s.announcement_activity).values({
@@ -738,7 +1241,11 @@ async function seed(
       orgId: ORG_A,
       subject: "Invites never arrive",
       status: "waiting_on_customer",
-      context: ALICE_CONTEXT,
+      context: {
+        ...ALICE_CONTEXT,
+        staff_translation: { messages_en: { note: "confidential staff note" } },
+        staff_annotation: "private",
+      },
       openedBy: ALICE.id,
       requesterUserId: ALICE.id,
       createdAt: new Date("2026-09-05T10:00:00Z"),
@@ -748,6 +1255,7 @@ async function seed(
       number: 102,
       orgId: ORG_B,
       subject: "Exports are slow",
+      context: { staff_translation: { messages_en: { private: "a cached contribution" } } },
       openedBy: ALICE.id,
       requesterUserId: BOB.id,
       assigneeUserId: ALICE.id,
@@ -848,6 +1356,7 @@ async function seed(
     .values([
       notice(N_FOLLOWUP, ALICE.app, "ONBOARDING_FOLLOWUP", "Onboarding follow-up: Alice"),
       notice(N_PROBLEM, ALICE.app, "ONBOARDING_PROBLEM_SHARED", "Problem to solve: Alice"),
+      notice(N_PARTNER, ALICE.app, "EXTERNAL_CREATED_ORG", "A partner gained a customer"),
       notice(N_OTHER, ALICE.app, "WORKSPACE_MEMBER_JOINED", "Alice joined"),
       notice(N_BOB_PROBLEM, BOB.app, "ONBOARDING_PROBLEM_SHARED", "Problem to solve: Bob"),
     ]);

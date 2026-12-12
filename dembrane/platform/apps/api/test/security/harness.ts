@@ -10,6 +10,7 @@ import { createBilling, FakeMollie } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
 import { createDb, schema } from "@dembrane/db";
+import { carryOverStaffGrants } from "@dembrane/db/testing";
 import type { Models } from "@dembrane/llm";
 import { MemoryMailer } from "@dembrane/mail";
 import { Notifier } from "@dembrane/notifications";
@@ -127,14 +128,10 @@ export async function startHarness(
   const root = mkdtempSync(join(tmpdir(), "echo-security-"));
   const files = new FilesystemStorage(join(root, "files"), config.http.publicUrl);
   const audio = new FilesystemStorage(join(root, "audio"), config.http.publicUrl, "/_local-audio");
-  const noModel = new Proxy(
-    {},
-    {
-      get() {
-        throw new Error("no model calls in the security suite");
-      },
-    },
-  );
+  const unavailable = (): never => {
+    throw new Error("no model calls in the security suite");
+  };
+  const noModel: Models = { model: unavailable, embedding: unavailable };
   const deps: Deps = {
     config,
     publicConfig: publicValues(loaded),
@@ -146,7 +143,7 @@ export async function startHarness(
     principalFor: principalLookup(database.db),
     access: new Access(new DrizzleAccessStore(database.db)),
     db: database.db,
-    models: noModel as Models,
+    models: noModel,
     queue: { enqueue: async () => null } as unknown as Deps["queue"],
     deliverWebhook: async () => ({ status: 200, text: "" }),
     identity: identityAccount(auth, database.db),
@@ -176,15 +173,20 @@ export async function startHarness(
   };
   const app = buildApp(deps);
 
+  // The parity fixtures' staff existed before named grants: write them down as 0084 did.
+  await carryOverStaffGrants(database.db);
   const tokens = new Map<string, string>();
   const now = new Date();
   for (const [key, u] of Object.entries(U)) {
     const token = `sec-${key}-${newId()}`;
+    await sql`update auth_user set two_factor_enabled = true where id = ${u.directus}`;
     await database.db.insert(schema.auth_session).values({
       id: newId(),
       userId: u.directus,
       token,
       expiresAt: new Date(now.getTime() + 86_400_000),
+      // Every fixture signed in with their authenticator code, as staff must.
+      secondFactor: true,
       createdAt: now,
       updatedAt: now,
     });

@@ -1,3 +1,4 @@
+import { hasStaffPolicy } from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { directusTime, type Env, requireUser, type Signed, v } from "@dembrane/http";
 import { Hono } from "hono";
@@ -11,7 +12,7 @@ import {
 /**
  * Everyone reads the rows by or about themselves. Directus let staff read every tenant's
  * activity here, unaudited (spec H-14); this is a settings card, not a staff tool.
- * Revisions were withdrawn from Basic Users on 2026-09-14, so only staff get the field deltas.
+ * Revisions were withdrawn from Basic Users on 2026-09-14, so only staff holding the audit grant get field deltas.
  */
 export function auditScope(who: Signed): AuditScope {
   return { all: false, userId: who.directusUserId };
@@ -40,7 +41,10 @@ export async function auditPage(
   });
   const rows = fetched.slice(0, q.page_size);
   const hasMore = fetched.length > rows.length;
-  const deltas = who.isStaff ? await store.deltas(rows.map((r) => r.id)) : [];
+  const deltas =
+    who.isStaff && hasStaffPolicy(who, "staff:audit")
+      ? await store.deltas(rows.map((r) => r.id))
+      : [];
   return {
     items: rows.map((r) => ({
       id: r.id,

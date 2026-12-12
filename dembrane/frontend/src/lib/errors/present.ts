@@ -155,7 +155,7 @@ function describe(
 }
 
 function fieldMessages(i18n: I18n, info: ApiError): Record<string, string> {
-	const out: Record<string, string> = {};
+	const out: Record<string, string> = Object.create(null);
 	for (const f of info.fields) {
 		if (!f.field || out[f.field]) continue;
 		const known = table?.[f.code as ErrorCode];

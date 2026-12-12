@@ -11,6 +11,7 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { FreeLimitsPanel } from "./FreeLimitsPanel";
 
@@ -81,13 +82,15 @@ const renderPanel = () => {
 		defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
 	});
 	return render(
-		<I18nProvider i18n={i18n}>
-			<MantineProvider>
-				<QueryClientProvider client={client}>
-					<FreeLimitsPanel />
-				</QueryClientProvider>
-			</MantineProvider>
-		</I18nProvider>,
+		<MemoryRouter>
+			<I18nProvider i18n={i18n}>
+				<MantineProvider>
+					<QueryClientProvider client={client}>
+						<FreeLimitsPanel />
+					</QueryClientProvider>
+				</MantineProvider>
+			</I18nProvider>
+		</MemoryRouter>,
 	);
 };
 

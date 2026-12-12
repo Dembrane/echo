@@ -288,7 +288,7 @@ export function withoutNodes(payload: Json, hidden: ReadonlySet<string>): Json {
 
 export function audienceAssessments(states: Json, graph: Json): Json {
   const visible = new Set(list(graph.nodes).map((n) => dict(n).revisionId));
-  const out: Json = {};
+  const out: Json = Object.create(null);
   for (const [rid, raw] of Object.entries(states)) {
     const state = dict(raw);
     if (

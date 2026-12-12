@@ -56,7 +56,9 @@ run("the tick publishes through the analysis executor", () => {
       conversations: { [C1]: { items: P.items, label: "Resident 1" } },
       quotes: Object.values(P.quotes as Json),
     };
-    await publisher(outcomes).conversation(state, { id: C1, text: P.text });
+    await withPayer({ ref: "popcorn_loop", id: "l1" }, () =>
+      publisher(outcomes).conversation(state, { id: C1, text: P.text }),
+    );
     expect(outcomes).toEqual([]);
     const [scope] = await sql`select current_run_id from analysis_scope
       where project_id = ${P1} and recipe_id = 'popcorn' and scope_key = ${`conversation:${C1}`}`;

@@ -176,7 +176,7 @@ export const requestValues = (
 	fields: readonly DocumentFieldT[],
 	values: Values,
 ): Record<string, FieldValue> => {
-	const out: Record<string, FieldValue> = {};
+	const out: Record<string, FieldValue> = Object.create(null);
 	for (const f of fields) {
 		if (f.kind === "signature" || f.kind === "initials") continue;
 		const v = values[f.id];

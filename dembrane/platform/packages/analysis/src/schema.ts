@@ -230,7 +230,7 @@ function validateValue(
         return FAIL;
       }
       if (!schema.value) return { ...v };
-      const out: Record<string, unknown> = {};
+      const out: Record<string, unknown> = Object.create(null);
       let failed = false;
       for (const [k, item] of Object.entries(v)) {
         const r = validateValue(schema.value, item, [...loc, k], errors, strip);
@@ -259,10 +259,10 @@ function validateModel(
     return FAIL;
   }
   const strip = model.strip ?? false;
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   let failed = false;
   for (const field of model.fields) {
-    if (!(field.name in v) || v[field.name] === undefined) {
+    if (!Object.hasOwn(v, field.name) || v[field.name] === undefined) {
       if (!("default" in field)) {
         errors.push({ loc: [...loc, field.name], msg: "Field required", type: "missing" });
         failed = true;
@@ -309,8 +309,9 @@ function dump(schema: Schema, v: unknown): unknown {
           )
         : v;
     case "model": {
-      const out: Record<string, unknown> = {};
+      const out: Record<string, unknown> = Object.create(null);
       for (const f of schema.model.fields) {
+        if (!Object.hasOwn(v as object, f.name)) continue;
         const x = (v as Record<string, unknown>)[f.name];
         if (x === null || x === undefined) continue;
         out[f.name] = dump(f.schema, x);
@@ -334,7 +335,7 @@ export function validateAgainst(model: Model, value: unknown, excludeNone = true
   const schema: Schema = { kind: "model", model };
   return {
     ok: true,
-    value: (excludeNone ? dump(schema, r) : r) as Record<string, unknown>,
+    value: { ...((excludeNone ? dump(schema, r) : r) as Record<string, unknown>) },
   };
 }
 

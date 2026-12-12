@@ -59,17 +59,27 @@ export interface NotificationRow {
 	refs: NotificationRefs;
 }
 
-async function fetchNotifications(): Promise<NotificationRow[]> {
+async function fetchNotifications({
+	signal,
+}: {
+	signal: AbortSignal;
+}): Promise<NotificationRow[]> {
 	const res = await fetch(`${API_BASE_URL}/v2/me/notifications`, {
 		credentials: "include",
+		signal,
 	});
 	if (!res.ok) return [];
 	return res.json();
 }
 
-async function fetchUnreadCount(): Promise<number> {
+async function fetchUnreadCount({
+	signal,
+}: {
+	signal: AbortSignal;
+}): Promise<number> {
 	const res = await fetch(`${API_BASE_URL}/v2/me/notifications/unread-count`, {
 		credentials: "include",
+		signal,
 	});
 	if (!res.ok) return 0;
 	const body = await res.json().catch(() => ({}));
@@ -93,19 +103,23 @@ export const supportFirst = <
 
 export const useNotifications = () =>
 	useQuery({
+		gcTime: 0,
 		queryFn: fetchNotifications,
 		queryKey: ["v2", "notifications"],
 		// Light polling so the badge stays honest without a websocket.
 		refetchInterval: 60_000,
+		refetchOnWindowFocus: "always",
 		select: supportFirst,
 		staleTime: 30_000,
 	});
 
 export const useUnreadNotificationCount = () =>
 	useQuery({
+		gcTime: 0,
 		queryFn: fetchUnreadCount,
 		queryKey: ["v2", "notifications", "unread-count"],
 		refetchInterval: 60_000,
+		refetchOnWindowFocus: "always",
 		staleTime: 30_000,
 	});
 
@@ -219,7 +233,7 @@ export function resolveNotificationHref(
 		case "NAVIGATE_SUPPORT_TICKET": {
 			const id = params?.ticket_id;
 			if (typeof id !== "string") return null;
-			return params?.staff === true ? `/admin/support/${id}` : `/support/${id}`;
+			return params?.staff === true ? `/staff/support/${id}` : `/support/${id}`;
 		}
 		default:
 			return null;

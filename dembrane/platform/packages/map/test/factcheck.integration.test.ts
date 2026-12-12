@@ -10,7 +10,7 @@ import {
 } from "@dembrane/analysis";
 import { createDb } from "@dembrane/db";
 import { FakeCompleter, FakeEmbedder } from "@dembrane/llm";
-import { createLogger } from "@dembrane/observability";
+import { createLogger, withPayer } from "@dembrane/observability";
 import postgres from "postgres";
 import { runFactCheck } from "../src/factcheck";
 import * as service from "../src/service";
@@ -119,7 +119,12 @@ run("map on the seed", () => {
     // Generation is a refresh of the arguments recipe; the worker side executes it.
     const attempt = await service.requestGeneration({ store, rt, db: database.db }, P1, "tester");
     expect(attempt?.status).toBe("queued");
-    expect(await execute(rt.executor, String(attempt?.id), "lease-1")).toBe("ready");
+    const runId = String(attempt?.id);
+    expect(
+      await withPayer({ ref: "analysis_run", id: runId }, () =>
+        execute(rt.executor, runId, "lease-1"),
+      ),
+    ).toBe("ready");
     const snapshot = await advanceMapView(P1, rt.store, new MapViewReads(rt.store), {
       publish: rt.publishMap,
     });

@@ -22,6 +22,7 @@ import {
   viewerFacts,
   workspacesOf,
 } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -61,12 +62,13 @@ run("support, staff side", () => {
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
     return p;
   };
-  /** A person with the staff role, so tickets assigned to them count as assigned. */
+  /** A staff member with support write access, so tickets assigned to them count as assigned. */
   const staffPerson = async () => {
     const p = await person();
     await sql`insert into directus_roles (id, name) values (${STAFF_ROLE}, 'Administrator')
       on conflict do nothing`;
     await sql`update directus_users set role = ${STAFF_ROLE} where id = ${p.directusUserId}`;
+    await grantSupport(sql, p.directusUserId);
     return p;
   };
   const newOrg = async (name = "Org") => {
@@ -229,17 +231,21 @@ run("support, staff side", () => {
     ]);
   });
 
-  test("an internal ticket never waits and is never answered", async () => {
+  test("an internal ticket opens waiting on dembrane, has no wait clock and is never answered", async () => {
     const staff = await person();
     const t = await staffOpen(db, staff, { ...opening, internal: true }, noEmail);
-    expect(t).toMatchObject({ status: "waiting_on_customer", waitingSince: null });
+    // No customer to wait for: it is dembrane's to pick up, so the inbox and Triage show it.
+    expect(t).toMatchObject({ status: "waiting_on_dembrane", waitingSince: null });
     const ids = async (q: Queue) =>
       (await inbox(db, staff.directusUserId, q, null)).rows
         .map((r) => r.id)
         .filter((id) => id === t.id);
+    expect(await ids("waiting_on_dembrane")).toEqual([t.id]);
     expect(await ids("answered")).toEqual([]);
     expect(await ids("all")).toEqual([t.id]);
-    await sql`update support_ticket set status = 'waiting_on_dembrane' where id = ${t.id}`;
+    // Answered, it still is in no customer's queue.
+    await sql`update support_ticket set status = 'waiting_on_customer' where id = ${t.id}`;
+    expect(await ids("answered")).toEqual([]);
     expect((await staffTicket(db, t.id)).waitingSince).toBeNull();
   });
 
@@ -451,7 +457,7 @@ run("support, staff side", () => {
       requesterEmail: null,
       openedBy: staff.directusUserId,
       source: "staff",
-      status: "waiting_on_customer",
+      status: "waiting_on_dembrane",
       firstResponseAt: null,
     });
     const all = (await inbox(db, staff.directusUserId, "all", null)).rows;

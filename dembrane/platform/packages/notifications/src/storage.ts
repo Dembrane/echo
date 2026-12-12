@@ -1,6 +1,7 @@
+import { type StaffSubject, visibleNotices } from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, exists, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, ne, or } from "drizzle-orm";
 
 const {
   notification,
@@ -17,21 +18,28 @@ const {
 export type NotificationInsert = typeof notification.$inferInsert;
 
 export function notificationStorage(db: Db) {
-  const live = (appUserId: string, nowIso: string) =>
+  const live = (appUserId: string, nowIso: string, who: StaffSubject) =>
     and(
       eq(notification.audience_user_id, appUserId),
+      visibleNotices(db, who),
       or(isNull(notification.expires_at), gt(notification.expires_at, nowIso)),
     );
 
   return {
     /** Newest first. Directus sorted by created_at alone; id breaks ties so pages are stable. */
-    async list(appUserId: string, now: Date, unreadOnly: boolean, limit: number) {
+    async list(
+      appUserId: string,
+      now: Date,
+      unreadOnly: boolean,
+      limit: number,
+      who: StaffSubject,
+    ) {
       return db
         .select()
         .from(notification)
         .where(
           and(
-            live(appUserId, now.toISOString()),
+            live(appUserId, now.toISOString(), who),
             unreadOnly ? isNull(notification.read_at) : undefined,
           ),
         )
@@ -39,19 +47,19 @@ export function notificationStorage(db: Db) {
         .limit(limit);
     },
 
-    async unreadCount(appUserId: string, now: Date) {
+    async unreadCount(appUserId: string, now: Date, who: StaffSubject) {
       const rows = await db
         .select({ id: notification.id })
         .from(notification)
-        .where(and(live(appUserId, now.toISOString()), isNull(notification.read_at)));
+        .where(and(live(appUserId, now.toISOString(), who), isNull(notification.read_at)));
       return rows.length;
     },
 
-    async byId(id: string) {
+    async byId(id: string, who: StaffSubject) {
       const [row] = await db
         .select({ audience: notification.audience_user_id, readAt: notification.read_at })
         .from(notification)
-        .where(eq(notification.id, id))
+        .where(and(eq(notification.id, id), visibleNotices(db, who)))
         .limit(1);
       return row ?? null;
     },
@@ -66,11 +74,17 @@ export function notificationStorage(db: Db) {
     },
 
     /** The newest 500 unread, expired or not: the drawer never pages further back. */
-    async unreadIds(appUserId: string) {
+    async unreadIds(appUserId: string, who: StaffSubject) {
       const rows = await db
         .select({ id: notification.id })
         .from(notification)
-        .where(and(eq(notification.audience_user_id, appUserId), isNull(notification.read_at)))
+        .where(
+          and(
+            eq(notification.audience_user_id, appUserId),
+            visibleNotices(db, who),
+            isNull(notification.read_at),
+          ),
+        )
         .orderBy(desc(notification.created_at), desc(notification.id))
         .limit(500);
       return rows.map((r) => r.id);
@@ -169,37 +183,10 @@ export function notificationStorage(db: Db) {
             eq(workspace_membership.workspace_id, workspaceId),
             isNull(workspace_membership.deleted_at),
             ne(workspace_membership.source, "staff_support"),
+            ne(workspace_membership.source, "staff_demo"),
           ),
         )
         .orderBy(asc(workspace_membership.id));
-    },
-
-    /**
-     * app_user ids of every onboarded user with Directus admin access (staff): an admin
-     * policy attached to the user directly or through their role, as Directus computes it.
-     */
-    async staffIds() {
-      const { directus_access: access, directus_policies: policies } = schema;
-      const rows = await db
-        .select({ id: app_user.id })
-        .from(app_user)
-        .innerJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
-        .where(
-          exists(
-            db
-              .select({ one: sql`1` })
-              .from(access)
-              .innerJoin(policies, eq(policies.id, access.policy))
-              .where(
-                and(
-                  eq(policies.admin_access, true),
-                  or(eq(access.user, directus_users.id), eq(access.role, directus_users.role)),
-                ),
-              ),
-          ),
-        )
-        .orderBy(asc(app_user.id));
-      return rows.map((r) => r.id);
     },
   };
 }

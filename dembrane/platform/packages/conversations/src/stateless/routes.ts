@@ -1,3 +1,4 @@
+import { hasHumanStaffWrite } from "@dembrane/access";
 import { ForbiddenError, StatusError, ValidationError } from "@dembrane/core";
 import { type Env, requireUser, v } from "@dembrane/http";
 import { type Issue, p } from "@dembrane/legacy-shape";
@@ -10,6 +11,11 @@ const { str, bool, nullable } = p;
 // The purposes a caller may name to transcribe without a project.
 const PURPOSES = ["pricing_intake", "issue_report", "onboarding"] as const;
 // Tighter than any form's own ceiling: this spends transcription, not a row.
+const unscopedStaffLimit = {
+  name: "staff_unscoped_transcription",
+  capacity: 30,
+  windowSeconds: 3600,
+};
 const PURPOSE_LIMITS = {
   pricing_intake: { name: "pricing_intake_transcription", capacity: 30, windowSeconds: 3600 },
   issue_report: { name: "issue_report_transcription", capacity: 30, windowSeconds: 3600 },
@@ -51,7 +57,8 @@ function partType(raw: Uint8Array, contentType: string, field: string): string |
   const text = Buffer.from(raw).toString("latin1");
   for (const part of text.split(`--${boundary}`)) {
     const head = part.slice(0, part.indexOf("\r\n\r\n"));
-    if (new RegExp(`name="${field}"`, "i").test(head))
+    const name = /(?:^|;)[ \t]*name="([^"\r\n]*)"/im.exec(head)?.[1];
+    if (name?.toLowerCase() === field.toLowerCase())
       return /content-type:\s*([^\r\n]+)/i.exec(head)?.[1]?.trim() ?? null;
   }
   return null;
@@ -70,7 +77,7 @@ async function readForm(req: Request) {
     fileType = partType(raw, ct, "file");
   }
   const issues: Issue[] = [];
-  const values: Record<string, unknown> = {};
+  const values: Record<string, unknown> = Object.create(null);
   let file: File | null = null;
   for (const [key, type] of Object.entries(formShape)) {
     const raw = form?.get(key);
@@ -142,9 +149,10 @@ export function statelessRoutes(d: ConversationsDeps) {
               await d.limiter.check(PURPOSE_LIMITS[purpose], who.directusUserId);
             return;
           }
-          // A purpose alone is rate limited per person; staff alone may name neither.
-          if (purpose) await d.limiter.check(PURPOSE_LIMITS[purpose], who.directusUserId);
-          else if (!who.isStaff) throw new ForbiddenError("upload.project_required");
+          if (purpose) return d.limiter.check(PURPOSE_LIMITS[purpose], who.directusUserId);
+          if (!hasHumanStaffWrite(who, "staff:workspaces"))
+            throw new ForbiddenError("upload.project_required");
+          await d.limiter.checkSensitive(unscopedStaffLimit, who.directusUserId);
         },
         checkFile(file) {
           if (file.type && !ALLOWED_TYPES.some((t) => file.type.startsWith(t)))

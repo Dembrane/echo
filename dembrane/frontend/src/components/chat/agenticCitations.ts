@@ -20,7 +20,7 @@ export type CitationData = {
 	reason: string | null;
 };
 
-const DEFINITION_PATTERN = /^\s*\[\^([^\]\s]+)\]:\s*(.*)$/;
+const DEFINITION_PATTERN = /^\s*\[\^([^\]\s]+)\]:(.*)$/;
 const TAG_PATTERN = /\[conversation_id:([^;\]\s]+)(?:;chunk_id:([^\]\s]+))?\]/;
 // A footnote marker that is not itself a definition.
 const MARKER_PATTERN = /\[\^([^\]\s]+)\](?!:)/g;

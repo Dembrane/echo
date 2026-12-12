@@ -86,15 +86,14 @@ export const parseRedactedText = (text: string): ReactNode[] | string => {
 	const parts: ReactNode[] = [];
 	let lastIndex = 0;
 
-	const regex = new RegExp(REDACTED_PATTERN);
-	for (let match = regex.exec(text); match !== null; match = regex.exec(text)) {
+	for (const match of text.matchAll(REDACTED_PATTERN)) {
 		if (match.index > lastIndex) {
 			parts.push(text.slice(lastIndex, match.index));
 		}
 		parts.push(
 			<RedactedBadge key={`${match.index}-${match[1]}`} type={match[1]} />,
 		);
-		lastIndex = regex.lastIndex;
+		lastIndex = match.index + match[0].length;
 	}
 
 	if (lastIndex < text.length) {

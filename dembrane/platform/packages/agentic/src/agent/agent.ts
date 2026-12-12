@@ -159,7 +159,7 @@ function normalizeToolCalls(
     const name = String(part.toolName);
     const split = splitFusedName(name, names);
     if (!split) {
-      const renamed = TOOL_NAME_RENAMES[name];
+      const renamed = Object.hasOwn(TOOL_NAME_RENAMES, name) ? TOOL_NAME_RENAMES[name] : undefined;
       out.push(renamed ? { ...part, toolName: renamed } : part);
       continue;
     }
@@ -170,7 +170,7 @@ function normalizeToolCalls(
       const piece: Part = {
         ...part,
         toolCallId: `${String(part.toolCallId)}-${i}`,
-        toolName: TOOL_NAME_RENAMES[n] ?? n,
+        toolName: Object.hasOwn(TOOL_NAME_RENAMES, n) ? (TOOL_NAME_RENAMES[n] ?? n) : n,
         input: args[i] && typeof args[i] === "object" && !Array.isArray(args[i]) ? args[i] : {},
       };
       if (i > 0) delete piece.providerOptions;
@@ -281,7 +281,7 @@ export function createAgent(opts: AgentOptions = {}): Agent {
   ): Promise<ModelCall> {
     // Arguments are validated by the tool runner, not by the SDK: the model's raw input is
     // what the dashboard shows and what history replays.
-    const toolSet: Record<string, Tool> = {};
+    const toolSet: Record<string, Tool> = Object.create(null);
     for (const t of tools)
       toolSet[t.name] = {
         description: t.description,

@@ -16,8 +16,8 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
-	BookmarkSimple,
 	ArrowUpRightIcon,
+	BookmarkSimple,
 	ChatsIcon,
 	FileTextIcon,
 } from "@phosphor-icons/react";
@@ -35,6 +35,7 @@ import { ConversationLinks } from "@/components/conversation/ConversationLinks";
 import type { ResponseFeedback } from "@/components/feedback/hooks";
 import { ResponseFeedbackControls } from "@/components/feedback/ResponseFeedbackControls";
 import { PARTICIPANT_BASE_URL } from "@/config";
+import { trimTrailing } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { ReferencesIconButton } from "../common/ReferencesIconButton";
 import { type CitationData, decodeCitationHref } from "./agenticCitations";
@@ -106,7 +107,7 @@ function ownPortalStartLink(
 	const matches = content.match(URL_PATTERN) ?? [];
 	for (const match of matches) {
 		try {
-			const candidate = new URL(match.replace(/[.,;:!?]+$/, ""));
+			const candidate = new URL(trimTrailing(match, ".,;:!?"));
 			if (candidate.origin !== portal.origin) continue;
 			const segments = candidate.pathname.split("/").filter(Boolean);
 			if (

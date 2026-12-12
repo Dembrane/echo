@@ -48,7 +48,7 @@ export function demoFromFixture(fixture: Json, portalUrl: string): FixtureInputs
   const quotes = state.quotes as Json[];
   const order = state.order as string[];
   const conversations = state.conversations as Json;
-  const quoteIds: Record<string, string> = {};
+  const quoteIds: Record<string, string> = Object.create(null);
   const corpus: DemoCorpusEntry[] = [];
   for (const [i, raw] of list(fixture.conversations).entries()) {
     const c = dict(raw);

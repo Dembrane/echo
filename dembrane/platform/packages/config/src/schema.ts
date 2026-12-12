@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineSchema, key } from "./define";
+import type { Rule } from "./load";
 
 const int = z.coerce.number().int();
 const bool = z
@@ -402,6 +403,47 @@ export const schema = defineSchema({
     fromName: key("EMAIL_FROM_NAME", z.string().default("dembrane"), {
       description: "Sender name of every transactional email.",
     }),
+    broadcastProvider: key(
+      "BROADCAST_MAIL_PROVIDER",
+      z.enum(["none", "sendgrid"]).default("none"),
+      {
+        description:
+          "Which service sends announcement campaigns and automated email flows (the broadcast stream), on a sender of their own. none: outside local and test no such email leaves. Transactional email never uses this sender.",
+      },
+    ),
+    broadcastFromEmail: key("BROADCAST_EMAIL_FROM", z.email().optional(), {
+      description:
+        "Sender address of broadcast email, such as updates@updates.dembrane.com. Unset: no broadcast sender. On prod it is refused on the domain of EMAIL_FROM: a subdomain or another domain keeps complaints about an announcement away from sign-in codes and invitations.",
+    }),
+    broadcastSendgridApiKey: key("BROADCAST_SENDGRID_API_KEY", z.string().optional(), {
+      description:
+        "SendGrid key of the broadcast sender, best a subuser of its own. Unset: SENDGRID_API_KEY is used, and only when BROADCAST_MAIL_PROVIDER is sendgrid and BROADCAST_EMAIL_FROM is on another domain or subdomain than EMAIL_FROM.",
+      secret: true,
+    }),
+    unsubscribeSecret: key("MAIL_UNSUBSCRIBE_SECRET", z.string().min(32).optional(), {
+      description:
+        "Signs the unsubscribe and email preference links in announcement emails. Unset outside local and test: campaigns, flows and the unsubscribe pages answer 503. Changing it breaks the links in emails already sent.",
+      secret: true,
+    }),
+    gtmSignalSecret: key("GTM_SIGNAL_SECRET", z.string().min(32).optional(), {
+      description:
+        "Dedicated secret for GTM contact pseudonyms and signed daily inputs. Leave unset to disable the reader.",
+      secret: true,
+    }),
+    suppressionHmacKey: key("EMAIL_SUPPRESSION_HMAC_KEY", z.string().min(32).optional(), {
+      description:
+        "Key of the hash an email address is stored under in the suppression list and the consent ledger. Unset outside local and test: campaigns, flows and the unsubscribe pages answer 503. Never change it: every stored hash stops matching, so unsubscribed and erased people could be written to again.",
+      secret: true,
+    }),
+    webhookSecret: key("MAIL_WEBHOOK_SECRET", z.string().min(32).optional(), {
+      description:
+        "Verifies the delivery events (bounces, complaints) a mail provider posts to /api/v2/webhooks/mail/events. Unset outside local and test: that route answers 503.",
+      secret: true,
+    }),
+    sendingEnabled: key("EMAIL_SENDING_ENABLED", bool.default(true), {
+      description:
+        "Kill switch for announcement campaigns and automated email flows. Off: nothing is sent and queued emails wait; sign-in codes, invitations and other transactional email still go out, and unsubscribe links keep working.",
+    }),
   },
   files: {
     directusLocation: key("FILES_DIRECTUS_LOCATION", z.string().default("s3"), {
@@ -603,7 +645,7 @@ export const schema = defineSchema({
     }),
     forwardContent: key("SUPPORT_FORWARD_CONTENT", z.enum(["full", "pointer"]).default("full"), {
       description:
-        "What sam is told about a support ticket, and what the Slack line about a new one says. full sends its subject, first message, the requester's email and page. pointer sends only ids, the environment, source, time, its number and a link to the staff inbox, never the subject, message, email or page, so customer text stays in this deployment; the pointer Slack line still names the organisation.",
+        "Which support messages may leave the deployment. The full setting can include a public request, requester address and context. Pointer sends only ticket routing details and a link. Staff intake and staff notification emails always use a link.",
     }),
     forwardWebhookToken: key("ECHO_SUPPORT_WEBHOOK_TOKEN", z.string().optional(), {
       description: "Shared token sent as X-Echo-Support-Token with every forward.",
@@ -611,7 +653,7 @@ export const schema = defineSchema({
     }),
     defaultAssigneeEmail: key("SUPPORT_DEFAULT_ASSIGNEE_EMAIL", z.email().optional(), {
       description:
-        "Email of the staff member every new support ticket is assigned to, from any source. Must be active staff in this deployment; otherwise, or unset, new tickets stay unassigned.",
+        "Email of the staff member every new support ticket is assigned to, from any source. Requires an active account with staff:support write access. Otherwise tickets stay unassigned.",
     }),
   },
   site: {
@@ -681,6 +723,10 @@ export const schema = defineSchema({
     demoWorkspaceId: key("ACCOUNTS_DEMO_WORKSPACE_ID", z.uuid().optional(), {
       description:
         "Staff's workspace for demos made in echo, so staff can review them in the dashboard. Unset puts each demo in a workspace of the prospect's organisation.",
+    }),
+    staffOrgId: key("STAFF_ORG_ID", z.uuid().optional(), {
+      description:
+        "dembrane's organisation for shared workspaces and internal sales webhooks. Unset disables sales transcript forwarding. Shared workspaces can still use the internal staff organisation.",
     }),
     demoFeedbackUrl: key(
       "ACCOUNTS_DEMO_FEEDBACK_URL",
@@ -758,6 +804,29 @@ export const schema = defineSchema({
 /** Keys that mean nothing alone: a partial set fails at boot instead of sending unsigned. */
 export const together: readonly (readonly string[])[] = [
   ["samInbox.url", "samInbox.secret", "samInbox.from"],
+];
+
+/** The domain of an email address, lowercased. */
+const domainOf = (email: string) => email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+
+/** What must hold between keys; a deployment that breaks one fails at boot. */
+export const rules: readonly Rule[] = [
+  {
+    // A mailbox provider scores a sending domain as one. On prod an announcement that draws
+    // complaints must never share that score with sign-in codes and invitations.
+    paths: ["app.env", "mail.fromEmail", "mail.broadcastFromEmail"],
+    problem: (value) => {
+      const [env, from, broadcast] = [
+        value("app.env"),
+        value("mail.fromEmail"),
+        value("mail.broadcastFromEmail"),
+      ];
+      if (env !== "prod" || typeof from !== "string" || typeof broadcast !== "string") return null;
+      return domainOf(from) === domainOf(broadcast)
+        ? `BROADCAST_EMAIL_FROM is on the domain of EMAIL_FROM (${domainOf(from)}); on prod broadcast email is sent from a domain or subdomain of its own`
+        : null;
+    },
+  },
 ];
 
 export type Schema = typeof schema;

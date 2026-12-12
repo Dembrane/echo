@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Confirmez que vous êtes autorisé à accepter le traitement des données pour votre organisation."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Confirmez votre identité avec votre application d’authentification pour continuer."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Les conversations ne peuvent être déplacées que vers des espaces de travail ayant le même responsable des données et de la facturation. Choisissez un projet dans un autre espace de travail."
@@ -1667,6 +1672,11 @@ msgstr "Impossible de lancer l'importation. Réessayez."
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.transcription_failed"
 msgstr "Impossible de transcrire cet audio en texte. Réessayez."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "Nous n’avons pas pu vérifier ce fichier. Veuillez contacter l’assistance."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts

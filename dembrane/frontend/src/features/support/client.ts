@@ -9,7 +9,7 @@ const BROWSERS: [string, RegExp][] = [
 	["Samsung Internet", /SamsungBrowser\/(\d+)/],
 	["Firefox", /(?:Firefox|FxiOS)\/(\d+)/],
 	["Chrome", /(?:Chrome|CriOS)\/(\d+)/],
-	["Safari", /Version\/(\d+).*Safari\//],
+	["Safari", /Version\/(\d+)/],
 ];
 // iOS also says Mac OS X; Android also says Linux.
 const SYSTEMS: [string, RegExp][] = [
@@ -24,7 +24,11 @@ const SYSTEMS: [string, RegExp][] = [
 /** e.g. "Chrome 131 on Windows" */
 export function browserLabel(ua: string): string | null {
 	const browser = BROWSERS.flatMap(([name, re]) => {
-		const m = re.exec(ua);
+		const m = re.exec(
+			name === "Safari"
+				? ua.slice(0, Math.max(0, ua.lastIndexOf("Safari/")))
+				: ua,
+		);
 		return m ? [`${name} ${m[1]}`] : [];
 	})[0];
 	const system = SYSTEMS.find(([, re]) => re.test(ua))?.[0];

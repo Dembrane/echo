@@ -1,6 +1,6 @@
 import { expect, describe as group, test } from "bun:test";
 import { z } from "zod";
-import { schema as appSchema, loadConfig } from "../src";
+import { schema as appSchema, loadConfig, loadSections } from "../src";
 import { defineSchema, key } from "../src/define";
 import { ConfigError, describe, load, publicValues } from "../src/load";
 
@@ -22,6 +22,29 @@ group("load", () => {
     expect(values.http.publicUrl).toBe("https://file.example");
     expect(resolved.find((r) => r.path === "http.port")?.source).toBe("process-env");
     expect(resolved.find((r) => r.path === "http.publicUrl")?.source).toBe("environment-file");
+  });
+
+  test("inherited settings cannot override defaults or become public", () => {
+    const http = Object.create({ port: 4321 });
+    http.publicUrl = "https://file.example";
+    const processEnv = Object.assign(
+      Object.create({ PORT: "7000", PUBLIC_URL: "https://inherited.example" }),
+      env,
+    );
+    const loaded = load(schema, { http }, processEnv);
+    expect(loaded.values.http.port).toBe(8080);
+    expect(publicValues(loaded)).toEqual({ http: { publicUrl: "https://file.example" } });
+  });
+
+  test("reserved property names are rejected at every configuration depth", () => {
+    const setting = key("LABEL", z.string().default("test"), {
+      description: "label",
+      public: true,
+    });
+    for (const name of ["__proto__", "constructor", "prototype"]) {
+      expect(() => load({ [name]: setting }, {}, {})).toThrow(ConfigError);
+      expect(() => load({ http: { [name]: { label: setting } } }, {}, {})).toThrow(ConfigError);
+    }
   });
 
   test("reports every problem at once", () => {
@@ -168,5 +191,103 @@ group("media auth", () => {
   test("none is accepted for an in-cluster media service; anything else is refused", () => {
     expect(loadConfig({ ...base, MEDIA_AUTH: "none" }).values.media.auth).toBe("none");
     expect(() => loadConfig({ ...base, MEDIA_AUTH: "basic" })).toThrow();
+  });
+});
+
+group("the broadcast sender", () => {
+  const base = {
+    DATABASE_URL: "postgres://u@h/d",
+    AUTH_SECRET: "s".repeat(48),
+    INVITE_HASH_SECRET: "i".repeat(32),
+  };
+  const prod = { ...base, APP_ENV: "prod" };
+  const refused = "BROADCAST_EMAIL_FROM is on the domain of EMAIL_FROM";
+
+  test("is off unless it is set: no provider, no address, no key", () => {
+    for (const env of ["test", "staging", "prod"]) {
+      const { mail } = loadConfig({ ...base, APP_ENV: env }).values;
+      expect([
+        mail.broadcastProvider,
+        mail.broadcastFromEmail,
+        mail.broadcastSendgridApiKey,
+      ]).toEqual(["none", undefined, undefined]);
+    }
+  });
+
+  test("on prod its address is refused on the domain of EMAIL_FROM, however it is written", () => {
+    expect(() => loadConfig({ ...prod, BROADCAST_EMAIL_FROM: "updates@dembrane.com" })).toThrow(
+      `${refused} (dembrane.com); on prod broadcast email is sent from a domain or subdomain of its own`,
+    );
+    expect(() =>
+      loadConfig({
+        ...prod,
+        EMAIL_FROM: "no-reply@Example.EU",
+        BROADCAST_EMAIL_FROM: "Updates@example.eu",
+      }),
+    ).toThrow(`${refused} (example.eu)`);
+    expect(() =>
+      loadConfig({
+        ...prod,
+        EMAIL_FROM: "no-reply@mail.dembrane.com",
+        BROADCAST_EMAIL_FROM: "updates@mail.dembrane.com",
+      }),
+    ).toThrow(`${refused} (mail.dembrane.com)`);
+    // Whatever the provider: an address set for later is checked now.
+    expect(() =>
+      loadConfig({
+        ...prod,
+        BROADCAST_MAIL_PROVIDER: "sendgrid",
+        BROADCAST_SENDGRID_API_KEY: "k".repeat(48),
+        BROADCAST_EMAIL_FROM: "updates@dembrane.com",
+      }),
+    ).toThrow(refused);
+  });
+
+  test("a subdomain or another domain loads on prod; the same domain loads anywhere else", () => {
+    for (const address of ["updates@updates.dembrane.com", "updates@dembrane.news"]) {
+      const { mail } = loadConfig({
+        ...prod,
+        BROADCAST_MAIL_PROVIDER: "sendgrid",
+        BROADCAST_EMAIL_FROM: address,
+      }).values;
+      expect([mail.broadcastProvider, mail.broadcastFromEmail, mail.fromEmail]).toEqual([
+        "sendgrid",
+        address,
+        "do-not-reply@dembrane.com",
+      ]);
+    }
+    for (const env of ["local", "test", "preview", "staging"])
+      expect(
+        loadConfig({ ...base, APP_ENV: env, BROADCAST_EMAIL_FROM: "updates@dembrane.com" }).values
+          .mail.broadcastFromEmail,
+      ).toBe("updates@dembrane.com");
+  });
+
+  test("a process that does not read the mail section is not checked", () => {
+    expect(() =>
+      loadSections(["app", "http"], { ...prod, BROADCAST_EMAIL_FROM: "updates@dembrane.com" }),
+    ).not.toThrow();
+    // The worker reads it, so it refuses to start as the API does.
+    expect(() =>
+      loadSections(["app", "mail"], { ...prod, BROADCAST_EMAIL_FROM: "updates@dembrane.com" }),
+    ).toThrow(refused);
+  });
+
+  test("an unknown provider, an address that is none, and a key in an environment file are refused", () => {
+    const local = { ...base, APP_ENV: "test" };
+    expect(() => loadConfig({ ...local, BROADCAST_MAIL_PROVIDER: "mailchimp" })).toThrow(
+      "BROADCAST_MAIL_PROVIDER",
+    );
+    expect(() => loadConfig({ ...local, BROADCAST_EMAIL_FROM: "updates" })).toThrow(
+      "BROADCAST_EMAIL_FROM",
+    );
+    expect(() =>
+      load({ mail: appSchema.mail }, { mail: { broadcastSendgridApiKey: "k".repeat(48) } }, {}),
+    ).toThrow("must not be set in an environment file");
+    expect(
+      describe(loadConfig({ ...local, BROADCAST_SENDGRID_API_KEY: "k".repeat(48) }))[
+        "mail.broadcastSendgridApiKey"
+      ]?.value,
+    ).toBe("<set>");
   });
 });

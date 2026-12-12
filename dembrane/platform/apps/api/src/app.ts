@@ -39,6 +39,7 @@ import {
   vertexCompleter,
   vertexEmbedder,
 } from "@dembrane/llm";
+import { broadcastMailerFromSettings, StreamRouterMailer } from "@dembrane/mail";
 import { MapStore, mapRoutes } from "@dembrane/map";
 import { notificationRoutes } from "@dembrane/notifications";
 import {
@@ -57,10 +58,31 @@ import { environmentName, pricingRoutes } from "@dembrane/pricing";
 import { projectRoutes, projectSetupRoutes } from "@dembrane/projects";
 import { sharedHub } from "@dembrane/realtime";
 import { reportRoutes } from "@dembrane/reports";
-import { privacyRoutes, staffRoutes } from "@dembrane/staff";
+import {
+  communicationsSecrets,
+  createStaffAccessMatrixRoutes,
+  createStaffAutomationsRoutes,
+  createStaffBillingLedgerRoutes,
+  createStaffCommunicationsRoutes,
+  createStaffGovernanceRoutes,
+  createStaffGtmRoutes,
+  createStaffMembersRoutes,
+  createStaffOverviewTriageRoutes,
+  createStaffPartnersRoutes,
+  createStaffViewsRoutes,
+  privacyRoutes,
+  staffRoutes,
+  supportAccessOf,
+  suppressionHmacKey,
+} from "@dembrane/staff";
 import { statsRoutes } from "@dembrane/stats";
 import { FilesystemStorage, localStorageHandler } from "@dembrane/storage";
-import { limitedAgentTicket, type ReplyEmail, supportRoutes } from "@dembrane/support";
+import {
+  limitedAgentTicket,
+  type ReplyEmail,
+  staffProposalTicket,
+  supportRoutes,
+} from "@dembrane/support";
 import { confirmOrgName, queueSink, tenancyRoutes } from "@dembrane/tenancy";
 import { trainingRoutes } from "@dembrane/training";
 import { verifyRoutes } from "@dembrane/verify";
@@ -74,6 +96,7 @@ import { correlation } from "./middleware/correlation";
 import { notFound, onError } from "./middleware/errors";
 import { payerMiddleware } from "./middleware/payer";
 import { session } from "./middleware/session";
+import { installStaffGuard, limitedStaffAudit } from "./middleware/staff-guard";
 import { systemRoutes } from "./routes/system";
 
 const EMAIL_CODE_LIMIT = { name: "email_code", capacity: 1, windowSeconds: 60 };
@@ -89,7 +112,8 @@ export const projectSetupWebSearch = (config: Deps["config"], routed = false): b
   config.projects.setupWebSearch &&
   (routed ? config.llm.searchGrounding : searchGroundingOn(config.llm));
 
-export function buildApp(deps: Deps) {
+export function buildApp(options: Deps) {
+  const deps: Deps = { ...options, staffAudit: limitedStaffAudit(options) };
   const app = new Hono<Env>();
   app.use(correlation(deps));
   app.use(payerMiddleware());
@@ -135,6 +159,7 @@ export function buildApp(deps: Deps) {
     return deps.auth.handler(new Request(c.req.raw, { headers }));
   });
   app.use("/api/*", session(deps));
+  installStaffGuard(app, deps);
   // Account events, project webhooks and MCP tool requests take sam's inbox only when it is
   // set and SAM_INBOX_SCOPE is all; support requests go there from the worker either way.
   const inboxAll = Boolean(deps.config.samInbox.url) && deps.config.samInbox.scope === "all";
@@ -202,9 +227,10 @@ export function buildApp(deps: Deps) {
     webhookRoutes({
       ...deps,
       deliver: deps.deliverWebhook,
+      staffOrgId: deps.config.accounts.staffOrgId,
       allowPrivateTargets: deps.config.webhooks.allowPrivateTargets,
       dashboardUrl: deps.config.http.dashboardUrl,
-      samInbox: inboxAll,
+      samInbox: inboxAll && deps.config.webhooks.enabled,
     }),
   );
   app.route("/", notificationRoutes(deps));
@@ -305,6 +331,52 @@ export function buildApp(deps: Deps) {
       now: () => new Date(),
     }),
   );
+  app.route("/", createStaffViewsRoutes(deps));
+  app.route("/", createStaffOverviewTriageRoutes(deps));
+  app.route("/", createStaffBillingLedgerRoutes(deps));
+  app.route("/", createStaffPartnersRoutes(deps));
+  app.route("/", createStaffGtmRoutes({ ...deps, signalSecret: deps.config.mail.gtmSignalSecret }));
+  app.route("/", createStaffGovernanceRoutes({ ...deps, support: supportAccessOf(deps) }));
+  // Who holds which staff policy (what the principal lookup enforces), access reviews and
+  // the company stack.
+  app.route("/", createStaffAccessMatrixRoutes(deps));
+  app.route("/", createStaffMembersRoutes(deps));
+  // Announcement emails and automated flows. A product or marketing email leaves on the
+  // broadcast sender (BROADCAST_MAIL_PROVIDER, BROADCAST_EMAIL_FROM) and never on the
+  // transactional one; outside local and test, a deployment without a broadcast sender sends
+  // only service notices. Without the email secrets every route answers 503.
+  const localMail = deps.config.app.env === "local" || deps.config.app.env === "test";
+  const emailSecrets = communicationsSecrets(deps.config.app.env, {
+    suppressionHmacKey: deps.config.mail.suppressionHmacKey,
+    unsubscribeSecret: deps.config.mail.unsubscribeSecret,
+    webhookSecret: deps.config.mail.webhookSecret,
+  });
+  const broadcastMailer = broadcastMailerFromSettings(deps.config.mail, undefined, deps.logger);
+  if (deps.config.mail.broadcastProvider !== "none" && !broadcastMailer)
+    deps.logger.warn(
+      "broadcast mail not sent: BROADCAST_EMAIL_FROM or a SendGrid key for it is missing",
+    );
+  const streamMailer = new StreamRouterMailer({
+    transactional: deps.mailer,
+    broadcast: broadcastMailer,
+    allowDevFallback: localMail,
+  });
+  app.route(
+    "/",
+    createStaffCommunicationsRoutes({
+      db: deps.db,
+      staffAudit: deps.staffAudit,
+      limiter: deps.limiter,
+      mailer: streamMailer,
+      secrets: emailSecrets,
+      apiPublicUrl: deps.config.http.publicUrl,
+      dashboardUrl: deps.config.http.dashboardUrl,
+      sendingEnabled: deps.config.mail.sendingEnabled,
+      broadcastAvailable: localMail || broadcastMailer !== null,
+      queue: deps.queue,
+      logger: deps.logger,
+    }),
+  );
   app.route("/", trainingRoutes(deps));
   app.route("/", reportAttachmentRoutes({ ...deps, storage: deps.files }));
   app.route("/", responseRoutes(deps));
@@ -322,9 +394,34 @@ export function buildApp(deps: Deps) {
     "/",
     supportRoutes({
       ...deps,
+      completer,
       now: () => new Date(),
       replyEmail: supportNotices,
       storage: deps.files,
+    }),
+  );
+  // Staff automations: defined in code, written to the database on the first request here.
+  // Their email steps run the same engine, mailer and secrets as the communications routes;
+  // a proposal to change one opens an internal support ticket.
+  app.route(
+    "/",
+    createStaffAutomationsRoutes({
+      db: deps.db,
+      staffAudit: deps.staffAudit,
+      limiter: deps.limiter,
+      services: {
+        communications: emailSecrets && {
+          db: deps.db,
+          mailer: streamMailer,
+          secrets: emailSecrets,
+          apiPublicUrl: deps.config.http.publicUrl,
+          dashboardUrl: deps.config.http.dashboardUrl,
+          now: () => new Date(),
+          sendingEnabled: deps.config.mail.sendingEnabled,
+          logger: deps.logger,
+        },
+      },
+      openProposalTicket: staffProposalTicket(deps.db, supportNotices),
     }),
   );
   const conversations: ConversationsDeps = {
@@ -367,7 +464,15 @@ export function buildApp(deps: Deps) {
   app.route("/", verifyRoutes(conversations));
   app.route(
     "/",
-    privacyRoutes({ ...deps, audioKeyOf: (path) => conversations.audioUrls.keyOf(path) }),
+    privacyRoutes({
+      ...deps,
+      audioKeyOf: (path) => conversations.audioUrls.keyOf(path),
+      // The hash key on its own, not through the email secrets as a set: an erasure leaves
+      // the address's hash on the suppression list whether or not unsubscribe links are
+      // configured here (MAIL_UNSUBSCRIBE_SECRET), so an erased person is never written to.
+      gtmSignalSecret: deps.config.mail.gtmSignalSecret,
+      emailHmacKey: suppressionHmacKey(deps.config.app.env, deps.config.mail.suppressionHmacKey),
+    }),
   );
   // Local and test only: the stand-in for the buckets' presigned URLs.
   const local = deps.config.app.env === "local" || deps.config.app.env === "test";
@@ -436,7 +541,10 @@ export function buildApp(deps: Deps) {
   app.route("/", publicRoutes({ ...popcorn, hub, audienceMap: publicAudienceMap(presentDeps) }));
   // Before the accounts routes: a demo's draft deck sits under their demo paths.
   app.route("/", draftDeckRoutes({ ...popcorn, hub, open: demoDeckHook(accounts) }));
-  app.route("/", accountsRoutes(accounts));
+  app.route(
+    "/",
+    accountsRoutes({ ...accounts, staffOrgId: deps.config.accounts.staffOrgId ?? null }),
+  );
   app.route(
     "/",
     popcornDemoRoutes({

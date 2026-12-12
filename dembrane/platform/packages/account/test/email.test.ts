@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { EMAIL_RE, isEmailShape } from "../src/email";
+import { EMAIL_RE, isEmailShape } from "@dembrane/core";
 
 // The same table as frontend/src/lib/emailRule.test.ts.
 const cases: [string, boolean][] = [

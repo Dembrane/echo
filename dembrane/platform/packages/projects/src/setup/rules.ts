@@ -1,3 +1,4 @@
+import { trimEdges } from "@dembrane/core";
 import { isCommonWord } from "./stoplists";
 
 /**
@@ -37,13 +38,16 @@ export const collapse = (s: string) =>
 
 /** Punctuation a model or a list leaves around a term: quotes, brackets, commas, full stops. */
 const LEAD = /^[\s"'“”‘’«»„()[\]{}<>,;:.!?*•·\-–]+/u;
-const TRAIL = /[\s"'“”‘’«»„()[\]{}<>,;:!?*•·\-–]+$/u;
-/** A closing full stop, except after a capital ("B.V.", "e.V." keep theirs). */
-const TRAIL_DOT = /(?<!\p{Lu})\.+$/u;
+const TRAIL = /[\s"'“”‘’«»„()[\]{}<>,;:!?*•·\-–]/u;
+/** Keep the last full stop of a capitalised abbreviation such as "B.V.". */
+function trimFullStops(text: string): string {
+  const stem = trimEdges(text, ".", "end");
+  return stem.length < text.length && /\p{Lu}$/u.test(stem) ? `${stem}.` : stem;
+}
 
 export function tidy(term: string): string {
   let t = collapse(term);
-  for (let i = 0; i < 3; i++) t = t.replace(LEAD, "").replace(TRAIL, "").replace(TRAIL_DOT, "");
+  for (let i = 0; i < 3; i++) t = trimFullStops(trimEdges(t.replace(LEAD, ""), TRAIL, "end"));
   return t.trim();
 }
 
@@ -204,9 +208,21 @@ export function checkTermIn(
   return { ok: true, term: spelled, source: found.source };
 }
 
+/** Turn long dashes into commas without scanning a run of spaces more than once. */
+export function noDashes(text: string): string {
+  const pieces = text.split(/[\u2014\u2013]/);
+  if (pieces.length === 1) return text;
+  return pieces
+    .map((piece, index) => {
+      if (index === 0) return piece.trimEnd();
+      return index === pieces.length - 1 ? piece.trimStart() : piece.trim();
+    })
+    .join(", ");
+}
+
 /** A reason as one short line. */
 export function oneLine(reason: string, max = MAX_REASON_CHARS): string {
-  const line = collapse(reason.replace(/\s*[\u2014\u2013]\s*/g, ", "));
+  const line = collapse(noDashes(reason));
   return line.length <= max ? line : `${line.slice(0, max - 1).trimEnd()}…`;
 }
 

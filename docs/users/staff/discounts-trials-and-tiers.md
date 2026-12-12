@@ -1,6 +1,6 @@
 ---
 title: Tiers and discounts
-description: How dembrane staff change an account's tier, set a discount, give an account its own AI budget and mark a partner organisation from the account actions, and change the free tier limits.
+description: How dembrane staff change an account's tier, set a discount, give an account its own AI budget and mark a partner organisation from the account actions, and change the free plan limits under Plans & limits.
 audience: staff
 ---
 
@@ -9,11 +9,12 @@ audience: staff
 A new customer does not buy a plan in the dashboard. There is no checkout, and signing an offer
 does not change the tier. You set the tier here. The same place holds the discount, an account's
 own AI budget and the partner mark. The values every free account gets are under
-[free tier limits](#free-tier-limits).
+[free plan limits](#free-plan-limits).
 
 ## Open the account actions
 
-1. Open "Usage and billing" in the [staff console](./admin-panel-overview.md).
+1. Open **Subscriptions & usage** under "Billing" in the [staff console](./admin-panel-overview.md),
+   then switch to the "Usage and billing" tab.
 2. Find the account. The search takes an account, workspace or organisation name, or a workspace
    admin's email.
 3. Select the three-dot button at the end of its row.
@@ -55,11 +56,11 @@ A move down takes effect at once ("A downgrade limits features immediately."):
 
 The discount is stored on the billing account. It applies to every charge of a card subscription,
 and the customer's billing page then shows the percentage with "discount applied". The forecast on
-"Usage and billing" takes it into account.
+the "Usage and billing" tab under **Subscriptions & usage** takes it into account.
 
 ## Set an account's AI budget
 
-A free account gets the default monthly AI budget from "Free tier limits" (EUR 5 unless staff
+A free account gets the default monthly AI budget from **Plans & limits** (EUR 5 unless staff
 changed it). "AI budget" in the account actions gives one account its own amount, or no limit.
 
 1. Under "AI budget", enter the "Amount per month" in euros, or switch on "No limit".
@@ -73,19 +74,20 @@ What it does:
 - It sits on the paying account. For a client workspace that shares its organisation's free
   allowance, set it on the organisation account.
 - It applies only while the account is on the free plan. Paid accounts are never limited.
-- "No limit" skips the budget check only. The account's AI is still recorded and shows on
-  "AI costs" with "No limit". Audio, project and the other free limits still apply.
+- "No limit" skips the budget check only. The account's AI is still recorded and shows on the
+  "AI costs" tab under **Subscriptions & usage** with "No limit". Audio, project and the other
+  free limits still apply.
 - The amount goes up to EUR 1,000 a month. EUR 0 blocks all AI for the account.
 - It takes effect on the account's next AI action. Every save and clear is in the audit trail.
 
 Use it for a prospect's sales-meeting project, a pilot, or an account that needs a little more
 this month.
 
-## Free tier limits
+## Free plan limits
 
-"Free tier limits" (`/admin/free-tier-limits`) holds "Free plan limits", the values every free
-account gets. Each row shows the "Current" value, the "Default", who changed it last, and a
-"New value" with "Save". A change reaches every server within a minute.
+**Plans & limits** (`/staff/plans`, under "Configuration") holds "Free plan limits", the values
+every free account gets. Each row shows the "Current" value, the "Default", who changed it last,
+and a "New value" with "Save". A change reaches every server within a minute.
 
 | Limit | Default | Notes |
 |---|---|---|
@@ -125,7 +127,7 @@ account off managed billing. See
 ## Related
 
 - [Managed billing](./managed-and-offline-billing.md): what a paid tier set by staff means for billing.
-- [Usage, billing and payments](./usage-and-billing-rollup.md): the table these actions open from.
+- [Usage, billing and payments](./usage-and-billing-rollup.md): the **Subscriptions & usage** tabs these actions open from.
 - [Customer accounts](./customer-accounts.md): the offer that comes before a tier change.
 - [AI costs](./usage-and-billing-rollup.md#ai-costs): what each account's AI cost, and its budget.
 - [Tiers and billing](../../features/tiers-and-billing.md): what each tier includes, for the customer.

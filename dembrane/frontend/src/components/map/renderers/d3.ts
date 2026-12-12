@@ -88,6 +88,8 @@ export type ZoomExtent = [[number, number], [number, number]];
 export interface ZoomBehavior<E extends Element> {
 	(selection: Selection<E, unknown, null, undefined>): void;
 	scaleExtent(extent: [number, number]): this;
+	/** Which pointer and wheel events start a zoom or pan; d3's default takes all but right clicks. */
+	filter(filter: (event: Event) => boolean): this;
 	/** Viewport extent; without it d3 reads the SVG's own size attributes. */
 	extent(extent: ZoomExtent | (() => ZoomExtent)): this;
 	on(

@@ -1,3 +1,4 @@
+import { type StaffSubject, staffPoliciesOf } from "@dembrane/access";
 import { BadRequestError, ForbiddenError } from "@dembrane/core";
 import type { AccountStorage } from "./storage";
 
@@ -14,11 +15,7 @@ export interface TrainingStatus {
  * pending invites, training licence and settings. Field names and defaults match
  * MeResponse in the Python API, which the frontend reads.
  */
-export async function getMe(
-  store: AccountStorage,
-  who: { directusUserId: string; isStaff: boolean },
-  now: Date,
-) {
+export async function getMe(store: AccountStorage, who: StaffSubject, now: Date) {
   const [appUser, profile, hasLegacyProjects] = await Promise.all([
     store.appUser(who.directusUserId),
     store.directusProfile(who.directusUserId),
@@ -32,6 +29,19 @@ export async function getMe(
     has_pending_invites: false,
     is_invited: false,
     is_staff: who.isStaff,
+    // The named staff policies the caller holds right now, sorted: what every staff route
+    // checks, so the dashboard shows exactly what the server will allow. Empty for anyone
+    // who is not staff.
+    staff_policies: [...staffPoliciesOf(who)].sort(),
+    // Of those, the ones held at read level: the server refuses any change made with them.
+    staff_read_only: [...(who.staffReadOnly ?? [])].sort(),
+    // An Administrator whose session was not made with the authenticator code: no staff access until
+    // they sign in again with it (and enrol first if they have not).
+    staff_needs_second_factor: who.staffNeedsSecondFactor === true,
+    ...(who.staffLocked && { staff_locked: true }),
+    ...(who.staffIdleUntil !== undefined && {
+      staff_idle_ms: Math.max(0, who.staffIdleUntil - now.getTime()),
+    }),
     has_legacy_projects: false,
     onboarding_answer_json: null as Record<string, unknown> | null,
     training_status: {

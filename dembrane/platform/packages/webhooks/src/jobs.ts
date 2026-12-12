@@ -2,8 +2,9 @@ import type { Logger } from "@dembrane/observability";
 import { defineJob, type JobDefinition } from "@dembrane/queue";
 import { z } from "zod";
 import { type Deliver, WebhooksOff } from "./deliver";
-import { inboxCodeOf } from "./sam-inbox";
+import { inboxCodeOf, SALES_TRANSCRIPT_CODE } from "./sam-inbox";
 import {
+  currentSalesTranscript,
   deliverSamMessage,
   enqueueSamMessage,
   quarantineSamMessage,
@@ -62,7 +63,16 @@ export async function runDispatch(
     return;
   }
   const code = inboxCodeOf(hook.url);
-  if (code) return dispatchToInbox(deps, { id: hook.id, code }, p.payload);
+  if (code) {
+    if (
+      code !== SALES_TRANSCRIPT_CODE ||
+      !(await currentSalesTranscript(deps.store, hook.id, p.payload))
+    ) {
+      deps.logger.info({ webhook_id: hook.id }, "sales webhook is no longer eligible, skipping");
+      return;
+    }
+    return dispatchToInbox(deps, { id: hook.id, code }, p.payload);
+  }
   let res: Awaited<ReturnType<Deliver>>;
   try {
     res = await deps.deliver(
@@ -83,7 +93,7 @@ export async function runDispatch(
   }
   if (res.status >= 400 && res.status < 500) {
     deps.logger.warn(
-      { webhook_id: hook.id, status: res.status, body: res.text.slice(0, 200) },
+      { webhook_id: hook.id, status: res.status },
       "webhook refused by receiver, not retrying",
     );
     return;
@@ -114,6 +124,10 @@ async function dispatchToInbox(
   if (!deps.inbox) throw new SamInboxRetry("sam inbox is not configured");
   const id = webhookMessageId(payload);
   if (!id) throw new Error(`webhook ${hook.id}: payload has no conversation or report id`);
-  await enqueueSamMessage(deps.inbox, { code: hook.code, json: payload, id });
+  await enqueueSamMessage(
+    deps.inbox,
+    { code: hook.code, json: payload, id },
+    { webhookId: hook.id },
+  );
   deps.logger.info({ webhook_id: hook.id, code: hook.code, id }, "webhook queued for sam");
 }

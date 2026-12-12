@@ -1,64 +1,115 @@
 ---
 title: Customer accounts
-description: How dembrane staff run a customer account in the staff console, from building a demo and sending an offer to tasks, questions and the invoice.
+description: How dembrane staff run organisations, people, multi-deal pipelines, quotes, shared client workspaces, demos, offers, tasks, questions, and invoices.
 audience: staff
 ---
 
 # Customer accounts
 
-"Accounts" in the [staff console](./admin-panel-overview.md) holds the commercial side of each
-customer: the demo, the offer, the documents they sign, the tasks you set them and the questions
-they ask. What you send appears for the organisation's owners, admins and billing members under
-"Tasks" and "Documents".
+The "Sales" group in the [staff console](./index.md) holds the commercial side of every customer:
+**Organisations**, **People**, **Deals**, **Quotes**, and **Shared workspaces**. What you send to
+a customer appears for the organisation's owners, admins, and billing members under "Tasks" and
+"Documents".
 
-## Find an account
+## Organisations and Organisation 360°
 
-- Search with "Search by name or member email".
-- Filter with "All", "Prospects", "Customers", "Churned" or "No account".
-- Each row counts what is open: "Open tasks", "Waiting on us", "Unsigned", "Overdue" and
-  "Questions".
-- "Demos" above the list shows the demos that still need you: "building", "ready to publish" or
-  "failed".
+Open **Organisations** (at `/staff/organisations`) to browse every customer, prospect, and
+self-serve sign-up. It has two tabs:
 
-Select a row to open the account card.
+- "Directory": every organisation with its "Status", "Open pipeline", "Open deals", "DPA",
+  "Shared workspace", and "Members". The built-in views are "All", "Customers", "Active
+  pipeline", "Sign-ups", "Partners", and "Missing DPA". You search, filter, sort, save views, and
+  export CSVs with the shared [views and custom fields](./views-and-custom-fields.md) controls.
+  "New demo" starts a demo.
+- "Legacy accounts": the older account list. Each row summarises what is open ("Open tasks",
+  "Waiting on us", "Unsigned", "Overdue", and "Questions"), and "Demos" above it lists demos that
+  are building, ready to publish, or failed.
 
-## The account card
+Select an organisation to open its **Organisation 360°** card:
 
 | Part | What it is for |
 |---|---|
-| "Documents" | Offers, agreements and invoices. "Push offer" and "Upload PDF" start a new one. |
+| "Deals" | Active and historical commercial threads for the organisation, pipeline total, and "New deal" to open a deal directly from the card. |
+| "Documents" | Offers, agreements, and invoices. "Push offer" and "Upload PDF" start a new one. |
+| "Shared workspace" and data room | Provision or open the "dembrane x {organisation}" workspace, "Invite client observer", and curate pinned or client-visible room items ("Project", "Conversation", "Document", "Link", "Checklist") with view counts. |
 | "Tasks" | What the customer still has to do, and their answers. |
 | "Questions" | Questions from the customer, and your replies. |
-| "Support access" | Each workspace of the organisation, with what access you have there ("No access", "Request sent", "Read access on", "Read only", "Can edit" or "Demo draft") and the next step: "Request access", "Join read-only" or "Open". See [support access](./support-access.md). |
-| "Stage" | Prospect, Customer or Churned. A prospect becomes a customer when they sign an offer. |
+| "Support access" | Each private workspace of the organisation, with its access status and actions ("Request access", "Join read-only", or "Open"). See [support access](./support-access.md). |
+| "Stage" | Prospect, Customer, or Churned. A prospect becomes a customer when they sign an offer. |
+| "Custom properties" | Operational fields configured in [Fields & views](./views-and-custom-fields.md), including migrated Notion or Attio properties, edited inline. |
 | "Needs form and demo" | The customer's needs form (reference, email, booked call, answers) and the link to their demo. |
-| "Billing details" | What the customer filled in for their invoices. You read it, and you can change how invoices are delivered. |
-| "Timeline" | Every event on the account, marked "Customer", "Staff" or "System". |
+| "Billing details" | Invoice details filled in by the customer. You can read them and change how invoices are delivered. |
+| "Compliance & trust" | The organisation's compliance register across DPA, GIBIT, DPIA, AI Act, security, and data residency frameworks, tracking status, owner, effective and expiry dates, and linked signed documents. |
+| "Timeline" | Every event on the account (marked "Customer", "Staff", or "System"), together with staff call and deal notes logged by the team. |
 
 An organisation that signed up on its own shows "This organisation has no account yet". Choose
-the "Stage" and the "Language", then select "Enable account". After that you can push offers and
-tasks.
+"Open customer account" to create it, or build a demo for them first. You can also create a new
+organisation from scratch with "New organisation" (name and, if you like, billing email and VAT
+number).
 
-A customer who wants a paid plan goes from the dashboard to the pricing calculator on
-dembrane.com, and can book a call there. What they fill in is saved with their account's email,
-workspace and organisation. There is no upgrade request for you to approve.
+## Person 360°
+
+Open **People** (at `/staff/people`) to search every user across dembrane, see which organisations
+and workspaces they belong to. Select a person to open **Person 360°**: their roles, support
+tickets, training licences, and custom properties in one place.
+
+## Multi-deal pipeline
+
+An organisation can have more than one active commercial thread at the same time (for example an
+annual plan, an event licence, a renewal, or a partner-referred expansion).
+
+Open **Deals** (at `/staff/deals`) to work across all deals:
+
+- Switch between **Board** (Kanban columns by deal stage) and **Table** (with rollups, multi-column
+  sorting, filters, and CSV export).
+- Each deal tracks its name, kind, stage, expected value in euros, expected close date, deal owner,
+  linked organisation, optional partner organisation, and notes.
+- Select any deal to open **Deal 360°**: edit its commercial terms and lost reason, attach or
+  create offers and documents, review the organisation's compliance posture and custom properties,
+  and log call or deal notes that appear on both Deal 360° and the organisation's timeline.
+
+## Quotes
+
+**Quotes** (at `/staff/quotes`) lists the offers of every account, with their "Deal", "Value", and
+"Template". Filter by "Draft", "Sent / awaiting signature", "Signed", or "Void".
+
+Cross-organisation compliance records, such as DPAs and security assessments, also appear under
+**Compliance & governance** in "Configuration".
+
+## Shared client workspaces and sales data rooms
+
+Open **Shared workspaces** (at `/staff/shared-workspaces`), or work from an organisation's
+**Organisation 360°** card, to manage shared collaboration spaces and customer data rooms.
+
+- **Shared client workspaces** (named "dembrane x" and the client's name): a dedicated workspace shared between
+  dembrane staff and a client organisation for onboarding, shared demo work, and joint sessions.
+  Because both sides collaborate there directly, you do not need a temporary support access grant
+  to open it.
+- **Sales data rooms**: curated room items attached to an account or deal ("Project",
+  "Conversation", "Document", "Link", and "Checklist"). You control whether each item is visible to
+  the client, pin key items, and see view counts and when a client last opened an item.
+- **What the customer sees**: once a shared workspace is provisioned (and openable by the member)
+  or at least one room item is marked visible to the client, the customer's organisation account
+  page shows a "Shared with you by dembrane" section with "Open shared workspace" and direct links
+  to every visible project, call transcript, document, checklist, or link. Self-serve organisations
+  with neither see nothing extra.
 
 ## Build a demo
 
-1. On the accounts list, select "New demo".
-2. Fill in "Organisation name", "Website" and "Brief". The brief is "What they want to hear from
+1. On the organisations list, select "New demo".
+2. Fill in "Organisation name", "Website", and "Brief". The brief is "What they want to hear from
    whom, and why now." "Event or customer example" is optional.
 3. Choose the "Demo language" and fill in "Contact name" and "Contact email".
 4. Decide on "Let them sign in with an email code" and on "Prepare an offer". The second one puts
    a draft offer on their account for you to send after the demo.
 5. Select "Build the demo".
 
-The build runs through "Website", "Research", "Corpus", "Seeding", "Extraction" and "Draft ready".
-If a step fails, select "Retry". A build that has made no progress for half an hour
-has stopped: the page then shows the step it stopped in as failed, with "The build stopped
-before this step finished. Retry to go on from this step.", and "Retry" goes on from there.
-When the page says "The draft is ready. Check it, then publish.", select "Open the draft
-(EN)" to look through the demo, then select "Publish".
+The build runs through "Website", "Research", "Corpus", "Seeding", "Extraction", and "Draft ready".
+If a step fails, select "Retry". A build that has made no progress for half an hour has stopped:
+the page then shows the step it stopped in as failed, with "The build stopped before this step
+finished. Retry to go on from this step.", and "Retry" goes on from there. When the page says
+"The draft is ready. Check it, then publish.", select "Open the draft (EN)" to look through the
+demo, then select "Publish".
 
 - The conversations in a demo are fictional.
 - "Open the draft" shows the deck as the public link will show it, under a bar that says it is a
@@ -68,21 +119,18 @@ When the page says "The draft is ready. Check it, then publish.", select "Open t
   them until you publish.
 - The build makes you, the staff member who started it, an admin of the demo's workspace (not of
   the organisation), so the draft is in your own workspace list before you publish. Only a
-  @dembrane.com account is added, and only you: an account manager who did not start the demo
+  `@dembrane.com` account is added, and only you: an account manager who did not start the demo
   is not. If you are the demo's contact yourself, you are not added at the build: you get your
-  place when it is published, like any contact. You stay in the workspace after publishing, in
-  its member list like anyone, and its admins can remove you. You take no seat there. Demos
-  built before this change got their builder added the same way, under the same rules.
+  place when it is published, like any contact. You stay in the workspace after publishing, in its
+  member list like anyone, and its admins can remove you. You take no seat there.
 - Outside the customer's organisation the dashboard shows you as "External" there. You can open
-  the demo project, change it in the portal editor and edit its brief. You cannot open the
-  workspace's settings, make a new project or a copy, pin a project or delete a conversation.
+  the demo project, change it in the portal editor, and edit its brief. You cannot open the
+  workspace's settings, make a new project or a copy, pin a project, or delete a conversation.
 - "Publish" makes the public demo link live. With "Send the sign-in invitation" on, the contact
   gets the email "Your dembrane account for {org_name}" and signs in with a code. With it off, the
   page says "No email went out; share the demo link yourself."
 - A contact you invite to sign in also joins the demo's workspace, "dembrane demo", as an admin,
-  and the demo project is pinned on that workspace's card. Every time they sign in, their
-  organisation page shows the workspace with the demo one click away, also after the "Check out
-  the demo" step under "Get started" is done.
+  and the demo project is pinned on that workspace's card.
 - "Unpublish" on a published demo takes the public link down and makes the demo a draft again.
   When you publish again the same link is live, and a contact who already has the sign-in
   invitation gets no second email.
@@ -97,8 +145,8 @@ picks the first of their own organisations.
 - Choose one of their organisations and the demo gets a workspace of its own there, named after
   the "Organisation name" you typed (for example "Brent Council"), with the demo project pinned on
   it. No organisation is created, no "Get started" steps are added, and the organisation's account
-  manager, stage, billing details and the contact's role in it stay as they are. "Prepare an offer"
-  is not offered: push an offer from the account card instead.
+  manager, stage, billing details, and the contact's role in it stay as they are. "Prepare an
+  offer" is not offered: push an offer from the account card instead.
 - Choose "A new organisation" and everything goes as above, the "Your dembrane account for
   {org_name}" email included.
 - If there is already a demo for that email or that name, or an organisation with that name the
@@ -111,13 +159,12 @@ picks the first of their own organisations.
 - "Email them the demo" on: publishing adds the contact to the workspace as an admin, opens the
   workspace to the organisation like any new workspace, and sends them "Your demo is ready:
   {demo_name}" in their own language, with a button that opens the demo project (they sign in
-  first if they are signed out). The page then says "Published. {email} has the email with the
-  link to the demo."
+  first if they are signed out).
 - With it off, publishing only makes the public link live. The workspace stays hidden and the
   contact gets nothing; share the link yourself.
 - The demo's workspace takes no seats, before or after publishing: the contact and you add none
   to the organisation's bill, and someone who already has a seat there keeps that one seat.
-- A @dembrane.com account in a customer's workspace takes no seat on its account unless it is a
+- A `@dembrane.com` account in a customer's workspace takes no seat on its account unless it is a
   member of the customer's organisation: that covers you in a demo's workspace and anyone at
   dembrane a customer adds to a workspace for help.
 - If the contact has left the organisation, or the organisation was deleted, before the build
@@ -125,17 +172,14 @@ picks the first of their own organisations.
   Publishing with the email on checks the same again: if either changed since, nothing is
   published and the page says why. Publishing with the email off still works.
 - A draft never published, or published with the email off, leaves its workspace hidden from
-  the organisation. There is no button to discard it yet. You stay its only admin and cannot
-  leave it; nobody in the organisation can see it to remove you. When an organisation is
-  deleted its hidden demo workspace goes with it: it is not one of the workspaces the customer
-  has to empty and delete first, and they could not see it to do so.
+  the organisation. When an organisation is deleted its hidden demo workspace goes with it.
 
 ## Send an offer
 
-1. On the account card, select "Push offer".
-2. Choose the "Template" ("Subscription", "Event" or "Custom") and the "Language" (English or
-   Dutch).
-3. Add the lines: "Description", "Bullets", "Quantity", "Unit price (EUR)" and "VAT %".
+1. On the account card (or from **Quotes**), select "Push offer".
+2. Choose the "Template" ("Subscription", "Event", or "Custom") and the "Language" (English or
+   Dutch). Optionally link the offer to a specific deal.
+3. Add the lines: "Description", "Bullets", "Quantity", "Unit price (EUR)", and "VAT %".
 4. Select "Save draft" to look at the PDF first, or "Send offer".
 
 A draft is yours alone: "Only staff see this draft. When you send it, it gets that day's date and
@@ -145,9 +189,9 @@ is valid for 14 days." Open it with "Review and send", edit it with "Change", an
 What sending does:
 
 - The offer is valid for 14 days. After that it cannot be signed.
-- It pins the versions of the terms, the SLA and the DPA in force that day. An event offer has no
+- It pins the versions of the terms, the SLA, and the DPA in force that day. An event offer has no
   SLA.
-- Each owner, admin and billing member of the organisation gets the email "Your offer from
+- Each owner, admin, and billing member of the organisation gets the email "Your offer from
   dembrane is ready to sign".
 - The customer gets their tasks: "Tell us who signs the offer", "Review and sign the offer",
   "Sign the data processing agreement" and "Fill in billing details". The last one opens after
@@ -166,7 +210,7 @@ audit page.
    place the fields first ("Upload and place fields").
 
 In the field editor, select "Add a field" and choose its kind: "Signature", "Initials", "Name",
-"Role", "Date", "Text" or "Checkbox". Drag a field to move it and pull its corner to resize it.
+"Role", "Date", "Text", or "Checkbox". Drag a field to move it and pull its corner to resize it.
 The document needs a name field and a signature field before "Send to sign" works. After sending,
 the fields are fixed.
 
@@ -215,17 +259,17 @@ signature", and the "Timeline" says the same each time the answer changes.
 dembrane's accounting system makes and sends the invoice. A copy with its PDF then appears under
 "Documents", for you and for the customer.
 
-A customer who chose "Another way" gets no invoice by email or Peppol. What they wrote
-arrives as a question under "Questions", and their "Billing details" say: "Send each invoice
-by hand." Agree the way with them there. The same card says when a customer in the EU has no
-VAT number.
+A customer who chose "Another way" gets no invoice by email or Peppol. What they wrote arrives as a
+question under "Questions", and their "Billing details" say: "Send each invoice by hand." Agree the
+way with them there. The same card says when a customer in the EU has no VAT number.
 
 Signing an offer does not change the customer's tier. Set it under
 [tiers and discounts](./discounts-trials-and-tiers.md).
 
 ## Related
 
-- [Offers and invoices](../../features/offers-and-invoices.md): signing, tasks, billing details and paying, from the customer's side.
+- [Offers and invoices](../../features/offers-and-invoices.md): signing, tasks, billing details, and paying, from the customer's side.
 - [Tiers and discounts](./discounts-trials-and-tiers.md): set the tier after an offer.
 - [Managed billing](./managed-and-offline-billing.md): accounts that pay by invoice.
-- [The staff console](./admin-panel-overview.md): where "Accounts" sits.
+- [Views and custom fields](./views-and-custom-fields.md): filtering, sorting, Kanban boards, and custom properties.
+- [For staff](./index.md): every section of the staff console.

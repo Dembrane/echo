@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Bestätige, dass du berechtigt bist, der Datenverarbeitung für deine Organisation zuzustimmen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Bestätige deine Identität mit deiner Authentifizierungs-App, um fortzufahren."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Gespräche können nur in Arbeitsbereiche mit demselben Rechnungs- und Dateneigentümer verschoben werden. Wähle ein Projekt in einem anderen Arbeitsbereich."
@@ -1667,6 +1672,11 @@ msgstr "Wir konnten den Upload nicht starten. Versuche es noch einmal."
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.transcription_failed"
 msgstr "Wir konnten dieses Audio nicht in Text umwandeln. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "Die Datei konnte nicht überprüft werden. Bitte wende dich an den Support."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts

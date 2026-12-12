@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { Writable } from "node:stream";
-import { Access, MemoryAccessStore, MemoryStaffAudit } from "@dembrane/access";
+import { Access, MemoryAccessStore, MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import type { Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
 import {
   deliverSamMessage,
   MemorySamQueue,
+  runDeliverSamMessage,
   runDispatch,
   SAM_INBOX_WEBHOOK_CODES,
   type SamEnvelope,
@@ -42,15 +43,51 @@ const row = (extra: Partial<WebhookRow> = {}): WebhookRow =>
   }) as WebhookRow;
 
 const who = (isStaff: boolean): Signed =>
-  ({ directusUserId: "d1", appUserId: "a1", isStaff, email: "x@dembrane.com" }) as Signed;
+  ({
+    directusUserId: "d1",
+    appUserId: "a1",
+    isStaff,
+    staffConfirmed: isStaff,
+    staffPolicies: isStaff ? STAFF_POLICIES : [],
+    email: "x@dembrane.com",
+  }) as Signed;
 
 function deps(samInbox = true) {
   let current = row();
   const updates: Partial<WebhookRow>[] = [];
   const audit = new MemoryStaffAudit();
+  const memory = new MemoryAccessStore();
+  memory.workspaces.set("ws", {
+    id: "ws",
+    orgId: "org",
+    visibility: "private",
+    deleted: false,
+    stickyRemoved: [],
+    inheritOrgMembers: false,
+    tier: "changemaker",
+  });
+  memory.projects.set(PROJECT, {
+    id: PROJECT,
+    workspaceId: "ws",
+    visibility: "workspace",
+    deleted: false,
+    legacyOwnerDirectusUserId: null,
+  });
+  memory.memberships.push({
+    workspaceId: "ws",
+    appUserId: "a1",
+    role: "admin",
+    source: "direct",
+    customPolicies: [],
+  });
   const store = {
     inProject: async () => current,
-    update: async (_id: string, values: Partial<WebhookRow>) => {
+    updateStaffTarget: async (
+      _id: string,
+      _projectId: string,
+      _workspaceId: string,
+      values: Partial<WebhookRow>,
+    ) => {
       updates.push(values);
       current = { ...current, ...values };
       return current;
@@ -59,7 +96,7 @@ function deps(samInbox = true) {
   } as unknown as WebhooksStorage;
   const d: WebhookDeps = {
     store,
-    access: new Access(new MemoryAccessStore()),
+    access: new Access(memory),
     jobs: { enqueue: async () => null },
     deliver: async () => ({ status: 200, text: "" }),
     now: () => new Date("2026-10-02T09:00:00Z"),
@@ -104,6 +141,31 @@ describe("aiming a webhook at sam's inbox", () => {
     ]);
   });
 
+  test("a stale session, an API key or a non-member cannot redirect a project", async () => {
+    const { d, updates, audit } = deps();
+    const body = {
+      target: "url",
+      code: null,
+      url: "https://sales-proxy.example/hook?token=private",
+    };
+    await expect(
+      setWebhookTarget(d, { ...who(true), staffConfirmed: false }, PROJECT, HOOK, body),
+    ).rejects.toMatchObject({ code: "staff.confirmation_required" });
+    await expect(
+      setWebhookTarget(
+        d,
+        { ...who(true), isStaff: false, authKind: "staff_api_key" },
+        PROJECT,
+        HOOK,
+        body,
+      ),
+    ).rejects.toMatchObject({ code: "access.staff_only" });
+    await expect(
+      setWebhookTarget(d, { ...who(true), appUserId: "outsider" }, PROJECT, HOOK, body),
+    ).rejects.toMatchObject({ code: "project.not_found" });
+    expect(updates).toHaveLength(0);
+    expect(JSON.stringify(audit.entries)).not.toContain("token=private");
+  });
   test("a staff key without staff:webhooks is refused", async () => {
     const { d } = deps();
     const keyHolder = { ...who(true), staffPolicies: ["staff:accounts"] } as unknown as Signed;
@@ -182,6 +244,7 @@ describe("dispatching a webhook aimed at sam's inbox", () => {
   const payload = (timestamp: string) => ({
     event: "conversation.transcribed",
     timestamp,
+    project: { id: PROJECT },
     conversation: { id: "c1", transcript: "hello" },
   });
   const inboxHook = row({ url: "sam-inbox:echo_sales_call_transcript_v1" });
@@ -193,7 +256,10 @@ describe("dispatching a webhook aimed at sam's inbox", () => {
       inbox,
       delivered,
       deps: {
-        store: { get: async () => hook } as unknown as WebhooksStorage,
+        store: {
+          get: async () => hook,
+          allowsSalesTranscript: async () => true,
+        } as unknown as WebhooksStorage,
         deliver: async (_t: unknown, p: unknown) => {
           delivered.push(p);
           return { status: 200, text: "" };
@@ -208,9 +274,10 @@ describe("dispatching a webhook aimed at sam's inbox", () => {
     const s = setup(inboxHook);
     await runDispatch(s.deps, { webhookId: HOOK, payload: payload("2026-10-02T09:00:00") });
     expect(s.delivered).toHaveLength(0);
-    expect(s.inbox.of<SamEnvelope>(deliverSamMessage.name)).toEqual([
+    expect(s.inbox.of<SamEnvelope & { webhookId: string }>(deliverSamMessage.name)).toEqual([
       {
         code: "echo_sales_call_transcript_v1",
+        webhookId: HOOK,
         id: "c1:conversation.transcribed",
         body: JSON.stringify({
           code: "echo_sales_call_transcript_v1",
@@ -218,6 +285,34 @@ describe("dispatching a webhook aimed at sam's inbox", () => {
         }),
       },
     ]);
+  });
+
+  test("the final sender rechecks the recording, including after a transfer or a configuration change", async () => {
+    const s = setup(inboxHook);
+    const job = { webhookId: HOOK, payload: payload("t") };
+    const denied = { allowsSalesTranscript: async () => false };
+    await runDispatch({ ...s.deps, store: { ...s.deps.store, ...denied } }, job);
+    await runDispatch(s.deps, { ...job, payload: { ...job.payload, project: null } });
+    expect(s.inbox.jobs).toHaveLength(0);
+    await runDispatch(s.deps, job);
+    const message = s.inbox.of<SamEnvelope & { webhookId: string }>(deliverSamMessage.name)[0]!;
+    const sent: SamEnvelope[] = [];
+    const deps = {
+      logger: quiet,
+      quarantine: async () => {},
+      post: async (envelope: SamEnvelope) => {
+        sent.push(envelope);
+        return { status: 200, text: "ok" };
+      },
+    };
+    await runDeliverSamMessage(deps, message);
+    await runDeliverSamMessage({ ...deps, salesStore: denied }, message);
+    const live = { ...deps, salesStore: s.deps.store };
+    await runDeliverSamMessage(live, { ...message, webhookId: undefined });
+    await runDeliverSamMessage(live, { ...message, body: "not json" });
+    expect(sent).toHaveLength(0);
+    await runDeliverSamMessage(live, message);
+    expect(sent).toEqual([{ code: message.code, id: message.id, body: message.body }]);
   });
 
   test("the same event queued again, with a new timestamp, keeps the first body", async () => {
