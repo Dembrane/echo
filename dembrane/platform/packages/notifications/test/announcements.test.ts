@@ -117,9 +117,19 @@ test("list: own marks only, translations attached, times as Directus wrote them"
   expect(out[1]?.expires_at).toBe("2026-10-01T00:00:00");
 });
 
-test("expired announcements only for staff who ask, as Directus's permission had it", async () => {
+test("expired announcements require an announcement grant", async () => {
   const q = { limit: 50, offset: 0, include_expired: true };
   expect((await listAnnouncements(memory(rows, []).store, user, q, now)).length).toBe(2);
+  expect(
+    (
+      await listAnnouncements(
+        memory(rows, []).store,
+        { ...staff, staffPolicies: ["staff:accounts"] },
+        q,
+        now,
+      )
+    ).length,
+  ).toBe(2);
   expect((await listAnnouncements(memory(rows, []).store, staff, q, now)).length).toBe(3);
 });
 

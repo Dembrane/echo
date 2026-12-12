@@ -18,7 +18,7 @@ export interface V2MeData {
 	// Came to dembrane through an invite (one existed before the account did).
 	is_invited?: boolean;
 	// Gates internal-only UI (workspace tier-set, future audit controls).
-	// Derived from Directus Administrator role / JWT admin_access claim.
+	// Requires staff eligibility, an active grant and a verified session.
 	is_staff: boolean;
 	// The staff policies the caller may use. Being staff alone grants none.
 	staff_policies?: string[];

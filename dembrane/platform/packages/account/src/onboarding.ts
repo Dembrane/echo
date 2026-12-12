@@ -335,9 +335,9 @@ export function flagReview(answers: readonly unknown[]) {
 
 type Answerer = { id: string; display_name: string | null; email: string | null };
 
-/** Every staff member hears the answer in the bell, quoted, at info severity. */
+/** Account staff see the customer's answer in their notification inbox. */
 async function shareProblem(ctx: InviteCtx, me: Answerer, problem: string) {
-  const staff = await ctx.audiences.staff();
+  const staff = await ctx.audiences.staff("ONBOARDING_PROBLEM_SHARED");
   if (!staff.length) return;
   await ctx.deps.notifier.emitToAudience(staff, {
     actorUserId: me.id,
@@ -369,7 +369,7 @@ async function notifyStaff(
     : lines;
   const title = `Onboarding follow-up: ${who}`;
 
-  const staff = await ctx.audiences.staff();
+  const staff = await ctx.audiences.staff("ONBOARDING_FOLLOWUP");
   if (staff.length)
     await ctx.deps.notifier.emitToAudience(staff, {
       actorUserId: me.id,

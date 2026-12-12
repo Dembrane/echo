@@ -59,6 +59,13 @@ export {
   staffPoliciesOf,
 } from "./staff";
 export {
+  personalNotices,
+  type StaffNotice,
+  staffNoticeRecipients,
+  supportAssignees,
+  visibleNotices,
+} from "./staff-notices";
+export {
   type AccessStore,
   isStaffSupport,
   type MembershipRow,

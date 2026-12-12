@@ -21,6 +21,10 @@ const privateKeys = [
 	["accounts", "demo", "demo-id"],
 	["support", "staff", "ticket", "case"],
 	["v2", "admin", "accounts"],
+	["admin", "free-limits"],
+	["v2", "ai-providers", "staff", "company"],
+	["v2", "notifications"],
+	["v2", "notifications", "unread-count"],
 	["staff", "gtm", "overview"],
 	["staff", "automations"],
 ];

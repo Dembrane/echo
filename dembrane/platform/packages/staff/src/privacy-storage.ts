@@ -1,3 +1,4 @@
+import { personalNotices } from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { and, asc, eq, inArray, isNull, ne, or, type SQL, sql } from "drizzle-orm";
@@ -90,8 +91,12 @@ export const AUTHOR_COLUMNS: readonly (readonly [string, string])[] = [
   ["verification_topic", "user_updated"],
 ];
 
-/** Staff notices whose message quotes what the actor answered in onboarding. */
-const ONBOARDING_NOTICES = ["ONBOARDING_FOLLOWUP", "ONBOARDING_PROBLEM_SHARED"];
+/** Staff alerts that quote the actor or identify their business relationships. */
+const PERSONAL_STAFF_ALERTS = [
+  "ONBOARDING_FOLLOWUP",
+  "ONBOARDING_PROBLEM_SHARED",
+  "EXTERNAL_CREATED_ORG",
+];
 
 const lowerEq = (col: AnyPgColumn, email: string) => sql`lower(${col}) = ${email}`;
 
@@ -773,7 +778,7 @@ export function privacyStorage(
         ? await db
             .select()
             .from(notification)
-            .where(eq(notification.audience_user_id, p.appId))
+            .where(and(eq(notification.audience_user_id, p.appId), personalNotices()))
             .orderBy(asc(notification.created_at))
         : [];
       const grants = await db
@@ -1160,7 +1165,7 @@ export function privacyStorage(
           new Date(),
         );
 
-        // Staff notices that quote the person's onboarding answers. Other notices they acted
+        // Remove staff alerts that identify the actor. Other notices they acted
         // in keep their row and lose the actor link (ON DELETE SET NULL).
         if (effectiveAppId)
           await tx
@@ -1168,7 +1173,7 @@ export function privacyStorage(
             .where(
               and(
                 eq(notification.actor_user_id, effectiveAppId),
-                inArray(notification.event_code, ONBOARDING_NOTICES),
+                inArray(notification.event_code, PERSONAL_STAFF_ALERTS),
               ),
             );
 

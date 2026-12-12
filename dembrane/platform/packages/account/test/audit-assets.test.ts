@@ -73,6 +73,13 @@ test("audit page: the page the settings card renders, deltas for staff only", as
     user: { id: me, email: "a@example.com", first_name: "A", last_name: null },
     revisions: [],
   });
+  const unrelated = await auditPage(
+    fakeStore([]),
+    { ...staff, staffPolicies: ["staff:accounts"] },
+    f,
+    q,
+  );
+  expect(unrelated.items[0]?.revisions).toEqual([]);
   const all = await auditPage(fakeStore(scopes), staff, f, q);
   expect(all.items[0]?.revisions).toEqual([{ delta: { first_name: "A" } }]);
   expect(scopes).toEqual([

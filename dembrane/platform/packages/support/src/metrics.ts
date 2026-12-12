@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { TICKET_CATEGORIES, type TicketCategory } from "./model";
-import { activelyAssignedOf, type Conn, waitingSinceOf } from "./storage";
+import { activelyAssigned, type Conn, waitingSinceOf } from "./storage";
 import { storedAs } from "./transitions";
 
 export type MonthMetrics = {
@@ -133,8 +133,8 @@ export async function supportMetrics(
   const [open] = await c.execute<
     Omit<OpenCounts, "oldestWaitingSince"> & { oldest: string | null }
   >(sql`
-    select count(*) filter (where not ${activelyAssignedOf("k")})::int as unassigned,
-      count(*) filter (where k.assignee_user_id = ${q.staffUserId})::int as mine,
+    select count(*) filter (where not ${activelyAssigned(c, sql`k.assignee_user_id`)})::int as unassigned,
+      count(*) filter (where k.assignee_user_id = ${q.staffUserId} and ${activelyAssigned(c, sql`k.assignee_user_id`)})::int as mine,
       count(*) filter (where k.status in (${WAITING}))::int as "waitingOnDembrane",
       count(*) filter (where k.status in (${ANSWERED}) and k.scope <> 'internal')::int as answered,
       count(*)::int as "all",

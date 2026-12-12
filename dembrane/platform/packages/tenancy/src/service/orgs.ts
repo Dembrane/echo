@@ -34,7 +34,7 @@ import { emailJob } from "../jobs";
 import { inviteAcceptUrl, inviteHash } from "../links";
 import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { effectiveMembers, followsOrgAdmins, seatState } from "../members";
-import { emit, emitToAll, staffAppUsers } from "../notify";
+import { emit, emitToAll, partnerAlertRecipients } from "../notify";
 import { pyInt, pyRound } from "../numbers";
 import {
   countPendingInvites,
@@ -315,7 +315,7 @@ export function orgService(deps: TenancyDeps) {
         if (partners.length) {
           const me = await appUser(tx, member.appUserId);
           const whoName = me?.display_name || me?.email || "An external user";
-          await emitToAll(tx, now, await staffAppUsers(tx), {
+          await emitToAll(tx, now, await partnerAlertRecipients(tx), {
             actor: member.appUserId,
             event: "EXTERNAL_CREATED_ORG",
             title: `External of a partner created an org: ${name}`,

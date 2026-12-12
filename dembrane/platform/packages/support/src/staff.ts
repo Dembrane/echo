@@ -16,7 +16,7 @@ import type {
 import { queueAssignedNotices, type ReplyEmail } from "./reply-email";
 import { changeTicket, openTicket, postMessage, resolveTicket } from "./service";
 import {
-  activeStaff,
+  activeStaffIds,
   type Conn,
   type InboxSearch,
   inboxRows,
@@ -179,9 +179,9 @@ export async function assignStaff(
 ): Promise<StaffTicket> {
   const userId = assignee === "me" ? who.directusUserId : assignee;
   const t = await staffTicket(c, id);
-  if (userId !== null && userId !== who.directusUserId && !(await activeStaff(c, [userId])).length)
-    throw new ValidationError("support.assignee_not_staff");
   await changeTicket(c, t.id, version, async (tx, locked) => {
+    if (userId !== null && !(await activeStaffIds(tx, [userId])).has(userId))
+      throw new ValidationError("support.assignee_not_staff");
     await writeQuietFields(tx, t.id, { assigneeUserId: userId });
     if (!userId || userId === who.directusUserId || userId === locked.assigneeUserId) return;
     const after = await ticketById(tx, t.id);

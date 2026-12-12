@@ -251,6 +251,9 @@ run("staff policies are enforced per person through buildApp", () => {
     expect((await call("GET", "/api/v2/me", laptop)).headers.get("cache-control")).toContain(
       "no-store",
     );
+    expect(
+      (await call("GET", "/api/v2/me/notifications", laptop)).headers.get("cache-control"),
+    ).toContain("no-store");
     const exportPath = `${X}/matrix/export?format=csv`;
     for (const blocked of [
       await revoke(laptop, "noor", "staff:billing"),

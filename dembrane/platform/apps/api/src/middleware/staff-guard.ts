@@ -76,7 +76,12 @@ export function limitedStaffAudit({
 }
 
 export function installStaffGuard(app: Hono<Env>, deps: Deps) {
-  for (const path of ["/api/v2/admin/*", "/api/v2/me"])
+  for (const path of [
+    "/api/v2/admin/*",
+    "/api/v2/me/*",
+    "/api/v2/billing-accounts/*",
+    "/api/user-settings/audit-logs/*",
+  ])
     app.use(path, async (c, next) => {
       await next();
       c.header("Cache-Control", "private, no-store");

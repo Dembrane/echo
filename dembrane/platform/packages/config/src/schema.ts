@@ -645,7 +645,7 @@ export const schema = defineSchema({
     }),
     forwardContent: key("SUPPORT_FORWARD_CONTENT", z.enum(["full", "pointer"]).default("full"), {
       description:
-        "What sam is told about a support ticket, and what the Slack line about a new one says. full sends its subject, first message, the requester's email and page. pointer sends only ids, the environment, source, time, its number and a link to the staff inbox, never the subject, message, email or page, so customer text stays in this deployment; the pointer Slack line still names the organisation.",
+        "Which support messages may leave the deployment. The full setting can include a public request, requester address and context. Pointer sends only ticket routing details and a link. Staff intake and staff notification emails always use a link.",
     }),
     forwardWebhookToken: key("ECHO_SUPPORT_WEBHOOK_TOKEN", z.string().optional(), {
       description: "Shared token sent as X-Echo-Support-Token with every forward.",
@@ -653,7 +653,7 @@ export const schema = defineSchema({
     }),
     defaultAssigneeEmail: key("SUPPORT_DEFAULT_ASSIGNEE_EMAIL", z.email().optional(), {
       description:
-        "Email of the staff member every new support ticket is assigned to, from any source. Must be active staff in this deployment; otherwise, or unset, new tickets stay unassigned.",
+        "Email of the staff member every new support ticket is assigned to, from any source. Requires an active account with staff:support write access. Otherwise tickets stay unassigned.",
     }),
   },
   site: {

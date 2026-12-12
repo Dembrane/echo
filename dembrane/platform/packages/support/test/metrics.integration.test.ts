@@ -4,6 +4,7 @@ import { createDb, createTestDatabase } from "@dembrane/db";
 import { sql as q } from "drizzle-orm";
 import postgres from "postgres";
 import { inbox, type Queue, supportMetrics } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -33,6 +34,7 @@ run("support metrics", () => {
     await sql`insert into directus_users (id, email, role, first_name, last_name)
       values (${me}, 'me@dembrane.test', ${role}, 'Noor', 'van Dijk'),
              (${other}, 'other@dembrane.test', ${role}, null, null)`;
+    for (const id of [me, other]) await grantSupport(sql, id);
     await seed({
       created: "2026-11-02T10:00:00Z",
       category: "billing",

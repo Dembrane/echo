@@ -11,6 +11,7 @@ import { FilesystemStorage } from "@dembrane/storage";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { supportRoutes } from "../src";
+import { grantSupport } from "./support-agent";
 
 // Labels, triage, bulk, macros and the customer card through the mounted supportRoutes,
 // on a freshly migrated database (0068): TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
@@ -44,6 +45,7 @@ run("staff support parity on Postgres", () => {
     await sql`insert into directus_users (id, first_name, email, role, status)
       values (${p.directusUserId}, ${o.first ?? null}, ${p.email}, ${o.staff ? ADMIN_ROLE : null}, 'active')`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    if (o.staff) await grantSupport(sql, p.directusUserId);
     people.set(p.directusUserId, p);
     return p;
   };

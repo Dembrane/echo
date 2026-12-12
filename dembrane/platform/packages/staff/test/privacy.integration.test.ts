@@ -90,6 +90,7 @@ const N_FOLLOWUP = n("d6", 1);
 const N_PROBLEM = n("d6", 2);
 const N_OTHER = n("d6", 3);
 const N_BOB_PROBLEM = n("d6", 4);
+const N_PARTNER = n("d6", 5);
 
 const logger = createLogger(
   { service: "t", release: "r", env: "test", level: "error" },
@@ -746,7 +747,7 @@ run("data subject export and erasure against Postgres", () => {
     }
   });
 
-  test("erase: staff notices quoting the person's onboarding answers go, other notices stay", async () => {
+  test("erase: staff notices with onboarding answers or partner relationships go, other notices stay", async () => {
     // Runs after the erase above.
     const rows = await db()
       .select({ id: schema.notification.id, actor: schema.notification.actor_user_id })
@@ -755,6 +756,7 @@ run("data subject export and erasure against Postgres", () => {
     const byId = new Map(rows.map((r) => [r.id, r.actor]));
     expect(byId.has(N_FOLLOWUP)).toBe(false);
     expect(byId.has(N_PROBLEM)).toBe(false);
+    expect(byId.has(N_PARTNER)).toBe(false);
     // Other codes keep today's behaviour: the row stays, the actor link is cleared.
     expect(byId.has(N_OTHER)).toBe(true);
     expect(byId.get(N_OTHER)).toBeNull();
@@ -1354,6 +1356,7 @@ async function seed(
     .values([
       notice(N_FOLLOWUP, ALICE.app, "ONBOARDING_FOLLOWUP", "Onboarding follow-up: Alice"),
       notice(N_PROBLEM, ALICE.app, "ONBOARDING_PROBLEM_SHARED", "Problem to solve: Alice"),
+      notice(N_PARTNER, ALICE.app, "EXTERNAL_CREATED_ORG", "A partner gained a customer"),
       notice(N_OTHER, ALICE.app, "WORKSPACE_MEMBER_JOINED", "Alice joined"),
       notice(N_BOB_PROBLEM, BOB.app, "ONBOARDING_PROBLEM_SHARED", "Problem to solve: Bob"),
     ]);

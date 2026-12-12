@@ -1,8 +1,9 @@
+import { supportAssignees } from "@dembrane/access";
 import { isUuid, withoutTrailingSlashes } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import { defineJob, type Queue } from "@dembrane/queue";
-import { and, asc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, ne, or, type SQLWrapper, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { safeSupportPage } from "./came-from";
@@ -62,34 +63,34 @@ export type TicketRow = Pick<
 export const staffTicketLink = (dashboardUrl: string, id: string) =>
   `${withoutTrailingSlashes(dashboardUrl)}/en-US/admin/support/${id}`;
 
-/** "pointer" content omits ticket text. */
+/** Staff intake may contain a private case or a manually copied message. Only link to it. */
 export function ticketPayload(
   row: TicketRow,
   environment: string,
   dashboardUrl: string,
   content: TicketContent,
 ): Record<string, unknown> {
+  const full = content === "full" && row.source !== "staff";
   const link = staffTicketLink(dashboardUrl, row.id);
   const from = row.requesterEmail ? `\nFrom: ${row.requesterEmail}` : "";
   const p: Record<string, unknown> = {
     id: row.id,
     number: row.number,
     environment,
-    message:
-      content === "full"
-        ? `Ticket #${row.number}: ${row.subject}${from}\n\n${row.body}\n\nRead it here: ${link}`
-        : `Support ticket #${row.number} in ${environment}. Its text stays in that environment; read it here: ${link}`,
+    message: full
+      ? `Ticket #${row.number}: ${row.subject}${from}\n\n${row.body}\n\nRead it here: ${link}`
+      : `Support ticket #${row.number} in ${environment}. Its text stays in that environment; read it here: ${link}`,
     source: FORWARDED_AS[row.source],
     created_at: row.createdAt,
   };
-  if (row.workspaceId) p.workspace_id = row.workspaceId;
-  if (row.orgId) p.org_id = row.orgId;
-  if (row.requesterUserId) p.directus_user_id = row.requesterUserId;
-  if (row.projectId) p.project_id = row.projectId;
-  if (row.chatId) p.chat_id = row.chatId;
-  if (row.assigneeEmail) p.assignee_email = row.assigneeEmail;
   p.read_link = link;
-  if (content === "full") {
+  if (full) {
+    if (row.workspaceId) p.workspace_id = row.workspaceId;
+    if (row.orgId) p.org_id = row.orgId;
+    if (row.requesterUserId) p.directus_user_id = row.requesterUserId;
+    if (row.projectId) p.project_id = row.projectId;
+    if (row.chatId) p.chat_id = row.chatId;
+    if (row.assigneeEmail) p.assignee_email = row.assigneeEmail;
     p.subject = row.subject;
     if (row.requesterEmail) p.email = row.requesterEmail;
     const page = safeSupportPage(row.pageUrl) ?? row.note;
@@ -111,12 +112,12 @@ export const SUPPORT_UNASSIGNED_REPLY_CODE = "echo_support_unassigned_reply_v1";
 
 /** A customer reply nobody is assigned to, for sam to post; one per message. */
 export function unassignedReplyMessage(
-  t: Pick<Ticket, "id" | "number" | "subject">,
+  t: Pick<Ticket, "id" | "number" | "subject" | "source">,
   messageId: string,
   at: string,
   d: Pick<ReplyEmail, "dashboardUrl" | "content">,
 ): SamNote {
-  const full = d.content === "full";
+  const full = d.content === "full" && t.source !== "staff";
   return {
     code: SUPPORT_UNASSIGNED_REPLY_CODE,
     id: messageId,
@@ -142,39 +143,60 @@ export function supportInboxMessage(
 
 const assignee = alias(directus_users, "assignee");
 const opening = sql<string | null>`(select ${message.body} from ${message}
-  where ${message.ticketId} = ${ticket.id} order by ${message.createdAt}, ${message.id} limit 1)`;
+  where ${message.ticketId} = ${ticket.id} and ${message.visibility} = 'public'
+  and not ${message.fromStaff} and ${message.createdAt} = ${ticket.createdAt}
+  order by ${message.id} limit 1)`;
 
 export function ticketOutbox(db: Db) {
   return {
-    async unforwarded(limit: number): Promise<TicketRow[]> {
+    async unforwarded(limit: number, content: TicketContent = "full"): Promise<TicketRow[]> {
+      // Keep staff intake and pointer-only deployments out of the result set's detail columns.
+      const detail = (field: SQLWrapper) =>
+        content === "full"
+          ? sql<string | null>`case when ${ticket.source} <> 'staff' then ${field} end`
+          : sql<string | null>`null`;
       const rows = await db
         .select({
           id: ticket.id,
           number: ticket.number,
           source: ticket.source,
-          subject: ticket.subject,
-          body: opening,
+          subject: detail(ticket.subject),
+          body: detail(opening),
           createdAt: ticket.createdAt,
-          workspaceId: ticket.workspaceId,
-          orgId: ticket.orgId,
-          requesterUserId: ticket.requesterUserId,
-          requesterEmail: directus_users.email,
-          assigneeEmail: assignee.email,
-          pageUrl: sql<string | null>`${ticket.context}->>'page_url'`,
-          projectId: sql<string | null>`${ticket.context}->>'project_id'`,
-          chatId: sql<string | null>`${ticket.context}->>'chat_id'`,
-          note: sql<string | null>`case when ${ticket.source} = 'assistant'
-            then ${ticket.context}->>'page_context' end`,
+          workspaceId: detail(ticket.workspaceId),
+          orgId: detail(ticket.orgId),
+          requesterUserId: detail(ticket.requesterUserId),
+          requesterEmail: detail(directus_users.email),
+          assigneeEmail: detail(assignee.email),
+          pageUrl: detail(sql`${ticket.context}->>'page_url'`),
+          projectId: detail(sql`${ticket.context}->>'project_id'`),
+          chatId: detail(sql`${ticket.context}->>'chat_id'`),
+          note: detail(sql`case when ${ticket.source} = 'assistant'
+            then ${ticket.context}->>'page_context' end`),
         })
         .from(ticket)
         .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId))
-        .leftJoin(assignee, eq(assignee.id, ticket.assigneeUserId))
-        .where(isNull(ticket.forwardedAt))
+        .leftJoin(
+          assignee,
+          and(eq(assignee.id, ticket.assigneeUserId), inArray(assignee.id, supportAssignees(db))),
+        )
+        .where(
+          and(
+            isNull(ticket.forwardedAt),
+            inArray(ticket.source, Object.keys(FORWARDED_AS)),
+            ne(ticket.scope, "account"),
+            or(
+              eq(ticket.source, "staff"),
+              and(ne(ticket.scope, "internal"), ne(ticket.kind, "internal")),
+            ),
+          ),
+        )
         .orderBy(asc(ticket.createdAt), asc(ticket.id))
         .limit(limit);
       return rows.map((r) => ({
         ...r,
         source: r.source as TicketSource,
+        subject: r.subject ?? "",
         body: r.body ?? "",
         createdAt: r.createdAt.toISOString(),
       }));
@@ -270,15 +292,15 @@ export async function runForwardTickets(d: TicketForwardDeps): Promise<number> {
     d.logger.error({ err, signal: "support.request_adopt_failed" }, "support requests not adopted");
   });
   if (!d.forwarder) return 0;
-  const rows = await d.outbox.unforwarded(BATCH);
+  const rows = await d.outbox.unforwarded(BATCH, d.content);
   let delivered = 0;
   for (const row of rows) {
     let res: { status: number; text: string };
     try {
       res = await d.forwarder.post(ticketPayload(row, d.environment, d.dashboardUrl, d.content));
-    } catch (err) {
+    } catch {
       d.logger.warn(
-        { err, signal: "support.ticket_forward_failed" },
+        { signal: "support.ticket_forward_failed" },
         "ticket forward failed; stopping batch, next run retries",
       );
       break;
@@ -288,7 +310,7 @@ export async function runForwardTickets(d: TicketForwardDeps): Promise<number> {
       delivered++;
     } else if (misconfigured(res.status)) {
       d.logger.error(
-        { status: res.status, body: res.text, signal: "support.ticket_forward_misconfigured" },
+        { status: res.status, signal: "support.ticket_forward_misconfigured" },
         "ticket receiver refused the token or route; stopping batch, nothing stamped until fixed",
       );
       break;
@@ -297,7 +319,6 @@ export async function runForwardTickets(d: TicketForwardDeps): Promise<number> {
         {
           id: row.id,
           status: res.status,
-          body: res.text,
           signal: "support.ticket_forward_rejected",
         },
         "ticket forward rejected; stamped so newer tickets go on",

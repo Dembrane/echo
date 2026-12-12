@@ -1,3 +1,4 @@
+import { supportAssignees } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import {
@@ -16,7 +17,6 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 import { storedAttachments } from "./attachments";
 import { contextPath, type Place, type PlaceRef, type Places, safeSupportPage } from "./came-from";
 import { About, ClientContext, Trail } from "./contract";
@@ -49,7 +49,6 @@ const {
   org,
   workspace,
   directus_users,
-  directus_roles,
   project,
   conversation,
   project_chat: chat,
@@ -241,20 +240,9 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
 const resolved = inArray(ticket.status, storedAs("resolved"));
 const unresolved = notInArray(ticket.status, storedAs("resolved"));
 
-// As apps/api's principal lookup: staff hold this role and are neither suspended nor archived.
-const STAFF_ROLE = "Administrator";
-const INACTIVE = ["suspended", "archived"];
-type StaffTables = { u: { status: AnyColumn }; r: { name: AnyColumn } };
-const activeStaffOf = ({ u, r }: StaffTables) =>
-  and(eq(r.name, STAFF_ROLE), or(isNull(u.status), notInArray(u.status, INACTIVE)));
-const isActiveStaff = activeStaffOf({ u: directus_users, r: directus_roles });
-const au = alias(directus_users, "au");
-const ar = alias(directus_roles, "ar");
-
-/** Whether `k`'s assignee is active staff; a ticket whose assignee is not counts as unassigned. */
-export const activelyAssignedOf = (k: string) =>
-  sql`exists (select 1 from ${directus_users} ${au} join ${directus_roles} ${ar} on ${ar.id} = ${au.role}
-    where ${au.id} = ${sql.raw(`${k}.assignee_user_id`)} and ${activeStaffOf({ u: au, r: ar })})`;
+/** An absent, expired or no longer permitted assignee puts the case back in the queue. */
+export const activelyAssigned = (c: Conn, id: SQL | AnyColumn) =>
+  sql`coalesce(${inArray(sql`${id}`, supportAssignees(c))}, false)`;
 
 // To the microsecond, as stored, so a page never ends between two rows a Date rounds together.
 const exact = (x: SQL | AnyColumn) =>
@@ -394,7 +382,6 @@ export const waitingSinceOf = (k: string) => {
 };
 
 const waitingSince = waitingSinceOf("support_ticket");
-const activelyAssigned = activelyAssignedOf("support_ticket");
 const isoOf = (exactTime: string | null) => exactTime && new Date(exactTime).toISOString();
 
 const labelled = (c: Conn) =>
@@ -513,9 +500,10 @@ export type InboxSearch =
   | { number: null; text: string }
   | null;
 
-const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
-  unassigned: () => and(unresolved, sql`not ${activelyAssigned}`),
-  mine: (me) => and(unresolved, eq(ticket.assigneeUserId, me)),
+const QUEUES: Record<Queue, (me: string, c: Conn) => SQL | undefined> = {
+  unassigned: (_, c) => and(unresolved, sql`not ${activelyAssigned(c, ticket.assigneeUserId)}`),
+  mine: (me, c) =>
+    and(unresolved, eq(ticket.assigneeUserId, me), activelyAssigned(c, ticket.assigneeUserId)),
   waiting_on_dembrane: () => inArray(ticket.status, storedAs("waiting_on_dembrane")),
   answered: () =>
     and(inArray(ticket.status, storedAs("waiting_on_customer")), ne(ticket.scope, "internal")),
@@ -568,7 +556,7 @@ export async function inboxRows(
           : q.category === "none"
             ? isNull(ticket.category)
             : eq(ticket.category, q.category),
-        everywhere ? undefined : QUEUES[q.queue](q.staffUserId),
+        everywhere ? undefined : QUEUES[q.queue](q.staffUserId, c),
         q.before ? after(q.before) : undefined,
       ),
     )
@@ -727,8 +715,12 @@ export async function activeStaffIdByEmail(c: Conn, email: string): Promise<stri
   const [u] = await c
     .select({ id: directus_users.id })
     .from(directus_users)
-    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(and(sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`, isActiveStaff))
+    .where(
+      and(
+        sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`,
+        inArray(directus_users.id, supportAssignees(c)),
+      ),
+    )
     .orderBy(asc(directus_users.id))
     .limit(1);
   return u?.id ?? null;
@@ -744,8 +736,7 @@ export async function activeStaffIds(
   const rows = await c
     .select({ id: directus_users.id })
     .from(directus_users)
-    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(and(isActiveStaff, inArray(directus_users.id, want)));
+    .where(and(inArray(directus_users.id, supportAssignees(c)), inArray(directus_users.id, want)));
   return new Set(rows.map((u) => u.id));
 }
 
@@ -761,8 +752,12 @@ export async function activeStaff(c: Conn, only?: readonly string[]): Promise<St
       avatar: directus_users.avatar,
     })
     .from(directus_users)
-    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(and(isActiveStaff, only ? inArray(directus_users.id, [...only]) : undefined));
+    .where(
+      and(
+        inArray(directus_users.id, supportAssignees(c)),
+        only ? inArray(directus_users.id, [...only]) : undefined,
+      ),
+    );
   return rows
     .flatMap((u) => {
       const name = nameOf(u);

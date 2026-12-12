@@ -9,7 +9,11 @@ function isStaffRecord(key: readonly unknown[]) {
 	const [root, group] = key;
 	return (
 		root === "staff" ||
-		(root === "v2" && group === "admin") ||
+		root === "admin" ||
+		(root === "v2" &&
+			(group === "admin" ||
+				group === "notifications" ||
+				(group === "ai-providers" && key[2] === "staff"))) ||
 		(root === "support" && group === "staff") ||
 		(root === "accounts" &&
 			(group === "staff" ||

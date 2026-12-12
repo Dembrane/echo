@@ -170,7 +170,7 @@ test("full payload: subject, sender, opening message, read link and page, as sam
   });
 });
 
-test("full payload carries number, subject and assignee_email; pointer carries number and assignee_email, no subject", () => {
+test("only a full public request may include the assignee address", () => {
   const t = row("t5", { number: 7, assigneeEmail: "anne@dembrane.com" });
   const full = ticketPayload(t, "production", "https://d.test", "full");
   expect(full).toMatchObject({
@@ -179,7 +179,8 @@ test("full payload carries number, subject and assignee_email; pointer carries n
     assignee_email: "anne@dembrane.com",
   });
   const pointer = ticketPayload(t, "production", "https://d.test", "pointer");
-  expect(pointer).toMatchObject({ number: 7, assignee_email: "anne@dembrane.com" });
+  expect(pointer).toMatchObject({ number: 7 });
+  expect(pointer.assignee_email).toBeUndefined();
   expect(pointer.subject).toBeUndefined();
   expect(ticketPayload(row("t6"), "production", "https://d.test", "full").assignee_email).toBe(
     undefined,
@@ -234,12 +235,33 @@ test("an assistant ticket carries its project and chat in every mode, its note i
   const full = ticketPayload(t, "production", "https://d.test", "full");
   expect(full).toMatchObject({ project_id: "p1", chat_id: "c1", page_context: note });
   const pointer = ticketPayload(t, "production", "https://d.test", "pointer");
-  expect(pointer).toMatchObject({ project_id: "p1", chat_id: "c1" });
+  expect(pointer.project_id).toBeUndefined();
+  expect(pointer.chat_id).toBeUndefined();
   expect(JSON.stringify(pointer)).not.toContain("note-distinctive-6620");
   expect(pointer.page_context).toBeUndefined();
 });
 
-test("pointer mode: sam gets ids and a read link, never the subject, message, email or page", async () => {
+test("staff intake only forwards routing details, even when full public requests are enabled", () => {
+  const t = row("staffcase", {
+    source: "staff",
+    subject: "secret subject",
+    body: "secret case",
+    assigneeEmail: "secret@example.test",
+    requesterEmail: "secret@client.test",
+    requesterUserId: "secret-id",
+    projectId: "secret-project",
+    orgId: "secret-org",
+    chatId: "secret-chat",
+    workspaceId: "secret-ws",
+    pageUrl: "https://secret.test",
+  });
+  const payload = ticketPayload(t, "production", "https://dash.test", "full");
+  expect(payload).toEqual(ticketPayload(t, "production", "https://dash.test", "pointer"));
+  expect(payload.read_link).toBe("https://dash.test/en-US/admin/support/staffcase");
+  expect(JSON.stringify(payload)).not.toContain("secret");
+});
+
+test("pointer mode only sends ticket routing details and a read link", async () => {
   const subject = "subject-distinctive-5521";
   const body = "my-distinctive-customer-sentence-7731";
   const email = "distinctive-host-9012@example.org";
@@ -275,9 +297,6 @@ test("pointer mode: sam gets ids and a read link, never the subject, message, em
       "Support ticket #42 in echo-next. Its text stays in that environment; read it here: https://dashboard.echo-next.dembrane.com/en-US/admin/support/t9",
     source: "dashboard",
     created_at: "2026-11-24T10:00:00.000Z",
-    workspace_id: "w1",
-    org_id: "o1",
-    directus_user_id: "d1",
     read_link: "https://dashboard.echo-next.dembrane.com/en-US/admin/support/t9",
   });
 });

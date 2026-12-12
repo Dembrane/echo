@@ -22,6 +22,7 @@ import {
   viewerFacts,
   workspacesOf,
 } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -61,12 +62,13 @@ run("support, staff side", () => {
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
     return p;
   };
-  /** A person with the staff role, so tickets assigned to them count as assigned. */
+  /** A staff member with support write access, so tickets assigned to them count as assigned. */
   const staffPerson = async () => {
     const p = await person();
     await sql`insert into directus_roles (id, name) values (${STAFF_ROLE}, 'Administrator')
       on conflict do nothing`;
     await sql`update directus_users set role = ${STAFF_ROLE} where id = ${p.directusUserId}`;
+    await grantSupport(sql, p.directusUserId);
     return p;
   };
   const newOrg = async (name = "Org") => {

@@ -11,6 +11,7 @@ import { FilesystemStorage, type ObjectStorage } from "@dembrane/storage";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { contract as K, openAgentTicket, raiseTicket, supportRoutes } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -76,6 +77,7 @@ run("support routes", () => {
       values (${p.directusUserId}, ${o.first ?? null}, ${o.last ?? null}, ${p.email},
         ${o.staff ? ADMIN_ROLE : null}, ${o.status ?? "active"})`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    if (o.staff) await grantSupport(sql, p.directusUserId);
     people.set(p.directusUserId, p);
     return p;
   };
@@ -1521,14 +1523,24 @@ run("support routes", () => {
     ]);
     const mine = await call(colleague, "GET", `${S}/tickets?queue=mine`);
     expect(K.InboxList.parse(mine.data).tickets.map((r) => r.id)).toContain(t.id);
-    for (const id of [gone.directusUserId, requester.directusUserId, newId()])
+    const viewer = await person({ first: "Read", staff: true });
+    await sql`update staff_policy_grant set revoked_at=now(),revoked_reason='role change' where app_user_id=${viewer.appUserId}`;
+    await grantSupport(sql, viewer.directusUserId, "read");
+    const list = K.StaffList.parse((await call(staff, "GET", `${S}/staff`)).data).staff;
+    expect(list.map((p) => p.id)).not.toContain(viewer.directusUserId);
+    for (const id of [
+      gone.directusUserId,
+      viewer.directusUserId,
+      requester.directusUserId,
+      newId(),
+    ])
       expect(refused(await patch(id))).toEqual([422, "support.assignee_not_staff"]);
     expect((await patch("someone")).status).toBe(422);
     const kept = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
     expect(kept.assignee_user_id).toBe(colleague.directusUserId);
   });
 
-  test("staff list every active staff member by name, audited; others are refused", async () => {
+  test("staff list active support agents by name, audited; others are refused", async () => {
     const zed = await person({ first: "Zed", last: "Zulu", staff: true });
     const amy = await person({ first: "Amy", staff: true });
     const mailOnly = await person({ staff: true });
@@ -2327,19 +2339,16 @@ run("support routes", () => {
         workflowId: `support.requester_replied:${id}`,
         to: kim.email,
         data: {
-          content: "full",
+          content: "pointer",
           ticket_number: String(t.number),
           ticket_url: `https://dash.test/en-US/admin/support/${t.id}`,
           resolved: "no",
-          subject: "Export fails",
-          message: "Still broken",
           first_name: "Kim",
-          author_name: "Ada",
         },
       },
       expect.objectContaining({
         to: kim.email,
-        data: expect.objectContaining({ message: "Same for me" }),
+        data: expect.objectContaining({ content: "pointer" }),
       }),
     ]);
   });
