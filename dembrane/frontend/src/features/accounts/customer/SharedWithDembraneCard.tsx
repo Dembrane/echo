@@ -196,7 +196,7 @@ export function SharedWithDembraneCard({ orgId }: { orgId: string }) {
 						component={I18nLink}
 						to={`/o/${orgId}/room`}
 						size="xs"
-						rightSection={<ArrowRightIcon size={14} weight="light" />}
+						rightSection={<ArrowRightIcon size={16} weight="light" />}
 						data-testid="shared-room-open-data-room"
 					>
 						<Trans>Open sales data room</Trans>

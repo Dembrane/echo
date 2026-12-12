@@ -780,7 +780,7 @@ function GrantRevokePolicyModal({
 
 					{!isGranted ? (
 						<Stack gap={4}>
-							<Text size="sm" fw={500}>
+							<Text size="sm">
 								<Trans>Level</Trans>
 							</Text>
 							<SegmentedControl

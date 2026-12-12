@@ -61,7 +61,7 @@ export function ProvenanceStrip({ version }: { version: ResourceVersion }) {
 			}}
 		>
 			{cells.map((cell) => (
-				<Stack key={cell.label} gap={2} style={{ minWidth: 0 }}>
+				<Stack key={cell.label} gap="xs" style={{ minWidth: 0 }}>
 					<Text size="xs" c="dimmed">
 						{cell.label}
 					</Text>
@@ -266,7 +266,7 @@ function ReaderBody({
 							href={resourcePrintUrl(orgId, slug, locale, version ?? undefined)}
 							target="_blank"
 							rel="noopener noreferrer"
-							leftSection={<PrinterIcon size={14} weight="light" />}
+							leftSection={<PrinterIcon size={16} weight="light" />}
 						>
 							<Trans>Print / Save as PDF</Trans>
 						</Button>
@@ -280,7 +280,7 @@ function ReaderBody({
 							size="xs"
 							variant="subtle"
 							onClick={() => onShare(resource)}
-							leftSection={<LinkSimpleIcon size={14} weight="light" />}
+							leftSection={<LinkSimpleIcon size={16} weight="light" />}
 						>
 							<Trans>Share link</Trans>
 						</Button>

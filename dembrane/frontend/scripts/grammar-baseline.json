@@ -154,8 +154,6 @@
 			"space.off-scale": 7
 		},
 		"src/features/accounts/staff/AccountCardRoute.tsx": {
-			"action.right-aligned": 1,
-			"space.off-scale": 2,
 			"type.title-order": 1
 		},
 		"src/features/accounts/staff/AccountsPanel.tsx": {

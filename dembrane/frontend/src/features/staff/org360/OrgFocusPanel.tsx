@@ -139,12 +139,12 @@ export function OrgFocusPanel({
 								</Trans>
 							</Anchor>
 						) : (
-							<Text size="sm" c="orange.8">
+							<Text size="sm" c="var(--app-warning)">
 								<Trans>No renewal deal yet.</Trans>
 							</Text>
 						)}
 						{expiringCompliance.length > 0 && (
-							<Text size="sm" c="orange.8">
+							<Text size="sm" c="var(--app-warning)">
 								<Trans>
 									Also ending within {RENEWAL_WINDOW_DAYS} days:{" "}
 									{expiringCompliance
@@ -169,13 +169,12 @@ export function OrgFocusPanel({
 						{openDeals.slice(0, 3).map((d) => {
 							const close = daysUntil(d.expected_close_date);
 							return (
-								<Stack key={d.id} gap={2}>
+								<Stack key={d.id} gap="xs">
 									<Group gap="xs" wrap="nowrap">
 										<Anchor
 											component={I18nLink}
 											to={`/staff/deals/${d.id}`}
 											size="sm"
-											fw={500}
 										>
 											{d.name}
 										</Anchor>
@@ -251,8 +250,8 @@ export function OrgFocusPanel({
 									</Text>
 								</Group>
 								{gtm.data.links.some((l) => l.status === "customer") ? (
-									<Stack gap={2}>
-										<Text size="xs" fw={600}>
+									<Stack gap="xs">
+										<Text size="xs">
 											<Trans>Warm paths through customers</Trans>
 										</Text>
 										{gtm.data.links
@@ -267,8 +266,8 @@ export function OrgFocusPanel({
 									</Text>
 								)}
 								{gtm.data.links.some((l) => l.status !== "customer") && (
-									<Stack gap={2}>
-										<Text size="xs" fw={600}>
+									<Stack gap="xs">
+										<Text size="xs">
 											<Trans>Other links</Trans>
 										</Text>
 										{gtm.data.links
@@ -309,7 +308,7 @@ function FocusCard({
 			style={{ flex: "1 1 300px", maxWidth: "100%", minWidth: 0 }}
 		>
 			<Stack gap={8}>
-				<Text fw={600}>{title}</Text>
+				<Text>{title}</Text>
 				{children}
 			</Stack>
 		</Paper>

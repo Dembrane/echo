@@ -1515,8 +1515,12 @@ msgid "EU AI Act"
 msgstr "EU AI Act"
 
 #: src/features/accounts/customer/dataroom/personas.ts
-msgid "EU Data Residency"
-msgstr "EU Data Residency"
+msgid "EU data residency"
+msgstr "EU data residency"
+
+#: src/features/accounts/customer/dataroom/personas.ts
+#~ msgid "EU Data Residency"
+#~ msgstr "EU Data Residency"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/NewDemoRoute.tsx

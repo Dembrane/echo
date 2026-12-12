@@ -1378,9 +1378,9 @@ function AccountBillingTable({
 							color="gray"
 							leftSection={
 								isOpen ? (
-									<CaretDownIcon size={14} />
+									<CaretDownIcon size={16} />
 								) : (
-									<CaretRightIcon size={14} />
+									<CaretRightIcon size={16} />
 								)
 							}
 							onClick={() =>
@@ -1541,9 +1541,7 @@ function AccountBillingTable({
 				<Text size="xs" c="dimmed">
 					<Trans>Paying revenue</Trans>
 				</Text>
-				<Text size="xs" fw={600}>
-					{formatEur(payingTotal)}
-				</Text>
+				<Text size="xs">{formatEur(payingTotal)}</Text>
 			</Group>
 			{expandedAccount && (
 				<Paper withBorder p="md">
@@ -2652,11 +2650,7 @@ function ManagedBillingPanel() {
 				render: (acc) => {
 					const isSelected = acc.billing_account_id === accountId;
 					return (
-						<Text
-							size="sm"
-							fw={isSelected ? 600 : 400}
-							c={isSelected ? "primary" : undefined}
-						>
+						<Text size="sm" c={isSelected ? "primary" : undefined}>
 							{accountIdentifyingName(acc)}
 						</Text>
 					);
@@ -4345,7 +4339,7 @@ export const AdminSettingsRoute = () => {
 							<Button
 								component={I18nLink}
 								to="/staff/overview"
-								variant="light"
+								variant="outline"
 								size="sm"
 							>
 								<Trans>Back to overview</Trans>

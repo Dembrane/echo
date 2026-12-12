@@ -11197,8 +11197,8 @@ msgid "Retired / expired"
 msgstr ""
 
 #: src/features/staff/support-enhancements/TicketTranslationBar.tsx
-msgid "Retry translation"
-msgstr ""
+#~ msgid "Retry translation"
+#~ msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Return to draft"
@@ -13867,7 +13867,11 @@ msgid "Translating..."
 msgstr ""
 
 #: src/features/staff/support-enhancements/TicketTranslationBar.tsx
-msgid "Translation failed. Click to retry."
+#~ msgid "Translation failed. Click to retry."
+#~ msgstr ""
+
+#: src/features/staff/support-enhancements/TicketTranslationBar.tsx
+msgid "Translation failed. Try again."
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
@@ -13929,6 +13933,10 @@ msgstr "Réessayer"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Try switching to All or clearing the search filter."
+msgstr ""
+
+#: src/features/staff/support-enhancements/TicketTranslationBar.tsx
+msgid "Try translating again"
 msgstr ""
 
 #: src/features/staff/automations/api.ts

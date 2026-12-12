@@ -383,7 +383,7 @@ export function PublicUnsubscribePage() {
 										<LockSimple
 											size={16}
 											weight="light"
-											style={{ flexShrink: 0, marginTop: 2 }}
+											style={{ flexShrink: 0, marginTop: 4 }}
 										/>
 										<Text size="xs" c="dimmed">
 											<Trans>
@@ -564,7 +564,7 @@ export function PublicUnsubscribePage() {
 										<LockSimple
 											size={16}
 											weight="light"
-											style={{ flexShrink: 0, marginTop: 2 }}
+											style={{ flexShrink: 0, marginTop: 4 }}
 										/>
 										<Text size="xs" c="dimmed">
 											<Trans>

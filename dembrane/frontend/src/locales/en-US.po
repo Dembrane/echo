@@ -8735,7 +8735,12 @@ msgstr "Log in again"
 msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Log in to {resolvedWorkspaceName} to continue."
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Log in with your authenticator code"
+msgstr "Log in with your authenticator code"
+
 #: src/features/sidebar/shell/UserMenu.tsx
+#: src/components/common/StaffOnlyNotice.tsx
 msgid "Log out"
 msgstr "Log out"
 
@@ -14827,12 +14832,12 @@ msgid "Sidebar couldn't load."
 msgstr "Sidebar couldn't load."
 
 #: src/components/common/StaffOnlyNotice.tsx
-msgid "Sign in with your authenticator code"
-msgstr "Sign in with your authenticator code"
+#~ msgid "Sign in with your authenticator code"
+#~ msgstr "Sign in with your authenticator code"
 
 #: src/components/common/StaffOnlyNotice.tsx
-msgid "Sign out"
-msgstr "Sign out"
+#~ msgid "Sign out"
+#~ msgstr "Sign out"
 
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Sign out selected device and continue"
@@ -15132,8 +15137,12 @@ msgid "Staff"
 msgstr "Staff"
 
 #: src/components/common/StaffOnlyNotice.tsx
-msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
-msgstr "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
+msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then log out and log in again with your password and the code from your authenticator app."
+msgstr "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then log out and log in again with your password and the code from your authenticator app."
+
+#: src/components/common/StaffOnlyNotice.tsx
+#~ msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
+#~ msgstr "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 #: src/features/sidebar/views/admin/AdminHomeView.tsx

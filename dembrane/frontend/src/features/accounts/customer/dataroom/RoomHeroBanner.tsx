@@ -151,7 +151,7 @@ export function RoomHeroBanner({
 			<Grid gutter="xl" py="xl">
 				<Grid.Col span={{ base: 12, lg: 8 }}>
 					<Stack gap="md">
-						<Title order={1}>dembrane × {org.name}</Title>
+						<Title order={2}>dembrane × {org.name}</Title>
 						{(config.headline || org.deal_name) && (
 							<Text size="lg" c="dimmed">
 								{config.headline || org.deal_name}

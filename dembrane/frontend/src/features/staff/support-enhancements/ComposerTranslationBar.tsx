@@ -204,14 +204,13 @@ export function ComposerTranslationPreviewCard({
 				background:
 					"var(--app-surface-subtle, var(--surface-subtle, transparent))",
 				border: "1px solid var(--border-subtle, var(--app-quiet))",
-				borderRadius: "var(--mantine-radius-sm)",
 			}}
 		>
-			<Stack gap={6}>
+			<Stack gap="sm">
 				<Group align="center" gap="xs" justify="space-between" wrap="nowrap">
-					<Group gap={6} wrap="nowrap">
-						<Translate aria-hidden="true" size={14} weight="light" />
-						<Text fw={600} size="xs">
+					<Group gap="sm" wrap="nowrap">
+						<Translate aria-hidden="true" size={16} weight="light" />
+						<Text size="xs">
 							<Trans>Preview in {preview.targetLanguageName}</Trans>
 						</Text>
 					</Group>
@@ -222,7 +221,7 @@ export function ComposerTranslationPreviewCard({
 						leftSection={
 							<ArrowCounterClockwise
 								aria-hidden="true"
-								size={13}
+								size={16}
 								weight="light"
 							/>
 						}
@@ -248,7 +247,7 @@ export function ComposerTranslationPreviewCard({
 					size="xs"
 					style={{ whiteSpace: "pre-wrap" }}
 				>
-					<Text component="span" fw={600} inherit>
+					<Text component="span" inherit>
 						<Trans>English check:</Trans>
 					</Text>{" "}
 					<span data-testid="back-translation-text">

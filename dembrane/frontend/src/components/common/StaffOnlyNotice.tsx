@@ -17,12 +17,12 @@ export const StaffOnlyNotice = () => {
 			<Container size="sm" py="xl" data-testid="staff-needs-second-factor">
 				<Stack align="center" gap="sm" mt="15vh">
 					<Title order={2}>
-						<Trans>Sign in with your authenticator code</Trans>
+						<Trans>Log in with your authenticator code</Trans>
 					</Title>
 					<Text c="dimmed" size="sm" ta="center">
 						<Trans>
 							Staff access needs two-factor authentication. If you have not set
-							it up, turn it on in your settings. Then sign out and sign in again
+							it up, turn it on in your settings. Then log out and log in again
 							with your password and the code from your authenticator app.
 						</Trans>
 					</Text>
@@ -37,7 +37,7 @@ export const StaffOnlyNotice = () => {
 								window.location.assign("/");
 							}}
 						>
-							<Trans>Sign out</Trans>
+							<Trans>Log out</Trans>
 						</Button>
 					</Stack>
 				</Stack>
@@ -52,8 +52,8 @@ export const StaffOnlyNotice = () => {
 				</Title>
 				<Text c="dimmed" size="sm" ta="center">
 					<Trans>
-						This area is for dembrane staff. If you think you should have access,
-						email support@dembrane.com.
+						This area is for dembrane staff. If you think you should have
+						access, email support@dembrane.com.
 					</Trans>
 				</Text>
 			</Stack>

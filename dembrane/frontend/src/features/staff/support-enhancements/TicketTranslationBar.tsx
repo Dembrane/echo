@@ -153,7 +153,7 @@ export function TicketTranslationBar({
 		<Group
 			align="center"
 			data-testid="ticket-translation-bar"
-			gap={6}
+			gap="sm"
 			wrap="nowrap"
 			style={{ flexShrink: 0 }}
 		>
@@ -176,16 +176,16 @@ export function TicketTranslationBar({
 					<Trans>Translating...</Trans>
 				</Text>
 			) : translateThread.isError ? (
-				<Tooltip label={t`Translation failed. Click to retry.`}>
+				<Tooltip label={t`Translation failed. Try again.`}>
 					<ActionIcon
-						aria-label={t`Retry translation`}
+						aria-label={t`Try translating again`}
 						color="gray"
 						data-testid="retry-translation-button"
 						onClick={handleRetry}
 						size="xs"
 						variant="subtle"
 					>
-						<ArrowsClockwise size={14} />
+						<ArrowsClockwise size={16} />
 					</ActionIcon>
 				</Tooltip>
 			) : cached ? (
@@ -199,7 +199,7 @@ export function TicketTranslationBar({
 						size="xs"
 						variant={showingOriginal ? "light" : "subtle"}
 					>
-						<Translate size={14} />
+						<Translate size={16} />
 					</ActionIcon>
 				</Tooltip>
 			) : null}

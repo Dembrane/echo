@@ -110,7 +110,7 @@ function WorkflowMenu({ nav }: { nav: ReturnType<typeof staffNavigation> }) {
 			className={
 				inRail
 					? "sr-only"
-					: "px-2 pt-3 pb-1 text-xs font-medium text-[var(--app-text-muted)]"
+					: "px-2 pt-3 pb-1 text-xs text-[var(--app-text-muted)]"
 			}
 		>
 			{name}
@@ -171,7 +171,7 @@ function WorkflowMenu({ nav }: { nav: ReturnType<typeof staffNavigation> }) {
 						type="search"
 						aria-label={t`Find a table`}
 						placeholder={t`Find a table`}
-						className="mx-1 my-1 rounded border border-[var(--app-border)] bg-transparent px-2 py-1 text-sm focus-visible:ring-1 focus-visible:ring-primary"
+						className="mx-1 my-1 border border-[var(--app-border)] bg-transparent px-2 py-1 text-sm focus-visible:ring-1 focus-visible:ring-primary"
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
 						onKeyDown={(event) => {

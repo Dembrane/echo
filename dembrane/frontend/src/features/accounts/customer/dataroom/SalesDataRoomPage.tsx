@@ -340,7 +340,7 @@ const RailCard = ({
 }) => (
 	<Paper p="md" bg="var(--app-surface)" data-testid={testId}>
 		<Stack gap="sm">
-			<Title order={3} size="h5">
+			<Title order={4} size="h5">
 				{title}
 			</Title>
 			{children}
@@ -394,7 +394,7 @@ function MutualActionPlan({ room }: { room: DataRoom }) {
 								borderBottom: "var(--app-stroke) solid var(--app-quiet)",
 							}}
 						>
-							<Stack gap={2} style={{ minWidth: 0 }}>
+							<Stack gap="xs" style={{ minWidth: 0 }}>
 								<Text size="sm">{task.title}</Text>
 								{task.due_at && (
 									<Text size="xs" c="dimmed">
@@ -428,7 +428,7 @@ function ComplianceReadiness({ room }: { room: DataRoom }) {
 						gap="sm"
 						style={{ borderBottom: "var(--app-stroke) solid var(--app-quiet)" }}
 					>
-						<Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
+						<Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
 							{isDone(c.status) && (
 								<SealCheckIcon
 									size={16}
@@ -581,7 +581,7 @@ function RoomItemDetailsModal({
 						size="sm"
 						fs="italic"
 						px="sm"
-						py={6}
+						py="sm"
 						style={{ borderLeft: "var(--app-stroke) solid var(--app-action)" }}
 					>
 						{resource.staff_note}
@@ -601,7 +601,7 @@ function RoomItemDetailsModal({
 								size="xs"
 								component={I18nLink}
 								to={`/w/${workspaceId}`}
-								rightSection={<ArrowSquareOutIcon size={14} weight="light" />}
+								rightSection={<ArrowSquareOutIcon size={16} weight="light" />}
 							>
 								<Trans>Open workspace</Trans>
 							</Button>
@@ -610,7 +610,7 @@ function RoomItemDetailsModal({
 							size="xs"
 							variant="subtle"
 							onClick={() => onAsk(resource)}
-							leftSection={<ChatCircleTextIcon size={14} weight="light" />}
+							leftSection={<ChatCircleTextIcon size={16} weight="light" />}
 						>
 							<Trans>Ask a question</Trans>
 						</Button>

@@ -14,6 +14,7 @@ import {
 import type { ReactElement } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { V2_ME_KEY } from "@/hooks/useV2Me";
 import { theme } from "@/theme";
 import type { CustomFieldDef, CustomFieldValueRecord } from "../views/types";
 import {
@@ -295,6 +296,11 @@ function renderWithProviders(
 			queries: { retry: false },
 		},
 	});
+	queryClient.setQueryData(V2_ME_KEY, {
+		directus_user_id: "viewer",
+		is_staff: true,
+		staff_policies: ["staff:accounts"],
+	});
 	return render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider theme={theme}>
@@ -385,11 +391,12 @@ describe("PeopleDirectory", () => {
 			within(presetGroup).getByRole("button", { name: /Open tickets/i }),
 		).toBeTruthy();
 
-		// Export CSV lives inside the View options popover
+		// Viewing contacts never adds a bulk download shortcut.
 		fireEvent.click(screen.getByRole("button", { name: "View options" }));
 		expect(
-			await screen.findByRole("button", { name: /Export CSV/i }),
+			await screen.findByRole("button", { name: /Properties/i }),
 		).toBeTruthy();
+		expect(screen.queryByRole("button", { name: /Export CSV/i })).toBeNull();
 		fireEvent.click(screen.getByRole("button", { name: "View options" }));
 
 		// Custom field column and value

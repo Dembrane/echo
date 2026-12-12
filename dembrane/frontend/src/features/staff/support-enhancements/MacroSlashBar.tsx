@@ -289,7 +289,7 @@ export function MacroSlashBar({
 			<Popover.Dropdown p="sm">
 				<Stack gap="xs">
 					<Group justify="space-between" align="center" gap="xs" wrap="nowrap">
-						<Group gap={6} wrap="nowrap">
+						<Group gap="sm" wrap="nowrap">
 							{mode === "form" && (
 								<ActionIcon
 									size="xs"
@@ -302,10 +302,10 @@ export function MacroSlashBar({
 										setMode("manage");
 									}}
 								>
-									<ArrowLeft size={14} />
+									<ArrowLeft size={16} />
 								</ActionIcon>
 							)}
-							<Text size="xs" fw={600}>
+							<Text size="xs">
 								{mode === "pick" ? (
 									<Trans>Canned responses</Trans>
 								) : mode === "manage" ? (
@@ -323,7 +323,7 @@ export function MacroSlashBar({
 									size="compact-xs"
 									variant="filled"
 									leftSection={
-										<Plus size={14} weight="light" aria-hidden="true" />
+										<Plus size={16} weight="light" aria-hidden="true" />
 									}
 									onClick={openCreateForm}
 									data-testid="macro-new-button"
@@ -370,14 +370,13 @@ export function MacroSlashBar({
 											onClick={() => handleSelect(item)}
 											data-testid={`macro-option-${item.shortcut}`}
 											style={{
-												borderRadius: "var(--mantine-radius-sm)",
-												padding: "8px 10px",
+												padding: "var(--mantine-spacing-sm)",
 												textAlign: "left",
 											}}
 											styles={{
 												root: {
 													"&:hover": {
-														background: "var(--surface-hover, #f5f5f5)",
+														background: "var(--app-quiet)",
 													},
 												},
 											}}
@@ -402,7 +401,7 @@ export function MacroSlashBar({
 													)}
 												</Badge>
 											</Group>
-											<Text size="xs" c="dimmed" lineClamp={1} mt={2}>
+											<Text size="xs" c="dimmed" lineClamp={1} mt="xs">
 												{item.body}
 											</Text>
 										</UnstyledButton>
@@ -433,7 +432,7 @@ export function MacroSlashBar({
 											align="flex-start"
 											wrap="nowrap"
 										>
-											<Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
+											<Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
 												<Group gap="xs" wrap="wrap">
 													<Text size="xs">
 														<b>{item.shortcut}</b> · {item.title}
@@ -467,7 +466,7 @@ export function MacroSlashBar({
 													onClick={() => openEditForm(item)}
 													data-testid={`macro-edit-${item.id}`}
 												>
-													<PencilSimple size={15} weight="light" />
+													<PencilSimple size={16} weight="light" />
 												</ActionIcon>
 												<ActionIcon
 													size="sm"
@@ -478,7 +477,7 @@ export function MacroSlashBar({
 													onClick={() => deleteResponse.mutate(item.id)}
 													data-testid={`macro-delete-${item.id}`}
 												>
-													<Trash size={15} weight="light" />
+													<Trash size={16} weight="light" />
 												</ActionIcon>
 											</Group>
 										</Group>
@@ -599,7 +598,16 @@ export function MacroSlashBar({
 								</Text>
 							)}
 
-							<Group justify="flex-end" gap="xs">
+							<Group gap="xs">
+								<Button
+									size="xs"
+									variant="filled"
+									loading={isSaving}
+									onClick={handleSave}
+									data-testid="macro-save-button"
+								>
+									<Trans>Save</Trans>
+								</Button>
 								<Button
 									size="xs"
 									variant="default"
@@ -610,15 +618,6 @@ export function MacroSlashBar({
 									}}
 								>
 									<Trans>Cancel</Trans>
-								</Button>
-								<Button
-									size="xs"
-									variant="filled"
-									loading={isSaving}
-									onClick={handleSave}
-									data-testid="macro-save-button"
-								>
-									<Trans>Save</Trans>
 								</Button>
 							</Group>
 						</Stack>

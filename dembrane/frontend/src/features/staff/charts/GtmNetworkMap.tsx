@@ -647,7 +647,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 					style={{
 						background: "var(--mantine-color-body)",
 						border: "1px solid var(--mantine-color-default-border)",
-						borderRadius: "var(--mantine-radius-md)",
+
 						cursor: "grab",
 						display: "block",
 					}}
@@ -761,11 +761,9 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 							width: "min(320px, calc(100% - 24px))",
 						}}
 					>
-						<Stack gap={6}>
+						<Stack gap="sm">
 							<Group justify="space-between" wrap="nowrap" gap="xs">
-								<Text fw={600} size="sm">
-									{selectedNode.name}
-								</Text>
+								<Text size="sm">{selectedNode.name}</Text>
 								<Button
 									size="compact-xs"
 									variant="subtle"
@@ -774,7 +772,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 									<Trans>Close</Trans>
 								</Button>
 							</Group>
-							<Group gap={6}>
+							<Group gap="sm">
 								<Badge
 									size="xs"
 									variant="light"
@@ -801,7 +799,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 							</Group>
 							{selectedLinks.map((l) => (
 								<Text key={l.other?.key} size="xs">
-									<Text span fw={500} size="xs">
+									<Text span size="xs">
 										{l.other?.name}
 									</Text>{" "}
 									<Text span c="dimmed" size="xs">
@@ -823,7 +821,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 					["meeting", t`email or meeting`],
 					["funded_by", t`funder or member`],
 				].map(([k, label]) => (
-					<Group key={k} gap={6}>
+					<Group key={k} gap="sm">
 						<svg width="18" height="6" aria-hidden="true">
 							<line
 								x1="0"

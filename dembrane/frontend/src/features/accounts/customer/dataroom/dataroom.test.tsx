@@ -191,7 +191,7 @@ describe("complianceFrameworkLabel", () => {
 		expect(complianceFrameworkLabel("dpia")).toBe("DPIA");
 		expect(complianceFrameworkLabel("dpa")).toBe("DPA");
 		expect(complianceFrameworkLabel("data_residency")).toBe(
-			"EU Data Residency",
+			"EU data residency",
 		);
 		expect(complianceFrameworkLabel("subprocessor_notice")).toBe(
 			"Subprocessor Notice",

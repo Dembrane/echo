@@ -221,7 +221,7 @@ export function complianceFrameworkLabel(framework: string): string {
 		case "dpa":
 			return "DPA";
 		case "data_residency":
-			return t`EU Data Residency`;
+			return t`EU data residency`;
 		case "subprocessor_notice":
 			return t`Subprocessor Notice`;
 		default:

@@ -105,7 +105,7 @@ function SupportVisitBanner({ workspaceId }: { workspaceId: string }) {
 			}}
 		>
 			<Group justify="space-between" align="center" gap="sm" wrap="wrap">
-				<Text size="xs" fw={500}>
+				<Text size="xs">
 					<Trans>Viewing customer workspace as dembrane support</Trans>
 					{expiryText ? ` · ${expiryText}` : ""}
 				</Text>

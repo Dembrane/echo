@@ -8735,7 +8735,12 @@ msgstr "Увійти знову"
 msgid "Log in to {resolvedWorkspaceName} to continue."
 msgstr "Увійдіть до {resolvedWorkspaceName}, щоб продовжити."
 
+#: src/components/common/StaffOnlyNotice.tsx
+msgid "Log in with your authenticator code"
+msgstr ""
+
 #: src/features/sidebar/shell/UserMenu.tsx
+#: src/components/common/StaffOnlyNotice.tsx
 msgid "Log out"
 msgstr "Вийти"
 
@@ -14827,12 +14832,12 @@ msgid "Sidebar couldn't load."
 msgstr "Не вдалося завантажити бічну панель."
 
 #: src/components/common/StaffOnlyNotice.tsx
-msgid "Sign in with your authenticator code"
-msgstr ""
+#~ msgid "Sign in with your authenticator code"
+#~ msgstr ""
 
 #: src/components/common/StaffOnlyNotice.tsx
-msgid "Sign out"
-msgstr ""
+#~ msgid "Sign out"
+#~ msgstr ""
 
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Sign out selected device and continue"
@@ -15132,8 +15137,12 @@ msgid "Staff"
 msgstr "Персонал"
 
 #: src/components/common/StaffOnlyNotice.tsx
-msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
+msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then log out and log in again with your password and the code from your authenticator app."
 msgstr ""
+
+#: src/components/common/StaffOnlyNotice.tsx
+#~ msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
+#~ msgstr ""
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 #: src/features/sidebar/views/admin/AdminHomeView.tsx

@@ -646,7 +646,7 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 											size="xs"
 											variant="light"
 											color={task.status === "submitted" ? "primary" : "gray"}
-											mt={2}
+											mt="xs"
 										>
 											{taskStatusLabel(task.status)}
 										</Badge>
@@ -667,22 +667,22 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 										</Badge>
 									</Table.Td>
 									<Table.Td>
-										<Group gap={4} justify="flex-end">
+										<Group gap={4}>
 											{task.status === "submitted" && (
 												<>
-													<Button
-														size="compact-xs"
-														variant="default"
-														onClick={() => setSendingBack(task)}
-													>
-														<Trans>Send back</Trans>
-													</Button>
 													<Button
 														size="compact-xs"
 														onClick={() => decide(task, "approve")}
 														data-testid="task-approve"
 													>
 														<Trans>Approve</Trans>
+													</Button>
+													<Button
+														size="compact-xs"
+														variant="default"
+														onClick={() => setSendingBack(task)}
+													>
+														<Trans>Send back</Trans>
 													</Button>
 												</>
 											)}
@@ -1047,13 +1047,13 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 									</Trans>
 								</Text>
 							</Alert>
-							<Group justify="flex-end">
+							<Group>
 								<Button
 									component={I18nLink}
 									to="/staff/subscriptions"
 									size="xs"
 									variant="default"
-									rightSection={<ArrowSquareOutIcon size={14} weight="light" />}
+									rightSection={<ArrowSquareOutIcon size={16} weight="light" />}
 								>
 									<Trans>Open subscriptions</Trans>
 								</Button>
@@ -1064,7 +1064,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 							{account && (
 								<Paper withBorder p="sm">
 									<Group justify="space-between" gap="md" wrap="wrap">
-										<Stack gap={2}>
+										<Stack gap="xs">
 											<Text size="xs" c="dimmed">
 												<Trans>Current tier</Trans>
 											</Text>
@@ -1072,7 +1072,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 												<b>{formatTierName(account.tier)}</b>
 											</Text>
 										</Stack>
-										<Stack gap={2}>
+										<Stack gap="xs">
 											<Text size="xs" c="dimmed">
 												<Trans>Billing mode</Trans>
 											</Text>
@@ -1080,7 +1080,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 												<b>{formatBillingModeLabel(account.payment_mode)}</b>
 											</Text>
 										</Stack>
-										<Stack gap={2}>
+										<Stack gap="xs">
 											<Text size="xs" c="dimmed">
 												<Trans>Monthly forecast</Trans>
 											</Text>
@@ -1091,7 +1091,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 												<b>{formatMonthlyEur(account.total_forecast_eur)}</b>
 											</Text>
 										</Stack>
-										<Stack gap={2}>
+										<Stack gap="xs">
 											<Text size="xs" c="dimmed">
 												<Trans>Billable seats</Trans>
 											</Text>
@@ -1336,7 +1336,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 										size="xs"
 										variant="subtle"
 										rightSection={
-											<ArrowSquareOutIcon size={14} weight="light" />
+											<ArrowSquareOutIcon size={16} weight="light" />
 										}
 									>
 										<Trans>View invoices</Trans>
@@ -1347,7 +1347,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 										size="xs"
 										variant="subtle"
 										rightSection={
-											<ArrowSquareOutIcon size={14} weight="light" />
+											<ArrowSquareOutIcon size={16} weight="light" />
 										}
 									>
 										<Trans>All subscriptions</Trans>
@@ -1422,7 +1422,7 @@ const KeyValues = ({
 }: {
 	rows: [React.ReactNode, React.ReactNode][];
 }) => (
-	<Stack gap={6}>
+	<Stack gap="sm">
 		{rows.map(([k, v], i) => (
 			// biome-ignore lint/suspicious/noArrayIndexKey: rows are rebuilt from the card on every render, never reordered
 			<Group key={i} gap="xs" wrap="nowrap" align="flex-start">

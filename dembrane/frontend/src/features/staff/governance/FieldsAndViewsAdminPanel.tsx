@@ -481,7 +481,7 @@ export function FieldsAndViewsAdminPanel() {
 				render: (field) => {
 					const isArchived = Boolean(field.archived_at);
 					return (
-						<Group gap="xs" justify="flex-end" wrap="nowrap">
+						<Group gap="xs" wrap="nowrap">
 							<Button
 								size="xs"
 								variant="subtle"

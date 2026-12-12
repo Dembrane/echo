@@ -14,6 +14,7 @@ import {
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { V2_ME_KEY } from "@/hooks/useV2Me";
 import { theme } from "@/theme";
 import { CertificateDetailDrawer } from "./CertificateDetailDrawer";
 import {
@@ -312,6 +313,11 @@ function renderWorkspace(
 			mutations: { retry: false },
 			queries: { retry: false },
 		},
+	});
+	queryClient.setQueryData(V2_ME_KEY, {
+		directus_user_id: "viewer",
+		is_staff: true,
+		staff_policies: ["staff:training"],
 	});
 	return render(
 		<I18nProvider i18n={i18n}>

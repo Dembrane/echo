@@ -117,7 +117,7 @@ function PublicShareResource({
 						</Group>
 
 						<Stack gap="xs">
-							<Title order={1}>{title}</Title>
+							<Title order={2}>{title}</Title>
 							{data.shared_by_email && (
 								<Text size="sm" c="dimmed">
 									<Trans>Shared by {data.shared_by_email}</Trans>
@@ -141,12 +141,12 @@ function PublicShareResource({
 									onClick={() => setHistoryOpen((open) => !open)}
 									aria-expanded={historyOpen}
 								>
-									<Group gap={6}>
+									<Group gap="sm">
 										<Text size="sm">
 											<Trans>Version history</Trans>
 										</Text>
 										<CaretDownIcon
-											size={14}
+											size={16}
 											weight="light"
 											style={{
 												transform: historyOpen ? "rotate(180deg)" : undefined,

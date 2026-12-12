@@ -33,12 +33,12 @@
 	gap: 4px;
 	-webkit-mask-image: linear-gradient(
 		to right,
-		#000 calc(100% - 20px),
+		currentColor calc(100% - 20px),
 		transparent 100%
 	);
 	mask-image: linear-gradient(
 		to right,
-		#000 calc(100% - 20px),
+		currentColor calc(100% - 20px),
 		transparent 100%
 	);
 	min-width: 0;
