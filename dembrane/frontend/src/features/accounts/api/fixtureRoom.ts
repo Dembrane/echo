@@ -1,6 +1,7 @@
 import { invite as inviteCodes } from "@/lib/errors/catalog/invite.gen";
 import { room as roomCodes } from "@/lib/errors/catalog/room.gen";
 import {
+	type AddRoomPersonRequestT,
 	HintLabel,
 	RoomLabel,
 	type RoomLabelT,
@@ -292,6 +293,17 @@ export const forbidden = () => new AccountsApiError(403, "Forbidden");
 const me = () => ACTORS[fixtureActor()];
 /** The signed-in person's address, for the named signer's checks. */
 export const actorEmail = () => me().email;
+export function joinBilling(r: RoomState, name: string) {
+	if (r.members.some((m) => m.email === me().email))
+		throw new AccountsApiError(409, "The invitation changed.");
+	r.members.push({
+		app_user_id: me().app_user_id,
+		email: me().email,
+		name,
+		role: "billing",
+	});
+}
+
 const memberByEmail = (r: RoomState, email: string) =>
 	r.members.find((m) => m.email === email);
 const rowOf = (r: RoomState, email: string) =>
@@ -409,6 +421,9 @@ export function roomPage(r: RoomState): RoomPageT {
 			labels_question: asksLabels(rowOf(r, me().email)),
 			may_dismiss_hints: via === "account",
 			may_invite_new: mayInviteNew(myRole(r)),
+			...(mayInviteNew(myRole(r)) && {
+				workspaces_reached: r.workspaces_reached,
+			}),
 			room: via === "room" ? "by_invite" : "by_role",
 		},
 		people: via === "room" ? all.filter((p) => p.room !== "none") : all,
@@ -427,16 +442,7 @@ export const staffRoomPage = (r: RoomState): RoomPageT => ({
 const personOf = (r: RoomState, email: string) =>
 	people(r).find((p) => p.email === email) as RoomPersonT;
 
-export function addRoomPerson(
-	r: RoomState,
-	body: {
-		email: string;
-		name: string;
-		labels: RoomLabelT[];
-		other: string | null;
-		labels_only?: { person_id: string | null; app_user_id: string | null };
-	},
-) {
+export function addRoomPerson(r: RoomState, body: AddRoomPersonRequestT) {
 	requireRoom(r);
 	const email = body.email.trim().toLowerCase();
 	if (email === me().email) throw refuse(400, "invite.self");
@@ -456,6 +462,14 @@ export function addRoomPerson(
 	});
 	const inByRole = member && runsAccount(member.role);
 	const inRoomAlready = row?.access_granted_at && (member || pending);
+	const expected = body.expected_person;
+	if (
+		expected &&
+		((expected.person_id && !inRoomAlready && !inByRole) ||
+			expected.person_id !== (row?.id ?? null) ||
+			expected.app_user_id !== (member?.app_user_id ?? null))
+	)
+		throw refuse(404, "room.person_not_found");
 	const edit = body.labels_only;
 	if (
 		edit &&

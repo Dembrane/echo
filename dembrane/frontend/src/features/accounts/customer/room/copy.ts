@@ -98,8 +98,8 @@ export function invitedSentence({
 export function removeConsequence(p: RoomPersonT): string {
 	const first = firstName(p);
 	return p.status === "invited"
-		? t`${first}'s invitation is withdrawn and the link we sent stops working.`
-		: t`${first} stays a member of your organisation, but can no longer read the offer and the DPA here.`;
+		? t`${first}’s room link stops working. Separate Members invitations and existing membership stay in place.`
+		: t`${first} loses room access and labels. Organisation membership and workspace access stay in place.`;
 }
 
 /**
@@ -110,10 +110,9 @@ export function removeConsequence(p: RoomPersonT): string {
 export function removeSigning(p: RoomPersonT): string | null {
 	const first = firstName(p);
 	if (p.signs.length === 2)
-		return t`${first} still signs the offer and the DPA. Choose someone else to sign them after this.`;
+		return t`${first} can still read and sign the offer and the DPA.`;
 	if (p.signs[0] === "offer")
-		return t`${first} still signs the offer. Choose someone else to sign it after this.`;
-	if (p.signs[0] === "dpa")
-		return t`${first} still signs the DPA. Choose someone else to sign it after this.`;
+		return t`${first} can still read and sign the offer.`;
+	if (p.signs[0] === "dpa") return t`${first} can still read and sign the DPA.`;
 	return null;
 }

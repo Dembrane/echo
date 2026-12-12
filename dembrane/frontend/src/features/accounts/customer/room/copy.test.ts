@@ -175,7 +175,7 @@ describe("what taking someone out does", () => {
 	it("withdraws the invitation of someone who has not joined", async () => {
 		const { removeConsequence } = await load();
 		expect(removeConsequence(base)).toBe(
-			"Noor's invitation is withdrawn and the link we sent stops working.",
+			"Noor’s room link stops working. Separate Members invitations and existing membership stay in place.",
 		);
 	});
 
@@ -189,18 +189,18 @@ describe("what taking someone out does", () => {
 				status: "member",
 			}),
 		).toBe(
-			"Noor stays a member of your organisation, but can no longer read the offer and the DPA here.",
+			"Noor loses room access and labels. Organisation membership and workspace access stay in place.",
 		);
 	});
 
-	it("says that someone who signs still signs, and someone else is to be chosen", async () => {
+	it("says exactly which independent signing links still work", async () => {
 		const { removeSigning } = await load();
 		expect(removeSigning(base)).toBeNull();
 		expect(removeSigning({ ...base, signs: ["offer"] })).toBe(
-			"Noor still signs the offer. Choose someone else to sign it after this.",
+			"Noor can still read and sign the offer.",
 		);
 		expect(removeSigning({ ...base, signs: ["offer", "dpa"] })).toBe(
-			"Noor still signs the offer and the DPA. Choose someone else to sign them after this.",
+			"Noor can still read and sign the offer and the DPA.",
 		);
 	});
 });

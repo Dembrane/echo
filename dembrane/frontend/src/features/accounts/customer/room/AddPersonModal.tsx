@@ -1,5 +1,7 @@
 import { t } from "@lingui/core/macro";
+import { Loader, Text } from "@mantine/core";
 import { useState } from "react";
+import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useAccountPage, useAccountsMutation, useRoom } from "../../api/hooks";
 import type {
@@ -26,6 +28,7 @@ export function AddPersonModal({
 	preset,
 	title,
 	change = null,
+	signDocumentId,
 }: {
 	orgId: string;
 	opened: boolean;
@@ -35,9 +38,13 @@ export function AddPersonModal({
 	title?: string;
 	/** Change what someone already in does (preset.person). */
 	change?: RoomPersonT | null;
+	/** One exact document, with no change to the recipient's room access or labels. */
+	signDocumentId?: string;
 }) {
-	const { data: room } = useRoom(orgId, opened);
-	const { data: page } = useAccountPage(opened ? orgId : undefined);
+	const { data: room, error: roomError } = useRoom(orgId, opened);
+	const { data: page, error: pageError } = useAccountPage(
+		opened && !change ? orgId : undefined,
+	);
 	const { data: me } = useV2Me({ enabled: opened });
 	const add = useAccountsMutation("addRoomPerson", { orgId });
 	const answer = useAccountsMutation("answerRoomLabels", { orgId });
@@ -51,15 +58,14 @@ export function AddPersonModal({
 	const self = Boolean(
 		change && roomMe && change.app_user_id === roomMe.app_user_id,
 	);
-	const docs = room && page && !change ? signable(room, page) : {};
-	const signing: Signing | undefined =
-		roomMe && Object.keys(docs).length
-			? {
-					docs,
-					onName: (_kind, docId, body) =>
-						name.mutateAsync({ body, params: { docId } }),
-				}
-			: undefined;
+	const target = signDocumentId
+		? page?.documents.find((d) => d.id === signDocumentId)
+		: undefined;
+	const docs =
+		room && page && !change && !signDocumentId ? signable(room, page) : {};
+	const signing: Signing | undefined = Object.keys(docs).length
+		? { docs }
+		: undefined;
 	const first = who ? firstName(who) : "";
 	// Changing what someone does asks it once, as the title.
 	const fallback = self
@@ -69,44 +75,65 @@ export function AddPersonModal({
 			: t`Add someone`;
 	return (
 		<StepsModal
-			opened={opened && room !== undefined && roomMe !== null}
+			opened={opened}
 			onClose={onClose}
 			title={stepTitle ?? title ?? fallback}
 			data-testid="add-person"
 			onExitTransitionEnd={() => setStepTitle(null)}
 		>
-			{room && roomMe && (
-				<AddPersonSteps
-					key={String(opened)}
-					me={roomMe}
-					myEmail={me?.email ?? ""}
-					people={room.people}
-					preset={preset}
-					signing={signing}
-					change={Boolean(change)}
-					self={self}
-					onSubmit={async (body) => {
-						if (!self)
-							return add.mutateAsync({
-								body: change
-									? {
-											...body,
-											labels_only: {
-												app_user_id: change.app_user_id,
-												person_id: change.id,
-											},
-										}
-									: body,
+			{roomError || (!change && pageError) ? (
+				<ErrorNotice error={roomError ?? pageError} />
+			) : !room || !roomMe || (!page && !change) ? (
+				<Loader size="sm" role="status" />
+			) : signDocumentId && !mayNameSigner(target) ? (
+				<Text role="alert">{t`This document is no longer open for signing.`}</Text>
+			) : (
+				opened && (
+					<AddPersonSteps
+						key={signDocumentId ?? change?.id ?? String(opened)}
+						assignment={
+							target
+								? {
+										document: target,
+										onSubmit: (body) =>
+											name.mutateAsync({ body, params: { docId: target.id } }),
+									}
+								: undefined
+						}
+						me={roomMe}
+						myEmail={me?.email ?? ""}
+						people={room.people}
+						preset={preset}
+						signing={signing}
+						change={Boolean(change)}
+						self={self}
+						onSubmit={async (body) => {
+							if (signDocumentId)
+								throw new Error(
+									t`This document is no longer open for signing.`,
+								);
+							if (!self)
+								return add.mutateAsync({
+									body: change
+										? {
+												...body,
+												labels_only: {
+													app_user_id: change.app_user_id,
+													person_id: change.id,
+												},
+											}
+										: body,
+								});
+							await answer.mutateAsync({
+								body: { labels: body.labels, other: body.other },
 							});
-						await answer.mutateAsync({
-							body: { labels: body.labels, other: body.other },
-						});
-						return null;
-					}}
-					onCancel={onClose}
-					onDone={onClose}
-					onTitle={setStepTitle}
-				/>
+							return null;
+						}}
+						onCancel={onClose}
+						onDone={onClose}
+						onTitle={setStepTitle}
+					/>
+				)
 			)}
 		</StepsModal>
 	);
@@ -132,12 +159,7 @@ export function signable(room: RoomPageT, page: AccountPageT): Signing["docs"] {
 			(doc.status !== "sent" && doc.status !== "viewed")
 		)
 			continue;
-		const signer = doc.signer
-			? { email: doc.signer.email, name: doc.signer.name }
-			: named && named.document_id === doc.id
-				? { email: named.email, name: named.name }
-				: null;
-		out[kind] = { documentId: doc.id, signer };
+		out[kind] = { documentId: doc.id, signer: doc.signer };
 	}
 	return out;
 }

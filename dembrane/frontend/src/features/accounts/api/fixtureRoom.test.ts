@@ -59,6 +59,87 @@ describe("the fixture backend's room", () => {
 		as("admin");
 	});
 
+	it("commits or refuses the invitation and signing responsibilities together", async () => {
+		const email = "selected@outside.example";
+		const doc = {
+			document_id: fx.offerDetail.id,
+			kind: "offer" as const,
+			named_at: null,
+		};
+		const dpa = {
+			document_id: fx.signedDpaDetail.id,
+			kind: "dpa" as const,
+			named_at: null,
+		};
+		const invite = (both = false) =>
+			client.call("addRoomPerson", {
+				body: {
+					email,
+					labels: [],
+					name: "Selected",
+					other: null,
+					signing: { documents: both ? [doc, dpa] : [doc], role: null },
+				},
+				params,
+			});
+		expect((await room()).me?.workspaces_reached).toBe(2);
+		as("billing");
+		expect((await room()).me?.workspaces_reached).toBeUndefined();
+		await expect(invite()).rejects.toMatchObject({ status: 403 });
+		as("admin");
+		await expect(invite(true)).rejects.toMatchObject({ status: 409 });
+		expect((await room()).signers.offer).toBeNull();
+		expect((await room()).people.some((p) => p.email === email)).toBe(false);
+		const invited = await invite();
+		expect(invited.person.signs).toEqual(["offer"]);
+		expect((await room()).signers.offer?.email).toBe(email);
+		await expect(
+			client.call("nameSigner", {
+				body: {
+					email: "new@outside.example",
+					expected_named_at: null,
+					name: "New",
+					role: null,
+				},
+				params: { ...params, docId: doc.document_id },
+			}),
+		).rejects.toMatchObject({ status: 409 });
+		expect((await room()).signers.offer?.email).toBe(email);
+	});
+
+	it("a signing link is restricted to that assignment and never pre-fills the saved billing address", async () => {
+		const offerParams = { docId: fx.offerDetail.id, orgId };
+		await client.call("nameSigner", {
+			body: { email: "noor@example-town.example", name: "Noor", role: null },
+			params: offerParams,
+		});
+		await expect(
+			client.call("signDocument", {
+				body: fx.signRequest,
+				params: offerParams,
+			}),
+		).rejects.toMatchObject({ status: 403 });
+		as("invitee");
+		const seen = await client.call("readDocument", { params: offerParams });
+		expect(seen.access).toBe("signer");
+		expect(seen.prefill.address).toBeNull();
+		expect(seen.billing_invitation?.id).toBeTruthy();
+		expect(
+			(await client.call("signingRequests", {})).map((x) => x.document.id),
+		).toEqual([fx.offerDetail.id]);
+		await client.call("signDocument", {
+			body: fx.signRequest,
+			params: offerParams,
+		});
+		const receipt = await client.call("readDocument", { params: offerParams });
+		expect(receipt.signature?.email).toEqual("noor@example-town.example");
+		expect(receipt.billing_invitation).toBeUndefined();
+		expect(await client.call("signingRequests", {})).toHaveLength(0);
+		await expect(page()).rejects.toMatchObject({ status: 403 });
+		as("admin");
+		expect((await room()).signers.offer).toBeNull();
+	});
+
 	describe("the room page", () => {
 		it("shows those who run the account every member, and what they may do", async () => {
 			const r = await room();

@@ -69,6 +69,10 @@ interface Store {
 	signatures: Record<string, { png: string; confirmation: string }>;
 	/** The data room: who is in it and what they do (fixtureRoom.ts). */
 	room?: room.RoomState;
+	billingInvites?: Record<
+		string,
+		NonNullable<DocumentDetailT["billing_invitation"]>
+	>;
 }
 
 /** The room of an organisation; stores saved before the room existed get the seed. */
@@ -644,14 +648,9 @@ function customerEmail(
 	};
 }
 
-const awaitingCustomer = (d: DocumentDetailT) =>
-	d.requires_signature &&
-	["sent", "viewed"].includes(d.status) &&
-	!d.signature &&
-	(d.kind !== "offer" || !d.valid_until || d.valid_until >= today());
 function pendingDpa(s: Store, offerId: string) {
 	const doc = dpaOf(s, offerId);
-	return doc && awaitingCustomer(doc) ? doc : null;
+	return doc && awaitingSigner(doc) ? doc : null;
 }
 
 /** A document as the fixture actor reads it: naming a signer is for owners and admins. */
@@ -660,7 +659,7 @@ function asActor(d: DocumentDetailT, s: Store): DocumentDetailT {
 	return {
 		...d,
 		...(d.kind === "offer" && { pending_dpa_id: linked?.id ?? null }),
-		may_name_signer: room.mayNameSigner(roomOf(s)) && awaitingCustomer(d),
+		may_name_signer: room.mayNameSigner(roomOf(s)) && awaitingSigner(d),
 	};
 }
 
@@ -1227,7 +1226,12 @@ const publicDemo = ({
 type Body = Record<string, unknown>;
 
 /** Someone named to sign, as staff and customers give them (a draft's may lack a name). */
-type Named = { email: string; name: string | null; role: string | null };
+type Named = {
+	email: string;
+	name: string | null;
+	role: string | null;
+	expected_named_at?: string | null;
+};
 
 const expiredOffer = (d: DocumentDetailT) =>
 	d.kind === "offer" && d.valid_until !== null && d.valid_until < today();
@@ -1236,6 +1240,34 @@ const awaitingSigner = (d: DocumentDetailT) =>
 	["sent", "viewed"].includes(d.status) &&
 	!d.signature &&
 	!expiredOffer(d);
+
+function outsideGrant(s: Store, d: DocumentDetailT) {
+	const email = d.signer?.email;
+	if (
+		!email ||
+		!awaitingSigner(d) ||
+		roomOf(s).members.some((m) => m.email === email)
+	)
+		return;
+	const grant = s.billingInvites?.[email];
+	return grant && Date.parse(grant.expires_at) > Date.now() ? grant : undefined;
+}
+
+function endAssignment(s: Store, d: DocumentDetailT, email = d.signer?.email) {
+	if (!email) return;
+	const r = roomOf(s);
+	if (
+		(d.kind === "offer" || d.kind === "dpa") &&
+		r.signers[d.kind]?.document_id === d.id &&
+		r.signers[d.kind]?.email === email
+	)
+		r.signers[d.kind] = null;
+	if (
+		s.billingInvites &&
+		!s.docs.some((doc) => doc.signer?.email === email && awaitingSigner(doc))
+	)
+		delete s.billingInvites[email];
+}
 
 /** Deterministic for the synthetic harness only. Production links are signed on the server. */
 export function fixtureSignerToken(id: string, namedAt: string | null) {
@@ -1259,6 +1291,16 @@ function nameSignerIn(
 		throw new AccountsApiError(409, "This document is not open for signing.");
 	const previous = d.signer;
 	const email = p.email.trim().toLowerCase();
+	if (
+		p.expected_named_at !== undefined &&
+		p.expected_named_at !== (previous?.named_at ?? null) &&
+		!(
+			previous?.email === email &&
+			previous.name === p.name &&
+			previous.role === p.role
+		)
+	)
+		throw new AccountsApiError(409, "The assigned signer changed.");
 	if (previous?.email === email && previous.named_at) {
 		previous.name = p.name;
 		previous.role = p.role;
@@ -1288,6 +1330,14 @@ function nameSignerIn(
 			name: p.name,
 		});
 	const replaced = previous && previous.email !== email;
+	if (replaced) endAssignment(s, d, previous.email);
+	if (
+		!roomOf(s).members.some((m) => m.email === email) &&
+		!outsideGrant(s, d)
+	) {
+		s.billingInvites ??= {};
+		s.billingInvites[email] = { expires_at: addDays(now(), 30), id: uuid() };
+	}
 	event(
 		s,
 		replaced ? "document.signer_replaced" : "document.signer_named",
@@ -1307,7 +1357,7 @@ function unnameSignerIn(
 	const previous = d.signer;
 	if (!previous) return;
 	d.signer = null;
-	if (d.kind === "offer" || d.kind === "dpa") roomOf(s).signers[d.kind] = null;
+	endAssignment(s, d, previous.email);
 	event(
 		s,
 		"document.signer_removed",
@@ -1371,7 +1421,9 @@ export async function handle(
 		return (
 			d !== undefined &&
 			d.signer?.email.toLowerCase() === room.actorEmail() &&
-			["sent", "viewed", "signed"].includes(d.status)
+			(awaitingSigner(d) ||
+				(d.status === "signed" &&
+					d.signature?.email.toLowerCase() === room.actorEmail()))
 		);
 	};
 	const via = !permission?.startsWith("account:")
@@ -1732,7 +1784,15 @@ export async function handle(
 				return via === "room"
 					? asRoom(withUrls(doc(), cBase, "member"))
 					: via === "signer"
-						? withUrls(doc(), cBase, "signer")
+						? {
+								...withUrls(doc(), cBase, "signer"),
+								billing_invitation: outsideGrant(s, doc()),
+								prefill: {
+									address: null,
+									organisation: s.name,
+									po_number: doc().prefill.po_number,
+								},
+							}
 						: asActor(withUrls(doc(), cBase, "member"), s);
 			case "staffReadDocument":
 				return withUrls(doc(), sBase, "staff");
@@ -1750,7 +1810,14 @@ export async function handle(
 			}
 			case "signDocument": {
 				const d = doc();
-				if (d.status !== "sent" && d.status !== "viewed") {
+				if (d.signer && d.signer.email.toLowerCase() !== room.actorEmail())
+					throw room.forbidden();
+				if (
+					body.accept_billing_invite &&
+					body.accept_billing_invite !== outsideGrant(s, d)?.id
+				)
+					throw new AccountsApiError(409, "The invitation changed.");
+				if (!awaitingSigner(d)) {
 					throw new AccountsApiError(
 						409,
 						"This document is not open for signing.",
@@ -1796,12 +1863,15 @@ export async function handle(
 					return typeof v === "string" && v ? v : null;
 				};
 				const signedAt = now();
+				if (body.accept_billing_invite)
+					room.joinBilling(roomOf(s), d.signer?.name || room.actorEmail());
 				d.status = "signed";
+				endAssignment(s, d);
 				d.signed_at = signedAt;
 				const signature = {
 					address: pick("text", "address"),
 					dpa_authorised: dpaAuthorised,
-					email: "robin@example-town.example",
+					email: room.actorEmail(),
 					id: uuid(),
 					image_sha256: await sha256Hex(
 						Uint8Array.from(atob(sig.png_base64), (c) => c.charCodeAt(0)),
@@ -1861,6 +1931,7 @@ export async function handle(
 			case "declineDocument": {
 				const d = doc();
 				d.status = "declined";
+				endAssignment(s, d);
 				d.declined_at = now();
 				event(
 					s,
@@ -1990,7 +2061,7 @@ export async function handle(
 				const dpa = pendingDpa(s, offer.id);
 				const expected = (rawBody as RequestOf<"answerWhoSigns">).expected;
 				if (
-					!awaitingCustomer(offer) ||
+					!awaitingSigner(offer) ||
 					(expected &&
 						(expected.offer_named_at !== (offer.signer?.named_at ?? null) ||
 							expected.dpa?.document_id !== dpa?.id ||
@@ -2174,8 +2245,8 @@ export async function handle(
 				return s.docs
 					.filter(
 						(d) =>
-							d.requires_signature &&
-							(d.status === "sent" || d.status === "viewed"),
+							d.signer?.email.toLowerCase() === room.actorEmail() &&
+							awaitingSigner(d),
 					)
 					.map((d) => ({
 						document: summary(withUrls(d, cBase, "signer")),
@@ -2183,11 +2254,33 @@ export async function handle(
 					}));
 			case "roomPage":
 				return room.roomPage(roomOf(s));
-			case "addRoomPerson":
-				return room.addRoomPerson(
-					roomOf(s),
-					body as Parameters<typeof room.addRoomPerson>[1],
-				);
+			case "addRoomPerson": {
+				const request = ROUTES.addRoomPerson.request.parse(rawBody);
+				if (!request.signing) return room.addRoomPerson(roomOf(s), request);
+				if (!room.mayNameSigner(roomOf(s))) throw room.nameSignerRefused();
+				// Commit the synthetic store only if the whole request succeeds.
+				const draft = clone(s);
+				for (const target of request.signing.documents) {
+					const d = draft.docs.find((x) => x.id === target.document_id);
+					if (!d) throw notFound();
+					if (d.kind !== target.kind)
+						throw new AccountsApiError(409, "The document changed.");
+					nameSignerIn(
+						draft,
+						d,
+						{
+							email: request.email,
+							expected_named_at: target.named_at,
+							name: request.name,
+							role: request.signing.role,
+						},
+						"customer",
+					);
+				}
+				const added = room.addRoomPerson(roomOf(draft), request);
+				Object.assign(s, draft);
+				return added;
+			}
 			case "removeRoomPerson":
 				return room.removeRoomPerson(roomOf(s), params.personId as string);
 			case "answerRoomLabels":
@@ -2318,6 +2411,7 @@ export async function handle(
 					const old = s.docs.find((x) => x.id === body.supersedes_id);
 					if (old && old.status !== "signed") {
 						old.status = "void";
+						endAssignment(s, old);
 						old.voided_at = now();
 					}
 				}
@@ -2614,6 +2708,7 @@ export async function handle(
 			case "voidDocument": {
 				const d = doc();
 				d.status = "void";
+				endAssignment(s, d);
 				d.voided_at = now();
 				for (const t of s.tasks) {
 					if (t.document_id === d.id && t.status !== "done")
