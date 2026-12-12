@@ -76,6 +76,7 @@ run("staff ask to make changes while support access is on", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
+        staffConfirmed: Boolean(directusRoleId),
         staffPolicies: directusRoleId ? STAFF_POLICIES : [],
       };
       byId.set(p.directusUserId, p);

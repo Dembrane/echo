@@ -292,6 +292,16 @@ run("CRM deals, Person 360, compliance and the shared room", () => {
   test("a shared visit is personal, limited to its room and cannot survive expiry or a replacement grant", async () => {
     const join = `/api/v2/admin/orgs/${w.orgId}/shared-workspace/join-staff`;
     expect((await call(w, "POST", join, "key", {})).status).toBe(403);
+    const staff = w.people.staff;
+    w.people.staff = { ...staff, staffConfirmed: false };
+    try {
+      expect(await call(w, "POST", join, "staff", {})).toMatchObject({
+        status: 403,
+        data: { code: "staff.confirmation_required" },
+      });
+    } finally {
+      w.people.staff = staff;
+    }
     const joined = ok(await call(w, "POST", join, "staff", {}));
     const workspaceId = joined.workspace_id as string;
     const host = joined.staff_org_id as string;

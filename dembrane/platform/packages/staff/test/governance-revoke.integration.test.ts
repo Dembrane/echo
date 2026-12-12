@@ -22,7 +22,9 @@ const n = (prefix: string, i: number) =>
 const person = (i: number, staffPolicies: Signed["staffPolicies"]): Signed => ({
   appUserId: n("a0", i),
   directusUserId: n("d0", i),
-  isStaff: false,
+  isStaff: true,
+  authKind: "session",
+  staffConfirmed: true,
   ...(staffPolicies && { staffPolicies }),
 });
 const PEOPLE: Record<string, Signed> = {

@@ -118,6 +118,7 @@ run("an approval ends with the support visit it was given to", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
+        staffConfirmed: Boolean(directusRoleId),
         staffPolicies: directusRoleId ? STAFF_POLICIES : [],
       };
       byId.set(p.directusUserId, p);

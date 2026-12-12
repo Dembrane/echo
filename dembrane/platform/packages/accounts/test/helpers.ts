@@ -195,6 +195,7 @@ export async function world(name: string, routes: (d: AccountsDeps) => Hono<Env>
       appUserId: u.appUserId,
       directusUserId: u.userId,
       isStaff: who === "staff",
+      staffConfirmed: who === "staff",
       staffPolicies: who === "staff" ? STAFF_POLICIES : [],
       email,
     };
@@ -205,6 +206,7 @@ export async function world(name: string, routes: (d: AccountsDeps) => Hono<Env>
     ...people.staff,
     isStaff: false,
     authKind: "staff_api_key",
+    staffConfirmed: false,
     staffPolicies: ["staff:accounts"],
   };
   // The same staff member signed in, holding stored grants instead of every policy (apps/api
