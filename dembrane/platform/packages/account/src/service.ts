@@ -38,6 +38,10 @@ export async function getMe(store: AccountStorage, who: StaffSubject, now: Date)
     // An Administrator whose session was not made with the authenticator code: no staff access until
     // they sign in again with it (and enrol first if they have not).
     staff_needs_second_factor: who.staffNeedsSecondFactor === true,
+    ...(who.staffLocked && { staff_locked: true }),
+    ...(who.staffIdleUntil !== undefined && {
+      staff_idle_ms: Math.max(0, who.staffIdleUntil - now.getTime()),
+    }),
     has_legacy_projects: false,
     onboarding_answer_json: null as Record<string, unknown> | null,
     training_status: {

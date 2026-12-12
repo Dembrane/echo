@@ -81,6 +81,7 @@ import {
 	type StaffNavItem,
 	staffSubjectFromMe,
 } from "@/features/staff/shell/navConfig";
+import { StaffLockedNotice } from "@/features/staff/shell/StaffLockedNotice";
 import { StaffPageHeader } from "@/features/staff/shell/StaffPageHeader";
 import {
 	type QuickFilterDef,
@@ -4301,6 +4302,7 @@ export const AdminSettingsRoute = () => {
 			</Center>
 		);
 	}
+	if (me?.staff_locked) return <StaffLockedNotice />;
 	if (meError || me?.is_staff !== true) return <StaffOnlyNotice />;
 	const subject = staffSubjectFromMe(me);
 	if (!canViewStaffNavItem(subject, item)) {

@@ -7,4 +7,11 @@ export {
   SECOND_FACTOR_PATHS,
 } from "./auth";
 export { DEVICE_ID_HEADER, type Overlap } from "./overlap";
+export {
+  STAFF_CONFIRM_MS,
+  STAFF_IDLE_MS,
+  STAFF_SESSION_MS,
+  type StaffSessionTimes,
+  staffWindow,
+} from "./staff-session";
 export { syncIdentitiesFromDirectus } from "./sync";

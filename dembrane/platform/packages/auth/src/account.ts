@@ -7,6 +7,7 @@ import { generateRandomString, symmetricDecrypt, symmetricEncrypt } from "better
 import { and, eq, gt, gte, isNull, ne, notLike, or } from "drizzle-orm";
 import type { Auth } from "./auth";
 import { STAFF_KEY_PREFIX } from "./overlap";
+import { STAFF_IDLE_MS, STAFF_SESSION_MS, staffWindow } from "./staff-session";
 
 const { auth_user, auth_account, auth_session, auth_two_factor, directus_users } = schema;
 
@@ -150,6 +151,48 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
       return "ok";
     },
 
+    /** Refresh the inactivity deadline only while this very session is active.
+     * Recheck under the row lock so activity cannot undo a lock or a factor reset. */
+    async recordStaffActivity(
+      userId: string,
+      sessionId: string,
+      now: Date,
+    ): Promise<number | null> {
+      return db.transaction(async (tx) => {
+        const [session] = await tx
+          .select({
+            createdAt: auth_session.createdAt,
+            secondFactor: auth_session.secondFactor,
+            staffConfirmedAt: auth_session.staffConfirmedAt,
+            staffActiveAt: auth_session.staffActiveAt,
+            expiresAt: auth_session.expiresAt,
+          })
+          .from(auth_session)
+          .where(
+            and(
+              eq(auth_session.id, sessionId),
+              eq(auth_session.userId, userId),
+              eq(auth_session.held, false),
+              gt(auth_session.expiresAt, now),
+            ),
+          )
+          .for("update");
+        if (!session) return null;
+        const window = staffWindow(session, now);
+        if (window.state !== "active" && window.state !== "confirmed") return null;
+        if (!session.staffActiveAt || session.staffActiveAt < now)
+          await tx
+            .update(auth_session)
+            .set({ staffActiveAt: now })
+            .where(eq(auth_session.id, sessionId));
+        return Math.min(
+          session.expiresAt.getTime(),
+          session.createdAt.getTime() + STAFF_SESSION_MS,
+          now.getTime() + STAFF_IDLE_MS,
+        );
+      });
+    },
+
     /** Refreshes permission for sensitive staff actions on this browser only.
      * No sign-in, session extension or second-factor enrolment is possible here. */
     async confirmStaffSession(
@@ -180,7 +223,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
         if (recent) return false;
         const [confirmed] = await tx
           .update(auth_session)
-          .set({ staffConfirmedAt: now })
+          .set({ staffConfirmedAt: now, staffActiveAt: now })
           .where(
             and(
               eq(auth_session.id, sessionId),
@@ -188,7 +231,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
               eq(auth_session.secondFactor, true),
               eq(auth_session.held, false),
               gt(auth_session.expiresAt, now),
-              gt(auth_session.createdAt, new Date(now.getTime() - 86_400_000)),
+              gt(auth_session.createdAt, new Date(now.getTime() - STAFF_SESSION_MS)),
             ),
           )
           .returning({ id: auth_session.id });
@@ -205,7 +248,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
         await tx.delete(auth_two_factor).where(eq(auth_two_factor.id, row.id));
         await tx
           .update(auth_session)
-          .set({ secondFactor: false, staffConfirmedAt: null })
+          .set({ secondFactor: false, staffConfirmedAt: null, staffActiveAt: null })
           .where(eq(auth_session.userId, userId));
         await tx.update(auth_user).set({ twoFactorEnabled: false }).where(eq(auth_user.id, userId));
         await tx

@@ -27,6 +27,10 @@ export interface V2MeData {
 	// An Administrator whose session was not made with the authenticator code: no staff access
 	// until they sign in again with it.
 	staff_needs_second_factor?: boolean;
+	// An idle staff session retains only ordinary customer access. The local
+	// deadline uses a server duration, so it needs no clock synchronisation.
+	staff_locked?: boolean;
+	staffIdleDeadline?: number;
 	// True if the user has projects from before workspaces existed. Drives
 	// the onboarding split: new users (false) see signup-time organisation name;
 	// legacy users (true) see the migration screen copy.
@@ -51,11 +55,23 @@ export interface V2MeData {
 export const V2_ME_KEY = ["v2", "me"] as const;
 
 export async function fetchV2Me(): Promise<V2MeData | null> {
+	const start = Date.now();
 	const res = await fetch(`${API_BASE_URL}/v2/me`, {
 		credentials: "include",
 	});
 	if (!res.ok) return null;
-	return res.json();
+	const me = (await res.json()) as
+		| (V2MeData & { staff_idle_ms?: number })
+		| null;
+	if (!me?.is_staff || me.staff_idle_ms === undefined) return me;
+	const { staff_idle_ms, ...profile } = me;
+	return { ...profile, staffIdleDeadline: staffDeadline(start, staff_idle_ms) };
+}
+
+export function staffDeadline(start: number, duration: unknown) {
+	return typeof duration === "number" && Number.isFinite(duration)
+		? start + Math.max(0, Math.min(duration, 600_000))
+		: start;
 }
 
 export const useV2Me = ({

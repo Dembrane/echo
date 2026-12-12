@@ -37,6 +37,8 @@ export const auth_session = pgTable(
     secondFactor: boolean("second_factor").notNull().default(false),
     // A successful staff confirmation only refreshes this session's sensitive actions.
     staffConfirmedAt: timestamp("staff_confirmed_at", { withTimezone: true }),
+    // The last staff interaction. Background traffic only updates lastSeenAt.
+    staffActiveAt: timestamp("staff_active_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

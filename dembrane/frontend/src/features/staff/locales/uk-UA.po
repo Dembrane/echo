@@ -1189,6 +1189,10 @@ msgstr ""
 msgid "After {0}"
 msgstr ""
 
+#: src/features/staff/shell/StaffLockedNotice.tsx
+msgid "After ten minutes of inactivity, use your authenticator code to reopen the dashboard."
+msgstr ""
+
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 msgid "Agreement"
 msgstr ""
@@ -12796,6 +12800,10 @@ msgstr ""
 msgid "Staff command results"
 msgstr ""
 
+#: src/features/staff/shell/StaffLockedNotice.tsx
+msgid "Staff dashboard locked"
+msgstr ""
+
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 msgid "Staff directory summary"
 msgstr ""
@@ -14036,6 +14044,10 @@ msgstr ""
 
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "Unknown person"
+msgstr ""
+
+#: src/features/staff/shell/StaffLockedNotice.tsx
+msgid "Unlock dashboard"
 msgstr ""
 
 #: src/features/staff/org360/OrgSignalsPanel.tsx

@@ -227,6 +227,9 @@ export interface StaffSubject {
   readonly staffReadOnly?: readonly StaffPolicy[];
   /** An Administrator whose sign-in did not pass the second factor, so holds no staff standing. */
   readonly staffNeedsSecondFactor?: boolean;
+  /** A verified staff sign-in can be unlocked after inactivity with a fresh code. */
+  readonly staffLocked?: boolean;
+  readonly staffIdleUntil?: number;
   readonly staffConfirmed?: boolean;
   readonly authKind?: "session" | "staff_api_key";
 }

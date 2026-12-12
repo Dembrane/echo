@@ -52,7 +52,7 @@ export const UserMenu = () => {
 
 	const needsOnboarding = meV2?.onboarding_completed === false;
 	const hasPendingInvites = meV2?.has_pending_invites === true;
-	const isStaff = meV2?.is_staff === true;
+	const showStaffLink = meV2?.is_staff === true || meV2?.staff_locked === true;
 
 	const handleLogout = async () => {
 		if (logoutMutation.isPending) return;
@@ -164,7 +164,7 @@ export const UserMenu = () => {
 
 					<Menu.Divider my="xs" />
 
-					{isStaff && (
+					{showStaffLink && (
 						<Menu.Item
 							leftSection={<ShieldStar size={16} />}
 							onClick={() => navigate("/staff")}

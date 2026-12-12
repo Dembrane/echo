@@ -36,6 +36,7 @@ import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
+import { StaffLockedNotice } from "@/features/staff/shell/StaffLockedNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { apiJson } from "@/lib/apiJson";
@@ -105,6 +106,7 @@ export const AccountCardRoute = () => (
 export function StaffOnly({ children }: { children: React.ReactNode }) {
 	const { data: me, isLoading, isError } = useStaffViewer();
 	if (isLoading) return null;
+	if (me?.staff_locked) return <StaffLockedNotice />;
 	if (
 		isError ||
 		me?.is_staff !== true ||

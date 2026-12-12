@@ -1,6 +1,6 @@
 import type { StaffAudit, StaffAuditEntry } from "@dembrane/access";
 import { BadRequestError, ForbiddenError } from "@dembrane/core";
-import { requireUser } from "@dembrane/http";
+import { type Ctx, requireUser } from "@dembrane/http";
 import type { Limit } from "@dembrane/ratelimit";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { Deps, Env } from "../deps";
 
 const confirmation = z.strictObject({ code: z.string().regex(/^\d{6}$/) });
+const activity = { name: "staff.activity", capacity: 30, windowSeconds: 60 };
 const attempts = { name: "staff.confirm", capacity: 5, windowSeconds: 300 };
 const records = { name: "staff.ticket", capacity: 120, windowSeconds: 900 };
 const lists = { name: "staff.lists", capacity: 60, windowSeconds: 900 };
@@ -92,14 +93,17 @@ export function installStaffGuard(app: Hono<Env>, deps: Deps) {
       await next();
       c.header("Cache-Control", "private, no-store");
     });
-  app.post("/api/v2/admin/access/confirm", bodyLimit({ maxSize: 1024 }), async (c) => {
+  function requireStaffBrowser(c: Ctx, allowUnlock: boolean) {
     const who = requireUser(c);
     const id = c.get("staffSessionId");
     if (
       !id ||
-      !who.isStaff ||
       who.apiKey ||
-      !(who.staffPolicies?.length || who.staffReadOnly?.length)
+      who.authKind === "staff_api_key" ||
+      !(
+        (who.isStaff && (who.staffPolicies?.length || who.staffReadOnly?.length)) ||
+        (allowUnlock && who.staffLocked === true)
+      )
     )
       throw new ForbiddenError("access.staff_only");
     const origin = c.req.header("origin");
@@ -108,6 +112,23 @@ export function installStaffGuard(app: Hono<Env>, deps: Deps) {
       c.req.header("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json"
     )
       throw new BadRequestError("request.invalid");
+    return { who, id };
+  }
+
+  // The dashboard sends an empty notification after user input. GETs, /me
+  // refreshes, focus and queue polling never renew the inactivity window.
+  app.post("/api/v2/admin/access/activity", bodyLimit({ maxSize: 128 }), async (c) => {
+    const { who, id } = requireStaffBrowser(c, false);
+    await deps.limiter.checkSensitive(activity, who.directusUserId);
+    if (!z.strictObject({}).safeParse(await c.req.json().catch(() => null)).success)
+      throw new BadRequestError("request.invalid");
+    const until = await deps.identity.recordStaffActivity(who.directusUserId, id, new Date());
+    if (!until) throw new ForbiddenError("access.staff_only");
+    return c.json({ staff_idle_ms: Math.max(0, until - Date.now()) });
+  });
+
+  app.post("/api/v2/admin/access/confirm", bodyLimit({ maxSize: 1024 }), async (c) => {
+    const { who, id } = requireStaffBrowser(c, true);
     await deps.limiter.checkSensitive(attempts, who.directusUserId);
     // Never echo a submitted code in a validation error, a log line or the audit trail.
     const input = confirmation.safeParse(await c.req.json().catch(() => null));

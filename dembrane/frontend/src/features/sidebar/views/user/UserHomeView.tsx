@@ -2,7 +2,6 @@ import { Trans } from "@lingui/react/macro";
 import { useDisclosure } from "@mantine/hooks";
 import {
 	Buildings,
-	FolderOpen,
 	Folders,
 	House,
 	Plus,
@@ -63,7 +62,7 @@ export const UserHomeView = () => {
 	const showFirstOrgSetup =
 		!isLoading && meV2 != null && ownsNoOrg && workspaces.length === 0;
 	const [createOrgOpened, createOrgHandlers] = useDisclosure(false);
-	const isStaff = meV2?.is_staff === true;
+	const showStaffLink = meV2?.is_staff === true || meV2?.staff_locked === true;
 	const needsOnboarding = meV2?.onboarding_completed === false;
 	const workspacesWithoutOrg = useMemo(
 		() => workspaces.filter((w) => !w.org_id),
@@ -141,7 +140,7 @@ export const UserHomeView = () => {
 							/>
 						))}
 					</FullOnly>
-					{isStaff && (
+					{showStaffLink && (
 						<NavItem
 							to="/staff"
 							label={<Trans>Admin dashboard</Trans>}

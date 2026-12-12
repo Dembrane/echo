@@ -3,11 +3,20 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "@/config";
+import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { apiJson } from "@/lib/apiJson";
 import { staffFetch } from "@/lib/staffFetch";
+import { StaffLockedNotice } from "./StaffLockedNotice";
 
 const path = "/v2/admin/access/grants";
 const url = `${API_BASE_URL}${path}`;
@@ -51,6 +60,67 @@ async function enter(code: string) {
 	fireEvent.change(input, { target: { value: code } });
 	fireEvent.click(screen.getByText("Confirm and continue"));
 }
+
+it("removes the open case on sleep and loads fresh grants before unlocking", async () => {
+	cleanup();
+	const client = new QueryClient();
+	const profile = {
+		directus_user_id: "agent",
+		is_staff: true,
+		staff_idle_ms: 600_000,
+		staff_policies: ["staff:support"],
+	};
+	const send = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValueOnce(Response.json(profile))
+		.mockResolvedValueOnce(Response.json({ ok: true }))
+		.mockResolvedValueOnce(
+			Response.json({ ...profile, staff_policies: ["staff:accounts"] }),
+		);
+	function Case() {
+		const { data } = useStaffViewer();
+		if (data?.staff_locked) return <StaffLockedNotice />;
+		if (!data?.is_staff) return null;
+		return (
+			<span>
+				{data.staff_policies?.includes("staff:support")
+					? "Sensitive case"
+					: "Accounts"}
+			</span>
+		);
+	}
+	render(
+		<QueryClientProvider client={client}>
+			<I18nProvider i18n={i18n}>
+				<MantineProvider env="test">
+					<ModalsProvider>
+						<Case />
+					</ModalsProvider>
+				</MantineProvider>
+			</I18nProvider>
+		</QueryClientProvider>,
+	);
+	expect(await screen.findByText("Sensitive case")).toBeTruthy();
+	const key = ["support", "staff", "ticket", "case"];
+	client.setQueryData(key, "private case");
+	const old = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 610_000);
+	act(() => {
+		window.dispatchEvent(new Event("pageshow"));
+	});
+	expect(await screen.findByText("Staff dashboard locked")).toBeTruthy();
+	expect(screen.queryByText("Sensitive case")).toBeNull();
+	expect(client.getQueryData(key)).toBeUndefined();
+	old.mockRestore();
+	fireEvent.click(screen.getByText("Unlock dashboard"));
+	await enter("123456");
+	expect(await screen.findByText("Accounts")).toBeTruthy();
+	expect(screen.queryByText("Sensitive case")).toBeNull();
+	expect(send.mock.calls.map(([url]) => url)).toEqual([
+		`${API_BASE_URL}/v2/me`,
+		`${API_BASE_URL}/v2/admin/access/confirm`,
+		`${API_BASE_URL}/v2/me`,
+	]);
+});
 
 it("confirms separately and resubmits exactly the original action once", async () => {
 	const send = vi

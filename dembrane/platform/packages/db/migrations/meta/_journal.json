@@ -680,6 +680,13 @@
       "when": 1797047856181,
       "tag": "0096_expand_demo_workspace_access",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797050782732,
+      "tag": "0097_expand_staff_session_activity",
+      "breakpoints": true
     }
   ]
 }

@@ -35,6 +35,9 @@ export interface Signed extends Principal {
    * as themselves, without staff standing, until they sign in with their authenticator code.
    */
   readonly staffNeedsSecondFactor?: boolean;
+  /** A verified staff sign-in can be unlocked after inactivity with a fresh code. */
+  readonly staffLocked?: boolean;
+  readonly staffIdleUntil?: number;
   /** True only during the short window after this browser verified its second factor. */
   readonly staffConfirmed?: boolean;
   /** Set when the caller presented a staff API key instead of signing in. */

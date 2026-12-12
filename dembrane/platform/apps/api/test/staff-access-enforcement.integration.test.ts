@@ -53,6 +53,7 @@ run("staff policies are enforced per person through buildApp", () => {
   const users = {} as Record<Name, { id: string; app: string }>;
   let role: string;
   const confirmed = new Map<string, Date>();
+  const interactions = new Map<string, Date>();
 
   type Who = {
     as?: Name;
@@ -61,6 +62,7 @@ run("staff policies are enforced per person through buildApp", () => {
     /** The session was not made with the authenticator code. */
     noSecondFactor?: boolean;
     signedInAt?: Date;
+    activeAt?: Date;
     factorOff?: boolean;
   };
   const call = async (method: string, path: string, who: Who = {}, body?: unknown) => {
@@ -71,6 +73,7 @@ run("staff policies are enforced per person through buildApp", () => {
         ...(who.agent && { "x-test-agent": who.agent }),
         ...(who.factorOff && { "x-test-factor-off": "1" }),
         ...(who.noSecondFactor && { "x-test-second-factor": "0" }),
+        ...(who.activeAt && { "x-test-active-at": who.activeAt.toISOString() }),
         ...(who.signedInAt && { "x-test-signed-in-at": who.signedInAt.toISOString() }),
         ...(who.bearer && { authorization: `Bearer ${who.bearer}` }),
         ...(body !== undefined && { "content-type": "application/json" }),
@@ -169,6 +172,9 @@ run("staff policies are enforced per person through buildApp", () => {
               id: `s-${id}`,
               held: false,
               staffConfirmedAt: confirmed.get(id),
+              staffActiveAt: headers.has("x-test-active-at")
+                ? new Date(headers.get("x-test-active-at")!)
+                : interactions.get(id),
               userAgent: headers.get("x-test-agent"),
               // A staff sign-in that passed the authenticator code, unless a test says otherwise.
               secondFactor: headers.get("x-test-second-factor") !== "0",
@@ -199,6 +205,11 @@ run("staff policies are enforced per person through buildApp", () => {
       queue,
       deliverWebhook: async () => ({ status: 200, text: "" }),
       identity: {
+        recordStaffActivity: async (user: string, id: string, now: Date) => {
+          if (id !== `s-${user}`) return null;
+          interactions.set(user, now);
+          return now.getTime() + 10 * 60_000;
+        },
         confirmStaffSession: async (user: string, id: string, code: string, now: Date) => {
           if (code !== "240187" || id !== `s-${user}`) return false;
           confirmed.set(user, now);
@@ -244,7 +255,11 @@ run("staff policies are enforced per person through buildApp", () => {
   });
 
   test("a signed-in laptop can read its own grants but cannot change them, export or mint until confirmed", async () => {
-    const laptop = { as: "ciso" as const, signedInAt: new Date(Date.now() - 11 * 60_000) };
+    const laptop = {
+      as: "ciso" as const,
+      signedInAt: new Date(Date.now() - 11 * 60_000),
+      activeAt: new Date(),
+    };
     const open = await call("GET", `${X}/matrix`, laptop);
     expect(open.status).toBe(200);
     expect(open.headers.get("cache-control")).toContain("no-store");
@@ -428,10 +443,49 @@ run("staff policies are enforced per person through buildApp", () => {
     });
   });
 
+  test("polling and late activity cannot unlock the dashboard, but a fresh code on the same session can", async () => {
+    const idle = { as: "tess" as const, signedInAt: new Date(Date.now() - 12 * 60_000) };
+    const activity = (who: Who, body: unknown = {}) => call("POST", `${X}/activity`, who, body);
+    for (let i = 0; i < 2; i++) {
+      expect(await me(idle)).toMatchObject({
+        is_staff: false,
+        staff_locked: true,
+        staff_policies: [],
+        staff_read_only: [],
+        staff_needs_second_factor: false,
+      });
+      expect(await status(BILLING, idle)).toBe(403);
+      expect((await activity(idle)).status).toBe(403);
+    }
+    expect(interactions.has(users.tess.id)).toBe(false);
+    expect((await activity({ as: "pat" })).status).toBe(403);
+    expect((await activity({ ...idle, noSecondFactor: true })).status).toBe(403);
+    expect(
+      (await call("POST", `${X}/confirm`, { ...idle, noSecondFactor: true }, { code: "240187" }))
+        .status,
+    ).toBe(403);
+    expect((await call("POST", `${X}/confirm`, idle, { code: "240187" })).status).toBe(200);
+    expect(await status(BILLING, idle)).toBe(200);
+    expect((await activity(idle, { at: "2099-01-01" })).status).toBe(400);
+    expect(interactions.has(users.tess.id)).toBe(false);
+    const active = await activity(idle);
+    expect(active.status).toBe(200);
+    expect(active.data.staff_idle_ms).toBeGreaterThan(590_000);
+    expect(interactions.has(users.tess.id)).toBe(true);
+    confirmed.clear();
+    expect(await status(BILLING, idle)).toBe(200);
+    expect(await status(`${X}/matrix/export?format=csv`, idle)).toBe(403);
+    interactions.clear();
+  });
+
   test("a staff sign-in lasts one day, however recently it was used", async () => {
     const day = 24 * 3600_000;
     expect(
-      await status(BILLING, { as: "ciso", signedInAt: new Date(Date.now() - day + 60_000) }),
+      await status(BILLING, {
+        as: "ciso",
+        signedInAt: new Date(Date.now() - day + 60_000),
+        activeAt: new Date(),
+      }),
     ).toBe(200);
     const stale = { as: "ciso" as const, signedInAt: new Date(Date.now() - day - 60_000) };
     expect(await status(BILLING, stale)).toBe(401);

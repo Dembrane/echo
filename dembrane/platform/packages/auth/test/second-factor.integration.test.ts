@@ -139,8 +139,21 @@ run("staff standing needs a session made by the authenticator code", () => {
     expect(attempts.sort()).toEqual([false, true]);
     expect((await read())?.session.staffConfirmedAt).toEqual(at);
     expect((await read())?.session.createdAt).toEqual(current.session.createdAt);
+    expect((await read())?.session.staffActiveAt).toEqual(at);
+    const used = new Date(at.getTime() + 9 * 60_000);
+    expect(await identity.recordStaffActivity(user, crypto.randomUUID(), used)).toBeNull();
+    expect(await identity.recordStaffActivity(crypto.randomUUID(), id, used)).toBeNull();
+    expect(await identity.recordStaffActivity(user, id, used)).toBe(used.getTime() + 600_000);
+    expect((await read())?.session.staffActiveAt).toEqual(used);
+    expect((await read())?.session.staffConfirmedAt).toEqual(at);
+    expect(
+      await identity.recordStaffActivity(user, id, new Date(used.getTime() + 600_000)),
+    ).toBeNull();
+    expect((await read())?.session.staffActiveAt).toEqual(used);
     expect(await identity.disableTotp(user, totp(secret))).toBe("ok");
     expect((await read())?.session.secondFactor).toBe(false);
+    expect((await read())?.session.staffActiveAt).toBeFalsy();
+    expect(await identity.recordStaffActivity(user, id, at)).toBeNull();
     expect((await read())?.session.staffConfirmedAt).toBeFalsy();
     expect(await identity.confirmStaffSession(user, id, totp(secret), at)).toBe(false);
   });

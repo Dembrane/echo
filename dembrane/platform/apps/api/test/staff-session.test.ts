@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import { STAFF_POLICIES } from "@dembrane/access";
 import { SECOND_FACTOR_PATHS } from "@dembrane/auth";
-import { STAFF_CONFIRM_MS, STAFF_SESSION_MS, staffSession } from "../src/middleware/session";
+import {
+  STAFF_CONFIRM_MS,
+  STAFF_IDLE_MS,
+  STAFF_SESSION_MS,
+  staffSession,
+} from "../src/middleware/session";
 
 const now = new Date("2026-12-11T12:00:00Z");
 const admin = {
@@ -15,8 +20,52 @@ const ago = (ms: number) => new Date(now.getTime() - ms);
 
 test("a staff sign-in with the second factor, under a day old, keeps its policies", () => {
   expect(
-    staffSession(admin, { createdAt: ago(STAFF_SESSION_MS - 1000), secondFactor: true }, now),
-  ).toEqual({ ...admin, staffConfirmed: false });
+    staffSession(
+      admin,
+      { createdAt: ago(STAFF_SESSION_MS - 1000), secondFactor: true, staffActiveAt: ago(1000) },
+      now,
+    ),
+  ).toEqual({ ...admin, staffConfirmed: false, staffIdleUntil: now.getTime() + 1000 });
+});
+
+test("the inactivity boundary removes all staff grants until a fresh verification", () => {
+  const who = { ...admin, staffReadOnly: ["staff:billing" as const] };
+  const old = { createdAt: ago(2 * STAFF_IDLE_MS), secondFactor: true };
+  for (const activity of [
+    undefined,
+    ago(STAFF_IDLE_MS),
+    ago(-1),
+    "invalid",
+    ago(3 * STAFF_IDLE_MS),
+  ]) {
+    const locked = staffSession(who, { ...old, staffActiveAt: activity }, now);
+    expect(locked).toMatchObject({
+      directusUserId: who.directusUserId,
+      isStaff: false,
+      staffPolicies: [],
+      staffReadOnly: [],
+      staffLocked: true,
+      staffConfirmed: false,
+    });
+    expect(locked?.staffIdleUntil).toBeUndefined();
+  }
+  expect(staffSession(who, { ...old, staffActiveAt: ago(STAFF_IDLE_MS - 1) }, now)).toMatchObject({
+    isStaff: true,
+    staffConfirmed: false,
+    staffIdleUntil: now.getTime() + 1,
+  });
+  expect(staffSession(who, { ...old, staffConfirmedAt: ago(1000) }, now)).toMatchObject({
+    isStaff: true,
+    staffConfirmed: true,
+    staffIdleUntil: now.getTime() + STAFF_IDLE_MS - 1000,
+  });
+  expect(
+    staffSession(
+      who,
+      { ...old, secondFactor: false, staffActiveAt: now, staffConfirmedAt: now },
+      now,
+    ),
+  ).toMatchObject({ staffNeedsSecondFactor: true, isStaff: false });
 });
 
 test("sensitive actions require this session's second factor within ten minutes", () => {

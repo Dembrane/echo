@@ -1,6 +1,8 @@
+import { modals } from "@mantine/modals";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useLayoutEffect, useState } from "react";
 import { useV2Me } from "@/hooks/useV2Me";
+import { watchStaffActivity } from "./staffActivity";
 
 /** Each staff surface uses the same server identity and grant set. A client may
  * outlive a route, or a sign-in. Never render its old records for a new viewer. */
@@ -38,11 +40,18 @@ export function useStaffViewer() {
 					me.staff_read_only,
 				])
 			: null;
+	const viewerId = me?.directus_user_id;
+	const deadline = me?.staffIdleDeadline;
+	useLayoutEffect(() => {
+		if (signature && viewerId && deadline !== undefined)
+			return watchStaffActivity(qc, viewerId, deadline);
+	}, [qc, signature, viewerId, deadline]);
 	const [current, setCurrent] = useState(() => lastViewer.get(qc));
 	const loading = session.isLoading || session.isFetchedAfterMount === false;
 	useLayoutEffect(() => {
 		if (loading) return;
 		if (lastViewer.get(qc) !== signature) {
+			if (lastViewer.get(qc)) modals.closeAll();
 			qc.removeQueries({ predicate: (q) => isStaffRecord(q.queryKey) });
 			lastViewer.set(qc, signature);
 		}
