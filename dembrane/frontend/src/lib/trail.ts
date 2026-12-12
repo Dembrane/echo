@@ -1,4 +1,5 @@
 import { stripLanguagePrefix } from "./language";
+import { canRecordSupportPath } from "./privatePaths";
 
 // The pages someone visited and the errors they saw, shared by this browser's tabs, for support tickets.
 export const TRAIL_KEY = "dembrane.support.trail";
@@ -42,7 +43,10 @@ export function onTrailChange(fn: () => void): () => void {
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 const isPath = (v: unknown): v is string =>
-	typeof v === "string" && v.length <= MAX_PATH && PATH.test(v);
+	typeof v === "string" &&
+	v.length <= MAX_PATH &&
+	PATH.test(v) &&
+	canRecordSupportPath(v);
 const isTime = (v: unknown, now: number): v is number =>
 	typeof v === "number" && Number.isFinite(v) && v <= now + FUTURE_SLACK_MS;
 

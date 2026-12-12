@@ -45,6 +45,28 @@ it("records each page by path and time, without language, query or hash", () => 
 	});
 });
 
+it.each([
+	"/r/secret",
+	"/nl-NL/Unsubscribe/secret",
+	"/verify/code",
+	"/present/public/secret",
+	"/en-US/%72/secret",
+	"/en-US//r/secret",
+])(
+	"omits a private link from the browser trail and error history (%s)",
+	(path) => {
+		notePage(path);
+		noteTrailError("error", path);
+		expect(stored()).toBeNull();
+		localStorage.setItem(
+			TRAIL_KEY,
+			JSON.stringify({ errors: [], pages: [{ at: T0, path }], user: "u1" }),
+		);
+		expect(readTrail()).toBeNull();
+		expect(stored()).toBeNull();
+	},
+);
+
 it("keeps the last 10 pages and collapses a page visited twice in a row", () => {
 	for (let i = 0; i < 12; i++) {
 		at(T0 + i * 5000);

@@ -44,6 +44,7 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   ["o/:org/training", page("Training")],
   ["o/:org/agents", page("Agents")],
   ["o/:org/account", page("Account")],
+  ["o/:org/room", page("Shared room")],
   ["o/:org/tasks", page("Tasks")],
   ["o/:org/documents", page("Documents")],
   ["o/:org/*"],
@@ -78,6 +79,7 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   ["settings/*", page("User settings")],
   ["support/*", page("Support")],
   ["staff/accounts/*", page("Accounts")],
+  ["staff/objects/*", page("Staff tables")],
   ["staff/*", page("Staff")],
   ["admin/accounts/*", page("Accounts")],
   ["admin/*", page("Admin")],
@@ -106,6 +108,25 @@ function fits(pattern: string[], segs: string[]): boolean {
   const fixed = rest ? pattern.slice(0, -1) : pattern;
   if (rest ? segs.length < fixed.length : segs.length !== fixed.length) return false;
   return fixed.every((p, i) => p.startsWith(":") || p === segs[i]);
+}
+
+/** These dashboard paths carry a credential or a personal code in the path itself. */
+export function canRecordSupportPath(path: string): boolean {
+  try {
+    const clean = decodeURIComponent(path).replace(/\/+/g, "/");
+    return !/^\/(?:[^/]+\/)?(?:r|unsubscribe|verify|present\/public)\//i.test(clean);
+  } catch {
+    return false;
+  }
+}
+
+export function safeSupportPage(page: string | null) {
+  if (!page) return null;
+  try {
+    return canRecordSupportPath(new URL(page, "http://dashboard").pathname) ? page : null;
+  } catch {
+    return null;
+  }
 }
 
 function steps(page: string): Step[] {

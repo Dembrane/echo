@@ -1,6 +1,6 @@
 import { safeHttpUrl } from "@dembrane/core";
 import { z } from "zod";
-import { PLACE_KINDS, THING_KINDS } from "./came-from";
+import { canRecordSupportPath, PLACE_KINDS, safeSupportPage, THING_KINDS } from "./came-from";
 import {
   INBOX_QUEUES,
   type InboxKey,
@@ -66,7 +66,8 @@ export const ClientContext = z.object({
 const AppPath = z
   .string()
   .max(MAX_PAGE_URL)
-  .regex(/^\/(?!\/)[^?#\s\\]*$/);
+  .regex(/^\/(?!\/)[^?#\s\\]*$/)
+  .refine(canRecordSupportPath);
 const dropped = <T extends z.ZodType>(s: T) =>
   s
     .nullish()
@@ -101,7 +102,7 @@ const PageUrl = z
   .nullish()
   .transform((v) => {
     const url = v && v.length <= MAX_PAGE_URL ? safeHttpUrl(v) : null;
-    return url ? new URL(url).pathname : null;
+    return url ? safeSupportPage(new URL(url).pathname) : null;
   });
 const Client = ClientContext.nullish()
   .catch(null)

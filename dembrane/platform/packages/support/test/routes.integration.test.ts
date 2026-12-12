@@ -702,6 +702,25 @@ run("support routes", () => {
     sql`update support_ticket set status = 'resolved', resolved_at = now()
       where requester_user_id in ${sql(who.map((w) => w.directusUserId))}`;
 
+  test("private links never reach ticket details from a submitted or previously saved page", async () => {
+    const { ws, requester } = await team();
+    for (const path of [
+      "/nl-NL/r/secret",
+      "/Unsubscribe/secret",
+      "/verify/secret",
+      "/en-US/%72/secret",
+      "/present/public/secret",
+    ]) {
+      const t = await raised(requester, ws, { page_url: `https://dashboard.example${path}` });
+      expect((await staffSees(t.id)).page_url).toBeNull();
+      const [saved] = await sql`select context from support_ticket where id=${t.id}`;
+      expect(JSON.stringify(saved?.context)).not.toContain("secret");
+      await sql`update support_ticket set context=jsonb_build_object('page_url', ${path}::text) where id=${t.id}`;
+      expect((await staffSees(t.id)).page_url).toBeNull();
+    }
+    await settle(requester);
+  });
+
   test("a trail rides on a raised ticket and on Give feedback; staff see each page named, the customer never", async () => {
     const { orgId, ws, requester } = await team();
     const { base, talk } = await surveyIn(ws);
@@ -770,6 +789,8 @@ run("support routes", () => {
       "pages",
       { pages: Array.from({ length: 11 }, (_, i) => page(`/p${i}`)) },
       { pages: [page("/w/x?token=secret")] },
+      { pages: [page("/nl-NL/r/secret")] },
+      { pages: [], errors: [{ code: "x", at, path: "/unsubscribe/private" }] },
       { pages: [page("https://evil.example/x")] },
       { pages: [page("//evil.example/x")] },
       { pages: [page(`/${"a".repeat(2048)}`)] },

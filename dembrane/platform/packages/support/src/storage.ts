@@ -18,7 +18,7 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { storedAttachments } from "./attachments";
-import { contextPath, type Place, type PlaceRef, type Places } from "./came-from";
+import { contextPath, type Place, type PlaceRef, type Places, safeSupportPage } from "./came-from";
 import { About, ClientContext, Trail } from "./contract";
 import {
   type CategoryFilter,
@@ -491,7 +491,7 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
         ...t,
         ...labels,
         waitingSince: isoOf(waitedAt),
-        pageUrl: str(context.page_url),
+        pageUrl: safeSupportPage(str(context.page_url)),
         client: ClientContext.nullable()
           .catch(null)
           .parse(context.client ?? null),

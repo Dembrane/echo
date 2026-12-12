@@ -5,6 +5,7 @@ import { defineJob, type Queue } from "@dembrane/queue";
 import { and, asc, eq, gte, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
+import { safeSupportPage } from "./came-from";
 import { ticketSubject } from "./customer";
 import {
   FORWARDED_AS,
@@ -91,7 +92,7 @@ export function ticketPayload(
   if (content === "full") {
     p.subject = row.subject;
     if (row.requesterEmail) p.email = row.requesterEmail;
-    const page = row.pageUrl ?? row.note;
+    const page = safeSupportPage(row.pageUrl) ?? row.note;
     if (page) p.page_context = page;
   }
   return p;

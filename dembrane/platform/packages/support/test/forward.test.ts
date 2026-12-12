@@ -121,6 +121,17 @@ test("a network failure stops the batch without stamping; forwarding off posts n
   expect(sent).toHaveLength(1);
 });
 
+test("a private document link saved on an older ticket stays out of the outbox", () => {
+  const payload = ticketPayload(
+    row("t1", { pageUrl: "https://dashboard.example/nl-NL/r/secret" }),
+    "production",
+    "https://dashboard.example",
+    "full",
+  );
+  expect(payload).not.toHaveProperty("page_context");
+  expect(JSON.stringify(payload)).not.toContain("secret");
+});
+
 test("full payload: subject, sender, opening message, read link and page, as sam's dashboard handler reads it", () => {
   const placed = row("t1", {
     workspaceId: "w1",

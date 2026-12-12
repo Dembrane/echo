@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import { provideContactSupport } from "@/components/error/contactSupport";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { stripLanguagePrefix } from "@/lib/language";
+import { canRecordSupportPath } from "@/lib/privatePaths";
 import type { Topic } from "./labels";
 
 export type Compose = {
@@ -22,7 +23,8 @@ export function pageUrl(state: unknown): string | null {
 	const raw = (state as SupportState)?.from || document.referrer;
 	if (!raw) return null;
 	const url = new URL(raw, window.location.origin);
-	return url.origin === window.location.origin
+	return url.origin === window.location.origin &&
+		canRecordSupportPath(url.pathname)
 		? `${url.origin}${url.pathname}`
 		: null;
 }

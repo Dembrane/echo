@@ -113,6 +113,7 @@ export const flows: Record<string, Flow> = {
 	},
 	"/o/:organisationId/account/join": TOKEN("room invitation"),
 	"/o/:organisationId/documents": { params: { organisationId: "$org" } },
+	"/o/:organisationId/room": { params: { organisationId: "$org" } },
 	"/o/:organisationId/tasks": { params: { organisationId: "$org" } },
 	"/onboarding": {
 		skip: "shown only before onboarding completes; the check's login has completed it",
@@ -125,6 +126,9 @@ export const flows: Record<string, Flow> = {
 	"/projects": REDIRECT,
 	"/projects/:projectId/*": REDIRECT,
 	"/projects/new": REDIRECT,
+	"/r/:shareToken": {
+		skip: "requires a private room link from the organisation",
+	},
 	"/register": { auth: false },
 	"/release-notes": {},
 	"/request-password-reset": { auth: false },
@@ -141,21 +145,22 @@ export const flows: Record<string, Flow> = {
 			tab: [
 				"overview",
 				"triage",
+				"support",
+				"communications",
 				"organisations",
 				"people",
+				"staff-members",
 				"deals",
 				"quotes",
-				"shared-workspaces",
-				"support",
-				"response-feedback",
+				"partners",
 				"subscriptions",
 				"invoices",
-				"training",
-				"partners",
 				"plans",
+				"shared-workspaces",
+				"resources",
+				"training",
 				"compliance",
-				"staff",
-				"fields",
+				"response-feedback",
 			],
 		},
 		roles: ["staff"],
@@ -181,6 +186,29 @@ export const flows: Record<string, Flow> = {
 	"/staff/deals/:dealId": {
 		skip: "needs a deal; no fixture makes one",
 	},
+	"/staff/objects": REDIRECT,
+	"/staff/objects/:object": {
+		params: {
+			object: [
+				"tickets",
+				"support-sessions",
+				"canned-replies",
+				"campaigns",
+				"in-app-banners",
+				"email-consent",
+				"email-suppressions",
+				"policies",
+				"policy-grants",
+				"systems",
+				"system-access",
+				"staff-api-keys",
+				"audit-log",
+				"automations",
+				"automation-runs",
+			],
+		},
+		roles: ["staff"],
+	},
 	"/staff/partners/:partnerOrgId": {
 		params: { partnerOrgId: "$org" },
 		roles: ["staff"],
@@ -194,7 +222,14 @@ export const flows: Record<string, Flow> = {
 	"/staff/workflows": REDIRECT,
 	"/staff/workflows/:workflow": {
 		params: {
-			workflow: ["sales", "renewals", "accounting", "analytics"],
+			workflow: [
+				"sales",
+				"gtm",
+				"renewals",
+				"accounting",
+				"analytics",
+				"access",
+			],
 		},
 		roles: ["staff"],
 	},
@@ -207,7 +242,11 @@ export const flows: Record<string, Flow> = {
 	"/support/new": {
 		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
+	"/unsubscribe/:token": {
+		skip: "requires a recipient-specific unsubscribe link",
+	},
 	"/verify-email": TOKEN("email-verification"),
+	"/verify/:code": { skip: "requires an issued practitioner certificate" },
 
 	"/w/:workspaceId": REDIRECT,
 	"/w/:workspaceId/home": {
