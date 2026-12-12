@@ -391,9 +391,9 @@ run("the receipt routes", () => {
     expect(
       (await visit({ type: "decision", item_id: "title", status: "approved", rev: 1 }, 117)).status,
     ).toBe(400);
-    expect((await call("GET", root + "/flow", undefined, headers)).status).toBe(401);
-    expect([403, 404]).toContain((await call("GET", root + "/flow", undefined, outsider)).status);
-    const read = await call("GET", root + "/flow", undefined, owner);
+    expect((await call("GET", `${root}/flow`, undefined, headers)).status).toBe(401);
+    expect([403, 404]).toContain((await call("GET", `${root}/flow`, undefined, outsider)).status);
+    const read = await call("GET", `${root}/flow`, undefined, owner);
     expect(read.status).toBe(200);
     const body = (await read.json()) as { events: { text: string; rating: string | null }[] };
     expect(body.events.map((e) => e.text)).toEqual([
@@ -404,7 +404,7 @@ run("the receipt routes", () => {
     expect(body.events.map((e) => e.rating)).toEqual(["good", null, null]);
     expect(JSON.stringify(body)).not.toContain("Unseen");
     expect(calls).toHaveLength(0);
-    const path = root + "/abridged-transcript";
+    const path = `${root}/abridged-transcript`;
     expect([403, 404]).toContain((await call("POST", path, {}, outsider)).status);
     const [a, b] = await Promise.all([
       call("POST", path, {}, owner),
@@ -415,7 +415,7 @@ run("the receipt routes", () => {
     expect(outcome.text).toContain("older people");
     expect(outcome.text).not.toContain("shade");
     expect(await b.json()).toMatchObject({ id: outcome.id });
-    expect(await (await call("GET", root + "/flow", undefined, owner)).json()).toMatchObject({
+    expect(await (await call("GET", `${root}/flow`, undefined, owner)).json()).toMatchObject({
       abridged_transcript: { id: outcome.id },
     });
     expect(calls).toHaveLength(1);
@@ -552,6 +552,61 @@ run("the receipt routes", () => {
       label: "Summary",
       text: "- Six benches.\n- Some want shade.",
     });
+  });
+
+  test("the summary selects exact passages in one call. Only this recording can read and rate them", async () => {
+    const { conversation, project } = await seed({
+      chunks: [{ text: "Quiet streets. Please avoid traffic. We still need a bus.", at: 10 }],
+    });
+    const other = await seed();
+    const token = tokens.issue({ conversationId: conversation, projectId: project });
+    const headers = { [PARTICIPANT_TOKEN_HEADER]: token };
+    const base = `/api/verify/flow/${conversation}`;
+    const read = (key?: string) =>
+      call(
+        "GET",
+        `${base}/abridged-transcript`,
+        undefined,
+        key ? { [PARTICIPANT_TOKEN_HEADER]: key } : {},
+      );
+    const send = (outcome_id: string, rating: string | null) =>
+      call(
+        "POST",
+        `${base}/events`,
+        { event_id: newId(), at: at(110), data: { type: "format_feedback", outcome_id, rating } },
+        headers,
+      );
+    expect((await read(token)).status).toBe(404);
+    await start(conversation);
+    script.summary = "- Less traffic.\n---LEFT_OUT---\n- Bus access\n---PASSAGES---\n3,1";
+    const v = await ok(generate(conversation, "summary"));
+    expect(calls).toHaveLength(1);
+    expect(v.items[0]).toMatchObject({ text: "- Less traffic.", left_out: ["Bus access"] });
+    expect(JSON.stringify(v)).not.toContain("Quiet streets.");
+    expect((await read()).status).toBe(401);
+    expect(
+      (await read(tokens.issue({ conversationId: other.conversation, projectId: other.project })))
+        .status,
+    ).toBe(403);
+    expect((await read(tokens.issueShare(conversation))).status).toBe(403);
+    const res = await read(token);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const { outcome } = (await res.json()) as { outcome: { id: string; text: string } };
+    expect(outcome.text).toBe("Quiet streets. … We still need a bus.");
+    expect((await send(newId(), "up")).status).toBe(400);
+    expect((await send(outcome.id, "up")).status).toBe(204);
+    expect(await (await read(token)).json()).toMatchObject({ rating: "up" });
+    expect((await send(outcome.id, null)).status).toBe(204);
+    expect(await (await read(token)).json()).toMatchObject({ rating: null });
+    await ok(decide(conversation, "summary", "approved", 1));
+    expect((await stored(conversation)).content).not.toContain("Quiet streets.");
+    const owner = await host(project);
+    const log = await call("GET", `/api/v2/conversations/${conversation}/flow`, undefined, owner);
+    expect(await log.json()).toMatchObject({ abridged_transcript: { id: outcome.id } });
+    await addChunk(conversation, { text: "More recorded later.", at: 200 });
+    expect(await (await read(token)).json()).toBeNull();
+    expect((await send(outcome.id, "down")).status).toBe(400);
+    expect(calls).toHaveLength(1);
   });
 
   test("left-out points show on the summary card, stay out of content, and a rewrite moves one in", async () => {
@@ -748,6 +803,19 @@ run("the receipt routes", () => {
       ]);
   });
 
+  test("concurrent drafts of one block with the same input use a single model call", async () => {
+    const { conversation } = await seed();
+    await start(conversation);
+    const release = hold("text_fast");
+    const a = generate(conversation, "title");
+    await release.arrived;
+    const b = generate(conversation, "title");
+    release();
+    const [one, two] = await Promise.all([ok(a), ok(b)]);
+    expect(one.items).toEqual(two.items);
+    expect(modelsCalled()).toEqual(["fake/text_fast"]);
+  });
+
   test("an older pass that lands after a newer one is dropped", async () => {
     const { conversation } = await written();
     await addChunk(conversation, { text: "Shade matters most.", at: 60 });
@@ -919,6 +987,7 @@ run("the receipt routes", () => {
     await ok(decide(conversation, "p1", "approved", 1));
     await addChunk(conversation, { text: "Before the card: unrelated.", at: 130 });
     await addChunk(conversation, { text: "No, the benches go by the library.", at: 160 });
+    await addChunk(conversation, { text: "Future comments on the next card.", at: 170 });
     script.revise = { phrase: "Benches by the library", kind: "need" };
     const v = await ok(
       revise(conversation, "p1", { card_shown_at: at(140), until: at(160), rev: 1 }),
@@ -934,6 +1003,8 @@ run("the receipt routes", () => {
     expect(modelsCalled()).toEqual(["fake/text_fast"]);
     const system = systemOf(calls[0] as LanguageModelV4CallOptions);
     const feedback = system.slice(system.indexOf("Feedback, each line"));
+    expect(system.split("the benches go by the library.")).toHaveLength(2);
+    expect(system).not.toContain("Future comments");
     expect(feedback).toContain(`[${at(160)}] No, the benches go by the library.`);
     expect(feedback).not.toContain("Before the card: unrelated.");
     expect(system).toContain(`The card appeared on screen at ${at(140)}`);
@@ -1079,7 +1150,7 @@ run("the receipt routes", () => {
     const done = await ok(a);
     expect(done.upgrade).toEqual({ state: "done", due: false });
     expect(modelsCalled()).toEqual(["fake/multi_modal_pro"]);
-    expect(JSON.stringify(calls[0]?.providerOptions)).toContain('"thinkingBudget":2048');
+    expect(JSON.stringify(calls[0]?.providerOptions)).toContain('"thinkingBudget":1024');
     const p1 = await itemOf(conversation, "p1");
     expect(p1 && "phrase" in p1 ? p1.phrase : null).toBe("Benches need shade trees");
     expect(p1?.history.map((h) => h.source)).toEqual(["ai_fast", "ai_pro"]);

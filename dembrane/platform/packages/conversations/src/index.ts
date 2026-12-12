@@ -65,3 +65,4 @@ export {
   sampleReply,
 } from "./v1/reply";
 export { type V1Store, v1Store } from "./v1/storage";
+export { conversationExcerpt } from "./v1/token-count";

@@ -240,6 +240,16 @@ msgstr "З поверненням"
 #~ msgid "participant.verify.instructions.approval.helps"
 #~ msgstr "Your approval helps us understand what you really think!"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+#~ msgid "participant.explore.generic.error.message"
+#~ msgstr "Something went wrong. Please try again by pressing the <0>Explore</0> button, or contact support if the issue continues."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+#~ msgid "participant.go.deeper.content.policy.violation.error.message"
+#~ msgstr "Sorry, we cannot process this request due to an LLM provider's content policy."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} затримано"
@@ -1610,8 +1620,10 @@ msgstr "Про вас"
 #~ msgid "About: Nothing specific"
 #~ msgstr "Тема: нічого конкретного"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Abridged transcript"
 msgstr "Скорочена транскрипція"
@@ -4819,6 +4831,7 @@ msgstr "Не вдалося зберегти"
 msgid "Could not save changes. Try again."
 msgstr "Не вдалося зберегти зміни. Спробуйте ще раз."
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Could not save feedback"
 msgstr "Відгук не збережено"
@@ -5519,6 +5532,10 @@ msgstr "Не отримали лист? Спершу перевірте спам
 msgid "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 msgstr "Не отримали лист? Перевірте папку зі спамом. Лист надходить від dembrane.com."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Didn’t like the format"
+msgstr "Формат не сподобався"
+
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Different perspectives and trade-offs"
 msgstr "Різні погляди та компроміси"
@@ -5611,6 +5628,7 @@ msgstr "Відмінність"
 msgid "Do I need this?"
 msgstr "Do I need this?"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Do you like this format?"
 msgstr "Вам подобається цей формат?"
@@ -7248,7 +7266,7 @@ msgstr "Влучна знахідка"
 msgid "participant.explore.good_question"
 msgstr "Гарне запитання"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Гарна відповідь"
 
@@ -7512,7 +7530,7 @@ msgstr "Я застосував ціль."
 msgid "I do not want to lose the trees for cars."
 msgstr "Я не хочу втрачати дерева заради автівок."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I don’t like this format"
 msgstr "Мені не подобається цей формат"
 
@@ -7524,7 +7542,7 @@ msgstr "У мене попереду багато великих подій"
 msgid "I have read and accept the <0>terms</0>"
 msgstr "Я ознайомився(-лася) та приймаю <0>умови</0>"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I like this format"
 msgstr "Мені подобається цей формат"
 
@@ -8498,6 +8516,10 @@ msgstr "Загальний ліміт"
 #: src/components/settings/ColorSchemeSettingsCard.tsx
 msgid "Light"
 msgstr "Світла"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Liked the format"
+msgstr "Формат сподобався"
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
@@ -11748,7 +11770,7 @@ msgstr "плюс адміністратори робочого простору"
 msgid "PNG, JPEG, or WebP. Will be cropped to a circle."
 msgstr "PNG, JPEG, or WebP. Will be cropped to a circle."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Poor response"
 msgstr "Погана відповідь"
 
@@ -12407,6 +12429,10 @@ msgstr "Позначено як некорисне"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Rating"
 msgstr "Оцінка"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rating removed"
+msgstr "Оцінку видалено"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 msgid "Re-check"
@@ -14192,6 +14218,7 @@ msgstr "Вибрані файли ({0}/{MAX_FILES})"
 msgid "participant.selected.microphone"
 msgstr "Selected microphone:"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
 msgstr "Вибрані уривки словами мовців. Три крапки (…) позначають пропуск."
@@ -15005,11 +15032,6 @@ msgstr "Щось пішло не так під час транскрибуван
 msgid "Something went wrong. Please open the link from your email again, or <0>start over</0>."
 msgstr "Щось пішло не так. Будь ласка, відкрийте посилання з листа знову або <0>почніть спочатку</0>."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-msgid "participant.explore.generic.error.message"
-msgstr "Something went wrong. Please try again by pressing the <0>Explore</0> button, or contact support if the issue continues."
-
 #: src/portal/components/verify/VerifyArtefact.tsx
 #~ msgid "Something went wrong. Please try again."
 #~ msgstr "Something went wrong. Please try again."
@@ -15026,11 +15048,6 @@ msgstr "Щось пішло не так. Спробуйте ще раз і зв�
 #: src/features/support/labels.ts
 #~ msgid "Something's wrong"
 #~ msgstr "Щось не працює"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-msgid "participant.go.deeper.content.policy.violation.error.message"
-msgstr "Sorry, we cannot process this request due to an LLM provider's content policy."
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ConversationsMiniList.tsx
@@ -16210,6 +16227,10 @@ msgstr "Ім'я цієї зацікавленої сторони"
 msgid "The new sidebar brings organisations, workspaces, members and settings together."
 msgstr "Нова бічна панель об'єднує організації, робочі простори, учасників і налаштування."
 
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "The next question didn’t load. You can keep talking."
+msgstr "Наступне запитання не завантажилося. Можете продовжувати розмову."
+
 #: src/components/map/panels/MapSettingsMenu.tsx
 msgid "The node budget must be a whole number above zero, so {applied} applies."
 msgstr "Ліміт вузлів має бути цілим числом більше нуля, тому застосовано {applied}."
@@ -16484,6 +16505,10 @@ msgstr "These conversations were excluded due to missing transcripts."
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "These limits apply to every free account. Changes take effect within about a minute."
 msgstr "Ці ліміти діють для кожного безкоштовного акаунту. Зміни набувають чинності приблизно за хвилину."
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "These passages stay off the shared receipt."
+msgstr "Ці уривки не відображатимуться у спільному підсумку."
 
 #: src/components/chat/TagsUpdateSuggestionCard.tsx
 msgid "These tag changes are applied to your project."
@@ -17513,6 +17538,7 @@ msgstr "Не вдається увійти? Напишіть на support@dembra
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
 #: src/components/results/resultEditing.tsx
@@ -17538,6 +17564,10 @@ msgstr "Спробувати знову"
 #: src/components/error/actions.ts
 msgid "error.action.retry"
 msgstr "Спробувати знову"
+
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Try again in {cooldownTime}"
+msgstr "Повторити через {cooldownTime}"
 
 #: src/routes/project/chat/NewChatRoute.tsx
 msgid "Try Agentic instead"
@@ -18584,6 +18614,10 @@ msgstr "Не вдалося завантажити ваші організаці
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "Не вдалося завантажити ваші очікувані запрошення. Спробуйте ще раз за мить."
+
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "We couldn’t make a question about this part. You can keep talking or go back."
+msgstr "Не вдалося створити запитання до цієї частини. Можете продовжити розмову або повернутися назад."
 
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "We couldn’t select passages. The full transcript is still available below."
@@ -19836,6 +19870,14 @@ msgstr "Команда dembrane отримає ваш відгук без тра
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Ваш тариф Free включає щомісячний ліміт ШІ"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "Your host can see this rating."
+msgstr "Ведучий бачить цю оцінку."
+
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
+msgstr "Ведучий бачить, які запитання ви відкриваєте, як їх оцінюєте, що змінюєте та що говорите під час перевірки."
+
 #: src/components/form/SaveStatus.tsx
 msgid "Your inputs will be saved automatically."
 msgstr "Your inputs will be saved automatically."
@@ -19852,6 +19894,10 @@ msgstr "Ваше запрошення вже було прийнято, але �
 #: src/components/billing/BillingManager.tsx
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Останній платіж не пройшов. Ваш тариф залишається активним. Оновіть спосіб оплати або повторіть списання, щоб розрахуватися."
+
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "Your latest recording hasn’t reached us yet. Check your connection and try again."
+msgstr "Ми ще не отримали ваш останній запис. Перевірте з’єднання та спробуйте ще раз."
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."

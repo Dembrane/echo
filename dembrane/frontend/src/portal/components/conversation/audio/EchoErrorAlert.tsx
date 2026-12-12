@@ -3,7 +3,7 @@ import { Alert, Text } from "@mantine/core";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { AiUnavailableText, isAiUnavailableError } from "../../AiUnavailable";
 
-export const EchoErrorAlert = ({ error }: { error: Error }) => {
+export const EchoErrorAlert = ({ error }: { error?: Error }) => {
 	if (isAiUnavailableError(error)) {
 		return <AiUnavailableText className="my-5 md:my-7" />;
 	}
@@ -14,17 +14,18 @@ export const EchoErrorAlert = ({ error }: { error: Error }) => {
 			className="my-5 md:my-7"
 		>
 			<Text size="sm">
-				{error?.message?.includes("CONTENT_POLICY_VIOLATION") ? (
-					<Trans id="participant.go.deeper.content.policy.violation.error.message">
-						Sorry, we cannot process this request due to an LLM provider's
-						content policy.
+				{error?.message === "audio pending" ? (
+					<Trans>
+						Your latest recording hasn’t reached us yet. Check your connection
+						and try again.
+					</Trans>
+				) : error?.message?.includes("CONTENT_POLICY_VIOLATION") ? (
+					<Trans>
+						We couldn’t make a question about this part. You can keep talking or
+						go back.
 					</Trans>
 				) : (
-					<Trans id="participant.explore.generic.error.message">
-						Something went wrong. Please try again by pressing the{" "}
-						<strong>Explore</strong> button, or contact support if the issue
-						continues.
-					</Trans>
+					<Trans>The next question didn’t load. You can keep talking.</Trans>
 				)}
 			</Text>
 		</Alert>

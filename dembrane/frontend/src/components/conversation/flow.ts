@@ -46,6 +46,11 @@ export type FlowEvent = { at: string } & (
 			text: string | null;
 			rating: "good" | "bad" | null;
 	  }
+	| {
+			type: "format_feedback";
+			outcome_id: string;
+			rating: "up" | "down" | null;
+	  }
 	| { type: "verify_started" }
 	| ({ item_id: string; rev: number } & (
 			| { type: "shown" | "skipped" | "version" }

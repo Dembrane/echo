@@ -240,6 +240,16 @@ msgstr "Willkommen zurück"
 #~ msgid "participant.verify.instructions.approval.helps"
 #~ msgstr "Deine Genehmigung hilft uns zu verstehen, was du wirklich denkst!"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+#~ msgid "participant.explore.generic.error.message"
+#~ msgstr "Etwas ist schief gelaufen. Bitte versuche es erneut, indem du die Schaltfläche <0>Erkunden</0> drückst, oder kontaktiere den Support, wenn das Problem weiterhin besteht."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+#~ msgid "participant.go.deeper.content.policy.violation.error.message"
+#~ msgstr "Der Inhalt verstößt gegen unsere Richtlinien. Änder den Text und versuch es nochmal."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} zurückgehalten"
@@ -1610,8 +1620,10 @@ msgstr "Über dich"
 #~ msgid "About: Nothing specific"
 #~ msgstr "Betrifft: Nichts Bestimmtes"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Abridged transcript"
 msgstr "Gekürztes Transkript"
@@ -4819,6 +4831,7 @@ msgstr "Speichern fehlgeschlagen"
 msgid "Could not save changes. Try again."
 msgstr "Änderungen konnten nicht gespeichert werden. Versuche es erneut."
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Could not save feedback"
 msgstr "Feedback wurde nicht gespeichert"
@@ -5519,6 +5532,10 @@ msgstr "Nicht erhalten? Prüfe zuerst deinen Spam-Ordner. Die Nachricht kommt vo
 msgid "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 msgstr "Nicht erhalten? Prüfe deinen Spam-Ordner. Die E-Mail kommt von dembrane.com."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Didn’t like the format"
+msgstr "Format hat nicht gefallen"
+
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Different perspectives and trade-offs"
 msgstr "Verschiedene Perspektiven und Abwägungen"
@@ -5611,6 +5628,7 @@ msgstr "Unterscheidung"
 msgid "Do I need this?"
 msgstr "Benötige ich dies?"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Do you like this format?"
 msgstr "Gefällt dir dieses Format?"
@@ -7248,7 +7266,7 @@ msgstr "Gute Erkenntnis"
 msgid "participant.explore.good_question"
 msgstr "Gute Frage"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Gute Antwort"
 
@@ -7512,7 +7530,7 @@ msgstr "Ich habe das Ziel übernommen."
 msgid "I do not want to lose the trees for cars."
 msgstr "Ich möchte die Bäume nicht für Autos aufgeben."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I don’t like this format"
 msgstr "Mir gefällt dieses Format nicht"
 
@@ -7524,7 +7542,7 @@ msgstr "Ich habe viele große Veranstaltungen vor mir"
 msgid "I have read and accept the <0>terms</0>"
 msgstr "Ich habe die <0>Nutzungsbedingungen</0> gelesen und akzeptiere sie"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I like this format"
 msgstr "Mir gefällt dieses Format"
 
@@ -8498,6 +8516,10 @@ msgstr "Lifetime-Obergrenze"
 #: src/components/settings/ColorSchemeSettingsCard.tsx
 msgid "Light"
 msgstr "Hell"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Liked the format"
+msgstr "Format hat gefallen"
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
@@ -11748,7 +11770,7 @@ msgstr "plus Arbeitsbereichs-Administratoren"
 msgid "PNG, JPEG, or WebP. Will be cropped to a circle."
 msgstr "PNG, JPEG oder WebP. Wird zu einem Kreis zugeschnitten."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Poor response"
 msgstr "Schlechte Antwort"
 
@@ -12407,6 +12429,10 @@ msgstr "Als nicht hilfreich bewertet"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Rating"
 msgstr "Bewertung"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rating removed"
+msgstr "Bewertung entfernt"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 msgid "Re-check"
@@ -14192,6 +14218,7 @@ msgstr "Ausgewählte Dateien ({0}/{MAX_FILES})"
 msgid "participant.selected.microphone"
 msgstr "Ausgewähltes Mikrofon"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
 msgstr "Ausgewählte Passagen im Wortlaut der Sprechenden. Drei Punkte (…) kennzeichnen eine Auslassung."
@@ -15005,11 +15032,6 @@ msgstr "Beim Transkribieren ist etwas schiefgelaufen. Bitte versuche es erneut."
 msgid "Something went wrong. Please open the link from your email again, or <0>start over</0>."
 msgstr "Etwas ist schiefgelaufen. Bitte öffne den Link aus deiner E-Mail erneut oder <0>beginne von vorn</0>."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-msgid "participant.explore.generic.error.message"
-msgstr "Etwas ist schief gelaufen. Bitte versuche es erneut, indem du die Schaltfläche <0>Erkunden</0> drückst, oder kontaktiere den Support, wenn das Problem weiterhin besteht."
-
 #: src/portal/components/verify/VerifyArtefact.tsx
 #~ msgid "Something went wrong. Please try again."
 #~ msgstr "Etwas ist schief gelaufen. Bitte versuche es erneut."
@@ -15026,11 +15048,6 @@ msgstr "Etwas ist schiefgelaufen. Versuche es erneut und kontaktiere den Support
 #: src/features/support/labels.ts
 #~ msgid "Something's wrong"
 #~ msgstr "Etwas stimmt nicht"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-msgid "participant.go.deeper.content.policy.violation.error.message"
-msgstr "Der Inhalt verstößt gegen unsere Richtlinien. Änder den Text und versuch es nochmal."
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ConversationsMiniList.tsx
@@ -16210,6 +16227,10 @@ msgstr "Der Name dieser beteiligten Person"
 msgid "The new sidebar brings organisations, workspaces, members and settings together."
 msgstr "Die neue Seitenleiste bringt Organisationen, Arbeitsbereiche, Mitglieder und Einstellungen zusammen."
 
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "The next question didn’t load. You can keep talking."
+msgstr "Die nächste Frage konnte nicht geladen werden. Du kannst weiterreden."
+
 #: src/components/map/panels/MapSettingsMenu.tsx
 msgid "The node budget must be a whole number above zero, so {applied} applies."
 msgstr "Das Node-Budget muss eine ganze Zahl größer als null sein, daher gilt {applied}."
@@ -16484,6 +16505,10 @@ msgstr "Diese Unterhaltungen wurden aufgrund fehlender Transkripte ausgeschlosse
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "These limits apply to every free account. Changes take effect within about a minute."
 msgstr "Diese Limits gelten für jedes Free-Konto. Änderungen werden innerhalb von etwa einer Minute wirksam."
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "These passages stay off the shared receipt."
+msgstr "Diese Passagen erscheinen nicht auf dem geteilten Beleg."
 
 #: src/components/chat/TagsUpdateSuggestionCard.tsx
 msgid "These tag changes are applied to your project."
@@ -17511,6 +17536,7 @@ msgstr "Probleme bei der Anmeldung? Wende dich an support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
 #: src/components/results/resultEditing.tsx
@@ -17536,6 +17562,10 @@ msgstr "Erneut versuchen"
 #: src/components/error/actions.ts
 msgid "error.action.retry"
 msgstr "Erneut versuchen"
+
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Try again in {cooldownTime}"
+msgstr "In {cooldownTime} erneut versuchen"
 
 #: src/routes/project/chat/NewChatRoute.tsx
 msgid "Try Agentic instead"
@@ -18582,6 +18612,10 @@ msgstr "Deine Organisationen konnten nicht geladen werden. Prüfe deine Verbindu
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "Deine ausstehenden Einladungen konnten nicht geladen werden. Versuche es gleich noch einmal."
+
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "We couldn’t make a question about this part. You can keep talking or go back."
+msgstr "Wir konnten dazu keine Frage erstellen. Du kannst weiterreden oder zurückgehen."
 
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "We couldn’t select passages. The full transcript is still available below."
@@ -19834,6 +19868,14 @@ msgstr "Das Team von dembrane erhält dein Feedback ohne das Transkript. Lass Na
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Dein Free-Tarif enthält ein monatliches KI-Kontingent"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "Your host can see this rating."
+msgstr "Die Gesprächsleitung kann diese Bewertung sehen."
+
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
+msgstr "Die Gesprächsleitung kann sehen, welche Fragen du öffnest, wie du sie bewertest, was du änderst und was du bei der Überprüfung sagst."
+
 #: src/components/form/SaveStatus.tsx
 msgid "Your inputs will be saved automatically."
 msgstr "Deine Eingaben werden automatisch gespeichert."
@@ -19850,6 +19892,10 @@ msgstr "Deine Einladung wurde bereits angenommen, aber du bist kein Mitglied von
 #: src/components/billing/BillingManager.tsx
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Deine letzte Zahlung ist fehlgeschlagen. Dein Tarif bleibt aktiv. Aktualisiere deine Zahlungsmethode oder wiederhole die Abbuchung, um den Betrag zu begleichen."
+
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "Your latest recording hasn’t reached us yet. Check your connection and try again."
+msgstr "Deine letzte Aufnahme ist noch nicht bei uns angekommen. Prüfe deine Verbindung und versuche es erneut."
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."

@@ -307,3 +307,34 @@ test("the block text says what audio is attached", () => {
     "- chunk_id=c1 timestamp=2026-12-01T10:00:00.000Z",
   );
 });
+
+test("a draft, a full pass and a correction apply the same evidence tests for commitments and objections", () => {
+  const kinds = [...RECEIPT_KINDS];
+  const base = { ...blockInput("popcorns"), kinds };
+  const fast = receiptBlockSystem(base);
+  const pro = receiptBlockSystem({ ...base, tier: "pro" });
+  const correction = receiptReviseSystem({
+    project: project("en"),
+    item: newPopcornItem(
+      "p1",
+      { phrase: "Review crossings", kind: "idea", quote: null },
+      1,
+      "ai_fast",
+      "t",
+    ),
+    transcript: "We should review crossings.",
+    feedback: "This is an idea.",
+    clips: [],
+    cardShownAt: "2026-12-01T10:00:50.000Z",
+    kinds,
+  });
+  for (const text of [fast, pro, correction]) {
+    expect(text).toContain("Require words confirming the choice");
+    expect(text).toContain("Keep the target and the reason or harm");
+    expect(text).toContain("An unassigned wish is still an idea");
+  }
+  expect(fast).toContain("Repetition and speaking time do not raise this score");
+  expect(pro).toContain("whole transcript");
+  expect(correction).toContain("Preserve uncertainty");
+  expect(receiptBlockSystem(blockInput("summary"))).toContain("even when mentioned once");
+});
