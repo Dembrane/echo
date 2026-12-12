@@ -179,6 +179,143 @@ run("a replaced signer's invitation", () => {
     await dropDatabase(DB);
   });
 
+  for (const change of ["replace", "expire", "unverify", "demote"] as const) {
+    test(`recheck at signature commit after a concurrent change: ${change}`, async () => {
+      const as = change === "demote" ? "billing" : ("late" as keyof World["people"]);
+      const a = as === "billing" ? w.people.billing.email : await signedIn(fresh("late"));
+      const doc = await pushed(as === "billing" ? {} : { customer_signer: person(a) });
+      const originalPut = w.files.put;
+      const written: string[] = [];
+      const member = and(
+        eq(schema.org_membership.org_id, w.orgId),
+        eq(schema.org_membership.user_id, w.people.billing.appUserId as string),
+      );
+      const changeRole = (role: string) =>
+        w.db.update(schema.org_membership).set({ role }).where(member);
+      w.files.put = async (key, body, contentType) => {
+        await originalPut.call(w.files, key, body, contentType);
+        written.push(key);
+        if (!key.includes("/signed-")) return;
+        if (change === "replace") await customerNames(doc.id, fresh("next"));
+        if (change === "expire")
+          await store.updateDocument(w.db, doc.id, { validUntil: "2020-01-01" });
+        if (change === "unverify")
+          await w.db
+            .update(schema.auth_user)
+            .set({ emailVerified: false })
+            .where(eq(schema.auth_user.id, w.people[as].directusUserId));
+        if (change === "demote") await changeRole("member");
+      };
+      try {
+        const response = await sign(doc.id, as, "Late Signer");
+        expect(written).toHaveLength(2);
+        expect([403, 409]).toContain(response.status);
+        expect(await store.signaturesOf(w.db, doc.id)).toHaveLength(0);
+        for (const key of written) expect(await w.files.get(key)).toBeNull();
+      } finally {
+        w.files.put = originalPut;
+        if (change === "demote") await changeRole("billing");
+      }
+    });
+  }
+
+  test("a same-millisecond A to B to A replacement never reopens A's original link", async () => {
+    const a = fresh("first");
+    const doc = await pushed({ customer_signer: person(a) });
+    const previous = lastToken(a) as string;
+    await customerNames(doc.id, fresh("next"));
+    await customerNames(doc.id, a);
+    expect(await linkStatus(doc.id, previous)).toBe(404);
+    await standing(a, doc.id);
+  });
+
+  test("an expired offer cannot be opened to sign, accepted, reassigned or reminded", async () => {
+    const a = fresh("expired");
+    const doc = await pushed({ customer_signer: person(a) });
+    const token = lastToken(a) as string;
+    await store.updateDocument(w.db, doc.id, { validUntil: "2020-01-01" });
+    const path = `${C()}/documents/${doc.id}`;
+    const info = await call(w, "GET", `${path}/invite?invite=${token}`, null);
+    expect(info.data).toMatchObject({ status: "closed" });
+    expect(JSON.stringify(info.data)).not.toContain(a);
+    expect(await mayGetCode(a)).toBe(false);
+    await signedIn(a);
+    const late = "late" as keyof World["people"];
+    expect(
+      (
+        await call(w, "POST", `${path}/invite/accept`, late, {
+          invite: token,
+          first_name: "Late",
+          last_name: "Signer",
+        })
+      ).status,
+    ).toBe(409);
+    expect((await call(w, "GET", path, late)).status).toBe(404);
+    expect((await call(w, "POST", `${path}/signer`, "admin", person(fresh("next")))).status).toBe(
+      409,
+    );
+    expect((await call(w, "POST", `${path}/signer/remind`, "admin", {})).status).toBe(409);
+  });
+
+  test("simultaneous answers select a single pair of signers and record one submission", async () => {
+    const doc = await pushed();
+    const dpa = await waitingDpa();
+    const task = await whoSignsTask(doc.id);
+    const answer = (name: string) =>
+      call(w, "POST", `${C()}/tasks/${task?.id}/who-signs`, "admin", {
+        offer_signer: person(name),
+        dpa_same: true,
+        dpa_signer: null,
+        dpia: false,
+      });
+    const first = fresh("first");
+    const second = fresh("second");
+    const responses = await Promise.all([answer(first), answer(second)]);
+    expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);
+    const winner = responses[0]?.status === 200 ? first : second;
+    expect((await store.document(w.db, w.orgId, doc.id))?.signerEmail).toBe(winner);
+    expect((await store.document(w.db, w.orgId, dpa?.id as string))?.signerEmail).toBe(winner);
+    expect(
+      (await store.events(w.db, w.orgId)).filter(
+        (e) => e.subjectId === task?.id && e.type === "task.submitted",
+      ),
+    ).toHaveLength(1);
+    expect(await pending(winner === first ? second : first)).toBeNull();
+  });
+
+  for (const end of ["decline", "void", "supersede"] as const) {
+    test(`${end} ends the last signer hold without revoking the separate room grant`, async () => {
+      const a = await signedIn(fresh("end"));
+      const doc = await pushed({ customer_signer: person(a) });
+      const token = lastToken(a) as string;
+      await addToRoom(a);
+      if (end === "decline") {
+        const res = await call(
+          w,
+          "POST",
+          `${C()}/documents/${doc.id}/decline`,
+          "late" as keyof World["people"],
+          { reason: "No longer needed" },
+        );
+        expect(res.status).toBe(200);
+      } else if (end === "void") {
+        expect(
+          (
+            await call(w, "POST", `${S()}/documents/${doc.id}/void`, "staff", {
+              reason: "Replaced",
+            })
+          ).status,
+        ).toBe(200);
+      } else await pushed({ supersedes_id: doc.id });
+      const info = await call(w, "GET", `${C()}/documents/${doc.id}/invite?invite=${token}`, null);
+      expect(info.data).toMatchObject({ status: "closed" });
+      expect(JSON.stringify(info.data)).not.toContain(a);
+      expect(
+        (await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, a)).map((i) => i.purpose),
+      ).toEqual(["room"]);
+    });
+  }
+
   // ── every path that changes who signs ─────────────────────────────────
 
   test("the customer names someone else: A's invitation is withdrawn, B is invited, and the timeline records it", async () => {

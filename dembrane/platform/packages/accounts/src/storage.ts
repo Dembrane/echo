@@ -76,6 +76,18 @@ const acceptedRoom = sql`(
     and i.purpose = 'room' and i.accepted_at is not null and i.deleted_at is null)
 )`;
 
+/** The first customer signature closes the naming, even if another party still signs. */
+function waitingForCustomer(email: string, now: Date) {
+  return and(
+    sql`lower(${doc.signerEmail}) = ${email.trim().toLowerCase()}`,
+    eq(doc.requiresSignature, true),
+    inArray(doc.status, ["sent", "viewed"]),
+    sql`(${doc.kind} <> 'offer' or ${doc.validUntil} is null or ${doc.validUntil} >= ${now.toISOString().slice(0, 10)})`,
+    sql`exists (select 1 from org o where o.id = ${doc.orgId} and o.deleted_at is null)`,
+    sql`not exists (select 1 from account_signature s where s.document_id = ${doc.id} and s.slot = 'customer')`,
+  );
+}
+
 /** Drizzle queries only; every method takes the organisation first where it has one. */
 export const store = {
   async org(c: Conn, id: string): Promise<OrgRow | null> {
@@ -191,7 +203,7 @@ export const store = {
       .select()
       .from(org_membership)
       .where(and(eq(org_membership.org_id, orgId), eq(org_membership.user_id, appUserId)))
-      .orderBy(asc(org_membership.created_at))
+      .orderBy(sql`${org_membership.deleted_at} is not null`, asc(org_membership.created_at))
       .limit(1);
     return row ?? null;
   },
@@ -466,22 +478,22 @@ export const store = {
     const [signer] = await c
       .select({ id: doc.id })
       .from(doc)
-      .where(and(sql`lower(${doc.signerEmail}) = ${e}`, inArray(doc.status, ["sent", "viewed"])))
+      .where(waitingForCustomer(e, now))
       .limit(1);
     return Boolean(signer);
   },
 
   /** Documents waiting for this person's signature, in any organisation. */
-  async waitingForSigner(c: Conn, email: string): Promise<DocumentRow[]> {
+  async waitingForSigner(
+    c: Conn,
+    email: string,
+    now: Date,
+    orgId?: string,
+  ): Promise<DocumentRow[]> {
     return c
       .select()
       .from(doc)
-      .where(
-        and(
-          sql`lower(${doc.signerEmail}) = ${email.trim().toLowerCase()}`,
-          inArray(doc.status, ["sent", "viewed"]),
-        ),
-      )
+      .where(and(waitingForCustomer(email, now), orgId ? eq(doc.orgId, orgId) : undefined))
       .orderBy(desc(doc.sentAt));
   },
 
@@ -743,6 +755,23 @@ export const store = {
   },
 
   // ── timeline ──────────────────────────────────────────────────────────
+
+  /** Keep invitation generations distinct even across a removal and re-naming. */
+  async lastNaming(c: Conn, orgId: string, documentId: string): Promise<Date | null> {
+    const [row] = await c
+      .select({ at: event.createdAt, named: sql<string | null>`${event.detail}->>'named_at'` })
+      .from(event)
+      .where(
+        and(
+          eq(event.orgId, orgId),
+          eq(event.subjectId, documentId),
+          inArray(event.type, ["document.signer_named", "document.signer_replaced"]),
+        ),
+      )
+      .orderBy(desc(event.createdAt), desc(event.id))
+      .limit(1);
+    return row?.named ? new Date(row.named) : (row?.at ?? null);
+  },
 
   async events(c: Conn, orgId: string, limit = 200): Promise<EventRow[]> {
     return c
@@ -1064,7 +1093,7 @@ export const store = {
           eq(task.orgId, org.id),
           sql`${task.kind} <> 'billing_details'`,
           sql`exists (select 1 from account_document d where d.id = ${task.documentId}
-            and d.kind in ('offer', 'dpa') and d.status <> 'draft')`,
+            and d.org_id = ${org.id} and d.kind in ('offer', 'dpa') and d.status not in ('draft', 'void'))`,
         ),
       )
       .where(

@@ -3,11 +3,12 @@ import {
   ORG_ROLE_POLICIES,
   type OrgPolicy,
   type OrgRole,
+  orgRoleHas,
   requireStaff,
 } from "@dembrane/access";
-import { ForbiddenError, NotFoundError } from "@dembrane/core";
+import { ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
-import { type AccountsDeps, isUuid } from "./deps";
+import { type AccountsDeps, type Conn, isUuid } from "./deps";
 import { type DocumentRow, type OrgRow, type RoomPersonRow, store } from "./storage";
 
 /**
@@ -67,6 +68,7 @@ export async function customerOrg(
 
 /** The caller's verified address, or null. */
 export async function verifiedEmail(d: AccountsDeps, who: Signed): Promise<string | null> {
+  if (who.staffPolicies) return null;
   const identity = await store.identity(d.db, who.directusUserId);
   return identity?.verified ? identity.email.toLowerCase() : null;
 }
@@ -122,7 +124,7 @@ export async function roomOrg(d: AccountsDeps, who: Signed, orgId: string): Prom
 
 /** What a room member reads of the account: the offer and the DPA, never a draft. */
 export const inRoom = (doc: Pick<DocumentRow, "kind" | "status">): boolean =>
-  (doc.kind === "offer" || doc.kind === "dpa") && doc.status !== "draft";
+  (doc.kind === "offer" || doc.kind === "dpa") && doc.status !== "draft" && doc.status !== "void";
 
 export interface DocumentAccess {
   readonly org: OrgRow;
@@ -176,7 +178,9 @@ export async function documentFor(
     email !== null &&
     doc.signerEmail?.toLowerCase() === email &&
     SIGNER_POLICIES.includes(policy) &&
-    ["sent", "viewed", "signed"].includes(doc.status);
+    (doc.status === "signed"
+      ? (await store.signatureOf(d.db, doc.id))?.email.toLowerCase() === email
+      : waitingToSign(doc, d.now()));
   if (!named || !doc) {
     if (refused instanceof ForbiddenError) {
       // Reading only: a room member never signs, declines or names a signer.
@@ -194,6 +198,75 @@ export async function documentFor(
   const orgRow = await store.org(d.db, orgId);
   if (!orgRow || orgRow.deleted_at) throw new NotFoundError("document.not_found");
   return { org: orgRow, doc, via: "signer", email, role: null };
+}
+
+/** An offer stays open through its valid-until date (UTC). DPAs have no offer deadline. */
+export function offerExpired(doc: DocumentRow, now: Date) {
+  return (
+    doc.kind === "offer" &&
+    doc.validUntil !== null &&
+    doc.validUntil < now.toISOString().slice(0, 10)
+  );
+}
+
+export function waitingToSign(doc: DocumentRow, now: Date) {
+  return (
+    doc.requiresSignature && ["sent", "viewed"].includes(doc.status) && !offerExpired(doc, now)
+  );
+}
+
+export function assertInTime(doc: DocumentRow, now: Date) {
+  if (offerExpired(doc, now))
+    throw new ConflictError("document.offer_expired", {
+      params: { valid_until: doc.validUntil as string },
+    });
+}
+
+/** Re-read the live organisation and verified account inside the locked transaction.
+ * Customer signers need no membership when the specific document still names them. */
+export async function signingActor(tx: Conn, who: Signed, orgId: string, namedOnly = false) {
+  const org = await store.org(tx, orgId);
+  if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
+  const me = await store.identity(tx, who.directusUserId);
+  if (who.staffPolicies || !me?.verified || !me.email)
+    throw new ForbiddenError("document.verified_email_required");
+  if (namedOnly) return { me, role: null };
+  const membership = who.appUserId ? await store.orgMembership(tx, orgId, who.appUserId) : null;
+  if (!membership || membership.deleted_at || !orgRoleHas(membership.role, "account:sign"))
+    throw new ForbiddenError("organisation.no_access");
+  return { me, role: membership.role };
+}
+
+export function sameAssignment(a: DocumentRow, b: DocumentRow) {
+  return (
+    a.signerEmail === b.signerEmail && a.signerInvitedAt?.getTime() === b.signerInvitedAt?.getTime()
+  );
+}
+
+/** Hold the org first. Re-rendering must never bridge a change of identity or authority. */
+export async function lockSigningDocument(
+  tx: Conn,
+  who: Signed,
+  access: DocumentAccess,
+  now: Date,
+) {
+  const { doc, org } = access;
+  const { me } = await signingActor(tx, who, org.id, access.via === "signer");
+  if (!access.email || me.email.toLowerCase() !== access.email)
+    throw new ForbiddenError("document.verified_email_required");
+  const locked = await store.documentForUpdate(tx, org.id, doc.id);
+  if (!locked || !["sent", "viewed"].includes(locked.status))
+    throw new ConflictError("document.already_signed");
+  assertInTime(locked, now);
+  if (
+    !locked.requiresSignature ||
+    locked.sha256 !== doc.sha256 ||
+    locked.version !== doc.version ||
+    !sameAssignment(locked, doc) ||
+    (access.via === "signer" && locked.signerEmail?.toLowerCase() !== access.email)
+  )
+    throw new ConflictError("document.changed");
+  return locked;
 }
 
 /** Only the named signer signs once one is named; otherwise any member with account:sign. */

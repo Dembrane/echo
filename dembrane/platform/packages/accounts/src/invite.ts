@@ -1,8 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
+import { ConflictError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { waitingToSign } from "./access";
 import { type AccountsDeps, type Conn, isUuid } from "./deps";
 import { accountPageUrl } from "./jobs";
 import { ensureUser } from "./prospect";
@@ -57,13 +58,19 @@ export const sameToken = (a: string, b: string) => {
 };
 
 /** The document a valid token names; anything else reads as not found, as a wrong id does. */
-async function invitedDocument(d: AccountsDeps, orgId: string, docId: string, token: string) {
+async function invitedDocument(
+  d: AccountsDeps,
+  c: Conn,
+  orgId: string,
+  docId: string,
+  token: string,
+) {
   if (!isUuid(orgId) || !isUuid(docId)) throw new NotFoundError("document.not_found");
-  const doc = await store.document(d.db, orgId, docId);
+  const doc = await store.document(c, orgId, docId);
   const expected = doc ? signerInviteToken(d.settings.inviteSecret, doc) : null;
   if (!doc || !expected || doc.status === "draft" || !sameToken(expected, token))
     throw new NotFoundError("document.not_found");
-  const org = await store.org(d.db, orgId);
+  const org = await store.org(c, orgId);
   if (!org || org.deleted_at) throw new NotFoundError("document.not_found");
   return { doc, org };
 }
@@ -79,7 +86,16 @@ export function splitName(name: string | null): { first_name: string; last_name:
  * has a dembrane account, so the page asks for nothing but the code and leaves its name be.
  */
 export async function signerInvite(d: AccountsDeps, orgId: string, docId: string, token: string) {
-  const { doc, org } = await invitedDocument(d, orgId, docId, token);
+  const { doc, org } = await invitedDocument(d, d.db, orgId, docId, token);
+  if (!waitingToSign(doc, d.now()) || (await store.signatureOf(d.db, doc.id)))
+    return {
+      status: doc.status === "signed" ? ("signed" as const) : ("closed" as const),
+      organisation: { name: "" },
+      inviter: null,
+      document: { title: "", kind: doc.kind, reference: null },
+      signer: { email: "", first_name: "", last_name: "", role: null },
+      has_account: false,
+    };
   const email = (doc.signerEmail as string).toLowerCase();
   const [named] = await d.db
     .select({ actor: schema.account_event.actorUserId, kind: schema.account_event.actorKind })
@@ -102,12 +118,7 @@ export async function signerInvite(d: AccountsDeps, orgId: string, docId: string
     inviter: inviter ? { name: inviter.name || inviter.email } : null,
     document: { title: doc.title, kind: doc.kind, reference: doc.reference },
     signer: { email, ...splitName(doc.signerName), role: doc.signerRole },
-    status:
-      doc.status === "signed"
-        ? ("signed" as const)
-        : ["sent", "viewed"].includes(doc.status)
-          ? ("open" as const)
-          : ("closed" as const),
+    status: "open" as const,
     has_account: appUser !== null,
   };
 }
@@ -124,13 +135,20 @@ export async function acceptSignerInvite(
   docId: string,
   body: { invite: string; first_name: string; last_name: string | null },
 ) {
-  const { doc } = await invitedDocument(d, orgId, docId, body.invite);
-  const me = await store.identity(d.db, who.directusUserId);
-  const email = (doc.signerEmail as string).toLowerCase();
-  if (!me?.verified || me.email.toLowerCase() !== email)
-    throw new ForbiddenError("document.signer_only", { params: { signer_email: email } });
-  await d.db.transaction((tx) => nameNewcomer(tx, who, body, d.now()));
-  return { org_id: doc.orgId, document_id: doc.id };
+  if (!isUuid(orgId)) throw new NotFoundError("document.not_found");
+  return d.db.transaction(async (tx) => {
+    await store.lockOrg(tx, orgId);
+    const { doc } = await invitedDocument(d, tx, orgId, docId, body.invite);
+    const me = await store.identity(tx, who.directusUserId);
+    const email = (doc.signerEmail as string).toLowerCase();
+    if (who.staffPolicies || !me?.verified || me.email.toLowerCase() !== email)
+      throw new ForbiddenError("document.signer_only", { params: { signer_email: email } });
+    const now = d.now();
+    if (!waitingToSign(doc, now) || (await store.signatureOf(tx, doc.id)))
+      throw new ConflictError("document.not_awaiting_signature");
+    await nameNewcomer(tx, who, body, now);
+    return { org_id: doc.orgId, document_id: doc.id };
+  });
 }
 
 /**
@@ -216,4 +234,15 @@ export async function joinByInvite(
       .where(eq(schema.org_membership.id, membership.id));
   if (grant !== "signer") await store.withdrawGrants(tx, orgId, email, "signer", now);
   return appUserId;
+}
+
+/** Only a document that still needs this signer can keep the conditional Billing grant. */
+export async function releaseSignerInvite(
+  tx: Conn,
+  orgId: string,
+  email: string,
+  now: Date,
+): Promise<string[]> {
+  if ((await store.waitingForSigner(tx, email, now, orgId)).length) return [];
+  return store.withdrawGrants(tx, orgId, email, "signer", now);
 }

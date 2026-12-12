@@ -1,10 +1,10 @@
 import { ConflictError, ForbiddenError, newId, ValidationError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
-import { assertMaySign, documentFor } from "./access";
+import { assertInTime, assertMaySign, documentFor, lockSigningDocument } from "./access";
 import type { AccountsDeps, Conn } from "./deps";
 import { sha256Hex, storeRendered, writeFields } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
-import { joinByInvite } from "./invite";
+import { joinByInvite, releaseSignerInvite } from "./invite";
 import { requestInvoices } from "./invoice";
 import type { FieldKind, OfferContent } from "./offer";
 import { chosenOptions, optionsOf, signedTotals } from "./options";
@@ -212,8 +212,7 @@ export async function signDocument(
       throw new ForbiddenError("document.second_signer_only", { params: { email: named } });
   }
   const now = d.now();
-  if (doc.kind === "offer" && doc.validUntil && doc.validUntil < now.toISOString().slice(0, 10))
-    throw new ConflictError("document.offer_expired", { params: { valid_until: doc.validUntil } });
+  assertInTime(doc, now);
   if (input.sha256 !== doc.sha256) throw new ConflictError("document.changed");
   const file = doc.fileKey ? await d.files.get(doc.fileKey) : null;
   const unsigned = file ? new Uint8Array(await file.arrayBuffer()) : null;
@@ -320,16 +319,16 @@ export async function signDocument(
   const imageKey = `${folder}/signature-${signatureId}.png`;
   const initialsKey = initialsPng ? `${folder}/initials-${signatureId}.png` : null;
   const pdfKey = `${folder}/signed-${signatureId}.pdf`;
-  await d.files.put(imageKey, signaturePng, "image/png");
-  if (initialsKey && initialsPng) await d.files.put(initialsKey, initialsPng, "image/png");
-  await d.files.put(pdfKey, pdf, "application/pdf");
-
+  // Unique keys belong to this attempt only. Never delete on an ambiguous commit error.
+  let readyToCommit = false;
   try {
+    await d.files.put(imageKey, signaturePng, "image/png");
+    if (initialsKey && initialsPng) await d.files.put(initialsKey, initialsPng, "image/png");
+    await d.files.put(pdfKey, pdf, "application/pdf");
+
     await d.db.transaction(async (tx) => {
       await store.lockOrg(tx, org.id);
-      const locked = await store.documentForUpdate(tx, org.id, doc.id);
-      if (!locked || !["sent", "viewed"].includes(locked.status))
-        throw new ConflictError("document.already_signed");
+      await lockSigningDocument(tx, who, access, d.now());
       // Another signature made meanwhile changes whose this one is: sign again.
       const now2 = await store.signaturesOf(tx, doc.id);
       if (now2.length !== before.length) throw new ConflictError("document.changed");
@@ -369,6 +368,8 @@ export async function signDocument(
           d.now(),
           "signer",
         );
+      if (slot === "customer" && doc.signerEmail)
+        await releaseSignerInvite(tx, org.id, doc.signerEmail, d.now());
       const awaiting = awaitingSlots(content, await store.signaturesOf(tx, doc.id));
       if (awaiting.length) {
         await signatureAdded(d, tx, org, doc, {
@@ -378,6 +379,7 @@ export async function signDocument(
           email: access.email as string,
           awaiting,
         });
+        readyToCommit = true;
         return;
       }
       await allSigned(d, tx, org, doc, {
@@ -390,8 +392,18 @@ export async function signDocument(
         slack: (total) =>
           `:black_nib: ${name} (${access.email}) signed "${doc.title}" for ${org.name}${total}.`,
       });
+      readyToCommit = true;
     });
   } catch (err) {
+    if (!readyToCommit) {
+      const keys = [imageKey, pdfKey, ...(initialsKey ? [initialsKey] : [])];
+      const deleted = await Promise.allSettled(keys.map((key) => d.files.delete(key)));
+      if (deleted.some((x) => x.status === "rejected"))
+        d.logger.warn(
+          { document_id: doc.id, signature_id: signatureId },
+          "signature cleanup incomplete",
+        );
+    }
     // Two signatures racing: the unique document id lets exactly one row in.
     if ((err as { code?: string }).code === "23505")
       throw new ConflictError("document.already_signed");

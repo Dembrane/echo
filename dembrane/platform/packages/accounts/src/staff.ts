@@ -34,6 +34,7 @@ import { type DealStage, dealMilestones, dealStage } from "./deal-stage";
 import { type AccountsDeps, type Conn, isStaffEmail, isUuid, supportEmail } from "./deps";
 import { fieldProblems, sha256Hex, storePdf, storeRendered, writeFields } from "./documents";
 import { accountManagerPayload, documentPayload, emit, orgPayload } from "./events";
+import { releaseSignerInvite } from "./invite";
 import { customerSignUrl, invoiceWaits, staffDocumentUrl, uninvoicedOffers } from "./invoice";
 import { checkInvoicePlan, type InvoicePlan } from "./invoice-plan";
 import { legalForPush } from "./legal/store";
@@ -469,6 +470,7 @@ async function supersede(
   const now = d.now();
   if (prev.status !== "void")
     await store.updateDocument(tx, prev.id, { status: "void", voidedAt: now, updatedAt: now });
+  if (prev.signerEmail) await releaseSignerInvite(tx, orgId, prev.signerEmail, now);
   for (const t of await store.tasks(tx, orgId))
     if (t.documentId === prev.id && !["done", "withdrawn"].includes(t.status))
       await settleTask(d, tx, t.id, "withdrawn");
@@ -693,6 +695,7 @@ export async function pushOffer(
   const file = await storeRendered(d, org.id, id, rendered);
   let taskId = "";
   await d.db.transaction(async (tx) => {
+    await store.lockOrg(tx, org.id);
     // A draft only names the offer it replaces: that one stays with the customer until the
     // draft is sent, and the send replaces it (sendOfferIn).
     const prev = !input.supersedes_id
@@ -1163,6 +1166,7 @@ export async function pushDocument(
   const now = d.now();
   let taskId: string | null = null;
   await d.db.transaction(async (tx) => {
+    await store.lockOrg(tx, org.id);
     const prev = input.supersedes_id
       ? await supersede(d, tx, org.id, input.supersedes_id, input.kind)
       : null;
