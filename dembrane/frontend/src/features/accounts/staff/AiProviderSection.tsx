@@ -147,11 +147,13 @@ export const aiEventLines = (e: {
 
 /** Staff: which providers an account may use and on what basis, and what each job runs on. */
 export function AiProviderSection({
+	canManage,
 	orgId,
 	organisation,
 }: {
 	orgId: string;
 	organisation: string;
+	canManage: boolean;
 }) {
 	const { data, dataUpdatedAt } = useQuery({
 		queryFn: () =>
@@ -164,6 +166,7 @@ export function AiProviderSection({
 			{/* Mounted again for every read, so the form starts from what is saved. */}
 			<Form
 				key={dataUpdatedAt}
+				canManage={canManage}
 				orgId={orgId}
 				organisation={organisation}
 				data={data}
@@ -173,6 +176,7 @@ export function AiProviderSection({
 }
 
 function Form({
+	canManage,
 	orgId,
 	organisation,
 	data,
@@ -180,6 +184,7 @@ function Form({
 	orgId: string;
 	organisation: string;
 	data: StaffAiProviders;
+	canManage: boolean;
 }) {
 	const { i18n } = useLingui();
 	const queryClient = useQueryClient();
@@ -255,6 +260,7 @@ function Form({
 	const percent = data.ai_budget_percent;
 	const picker = (slot: AiSlot, only?: "provider" | "model") => (
 		<ProviderModelPicker
+			readOnly={!canManage}
 			compact
 			slot={slot}
 			only={only}
@@ -300,7 +306,9 @@ function Form({
 							label={providerName(p)}
 							checked={allowed.includes(p)}
 							// One provider always stays.
-							disabled={allowed.length === 1 && allowed[0] === p}
+							disabled={
+								!canManage || (allowed.length === 1 && allowed[0] === p)
+							}
 							onChange={(e) => {
 								const on = e.currentTarget.checked;
 								setAllowed((list) =>
@@ -315,6 +323,7 @@ function Form({
 							<TextInput
 								label={t`Basis`}
 								placeholder={t`e.g. DPA annex signed 13 Dec`}
+								readOnly={!canManage}
 								required={isPaidSeparately(p)}
 								value={basis[p] ?? ""}
 								maxLength={1000}
@@ -350,52 +359,56 @@ function Form({
 					))}
 				</Stack>
 			</Stack>
-			<TextInput
-				label={t`Why (the customer sees this)`}
-				required
-				value={why}
-				maxLength={1000}
-				onChange={(e) => setWhy(e.currentTarget.value)}
-				data-testid="ai-why"
-			/>
-			<Button
-				variant="filled"
-				w="fit-content"
-				disabled={!changed || !why.trim() || unfounded}
-				loading={save.isPending && asking === null}
-				onClick={() => (targets.length ? setAsking(0) : save.mutate())}
-				data-testid="ai-staff-save"
-			>
-				<Trans>Save</Trans>
-			</Button>
-			<ConfirmModal
-				opened={asking !== null}
-				onClose={() => setAsking(null)}
-				title={t`Move ${jobs} to ${to}?`}
-				message={moving.map((job) => {
-					const current = providerName(
-						saved.defaults[job === "analysis" ? "fast" : "transcription"]
-							.provider,
-					);
-					const what = jobName(job);
-					return (
-						<span key={job}>
-							<Trans>
-								{organisation} uses {current} for {what}. Saving moves it to{" "}
-								{to}.
-							</Trans>{" "}
-						</span>
-					);
-				})}
-				confirmLabel={<Trans>Move to {to}</Trans>}
-				loading={save.isPending}
-				onConfirm={() => {
-					const step = asking ?? 0;
-					if (step + 1 < targets.length) setAsking(step + 1);
-					else save.mutate();
-				}}
-				data-testid="ai-move"
-			/>
+			{canManage && (
+				<>
+					<TextInput
+						label={t`Why (the customer sees this)`}
+						required
+						value={why}
+						maxLength={1000}
+						onChange={(e) => setWhy(e.currentTarget.value)}
+						data-testid="ai-why"
+					/>
+					<Button
+						variant="filled"
+						w="fit-content"
+						disabled={!changed || !why.trim() || unfounded}
+						loading={save.isPending && asking === null}
+						onClick={() => (targets.length ? setAsking(0) : save.mutate())}
+						data-testid="ai-staff-save"
+					>
+						<Trans>Save</Trans>
+					</Button>
+					<ConfirmModal
+						opened={asking !== null}
+						onClose={() => setAsking(null)}
+						title={t`Move ${jobs} to ${to}?`}
+						message={moving.map((job) => {
+							const current = providerName(
+								saved.defaults[job === "analysis" ? "fast" : "transcription"]
+									.provider,
+							);
+							const what = jobName(job);
+							return (
+								<span key={job}>
+									<Trans>
+										{organisation} uses {current} for {what}. Saving moves it to{" "}
+										{to}.
+									</Trans>{" "}
+								</span>
+							);
+						})}
+						confirmLabel={<Trans>Move to {to}</Trans>}
+						loading={save.isPending}
+						onConfirm={() => {
+							const step = asking ?? 0;
+							if (step + 1 < targets.length) setAsking(step + 1);
+							else save.mutate();
+						}}
+						data-testid="ai-move"
+					/>
+				</>
+			)}
 		</Stack>
 	);
 }

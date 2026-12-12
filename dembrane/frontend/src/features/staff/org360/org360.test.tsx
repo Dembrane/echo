@@ -62,6 +62,11 @@ function renderWithProviders(
 			queries: { retry: false },
 		},
 	});
+	queryClient.setQueryData(["v2", "me"], {
+		directus_user_id: "staff",
+		is_staff: true,
+		staff_policies: ["staff:accounts"],
+	});
 	return render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider theme={theme}>
@@ -434,7 +439,9 @@ describe("OrgWorkspacesAdminSection", () => {
 			return jsonResponse({});
 		});
 
-		renderWithProviders(<OrgWorkspacesAdminSection orgId="org-utrecht" />);
+		renderWithProviders(
+			<OrgWorkspacesAdminSection orgId="org-utrecht" canManage />,
+		);
 
 		expect(await screen.findByText("Utrecht Participation")).toBeTruthy();
 		expect(await screen.findByText("Mina Owner")).toBeTruthy();

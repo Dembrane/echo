@@ -20,6 +20,7 @@ import { useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
 import { downloadEvidence, openPdf } from "../api/client";
@@ -64,6 +65,7 @@ export const DocumentRoute = () => (
 );
 
 function DocumentPage() {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const { orgId, docId } = useParams<{ orgId: string; docId: string }>();
 	const { i18n } = useLingui();
 	const doc = useDocument(orgId, docId, true);
@@ -74,7 +76,7 @@ function DocumentPage() {
 	const [params, setParams] = useSearchParams();
 	const [editing, setEditing] = useState(false);
 	// The account card's "Revise" lands here with ?revise=1, so the new version opens over the old.
-	const revising = params.get("revise") === "1";
+	const revising = canEdit && params.get("revise") === "1";
 	const setRevising = (on: boolean) =>
 		setParams(on ? { revise: "1" } : {}, { replace: true });
 	const navigate = useI18nNavigate();
@@ -96,17 +98,19 @@ function DocumentPage() {
 	}
 	const d = doc.data;
 	const draft = d.status === "draft";
-	const draftOffer = draft && d.kind === "offer";
+	const draftOffer = canEdit && draft && d.kind === "offer";
 	const signerName = d.signer ? d.signer.name || d.signer.email : null;
 	// The customer's signatures. dembrane's own, applied when sending, holds nothing back.
 	const theirs = d.signatures.filter((s) => s.slot !== "dembrane");
 	// A sent offer is fixed; a new version replaces it until it is signed.
 	const revisable =
+		canEdit &&
 		d.kind === "offer" &&
 		["sent", "viewed", "declined"].includes(d.status) &&
 		!theirs.length;
 	// Accepted outside dembrane: their order letter, an email, paper, or their own DPA.
 	const acceptable =
+		canEdit &&
 		(d.kind === "offer" || d.kind === "dpa") &&
 		d.requires_signature &&
 		["sent", "viewed"].includes(d.status);
@@ -117,6 +121,7 @@ function DocumentPage() {
 			? d.content.second_signer
 			: null;
 	const mayCountersign =
+		canEdit &&
 		Boolean(ours) &&
 		d.awaiting_signatures.includes("dembrane") &&
 		ours?.email.toLowerCase() === me?.email?.toLowerCase();
@@ -233,7 +238,7 @@ function DocumentPage() {
 								<Trans>Revise</Trans>
 							</Button>
 						)}
-						{draft && !draftOffer && d.requires_signature && (
+						{canEdit && draft && !draftOffer && d.requires_signature && (
 							<Button
 								variant="default"
 								component={I18nLink}
@@ -295,7 +300,7 @@ function DocumentPage() {
 								)}
 							</Button>
 						)}
-						{outside && d.status === "signed" && (
+						{canEdit && outside && d.status === "signed" && (
 							<Button
 								variant="subtle"
 								color="red"
@@ -317,7 +322,7 @@ function DocumentPage() {
 						</Trans>
 					</Text>
 				)}
-				{d.customer_links && !d.signed_at && (
+				{canEdit && d.customer_links && !d.signed_at && (
 					<Stack gap="xs" data-testid="customer-links">
 						<Text size="sm" c="dimmed" data-testid="customer-links-note">
 							{signerName ? (
@@ -441,7 +446,7 @@ function DocumentPage() {
 					reference={d.content?.customer_reference ?? null}
 				/>
 			)}
-			{outside && d.status === "signed" && (
+			{canEdit && outside && d.status === "signed" && (
 				<VoidAcceptanceModal
 					opened={voiding}
 					onClose={() => setVoiding(false)}

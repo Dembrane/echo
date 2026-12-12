@@ -86,7 +86,7 @@
 	}
 
 	.statValue {
-		font-size: 1.125rem;
+		font-size: var(--app-font-size-md);
 	}
 
 	.statCell:nth-child(-n + 2),

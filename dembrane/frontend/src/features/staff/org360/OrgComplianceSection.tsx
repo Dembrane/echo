@@ -24,6 +24,7 @@ import {
 } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type StaffBadgeColor,
 	type StaffColumnDef,
@@ -102,6 +103,7 @@ export function OrgComplianceSection({
 	orgId,
 	documents: externalDocuments,
 }: OrgComplianceSectionProps) {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const query = useOrgCompliance(orgId);
 	const upsertMutation = useUpsertOrgCompliance();
 
@@ -506,7 +508,11 @@ export function OrgComplianceSection({
 					objectKey="org_compliance"
 					urlNamespace="org_compliance"
 					rows={matrixRows}
-					columns={complianceColumns}
+					columns={
+						canEdit
+							? complianceColumns
+							: complianceColumns.filter((column) => column.id !== "actions")
+					}
 					getRowId={(row) => row.spec.key}
 					enableRemoteViews={false}
 					enableCsvExport

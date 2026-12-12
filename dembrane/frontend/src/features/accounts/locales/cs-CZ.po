@@ -700,6 +700,7 @@ msgstr "Účtovaná místa"
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Billing details"
@@ -1372,6 +1373,7 @@ msgstr "DPA: smlouva o zpracování osobních údajů"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/staff/FieldEditorRoute.tsx
+#: src/features/accounts/staff/DemoRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Draft"
 msgstr "Koncept"
@@ -1562,6 +1564,10 @@ msgstr "Extrakce"
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "failed"
 msgstr "selhalo"
+
+#: src/features/accounts/staff/DemoRoute.tsx
+msgid "Failed"
+msgstr "Nezdařilo se"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Fields"
@@ -4025,6 +4031,7 @@ msgstr "Tato osoba dostane odkaz, až bude nabídka odeslána."
 msgid "They have an account but no organisation yet. The demo gets a new organisation."
 msgstr "Má účet, ale zatím žádnou organizaci. Ukázka dostane novou organizaci."
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "This account could not be loaded."
 msgstr "Tento účet se nepodařilo načíst."

@@ -700,6 +700,7 @@ msgstr "Puestos facturables"
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Billing details"
@@ -1372,6 +1373,7 @@ msgstr "DPA: acuerdo de tratamiento de datos"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/staff/FieldEditorRoute.tsx
+#: src/features/accounts/staff/DemoRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Draft"
 msgstr "Borrador"
@@ -1562,6 +1564,10 @@ msgstr "Extracción"
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "failed"
 msgstr "falló"
+
+#: src/features/accounts/staff/DemoRoute.tsx
+msgid "Failed"
+msgstr "Error"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Fields"
@@ -4025,6 +4031,7 @@ msgstr "Esa persona recibe el enlace cuando se envía la oferta."
 msgid "They have an account but no organisation yet. The demo gets a new organisation."
 msgstr "Tiene una cuenta, pero aún no tiene organización. La demo tendrá una organización nueva."
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "This account could not be loaded."
 msgstr "No se pudo cargar esta cuenta."

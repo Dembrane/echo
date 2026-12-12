@@ -2426,8 +2426,8 @@ msgstr "Praticiens certifiés"
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
-msgid "Change admin"
-msgstr ""
+#~ msgid "Change admin"
+#~ msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "Change in 4 weeks"
@@ -5911,6 +5911,11 @@ msgstr "Notes de gouvernance"
 msgid "Grant {0} to {1}"
 msgstr ""
 
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
+msgid "Grant admin access"
+msgstr ""
+
 #: src/features/staff/objects/PoliciesObjectPage.tsx
 #~ msgid "Grant mode"
 #~ msgstr ""
@@ -6380,8 +6385,8 @@ msgid "Inspect trace"
 msgstr ""
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
-msgid "Inspect workspace member rosters, transfer workspace admin ownership, or reset cycle usage."
-msgstr ""
+#~ msgid "Inspect workspace member rosters, transfer workspace admin ownership, or reset cycle usage."
+#~ msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/GtmWorkflowView.tsx
@@ -14399,6 +14404,10 @@ msgstr "Consultez la facturation, les espaces de travail, les membres et les opp
 msgid "View invoices for this organisation"
 msgstr "Voir les factures de cette organisation"
 
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
+msgid "View members, grant admin access or reset usage for the current cycle."
+msgstr ""
+
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "View name"
 msgstr "Nom de la vue"
@@ -14672,6 +14681,7 @@ msgstr ""
 
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/people/Person360Page.tsx
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "Workspaces"
 msgstr "Espaces de travail"

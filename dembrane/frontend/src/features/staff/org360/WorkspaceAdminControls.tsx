@@ -106,6 +106,7 @@ function memberDisplayName(member: WorkspaceMemberRecord): string {
 }
 
 export interface WorkspaceAdminModalProps {
+	canManage: boolean;
 	opened: boolean;
 	onClose: () => void;
 	workspaceId: string | null;
@@ -120,6 +121,7 @@ export interface WorkspaceAdminModalProps {
 }
 
 export function WorkspaceAdminModal({
+	canManage,
 	opened,
 	onClose,
 	workspaceId,
@@ -381,186 +383,196 @@ export function WorkspaceAdminModal({
 					)}
 				</Stack>
 
-				<Box
-					p="sm"
-					data-testid="change-admin-panel"
-					style={{ border: "1px solid var(--border-subtle)" }}
-				>
-					<Stack gap="sm">
-						<Group gap="xs">
-							<CrownSimple size={16} weight="light" aria-hidden="true" />
-							<Text size="sm">
-								<b>
-									<Trans>Change admin</Trans>
-								</b>
-							</Text>
-						</Group>
-						<Text size="xs" c="dimmed">
-							<Trans>
-								Promote an active workspace member to admin. External guests and
-								observers cannot be promoted.
-							</Trans>
-						</Text>
-						{changeAdminError && (
-							<Alert color="red">
-								<Text size="xs">{changeAdminError}</Text>
-							</Alert>
-						)}
-						{eligibleMembers.length === 0 ? (
-							<Text size="xs" c="dimmed">
-								<Trans>
-									No eligible internal members available to promote.
-								</Trans>
-							</Text>
-						) : (
-							<Group align="flex-end" gap="sm" wrap="wrap">
-								<Select
-									aria-label={t`Select member to promote to admin`}
-									label={t`Active member`}
-									placeholder={t`Choose a workspace member`}
-									data={selectData}
-									value={selectedMembershipId}
-									onChange={setSelectedMembershipId}
-									searchable
-									size="xs"
-									style={{ flex: 1, minWidth: 220 }}
-								/>
-								<Button
-									size="xs"
-									variant="filled"
-									leftSection={<CrownSimple size={16} weight="light" />}
-									disabled={!selectedMembershipId || changeAdmin.isPending}
-									loading={changeAdmin.isPending}
-									onClick={() => void handleChangeAdmin()}
-									data-testid="confirm-change-admin"
-								>
-									<Trans>Set as admin</Trans>
-								</Button>
-							</Group>
-						)}
-					</Stack>
-				</Box>
-
-				<Box
-					p="sm"
-					data-testid="reset-usage-panel"
-					style={{ border: "1px solid var(--border-subtle)" }}
-				>
-					<Stack gap="sm">
-						<Group justify="space-between" align="center" gap="sm" wrap="wrap">
-							<Group gap="xs">
-								<ArrowCounterClockwise
-									size={16}
-									weight="light"
-									aria-hidden="true"
-								/>
-								<Text size="sm">
-									<b>
-										<Trans>Reset usage</Trans>
-									</b>
-								</Text>
-							</Group>
-							{!confirmResetOpen && (
-								<Button
-									size="xs"
-									variant="outline"
-									color="red"
-									leftSection={
-										<ArrowCounterClockwise size={16} weight="light" />
-									}
-									onClick={() => setConfirmResetOpen(true)}
-									data-testid="open-reset-usage-confirm"
-								>
-									<Trans>Reset usage</Trans>
-								</Button>
-							)}
-						</Group>
-						<Text size="xs" c="dimmed">
-							<Trans>
-								Starts a new usage baseline for this workspace from now within
-								the current UTC billing cycle ({cycleWindow}). Every reset is
-								recorded in the staff audit log.
-							</Trans>
-						</Text>
-
-						{confirmResetOpen && (
-							<Stack
-								gap="sm"
-								p="sm"
-								data-testid="reset-usage-confirm-box"
-								style={{
-									backgroundColor: tagTints.amber,
-									border: "1px solid var(--border-subtle)",
-								}}
-							>
-								<Group gap="xs" wrap="nowrap" align="flex-start">
-									<WarningCircle
-										size={16}
-										weight="light"
-										color={roles.warning}
-										aria-hidden="true"
-									/>
-									<Text size="xs" style={{ color: roles.text }}>
-										<Trans>
-											Confirm emergency usage reset for {workspaceName}. Audio
-											hours and cycle counters before this timestamp will no
-											longer count toward the current cap.
-										</Trans>
+				{canManage && (
+					<>
+						<Box
+							p="sm"
+							data-testid="change-admin-panel"
+							style={{ border: "1px solid var(--border-subtle)" }}
+						>
+							<Stack gap="sm">
+								<Group gap="xs">
+									<CrownSimple size={16} weight="light" aria-hidden="true" />
+									<Text size="sm">
+										<b>
+											<Trans>Grant admin access</Trans>
+										</b>
 									</Text>
 								</Group>
-
-								<Textarea
-									aria-label={t`Audit reason for resetting usage`}
-									label={t`Audit reason`}
-									placeholder={t`e.g. Support compensation after duplicate test upload`}
-									value={resetReason}
-									onChange={(e) => setResetReason(e.currentTarget.value)}
-									minRows={2}
-									maxLength={500}
-									required
-									size="xs"
-								/>
-
-								{resetError && (
+								<Text size="xs" c="dimmed">
+									<Trans>
+										Promote an active workspace member to admin. External guests
+										and observers cannot be promoted.
+									</Trans>
+								</Text>
+								{changeAdminError && (
 									<Alert color="red">
-										<Text size="xs">{resetError}</Text>
+										<Text size="xs">{changeAdminError}</Text>
 									</Alert>
 								)}
+								{eligibleMembers.length === 0 ? (
+									<Text size="xs" c="dimmed">
+										<Trans>
+											No eligible internal members available to promote.
+										</Trans>
+									</Text>
+								) : (
+									<Group align="flex-end" gap="sm" wrap="wrap">
+										<Select
+											aria-label={t`Select member to promote to admin`}
+											label={t`Active member`}
+											placeholder={t`Choose a workspace member`}
+											data={selectData}
+											value={selectedMembershipId}
+											onChange={setSelectedMembershipId}
+											searchable
+											size="xs"
+											style={{ flex: 1, minWidth: 220 }}
+										/>
+										<Button
+											size="xs"
+											variant="filled"
+											leftSection={<CrownSimple size={16} weight="light" />}
+											disabled={!selectedMembershipId || changeAdmin.isPending}
+											loading={changeAdmin.isPending}
+											onClick={() => void handleChangeAdmin()}
+											data-testid="confirm-change-admin"
+										>
+											<Trans>Set as admin</Trans>
+										</Button>
+									</Group>
+								)}
+							</Stack>
+						</Box>
 
-								<Group gap="xs">
-									<Button
-										size="xs"
-										variant="filled"
-										color="red"
-										disabled={!resetReason.trim() || resetUsage.isPending}
-										loading={resetUsage.isPending}
-										onClick={() => void handleResetUsage()}
-										data-testid="confirm-reset-usage"
-									>
-										<Trans>Confirm usage reset</Trans>
-									</Button>
-									<Button
-										size="xs"
-										variant="subtle"
-										color="gray"
-										onClick={() => {
-											setConfirmResetOpen(false);
-											setResetError(null);
+						<Box
+							p="sm"
+							data-testid="reset-usage-panel"
+							style={{ border: "1px solid var(--border-subtle)" }}
+						>
+							<Stack gap="sm">
+								<Group
+									justify="space-between"
+									align="center"
+									gap="sm"
+									wrap="wrap"
+								>
+									<Group gap="xs">
+										<ArrowCounterClockwise
+											size={16}
+											weight="light"
+											aria-hidden="true"
+										/>
+										<Text size="sm">
+											<b>
+												<Trans>Reset usage</Trans>
+											</b>
+										</Text>
+									</Group>
+									{!confirmResetOpen && (
+										<Button
+											size="xs"
+											variant="outline"
+											color="red"
+											leftSection={
+												<ArrowCounterClockwise size={16} weight="light" />
+											}
+											onClick={() => setConfirmResetOpen(true)}
+											data-testid="open-reset-usage-confirm"
+										>
+											<Trans>Reset usage</Trans>
+										</Button>
+									)}
+								</Group>
+								<Text size="xs" c="dimmed">
+									<Trans>
+										Starts a new usage baseline for this workspace from now
+										within the current UTC billing cycle ({cycleWindow}). Every
+										reset is recorded in the staff audit log.
+									</Trans>
+								</Text>
+
+								{confirmResetOpen && (
+									<Stack
+										gap="sm"
+										p="sm"
+										data-testid="reset-usage-confirm-box"
+										style={{
+											backgroundColor: tagTints.amber,
+											border: "1px solid var(--border-subtle)",
 										}}
 									>
-										<Trans>Cancel</Trans>
-									</Button>
-								</Group>
+										<Group gap="xs" wrap="nowrap" align="flex-start">
+											<WarningCircle
+												size={16}
+												weight="light"
+												color={roles.warning}
+												aria-hidden="true"
+											/>
+											<Text size="xs" style={{ color: roles.text }}>
+												<Trans>
+													Confirm emergency usage reset for {workspaceName}.
+													Audio hours and cycle counters before this timestamp
+													will no longer count toward the current cap.
+												</Trans>
+											</Text>
+										</Group>
+
+										<Textarea
+											aria-label={t`Audit reason for resetting usage`}
+											label={t`Audit reason`}
+											placeholder={t`e.g. Support compensation after duplicate test upload`}
+											value={resetReason}
+											onChange={(e) => setResetReason(e.currentTarget.value)}
+											minRows={2}
+											maxLength={500}
+											required
+											size="xs"
+										/>
+
+										{resetError && (
+											<Alert color="red">
+												<Text size="xs">{resetError}</Text>
+											</Alert>
+										)}
+
+										<Group gap="xs">
+											<Button
+												size="xs"
+												variant="filled"
+												color="red"
+												disabled={!resetReason.trim() || resetUsage.isPending}
+												loading={resetUsage.isPending}
+												onClick={() => void handleResetUsage()}
+												data-testid="confirm-reset-usage"
+											>
+												<Trans>Confirm usage reset</Trans>
+											</Button>
+											<Button
+												size="xs"
+												variant="subtle"
+												color="gray"
+												onClick={() => {
+													setConfirmResetOpen(false);
+													setResetError(null);
+												}}
+											>
+												<Trans>Cancel</Trans>
+											</Button>
+										</Group>
+									</Stack>
+								)}
 							</Stack>
-						)}
-					</Stack>
-				</Box>
+						</Box>
+					</>
+				)}
 			</Stack>
 		</Modal>
 	);
 }
 
 export interface OrgWorkspacesAdminSectionProps {
+	canManage: boolean;
 	orgId: string;
 }
 
@@ -605,6 +617,7 @@ function WorkspaceRosterCell({ workspaceId }: { workspaceId: string }) {
 }
 
 export function OrgWorkspacesAdminSection({
+	canManage,
 	orgId,
 }: OrgWorkspacesAdminSectionProps) {
 	const workspacesQuery = useOrgWorkspaces(orgId);
@@ -672,23 +685,29 @@ export function OrgWorkspacesAdminSection({
 				minWidth: 310,
 				render: (ws) => (
 					<Group gap="xs" wrap="nowrap">
-						<Button
-							size="compact-xs"
-							variant="outline"
-							leftSection={<CrownSimple size={16} weight="light" />}
-							onClick={() => openModal(ws, "change-admin")}
-						>
-							<Trans>Change admin</Trans>
-						</Button>
-						<Button
-							size="compact-xs"
-							variant="outline"
-							color="red"
-							leftSection={<ArrowCounterClockwise size={16} weight="light" />}
-							onClick={() => openModal(ws, "reset-usage")}
-						>
-							<Trans>Reset usage</Trans>
-						</Button>
+						{canManage && (
+							<>
+								<Button
+									size="compact-xs"
+									variant="outline"
+									leftSection={<CrownSimple size={16} weight="light" />}
+									onClick={() => openModal(ws, "change-admin")}
+								>
+									<Trans>Grant admin access</Trans>
+								</Button>
+								<Button
+									size="compact-xs"
+									variant="outline"
+									color="red"
+									leftSection={
+										<ArrowCounterClockwise size={16} weight="light" />
+									}
+									onClick={() => openModal(ws, "reset-usage")}
+								>
+									<Trans>Reset usage</Trans>
+								</Button>
+							</>
+						)}
 						<Button
 							size="compact-xs"
 							variant="subtle"
@@ -704,7 +723,7 @@ export function OrgWorkspacesAdminSection({
 				width: 310,
 			},
 		],
-		[openModal],
+		[canManage, openModal],
 	);
 
 	return (
@@ -719,14 +738,20 @@ export function OrgWorkspacesAdminSection({
 						<Users size={20} weight="light" aria-hidden="true" />
 						<Stack gap={0}>
 							<Title order={4}>
-								<Trans>Workspaces &amp; admin controls</Trans>
+								{canManage ? (
+									<Trans>Workspaces &amp; admin controls</Trans>
+								) : (
+									<Trans>Workspaces</Trans>
+								)}
 							</Title>
-							<Text size="xs" c="dimmed">
-								<Trans>
-									Inspect workspace member rosters, transfer workspace admin
-									ownership, or reset cycle usage.
-								</Trans>
-							</Text>
+							{canManage && (
+								<Text size="xs" c="dimmed">
+									<Trans>
+										View members, grant admin access or reset usage for the
+										current cycle.
+									</Trans>
+								</Text>
+							)}
 						</Stack>
 					</Group>
 					<Badge color="gray" size="xs" variant="outline" style={TABULAR}>
@@ -770,6 +795,7 @@ export function OrgWorkspacesAdminSection({
 			</Stack>
 
 			<WorkspaceAdminModal
+				canManage={canManage}
 				opened={Boolean(activeWorkspace)}
 				onClose={() => setActiveWorkspace(null)}
 				workspaceId={activeWorkspace?.id ?? null}

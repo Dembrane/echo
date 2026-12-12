@@ -73,7 +73,7 @@ const workspace = (
 
 let list: OrgWorkspace[] = [];
 
-const show = async (workspaces: OrgWorkspace[]) => {
+const show = async (workspaces: OrgWorkspace[], canManage = true) => {
 	list = workspaces;
 	render(
 		<I18nProvider i18n={i18n}>
@@ -87,7 +87,7 @@ const show = async (workspaces: OrgWorkspace[]) => {
 						<Routes>
 							<Route
 								path="/:language/staff/accounts/:orgId"
-								element={<SupportAccess orgId={ORG} />}
+								element={<SupportAccess orgId={ORG} canManage={canManage} />}
 							/>
 						</Routes>
 					</MemoryRouter>
@@ -130,6 +130,22 @@ const rowOf = async (name: string) => {
 		status: within(row).getByTestId("staff-support-status").textContent,
 	};
 };
+
+it("read-only access shows the visit state without a request, join link or menu", async () => {
+	await show(
+		[
+			workspace("Public"),
+			workspace("Rollout", { support_access_enabled: true }),
+		],
+		false,
+	);
+	for (const name of ["Public", "Rollout"]) {
+		const row = await rowOf(name);
+		expect(row.status).toBeTruthy();
+		expect(row.next).toEqual([]);
+		expect(row.items).toEqual([]);
+	}
+});
 
 beforeAll(() => {
 	i18n.load("en-US", {});

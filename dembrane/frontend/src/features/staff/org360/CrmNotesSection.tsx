@@ -17,6 +17,7 @@ import {
 import { NotePencil, PaperPlaneTilt, PushPin } from "@phosphor-icons/react";
 import { type CSSProperties, type KeyboardEvent, useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { type CrmNoteRecord, useCreateCrmNote, useCrmNotes } from "./api";
 
 export interface CrmNotesSectionProps {
@@ -48,6 +49,7 @@ export function CrmNotesSection({
 	dealId,
 	enabled = true,
 }: CrmNotesSectionProps) {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const notesQuery = useCrmNotes(orgId, dealId, { enabled });
 	const createNote = useCreateCrmNote();
 
@@ -109,48 +111,50 @@ export function CrmNotesSection({
 					</Group>
 				</Group>
 
-				<Stack gap="sm">
-					<Textarea
-						aria-label={t`Call note or next step`}
-						placeholder={t`Log a call summary, stakeholder context, or next step...`}
-						minRows={2}
-						autosize
-						value={draft}
-						onChange={(event) => setDraft(event.currentTarget.value)}
-						onKeyDown={handleComposerKeyDown}
-					/>
+				{canEdit && (
+					<Stack gap={24}>
+						<Textarea
+							aria-label={t`Call note or next step`}
+							placeholder={t`Log a call summary, stakeholder context, or next step...`}
+							minRows={2}
+							autosize
+							value={draft}
+							onChange={(event) => setDraft(event.currentTarget.value)}
+							onKeyDown={handleComposerKeyDown}
+						/>
 
-					{submitError && (
-						<Alert color="red">
-							<Text size="sm">{submitError}</Text>
-						</Alert>
-					)}
+						{submitError && (
+							<Alert color="red">
+								<Text size="sm">{submitError}</Text>
+							</Alert>
+						)}
 
-					<Group justify="space-between" align="center" gap="sm" wrap="wrap">
-						<Group justify="flex-start" gap="sm" align="center">
-							<Button
-								size="xs"
-								variant="filled"
-								leftSection={<PaperPlaneTilt size={16} weight="light" />}
-								disabled={!draft.trim() || createNote.isPending}
-								loading={createNote.isPending}
-								onClick={() => void handleSubmit()}
-							>
-								<Trans>Log note</Trans>
-							</Button>
-							<Checkbox
-								size="xs"
-								label={t`Pin note`}
-								checked={pinned}
-								onChange={(event) => setPinned(event.currentTarget.checked)}
-							/>
+						<Group justify="space-between" align="center" gap="sm" wrap="wrap">
+							<Group justify="flex-start" gap="sm" align="center">
+								<Button
+									size="xs"
+									variant="outline"
+									leftSection={<PaperPlaneTilt size={16} weight="light" />}
+									disabled={!draft.trim() || createNote.isPending}
+									loading={createNote.isPending}
+									onClick={() => void handleSubmit()}
+								>
+									<Trans>Log note</Trans>
+								</Button>
+								<Checkbox
+									size="xs"
+									label={t`Pin note`}
+									checked={pinned}
+									onChange={(event) => setPinned(event.currentTarget.checked)}
+								/>
+							</Group>
+
+							<Text size="xs" c="dimmed">
+								<Trans>Shortcut: cmd+enter or ctrl+enter</Trans>
+							</Text>
 						</Group>
-
-						<Text size="xs" c="dimmed">
-							<Trans>Shortcut: cmd+enter or ctrl+enter</Trans>
-						</Text>
-					</Group>
-				</Stack>
+					</Stack>
+				)}
 
 				{notesQuery.isLoading ? (
 					<Box py="sm" style={{ borderTop: "1px solid var(--border-subtle)" }}>

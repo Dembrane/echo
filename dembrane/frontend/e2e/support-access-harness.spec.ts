@@ -163,6 +163,9 @@ async function answerCustomerApi(
 			},
 		}),
 	);
+	await page.route("**/v2/me/notifications/n1/read", (route) =>
+		route.fulfill({ json: { ok: true } }),
+	);
 	await page.route("**/v2/me/invites**", (route) =>
 		route.fulfill({ json: [] }),
 	);
@@ -358,6 +361,23 @@ const WORKSPACES = [
 ];
 
 async function answerStaffApi(page: Page, workspaces = WORKSPACES) {
+	// Keep every adjacent account panel on local fixture data.
+	await page.route("**/api/v2/admin/**", async (route) => {
+		const path = new URL(route.request().url()).pathname;
+		if (path.endsWith("/shared-workspace"))
+			return route.fulfill({
+				json: { org_name: "Gemeente Lindenwijk", provisioned: false },
+			});
+		if (path.endsWith("/deals")) return route.fulfill({ json: { deals: [] } });
+		if (path.endsWith("/notes")) return route.fulfill({ json: { notes: [] } });
+		if (path.endsWith("/compliance"))
+			return route.fulfill({ json: { records: [] } });
+		if (path.endsWith("/fields"))
+			return route.fulfill({ json: { fields: [] } });
+		if (path.endsWith("/field-values"))
+			return route.fulfill({ json: { values: [] } });
+		return route.fulfill({ json: { code: "access.staff_only" }, status: 403 });
+	});
 	await page.route(`**/v2/admin/orgs/${ORG}/workspaces`, (route) =>
 		route.fulfill({
 			json: {
@@ -373,6 +393,45 @@ async function answerStaffApi(page: Page, workspaces = WORKSPACES) {
 		}),
 	);
 }
+
+test("an accounts reader sees the account without retrieving support, workspace, billing or signal data", async ({
+	page,
+}) => {
+	test.setTimeout(60_000);
+	const forbidden: string[] = [];
+	page.on("request", (request) => {
+		const path = new URL(request.url()).pathname;
+		if (
+			path.startsWith("/api/v2/admin/") &&
+			/\/(billing-rollup|workspaces|ai-providers|support|gtm)(\/|$)/.test(path)
+		)
+			forbidden.push(path);
+	});
+	await answerStaffApi(page);
+	await page.goto(
+		`/e2e/account-harness.html?path=/en-US/staff/accounts/${ORG}&access=accounts-reader`,
+	);
+	await expect(page.getByTestId("staff-tasks")).toBeVisible();
+	await expect(page.getByTestId("org-data-room-section")).toBeVisible();
+	await expect(page.getByTestId("account-ticket-counts")).not.toHaveAttribute(
+		"href",
+		/.+/,
+	);
+	for (const name of [
+		"staff-support-access",
+		"org-workspaces-admin-section",
+		"upgrade-account",
+		"staff-ai-provider",
+		"new-task",
+		"upload-pdf",
+		"push-offer",
+	])
+		await expect(page.getByTestId(name)).toHaveCount(0);
+	await expect(
+		page.getByRole("button", { name: "Provision shared workspace" }),
+	).toHaveCount(0);
+	expect(forbidden).toEqual([]);
+});
 
 for (const size of sizes)
 	for (const lang of LANGS)

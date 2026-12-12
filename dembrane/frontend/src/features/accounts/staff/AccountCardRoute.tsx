@@ -37,6 +37,7 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { StaffLockedNotice } from "@/features/staff/shell/StaffLockedNotice";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { apiJson } from "@/lib/apiJson";
@@ -103,14 +104,21 @@ export const AccountCardRoute = () => (
 	</AccountsI18n>
 );
 
-export function StaffOnly({ children }: { children: React.ReactNode }) {
+export function StaffOnly({
+	children,
+	requireWrite = false,
+}: {
+	children: React.ReactNode;
+	requireWrite?: boolean;
+}) {
 	const { data: me, isLoading, isError } = useStaffViewer();
 	if (isLoading) return null;
 	if (me?.staff_locked) return <StaffLockedNotice />;
 	if (
 		isError ||
 		me?.is_staff !== true ||
-		!me.staff_policies?.includes("staff:accounts")
+		!me.staff_policies?.includes("staff:accounts") ||
+		(requireWrite && me.staff_read_only?.includes("staff:accounts"))
 	) {
 		return (
 			<Container size="sm" py="xl">
@@ -124,6 +132,7 @@ export function StaffOnly({ children }: { children: React.ReactNode }) {
 }
 
 function Card() {
+	const { read, write } = useStaffPermissions();
 	const { orgId } = useParams<{ orgId: string }>();
 	const { data, isLoading, error } = useAccountCard(orgId);
 	useDocumentTitle(
@@ -168,7 +177,7 @@ function Card() {
 								</Badge>
 							)}
 						</Group>
-						<ManageAccountBilling card={data} />
+						{read("staff:billing") && <ManageAccountBilling card={data} />}
 					</Group>
 					<TicketCounts card={data} />
 				</Stack>
@@ -223,12 +232,25 @@ function Card() {
 								/>
 							</Box>
 							<Questions orgId={orgId} tickets={data.tickets} />
-							<OrgWorkspacesAdminSection orgId={orgId} />
-							<SupportAccess orgId={orgId} />
-							<AiProviderSection
-								orgId={orgId}
-								organisation={data.organisation.name}
-							/>
+							{read("staff:support_join") && read("staff:workspaces") && (
+								<OrgWorkspacesAdminSection
+									orgId={orgId}
+									canManage={write("staff:workspaces")}
+								/>
+							)}
+							{read("staff:support_join") && (
+								<SupportAccess
+									orgId={orgId}
+									canManage={write("staff:support_join")}
+								/>
+							)}
+							{read("staff:workspaces") && (
+								<AiProviderSection
+									orgId={orgId}
+									organisation={data.organisation.name}
+									canManage={write("staff:workspaces")}
+								/>
+							)}
 						</Stack>
 					</Box>
 					<Box
@@ -256,6 +278,18 @@ function Card() {
 }
 
 function TicketCounts({ card }: { card: AccountCardT }) {
+	const { read } = useStaffPermissions();
+	const counts = (
+		<Trans>
+			All support tickets: {card.open_tickets} open · {card.total_tickets} total
+		</Trans>
+	);
+	if (!read("staff:support"))
+		return (
+			<Text size="sm" data-testid="account-ticket-counts">
+				{counts}
+			</Text>
+		);
 	const q = new URLSearchParams({ org: card.organisation.id });
 	return (
 		<Anchor
@@ -265,15 +299,14 @@ function TicketCounts({ card }: { card: AccountCardT }) {
 			w="fit-content"
 			data-testid="account-ticket-counts"
 		>
-			<Trans>
-				All support tickets: {card.open_tickets} open · {card.total_tickets}{" "}
-				total
-			</Trans>
+			{counts}
 		</Anchor>
 	);
 }
 
 function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
+	const { write } = useStaffPermissions();
+	const canEdit = write("staff:accounts");
 	const { i18n } = useLingui();
 	const [offerOpen, setOfferOpen] = useState(false);
 	const [uploadOpen, setUploadOpen] = useState(false);
@@ -284,138 +317,146 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 	const [accepting, setAccepting] = useState<DocumentSummaryT | null>(null);
 	const [voiding, setVoiding] = useState<string | null>(null);
 
-	const actions = (doc: DocumentSummaryT) => (
-		<Menu position="bottom-end" withinPortal>
-			<Menu.Target>
-				<UnstyledButton aria-label={t`Actions`} p={4}>
-					<DotsThreeIcon size={20} />
-				</UnstyledButton>
-			</Menu.Target>
-			<Menu.Dropdown>
-				{doc.status === "draft" && doc.kind === "offer" && (
-					<Menu.Item
-						onClick={() =>
-							navigate(`/staff/accounts/${orgId}/documents/${doc.id}`)
-						}
-					>
-						<Trans>Review and send</Trans>
-					</Menu.Item>
-				)}
-				{doc.kind === "offer" &&
-					["sent", "viewed", "declined"].includes(doc.status) && (
+	const actions = (doc: DocumentSummaryT) =>
+		(canEdit || doc.file_url || doc.signed_pdf_url) && (
+			<Menu position="bottom-end" withinPortal>
+				<Menu.Target>
+					<UnstyledButton aria-label={t`Actions`} p={4}>
+						<DotsThreeIcon size={20} />
+					</UnstyledButton>
+				</Menu.Target>
+				<Menu.Dropdown>
+					{canEdit && doc.status === "draft" && doc.kind === "offer" && (
 						<Menu.Item
 							onClick={() =>
-								navigate(
-									`/staff/accounts/${orgId}/documents/${doc.id}?revise=1`,
+								navigate(`/staff/accounts/${orgId}/documents/${doc.id}`)
+							}
+						>
+							<Trans>Review and send</Trans>
+						</Menu.Item>
+					)}
+					{canEdit &&
+						doc.kind === "offer" &&
+						["sent", "viewed", "declined"].includes(doc.status) && (
+							<Menu.Item
+								onClick={() =>
+									navigate(
+										`/staff/accounts/${orgId}/documents/${doc.id}?revise=1`,
+									)
+								}
+								data-testid="doc-revise"
+							>
+								<Trans>Revise</Trans>
+							</Menu.Item>
+						)}
+					{canEdit &&
+						doc.status === "draft" &&
+						doc.kind !== "offer" &&
+						doc.requires_signature && (
+							<Menu.Item
+								onClick={() =>
+									navigate(
+										`/staff/accounts/${orgId}/documents/${doc.id}/fields`,
+									)
+								}
+							>
+								<Trans>Place fields</Trans>
+							</Menu.Item>
+						)}
+					{canEdit && doc.status === "draft" && !doc.requires_signature && (
+						<Menu.Item
+							onClick={() =>
+								send.mutate(
+									{ params: { docId: doc.id } },
+									{
+										onError: (e) => void notifyError(e),
+										onSuccess: () => toast.success(t`Sent`),
+									},
 								)
 							}
-							data-testid="doc-revise"
 						>
-							<Trans>Revise</Trans>
+							<Trans>Send</Trans>
 						</Menu.Item>
 					)}
-				{doc.status === "draft" &&
-					doc.kind !== "offer" &&
-					doc.requires_signature && (
+					{canEdit &&
+						(doc.kind === "offer" || doc.kind === "dpa") &&
+						doc.requires_signature &&
+						["sent", "viewed"].includes(doc.status) && (
+							<Menu.Item
+								onClick={() => setAccepting(doc)}
+								data-testid="doc-accepted-outside"
+							>
+								{doc.kind === "dpa" ? (
+									<Trans>Signed outside dembrane</Trans>
+								) : (
+									<Trans>Accepted outside dembrane</Trans>
+								)}
+							</Menu.Item>
+						)}
+					{doc.file_url && (
+						<Menu.Item onClick={() => void openPdf(doc.file_url as string)}>
+							<Trans>Open PDF</Trans>
+						</Menu.Item>
+					)}
+					{doc.signed_pdf_url && (
 						<Menu.Item
 							onClick={() =>
-								navigate(`/staff/accounts/${orgId}/documents/${doc.id}/fields`)
+								void openPdf(doc.signed_pdf_url as string).catch(
+									(e) => void notifyError(e),
+								)
 							}
 						>
-							<Trans>Place fields</Trans>
+							<Trans>Open signed PDF</Trans>
 						</Menu.Item>
 					)}
-				{doc.status === "draft" && !doc.requires_signature && (
-					<Menu.Item
-						onClick={() =>
-							send.mutate(
-								{ params: { docId: doc.id } },
-								{
-									onError: (e) => void notifyError(e),
-									onSuccess: () => toast.success(t`Sent`),
-								},
-							)
-						}
-					>
-						<Trans>Send</Trans>
-					</Menu.Item>
-				)}
-				{(doc.kind === "offer" || doc.kind === "dpa") &&
-					doc.requires_signature &&
-					["sent", "viewed"].includes(doc.status) && (
-						<Menu.Item
-							onClick={() => setAccepting(doc)}
-							data-testid="doc-accepted-outside"
-						>
-							{doc.kind === "dpa" ? (
-								<Trans>Signed outside dembrane</Trans>
-							) : (
-								<Trans>Accepted outside dembrane</Trans>
-							)}
-						</Menu.Item>
-					)}
-				{doc.file_url && (
-					<Menu.Item onClick={() => void openPdf(doc.file_url as string)}>
-						<Trans>Open PDF</Trans>
-					</Menu.Item>
-				)}
-				{doc.signed_pdf_url && (
-					<Menu.Item
-						onClick={() =>
-							void openPdf(doc.signed_pdf_url as string).catch(
-								(e) => void notifyError(e),
-							)
-						}
-					>
-						<Trans>Open signed PDF</Trans>
-					</Menu.Item>
-				)}
-				{doc.status !== "signed" &&
-					doc.status !== "void" &&
-					doc.kind !== "invoice" && (
+					{canEdit &&
+						doc.status !== "signed" &&
+						doc.status !== "void" &&
+						doc.kind !== "invoice" && (
+							<Menu.Item
+								color="red"
+								onClick={() =>
+									voidDoc.mutate(
+										{ body: { reason: null }, params: { docId: doc.id } },
+										{ onSuccess: () => toast.success(t`Withdrawn`) },
+									)
+								}
+							>
+								<Trans>Withdraw</Trans>
+							</Menu.Item>
+						)}
+					{canEdit && doc.accepted_outside && doc.status === "signed" && (
 						<Menu.Item
 							color="red"
-							onClick={() =>
-								voidDoc.mutate(
-									{ body: { reason: null }, params: { docId: doc.id } },
-									{ onSuccess: () => toast.success(t`Withdrawn`) },
-								)
-							}
+							onClick={() => setVoiding(doc.id)}
+							data-testid="doc-void-acceptance"
 						>
-							<Trans>Withdraw</Trans>
+							<Trans>Void acceptance</Trans>
 						</Menu.Item>
 					)}
-				{doc.accepted_outside && doc.status === "signed" && (
-					<Menu.Item
-						color="red"
-						onClick={() => setVoiding(doc.id)}
-						data-testid="doc-void-acceptance"
-					>
-						<Trans>Void acceptance</Trans>
-					</Menu.Item>
-				)}
-				{doc.status === "void" && doc.sent_at && (
-					<Menu.Item
-						onClick={() =>
-							setEmailing({
-								document_id: doc.id,
-								kind: "document_withdrawn",
-								label: doc.title,
-							})
-						}
-					>
-						<Trans>Email the customer</Trans>
-					</Menu.Item>
-				)}
-			</Menu.Dropdown>
-		</Menu>
-	);
+					{canEdit && doc.status === "void" && doc.sent_at && (
+						<Menu.Item
+							onClick={() =>
+								setEmailing({
+									document_id: doc.id,
+									kind: "document_withdrawn",
+									label: doc.title,
+								})
+							}
+						>
+							<Trans>Email the customer</Trans>
+						</Menu.Item>
+					)}
+				</Menu.Dropdown>
+			</Menu>
+		);
 
 	return (
 		<Section
 			title={<Trans>Documents</Trans>}
 			testId="staff-documents"
 			action={
+				canEdit &&
 				card.organisation.account_stage !== null && (
 					<Group gap="xs">
 						<Button
@@ -582,6 +623,8 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 }
 
 function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
+	const { write } = useStaffPermissions();
+	const canEdit = write("staff:accounts");
 	const { i18n } = useLingui();
 	const [newOpen, setNewOpen] = useState(false);
 	const [sendingBack, setSendingBack] = useState<TaskT | null>(null);
@@ -598,6 +641,7 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 			title={<Trans>Tasks</Trans>}
 			testId="staff-tasks"
 			action={
+				canEdit &&
 				card.organisation.account_stage !== null && (
 					<Button
 						size="xs"
@@ -679,54 +723,56 @@ function Tasks({ orgId, card }: { orgId: string; card: AccountCardT }) {
 										</Badge>
 									</Table.Td>
 									<Table.Td>
-										<Group gap={4}>
-											{task.status === "submitted" && (
-												<>
-													<Button
-														size="compact-xs"
-														onClick={() => decide(task, "approve")}
-														data-testid="task-approve"
-													>
-														<Trans>Approve</Trans>
-													</Button>
+										{canEdit && (
+											<Group gap={4}>
+												{task.status === "submitted" && (
+													<>
+														<Button
+															size="compact-xs"
+															onClick={() => decide(task, "approve")}
+															data-testid="task-approve"
+														>
+															<Trans>Approve</Trans>
+														</Button>
+														<Button
+															size="compact-xs"
+															variant="default"
+															onClick={() => setSendingBack(task)}
+														>
+															<Trans>Send back</Trans>
+														</Button>
+													</>
+												)}
+												{(task.status === "open" ||
+													task.status === "changes_requested") && (
 													<Button
 														size="compact-xs"
 														variant="default"
-														onClick={() => setSendingBack(task)}
+														onClick={() =>
+															setEmailing({
+																kind: "task_reminder",
+																label: taskText(task).title,
+																task_id: task.id,
+															})
+														}
 													>
-														<Trans>Send back</Trans>
+														<Trans>Remind</Trans>
 													</Button>
-												</>
-											)}
-											{(task.status === "open" ||
-												task.status === "changes_requested") && (
-												<Button
-													size="compact-xs"
-													variant="default"
-													onClick={() =>
-														setEmailing({
-															kind: "task_reminder",
-															label: taskText(task).title,
-															task_id: task.id,
-														})
-													}
-												>
-													<Trans>Remind</Trans>
-												</Button>
-											)}
-											{(task.status === "open" ||
-												task.status === "locked" ||
-												task.status === "changes_requested") && (
-												<Button
-													size="compact-xs"
-													variant="subtle"
-													color="gray"
-													onClick={() => decide(task, "withdraw")}
-												>
-													<Trans>Withdraw</Trans>
-												</Button>
-											)}
-										</Group>
+												)}
+												{(task.status === "open" ||
+													task.status === "locked" ||
+													task.status === "changes_requested") && (
+													<Button
+														size="compact-xs"
+														variant="subtle"
+														color="gray"
+														onClick={() => decide(task, "withdraw")}
+													>
+														<Trans>Withdraw</Trans>
+													</Button>
+												)}
+											</Group>
+										)}
 									</Table.Td>
 								</Table.Tr>
 							))}
@@ -805,12 +851,17 @@ function formatBillingModeLabel(mode: string | null | undefined): string {
 }
 
 function ManageAccountBilling({ card }: { card: AccountCardT }) {
+	const { read, write } = useStaffPermissions();
+	const canSetTier = write("staff:set_tier");
+	const canDiscount = write("staff:billing");
 	const orgId = card.organisation.id;
 	const qc = useQueryClient();
 	const [opened, setOpened] = useState(false);
 
 	const rollupQuery = useBillingRollup(0);
-	const workspacesQuery = useOrgWorkspaces(orgId, { enabled: opened });
+	const workspacesQuery = useOrgWorkspaces(orgId, {
+		enabled: opened && canSetTier && read("staff:support_join"),
+	});
 
 	const account = useMemo(
 		() =>
@@ -1026,7 +1077,9 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 					onClick={() => setOpened(true)}
 					data-testid="upgrade-account"
 				>
-					{account && account.tier !== "free" ? (
+					{!canSetTier && !canDiscount ? (
+						<Trans>Billing details</Trans>
+					) : !canSetTier || (account && account.tier !== "free") ? (
 						<Trans>Manage billing</Trans>
 					) : (
 						<Trans>Upgrade plan</Trans>
@@ -1041,7 +1094,12 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 				data-testid="manage-billing-modal"
 			>
 				<Stack gap="md">
-					{rollupQuery.isLoading ? (
+					{rollupQuery.isError || (workspacesQuery.isError && !account) ? (
+						<Alert color="red">
+							<Trans>This account could not be loaded.</Trans>
+						</Alert>
+					) : rollupQuery.isLoading ||
+						(!account && workspacesQuery.isLoading) ? (
 						<Group gap="xs" py="sm">
 							<Loader size="xs" />
 							<Text size="sm" c="dimmed">
@@ -1118,7 +1176,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 								</Paper>
 							)}
 
-							{primaryWorkspaceId && (
+							{canSetTier && primaryWorkspaceId && (
 								<Stack gap="xs">
 									<Text size="sm">
 										<b>
@@ -1187,7 +1245,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 								</Stack>
 							)}
 
-							{account && (
+							{canSetTier && account && (
 								<>
 									<Divider />
 									<Stack gap="xs">
@@ -1287,7 +1345,10 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 											)}
 										</Group>
 									</Stack>
-
+								</>
+							)}
+							{canDiscount && account && (
+								<>
 									<Divider />
 									<Stack gap="xs">
 										<Text size="sm">
@@ -1382,11 +1443,13 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 }
 
 function Stage({ orgId, card }: { orgId: string; card: AccountCardT }) {
+	const { write } = useStaffPermissions();
 	const update = useAccountsMutation("updateAccount", { orgId });
 	return (
 		<Section title={<Trans>Customer status</Trans>}>
 			<Select
 				aria-label={t`Customer status`}
+				disabled={!write("staff:accounts")}
 				value={card.organisation.account_stage}
 				onChange={(v) =>
 					v &&
@@ -1412,7 +1475,7 @@ function Stage({ orgId, card }: { orgId: string; card: AccountCardT }) {
 const entries = (value: unknown): [string, string][] => {
 	if (!value || typeof value !== "object") return [];
 	return Object.entries(value as Record<string, unknown>).map(([k, v]) => [
-		k.replace(/_/g, " "),
+		k.replace(/_/g, " ").replace(/^./u, (first) => first.toLocaleUpperCase()),
 		Array.isArray(v)
 			? v.join(", ")
 			: typeof v === "object" && v !== null
@@ -1438,12 +1501,7 @@ const KeyValues = ({
 		{rows.map(([k, v], i) => (
 			// biome-ignore lint/suspicious/noArrayIndexKey: rows are rebuilt from the card on every render, never reordered
 			<Group key={i} gap="xs" wrap="nowrap" align="flex-start">
-				<Text
-					size="xs"
-					c="dimmed"
-					w={110}
-					style={{ flexShrink: 0, textTransform: "capitalize" }}
-				>
+				<Text size="xs" c="dimmed" w={110} style={{ flexShrink: 0 }}>
 					{k}
 				</Text>
 				<Text size="sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
@@ -1498,6 +1556,7 @@ function NeedsForm({ card }: { card: AccountCardT }) {
 }
 
 function Billing({ card }: { card: AccountCardT }) {
+	const { write } = useStaffPermissions();
 	const b = card.billing;
 	const update = useAccountsMutation("updateAccount", {
 		orgId: card.organisation.id,
@@ -1537,7 +1596,7 @@ function Billing({ card }: { card: AccountCardT }) {
 					onChange={(next) =>
 						update.mutate({ body: { invoice_delivery: next } })
 					}
-					disabled={update.isPending}
+					disabled={!write("staff:accounts") || update.isPending}
 				/>
 				{rows.length === 0 ? (
 					<Text size="sm" c="dimmed">

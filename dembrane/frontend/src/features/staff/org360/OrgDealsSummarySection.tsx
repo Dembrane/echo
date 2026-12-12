@@ -25,6 +25,7 @@ import {
 	CRM_DEAL_KIND_VALUES,
 	CRM_DEAL_STAGES,
 } from "@/features/staff/sales-crm/api";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type StaffBadgeColor,
 	type StaffColumnDef,
@@ -81,6 +82,7 @@ export function OrgDealsSummarySection({
 	orgId,
 	orgName,
 }: OrgDealsSummarySectionProps) {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const dealsQuery = useOrgDeals(orgId);
 	const createDealMutation = useCreateOrgDeal();
 
@@ -332,14 +334,16 @@ export function OrgDealsSummarySection({
 						</Stack>
 					</Group>
 
-					<Button
-						size="xs"
-						variant="filled"
-						leftSection={<Plus size={16} weight="light" />}
-						onClick={() => setModalOpen(true)}
-					>
-						<Trans>New deal</Trans>
-					</Button>
+					{canEdit && (
+						<Button
+							size="xs"
+							variant="filled"
+							leftSection={<Plus size={16} weight="light" />}
+							onClick={() => setModalOpen(true)}
+						>
+							<Trans>New deal</Trans>
+						</Button>
+					)}
 				</Group>
 
 				{deals.length === 0 ? (

@@ -9,6 +9,10 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import * as fx from "../contract/fixtures.gen";
 
 const ORG = fx.accountCard.organisation.id;
+const permissions = vi.hoisted(() => ({
+	policies: ["staff:accounts", "staff:support"],
+	readOnly: [] as string[],
+}));
 
 vi.mock("../api/client", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../api/client")>()),
@@ -36,7 +40,8 @@ vi.mock("@/hooks/useV2Me", () => ({
 		data: {
 			directus_user_id: "staff",
 			is_staff: true,
-			staff_policies: ["staff:accounts"],
+			staff_policies: permissions.policies,
+			staff_read_only: permissions.readOnly,
 		},
 		isLoading: false,
 	}),
@@ -67,7 +72,12 @@ beforeAll(() => {
 	} as unknown as typeof ResizeObserver;
 	Element.prototype.scrollIntoView ??= () => {};
 });
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	permissions.policies = ["staff:accounts", "staff:support"];
+	permissions.readOnly = [];
+	vi.unstubAllGlobals();
+});
 
 const open = (url: string, path: string, element: React.ReactNode) =>
 	render(
@@ -87,6 +97,55 @@ const open = (url: string, path: string, element: React.ReactNode) =>
 			</MantineProvider>
 		</I18nProvider>,
 	);
+
+it("an accounts reader sees counts without a support link, edit actions or unrelated requests", async () => {
+	permissions.policies = ["staff:accounts"];
+	permissions.readOnly = ["staff:accounts"];
+	const fetcher = vi.fn(async (_url: string) => Response.json({}));
+	vi.stubGlobal("fetch", fetcher);
+	open(
+		`/en-US/staff/accounts/${ORG}`,
+		"/:language/staff/accounts/:orgId",
+		<AccountCardRoute />,
+	);
+	const totals = await screen.findByTestId("account-ticket-counts");
+	expect(totals.textContent).toBe("All support tickets: 2 open · 9 total");
+	expect(totals.closest("a")).toBeNull();
+	for (const name of [
+		"staff-support-access",
+		"org-workspaces-admin-section",
+		"upgrade-account",
+		"staff-ai-provider",
+		"push-offer",
+		"upload-pdf",
+		"new-task",
+		"task-approve",
+		"doc-accepted-outside",
+	]) {
+		expect(screen.queryByTestId(name)).toBeNull();
+	}
+	for (const label of [
+		"Log note",
+		"New deal",
+		"Invite client observer",
+		"Add room item",
+		"Provision shared workspace",
+	])
+		expect(screen.queryByRole("button", { name: label })).toBeNull();
+	expect(fetcher.mock.calls.map(([url]) => String(url)).join("\n")).not.toMatch(
+		/billing-rollup|\/workspaces|ai-providers|\/gtm\//,
+	);
+});
+
+it("an accounts reader can inspect the listing without creating organisations or demos", async () => {
+	permissions.readOnly = ["staff:accounts"];
+	open("/en-US/staff/accounts", "/:language/staff/accounts", <AccountsPanel />);
+	expect((await screen.findAllByTestId("account-row")).length).toBeGreaterThan(
+		0,
+	);
+	expect(screen.queryByTestId("new-organisation")).toBeNull();
+	expect(screen.queryByTestId("new-demo")).toBeNull();
+});
 
 it("the accounts list shows each organisation's open tickets", async () => {
 	open("/en-US/staff/accounts", "/:language/staff/accounts", <AccountsPanel />);

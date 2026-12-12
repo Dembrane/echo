@@ -2426,8 +2426,8 @@ msgstr "Certified practitioners"
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
-msgid "Change admin"
-msgstr "Change admin"
+#~ msgid "Change admin"
+#~ msgstr "Change admin"
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "Change in 4 weeks"
@@ -5911,6 +5911,11 @@ msgstr "Governance notes"
 msgid "Grant {0} to {1}"
 msgstr "Grant {0} to {1}"
 
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
+msgid "Grant admin access"
+msgstr "Grant admin access"
+
 #: src/features/staff/objects/PoliciesObjectPage.tsx
 #~ msgid "Grant mode"
 #~ msgstr "Grant mode"
@@ -6380,8 +6385,8 @@ msgid "Inspect trace"
 msgstr "Inspect trace"
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
-msgid "Inspect workspace member rosters, transfer workspace admin ownership, or reset cycle usage."
-msgstr "Inspect workspace member rosters, transfer workspace admin ownership, or reset cycle usage."
+#~ msgid "Inspect workspace member rosters, transfer workspace admin ownership, or reset cycle usage."
+#~ msgstr "Inspect workspace member rosters, transfer workspace admin ownership, or reset cycle usage."
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/GtmWorkflowView.tsx
@@ -14399,6 +14404,10 @@ msgstr "View billing, workspaces, members, and deals on the full organisation pr
 msgid "View invoices for this organisation"
 msgstr "View invoices for this organisation"
 
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
+msgid "View members, grant admin access or reset usage for the current cycle."
+msgstr "View members, grant admin access or reset usage for the current cycle."
+
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "View name"
 msgstr "View name"
@@ -14672,6 +14681,7 @@ msgstr "Workspace usage reset"
 
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/people/Person360Page.tsx
+#: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "Workspaces"
 msgstr "Workspaces"

@@ -19,6 +19,7 @@ import * as fx from "../contract/fixtures.gen";
 // with a new organisation of its own: where it lives, and what publishing sends.
 
 let current: DemoStatusT = fx.demoDraft;
+let readOnly = false;
 /** The code publishing answers with, as the API refuses it; null publishes. */
 let refusal: string | null = null;
 
@@ -55,6 +56,7 @@ vi.mock("@/hooks/useV2Me", () => ({
 			email: "staff@dembrane.com",
 			is_staff: true,
 			staff_policies: ["staff:accounts"],
+			staff_read_only: readOnly ? ["staff:accounts"] : [],
 		},
 	}),
 }));
@@ -80,7 +82,10 @@ beforeAll(() => {
 		disconnect() {}
 	} as unknown as typeof ResizeObserver;
 });
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	readOnly = false;
+});
 
 const open = (demo: DemoStatusT) => {
 	current = demo;
@@ -113,6 +118,14 @@ const organisation = inOrganisation.existing_organisation as {
 	id: string;
 	name: string;
 };
+
+it("a read-only viewer sees the draft without publishing or sending an invitation", async () => {
+	readOnly = true;
+	open(fx.demoDraft);
+	await screen.findByTestId("demo-draft");
+	expect(screen.queryByTestId("demo-publish")).toBeNull();
+	expect(screen.queryByTestId("demo-publish-sign-in")).toBeNull();
+});
 
 it("says which organisation a demo placed there lives in, as plain text", async () => {
 	open({ ...inOrganisation, sign_in: true });

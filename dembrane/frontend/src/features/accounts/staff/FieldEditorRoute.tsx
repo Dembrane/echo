@@ -79,7 +79,7 @@ const clamp = (v: number, min: number, max: number) =>
  */
 export const FieldEditorRoute = () => (
 	<AccountsI18n>
-		<StaffOnly>
+		<StaffOnly requireWrite>
 			<Editor />
 		</StaffOnly>
 	</AccountsI18n>

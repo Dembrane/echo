@@ -76,12 +76,16 @@ if (path.split("/")[1]?.startsWith("en"))
 storeLanguage(path.split("/")[1] ?? "en-US");
 // The staff card asks who is looking; the harness answers "staff".
 if (path.includes("/staff/") || path.includes("/admin/")) {
+	const readOnly = search.get("access") === "accounts-reader";
 	const viewer = {
 		directus_user_id: "staff",
 		display_name: "Staff",
 		email: "staff@dembrane.com",
 		is_staff: true,
-		staff_policies: ["staff:accounts"],
+		staff_policies: readOnly
+			? ["staff:accounts"]
+			: ["staff:accounts", "staff:support_join"],
+		staff_read_only: readOnly ? ["staff:accounts"] : [],
 	};
 	queryClient.setQueryData(["v2", "me"], viewer);
 	// Staff pages recheck the session on entry and when the tab regains focus.

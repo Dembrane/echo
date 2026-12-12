@@ -43,7 +43,7 @@ import { emptyLine, type Line, LinesEditor, toItems } from "./LinesEditor";
  */
 export const NewDemoRoute = () => (
 	<AccountsI18n>
-		<StaffOnly>
+		<StaffOnly requireWrite>
 			<NewDemo />
 		</StaffOnly>
 	</AccountsI18n>

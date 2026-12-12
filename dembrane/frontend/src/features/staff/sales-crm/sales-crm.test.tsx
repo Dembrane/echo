@@ -312,6 +312,11 @@ function renderWithProviders(
 			queries: { retry: false },
 		},
 	});
+	qc.setQueryData(["v2", "me"], {
+		directus_user_id: "staff",
+		is_staff: true,
+		staff_policies: ["staff:accounts"],
+	});
 	return render(
 		<I18nProvider i18n={i18n}>
 			<QueryClientProvider client={qc}>

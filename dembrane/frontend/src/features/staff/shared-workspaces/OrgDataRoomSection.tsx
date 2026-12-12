@@ -40,6 +40,7 @@ import { useMemo, useState } from "react";
 import { toast } from "@/components/common/Toaster";
 import { StatStrip, type StatStripItem } from "@/features/staff/charts";
 import { OrgRoomCuration } from "@/features/staff/resources/OrgRoomCuration";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import {
@@ -119,6 +120,7 @@ export function OrgDataRoomSection({
 	dealId,
 	orgName,
 }: OrgDataRoomSectionProps) {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const navigate = useI18nNavigate();
 	const detailQuery = useOrgSharedWorkspace(orgId, dealId);
 	const provisionMutation = useProvisionSharedWorkspace();
@@ -523,58 +525,60 @@ export function OrgDataRoomSection({
 							</Text>
 						</Stack>
 
-						<Group gap="xs" wrap="wrap">
-							{data.provisioned && data.workspace ? (
-								<>
-									<Button
-										size="xs"
-										variant="filled"
-										loading={joinStaffMutation.isPending}
-										leftSection={<ArrowSquareOut size={16} weight="light" />}
-										onClick={() => {
-											if (data.workspace) {
-												void handleOpenSharedWorkspace(data.workspace.id);
-											}
-										}}
-									>
-										<Trans>Open shared workspace</Trans>
-									</Button>
-									<Button
-										size="xs"
-										leftSection={<Copy size={16} weight="light" />}
-										onClick={() => void handleCopyClientRoomLink()}
-									>
-										<Trans>Copy client room link</Trans>
-									</Button>
-									<Button
-										size="xs"
-										leftSection={<UserPlus size={16} weight="light" />}
-										onClick={() => setInviteModalOpen(true)}
-									>
-										<Trans>Invite client observer</Trans>
-									</Button>
-								</>
-							) : (
-								<>
-									<Button
-										size="xs"
-										variant="filled"
-										loading={provisionMutation.isPending}
-										leftSection={<Plus size={16} weight="light" />}
-										onClick={() => void handleProvision()}
-									>
-										<Trans>Provision shared workspace</Trans>
-									</Button>
-									<Button
-										size="xs"
-										leftSection={<Copy size={16} weight="light" />}
-										onClick={() => void handleCopyClientRoomLink()}
-									>
-										<Trans>Copy client room link</Trans>
-									</Button>
-								</>
-							)}
-						</Group>
+						{canEdit && (
+							<Group gap="xs" wrap="wrap">
+								{data.provisioned && data.workspace ? (
+									<>
+										<Button
+											size="xs"
+											variant="outline"
+											loading={joinStaffMutation.isPending}
+											leftSection={<ArrowSquareOut size={16} weight="light" />}
+											onClick={() => {
+												if (data.workspace) {
+													void handleOpenSharedWorkspace(data.workspace.id);
+												}
+											}}
+										>
+											<Trans>Open shared workspace</Trans>
+										</Button>
+										<Button
+											size="xs"
+											leftSection={<Copy size={16} weight="light" />}
+											onClick={() => void handleCopyClientRoomLink()}
+										>
+											<Trans>Copy client room link</Trans>
+										</Button>
+										<Button
+											size="xs"
+											leftSection={<UserPlus size={16} weight="light" />}
+											onClick={() => setInviteModalOpen(true)}
+										>
+											<Trans>Invite client observer</Trans>
+										</Button>
+									</>
+								) : (
+									<>
+										<Button
+											size="xs"
+											variant="outline"
+											loading={provisionMutation.isPending}
+											leftSection={<Plus size={16} weight="light" />}
+											onClick={() => void handleProvision()}
+										>
+											<Trans>Provision shared workspace</Trans>
+										</Button>
+										<Button
+											size="xs"
+											leftSection={<Copy size={16} weight="light" />}
+											onClick={() => void handleCopyClientRoomLink()}
+										>
+											<Trans>Copy client room link</Trans>
+										</Button>
+									</>
+								)}
+							</Group>
+						)}
 					</Group>
 
 					{data.provisioned && data.members.length > 0 && (
@@ -761,19 +765,21 @@ export function OrgDataRoomSection({
 																		<Trans>In data room</Trans>
 																	</Badge>
 																) : (
-																	<Button
-																		size="xs"
-																		variant="subtle"
-																		loading={createRoomItemMutation.isPending}
-																		leftSection={
-																			<PushPin size={16} weight="light" />
-																		}
-																		onClick={() =>
-																			void handlePinProject(project)
-																		}
-																	>
-																		<Trans>Pin to data room</Trans>
-																	</Button>
+																	canEdit && (
+																		<Button
+																			size="xs"
+																			variant="subtle"
+																			loading={createRoomItemMutation.isPending}
+																			leftSection={
+																				<PushPin size={16} weight="light" />
+																			}
+																			onClick={() =>
+																				void handlePinProject(project)
+																			}
+																		>
+																			<Trans>Pin to data room</Trans>
+																		</Button>
+																	)
 																)}
 															</Group>
 														</Group>
@@ -896,19 +902,23 @@ export function OrgDataRoomSection({
 																			<Trans>In data room</Trans>
 																		</Badge>
 																	) : (
-																		<Button
-																			size="xs"
-																			variant="subtle"
-																			loading={createRoomItemMutation.isPending}
-																			leftSection={
-																				<PushPin size={16} weight="light" />
-																			}
-																			onClick={() =>
-																				void handlePinConversation(conv)
-																			}
-																		>
-																			<Trans>Pin to data room</Trans>
-																		</Button>
+																		canEdit && (
+																			<Button
+																				size="xs"
+																				variant="subtle"
+																				loading={
+																					createRoomItemMutation.isPending
+																				}
+																				leftSection={
+																					<PushPin size={16} weight="light" />
+																				}
+																				onClick={() =>
+																					void handlePinConversation(conv)
+																				}
+																			>
+																				<Trans>Pin to data room</Trans>
+																			</Button>
+																		)
 																	)}
 																</Group>
 															</Group>
@@ -967,13 +977,15 @@ export function OrgDataRoomSection({
 								</Trans>
 							</Text>
 						</Stack>
-						<Button
-							size="xs"
-							leftSection={<Plus size={16} weight="light" />}
-							onClick={() => setAddItemModalOpen(true)}
-						>
-							<Trans>Add room item</Trans>
-						</Button>
+						{canEdit && (
+							<Button
+								size="xs"
+								leftSection={<Plus size={16} weight="light" />}
+								onClick={() => setAddItemModalOpen(true)}
+							>
+								<Trans>Add room item</Trans>
+							</Button>
+						)}
 					</Group>
 
 					{sortedRoomItems.length === 0 ? (
@@ -1080,71 +1092,73 @@ export function OrgDataRoomSection({
 												</Stack>
 											</Group>
 
-											<Group gap={4} wrap="nowrap">
-												<ActionIcon
-													variant="subtle"
-													color="gray"
-													size="sm"
-													disabled={
-														!canMoveUp || updateRoomItemMutation.isPending
-													}
-													aria-label={t`Move ${item.title} up`}
-													onClick={() => handleMoveItem(item, "up")}
-												>
-													<ArrowUp size={16} weight="light" />
-												</ActionIcon>
-												<ActionIcon
-													variant="subtle"
-													color="gray"
-													size="sm"
-													disabled={
-														!canMoveDown || updateRoomItemMutation.isPending
-													}
-													aria-label={t`Move ${item.title} down`}
-													onClick={() => handleMoveItem(item, "down")}
-												>
-													<ArrowDown size={16} weight="light" />
-												</ActionIcon>
-												<ActionIcon
-													variant="subtle"
-													color={item.visible_to_client ? "primary" : "gray"}
-													size="sm"
-													aria-label={
-														item.visible_to_client
-															? t`Hide ${item.title} from client`
-															: t`Show ${item.title} to client`
-													}
-													onClick={() => handleToggleVisible(item)}
-												>
-													{item.visible_to_client ? (
-														<Eye size={16} weight="light" />
-													) : (
-														<EyeSlash size={16} weight="light" />
-													)}
-												</ActionIcon>
-												<ActionIcon
-													variant="subtle"
-													color={item.pinned ? "primary" : "gray"}
-													size="sm"
-													aria-label={
-														item.pinned
-															? t`Unpin ${item.title}`
-															: t`Pin ${item.title}`
-													}
-													onClick={() => handleTogglePinned(item)}
-												>
-													<PushPin size={16} weight="light" />
-												</ActionIcon>
-												<ActionIcon
-													variant="subtle"
-													color="gray"
-													size="sm"
-													aria-label={t`Remove ${item.title}`}
-													onClick={() => handleDeleteItem(item)}
-												>
-													<Trash size={16} weight="light" />
-												</ActionIcon>
-											</Group>
+											{canEdit && (
+												<Group gap={4} wrap="nowrap">
+													<ActionIcon
+														variant="subtle"
+														color="gray"
+														size="sm"
+														disabled={
+															!canMoveUp || updateRoomItemMutation.isPending
+														}
+														aria-label={t`Move ${item.title} up`}
+														onClick={() => handleMoveItem(item, "up")}
+													>
+														<ArrowUp size={16} weight="light" />
+													</ActionIcon>
+													<ActionIcon
+														variant="subtle"
+														color="gray"
+														size="sm"
+														disabled={
+															!canMoveDown || updateRoomItemMutation.isPending
+														}
+														aria-label={t`Move ${item.title} down`}
+														onClick={() => handleMoveItem(item, "down")}
+													>
+														<ArrowDown size={16} weight="light" />
+													</ActionIcon>
+													<ActionIcon
+														variant="subtle"
+														color={item.visible_to_client ? "primary" : "gray"}
+														size="sm"
+														aria-label={
+															item.visible_to_client
+																? t`Hide ${item.title} from client`
+																: t`Show ${item.title} to client`
+														}
+														onClick={() => handleToggleVisible(item)}
+													>
+														{item.visible_to_client ? (
+															<Eye size={16} weight="light" />
+														) : (
+															<EyeSlash size={16} weight="light" />
+														)}
+													</ActionIcon>
+													<ActionIcon
+														variant="subtle"
+														color={item.pinned ? "primary" : "gray"}
+														size="sm"
+														aria-label={
+															item.pinned
+																? t`Unpin ${item.title}`
+																: t`Pin ${item.title}`
+														}
+														onClick={() => handleTogglePinned(item)}
+													>
+														<PushPin size={16} weight="light" />
+													</ActionIcon>
+													<ActionIcon
+														variant="subtle"
+														color="gray"
+														size="sm"
+														aria-label={t`Remove ${item.title}`}
+														onClick={() => handleDeleteItem(item)}
+													>
+														<Trash size={16} weight="light" />
+													</ActionIcon>
+												</Group>
+											)}
 										</Group>
 									</Box>
 								);

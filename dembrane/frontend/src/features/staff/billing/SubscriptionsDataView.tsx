@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { formatTrendValue } from "../charts";
 import { WorkspaceAdminModal } from "../org360/WorkspaceAdminControls";
@@ -348,7 +349,7 @@ function WorkspaceBreakdownItem({
 	onManage,
 }: {
 	ws: BillingRow;
-	onManage: (ws: BillingRow) => void;
+	onManage: ((ws: BillingRow) => void) | null;
 }) {
 	const capStatus = ws.at_cap
 		? t`At cap`
@@ -382,15 +383,17 @@ function WorkspaceBreakdownItem({
 								{capStatus}
 							</Badge>
 						)}
-						<Button
-							size="compact-xs"
-							variant="outline"
-							leftSection={<GearSix size={16} weight="light" />}
-							onClick={() => onManage(ws)}
-							data-testid={`manage-workspace-${ws.workspace_id}`}
-						>
-							<Trans>Manage</Trans>
-						</Button>
+						{onManage && (
+							<Button
+								size="compact-xs"
+								variant="outline"
+								leftSection={<GearSix size={16} weight="light" />}
+								onClick={() => onManage(ws)}
+								data-testid={`manage-workspace-${ws.workspace_id}`}
+							>
+								<Trans>Manage</Trans>
+							</Button>
+						)}
 					</Group>
 				</Group>
 
@@ -479,6 +482,7 @@ export function SubscriptionsDataView({
 	locale = "en-GB",
 }: SubscriptionsDataViewProps) {
 	const navigate = useI18nNavigate();
+	const workspaceAccess = useStaffGrant("staff:workspaces");
 	const shouldFetch = externalRollup === undefined;
 	const rollupQuery = useBillingRollup(monthOffset, { enabled: shouldFetch });
 	const resolvedRollup = externalRollup ?? rollupQuery.data ?? null;
@@ -1196,7 +1200,9 @@ export function SubscriptionsDataView({
 										<WorkspaceBreakdownItem
 											key={ws.workspace_id}
 											ws={ws}
-											onManage={setManagedWorkspace}
+											onManage={
+												workspaceAccess.read ? setManagedWorkspace : null
+											}
 										/>
 									))}
 								</Stack>
@@ -1207,7 +1213,8 @@ export function SubscriptionsDataView({
 			</SplitDrawer>
 
 			<WorkspaceAdminModal
-				opened={Boolean(managedWorkspace)}
+				canManage={workspaceAccess.write}
+				opened={workspaceAccess.read && Boolean(managedWorkspace)}
 				onClose={() => setManagedWorkspace(null)}
 				workspaceId={managedWorkspace?.workspace_id ?? null}
 				workspaceName={

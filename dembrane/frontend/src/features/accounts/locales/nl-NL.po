@@ -700,6 +700,7 @@ msgstr "Factureerbare plaatsen"
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Billing details"
@@ -1372,6 +1373,7 @@ msgstr "DPA: verwerkersovereenkomst"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/staff/FieldEditorRoute.tsx
+#: src/features/accounts/staff/DemoRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Draft"
 msgstr "Concept"
@@ -1562,6 +1564,10 @@ msgstr "Extractie"
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "failed"
 msgstr "mislukt"
+
+#: src/features/accounts/staff/DemoRoute.tsx
+msgid "Failed"
+msgstr "Mislukt"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Fields"
@@ -4025,6 +4031,7 @@ msgstr "Diegene krijgt de link als de offerte is verstuurd."
 msgid "They have an account but no organisation yet. The demo gets a new organisation."
 msgstr "Heeft een account, maar nog geen organisatie. De demo krijgt een nieuwe organisatie."
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "This account could not be loaded."
 msgstr "Dit account kon niet worden geladen."
