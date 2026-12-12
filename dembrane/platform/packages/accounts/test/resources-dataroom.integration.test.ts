@@ -12,6 +12,7 @@ import {
   DIFF_MAX_LINES,
   renderMarkdown,
 } from "../src/resources-storage";
+import { purgeRoomActivity, roomActivityCutoff } from "../src/room-activity";
 import { accountsRoutes } from "../src/routes";
 import { admin, call, dropDatabase, type World, world } from "./helpers";
 
@@ -1208,5 +1209,93 @@ run("resources SSOT and the sales data room", () => {
       account_lead_phone: "+31 6 4120 8891",
       booking_url: "https://cal.com/jorim-dembrane/30min",
     });
+  });
+  test("room readers forget old events and daily totals even before a purge", async () => {
+    const R = `/api/v2/orgs/${w.orgId}/data-room`;
+    const now = w.clock.now;
+    const cutoff = roomActivityCutoff(now);
+    expect(roomActivityCutoff(new Date("2028-02-29T11:22:33Z")).toISOString()).toBe(
+      "2027-02-28T11:22:33.000Z",
+    );
+    const email = "admin@example.test";
+    const itemId = newId();
+    const resourceId = await make("retention-doc", "room_member");
+    await publish("retention-doc");
+    const oldId = newId();
+    await w.db.insert(schema.account_resource_open).values({
+      id: oldId,
+      orgId: w.orgId,
+      resourceId,
+      viewerEmail: email,
+      openCount: 55,
+      firstOpenedAt: cutoff,
+      lastOpenedAt: now,
+    });
+    await w.db.insert(schema.account_room_item).values({
+      id: itemId,
+      orgId: w.orgId,
+      kind: "link",
+      title: "Old resource",
+      externalUrl: "https://example.test/guide",
+      visibleToClient: true,
+      viewCount: 1,
+      lastViewedAt: cutoff,
+      lastViewedByEmail: email,
+    });
+    await w.db.insert(schema.account_room_view_event).values({
+      id: newId(),
+      orgId: w.orgId,
+      roomItemId: itemId,
+      viewerEmail: email,
+      viewedAt: cutoff,
+    });
+    const readers = async (id: string) => {
+      const room = ok(await call(w, "GET", R, "admin"));
+      const entry = (room.resources as Json[]).find((e) => e.id === id);
+      if (!entry) throw new Error("Missing test document");
+      return (entry.seen_by as Json[]).filter((s) => s.email === email);
+    };
+    expect(await readers(itemId)).toEqual([]);
+    expect(await readers(resourceId)).toEqual([]);
+    const open = () => call(w, "GET", `${R}/resources/retention-doc`, "admin");
+    try {
+      w.clock.now = new Date("2027-05-01T23:59:30.000Z");
+      ok(await open());
+      w.clock.now = new Date("2027-05-02T00:00:30.000Z");
+      ok(
+        await call(w, "POST", `${R}/open`, "admin", {
+          resource_id: resourceId,
+          duration_seconds: 60,
+        }),
+      );
+      expect(await readers(resourceId)).toMatchObject([
+        { open_count: 1, total_duration_seconds: 60 },
+      ]);
+      ok(await open());
+      expect(await readers(resourceId)).toMatchObject([
+        { open_count: 2, total_duration_seconds: 60 },
+      ]);
+      w.clock.now = new Date("2028-05-01T23:59:30.000Z");
+      expect(await readers(resourceId)).toMatchObject([
+        { open_count: 1, total_duration_seconds: 0 },
+      ]);
+      await purgeRoomActivity(w.db, w.clock.now);
+      await purgeRoomActivity(w.db, w.clock.now);
+      expect(await readers(resourceId)).toMatchObject([{ open_count: 1 }]);
+      const {
+        account_resource_open: ro,
+        account_room_item: items,
+        account_room_view_event: ev,
+      } = schema;
+      expect(await w.db.select().from(ro).where(eq(ro.id, oldId))).toHaveLength(0);
+      expect(await w.db.select().from(ev).where(eq(ev.roomItemId, itemId))).toHaveLength(0);
+      expect((await w.db.select().from(items).where(eq(items.id, itemId)))[0]).toMatchObject({
+        viewCount: 0,
+        lastViewedAt: null,
+        lastViewedByEmail: null,
+      });
+    } finally {
+      w.clock.now = now;
+    }
   });
 });

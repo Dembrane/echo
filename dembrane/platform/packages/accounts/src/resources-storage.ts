@@ -1,7 +1,20 @@
 import { createHash, randomBytes } from "node:crypto";
 import { ConflictError, ForbiddenError, NotFoundError, newId, StatusError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { inRoom } from "./access";
 import type { Conn } from "./deps";
 import {
@@ -10,6 +23,7 @@ import {
   mirrorPublicResourceToGit,
   siteTypeOf,
 } from "./resources-git-mirror";
+import { ROOM_ACTIVITY_MONTHS, roomActivityCutoff } from "./room-activity";
 import { languageOf, taskTitle } from "./task-text";
 
 /**
@@ -1155,8 +1169,12 @@ export interface SeenBy {
   readonly total_duration_seconds: number;
 }
 
-async function seenByOf(c: Conn, orgId: string): Promise<Map<string, SeenBy[]>> {
-  const rows = await c.select().from(ro).where(eq(ro.orgId, orgId)).orderBy(desc(ro.lastOpenedAt));
+async function seenByOf(c: Conn, orgId: string, now: Date): Promise<Map<string, SeenBy[]>> {
+  const rows = await c
+    .select()
+    .from(ro)
+    .where(and(eq(ro.orgId, orgId), gt(ro.firstOpenedAt, roomActivityCutoff(now))))
+    .orderBy(desc(ro.lastOpenedAt));
   const out = new Map<string, SeenBy[]>();
   for (const r of rows) {
     const key = r.resourceId ?? r.documentId;
@@ -1426,7 +1444,7 @@ export async function getOrgDataRoom(
     .orderBy(desc(schema.account_deal.updatedAt));
   const deal = deals.find((d) => d.id === config?.dealId) ?? deals[0] ?? null;
 
-  const seen = await seenByOf(c, orgId);
+  const seen = await seenByOf(c, orgId, opts.now);
   const resources = await roomResources(c, orgId);
   const entries: DataRoomEntry[] = [];
   for (const r of resources) {
@@ -1497,7 +1515,12 @@ export async function getOrgDataRoom(
           last: sql<Date>`max(${schema.account_room_view_event.viewedAt})`,
         })
         .from(schema.account_room_view_event)
-        .where(eq(schema.account_room_view_event.orgId, orgId))
+        .where(
+          and(
+            eq(schema.account_room_view_event.orgId, orgId),
+            gt(schema.account_room_view_event.viewedAt, roomActivityCutoff(opts.now)),
+          ),
+        )
         .groupBy(schema.account_room_view_event.roomItemId, viewerEmail)
     : [];
   // A view event keeps only the address: the room's people give it a name and labels, as an
@@ -1645,7 +1668,7 @@ export async function getOrgDataRoom(
       expires_at: iso(r.rec.expiresAt),
     })),
     shared_workspace: shared,
-    retention_notice_months: 12 as const,
+    retention_notice_months: ROOM_ACTIVITY_MONTHS,
   };
 }
 export type OrgDataRoom = Awaited<ReturnType<typeof getOrgDataRoom>>;
@@ -1723,7 +1746,7 @@ export async function getOrgDataRoomResource(
   const r = await roomResourceBySlug(c, viewer.orgId, slug);
   const v = chooseVersion(r, locale, want);
   await recordOpen(c, viewer, { resourceId: r.item.id, versionId: v.id, durationSeconds: 0 }, now);
-  const seen = await seenByOf(c, viewer.orgId);
+  const seen = await seenByOf(c, viewer.orgId, now);
   return {
     resource: {
       ...resourceHead(r.item),
@@ -1758,7 +1781,7 @@ const DWELL_WINDOW_MS = 30 * 60_000;
 
 /**
  * Counts an open of a resource or a document for the viewer: one row per viewer and
- * thing, its open count and dwell time adding up. Reading time reported within half an
+ * item per UTC day. Reading time reported within half an
  * hour of the open it belongs to adds to that open. Staff opens are not counted.
  * ponytail: select-then-write, so two simultaneous first opens can make two rows; the
  * seen-by list sums them. A unique index makes it an upsert if that ever matters.
@@ -1796,6 +1819,11 @@ export async function recordOpen(
   const labels = await viewerLabels(c, viewer.orgId, viewer.appUserId, viewer.email);
   const email = viewer.email.toLowerCase();
   const seconds = Math.max(0, Math.min(86_400, Math.round(what.durationSeconds ?? 0)));
+  const today = new Date(now);
+  today.setUTCHours(0, 0, 0, 0);
+  // Reading time can arrive after midnight. Attach it to the most recent
+  // matching open, but start a new daily row for every later visit.
+  const readingSince = new Date(now.getTime() - DWELL_WINDOW_MS - seconds * 1000);
   const [existing] = await c
     .select({ id: ro.id, lastOpenedAt: ro.lastOpenedAt })
     .from(ro)
@@ -1805,8 +1833,14 @@ export async function recordOpen(
         resourceId ? eq(ro.resourceId, resourceId) : isNull(ro.resourceId),
         documentId ? eq(ro.documentId, documentId) : isNull(ro.documentId),
         eq(ro.viewerEmail, email),
+        gt(ro.firstOpenedAt, roomActivityCutoff(now)),
+        or(
+          gte(ro.firstOpenedAt, today),
+          seconds > 0 ? gte(ro.lastOpenedAt, readingSince) : undefined,
+        ),
       ),
     )
+    .orderBy(desc(ro.lastOpenedAt))
     .limit(1);
   if (existing) {
     // Closing the reader reports how long it was open: time on the open already counted,
@@ -2128,14 +2162,17 @@ export async function getStaffCatalog(c: Conn, orgId: string, now: Date) {
   const [orgRow] = await c.select().from(schema.org).where(eq(schema.org.id, orgId)).limit(1);
   if (!orgRow || orgRow.deleted_at) throw new NotFoundError("organisation.not_found");
   const [config] = await c.select().from(rc).where(eq(rc.orgId, orgId)).limit(1);
-  const seen = await seenByOf(c, orgId);
+  const seen = await seenByOf(c, orgId, now);
   const eligible = await roomResources(c, orgId, true);
   const people = await c
     .select()
     .from(person)
     .where(eq(person.orgId, orgId))
     .orderBy(asc(person.createdAt));
-  const opens = await c.select().from(ro).where(eq(ro.orgId, orgId));
+  const opens = await c
+    .select()
+    .from(ro)
+    .where(and(eq(ro.orgId, orgId), gt(ro.firstOpenedAt, roomActivityCutoff(now))));
   const dwell = new Map<string, { opens: number; seconds: number; people: Set<string> }>();
   for (const o of opens)
     for (const label of o.viewerLabels.length ? o.viewerLabels : ["unlabelled"]) {

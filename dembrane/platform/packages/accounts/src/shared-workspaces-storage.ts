@@ -3,6 +3,8 @@ import { BadRequestError, ForbiddenError, NotFoundError, newId } from "@dembrane
 import { type Db, schema } from "@dembrane/db";
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
+import { roomActivityCutoff } from "./room-activity";
+
 const {
   app_user,
   auth_user,
@@ -411,6 +413,7 @@ export interface SharedWorkspacesStorage {
     orgId: string,
     itemId: string,
     patch: UpdateRoomItemPatch,
+    now?: Date,
   ): Promise<RoomItemRecord | null>;
   deleteRoomItem(orgId: string, itemId: string): Promise<boolean>;
   getClientSharedRoom(
@@ -515,7 +518,8 @@ function visibleRoomItem() {
   );
 }
 
-function mapRoomItemRow(row: typeof account_room_item.$inferSelect): RoomItemRecord {
+function mapRoomItemRow(row: typeof account_room_item.$inferSelect, now: Date): RoomItemRecord {
+  const withinWindow = row.lastViewedAt !== null && row.lastViewedAt > roomActivityCutoff(now);
   return {
     id: row.id,
     org_id: row.orgId,
@@ -528,9 +532,9 @@ function mapRoomItemRow(row: typeof account_room_item.$inferSelect): RoomItemRec
     visible_to_client: row.visibleToClient,
     pinned: row.pinned,
     position: row.position,
-    view_count: row.viewCount,
-    last_viewed_at: iso(row.lastViewedAt),
-    last_viewed_by_email: row.lastViewedByEmail ?? null,
+    view_count: withinWindow ? row.viewCount : 0,
+    last_viewed_at: withinWindow ? iso(row.lastViewedAt) : null,
+    last_viewed_by_email: withinWindow ? row.lastViewedByEmail : null,
     created_by: row.createdBy ?? null,
     created_at: isoReq(row.createdAt),
   };
@@ -1068,8 +1072,10 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           lastViewedByEmail: null,
         };
         cur.count += 1;
-        cur.totalViews += row.viewCount;
-        const viewedIso = iso(row.lastViewedAt);
+        const withinWindow =
+          row.lastViewedAt !== null && row.lastViewedAt > roomActivityCutoff(now);
+        cur.totalViews += withinWindow ? row.viewCount : 0;
+        const viewedIso = withinWindow ? iso(row.lastViewedAt) : null;
         if (viewedIso && (!cur.lastViewedAt || viewedIso > cur.lastViewedAt)) {
           cur.lastViewedAt = viewedIso;
           cur.lastViewedByEmail = row.lastViewedByEmail ?? null;
@@ -1731,7 +1737,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
             ? and(eq(account_room_item.orgId, orgInfo.id), eq(account_room_item.dealId, dealId))
             : eq(account_room_item.orgId, orgInfo.id),
         );
-      const roomItems = sortRoomItems(rawRoomItems.map(mapRoomItemRow));
+      const roomItems = sortRoomItems(rawRoomItems.map((item) => mapRoomItemRow(item, now)));
       const itemMap = new Map(roomItems.map((i) => [i.id, i]));
 
       const rawEvents =
@@ -1745,21 +1751,20 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
                 eq(account_room_item.id, account_room_view_event.roomItemId),
               )
               .where(
-                dealId
-                  ? and(
-                      inArray(
+                and(
+                  eq(account_room_item.orgId, orgInfo.id),
+                  or(
+                    isNull(account_room_view_event.orgId),
+                    eq(account_room_view_event.orgId, orgInfo.id),
+                  ),
+                  gt(account_room_view_event.viewedAt, roomActivityCutoff(now)),
+                  dealId
+                    ? inArray(
                         account_room_view_event.roomItemId,
                         roomItems.map((i) => i.id),
-                      ),
-                      or(
-                        eq(account_room_view_event.orgId, orgInfo.id),
-                        eq(account_room_item.orgId, orgInfo.id),
-                      ),
-                    )
-                  : or(
-                      eq(account_room_view_event.orgId, orgInfo.id),
-                      eq(account_room_item.orgId, orgInfo.id),
-                    ),
+                      )
+                    : undefined,
+                ),
               )
               .orderBy(desc(account_room_view_event.viewedAt))
               .limit(100);
@@ -1845,11 +1850,11 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           })
           .returning();
         if (!inserted) throw new Error("Failed to insert account_room_item");
-        return mapRoomItemRow(inserted);
+        return mapRoomItemRow(inserted, input.now);
       });
     },
 
-    async updateRoomItem(orgId, itemId, patch) {
+    async updateRoomItem(orgId, itemId, patch, now = new Date()) {
       return db.transaction(async (tx) => {
         const [existing] = await tx
           .select()
@@ -1892,7 +1897,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           .set(values)
           .where(and(eq(account_room_item.id, itemId), eq(account_room_item.orgId, orgId)))
           .returning();
-        return updated ? mapRoomItemRow(updated) : null;
+        return updated ? mapRoomItemRow(updated, now) : null;
       });
     },
 
@@ -1960,7 +1965,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
         .select()
         .from(account_room_item)
         .where(and(eq(account_room_item.orgId, orgInfo.id), visibleRoomItem()));
-      const sortedVisible = sortRoomItems(rawItems.map(mapRoomItemRow));
+      const sortedVisible = sortRoomItems(rawItems.map((item) => mapRoomItemRow(item, now)));
       const items: ClientRoomItemView[] = sortedVisible.map((i) => ({
         id: i.id,
         org_id: i.org_id,
@@ -2063,7 +2068,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           )
           .limit(1);
         if (!existing) return null;
-        return { item: mapRoomItemRow(existing), event: null };
+        return { item: mapRoomItemRow(existing, input.now), event: null };
       }
 
       return db.transaction(async (tx) => {
@@ -2088,7 +2093,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           .set({
             viewCount: sql`${account_room_item.viewCount} + 1`,
             lastViewedAt: input.now,
-            lastViewedByEmail: normalizedEmail ?? existing.lastViewedByEmail,
+            lastViewedByEmail: normalizedEmail,
           })
           .where(eq(account_room_item.id, existing.id))
           .returning();
@@ -2110,7 +2115,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
         if (!insertedEvent) throw new Error("Failed to insert account_room_view_event");
 
         return {
-          item: mapRoomItemRow(updatedItem),
+          item: mapRoomItemRow(updatedItem, input.now),
           event: {
             id: insertedEvent.id,
             room_item_id: insertedEvent.roomItemId,
@@ -2378,8 +2383,8 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
                 })
                 .where(eq(account_room_item.id, existingItem.id))
                 .returning();
-              if (refreshed) roomItem = mapRoomItemRow(refreshed);
-            } else roomItem = mapRoomItemRow(existingItem);
+              if (refreshed) roomItem = mapRoomItemRow(refreshed, input.now);
+            } else roomItem = mapRoomItemRow(existingItem, input.now);
           } else {
             const [createdItem] = await tx
               .insert(account_room_item)
@@ -2398,7 +2403,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
                 createdAt: input.now,
               })
               .returning();
-            if (createdItem) roomItem = mapRoomItemRow(createdItem);
+            if (createdItem) roomItem = mapRoomItemRow(createdItem, input.now);
           }
         }
 

@@ -1,4 +1,4 @@
-import { queueJobs } from "@dembrane/accounts";
+import { purgeRoomActivity, queueJobs } from "@dembrane/accounts";
 import { HttpMedia, LocalMedia, mediaAuth } from "@dembrane/audio";
 import { createBilling, HttpMollie, UnconfiguredMollie } from "@dembrane/billing";
 import { describe, FIXED_CONNECTIONS, loadSections } from "@dembrane/config";
@@ -386,7 +386,10 @@ const automations = ticker(
 );
 
 const retention = ticker(
-  () => purgeGtmSignals(database.db, new Date()),
+  async () => {
+    const now = new Date();
+    await Promise.all([purgeGtmSignals(database.db, now), purgeRoomActivity(database.db, now)]);
+  },
   3_600_000,
   (err) => logger.warn({ err }, "staff retention failed"),
 );

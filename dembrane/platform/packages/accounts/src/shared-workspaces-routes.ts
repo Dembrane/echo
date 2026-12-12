@@ -432,7 +432,7 @@ export function createSharedWorkspacesRoutes(deps: SharedWorkspacesRouteDeps) {
       throw new BadRequestError("request.nothing_to_update", { message: "Nothing to update" });
     }
 
-    const updated = await storage.updateRoomItem(orgInfo.id, itemId, patch);
+    const updated = await storage.updateRoomItem(orgInfo.id, itemId, patch, clock());
     if (!updated) {
       throw new NotFoundError("request.route_not_found", { message: "Room item not found" });
     }
