@@ -84,10 +84,15 @@ test("calendar months are UTC and printed the way Python's isoformat prints them
 
 test("email text parts carry the heading copy, the link and the sign-off", () => {
   expect(
-    orgInviteEmail({ inviterName: "Ann", orgName: "Org A", role: "admin", inviteUrl: "http://u" })
-      .text,
+    orgInviteEmail({
+      inviterName: "Ann",
+      orgName: "Org A",
+      role: "admin",
+      inviteUrl: "http://u",
+      expiresAt: "2026-09-10T12:15:00Z",
+    }).text,
   ).toBe(
-    "Ann invited you to join Org A on dembrane as admin. The invite expires in 7 days.\n\nAccept the invitation:\nhttp://u\n\nOnce you accept, you can discover and request access to the workspaces your team is using.\n\nDidn't expect this? Ignore this email. Nothing will happen.\n\nThe dembrane team",
+    "Ann invited you to join Org A on dembrane as admin.\n\nThis invitation expires on Sep 10, 2026 at 12:15 UTC.\n\nAccept the invitation:\nhttp://u\n\nJoining may also give you access to your organisation's shared workspaces.\n\nDidn't expect this? Ignore this email. Nothing will happen.\n\nThe dembrane team",
   );
   const base = {
     workspaceName: "W",

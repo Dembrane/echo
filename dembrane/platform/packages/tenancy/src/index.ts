@@ -1,8 +1,11 @@
 export type { TenancyDeps } from "./deps";
+export { invitationTime } from "./emails";
 export {
+  deliverTenancyEmail,
   emailJob,
   type JobSink,
   MemoryJobSink,
+  membershipMail,
   queueSink,
   tenancyApiJobs,
   tenancyWorker,

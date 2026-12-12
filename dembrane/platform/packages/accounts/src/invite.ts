@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { AccountInvitation } from "@dembrane/account";
 import { ConflictError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
@@ -8,6 +9,44 @@ import { type AccountsDeps, type Conn, isUuid } from "./deps";
 import { accountPageUrl } from "./jobs";
 import { ensureUser } from "./prospect";
 import { type DocumentRow, type RoomPersonRow, store } from "./storage";
+
+/** Recheck on each delivery attempt, including a retry after a provider failure. */
+export async function currentInvitation(
+  c: Conn,
+  grant: AccountInvitation,
+  to: string,
+  now = new Date(),
+): Promise<boolean> {
+  const { orgId, subjectId, issuedAt } = grant;
+  const email = to.toLowerCase();
+  if ((await store.org(c, orgId))?.deleted_at !== null) return false;
+  if (grant.kind === "signer") {
+    const doc = await store.document(c, orgId, subjectId);
+    return Boolean(
+      doc &&
+        doc.signerEmail?.toLowerCase() === email &&
+        doc.signerInvitedAt?.toISOString() === issuedAt &&
+        waitingToSign(doc, now) &&
+        !(await store.signatureOf(c, doc.id)),
+    );
+  }
+  const row = await store.roomPerson(c, orgId, subjectId);
+  if (!row || row.email !== email || row.accessGrantedAt?.toISOString() !== issuedAt) return false;
+  if (row.orgInviteId) {
+    const invite = await store.roomGrant(c, row);
+    return Boolean(invite && !invite.accepted_at && Date.parse(invite.expires_at) > now.getTime());
+  }
+  if (!row.appUserId) return false;
+  const member = await store.appUser(c, row.appUserId);
+  const identity = member?.directus_user_id
+    ? await store.identity(c, member.directus_user_id)
+    : null;
+  return Boolean(
+    identity?.verified &&
+      identity.email.toLowerCase() === email &&
+      (await store.orgMembership(c, orgId, row.appUserId))?.deleted_at === null,
+  );
+}
 
 /**
  * An invitation link's token: an HMAC of what the link is bound to, so it changes when

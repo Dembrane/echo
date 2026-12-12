@@ -42,13 +42,24 @@ function layout(
   });
 }
 
-/** org_invite: someone without an account is invited to an org. */
+/** An absolute deadline stays true even if a reminder is delivered several days later. */
+export function invitationTime(expiresAt: string, locale?: string | null) {
+  return new Intl.DateTimeFormat(resolveLocale(locale), {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+    hourCycle: "h23",
+  }).format(new Date(expiresAt));
+}
+
+/** An organisation membership offer, independent of room and document invitations. */
 export function orgInviteEmail(
-  d: { inviterName: string; orgName: string; role: string; inviteUrl: string },
+  d: { inviterName: string; orgName: string; role: string; inviteUrl: string; expiresAt: string },
   locale?: string | null,
 ): RenderedEmail {
   const tr = translator(locale);
   const k = "email.org_invite";
+  const deadline = tr("email.invite.deadline", { deadline: invitationTime(d.expiresAt, locale) });
   const p = { inviter_name: d.inviterName, org_name: d.orgName, role: d.role };
   const bodyKey = d.role && d.role !== "member" ? `${k}.body_role` : `${k}.body`;
   return {
@@ -57,11 +68,11 @@ export function orgInviteEmail(
       title: tr(`${k}.subject`, p),
       preview: tr(`${k}.preview`, p),
       heading: tr(`${k}.heading`, p),
-      body: `${e.lead(tr(bodyKey, { ...escAll(p), org_name: EM(d.orgName), role: EM(d.role) }))}\n${e.p(tr(`${k}.next`))}`,
+      body: `${e.lead(tr(bodyKey, { ...escAll(p), org_name: EM(d.orgName), role: EM(d.role) }))}\n${e.p(deadline)}\n${e.p(tr(`${k}.next`))}`,
       cta: { label: tr(`${k}.cta`), url: d.inviteUrl },
       ignore: true,
     }),
-    text: `${tr(bodyKey, p)}\n\n${tr(`${k}.text_cta`)}\n${d.inviteUrl}\n\n${tr(`${k}.next`)}\n\n${tr("email.common.ignore_text")}\n\n${tr("email.common.signoff")}`,
+    text: `${tr(bodyKey, p)}\n\n${deadline}\n\n${tr(`${k}.text_cta`)}\n${d.inviteUrl}\n\n${tr(`${k}.next`)}\n\n${tr("email.common.ignore_text")}\n\n${tr("email.common.signoff")}`,
   };
 }
 

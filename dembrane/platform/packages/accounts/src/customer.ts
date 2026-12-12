@@ -606,8 +606,12 @@ async function emailSigner(
   org: { name: string },
   doc: DocumentRow,
 ) {
-  const email = doc.signerEmail ?? "";
+  if (!doc.signerEmail || !doc.signerInvitedAt) throw new ConflictError("document.changed");
+  const email = doc.signerEmail;
   const me = await store.identity(tx, who.directusUserId);
+  const billing = (await store.pendingOrgInvites(tx, doc.orgId, d.now(), email)).find(
+    (i) => i.purpose === "signer",
+  );
   // The signer's own language when they have an account, else the document's.
   const language =
     (await localeOfEmail(tx, email).catch(() => null)) ?? resolveLocale(doc.language);
@@ -615,6 +619,8 @@ async function emailSigner(
     inviter_name: me?.name || org.name,
     org_name: org.name,
     document_title: doc.title,
+    ...(billing && { billing_until: billing.expires_at }),
+    ...(doc.kind === "offer" && doc.validUntil && { valid_until: doc.validUntil }),
     // Opens the invitation page for this person, not a bare sign-in.
     sign_url: signerInviteUrl(d.settings.dashboardUrl, d.settings.inviteSecret, doc),
   };
@@ -626,6 +632,12 @@ async function emailSigner(
       // The catalog's subject, as the email itself words it (subjectOf).
       subject: subjectOf({ template: "account_signer_invite", data }, language) ?? "",
       template: "account_signer_invite",
+      invitation: {
+        kind: "signer",
+        orgId: doc.orgId,
+        subjectId: doc.id,
+        issuedAt: doc.signerInvitedAt.toISOString(),
+      },
       data,
       context: `account signer invite ${doc.id}`,
     },

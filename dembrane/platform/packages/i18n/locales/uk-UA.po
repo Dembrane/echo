@@ -92,15 +92,15 @@ msgstr "Вас запрошено до {org_name}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body"
-msgstr "{inviter_name} запрошує вас приєднатися до {org_name} в dembrane. Запрошення дійсне 7 днів."
+msgstr "{inviter_name} запрошує вас приєднатися до {org_name} в dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body_role"
-msgstr "{inviter_name} запрошує вас приєднатися до {org_name} в dembrane як {role}. Запрошення дійсне 7 днів."
+msgstr "{inviter_name} запрошує вас приєднатися до {org_name} в dembrane як {role}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.next"
-msgstr "Щойно ви приймете запрошення, ви зможете переглядати та запитувати доступ до робочих просторів вашої команди."
+msgstr "Після приєднання ви також можете отримати доступ до спільних робочих просторів організації."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.cta"
@@ -264,7 +264,7 @@ msgstr "Якщо ви не намагалися увійти, просто пр�
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "{inviter_name} просить вас підписати {document_title}"
+msgstr "Запит на підпис від імені {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
@@ -808,7 +808,7 @@ msgstr "Підписує хтось інший від імені {org_name}? В�
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"
-msgstr "Кнопка дає змогу увійти з одноразовим кодом, надісланим на цю адресу, тож пароль не потрібен. Ви побачите лише цей документ."
+msgstr "Посилання стосується одного документа. Щоб увійти, запросіть одноразовий код на цю електронну адресу."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
@@ -1016,7 +1016,7 @@ msgstr "{inviter_name} запрошує вас прочитати пропози
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
-msgstr "Якщо ви не ввійшли, кнопка дає змогу увійти з одноразовим кодом, надісланим на цю адресу, тож пароль не потрібен. Ви можете читати пропозицію та DPA; рахунки й платіжні дані залишаються у ваших адміністраторів."
+msgstr "Доступ до кімнати даних не змінює вашу роль в організації чи право підпису."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
@@ -1193,3 +1193,19 @@ msgstr "Відкрити запит"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Відкрити запит:"
+
+#. js-lingui-explicit-id
+msgid "email.invite.deadline"
+msgstr "Запрошення дійсне до {deadline} UTC."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.until"
+msgstr "Пропозицію можна підписати до {date} включно (UTC)."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.billing"
+msgstr "Якщо ви ще не в організації, підписавши документ до {deadline} UTC, ви також можете отримати роль «Оплата» й доступ до рахунків. Перевірте доступ перед підписанням."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.join"
+msgstr "Після прийняття запрошення ви отримаєте доступ до кімнати даних. Якщо ви ще не в організації, ви також станете її учасником і зможете відкривати спільні робочі простори. Запрошення не дає права підписувати документи чи переглядати рахунки."

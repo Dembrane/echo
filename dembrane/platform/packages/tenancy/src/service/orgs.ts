@@ -28,8 +28,7 @@ import { commercial, orgAccountForNewWorkspace, reconcileSeats } from "../billin
 import { type Member, requireOnboarded, WorkspaceContext } from "../context";
 import { type Conn, iso, isUuid } from "../db";
 import { clock, type TenancyDeps } from "../deps";
-import { orgInviteEmail } from "../emails";
-import { emailJob } from "../jobs";
+import { emailJob, membershipMail } from "../jobs";
 import { inviteAcceptUrl, inviteHash } from "../links";
 import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { effectiveMembers, followsOrgAdmins, seatState } from "../members";
@@ -558,12 +557,12 @@ export function orgService(deps: TenancyDeps) {
         // Anyone not already in the organisation, with or without an account, gets the same
         // pending invite, so the answer never shows an account exists.
 
-        const link = (inviteId: string, grantedRole: string) =>
+        const link = (inviteId: string, grantedRole: string, issuer = inviterName) =>
           inviteAcceptUrl({
             type: "org",
             dashboardUrl: deps.dashboardUrl,
             hash: inviteHash(inviteId, deps.inviteSecret),
-            inviterName,
+            inviterName: issuer,
             subjectName: orgName,
             role: grantedRole,
             email,
@@ -574,7 +573,12 @@ export function orgService(deps: TenancyDeps) {
             status: "already_invited",
             email,
             email_sent: false,
-            invite_url: link(pending.id, pending.role),
+            invite_url: link(
+              pending.id,
+              pending.role,
+              (pending.invited_by && (await appUser(tx, pending.invited_by))?.display_name) ||
+                "An admin",
+            ),
           };
         const inviteId = newId();
         const url = link(inviteId, role);
@@ -593,8 +597,12 @@ export function orgService(deps: TenancyDeps) {
         const language =
           (await localeOfEmail(tx, email)) ??
           (await localesOfAppUsers(tx, [member.appUserId])).get(member.appUserId);
-        const mail = orgInviteEmail({ inviterName, orgName, role, inviteUrl: url }, language);
-        await deps.jobs.enqueue(emailJob, { to: email, ...mail, tags: ["org_invite"] }, { tx });
+        const mail = membershipMail(
+          { id: inviteId, orgId, role, expiresAt },
+          { email, inviterName, orgName, inviteUrl: url },
+          language,
+        );
+        await deps.jobs.enqueue(emailJob, mail, { tx });
         if (invitee)
           await emit(tx, now, invitee.id, {
             actor: member.appUserId,

@@ -92,15 +92,15 @@ msgstr "Hai un invito a unirti a {org_name}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body"
-msgstr "{inviter_name} ti ha invitato a unirti a {org_name} su dembrane. L'invito scade tra 7 giorni."
+msgstr "{inviter_name} ti ha invitato a unirti a {org_name} su dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body_role"
-msgstr "{inviter_name} ti ha invitato a unirti a {org_name} su dembrane come {role}. L'invito scade tra 7 giorni."
+msgstr "{inviter_name} ti ha invitato a unirti a {org_name} su dembrane come {role}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.next"
-msgstr "Una volta accettato l'invito, potrai scoprire e richiedere l'accesso agli spazi di lavoro usati dal tuo team."
+msgstr "Se entri a far parte dell’organizzazione, potresti accedere anche ai suoi spazi di lavoro condivisi."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.cta"
@@ -264,7 +264,7 @@ msgstr "Se non hai provato ad accedere, puoi tranquillamente ignorare questa ema
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "{inviter_name} ti chiede di firmare {document_title}"
+msgstr "Richiesta di firma per {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
@@ -808,7 +808,7 @@ msgstr "Firma qualcun altro per {org_name}? Apri l'offerta e indica lì la perso
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"
-msgstr "Il pulsante ti fa accedere con un codice monouso inviato a questo indirizzo, quindi non serve una password. Vedrai solo questo documento."
+msgstr "Il link riguarda un solo documento. Per accedere, richiedi un codice monouso a questo indirizzo email."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
@@ -1016,7 +1016,7 @@ msgstr "{inviter_name} ti ha invitato a leggere l'offerta e l'accordo sul tratta
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
-msgstr "Se non hai effettuato l'accesso, il pulsante ti fa accedere con un codice monouso inviato a questo indirizzo, quindi non serve una password. Puoi leggere l'offerta e il DPA; le fatture e i dati di fatturazione restano ai tuoi amministratori."
+msgstr "L’accesso alla sala dati non modifica il tuo ruolo nell’organizzazione né chi può firmare."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
@@ -1193,3 +1193,19 @@ msgstr "Apri il ticket"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Apri il ticket:"
+
+#. js-lingui-explicit-id
+msgid "email.invite.deadline"
+msgstr "Questo invito scade il {deadline} UTC."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.until"
+msgstr "Puoi firmare l’offerta fino al {date} incluso (UTC)."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.billing"
+msgstr "Se non fai ancora parte dell’organizzazione, firmando prima del {deadline} UTC potresti ottenere anche il ruolo Fatturazione e l’accesso alle fatture. Verifica gli accessi prima di firmare."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.join"
+msgstr "Accettando potrai accedere alla sala dati. Se non fai ancora parte dell’organizzazione, ne diventi membro e puoi aprire gli spazi di lavoro condivisi. L’invito non ti permette di firmare o vedere le fatture."

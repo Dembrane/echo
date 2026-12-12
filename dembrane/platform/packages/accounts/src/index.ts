@@ -8,6 +8,7 @@ export { demoDeckHook, demoProspectHook } from "./demo-hook";
 export { type AccountsDeps, type AccountsSettings, type Company, httpFetchText } from "./deps";
 export { ACCOUNT_EVENTS, type AccountEvent } from "./events";
 export * as fixtures from "./fixtures";
+export { currentInvitation } from "./invite";
 export {
   accountPageUrl,
   accountsApiJobs,

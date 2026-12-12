@@ -257,6 +257,46 @@ run("a replaced signer's invitation", () => {
     expect((await call(w, "POST", `${path}/signer/remind`, "admin", {})).status).toBe(409);
   });
 
+  test("failing to queue the second invitation rolls back both signers, the grants and the task", async () => {
+    const offer = await pushed();
+    const dpa = await waitingDpa();
+    const task = await whoSignsTask(offer.id);
+    const a = fresh("first");
+    const b = fresh("second");
+    const answer = () =>
+      call(w, "POST", `${C()}/tasks/${task?.id}/who-signs`, "admin", {
+        offer_signer: person(a),
+        dpa_same: false,
+        dpa_signer: person(b),
+        dpia: false,
+      });
+    const enqueue = w.jobs.enqueue;
+    let attempts = 0;
+    w.jobs.enqueue = async (def, payload, opts) => {
+      if (def.name === "account.send-email" && ++attempts === 2)
+        throw new Error("Queue unavailable");
+      return enqueue.call(w.jobs, def, payload, opts);
+    };
+    try {
+      expect((await answer()).status).toBe(500);
+    } finally {
+      w.jobs.enqueue = enqueue;
+    }
+    expect(attempts).toBe(2);
+    expect((await store.document(w.db, w.orgId, offer.id))?.signerEmail).toBeNull();
+    expect((await store.document(w.db, w.orgId, dpa?.id as string))?.signerEmail).toBeNull();
+    expect(await pending(a)).toBeNull();
+    expect(await pending(b)).toBeNull();
+    expect(
+      (await store.events(w.db, w.orgId)).some(
+        (e) => e.subjectId === task?.id && e.type === "task.submitted",
+      ),
+    ).toBe(false);
+    expect((await answer()).status).toBe(200);
+    expect((await store.document(w.db, w.orgId, offer.id))?.signerEmail).toBe(a);
+    expect((await store.document(w.db, w.orgId, dpa?.id as string))?.signerEmail).toBe(b);
+  });
+
   test("simultaneous answers select a single pair of signers and record one submission", async () => {
     const doc = await pushed();
     const dpa = await waitingDpa();

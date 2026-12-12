@@ -92,15 +92,15 @@ msgstr "Je bent uitgenodigd voor {org_name}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body"
-msgstr "{inviter_name} heeft je uitgenodigd voor {org_name} op dembrane. De uitnodiging verloopt over 7 dagen."
+msgstr "{inviter_name} heeft je uitgenodigd voor {org_name} op dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body_role"
-msgstr "{inviter_name} heeft je uitgenodigd voor {org_name} op dembrane als {role}. De uitnodiging verloopt over 7 dagen."
+msgstr "{inviter_name} heeft je uitgenodigd voor {org_name} op dembrane als {role}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.next"
-msgstr "Zodra je accepteert, kun je de werkruimtes ontdekken die je team gebruikt en toegang aanvragen."
+msgstr "Als je lid wordt, krijg je mogelijk ook toegang tot gedeelde werkruimtes van je organisatie."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.cta"
@@ -264,7 +264,7 @@ msgstr "Als je niet hebt geprobeerd in te loggen, kun je deze e-mail gerust nege
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "{inviter_name} vraagt je {document_title} te ondertekenen"
+msgstr "Verzoek om te ondertekenen namens {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
@@ -808,7 +808,7 @@ msgstr "Tekent iemand anders voor {org_name}? Open de offerte en vul daar zijn o
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"
-msgstr "Via de knop log je in met een eenmalige code die we naar dit adres sturen, dus je hebt geen wachtwoord nodig. Je ziet alleen dit document."
+msgstr "Deze link geldt voor één document. Moet je inloggen? Vraag dan een eenmalige code aan voor dit e-mailadres."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
@@ -1016,7 +1016,7 @@ msgstr "{inviter_name} heeft je uitgenodigd om de offerte en de verwerkersoveree
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
-msgstr "Ben je niet ingelogd, dan log je via de knop in met een eenmalige code die we naar dit adres sturen; een wachtwoord heb je niet nodig. Je kunt de offerte en de DPA lezen; facturen en factuurgegevens blijven bij je beheerders."
+msgstr "Toegang tot de dataroom verandert je rol in de organisatie niet. Ook blijft dezelfde persoon bevoegd om te tekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
@@ -1193,3 +1193,19 @@ msgstr "Open het ticket"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Open het ticket:"
+
+#. js-lingui-explicit-id
+msgid "email.invite.deadline"
+msgstr "Deze uitnodiging verloopt op {deadline} UTC."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.until"
+msgstr "Je kunt de offerte tot en met {date} (UTC) ondertekenen."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.billing"
+msgstr "Ben je nog geen lid van de organisatie? Als je vóór {deadline} UTC ondertekent, kun je ook de rol Facturatie en toegang tot facturen krijgen. Controleer je toegang voordat je tekent."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.join"
+msgstr "Als je de uitnodiging accepteert, krijg je toegang tot de dataroom. Ben je nog geen lid van de organisatie? Dan word je lid en krijg je ook toegang tot gedeelde werkruimtes. Deze uitnodiging geeft je geen recht om te tekenen of facturen te bekijken."

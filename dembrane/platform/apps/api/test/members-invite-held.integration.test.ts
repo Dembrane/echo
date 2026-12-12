@@ -9,7 +9,8 @@ import {
 } from "bun:test";
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
-import { accountsRoutes, ensureUser, contract as K } from "@dembrane/accounts";
+import { emailHandler, sendEmail } from "@dembrane/account";
+import { accountsRoutes, currentInvitation, ensureUser, contract as K } from "@dembrane/accounts";
 import type { Billing } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
@@ -17,7 +18,7 @@ import { schema } from "@dembrane/db";
 import { MemoryMailer } from "@dembrane/mail";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
-import { MemoryJobSink, tenancyRoutes } from "@dembrane/tenancy";
+import { deliverTenancyEmail, emailJob, MemoryJobSink, tenancyRoutes } from "@dembrane/tenancy";
 import { and, eq, isNull } from "drizzle-orm";
 import {
   admin,
@@ -106,6 +107,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
     tenancyJobs.jobs.filter((j) => (j.payload as { to?: string }).to === email);
   /** The Members invite through the whole API, as buildApp wires it. */
   let api: ReturnType<typeof buildApp>;
+  let queueFails = false;
   const apiQueued: { name: string; payload: unknown }[] = [];
   /** The accounts emails (signing, room) to the address. */
   const accountsEmails = (email: string) =>
@@ -173,7 +175,13 @@ run("a Members invitation of someone a naming or the room invited", () => {
       identity: {} as Deps["identity"],
       notifier: {} as Deps["notifier"],
       limiter: new RateLimiter(new MemoryRateCounter()),
-      jobs: { enqueue: async () => null },
+      jobs: {
+        enqueue: async (def, payload) => {
+          if (queueFails) throw new Error("test queue unavailable");
+          apiQueued.push({ name: def.name, payload });
+          return null;
+        },
+      },
       files: w.files,
       staffAudit: new MemoryStaffAudit(),
       mailer: new MemoryMailer(),
@@ -352,6 +360,122 @@ run("a Members invitation of someone a naming or the room invited", () => {
     return u.appUserId;
   };
 
+  test("the worker drops withdrawn, expired and superseded messages on a delayed attempt", async () => {
+    const a = fresh("delay");
+    const room = await addToRoom(a);
+    const doc = await pushed();
+    await names(doc.id, a);
+    await membersInvite(a, "member");
+    const members = emailJob.schema.parse(membersEmails(a)[0]?.payload);
+    const [join, sign] = accountsEmails(a).map((m) => sendEmail.schema.parse(m));
+    if (!join || !sign) throw new Error("Missing test invitations");
+    const mailer = new MemoryMailer();
+    const deliver = emailHandler(mailer, w.deps.logger, undefined, (grant, to) =>
+      currentInvitation(w.db, grant, to, w.clock.now),
+    );
+    const sendMember = () =>
+      deliverTenancyEmail({ db: w.db, mailer, now: () => w.clock.now }, members);
+    await deliver(join);
+    await deliver(sign);
+    await sendMember();
+    expect(mailer.sent).toHaveLength(3);
+    expect(mailer.sent[0]?.text).toContain("UTC");
+    expect(mailer.sent[1]?.text).toContain("UTC");
+    expect(mailer.sent[2]?.text).toContain("UTC");
+    await deliver({ ...join, to: fresh("wrong") });
+    await deliverTenancyEmail(
+      { db: w.db, mailer, now: () => w.clock.now },
+      { ...members, to: fresh("wrong") },
+    );
+    const old = w.clock.now;
+    w.clock.now = new Date(old.getTime() + 30 * 86_400_000);
+    await deliver(join);
+    await sendMember();
+    w.clock.now = old;
+    await takeOutOfRoom(room);
+    await names(doc.id, fresh("replacement"));
+    await names(doc.id, a);
+    expect(
+      (await apiAs("admin", "DELETE", `invites/${(await one(a, "membership")).id}`)).status,
+    ).toBe(200);
+    await deliver(join);
+    await deliver(sign);
+    await sendMember();
+    expect(mailer.sent).toHaveLength(3);
+  });
+
+  test("a failed delivery can retry without logging a recipient, and withdrawal stops that retry", async () => {
+    const a = fresh("private");
+    const id = await addToRoom(a);
+    await membersInvite(a, "admin");
+    const join = sendEmail.schema.parse(accountsEmails(a)[0]);
+    const grant = emailJob.schema.parse(membersEmails(a)[0]?.payload);
+    const messages: string[] = [];
+    const logger = createLogger(
+      { service: "t", release: "r", env: "test", level: "error" },
+      new Writable({
+        write: (chunk, _e, cb) => {
+          messages.push(String(chunk));
+          cb();
+        },
+      }),
+    );
+    let attempts = 0;
+    const mailer = {
+      send: async () => {
+        attempts++;
+        throw new Error(`${a} private-token`);
+      },
+    };
+    const deliver = emailHandler(mailer, logger, undefined, (grant, to) =>
+      currentInvitation(w.db, grant, to, w.clock.now),
+    );
+    await expect(deliver(join)).rejects.toThrow("Invitation delivery failed");
+    await expect(
+      deliverTenancyEmail({ db: w.db, mailer, now: () => w.clock.now }, grant),
+    ).rejects.toThrow("Membership invitation delivery failed");
+    expect(messages.join("")).not.toContain(a);
+    expect(messages.join("")).not.toContain("private-token");
+    await takeOutOfRoom(id);
+    await deliver(join);
+    expect(attempts).toBe(2);
+  });
+
+  test("an ordinary resend preserves the promised deadline, including on queue failure", async () => {
+    const a = fresh("resend");
+    w.clock.now = new Date(Date.now() - 3 * 86_400_000);
+    const userId = await register(a);
+    await membersInvite(a, "admin");
+    const grant = await one(a);
+    const resend = () => apiAs("admin", "POST", `invites/${grant.id}/resend`);
+    queueFails = true;
+    try {
+      expect(await (await resend()).json()).toMatchObject({ email_sent: false });
+    } finally {
+      queueFails = false;
+    }
+    expect((await one(a)).expires_at).toBe(grant.expires_at);
+    expect(await (await resend()).json()).toMatchObject({ email_sent: true });
+    expect((await one(a)).expires_at).toBe(grant.expires_at);
+    const [notice] = await w.db
+      .select()
+      .from(schema.notification)
+      .where(eq(schema.notification.audience_user_id, userId));
+    expect(notice?.expires_at).toBe(grant.expires_at);
+    const sent = apiQueued.filter((j) => (j.payload as { to: string }).to === a);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.payload).toMatchObject({ text: expect.stringContaining("UTC") });
+  });
+
+  test("a resend cannot revive an expired Members link", async () => {
+    const a = fresh("expired");
+    w.clock.now = new Date(Date.now() - 8 * 86_400_000);
+    await membersInvite(a, "admin");
+    const grant = await one(a);
+    expect((await apiAs("admin", "POST", `invites/${grant.id}/resend`)).status).toBe(400);
+    expect((await one(a)).expires_at).toBe(grant.expires_at);
+  });
+
   test("a separate valid Members link can be accepted explicitly after joining the room", async () => {
     const a = fresh("explicit");
     w.clock.now = new Date();
@@ -449,11 +573,17 @@ run("a Members invitation of someone a naming or the room invited", () => {
 
   test("an admin with an unverified identity can neither issue nor promote", async () => {
     const id = w.people.admin.directusUserId;
+    w.clock.now = new Date();
+    const pending = fresh("requires-verification");
+    await membersInvite(pending, "billing");
+    const grant = await one(pending);
     const verified = async (emailVerified: boolean) =>
       w.db.update(schema.auth_user).set({ emailVerified }).where(eq(schema.auth_user.id, id));
     await verified(false);
     try {
       const a = fresh("unverified");
+      expect((await apiAs("admin", "POST", `invites/${grant.id}/resend`)).status).toBe(403);
+      expect((await apiAs("admin", "DELETE", `invites/${grant.id}`)).status).toBe(403);
       expect(
         (await apiAs("admin", "POST", `orgs/${w.orgId}/invites`, { email: a, role: "admin" }))
           .status,

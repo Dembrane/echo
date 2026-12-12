@@ -92,15 +92,15 @@ msgstr "You've been invited to {org_name}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body"
-msgstr "{inviter_name} invited you to join {org_name} on dembrane. The invite expires in 7 days."
+msgstr "{inviter_name} invited you to join {org_name} on dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body_role"
-msgstr "{inviter_name} invited you to join {org_name} on dembrane as {role}. The invite expires in 7 days."
+msgstr "{inviter_name} invited you to join {org_name} on dembrane as {role}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.next"
-msgstr "Once you accept, you can discover and request access to the workspaces your team is using."
+msgstr "Joining may also give you access to your organisation's shared workspaces."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.cta"
@@ -265,7 +265,7 @@ msgstr "If you didn't try to sign in, you can safely ignore this email."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "{inviter_name} asked you to sign {document_title}"
+msgstr "Request to sign for {org_name}"
 
 
 #. js-lingui-explicit-id
@@ -813,7 +813,7 @@ msgstr "Someone else signs for {org_name}? Open the offer and name them there; t
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"
-msgstr "The button signs you in with a one-time code sent to this address, so you don't need a password. You'll only see this document."
+msgstr "This link is for one document. If you need to sign in, request a one-time code at this email address."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
@@ -1021,7 +1021,7 @@ msgstr "{inviter_name} invited you to read the offer and the data processing agr
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
-msgstr "If you are not signed in, the button signs you in with a one-time code we send to this address, so you need no password. You can read the offer and the DPA; invoices and billing details stay with your admins."
+msgstr "Room access does not change your organisation role or who can sign."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
@@ -1199,3 +1199,18 @@ msgstr "Open the ticket"
 msgid "email.support_assigned.text_cta"
 msgstr "Open the ticket:"
 
+#. js-lingui-explicit-id
+msgid "email.invite.deadline"
+msgstr "This invitation expires on {deadline} UTC."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.until"
+msgstr "You can sign the offer through {date} (UTC)."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.billing"
+msgstr "If you are still outside the organisation, signing before {deadline} UTC may also give you the Billing role and access to invoices. Check your access before signing."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.join"
+msgstr "Accepting gives you room access. If you are new to the organisation, you also join as a member and can open its shared workspaces. This invitation does not let you sign or view invoices."

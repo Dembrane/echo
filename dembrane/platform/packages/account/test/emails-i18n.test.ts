@@ -148,11 +148,35 @@ test("the signer invite says who asked, for which organisation, and what to do i
       sign_url: "https://d/sign",
     },
   } as const;
-  expect(subjectOf(ask)).toBe("Bram <B> asked you to sign Acme x dembrane");
+  expect(subjectOf(ask)).toBe("Request to sign for Acme");
+  expect(subjectOf(ask, "nl-NL")).toBe("Verzoek om te ondertekenen namens Acme");
   const { html, text } = render(ask);
   expect(html).toContain("Bram &lt;B&gt; named you as the person who signs");
   expect(html).not.toContain("<B>");
   expect(text).toContain("Not the right person to sign? Let Bram <B> know");
+  expect(text).not.toContain("Billing");
+  const until = "2026-09-10T12:15:00Z";
+  for (const locale of ["en-US", "nl-NL"]) {
+    const sign = render(
+      { ...ask, data: { ...ask.data, billing_until: until, valid_until: "2026-10-15" } },
+      locale,
+    );
+    const invitation = {
+      template: "account_room_invite",
+      data: { inviter_name: "Bram", org_name: "Acme", room_url: "https://d/room" },
+    } as const;
+    const join = render({ ...invitation, data: { ...invitation.data, expires_at: until } }, locale);
+    for (const body of [sign.html, sign.text]) {
+      expect(body).toContain("12:15 UTC");
+      expect(body).toContain("2026-10-15");
+      expect(body).toContain(locale === "en-US" ? "Billing" : "Facturatie");
+    }
+    for (const body of [join.html, join.text]) {
+      expect(body).toContain("12:15 UTC");
+      expect(body).toContain(locale === "en-US" ? "workspaces" : "werkruimtes");
+    }
+    expect(render(invitation, locale).text).not.toContain("UTC");
+  }
 });
 
 test("the sign-in code stands on its own line", () => {

@@ -4,6 +4,15 @@ import { defineJob } from "@dembrane/queue";
 import { z } from "zod";
 import { type EmailTemplate, render, subjectOf } from "./emails";
 
+/** An invitation is current only for this exact grant or naming, even if an address repeats. */
+const invitation = z.object({
+  kind: z.enum(["room", "signer"]),
+  orgId: z.string(),
+  subjectId: z.string(),
+  issuedAt: z.string(),
+});
+export type AccountInvitation = z.infer<typeof invitation>;
+
 /**
  * One transactional email. Rendered in the worker so the request that caused it returns
  * before SendGrid answers; a refused send throws and pg-boss retries it.
@@ -14,6 +23,7 @@ export const sendEmail = defineJob(
     to: z.string(),
     subject: z.string(),
     template: z.string(),
+    invitation: invitation.optional(),
     data: z.record(z.string(), z.string()),
     /** What the email was for, in the logs of a failed attempt. */
     context: z.string(),
@@ -39,12 +49,25 @@ export const sendEmail = defineJob(
 /** Reads a stored file for an attachment; null when it is gone. */
 export type LoadFile = (key: string) => Promise<Uint8Array | null>;
 
-export function emailHandler(mailer: Mailer, logger: Logger, loadFile?: LoadFile) {
+export function emailHandler(
+  mailer: Mailer,
+  logger: Logger,
+  loadFile?: LoadFile,
+  isCurrent?: (grant: AccountInvitation, to: string) => Promise<boolean>,
+) {
   return async (p: z.output<typeof sendEmail.schema>) => {
-    const template = { template: p.template, data: p.data } as EmailTemplate;
-    const { html, text } = render(template, p.language);
-    const subject = p.language ? (subjectOf(template, p.language) ?? p.subject) : p.subject;
     try {
+      if (p.invitation) {
+        if (!isCurrent) throw new Error("Invitation check unavailable");
+        if (
+          p.template !== `account_${p.invitation.kind}_invite` ||
+          !(await isCurrent(p.invitation, p.to))
+        )
+          return;
+      }
+      const template = { template: p.template, data: p.data } as EmailTemplate;
+      const { html, text } = render(template, p.language);
+      const subject = p.language ? (subjectOf(template, p.language) ?? p.subject) : p.subject;
       const attachments = await Promise.all(
         (p.attachments ?? []).map(async (a) => {
           const content = loadFile ? await loadFile(a.key) : null;
@@ -62,6 +85,11 @@ export function emailHandler(mailer: Mailer, logger: Logger, loadFile?: LoadFile
         ...(attachments.length && { attachments }),
       });
     } catch (err) {
+      // Neither logs nor the queue's error history should contain a recipient, token or body.
+      if (p.invitation || p.template.endsWith("_invite")) {
+        logger.error({ template: p.template }, "invitation delivery failed, will retry");
+        throw new Error("Invitation delivery failed");
+      }
       logger.error(
         { err, context: p.context, template: p.template },
         "email send failed, will retry",

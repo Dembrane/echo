@@ -92,15 +92,15 @@ msgstr "Byli jste pozváni do organizace {org_name}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body"
-msgstr "{inviter_name} vás zve do organizace {org_name} na dembrane. Platnost pozvánky vyprší za 7 dní."
+msgstr "{inviter_name} vás zve do organizace {org_name} na dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body_role"
-msgstr "{inviter_name} vás zve do organizace {org_name} na dembrane jako {role}. Platnost pozvánky vyprší za 7 dní."
+msgstr "{inviter_name} vás zve do organizace {org_name} na dembrane jako {role}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.next"
-msgstr "Jakmile pozvánku přijmete, můžete objevovat pracovní prostory vašeho týmu a žádat o přístup k nim."
+msgstr "Členstvím můžete získat přístup i ke sdíleným pracovním prostorům organizace."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.cta"
@@ -264,7 +264,7 @@ msgstr "Pokud jste se nepokoušeli přihlásit, můžete tento e-mail bez obav i
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "{inviter_name} vás žádá o podpis dokumentu {document_title}"
+msgstr "Žádost o podpis za {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
@@ -808,7 +808,7 @@ msgstr "Podepisuje za organizaci {org_name} někdo jiný? Otevřete nabídku a u
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"
-msgstr "Tlačítko vás přihlásí jednorázovým kódem zaslaným na tuto adresu, takže heslo nepotřebujete. Uvidíte jen tento dokument."
+msgstr "Tento odkaz platí pro jeden dokument. Pokud se potřebujete přihlásit, vyžádejte si na tuto adresu jednorázový kód."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
@@ -1016,7 +1016,7 @@ msgstr "{inviter_name} vás zve k přečtení nabídky a smlouvy o zpracování 
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
-msgstr "Pokud nejste přihlášeni, tlačítko vás přihlásí jednorázovým kódem zaslaným na tuto adresu, takže heslo nepotřebujete. Můžete číst nabídku a DPA; faktury a fakturační údaje zůstávají u vašich správců."
+msgstr "Přístup do datové místnosti nemění vaši roli v organizaci ani to, kdo může podepisovat."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
@@ -1193,3 +1193,19 @@ msgstr "Otevřít požadavek"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Otevřít požadavek:"
+
+#. js-lingui-explicit-id
+msgid "email.invite.deadline"
+msgstr "Platnost pozvánky končí {deadline} UTC."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.until"
+msgstr "Nabídku můžete podepsat do {date} včetně (UTC)."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.billing"
+msgstr "Pokud nejste členem organizace, podpisem před {deadline} UTC můžete získat také roli Fakturace a přístup k fakturám. Před podpisem si ověřte přístup."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.join"
+msgstr "Přijetím získáte přístup do datové místnosti. Pokud ještě nejste členem organizace, stanete se jím a získáte přístup ke sdíleným pracovním prostorům. Pozvánka nezahrnuje právo podepisovat ani zobrazovat faktury."

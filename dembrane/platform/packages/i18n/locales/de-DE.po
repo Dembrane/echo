@@ -92,15 +92,15 @@ msgstr "Du wurdest zu {org_name} eingeladen."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body"
-msgstr "{inviter_name} hat dich eingeladen, {org_name} auf dembrane beizutreten. Die Einladung läuft in 7 Tagen ab."
+msgstr "{inviter_name} hat dich eingeladen, {org_name} auf dembrane beizutreten."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body_role"
-msgstr "{inviter_name} hat dich eingeladen, {org_name} auf dembrane als {role} beizutreten. Die Einladung läuft in 7 Tagen ab."
+msgstr "{inviter_name} hat dich eingeladen, {org_name} auf dembrane als {role} beizutreten."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.next"
-msgstr "Sobald du annimmst, kannst du die Arbeitsbereiche deines Teams entdecken und Zugriff anfordern."
+msgstr "Als Mitglied erhältst du möglicherweise auch Zugriff auf gemeinsame Arbeitsbereiche der Organisation."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.cta"
@@ -264,7 +264,7 @@ msgstr "Wenn du nicht versucht hast, dich anzumelden, kannst du diese E-Mail ein
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "{inviter_name} bittet dich, {document_title} zu unterschreiben"
+msgstr "Bitte um Unterschrift für {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
@@ -808,7 +808,7 @@ msgstr "Unterschreibt jemand anderes für {org_name}? Öffne das Angebot und tra
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"
-msgstr "Über den Button meldest du dich mit einem Einmalcode an, den wir an diese Adresse schicken; ein Passwort brauchst du nicht. Du siehst nur dieses Dokument."
+msgstr "Dieser Link gilt für ein Dokument. Fordere bei Bedarf einen Einmalcode für diese E-Mail-Adresse an, um dich anzumelden."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
@@ -1016,7 +1016,7 @@ msgstr "{inviter_name} hat dich eingeladen, das Angebot und den Auftragsverarbei
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
-msgstr "Wenn du nicht angemeldet bist, meldest du dich über den Button mit einem Einmalcode an, den wir an diese Adresse schicken; ein Passwort brauchst du nicht. Du kannst das Angebot und die DPA lesen; Rechnungen und Rechnungsdaten bleiben bei deinen Administratoren."
+msgstr "Der Zugang zum Datenraum ändert weder deine Rolle in der Organisation noch die Unterschriftsrechte."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
@@ -1193,3 +1193,19 @@ msgstr "Ticket öffnen"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Ticket öffnen:"
+
+#. js-lingui-explicit-id
+msgid "email.invite.deadline"
+msgstr "Diese Einladung läuft am {deadline} UTC ab."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.until"
+msgstr "Du kannst das Angebot bis einschließlich {date} (UTC) unterzeichnen."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.billing"
+msgstr "Wenn du noch kein Mitglied bist, kann dir die Unterschrift vor dem {deadline} UTC auch die Rolle Abrechnung und Zugriff auf Rechnungen geben. Prüfe deinen Zugriff vor der Unterschrift."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.join"
+msgstr "Wenn du annimmst, erhältst du Zugang zum Datenraum. Falls du noch kein Mitglied der Organisation bist, trittst du ihr bei und kannst gemeinsame Arbeitsbereiche öffnen. Diese Einladung gibt dir keine Rechte zum Unterzeichnen oder Einsehen von Rechnungen."

@@ -144,7 +144,13 @@ const previews: Record<string, Preview> = {
     ),
   org_invite: (l) =>
     orgInviteEmail(
-      { inviterName: "Bram Jansen", orgName: "Gemeente Utrecht", role: "admin", inviteUrl: D },
+      {
+        inviterName: "Bram Jansen",
+        orgName: "Gemeente Utrecht",
+        role: "admin",
+        inviteUrl: D,
+        expiresAt: "2026-09-10T12:15:00Z",
+      },
       l,
     ),
   workspace_invite: (l) =>

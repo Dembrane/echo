@@ -7,6 +7,8 @@
 import { resolveLocale, type Translate, translator } from "@dembrane/i18n";
 import { email as e, emailFrame, emailText, escapeHtml as esc } from "@dembrane/mail";
 
+import { invitationTime } from "@dembrane/tenancy";
+
 export type { RenderedEmail } from "@dembrane/mail";
 
 export type EmailTemplate =
@@ -36,11 +38,18 @@ export type EmailTemplate =
         org_name: string;
         document_title: string;
         sign_url: string;
+        billing_until?: string;
+        valid_until?: string;
       };
     }
   | {
       readonly template: "account_room_invite";
-      readonly data: { inviter_name: string; org_name: string; room_url: string };
+      readonly data: {
+        inviter_name: string;
+        org_name: string;
+        room_url: string;
+        expires_at?: string;
+      };
     }
   | {
       readonly template: "account_invite";
@@ -453,13 +462,16 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // one-time code and opens only that document.
       const d = t.data;
       const k = "email.account_signer_invite";
+      const signing = d.valid_until && tr(`${k}.until`, { date: d.valid_until });
+      const billing =
+        d.billing_until && tr(`${k}.billing`, { deadline: invitationTime(d.billing_until, lang) });
       return {
         html: emailFrame({
           ...c,
           title: tr(`${k}.subject`, d),
           preview: tr(`${k}.preview`, d),
           heading: tr(`${k}.heading`, d),
-          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), document_title: e.em(d.document_title) }))}${e.p(tr(`${k}.how`))}`,
+          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), document_title: e.em(d.document_title) }))}${e.p(tr(`${k}.how`))}${signing ? e.p(esc(signing)) : ""}${billing ? e.p(esc(billing)) : ""}`,
           action: act(tr(`${k}.cta`), d.sign_url),
           after: `${e.note(tr(`${k}.wrong_person`, escAll(d)))}${ignore}`,
           footer: tr(`${k}.footer`, escAll(d)),
@@ -468,6 +480,8 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
           tr(`${k}.heading`, d),
           tr(`${k}.body`, d),
           tr(`${k}.how`),
+          signing,
+          billing,
           `${tr(`${k}.text_cta`)}\n${d.sign_url}`,
           tr(`${k}.wrong_person`, d),
           ignoreText,
@@ -480,13 +494,17 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // (someone new signs in with a code) or, for a member already, the account itself.
       const d = t.data;
       const k = "email.account_room_invite";
+      const deadline =
+        d.expires_at &&
+        tr("email.invite.deadline", { deadline: invitationTime(d.expires_at, lang) });
+      const how = tr(d.expires_at ? `${k}.join` : `${k}.how`);
       return {
         html: emailFrame({
           ...c,
           title: tr(`${k}.subject`, d),
           preview: tr(`${k}.preview`, d),
           heading: tr(`${k}.heading`, d),
-          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), org_name: e.em(d.org_name) }))}${e.p(tr(`${k}.how`))}`,
+          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), org_name: e.em(d.org_name) }))}${e.p(how)}${deadline ? e.p(esc(deadline)) : ""}`,
           action: act(tr(`${k}.cta`), d.room_url),
           after: ignore,
           footer: tr(`${k}.footer`, escAll(d)),
@@ -494,7 +512,8 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         text: emailText([
           tr(`${k}.heading`, d),
           tr(`${k}.body`, d),
-          tr(`${k}.how`),
+          how,
+          deadline,
           `${tr(`${k}.text_cta`)}\n${d.room_url}`,
           ignoreText,
           signoff,

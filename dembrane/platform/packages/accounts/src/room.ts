@@ -357,14 +357,18 @@ async function emailInvite(
   d: AccountsDeps,
   tx: Tx,
   org: OrgRow,
-  inviter: { name: string | null; email: string } | null,
-  to: string,
+  inviter: { name: string | null } | null,
+  row: RoomPersonRow,
   roomUrl: string,
 ) {
+  if (!row.accessGrantedAt) throw new NotFoundError("room.person_not_found");
+  const to = row.email;
+  const grant = await store.roomGrant(tx, row);
   const language =
     (await localeOfEmail(tx, to).catch(() => null)) ?? (await orgLanguage(tx, org.id));
   const data = {
-    inviter_name: inviter?.name || inviter?.email || org.name,
+    inviter_name: inviter?.name || org.name,
+    ...(grant && { expires_at: grant.expires_at }),
     org_name: org.name,
     room_url: roomUrl,
   };
@@ -375,6 +379,12 @@ async function emailInvite(
       to,
       subject: subjectOf({ template: "account_room_invite", data }, language) ?? "",
       template: "account_room_invite",
+      invitation: {
+        kind: "room",
+        orgId: org.id,
+        subjectId: row.id,
+        issuedAt: row.accessGrantedAt.toISOString(),
+      },
       data,
       context: `account room invite ${org.id}`,
     },
@@ -512,7 +522,7 @@ export async function addRoomPerson(
       tx,
       org,
       me,
-      email,
+      fresh,
       member
         ? accountPageUrl(d.settings.dashboardUrl, orgId)
         : roomJoinUrl(d.settings.dashboardUrl, orgId, token),
