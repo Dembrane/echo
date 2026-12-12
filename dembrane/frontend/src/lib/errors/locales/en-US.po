@@ -84,6 +84,16 @@ msgid "error.report.already_generating"
 msgstr "A report for this project is already being made. Wait for it to finish, then try again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_too_few_popcorns"
+msgstr "A report map needs at least three verified Popcorns. Try again once more participants have checked theirs."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_multi_project_not_shareable"
+msgstr "A report map that covers more than one project cannot be shared yet."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Accept the data risk notice to connect your agent."
@@ -789,6 +799,11 @@ msgid "error.agent.insight_update_empty"
 msgstr "There are no changes to save."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_nothing_to_add"
+msgstr "There are no new Popcorns to add to this report."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.no_active_turn"
 msgstr "There is no answer in progress to stop."
@@ -1169,6 +1184,11 @@ msgid "error.project.no_workspace"
 msgstr "This project is not part of a workspace, so this setting is not available. Contact support to move it."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_report_full"
+msgstr "This report holds as many Popcorns as it can. Generate a new report to include the new ones."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.report_not_found"
 msgstr "This report is not available. It may not be published yet."
@@ -1177,6 +1197,11 @@ msgstr "This report is not available. It may not be published yet."
 #: src/lib/errors/messages/report.ts
 msgid "error.report.not_scheduled"
 msgstr "This report is not scheduled, so there is nothing to publish early."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_not_editable"
+msgstr "This report map cannot be changed. Generate a new one to change what it shows."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts

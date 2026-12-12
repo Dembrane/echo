@@ -1,6 +1,6 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, count, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import { isUuid } from "../storage";
 
 const {
@@ -11,15 +11,17 @@ const {
   conversation,
 } = schema;
 
+const DEFAULT_KINDS = ["report"] as const;
+
 /**
- * A published report the portal may show: kind report (a canvas is also a published
- * project_report row and must not shadow it), status published, and neither the report
- * nor its project soft-deleted (L-21: the Python API served reports of deleted projects).
+ * A published report the portal may show: kind in `kinds` (defaults to `['report']`; a canvas is
+ * also a published project_report row and must not shadow it), status published, and neither the
+ * report nor its project soft-deleted (L-21: the Python API served reports of deleted projects).
  */
-function publishedIn(projectId: string) {
+function publishedIn(projectId: string, kinds: readonly string[] = DEFAULT_KINDS) {
   return and(
     eq(project_report.project_id, projectId),
-    eq(project_report.kind, "report"),
+    inArray(project_report.kind, [...kinds]),
     eq(project_report.status, "published"),
     isNull(project_report.deleted_at),
     isNull(project.deleted_at),
@@ -28,11 +30,12 @@ function publishedIn(projectId: string) {
 
 export function reportsStorage(db: Db) {
   return {
-    async latestPublished(projectId: string) {
-      if (!isUuid(projectId)) return null;
+    async latestPublished(projectId: string, kinds: readonly string[] = DEFAULT_KINDS) {
+      if (!isUuid(projectId) || !kinds.length) return null;
       const [row] = await db
         .select({
           id: project_report.id,
+          kind: project_report.kind,
           status: project_report.status,
           project_id: project_report.project_id,
           show_portal_link: project_report.show_portal_link,
@@ -40,18 +43,23 @@ export function reportsStorage(db: Db) {
         })
         .from(project_report)
         .innerJoin(project, eq(project.id, project_report.project_id))
-        .where(publishedIn(projectId))
+        .where(publishedIn(projectId, kinds))
         // Directus broke ties on the primary key.
         .orderBy(desc(project_report.date_created), desc(project_report.id))
         .limit(1);
       return row ?? null;
     },
 
-    async publishedDetail(projectId: string, reportId: number) {
-      if (!isUuid(projectId)) return null;
+    async publishedDetail(
+      projectId: string,
+      reportId: number,
+      kinds: readonly string[] = DEFAULT_KINDS,
+    ) {
+      if (!isUuid(projectId) || !kinds.length) return null;
       const [row] = await db
         .select({
           id: project_report.id,
+          kind: project_report.kind,
           content: project_report.content,
           status: project_report.status,
           project_id: project_report.project_id,
@@ -60,7 +68,7 @@ export function reportsStorage(db: Db) {
         })
         .from(project_report)
         .innerJoin(project, eq(project.id, project_report.project_id))
-        .where(and(eq(project_report.id, BigInt(reportId)), publishedIn(projectId)))
+        .where(and(eq(project_report.id, BigInt(reportId)), publishedIn(projectId, kinds)))
         .limit(1);
       return row ?? null;
     },

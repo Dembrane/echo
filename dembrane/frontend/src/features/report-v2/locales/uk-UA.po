@@ -1,0 +1,1039 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-08 00:57+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: uk-UA\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: tokenA.code
+#. placeholder {1}: tokenA.label
+#. placeholder {2}: tokenB.code
+#. placeholder {3}: tokenB.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] echoes [[{2}|{3}]] across themes."
+msgstr "[[{0}|{1}]] перегукується з [[{2}|{3}]] між темами."
+
+#. placeholder {0}: token.code
+#. placeholder {1}: token.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] echoes {echoes} other Popcorns across the map."
+msgstr "[[{0}|{1}]] перегукується з іншими Popcorns ({echoes}) по всій мапі."
+
+#. placeholder {0}: token.code
+#. placeholder {1}: token.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] echoes 1 other Popcorn across the map."
+msgstr "[[{0}|{1}]] перегукується з 1 іншим Popcorn по всій мапі."
+
+#. placeholder {0}: theme.id
+#. placeholder {1}: theme.title
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] gathers {popcorns} Popcorns across {conversations} conversations."
+msgstr "[[{0}|{1}]] охоплює {popcorns} Popcorns у {conversations} розмовах."
+
+#. placeholder {0}: tokenA.code
+#. placeholder {1}: tokenA.label
+#. placeholder {2}: tokenB.code
+#. placeholder {3}: tokenB.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] in {themeA} echoes [[{2}|{3}]] in {themeB}."
+msgstr "[[{0}|{1}]] у {themeA} перегукується з [[{2}|{3}]] у {themeB}."
+
+#. placeholder {0}: conv.code
+#. placeholder {1}: conversationTitle(conv)
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] reaches across {themes} themes with {popcorns} Popcorns."
+msgstr "[[{0}|{1}]] охоплює {themes} тем із {popcorns} Popcorns."
+
+#. placeholder {0}: detail.prose_dropped
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# chapter went back to standard text. Generate again to rewrite it.} other {# chapters went back to standard text. Generate again to rewrite them.}}"
+msgstr "{0, plural, one {# розділ повернувся до стандартного тексту. Згенеруйте знову, щоб переписати його.} few {# розділи повернулися до стандартного тексту. Згенеруйте знову, щоб переписати їх.} many {# розділів повернулися до стандартного тексту. Згенеруйте знову, щоб переписати їх.} other {# розділів повернулися до стандартного тексту. Згенеруйте знову, щоб переписати їх.}}"
+
+#. placeholder {0}: event.detail.conversations
+#. placeholder {0}: detail.new_conversations
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# conversation} other {# conversations}}"
+msgstr "{0, plural, one {# розмова} few {# розмови} many {# розмов} other {# розмов}}"
+
+#. placeholder {0}: detail.new_popcorns
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# new Popcorn} other {# new Popcorns}}"
+msgstr "{0, plural, one {# новий Popcorn} few {# нових Popcorns} many {# нових Popcorns} other {# нових Popcorns}}"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "{0, plural, one {# Popcorn was withdrawn since this report was made. Generate again to restore the written story.} other {# Popcorns were withdrawn since this report was made. Generate again to restore the written story.}}"
+#~ msgstr "{0, plural, one {З моменту створення цього звіту було відкликано # Popcorn. Згенеруйте ще раз, щоб відновити текстову історію.} few {З моменту створення цього звіту було відкликано # Popcorns. Згенеруйте ще раз, щоб відновити текстову історію.} many {З моменту створення цього звіту було відкликано # Popcorns. Згенеруйте ще раз, щоб відновити текстову історію.} other {З моменту створення цього звіту було відкликано # Popcorns. Згенеруйте ще раз, щоб відновити текстову історію.}}"
+
+#. placeholder {0}: detail.revoked
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# Popcorn was withdrawn since this report was made.} other {# Popcorns were withdrawn since this report was made.}}"
+msgstr "{0, plural, one {# Popcorn було відкликано після створення цього звіту.} few {# Popcorns було відкликано після створення цього звіту.} many {# Popcorns було відкликано після створення цього звіту.} other {# Popcorns було відкликано після створення цього звіту.}}"
+
+#. placeholder {0}: event.detail.popcorns
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0, plural, one {# Popcorn} other {# Popcorns}}"
+msgstr "{0, plural, one {# Popcorn} few {# Popcorns} many {# Popcorns} other {# Popcorns}}"
+
+#. placeholder {0}: event.detail.views
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0, plural, one {# view} other {# views}}"
+msgstr "{0, plural, one {# перегляд} few {# перегляди} many {# переглядів} other {# переглядів}}"
+
+#. placeholder {0}: x || t`Columns`
+#. placeholder {1}: y || t`rows`
+#: src/features/report-v2/ui/labels.ts
+msgid "{0} against {1}. The busiest cell is {column} and {row}, with {count} Popcorns."
+msgstr "{0} проти {1}. Найзаповненіша клітинка: {column} та {row}, містить {count} Popcorns."
+
+#. placeholder {0}: item.title
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0} does not hold: {summary}."
+msgstr "{0} не справджується: {summary}."
+
+#. placeholder {0}: item.title
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0} holds: {summary}."
+msgstr "{0} справджується: {summary}."
+
+#. placeholder {0}: theme.popcornIds.length
+#. placeholder {1}: theme.conversationIds.length
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "{0} Popcorns · {1} conversations"
+msgstr "{0} Popcorns · {1} розмов"
+
+#. placeholder {0}: popcorns.length
+#. placeholder {1}: conversations.length
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+msgid "{0} Popcorns across {1} of {totalConversations} conversations"
+msgstr "{0} Popcorns у {1} з {totalConversations} розмов"
+
+#. placeholder {0}: popcorns.length
+#: src/features/report-v2/ui/rail/KindRail.tsx
+msgid "{0} Popcorns across {conversationCount} of {totalConversations} conversations"
+msgstr "{0} Popcorns у {conversationCount} з {totalConversations} розмов"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{bins} time steps from {first} to {last}."
+msgstr "{bins} часових проміжків від {first} до {last}."
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "{conversations} conversations"
+msgstr "{conversations} розмов"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{count, plural, one {# moment} other {# moments}}"
+msgstr "{count, plural, one {# момент} few {# моменти} many {# моментів} other {# моментів}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
+msgstr "{on} Popcorns розміщено між {left} та {right}, а також між {bottom} та {top}."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns placed between three poles."
+msgstr "{on} Popcorns розміщено між трьома полюсами."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns sit between {a}, {b} and {c}."
+msgstr "{on} Popcorns розташовані між {a}, {b} та {c}."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns sit between {left} on the left and {right} on the right, with {off} below the line."
+msgstr "{on} Popcorns розташовані між {left} ліворуч і {right} праворуч, із {off} під лінією."
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{pct}% between the three"
+msgstr "{pct}% між трьома"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{pct}% on the axis"
+msgstr "{pct}% на осі"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "{popcorns} Popcorns"
+msgstr "{popcorns} Popcorns"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{popcornsLabel} from {conversationsLabel} since this report."
+msgstr "{popcornsLabel} із {conversationsLabel} після створення цього звіту."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{popcornsLabel} since this report."
+msgstr "{popcornsLabel} після створення цього звіту."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{title} splits the map into {buckets} groups."
+msgstr "{title} ділить мапу на {buckets} груп."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{title} splits the map into {buckets} groups. The largest is {largest}, with {largestCount} Popcorns."
+msgstr "{title} ділить мапу на {buckets} груп. Найбільша: {largest}, із {largestCount} Popcorns."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
+msgstr "{unfinished, plural, one {# розмова все ще записується або ще не перевірена. Якщо створити звіт зараз, її Popcorns не увійдуть. Ви зможете додати їх пізніше.} few {# розмови все ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} many {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} other {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{x} by {y}"
+msgstr "{x} на {y}"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "1 conversation"
+msgstr "1 розмова"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "1 Popcorn"
+msgstr "1 Popcorn"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "A bridge across themes"
+msgstr "Міст між темами"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "A main branch"
+msgstr "Головна гілка"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "A map of several projects cannot be shared yet."
+msgstr "Мапою кількох проєктів поки не можна поділитися."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Across two tensions"
+msgstr "Між двома напруженнями"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Add new Popcorns"
+msgstr "Додати нові Popcorns"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "Add your voice"
+msgstr "Додайте свій голос"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Adding"
+msgstr "Додавання"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
+msgstr "Усі {popcorns} Popcorns та {conversations} розмов відкриті для дослідження. Оберіть тему нижче або дозвольте карті здивувати вас."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "All Popcorns"
+msgstr "Усі Popcorns"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Along one tension"
+msgstr "Уздовж однієї напруги"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Also from this conversation"
+msgstr "Також із цієї розмови"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
+msgstr "Кожен, хто має це посилання, може досліджувати опубліковану карту звіту. Цитати, демографічні дані та розшифровки залишаються приватними."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Arrange matches"
+msgstr "Впорядкувати збіги"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Arranging the map"
+msgstr "Упорядковуємо мапу"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "At the centre of the map"
+msgstr "У центрі карти"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "At the centre sits [[{resolvedCode}|{label}]]. It connects {neighbors} Popcorns from {conversations} conversations."
+msgstr "У центрі розташовано [[{resolvedCode}|{label}]]. Він сполучає {neighbors} Popcorns із {conversations} розмов."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "At the centre sits a hub connecting {neighbors} Popcorns from {conversations} conversations."
+msgstr "У центрі розташовано вузол, що сполучає {neighbors} Popcorns із {conversations} розмов."
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Back"
+msgstr "Назад"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Between {themeA} and {themeB}"
+msgstr "Між {themeA} та {themeB}"
+
+#: src/features/report-v2/ui/EntityToggle.tsx
+#~ msgid "Both"
+#~ msgstr "Обидва"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Building block"
+#~ msgstr "Будівельний блок"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Building your report map"
+msgstr "Створення вашої карти звіту"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Built without AI. Positions follow shared words. Generate again later for a map by meaning."
+msgstr "Створено без штучного інтелекту. Розташування базується на спільних словах. Згенеруйте ще раз пізніше для карти за змістом."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Categories"
+msgstr "Категорії"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Checking views"
+msgstr "Перевірка переглядів"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Collecting Popcorns and conversations"
+msgstr "Збирання Popcorns і розмов"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Collecting verified Popcorns and conversations"
+#~ msgstr "Збір підтверджених Popcorns і розмов"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Colour by"
+msgstr "Колір за"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Columns"
+msgstr "Стовпці"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Comparing {x} against {y} across the map."
+msgstr "Порівняння {x} та {y} по всій мапі."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Comparing two dimensions side by side across the map."
+msgstr "Порівняння двох вимірів поруч по всій мапі."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Conversation"
+msgstr "Розмова"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Conversation {code}"
+msgstr "Розмова {code}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Conversation {key}"
+msgstr "Розмова {key}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Conversation by conversation"
+msgstr "Розмова за розмовою"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/EntityToggle.tsx
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+msgid "Conversations"
+msgstr "Розмови"
+
+#: src/features/report-v2/ui/labels.ts
+#~ msgid "Conversations mapped across two tensions at once."
+#~ msgstr "Розмови зіставлено за двома напруженнями одночасно."
+
+#: src/features/report-v2/ui/labels.ts
+#~ msgid "Conversations mapped between {left} and {right}, and between {bottom} and {top}."
+#~ msgstr "Розмови зіставлено між {left} і {right}, а також між {bottom} і {top}."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Copied"
+msgstr "Скопійовано"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Copy link"
+msgstr "Скопіювати посилання"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Decision"
+msgstr "Рішення"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Details"
+msgstr "Подробиці"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Distinction"
+msgstr "Розрізнення"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Each frame holds one of the {conversations} conversations in order, with the Popcorns that came from it."
+msgstr "Кожен фрейм містить одну з {conversations} розмов по порядку разом із Popcorns, які з неї походять."
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Echoes across conversations"
+msgstr "Відлуння в розмовах"
+
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+msgid "Evidence in this theme"
+msgstr "Свідчення в цій темі"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Explore the map"
+msgstr "Дослідити карту"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Finding tensions"
+#~ msgstr "Пошук протиріч"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Finishing report map"
+msgstr "Завершення мапи звіту"
+
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Fit map"
+msgstr "Вмістити карту"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Focus on specific themes, tensions, or questions to highlight."
+msgstr "Зосередьтеся на окремих темах, протиріччях чи питаннях, які варто виділити."
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "From the host's summary"
+msgstr "З підсумку ведучого"
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Full transcript"
+msgstr "Повна стенограма"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Generate again"
+msgstr "Згенерувати знову"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Generate report"
+msgstr "Створити звіт"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Grouped by kind"
+msgstr "Згруповано за типом"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Grouped by theme"
+msgstr "Згруповано за темою"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Groups"
+msgstr "Групи"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Idea"
+msgstr "Ідея"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Include other projects"
+msgstr "Додати інші проєкти"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Include portal link"
+msgstr "Додати посилання на портал"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Instructions (optional)"
+msgstr "Інструкції (необов’язково)"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+#~ msgid "Interactive report map showing {0} Popcorns and {1} conversations in {2} layout"
+#~ msgstr "Інтерактивна карта звіту, що показує {0} Popcorns і {1} розмов у розкладці «{2}»"
+
+#. placeholder {0}: artifact.popcorns.length
+#. placeholder {1}: artifact.conversations.length
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
+msgstr "Інтерактивна карта звіту, що показує {0} Popcorns і {1} розмов у режимі «{activeViewName}»"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Kind"
+msgstr "Тип"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Kinds"
+msgstr "Типи"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Kinds layout shows Popcorns only"
+#~ msgstr "Розкладка за типами показує лише Popcorns"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "largest group {pct}%"
+msgstr "найбільша група: {pct}%"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Layout"
+#~ msgstr "Розкладка"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Layouts"
+#~ msgstr "Розкладки"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Legend and filter"
+msgstr "Легенда та фільтр"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Link copied"
+msgstr "Посилання скопійовано"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "links two themes"
+msgstr "пов'язує дві теми"
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "Loading passage"
+#~ msgstr "Завантаження уривка"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Loading transcript"
+msgstr "Завантаження стенограми"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Map"
+msgstr "Карта"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Map controls"
+msgstr "Керування картою"
+
+#. placeholder {0}: subset.popcorns.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Map of the selected {0} Popcorns"
+msgstr "Карта вибраних елементів Popcorn ({0})"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Mapping Popcorns"
+msgstr "Розміщення Popcorns на карті"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Mapping Popcorns by meaning"
+msgstr "Розміщення Popcorns за змістом"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Mapping Popcorns by shared words"
+msgstr "Розміщення Popcorns за спільними словами"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Mapping positions and themes"
+#~ msgstr "Розподіл позицій і тем"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Matrix"
+msgstr "Матриця"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "Menu"
+msgstr "Меню"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Naming themes"
+#~ msgstr "Визначення назв тем"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Need"
+msgstr "Потреба"
+
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "Next chapter"
+msgstr "Наступний розділ"
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "No passage found for this Popcorn."
+#~ msgstr "Для цього Popcorn уривка не знайдено."
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Not available in this view"
+#~ msgstr "Недоступно в цьому режимі"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Not placed"
+msgstr "Не розміщено"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Not verified"
+msgstr "Не перевірено"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Objection"
+msgstr "Заперечення"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Observation"
+msgstr "Спостереження"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One conversation across themes"
+msgstr "Одна розмова на кілька тем"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One conversation reaches across {themes} themes with {popcorns} Popcorns."
+msgstr "Одна розмова охоплює кілька тем ({themes}) з такою кількістю Popcorns: {popcorns}."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One Popcorn and the {echoes} echoes linked to it across the map."
+msgstr "Один Popcorn та пов'язані з ним відлуння ({echoes}) по всій карті."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One Popcorn up close"
+msgstr "Один Popcorn зблизька"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Open"
+msgstr "Відкрити"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Open conversation"
+msgstr "Відкрити розмову"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Original positions"
+msgstr "Початкові позиції"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} cards together: switch a type off or filter the map"
+msgstr "Разом понад {limit} карток: вимкніть один тип або відфільтруйте мапу"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} conversations: filter the map to see them"
+msgstr "Понад {limit} розмов: відфільтруйте мапу, щоб їх побачити"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} Popcorns: filter the map to see them"
+msgstr "Понад {limit} Popcorns: відфільтруйте мапу, щоб їх побачити"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} projects: filter the map to see them"
+msgstr "Понад {limit} проєктів: відфільтруйте мапу, щоб їх побачити"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Over time"
+msgstr "У часі"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Planning the story"
+msgstr "Планування історії"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Planning the story around {views}"
+msgstr "Планування історії на основі {views}"
+
+#: src/features/report-v2/routes/PublicReportV2.tsx
+msgid "Please check back later or contact the project owner for more information."
+msgstr "Будь ласка, перевірте пізніше або зверніться до власника проєкту за додатковою інформацією."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Popcorn kinds"
+msgstr "Типи Popcorn"
+
+#: src/features/report-v2/ui/EntityToggle.tsx
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Popcorns"
+msgstr "Popcorns"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns mapped across two tensions at once."
+msgstr "Popcorns, розміщені одночасно між двома полюсами."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns mapped between {left} and {right}, and between {bottom} and {top}."
+msgstr "Popcorns, розміщені між {left} і {right}, а також між {bottom} і {top}."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns placed along one tension. Items below the line sit outside it."
+msgstr "Popcorns розміщено вздовж однієї осі протиріччя. Елементи під лінією лежать поза її межами."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns placed from {left} on the left to {right} on the right. Items below the line sit outside this tension."
+msgstr "Popcorns розміщено від «{left}» ліворуч до «{right}» праворуч. Елементи під лінією лежать поза межами цього протиріччя."
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Practice"
+msgstr "Практика"
+
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "Previous chapter"
+msgstr "Попередній розділ"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Project"
+msgstr "Проєкт"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/EntityToggle.tsx
+msgid "Projects"
+msgstr "Проєкти"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Question"
+msgstr "Запитання"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Reading {popcorns} across {conversations}"
+msgstr "Зчитування {popcorns} у {conversations}"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Reading Popcorns and conversations"
+msgstr "Зчитування Popcorns і розмов"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Report generation failed"
+msgstr "Не вдалося згенерувати звіт"
+
+#: src/features/report-v2/NavLabel.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Report map"
+msgstr "Мапа звіту"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Report story"
+msgstr "Історія звіту"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "rows"
+msgstr "рядки"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Search Popcorns and conversations"
+msgstr "Пошук Popcorns та розмов"
+
+#. placeholder {0}: kindLabel(p.kind)
+#. placeholder {1}: p.code
+#. placeholder {2}: p.phrase
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected {0} {1}: {2}"
+msgstr "Обрано {0} {1}: {2}"
+
+#. placeholder {0}: c.code
+#. placeholder {1}: conversationTitle(c)
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected conversation {0}: {1}"
+msgstr "Обрана розмова {0}: {1}"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected project: {name}"
+msgstr "Обраний проєкт: {name}"
+
+#. placeholder {0}: th.title
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected theme: {0}"
+msgstr "Обрана тема: {0}"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Share"
+msgstr "Поділитися"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Share report map"
+msgstr "Поділитися мапою звіту"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Show all"
+msgstr "Показати всі"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Show an Add your voice link on the published report."
+msgstr "Показувати посилання «Додайте свій голос» в опублікованому звіті."
+
+#: src/features/report-v2/ui/EntityToggle.tsx
+msgid "Show on the map"
+msgstr "Показати на мапі"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "Show the whole map"
+msgstr "Показати всю мапу"
+
+#. placeholder {0}: matchResult.popcorns.size
+#. placeholder {1}: matchResult.conversations.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Showing {0} Popcorns and {1} conversations"
+msgstr "Показано {0} Popcorns і {1} розмов"
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Similar conversations"
+msgstr "Схожі розмови"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Smaller groups"
+msgstr "Менші групи"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Starting report generation"
+msgstr "Початок створення звіту"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Story"
+msgstr "Історія"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "strongest cell {rounded} times the expected"
+msgstr "найактивніша клітинка: у {rounded} разів більше за очікуване"
+
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Surprise me"
+msgstr "Здивуйте мене"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Tags"
+msgstr "Теги"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Tension"
+msgstr "Протиріччя"
+
+#. placeholder {0}: event.detail.done
+#. placeholder {1}: event.detail.total
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Testing {views} across {popcorns} ({0} of {1})"
+msgstr "Тестування {views} серед {popcorns} ({0} з {1})"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Testing views"
+msgstr "Тестування подань"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "The {popcorns} Popcorns fall into {themes} themes, each formed from a branch of the map."
+msgstr "{popcorns} Popcorns поділяються на {themes} тем, кожна з яких утворена з гілки мапи."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "The {popcorns} Popcorns span {kinds} kinds, from observations and needs to ideas and objections."
+msgstr "{popcorns} Popcorns охоплюють {kinds} типів: від спостережень і потреб до ідей і заперечень."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "The map laid out across {bins} time steps."
+msgstr "Карта, розгорнута на {bins} часових кроків."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "The map shows every Popcorn either way. Verified Popcorns only keeps transcript text out of the story."
+#~ msgstr ""
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
+msgstr "Мапа не змінюється. З варіантом «Лише перевірені Popcorns» текст транскрипції не потрапляє в історію."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Their Popcorns join this map, coloured and filtered by project. A map of several projects cannot be shared yet."
+msgstr "Їхні Popcorns з'являться на цій мапі, розфарбовані й відфільтровані за проєктом. Мапою кількох проєктів поки не можна поділитися."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Theme"
+msgstr "Тема"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Themes"
+msgstr "Теми"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "These {count} Popcorns sit farthest from the centre, bringing perspectives that stand apart from the main threads."
+msgstr "Ці {count} Popcorns розташовані найдалі від центру, представляючи погляди, що стоять осторонь головних тем."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "This branch gathers {popcorns} Popcorns across {conversations} conversations."
+msgstr "Ця гілка об'єднує {popcorns} Popcorns із {conversations} розмов."
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "This conversation shares its verified text only."
+#~ msgstr "Ця розмова містить лише верифікований текст."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "This map brings together {popcorns} Popcorns from {conversations} conversations across {themes} themes."
+msgstr "Ця мапа об'єднує {popcorns} Popcorns із {conversations} розмов у {themes} темах."
+
+#: src/features/report-v2/routes/PublicReportV2.tsx
+msgid "This report is not yet available."
+msgstr "Цей звіт ще недоступний."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This report shows {POPCORN_MAX} Popcorns, the most a report can hold."
+msgstr "Цей звіт містить {POPCORN_MAX} Popcorns, це максимум для одного звіту."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This transcript is locked."
+msgstr "Цю стенограму заблоковано."
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "This transcript is not anonymised, so it is not shown here."
+#~ msgstr "Цей транскрипт не анонімізовано, тому він тут не відображається."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Three pulls"
+msgstr "Три напрями"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Timeline"
+msgstr "Хронологія"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "To do"
+msgstr "Зробити"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Transcript is not available yet."
+msgstr "Стенограма ще недоступна."
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Transcripts stay private."
+msgstr "Стенограми залишаються приватними."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Triangle"
+msgstr "Трикутник"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Try again"
+msgstr "Спробувати знову"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
+msgstr "Перетворіть підтверджені Popcorns та розмови цього проєкту на інтерактивну мапу з історією, якою можна поділитися."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Two Popcorns from different themes echo each other across the map."
+msgstr "Два Popcorns із різних тем перегукуються між собою на карті."
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Two tensions"
+msgstr "Два протиріччя"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Unpublish"
+msgstr "Скасувати публікацію"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Verification"
+msgstr "Перевірка"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Verified"
+msgstr "Перевірено"
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Verified by the participant"
+msgstr "Підтверджено учасником"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Verified Popcorns only"
+msgstr "Лише перевірені Popcorns"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "View"
+msgstr "Подання"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "Views"
+msgstr "Подання"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Views tested"
+msgstr "Перевірені подання"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Voices on the edges"
+msgstr "Голоси на периферії"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Week {week}"
+msgstr "Тиждень {week}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "What people shared"
+msgstr "Чим поділилися люди"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "What still needs checking"
+msgstr "Що ще треба перевірити"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+#~ msgid "Where this was said"
+#~ msgstr "Де це було сказано"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Write the story from"
+msgstr "Писати історію на основі"
+
+#. placeholder {0}: event.detail.done
+#. placeholder {1}: event.detail.total
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Writing {0} of {1}"
+msgstr "Запис: {0} з {1}"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Writing the story"
+msgstr "Створення історії"
+
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Zoom in"
+msgstr "Наблизити"
+
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Zoom out"
+msgstr "Віддалити"

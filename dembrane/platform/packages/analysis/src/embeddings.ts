@@ -20,6 +20,8 @@ import { getObjectType } from "./types";
  */
 
 export const EMBEDDING_CONCURRENCY = 8;
+/** Characters per batched request, so a batch of long texts stays far below a request's token limit. */
+export const EMBED_BATCH_CHARS = 40_000;
 export const INPUT_NORMALIZATION = "collapse-whitespace-v1";
 export const PROBE_TEXT = "dembrane embedding dimension probe";
 
@@ -210,6 +212,11 @@ export class EmbeddingService {
     readonly identity: EmbeddingIdentity,
     readonly embed: (text: string) => Promise<number[]>,
     readonly concurrency = EMBEDDING_CONCURRENCY,
+    /** Several texts per request, at most `max`; without it each text is its own request. */
+    readonly many?: {
+      readonly max: number;
+      readonly embed: (texts: readonly string[]) => Promise<number[][]>;
+    },
   ) {}
 
   get key(): string {
@@ -235,29 +242,51 @@ export class EmbeddingService {
     const missing = sortedStrings(wanted.keys()).filter((h) => !stored.has(h));
     const pin = this.identity.pin;
     const embedOne = pin ? (text: string) => embedWithRetry(pin, text) : this.embed;
+    const many = pin
+      ? this.many && pin.embedMany && pin.batchMax && pin.batchMax > 1
+        ? { max: pin.batchMax, embed: pin.embedMany.bind(pin) }
+        : undefined
+      : this.many;
+    // One request per text, or per batch of up to `many.max` texts and EMBED_BATCH_CHARS.
+    const requests: string[][] = [];
+    let chars = 0;
+    for (const hashed of missing) {
+      const size = (wanted.get(hashed) as string).length;
+      const last = requests.at(-1);
+      if (last && many && last.length < many.max && chars + size <= EMBED_BATCH_CHARS) {
+        last.push(hashed);
+        chars += size;
+      } else {
+        requests.push([hashed]);
+        chars = size;
+      }
+    }
     let next = 0;
     const worker = async () => {
-      while (next < missing.length) {
-        const hashed = missing[next++] as string;
-        const vector = validateVector(
-          await embedOne(wanted.get(hashed) as string),
-          this.identity.dims,
-        );
-        const [id, kept] = await this.store.saveEmbedding({
-          projectId,
-          inputHash: hashed,
-          configKey: this.key,
-          model: this.identity.model,
-          dims: this.identity.dims,
-          vector,
-        });
-        batch.ids.set(hashed, id);
-        batch.vectors.set(hashed, validateVector(kept, this.identity.dims));
-        batch.computed++;
+      while (next < requests.length) {
+        const hashes = requests[next++] as string[];
+        const texts = hashes.map((h) => wanted.get(h) as string);
+        const vectors = many ? await many.embed(texts) : [await embedOne(texts[0] as string)];
+        if (vectors.length !== hashes.length)
+          throw new InvalidVector(`${vectors.length} embeddings for ${hashes.length} texts`);
+        for (const [i, hashed] of hashes.entries()) {
+          const vector = validateVector(vectors[i], this.identity.dims);
+          const [id, kept] = await this.store.saveEmbedding({
+            projectId,
+            inputHash: hashed,
+            configKey: this.key,
+            model: this.identity.model,
+            dims: this.identity.dims,
+            vector,
+          });
+          batch.ids.set(hashed, id);
+          batch.vectors.set(hashed, validateVector(kept, this.identity.dims));
+          batch.computed++;
+        }
       }
     };
     const results = await Promise.allSettled(
-      Array.from({ length: Math.min(this.concurrency, missing.length) }, worker),
+      Array.from({ length: Math.min(this.concurrency, requests.length) }, worker),
     );
     const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
     if (failed) throw failed.reason;

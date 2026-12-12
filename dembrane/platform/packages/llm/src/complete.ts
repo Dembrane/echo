@@ -61,6 +61,12 @@ export const completerIdentity = (completer: Completer, group: ModelGroup): Prom
 
 export interface Embedder {
   embed(text: string): Promise<number[]>;
+  /**
+   * Several texts in one request, vectors in input order, at most `batchMax` texts. Absent on
+   * an embedder that takes one text per call.
+   */
+  embedMany?(texts: readonly string[]): Promise<number[][]>;
+  readonly batchMax?: number;
   /** The deployment identity that keys stored vectors (model, endpoint, dimensions). */
   readonly model: string;
   readonly endpoint: string;
@@ -78,7 +84,7 @@ export interface Embedder {
   pinned?(): Promise<PinnedEmbedder>;
 }
 
-export interface PinnedEmbedder {
+export interface PinnedEmbedder extends Pick<Embedder, "embedMany" | "batchMax"> {
   /** The provider the batch is pinned to. */
   readonly provider: string;
   readonly identity: {
@@ -274,8 +280,27 @@ export function vertexEmbedder(models: Models, cfg: VertexEmbedderConfig): Embed
       if (!vector) throw new Error("the embedding call returned no vector");
       return [...vector];
     },
+    /** What the model takes per request (250 on Vertex's :predict, 1 on embedContent models), at most EMBED_BATCH_MAX. */
+    get batchMax() {
+      const max = models.embedding().model.maxEmbeddingsPerCall;
+      return Math.max(1, Math.min(EMBED_BATCH_MAX, typeof max === "number" ? max : 1));
+    },
+    async embedMany(texts) {
+      const { model } = models.embedding();
+      const result = await (model as EmbeddingModelV4).doEmbed({
+        values: texts.map((text) => text.replaceAll("\n", " ").trim()),
+      });
+      if (result.embeddings.length !== texts.length)
+        throw new Error(
+          `the embedding call returned ${result.embeddings.length} vectors for ${texts.length} texts`,
+        );
+      return result.embeddings.map((vector) => [...vector]);
+    },
   };
 }
+
+/** Texts per embedding request, well under Vertex's 250 so a request of long texts stays small. */
+export const EMBED_BATCH_MAX = 100;
 
 /** A model name as the Python settings wrote it: "vertex_ai/<model>", whether or not config already carries the prefix. */
 export const vertexName = (model: string) => `vertex_ai/${model.replace(/^vertex_ai\//, "")}`;

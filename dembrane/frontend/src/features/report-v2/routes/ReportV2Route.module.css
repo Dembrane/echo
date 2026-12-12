@@ -1,0 +1,142 @@
+.shell {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: calc(100vh - 64px);
+	padding: 32px 16px;
+}
+
+.card {
+	width: 100%;
+	max-width: 560px;
+	margin: 0 auto;
+	padding: 24px;
+	background: var(--app-surface);
+	border-top: 1px solid var(--app-quiet);
+	border-bottom: 1px solid var(--app-quiet);
+}
+
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--app-muted);
+}
+
+.stepActive {
+	color: var(--app-action);
+}
+
+.stepDone {
+	color: var(--app-text);
+}
+
+.feed {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 8px 0 0;
+	border-top: 1px solid var(--app-quiet);
+	list-style: none;
+}
+
+.feedItem {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--app-text);
+}
+
+.feedIconHold {
+	flex: 0 0 auto;
+	color: var(--app-action);
+}
+
+.feedIconDrop {
+	flex: 0 0 auto;
+	color: var(--app-muted);
+}
+
+.notices {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.notice {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 16px;
+	background: var(--app-surface);
+	border-top: 1px solid var(--app-quiet);
+	border-bottom: 1px solid var(--app-quiet);
+	color: var(--app-text);
+}
+
+.noticeBody {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.noticeIcon {
+	flex: 0 0 auto;
+	color: var(--app-muted);
+}
+
+.disclosure {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 16px;
+	background: var(--app-surface);
+	border-top: 1px solid var(--app-quiet);
+	border-bottom: 1px solid var(--app-quiet);
+	color: var(--app-text);
+}
+
+.disclosureToggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--app-text);
+	cursor: pointer;
+	font: inherit;
+	text-align: left;
+}
+
+.disclosureToggle:hover {
+	color: var(--app-action);
+}
+
+.shareLinkBox {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 16px;
+	background: var(--app-background);
+	border-left: 1px solid var(--app-quiet);
+	border-right: 1px solid var(--app-quiet);
+}
+
+.shareUrl {
+	overflow-wrap: anywhere;
+	color: var(--app-text);
+}

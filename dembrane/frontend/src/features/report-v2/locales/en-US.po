@@ -1,0 +1,1039 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-08 00:57+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en-US\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#. placeholder {0}: tokenA.code
+#. placeholder {1}: tokenA.label
+#. placeholder {2}: tokenB.code
+#. placeholder {3}: tokenB.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] echoes [[{2}|{3}]] across themes."
+msgstr "[[{0}|{1}]] echoes [[{2}|{3}]] across themes."
+
+#. placeholder {0}: token.code
+#. placeholder {1}: token.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] echoes {echoes} other Popcorns across the map."
+msgstr "[[{0}|{1}]] echoes {echoes} other Popcorns across the map."
+
+#. placeholder {0}: token.code
+#. placeholder {1}: token.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] echoes 1 other Popcorn across the map."
+msgstr "[[{0}|{1}]] echoes 1 other Popcorn across the map."
+
+#. placeholder {0}: theme.id
+#. placeholder {1}: theme.title
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] gathers {popcorns} Popcorns across {conversations} conversations."
+msgstr "[[{0}|{1}]] gathers {popcorns} Popcorns across {conversations} conversations."
+
+#. placeholder {0}: tokenA.code
+#. placeholder {1}: tokenA.label
+#. placeholder {2}: tokenB.code
+#. placeholder {3}: tokenB.label
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] in {themeA} echoes [[{2}|{3}]] in {themeB}."
+msgstr "[[{0}|{1}]] in {themeA} echoes [[{2}|{3}]] in {themeB}."
+
+#. placeholder {0}: conv.code
+#. placeholder {1}: conversationTitle(conv)
+#: src/features/report-v2/ui/labels.ts
+msgid "[[{0}|{1}]] reaches across {themes} themes with {popcorns} Popcorns."
+msgstr "[[{0}|{1}]] reaches across {themes} themes with {popcorns} Popcorns."
+
+#. placeholder {0}: detail.prose_dropped
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# chapter went back to standard text. Generate again to rewrite it.} other {# chapters went back to standard text. Generate again to rewrite them.}}"
+msgstr "{0, plural, one {# chapter went back to standard text. Generate again to rewrite it.} other {# chapters went back to standard text. Generate again to rewrite them.}}"
+
+#. placeholder {0}: event.detail.conversations
+#. placeholder {0}: detail.new_conversations
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# conversation} other {# conversations}}"
+msgstr "{0, plural, one {# conversation} other {# conversations}}"
+
+#. placeholder {0}: detail.new_popcorns
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# new Popcorn} other {# new Popcorns}}"
+msgstr "{0, plural, one {# new Popcorn} other {# new Popcorns}}"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "{0, plural, one {# Popcorn was withdrawn since this report was made. Generate again to restore the written story.} other {# Popcorns were withdrawn since this report was made. Generate again to restore the written story.}}"
+#~ msgstr "{0, plural, one {# Popcorn was withdrawn since this report was made. Generate again to restore the written story.} other {# Popcorns were withdrawn since this report was made. Generate again to restore the written story.}}"
+
+#. placeholder {0}: detail.revoked
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{0, plural, one {# Popcorn was withdrawn since this report was made.} other {# Popcorns were withdrawn since this report was made.}}"
+msgstr "{0, plural, one {# Popcorn was withdrawn since this report was made.} other {# Popcorns were withdrawn since this report was made.}}"
+
+#. placeholder {0}: event.detail.popcorns
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0, plural, one {# Popcorn} other {# Popcorns}}"
+msgstr "{0, plural, one {# Popcorn} other {# Popcorns}}"
+
+#. placeholder {0}: event.detail.views
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0, plural, one {# view} other {# views}}"
+msgstr "{0, plural, one {# view} other {# views}}"
+
+#. placeholder {0}: x || t`Columns`
+#. placeholder {1}: y || t`rows`
+#: src/features/report-v2/ui/labels.ts
+msgid "{0} against {1}. The busiest cell is {column} and {row}, with {count} Popcorns."
+msgstr "{0} against {1}. The busiest cell is {column} and {row}, with {count} Popcorns."
+
+#. placeholder {0}: item.title
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0} does not hold: {summary}."
+msgstr "{0} does not hold: {summary}."
+
+#. placeholder {0}: item.title
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{0} holds: {summary}."
+msgstr "{0} holds: {summary}."
+
+#. placeholder {0}: theme.popcornIds.length
+#. placeholder {1}: theme.conversationIds.length
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "{0} Popcorns · {1} conversations"
+msgstr "{0} Popcorns · {1} conversations"
+
+#. placeholder {0}: popcorns.length
+#. placeholder {1}: conversations.length
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+msgid "{0} Popcorns across {1} of {totalConversations} conversations"
+msgstr "{0} Popcorns across {1} of {totalConversations} conversations"
+
+#. placeholder {0}: popcorns.length
+#: src/features/report-v2/ui/rail/KindRail.tsx
+msgid "{0} Popcorns across {conversationCount} of {totalConversations} conversations"
+msgstr "{0} Popcorns across {conversationCount} of {totalConversations} conversations"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{bins} time steps from {first} to {last}."
+msgstr "{bins} time steps from {first} to {last}."
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "{conversations} conversations"
+msgstr "{conversations} conversations"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{count, plural, one {# moment} other {# moments}}"
+msgstr "{count, plural, one {# moment} other {# moments}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
+msgstr "{on} Popcorns placed between {left} and {right}, and between {bottom} and {top}."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns placed between three poles."
+msgstr "{on} Popcorns placed between three poles."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns sit between {a}, {b} and {c}."
+msgstr "{on} Popcorns sit between {a}, {b} and {c}."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{on} Popcorns sit between {left} on the left and {right} on the right, with {off} below the line."
+msgstr "{on} Popcorns sit between {left} on the left and {right} on the right, with {off} below the line."
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{pct}% between the three"
+msgstr "{pct}% between the three"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "{pct}% on the axis"
+msgstr "{pct}% on the axis"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "{popcorns} Popcorns"
+msgstr "{popcorns} Popcorns"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{popcornsLabel} from {conversationsLabel} since this report."
+msgstr "{popcornsLabel} from {conversationsLabel} since this report."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{popcornsLabel} since this report."
+msgstr "{popcornsLabel} since this report."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{title} splits the map into {buckets} groups."
+msgstr "{title} splits the map into {buckets} groups."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{title} splits the map into {buckets} groups. The largest is {largest}, with {largestCount} Popcorns."
+msgstr "{title} splits the map into {buckets} groups. The largest is {largest}, with {largestCount} Popcorns."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
+msgstr "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "{x} by {y}"
+msgstr "{x} by {y}"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "1 conversation"
+msgstr "1 conversation"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+#: src/features/report-v2/ui/rail/ProjectRail.tsx
+msgid "1 Popcorn"
+msgstr "1 Popcorn"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "A bridge across themes"
+msgstr "A bridge across themes"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "A main branch"
+msgstr "A main branch"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "A map of several projects cannot be shared yet."
+msgstr "A map of several projects cannot be shared yet."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Across two tensions"
+msgstr "Across two tensions"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Add new Popcorns"
+msgstr "Add new Popcorns"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "Add your voice"
+msgstr "Add your voice"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Adding"
+msgstr "Adding"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
+msgstr "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "All Popcorns"
+msgstr "All Popcorns"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Along one tension"
+msgstr "Along one tension"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Also from this conversation"
+msgstr "Also from this conversation"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
+msgstr "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Arrange matches"
+msgstr "Arrange matches"
+
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Arranging the map"
+msgstr "Arranging the map"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "At the centre of the map"
+msgstr "At the centre of the map"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "At the centre sits [[{resolvedCode}|{label}]]. It connects {neighbors} Popcorns from {conversations} conversations."
+msgstr "At the centre sits [[{resolvedCode}|{label}]]. It connects {neighbors} Popcorns from {conversations} conversations."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "At the centre sits a hub connecting {neighbors} Popcorns from {conversations} conversations."
+msgstr "At the centre sits a hub connecting {neighbors} Popcorns from {conversations} conversations."
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Back"
+msgstr "Back"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Between {themeA} and {themeB}"
+msgstr "Between {themeA} and {themeB}"
+
+#: src/features/report-v2/ui/EntityToggle.tsx
+#~ msgid "Both"
+#~ msgstr "Both"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Building block"
+#~ msgstr "Building block"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Building your report map"
+msgstr "Building your report map"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Built without AI. Positions follow shared words. Generate again later for a map by meaning."
+msgstr "Built without AI. Positions follow shared words. Generate again later for a map by meaning."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Categories"
+msgstr "Categories"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Checking views"
+msgstr "Checking views"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Collecting Popcorns and conversations"
+msgstr "Collecting Popcorns and conversations"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Collecting verified Popcorns and conversations"
+#~ msgstr "Collecting verified Popcorns and conversations"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Colour by"
+msgstr "Colour by"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Columns"
+msgstr "Columns"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Comparing {x} against {y} across the map."
+msgstr "Comparing {x} against {y} across the map."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Comparing two dimensions side by side across the map."
+msgstr "Comparing two dimensions side by side across the map."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Conversation"
+msgstr "Conversation"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Conversation {code}"
+msgstr "Conversation {code}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Conversation {key}"
+msgstr "Conversation {key}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Conversation by conversation"
+msgstr "Conversation by conversation"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/EntityToggle.tsx
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+msgid "Conversations"
+msgstr "Conversations"
+
+#: src/features/report-v2/ui/labels.ts
+#~ msgid "Conversations mapped across two tensions at once."
+#~ msgstr "Conversations mapped across two tensions at once."
+
+#: src/features/report-v2/ui/labels.ts
+#~ msgid "Conversations mapped between {left} and {right}, and between {bottom} and {top}."
+#~ msgstr "Conversations mapped between {left} and {right}, and between {bottom} and {top}."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Copied"
+msgstr "Copied"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Copy link"
+msgstr "Copy link"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Decision"
+msgstr "Decision"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Details"
+msgstr "Details"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Distinction"
+msgstr "Distinction"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Each frame holds one of the {conversations} conversations in order, with the Popcorns that came from it."
+msgstr "Each frame holds one of the {conversations} conversations in order, with the Popcorns that came from it."
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Echoes across conversations"
+msgstr "Echoes across conversations"
+
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+msgid "Evidence in this theme"
+msgstr "Evidence in this theme"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Explore the map"
+msgstr "Explore the map"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Finding tensions"
+#~ msgstr "Finding tensions"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Finishing report map"
+msgstr "Finishing report map"
+
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Fit map"
+msgstr "Fit map"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Focus on specific themes, tensions, or questions to highlight."
+msgstr "Focus on specific themes, tensions, or questions to highlight."
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "From the host's summary"
+msgstr "From the host's summary"
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Full transcript"
+msgstr "Full transcript"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Generate again"
+msgstr "Generate again"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Generate report"
+msgstr "Generate report"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Grouped by kind"
+msgstr "Grouped by kind"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Grouped by theme"
+msgstr "Grouped by theme"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Groups"
+msgstr "Groups"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Idea"
+msgstr "Idea"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Include other projects"
+msgstr "Include other projects"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Include portal link"
+msgstr "Include portal link"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Instructions (optional)"
+msgstr "Instructions (optional)"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+#~ msgid "Interactive report map showing {0} Popcorns and {1} conversations in {2} layout"
+#~ msgstr "Interactive report map showing {0} Popcorns and {1} conversations in {2} layout"
+
+#. placeholder {0}: artifact.popcorns.length
+#. placeholder {1}: artifact.conversations.length
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
+msgstr "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Kind"
+msgstr "Kind"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Kinds"
+msgstr "Kinds"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Kinds layout shows Popcorns only"
+#~ msgstr "Kinds layout shows Popcorns only"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "largest group {pct}%"
+msgstr "largest group {pct}%"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Layout"
+#~ msgstr "Layout"
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Layouts"
+#~ msgstr "Layouts"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Legend and filter"
+msgstr "Legend and filter"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Link copied"
+msgstr "Link copied"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "links two themes"
+msgstr "links two themes"
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "Loading passage"
+#~ msgstr "Loading passage"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Loading transcript"
+msgstr "Loading transcript"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Map"
+msgstr "Map"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Map controls"
+msgstr "Map controls"
+
+#. placeholder {0}: subset.popcorns.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Map of the selected {0} Popcorns"
+msgstr "Map of the selected {0} Popcorns"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Mapping Popcorns"
+msgstr "Mapping Popcorns"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Mapping Popcorns by meaning"
+msgstr "Mapping Popcorns by meaning"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Mapping Popcorns by shared words"
+msgstr "Mapping Popcorns by shared words"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Mapping positions and themes"
+#~ msgstr "Mapping positions and themes"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Matrix"
+msgstr "Matrix"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "Menu"
+msgstr "Menu"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "Naming themes"
+#~ msgstr "Naming themes"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Need"
+msgstr "Need"
+
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "Next chapter"
+msgstr "Next chapter"
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "No passage found for this Popcorn."
+#~ msgstr "No passage found for this Popcorn."
+
+#: src/features/report-v2/ui/TopBar.tsx
+#~ msgid "Not available in this view"
+#~ msgstr "Not available in this view"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Not placed"
+msgstr "Not placed"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Not verified"
+msgstr "Not verified"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Objection"
+msgstr "Objection"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Observation"
+msgstr "Observation"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One conversation across themes"
+msgstr "One conversation across themes"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One conversation reaches across {themes} themes with {popcorns} Popcorns."
+msgstr "One conversation reaches across {themes} themes with {popcorns} Popcorns."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One Popcorn and the {echoes} echoes linked to it across the map."
+msgstr "One Popcorn and the {echoes} echoes linked to it across the map."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "One Popcorn up close"
+msgstr "One Popcorn up close"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Open"
+msgstr "Open"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Open conversation"
+msgstr "Open conversation"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Original positions"
+msgstr "Original positions"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} cards together: switch a type off or filter the map"
+msgstr "Over {limit} cards together: switch a type off or filter the map"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} conversations: filter the map to see them"
+msgstr "Over {limit} conversations: filter the map to see them"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} Popcorns: filter the map to see them"
+msgstr "Over {limit} Popcorns: filter the map to see them"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Over {limit} projects: filter the map to see them"
+msgstr "Over {limit} projects: filter the map to see them"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Over time"
+msgstr "Over time"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Planning the story"
+msgstr "Planning the story"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Planning the story around {views}"
+msgstr "Planning the story around {views}"
+
+#: src/features/report-v2/routes/PublicReportV2.tsx
+msgid "Please check back later or contact the project owner for more information."
+msgstr "Please check back later or contact the project owner for more information."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Popcorn kinds"
+msgstr "Popcorn kinds"
+
+#: src/features/report-v2/ui/EntityToggle.tsx
+#: src/features/report-v2/ui/rail/ThemeRail.tsx
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Popcorns"
+msgstr "Popcorns"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns mapped across two tensions at once."
+msgstr "Popcorns mapped across two tensions at once."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns mapped between {left} and {right}, and between {bottom} and {top}."
+msgstr "Popcorns mapped between {left} and {right}, and between {bottom} and {top}."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns placed along one tension. Items below the line sit outside it."
+msgstr "Popcorns placed along one tension. Items below the line sit outside it."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Popcorns placed from {left} on the left to {right} on the right. Items below the line sit outside this tension."
+msgstr "Popcorns placed from {left} on the left to {right} on the right. Items below the line sit outside this tension."
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Practice"
+msgstr "Practice"
+
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "Previous chapter"
+msgstr "Previous chapter"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Project"
+msgstr "Project"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/EntityToggle.tsx
+msgid "Projects"
+msgstr "Projects"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Question"
+msgstr "Question"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Reading {popcorns} across {conversations}"
+msgstr "Reading {popcorns} across {conversations}"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Reading Popcorns and conversations"
+msgstr "Reading Popcorns and conversations"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Report generation failed"
+msgstr "Report generation failed"
+
+#: src/features/report-v2/NavLabel.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Report map"
+msgstr "Report map"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Report story"
+msgstr "Report story"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "rows"
+msgstr "rows"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Search Popcorns and conversations"
+msgstr "Search Popcorns and conversations"
+
+#. placeholder {0}: kindLabel(p.kind)
+#. placeholder {1}: p.code
+#. placeholder {2}: p.phrase
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected {0} {1}: {2}"
+msgstr "Selected {0} {1}: {2}"
+
+#. placeholder {0}: c.code
+#. placeholder {1}: conversationTitle(c)
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected conversation {0}: {1}"
+msgstr "Selected conversation {0}: {1}"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected project: {name}"
+msgstr "Selected project: {name}"
+
+#. placeholder {0}: th.title
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Selected theme: {0}"
+msgstr "Selected theme: {0}"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Share"
+msgstr "Share"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Share report map"
+msgstr "Share report map"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Show all"
+msgstr "Show all"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Show an Add your voice link on the published report."
+msgstr "Show an Add your voice link on the published report."
+
+#: src/features/report-v2/ui/EntityToggle.tsx
+msgid "Show on the map"
+msgstr "Show on the map"
+
+#: src/features/report-v2/ui/ReportV2.tsx
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+msgid "Show the whole map"
+msgstr "Show the whole map"
+
+#. placeholder {0}: matchResult.popcorns.size
+#. placeholder {1}: matchResult.conversations.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Showing {0} Popcorns and {1} conversations"
+msgstr "Showing {0} Popcorns and {1} conversations"
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Similar conversations"
+msgstr "Similar conversations"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Smaller groups"
+msgstr "Smaller groups"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Starting report generation"
+msgstr "Starting report generation"
+
+#: src/features/report-v2/ui/rail/Rail.tsx
+msgid "Story"
+msgstr "Story"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "strongest cell {rounded} times the expected"
+msgstr "strongest cell {rounded} times the expected"
+
+#: src/features/report-v2/ui/rail/StoryRail.tsx
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+msgid "Surprise me"
+msgstr "Surprise me"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Tags"
+msgstr "Tags"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Tension"
+msgstr "Tension"
+
+#. placeholder {0}: event.detail.done
+#. placeholder {1}: event.detail.total
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Testing {views} across {popcorns} ({0} of {1})"
+msgstr "Testing {views} across {popcorns} ({0} of {1})"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Testing views"
+msgstr "Testing views"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "The {popcorns} Popcorns fall into {themes} themes, each formed from a branch of the map."
+msgstr "The {popcorns} Popcorns fall into {themes} themes, each formed from a branch of the map."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "The {popcorns} Popcorns span {kinds} kinds, from observations and needs to ideas and objections."
+msgstr "The {popcorns} Popcorns span {kinds} kinds, from observations and needs to ideas and objections."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "The map laid out across {bins} time steps."
+msgstr "The map laid out across {bins} time steps."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "The map shows every Popcorn either way. Verified Popcorns only keeps transcript text out of the story."
+#~ msgstr "The map shows every Popcorn either way. Verified Popcorns only keeps transcript text out of the story."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
+msgstr "The map stays the same. With Verified Popcorns only, no transcript text goes into the story."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Their Popcorns join this map, coloured and filtered by project. A map of several projects cannot be shared yet."
+msgstr "Their Popcorns join this map, coloured and filtered by project. A map of several projects cannot be shared yet."
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Theme"
+msgstr "Theme"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Themes"
+msgstr "Themes"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "These {count} Popcorns sit farthest from the centre, bringing perspectives that stand apart from the main threads."
+msgstr "These {count} Popcorns sit farthest from the centre, bringing perspectives that stand apart from the main threads."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "This branch gathers {popcorns} Popcorns across {conversations} conversations."
+msgstr "This branch gathers {popcorns} Popcorns across {conversations} conversations."
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "This conversation shares its verified text only."
+#~ msgstr "This conversation shares its verified text only."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "This map brings together {popcorns} Popcorns from {conversations} conversations across {themes} themes."
+msgstr "This map brings together {popcorns} Popcorns from {conversations} conversations across {themes} themes."
+
+#: src/features/report-v2/routes/PublicReportV2.tsx
+msgid "This report is not yet available."
+msgstr "This report is not yet available."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This report shows {POPCORN_MAX} Popcorns, the most a report can hold."
+msgstr "This report shows {POPCORN_MAX} Popcorns, the most a report can hold."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This transcript is locked."
+msgstr "This transcript is locked."
+
+#: src/features/report-v2/routes/HostPassage.tsx
+#~ msgid "This transcript is not anonymised, so it is not shown here."
+#~ msgstr "This transcript is not anonymised, so it is not shown here."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Three pulls"
+msgstr "Three pulls"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Timeline"
+msgstr "Timeline"
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "To do"
+msgstr "To do"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Transcript is not available yet."
+msgstr "Transcript is not available yet."
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Transcripts stay private."
+msgstr "Transcripts stay private."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Triangle"
+msgstr "Triangle"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
+msgstr "Turn this project's verified Popcorns and conversations into an interactive map with a guided story you can share."
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Two Popcorns from different themes echo each other across the map."
+msgstr "Two Popcorns from different themes echo each other across the map."
+
+#: src/features/report-v2/ui/labels.ts
+#: src/features/report-v2/ui/labels.ts
+msgid "Two tensions"
+msgstr "Two tensions"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Unpublish"
+msgstr "Unpublish"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Verification"
+msgstr "Verification"
+
+#: src/features/report-v2/ui/LegendFilter.tsx
+msgid "Verified"
+msgstr "Verified"
+
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+msgid "Verified by the participant"
+msgstr "Verified by the participant"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Verified Popcorns only"
+msgstr "Verified Popcorns only"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "View"
+msgstr "View"
+
+#: src/features/report-v2/ui/TopBar.tsx
+msgid "Views"
+msgstr "Views"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Views tested"
+msgstr "Views tested"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Voices on the edges"
+msgstr "Voices on the edges"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Week {week}"
+msgstr "Week {week}"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "What people shared"
+msgstr "What people shared"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "What still needs checking"
+msgstr "What still needs checking"
+
+#: src/features/report-v2/ui/rail/PopcornRail.tsx
+#: src/features/report-v2/ui/rail/ConversationRail.tsx
+#~ msgid "Where this was said"
+#~ msgstr "Where this was said"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Write the story from"
+msgstr "Write the story from"
+
+#. placeholder {0}: event.detail.done
+#. placeholder {1}: event.detail.total
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Writing {0} of {1}"
+msgstr "Writing {0} of {1}"
+
+#: src/features/report-v2/routes/progressFormat.tsx
+msgid "Writing the story"
+msgstr "Writing the story"
+
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: src/features/report-v2/ui/Hud.tsx
+msgid "Zoom out"
+msgstr "Zoom out"

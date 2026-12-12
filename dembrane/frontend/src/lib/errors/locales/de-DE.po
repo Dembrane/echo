@@ -84,6 +84,16 @@ msgid "error.report.already_generating"
 msgstr "Ein Bericht für dieses Projekt wird bereits erstellt. Warte, bis er fertig ist, und versuche es dann erneut."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_too_few_popcorns"
+msgstr "Eine Berichtskarte benötigt mindestens drei verifizierte Popcorns. Versuchen Sie es erneut, sobald weitere Teilnehmer ihre überprüft haben."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_multi_project_not_shareable"
+msgstr "Eine Berichtskarte, die mehr als ein Projekt umfasst, kann noch nicht geteilt werden."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Akzeptiere den Datenrisikohinweis, um deinen Agenten zu verbinden."
@@ -789,6 +799,11 @@ msgid "error.agent.insight_update_empty"
 msgstr "Es gibt keine Änderungen zum Speichern."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_nothing_to_add"
+msgstr "Es gibt keine neuen Popcorns, die diesem Bericht hinzugefügt werden können."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.no_active_turn"
 msgstr "Es gibt keine laufende Antwort zum Abbrechen."
@@ -1169,6 +1184,11 @@ msgid "error.project.no_workspace"
 msgstr "Dieses Projekt ist keinem Arbeitsbereich zugeordnet, daher ist diese Einstellung nicht verfügbar. Kontaktiere den Support, um es zu verschieben."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_report_full"
+msgstr "Dieser Bericht enthält bereits die maximale Anzahl an Popcorns. Erstellen Sie einen neuen Bericht, um die neuen aufzunehmen."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.report_not_found"
 msgstr "Dieser Bericht ist nicht verfügbar. Er wurde möglicherweise noch nicht veröffentlicht."
@@ -1177,6 +1197,11 @@ msgstr "Dieser Bericht ist nicht verfügbar. Er wurde möglicherweise noch nicht
 #: src/lib/errors/messages/report.ts
 msgid "error.report.not_scheduled"
 msgstr "Dieser Bericht ist nicht geplant, daher kann nichts vorzeitig veröffentlicht werden."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_not_editable"
+msgstr "Diese Berichtskarte kann nicht geändert werden. Erstellen Sie eine neue, um deren Inhalt anzupassen."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts

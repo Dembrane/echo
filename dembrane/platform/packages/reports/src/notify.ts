@@ -26,7 +26,11 @@ export async function emailReportSubscribers(
   const report = await d.store.report(String(p.reportId));
   if (!report || report.deleted_at || report.status !== "published") return 0;
   // Canvases are report rows too, and have no subscribers of their own.
-  if (report.kind !== "report" || report.project_id !== p.projectId) return 0;
+  if (
+    (report.kind !== "report" && report.kind !== "report_v2") ||
+    report.project_id !== p.projectId
+  )
+    return 0;
   const language = (report.language as string | null) || "en";
   await d.store.fillUnsubscribeTokens(p.projectId);
   const subscribers = await d.store.reportSubscribers(p.projectId);

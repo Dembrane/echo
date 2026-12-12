@@ -26,6 +26,7 @@
 			"!**/package.json",
 			"!**/locales",
 			"!**/features/accounts/contract",
+			"!**/features/report-v2/contract",
 			"!**/lib/errors/catalog"
 		]
 	},

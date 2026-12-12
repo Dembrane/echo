@@ -103,6 +103,10 @@ const ProjectReportRoute = createLazyNamedRoute(
 	() => import("./routes/project/report/ProjectReportRoute"),
 	"ProjectReportRoute",
 );
+const ReportV2Route = createLazyNamedRoute(
+	() => import("./features/report-v2/routes/ReportV2Route"),
+	"ReportV2Route",
+);
 const CanvasRoute = createLazyNamedRoute(
 	() => import("./routes/project/canvas/CanvasRoute"),
 	"CanvasRoute",
@@ -420,6 +424,10 @@ const projectRouteChildren = [
 					{
 						element: <ProjectReportRoute />,
 						path: "report",
+					},
+					{
+						element: <ReportV2Route />,
+						path: "report/map",
 					},
 					{
 						element: <MapRoute />,

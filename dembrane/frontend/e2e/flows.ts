@@ -182,11 +182,11 @@ export const flows: Record<string, Flow> = {
 	"/support": {
 		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
-	"/support/new": {
-		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
-	},
 	"/support/:ticketId": {
 		skip: "needs a support ticket the check's login can see; no fixture raises one",
+	},
+	"/support/new": {
+		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
 	"/verify-email": TOKEN("email-verification"),
 
@@ -338,6 +338,12 @@ export const flows: Record<string, Flow> = {
 			{ clicks: ["report-update-button"], name: "update" },
 		],
 		variants: [...EMPTY],
+	},
+	"/w/:workspaceId/projects/:projectId/report/map": {
+		params: project,
+		roles: ["owner", "member"],
+		variants: [...EMPTY],
+		viewports: ["desktop", "phone"],
 	},
 	"/w/:workspaceId/projects/:projectId/sharing": REDIRECT,
 	"/w/:workspaceId/projects/:projectId/upload": {

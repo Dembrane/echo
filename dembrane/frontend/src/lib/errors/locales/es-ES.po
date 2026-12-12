@@ -84,6 +84,16 @@ msgid "error.report.already_generating"
 msgstr "Ya se está creando un informe para este proyecto. Espera a que termine e inténtalo de nuevo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_too_few_popcorns"
+msgstr "Un mapa de informe necesita al menos tres Popcorns verificados. Inténtalo de nuevo cuando más participantes hayan revisado los suyos."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_multi_project_not_shareable"
+msgstr "Un mapa del informe que abarca más de un proyecto aún no se puede compartir."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Acepta el aviso de riesgos de datos para conectar tu agente."
@@ -789,6 +799,11 @@ msgid "error.agent.insight_update_empty"
 msgstr "No hay cambios que guardar."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_nothing_to_add"
+msgstr "No hay Popcorns nuevos para añadir a este informe."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.no_active_turn"
 msgstr "No hay ninguna respuesta en curso para detener."
@@ -1169,6 +1184,11 @@ msgid "error.project.no_workspace"
 msgstr "Este proyecto no forma parte de un espacio de trabajo, por lo que este ajuste no está disponible. Contacta con soporte para moverlo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_report_full"
+msgstr "Este informe contiene tantos Popcorns como puede. Genera un nuevo informe para incluir los nuevos."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.report_not_found"
 msgstr "Este informe no está disponible. Puede que aún no se haya publicado."
@@ -1177,6 +1197,11 @@ msgstr "Este informe no está disponible. Puede que aún no se haya publicado."
 #: src/lib/errors/messages/report.ts
 msgid "error.report.not_scheduled"
 msgstr "Este informe no está programado, así que no hay nada que publicar antes de tiempo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_not_editable"
+msgstr "Este mapa de informe no se puede modificar. Genera uno nuevo para cambiar lo que muestra."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts

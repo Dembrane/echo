@@ -437,6 +437,7 @@ export function routingEmbedder(
     const who = payer();
     const d = await decide(resolver, policy, "analysis", who);
     const e = of(d.provider);
+    const embedMany = e.embedMany?.bind(e);
     // Checked on both sides of the call: nothing is sent to the old provider after the
     // project moved, and nothing the old provider made is kept after it.
     const same = async () => {
@@ -447,6 +448,17 @@ export function routingEmbedder(
       provider: d.provider,
       identity: { model: e.model, endpoint: e.endpoint, baseUrl: e.baseUrl },
       hold: e,
+      ...(embedMany && e.batchMax && e.batchMax > 1
+        ? {
+            batchMax: e.batchMax,
+            embedMany: async (texts: readonly string[]) => {
+              await same();
+              const vectors = await routed(d, () => embedMany(texts));
+              await same();
+              return vectors;
+            },
+          }
+        : {}),
       async embed(text) {
         await same();
         const vector = await routed(d, () => e.embed(text));

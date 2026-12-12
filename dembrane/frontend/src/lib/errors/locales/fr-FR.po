@@ -84,6 +84,16 @@ msgid "error.report.already_generating"
 msgstr "Un rapport est déjà en cours de génération pour ce projet. Attendez qu'il soit terminé, puis réessayez."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_too_few_popcorns"
+msgstr "Une carte de rapport nécessite au moins trois Popcorns vérifiés. Réessayez une fois que d'autres participants auront vérifié les leurs."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_multi_project_not_shareable"
+msgstr "Une carte de rapport qui couvre plus d'un projet ne peut pas encore être partagée."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Acceptez la notice relative aux risques sur les données pour connecter votre agent."
@@ -789,6 +799,11 @@ msgid "error.agent.insight_update_empty"
 msgstr "Il n'y a aucune modification à enregistrer."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_nothing_to_add"
+msgstr "Il n'y a pas de nouveaux Popcorns à ajouter à ce rapport."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.no_active_turn"
 msgstr "Aucune réponse en cours à interrompre."
@@ -1169,6 +1184,11 @@ msgid "error.project.no_workspace"
 msgstr "Ce projet ne fait partie d'aucun espace de travail, ce paramètre n'est donc pas disponible. Contactez l'assistance pour le déplacer."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_report_full"
+msgstr "Ce rapport contient le nombre maximal de Popcorns. Générez un nouveau rapport pour inclure les nouveaux."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.report_not_found"
 msgstr "Ce rapport n'est pas disponible. Il n'est peut-être pas encore publié."
@@ -1177,6 +1197,11 @@ msgstr "Ce rapport n'est pas disponible. Il n'est peut-être pas encore publié.
 #: src/lib/errors/messages/report.ts
 msgid "error.report.not_scheduled"
 msgstr "Ce rapport n'est pas planifié, il n'y a donc rien à publier en avance."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_not_editable"
+msgstr "Cette carte de rapport ne peut pas être modifiée. Générez-en une nouvelle pour modifier ce qu'elle affiche."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts

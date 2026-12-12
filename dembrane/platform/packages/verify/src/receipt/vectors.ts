@@ -14,19 +14,21 @@ export interface PhraseVectors {
   embed(projectId: string, texts: readonly string[]): Promise<void>;
 }
 
-export function phraseVectors(o: { store: AnalysisStore; embedder: Embedder }): PhraseVectors {
-  // Probed once; a failed probe is tried again by the next read (popcorn/src/worker.ts).
-  let service: Promise<EmbeddingService> | null = null;
-  const serviceOf = () => {
-    service ??= probeIdentity(o.embedder).then(
-      // The plain embed, not embedWithRetry: a GET must not wait out a rate limit.
-      (identity) => new EmbeddingService(o.store, identity, (text) => o.embedder.embed(text)),
-      (err) => {
-        service = null;
-        throw err;
-      },
-    );
-    return service;
+export function phraseVectors(o: {
+  store: AnalysisStore;
+  embedder: Embedder;
+  /** Several phrases per request when the embedder takes them (a report's thousands of Popcorns). */
+  batch?: boolean;
+}): PhraseVectors {
+  // Dimensions can be reused per provider. A pin belongs to only one payer and one batch.
+  const dimensions = new Map<string, number>();
+  const serviceOf = async () => {
+    const identity = await probeIdentity(o.embedder, dimensions);
+    const target = identity.pin ?? o.embedder;
+    const max = target.batchMax ?? 1;
+    const batch = target.embedMany?.bind(target);
+    const many = o.batch && batch && max > 1 ? { max, embed: batch } : undefined;
+    return new EmbeddingService(o.store, identity, (text) => target.embed(text), undefined, many);
   };
   return {
     async cached(projectId, texts) {

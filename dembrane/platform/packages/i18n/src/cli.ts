@@ -10,7 +10,7 @@
  *   bun packages/i18n/src/cli.ts --write --require-credentials   fail without them
  *
  * Catalogs: the frontend's main, accounts, error messages, templates, digest (ECHO-1055), portal
- * editor and portal map catalogs, and the platform's own server-rendered texts (packages/i18n/locales). Run
+ * editor, portal map and Report v2 catalogs, and the platform's own server-rendered texts (packages/i18n/locales). Run
  * `pnpm messages:compile` in the frontend afterwards so the filled texts reach the bundles.
  */
 import { existsSync } from "node:fs";
@@ -29,6 +29,7 @@ const DIRS = [
   path.join(platform, "packages/i18n/locales"),
   path.join(frontend, "src/features/accounts/locales"),
   path.join(frontend, "src/portal/components/map/locales"),
+  path.join(frontend, "src/features/report-v2/locales"),
   path.join(frontend, "src/components/project/templates/locales"),
   path.join(frontend, "src/components/project/digest/locales"),
   path.join(frontend, "src/components/project/portal-editor/locales"),

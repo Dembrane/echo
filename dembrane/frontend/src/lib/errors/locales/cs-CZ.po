@@ -84,6 +84,16 @@ msgid "error.report.already_generating"
 msgstr "Zpráva pro tento projekt se už vytváří. Počkejte na dokončení a zkuste to znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_too_few_popcorns"
+msgstr "Mapa zprávy vyžaduje alespoň tři ověřené Popcorns. Zkuste to znovu, až své zkontroluje více účastníků."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_multi_project_not_shareable"
+msgstr "Mapu zprávy, která pokrývá více než jeden projekt, zatím nelze sdílet."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Pro připojení agenta potvrďte upozornění na datová rizika."
@@ -789,6 +799,11 @@ msgid "error.agent.insight_update_empty"
 msgstr "Nejsou žádné změny k uložení."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_nothing_to_add"
+msgstr "Do této zprávy nelze přidat žádné nové Popcorns."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.no_active_turn"
 msgstr "Neprobíhá žádná odpověď, kterou by bylo možné zastavit."
@@ -1169,6 +1184,11 @@ msgid "error.project.no_workspace"
 msgstr "Tento projekt není součástí pracovního prostoru, takže toto nastavení není k dispozici. Chcete-li jej přesunout, kontaktujte podporu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_report_full"
+msgstr "Tato zpráva obsahuje maximální možný počet Popcorns. Chcete-li zahrnout nové, vygenerujte novou zprávu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.report_not_found"
 msgstr "Tato zpráva není k dispozici. Je možné, že ještě nebyla zveřejněna."
@@ -1177,6 +1197,11 @@ msgstr "Tato zpráva není k dispozici. Je možné, že ještě nebyla zveřejn�
 #: src/lib/errors/messages/report.ts
 msgid "error.report.not_scheduled"
 msgstr "Tato zpráva není naplánována, takže není co předčasně zveřejnit."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_not_editable"
+msgstr "Tuto mapu zprávy nelze upravit. Pokud chcete změnit její obsah, vygenerujte novou."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts

@@ -229,6 +229,7 @@ describe("aboutOf", () => {
         { kind: "presentation", id: "42", path: `${project}/present/42/edit` },
       ],
       [`${project}/report`, { kind: "report", id: P, path: `${project}/report` }],
+      [`${project}/report/map`, { kind: "report", id: P, path: `${project}/report/map` }],
     ];
     for (const [path, want] of cases) expect([path, aboutOf(path)]).toEqual([path, want]);
   });

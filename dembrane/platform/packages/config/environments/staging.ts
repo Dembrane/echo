@@ -25,4 +25,6 @@ export default {
   samples: { enabled: true },
   // New tickets go to this staff member (production sets it in echo-gitops).
   support: { defaultAssigneeEmail: "anne@dembrane.com" },
+  // Report v2 (the report map) is tried here before production turns it on.
+  reports: { enableReportV2: true },
 } satisfies Environment;

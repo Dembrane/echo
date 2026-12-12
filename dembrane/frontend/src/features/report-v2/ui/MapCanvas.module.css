@@ -1,0 +1,46 @@
+.root {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background-color: var(--app-background);
+}
+
+.canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+	cursor: grab;
+}
+
+.canvas:active {
+	cursor: grabbing;
+}
+
+.canvas:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.iconHost {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	pointer-events: none;
+	visibility: hidden;
+}
+
+.arranging {
+	position: absolute;
+	top: 12px;
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 6px 12px;
+	border: 1px solid var(--app-rule-color);
+	background: var(--app-surface);
+	font-size: 14px;
+	pointer-events: none;
+	white-space: nowrap;
+}

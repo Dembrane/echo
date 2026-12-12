@@ -16,6 +16,10 @@ const ALLOWED: Record<string, string> = {
   "packages/accounts/src/seed-cli.ts": "dev CLI reading demos/, not in any image",
   "packages/i18n/src/cli.ts":
     "catalog translator run from the source tree and CI, not in any image",
+  "packages/reports/src/v2/fixture-cli.ts":
+    "dev CLI writing the Report v2 harness fixture into the source tree, not in any image",
+  "packages/reports/src/v2/fixture-cli.test.ts":
+    "test comparing the checked-in Report v2 fixture with a rebuild, from the source tree",
 };
 const SELF_RELATIVE = /import\.meta\.(dir|dirname|url|path|filename)\b|__dirname|__filename/;
 

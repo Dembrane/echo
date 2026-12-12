@@ -19,6 +19,20 @@ export type ArtifactRow = typeof conversation_artifact.$inferSelect;
 export type TopicRow = typeof verification_topic.$inferSelect;
 export type TranslationRow = typeof translations.$inferSelect;
 
+/** One approved or pending Popcorn as Report v2 reads it (reportPopcorns). */
+export type ReportPopcornRow = PopcornRow & {
+  rev: number | null;
+  /** "approved" or "pending"; dropped items are never returned. */
+  status: string | null;
+  landscape_status: string | null;
+};
+
+/** WHERE predicates for approved Popcorns from approved receipts, as the portal map reads them. */
+const approvedPopcornWhere = (projectId: string) => sql`
+  c.project_id = ${projectId} AND a.key = ${RECEIPT_KEY}
+  AND a.approved_at IS NOT NULL AND c.deleted_at IS NULL
+  AND i->>'block' = 'popcorn' AND i->>'status' = 'approved'`;
+
 /**
  * What a receipt change asks for: the new receipt and, optionally, a conversation title to
  * set, or the title to clear (only while the conversation still holds exactly that title).
@@ -337,13 +351,39 @@ export function verifyStorage(db: Db) {
           FROM conversation_artifact a
           JOIN conversation c ON c.id = a.conversation_id
          CROSS JOIN LATERAL jsonb_array_elements(a.receipt->'items') AS i
-         WHERE c.project_id = ${projectId} AND a.key = ${RECEIPT_KEY}
-           AND a.approved_at IS NOT NULL AND c.deleted_at IS NULL
-           AND i->>'block' = 'popcorn' AND i->>'status' = 'approved'
+         WHERE ${approvedPopcornWhere(projectId)}
            AND (c.id = ${ownConversationId} OR (${others}::boolean AND ${sql.raw(inRoomSql("c"))}))
          ORDER BY (c.id = ${ownConversationId}) DESC, i->>'decided_at' DESC NULLS LAST,
                   c.id, i->>'id'
          LIMIT ${limit}`);
+      return [...rows];
+    },
+
+    /**
+     * The project's Popcorns for Report v2 (architecture 5.1): the portal map's approved items
+     * plus pending items from any receipt (a receipt with nothing approved has no approved_at),
+     * never dropped ones. Always enforces inRoomSql("c"), includes item rev, status and the
+     * conversation's landscape_status (the reader keeps pending items of ungated conversations
+     * only), and orders by conversation creation then importance rank.
+     */
+    async reportPopcorns(projectId: string, limit?: number): Promise<ReportPopcornRow[]> {
+      if (!isUuid(projectId)) return [];
+      const limitClause = limit !== undefined ? sql`LIMIT ${limit}` : sql``;
+      const rows = await db.execute<ReportPopcornRow>(sql`
+        SELECT c.id::text AS conversation_id,
+               to_char(c.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS date,
+               i->>'id' AS popcorn_id, i->>'phrase' AS phrase, i->>'kind' AS kind,
+               i->>'quote' AS quote, (i->>'importance_rank')::int AS importance_rank,
+               (i->>'rev')::int AS rev, i->>'status' AS status, c.landscape_status
+          FROM conversation_artifact a
+          JOIN conversation c ON c.id = a.conversation_id
+         CROSS JOIN LATERAL jsonb_array_elements(a.receipt->'items') AS i
+         WHERE c.project_id = ${projectId} AND a.key = ${RECEIPT_KEY} AND c.deleted_at IS NULL
+           AND i->>'block' = 'popcorn'
+           AND ((a.approved_at IS NOT NULL AND i->>'status' = 'approved') OR i->>'status' = 'pending')
+           AND ${sql.raw(inRoomSql("c"))}
+         ORDER BY c.created_at, c.id, (i->>'importance_rank')::int NULLS LAST, i->>'id'
+         ${limitClause}`);
       return [...rows];
     },
 

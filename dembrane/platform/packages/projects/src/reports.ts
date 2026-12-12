@@ -190,7 +190,25 @@ export async function updateReport(
     body.scheduled_at !== null;
   if (publishing) await projectFor(d.access, who, projectId, "report:publish");
   if (editing || !publishing) await projectFor(d.access, who, projectId, "project:update");
-  await boundReport(d, projectId, rid);
+  const existing = await boundReport(d, projectId, rid);
+
+  const isReportV2 = existing.kind === "report_v2";
+  if (isReportV2) {
+    if (body.content !== null || body.scheduled_at !== null) {
+      throw new BadRequestError("report.v2_not_editable");
+    }
+    if (body.status !== null && body.status !== existing.status) {
+      const allowed =
+        (existing.status === "archived" && body.status === "published") ||
+        (existing.status === "published" && body.status === "archived");
+      if (!allowed) {
+        throw new BadRequestError("report.v2_not_editable");
+      }
+    }
+    if (body.status === "published" && coversSeveralProjects(existing.content)) {
+      throw new BadRequestError("report.v2_multi_project_not_shareable");
+    }
+  }
   const from = body.status === null ? null : HOST_STATUS[body.status];
   if (from === undefined) throw new BadRequestError("request.invalid");
 
@@ -211,9 +229,21 @@ export async function updateReport(
     // Locked, so of two publishes at once only the first emails the subscribers, and a
     // delete or a status change that lands first is the one that is judged.
     const [before] =
-      await sql`select status, deleted_at from project_report where id = ${rid} for update`;
+      await sql`select status, kind, deleted_at from project_report where id = ${rid} for update`;
     if (!before || before.deleted_at) throw new NotFoundError("report.not_found");
     if (from && !from.includes(before.status)) throw new BadRequestError("request.invalid");
+    if (
+      before?.kind === "report_v2" &&
+      payload.status !== undefined &&
+      payload.status !== before.status
+    ) {
+      const allowed =
+        (before.status === "archived" && payload.status === "published") ||
+        (before.status === "published" && payload.status === "archived");
+      if (!allowed) {
+        throw new BadRequestError("report.v2_not_editable");
+      }
+    }
     if (payload.status === "published")
       for (const other of await store.otherPublishedReports(projectId, reportId(rid)))
         await store.updateReport(other, { status: "archived", date_updated: stamp });
@@ -241,6 +271,19 @@ export async function updateReport(
     }
     return directusRow(updated);
   });
+}
+
+/**
+ * A report v2 map of several projects lists them in its stored spec (decision B). Who may read
+ * such a map in public is not decided, so it cannot be published.
+ */
+function coversSeveralProjects(content: string | null): boolean {
+  try {
+    const spec = JSON.parse(content ?? "") as { projects?: unknown };
+    return Array.isArray(spec?.projects) && spec.projects.length > 1;
+  } catch {
+    return false;
+  }
 }
 
 /** Soft delete; needs report:delete (spec H-9: any reader could delete). */
