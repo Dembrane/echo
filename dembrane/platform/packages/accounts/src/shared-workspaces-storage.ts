@@ -1,7 +1,7 @@
 import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
 import { BadRequestError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { and, asc, desc, eq, gt, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 const {
   app_user,
@@ -508,6 +508,13 @@ export function computeDataRoomStats(input: {
   };
 }
 
+function visibleRoomItem() {
+  return and(
+    eq(account_room_item.visibleToClient, true),
+    sql<boolean>`staff_room_target_live(${account_room_item.orgId},${account_room_item.kind},${account_room_item.targetId})`,
+  );
+}
+
 function mapRoomItemRow(row: typeof account_room_item.$inferSelect): RoomItemRecord {
   return {
     id: row.id,
@@ -529,15 +536,6 @@ function mapRoomItemRow(row: typeof account_room_item.$inferSelect): RoomItemRec
   };
 }
 
-const INACTIVE_DIRECTUS_STATUSES = ["suspended", "archived"] as const;
-
-function activeDirectusUserClause() {
-  return or(
-    isNull(directus_users.status),
-    notInArray(directus_users.status, [...INACTIVE_DIRECTUS_STATUSES]),
-  );
-}
-
 async function findExistingAppUser(
   c: Conn,
   appUserId: string | null | undefined,
@@ -550,53 +548,34 @@ async function findExistingAppUser(
       display_name: app_user.display_name,
     })
     .from(app_user)
-    .leftJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
-    .where(and(eq(app_user.id, appUserId), activeDirectusUserClause()))
+    .innerJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
+    .where(and(eq(app_user.id, appUserId), eq(directus_users.status, "active")))
     .limit(1);
   return row ?? null;
 }
 
-async function findAppUserByEmail(
-  c: Conn,
-  rawEmail: string,
-): Promise<{ id: string; email: string | null; display_name: string | null } | null> {
-  const normalizedEmail = rawEmail.trim().toLowerCase();
-  if (!normalizedEmail) return null;
-
-  const [direct] = await c
-    .select({
-      id: app_user.id,
-      email: app_user.email,
-      display_name: app_user.display_name,
-    })
+/** Only a verified sign-in address identifies a person. The CRM and profile
+ * copies are editable. A supplied id and address must identify the same person. */
+async function clientMember(c: Conn, appUserId?: string, email?: string) {
+  const address = email?.trim().toLowerCase();
+  if (!appUserId && !address) return null;
+  const rows = await c
+    .select({ id: app_user.id, email: auth_user.email, display_name: app_user.display_name })
     .from(app_user)
-    .leftJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
-    .where(and(sql`lower(${app_user.email}) = ${normalizedEmail}`, activeDirectusUserClause()))
-    .limit(1);
-  if (direct) return direct;
-
-  const [viaAuth] = await c
-    .select({
-      id: app_user.id,
-      email: sql<
-        string | null
-      >`coalesce(${app_user.email}, ${auth_user.email}, ${directus_users.email})`,
-      display_name: app_user.display_name,
-    })
-    .from(app_user)
-    .leftJoin(auth_user, eq(auth_user.id, app_user.directus_user_id))
-    .leftJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
+    .innerJoin(directus_users, eq(directus_users.id, app_user.directus_user_id))
+    .leftJoin(
+      auth_user,
+      and(eq(auth_user.id, directus_users.id), eq(auth_user.emailVerified, true)),
+    )
     .where(
       and(
-        or(
-          sql`lower(${auth_user.email}) = ${normalizedEmail}`,
-          sql`lower(${directus_users.email}) = ${normalizedEmail}`,
-        ),
-        activeDirectusUserClause(),
+        eq(directus_users.status, "active"),
+        appUserId ? eq(app_user.id, appUserId) : undefined,
+        address ? eq(sql`lower(${auth_user.email})`, address) : undefined,
       ),
     )
-    .limit(1);
-  return viaAuth ?? null;
+    .limit(2);
+  return rows.length === 1 ? rows[0] : null;
 }
 
 /**
@@ -804,6 +783,7 @@ async function upsertWorkspaceMember(
       and(
         eq(workspace_membership.workspace_id, workspaceId),
         eq(workspace_membership.user_id, appUserId),
+        ne(workspace_membership.source, "staff_support"),
       ),
     )
     .orderBy(asc(workspace_membership.created_at))
@@ -1435,11 +1415,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           .limit(1);
         if (!shared) return { ok: false, reason: "workspace_not_provisioned" } as const;
 
-        const targetUser = appUserId
-          ? await findExistingAppUser(tx, appUserId)
-          : email
-            ? await findAppUserByEmail(tx, email)
-            : null;
+        const targetUser = await clientMember(tx, appUserId, email);
         if (!targetUser) return { ok: false, reason: "user_not_found" } as const;
 
         const [orgMember] = await tx
@@ -1452,31 +1428,37 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
               isNull(org_membership.deleted_at),
             ),
           )
-          .limit(1);
+          .limit(1)
+          .for("share");
 
-        let affiliated = Boolean(orgMember);
-        if (!affiliated) {
-          const normalizedEmails = [
-            ...new Set(
-              [targetUser.email, email]
-                .filter((e): e is string => Boolean(e?.trim()))
-                .map((e) => e.trim().toLowerCase()),
-            ),
-          ];
-          const roomPersonConditions = [
-            eq(account_room_person.appUserId, targetUser.id),
-            ...(normalizedEmails.length > 0
-              ? [inArray(sql`lower(${account_room_person.email})`, normalizedEmails)]
-              : []),
-          ];
+        if (!orgMember) {
+          // A contact record alone is not an invitation. Once accepted an
+          // invitation follows its bound account, never the address's next owner.
           const [roomPerson] = await tx
             .select({ id: account_room_person.id })
             .from(account_room_person)
-            .where(and(eq(account_room_person.orgId, clientOrg.id), or(...roomPersonConditions)))
-            .limit(1);
-          affiliated = Boolean(roomPerson);
+            .where(
+              and(
+                eq(account_room_person.orgId, clientOrg.id),
+                isNotNull(account_room_person.accessGrantedAt),
+                or(
+                  eq(account_room_person.appUserId, targetUser.id),
+                  targetUser.email
+                    ? and(
+                        isNull(account_room_person.appUserId),
+                        eq(
+                          sql`lower(${account_room_person.email})`,
+                          targetUser.email.toLowerCase(),
+                        ),
+                      )
+                    : undefined,
+                ),
+              ),
+            )
+            .limit(1)
+            .for("share");
+          if (!roomPerson) return { ok: false, reason: "user_not_in_org" } as const;
         }
-        if (!affiliated) return { ok: false, reason: "user_not_in_org" } as const;
 
         const upserted = await upsertWorkspaceMember(
           tx,
@@ -1880,7 +1862,11 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           await assertRoomItemDealInOrg(tx, orgId, patch.deal_id);
         }
 
-        if (patch.kind !== undefined || patch.target_id !== undefined) {
+        if (
+          patch.kind !== undefined ||
+          patch.target_id !== undefined ||
+          patch.visible_to_client === true
+        ) {
           const nextKind = patch.kind ?? (existing.kind as RoomItemKind);
           const nextTargetId =
             patch.target_id !== undefined ? patch.target_id : (existing.targetId ?? null);
@@ -1973,9 +1959,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
       const rawItems = await db
         .select()
         .from(account_room_item)
-        .where(
-          and(eq(account_room_item.orgId, orgInfo.id), eq(account_room_item.visibleToClient, true)),
-        );
+        .where(and(eq(account_room_item.orgId, orgInfo.id), visibleRoomItem()));
       const sortedVisible = sortRoomItems(rawItems.map(mapRoomItemRow));
       const items: ClientRoomItemView[] = sortedVisible.map((i) => ({
         id: i.id,
@@ -2074,7 +2058,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
             and(
               eq(account_room_item.id, input.item_id),
               eq(account_room_item.orgId, input.org_id),
-              ...(input.allow_hidden ? [] : [eq(account_room_item.visibleToClient, true)]),
+              ...(input.allow_hidden ? [] : [visibleRoomItem()]),
             ),
           )
           .limit(1);
@@ -2090,7 +2074,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
             and(
               eq(account_room_item.id, input.item_id),
               eq(account_room_item.orgId, input.org_id),
-              ...(input.allow_hidden ? [] : [eq(account_room_item.visibleToClient, true)]),
+              ...(input.allow_hidden ? [] : [visibleRoomItem()]),
             ),
           )
           .limit(1)
@@ -2368,14 +2352,35 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
               ),
             )
             .limit(1);
+          const title =
+            input.roomItemTitle?.trim() ||
+            source.title?.trim() ||
+            source.participant_name?.trim() ||
+            "Sales call recording";
           if (existingItem) {
-            roomItem = mapRoomItemRow(existingItem);
+            if (
+              created &&
+              !existingItem.visibleToClient &&
+              existingItem.title === "Recording removed"
+            ) {
+              // An explicit new share replaces the removed copy. A retry of an existing
+              // link never unhides a title that someone deliberately hid.
+              const [refreshed] = await tx
+                .update(account_room_item)
+                .set({
+                  title,
+                  description: null,
+                  externalUrl: null,
+                  visibleToClient: true,
+                  dealId: input.dealId ?? null,
+                  createdBy: input.actor.appUserId,
+                  createdAt: input.now,
+                })
+                .where(eq(account_room_item.id, existingItem.id))
+                .returning();
+              if (refreshed) roomItem = mapRoomItemRow(refreshed);
+            } else roomItem = mapRoomItemRow(existingItem);
           } else {
-            const title =
-              input.roomItemTitle?.trim() ||
-              source.title?.trim() ||
-              source.participant_name?.trim() ||
-              "Sales call recording";
             const [createdItem] = await tx
               .insert(account_room_item)
               .values({

@@ -659,6 +659,13 @@
       "when": 1797038997723,
       "tag": "0093_expand_staff_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1797040104693,
+      "tag": "0094_expand_room_target_lifecycle",
+      "breakpoints": true
     }
   ]
 }

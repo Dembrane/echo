@@ -1679,6 +1679,15 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         { id: activeDirId, email: "Sanne.DeVries@Zwolle.NL", status: "active" },
         { id: suspendedDirId, email: "Deleted.User@Zwolle.NL", status: "suspended" },
       ]);
+      await db.insert(schema.auth_user).values([
+        { id: activeDirId, email: "Sanne.DeVries@Zwolle.NL", emailVerified: true, name: "Sanne" },
+        {
+          id: suspendedDirId,
+          email: "deleted.user@zwolle.nl",
+          emailVerified: true,
+          name: "Former member",
+        },
+      ]);
       await db.insert(schema.app_user).values([
         { id: staffAppId, directus_user_id: staffDirId, email: "staff@dembrane.com" },
         { id: activeAppId, directus_user_id: activeDirId, email: "Sanne.DeVries@Zwolle.NL" },
@@ -1736,6 +1745,58 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         now: new Date("2026-12-08T12:15:00.000Z"),
       });
       expect(addedActive.ok).toBe(true);
+
+      // A room contact never authorises a different account. Changing an editable
+      // profile email does not change whose verified address the invitation names.
+      const outsiderDir = newId(),
+        outsider = newId(),
+        rp = newId();
+      await db
+        .insert(schema.directus_users)
+        .values({ id: outsiderDir, status: "active", email: "outside@example.test" });
+      await db.insert(schema.auth_user).values({
+        id: outsiderDir,
+        email: "outside@example.test",
+        emailVerified: true,
+        name: "Outside",
+      });
+      await db
+        .insert(schema.app_user)
+        .values({ id: outsider, directus_user_id: outsiderDir, email: "customer@example.test" });
+      await db.insert(schema.account_room_person).values({
+        id: rp,
+        orgId: clientOrgId,
+        email: "customer@example.test",
+        name: "Customer",
+        appUserId: activeAppId,
+        accessGrantedAt: new Date(),
+      });
+      const addOutside = (email?: string) =>
+        storage.addSharedWorkspaceMember({
+          orgId: clientOrgId,
+          appUserId: outsider,
+          ...(email && { email }),
+          role: "observer",
+          now: new Date(),
+        });
+      expect((await addOutside("customer@example.test")).ok).toBe(false);
+      expect((await addOutside()).ok).toBe(false);
+      await db
+        .update(schema.account_room_person)
+        .set({ email: "outside@example.test" })
+        .where(eq(schema.account_room_person.id, rp));
+      expect((await addOutside()).ok).toBe(false);
+      await db
+        .update(schema.account_room_person)
+        .set({ appUserId: null, accessGrantedAt: null })
+        .where(eq(schema.account_room_person.id, rp));
+      expect((await addOutside()).ok).toBe(false);
+      expect(
+        await db
+          .select()
+          .from(schema.workspace_membership)
+          .where(eq(schema.workspace_membership.user_id, outsider)),
+      ).toHaveLength(0);
 
       // Suspended/deleted user is rejected with user_not_found
       const addedSuspended = await storage.addSharedWorkspaceMember({
@@ -2070,7 +2131,52 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         .select()
         .from(schema.account_room_item)
         .where(eq(schema.account_room_item.targetId, salesConvId));
-      expect(oldItem).toMatchObject({ visibleToClient: false, description: null });
+      expect(oldItem).toMatchObject({
+        visibleToClient: false,
+        description: null,
+        title: "Recording removed",
+      });
+      await expect(
+        storage.updateRoomItem(clientOrgId, oldItem!.id, { visible_to_client: true }),
+      ).rejects.toBeInstanceOf(BadRequestError);
+      await db
+        .update(schema.project)
+        .set({ workspace_id: internalSalesWsId })
+        .where(eq(schema.project.id, internalSalesProjId));
+      expect(await storage.listLinkedConversations(clientOrgId)).toHaveLength(0);
+      // A stale flag does not make the room item live on any client view.
+      await db
+        .update(schema.account_room_item)
+        .set({ visibleToClient: true })
+        .where(eq(schema.account_room_item.id, oldItem!.id));
+      const room = await storage.getClientSharedRoom(clientOrgId, new Date());
+      expect(room).not.toBeNull();
+      expect(room?.items.some((i) => i.id === oldItem!.id)).toBe(false);
+      await db
+        .update(schema.account_room_item)
+        .set({ visibleToClient: false })
+        .where(eq(schema.account_room_item.id, oldItem!.id));
+      const sharedAgain = await share(salesConvId);
+      expect(sharedAgain.room_item?.visible_to_client).toBe(true);
+      expect(sharedAgain.room_item?.title).toBe("Zwolle Intro Discovery Call");
+      await db
+        .update(schema.account_shared_workspace)
+        .set({ orgId: clientOrgId })
+        .where(eq(schema.account_shared_workspace.orgId, clientOrgId));
+      expect(await storage.listLinkedConversations(clientOrgId)).toHaveLength(1);
+      await db.delete(schema.project_chat).where(eq(schema.project_chat.id, targetChat));
+      await db.delete(schema.project).where(eq(schema.project.id, sharedAgain.link.project_id));
+      expect(await storage.listLinkedConversations(clientOrgId)).toHaveLength(0);
+      const [removed] = await db
+        .select()
+        .from(schema.account_room_item)
+        .where(eq(schema.account_room_item.id, oldItem!.id));
+      expect(removed).toMatchObject({
+        visibleToClient: false,
+        title: "Recording removed",
+        description: null,
+        externalUrl: null,
+      });
     } finally {
       await close();
       await dropDatabase(SHARED_WS_DB);
