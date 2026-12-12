@@ -31,6 +31,7 @@ import {
   documentFor,
   inRoom,
   lockSigningDocument,
+  offerExpired,
   roomOrg,
   sameAssignment,
   signingActor,
@@ -50,8 +51,15 @@ import type { OfferContent } from "./offer";
 import { completeOnboarding, isOnboardingCode } from "./onboarding";
 import { lookupPeppol, type TaxIds } from "./peppol";
 import { continueUrl } from "./prospect";
-import { awaitingSlots, customerSlot, fieldsOf, type Slot, slotsOf } from "./signers";
-import { type BillingRow, type DocumentRow, store } from "./storage";
+import {
+  awaitingSlots,
+  customerSlot,
+  fieldsOf,
+  type Slot,
+  secondSignerBlock,
+  slotsOf,
+} from "./signers";
+import { type BillingRow, type DocumentRow, type SignatureRow, store } from "./storage";
 import { isTaskCode } from "./task-text";
 import { settleTask } from "./tasks";
 import {
@@ -68,6 +76,30 @@ import {
   ticketView,
 } from "./views";
 
+/** The primary assignee is no longer the next signer after their signature is in. */
+function signingState(
+  doc: DocumentRow,
+  first: SignatureRow | null,
+  now: Date,
+  viewer: { userId: string; email: string; role: string | null },
+) {
+  if (!doc.requiresSignature || !["sent", "viewed"].includes(doc.status)) return undefined;
+  const content = doc.kind === "offer" ? (doc.content as OfferContent | null) : null;
+  if (first && (first.outsideVia || content?.second_signer?.kind !== "customer"))
+    return "waiting" as const;
+  if (offerExpired(doc, now)) return "expired" as const;
+  const account = orgRoleHas(viewer.role, "account:sign");
+  if (first)
+    return account && !secondSignerBlock(first, content, viewer.userId, viewer.email)
+      ? ("ready" as const)
+      : ("waiting" as const);
+  if (doc.signerEmail)
+    return doc.signerEmail.toLowerCase() === viewer.email
+      ? ("ready" as const)
+      : ("assigned" as const);
+  return account ? ("ready" as const) : ("read_only" as const);
+}
+
 /**
  * The customer's account, as one page reads it: tasks, documents, billing, questions. A
  * room member reads the offer and the DPA and every task on them, answers and reviews
@@ -75,7 +107,7 @@ import {
  * and no questions to dembrane.
  */
 export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
-  const { org, via, role } = await roomOrg(d, who, orgId);
+  const { org, via, role, email } = await roomOrg(d, who, orgId);
   const room = via === "room";
   // Questions follow account:support, as their own routes do, not the page's account:read.
   const support = !room && orgRoleHas(role, "account:support");
@@ -89,6 +121,7 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
     store.lastReminders(d.db, org.id),
   ]);
   const docs = room ? allDocs.filter(inRoom) : allDocs;
+  const now = d.now();
   const tasks = room
     ? allTasks.filter(
         (t) => t.kind !== "billing_details" && docs.some((x) => x.id === t.documentId),
@@ -110,18 +143,20 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
       .filter((x) => x.status !== "draft" && x.status !== "void")
       .map((x) => {
         const dpa = x.kind === "offer" ? dpaOf(docs, x, ["sent", "viewed"]) : null;
+        const primary = sigs.find((s) => s.documentId === x.id) ?? null;
         return {
+          signing_state: signingState(x, primary, now, { userId: who.directusUserId, email, role }),
           ...(x.kind === "offer" && {
             pending_dpa_id: dpa && !sigs.some((s) => s.documentId === dpa.id) ? dpa.id : null,
           }),
           ...documentSummary(
             x,
-            sigs.find((s) => s.documentId === x.id) ?? null,
+            primary,
             d.settings.company,
             customerBase(org.id),
             reminded.get(x.id) ?? null,
             room,
-            mayNameSigner && waitingToSign(x, d.now()) && !sigs.some((s) => s.documentId === x.id),
+            mayNameSigner && waitingToSign(x, now) && !primary,
           ),
         };
       }),
@@ -140,7 +175,7 @@ const taskOrder = (s: string) => {
 /** One document with everything the signing screen shows. */
 export async function readDocument(d: AccountsDeps, who: Signed, orgId: string, docId: string) {
   const a = await documentFor(d, who, orgId, docId, "account:read");
-  return documentDetail(d, a.doc, a.via, who, true, bringsInNewPeople(a.role));
+  return documentDetail(d, a.doc, a.via, who, true, a);
 }
 
 export async function documentDetail(
@@ -151,8 +186,8 @@ export async function documentDetail(
   viewer: Signed | null = null,
   /** False leaves `customer_email` out: the preview seed runs without the server catalogs. */
   withEmail = true,
-  /** The caller may name someone to sign: an owner or admin reading as a member. */
-  mayNameSigner = false,
+  /** Present for a customer reading through their own account, room or signing access. */
+  customer?: { email: string | null; role: string | null },
 ) {
   const [sig, allFields, terms, sla, dpa, reminded, all] = await Promise.all([
     store.signatureOf(d.db, doc.id),
@@ -163,6 +198,7 @@ export async function documentDetail(
     store.lastReminders(d.db, doc.orgId, doc.id),
     store.signaturesOf(d.db, doc.id),
   ]);
+  const now = d.now();
   // A document that asks for more than one signature: staff see every field; the customer
   // the fields of the signature that is theirs to make next, none once theirs are in.
   const content = doc.kind === "offer" ? (doc.content as OfferContent | null) : null;
@@ -189,13 +225,13 @@ export async function documentDetail(
     viewer &&
     doc.signerEmail &&
     mine === "customer" &&
-    waitingToSign(doc, d.now())
+    waitingToSign(doc, now)
   ) {
     const member = viewer.appUserId
       ? await store.orgMembership(d.db, doc.orgId, viewer.appUserId)
       : null;
     if (!member || member.deleted_at) {
-      const offer = (await store.pendingOrgInvites(d.db, doc.orgId, d.now(), doc.signerEmail)).find(
+      const offer = (await store.pendingOrgInvites(d.db, doc.orgId, now, doc.signerEmail)).find(
         (i) => i.purpose === "signer",
       );
       if (offer)
@@ -224,8 +260,16 @@ export async function documentDetail(
       via === "staff" ? staffBase(doc.orgId) : customerBase(doc.orgId),
       reminded.get(doc.id) ?? null,
       reader,
-      mayNameSigner && waitingToSign(doc, d.now()) && !sig,
+      bringsInNewPeople(customer?.role) && waitingToSign(doc, now) && !sig,
     ),
+    ...(customer?.email &&
+      viewer && {
+        signing_state: signingState(doc, sig, now, {
+          userId: viewer.directusUserId,
+          email: customer.email,
+          role: customer.role,
+        }),
+      }),
     body: doc.body,
     content: (doc.content ?? null) as OfferContent | null,
     lines: (doc.lines ?? null) as PricedLine[] | null,

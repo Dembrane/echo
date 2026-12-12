@@ -6,6 +6,7 @@ import { I18nLink } from "@/components/common/i18nLink";
 import type { DocumentSummaryT, TaskT } from "../../contract/contract.gen";
 import { DpaHint } from "../../DpaHint";
 import {
+	documentStatusLabel,
 	documentTitle,
 	formatDate,
 	taskStatusLabel,
@@ -91,7 +92,13 @@ export function ReadOnlyTasks({
 										>
 											<Text span display="block" size="sm" c="dimmed">
 												{[
-													taskStatusLabel(task.status),
+													doc &&
+													task.status !== "done" &&
+													(task.code === "who_signs" || task.kind === "sign") &&
+													(doc.signing_state === "expired" ||
+														doc.signing_state === "waiting")
+														? documentStatusLabel(doc)
+														: taskStatusLabel(task.status),
 													doc ? documentTitle(doc) : null,
 													when,
 												]

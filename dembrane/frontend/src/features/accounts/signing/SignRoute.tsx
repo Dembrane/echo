@@ -42,7 +42,6 @@ import {
 	useLegalHref,
 	usePdfData,
 	usePdfHref,
-	useRoom,
 } from "../api/hooks";
 import type { DocumentDetailT, DocumentFieldT } from "../contract/contract.gen";
 import { DocumentPreview } from "../customer/DocumentPreview";
@@ -233,7 +232,13 @@ function Signing({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 
 	if (doc.status === "signed") return <Signed doc={doc} orgId={orgId} />;
 	// A room member reads: the pages and the texts it includes, nothing to fill in.
-	if (doc.access === "room") return <Reading doc={doc} orgId={orgId} />;
+	if (
+		doc.access === "room" ||
+		doc.signing_state === "expired" ||
+		doc.signing_state === "read_only" ||
+		(!doc.requires_signature && ["sent", "viewed"].includes(doc.status))
+	)
+		return <Reading doc={doc} orgId={orgId} />;
 	if (doc.status !== "sent" && doc.status !== "viewed") {
 		return (
 			<>
@@ -253,6 +258,10 @@ function Signing({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			</>
 		);
 	}
+	if (doc.signing_state === "waiting")
+		return <PartlySigned doc={doc} orgId={orgId} />;
+	if (doc.signing_state === "ready") return <Walk doc={doc} orgId={orgId} />;
+	// Older servers only supplied the fields and the name of the first signer.
 	// A document that asks for more than one signature: once the viewer's is in, or none
 	// is left for the customer, they wait for the others.
 	const signedByMe = doc.signatures.some(
@@ -265,30 +274,25 @@ function Signing({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 	return <Walk doc={doc} orgId={orgId} />;
 }
 
-/**
- * A room member reading the offer or the DPA: its pages and the legal texts it includes.
- * Nothing to fill in or sign, and no download or print while the server says it may not
- * be saved (may_download); who signs it is said above the pages: the person named on the
- * document, else the room's signer of it.
- */
+// This document is authoritative. A previous room listing may still name an old signer.
 function Reading({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 	const pdf = usePdfData(doc.file_url);
 	const href = usePdfHref(doc.may_download ? doc.file_url : null);
-	const { data: room } = useRoom(orgId);
-	const kind = doc.kind === "offer" || doc.kind === "dpa" ? doc.kind : null;
-	const roomSigner = kind ? room?.signers[kind] : null;
-	const named =
-		doc.signer ??
-		(roomSigner?.document_id === doc.id ? roomSigner : null) ??
-		null;
-	const signer = named?.name || named?.email || "";
+	const signer = doc.signer?.name || doc.signer?.email;
 	return (
 		<>
 			<Header doc={doc} orgId={orgId} />
 			<Container size="md" py="lg" px="md" data-testid="sign-reading">
 				<Stack gap="lg">
 					<Text c="dimmed">
-						{signer ? (
+						{doc.signing_state === "expired" ? (
+							<Trans>This offer has expired. Ask dembrane for a new one.</Trans>
+						) : doc.signing_state === "waiting" ? (
+							<Trans>Waiting for another signature</Trans>
+						) : !doc.requires_signature ||
+							!["sent", "viewed"].includes(doc.status) ? (
+							<Trans>This document is no longer open for signing.</Trans>
+						) : signer ? (
 							<Trans>You can read this document. {signer} signs it.</Trans>
 						) : (
 							<Trans>
@@ -342,7 +346,7 @@ function PartlySigned({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			<Container size="xs" pt="10vh" px="md">
 				<Stack align="center" gap="md" ta="center" data-testid="sign-partly">
 					<Title order={2} size="h4">
-						<Trans>Your signature is in</Trans>
+						<Trans>Waiting for another signature</Trans>
 					</Title>
 					{doc.signatures.map((s) => {
 						const when = formatDateTime(s.signed_at, i18n.locale);
@@ -393,7 +397,11 @@ function MaybeWaiting({
 				<Loader />
 			</Stack>
 		);
-	if (me?.email && me.email.toLowerCase() === signer.email.toLowerCase())
+	if (
+		!doc.signing_state &&
+		me?.email &&
+		me.email.toLowerCase() === signer.email.toLowerCase()
+	)
 		return <Walk doc={doc} orgId={orgId} />;
 	const name = signer.name || signer.email;
 	const jobTitle = signer.role;

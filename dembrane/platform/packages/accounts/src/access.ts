@@ -74,20 +74,19 @@ export async function verifiedEmail(d: AccountsDeps, who: Signed): Promise<strin
 }
 
 // A verified account is required even for a room row bound to its stable id.
-async function roomRowOf(d: AccountsDeps, who: Signed, orgId: string, email?: string | null) {
-  if (!who.appUserId) return null;
-  const address = email === undefined ? await verifiedEmail(d, who) : email;
-  return address ? store.roomPersonOf(d.db, orgId, who.appUserId) : null;
+async function roomRowOf(d: AccountsDeps, who: Signed, orgId: string, email: string | null) {
+  return who.appUserId && email ? store.roomPersonOf(d.db, orgId, who.appUserId) : null;
 }
 
 /** The caller's room row when it grants access; whether they are a member is the caller's check. */
-async function roomRow(d: AccountsDeps, who: Signed, orgId: string, email?: string | null) {
+async function roomRow(d: AccountsDeps, who: Signed, orgId: string, email: string | null) {
   const row = await roomRowOf(d, who, orgId, email);
   return row?.accessGrantedAt ? row : null;
 }
 
 export interface RoomAccess {
   readonly org: OrgRow;
+  readonly email: string;
   /** `account`: runs the account (owner, admin, Billing); `room`: a member brought in. */
   readonly via: "account" | "room";
   /** The room row that grants access, when `room`; null when `account` (see myRoomRow). */
@@ -98,7 +97,7 @@ export interface RoomAccess {
 
 /** The caller's own room row: their access, or the labels someone set for them. */
 export const myRoomRow = (d: AccountsDeps, who: Signed, access: RoomAccess) =>
-  access.row ? Promise.resolve(access.row) : roomRowOf(d, who, access.org.id);
+  access.row ? Promise.resolve(access.row) : roomRowOf(d, who, access.org.id, access.email);
 
 /**
  * `account:room`: whoever runs the account, or a member with room access. A plain member
@@ -106,15 +105,17 @@ export const myRoomRow = (d: AccountsDeps, who: Signed, access: RoomAccess) =>
  */
 export async function roomOrg(d: AccountsDeps, who: Signed, orgId: string): Promise<RoomAccess> {
   try {
-    const { org, role } = await customerOrgAs(d, who, orgId, "account:read");
-    return { org, via: "account", row: null, role };
+    const { org, role, email } = await customerOrgAs(d, who, orgId, "account:read");
+    return { org, via: "account", row: null, role, email };
   } catch (err) {
     // Access.org refuses a member with 403 only after finding their active membership.
     if (!(err instanceof ForbiddenError)) throw err;
-    const row = await roomRow(d, who, orgId);
+    const email = await verifiedEmail(d, who);
+    if (!email) throw err;
+    const row = await roomRow(d, who, orgId, email);
     const org = row ? await store.org(d.db, orgId) : null;
     if (!row || !org || org.deleted_at) throw err;
-    return { org, via: "room", row, role: null };
+    return { org, via: "room", row, role: null, email };
   }
 }
 

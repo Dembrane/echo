@@ -596,6 +596,10 @@ msgstr "At once"
 msgid "At signing, they tick"
 msgstr "At signing, they tick"
 
+#: src/features/accounts/format.ts
+msgid "Awaiting signature"
+msgstr "Awaiting signature"
+
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignatureCapture.tsx
 #: src/features/accounts/signing/SignRoute.tsx
@@ -1342,6 +1346,10 @@ msgstr "Evidence"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Exactly one"
 msgstr "Exactly one"
+
+#: src/features/accounts/format.ts
+msgid "Expired"
+msgstr "Expired"
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Expires {date}"
@@ -3574,6 +3582,7 @@ msgid "This document is no longer open for signing"
 msgstr "This document is no longer open for signing"
 
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
@@ -3639,6 +3648,11 @@ msgstr "This link no longer works"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This offer has expired"
 msgstr "This offer has expired"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "This offer has expired. Ask dembrane for a new one."
+msgstr "This offer has expired. Ask dembrane for a new one."
 
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "This page could not be loaded. Try again in a moment."
@@ -3870,6 +3884,13 @@ msgstr "Void this acceptance"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Waiting for {waitingFor}"
 msgstr "Waiting for {waitingFor}"
+
+#: src/features/accounts/format.ts
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "Waiting for another signature"
+msgstr "Waiting for another signature"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -4273,8 +4294,8 @@ msgid "Your signature completes the agreement."
 msgstr "Your signature completes the agreement."
 
 #: src/features/accounts/signing/SignRoute.tsx
-msgid "Your signature is in"
-msgstr "Your signature is in"
+#~ msgid "Your signature is in"
+#~ msgstr "Your signature is in"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your VAT number is empty."

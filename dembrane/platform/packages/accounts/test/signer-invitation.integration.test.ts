@@ -242,6 +242,43 @@ run("a replaced signer's invitation", () => {
     await standing(a, doc.id);
   });
 
+  test("a document names who can act next and closes after the final UTC day, independently of the DPA", async () => {
+    const doc = await pushed({ customer_signer: person("billing@example.test") });
+    const day = w.clock.now.toISOString().slice(0, 10);
+    await store.updateDocument(w.db, doc.id, { validUntil: day });
+    const page = async (as: keyof World["people"]) =>
+      K.AccountPage.parse((await call(w, "GET", C(), as)).data);
+    const detail = async (as: keyof World["people"]) =>
+      K.DocumentDetail.parse((await call(w, "GET", `${C()}/documents/${doc.id}`, as)).data);
+    const summary = (await page("admin")).documents.find((d) => d.id === doc.id);
+    expect(summary).toMatchObject({ signing_state: "assigned", may_name_signer: true });
+    expect(await detail("billing")).toMatchObject({
+      signing_state: "ready",
+      may_name_signer: false,
+    });
+    expect((await page("billing")).documents.find((d) => d.id === doc.id)?.signing_state).toBe(
+      "ready",
+    );
+    const now = w.clock.now;
+    try {
+      w.clock.now = new Date(`${day}T23:59:59.999Z`);
+      expect((await detail("billing")).signing_state).toBe("ready");
+      w.clock.now = new Date(w.clock.now.getTime() + 1);
+      expect(await detail("billing")).toMatchObject({
+        signing_state: "expired",
+        may_name_signer: false,
+      });
+      const docs = (await page("admin")).documents;
+      expect(docs.find((d) => d.id === doc.id)).toMatchObject({
+        signing_state: "expired",
+        may_name_signer: false,
+      });
+      expect(docs.find((d) => d.id === summary?.pending_dpa_id)?.signing_state).toBe("ready");
+    } finally {
+      w.clock.now = now;
+    }
+  });
+
   test("an expired offer cannot be opened to sign, accepted, reassigned or reminded", async () => {
     const a = fresh("expired");
     const doc = await pushed({ customer_signer: person(a) });

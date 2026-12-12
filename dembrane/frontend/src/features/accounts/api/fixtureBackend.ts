@@ -653,6 +653,21 @@ function pendingDpa(s: Store, offerId: string) {
 	return doc && awaitingSigner(doc) ? doc : null;
 }
 
+function signingState(
+	d: DocumentDetailT,
+	s: Store,
+): DocumentSummaryT["signing_state"] {
+	if (!d.requires_signature || !["sent", "viewed"].includes(d.status))
+		return undefined;
+	if (expiredOffer(d)) return "expired";
+	if (d.signature) return "waiting";
+	if (d.signer)
+		return d.signer.email.toLowerCase() === room.actorEmail()
+			? "ready"
+			: "assigned";
+	return room.roomAccess(roomOf(s)) === "account" ? "ready" : "read_only";
+}
+
 /** A document as the fixture actor reads it: naming a signer is for owners and admins. */
 function asActor(d: DocumentDetailT, s: Store): DocumentDetailT {
 	const linked = d.kind === "offer" ? pendingDpa(s, d.id) : null;
@@ -660,13 +675,14 @@ function asActor(d: DocumentDetailT, s: Store): DocumentDetailT {
 		...d,
 		...(d.kind === "offer" && { pending_dpa_id: linked?.id ?? null }),
 		may_name_signer: room.mayNameSigner(roomOf(s)) && awaitingSigner(d),
+		signing_state: signingState(d, s),
 	};
 }
 
 /** A document as a room member reads it: nothing to fill in or confirm, no billing details. */
-function asRoom(d: DocumentDetailT): DocumentDetailT {
+function asRoom(d: DocumentDetailT, s: Store): DocumentDetailT {
 	return {
-		...d,
+		...asActor(d, s),
 		access: "room",
 		confirmation: null,
 		fields: [],
@@ -1750,7 +1766,7 @@ export async function handle(
 						),
 						documents: docs
 							.filter((d) => d.status !== "void")
-							.map((d) => summary(asRoom(withUrls(d, cBase, "member")))),
+							.map((d) => summary(asRoom(withUrls(d, cBase, "member"), s))),
 						needs_form_reference: null,
 						organisation: { account_stage: s.stage, id: orgId, name: s.name },
 						tasks: s.tasks
@@ -1782,7 +1798,7 @@ export async function handle(
 				};
 			case "readDocument":
 				return via === "room"
-					? asRoom(withUrls(doc(), cBase, "member"))
+					? asRoom(withUrls(doc(), cBase, "member"), s)
 					: via === "signer"
 						? {
 								...withUrls(doc(), cBase, "signer"),
@@ -1792,6 +1808,7 @@ export async function handle(
 									organisation: s.name,
 									po_number: doc().prefill.po_number,
 								},
+								signing_state: signingState(doc(), s),
 							}
 						: asActor(withUrls(doc(), cBase, "member"), s);
 			case "staffReadDocument":

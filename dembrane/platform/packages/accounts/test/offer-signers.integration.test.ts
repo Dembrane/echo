@@ -286,6 +286,15 @@ run("annexes and a second signature", () => {
       "signature",
     ]);
     await send(doc.id);
+    expect(
+      (
+        await call(w, "POST", `${S()}/documents/${doc.id}/signer`, "staff", {
+          email: "admin@example.test",
+          name: "Anna de Vries",
+          role: null,
+        })
+      ).status,
+    ).toBe(200);
     // The first signer sees only their own fields.
     const first = await sign(doc.id, "admin", "Anna de Vries");
     expect(first.detail.fields.every((f) => f.signer_role === "signer")).toBe(true);
@@ -298,11 +307,18 @@ run("annexes and a second signature", () => {
     );
     expect(waiting.awaiting_signatures).toEqual(["second"]);
     expect(waiting.signed_pdf_url).toBeNull();
+    const state = async (as: keyof World["people"]) =>
+      K.AccountPage.parse((await call(w, "GET", C(), as)).data).documents.find(
+        (d) => d.id === doc.id,
+      )?.signing_state;
+    expect(await state("admin")).toBe("waiting");
+    expect(await state("billing")).toBe("ready");
     // The same person cannot sign twice.
     const again = await sign(doc.id, "admin", "Anna de Vries");
     expect(again.res.status).toBe(403);
     // Someone else who may sign: their own fields, then the offer is signed.
     const second = await sign(doc.id, "billing", "Bram Jansen");
+    expect(second.detail.signing_state).toBe("ready");
     expect(second.detail.fields.every((f) => f.signer_role === "second")).toBe(true);
     expect(second.res.status).toBe(200);
     row = await store.document(w.db, w.orgId, doc.id);
@@ -376,6 +392,10 @@ run("annexes and a second signature", () => {
     expect(customer.detail.fields.some((f) => f.signer_role === "dembrane")).toBe(false);
     expect(customer.res.status).toBe(200);
     expect((await store.document(w.db, w.orgId, doc.id))?.status).not.toBe("signed");
+    const waitingOnStaff = K.DocumentDetail.parse(
+      (await call(w, "GET", `${C()}/documents/${doc.id}`, "billing")).data,
+    );
+    expect(waitingOnStaff.signing_state).toBe("waiting");
     // Signed by the customer, it is not revised any more.
     const revision = await call(
       w,

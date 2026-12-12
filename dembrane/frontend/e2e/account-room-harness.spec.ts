@@ -300,6 +300,35 @@ for (const [locale, width, height] of [
 			await checkPage(page);
 		});
 
+		test("on day 15 the demo offer can still be read but cannot be assigned or signed", async ({
+			page,
+		}) => {
+			const start = Date.UTC(2026, 8, 28, 12);
+			await page.clock.setFixedTime(start);
+			await open(page, locale, { route: "documents" });
+			const offer = page.getByTestId("doc-offer");
+			await expect(offer.getByTestId("doc-sign")).toBeVisible();
+			await page.clock.setFixedTime(start + 15 * 86400000);
+			await open(page, locale, { route: "tasks" });
+			await expect(page.getByTestId("expired-offer")).toContainText(
+				locale === "nl-NL" ? "Vraag dembrane" : "Ask dembrane",
+			);
+			await expect(page.getByTestId("action-who-signs")).toHaveCount(0);
+			await expect(page.getByTestId("action-sign")).toHaveCount(0);
+			await checkPage(page);
+			await open(page, locale, { route: "documents" });
+			await expect(offer).toContainText(
+				locale === "nl-NL" ? "Verlopen" : "Expired",
+			);
+			await offer.getByTestId("doc-read").click();
+			await expect(page.getByTestId("sign-reading")).toContainText(
+				locale === "nl-NL" ? "Vraag dembrane" : "Ask dembrane",
+			);
+			await expect(page.getByTestId("sign-start")).toHaveCount(0);
+			await expect(page.getByTestId("sign-reassign")).toHaveCount(0);
+			await checkPage(page);
+		});
+
 		test("a room member sees read-only tasks and the way to their documents", async ({
 			page,
 		}) => {

@@ -178,7 +178,9 @@ function AccountTasks({ orgId, data }: { orgId: string; data: AccountPageT }) {
 	}, [hash]);
 
 	const nothing =
-		plan.toPay.length +
+		plan.expired.length +
+			plan.waiting.length +
+			plan.toPay.length +
 			plan.toDo.length +
 			plan.withUs.length +
 			plan.later.length +

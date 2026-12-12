@@ -99,8 +99,8 @@ async function roomWriter(tx: Tx, who: Signed, orgId: string) {
   const byRole = runsAccount(actor.role);
   if (!byRole && !row?.accessGrantedAt) throw new NotFoundError("room.person_not_found");
   const access: RoomAccess = byRole
-    ? { org, via: "account", row: null, role: actor.role }
-    : { org, via: "room", row, role: null };
+    ? { org, via: "account", row: null, role: actor.role, email: me.email.toLowerCase() }
+    : { org, via: "room", row, role: null, email: me.email.toLowerCase() };
   return { access, members, me, row };
 }
 

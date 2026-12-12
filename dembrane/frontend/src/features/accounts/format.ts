@@ -48,6 +48,10 @@ export const documentKindLabel = (kind: DocumentSummaryT["kind"]): string =>
 
 /** What the customer needs to know about a document, in one or two words. */
 export const documentStatusLabel = (doc: DocumentSummaryT): string => {
+	if (doc.signing_state === "expired") return t`Expired`;
+	if (doc.signing_state === "waiting") return t`Waiting for another signature`;
+	if (doc.signing_state === "assigned" || doc.signing_state === "read_only")
+		return t`Awaiting signature`;
 	if (doc.kind === "invoice" && doc.invoice?.status) {
 		return {
 			open: t`To pay`,

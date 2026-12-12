@@ -219,7 +219,10 @@ run("data room access", () => {
     expect((await call(w, "GET", `${C()}/room`, "admin")).status).toBe(200);
     const dpa = await call(w, "GET", `${C()}/documents/${dpaId}`, "signer");
     expect(dpa.status).toBe(200);
-    expect(K.DocumentDetail.parse(dpa.data).access).toBe("signer");
+    expect(K.DocumentDetail.parse(dpa.data)).toMatchObject({
+      access: "signer",
+      signing_state: "ready",
+    });
     for (const path of [
       C(),
       `${C()}/documents/${offerId}`,
@@ -243,6 +246,8 @@ run("data room access", () => {
     expect(p.access).toBe("room");
     expect(new Set(p.documents.map((d) => d.kind))).toEqual(new Set(["offer", "dpa"]));
     expect(p.documents.every((d) => d.may_download === false)).toBe(true);
+    expect(p.documents.find((d) => d.id === offerId)?.signing_state).toBe("read_only");
+    expect(p.documents.find((d) => d.id === dpaId)?.signing_state).toBe("assigned");
     // Only the tasks about the offer and the DPA: nothing about paying or billing.
     const allowed = new Set([offerId, dpaId]);
     expect(p.tasks.length).toBeGreaterThan(0);

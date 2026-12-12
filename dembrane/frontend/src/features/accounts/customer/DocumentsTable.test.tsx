@@ -91,6 +91,21 @@ describe("the documents, for a room member", () => {
 });
 
 describe("the documents, for those who run the account", () => {
+	it.each(["expired", "assigned", "waiting"] as const)(
+		"opens a document to read, never to sign, when %s",
+		(signing_state) => {
+			show({ documents: [{ ...offer, signing_state }], signing: [offer.id] });
+			expect(within(row("offer")).queryByTestId("doc-sign")).toBeNull();
+			expect(within(row("offer")).getByTestId("doc-read")).toBeTruthy();
+			expect(row("offer").textContent).not.toContain("To sign");
+		},
+	);
+
+	it("uses the actual document assignment even when the room lists a different offer", () => {
+		show({ access: "room", documents: [{ ...offer, signing_state: "ready" }] });
+		expect(within(row("offer")).getByTestId("doc-sign")).toBeTruthy();
+	});
+
 	it("still opens an unsigned offer to sign", () => {
 		show({ documents: docs });
 		expect(within(row("offer")).getByTestId("doc-sign")).toBeTruthy();

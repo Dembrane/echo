@@ -633,6 +633,14 @@ describe("the fixture backend's room", () => {
 				params: { docId: offer?.id as string, orgId },
 			});
 			expect(doc.access).toBe("signer");
+			expect(doc.signing_state).toBe("ready");
+			expect(
+				(await page()).documents.find((d) => d.id === doc.id)?.signing_state,
+			).toBe("ready");
+			as("admin");
+			expect(
+				(await page()).documents.find((d) => d.id === doc.id)?.signing_state,
+			).toBe("assigned");
 			expect(doc.fields.length).toBeGreaterThan(0);
 		});
 	});

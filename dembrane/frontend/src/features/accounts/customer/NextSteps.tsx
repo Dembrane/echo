@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
+	Alert,
 	Anchor,
 	Button,
 	FileButton,
@@ -53,10 +54,7 @@ export function NextSteps({
 	onBookCall,
 }: {
 	orgId: string;
-	plan: Pick<
-		AccountPlan,
-		"toPay" | "toDo" | "waiting" | "withUs" | "later" | "done"
-	>;
+	plan: AccountPlan;
 	documents: DocumentSummaryT[];
 	today: string;
 	onBilling: () => void;
@@ -67,14 +65,18 @@ export function NextSteps({
 	const [asking, setAsking] = useState<TaskT | null>(null);
 	const [paying, setPaying] = useState<DocumentSummaryT | null>(null);
 	const [showDone, setShowDone] = useState(false);
-	const { toDo, waiting, withUs, later, done } = plan;
+	const { expired, toDo, waiting, withUs, later, done } = plan;
 	const coming = [...withUs, ...later];
 	const ahead = waiting.length + coming.length;
 	const items = toDoInOrder(plan, documents);
 	const starting = toDo.filter(isGetStarted);
 	const docOf = (task: TaskT) =>
 		documents.find((d) => d.id === task.document_id) ?? null;
-	if (items.length + starting.length + ahead + done.length === 0) return null;
+	if (
+		expired.length + items.length + starting.length + ahead + done.length ===
+		0
+	)
+		return null;
 	const openTask = (task: TaskT, primary: boolean) => (
 		<OpenTask
 			key={task.id}
@@ -92,6 +94,16 @@ export function NextSteps({
 
 	return (
 		<>
+			{expired.map((doc) => (
+				<Alert
+					key={doc.id}
+					color="gray"
+					title={doc.title}
+					data-testid="expired-offer"
+				>
+					<Trans>This offer has expired. Ask dembrane for a new one.</Trans>
+				</Alert>
+			))}
 			{items.length > 0 && (
 				<PageSection
 					title={<Trans>To do</Trans>}
@@ -166,6 +178,10 @@ export function NextSteps({
 								key={task.id}
 								task={task}
 								afterWhoSigns={waitsOnWhoSigns(task, toDo, documents)}
+								waitingForSignature={
+									task.kind === "sign" &&
+									docOf(task)?.signing_state === "waiting"
+								}
 							/>
 						))}
 						{(showDone || ahead === 0) &&
@@ -442,10 +458,12 @@ function WaitingTask({
 function QuietTask({
 	task,
 	afterWhoSigns = false,
+	waitingForSignature = false,
 }: {
 	task: TaskT;
 	/** A signature that opens once the customer has said who signs. */
 	afterWhoSigns?: boolean;
+	waitingForSignature?: boolean;
 }) {
 	const { i18n } = useLingui();
 	const { title } = taskText(task);
@@ -453,7 +471,9 @@ function QuietTask({
 	const done = task.status === "done";
 	const when = formatDate(task.submitted_at, i18n.locale);
 	const until = task.locked_until_title;
-	const note = afterWhoSigns ? (
+	const note = waitingForSignature ? (
+		<Trans>Waiting for another signature</Trans>
+	) : afterWhoSigns ? (
 		<Trans>Opens after you tell us who signs</Trans>
 	) : locked ? (
 		until ? (

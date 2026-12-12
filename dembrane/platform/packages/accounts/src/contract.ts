@@ -167,6 +167,9 @@ export const DocumentSummary = z.object({
    * member, the named signer, and on the staff side.
    */
   may_name_signer: z.boolean(),
+  /** Next customer action on a sent document, for this verified viewer only.
+   * Staff, receipts and older servers omit it. The write checks the live assignment again. */
+  signing_state: z.enum(["ready", "assigned", "read_only", "waiting", "expired"]).optional(),
   /** On the account page, only the matching separate DPA that still needs a signature. */
   pending_dpa_id: Uuid.nullable().optional(),
   /** Invoices only. */

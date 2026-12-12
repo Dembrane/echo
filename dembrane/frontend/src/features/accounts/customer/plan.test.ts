@@ -26,6 +26,50 @@ const invoice = (
 });
 
 describe("planAccount", () => {
+	it("leaves an independent DPA open after the linked offer expires", () => {
+		const offer = {
+			...(accountPage.documents.find(
+				(d) => d.kind === "offer",
+			) as DocumentSummaryT),
+			pending_dpa_id: "dpa",
+			signing_state: "expired" as const,
+		};
+		const tasks = [
+			task("who", {
+				code: "who_signs",
+				document_id: offer.id,
+				kind: "generic",
+			}),
+			task("sign", { document_id: offer.id, kind: "sign" }),
+			task("dpa", { code: "sign_dpa", document_id: "dpa", kind: "sign" }),
+		];
+		const plan = planAccount(tasks, [offer], "2026-10-12");
+		expect(plan.toDo.map((t) => t.id)).toEqual(["dpa"]);
+		expect(plan.expired).toEqual([offer]);
+		expect(plan.waiting).toEqual([]);
+	});
+
+	it("uses the current slot, even if the primary signer is still on the document", () => {
+		const offer = {
+			...(accountPage.documents.find(
+				(d) => d.kind === "offer",
+			) as DocumentSummaryT),
+			signer: {
+				email: "primary@example.test",
+				name: "Anna",
+				named_at: null,
+				reminded_at: null,
+				role: null,
+			},
+		};
+		const step = task("sign", { document_id: offer.id, kind: "sign" });
+		const plan = (state: "waiting" | "ready") =>
+			planAccount([step], [{ ...offer, signing_state: state }], "2026-10-12");
+		expect(plan("ready").toDo).toEqual([step]);
+		expect(plan("waiting").later).toEqual([step]);
+		expect(plan("waiting").waiting).toEqual([]);
+	});
+
 	it("puts a sent-back task, then a signature, before other open tasks", () => {
 		const plan = planAccount(
 			[

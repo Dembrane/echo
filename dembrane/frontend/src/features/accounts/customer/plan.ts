@@ -11,6 +11,8 @@ import type { DocumentSummaryT, TaskT } from "../contract/contract.gen";
  * a signature, and what is done, each in the order staff gave them.
  */
 export interface AccountPlan {
+	/** Offers whose open signing tasks cannot be completed. */
+	expired: DocumentSummaryT[];
 	/** Unpaid invoices, overdue first, then by due date. */
 	toPay: DocumentSummaryT[];
 	/** The customer's open and sent-back tasks. */
@@ -76,30 +78,52 @@ export function planAccount(
 	/** The viewer's email: a document named to them is still theirs to sign. */
 	me: string | null = null,
 ): AccountPlan {
+	const byId = new Map(documents.map((d) => [d.id, d]));
+	const docOf = (task: TaskT) =>
+		task.document_id ? byId.get(task.document_id) : undefined;
+	const expired = new Set<DocumentSummaryT>();
+	const current = tasks.filter((task) => {
+		if (task.status === "withdrawn") return false;
+		if (
+			task.status === "done" ||
+			(task.kind !== "sign" && task.code !== "who_signs")
+		)
+			return true;
+		const doc = docOf(task);
+		if (doc?.signing_state === "expired") {
+			expired.add(doc);
+			return false;
+		}
+		return !(task.code === "who_signs" && doc?.signing_state === "waiting");
+	});
 	const isLocked = (task: TaskT) =>
 		task.locked ||
 		task.status === "locked" ||
-		waitsOnWhoSigns(task, tasks, documents);
+		(task.kind === "sign" && docOf(task)?.signing_state === "waiting") ||
+		waitsOnWhoSigns(task, current, documents);
 	const signerOf = (task: TaskT) => {
 		if (task.kind !== "sign" || !task.document_id || isLocked(task))
 			return null;
 		if (task.status !== "open" && task.status !== "changes_requested")
 			return null;
-		const signer = documents.find((d) => d.id === task.document_id)?.signer;
+		const doc = docOf(task);
+		if (doc?.signing_state)
+			return doc.signing_state === "assigned" ? doc.signer : null;
+		const signer = doc?.signer;
 		if (!signer) return null;
 		return me && signer.email.toLowerCase() === me.toLowerCase()
 			? null
 			: signer;
 	};
 	const waiting: AccountPlan["waiting"] = [];
-	const live = tasks.filter((task) => {
-		if (task.status === "withdrawn") return false;
+	const live = current.filter((task) => {
 		const signer = signerOf(task);
 		if (signer) waiting.push({ signer, task });
 		return !signer;
 	});
 	const plan: AccountPlan = {
 		done: live.filter((task) => task.status === "done"),
+		expired: [...expired],
 		later: live.filter((task) => isLocked(task) && task.status !== "done"),
 		toDo: live
 			.map((task, i) => ({ i, task }))

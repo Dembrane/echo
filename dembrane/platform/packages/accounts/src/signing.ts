@@ -11,7 +11,7 @@ import { chosenOptions, optionsOf, signedTotals } from "./options";
 import { type AuditRecord, signedPdf, textPdf } from "./pdf";
 import { dembraneSignature, isPresigned, recordDembraneSignature, signedBy } from "./presign";
 import { emailSignedCopy } from "./signed-copy";
-import { awaitingSlots, customerSlot, fieldsOf, type Slot } from "./signers";
+import { awaitingSlots, customerSlot, fieldsOf, type Slot, secondSignerBlock } from "./signers";
 import { type DocumentRow, type FieldRow, type OrgRow, type SignatureRow, store } from "./storage";
 import { createTask, settleTask, unlockTask } from "./tasks";
 import { confirmationText, sameText, staffBase } from "./views";
@@ -237,12 +237,14 @@ export async function signDocument(
   if (doc.status === "void") throw new ConflictError("document.withdrawn");
   if (!slot) throw new ConflictError("document.signed_awaiting");
   if (slot === "second") {
-    const first = before.find((x) => x.slot === "customer");
-    const named = content?.second_signer?.kind === "customer" ? content.second_signer.email : null;
-    if (first?.signerUserId === who.directusUserId || first?.email.toLowerCase() === access.email)
-      throw new ForbiddenError("document.second_signer_same");
-    if (named && named.toLowerCase() !== access.email)
-      throw new ForbiddenError("document.second_signer_only", { params: { email: named } });
+    const blocked = secondSignerBlock(
+      before.find((x) => x.slot === "customer"),
+      content,
+      who.directusUserId,
+      access.email,
+    );
+    if (blocked?.code === "document.second_signer_same") throw new ForbiddenError(blocked.code);
+    if (blocked) throw new ForbiddenError(blocked.code, { params: blocked.params });
   }
   const now = d.now();
   assertInTime(doc, now);
