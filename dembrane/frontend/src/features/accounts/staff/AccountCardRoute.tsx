@@ -964,7 +964,7 @@ const eventLabel = (type: string): string =>
 		"document.voided": t`Document withdrawn`,
 		"invoice.created": t`Invoice added`,
 		"invoice.requested": t`Ready to invoice`,
-		"message.sent": t`Customer emailed`,
+		"message.sent": t`Customer email queued`,
 		"onboarding.added": t`Onboarding tasks added`,
 		"onboarding.withdrawn": t`Onboarding tasks withdrawn`,
 		"project.ai_provider.changed": t`Project AI provider changed`,

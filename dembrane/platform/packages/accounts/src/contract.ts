@@ -1335,6 +1335,11 @@ export const MessageKind = z.enum(["document_withdrawn", "task_reminder"]);
 export const SendMessageRequest = z
   .object({
     kind: MessageKind,
+    /** Compare against the staff preview before queueing. Older clients omit it. */
+    preview_id: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
     /** The withdrawn document. */
     document_id: nullish(Uuid),
     /** The task to check in on. */
@@ -1353,7 +1358,9 @@ export const RenderedMessage = z.object({
   text: z.string(),
 });
 export const SendMessageResponse = z.object({
-  /** How many emails were queued; 0 on a dry run. */
+  /** A changed preview queues nothing. Review the current recipients and message again. */
+  preview_id: z.string().optional(),
+  /** How many emails were queued. Zero on a dry run or a stale preview. */
   queued: z.number().int(),
   messages: z.array(RenderedMessage),
 });

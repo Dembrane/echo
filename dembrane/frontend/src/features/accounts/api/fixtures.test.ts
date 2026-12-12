@@ -95,6 +95,44 @@ describe("the fixture backend, through the client", () => {
 		]);
 	});
 
+	it("previews coded tasks only for contacts who can act on them", async () => {
+		const params = { orgId: org };
+		const body = {
+			dry_run: true,
+			kind: "task_reminder" as const,
+			task_id: fx.signTask.id,
+		};
+		// First the account must answer who signs. Only then can anyone be reminded.
+		expect(
+			(await client.call("sendMessage", { body, params })).messages,
+		).toEqual([]);
+		await client.call("answerWhoSigns", {
+			body: {
+				dpa_same: true,
+				dpa_signer: null,
+				dpia: false,
+				offer_signer: null,
+			},
+			params: { ...params, taskId: fx.whoSignsTask.id },
+		});
+		const preview = await client.call("sendMessage", { body, params });
+		expect(preview.messages.map((m) => m.to)).toEqual([
+			"robin@example-town.example",
+		]);
+		expect(preview.messages[0]?.subject).toContain("DMB-DEMO-1");
+		expect(preview.preview_id).toMatch(/^[a-f0-9]{64}$/);
+		await client.call("nameSigner", {
+			body: { email: "noor@outside.example", name: "Noor", role: null },
+			params: { ...params, docId: fx.offerDetail.id },
+		});
+		const changed = await client.call("sendMessage", {
+			body: { ...body, dry_run: false, preview_id: preview.preview_id },
+			params,
+		});
+		expect(changed.queued).toBe(0);
+		expect(changed.messages).toEqual([]);
+	});
+
 	it("signing the offer completes its task and opens billing", async () => {
 		const offer = await client.call("readDocument", {
 			params: { docId: fx.offerDetail.id, orgId: org },

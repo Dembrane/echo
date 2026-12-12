@@ -175,6 +175,102 @@ run("messages an account manager sends", () => {
       await setRole("billing");
     }
   });
+  test("a change of account access between preview and send needs another review", async () => {
+    const task = K.Task.parse(
+      (await call(w, "POST", `${S()}/tasks`, "staff", { title: "Confirm the address" })).data,
+    );
+    const setRole = (role: string) =>
+      w.db
+        .update(schema.org_membership)
+        .set({ role })
+        .where(eq(schema.org_membership.user_id, w.people.billing.appUserId as string));
+    const data = { kind: "task_reminder", task_id: task.id, note: "For the recipient I saw" };
+    const before = queued("account_task_reminder").length;
+    try {
+      await setRole("member");
+      const preview = K.SendMessageResponse.parse((await message({ ...data, dry_run: true })).data);
+      expect(preview.messages.map((m) => m.to)).toEqual([w.people.admin.email]);
+      await setRole("billing");
+      const updated = K.SendMessageResponse.parse(
+        (await message({ ...data, preview_id: preview.preview_id })).data,
+      );
+      expect(updated.queued).toBe(0);
+      expect(updated.messages).toHaveLength(2);
+      expect(updated.preview_id).not.toBe(preview.preview_id);
+      expect(queued("account_task_reminder")).toHaveLength(before);
+      const sent = K.SendMessageResponse.parse(
+        (await message({ ...data, preview_id: updated.preview_id })).data,
+      );
+      expect(sent.queued).toBe(2);
+    } finally {
+      await setRole("billing");
+    }
+  });
+
+  test("staff cannot prompt a different signer or repeat a stale signature request", async () => {
+    const offer = K.PushOfferResponse.parse(
+      (
+        await call(w, "POST", `${S()}/offers`, "staff", {
+          template: "subscription",
+          language: "en",
+          offer_name: "Gemeente Testdorp",
+          person_name: "Anna",
+          reference: "OFFER-993",
+          items: [
+            { description: "Licence", quantity: 1, unit_price_cents: 1000, vat_rate_bps: 2100 },
+          ],
+        })
+      ).data,
+    ).document;
+    const tasks = (await store.tasks(w.db, w.orgId)).filter((t) => t.documentId === offer.id);
+    const question = tasks.find((t) => t.code === "who_signs");
+    const prompt = tasks.find((t) => t.kind === "sign");
+    if (!question || !prompt) throw new Error("Missing signing tasks");
+    const remind = async () =>
+      K.SendMessageResponse.parse(
+        (
+          await message({
+            kind: "task_reminder",
+            task_id: prompt.id,
+            note: "Please check the offer",
+          })
+        ).data,
+      );
+    expect((await remind()).queued).toBe(0);
+    const recipient = { email: w.people.billing.email, name: "Bram", role: null };
+    const answer = await call(
+      w,
+      "POST",
+      `/api/v2/orgs/${w.orgId}/account/tasks/${question.id}/who-signs`,
+      "admin",
+      { offer_signer: recipient, dpa_same: true, dpa_signer: null, dpia: false },
+    );
+    expect(answer.status).toBe(200);
+    expect((await remind()).messages.map((m) => m.to)).toEqual([recipient.email]);
+    const job = sendEmail.schema.parse(
+      queued("account_task_reminder").find((m) => m.data.note === "Please check the offer"),
+    );
+    const mailer = new MemoryMailer();
+    const deliver = emailHandler(mailer, silent, undefined, (grant, to) =>
+      canDeliverAccountMail(w.db, grant, to, w.clock.now),
+    );
+    await deliver(job);
+    expect(mailer.sent).toHaveLength(1);
+    expect(
+      (
+        await call(w, "POST", `${S()}/documents/${offer.id}/signer`, "staff", {
+          email: w.people.admin.email,
+          name: "Anna",
+          role: null,
+        })
+      ).status,
+    ).toBe(200);
+    await deliver(job);
+    expect(mailer.sent).toHaveLength(1);
+    await store.updateDocument(w.db, offer.id, { validUntil: "2001-01-01" });
+    expect((await remind()).queued).toBe(0);
+  });
+
   test("offer mail cannot disclose a price after access ends or the offer is withdrawn", async () => {
     const push = async (reference: string) =>
       K.PushOfferResponse.parse(

@@ -23,6 +23,7 @@ import type {
 import { ROUTES } from "../contract/contract.gen";
 import * as fx from "../contract/fixtures.gen";
 import { planAccount } from "../customer/plan";
+import { taskText } from "../format";
 import { AccountsApiError, type Params, type RequestOf } from "./client";
 import { pageCountOf, renderSigned, renderUnsigned } from "./fixturePdf";
 import * as room from "./fixtureRoom";
@@ -657,26 +658,34 @@ function pendingDpa(s: Store, offerId: string) {
 function signingState(
 	d: DocumentDetailT,
 	s: Store,
+	accountEmail?: string,
 ): DocumentSummaryT["signing_state"] {
 	if (!d.requires_signature || !["sent", "viewed"].includes(d.status))
 		return undefined;
 	if (expiredOffer(d)) return "expired";
 	if (d.signature) return "waiting";
 	if (d.signer)
-		return d.signer.email.toLowerCase() === room.actorEmail()
+		return d.signer.email.toLowerCase() ===
+			(accountEmail?.toLowerCase() ?? room.actorEmail())
 			? "ready"
 			: "assigned";
-	return room.roomAccess(roomOf(s)) === "account" ? "ready" : "read_only";
+	return accountEmail || room.roomAccess(roomOf(s)) === "account"
+		? "ready"
+		: "read_only";
 }
 
 /** A document as the fixture actor reads it: naming a signer is for owners and admins. */
-function asActor(d: DocumentDetailT, s: Store): DocumentDetailT {
+function asActor(
+	d: DocumentDetailT,
+	s: Store,
+	accountEmail?: string,
+): DocumentDetailT {
 	const linked = d.kind === "offer" ? pendingDpa(s, d.id) : null;
 	return {
 		...d,
 		...(d.kind === "offer" && { pending_dpa_id: linked?.id ?? null }),
 		may_name_signer: room.mayNameSigner(roomOf(s)) && awaitingSigner(d),
-		signing_state: signingState(d, s),
+		signing_state: signingState(d, s, accountEmail),
 	};
 }
 
@@ -2741,11 +2750,26 @@ export async function handle(
 			case "sendMessage": {
 				// The demo draws a plain English stand-in; the API renders echo's templates.
 				const subjectId = String(body.document_id ?? body.task_id ?? "");
-				const title =
+				const task =
 					body.kind === "task_reminder"
-						? (s.tasks.find((x) => x.id === subjectId)?.title ?? null)
-						: (s.docs.find((x) => x.id === subjectId)?.title ?? null);
-				if (!title) throw notFound();
+						? s.tasks.find((t) => t.id === subjectId)
+						: null;
+				const document =
+					body.kind === "document_withdrawn"
+						? s.docs.find((d) => d.id === subjectId)
+						: null;
+				if (!task && !document) throw notFound();
+				if (document && document.status !== "void")
+					throw new AccountsApiError(
+						409,
+						"The document has not been withdrawn.",
+					);
+				if (task && !["open", "changes_requested"].includes(task.status))
+					throw new AccountsApiError(
+						409,
+						"The task is not waiting on the customer.",
+					);
+				const title = task ? taskText(task).title : document?.title;
 				const [subject, lead] =
 					body.kind === "task_reminder"
 						? [
@@ -2756,7 +2780,16 @@ export async function handle(
 				const note = typeof body.note === "string" ? body.note : null;
 				const text = [lead, note].filter(Boolean).join("\n\n");
 				const messages = s.members
-					.filter((m) => m.email)
+					.filter((m) => {
+						if (!m.email || !["owner", "admin", "billing"].includes(m.role))
+							return false;
+						if (!task) return true;
+						return planAccount(
+							s.tasks,
+							s.docs.map((d) => asActor(d, s, m.email ?? undefined)),
+							new Date().toISOString().slice(0, 10),
+						).toDo.includes(task);
+					})
 					.map((m) => ({
 						html: `<p>${text}</p>`,
 						language: "en",
@@ -2764,12 +2797,22 @@ export async function handle(
 						text,
 						to: m.email as string,
 					}));
-				if (!body.dry_run)
-					event(s, "message.sent", "staff", {
-						id: subjectId,
-						type: body.kind === "task_reminder" ? "task" : "document",
-					});
-				return { messages, queued: body.dry_run ? 0 : messages.length };
+				const preview_id = await sha256Hex(
+					new TextEncoder().encode(
+						JSON.stringify([orgId, subjectId, messages]),
+					),
+				);
+				if (
+					body.dry_run ||
+					!messages.length ||
+					(body.preview_id && preview_id !== body.preview_id)
+				)
+					return { messages, preview_id, queued: 0 };
+				event(s, "message.sent", "staff", {
+					id: subjectId,
+					type: body.kind === "task_reminder" ? "task" : "document",
+				});
+				return { messages, queued: messages.length };
 			}
 			case "upsertInvoice":
 				throw new AccountsApiError(501, "Invoices come from sam in the demo.");

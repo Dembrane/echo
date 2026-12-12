@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { assertPersonSends, staffOrg } from "./access";
 import type { SendMessageRequest, SendMessageResponse } from "./contract";
 import type { AccountsDeps } from "./deps";
+import { sha256Hex } from "./documents";
 import { accountManagerPayload, emit } from "./events";
 import { accountPageUrl } from "./jobs";
 import { accountRecipients } from "./recipients";
@@ -79,7 +80,19 @@ export async function sendMessage(
     };
   });
   const shown = messages.map(({ template: _, ...rest }) => rest);
-  if (m.dry_run || !messages.length) return { queued: 0, messages: shown };
+  // Staff approve the recipients and the message they saw. A signer may have joined
+  // Billing while the preview was open. Never silently send them the manager's note.
+  const preview_id = sha256Hex(
+    JSON.stringify([
+      orgId,
+      subjectId,
+      manager,
+      recipients.map((r) => r.appUserId),
+      shown.map(({ to, language, subject, text }) => [to, language, subject, text]),
+    ]),
+  );
+  if (m.dry_run || !messages.length || (m.preview_id && m.preview_id !== preview_id))
+    return { queued: 0, messages: shown, preview_id };
 
   await d.db.transaction(async (tx) => {
     for (const [i, msg] of messages.entries()) {

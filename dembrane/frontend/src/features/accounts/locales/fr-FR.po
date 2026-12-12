@@ -36,8 +36,12 @@ msgstr "{0} a déjà reçu l'invitation à se connecter. La publication n'envoie
 
 #. placeholder {0}: r.queued
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "{0} emails sent"
-msgstr "{0} e-mails envoyés"
+msgid "{0} emails queued"
+msgstr "{0} e-mails en attente d’envoi"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "{0} emails sent"
+#~ msgstr "{0} e-mails envoyés"
 
 #. placeholder {0}: formatMoney(net, currency, i18n.locale)
 #. placeholder {1}: formatMoney(net + vat, currency, i18n.locale)
@@ -1012,8 +1016,12 @@ msgid "Customer"
 msgstr "Client"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Customer emailed"
-msgstr "E-mail envoyé au client"
+msgid "Customer email queued"
+msgstr "E-mail au client en attente d’envoi"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#~ msgid "Customer emailed"
+#~ msgstr "E-mail envoyé au client"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Customer name in the title"
@@ -1291,8 +1299,12 @@ msgid "Email me a code"
 msgstr "M'envoyer un code par e-mail"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Email sent"
-msgstr "E-mail envoyé"
+msgid "Email queued"
+msgstr "E-mail en attente d’envoi"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "Email sent"
+#~ msgstr "E-mail envoyé"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -1992,6 +2004,10 @@ msgstr "Aucune question pour l'instant."
 msgid "No tasks."
 msgstr "Aucune tâche."
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "No verified account contact can receive this message right now."
+msgstr "Aucun contact vérifié de ce compte ne peut recevoir ce message pour le moment."
+
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "No workspaces."
 msgstr "Aucun espace de travail."
@@ -2029,8 +2045,8 @@ msgid "nobody named yet. Anyone who runs the account may sign."
 msgstr "personne n’est encore désigné. Toute personne qui gère le compte peut signer."
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Nobody on this account has an email address yet."
-msgstr "Personne sur ce compte n'a encore d'adresse e-mail."
+#~ msgid "Nobody on this account has an email address yet."
+#~ msgstr "Personne sur ce compte n'a encore d'adresse e-mail."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Nobody yet"
@@ -2092,6 +2108,10 @@ msgstr "Rien ici pour l’instant."
 #: src/features/accounts/customer/AccountPickerRoute.tsx
 msgid "Nothing to do right now."
 msgstr "Rien à faire pour le moment."
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "Nothing was queued. Check the updated preview before sending."
+msgstr "Aucun e-mail n’a été mis en attente. Vérifiez le nouvel aperçu avant l’envoi."
 
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 msgid "Number of months"
@@ -3761,6 +3781,7 @@ msgstr "À votre e-mail de facturation"
 msgid "To: {0}"
 msgstr "À : {0}"
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
