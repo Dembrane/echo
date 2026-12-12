@@ -334,6 +334,42 @@ run("resources SSOT and the sales data room", () => {
     expect(refused.status).toBe(404);
   });
 
+  test("a stale staff session cannot publish, share a link or give access to a room", async () => {
+    const staff = w.people.staff;
+    const at = `/api/v2/admin/resources/${ids["pub-doc"]}`;
+    const links = `/api/v2/orgs/${w.orgId}/data-room/share-links`;
+    const people = `/api/v2/admin/orgs/${w.orgId}/data-room/people`;
+    const invite = { email: "restricted@example.test", grant_access: true };
+    const resource = { resource_id: ids["room-doc"] };
+    w.people.staff = { ...staff, staffConfirmed: false };
+    try {
+      for (const result of [
+        await call(w, "POST", `${at}/publish`, "staff", { locale: "en" }),
+        await call(w, "PATCH", at, "staff", { visibility: "staff_only" }),
+        await call(w, "POST", links, "staff", resource),
+        await call(w, "POST", people, "staff", invite),
+      ])
+        expect(result).toMatchObject({
+          status: 403,
+          data: { code: "staff.confirmation_required" },
+        });
+      expect((await call(w, "POST", links, "key", resource)).status).toBe(403);
+      expect((await call(w, "POST", people, "key", invite)).status).toBe(403);
+      expect(ok(await call(w, "GET", links, "staff")).share_links).toEqual([]);
+      expect(
+        await w.db
+          .select()
+          .from(schema.account_room_person)
+          .where(eq(schema.account_room_person.email, invite.email)),
+      ).toHaveLength(0);
+    } finally {
+      w.people.staff = staff;
+    }
+    const granted = ok(await call(w, "POST", people, "staff", invite), 201).person as Json;
+    expect(granted.accessGrantedAt).toBeTruthy();
+    ok(await call(w, "DELETE", `${people}/${granted.id}`, "staff"));
+  });
+
   test("a forwarded link works without sign-in, counts views, and ends on revoke or expiry", async () => {
     const created = ok(
       await call(w, "POST", `/api/v2/orgs/${w.orgId}/data-room/share-links`, "admin", {
@@ -346,6 +382,15 @@ run("resources SSOT and the sales data room", () => {
     const link = created.share_link as Json;
     const token = link.token as string;
     expect(link.pinned_version_id).toBeTruthy();
+    expect(link.expires_at).toBe(new Date(w.clock.now.getTime() + 30 * 86_400_000).toISOString());
+    expect(
+      (
+        await call(w, "POST", `/api/v2/orgs/${w.orgId}/data-room/share-links`, "admin", {
+          resource_id: ids["pub-doc"],
+          expires_in_days: 91,
+        })
+      ).status,
+    ).toBe(422);
 
     const read = ok(await call(w, "GET", `/api/v2/r/${token}`, null));
     expect(read.org_name).toBe("Gemeente Testdorp");
@@ -399,6 +444,35 @@ run("resources SSOT and the sales data room", () => {
 
     const list = ok(await call(w, "GET", `/api/v2/orgs/${w.orgId}/data-room/share-links`, "admin"));
     expect((list.share_links as Json[]).map((l) => l.status).sort()).toEqual(["active", "revoked"]);
+
+    // Rows from older releases without an expiry cannot survive the same cap.
+    const links = schema.account_resource_share_link;
+    const at = eq(links.id, expiring.id as string);
+    try {
+      const ninetyDays = new Date(was.getTime() + 90 * 86_400_000);
+      for (const expiresAt of [null, new Date(was.getTime() + 365 * 86_400_000)]) {
+        await w.db.update(links).set({ expiresAt }).where(at);
+        w.clock.now = new Date(ninetyDays.getTime() - 1);
+        expect(ok(await call(w, "GET", `/api/v2/r/${expiring.token}`, null)).expires_at).toBe(
+          ninetyDays.toISOString(),
+        );
+        w.clock.now = ninetyDays;
+        expect((await call(w, "GET", `/api/v2/r/${expiring.token}/print`, null)).status).toBe(410);
+        const data = ok(
+          await call(w, "GET", `/api/v2/orgs/${w.orgId}/data-room/share-links`, "admin"),
+        );
+        expect((data.share_links as Json[]).find((l) => l.id === expiring.id)).toMatchObject({
+          status: "expired",
+          expires_at: ninetyDays.toISOString(),
+        });
+      }
+    } finally {
+      w.clock.now = was;
+      await w.db
+        .update(links)
+        .set({ expiresAt: new Date(expiring.expires_at as string) })
+        .where(at);
+    }
   });
 
   test("the diff endpoint reports added and removed lines", async () => {

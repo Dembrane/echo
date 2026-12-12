@@ -59,7 +59,7 @@ export const STAFF_POLICIES = [
 /**
  * Permissions no API key may hold, whoever mints it: a key never grants staff or mints
  * keys, enters a customer workspace, reads support cases, handles a privacy request,
- * matches prospective organisations or approves a broadcast.
+ * matches prospective organisations, publishes resources or approves a broadcast.
  */
 export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
   "staff:grant",
@@ -68,6 +68,7 @@ export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
   "staff:communications_send",
   "staff:gtm_match",
   "staff:support",
+  "staff:resources_publish",
 ];
 
 /** Older CLI keys with no explicit scopes keep the minimum operational defaults. */
@@ -355,6 +356,8 @@ const sensitiveActions = new Set([
   "staff.shared_workspaces.provision",
   "staff.shared_workspaces.join_staff",
   "staff.shared_workspaces.member_add",
+  "staff.data_room.share_link_create",
+  "staff.data_room.grant_access",
   "staff.shared_workspace.link_conversation",
   "workspace.admin.change",
   "communications.campaign.approve",
@@ -377,6 +380,7 @@ export async function requireStaff(
     throw new ForbiddenError("access.staff_only", { message: denied });
   if (
     entry.permission === "staff:privacy" ||
+    entry.permission === "staff:resources_publish" ||
     sensitiveActions.has(entry.action) ||
     (entry.permission === "staff:communications_send" &&
       entry.action === "communications.flow.update" &&

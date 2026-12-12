@@ -110,6 +110,34 @@ it("never asks for a code for another server, an aborted action or a missing gra
 	expect(screen.queryByLabelText("Six-digit code")).toBeNull();
 });
 
+it("only confirms the exact room link creation endpoint outside admin", async () => {
+	const send = vi
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async () => denied());
+	const room = `${API_BASE_URL}/v2/orgs/50d17bc3-9c60-4e16-a4cc-bbeade222222/data-room`;
+	const links = `${room}/share-links`;
+	expect((await staffFetch(links)).status).toBe(403);
+	expect(
+		(await staffFetch(`${room}/questions`, { method: "POST" })).status,
+	).toBe(403);
+	expect(
+		(await staffFetch(`${links}/anything`, { method: "POST" })).status,
+	).toBe(403);
+	expect(screen.queryByLabelText("Six-digit code")).toBeNull();
+	send
+		.mockResolvedValueOnce(denied())
+		.mockResolvedValueOnce(Response.json({ ok: true }))
+		.mockResolvedValueOnce(Response.json({ done: true }));
+	const request = staffFetch(links, {
+		body: '{"expires_in_days":30}',
+		method: "POST",
+	});
+	await enter("012345");
+	expect(await (await request).json()).toEqual({ done: true });
+	expect(send.mock.calls[3]).toEqual(send.mock.calls[5]);
+	expect(send).toHaveBeenCalledTimes(6);
+});
+
 it("a second refusal stays refused after confirmation", async () => {
 	const send = vi
 		.spyOn(globalThis, "fetch")

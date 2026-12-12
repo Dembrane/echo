@@ -26,6 +26,7 @@ import {
   getStaffCatalog,
   listAdminResources,
   listShareLinks,
+  MAX_SHARE_LINK_DAYS,
   PUBLIC_SECTIONS,
   patchRoomPerson,
   publicManifest,
@@ -144,7 +145,7 @@ const ShareLinkBody = z.object({
   resource_id: z.string().uuid(),
   locale: Locale.optional(),
   recipient_hint_email: z.string().trim().email().max(255).optional(),
-  expires_in_days: z.number().int().min(1).max(365).optional(),
+  expires_in_days: z.number().int().min(1).max(MAX_SHARE_LINK_DAYS).optional(),
   pin_current_version: z.boolean().optional(),
 });
 
@@ -598,6 +599,7 @@ export function createResourcesRoutes(d: AccountsDeps) {
     const orgId = orgOf(c);
     const who = await staff(c, "staff.data_room.person_upsert", ["organisation", orgId]);
     const b = await body(c, PersonBody);
+    if (b.grant_access) await staff(c, "staff.data_room.grant_access", ["organisation", orgId]);
     const org = await store.org(d.db, orgId);
     if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
     return c.json(

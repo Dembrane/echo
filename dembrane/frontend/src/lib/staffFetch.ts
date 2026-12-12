@@ -3,6 +3,17 @@ import { ensureOk } from "@/lib/errors/read";
 
 let prompting = false;
 
+function canConfirm(url: string, method?: string) {
+	const api = `${API_BASE_URL}/v2/`;
+	if (!url.startsWith(api)) return false;
+	const path = url.slice(api.length);
+	return (
+		path.startsWith("admin/") ||
+		(method === "POST" &&
+			/^orgs\/[a-f0-9-]{36}\/data-room\/share-links$/i.test(path))
+	);
+}
+
 /** Only an explicit refusal before the action ran may be retried. Never repeat
  * other failures, queue a second action behind the first, or replay a stream. */
 export async function staffFetch(
@@ -15,7 +26,7 @@ export async function staffFetch(
 		prompting ||
 		init.signal?.aborted ||
 		response.redirected ||
-		!url.startsWith(`${API_BASE_URL}/v2/admin/`) ||
+		!canConfirm(url, init.method) ||
 		(init.body && typeof init.body !== "string")
 	)
 		return response;

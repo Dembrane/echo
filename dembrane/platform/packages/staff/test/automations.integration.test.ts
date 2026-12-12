@@ -2635,6 +2635,7 @@ run("automations on a database", () => {
         "staff:communications_send",
         "staff:gtm_match",
         "staff:support",
+        "staff:resources_publish",
       ]);
     });
   });

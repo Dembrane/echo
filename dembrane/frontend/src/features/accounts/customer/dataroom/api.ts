@@ -1,3 +1,4 @@
+import { staffFetch } from "@/lib/staffFetch";
 import { AccountsApiError, apiUrl } from "../../api/client";
 
 /**
@@ -211,7 +212,7 @@ async function request<T>(
 		credentials?: RequestCredentials;
 	} = {},
 ): Promise<T> {
-	const res = await fetch(apiUrl(path), {
+	const res = await staffFetch(apiUrl(path), {
 		body: init.body === undefined ? undefined : JSON.stringify(init.body),
 		credentials: init.credentials ?? "include",
 		headers:

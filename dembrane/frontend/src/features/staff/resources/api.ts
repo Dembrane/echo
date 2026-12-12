@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { ApiRequestError, ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 // Staff resources SSOT and org data room curation (OPTION-A contract, sections 1, 2 and 5).
 
@@ -340,7 +341,7 @@ async function request<T>(
 	body?: unknown,
 	credentials: RequestCredentials = "include",
 ): Promise<T> {
-	const res = await fetch(`${API_BASE_URL}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
 		body: body === undefined ? undefined : JSON.stringify(body),
 		credentials,
 		headers:

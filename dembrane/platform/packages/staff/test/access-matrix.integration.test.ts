@@ -259,6 +259,7 @@ run("the authorisation matrix", () => {
     expect(m.policies.filter((p) => !p.can_grant_via_api_key).map((p) => p.policy)).toEqual([
       "staff:support_join",
       "staff:support",
+      "staff:resources_publish",
       "staff:communications_send",
       "staff:privacy",
       "staff:gtm_match",

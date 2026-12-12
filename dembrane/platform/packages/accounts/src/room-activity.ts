@@ -1,5 +1,5 @@
 import { type Db, schema } from "@dembrane/db";
-import { lte, sql } from "drizzle-orm";
+import { and, isNotNull, lte, sql } from "drizzle-orm";
 
 export const ROOM_ACTIVITY_MONTHS = 12;
 
@@ -22,6 +22,11 @@ export async function purgeRoomActivity(db: Db, now: Date) {
     await tx
       .delete(schema.account_resource_open)
       .where(lte(schema.account_resource_open.firstOpenedAt, cutoff));
+    const links = schema.account_resource_share_link;
+    await tx
+      .update(links)
+      .set({ viewCount: 0, lastViewedAt: null })
+      .where(and(lte(links.createdAt, cutoff), isNotNull(links.lastViewedAt)));
     await tx.execute(sql`
     with expired as (
       delete from account_room_view_event where viewed_at <= ${cutoff.toISOString()}::timestamptz

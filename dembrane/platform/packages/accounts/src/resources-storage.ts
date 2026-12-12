@@ -1986,6 +1986,15 @@ export async function renderBuyerPackHtml(
 
 // ── Share links ──────────────────────────────────────────────────────
 
+export const MAX_SHARE_LINK_DAYS = 90;
+const DAY_MS = 86_400_000;
+
+/** Older links had an optional expiry. Cap these at the same age on every read. */
+function shareExpiry(link: { createdAt: Date; expiresAt: Date | null }) {
+  const limit = new Date(link.createdAt.getTime() + MAX_SHARE_LINK_DAYS * DAY_MS);
+  return link.expiresAt && link.expiresAt < limit ? link.expiresAt : limit;
+}
+
 export async function createShareLink(
   c: Conn,
   viewer: RoomViewer,
@@ -2004,9 +2013,9 @@ export async function createShareLink(
   const pinned = input.pin_current_version ? roomVersion(r, locale) : null;
   const token = randomBytes(32).toString("base64url");
   const id = newId();
-  const expiresAt = input.expires_in_days
-    ? new Date(opts.now.getTime() + input.expires_in_days * 86_400_000)
-    : null;
+  const expiresAt = new Date(
+    opts.now.getTime() + Math.min(input.expires_in_days ?? 30, MAX_SHARE_LINK_DAYS) * DAY_MS,
+  );
   await c.insert(sl).values({
     id,
     orgId: viewer.orgId,
@@ -2037,25 +2046,25 @@ export async function listShareLinks(c: Conn, orgId: string, now: Date) {
     .innerJoin(ri, eq(ri.id, sl.resourceId))
     .where(eq(sl.orgId, orgId))
     .orderBy(desc(sl.createdAt));
-  return rows.map(({ link, slug }) => ({
-    id: link.id,
-    resource_id: link.resourceId,
-    resource_slug: slug,
-    locale: link.locale,
-    pinned_version_id: link.pinnedVersionId,
-    recipient_hint_email: link.recipientHintEmail,
-    created_by_email: link.createdByEmail,
-    expires_at: iso(link.expiresAt),
-    revoked_at: iso(link.revokedAt),
-    view_count: link.viewCount,
-    last_viewed_at: iso(link.lastViewedAt),
-    created_at: isoReq(link.createdAt),
-    status: link.revokedAt
-      ? "revoked"
-      : link.expiresAt && link.expiresAt <= now
-        ? "expired"
-        : "active",
-  }));
+  return rows.map(({ link, slug }) => {
+    const expiresAt = shareExpiry(link);
+    const retainViews = link.createdAt > roomActivityCutoff(now);
+    return {
+      id: link.id,
+      resource_id: link.resourceId,
+      resource_slug: slug,
+      locale: link.locale,
+      pinned_version_id: link.pinnedVersionId,
+      recipient_hint_email: link.recipientHintEmail,
+      created_by_email: link.createdByEmail,
+      expires_at: isoReq(expiresAt),
+      revoked_at: iso(link.revokedAt),
+      view_count: retainViews ? link.viewCount : 0,
+      last_viewed_at: retainViews ? iso(link.lastViewedAt) : null,
+      created_at: isoReq(link.createdAt),
+      status: link.revokedAt ? "revoked" : expiresAt <= now ? "expired" : "active",
+    };
+  });
 }
 
 /**
@@ -2110,7 +2119,8 @@ export async function readShareLink(c: Conn, token: string, now: Date) {
   const notFound = () =>
     new NotFoundError("request.route_not_found", { message: "This link does not exist" });
   if (!row || row.orgDeleted) throw notFound();
-  if (row.link.revokedAt || (row.link.expiresAt && row.link.expiresAt <= now))
+  const expiresAt = shareExpiry(row.link);
+  if (row.link.revokedAt || expiresAt <= now)
     throw new StatusError(410, "request.route_not_found", {
       message: "This link has been revoked or has expired",
     });
@@ -2129,10 +2139,21 @@ export async function readShareLink(c: Conn, token: string, now: Date) {
     ? versions.find((x) => x.id === row.link.pinnedVersionId)
     : roomVersion(inRoom, isLocale(row.link.locale) ? row.link.locale : "en");
   if (!v) throw notFound();
-  await c
+  const [opened] = await c
     .update(sl)
     .set({ viewCount: sql`${sl.viewCount} + 1`, lastViewedAt: now })
-    .where(eq(sl.id, row.link.id));
+    .where(
+      and(
+        eq(sl.id, row.link.id),
+        isNull(sl.revokedAt),
+        or(isNull(sl.expiresAt), gt(sl.expiresAt, now)),
+      ),
+    )
+    .returning({ id: sl.id });
+  if (!opened)
+    throw new StatusError(410, "request.route_not_found", {
+      message: "This link has been revoked or has expired",
+    });
   return {
     item: row.item,
     versionRow: v,
@@ -2142,7 +2163,7 @@ export async function readShareLink(c: Conn, token: string, now: Date) {
       shared_by_email: maskEmail(row.link.createdByEmail),
       recipient_hint_email: null,
       allow_download: row.link.allowDownload,
-      expires_at: iso(row.link.expiresAt),
+      expires_at: isoReq(expiresAt),
       resource: { ...resourceHead(row.item), available_locales: pointers.map((p) => p.locale) },
       version: readerVersionFull(
         v,
