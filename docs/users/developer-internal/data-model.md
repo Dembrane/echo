@@ -18,7 +18,9 @@ The Drizzle schema in `dembrane/platform/packages/db/src/schema/` is the source 
 | `accounts.ts` | Customer accounts, deals, quotes/documents, shared client workspaces, sales data rooms, and compliance records. |
 | `partners.ts` | Partner profiles, referrals, and commission ledger entries. |
 | `support.ts` | Support tickets, messages, labels, and canned macros. |
-| `staff.ts` | Staff audit trail, triage state, and assistant proposals. |
+| `staff.ts` | Staff profiles, policies, grants, keys, visits, audit events, triage, system access, organisation relationships and GTM activity. |
+| `communications.ts` | Consent, subscriptions, suppressions, campaigns, flows and delivery records. |
+| `automations.ts` | Automation definitions, runs and steps. |
 | `views.ts` | Staff saved views, custom field definitions, and custom field values. |
 
 Migrations are SQL files in `packages/db/migrations`. DBOS, the job engine, keeps its own tables in a separate schema named `dbos`.
@@ -74,6 +76,11 @@ A chunk is pending while it has no transcript and no error. [The processing pipe
 | Notifications | `notification`, `announcement` and its translations |
 | Verification, goals and training | `verification_topic`, `methodology`, `methodology_version`, `project_goal_revision`, `training`, `training_offering`, `training_session`, `training_attendance`, `training_license` |
 | Support and staff | `support_ticket`, `support_ticket_message`, `support_label`, `support_ticket_label`, `support_macro`, `support_access_request`, `support_access_event`, `staff_triage_state`, `staff_proposal`, and `staff_audit_event` with one row per use of a staff permission |
+| Staff permissions and credentials | `staff_member_profile`, `staff_policy`, `staff_policy_grant`, `staff_api_key`, `staff_key_grant`, `staff_shared_workspace_visit`, `staff_demo_workspace_access` |
+| Company systems | `company_system`, `company_system_access`, `staff_access_review_cycle` |
+| GTM | `org_relation`, `gtm_acquisition_cost`, `gtm_domain`, `gtm_activity_daily`, `gtm_contact_daily`, `gtm_pair_daily`, `gtm_seen` |
+| Communications | `email_consent_wording`, `email_consent_event`, `email_subscription`, `email_suppression`, `email_campaign`, `email_flow`, `email_flow_enrollment`, `email_send` |
+| Automations | `automation_definition`, `automation_run`, `automation_step_run` |
 | Staff views and custom fields | `staff_saved_view`, `staff_field_def`, `staff_field_value` |
 | Timers | `scheduled_task`: one-shot timers that a schedule claims |
 | Platform | `dbos_executor_heartbeat`, `platform_rate_limit`, `platform_presence`, `model_call` |
@@ -87,11 +94,43 @@ Details worth knowing:
 - `project_webhook` is soft deleted with `deleted_at`.
 - `map_embedding` holds the one pgvector column. The baseline migration creates the `vector` extension, so the database login that migrates needs the right to do that.
 - `model_call` gets one row per model call attempt: names and numbers only, never a prompt or an answer.
-- Migration `0068_expand_staff_dashboard_foundation.sql` adds the staff dashboard foundation tables (`staff_saved_view`, `staff_field_def`, `staff_field_value`, `account_deal`, `account_shared_workspace`, `account_room_item`, `account_room_view_event`, `account_compliance_record`, `partner_profile`, `partner_referral`, `partner_commission_entry`, `staff_triage_state`, `staff_proposal`, `support_label`, `support_ticket_label`, `support_macro`, `training_offering`, `training_session`, `training_attendance`), adds `deal_id` on `account_document`, `priority` / `snoozed_until` / `sla_due_at` on `support_ticket`, `reviewed_by` / `triage_status` / `linked_ticket_id` on `model_response_feedback`, `certificate_code` / `revoked_reason` on `training_license`, and changes `training_license.org_id` to `ON DELETE SET NULL` so practitioner licences survive organisation deletion.
+- Migration `0074_expand_staff_dashboard_foundation.sql` introduces the staff dashboard tables. It links documents to deals, adds support deadlines and feedback review fields, and preserves training licences when an organisation is deleted. Later migrations add policy grants, scoped access and GTM activity.
+
+## Staff workflows and records
+
+A workflow groups the tables needed for a job. Sales and Renewals both open Deals. Each deal has one `account_deal.id`, and both entry points use the object key `deal`. A saved view stores filters, columns and layout against that key. The `workflow` URL parameter selects sidebar shortcuts. The server checks table permissions on every request.
+
+The eight workflows are Sales, GTM, Renewals, Accounting, Analytics, Access, Communications and Support. The client defines 29 table routes and the shortcuts for each workflow in `dembrane/frontend/src/features/staff/shell/workflowTables.ts`. Check the corresponding permissions in `dembrane/platform/packages/staff/src/table-permissions.ts`. Automations record the work a process performs, with a run and a result for each step.
+
+### Relationships with their own records
+
+| Record | What it connects | What the row means |
+|---|---|---|
+| `staff_policy_grant` | `app_user` and `staff_policy` | A read or write grant, with its reason, dates and revocation history. A person can hold multiple policies. |
+| `staff_key_grant` | A hashed key or CLI session and an original grant | The credential can use that scope only while the original grant is effective. Reissuing the policy to the person cannot revive an old key. |
+| `company_system_access` | A person and `company_system` | A record of access in another system. The app user link is optional. This inventory grants no access in echo. |
+| `staff_shared_workspace_visit` | A staff grant and a shared client workspace | Time-limited access for a visit. |
+| `staff_demo_workspace_access` | A demo, its maker's generated membership and a staff grant | Access for the demo maker ends with the original grant. |
+| `project_conversation_link` | A target project and an internal sales recording | A read-only reference. The source keeps ownership of the recording. |
+| `org_relation` | A source and target organisation | A recorded relationship with a kind, provenance and confidence. |
+
+### Contacts and momentum
+
+An external contact can appear in `account_room_person` before signing up. The People table combines these contacts with registered users. A matching email address alone does not grant access to a workspace.
+
+GTM records daily counts by UTC date and signal kind. The private domain register maps reviewed domains to organisations or named prospects. Pending and ignored domains stay off the map. A prospect can have a name on the map without a customer account.
+
+| Table | What one row counts |
+|---|---|
+| `gtm_activity_daily` | Activity for one domain. The map combines domains matched to the same organisation. |
+| `gtm_contact_daily` | Activity for one pseudonymous contact within a domain. |
+| `gtm_pair_daily` | Activity shared by two domains, stored in a fixed order. This can reveal a new connection without asserting a business relationship. |
+
+A meeting booked on Monday for Wednesday counts once on Monday and once on Wednesday if it has not been cancelled. The second count records the scheduled start. It does not prove attendance. A retry token in `gtm_seen` lasts 14 days and has no link to participants. Migration `0088` aggregates the old events. The contract migration `0089` retires `gtm_touch` after the archive check.
 
 ## Identity in the data
 
-A person has three linked rows:
+A registered user can have three linked rows.
 
 | Row | Role |
 |---|---|
@@ -100,8 +139,8 @@ A person has three linked rows:
 | `app_user` | The application user. Memberships point at this one. Onboarding creates it. |
 
 - A user who never finished onboarding has no `app_user` row but is still signed in.
-- Staff is the role named `Administrator` on the person's `directus_users` row.
-- Access is derived, not stored. The role on a membership row is resolved to policies in `packages/access`. See [roles and policies in code](./roles-and-policies.md).
+- A staff dashboard session requires an active `Administrator`, an app user, at least one effective grant and a verified second factor. A profile alone grants nothing. Idle staff sessions lock after ten minutes and expire after 24 hours.
+- Workspace and project access follow the membership rules in `packages/access`. See [roles and policies in code](./roles-and-policies.md).
 
 ## What is left from the previous stack
 
