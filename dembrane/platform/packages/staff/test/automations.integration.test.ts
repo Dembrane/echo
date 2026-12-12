@@ -333,6 +333,17 @@ describe("what a run trace may hold", () => {
     expect((traceSafe(Array.from({ length: 900 }, (_, i) => i)) as unknown[]).length).toBe(500);
   });
 
+  test("imported keys remain data through redaction and storage", () => {
+    const safe = traceSafe(
+      JSON.parse('{"__proto__":{"secret":"private"},"constructor":"value","toString":"label"}'),
+    );
+    expect(Object.getPrototypeOf(safe)).toBe(Object.prototype);
+    expect(Object.hasOwn(safe as object, "__proto__")).toBe(true);
+    expect(JSON.parse(JSON.stringify(safe))).toEqual(
+      JSON.parse('{"__proto__":{"secret":"[redacted]"},"constructor":"value","toString":"label"}'),
+    );
+  });
+
   test("a trace masks whole local parts before truncating a message", () => {
     expect(traceSafe("Élodie+sales@eu.example, o'neil@example.org and Kim@staff.test")).toBe(
       "É***@eu.example, o***@example.org and K***@staff.test",

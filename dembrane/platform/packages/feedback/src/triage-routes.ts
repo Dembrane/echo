@@ -99,7 +99,7 @@ export function feedbackTriageStorage(db: Db): FeedbackTriageStorage {
         .from(mrf)
         .where(inArray(mrf.id, validIds));
 
-      const out: Record<string, FeedbackTriageState> = {};
+      const out: Record<string, FeedbackTriageState> = Object.create(null);
       for (const r of rows) {
         out[r.id] = {
           triage_status: normalizeTriageStatus(r.triage_status),

@@ -1,6 +1,12 @@
 import { HELD_FOR_DEMO, heldForDemo } from "@dembrane/access";
-import { EMAIL_RE, normaliseEmail } from "@dembrane/account";
-import { NotFoundError, newId, ValidationError, withoutTrailingSlashes } from "@dembrane/core";
+import {
+  EMAIL_RE,
+  NotFoundError,
+  newId,
+  normaliseEmail,
+  ValidationError,
+  withoutTrailingSlashes,
+} from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";

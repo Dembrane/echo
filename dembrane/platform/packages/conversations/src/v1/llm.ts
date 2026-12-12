@@ -1,3 +1,4 @@
+import { cleanGeneratedTitle } from "@dembrane/core";
 import {
   inOutputLanguage,
   keepToLanguage,
@@ -58,41 +59,7 @@ export async function generateSummary(
   );
 }
 
-/**
- * _clean_generated_title: the model sometimes lists options or wraps the title in quotes
- * or markdown; keep the first candidate as plain text.
- */
-export function cleanGeneratedTitle(content: string): string {
-  const lines = content
-    .split(/\r\n|\r|\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (!lines.length) return "";
-  const listItem = /^(?:[-*•]\s+|\d+[.):]\s+)(.+)$/;
-  let candidate = "";
-  for (const line of lines) {
-    const m = listItem.exec(line);
-    if (m) {
-      candidate = m[1] as string;
-      break;
-    }
-  }
-  if (!candidate) {
-    for (const [i, line] of lines.entries()) {
-      // Skip a preamble like "Here are some options:" when more lines follow.
-      if (line.endsWith(":") && i < lines.length - 1) continue;
-      candidate = line;
-      break;
-    }
-  }
-  candidate = candidate.replace(/^\*\*(.+?)\*\*$/, "$1");
-  return pyStrip(pyStrip(candidate).replace(/^["'“”‘’]+|["'“”‘’]+$/g, ""));
-}
-
-/** Python's str.strip(): whitespace only, which trim() also covers for these inputs. */
-function pyStrip(s: string): string {
-  return s.trim();
-}
+export { cleanGeneratedTitle };
 
 export async function generateConversationTitle(
   models: Models,

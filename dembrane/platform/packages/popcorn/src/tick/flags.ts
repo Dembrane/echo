@@ -1,6 +1,8 @@
+import { escapeRegExp } from "@dembrane/core";
+import { W, WB_START } from "@dembrane/core/patterns";
 import { dict, isRecord, type Json, list, orStr } from "../py";
 import { casefold } from "../text";
-import { escapeRegExp, pyRepr, W, WB_START } from "./util";
+import { pyRepr } from "./util";
 
 /**
  * Deterministic checks on a fast-pass response before it reaches the room (popcorn

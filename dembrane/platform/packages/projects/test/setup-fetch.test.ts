@@ -145,6 +145,13 @@ test("visibleText drops an unclosed script to the end of the page", () => {
   expect(visibleText("<p>Hi</p><script>evil(", "text/html")).toBe("Hi");
 });
 
+test("visibleText preserves unknown entities and only cuts off whole hidden tag names", () => {
+  expect(visibleText("A &constructor; &AMP; B < C", "text/html")).toBe("A &constructor; & B < C");
+  expect(visibleText("A <SCRIPTED>kept</SCRIPTED> <object", "text/html")).toBe("A kept <object");
+  expect(visibleText("A \t  B <StYle media", "text/html")).toBe("A B");
+  expect(visibleText("A <style>missing end", "text/html")).toBe("A");
+});
+
 test("visibleText keeps the block structure and drops hidden elements and comments", () => {
   expect(
     visibleText(

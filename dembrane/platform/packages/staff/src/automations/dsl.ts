@@ -439,10 +439,13 @@ export function traceSafe(value: unknown, depth = 0): Json {
   if (depth > 12) return null;
   if (Array.isArray(value)) return value.slice(0, MAX_ITEMS).map((v) => traceSafe(v, depth + 1));
   if (typeof value === "object") {
-    const out: JsonObject = {};
-    for (const [k, v] of Object.entries(value))
-      out[k] = SECRET_KEY.test(k) ? "[redacted]" : traceSafe(v, depth + 1);
-    return out;
+    // Define own data properties, including "__proto__", on a JSON value Drizzle accepts.
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        k,
+        SECRET_KEY.test(k) ? "[redacted]" : traceSafe(v, depth + 1),
+      ]),
+    );
   }
   return null;
 }

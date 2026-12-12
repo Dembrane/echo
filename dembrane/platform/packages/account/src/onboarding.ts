@@ -1,4 +1,4 @@
-import { NotFoundError } from "@dembrane/core";
+import { NotFoundError, singleLine } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
 import { type InviteCtx, notifyWorkspaceJoin, onboardedUser } from "./invites/accept";
@@ -365,7 +365,7 @@ async function notifyStaff(
   // The mail is the one place the training owner reads; the bell notice stays as it was.
   // Line breaks in the answer would break the list, so they become spaces.
   const mailLines = problem
-    ? [...lines, `Problem they want to solve: ${problem.replace(/\s*[\r\n]+\s*/g, " ")}`]
+    ? [...lines, `Problem they want to solve: ${singleLine(problem)}`]
     : lines;
   const title = `Onboarding follow-up: ${who}`;
 

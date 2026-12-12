@@ -197,9 +197,10 @@ export function frontmatterField(text: string, key: string): string | null {
   const end = text.indexOf("\n---", 3);
   if (!text.startsWith("---") || end < 0) return null;
   const head = text.slice(3, end);
-  const m = head.match(new RegExp(`^${key}:\\s*(.*)$`, "m"));
-  if (!m?.[1]) return null;
-  const raw = m[1].trim();
+  const prefix = `${key}:`;
+  const line = head.split(/\r?\n/).find((s) => s.startsWith(prefix));
+  const raw = line?.slice(prefix.length).trim();
+  if (!raw) return null;
   if (raw.startsWith('"')) {
     try {
       return String(JSON.parse(raw));
@@ -229,9 +230,11 @@ function setFrontmatterField(text: string, key: string, value: string): string {
   const head = text.slice(0, end);
   const rest = text.slice(end);
   const line = `${key}: ${yaml(value)}`;
-  const re = new RegExp(`^${key}:.*$`, "m");
-  // A function, so a "$&" in the value is written as it is and not read as a pattern.
-  return (re.test(head) ? head.replace(re, () => line) : `${head}\n${line}`) + rest;
+  const lines = head.split("\n");
+  const index = lines.findIndex((s) => s.startsWith(`${key}:`));
+  if (index < 0) lines.push(line);
+  else lines[index] = lines[index]?.endsWith("\r") ? `${line}\r` : line;
+  return lines.join("\n") + rest;
 }
 
 // ── the body, as the site may render it ──────────────────────────────

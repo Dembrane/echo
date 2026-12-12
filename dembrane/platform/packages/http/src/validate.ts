@@ -405,10 +405,10 @@ function parseFields<S extends Shape>(
   issues: Issue[],
   missingInput: unknown,
 ): { value: Parsed<S>; set: Set<string> } {
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   const set = new Set<string>();
   for (const [name, field] of Object.entries(shape)) {
-    if (!(name in source) || source[name] === undefined) {
+    if (!Object.hasOwn(source, name) || source[name] === undefined) {
       if (field.fallback) out[name] = field.fallback.value;
       else issues.push(issue("missing", [...loc, name], "Field required", missingInput));
       continue;
@@ -417,7 +417,8 @@ function parseFields<S extends Shape>(
     const v = field.parse(source[name], [...loc, name], issues);
     if (v !== INVALID) out[name] = v;
   }
-  return { value: out as Parsed<S>, set };
+  // Spread defines own data properties and returns the ordinary JSON object expected by Drizzle.
+  return { value: { ...out } as Parsed<S>, set };
 }
 
 /** The field code for a pydantic error type; the frontend keys its inline message on it. */
@@ -465,7 +466,7 @@ export interface FieldProblem {
 
 function fieldParams(issue: Issue): Record<string, ParamValue> {
   const ctx = (issue.ctx ?? {}) as Record<string, unknown>;
-  const out: Record<string, ParamValue> = {};
+  const out: Record<string, ParamValue> = Object.create(null);
   const pick = (from: string, to = from) => {
     const v = ctx[from];
     if (typeof v === "string" || typeof v === "number") out[to] = v;

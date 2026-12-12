@@ -1,4 +1,4 @@
-import { contextForPrompt } from "@dembrane/core";
+import { cleanGeneratedTitle, contextForPrompt } from "@dembrane/core";
 import {
   inOutputLanguage,
   keepToLanguage,
@@ -31,34 +31,7 @@ export function projectContextForPrompt(project: Record<string, unknown>): strin
   return parts.length ? `project context: ${parts.join("\n")}` : null;
 }
 
-/** The model sometimes lists options or quotes the title; keep the first candidate as plain text. */
-export function cleanGeneratedTitle(content: string): string {
-  const lines = content
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (!lines.length) return "";
-  let candidate = "";
-  for (const line of lines) {
-    const m = /^(?:[-*•]\s+|\d+[.):]\s+)(.+)$/.exec(line);
-    if (m) {
-      candidate = m[1] as string;
-      break;
-    }
-  }
-  if (!candidate) {
-    for (const [i, line] of lines.entries()) {
-      if (line.endsWith(":") && i < lines.length - 1) continue;
-      candidate = line;
-      break;
-    }
-  }
-  candidate = candidate.replace(/^\*\*(.+?)\*\*$/, "$1");
-  return candidate
-    .trim()
-    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
-    .trim();
-}
+export { cleanGeneratedTitle };
 
 function tagIdsFrom(content: string, allowed: Set<string>): string[] {
   let text = content.trim();

@@ -1,3 +1,4 @@
+import { trimEdges } from "@dembrane/core";
 import { renderPrompt } from "./prompts";
 
 /** A failure the page may show as the report's error, recorded as GENERATION_FAILED. */
@@ -72,11 +73,7 @@ export async function buildReportPrompt(
     if (tokens + n >= opts.maxTokens) break;
     data.set(r.id, {
       name: r.participant_name,
-      tags: r.tag_texts
-        .filter(Boolean)
-        .map((t) => `${t}, `)
-        .join("")
-        .replace(/[, ]+$/, ""),
+      tags: trimEdges(r.tag_texts.filter(Boolean).join(", "), ", ", "end"),
       transcript: r.summary,
       created_at: r.created_at,
       updated_at: r.updated_at,

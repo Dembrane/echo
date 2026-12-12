@@ -1,5 +1,5 @@
+export { EMAIL_RE, normaliseEmail } from "@dembrane/core";
 export type { AccountDeps, Jobs } from "./deps";
-export { EMAIL_RE, normaliseEmail } from "./email";
 export {
   type EmailTemplate,
   render,

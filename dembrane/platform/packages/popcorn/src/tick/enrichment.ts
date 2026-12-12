@@ -1,8 +1,9 @@
+import { WB_END, WB_START } from "@dembrane/core/patterns";
 import { dict, isRecord, type Json, list, orStr, truthy } from "../py";
 import { norm, pySplit, pyStrip } from "../text";
 import { nameHits, scrubNames } from "./flags";
 import { MAX_PHRASE_CHARS, MAX_PHRASE_WORDS } from "./shapes";
-import { errText, pyRepr, settle, WB_END, WB_START } from "./util";
+import { errText, pyRepr, settle } from "./util";
 
 /**
  * The second pass over a conversation's phrases (popcorn enrichment.py): two judgements

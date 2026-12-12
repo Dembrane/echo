@@ -442,6 +442,31 @@ describe("evaluateView: multi-column sort & groupBy", () => {
 });
 
 describe("computeAggregations", () => {
+  test("nested reads and rollup labels use only the supplied data", () => {
+    const person = Object.assign(Object.create({ team: "inherited" }), { name: "Ada" });
+    const row = { person, "person.name": "flat" };
+    const aggregates = computeAggregations(
+      [row],
+      [
+        { key: "__proto__", field: "person.name", fn: "count_non_empty" },
+        { key: "constructor", field: "person.team", fn: "count_non_empty" },
+        { key: "nested", field: "person.constructor.name", fn: "count_non_empty" },
+      ],
+    );
+    expect(Object.getPrototypeOf(aggregates)).toBeNull();
+    expect(aggregates["__proto__"]).toBe(1);
+    expect(aggregates["constructor"]).toBe(0);
+    expect(aggregates.nested).toBe(0);
+  });
+
+  test("literal dotted fields take precedence over nested fields", () => {
+    const result = computeAggregations(
+      [{ custom: { score: 2 }, "custom.score": 5 }, { custom: { score: 3 } }],
+      [{ field: "custom.score", fn: "sum" }],
+    );
+    expect(result["custom.score"]).toBe(8);
+  });
+
   test("computes count, count_non_empty, sum, avg, min, max", () => {
     const aggs = computeAggregations(SAMPLE_DEALS, [
       { key: "total", field: "id", fn: "count" },

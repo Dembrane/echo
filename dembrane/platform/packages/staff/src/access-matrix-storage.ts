@@ -10,7 +10,7 @@ import {
   type StaffPolicy,
   type StaffRoleBundle,
 } from "@dembrane/access";
-import { newId } from "@dembrane/core";
+import { asciiSlug, newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { staffKeyStorage } from "./governance-storage";
@@ -420,13 +420,7 @@ export const isOffboardingAlert = (e: {
   (e.employment_status === "offboarded" && e.access_level.trim().toLowerCase() !== "none");
 
 /** A slug from a name: lowercase letters and digits, joined by dashes. */
-export const systemSlug = (name: string) =>
-  name
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64);
+export const systemSlug = (name: string) => asciiSlug(name.normalize("NFKD"), "-").slice(0, 64);
 
 type Conn = Pick<Db, "select">;
 type GrantRow = typeof staff_policy_grant.$inferSelect;

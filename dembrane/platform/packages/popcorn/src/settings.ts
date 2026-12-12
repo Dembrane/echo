@@ -200,7 +200,7 @@ export function normalizeSettings(raw: unknown, fallbackTitle: string): Json {
   const recipe = dict(r.recipe_settings);
   const tabsRaw = dict(r.tabs);
   const voiceSource = "voice" in recipe ? recipe.voice : r.voice;
-  const out: Json = {};
+  const out: Json = Object.create(null);
   if (isRecord(r.presentation)) out.presentation = normalizePresentation(r.presentation);
   out.title = cpSlice(strip(orStr(r.title, fallbackTitle)), 160) || fallbackTitle;
   out.client = cpSlice(strip(orStr(r.client)), 160);

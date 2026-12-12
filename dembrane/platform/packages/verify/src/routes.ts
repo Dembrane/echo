@@ -26,7 +26,7 @@ function strDict(): Type<Record<string, string>> {
     parse(v, loc, issues) {
       const d = dict.parse(v, loc, issues);
       if (typeof d !== "object" || d === null) return d;
-      const out: Record<string, string> = {};
+      const out: Record<string, string> = Object.create(null);
       let failed = false;
       for (const [k, x] of Object.entries(d)) {
         const r = s.parse(x, [...loc, k], issues);

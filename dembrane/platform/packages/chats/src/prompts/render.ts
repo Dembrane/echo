@@ -1,3 +1,4 @@
+import { ownPath, templateTags } from "@dembrane/core";
 import { TEMPLATES } from "./templates.generated";
 
 /**
@@ -15,8 +16,6 @@ type Node =
   | { t: "if"; cond: string; yes: Node[]; no: Node[] }
   | { t: "for"; name: string; expr: string; body: Node[] };
 
-const TOKEN = /\{\{(.*?)\}\}|\{%(.*?)%\}/gs;
-
 function parse(src: string): Node[] {
   const root: Node[] = [];
   const stack: { nodes: Node[]; node?: Node & { t: "if" | "for" }; inElse?: boolean }[] = [
@@ -24,15 +23,14 @@ function parse(src: string): Node[] {
   ];
   const top = () => stack[stack.length - 1] as (typeof stack)[number];
   let last = 0;
-  for (const m of src.matchAll(TOKEN)) {
-    const idx = m.index ?? 0;
-    if (idx > last) top().nodes.push({ t: "text", v: src.slice(last, idx) });
-    last = idx + m[0].length;
-    if (m[1] !== undefined) {
-      top().nodes.push({ t: "out", expr: m[1].trim() });
+  for (const token of templateTags(src)) {
+    if (token.start > last) top().nodes.push({ t: "text", v: src.slice(last, token.start) });
+    last = token.end;
+    if (token.output) {
+      top().nodes.push({ t: "out", expr: token.value });
       continue;
     }
-    const tag = (m[2] ?? "").trim();
+    const tag = token.value;
     if (tag.startsWith("if ")) {
       const node: Node & { t: "if" } = { t: "if", cond: tag.slice(3).trim(), yes: [], no: [] };
       top().nodes.push(node);
@@ -44,7 +42,7 @@ function parse(src: string): Node[] {
     } else if (tag === "endif" || tag === "endfor") {
       stack.pop();
     } else if (tag.startsWith("for ")) {
-      const fm = /^for\s+(\w+)\s+in\s+(.+)$/.exec(tag);
+      const fm = /^for\s+(\w+)\s+in\s+(\S.*)$/.exec(tag);
       if (!fm) throw new Error(`unsupported tag: ${tag}`);
       const node: Node & { t: "for" } = {
         t: "for",
@@ -73,10 +71,7 @@ function lookup(expr: string, ctx: Ctx): unknown {
     e = (sm[1] as string).trim();
     slice = Number(sm[2]);
   }
-  let v: unknown = ctx;
-  for (const part of e.split(".")) {
-    v = v && typeof v === "object" ? (v as Ctx)[part] : undefined;
-  }
+  let v = ownPath(ctx, e);
   if (slice !== null && (typeof v === "string" || Array.isArray(v))) v = v.slice(0, slice);
   if (length) return typeof v === "string" || Array.isArray(v) ? v.length : 0;
   return v;
@@ -91,10 +86,10 @@ function truthy(v: unknown): boolean {
 }
 
 function test(cond: string, ctx: Ctx): boolean {
-  const m = /^(.+?)\s*==\s*(.+)$/.exec(cond);
-  if (!m) return truthy(lookup(cond, ctx));
-  const left = lookup(m[1] as string, ctx);
-  const raw = (m[2] as string).trim();
+  const equals = cond.indexOf("==");
+  if (equals === -1) return truthy(lookup(cond, ctx));
+  const left = lookup(cond.slice(0, equals), ctx);
+  const raw = cond.slice(equals + 2).trim();
   const right = /^["'].*["']$/.test(raw) ? raw.slice(1, -1) : Number(raw);
   return left === right;
 }

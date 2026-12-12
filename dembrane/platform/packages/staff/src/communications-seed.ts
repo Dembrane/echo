@@ -769,7 +769,7 @@ export async function seedCommunicationsDemo(
       orgId: o.orgId,
       messageClass: "product",
       topic: "product_updates",
-      locale: o.locale in QUARTERLY.subject ? o.locale : "en-US",
+      locale: Object.hasOwn(QUARTERLY.subject, o.locale) ? o.locale : "en-US",
       subject: QUARTERLY.subject[o.locale === "nl-NL" ? "nl-NL" : "en-US"],
       status: o.status,
       provider: o.status === "suppressed" ? null : "sendgrid",

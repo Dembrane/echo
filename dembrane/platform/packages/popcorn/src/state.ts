@@ -39,7 +39,7 @@ export function normalizeState(raw: unknown): Json {
       if (!isRecord(demo[key])) delete demo[key];
     state.demo = demo;
   }
-  const conversations: Json = {};
+  const conversations: Json = Object.create(null);
   for (const [k, v] of Object.entries(dict(raw.conversations)))
     if (isRecord(v)) conversations[k] = v;
   state.conversations = conversations;
@@ -59,7 +59,7 @@ export function normalizeState(raw: unknown): Json {
   state.analysis = analysis;
   // Translations the host asked for, per language, keyed by source text.
   if (isRecord(raw.translations)) {
-    const tables: Json = {};
+    const tables: Json = Object.create(null);
     for (const [lang, table] of Object.entries(raw.translations)) {
       if (!isLanguage(lang) || !isRecord(table)) continue;
       tables[lang] = Object.fromEntries(

@@ -468,7 +468,7 @@ export function supportStaffParityStorage(db: Db): SupportStaffParityStorage {
           .where(inArray(ticket.id, validIds)),
         labelsByTicketIds(db, validIds),
       ]);
-      const out: Record<string, TicketParityMeta> = {};
+      const out: Record<string, TicketParityMeta> = Object.create(null);
       for (const r of rows) {
         out[r.id] = {
           priority: normalizePriority(r.priority),

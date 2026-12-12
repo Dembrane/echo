@@ -46,7 +46,7 @@ export function load<T extends Section>(
 ): Loaded<T> {
   const problems: string[] = [];
   const resolved: Resolved[] = [];
-  const values: Record<string, unknown> = {};
+  const values: Record<string, unknown> = Object.create(null);
 
   for (const [path, k] of walk(schema)) {
     const fromFile = get(environmentFile, path);
@@ -118,7 +118,7 @@ export function describe(
 
 /** The subset browsers may read, served by the API so one frontend build runs in every environment. */
 export function publicValues(loaded: Loaded<Section>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   for (const r of loaded.resolved) if (r.public) set(out, r.path, r.value);
   return out;
 }
@@ -143,7 +143,7 @@ function set(obj: Record<string, unknown>, path: string, value: unknown): void {
       cur[part] = value;
       return;
     }
-    if (!Object.hasOwn(cur, part)) cur[part] = {};
+    if (!Object.hasOwn(cur, part)) cur[part] = Object.create(null);
     cur = cur[part] as Record<string, unknown>;
   }
 }

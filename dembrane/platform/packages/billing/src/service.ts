@@ -459,7 +459,7 @@ export class BillingService {
   /** Per-tier cost preview at the account's seat count, both cadences. */
   async estimate(accountId: string) {
     const seats = Math.max(await this.countAccountSeats(accountId), 1);
-    const tiers: Record<string, Record<string, number>> = {};
+    const tiers: Record<string, Record<string, number>> = Object.create(null);
     for (const tier of PAYABLE_TIERS) {
       const cap = getCapacity(tier);
       if (!cap || cap.priceEurMonthly === null) continue;

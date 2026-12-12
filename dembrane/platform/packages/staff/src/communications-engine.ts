@@ -1,12 +1,14 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import {
   ConflictError,
+  isEmailShape,
   NotFoundError,
   newId,
   UnavailableError,
   ValidationError,
   withoutTrailingSlashes,
 } from "@dembrane/core";
+import { markdownWithoutHtml } from "@dembrane/html";
 import { resolveLocale, translator } from "@dembrane/i18n";
 import {
   buildBroadcastUnsubscribeHeaders,
@@ -288,8 +290,12 @@ export function unknownVariables(texts: readonly (string | undefined)[]): string
 /** Fills the variables. A value never brings markup of its own; an empty one leaves no stray comma. */
 function fill(text: string, vars: Readonly<Record<string, string>>): string {
   return text
-    .replace(VARIABLE, (_, name: string) => (vars[name] ?? "").replace(/[[\]<>*]/g, ""))
-    .replace(/[ \t]+([,.!?])/g, "$1")
+    .replace(VARIABLE, (_, name: string) =>
+      (Object.hasOwn(vars, name) ? (vars[name] ?? "") : "").replace(/[[\]<>*]/g, ""),
+    )
+    .replace(/[ \t]+/g, (spaces, at: number, full: string) =>
+      /[,.!?]/.test(full[at + spaces.length] ?? "") ? "" : spaces,
+    )
     .replace(/,([.!?])/g, "$1");
 }
 
@@ -318,12 +324,7 @@ function inline(s: string): string {
 export function markdownToEmail(markdown: string): { html: string; text: string } {
   const html: string[] = [];
   const text: string[] = [];
-  // Drop tag tokens for readability. All remaining text, including unmatched angle
-  // brackets, is escaped at the HTML boundary by inline() or the list renderer.
-  const clean = markdown
-    .replace(/\r\n?/g, "\n")
-    .split(/<[a-zA-Z/!?][^<>]*>/)
-    .join("");
+  const clean = markdownWithoutHtml(markdown.replace(/\r\n?/g, "\n"));
   for (const block of clean.split(/\n{2,}/)) {
     const lines = block
       .split("\n")
@@ -381,8 +382,9 @@ export const hasPlainHttpLink = (texts: readonly (string | undefined)[]): boolea
 /** The text for a locale, or the English one when that locale has none. */
 function localized<T>(by: Readonly<Record<string, T>> | undefined, locale: string): T | undefined {
   const blank = (v: unknown) => v === undefined || v === null || v === "";
-  const own = by?.[locale];
-  return blank(own) ? by?.["en-US"] : own;
+  const value = (key: string) => (by && Object.hasOwn(by, key) ? by[key] : undefined);
+  const own = value(locale);
+  return blank(own) ? value("en-US") : own;
 }
 
 export interface EmailContent {
@@ -425,9 +427,11 @@ export function renderEmail(
   },
 ): RenderedEmailPreviewResponse {
   const { content, recipient } = input;
-  const locale = content.bodyMarkdownByLocale[recipient.locale]?.trim()
-    ? recipient.locale
-    : "en-US";
+  const locale =
+    Object.hasOwn(content.bodyMarkdownByLocale, recipient.locale) &&
+    content.bodyMarkdownByLocale[recipient.locale]?.trim()
+      ? recipient.locale
+      : "en-US";
   const vars = {
     first_name: recipient.firstName ?? recipient.name?.split(/\s+/)[0] ?? "",
     name: recipient.name ?? "",
@@ -675,7 +679,7 @@ export async function previewAudience(
   spec: AudienceSpec & { readonly bodyLocales?: readonly string[] },
 ): Promise<AudiencePreviewResponse> {
   const { eligible, excludedCounts } = await resolveAudience(ctx, ctx.db, spec);
-  const byLocale: Record<string, number> = {};
+  const byLocale: Record<string, number> = Object.create(null);
   for (const r of eligible) byLocale[r.locale] = (byLocale[r.locale] ?? 0) + 1;
   const written = new Set(spec.bodyLocales ?? ["en-US"]);
   return {
@@ -924,7 +928,12 @@ export async function prepareCampaign(
     );
     if (c.alsoPublishAnnouncement && !c.linkedAnnouncementId) {
       const texts = Object.entries(c.subjectByLocale)
-        .filter(([locale, title]) => title.trim() && c.bodyMarkdownByLocale[locale]?.trim())
+        .filter(
+          ([locale, title]) =>
+            title.trim() &&
+            Object.hasOwn(c.bodyMarkdownByLocale, locale) &&
+            c.bodyMarkdownByLocale[locale]?.trim(),
+        )
         .map(([locale, title]) => ({
           languages_code: locale,
           title,
@@ -1156,11 +1165,11 @@ export function legalUpdateDraft(resource: store.ResourceVersionForDraft | null)
   const main = resource?.versions[0];
   if (!resource || !main) return null;
   const locales = { en: "en-US", nl: "nl-NL" } as const;
-  const subjectByLocale: Record<string, string> = {};
-  const bodyMarkdownByLocale: Record<string, string> = {};
+  const subjectByLocale: Record<string, string> = Object.create(null);
+  const bodyMarkdownByLocale: Record<string, string> = Object.create(null);
   for (const v of resource.versions) {
+    if (!Object.hasOwn(locales, v.locale)) continue;
     const locale = locales[v.locale as keyof typeof locales];
-    if (!locale) continue;
     const nl = locale === "nl-NL";
     const effective = v.effectiveDate ? e.day(v.effectiveDate, locale) : null;
     subjectByLocale[locale] = nl
@@ -1188,8 +1197,8 @@ export function legalUpdateDraft(resource: store.ResourceVersionForDraft | null)
   }
   return {
     title: `Legal update: ${main.title} ${main.version}`,
-    subjectByLocale,
-    bodyMarkdownByLocale,
+    subjectByLocale: { ...subjectByLocale },
+    bodyMarkdownByLocale: { ...bodyMarkdownByLocale },
     messageClass: "service" as const,
     topic: null,
     audienceFilter: {
@@ -1788,10 +1797,21 @@ export async function addSuppression(
   return conn === ctx.db ? ctx.db.transaction(run) : run(conn);
 }
 
-const EMAIL_SHAPE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
+/** CSV addresses must fit a single cell, in addition to the registration rule. */
+function importAddress(email: string): boolean {
+  return !/[<>"',;]/.test(email) && isEmailShape(email);
+}
 
-/** A line inside a quoted cell that looks like a row of its own: an address, then a cell's end. */
-const SWALLOWED_ROW = /\n[ \t]*[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+[ \t]*(?:[,;\t\n]|$)/;
+/** Refuse a quoted cell that swallowed a later address at the start of a row. */
+function swallowedRow(cell: string): boolean {
+  return cell
+    .split("\n")
+    .slice(1)
+    .some((line) => {
+      const first = line.trimStart().split(/[,;\t]/, 1)[0] ?? "";
+      return importAddress(first.trimEnd());
+    });
+}
 
 /**
  * A delimited file as its records of cells, read the way RFC 4180 writes one: a quoted cell
@@ -1841,7 +1861,7 @@ function csvRecords(text: string): string[][] {
         cell += '"';
         i++;
       } else if (ch === '"') {
-        if (SWALLOWED_ROW.test(cell)) throw unbalanced(openedAt);
+        if (swallowedRow(cell)) throw unbalanced(openedAt);
         quote = "closed";
       } else cell += breaks ? "\n" : ch;
     } else if (ch === '"' && quote === "none" && cell.trim() === "") {
@@ -1901,7 +1921,7 @@ export function parseSuppressionCsv(
     });
   for (const cells of data) {
     const email = (cells[hasHeader ? emailAt : 0] ?? "").toLowerCase();
-    if (!EMAIL_SHAPE.test(email)) {
+    if (!importAddress(email)) {
       invalidRows++;
       continue;
     }

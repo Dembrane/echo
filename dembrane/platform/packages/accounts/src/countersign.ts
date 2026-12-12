@@ -63,7 +63,7 @@ export async function countersign(
   const signedAt = now.toISOString();
   const day = amsterdamDay(now);
   const fields = fieldsOf(await store.fields(d.db, doc.id), "dembrane");
-  const values: Record<string, string> = {};
+  const values: Record<string, string> = Object.create(null);
   for (const f of fields)
     if (f.kind === "date") values[f.id] = `${day.slice(8)}-${day.slice(5, 7)}-${day.slice(0, 4)}`;
   const png = pngBytes(input.signature.png_base64, "signature");
@@ -151,7 +151,7 @@ export async function countersign(
         vatNumber: null,
         dpaAuthorised: false,
         sha256: doc.sha256 as string,
-        fieldValues: values,
+        fieldValues: { ...values },
         method: input.signature.method,
         imageKey,
         imageSha256,

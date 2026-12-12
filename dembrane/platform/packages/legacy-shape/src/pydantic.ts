@@ -149,7 +149,7 @@ export function float(): Type<number> {
       if (typeof v === "number") return v;
       if (typeof v === "string") {
         const t = v.trim().toLowerCase().replaceAll("_", "");
-        if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(t)) return Number(t);
+        if (/^[+-]?(\d+(?:\.\d*)?|\.\d+)(e[+-]?\d+)?$/.test(t)) return Number(t);
         if (/^[+-]?(inf|infinity)$/.test(t)) return t.startsWith("-") ? -Infinity : Infinity;
         if (t === "nan") return Number.NaN;
         issues.push(
@@ -448,11 +448,11 @@ export function model<S extends Shape>(shape: S): Model<S> {
         );
         return FAIL;
       }
-      const data: Record<string, unknown> = {};
+      const data: Record<string, unknown> = Object.create(null);
       const set = new Set<string>();
       let failed = false;
       for (const [key, spec] of Object.entries(shape)) {
-        if (!(key in v)) {
+        if (!Object.hasOwn(v, key)) {
           if (spec.required) {
             issues.push(issue("missing", [...loc, key], "Field required", v));
             failed = true;
@@ -464,7 +464,7 @@ export function model<S extends Shape>(shape: S): Model<S> {
         if (r === FAIL) failed = true;
         else data[key] = r;
       }
-      return failed ? FAIL : { data: data as Infer<S>, fieldsSet: set };
+      return failed ? FAIL : { data: { ...data } as Infer<S>, fieldsSet: set };
     },
   };
 }
@@ -493,7 +493,7 @@ function collectParams<S extends Shape>(
   shape: S,
   issues: Issue[],
 ): Infer<S> {
-  const data: Record<string, unknown> = {};
+  const data: Record<string, unknown> = Object.create(null);
   for (const [key, spec] of Object.entries(shape)) {
     const v = values[key];
     if (v === undefined) {
@@ -504,7 +504,7 @@ function collectParams<S extends Shape>(
     const r = spec.type.parse(v, [where, key], issues);
     if (r !== FAIL) data[key] = r;
   }
-  return data as Infer<S>;
+  return { ...data } as Infer<S>;
 }
 
 async function collectBody<T>(

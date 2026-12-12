@@ -975,7 +975,11 @@ const RANK_HELD = sql`case ${email_suppression.reason} when 'erasure' then 5 whe
 
 /** Bounce texts quote the address that bounced; the suppression list keeps none. */
 export const withoutAddresses = (text: string | null | undefined): string | null =>
-  text ? text.replace(/[^\s<>()[\]"',;:]+@[^\s<>()[\]"',;:]+/g, "[address]").slice(0, 500) : null;
+  text
+    ? text
+        .replace(/[^\s<>()[\]",;:]+/g, (word) => (word.includes("@") ? "[address]" : word))
+        .slice(0, 500)
+    : null;
 
 /**
  * Puts an address (by hash) on the suppression list. "added": it was not there; "raised":

@@ -11,6 +11,9 @@ import {
   ConflictError,
   ForbiddenError,
   isUuid,
+  markdownHeader,
+  markdownRow,
+  markdownText,
   NotFoundError,
 } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
@@ -228,21 +231,13 @@ export function formatAccessCsv(e: AccessEvidence, now: Date): string {
   ].join("\r\n");
 }
 
-/** One Markdown table cell: no pipe ends it early and no line break splits its row. */
-const cell = (v: unknown) =>
-  String(v ?? "")
-    .split(/[\r\n\u2028\u2029]+/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join(" ")
-    .replace(/[\\|<>[\]]/g, "\\$&") || "-";
+const field = (value: unknown) => String(value ?? "").trim() || "-";
+const cell = (value: unknown) => markdownText(field(value));
 const table = (head: readonly string[], rows: readonly (readonly unknown[])[]) =>
   rows.length
-    ? [
-        `| ${head.map(cell).join(" | ")} |`,
-        `| ${head.map(() => "---").join(" | ")} |`,
-        ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`),
-      ].join("\n")
+    ? [...markdownHeader(head.map(field)), ...rows.map((row) => markdownRow(row.map(field)))].join(
+        "\n",
+      )
     : "None.";
 const day = (isoTime: string | null) => isoTime?.slice(0, 10) ?? null;
 const yesNo = (v: boolean) => (v ? "yes" : "no");

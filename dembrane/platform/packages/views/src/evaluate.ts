@@ -1,3 +1,4 @@
+import { ownPath } from "@dembrane/core";
 import type { FilterClause, FilterValue, SortRule, ViewState } from "./model";
 
 export interface EvaluateViewOptions<T> {
@@ -48,15 +49,7 @@ function defaultGetFieldValue(row: Record<string, unknown>, field: string): unkn
   if (Object.hasOwn(row, field)) {
     return row[field];
   }
-  if (!field.includes(".")) return undefined;
-  let current: unknown = row;
-  for (const segment of field.split(".")) {
-    if (current === null || current === undefined || typeof current !== "object") {
-      return undefined;
-    }
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return current;
+  return field.includes(".") ? ownPath(row, field) : undefined;
 }
 
 function isEmptyValue(value: unknown): boolean {
@@ -434,7 +427,7 @@ export function computeAggregations<T>(
   rows: readonly T[],
   specs: ReadonlyArray<AggregationSpec<T>>,
 ): Record<string, number | null> {
-  const result: Record<string, number | null> = {};
+  const result: Record<string, number | null> = Object.create(null);
 
   for (const spec of specs) {
     const outKey = spec.key ?? spec.field;

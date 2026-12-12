@@ -6,6 +6,7 @@ import {
   NotFoundError,
   newId,
   StatusError,
+  trimEdges,
   UnavailableError,
 } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
@@ -78,13 +79,12 @@ const LABEL_SLUG_RE = /^(?=.{1,64}$)[a-z0-9][a-z0-9_-]*(?::[a-z0-9][a-z0-9_-]*)*
 const MACRO_SHORTCUT_RE = /^\/[a-z0-9][a-z0-9_-]{0,62}$/;
 
 export function normalizeLabelSlug(raw: string): string {
-  return raw
+  const value = raw
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9_:-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/-?:[-:]*/g, ":")
-    .replace(/^[-:]+|[-:]+$/g, "");
+    .replace(/[^a-z0-9_:]+/g, "-")
+    .replace(/-?:[-:]*/g, ":");
+  return trimEdges(value, "-:");
 }
 
 export function normalizeMacroShortcut(raw: string): string {

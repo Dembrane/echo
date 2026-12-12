@@ -1,7 +1,9 @@
 import { requireStaff, type StaffAudit, type StaffPolicy, staffPoliciesOf } from "@dembrane/access";
 import {
+  asciiSlug,
   BadRequestError,
   ForbiddenError,
+  isEmailShape,
   isUuid,
   NotFoundError,
   newId,
@@ -43,8 +45,7 @@ export function normalizeFieldSlug(raw: string): string {
   const separated = /[\s_-]/.test(trimmed)
     ? trimmed
     : trimmed.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z])([A-Z][a-z])/g, "$1_$2");
-  const words = separated.toLowerCase().match(/[a-z0-9]+/g);
-  return words?.join("_") ?? "";
+  return asciiSlug(separated, "_");
 }
 
 function labelFromKey(raw: string): string {
@@ -64,7 +65,7 @@ function inferFieldType(sample: unknown): StaffFieldType {
   if (typeof sample === "string") {
     const s = sample.trim();
     if (/^https?:\/\//i.test(s)) return "url";
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return "email";
+    if (isEmailShape(s)) return "email";
     if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(s)) return "date";
   }
   return "text";
@@ -800,11 +801,11 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
     const items = entityIds.length
       ? await storage.getFieldValuesBatch(query.object_key, entityIds)
       : [];
-    const values: Record<string, Record<string, unknown>> = {};
+    const values: Record<string, Record<string, unknown>> = Object.create(null);
     for (const item of items) {
       let bucket = values[item.entity_id];
       if (!bucket) {
-        bucket = {};
+        bucket = Object.create(null) as Record<string, unknown>;
         values[item.entity_id] = bucket;
       }
       bucket[item.slug] = item.value;

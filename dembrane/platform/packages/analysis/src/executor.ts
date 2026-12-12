@@ -137,7 +137,7 @@ export function computationManifest(
   if (!manifest) return {};
   const parts = new Set(partitioned);
   const every = parts.has("dependencies");
-  const out: Json = {};
+  const out: Json = Object.create(null);
   for (const [k, v] of Object.entries(manifest))
     if (!parts.has(k) && k !== "dependencies") out[k] = v;
   const deps = (manifest.dependencies as Json | undefined) ?? {};

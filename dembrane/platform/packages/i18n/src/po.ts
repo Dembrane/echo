@@ -1,3 +1,4 @@
+import { trimEdges } from "@dembrane/core";
 /**
  * A gettext catalog as lingui writes it, read and written back byte for byte except for
  * the entries a caller changes. Only what lingui emits is supported: one msgid and one
@@ -100,7 +101,7 @@ function parseEntry(lines: string[]): PoEntry {
 
 export function parsePo(text: string): PoFile {
   const trailingNewline = text.endsWith("\n");
-  const blocks = text.replace(/\n+$/, "").split(/\n{2,}/);
+  const blocks = trimEdges(text, "\n", "end").split(/\n{2,}/);
   return { entries: blocks.map((b) => parseEntry(b.split("\n"))), trailingNewline };
 }
 

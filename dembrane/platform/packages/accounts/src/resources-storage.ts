@@ -1,5 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
-import { ConflictError, ForbiddenError, NotFoundError, newId, StatusError } from "@dembrane/core";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  newId,
+  StatusError,
+  trimEdges,
+} from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import {
   and,
@@ -106,34 +113,58 @@ function emphasis(escaped: string): string {
 }
 
 function inline(raw: string): string {
-  // The link's words and address are bounded: without a bound, a line of "[" with no "]"
-  // is scanned to its end once for every "[", which a 500 KB body turns into minutes.
-  const re = /`([^`]+)`|\[([^\]]{1,500})\]\(([^)\s]{1,2048})\)/g;
+  // Read an escape before trying markup. Bounded labels and destinations keep
+  // a line of unmatched brackets from rescanning the entire line per opener.
+  const re = /\\([\\|<>[\]`*~_&])|`([^`]+)`|\[([^\]]{1,500})\]\(([^)\s]{1,2048})\)/g;
   let out = "";
+  let text = "";
   let last = 0;
   for (const m of raw.matchAll(re)) {
-    out += emphasis(escapeHtml(raw.slice(last, m.index)));
-    if (m[1] !== undefined) out += `<code>${escapeHtml(m[1])}</code>`;
+    text += escapeHtml(raw.slice(last, m.index));
+    const [match, literal, code, words, destination] = m;
+    last = (m.index ?? 0) + match.length;
+    if (literal !== undefined) {
+      // Keep escaped emphasis marks out of the formatting pass.
+      text += literal === "*" ? "&#42;" : literal === "_" ? "&#95;" : escapeHtml(literal);
+      continue;
+    }
+    out += emphasis(text);
+    text = "";
+    if (code !== undefined) out += `<code>${escapeHtml(code)}</code>`;
     else {
-      const label = emphasis(escapeHtml(m[2] ?? ""));
-      const url = safeLinkUrl(m[3] ?? "");
+      const label = emphasis(escapeHtml(words ?? ""));
+      const url = safeLinkUrl(destination ?? "");
       out += url
         ? `<a href="${escapeHtml(url)}" rel="noopener noreferrer" target="_blank">${label}</a>`
         : label;
     }
-    last = (m.index ?? 0) + m[0].length;
   }
-  return out + emphasis(escapeHtml(raw.slice(last)));
+  return out + emphasis(text + escapeHtml(raw.slice(last)));
 }
 
-const TABLE_RULE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
-const cells = (line: string): string[] =>
-  line
-    .trim()
-    .replace(/^\|/, "")
-    .replace(/\|$/, "")
-    .split("|")
-    .map((x) => x.trim());
+/** Preserve escape pairs for inline processing and only split on unescaped pipes. */
+function cells(line: string): string[] {
+  const s = line.trim();
+  const values: string[] = [];
+  let value = "";
+  for (let i = s.startsWith("|") ? 1 : 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "\\" && (s[i + 1] === "\\" || s[i + 1] === "|")) {
+      value += s.slice(i, i + 2);
+      i++;
+    } else if (ch === "|") {
+      values.push(value.trim());
+      value = "";
+    } else value += ch;
+  }
+  if (value || !s.endsWith("|")) values.push(value.trim());
+  return values;
+}
+
+function isTableRule(line: string): boolean {
+  const parts = cells(line);
+  return parts.length > 0 && parts.every((part) => /^:?-{2,}:?$/.test(part));
+}
 
 /** How deep a quote may sit inside a quote; below that its text is one paragraph. */
 const MAX_QUOTE_DEPTH = 8;
@@ -158,11 +189,13 @@ export function renderMarkdown(md: string, depth = 0): string {
       flush();
       continue;
     }
-    const h = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+    const h = line.match(/^(#{1,6})\s+/);
     if (h) {
       flush();
       const level = (h[1] ?? "#").length;
-      out.push(`<h${level}>${inline(h[2] ?? "")}</h${level}>`);
+      out.push(
+        `<h${level}>${inline(trimEdges(line.slice(h[0].length).trimEnd(), "#", "end").trimEnd())}</h${level}>`,
+      );
       continue;
     }
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
@@ -189,11 +222,11 @@ export function renderMarkdown(md: string, depth = 0): string {
     if (list) {
       flush();
       const ordered = /\d/.test(list[1] ?? "");
-      const itemRe = ordered ? /^\s*\d+[.)]\s+(.*)$/ : /^\s*[-*+]\s+(.*)$/;
+      const itemRe = ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/;
       const items: string[] = [];
       while (i < lines.length) {
         const m = (lines[i] ?? "").match(itemRe);
-        if (m) items.push(m[1] ?? "");
+        if (m) items.push((lines[i] ?? "").slice(m[0].length));
         else if (/^\s{2,}\S/.test(lines[i] ?? "") && items.length)
           items[items.length - 1] += ` ${(lines[i] ?? "").trim()}`;
         else break;
@@ -204,7 +237,7 @@ export function renderMarkdown(md: string, depth = 0): string {
       out.push(`<${tag}>${items.map((x) => `<li>${inline(x)}</li>`).join("")}</${tag}>`);
       continue;
     }
-    if (line.includes("|") && TABLE_RULE.test(lines[i + 1] ?? "")) {
+    if (line.includes("|") && isTableRule(lines[i + 1] ?? "")) {
       flush();
       const head = cells(line);
       i += 2;

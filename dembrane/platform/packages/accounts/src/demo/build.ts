@@ -1,5 +1,5 @@
 import { HELD_FOR_DEMO, MADE_FOR_DEMO } from "@dembrane/access";
-import { newId, ValidationError } from "@dembrane/core";
+import { asciiSlug, newId, trimEdges, ValidationError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import type { Completer } from "@dembrane/llm";
@@ -123,14 +123,8 @@ export function demoProjectPath(language: Language, workspaceId: string, project
 
 /** A readable, unique slug: the organisation's name and the demo's id. */
 export function demoSlug(name: string, demoId: string): string {
-  const words = name
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40)
-    .replace(/-+$/g, "");
+  const base = name.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  const words = trimEdges(asciiSlug(base, "-").slice(0, 40), "-", "end");
   return `${words || "demo"}-${demoId.replace(/-/g, "").slice(-6)}`;
 }
 

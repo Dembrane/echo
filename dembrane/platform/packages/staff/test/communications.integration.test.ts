@@ -259,6 +259,43 @@ describe("sending window, rendering, imports and webhook signatures", () => {
     },
   };
 
+  test("inherited properties cannot supply a language or template value", () => {
+    for (const locale of ["constructor", "toString", "__proto__"]) {
+      const mail = engine.renderEmail(ctx, {
+        content: {
+          bodyMarkdownByLocale: { "en-US": "A message" },
+          subjectByLocale: {
+            "en-US": "Hello {{constructor}}{{toString}}{{__proto__}}{{first_name}}",
+          },
+        },
+        recipient: { ...recipient, locale },
+        messageClass: "product",
+        topic: "product_updates",
+        sendId: "send-1",
+      });
+      expect(mail.locale).toBe("en-US");
+      expect(mail.subject).toBe("Hello Marloes");
+      expect([...mail.unknownVariables].sort()).toEqual(["__proto__", "constructor", "toString"]);
+    }
+  });
+
+  test("bounce diagnostics drop entire addresses before the size limit", () => {
+    expect(store.withoutAddresses("550 <o'neil@example.org>,another@local: failed")).toBe(
+      "550 <[address]>,[address]: failed",
+    );
+    const message = "x".repeat(489) + " failure ";
+    expect(store.withoutAddresses(message + "private.user@site.example")).toBe(message + "[a");
+    expect(store.withoutAddresses(null)).toBeNull();
+  });
+
+  test("address imports deduplicate valid names and reject empty domain labels", () => {
+    const csv = "A@B.example\na@b.example\nbad@.b.example\nbad@b..example\nbad@b.example.";
+    expect(engine.parseSuppressionCsv("plain_csv", csv, "unsubscribe_all")).toEqual({
+      rows: [{ email: "a@b.example", reason: "unsubscribe_all" }],
+      invalid: 3,
+    });
+  });
+
   test("an email is rendered from Markdown with nothing but its own words", () => {
     const mail = engine.renderEmail(ctx, {
       content,

@@ -143,7 +143,7 @@ export function headerMailbox(mailbox: {
 export function sanitizeHeaders(
   headers: Readonly<Record<string, string>> | undefined,
 ): Record<string, string> | undefined {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const [name, value] of Object.entries(headers ?? {})) {
     const key = printable(name).replace(/[\s:]/g, "");
     if (key) out[key] = printable(String(value));

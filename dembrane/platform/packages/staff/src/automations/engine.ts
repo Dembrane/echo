@@ -620,7 +620,7 @@ async function begin(
     });
   }
   const from = reused?.from ?? 0;
-  const prev: Record<string, JsonObject> = {};
+  const prev: Record<string, JsonObject> = Object.create(null);
   await d.db.insert(stepRun).values(
     def.steps.map((s, i) => {
       const kept = i < from ? reused?.steps[i] : undefined;

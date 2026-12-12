@@ -298,6 +298,9 @@ test("the email hash is keyed, and the same for an address however it is written
 });
 
 test("header sanitising drops what is empty and keeps what is plain", () => {
+  const headers = sanitizeHeaders(JSON.parse('{"__proto__:":"plain","constructor":"data"}'));
+  expect(Object.getPrototypeOf(headers as object)).toBeNull();
+  expect(headers).toEqual(JSON.parse('{"__proto__":"plain","constructor":"data"}'));
   expect(sanitizeHeaders(undefined)).toBeUndefined();
   expect(sanitizeHeaders({ "\r\n": "x" })).toBeUndefined();
   expect(sanitizeHeaders({ Precedence: "bulk" })).toEqual({ Precedence: "bulk" });

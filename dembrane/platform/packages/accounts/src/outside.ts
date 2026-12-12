@@ -105,7 +105,7 @@ export async function acceptOutside(
   // so the record reads as a signature made here would.
   const content = kind === "offer" ? (doc.content as OfferContent | null) : null;
   const fields = await store.fields(d.db, doc.id);
-  const ticks: Record<string, boolean> = {};
+  const ticks: Record<string, boolean> = Object.create(null);
   const options = content ? optionsOf(content.items) : [];
   for (const name of input.chosen_options ?? [])
     if (!options.some((o) => o.label === name))
@@ -206,7 +206,7 @@ export async function acceptOutside(
         // An acceptance outside says nothing about data processing: the DPA stands alone.
         dpaAuthorised: false,
         sha256: doc.sha256 as string,
-        fieldValues: ticks,
+        fieldValues: { ...ticks },
         method: "outside",
         imageKey: null,
         imageSha256: null,

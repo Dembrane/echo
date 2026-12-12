@@ -814,7 +814,7 @@ export async function updateProject(
 ) {
   const pa = await projectFor(d.access, who, projectId, "project:update");
   const project = await liveProject(d.store, projectId);
-  const payload: Record<string, unknown> = {};
+  const payload: Record<string, unknown> = Object.create(null);
   for (const k of PROJECT_UPDATE_FIELDS) if (fieldsSet.has(k)) payload[k] = body[k];
   if (!Object.keys(payload).length) throw new BadRequestError("request.nothing_to_update");
 

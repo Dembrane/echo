@@ -507,7 +507,7 @@ function flowAutomation(o: {
               await flowOf(ctx.db),
               ctx.input.lookback_days,
             );
-            const excluded: Record<string, number> = {};
+            const excluded: Record<string, number> = Object.create(null);
             for (const c of found.candidates)
               if (!c.eligible && c.excludedReason)
                 excluded[c.excludedReason] = (excluded[c.excludedReason] ?? 0) + 1;

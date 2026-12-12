@@ -1,4 +1,4 @@
-import { ConflictError, NotFoundError, newId } from "@dembrane/core";
+import { asciiSlug, ConflictError, NotFoundError, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { sql } from "drizzle-orm";
 import {
@@ -340,12 +340,7 @@ export function makeCertificateCode(year: number): string {
 
 /** Normalises a title or raw slug into a clean curriculum offering slug. */
 export function normalizeOfferingSlug(raw: string): string {
-  return raw
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 64);
+  return asciiSlug(raw, "_").slice(0, 64);
 }
 
 /** Splits a single `location_or_url` string into `location` vs `meeting_url`. */
@@ -417,7 +412,7 @@ export function catalogSeedSpecs(
   products: readonly TrainingProduct[] = CATALOG,
 ): CreateOfferingInput[] {
   return products.map((product, index) => {
-    const hoursMatch = /(\d+(?:\.\d+)?)\s*h\b/i.exec(product.level);
+    const hoursMatch = /(?<!\d)(\d+(?:\.\d+)?)\s*h\b/i.exec(product.level);
     const durationMinutes = hoursMatch ? Math.round(Number(hoursMatch[1]) * 60) : 120;
     const levelPrefix = (product.level.split(",")[0] ?? "foundational")
       .trim()

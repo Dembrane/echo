@@ -113,7 +113,7 @@ export async function verifyWithModel(
   request: VerificationRequest,
 ): Promise<[Json, Record<string, number>]> {
   const userText = verificationUserText(request);
-  const usage: Record<string, number> = { attempts: 0 };
+  const usage: Record<string, number> = Object.create(null);
   let last: unknown;
   for (let attempt = 1; attempt <= VERIFY_ATTEMPTS; attempt++) {
     usage.attempts = attempt;
@@ -396,7 +396,7 @@ async function execute(ctx: RecipeContext): Promise<void> {
           ],
         });
       const items = resultItems(result);
-      const outcomes: Record<string, number> = {};
+      const outcomes: Record<string, number> = Object.create(null);
       for (const item of items)
         outcomes[item.verification.outcome] = (outcomes[item.verification.outcome] ?? 0) + 1;
       return stepResult({
@@ -464,7 +464,7 @@ async function execute(ctx: RecipeContext): Promise<void> {
       const stored = texts.size
         ? await ctx.store.loadEmbeddings(ctx.projectId, configKey, hashes)
         : new Map();
-      const ids: Record<string, string> = {};
+      const ids: Record<string, string> = Object.create(null);
       for (const [hashed, [id]] of stored) ids[hashed] = id;
       const missing = hashes.filter((h) => !stored.has(h));
       let computed = 0;

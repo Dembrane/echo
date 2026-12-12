@@ -6,9 +6,8 @@ import { withPayer } from "@dembrane/observability";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-const EM_DASH = String.fromCharCode(0x2014);
-const LINE_START_EM_DASH_RE = new RegExp(`(^|\\n)([ \\t]*)${EM_DASH}+[ \\t]*`, "g");
-const INLINE_EM_DASH_RE = new RegExp(`([,;:!?.])?[ \\t]*${EM_DASH}+[ \\t]*`, "g");
+const LINE_START_EM_DASH_RE = /(^|\n)([ \t]*)\u2014+[ \t]*/g;
+const INLINE_EM_DASH_RE = /(?<![ \t])([,;:!?.])?[ \t]*\u2014+[ \t]*/g;
 
 export const SUPPORT_LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   ...LANGUAGE_NAMES,
@@ -129,14 +128,14 @@ export function loadSupportGlossary(): GlossaryData {
 
 /** Strips em dashes and preserves line breaks, replacing inline em dashes with clean punctuation. */
 export function stripEmDashes(text: string): string {
-  if (!text.includes(EM_DASH)) return text;
+  if (!text.includes("\u2014")) return text;
   return text
     .replace(LINE_START_EM_DASH_RE, "$1$2- ")
     .replace(INLINE_EM_DASH_RE, (_match, leadingPunct?: string) =>
       leadingPunct ? `${leadingPunct} ` : ", ",
     )
     .replace(/(^|\n)[ \t]*,[ \t]*/g, "$1")
-    .replace(/[ \t]+,/g, ",")
+    .replace(/(?<![ \t])[ \t]+,/g, ",")
     .trim();
 }
 
@@ -199,7 +198,7 @@ const CachedThreadTranslationSchema = z.object({
 export function parseCachedThreadTranslation(raw: unknown): CachedThreadTranslation | null {
   const parsed = CachedThreadTranslationSchema.safeParse(raw);
   if (!parsed.success) return null;
-  const messagesEn: Record<string, string> = {};
+  const messagesEn: Record<string, string> = Object.create(null);
   for (const [id, text] of Object.entries(parsed.data.messages_en)) {
     messagesEn[id] = stripEmDashes(text);
   }
@@ -353,7 +352,7 @@ function parseModelJsonObject(rawText: string): Record<string, unknown> {
 }
 
 function extractMessagesEnMap(parsed: Record<string, unknown>): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   if (Array.isArray(parsed.messages)) {
     for (const item of parsed.messages) {
       if (!item || typeof item !== "object") continue;
@@ -441,7 +440,7 @@ export async function translateSupportThread(opts: {
     resolveSupportLanguage(rawCode) ?? resolveSupportLanguage(rawName) ?? fallbackLang;
 
   const freshMessages = extractMessagesEnMap(parsed);
-  const mergedMessagesEn: Record<string, string> = {};
+  const mergedMessagesEn: Record<string, string> = Object.create(null);
   for (const m of messages) {
     const fresh = freshMessages[m.id];
     const prior = !force ? existing?.messages_en[m.id] : undefined;

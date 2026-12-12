@@ -57,7 +57,8 @@ function partType(raw: Uint8Array, contentType: string, field: string): string |
   const text = Buffer.from(raw).toString("latin1");
   for (const part of text.split(`--${boundary}`)) {
     const head = part.slice(0, part.indexOf("\r\n\r\n"));
-    if (new RegExp(`name="${field}"`, "i").test(head))
+    const name = /(?:^|;)[ \t]*name="([^"\r\n]*)"/im.exec(head)?.[1];
+    if (name?.toLowerCase() === field.toLowerCase())
       return /content-type:\s*([^\r\n]+)/i.exec(head)?.[1]?.trim() ?? null;
   }
   return null;
@@ -76,7 +77,7 @@ async function readForm(req: Request) {
     fileType = partType(raw, ct, "file");
   }
   const issues: Issue[] = [];
-  const values: Record<string, unknown> = {};
+  const values: Record<string, unknown> = Object.create(null);
   let file: File | null = null;
   for (const [key, type] of Object.entries(formShape)) {
     const raw = form?.get(key);
