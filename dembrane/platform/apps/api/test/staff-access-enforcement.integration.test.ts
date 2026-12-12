@@ -257,6 +257,16 @@ run("staff policies are enforced per person through buildApp", () => {
       await call("POST", K, laptop, { label: "One more", scopes: ["staff:audit"] }),
       await call("POST", "/api/v2/admin/people/export", laptop, { email: "unknown@example.test" }),
       await call("GET", exportPath, laptop),
+      await call("PATCH", `/api/v2/workspaces/${newId()}/tier`, laptop, {
+        tier: "free",
+        reason: "Annual review",
+      }),
+      await call("POST", "/api/v2/admin/announcements", laptop, {
+        level: "info",
+        expires_at: "2099-01-01T00:00:00Z",
+        translations: [{ language: "en-US", title: "Test", message: "New notice" }],
+      }),
+      await call("POST", "/api/v2/admin/automations/test/run", laptop, {}),
     ]) {
       expect([blocked.status, blocked.data.code]).toEqual([403, "staff.confirmation_required"]);
     }

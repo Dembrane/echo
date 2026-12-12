@@ -365,7 +365,7 @@ const PEOPLE = {
   // Reads, switches, dry-runs and proposes; may not start a live run.
   operator: person(3, { staffPolicies: ["staff:automations"] }),
   // Starts live runs and retries, and reads runs; may not change or dry-run.
-  runner: person(4, { staffPolicies: ["staff:automations_run"] }),
+  runner: person(4, { authKind: "staff_api_key", staffPolicies: ["staff:automations_run"] }),
   // Works on customer accounts: automations and their runs are not theirs to read.
   accounts: person(5, { staffPolicies: ["staff:accounts"] }),
   customer: person(6),
@@ -383,7 +383,11 @@ const PEOPLE = {
   // Reads the audit log, and so automations and their runs; changes and runs nothing.
   auditor: person(9, { staffPolicies: ["staff:audit"] }),
   // Changes automations and runs them: the two it takes to switch one on or set its schedule.
-  scheduler: person(10, { staffPolicies: ["staff:automations", "staff:automations_run"] }),
+  scheduler: person(10, {
+    isStaff: true,
+    staffConfirmed: true,
+    staffPolicies: ["staff:automations", "staff:automations_run"],
+  }),
 } satisfies Record<string, Signed>;
 type Who = keyof typeof PEOPLE;
 

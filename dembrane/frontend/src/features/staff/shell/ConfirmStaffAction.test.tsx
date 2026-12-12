@@ -110,7 +110,7 @@ it("never asks for a code for another server, an aborted action or a missing gra
 	expect(screen.queryByLabelText("Six-digit code")).toBeNull();
 });
 
-it("only confirms the exact room link creation endpoint outside admin", async () => {
+it("only confirms the exact room link creation endpoint in a data room", async () => {
 	const send = vi
 		.spyOn(globalThis, "fetch")
 		.mockImplementation(async () => denied());
@@ -136,6 +136,41 @@ it("only confirms the exact room link creation endpoint outside admin", async ()
 	expect(await (await request).json()).toEqual({ done: true });
 	expect(send.mock.calls[3]).toEqual(send.mock.calls[5]);
 	expect(send).toHaveBeenCalledTimes(6);
+});
+
+it("confirms only supported staff writes on billing and workspace routes", async () => {
+	const send = vi
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async () => denied());
+	const id = "50d17bc3-9c60-4e16-a4cc-bbeade222222";
+	const base = `${API_BASE_URL}/v2/billing-accounts/${id}`;
+	for (const [method, suffix] of [
+		["GET", "retry-charge"],
+		["PUT", "cancel"],
+		["POST", "billing-details"],
+		["POST", "checkout/extra"],
+		["POST", "invoices"],
+		["POST", "sync?flow=other"],
+	])
+		expect((await staffFetch(`${base}/${suffix}`, { method })).status).toBe(
+			403,
+		);
+	expect(screen.queryByLabelText("Six-digit code")).toBeNull();
+	for (const [method, endpoint] of [
+		["POST", `${base}/retry-charge`],
+		["POST", `${base}/sync?flow=method`],
+		["PUT", `${base}/billing-details`],
+		["PATCH", `${API_BASE_URL}/v2/workspaces/${id}/tier`],
+	] as const) {
+		send
+			.mockResolvedValueOnce(denied())
+			.mockResolvedValueOnce(Response.json({ ok: true }))
+			.mockResolvedValueOnce(Response.json({ done: true }));
+		const req = staffFetch(endpoint, { body: "{}", method });
+		await enter("012345");
+		expect(await (await req).json()).toEqual({ done: true });
+		expect(send.mock.calls.at(-1)).toEqual(send.mock.calls.at(-3));
+	}
 });
 
 it("a second refusal stays refused after confirmation", async () => {

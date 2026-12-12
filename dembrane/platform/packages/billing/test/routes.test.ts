@@ -98,9 +98,30 @@ test("org-scoped accounts keep the org billing roles", async () => {
   expect((await call(who(U.member), "GET", "/overview")).status).toBe(403);
 });
 
+test("a signed-in staff session may read billing but must confirm to change either kind of account", async () => {
+  for (const orgScoped of [true, false]) {
+    const { call, audit } = setup(orgScoped);
+    const laptop = who("a0000000-0000-4000-8000-000000000077", true);
+    expect((await call(laptop, "GET", "/billing-details")).status).toBe(200);
+    for (const path of ["/retry-charge", "/resume", "/sync"])
+      expect((await call(laptop, "POST", path)).status).toBe(403);
+    expect(audit.entries.map((e) => e.action)).toEqual(["billing_account.details.read"]);
+    expect((await call({ ...laptop, staffConfirmed: true }, "POST", "/retry-charge")).status).toBe(
+      200,
+    );
+    // Customers exercise their own account rights, without staff privileges.
+    const customer = who(orgScoped ? U.observer : U.admin);
+    expect((await call(customer, "POST", "/retry-charge")).status).toBe(200);
+    expect(audit.entries.map((e) => e.action)).toEqual([
+      "billing_account.details.read",
+      "billing_account.retry_charge",
+    ]);
+  }
+});
+
 test("staff pass with staff:billing and every use is on the trail", async () => {
   const { call, audit } = setup();
-  const staff = who("a0000000-0000-4000-8000-000000000077", true);
+  const staff = { ...who("a0000000-0000-4000-8000-000000000077", true), staffConfirmed: true };
   expect((await call(staff, "GET", "/billing-details")).status).toBe(200);
   expect((await call(staff, "POST", "/retry-charge")).status).toBe(200);
   expect(audit.entries.map((e) => [e.permission, e.action, e.targetId, e.requestId])).toEqual([

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
 import { ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 const BASE = "/v2/admin/partners-prm";
 
@@ -575,7 +576,7 @@ function computeDirectorySummary(
 }
 
 async function partnerPutJson<T>(path: string, body: unknown): Promise<T> {
-	const res = await fetch(`${API_BASE_URL}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
 		body: JSON.stringify(body),
 		credentials: "include",
 		headers: { "Content-Type": "application/json" },

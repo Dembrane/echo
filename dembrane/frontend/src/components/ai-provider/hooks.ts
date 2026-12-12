@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notifyError } from "@/components/error/notifyError";
 import { API_BASE_URL } from "@/config";
 import { ApiRequestError } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 // AI models: which providers an account may use (set by dembrane staff) and which provider
 // and model each job runs on (picked by the organisation's admins). Session-authenticated.
@@ -87,7 +88,7 @@ export const aiRequest = async <T>(
 	path: string,
 	init: RequestInit = {},
 ): Promise<T> => {
-	const response = await fetch(`${API_BASE_URL}${path}`, {
+	const response = await staffFetch(`${API_BASE_URL}${path}`, {
 		credentials: "include",
 		...init,
 		headers: {

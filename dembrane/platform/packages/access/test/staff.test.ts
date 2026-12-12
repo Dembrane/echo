@@ -197,15 +197,83 @@ test("the closest role is the one with the fewest policies to add or take away",
   for (const p of STAFF_POLICIES) expect(match(p).best_role_key).not.toBeNull();
 });
 
-test("each use is recorded before the action; a refusal records nothing", async () => {
+test("billing, changing a live audience and enabling automation require recent confirmation", async () => {
+  const audit = new MemoryStaffAudit();
+  const sensitive: [StaffPolicy, string, Record<string, unknown>?][] = [
+    ["staff:billing", "billing_account.invoice.mark_paid"],
+    ["staff:billing", "billing_account.manager.assign"],
+    ["staff:billing", "billing_account.details.update"],
+    ["staff:billing", "admin.billing.invoice.remind"],
+    ["staff:workspaces", "org.ai_providers.set"],
+    ["staff:workspaces", "workspace.usage.reset"],
+    ["staff:set_tier", "workspace.tier.update"],
+    ["staff:set_tier", "free_limit.update"],
+    ["staff:partners", "staff.partners.workspace_handoff.complete"],
+    ["staff:partners", "staff.partners.commissions.bulk_payout"],
+    ["staff:announcements", "announcement.publish"],
+    ["staff:announcements", "announcement.expiry.update", { expires_at: "2099-12-01T12:00:00Z" }],
+    ["staff:communications_send", "communications.suppressions.import"],
+    ["staff:automations_run", "automation.update", { enabled: true }],
+    ["staff:automations_run", "automation.run"],
+    ["staff:automations_run", "automation_run.retry"],
+  ];
+  for (const [permission, action, detail] of sensitive) {
+    const entry = { permission, action, ...(detail && { detail }) };
+    await expect(requireStaff(audit, staff, entry)).rejects.toMatchObject({
+      code: "staff.confirmation_required",
+    });
+    const key = {
+      ...staff,
+      authKind: "staff_api_key" as const,
+      isStaff: false,
+      staffConfirmed: true,
+    };
+    if (permission === "staff:automations_run") await requireStaff(audit, key, entry);
+    else
+      await expect(requireStaff(audit, key, entry)).rejects.toMatchObject({
+        code: "access.staff_only",
+      });
+    await requireStaff(audit, { ...staff, staffConfirmed: true }, entry);
+  }
+  expect(audit.entries).toHaveLength(sensitive.length + 3);
+});
+
+test("an older session can read billing, stop automations and take a notice down", async () => {
   const audit = new MemoryStaffAudit();
   await requireStaff(audit, staff, {
     permission: "staff:billing",
-    action: "billing_account.discount.update",
-    targetType: "billing_account",
-    targetId: "b1",
-    detail: { percent_discount: 10 },
+    action: "billing_account.overview.read",
   });
+  await requireStaff(audit, staff, {
+    permission: "staff:announcements",
+    action: "announcement.expiry.update",
+    detail: { expires_at: "2000-01-01T00:00:00Z" },
+  });
+  await requireStaff(audit, staff, {
+    permission: "staff:automations",
+    action: "automation.update",
+    detail: { enabled: false },
+  });
+  await requireStaff(audit, staff, {
+    permission: "staff:communications_send",
+    action: "communications.campaign.pause",
+  });
+  expect(audit.entries).toHaveLength(4);
+});
+
+test("each use is recorded before the action; a refusal records nothing", async () => {
+  const audit = new MemoryStaffAudit();
+  await requireStaff(
+    audit,
+    { ...staff, staffConfirmed: true },
+    {
+      permission: "staff:billing",
+      action: "billing_account.discount.update",
+      targetType: "billing_account",
+      targetId: "b1",
+      detail: { percent_discount: 10 },
+    },
+  );
   expect(audit.entries).toEqual([
     {
       permission: "staff:billing",

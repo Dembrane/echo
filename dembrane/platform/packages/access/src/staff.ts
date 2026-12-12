@@ -228,6 +228,7 @@ export interface StaffSubject {
   /** An Administrator whose sign-in did not pass the second factor, so holds no staff standing. */
   readonly staffNeedsSecondFactor?: boolean;
   readonly staffConfirmed?: boolean;
+  readonly authKind?: "session" | "staff_api_key";
 }
 
 /**
@@ -365,14 +366,58 @@ const sensitiveActions = new Set([
   "staff.data_room.grant_access",
   "staff.shared_workspace.link_conversation",
   "workspace.admin.change",
+  "workspace.usage.reset",
+  "workspace.discount.update",
+  "workspace.tier.update",
+  "free_limit.update",
+  "org.ai_providers.set",
+  "org.partner.update",
+  "admin.billing.invoice.remind",
+  "staff.partners.workspace_handoff.initiate",
+  "staff.partners.workspace_handoff.complete",
+  "staff.partners.commissions.bulk_payout",
+  "staff.partners.commissions.create",
+  "staff.partners.commissions.update",
+  "announcement.publish",
+  "communications.suppressions.import",
   "gtm.domains.decide",
   "project_webhook.target.update",
   "communications.campaign.approve",
   "communications.campaign.send",
   "communications.campaign.resume",
 ]);
+// API keys with the explicit run scope can run unattended. A person using
+// the dashboard must confirm before starting or scheduling live work.
+const liveAutomationActions = new Set([
+  "automation.run",
+  "automation_run.retry",
+  "automation.update",
+]);
+
+function requiresConfirmation(who: StaffSubject, entry: StaffAuditEntry): boolean {
+  if (sensitiveActions.has(entry.action)) return true;
+  if (entry.action.startsWith("billing_account.") && !entry.action.endsWith(".read")) return true;
+  if (entry.action === "announcement.expiry.update") {
+    const expiry = entry.detail?.expires_at;
+    // Ending a live notice immediately stays available in an emergency.
+    return !(typeof expiry === "string" && Date.parse(expiry) <= Date.now());
+  }
+  switch (entry.permission) {
+    case "staff:privacy":
+    case "staff:resources_publish":
+      return true;
+    case "staff:automations_run":
+      return who.authKind !== "staff_api_key" && liveAutomationActions.has(entry.action);
+    case "staff:communications_send":
+      return entry.action === "communications.flow.update" && entry.detail?.active !== false;
+    default:
+      return false;
+  }
+}
+
 export function requireStaffConfirmation(who: StaffSubject) {
-  if (!who.isStaff) throw new ForbiddenError("access.staff_only");
+  if (!who.isStaff || who.authKind === "staff_api_key")
+    throw new ForbiddenError("access.staff_only");
   if (who.staffConfirmed !== true) throw new ForbiddenError("staff.confirmation_required");
 }
 
@@ -385,14 +430,6 @@ export async function requireStaff(
 ): Promise<void> {
   if (!who || !hasStaffPolicy(who, entry.permission))
     throw new ForbiddenError("access.staff_only", { message: denied });
-  if (
-    entry.permission === "staff:privacy" ||
-    entry.permission === "staff:resources_publish" ||
-    sensitiveActions.has(entry.action) ||
-    (entry.permission === "staff:communications_send" &&
-      entry.action === "communications.flow.update" &&
-      entry.detail?.active !== false)
-  )
-    requireStaffConfirmation(who);
+  if (requiresConfirmation(who, entry)) requireStaffConfirmation(who);
   await audit.record(who, entry);
 }

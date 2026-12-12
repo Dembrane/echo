@@ -2,6 +2,7 @@ import { i18n } from "@lingui/core";
 import type { z } from "zod4";
 import { API_BASE_URL } from "@/config";
 import { presentError } from "@/lib/errors/present";
+import { staffFetch } from "@/lib/staffFetch";
 import { ErrorBody, ROUTES, type RouteName } from "../contract/contract.gen";
 
 /**
@@ -205,7 +206,7 @@ export async function call<N extends RouteName>(
 						.map(([k, v]) => [k, String(v)]),
 				).toString()}`
 			: "";
-		const res = await fetch(`${apiUrl(path)}${qs}`, {
+		const res = await staffFetch(`${apiUrl(path)}${qs}`, {
 			body: body === undefined ? undefined : JSON.stringify(body),
 			credentials: "include",
 			headers:

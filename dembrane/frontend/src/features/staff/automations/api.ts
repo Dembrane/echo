@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import type { StaffBadgeColor } from "@/features/staff/views";
 import { ApiRequestError, ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 // DTOs and endpoints from the automations contract (section 3).
 
@@ -198,7 +199,7 @@ async function automationFetch<T>(
 	path: string,
 	init: { method?: "GET" | "POST" | "PATCH"; body?: unknown } = {},
 ): Promise<T> {
-	const res = await fetch(`${API_BASE_URL}${BASE}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${BASE}${path}`, {
 		body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
 		credentials: "include",
 		headers:

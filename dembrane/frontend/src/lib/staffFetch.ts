@@ -7,10 +7,19 @@ function canConfirm(url: string, method?: string) {
 	const api = `${API_BASE_URL}/v2/`;
 	if (!url.startsWith(api)) return false;
 	const path = url.slice(api.length);
+	if (path.startsWith("admin/")) return true;
+	// These customer endpoints can also be used with a staff grant. A normal
+	// customer refusal must never bring up a staff authenticator prompt.
+	if (method === "PATCH")
+		return /^workspaces\/[a-f0-9-]{36}\/tier$/i.test(path);
+	if (method === "PUT")
+		return /^billing-accounts\/[a-f0-9-]{36}\/billing-details$/i.test(path);
+	if (method !== "POST") return false;
 	return (
-		path.startsWith("admin/") ||
-		(method === "POST" &&
-			/^orgs\/[a-f0-9-]{36}\/data-room\/share-links$/i.test(path))
+		/^orgs\/[a-f0-9-]{36}\/data-room\/share-links$/i.test(path) ||
+		/^billing-accounts\/[a-f0-9-]{36}\/(?:cancel|resume|retry-charge|checkout|payment-method\/checkout|sync(?:\?flow=(?:checkout|method))?)$/i.test(
+			path,
+		)
 	);
 }
 

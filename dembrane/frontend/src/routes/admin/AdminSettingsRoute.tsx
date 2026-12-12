@@ -95,6 +95,7 @@ import type { AiBudgetOverride } from "@/hooks/useAiCosts";
 import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { useV2Me } from "@/hooks/useV2Me";
 import { ApiRequestError } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 import { type BillingPeriod, TIER_ORDER, type Tier } from "@/lib/tiers";
 import { AiBudgetEditor } from "./AiBudgetEditor";
 import { JoinSupportControl } from "./JoinSupportControl";
@@ -240,7 +241,9 @@ type ExternalLedOrgRow = {
 };
 
 async function fetchJson<T>(path: string): Promise<T | null> {
-	const res = await fetch(`${API_BASE_URL}${path}`, { credentials: "include" });
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
+		credentials: "include",
+	});
 	if (!res.ok) return null;
 	return res.json();
 }
@@ -383,7 +386,7 @@ function DiscountEditor({
 					body.clear_percent_discount = true;
 				}
 			}
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/admin/billing-accounts/${accountId}/discount`,
 				{
 					body: JSON.stringify(body),
@@ -482,7 +485,7 @@ function OrgPartnerToggle({
 	const queryClient = useQueryClient();
 	const mutation = useMutation({
 		mutationFn: async (next: boolean) => {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/admin/orgs/${orgId}/partner`,
 				{
 					body: JSON.stringify({ is_partner: next }),
@@ -543,7 +546,7 @@ function ChangeTierControl({ row }: { row: BillingRow }) {
 
 	const mutation = useMutation({
 		mutationFn: async () => {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/workspaces/${row.workspace_id}/tier`,
 				{
 					body: JSON.stringify({ reason: "Staff dashboard tier change", tier }),
@@ -695,7 +698,7 @@ function BillingModeControl({
 
 	const mutation = useMutation({
 		mutationFn: async () => {
-			const res = await fetch(
+			const res = await staffFetch(
 				isManaged
 					? `${API_BASE_URL}/v2/admin/billing-accounts/${billingAccountId}/set-saas`
 					: `${API_BASE_URL}/v2/admin/billing-accounts/${billingAccountId}/set-managed`,
@@ -2780,7 +2783,7 @@ function ManagedBillingPanel() {
 		if (!accountId) return null;
 		setBusy(key);
 		try {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/admin/billing-accounts/${accountId}${path}`,
 				{
 					body: body ? JSON.stringify(body) : undefined,

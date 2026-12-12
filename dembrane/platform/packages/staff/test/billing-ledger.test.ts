@@ -27,6 +27,7 @@ const STAFF_USER: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000010",
   directusUserId: "d0000000-0000-4000-8000-000000000010",
   isStaff: true,
+  staffConfirmed: true,
   staffPolicies: STAFF_POLICIES,
 };
 
