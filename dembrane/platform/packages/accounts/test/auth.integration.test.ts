@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createAuth } from "@dembrane/auth";
+import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { eq, like } from "drizzle-orm";
 import { codeSignInGate, createAccount } from "../src/prospect";
@@ -21,6 +22,14 @@ run("accounts sign-in", () => {
 
   beforeAll(async () => {
     w = await world(DB, accountsRoutes);
+    await w.db.insert(schema.staff_policy_grant).values(
+      [...KEY_DEFAULT_SCOPE, "staff:support_open"].map((policy) => ({
+        id: newId(),
+        appUserId: w.people.staff.appUserId as string,
+        policy,
+        reason: "Synthetic key holder",
+      })),
+    );
     auth = createAuth({
       db: w.db,
       secret: "s".repeat(48),
@@ -108,16 +117,37 @@ run("accounts sign-in", () => {
     expect(after[0]?.verified).toBe(true);
   });
 
+  test("issuance rolls back if any permission is missing and enforces the key lifetime", async () => {
+    const email = "staff@example.test";
+    await expect(
+      mintStaffKey(w.db, email, "partial", { scope: ["staff:accounts", "staff:billing"] }),
+    ).rejects.toThrow("must currently hold every requested permission");
+    for (const days of [0, -1, 0.5, 366, Number.NaN]) {
+      await expect(mintStaffKey(w.db, email, "partial", { days })).rejects.toThrow("1 to 365");
+    }
+    expect(await revokeStaffKeys(w.db, "partial")).toBe(0);
+  });
+
   test("a staff key is a bearer session of a staff user; others cannot hold one; revoking ends it", async () => {
     const minted = await mintStaffKey(w.db, "staff@example.test", "sam");
     const session = await auth.api.getSession({
       headers: new Headers({ authorization: `Bearer ${minted.key}` }),
     });
     expect(session?.user.id).toBe(w.people.staff.directusUserId);
+    expect(await revokeStaffKeys(w.db, "s%")).toBe(0);
+    const sessionId = session?.session.id;
+    if (!sessionId) throw new Error("Missing session for test key");
+    const bindings = () =>
+      w.db
+        .select({ id: schema.staff_key_grant.id })
+        .from(schema.staff_key_grant)
+        .where(eq(schema.staff_key_grant.sessionId, sessionId));
+    expect(await bindings()).toHaveLength(KEY_DEFAULT_SCOPE.length);
     expect(minted.expiresAt.getTime() - Date.now()).toBeGreaterThan(300 * 86_400_000);
     await expect(mintStaffKey(w.db, "admin@example.test", "sam")).rejects.toThrow(/not staff/);
     await expect(mintStaffKey(w.db, "nobody@example.test", "sam")).rejects.toThrow(/no user/);
     expect(await revokeStaffKeys(w.db, "sam")).toBe(1);
+    expect(await bindings()).toEqual([]);
     const gone = await auth.api.getSession({
       headers: new Headers({ authorization: `Bearer ${minted.key}` }),
     });

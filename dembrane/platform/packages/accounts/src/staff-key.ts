@@ -9,7 +9,7 @@ import {
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { eq, like, or, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 /** The label prefix that marks a session as a staff API key. */
 export const KEY_AGENT = "staff-api-key:";
@@ -68,7 +68,10 @@ export async function mintStaffKey(
 ): Promise<{ key: string; userId: string; expiresAt: Date; scope: readonly StaffPolicy[] }> {
   if (!/^[a-z0-9-]{2,40}$/.test(label))
     throw new Error("label: 2-40 lowercase letters, digits, dashes");
-  const scope = opts.scope ?? KEY_DEFAULT_SCOPE;
+  const days = opts.days ?? DEFAULT_DAYS;
+  if (!Number.isInteger(days) || days < 1 || days > DEFAULT_DAYS)
+    throw new Error("days: use a whole number from 1 to 365");
+  const scope = [...new Set(opts.scope ?? KEY_DEFAULT_SCOPE)];
   const unknown = scope.filter((p) => !(STAFF_POLICIES as readonly string[]).includes(p));
   if (unknown.length || !scope.length)
     throw new Error(`scope: unknown policies ${unknown.join(",")}`);
@@ -86,7 +89,7 @@ export async function mintStaffKey(
   if (!user) throw new Error(`no user ${email}`);
   if (user.role !== "Administrator") throw new Error(`${email} is not staff (Administrator role)`);
   const now = opts.now ?? new Date();
-  const expiresAt = new Date(now.getTime() + (opts.days ?? DEFAULT_DAYS) * 86_400_000);
+  const expiresAt = new Date(now.getTime() + days * 86_400_000);
   const key = randomBytes(32).toString("base64url");
   await db.transaction(async (tx) => {
     const id = newId();
@@ -108,12 +111,8 @@ export async function mintStaffKey(
 export async function revokeStaffKeys(db: Db, label: string): Promise<number> {
   const gone = await db
     .delete(schema.auth_session)
-    .where(
-      or(
-        eq(schema.auth_session.userAgent, `${KEY_AGENT}${label}`),
-        like(schema.auth_session.userAgent, `${KEY_AGENT}${label}|%`),
-      ),
-    )
+    // Older keys carry the label alone. Treat all label characters literally.
+    .where(sql`split_part(${schema.auth_session.userAgent}, '|', 1) = ${KEY_AGENT + label}`)
     .returning({ id: schema.auth_session.id });
   return gone.length;
 }
