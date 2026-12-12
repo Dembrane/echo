@@ -9,7 +9,7 @@ Most namespaces use core, db, observability, http, access, queue, ratelimit, llm
 
 - **api** (in 0, out 44): The HTTP server: mounts every namespace's routes and answers the dashboard, the portal and outside agents. Uses 26 namespaces and 18 capabilities.
 - **worker** (in 0, out 32): Runs queued jobs and schedules: the audio pipeline, analysis, reports, emails, billing timers. Uses 18 namespaces and 14 capabilities.
-- **migrate** (in 0, out 8): The job that runs before every rollout: schema migrations, the queue schema, database grants, the default verification topics, and on PR previews the sample data. Uses samples, accounts, verify and 5 capabilities.
+- **migrate** (in 0, out 9): The job that runs before every rollout: schema migrations, the queue schema, database grants, the default verification topics, and on PR previews the sample data. Uses 4 namespaces and 5 capabilities.
 - **media** (in 0, out 3): The ffmpeg service: probes, converts, splits and merges audio, one job per instance. Uses observability, config, audio.
 - **web** (in 0, out 3): Serves the built dashboard and participant portal and proxies /api to the API. Uses observability, http, config.
 
@@ -28,6 +28,7 @@ Most namespaces use core, db, observability, http, access, queue, ratelimit, llm
 - **support** (in 3, out 12): Support tickets: lifecycle rules, visibility and notices. Used by accounts, api, worker. Uses account, notifications, i18n, storage.
 - **accounts** (in 3, out 17): Customer accounts as sales runs them: offers, contracts, signing, demos, check-ins. Used by api, migrate, worker. Uses support, popcorn, account, webhooks, analytics and 4 more.
 - **map** (in 3, out 12): Argument maps: saved maps, the graph, generation, titles and fact-checks. Used by present, api, worker. Uses analysis, realtime.
+- **staff** (in 3, out 16): The staff console: support tools, billing rollups, privacy exports and erasure. Used by api, migrate, worker. Uses ai-providers, billing, metering, mail, i18n and 1 more.
 - **ai-providers** (in 2, out 8): Which AI providers an account may use, which provider and model each job runs on, and the change log: the settings and the screens' routes. Used by staff, api. Uses metering.
 - **chats** (in 2, out 10): Chat with a project's conversations (the v1 chats and the chat BFF). Used by agentic, api. Uses analytics.
 - **agentic** (in 2, out 16): The assistant: agent runs, their event streams, memory, and its own canvas tools. Used by api, worker. Uses chats, conversations, notifications, projects, analytics and 2 more.
@@ -35,7 +36,6 @@ Most namespaces use core, db, observability, http, access, queue, ratelimit, llm
 - **present** (in 2, out 12): Present: the published, audience-facing view of a popcorn deck and a map. Used by api, worker. Uses map, popcorn, analysis, realtime.
 - **pricing** (in 2, out 8): The pricing configurator and the bookings it forwards. Used by api, worker. Uses storage.
 - **reports** (in 2, out 13): Report generation and the report timeline. Used by api, worker. Uses account, notifications, projects, webhooks.
-- **staff** (in 2, out 16): The staff console: support tools, billing rollups, privacy exports and erasure. Used by api, worker. Uses ai-providers, billing, metering, mail, i18n and 1 more.
 - **verify** (in 2, out 14): Verification topics and artifacts participants see in the portal. Used by api, migrate. Uses conversations, projects, prompts, transcription, i18n.
 - **agent-access** (in 1, out 11): Outside AI agents reaching dembrane: the MCP server, OAuth, and the tools it exposes. Used by api. Uses conversations, webhooks, analytics, realtime.
 - **feedback** (in 1, out 7): Ratings on model output, and the staff link to the old issue reports' images. Used by api. Uses storage.
@@ -61,7 +61,7 @@ Most namespaces use core, db, observability, http, access, queue, ratelimit, llm
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
 - **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, tenancy, accounts and 4 more. Uses nothing.
 - **audio** (in 4, out 0): ffmpeg and ffprobe wrappers, audio formats, and the client for the media app. Used by conversations, api, media, worker. Uses nothing.
-- **metering** (in 4, out 6): What each model call cost: one log line and one model_call row per call, which the obs views aggregate. Used by ai-providers, staff, api, worker. Uses allowance, llm, queue, observability, db and 1 more.
+- **metering** (in 4, out 6): What each model call cost: one log line and one model_call row per call, which the obs views aggregate. Used by staff, ai-providers, api, worker. Uses allowance, llm, queue, observability, db and 1 more.
 - **prompts** (in 3, out 0): The Jinja prompt templates carried over from Python, rendered the same way. Used by transcription, conversations, verify. Uses nothing.
 - **auth** (in 3, out 2): Sign-in and sessions (Better Auth) and the identity sync from Directus. Used by account, api, migrate. Uses db, core.
 - **transcription** (in 3, out 3): Speech to text with Gemini, plus PII redaction and a fake for tests. Used by conversations, verify, api. Uses prompts, llm, observability.

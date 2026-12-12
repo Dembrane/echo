@@ -97,6 +97,9 @@
         "@dembrane/webhooks": "workspace:*",
         "drizzle-orm": "^0.45.3",
       },
+      "devDependencies": {
+        "@dembrane/staff": "workspace:*",
+      },
     },
     "apps/web": {
       "name": "@dembrane/web",
