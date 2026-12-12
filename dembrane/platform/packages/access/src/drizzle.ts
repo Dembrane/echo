@@ -26,7 +26,7 @@ export const liveWorkspaceMembership = (now: Date) =>
 
 /** Only the exact write grant used to open the visit counts, even after rehire. */
 export async function sharedWorkspaceVisits(
-  db: Conn,
+  db: Pick<Db, "select">,
   appUserId: string,
   now: Date,
   workspaceId?: string,
@@ -64,7 +64,7 @@ export async function endSupportApprovals(db: Conn, membershipId: string) {
 }
 
 export class DrizzleAccessStore implements AccessStore {
-  constructor(private readonly db: Db) {}
+  constructor(private readonly db: Pick<Db, "select">) {}
 
   async workspace(id: string) {
     const [row] = await this.db

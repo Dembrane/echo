@@ -1,3 +1,4 @@
+import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
 import { BadRequestError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
@@ -236,7 +237,7 @@ export interface LinkConversationInput {
   readonly dealId?: string | null;
   readonly addRoomItem?: boolean;
   readonly roomItemTitle?: string | null;
-  readonly linkedBy: string | null;
+  readonly actor: Principal;
   readonly configuredStaffOrgId?: string | null;
   readonly now: Date;
 }
@@ -2244,8 +2245,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
             summary: conversation.summary,
             source_project_id: conversation.project_id,
             source_project_name: project.name,
-            source_org_id: workspace.org_id,
-            source_workspace_id: project.workspace_id,
+            eligible: sql<boolean>`staff_internal_recording_source(${workspace.id}, ${staffOrgId}::uuid)`,
           })
           .from(conversation)
           .innerJoin(
@@ -2257,7 +2257,8 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
             and(eq(workspace.id, project.workspace_id), isNull(workspace.deleted_at)),
           )
           .where(and(eq(conversation.id, input.conversationId), isNull(conversation.deleted_at)))
-          .limit(1);
+          .limit(1)
+          .for("share");
         if (!source) {
           throw new NotFoundError("conversation.not_found", {
             message: "Conversation not found",
@@ -2265,13 +2266,19 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
         }
         // Strict tenant boundary: only recordings owned by dembrane's internal staff
         // organisation (and not another client's workspace) can be hotlinked across workspaces.
-        if (source.source_org_id !== staffOrgId) {
+        if (!source.eligible) {
           throw new BadRequestError("request.invalid", {
             message:
               "Only recordings from dembrane's internal staff organisation can be linked into a client shared workspace",
           });
         }
 
+        await new Access(new DrizzleAccessStore(tx)).project(
+          input.actor,
+          source.source_project_id,
+          "project:share",
+          input.now,
+        );
         let targetProject: { id: string; name: string | null };
         if (input.targetProjectId) {
           const [explicit] = await tx
@@ -2324,7 +2331,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
             id: linkId,
             projectId: targetProject.id,
             conversationId: source.id,
-            linkedBy: input.linkedBy,
+            linkedBy: input.actor.appUserId,
             createdAt: input.now,
           })
           .onConflictDoNothing({
@@ -2377,12 +2384,12 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
                 dealId: input.dealId ?? null,
                 kind: "conversation",
                 title,
-                description: source.summary ?? null,
+                description: null,
                 targetId: source.id,
                 visibleToClient: true,
                 pinned: false,
                 position: 0,
-                createdBy: input.linkedBy,
+                createdBy: input.actor.appUserId,
                 createdAt: input.now,
               })
               .returning();

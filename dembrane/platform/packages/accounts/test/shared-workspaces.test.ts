@@ -729,7 +729,7 @@ function createMemorySharedWorkspacesStorage() {
           summary: null,
           source_project_id: newId(),
           source_project_name: "Sales meetings",
-          linked_by: input.linkedBy,
+          linked_by: input.actor.appUserId,
           created_at: input.now.toISOString(),
         },
       };
@@ -1959,18 +1959,47 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         storage.linkConversationToSharedWorkspace({
           orgId: clientOrgId,
           conversationId: otherClientConvId,
-          linkedBy: staffAppId,
+          actor: { appUserId: staffAppId, directusUserId: staffDirId },
           configuredStaffOrgId: staffOrgId,
           now: new Date("2026-12-08T12:35:00.000Z"),
         }),
       ).rejects.toBeInstanceOf(BadRequestError);
+
+      const share = (id: string) =>
+        storage.linkConversationToSharedWorkspace({
+          orgId: clientOrgId,
+          conversationId: id,
+          actor: { appUserId: staffAppId, directusUserId: staffDirId },
+          configuredStaffOrgId: staffOrgId,
+          now: new Date("2026-12-08T12:36:00Z"),
+        });
+      // Sharing a host does not make the other client's project internal.
+      await db
+        .update(schema.project)
+        .set({ workspace_id: provisionedSecond!.workspace_id })
+        .where(eq(schema.project.id, secondClientProjId));
+      await expect(share(otherClientConvId)).rejects.toBeInstanceOf(BadRequestError);
+      await db
+        .update(schema.workspace)
+        .set({ usage_context: "internal", effective_client_team_id: null })
+        .where(eq(schema.workspace.id, provisionedSecond!.workspace_id));
+      await expect(share(otherClientConvId)).rejects.toBeInstanceOf(BadRequestError);
+      // Staff policy alone does not grant permission to share the source project.
+      await expect(share(salesConvId)).rejects.toThrow();
+      await db.insert(schema.workspace_membership).values({
+        id: newId(),
+        workspace_id: internalSalesWsId,
+        user_id: staffAppId,
+        role: "admin",
+        source: "direct",
+      });
 
       // Links the internal staff sales recording cleanly and idempotently.
       const linked = await storage.linkConversationToSharedWorkspace({
         orgId: clientOrgId,
         conversationId: salesConvId,
         dealId: dealA,
-        linkedBy: staffAppId,
+        actor: { appUserId: staffAppId, directusUserId: staffDirId },
         configuredStaffOrgId: staffOrgId,
         now: new Date("2026-12-08T12:36:00.000Z"),
       });
@@ -1983,7 +2012,7 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         orgId: clientOrgId,
         conversationId: salesConvId,
         dealId: dealA,
-        linkedBy: staffAppId,
+        actor: { appUserId: staffAppId, directusUserId: staffDirId },
         configuredStaffOrgId: staffOrgId,
         now: new Date("2026-12-08T12:37:00.000Z"),
       });
@@ -1998,6 +2027,18 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
       expect(surfaced?.is_linked).toBe(true);
       expect(surfaced?.project_id).not.toBe(internalSalesProjId);
 
+      const targetChat = newId(),
+        originalChat = newId();
+      await db.insert(schema.project_chat).values([
+        { id: targetChat, project_id: linked.link.project_id },
+        { id: originalChat, project_id: internalSalesProjId },
+      ]);
+      await db.insert(schema.project_chat_conversation).values(
+        [targetChat, originalChat].map((project_chat_id) => ({
+          project_chat_id,
+          conversation_id: salesConvId,
+        })),
+      );
       const unlinked = await storage.unlinkConversationFromSharedWorkspace(
         clientOrgId,
         salesConvId,
@@ -2011,6 +2052,22 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         .from(schema.conversation)
         .where(eq(schema.conversation.id, salesConvId));
       expect(stillThere?.id).toBe(salesConvId);
+      expect(
+        (await db.select().from(schema.project_chat_conversation)).map(
+          (row) => row.project_chat_id,
+        ),
+      ).toEqual([originalChat]);
+      await share(salesConvId);
+      await db
+        .update(schema.project)
+        .set({ workspace_id: provisionedSecond!.workspace_id })
+        .where(eq(schema.project.id, internalSalesProjId));
+      expect(await storage.listLinkedConversations(clientOrgId)).toHaveLength(0);
+      const [oldItem] = await db
+        .select()
+        .from(schema.account_room_item)
+        .where(eq(schema.account_room_item.targetId, salesConvId));
+      expect(oldItem).toMatchObject({ visibleToClient: false, description: null });
     } finally {
       await close();
       await dropDatabase(SHARED_WS_DB);

@@ -494,6 +494,8 @@ export function createSharedWorkspacesRoutes(deps: SharedWorkspacesRouteDeps) {
     if (!orgInfo) {
       throw new NotFoundError("organisation.not_found", { message: "Organisation not found" });
     }
+    if (!who.isStaff || who.authKind === "staff_api_key")
+      throw new ForbiddenError("access.staff_only");
     const data = await body(c, LinkConversationBody);
     const result = await storage.linkConversationToSharedWorkspace({
       orgId: orgInfo.id,
@@ -502,7 +504,7 @@ export function createSharedWorkspacesRoutes(deps: SharedWorkspacesRouteDeps) {
       dealId: data.deal_id ?? null,
       addRoomItem: data.add_room_item,
       roomItemTitle: data.title ?? null,
-      linkedBy: who.appUserId ?? null,
+      actor: who,
       configuredStaffOrgId: resolveConfiguredStaffOrgId(deps),
       now: clock(),
     });

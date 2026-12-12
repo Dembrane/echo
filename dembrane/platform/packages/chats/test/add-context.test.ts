@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { conversationTokenCounts } from "../src/context";
 import { addContext } from "../src/service";
 import { MAX_CHAT_CONTEXT_LENGTH } from "../src/tokens";
 import { fakeDeps, host, P1 } from "./fakes";
@@ -31,6 +32,7 @@ function setup(mode: string, counts: Record<string, number>, rows: Record<string
     storedTokenCounts: async (ids: string[]) =>
       new Map(ids.filter((i) => i in counts).map((i) => [i, counts[i] as number])),
     liveConversation: async () => null,
+    isConversationInProject: async () => false,
     listWithFilters: async () => rows,
   };
   return { d: fakeDeps({ store, reads }), attached };
@@ -47,6 +49,22 @@ const body = {
 };
 
 describe("add-context budget", () => {
+  test("a linked recording counts on a cold cache only while linked to a readable target", async () => {
+    let live = true;
+    const d = fakeDeps({
+      reads: {
+        storedTokenCounts: async () => new Map(),
+        isConversationInProject: async (project: string, id: string) =>
+          project === P1 && id === "linked" && live,
+        liveConversation: async () => ({ project_id: "private-source", token_count: 93 }),
+      },
+    });
+    const ids = ["linked", "sibling"];
+    expect([...(await conversationTokenCounts(d, host, ids, P1))]).toEqual([["linked", 93]]);
+    live = false;
+    expect((await conversationTokenCounts(d, host, ids, P1)).size).toBe(0);
+    expect((await conversationTokenCounts(d, host, ids, "private-source")).size).toBe(0);
+  });
   test("walks the budget once, in order, and reports every skip reason", async () => {
     const half = Math.floor(MAX_CHAT_CONTEXT_LENGTH * 0.45);
     const { d, attached } = setup(

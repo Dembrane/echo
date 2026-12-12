@@ -610,6 +610,13 @@
       "when": 1797036364582,
       "tag": "0086_expand_staff_workspace_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797036597241,
+      "tag": "0087_expand_shared_recording_boundary",
+      "breakpoints": true
     }
   ]
 }

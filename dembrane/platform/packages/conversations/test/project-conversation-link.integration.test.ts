@@ -67,6 +67,7 @@ run("project_conversation_link live read-only shortcuts", () => {
       (${newId()}, ${linkedConvId}, 'unique_utrecht_phrase discussed in discovery', null, now()),
       (${newId()}, ${privateSiblingConvId}, 'unique_sibling_secret never shared with utrecht', null, now())`;
 
+    await sql`insert into account_shared_workspace(org_id,workspace_id) values(${clientOrgId},${sharedWsId})`;
     await database.db.insert(schema.project_conversation_link).values({
       id: newId(),
       projectId: sharedProjectId,
