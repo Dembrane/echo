@@ -91,7 +91,8 @@ run("messages an account manager sends", () => {
     );
     expect(withdrawn.queued).toBe(0);
     expect(withdrawn.messages.length).toBeGreaterThan(0);
-    expect(withdrawn.messages[0]?.subject).toContain("has been withdrawn");
+    expect(withdrawn.messages[0]?.subject).toBe("A document has been withdrawn");
+    expect(withdrawn.messages[0]?.text).toContain(offer.title);
     expect(withdrawn.messages[0]?.text).toContain("A corrected offer follows this week.");
     expect(withdrawn.messages[0]?.text).toEndWith("Anne Jansen\ndembrane\n");
     expect(queued("account_document_withdrawn")).toEqual([]);
@@ -117,9 +118,8 @@ run("messages an account manager sends", () => {
       (await message({ kind: "task_reminder", task_id: task.id })).data,
     );
     expect(reminder.queued).toBeGreaterThan(0);
-    expect(reminder.messages[0]?.subject).toBe(
-      "Still open for Gemeente Testdorp: Send us your PO number",
-    );
+    expect(reminder.messages[0]?.subject).toBe("A task is waiting for you in dembrane");
+    expect(reminder.messages[0]?.text).toContain("Send us your PO number");
     // Check-ins may be asked for again.
     await message({ kind: "task_reminder", task_id: task.id });
     expect(queued("account_task_reminder")).toHaveLength(reminder.queued * 2);

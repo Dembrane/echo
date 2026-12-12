@@ -29,14 +29,14 @@ test("a text the locale has not translated yet renders in English", () => {
   expect(render(invite, "nl-NL").html).toContain(`${expected}<br>`);
 });
 
-test("English is the default and matches the old subject lines", () => {
+test("English is the default for subject lines", () => {
   expect(subjectOf(invite)).toBe("Your dembrane account for Acme");
   expect(
     subjectOf({
       template: "org_invite",
       data: { inviter_name: "Ann", org_name: "Org", role: "admin", invite_url: "u" },
     }),
-  ).toBe("Ann invited you to Org on dembrane");
+  ).toBe("Invitation to join an organisation on dembrane");
   expect(subjectOf({ template: "plain", data: { text: "x" } })).toBeNull();
 });
 
@@ -149,8 +149,8 @@ test("the signer invite says who asked, for which organisation, and what to do i
       sign_url: "https://d/sign",
     },
   } as const;
-  expect(subjectOf(ask)).toBe("Request to sign for Acme");
-  expect(subjectOf(ask, "nl-NL")).toBe("Verzoek om te ondertekenen namens Acme");
+  expect(subjectOf(ask)).toBe("Request to sign a document");
+  expect(subjectOf(ask, "nl-NL")).toBe("Verzoek om een document te ondertekenen");
   const { html, text } = render(ask);
   expect(html).toContain("Bram &lt;B&gt; named you as the person who signs");
   expect(html).not.toContain("<B>");
@@ -187,6 +187,31 @@ test("the signer invite says who asked, for which organisation, and what to do i
       expect(body).toContain(locale === "en-US" ? "task replies" : "antwoorden op taken");
     }
     expect(render(invitation, locale).text).not.toContain("UTC");
+  }
+});
+
+// Inbox previews can appear on a locked phone. A mail filter may also log a dropped subject.
+test("room, membership and signing subjects and previews do not interpolate customer data", () => {
+  for (const locale of LOCALES) {
+    const words = catalogEntries(
+      readFileSync(assetPath("i18n", "locales", `${locale}.po`), "utf8"),
+    );
+    for (const template of [
+      "org_invite",
+      "account_room_invite",
+      "account_signer_invite",
+      "account_offer_sent",
+      "account_signed_copy",
+      "account_task_reminder",
+      "account_document_withdrawn",
+    ]) {
+      for (const field of ["subject", "preview"]) {
+        const id = `email.${template}.${field}`;
+        const text = words.get(id);
+        expect(text, `${locale} ${id}`).toBeTruthy();
+        expect(text, `${locale} ${id}`).not.toContain("{");
+      }
+    }
   }
 });
 

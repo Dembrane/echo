@@ -80,11 +80,11 @@ msgstr "Abre el espacio de trabajo:"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.subject"
-msgstr "{inviter_name} te ha invitado a {org_name} en dembrane"
+msgstr "Invitación para unirte a una organización en dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.preview"
-msgstr "{inviter_name} te ha invitado a unirte a {org_name} en dembrane."
+msgstr "Revisa tu rol y la fecha límite antes de unirte."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.heading"
@@ -264,11 +264,11 @@ msgstr "Si no intentaste iniciar sesión, puedes ignorar este correo tranquilame
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "Solicitud de firma en nombre de {org_name}"
+msgstr "Solicitud de firma de un documento"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
-msgstr "{org_name} te ha elegido para firmar este documento. Léelo y fírmalo en línea."
+msgstr "Consulta quién te ha pedido la firma y revisa el documento."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.heading"
@@ -800,7 +800,7 @@ msgstr "Total con IVA"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "Abre {document_title} para ver quién puede firmar."
+msgstr "Abre la oferta para ver quién puede firmarla."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
@@ -888,7 +888,7 @@ msgstr "Abrir tu página de cuenta:"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.subject"
-msgstr "{document_title} se ha retirado"
+msgstr "Se ha retirado un documento"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.heading"
@@ -900,7 +900,7 @@ msgstr "Hemos retirado {document_title} para {org_name}, así que ya no se puede
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.subject"
-msgstr "Pendiente para {org_name}: {task_title}"
+msgstr "Tienes una tarea pendiente en dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.heading"
@@ -944,11 +944,11 @@ msgstr "Un saludo,"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.subject"
-msgstr "{document_title} está firmado"
+msgstr "Tu documento está firmado"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.preview"
-msgstr "{signer_name} firmó {document_title} en nombre de {org_name}. Los detalles de la firma están en este correo."
+msgstr "Guarda el PDF firmado y los datos de la firma."
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.heading"
@@ -1209,3 +1209,11 @@ msgstr "Puedes firmar sin unirte a la organización. Si la invitación al rol de
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
 msgstr "Si aún no perteneces a la organización, te harás miembro al aceptar. Esto puede darte acceso a espacios de trabajo abiertos a todos los miembros. La invitación no permite firmar ni ver facturas."
+
+#. js-lingui-explicit-id
+msgid "email.account_document_withdrawn.preview"
+msgstr "Ya no se puede firmar este documento."
+
+#. js-lingui-explicit-id
+msgid "email.account_task_reminder.preview"
+msgstr "Abre tu cuenta para ver el siguiente paso."

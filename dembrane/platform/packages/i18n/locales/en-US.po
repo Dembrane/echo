@@ -80,11 +80,11 @@ msgstr "Open the workspace:"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.subject"
-msgstr "{inviter_name} invited you to {org_name} on dembrane"
+msgstr "Invitation to join an organisation on dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.preview"
-msgstr "{inviter_name} invited you to join {org_name} on dembrane."
+msgstr "Check your role and the deadline before you join."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.heading"
@@ -265,12 +265,12 @@ msgstr "If you didn't try to sign in, you can safely ignore this email."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "Request to sign for {org_name}"
+msgstr "Request to sign a document"
 
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
-msgstr "{org_name} named you to sign this document. Read it and sign it online."
+msgstr "See who asked you to sign and review the document."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.heading"
@@ -805,7 +805,7 @@ msgstr "Total incl. VAT"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "Open {document_title} to see who can sign."
+msgstr "Open the offer to see who can sign."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
@@ -893,7 +893,7 @@ msgstr "Open your account page:"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.subject"
-msgstr "{document_title} has been withdrawn"
+msgstr "A document has been withdrawn"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.heading"
@@ -905,7 +905,7 @@ msgstr "We withdrew {document_title} for {org_name}, so it can no longer be sign
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.subject"
-msgstr "Still open for {org_name}: {task_title}"
+msgstr "A task is waiting for you in dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.heading"
@@ -949,11 +949,11 @@ msgstr "Kind regards,"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.subject"
-msgstr "{document_title} is signed"
+msgstr "Your document is signed"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.preview"
-msgstr "{signer_name} signed {document_title} for {org_name}. The signing details are in this email."
+msgstr "Keep the signed PDF and the signature details for your records."
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.heading"
@@ -1214,3 +1214,11 @@ msgstr "You can sign without joining the organisation. If the Billing invitation
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
 msgstr "If you are new to the organisation, accepting also makes you a member. This can give you access to workspaces open to all members. This invitation does not let you sign documents or view invoices."
+
+#. js-lingui-explicit-id
+msgid "email.account_document_withdrawn.preview"
+msgstr "This document can no longer be signed."
+
+#. js-lingui-explicit-id
+msgid "email.account_task_reminder.preview"
+msgstr "Open your account to see what you can do next."

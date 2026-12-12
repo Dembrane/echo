@@ -2803,10 +2803,10 @@ export async function handle(
 				const [subject, lead] =
 					body.kind === "task_reminder"
 						? [
-								`Still open: ${title}`,
+								"A task is waiting for you in dembrane",
 								`A step is still waiting for you: ${title}`,
 							]
-						: [`${title} has been withdrawn`, `We withdrew ${title}.`];
+						: ["A document has been withdrawn", `We withdrew ${title}.`];
 				const note = typeof body.note === "string" ? body.note : null;
 				const text = [lead, note].filter(Boolean).join("\n\n");
 				const messages = s.members

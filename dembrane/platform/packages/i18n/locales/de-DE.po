@@ -80,11 +80,11 @@ msgstr "Arbeitsbereich öffnen:"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.subject"
-msgstr "{inviter_name} hat dich zu {org_name} auf dembrane eingeladen"
+msgstr "Einladung zu einer Organisation auf dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.preview"
-msgstr "{inviter_name} hat dich eingeladen, {org_name} auf dembrane beizutreten."
+msgstr "Prüfe vor dem Beitritt deine Rolle und die Frist."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.heading"
@@ -264,11 +264,11 @@ msgstr "Wenn du nicht versucht hast, dich anzumelden, kannst du diese E-Mail ein
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "Bitte um Unterschrift für {org_name}"
+msgstr "Bitte um Unterschrift"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
-msgstr "{org_name} hat dich als Unterzeichner benannt. Lies das Dokument und unterschreibe es online."
+msgstr "Sieh nach, wer dich um deine Unterschrift gebeten hat, und prüfe das Dokument."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.heading"
@@ -800,7 +800,7 @@ msgstr "Gesamt inkl. MwSt."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "Öffne „{document_title}“, um zu sehen, wer unterschreiben kann."
+msgstr "Öffne das Angebot, um zu sehen, wer unterschreiben kann."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
@@ -888,7 +888,7 @@ msgstr "Kontoseite öffnen:"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.subject"
-msgstr "{document_title} wurde zurückgezogen"
+msgstr "Ein Dokument wurde zurückgezogen"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.heading"
@@ -900,7 +900,7 @@ msgstr "Wir haben {document_title} für {org_name} zurückgezogen, es kann also 
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.subject"
-msgstr "Noch offen für {org_name}: {task_title}"
+msgstr "In dembrane wartet eine Aufgabe auf dich"
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.heading"
@@ -944,11 +944,11 @@ msgstr "Freundliche Grüße"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.subject"
-msgstr "{document_title} ist unterzeichnet"
+msgstr "Dein Dokument ist unterschrieben"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.preview"
-msgstr "{signer_name} hat {document_title} für {org_name} unterzeichnet. Die Angaben zur Unterzeichnung stehen in dieser E-Mail."
+msgstr "Bewahre die unterschriebene PDF-Datei und die Angaben zur Unterschrift auf."
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.heading"
@@ -1209,3 +1209,11 @@ msgstr "Du kannst auch ohne Mitgliedschaft in der Organisation unterschreiben. W
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
 msgstr "Wenn du der Organisation noch nicht angehörst, wirst du mit der Annahme Mitglied. So kannst du Zugriff auf Arbeitsbereiche erhalten, die allen Mitgliedern offenstehen. Die Einladung berechtigt dich weder zum Unterschreiben noch zum Einsehen von Rechnungen."
+
+#. js-lingui-explicit-id
+msgid "email.account_document_withdrawn.preview"
+msgstr "Dieses Dokument kann nicht mehr unterschrieben werden."
+
+#. js-lingui-explicit-id
+msgid "email.account_task_reminder.preview"
+msgstr "Öffne dein Konto, um den nächsten Schritt zu sehen."

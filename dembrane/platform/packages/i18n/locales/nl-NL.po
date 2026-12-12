@@ -80,11 +80,11 @@ msgstr "Open de werkruimte:"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.subject"
-msgstr "{inviter_name} heeft je uitgenodigd voor {org_name} op dembrane"
+msgstr "Uitnodiging om lid te worden van een organisatie op dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.preview"
-msgstr "{inviter_name} heeft je uitgenodigd om lid te worden van {org_name} op dembrane."
+msgstr "Controleer je rol en de vervaldatum voordat je lid wordt."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.heading"
@@ -264,11 +264,11 @@ msgstr "Als je niet hebt geprobeerd in te loggen, kun je deze e-mail gerust nege
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "Verzoek om te ondertekenen namens {org_name}"
+msgstr "Verzoek om een document te ondertekenen"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
-msgstr "{org_name} heeft jou gekozen om dit document te ondertekenen. Lees het en onderteken het online."
+msgstr "Bekijk wie je om een handtekening vraagt en lees het document."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.heading"
@@ -800,7 +800,7 @@ msgstr "Totaal incl. btw"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "Open {document_title} om te zien wie kan ondertekenen."
+msgstr "Open de offerte om te zien wie kan ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
@@ -888,7 +888,7 @@ msgstr "Open je accountpagina:"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.subject"
-msgstr "{document_title} is ingetrokken"
+msgstr "Een document is ingetrokken"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.heading"
@@ -900,7 +900,7 @@ msgstr "We hebben {document_title} voor {org_name} ingetrokken, dus het kan niet
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.subject"
-msgstr "Nog open voor {org_name}: {task_title}"
+msgstr "Er staat een taak voor je klaar in dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.heading"
@@ -944,11 +944,11 @@ msgstr "Met vriendelijke groet,"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.subject"
-msgstr "{document_title} is ondertekend"
+msgstr "Je document is ondertekend"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.preview"
-msgstr "{signer_name} heeft {document_title} ondertekend voor {org_name}. De gegevens van de ondertekening staan in deze e-mail."
+msgstr "Bewaar de ondertekende pdf en de gegevens van de ondertekening voor je administratie."
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.heading"
@@ -1209,3 +1209,11 @@ msgstr "Je kunt ondertekenen zonder lid te worden van de organisatie. Als de uit
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
 msgstr "Ben je nog geen lid van de organisatie? Dan word je lid als je de uitnodiging accepteert. Je krijgt dan ook toegang tot eventuele werkruimtes die voor alle leden openstaan. Deze uitnodiging geeft je geen recht om te tekenen of facturen te bekijken."
+
+#. js-lingui-explicit-id
+msgid "email.account_document_withdrawn.preview"
+msgstr "Dit document kan niet meer worden ondertekend."
+
+#. js-lingui-explicit-id
+msgid "email.account_task_reminder.preview"
+msgstr "Open je account om te zien wat je nu kunt doen."

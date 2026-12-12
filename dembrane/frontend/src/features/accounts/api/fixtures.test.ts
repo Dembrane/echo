@@ -119,7 +119,10 @@ describe("the fixture backend, through the client", () => {
 		expect(preview.messages.map((m) => m.to)).toEqual([
 			"robin@example-town.example",
 		]);
-		expect(preview.messages[0]?.subject).toContain("DMB-DEMO-1");
+		expect(preview.messages[0]?.subject).toBe(
+			"A task is waiting for you in dembrane",
+		);
+		expect(preview.messages[0]?.text).toContain("DMB-DEMO-1");
 		expect(preview.preview_id).toMatch(/^[a-f0-9]{64}$/);
 		await client.call("nameSigner", {
 			body: { email: "noor@outside.example", name: "Noor", role: null },

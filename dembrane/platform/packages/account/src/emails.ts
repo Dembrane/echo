@@ -239,7 +239,7 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
     case "workspace_added":
       return tr("email.workspace_added.subject", t.data);
     case "org_invite":
-      return tr("email.org_invite.subject", t.data);
+      return tr("email.org_invite.subject");
     case "registration_existing_account":
       return tr("email.registration_existing_account.subject");
     case "verify_email":
@@ -249,28 +249,21 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
     case "sign_in_code":
       return tr("email.sign_in_code.subject");
     case "account_signer_invite":
-      return tr("email.account_signer_invite.subject", t.data);
+      return tr("email.account_signer_invite.subject");
     case "account_room_invite":
-      return tr("email.account_room_invite.subject", t.data);
+      return tr("email.account_room_invite.subject");
     case "account_invite":
       return tr("email.account_invite.subject", t.data);
     case "account_demo_ready":
       return tr("email.account_demo_ready.subject", { demo_name: t.data.demo_name });
     case "account_offer_sent":
-      return tr("email.account_offer_sent.subject", {
-        document_title: t.data.document_title ?? "",
-      });
+      return tr("email.account_offer_sent.subject");
     case "account_signed_copy":
-      return tr("email.account_signed_copy.subject", { document_title: t.data.document_title });
+      return tr("email.account_signed_copy.subject");
     case "account_document_withdrawn":
-      return tr("email.account_document_withdrawn.subject", {
-        document_title: t.data.document_title,
-      });
+      return tr("email.account_document_withdrawn.subject");
     case "account_task_reminder":
-      return tr("email.account_task_reminder.subject", {
-        org_name: t.data.org_name,
-        task_title: t.data.task_title,
-      });
+      return tr("email.account_task_reminder.subject");
     case "report_published":
       return tr("email.report_published.subject");
     case "support_resolved":
@@ -636,7 +629,7 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         html: emailFrame({
           ...c,
           title: tr(`${k}.subject`, v),
-          preview: tr(`${k}.preview`, { ...v, signer_name: d.signer_name }),
+          preview: tr(`${k}.preview`),
           heading: tr(`${k}.heading`, v),
           body: `${e.lead(tr(`${k}.body`, { ...escAll({ ...v, signer_name: d.signer_name }), document_title: e.em(d.document_title) }))}${e.facts(facts)}${e.p(esc(attached))}${e.note(esc(tr(`${k}.verify`)))}`,
           action: act(tr(`${k}.cta`), d.document_url),
@@ -761,7 +754,7 @@ function managerMessage(
     html: emailFrame({
       ...c,
       title: subjectOf(t, lang) ?? heading,
-      preview: leadText,
+      preview: tr(`${k}.preview`),
       heading,
       body: `${e.lead(lead)}${note ? e.p(esc(note)) : ""}${block}`,
       action: { label: action.label, url: action.url, fallback: c.fallback },

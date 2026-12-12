@@ -80,11 +80,11 @@ msgstr "Відкрити робочий простір:"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.subject"
-msgstr "{inviter_name} запрошує вас до {org_name} в dembrane"
+msgstr "Запрошення приєднатися до організації в dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.preview"
-msgstr "{inviter_name} запрошує вас приєднатися до {org_name} в dembrane."
+msgstr "Перш ніж приєднатися, перевірте свою роль і термін дії запрошення."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.heading"
@@ -264,11 +264,11 @@ msgstr "Якщо ви не намагалися увійти, просто пр�
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "Запит на підпис від імені {org_name}"
+msgstr "Запит на підписання документа"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
-msgstr "{org_name} обрала вас для підписання цього документа. Прочитайте й підпишіть його онлайн."
+msgstr "Дізнайтеся, хто попросив вас підписати документ, і перегляньте його."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.heading"
@@ -800,7 +800,7 @@ msgstr "Разом з ПДВ"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "Відкрийте {document_title}, щоб побачити, хто може підписати."
+msgstr "Відкрийте пропозицію, щоб дізнатися, хто може її підписати."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
@@ -888,7 +888,7 @@ msgstr "Відкрити сторінку облікового запису:"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.subject"
-msgstr "{document_title} відкликано"
+msgstr "Документ відкликано"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.heading"
@@ -900,7 +900,7 @@ msgstr "Ми відкликали {document_title} для {org_name}, тож й�
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.subject"
-msgstr "Ще не виконано для {org_name}: {task_title}"
+msgstr "У dembrane на вас чекає завдання"
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.heading"
@@ -944,11 +944,11 @@ msgstr "З повагою,"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.subject"
-msgstr "{document_title} підписано"
+msgstr "Ваш документ підписано"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.preview"
-msgstr "{signer_name} підписав(-ла) {document_title} від імені {org_name}. Подробиці підписання наведено в цьому листі."
+msgstr "Збережіть підписаний PDF і відомості про підпис."
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.heading"
@@ -1209,3 +1209,11 @@ msgstr "Можна підписати документ, не вступаючи 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
 msgstr "Якщо ви ще не належите до організації, прийнявши запрошення, ви станете її учасником. Ви можете отримати доступ до робочих просторів, відкритих для всіх учасників. Запрошення не дає права підписувати документи або переглядати рахунки."
+
+#. js-lingui-explicit-id
+msgid "email.account_document_withdrawn.preview"
+msgstr "Цей документ більше не можна підписати."
+
+#. js-lingui-explicit-id
+msgid "email.account_task_reminder.preview"
+msgstr "Відкрийте свій обліковий запис, щоб побачити наступний крок."

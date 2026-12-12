@@ -179,7 +179,9 @@ run("signing follows the review", () => {
     );
     await handle(first as never);
     const sent = mailer.sent[0];
-    expect(sent?.subject).toBe(`${first.data.document_title} is signed`);
+    expect(first).toHaveProperty("subject", "Your document is signed");
+    expect(sent?.subject).toBe("Your document is signed");
+    expect(sent?.text).toContain(first.data.document_title as string);
     expect(sent?.text).toContain(`SHA-256 of the signed PDF: ${sig?.signedPdfSha256}`);
     expect(sent?.text).toContain("The signed PDF is attached.");
     expect(sent?.attachments).toHaveLength(1);
@@ -201,11 +203,13 @@ run("signing follows the review", () => {
     expect(queued.map((m) => m.to).sort()).toEqual(["admin@example.test", "billing@example.test"]);
     const mailer = new MemoryMailer();
     let loaded = 0;
+    let onRead: (() => Promise<unknown>) | undefined;
     const handle = emailHandler(
       mailer,
       silent,
       async (key) => {
         loaded++;
+        await onRead?.();
         const blob = await w.files.get(key);
         return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
       },
@@ -230,10 +234,16 @@ run("signing follows the review", () => {
       expect(mailer.sent.map((m) => m.to)).toEqual(["billing@example.test"]);
       expect(loaded).toBe(1);
       await role("admin");
+      // A slow storage read can span an administrator's demotion.
+      onRead = () => role("member");
+      await handle(queued.find((m) => m.to === "admin@example.test") as never);
+      expect(loaded).toBe(2);
+      expect(mailer.sent).toHaveLength(1);
+      await role("admin");
       await verified(false);
       await handle(queued.find((m) => m.to === "admin@example.test") as never);
       expect(mailer.sent).toHaveLength(1);
-      expect(loaded).toBe(1);
+      expect(loaded).toBe(2);
       w.jobs.jobs.length = 0;
       const next = await offer("en");
       const second = await signPayload(next, "billing");

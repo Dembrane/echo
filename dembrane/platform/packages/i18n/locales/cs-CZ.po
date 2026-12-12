@@ -80,11 +80,11 @@ msgstr "Otevřete pracovní prostor:"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.subject"
-msgstr "{inviter_name} vás zve do organizace {org_name} na dembrane"
+msgstr "Pozvánka do organizace na dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.preview"
-msgstr "{inviter_name} vás zve do organizace {org_name} na dembrane."
+msgstr "Než se připojíte, zkontrolujte svou roli a platnost pozvánky."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.heading"
@@ -264,11 +264,11 @@ msgstr "Pokud jste se nepokoušeli přihlásit, můžete tento e-mail bez obav i
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "Žádost o podpis za {org_name}"
+msgstr "Žádost o podpis dokumentu"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
-msgstr "Organizace {org_name} vás určila k podpisu tohoto dokumentu. Přečtěte si ho a podepište online."
+msgstr "Zjistěte, kdo vás požádal o podpis, a přečtěte si dokument."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.heading"
@@ -800,7 +800,7 @@ msgstr "Celkem vč. DPH"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "Otevřete dokument {document_title} a zjistěte, kdo jej může podepsat."
+msgstr "Otevřete nabídku a zjistěte, kdo ji může podepsat."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
@@ -888,7 +888,7 @@ msgstr "Otevřete stránku účtu:"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.subject"
-msgstr "Dokument {document_title} byl stažen"
+msgstr "Dokument byl stažen"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.heading"
@@ -900,7 +900,7 @@ msgstr "Stáhli jsme dokument {document_title} pro organizaci {org_name}, takže
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.subject"
-msgstr "Stále otevřené pro {org_name}: {task_title}"
+msgstr "V dembrane na vás čeká úkol"
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.heading"
@@ -944,11 +944,11 @@ msgstr "S pozdravem"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.subject"
-msgstr "{document_title} je podepsáno"
+msgstr "Váš dokument je podepsaný"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.preview"
-msgstr "{signer_name} podepsal(a) {document_title} za organizaci {org_name}. Podrobnosti o podpisu najdete v tomto e-mailu."
+msgstr "Uložte si podepsané PDF a údaje o podpisu."
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.heading"
@@ -1209,3 +1209,11 @@ msgstr "Podepsat můžete i bez členství v organizaci. Pokud je pozvánka k ro
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
 msgstr "Pokud nejste členem organizace, přijetím pozvánky se jím stanete. Můžete tak získat přístup k pracovním prostorům otevřeným všem členům. Pozvánka vám nedává právo podepisovat dokumenty ani prohlížet faktury."
+
+#. js-lingui-explicit-id
+msgid "email.account_document_withdrawn.preview"
+msgstr "Tento dokument už nelze podepsat."
+
+#. js-lingui-explicit-id
+msgid "email.account_task_reminder.preview"
+msgstr "Otevřete si účet a zjistěte, jak pokračovat."

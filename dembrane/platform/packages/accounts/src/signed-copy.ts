@@ -1,4 +1,5 @@
 import { sendEmail } from "@dembrane/account";
+import { translator } from "@dembrane/i18n";
 import type { AccountsDeps, Conn } from "./deps";
 import { customerSignUrl } from "./invoice";
 import type { DocumentRow, OrgRow } from "./storage";
@@ -50,7 +51,7 @@ export async function emailSignedCopy(
       {
         to: email,
         language,
-        subject: `${doc.title} is signed`,
+        subject: translator(language)("email.account_signed_copy.subject"),
         template: "account_signed_copy",
         delivery: { kind: "signed_copy", orgId: org.id, subjectId: doc.id, adminId },
         data: {

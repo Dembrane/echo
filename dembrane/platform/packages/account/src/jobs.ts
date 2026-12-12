@@ -105,6 +105,8 @@ export function emailHandler(
           return { filename: a.filename, contentType: a.content_type, content };
         }),
       );
+      // Storage can be slow. A recipient who lost access during the read must not get a PDF.
+      if (p.delivery && attachments.length && !(await isCurrent?.(p.delivery, p.to))) return;
       await mailer.send({
         to: p.to,
         subject,
