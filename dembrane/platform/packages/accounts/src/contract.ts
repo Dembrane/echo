@@ -505,6 +505,8 @@ export const Signature = z.object({
 });
 
 export const DocumentDetail = DocumentSummary.extend({
+  /** Only the verified outside signer sees their live optional Billing invitation. */
+  billing_invitation: z.object({ id: Uuid, expires_at: IsoTime }).optional(),
   /** The text of the document, for screen readers and search; the PDF is what is signed. */
   body: z.string().nullable(),
   content: OfferContent.nullable(),
@@ -763,6 +765,8 @@ export const SignatureImage = z.object({
 });
 
 export const SignRequest = z.object({
+  /** Omission signs only. Acceptance names the exact live grant shown on this document. */
+  accept_billing_invite: Uuid.optional(),
   /** The sha256 of the unsigned PDF as the page received it (DocumentDetail.sha256). */
   sha256: z.string().regex(/^[0-9a-f]{64}$/, "sha256 must be 64 lowercase hex characters"),
   /** Every field's value by field id: text for text, name, role and date; true/false for checkboxes. */

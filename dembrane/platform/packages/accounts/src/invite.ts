@@ -227,7 +227,7 @@ export async function joinByInvite(
   orgId: string,
   person: { directusUserId: string; email: string },
   now: Date,
-  grant: { roomId: string } | "signer",
+  grant: { roomId: string } | { signerId: string },
 ): Promise<string | null> {
   const email = person.email.toLowerCase();
   const nowIso = now.toISOString();
@@ -239,8 +239,8 @@ export async function joinByInvite(
       and(
         eq(i.org_id, orgId),
         eq(i.email, email),
-        grant === "signer"
-          ? eq(i.purpose, "signer")
+        "signerId" in grant
+          ? and(eq(i.purpose, "signer"), eq(i.id, grant.signerId))
           : and(eq(i.purpose, "room"), eq(i.id, grant.roomId)),
         gt(i.expires_at, nowIso),
         isNull(i.accepted_at),
@@ -275,7 +275,8 @@ export async function joinByInvite(
       .update(schema.org_membership)
       .set({ deleted_at: null, role, custom_policies: [], updated_at: nowIso })
       .where(eq(schema.org_membership.id, membership.id));
-  if (grant !== "signer") await store.withdrawGrants(tx, orgId, email, "signer", now);
+  else if ("signerId" in grant) throw new ConflictError("document.changed");
+  if ("roomId" in grant) await store.withdrawGrants(tx, orgId, email, "signer", now);
   return appUserId;
 }
 

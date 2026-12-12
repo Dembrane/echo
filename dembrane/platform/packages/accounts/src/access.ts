@@ -173,13 +173,19 @@ export async function documentFor(
     if (!doc || doc.status === "draft") throw new NotFoundError("document.not_found");
     return { org, doc, via: "member", email, role };
   }
+  const signature =
+    doc && email && doc.signerEmail?.toLowerCase() === email
+      ? await store.signatureOf(d.db, doc.id)
+      : null;
   const named =
     doc !== null &&
     email !== null &&
     doc.signerEmail?.toLowerCase() === email &&
     SIGNER_POLICIES.includes(policy) &&
-    (doc.status === "signed"
-      ? (await store.signatureOf(d.db, doc.id))?.email.toLowerCase() === email
+    (signature
+      ? signature.signerUserId === who.directusUserId &&
+        signature.email.toLowerCase() === email &&
+        (doc.status === "signed" || waitingToSign(doc, d.now()))
       : waitingToSign(doc, d.now()));
   if (!named || !doc) {
     if (refused instanceof ForbiddenError) {

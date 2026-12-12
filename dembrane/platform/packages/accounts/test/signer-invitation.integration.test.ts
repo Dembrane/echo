@@ -16,10 +16,9 @@ import { accountsRoutes } from "../src/routes";
 import { store } from "../src/storage";
 import { admin, call, dropDatabase, pngB64, type World, world } from "./helpers";
 
-// Naming a signer who is not a member also invites them into the organisation (Billing).
-// When they are replaced or taken off before they accepted, that invitation is withdrawn
-// too, unless something else still brings them in: another document waiting on them, the
-// data room, or an invitation made another way. Someone who accepted keeps their membership.
+// Only another live document can keep a conditional Billing invitation after replacement.
+// A room or Members invitation stands on its own. Signing alone never joins the organisation.
+// Someone who explicitly accepted Billing keeps that role after replacement.
 // Every path that changes who signs goes through setSigner and unsetSigner, so each is
 // checked here: the customer's naming, their "I sign" answer, the staff route, an offer sent
 // with its signer, a draft's signer, and taking someone out of the room. Needs a scratch
@@ -136,7 +135,12 @@ run("a replaced signer's invitation", () => {
   const iso = (x: World) => x.clock.now.toISOString();
 
   /** Fills and signs a document as `as`, from the document as they see it. */
-  async function sign(docId: string, as: keyof World["people"], name: string) {
+  async function sign(
+    docId: string,
+    as: keyof World["people"],
+    name: string,
+    acceptBilling?: string,
+  ) {
     const detail = K.DocumentDetail.parse(
       (await call(w, "GET", `${C()}/documents/${docId}`, as)).data,
     );
@@ -144,12 +148,13 @@ run("a replaced signer's invitation", () => {
     for (const f of detail.fields) {
       if (f.kind === "name") values[f.id] = name;
       else if (f.kind === "role") values[f.id] = "Wethouder";
-      else if (f.kind === "date") values[f.id] = "28-09-2026";
+      else if (f.kind === "date") values[f.id] = iso(w).slice(0, 10).split("-").reverse().join("-");
       else if (f.kind === "checkbox") values[f.id] = true;
       else if (f.kind === "text" && f.key !== "po_number")
         values[f.id] = f.key === "organisation" ? "Testdorp" : "n/a";
     }
     return call(w, "POST", `${C()}/documents/${docId}/sign`, as, {
+      ...(acceptBilling && { accept_billing_invite: acceptBilling }),
       sha256: detail.sha256,
       values,
       signature: { png_base64: pngB64(), method: "drawn" },
@@ -560,6 +565,71 @@ run("a replaced signer's invitation", () => {
     expect(replaced?.detail).toMatchObject({ withdrawn_invite_ids: [] });
   });
 
+  test("a signature alone grants no organisation role, even for an outside signer", async () => {
+    const as = "late" as keyof World["people"];
+    const email = await signedIn(fresh("alone"));
+    const doc = await pushed({ customer_signer: person(email) });
+    const billId = newId();
+    await store.insertBilling(w.db, {
+      id: billId,
+      org_id: w.orgId,
+      billing_address_line1: "Private address",
+      billing_legal_name: "Private billing name",
+    });
+    try {
+      const load = async (viewer: keyof World["people"]) =>
+        K.DocumentDetail.parse((await call(w, "GET", `${C()}/documents/${doc.id}`, viewer)).data);
+      expect((await load("admin")).prefill.address).toBe("Private address");
+      const seen = await load(as);
+      expect(seen.prefill.address).toBeNull();
+      expect(seen.prefill.organisation).not.toBe("Private billing name");
+      expect(seen.billing_invitation?.id).toBe((await pending(email))?.id);
+      expect((await load("admin")).billing_invitation).toBeUndefined();
+      expect((await sign(doc.id, as, "Late Signer")).status).toBe(200);
+      expect(await store.orgMembership(w.db, w.orgId, w.people[as].appUserId as string)).toBeNull();
+      expect(await pending(email)).toBeNull();
+      expect((await call(w, "GET", C(), as)).status).toBe(404);
+      // A receipt belongs to the identity that signed, even after address reassignment.
+      const copy = `${C()}/documents/${doc.id}/signed.pdf`;
+      expect((await call(w, "GET", copy, as)).status).toBe(200);
+      await w.db
+        .update(schema.auth_user)
+        .set({ email: fresh("moved") })
+        .where(eq(schema.auth_user.id, w.people[as].directusUserId));
+      await signedIn(email);
+      expect((await call(w, "GET", copy, as)).status).toBe(404);
+    } finally {
+      await w.db.delete(schema.billing_account).where(eq(schema.billing_account.id, billId));
+    }
+  });
+
+  for (const change of ["expired", "withdrawn", "another address", "another purpose"] as const) {
+    test(`Billing consent for a grant that is ${change} cannot be applied to the signature`, async () => {
+      const as = "late" as keyof World["people"];
+      const email = await signedIn(fresh("billing"));
+      const doc = await pushed({ customer_signer: person(email) });
+      const id = (await pending(email))?.id as string;
+      expect(id).toBeTruthy();
+      await w.db
+        .update(schema.org_invite)
+        .set(
+          change === "expired"
+            ? { expires_at: iso(w) }
+            : change === "withdrawn"
+              ? { deleted_at: iso(w) }
+              : change === "another address"
+                ? { email: fresh("other") }
+                : { purpose: "membership" },
+        )
+        .where(eq(schema.org_invite.id, id));
+      expect((await sign(doc.id, as, "Late Signer", id)).status).toBe(409);
+      expect(await store.signatureOf(w.db, doc.id)).toBeNull();
+      expect(await store.orgMembership(w.db, w.orgId, w.people[as].appUserId as string)).toBeNull();
+      expect((await sign(doc.id, as, "Late Signer")).status).toBe(200);
+      expect(await store.orgMembership(w.db, w.orgId, w.people[as].appUserId as string)).toBeNull();
+    });
+  }
+
   test("someone who already accepted keeps their membership and role when replaced", async () => {
     const signer = w.people.signer.email;
     const b = fresh("b");
@@ -567,8 +637,13 @@ run("a replaced signer's invitation", () => {
     const dpa = await waitingDpa();
     const dpaId = dpa?.id as string;
     await staffNames(dpaId, signer);
-    // Signing the offer takes up the invitation: they join with the Billing role.
-    expect((await sign(doc.id, "signer", "Signer Person")).status).toBe(200);
+    // They explicitly take up the conditional Billing invitation as they sign.
+    const grant = (await pending(signer))?.id;
+    expect((await sign(doc.id, "signer", "Signer Person", grant)).status).toBe(200);
+    const audit = (await store.events(w.db, w.orgId)).find(
+      (e) => e.subjectId === doc.id && e.type === "document.signed",
+    );
+    expect(audit?.detail).toMatchObject({ accepted_billing_invite_id: grant });
     const membership = async () =>
       (
         await w.db

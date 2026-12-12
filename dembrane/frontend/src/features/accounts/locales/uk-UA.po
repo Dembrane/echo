@@ -445,6 +445,10 @@ msgstr "Усі звернення"
 msgid "All tickets ({openCount} open)"
 msgstr "Усі звернення ({openCount} відкритих)"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Also join the organisation with the Billing role"
+msgstr "Також приєднатися до організації з роллю «Рахунки»"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -2152,6 +2156,10 @@ msgstr "Відкрити кімнату"
 msgid "Open the signed PDF"
 msgstr "Відкрити підписаний PDF"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Open the signed PDF below and save a copy."
+msgstr "Відкрийте підписаний PDF-файл нижче та збережіть копію."
+
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the tutorial"
 msgstr "Відкрити посібник"
@@ -2196,6 +2204,10 @@ msgstr "необов'язково"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Optional"
 msgstr "Необов'язково"
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Необов’язково до {deadline}. Ви зможете керувати виставленням рахунків, читати їх, відкривати спільні робочі простори й підписувати документи без призначеного підписанта. Щоб підписати лише цей документ, не встановлюйте прапорець."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"

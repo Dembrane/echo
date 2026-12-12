@@ -1204,7 +1204,7 @@ msgstr "Vous pouvez signer l’offre jusqu’au {date} inclus (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Si vous ne faites pas encore partie de l’organisation, une signature avant le {deadline} UTC peut aussi vous donner le rôle Facturation et accès aux factures. Vérifiez vos accès avant de signer."
+msgstr "Jusqu’au {deadline} UTC, vous pouvez aussi rejoindre l’organisation avec le rôle Facturation au moment de signer. Vous pouvez signer sans la rejoindre."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"

@@ -1204,7 +1204,7 @@ msgstr "Пропозицію можна підписати до {date} вклю�
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Якщо ви ще не в організації, підписавши документ до {deadline} UTC, ви також можете отримати роль «Оплата» й доступ до рахунків. Перевірте доступ перед підписанням."
+msgstr "До {deadline} UTC під час підписання можна також приєднатися до організації з роллю «Рахунки». Можна підписати й без вступу."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"

@@ -1209,7 +1209,7 @@ msgstr "You can sign the offer through {date} (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "If you are still outside the organisation, signing before {deadline} UTC may also give you the Billing role and access to invoices. Check your access before signing."
+msgstr "You can sign without joining the organisation. If the Billing invitation is still open, you can accept it when you sign before {deadline} UTC. The role continues after that date."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"

@@ -445,6 +445,10 @@ msgstr "All tickets"
 msgid "All tickets ({openCount} open)"
 msgstr "All tickets ({openCount} open)"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Also join the organisation with the Billing role"
+msgstr "Also join the organisation with the Billing role"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -2152,6 +2156,10 @@ msgstr "Open the room"
 msgid "Open the signed PDF"
 msgstr "Open the signed PDF"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Open the signed PDF below and save a copy."
+msgstr "Open the signed PDF below and save a copy."
+
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the tutorial"
 msgstr "Open the tutorial"
@@ -2196,6 +2204,10 @@ msgstr "optional"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Optional"
 msgstr "Optional"
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"

@@ -24,6 +24,7 @@ export interface SignatureImageInput {
 }
 
 export interface SignInput {
+  readonly accept_billing_invite?: string | undefined;
   /** The sha256 of the unsigned PDF, as the signer's page received it. */
   readonly sha256: string;
   readonly values: Readonly<Record<string, string | boolean>>;
@@ -198,6 +199,8 @@ export async function signDocument(
   const before = await store.signaturesOf(d.db, doc.id);
   const slot = customerSlot(awaitingSlots(content, before));
   if (slot === "customer") assertMaySign(access);
+  if (input.accept_billing_invite && (access.via !== "signer" || slot !== "customer"))
+    throw new ConflictError("document.changed");
   if (!doc.requiresSignature) throw new ConflictError("document.no_signature_needed");
   if (doc.status === "signed") throw new ConflictError("document.already_signed");
   if (doc.status === "declined") throw new ConflictError("document.declined");
@@ -360,14 +363,16 @@ export async function signDocument(
         signedPdfSha256: sha256Hex(pdf),
         language,
       });
-      if (access.via === "signer")
-        await joinByInvite(
+      if (input.accept_billing_invite) {
+        const joined = await joinByInvite(
           tx,
           org.id,
           { directusUserId: who.directusUserId, email: access.email as string },
           d.now(),
-          "signer",
+          { signerId: input.accept_billing_invite },
         );
+        if (!joined) throw new ConflictError("document.changed");
+      }
       if (slot === "customer" && doc.signerEmail)
         await releaseSignerInvite(tx, org.id, doc.signerEmail, d.now());
       const awaiting = awaitingSlots(content, await store.signaturesOf(tx, doc.id));
@@ -377,6 +382,7 @@ export async function signDocument(
           slot,
           name,
           email: access.email as string,
+          acceptedBillingInviteId: input.accept_billing_invite,
           awaiting,
         });
         readyToCommit = true;
@@ -388,7 +394,13 @@ export async function signDocument(
         signerEmail: access.email as string,
         signedAt,
         pdf: { key: pdfKey, sha256: sha256Hex(pdf), bytes: pdf.byteLength },
-        detail: { signer: access.email, via: access.via },
+        detail: {
+          signer: access.email,
+          via: access.via,
+          ...(input.accept_billing_invite && {
+            accepted_billing_invite_id: input.accept_billing_invite,
+          }),
+        },
         slack: (total) =>
           `:black_nib: ${name} (${access.email}) signed "${doc.title}" for ${org.name}${total}.`,
       });
@@ -424,14 +436,27 @@ export async function signatureAdded(
   tx: Conn,
   org: OrgRow,
   doc: DocumentRow,
-  s: { actor: Actor; slot: Slot; name: string; email: string; awaiting: readonly Slot[] },
+  s: {
+    actor: Actor;
+    slot: Slot;
+    name: string;
+    email: string;
+    acceptedBillingInviteId?: string | undefined;
+    awaiting: readonly Slot[];
+  },
 ) {
   await emit(d, tx, {
     orgId: org.id,
     actor: s.actor,
     type: "document.signature_added",
     subject: { type: "document", id: doc.id },
-    detail: { title: doc.title, slot: s.slot, signer: s.email, awaiting: s.awaiting },
+    detail: {
+      title: doc.title,
+      slot: s.slot,
+      signer: s.email,
+      awaiting: s.awaiting,
+      ...(s.acceptedBillingInviteId && { accepted_billing_invite_id: s.acceptedBillingInviteId }),
+    },
     slack: `:black_nib: ${s.name} (${s.email}) signed "${doc.title}" for ${org.name}; waiting for ${s.awaiting.map((x) => (x === "dembrane" ? "dembrane's counter-signature" : "the second signatory")).join(" and ")}.`,
   });
 }

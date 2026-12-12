@@ -621,11 +621,16 @@ run("accounts routes against Postgres", () => {
     ).toBe(403);
     const asSigner = await signPayload(id, "signer");
     expect(
-      (await call(w, "POST", `${C()}/documents/${id}/sign`, "signer", asSigner.body)).status,
+      (
+        await call(w, "POST", `${C()}/documents/${id}/sign`, "signer", {
+          ...asSigner.body,
+          accept_billing_invite: K.DocumentDetail.parse(seen.data).billing_invitation?.id,
+        })
+      ).status,
     ).toBe(200);
     expect((await store.signatureOf(w.db, id))?.email).toBe("signer@example.test");
     expect((await call(w, "GET", `${C()}/documents/${id}/signed.pdf`, "signer")).status).toBe(200);
-    // Signing takes up the invitation the naming made: they are a billing member now.
+    // They also accepted the Billing invitation and are now a member.
     const joined = await store.orgMembership(w.db, w.orgId, w.people.signer.appUserId as string);
     expect(joined).toMatchObject({ role: "billing", deleted_at: null });
     const [taken] = await w.db

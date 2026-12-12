@@ -445,6 +445,10 @@ msgstr "Všechny požadavky"
 msgid "All tickets ({openCount} open)"
 msgstr "Všechny požadavky ({openCount} otevřených)"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Also join the organisation with the Billing role"
+msgstr "Také se přidat k organizaci v roli Fakturace"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -2152,6 +2156,10 @@ msgstr "Otevřít datovou místnost"
 msgid "Open the signed PDF"
 msgstr "Otevřít podepsané PDF"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Open the signed PDF below and save a copy."
+msgstr "Otevřete podepsaný soubor PDF níže a uložte si kopii."
+
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the tutorial"
 msgstr "Otevřít návod"
@@ -2196,6 +2204,10 @@ msgstr "nepovinné"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Optional"
 msgstr "Nepovinné"
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Nepovinné do {deadline}. Můžete spravovat fakturaci, číst faktury, používat sdílené pracovní prostory a podepisovat dokumenty bez určeného podepisujícího. Pokud chcete podepsat jen tento dokument, ponechte pole nezaškrtnuté."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"

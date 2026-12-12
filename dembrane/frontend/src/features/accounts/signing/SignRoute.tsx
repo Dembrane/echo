@@ -33,7 +33,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
-import { useV2Me } from "@/hooks/useV2Me";
+import { useV2Me, V2_ME_KEY } from "@/hooks/useV2Me";
 import { presentError } from "@/lib/errors/present";
 import { AccountsApiError, call } from "../api/client";
 import {
@@ -620,7 +620,7 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 		firstEmpty === null &&
 		Boolean(signature || !fields.some((f) => f.kind === "signature"));
 
-	const submit = async () => {
+	const submit = async (billingInviteId?: string) => {
 		if (!doc.sha256) return;
 		setSubmitting(true);
 		setError(null);
@@ -629,6 +629,7 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			if (!sig) throw new Error(t`Add your signature first.`);
 			await call("signDocument", {
 				body: {
+					...(billingInviteId && { accept_billing_invite: billingInviteId }),
 					confirmation_text: confirmation ?? doc.title,
 					dpa_authorised: dpa !== "no",
 					initials: initials
@@ -643,6 +644,8 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			draft.signed();
 			signedDocs.add(doc.id);
 			captureSigning(SIGNING_EVENTS.signed, doc);
+			if (billingInviteId)
+				await queryClient.invalidateQueries({ queryKey: V2_ME_KEY });
 			await queryClient.invalidateQueries({ queryKey: accountKeys.all });
 		} catch (e) {
 			setError((await presentError(e, i18n)).message);
@@ -1381,7 +1384,7 @@ function FieldPanel({
  * offer, and Sign. Until everything is filled and answered, the blue button names what is
  * left instead of signing.
  */
-function FinishStep({
+export function FinishStep({
 	doc,
 	choice,
 	complete,
@@ -1407,9 +1410,15 @@ function FinishStep({
 	submitting: boolean;
 	onBack: () => void;
 	onFill: () => void;
-	onSign: () => void;
+	onSign: (billingInviteId?: string) => void;
 }) {
+	const { i18n } = useLingui();
 	const [tried, setTried] = useState(false);
+	// Consent never goes into the signing draft or carries over to another grant.
+	const [consent, setConsent] = useState<string | null>(null);
+	const invite = doc.access === "signer" ? doc.billing_invitation : undefined;
+	const invitation = invite ? `${doc.id}:${invite.id}` : null;
+	const deadline = formatDateTime(invite?.expires_at, i18n.locale);
 	const unanswered = asksDpa && dpa === null;
 	return (
 		<Stack gap="sm" data-testid="sign-finish">
@@ -1456,6 +1465,18 @@ function FinishStep({
 					</Text>
 				</Paper>
 			)}
+			{invite && (
+				<Checkbox
+					label={t`Also join the organisation with the Billing role`}
+					description={t`Optional until ${deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document.`}
+					checked={consent === invitation}
+					onChange={(event) =>
+						setConsent(event.currentTarget.checked ? invitation : null)
+					}
+					disabled={submitting}
+					data-testid="sign-accept-billing"
+				/>
+			)}
 			{complete && !unanswered && (
 				<Text size="xs" c="dimmed" data-testid="sign-consent">
 					<Trans>
@@ -1493,7 +1514,9 @@ function FinishStep({
 							disabled={!doc.sha256}
 							onClick={() => {
 								if (unanswered) return setTried(true);
-								onSign();
+								onSign(
+									invite && consent === invitation ? invite.id : undefined,
+								);
 							}}
 							data-testid="sign-submit"
 						>
@@ -1665,7 +1688,9 @@ function Signed({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 						<Trans>Signed</Trans>
 					</Title>
 					<Text c="dimmed">
-						{doc.signature ? (
+						{doc.access === "signer" ? (
+							<Trans>Open the signed PDF below and save a copy.</Trans>
+						) : doc.signature ? (
 							<Trans>
 								{doc.signature.name} signed on{" "}
 								{formatDateTime(doc.signature.signed_at, i18n.locale)}. The

@@ -1204,7 +1204,7 @@ msgstr "Nabídku můžete podepsat do {date} včetně (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Pokud nejste členem organizace, podpisem před {deadline} UTC můžete získat také roli Fakturace a přístup k fakturám. Před podpisem si ověřte přístup."
+msgstr "Do {deadline} UTC se při podpisu můžete také přidat k organizaci v roli Fakturace. Podepsat můžete i bez členství."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"

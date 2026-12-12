@@ -445,6 +445,10 @@ msgstr "Tutti i ticket"
 msgid "All tickets ({openCount} open)"
 msgstr "Tutti i ticket ({openCount} aperti)"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Also join the organisation with the Billing role"
+msgstr "Entra anche nell’organizzazione con il ruolo Fatturazione"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -2152,6 +2156,10 @@ msgstr "Apri la sala"
 msgid "Open the signed PDF"
 msgstr "Apri il PDF firmato"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Open the signed PDF below and save a copy."
+msgstr "Apri il PDF firmato qui sotto e salvane una copia."
+
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the tutorial"
 msgstr "Apri il tutorial"
@@ -2196,6 +2204,10 @@ msgstr "facoltativo"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Optional"
 msgstr "Facoltativo"
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Facoltativo fino al {deadline}. Puoi gestire la fatturazione, leggere le fatture, accedere agli spazi di lavoro condivisi e firmare documenti senza un firmatario designato. Lascia la casella vuota per firmare solo questo documento."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"

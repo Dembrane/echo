@@ -174,8 +174,27 @@ export async function documentDetail(
   // the document has no organisation field, and no role when it has no role field.
   const [org, billing] = await Promise.all([
     store.org(d.db, doc.orgId),
-    store.billing(d.db, doc.orgId),
+    via === "member" || via === "staff" ? store.billing(d.db, doc.orgId) : null,
   ]);
+  let billingInvitation: { id: string; expires_at: string } | undefined;
+  if (
+    via === "signer" &&
+    viewer &&
+    doc.signerEmail &&
+    mine === "customer" &&
+    waitingToSign(doc, d.now())
+  ) {
+    const member = viewer.appUserId
+      ? await store.orgMembership(d.db, doc.orgId, viewer.appUserId)
+      : null;
+    if (!member || member.deleted_at) {
+      const offer = (await store.pendingOrgInvites(d.db, doc.orgId, d.now(), doc.signerEmail)).find(
+        (i) => i.purpose === "signer",
+      );
+      if (offer)
+        billingInvitation = { id: offer.id, expires_at: new Date(offer.expires_at).toISOString() };
+    }
+  }
   const toTheCustomer = via === "staff" && doc.status === "sent" && doc.requiresSignature;
   // A room member sees who signed and when; the signer's address, VAT number and what
   // they filled in stay with those who run the account (the signed PDF stays readable).
@@ -256,6 +275,7 @@ export async function documentDetail(
     prefill: reader
       ? { organisation: null, address: null, po_number: null }
       : signingPrefill(org?.name ?? null, billing, doc),
+    ...(billingInvitation && { billing_invitation: billingInvitation }),
     access: via,
     staff_url:
       via === "staff" ? staffDocumentUrl(d.settings.dashboardUrl, doc.orgId, doc.id) : null,
@@ -379,9 +399,9 @@ const REMIND_LIMIT = { name: "account_signer_remind", capacity: 1, windowSeconds
 
 /**
  * Names someone else to sign. They get an email with a link; signing in with a code sent
- * to that address reaches this one document and nothing else of the organisation. They
- * also show among the members as invited, and the signing task waits on them: their
- * signature completes it. Naming a different person than the one already named goes on
+ * to that address reaches this one document. An outside signer may also be offered
+ * a time-limited choice to join with Billing when signing, independent of a Members
+ * invitation. Naming a different person than the one already named goes on
  * the timeline as a replacement. Only owners and admins name or change the signer: someone
  * who is not a member is invited in, and bringing someone new in is theirs to do.
  */
@@ -406,8 +426,8 @@ export async function nameSigner(
  * function behind every way a signer is named (the customer's route, their answer to "who
  * signs", the staff route, an offer sent with its signer). Whoever calls it has decided
  * that the caller may; this checks the document. The person gets the signing email with a
- * link bound to them and this moment, so an earlier signer's link stops working; they are
- * invited into the organisation, so the sign-in step sends them a code. One signer per
+ * link bound to them and this moment, so an earlier signer's link stops working. A live
+ * assignment lets them request a sign-in code even without a membership offer. One signer per
  * document, and none once it is signed (409).
  *
  * `counted`: the naming counts against the organisation's own namings (SIGNER_LIMIT), as
