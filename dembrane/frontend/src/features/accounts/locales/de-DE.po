@@ -239,8 +239,8 @@ msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops worki
 msgstr "{oldName} unterschreibt dann nicht mehr, und der Link, den wir {oldFirst} geschickt haben, funktioniert nicht mehr. {newName} bekommt einen neuen Link."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{org} invited you to sign"
-msgstr "{org} hat dich zum Unterschreiben eingeladen"
+#~ msgid "{org} invited you to sign"
+#~ msgstr "{org} hat dich zum Unterschreiben eingeladen"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
@@ -4251,6 +4251,10 @@ msgstr "Du kannst das Angebot jetzt prüfen und unterschreiben."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "You chose {names}. Total {total} incl. VAT."
 msgstr "Du hast {names} gewählt. Summe {total} inkl. MwSt."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You have been asked to sign for {org}"
+msgstr "Du wurdest gebeten, für {org} zu unterschreiben"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "You were invited as “{own}”."

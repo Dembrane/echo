@@ -817,11 +817,11 @@ msgstr "This link is for one document. If you need to sign in, request a one-tim
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
-msgstr "Not the right person to sign? Let {inviter_name} know, so they can name someone else."
+msgstr "Not the right person to sign? Let {inviter_name} know so the signer can be changed."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.footer"
-msgstr "You're getting this because {inviter_name} entered this address on the {org_name} account on dembrane."
+msgstr "You received this because this address was named to sign a document for {org_name} on dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.account_invite.how"
@@ -1209,7 +1209,7 @@ msgstr "You can sign the offer through {date} (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "You can sign without joining the organisation. If the Billing invitation is still open, you can accept it when you sign before {deadline} UTC. You keep the role after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer."
+msgstr "You can sign without joining the organisation. If offered, you can accept Billing when you sign. The Billing invitation expires on {deadline} UTC. This does not change the signing deadline. You keep the role after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
@@ -1222,3 +1222,27 @@ msgstr "This document can no longer be signed."
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.preview"
 msgstr "Open your account to see what you can do next."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder_subject"
+msgstr "Reminder to sign a document"
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder"
+msgstr "{inviter_name} sent you a reminder to sign {document_title} for {org_name}."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added_subject"
+msgstr "You have data room access"
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added"
+msgstr "{inviter_name} added you to the data room for {org_name}. You can now see everyone in the room, all shared offers and data processing agreements (DPAs), signed copies and task replies."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.removal"
+msgstr "Added by mistake? Ask the person who added you or an admin to remove you from the room."
+
+#. js-lingui-explicit-id
+msgid "email.account_signed_copy.footer"
+msgstr "You received this because you signed this document or manage the organisation’s account."

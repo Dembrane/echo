@@ -239,8 +239,8 @@ msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops worki
 msgstr "{oldName} ya no lo firma, y el enlace que enviamos a {oldFirst} deja de funcionar. {newName} recibe un enlace nuevo."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{org} invited you to sign"
-msgstr "{org} te ha invitado a firmar"
+#~ msgid "{org} invited you to sign"
+#~ msgstr "{org} te ha invitado a firmar"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
@@ -4251,6 +4251,10 @@ msgstr "Ya puedes revisar y firmar la oferta."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "You chose {names}. Total {total} incl. VAT."
 msgstr "Has elegido {names}. Total {total} con IVA."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You have been asked to sign for {org}"
+msgstr "Te han pedido que firmes en nombre de {org}"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "You were invited as “{own}”."

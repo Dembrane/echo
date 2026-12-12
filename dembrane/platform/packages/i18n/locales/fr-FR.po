@@ -812,11 +812,11 @@ msgstr "Ce lien concerne un seul document. Pour vous connecter, demandez un code
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
-msgstr "Vous n'êtes pas la bonne personne ? Prévenez {inviter_name} pour que quelqu'un d'autre soit désigné."
+msgstr "Ce n’est pas à vous de signer ? Prévenez {inviter_name} pour que le signataire puisse être changé."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.footer"
-msgstr "Vous recevez cet e-mail parce que {inviter_name} a saisi cette adresse dans le compte de {org_name} sur dembrane."
+msgstr "Vous recevez cet e-mail car cette adresse a été indiquée pour signer un document pour {org_name} sur dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.account_invite.how"
@@ -1204,7 +1204,7 @@ msgstr "Vous pouvez signer l’offre jusqu’au {date} inclus (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Vous pouvez signer sans rejoindre l’organisation. Si l’invitation au rôle Facturation est toujours ouverte, vous pouvez l’accepter en signant avant le {deadline} UTC. Vous garderez ce rôle après la signature. Vous pourrez gérer la facturation, lire les factures, répondre aux tâches et signer des documents sans signataire désigné."
+msgstr "Vous pouvez signer sans rejoindre l’organisation. Si l’invitation au rôle Facturation est toujours ouverte, vous pouvez l’accepter en signant avant le {deadline} UTC. Cela ne modifie pas le délai de signature. Vous garderez ce rôle après la signature. Vous pourrez gérer la facturation, lire les factures, répondre aux tâches et signer des documents sans signataire désigné."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
@@ -1217,3 +1217,27 @@ msgstr "Ce document ne peut plus être signé."
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.preview"
 msgstr "Ouvrez votre compte pour voir la suite."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder_subject"
+msgstr "Rappel de signature d’un document"
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder"
+msgstr "{inviter_name} vous rappelle de signer {document_title} pour {org_name}."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added_subject"
+msgstr "Vous avez accès à la salle de données"
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added"
+msgstr "{inviter_name} vous a donné accès à la salle de données de {org_name}. Vous pouvez maintenant voir tous les participants, les offres et accords de traitement des données (DPA) partagés, les copies signées et les réponses aux tâches."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.removal"
+msgstr "On vous a ajouté par erreur ? Demandez à la personne qui vous a ajouté ou à un administrateur de vous retirer de la salle."
+
+#. js-lingui-explicit-id
+msgid "email.account_signed_copy.footer"
+msgstr "Vous recevez cet e-mail parce que vous avez signé ce document ou gérez le compte de l’organisation."

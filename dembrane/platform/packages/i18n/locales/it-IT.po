@@ -812,11 +812,11 @@ msgstr "Il link riguarda un solo documento. Per accedere, richiedi un codice mon
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
-msgstr "Non sei la persona giusta per firmare? Avvisa {inviter_name}, così potrà indicare qualcun altro."
+msgstr "Deve firmare un’altra persona? Avvisa {inviter_name} per consentire la modifica del firmatario."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.footer"
-msgstr "Ricevi questa email perché {inviter_name} ha inserito questo indirizzo nell'account di {org_name} su dembrane."
+msgstr "Ricevi questa email perché questo indirizzo è stato indicato per la firma di un documento per {org_name} su dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.account_invite.how"
@@ -1204,7 +1204,7 @@ msgstr "Puoi firmare l’offerta fino al {date} incluso (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Puoi firmare senza entrare nell’organizzazione. Se l’invito per il ruolo Fatturazione è ancora valido, puoi accettarlo al momento della firma prima del {deadline} UTC. Manterrai il ruolo dopo la firma. Potrai gestire la fatturazione, leggere le fatture, rispondere alle attività e firmare documenti senza un firmatario designato."
+msgstr "Puoi firmare senza entrare nell’organizzazione. Se l’invito per il ruolo Fatturazione è ancora valido, puoi accettarlo al momento della firma prima del {deadline} UTC. Il termine per la firma non cambia. Manterrai il ruolo dopo la firma. Potrai gestire la fatturazione, leggere le fatture, rispondere alle attività e firmare documenti senza un firmatario designato."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
@@ -1217,3 +1217,27 @@ msgstr "Non è più possibile firmare questo documento."
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.preview"
 msgstr "Apri il tuo account per vedere il prossimo passo."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder_subject"
+msgstr "Promemoria per firmare un documento"
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder"
+msgstr "{inviter_name} ti ricorda di firmare {document_title} per {org_name}."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added_subject"
+msgstr "Hai accesso alla sala dati"
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added"
+msgstr "{inviter_name} ti ha aggiunto alla sala dati di {org_name}. Ora puoi vedere tutti i partecipanti, le offerte e gli accordi sul trattamento dei dati (DPA) condivisi, le copie firmate e le risposte alle attività."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.removal"
+msgstr "Ti hanno aggiunto per errore? Chiedi a chi ti ha aggiunto o a un amministratore di rimuoverti dalla sala."
+
+#. js-lingui-explicit-id
+msgid "email.account_signed_copy.footer"
+msgstr "Ricevi questa email perché hai firmato il documento o gestisci l’account dell’organizzazione."

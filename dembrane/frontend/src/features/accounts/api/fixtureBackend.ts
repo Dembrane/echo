@@ -2262,13 +2262,19 @@ export async function handle(
 								: "closed",
 					};
 				const [first = "", ...rest] = (d.signer.name ?? "").split(" ");
+				const named = s.timeline.find(
+					(e) =>
+						e.subject_id === d.id &&
+						(e.type === "document.signer_named" ||
+							e.type === "document.signer_replaced"),
+				);
 				return {
 					document: { kind: d.kind, reference: d.reference, title: d.title },
 					for_viewer: mine,
 					has_account: roomOf(s).members.some(
 						(m) => m.email === d.signer?.email,
 					),
-					inviter: { name: "Robin Example" },
+					inviter: named?.actor === "staff" ? null : { name: "Robin Example" },
 					organisation: { name: s.name },
 					signer: {
 						email: d.signer.email,

@@ -239,8 +239,8 @@ msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops worki
 msgstr "{oldName} už nepodepisuje a odkaz, který jsme poslali {oldFirst}, přestane fungovat. {newName} dostane nový odkaz."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{org} invited you to sign"
-msgstr "{org} vás zve k podpisu"
+#~ msgid "{org} invited you to sign"
+#~ msgstr "{org} vás zve k podpisu"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
@@ -4251,6 +4251,10 @@ msgstr "Nyní můžete nabídku zkontrolovat a podepsat."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "You chose {names}. Total {total} incl. VAT."
 msgstr "Vybrali jste {names}. Celkem {total} vč. DPH."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You have been asked to sign for {org}"
+msgstr "Žádost o podpis za organizaci {org}"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "You were invited as “{own}”."

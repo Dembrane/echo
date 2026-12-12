@@ -539,11 +539,18 @@ export async function setSigner(
       invitedBy: who.appUserId ?? null,
       now,
     });
-    await emailSigner(d, tx, who, org, {
-      ...current,
-      signerEmail: email,
-      signerInvitedAt: namedAt,
-    });
+    await emailSigner(
+      d,
+      tx,
+      who,
+      org,
+      {
+        ...current,
+        signerEmail: email,
+        signerInvitedAt: namedAt,
+      },
+      how.actor.kind === "customer" ? "customer" : "staff",
+    );
     const withdrawn = replaced
       ? {
           withdrawn_invite_ids: await releaseSignerInvite(tx, org.id, replaced.previous_email, now),
@@ -650,7 +657,7 @@ export async function remindSigner(d: AccountsDeps, who: Signed, orgId: string, 
     await signingActor(tx, who, org.id);
     const locked = await lockAwaiting(tx, org.id, doc.id, d.now());
     if (!sameAssignment(doc, locked)) throw new ConflictError("document.changed");
-    await emailSigner(d, tx, who, org, locked);
+    await emailSigner(d, tx, who, org, locked, "reminder");
     await emit(d, tx, {
       orgId: org.id,
       actor: { kind: "customer", userId: who.directusUserId },
@@ -677,6 +684,7 @@ async function emailSigner(
   who: Signed,
   org: { name: string },
   doc: DocumentRow,
+  source: "customer" | "staff" | "reminder",
 ) {
   if (!doc.signerEmail || !doc.signerInvitedAt) throw new ConflictError("document.changed");
   const email = doc.signerEmail;
@@ -688,7 +696,8 @@ async function emailSigner(
   const language =
     (await localeOfEmail(tx, email).catch(() => null)) ?? resolveLocale(doc.language);
   const data = {
-    inviter_name: me?.name || org.name,
+    inviter_name: source === "staff" ? "dembrane" : me?.name || org.name,
+    ...(source === "reminder" && { reminder: "yes" }),
     org_name: org.name,
     document_title: doc.title,
     ...(billing && { billing_until: billing.expires_at }),

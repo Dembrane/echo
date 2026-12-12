@@ -277,7 +277,7 @@ function SignerInvite({ invite, token }: { invite: Invite; token: string }) {
 						{inviter} from {org} invited you to sign
 					</Trans>
 				) : (
-					<Trans>{org} invited you to sign</Trans>
+					<Trans>You have been asked to sign for {org}</Trans>
 				)
 			}
 			title={invite.document.title}

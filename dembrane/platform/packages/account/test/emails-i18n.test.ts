@@ -168,9 +168,30 @@ test("the signer invite says who asked, for which organisation, and what to do i
     } as const;
     expect(subjectOf(invitation, locale)).not.toMatch(/Bram|Acme/);
     const join = render({ ...invitation, data: { ...invitation.data, expires_at: until } }, locale);
+    const reminder = render({ ...ask, data: { ...ask.data, reminder: "yes" } }, locale);
+    for (const body of [reminder.html, reminder.text]) {
+      expect(body).toContain(locale === "en-US" ? "sent you a reminder" : "herinnert je");
+      expect(body).not.toMatch(
+        /named you|heeft jou aangewezen|Nothing will happen|Er gebeurt niets/,
+      );
+    }
+    const direct = { ...invitation, data: { ...invitation.data, added: "yes" } } as const;
+    expect(subjectOf(direct, locale)).toBe(
+      locale === "en-US" ? "You have data room access" : "Je hebt toegang tot de dataroom",
+    );
+    const added = render(direct, locale);
+    for (const body of [added.html, added.text]) {
+      expect(body).toContain(locale === "en-US" ? "added you" : "heeft je toegevoegd");
+      expect(body).toContain(locale === "en-US" ? "remove you" : "je te verwijderen");
+      expect(body).not.toMatch(/Nothing will happen|Er gebeurt niets|UTC/);
+    }
     for (const body of [sign.html, sign.text]) {
       expect(body).toContain("12:15 UTC");
-      expect(body).toContain("2026-10-15");
+      expect(body).toContain(locale === "en-US" ? "15 October 2026" : "15 oktober 2026");
+      expect(body).toContain(
+        locale === "en-US" ? "signing deadline" : "uiterste datum om te ondertekenen",
+      );
+      expect(body).not.toMatch(/Nothing will happen|Er gebeurt niets/);
       expect(body).toContain(locale === "en-US" ? "Billing" : "Facturering");
       expect(body).toContain(locale === "en-US" ? "invoices" : "facturen");
       expect(body).toContain(
@@ -196,6 +217,13 @@ test("room, membership and signing subjects and previews do not interpolate cust
     const words = catalogEntries(
       readFileSync(assetPath("i18n", "locales", `${locale}.po`), "utf8"),
     );
+    for (const id of [
+      "email.account_signer_invite.reminder_subject",
+      "email.account_room_invite.added_subject",
+    ]) {
+      expect(words.get(id), `${locale} ${id}`).toBeTruthy();
+      expect(words.get(id), `${locale} ${id}`).not.toContain("{");
+    }
     for (const template of [
       "org_invite",
       "account_room_invite",

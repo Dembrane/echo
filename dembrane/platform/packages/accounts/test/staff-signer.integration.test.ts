@@ -152,6 +152,9 @@ run("staff name the customer's signer", () => {
     expect(seen.signer?.email).toBe(email);
     const room = K.RoomPage.parse((await call(w, "GET", `${C()}/room`, "admin")).data);
     expect([room.signers.offer?.email, room.signers.offer?.document_id]).toEqual([email, doc.id]);
+    expect(
+      w.jobs.of("account.send-email").find((m) => (m as { to?: string }).to === email),
+    ).toMatchObject({ data: { inviter_name: "dembrane" } });
     // The invitation page greets them; staff are not "from" the customer, so it names no one.
     const invite = K.SignerInvite.parse(
       (await call(w, "GET", `${C()}/documents/${doc.id}/invite?invite=${lastToken(email)}`, null))

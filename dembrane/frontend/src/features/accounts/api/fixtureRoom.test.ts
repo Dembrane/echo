@@ -538,7 +538,11 @@ describe("the fixture backend's room", () => {
 					body: { first_name: "Sam", invite, last_name: "Example" },
 					params: { docId, orgId },
 				});
-			expect(await read()).toMatchObject({ for_viewer: false, status: "open" });
+			expect(await read()).toMatchObject({
+				for_viewer: false,
+				inviter: { name: "Robin Example" },
+				status: "open",
+			});
 			await expect(accept()).rejects.toMatchObject({ status: 403 });
 			as("colleague");
 			expect(await accept()).toEqual({ document_id: docId, org_id: orgId });
@@ -547,6 +551,20 @@ describe("the fixture backend's room", () => {
 			await name("kim@example-town.example");
 			await name(email);
 			await expect(read()).rejects.toMatchObject({ status: 404 });
+			const next = await client.call("staffNameSigner", {
+				body: { email: "pat@example.test", name: "Pat", role: null },
+				params: { docId, orgId },
+			});
+			const staffToken = backend.fixtureSignerToken(
+				docId,
+				next.signer.named_at,
+			) as string;
+			expect(
+				await client.call("signerInvite", {
+					params: { docId, orgId },
+					query: { invite: staffToken },
+				}),
+			).toMatchObject({ inviter: null, status: "open" });
 		});
 
 		it("opens nothing for a token it did not make", async () => {

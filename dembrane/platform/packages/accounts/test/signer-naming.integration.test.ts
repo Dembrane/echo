@@ -225,6 +225,19 @@ run("who may name a signer", () => {
     const remind = await call(w, "POST", `${C()}/documents/${id}/signer/remind`, "billing", {});
     expect(remind.status).toBe(200);
     expect(K.NameSignerResponse.parse(remind.data).signer.email).toBe("taylor@example.test");
+    const letters = w.jobs
+      .of("account.send-email")
+      .filter((m) => (m as { to?: string }).to === "taylor@example.test") as {
+      data: Record<string, string>;
+    }[];
+    expect(letters).toHaveLength(2);
+    expect(letters[0]?.data.reminder).toBeUndefined();
+    expect(letters[1]?.data).toMatchObject({
+      reminder: "yes",
+      sign_url: letters[0]?.data.sign_url,
+      billing_until: letters[0]?.data.billing_until,
+      inviter_name: "billing",
+    });
     // Nobody is named on this one, so Billing signs it themselves.
     const { offerId } = await pushOffer();
     expect((await sign(offerId, "billing", "Bram Jansen")).status).toBe(200);

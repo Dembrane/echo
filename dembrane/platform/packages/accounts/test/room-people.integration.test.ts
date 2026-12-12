@@ -566,7 +566,12 @@ run("who does what in the data room", () => {
     });
     expect(await orgInvites("kees@example.test")).toEqual([]);
     const [mail] = mailTo("kees@example.test");
-    expect(mail).toMatchObject({ template: "account_room_invite", language: "en-US" });
+    expect(mail).toMatchObject({
+      template: "account_room_invite",
+      language: "en-US",
+      subject: "You have data room access",
+      data: { added: "yes" },
+    });
     // A member signs in as always: the link is the account itself.
     expect(roomUrlOf(mail)).toBe(`https://dash.test/o/${w.orgId}/account`);
     expect(K.AccountPage.parse((await call(w, "GET", C(), asKees)).data).access).toBe("room");

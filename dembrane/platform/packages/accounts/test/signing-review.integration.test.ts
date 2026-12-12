@@ -184,6 +184,7 @@ run("signing follows the review", () => {
     expect(sent?.text).toContain(first.data.document_title as string);
     expect(sent?.text).toContain(`SHA-256 of the signed PDF: ${sig?.signedPdfSha256}`);
     expect(sent?.text).toContain("The signed PDF is attached.");
+    expect(sent?.html).toContain("signed this document or manage");
     expect(sent?.attachments).toHaveLength(1);
     const attachment = sent?.attachments?.[0];
     expect(sha(attachment?.content as Uint8Array)).toBe(sig?.signedPdfSha256 as string);

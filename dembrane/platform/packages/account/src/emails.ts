@@ -38,6 +38,7 @@ export type EmailTemplate =
         org_name: string;
         document_title: string;
         sign_url: string;
+        reminder?: string;
         billing_until?: string;
         valid_until?: string;
       };
@@ -48,6 +49,7 @@ export type EmailTemplate =
         inviter_name: string;
         org_name: string;
         room_url: string;
+        added?: string;
         expires_at?: string;
       };
     }
@@ -249,9 +251,17 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
     case "sign_in_code":
       return tr("email.sign_in_code.subject");
     case "account_signer_invite":
-      return tr("email.account_signer_invite.subject");
+      return tr(
+        t.data.reminder === "yes"
+          ? "email.account_signer_invite.reminder_subject"
+          : "email.account_signer_invite.subject",
+      );
     case "account_room_invite":
-      return tr("email.account_room_invite.subject");
+      return tr(
+        t.data.added === "yes"
+          ? "email.account_room_invite.added_subject"
+          : "email.account_room_invite.subject",
+      );
     case "account_invite":
       return tr("email.account_invite.subject", t.data);
     case "account_demo_ready":
@@ -457,29 +467,29 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // one-time code and opens only that document.
       const d = t.data;
       const k = "email.account_signer_invite";
-      const signing = d.valid_until && tr(`${k}.until`, { date: d.valid_until });
+      const bodyKey = d.reminder === "yes" ? `${k}.reminder` : `${k}.body`;
+      const signing = d.valid_until && tr(`${k}.until`, { date: e.day(d.valid_until, lang) });
       const billing =
         d.billing_until && tr(`${k}.billing`, { deadline: invitationTime(d.billing_until, lang) });
       return {
         html: emailFrame({
           ...c,
-          title: tr(`${k}.subject`, d),
+          title: subjectOf(t, lang) ?? "",
           preview: tr(`${k}.preview`, d),
           heading: tr(`${k}.heading`, d),
-          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), document_title: e.em(d.document_title) }))}${e.p(tr(`${k}.how`))}${signing ? e.p(esc(signing)) : ""}${billing ? e.p(esc(billing)) : ""}`,
+          body: `${e.lead(tr(bodyKey, { ...escAll(d), document_title: e.em(d.document_title) }))}${e.p(tr(`${k}.how`))}${signing ? e.p(esc(signing)) : ""}${billing ? e.p(esc(billing)) : ""}`,
           action: act(tr(`${k}.cta`), d.sign_url),
-          after: `${e.note(tr(`${k}.wrong_person`, escAll(d)))}${ignore}`,
+          after: e.note(tr(`${k}.wrong_person`, escAll(d))),
           footer: tr(`${k}.footer`, escAll(d)),
         }),
         text: emailText([
           tr(`${k}.heading`, d),
-          tr(`${k}.body`, d),
+          tr(bodyKey, d),
           tr(`${k}.how`),
           signing,
           billing,
           `${tr(`${k}.text_cta`)}\n${d.sign_url}`,
           tr(`${k}.wrong_person`, d),
-          ignoreText,
           signoff,
         ]),
       };
@@ -489,6 +499,9 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // (someone new signs in with a code) or, for a member already, the account itself.
       const d = t.data;
       const k = "email.account_room_invite";
+      const added = d.added === "yes";
+      const bodyKey = added ? `${k}.added` : `${k}.body`;
+      const after = added ? tr(`${k}.removal`) : null;
       const deadline =
         d.expires_at &&
         tr("email.invite.deadline", { deadline: invitationTime(d.expires_at, lang) });
@@ -496,21 +509,21 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       return {
         html: emailFrame({
           ...c,
-          title: tr(`${k}.subject`, d),
+          title: subjectOf(t, lang) ?? "",
           preview: tr(`${k}.preview`, d),
           heading: tr(`${k}.heading`, d),
-          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), org_name: e.em(d.org_name) }))}${e.p(how)}${deadline ? e.p(esc(deadline)) : ""}`,
+          body: `${e.lead(tr(bodyKey, { ...escAll(d), org_name: e.em(d.org_name) }))}${e.p(how)}${deadline ? e.p(esc(deadline)) : ""}`,
           action: act(tr(`${k}.cta`), d.room_url),
-          after: ignore,
+          after: after ? e.note(esc(after)) : ignore,
           footer: tr(`${k}.footer`, escAll(d)),
         }),
         text: emailText([
           tr(`${k}.heading`, d),
-          tr(`${k}.body`, d),
+          tr(bodyKey, d),
           how,
           deadline,
           `${tr(`${k}.text_cta`)}\n${d.room_url}`,
-          ignoreText,
+          after ?? ignoreText,
           signoff,
         ]),
       };
@@ -633,7 +646,7 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
           heading: tr(`${k}.heading`, v),
           body: `${e.lead(tr(`${k}.body`, { ...escAll({ ...v, signer_name: d.signer_name }), document_title: e.em(d.document_title) }))}${e.facts(facts)}${e.p(esc(attached))}${e.note(esc(tr(`${k}.verify`)))}`,
           action: act(tr(`${k}.cta`), d.document_url),
-          footer: tr("email.common.footer_account", escAll(v)),
+          footer: tr(`${k}.footer`),
         }),
         text: emailText([
           tr(`${k}.heading`, v),

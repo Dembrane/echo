@@ -812,11 +812,11 @@ msgstr "Посилання стосується одного документа.
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
-msgstr "Ви не та людина, яка має підписувати? Повідомте {inviter_name}, щоб можна було вказати когось іншого."
+msgstr "Підписати має хтось інший? Повідомте про це {inviter_name}, щоб можна було змінити підписанта."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.footer"
-msgstr "Ви отримали цей лист, бо {inviter_name} вказав(-ла) цю адресу в обліковому записі {org_name} у dembrane."
+msgstr "Ви отримали цей лист, тому що цю адресу вказали для підписання документа від імені {org_name} у dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.account_invite.how"
@@ -1204,7 +1204,7 @@ msgstr "Пропозицію можна підписати до {date} вклю�
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Можна підписати документ, не вступаючи до організації. Якщо запрошення на роль «Оплата» ще дійсне, ви можете прийняти його під час підписання до {deadline} UTC. Роль збережеться після підписання. Ви зможете керувати оплатою, переглядати рахунки, відповідати на завдання й підписувати документи без призначеного підписанта."
+msgstr "Можна підписати документ, не вступаючи до організації. Якщо запрошення на роль «Оплата» ще дійсне, ви можете прийняти його під час підписання до {deadline} UTC. Це не змінює кінцевий термін підписання. Роль збережеться після підписання. Ви зможете керувати оплатою, переглядати рахунки, відповідати на завдання й підписувати документи без призначеного підписанта."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
@@ -1217,3 +1217,27 @@ msgstr "Цей документ більше не можна підписати.
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.preview"
 msgstr "Відкрийте свій обліковий запис, щоб побачити наступний крок."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder_subject"
+msgstr "Нагадування про підписання документа"
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder"
+msgstr "{inviter_name} нагадує вам підписати документ {document_title} від імені {org_name}."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added_subject"
+msgstr "Ви маєте доступ до кімнати даних"
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added"
+msgstr "{inviter_name} надав вам доступ до кімнати даних {org_name}. Тепер ви бачите всіх учасників, спільні пропозиції та угоди про обробку даних (DPA), підписані копії й відповіді на завдання."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.removal"
+msgstr "Вас додали помилково? Попросіть того, хто вас додав, або адміністратора вилучити вас із кімнати."
+
+#. js-lingui-explicit-id
+msgid "email.account_signed_copy.footer"
+msgstr "Ви отримали цей лист, тому що підписали документ або керуєте обліковим записом організації."

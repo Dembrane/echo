@@ -383,7 +383,7 @@ async function emailInvite(
     (await localeOfEmail(tx, to).catch(() => null)) ?? (await orgLanguage(tx, org.id));
   const data = {
     inviter_name: inviter?.name || org.name,
-    ...(grant && { expires_at: grant.expires_at }),
+    ...(grant ? { expires_at: grant.expires_at } : { added: "yes" }),
     org_name: org.name,
     room_url: roomUrl,
   };

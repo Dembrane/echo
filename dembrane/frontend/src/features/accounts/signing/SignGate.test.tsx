@@ -65,6 +65,7 @@ const fixture = vi.hoisted(() => ({
 		has_account: boolean;
 		last_name: string;
 	},
+	staff: false,
 	status: "open" as
 		| "open"
 		| "signed"
@@ -88,7 +89,7 @@ vi.mock("../api/client", () => {
 				document: { reference: "DMB-1", title: "Offer (sample)" },
 				for_viewer: fixture.forViewer,
 				has_account,
-				inviter: { name: "Sam" },
+				inviter: fixture.staff ? null : { name: "Sam" },
 				organisation: { name: "Acme Civic (sample)" },
 				signer,
 				status: "open",
@@ -120,6 +121,7 @@ afterEach(() => {
 	cleanup();
 	vi.resetAllMocks();
 	fixture.signer = null;
+	fixture.staff = false;
 	fixture.status = "open";
 	fixture.forViewer = undefined;
 });
@@ -160,6 +162,16 @@ const renderGate = () =>
 	);
 
 describe("the invitation page", () => {
+	it("does not attribute a staff request to the customer", async () => {
+		auth.hasSession.mockResolvedValue(false);
+		fixture.staff = true;
+		renderGate();
+		expect(
+			await screen.findByText(
+				"You have been asked to sign for Acme Civic (sample)",
+			),
+		).toBeTruthy();
+	});
 	for (const signedIn of [true, false]) {
 		it.each(["gone", "expired", "closed", "signed", "offline"] as const)(
 			`stops at a %s link (signed in: ${signedIn})`,

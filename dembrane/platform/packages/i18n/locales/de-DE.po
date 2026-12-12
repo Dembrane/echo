@@ -812,11 +812,11 @@ msgstr "Dieser Link gilt für ein Dokument. Fordere bei Bedarf einen Einmalcode 
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
-msgstr "Bist du nicht die richtige Person? Sage {inviter_name} Bescheid, damit jemand anderes benannt werden kann."
+msgstr "Soll jemand anderes unterschreiben? Sag {inviter_name} Bescheid, damit die unterzeichnende Person geändert werden kann."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.footer"
-msgstr "Du erhältst diese E-Mail, weil {inviter_name} diese Adresse im Konto von {org_name} bei dembrane eingetragen hat."
+msgstr "Du erhältst diese E-Mail, weil diese Adresse für die Unterschrift unter ein Dokument für {org_name} auf dembrane angegeben wurde."
 
 #. js-lingui-explicit-id
 msgid "email.account_invite.how"
@@ -1204,7 +1204,7 @@ msgstr "Du kannst das Angebot bis einschließlich {date} (UTC) unterzeichnen."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Du kannst auch ohne Mitgliedschaft in der Organisation unterschreiben. Wenn die Einladung zur Rolle Abrechnung noch offen ist, kannst du sie beim Unterschreiben vor {deadline} UTC annehmen. Du behältst die Rolle nach der Unterschrift. Damit kannst du die Abrechnung verwalten, Rechnungen lesen, Aufgaben beantworten und Dokumente ohne zugewiesene unterzeichnende Person unterschreiben."
+msgstr "Du kannst auch ohne Mitgliedschaft in der Organisation unterschreiben. Wenn die Einladung zur Rolle Abrechnung noch offen ist, kannst du sie beim Unterschreiben vor {deadline} UTC annehmen. Die Frist für die Unterschrift ändert sich dadurch nicht. Du behältst die Rolle nach der Unterschrift. Damit kannst du die Abrechnung verwalten, Rechnungen lesen, Aufgaben beantworten und Dokumente ohne zugewiesene unterzeichnende Person unterschreiben."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
@@ -1217,3 +1217,27 @@ msgstr "Dieses Dokument kann nicht mehr unterschrieben werden."
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.preview"
 msgstr "Öffne dein Konto, um den nächsten Schritt zu sehen."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder_subject"
+msgstr "Erinnerung an die Unterschrift"
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder"
+msgstr "{inviter_name} erinnert dich daran, {document_title} für {org_name} zu unterschreiben."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added_subject"
+msgstr "Du hast Zugang zum Datenraum"
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added"
+msgstr "{inviter_name} hat dich zum Datenraum von {org_name} hinzugefügt. Du siehst jetzt alle Beteiligten, alle geteilten Angebote und Auftragsverarbeitungsverträge (AVV), unterschriebene Kopien und Antworten auf Aufgaben."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.removal"
+msgstr "Wurdest du versehentlich hinzugefügt? Bitte die Person, die dich hinzugefügt hat, oder einen Admin, dich aus dem Datenraum zu entfernen."
+
+#. js-lingui-explicit-id
+msgid "email.account_signed_copy.footer"
+msgstr "Du erhältst diese E-Mail, weil du das Dokument unterschrieben hast oder das Konto der Organisation verwaltest."

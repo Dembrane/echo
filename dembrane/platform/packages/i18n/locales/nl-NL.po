@@ -812,11 +812,11 @@ msgstr "Deze link geldt voor één document. Moet je inloggen? Vraag dan een een
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
-msgstr "Ben jij niet de juiste persoon om te tekenen? Laat het {inviter_name} weten, dan kan die iemand anders aanwijzen."
+msgstr "Ben jij niet de juiste persoon om te tekenen? Laat het {inviter_name} weten, zodat iemand anders kan worden aangewezen."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.footer"
-msgstr "Je krijgt deze e-mail omdat {inviter_name} dit adres heeft ingevuld bij het account van {org_name} op dembrane."
+msgstr "Je ontvangt deze e-mail omdat dit adres is opgegeven voor het ondertekenen van een document voor {org_name} op dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.account_invite.how"
@@ -1204,7 +1204,7 @@ msgstr "Je kunt de offerte tot en met {date} (UTC) ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Je kunt ondertekenen zonder lid te worden van de organisatie. Als de uitnodiging voor de rol Facturering nog openstaat, kun je die bij het ondertekenen vóór {deadline} UTC accepteren. Je houdt de rol daarna. Je kunt de facturering beheren, facturen lezen, taken beantwoorden en documenten zonder aangewezen ondertekenaar ondertekenen."
+msgstr "Je kunt ondertekenen zonder lid te worden van de organisatie. Als je de rol Facturering aangeboden krijgt, kun je die bij het ondertekenen accepteren. De uitnodiging voor die rol verloopt op {deadline} UTC. De uiterste datum om te ondertekenen blijft hetzelfde. Je houdt de rol daarna. Je kunt de facturering beheren, facturen lezen, taken beantwoorden en documenten zonder aangewezen ondertekenaar ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
@@ -1217,3 +1217,27 @@ msgstr "Dit document kan niet meer worden ondertekend."
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.preview"
 msgstr "Open je account om te zien wat je nu kunt doen."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder_subject"
+msgstr "Herinnering om een document te ondertekenen"
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder"
+msgstr "{inviter_name} herinnert je eraan om {document_title} voor {org_name} te ondertekenen."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added_subject"
+msgstr "Je hebt toegang tot de dataroom"
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added"
+msgstr "{inviter_name} heeft je toegevoegd aan de dataroom van {org_name}. Je ziet nu wie er in de dataroom zit, alle gedeelde offertes en verwerkersovereenkomsten (DPA’s), ondertekende exemplaren en antwoorden op taken."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.removal"
+msgstr "Is dit een vergissing? Vraag de persoon die je heeft toegevoegd of een beheerder om je te verwijderen uit de dataroom."
+
+#. js-lingui-explicit-id
+msgid "email.account_signed_copy.footer"
+msgstr "Je ontvangt deze e-mail omdat je dit document hebt ondertekend of het account van de organisatie beheert."
