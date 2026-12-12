@@ -3,8 +3,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { newId } from "@dembrane/core";
+import { markdownHeader, markdownRow, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
+import { elements, readFragment, textOf } from "@dembrane/html";
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import {
   computeLineDiff,
@@ -39,6 +40,34 @@ describe("markdown and diff (no database)", () => {
     expect(out).toContain("<strong>bold</strong>");
     expect(out).toContain("<code>&lt;b&gt;</code>");
     expect(out).toContain("<table>");
+  });
+
+  test("an escaped pipe after a backslash stays inside the same table cell", () => {
+    const out = renderMarkdown("| Name | Amount |\n| :--- | ---: |\n| West \\\\\\| East | €50 |");
+    expect(out).toContain("<tr><td>West \\| East</td><td>€50</td></tr>");
+  });
+
+  test("table values round trip as data, and only the writer can request emphasis", () => {
+    const values = [
+      "__proto__",
+      "_work_",
+      "R&D &amp; &#124;",
+      "[read](https://example.test/)",
+      "`code` <br> **bold**",
+      "West \\| East",
+      "end\\",
+      "~~~",
+    ];
+    const md = [
+      ...markdownHeader(["Item", "Section"]),
+      ...values.map((name) => markdownRow([name, { bold: name }])),
+    ].join("\n");
+    const doc = readFragment(renderMarkdown(md));
+    const cells = [...elements(doc)].filter((element) => element.tagName === "td");
+    expect(cells.map((cell) => textOf(cell))).toEqual(values.flatMap((name) => [name, name]));
+    for (const [i, cell] of cells.entries()) {
+      expect([...elements(cell)].map((e) => e.tagName)).toEqual(i % 2 ? ["strong"] : []);
+    }
   });
 
   test("the line diff counts what changed", () => {

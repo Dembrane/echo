@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { assetPath } from "@dembrane/core";
+import { attribute, elements, readPage } from "@dembrane/html";
 import { LOCALES } from "@dembrane/i18n";
 import { PDFDocument } from "pdf-lib";
 import { walkOrder } from "../src/documents";
@@ -364,6 +365,20 @@ describe("the offer", () => {
       }),
     );
     expect(long.pageCount).toBeGreaterThan(0);
+  });
+
+  test("offer descriptions and bullets cannot add price columns or rows", () => {
+    const item = {
+      description: "West \\| East\nTeam",
+      bullets: ["Support | training", "Label <br>"],
+      quantity: 1,
+      unit_price_cents: 5000,
+      vat_rate_bps: 2100,
+    };
+    const text = offerText(offer({ items: [item], template: "custom" }));
+    expect(text).toContain(
+      "| West \\\\\\| East Team<br>• Support \\| training<br>• Label \\<br\\> | 1 | €50.00 | €50.00 |",
+    );
   });
 
   test("optional lines print apart under the total; included ones in the table, without a price", async () => {
@@ -814,6 +829,59 @@ describe("the offer", () => {
 });
 
 describe("legal pages", () => {
+  test("captured pages contain legal text and metadata without executable site scripts", async () => {
+    for (const kind of ["terms", "sla", "dpa"] as const) {
+      const active: string[] = [];
+      for (const element of elements(readPage(await fixtureHtml(kind)))) {
+        if (
+          element.tagName === "script" &&
+          (attribute(element, "type") !== "application/ld+json" ||
+            attribute(element, "src") != null)
+        )
+          active.push("script");
+        for (const attr of element.attrs) {
+          if (
+            attr.name.startsWith("on") ||
+            attr.value.trim().toLowerCase().startsWith("javascript:")
+          )
+            active.push(element.tagName + "." + attr.name);
+        }
+      }
+      expect(active).toEqual([]);
+    }
+  });
+
+  test("captured legal pages preserve the exact text and table layout used in offers", async () => {
+    // legalSha256 deliberately ignores whitespace. Pin the actual customer copy as well.
+    for (const [kind, title, digest] of [
+      [
+        "terms",
+        "General Terms & Conditions",
+        "19c80ddcd3b020b771e597c11bc039c30ff159135e39a004175fc5040aa04581",
+      ],
+      [
+        "sla",
+        "Service Level Agreement (SLA)",
+        "e60990256143734ae08cc4cf45e633bc1a3599c0380a17c4e58d27543750ac31",
+      ],
+      [
+        "dpa",
+        "Data Processing Agreement (DPA)",
+        "0c7e63568ee73ec0a31b3f9dd47acab1e7d5354739a1d618ec3e5e81345f40f5",
+      ],
+    ] as const) {
+      const page = parseLegalPage(await fixtureHtml(kind));
+      expect(page.title).toBe(title);
+      expect(new Bun.CryptoHasher("sha256").update(page.body).digest("hex")).toBe(digest);
+    }
+  });
+  test("a truncated prose block cannot become a legal version", () => {
+    const html =
+      '<h1>Our <i>terms</i></h1><span aria-label="Version">3.<b>1</b></span><div class="prose">' +
+      "body ".repeat(100);
+    expect(() => parseLegalPage(html)).toThrow(/missing/);
+    expect(parseLegalPage(html + "</div>")).toMatchObject({ title: "Our terms", version: "3.1" });
+  });
   test("the live HTML and the text capture of each page are the same text", async () => {
     for (const [kind, dump] of [
       ["terms", REFERENCE_TERMS],
