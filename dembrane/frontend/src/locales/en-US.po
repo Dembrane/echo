@@ -1620,8 +1620,10 @@ msgstr "About you"
 #~ msgid "About: Nothing specific"
 #~ msgstr "About: Nothing specific"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Abridged transcript"
 msgstr "Abridged transcript"
@@ -4829,6 +4831,7 @@ msgstr "Could not save"
 msgid "Could not save changes. Try again."
 msgstr "Could not save changes. Try again."
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Could not save feedback"
 msgstr "Could not save feedback"
@@ -5529,6 +5532,10 @@ msgstr "Didn't get it? Check spam or junk first. The message comes from dembrane
 msgid "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 msgstr "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Didn’t like the format"
+msgstr "Didn’t like the format"
+
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Different perspectives and trade-offs"
 msgstr "Different perspectives and trade-offs"
@@ -5621,6 +5628,7 @@ msgstr "Distinction"
 msgid "Do I need this?"
 msgstr "Do I need this?"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Do you like this format?"
 msgstr "Do you like this format?"
@@ -7258,7 +7266,7 @@ msgstr "Good finding"
 msgid "participant.explore.good_question"
 msgstr "Good question"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Good response"
 
@@ -7522,7 +7530,7 @@ msgstr "I applied the goal."
 msgid "I do not want to lose the trees for cars."
 msgstr "I do not want to lose the trees for cars."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I don’t like this format"
 msgstr "I don’t like this format"
 
@@ -7534,7 +7542,7 @@ msgstr "I have lots of big events coming up"
 msgid "I have read and accept the <0>terms</0>"
 msgstr "I have read and accept the <0>terms</0>"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I like this format"
 msgstr "I like this format"
 
@@ -8508,6 +8516,10 @@ msgstr "Lifetime cap"
 #: src/components/settings/ColorSchemeSettingsCard.tsx
 msgid "Light"
 msgstr "Light"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Liked the format"
+msgstr "Liked the format"
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
@@ -11758,7 +11770,7 @@ msgstr "plus workspace admins"
 msgid "PNG, JPEG, or WebP. Will be cropped to a circle."
 msgstr "PNG, JPEG, or WebP. Will be cropped to a circle."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Poor response"
 msgstr "Poor response"
 
@@ -12417,6 +12429,10 @@ msgstr "Rated unhelpful"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Rating"
 msgstr "Rating"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rating removed"
+msgstr "Rating removed"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 msgid "Re-check"
@@ -14202,6 +14218,7 @@ msgstr "Selected files ({0}/{MAX_FILES})"
 msgid "participant.selected.microphone"
 msgstr "Selected microphone:"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
 msgstr "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
@@ -16488,6 +16505,10 @@ msgstr "These conversations were excluded due to missing transcripts."
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "These limits apply to every free account. Changes take effect within about a minute."
 msgstr "These limits apply to every free account. Changes take effect within about a minute."
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "These passages stay off the shared receipt."
+msgstr "These passages stay off the shared receipt."
 
 #: src/components/chat/TagsUpdateSuggestionCard.tsx
 msgid "These tag changes are applied to your project."
@@ -19848,6 +19869,10 @@ msgstr "Your feedback goes to the dembrane team without the transcript. Leave ou
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Your free plan includes a monthly AI allowance"
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "Your host can see this rating."
+msgstr "Your host can see this rating."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
 msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."

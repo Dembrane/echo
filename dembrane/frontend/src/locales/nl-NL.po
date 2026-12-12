@@ -1620,8 +1620,10 @@ msgstr "Over jou"
 #~ msgid "About: Nothing specific"
 #~ msgstr "Over: niets specifieks"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Abridged transcript"
 msgstr "Verkort transcript"
@@ -4826,6 +4828,7 @@ msgstr "Kon niet opslaan"
 msgid "Could not save changes. Try again."
 msgstr "Kon wijzigingen niet opslaan. Probeer het opnieuw."
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Could not save feedback"
 msgstr "Feedback niet opgeslagen"
@@ -5526,6 +5529,10 @@ msgstr "Niet ontvangen? Kijk eerst in je spam of ongewenste mail. Het bericht ko
 msgid "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 msgstr "Niet ontvangen? Kijk in je spam- of ongewenste-mailmap. De e-mail komt van dembrane.com."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Didn’t like the format"
+msgstr "Vond deze vorm niet prettig"
+
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Different perspectives and trade-offs"
 msgstr "Verschillende perspectieven en afwegingen"
@@ -5618,6 +5625,7 @@ msgstr "Onderscheid"
 msgid "Do I need this?"
 msgstr "Ben ik dit nodig?"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Do you like this format?"
 msgstr "Vind je deze vorm prettig?"
@@ -7255,7 +7263,7 @@ msgstr "Goede bevinding"
 msgid "participant.explore.good_question"
 msgstr "Goede vraag"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Goed antwoord"
 
@@ -7519,7 +7527,7 @@ msgstr "Ik heb het doel toegepast."
 msgid "I do not want to lose the trees for cars."
 msgstr "Ik wil de bomen niet kwijt voor auto's."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I don’t like this format"
 msgstr "Ik vind deze vorm niet prettig"
 
@@ -7531,7 +7539,7 @@ msgstr "Ik heb binnenkort veel grote evenementen"
 msgid "I have read and accept the <0>terms</0>"
 msgstr "Ik heb de <0>voorwaarden</0> gelezen en ga ermee akkoord"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I like this format"
 msgstr "Ik vind deze vorm prettig"
 
@@ -8505,6 +8513,10 @@ msgstr "Levenslange limiet"
 #: src/components/settings/ColorSchemeSettingsCard.tsx
 msgid "Light"
 msgstr "Licht"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Liked the format"
+msgstr "Vond deze vorm prettig"
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
@@ -11755,7 +11767,7 @@ msgstr "plus werkruimtebeheerders"
 msgid "PNG, JPEG, or WebP. Will be cropped to a circle."
 msgstr "PNG, JPEG of WebP. Wordt bijgesneden tot een cirkel."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Poor response"
 msgstr "Slecht antwoord"
 
@@ -12414,6 +12426,10 @@ msgstr "Als niet nuttig beoordeeld"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Rating"
 msgstr "Beoordeling"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rating removed"
+msgstr "Beoordeling verwijderd"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 msgid "Re-check"
@@ -14199,6 +14215,7 @@ msgstr "Geselecteerde bestanden ({0}/{MAX_FILES})"
 msgid "participant.selected.microphone"
 msgstr "Geselecteerde microfoon"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
 msgstr "Geselecteerde passages in de eigen woorden van de sprekers. Een beletselteken (…) geeft aan waar tekst is weggelaten."
@@ -16485,6 +16502,10 @@ msgstr "Deze gesprekken werden uitgesloten vanwege ontbrekende transcripties."
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "These limits apply to every free account. Changes take effect within about a minute."
 msgstr "Deze limieten gelden voor elk gratis account. Wijzigingen worden binnen ongeveer een minuut van kracht."
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "These passages stay off the shared receipt."
+msgstr "Deze passages komen niet op het gedeelde overzicht."
 
 #: src/components/chat/TagsUpdateSuggestionCard.tsx
 msgid "These tag changes are applied to your project."
@@ -19843,6 +19864,10 @@ msgstr "Het team van dembrane ontvangt je feedback zonder het transcript. Laat n
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Je Free-abonnement bevat een maandelijks AI-budget"
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "Your host can see this rating."
+msgstr "De gespreksleider kan deze beoordeling zien."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
 msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."

@@ -38,6 +38,11 @@ const event = z.object({
       text: z.string().trim().min(1).max(10000),
     }),
     z.object({
+      type: z.literal("format_feedback"),
+      outcome_id: z.string().uuid(),
+      rating: z.enum(["up", "down"]).nullable(),
+    }),
+    z.object({
       type: z.literal("rating"),
       visit: z.string().uuid(),
       rating: z.enum(["good", "bad"]),
@@ -89,6 +94,47 @@ export function hostCards(description: string | null) {
 const replyScope = (id: string) =>
   and(eq(reply.conversation_id, id), eq(reply.type, "assistant_reply"));
 
+async function privateOutcome(ctx: Ctx, id: string, projectId: string, enabled: boolean | null) {
+  if (!enabled) throw notFound();
+  const receipt = (await ctx.store.receipt(id))?.receipt as Receipt | undefined;
+  if (!receipt?.items.some((i) => i.block === "summary")) throw notFound();
+  const source = await readAbridgementSource(ctx.d.db, id, [projectId], "host");
+  return source?.outcome ?? null;
+}
+
+/** Even projects still accepting legacy tokenless writes need a valid
+ * recording token for this private companion. Shared receipt links never work. */
+export async function readPrivateOutcome(ctx: Ctx, id: string, token: string | undefined) {
+  const claims = ctx.d.tokens.require(token, id);
+  await ctx.d.limiter.check(
+    { name: "conversation.private_outcome", capacity: 30, windowSeconds: 60 },
+    id,
+  );
+  const found = await ctx.store.conversation(id);
+  if (
+    !found?.project ||
+    found.project.deleted_at ||
+    found.conversation.deleted_at ||
+    found.project.id !== claims.projectId
+  )
+    throw notFound();
+  const outcome = await privateOutcome(ctx, id, claims.projectId, found.project.is_verify_enabled);
+  if (!outcome) return null;
+  const [last] = await ctx.d.db
+    .select({ payload: events.payload })
+    .from(events)
+    .where(
+      and(
+        eq(events.conversation_id, id),
+        sql`${events.payload}->>'type' = 'format_feedback' and ${events.payload}->>'outcome_id' = ${outcome.id}`,
+      ),
+    )
+    .orderBy(desc(events.seq))
+    .limit(1);
+  const data = last?.payload as FlowEntry | undefined;
+  return { outcome, rating: data?.type === "format_feedback" ? data.rating : null };
+}
+
 /** Portal tokens can only add visits, skips and reactions. A host session alone
  * cannot submit a visit. Decisions and revisions come from receipt mutations. */
 export async function recordVisit(ctx: Ctx, id: string, token: string | undefined, raw: unknown) {
@@ -124,6 +170,15 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
       if (!matched) throw invalid();
       payload = { type: "explore", source: "ai", reply_id: matched.id };
     }
+  } else if (data.type === "format_feedback") {
+    const outcome = await privateOutcome(
+      ctx,
+      id,
+      claims.projectId,
+      found.project.is_verify_enabled,
+    );
+    if (outcome?.id !== data.outcome_id) throw invalid();
+    payload = data;
   } else if (data.type === "rating") {
     const [visit] = await db
       .select({ id: events.event_id })

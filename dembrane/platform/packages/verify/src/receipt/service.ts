@@ -14,7 +14,9 @@ import {
   newId,
   PlatformError,
   StatusError,
+  summarySelection,
 } from "@dembrane/core";
+import { readAbridgementSource, saveAbridgement } from "@dembrane/db";
 import { resolveLocale, translator } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { type ModelGroup, modelErrorShape } from "@dembrane/llm";
@@ -449,13 +451,18 @@ async function writeSummaryParts(
     project: VerifyProject;
     focus: readonly SummaryFocus[];
     transcript: string;
-    live?: { conversationId: string; audio: Chunk[] };
+    live?: {
+      conversationId: string;
+      audio: Chunk[];
+      selection?: ReturnType<typeof summarySelection>;
+    };
   },
-): Promise<{ text: string; leftOut: string[] }> {
+): Promise<{ text: string; leftOut: string[]; passages: number[] }> {
   const audio = i.live?.audio ?? [];
-  const parts = parseSummaryOutput(
-    await complete(ctx, {
-      system: receiptBlockSystem({
+  const selection = i.live?.selection;
+  const raw = await complete(ctx, {
+    system:
+      receiptBlockSystem({
         project: i.project,
         block: "summary",
         tier: "fast",
@@ -465,20 +472,21 @@ async function writeSummaryParts(
         fields: [],
         locked: [],
         open: [],
-      }),
-      content: [
-        { type: "text", text: receiptBlockText(i.transcript, audio) },
-        ...(i.live ? await audioParts(ctx, i.live.conversationId, i.project, audio) : []),
-      ],
-      failure: "Failed to generate verification artifact",
-      language: i.project.language || "en",
-      group: fastGroup(audio),
-      maxOutputTokens: 1536,
-      thinking: 0,
-    }),
-  );
+      }) + (selection ? `\n${selection.instructions}` : ""),
+    content: [
+      { type: "text", text: receiptBlockText(selection?.transcript ?? i.transcript, audio) },
+      ...(i.live ? await audioParts(ctx, i.live.conversationId, i.project, audio) : []),
+    ],
+    failure: "Failed to generate verification artifact",
+    language: i.project.language || "en",
+    group: fastGroup(audio),
+    maxOutputTokens: 1536,
+    thinking: 0,
+  });
+  const result = selection?.split(raw);
+  const parts = parseSummaryOutput(result?.summary ?? raw);
   if (!parts.text) throw generationFailed();
-  return parts;
+  return { ...parts, passages: result?.passages ?? [] };
 }
 
 // ── start and read ───────────────────────────────────────────────────
@@ -804,12 +812,26 @@ async function writeBlock(
     }
     case "summary": {
       const key = entry.topic_key ?? "";
-      const { text, leftOut } = await writeSummaryParts(ctx, {
+      // Source passages are a private reading aid. They never enter a card,
+      // its approved markdown or the shared receipt.
+      const source =
+        !key && transcript
+          ? await readAbridgementSource(ctx.d.db, conversationId, [project.id], "host")
+          : null;
+      const selection = summarySelection(
+        source?.transcript === transcript && !source.outcome ? source.plan : null,
+      );
+      const { text, leftOut, passages } = await writeSummaryParts(ctx, {
         project,
         focus: await summaryFocus(ctx, project, key || undefined),
         transcript,
-        live: { conversationId, audio: newestAudio(chunks) },
+        live: { conversationId, audio: newestAudio(chunks), selection },
       });
+      if (source && passages.length) {
+        await saveAbridgement(ctx.d.db, source, passages).catch(() =>
+          ctx.d.logger.warn({ conversationId }, "could not save abridged transcript"),
+        );
+      }
       const label = entry.label || translator(project.language)("verify.receipt.summary");
       return (r, now) =>
         mergeSingle(

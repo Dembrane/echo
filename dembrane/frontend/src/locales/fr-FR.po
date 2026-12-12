@@ -1620,8 +1620,10 @@ msgstr "À propos de vous"
 #~ msgid "About: Nothing specific"
 #~ msgstr "Concerne : rien en particulier"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Abridged transcript"
 msgstr "Transcription abrégée"
@@ -4829,6 +4831,7 @@ msgstr "Impossible d'enregistrer"
 msgid "Could not save changes. Try again."
 msgstr "Impossible d'enregistrer les modifications. Réessayez."
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Could not save feedback"
 msgstr "Retour non enregistré"
@@ -5529,6 +5532,10 @@ msgstr "Rien reçu ? Vérifiez vos courriers indésirables ou spams. L'e-mail pr
 msgid "Didn't get it? Check your spam or junk folder. The email comes from dembrane.com."
 msgstr "Rien reçu ? Vérifiez votre dossier de spams ou de courriers indésirables. L'e-mail provient de dembrane.com."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Didn’t like the format"
+msgstr "Format non apprécié"
+
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Different perspectives and trade-offs"
 msgstr "Différentes perspectives et compromis"
@@ -5621,6 +5628,7 @@ msgstr "Distinction"
 msgid "Do I need this?"
 msgstr "Dois-je avoir cela ?"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Do you like this format?"
 msgstr "Ce format vous plaît-il ?"
@@ -7258,7 +7266,7 @@ msgstr "Bonne observation"
 msgid "participant.explore.good_question"
 msgstr "Bonne question"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Good response"
 msgstr "Bonne réponse"
 
@@ -7522,7 +7530,7 @@ msgstr "J'ai appliqué l'objectif."
 msgid "I do not want to lose the trees for cars."
 msgstr "Je ne veux pas sacrifier les arbres pour des voitures."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I don’t like this format"
 msgstr "Ce format ne me plaît pas"
 
@@ -7534,7 +7542,7 @@ msgstr "J'ai beaucoup de grands événements à venir"
 msgid "I have read and accept the <0>terms</0>"
 msgstr "J'ai lu et j'accepte les <0>conditions</0>"
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "I like this format"
 msgstr "Ce format me plaît"
 
@@ -8508,6 +8516,10 @@ msgstr "Plafond à vie"
 #: src/components/settings/ColorSchemeSettingsCard.tsx
 msgid "Light"
 msgstr "Clair"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Liked the format"
+msgstr "Format apprécié"
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
@@ -11758,7 +11770,7 @@ msgstr "ainsi que les administrateurs de l'espace de travail"
 msgid "PNG, JPEG, or WebP. Will be cropped to a circle."
 msgstr "PNG, JPEG ou WebP. Sera recadré en cercle."
 
-#: src/components/feedback/ResponseFeedbackControls.tsx
+#: src/components/feedback/ResponseThumbs.tsx
 msgid "Poor response"
 msgstr "Mauvaise réponse"
 
@@ -12417,6 +12429,10 @@ msgstr "Jugée inutile"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Rating"
 msgstr "Évaluation"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rating removed"
+msgstr "Évaluation supprimée"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 msgid "Re-check"
@@ -14202,6 +14218,7 @@ msgstr "Fichiers sélectionnés ({0}/{MAX_FILES})"
 msgid "participant.selected.microphone"
 msgstr "Microphone sélectionné"
 
+#: src/portal/components/verify/PrivateAbridgement.tsx
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
 msgstr "Extraits dans les mots des personnes qui ont parlé. Les points de suspension (…) signalent une coupure."
@@ -16488,6 +16505,10 @@ msgstr "Ces conversations ont été exclues en raison de transcriptions manquant
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "These limits apply to every free account. Changes take effect within about a minute."
 msgstr "Ces limites s'appliquent à tous les comptes gratuits. Les modifications prennent effet en une minute environ."
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "These passages stay off the shared receipt."
+msgstr "Ces extraits ne figurent pas dans le récapitulatif partagé."
 
 #: src/components/chat/TagsUpdateSuggestionCard.tsx
 msgid "These tag changes are applied to your project."
@@ -19845,6 +19866,10 @@ msgstr "L’équipe de dembrane reçoit votre avis sans la transcription. Évite
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Votre forfait Free inclut un quota mensuel d'IA"
+
+#: src/portal/components/verify/PrivateAbridgement.tsx
+msgid "Your host can see this rating."
+msgstr "L’animateur peut voir cette évaluation."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
 msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."

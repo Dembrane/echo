@@ -554,6 +554,61 @@ run("the receipt routes", () => {
     });
   });
 
+  test("the summary selects exact passages in one call. Only this recording can read and rate them", async () => {
+    const { conversation, project } = await seed({
+      chunks: [{ text: "Quiet streets. Please avoid traffic. We still need a bus.", at: 10 }],
+    });
+    const other = await seed();
+    const token = tokens.issue({ conversationId: conversation, projectId: project });
+    const headers = { [PARTICIPANT_TOKEN_HEADER]: token };
+    const base = `/api/verify/flow/${conversation}`;
+    const read = (key?: string) =>
+      call(
+        "GET",
+        `${base}/abridged-transcript`,
+        undefined,
+        key ? { [PARTICIPANT_TOKEN_HEADER]: key } : {},
+      );
+    const send = (outcome_id: string, rating: string | null) =>
+      call(
+        "POST",
+        `${base}/events`,
+        { event_id: newId(), at: at(110), data: { type: "format_feedback", outcome_id, rating } },
+        headers,
+      );
+    expect((await read(token)).status).toBe(404);
+    await start(conversation);
+    script.summary = "- Less traffic.\n---LEFT_OUT---\n- Bus access\n---PASSAGES---\n3,1";
+    const v = await ok(generate(conversation, "summary"));
+    expect(calls).toHaveLength(1);
+    expect(v.items[0]).toMatchObject({ text: "- Less traffic.", left_out: ["Bus access"] });
+    expect(JSON.stringify(v)).not.toContain("Quiet streets.");
+    expect((await read()).status).toBe(401);
+    expect(
+      (await read(tokens.issue({ conversationId: other.conversation, projectId: other.project })))
+        .status,
+    ).toBe(403);
+    expect((await read(tokens.issueShare(conversation))).status).toBe(403);
+    const res = await read(token);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const { outcome } = (await res.json()) as { outcome: { id: string; text: string } };
+    expect(outcome.text).toBe("Quiet streets. … We still need a bus.");
+    expect((await send(newId(), "up")).status).toBe(400);
+    expect((await send(outcome.id, "up")).status).toBe(204);
+    expect(await (await read(token)).json()).toMatchObject({ rating: "up" });
+    expect((await send(outcome.id, null)).status).toBe(204);
+    expect(await (await read(token)).json()).toMatchObject({ rating: null });
+    await ok(decide(conversation, "summary", "approved", 1));
+    expect((await stored(conversation)).content).not.toContain("Quiet streets.");
+    const owner = await host(project);
+    const log = await call("GET", `/api/v2/conversations/${conversation}/flow`, undefined, owner);
+    expect(await log.json()).toMatchObject({ abridged_transcript: { id: outcome.id } });
+    await addChunk(conversation, { text: "More recorded later.", at: 200 });
+    expect(await (await read(token)).json()).toBeNull();
+    expect((await send(outcome.id, "down")).status).toBe(400);
+    expect(calls).toHaveLength(1);
+  });
+
   test("left-out points show on the summary card, stay out of content, and a rewrite moves one in", async () => {
     const { conversation } = await seed();
     await start(conversation);

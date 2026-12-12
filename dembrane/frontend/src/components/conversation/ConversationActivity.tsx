@@ -172,6 +172,20 @@ function TimelineRow({
 	item: Outcome | undefined;
 	clock: Clock;
 }) {
+	if (event.type === "format_feedback")
+		return (
+			<Text size="sm">
+				<strong>
+					<Trans>Abridged transcript</Trans>
+				</strong>{" "}
+				·{" "}
+				{event.rating === null
+					? t`Rating removed`
+					: event.rating === "up"
+						? t`Liked the format`
+						: t`Didn’t like the format`}
+			</Text>
+		);
 	if (event.type === "verify_started")
 		return (
 			<Text>
