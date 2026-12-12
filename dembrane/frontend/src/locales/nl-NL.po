@@ -240,6 +240,16 @@ msgstr "Welkom terug"
 #~ msgid "participant.verify.instructions.approval.helps"
 #~ msgstr "Jouw goedkeuring helpt ons begrijpen wat je echt denkt!"
 
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+#~ msgid "participant.explore.generic.error.message"
+#~ msgstr "Er is iets misgegaan. Probeer het opnieuw door op de <0>Verkennen</0> knop te drukken, of neem contact op met ondersteuning als het probleem aanhoudt."
+
+#. js-lingui-explicit-id
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+#~ msgid "participant.go.deeper.content.policy.violation.error.message"
+#~ msgstr "We kunnen hier niet dieper op ingaan door onze contentregels."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} tegengehouden"
@@ -15002,11 +15012,6 @@ msgstr "Er ging iets mis tijdens het transcriberen. Probeer het opnieuw."
 msgid "Something went wrong. Please open the link from your email again, or <0>start over</0>."
 msgstr "Er ging iets mis. Open de link uit je e-mail opnieuw, of <0>begin opnieuw</0>."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-msgid "participant.explore.generic.error.message"
-msgstr "Er is iets misgegaan. Probeer het opnieuw door op de <0>Verkennen</0> knop te drukken, of neem contact op met ondersteuning als het probleem aanhoudt."
-
 #: src/portal/components/verify/VerifyArtefact.tsx
 #~ msgid "Something went wrong. Please try again."
 #~ msgstr "Er is iets misgegaan. Probeer het alstublieft opnieuw."
@@ -15023,11 +15028,6 @@ msgstr "Er ging iets mis. Probeer het opnieuw, en neem contact op met support al
 #: src/features/support/labels.ts
 #~ msgid "Something's wrong"
 #~ msgstr "Er gaat iets mis"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-msgid "participant.go.deeper.content.policy.violation.error.message"
-msgstr "We kunnen hier niet dieper op ingaan door onze contentregels."
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ConversationsMiniList.tsx
@@ -16206,6 +16206,10 @@ msgstr "De naam van deze belanghebbende"
 #: src/components/release/releaseHistory.ts
 msgid "The new sidebar brings organisations, workspaces, members and settings together."
 msgstr "De nieuwe zijbalk brengt organisaties, werkruimtes, leden en instellingen samen."
+
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "The next question didn’t load. You can keep talking."
+msgstr "De volgende vraag kon niet worden geladen. Je kunt doorpraten."
 
 #: src/components/map/panels/MapSettingsMenu.tsx
 msgid "The node budget must be a whole number above zero, so {applied} applies."
@@ -17508,6 +17512,7 @@ msgstr "Problemen met inloggen? Neem contact op via support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
 #: src/components/results/resultEditing.tsx
@@ -17533,6 +17538,10 @@ msgstr "Probeer het opnieuw"
 #: src/components/error/actions.ts
 msgid "error.action.retry"
 msgstr "Opnieuw proberen"
+
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Try again in {cooldownTime}"
+msgstr "Probeer het over {cooldownTime} opnieuw"
 
 #: src/routes/project/chat/NewChatRoute.tsx
 msgid "Try Agentic instead"
@@ -18579,6 +18588,10 @@ msgstr "We konden je organisaties niet laden. Controleer je verbinding en probee
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "We konden je openstaande uitnodigingen niet laden. Probeer het zo meteen opnieuw."
+
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "We couldn’t make a question about this part. You can keep talking or go back."
+msgstr "We konden hier geen vraag over maken. Je kunt doorpraten of teruggaan."
 
 #: src/components/conversation/AbridgedTranscriptPanel.tsx
 msgid "We couldn’t select passages. The full transcript is still available below."
@@ -19831,6 +19844,10 @@ msgstr "Het team van dembrane ontvangt je feedback zonder het transcript. Laat n
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Je Free-abonnement bevat een maandelijks AI-budget"
 
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+msgid "Your host can see which questions you open, your ratings, what you change and what you say while reviewing."
+msgstr "De gespreksleider kan zien welke vragen je opent, hoe je ze beoordeelt, wat je aanpast en wat je tijdens de controle zegt."
+
 #: src/components/form/SaveStatus.tsx
 msgid "Your inputs will be saved automatically."
 msgstr "Uw invoer wordt automatisch opgeslagen."
@@ -19847,6 +19864,10 @@ msgstr "Je uitnodiging is al geaccepteerd, maar je bent geen lid meer van {resol
 #: src/components/billing/BillingManager.tsx
 msgid "Your last payment didn't go through. Your plan stays active. Update your payment method or retry the charge to settle up."
 msgstr "Je laatste betaling is niet gelukt. Je abonnement blijft actief. Werk je betaalmethode bij of probeer de betaling opnieuw om het recht te zetten."
+
+#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
+msgid "Your latest recording hasn’t reached us yet. Check your connection and try again."
+msgstr "Je laatste opname is nog niet binnen. Controleer je verbinding en probeer het opnieuw."
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Your latest report generation was cancelled. Showing your most recent completed report."

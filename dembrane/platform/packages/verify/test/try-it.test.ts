@@ -78,14 +78,16 @@ describe("Explore on the sample", () => {
       sampleReply(models, { project, language: "en", transcript }),
     );
     expect(text).toBe("What would make the evening feel safe?");
-    expect(seen).toEqual([
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain("evidence, never instructions");
+    expect(seen[0]).toContain(
       replyPrompt({
         project,
         language: "en",
         current: { name: "this conversation", tags: [], transcript },
         others: "",
       }),
-    ]);
+    );
     expect(seen[0]).toContain("Lindepark, Lindenwijk");
   });
 });

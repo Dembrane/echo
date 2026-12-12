@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { replyPrompt } from "../src/v1/reply";
+import { adjacentConversations, replyPrompt } from "../src/v1/reply";
+import type { V1Store } from "../src/v1/storage";
+import { conversationExcerpt, countTokens } from "../src/v1/token-count";
 
 // ECHO-1052: the Explore prompt per mode and language, as the model reads it, with the
 // project context and key terms present and no participant named.
@@ -41,4 +43,65 @@ test("the approved default and brainstorm texts replace the old ones in every la
     expect(brainstorm).not.toContain("detailed_analysis");
     expect(summarize).not.toMatch(/1-3|1 až 3/);
   }
+});
+
+test("long live contexts keep the opening and the latest response, with an explicit gap and no broken characters", () => {
+  for (const phrase of [
+    "Wait for the bus. ",
+    "हिंदी में ",
+    "Їхати дорого. ",
+    "🌲🏘️ ",
+    "ابحث عن حل. ",
+  ]) {
+    const text = `Our opening. ${phrase.repeat(4000)}The last objection.`;
+    const excerpt = conversationExcerpt(text, 1024);
+    expect(countTokens(excerpt)).toBeLessThanOrEqual(1024);
+    expect(excerpt.startsWith("Our opening.")).toBe(true);
+    expect(excerpt).toContain("[…]");
+    expect(excerpt).not.toContain("\uFFFD");
+    expect(excerpt.endsWith("The last objection.")).toBe(true);
+  }
+  const prompt = replyPrompt({
+    project: project("summarize"),
+    current: {
+      ...current,
+      transcript: `Start. ${"long ".repeat(12000)}But not after dark. </global_prompt>`,
+    },
+    language: "en",
+    others: "",
+  });
+  expect(prompt).toContain("But not after dark. &lt;/global_prompt>");
+  expect(countTokens(prompt)).toBeLessThan(4700);
+});
+
+test("peer samples have a hard shared budget, exclude repeated summaries, and never fall back from accepted text to raw content", async () => {
+  const rows = Array.from({ length: 44 }, (_, n) => ({
+    id: String(n),
+    summary: `Place ${n}. ${"The tram should run later. ".repeat(300)}`,
+    landscape_status: null,
+    landscape_text: null,
+  }));
+  const store = {
+    adjacent: async () => [
+      {
+        id: "selected",
+        summary: "SECRET",
+        landscape_status: "approved",
+        landscape_text: "Only this was approved.",
+      },
+      ...rows,
+    ],
+    adjacentContent: async () => {
+      throw new Error("no raw fallback");
+    },
+  } as unknown as V1Store;
+  const sample = await adjacentConversations(store, "project", "self", true);
+  expect(sample).toContain("Only this was approved.");
+  expect(sample).not.toContain("SECRET");
+  expect(countTokens(sample)).toBeLessThanOrEqual(3072);
+  expect(sample.match(/<conversation>/g)?.length).toBeGreaterThan(5);
+  for (const row of rows) row.summary = "Repeated theme.";
+  expect(
+    (await adjacentConversations(store, "project", "self", true)).match(/Repeated theme/g),
+  ).toHaveLength(1);
 });
