@@ -264,6 +264,7 @@ run("the authorisation matrix", () => {
       "staff:resources_publish",
       "staff:communications_send",
       "staff:privacy",
+      "staff:webhooks",
       "staff:gtm_signals",
       "staff:gtm_match",
       "staff:grant",

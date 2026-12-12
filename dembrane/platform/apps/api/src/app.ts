@@ -227,9 +227,10 @@ export function buildApp(options: Deps) {
     webhookRoutes({
       ...deps,
       deliver: deps.deliverWebhook,
+      staffOrgId: deps.config.accounts.staffOrgId,
       allowPrivateTargets: deps.config.webhooks.allowPrivateTargets,
       dashboardUrl: deps.config.http.dashboardUrl,
-      samInbox: inboxAll,
+      samInbox: inboxAll && deps.config.webhooks.enabled,
     }),
   );
   app.route("/", notificationRoutes(deps));

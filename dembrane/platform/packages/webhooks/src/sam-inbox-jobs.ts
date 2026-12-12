@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Delivery } from "./deliver";
 import {
   postSamEnvelope,
+  SALES_TRANSCRIPT_CODE,
   type SamEnvelope,
   SamInboxError,
   type SamInboxOptions,
@@ -12,6 +13,26 @@ import {
   samEnvelope,
   samOutcome,
 } from "./sam-inbox";
+
+import type { WebhooksStorage } from "./storage";
+
+type SalesStore = Pick<WebhooksStorage, "allowsSalesTranscript">;
+const salesPayload = z.object({
+  event: z.enum(["conversation.transcribed", "conversation.summarized"]),
+  project: z.object({ id: z.string() }),
+  conversation: z.object({ id: z.string() }),
+});
+
+export async function currentSalesTranscript(
+  store: SalesStore,
+  webhookId: string,
+  payload: unknown,
+) {
+  const data = salesPayload.safeParse(payload);
+  if (!data.success) return false;
+  const { project, conversation, event } = data.data;
+  return store.allowsSalesTranscript(webhookId, project.id, conversation.id, event);
+}
 
 /** Thrown so the queue tries again: sam busy, down, unreachable or not yet configured. */
 export class SamInboxRetry extends Error {}
@@ -24,7 +45,12 @@ export class SamInboxRetry extends Error {}
  */
 export const deliverSamMessage = defineJob(
   "webhooks.sam-inbox",
-  z.object({ code: z.string(), id: z.string(), body: z.string() }),
+  z.object({
+    code: z.string(),
+    id: z.string(),
+    body: z.string(),
+    webhookId: z.string().optional(),
+  }),
   { retryLimit: 6, retryDelaySeconds: 10, retryBackoff: true, expireInSeconds: 120 },
 );
 
@@ -78,7 +104,7 @@ async function quarantine<T>(sink: SamQueue<T>, q: Quarantined, tx?: T): Promise
 export async function enqueueSamMessage<T>(
   sink: SamQueue<T>,
   message: SamMessage,
-  opts: { tx?: T } = {},
+  opts: { tx?: T; webhookId?: string } = {},
 ): Promise<void> {
   let envelope: SamEnvelope;
   try {
@@ -98,10 +124,14 @@ export async function enqueueSamMessage<T>(
     );
     return;
   }
-  await sink.enqueue(deliverSamMessage, envelope, {
-    ...(opts.tx !== undefined && { tx: opts.tx }),
-    workflowId: samRunId(envelope.code, envelope.id),
-  });
+  await sink.enqueue(
+    deliverSamMessage,
+    opts.webhookId ? { ...envelope, webhookId: opts.webhookId } : envelope,
+    {
+      ...(opts.tx !== undefined && { tx: opts.tx }),
+      workflowId: samRunId(envelope.code, envelope.id),
+    },
+  );
 }
 
 /** Queues messages for sam where it takes everything (SAM_INBOX_SCOPE=all); null keeps them home. */
@@ -164,11 +194,31 @@ export async function runDeliverSamMessage(
     post: PostSamEnvelope | null;
     logger: Logger;
     quarantine: (q: Quarantined) => Promise<void>;
+    salesStore?: SalesStore | undefined;
   },
-  p: SamEnvelope,
+  p: SamEnvelope & { webhookId?: string | undefined },
 ): Promise<void> {
+  if (p.code === SALES_TRANSCRIPT_CODE) {
+    // Older queued envelopes have no verified source. Never infer one from a name.
+    let payload: unknown;
+    try {
+      const parsed = JSON.parse(p.body);
+      if (parsed?.code === p.code) payload = parsed.json;
+    } catch {
+      /* Treat corrupt envelopes as ineligible. */
+    }
+    if (
+      !d.salesStore ||
+      !p.webhookId ||
+      !(await currentSalesTranscript(d.salesStore, p.webhookId, payload))
+    ) {
+      d.logger.warn({ webhook_id: p.webhookId }, "sales transcript source unavailable, skipping");
+      return;
+    }
+  }
   if (!d.post) throw new SamInboxRetry("sam inbox is not configured");
-  const res = await d.post(p);
+  // The webhook identifier is queue metadata and never goes to the receiver.
+  const res = await d.post({ code: p.code, id: p.id, body: p.body });
   const outcome = samOutcome(res.status);
   if (outcome === "delivered") {
     d.logger.info({ code: p.code, id: p.id, status: res.status }, "sam inbox message delivered");
@@ -210,7 +260,11 @@ export async function runQuarantineSamMessage(
 }
 
 /** The worker's registration. Deliveries wait on sam, so several run at once. */
-export function samInboxRegistration(d: { post: PostSamEnvelope | null; logger: Logger }) {
+export function samInboxRegistration(d: {
+  post: PostSamEnvelope | null;
+  logger: Logger;
+  salesStore?: SalesStore | undefined;
+}) {
   return {
     jobs: [deliverSamMessage, quarantineSamMessage],
     async register(queue: Queue) {

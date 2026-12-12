@@ -136,7 +136,8 @@ export const STAFF_POLICY_META: Record<
   },
   "staff:webhooks": {
     domain: "Governance & trust",
-    description: "Point a project webhook at sam's inbox, or back at its own URL.",
+    description:
+      "Manage the sales transcript destination on an internal project you administer. Requires recent confirmation.",
     endpoint_summary: "Creating or updating a project webhook whose target is sam's inbox",
   },
   "staff:gtm_ingest": {

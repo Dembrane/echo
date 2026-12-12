@@ -2632,6 +2632,7 @@ run("automations on a database", () => {
         "staff:grant",
         "staff:support_join",
         "staff:privacy",
+        "staff:webhooks",
         "staff:communications_send",
         "staff:gtm_signals",
         "staff:gtm_match",

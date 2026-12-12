@@ -104,7 +104,7 @@ export const STAFF_POLICY_META: Record<string, StaffPolicyMeta> = {
 	},
 	"staff:webhooks": {
 		description:
-			"Inspect and redeliver outbound webhook integrations and delivery logs.",
+			"Manage the sales transcript destination on an internal project you administer. Requires recent confirmation.",
 		domain: "Governance & trust",
 	},
 	"staff:workspaces": {

@@ -151,6 +151,7 @@ run("accounts sign-in", () => {
       "staff:grant",
       "staff:support_join",
       "staff:privacy",
+      "staff:webhooks",
       "staff:communications_send",
       "staff:gtm_signals",
       "staff:gtm_match",

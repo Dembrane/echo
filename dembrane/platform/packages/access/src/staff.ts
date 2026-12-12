@@ -61,12 +61,14 @@ export const STAFF_POLICIES = [
 /**
  * Permissions no API key may hold, whoever mints it: a key never grants staff or mints
  * keys, enters a customer workspace, reads support cases, handles a privacy request,
- * reads the GTM network, matches prospective organisations, publishes resources or approves a broadcast.
+ * redirects project data, reads the GTM network, matches prospective organisations,
+ * publishes resources or approves a broadcast.
  */
 export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
   "staff:grant",
   "staff:support_join",
   "staff:privacy",
+  "staff:webhooks",
   "staff:communications_send",
   "staff:gtm_signals",
   "staff:gtm_match",
@@ -364,6 +366,7 @@ const sensitiveActions = new Set([
   "staff.shared_workspace.link_conversation",
   "workspace.admin.change",
   "gtm.domains.decide",
+  "project_webhook.target.update",
   "communications.campaign.approve",
   "communications.campaign.send",
   "communications.campaign.resume",

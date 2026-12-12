@@ -726,7 +726,7 @@ export const schema = defineSchema({
     }),
     staffOrgId: key("STAFF_ORG_ID", z.uuid().optional(), {
       description:
-        "dembrane's own organisation id hosting staff-client shared workspaces; unset uses an internal dembrane staff organisation.",
+        "dembrane's organisation for shared workspaces and internal sales webhooks. Unset disables sales transcript forwarding. Shared workspaces can still use the internal staff organisation.",
     }),
     demoFeedbackUrl: key(
       "ACCOUNTS_DEMO_FEEDBACK_URL",
