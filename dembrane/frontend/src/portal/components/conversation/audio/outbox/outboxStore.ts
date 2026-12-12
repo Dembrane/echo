@@ -20,7 +20,7 @@ export type Slice = {
 	conversationId: string;
 	audio: ArrayBuffer;
 	mimeType: string;
-	/** When the group started recording: the chunk's timestamp. */
+	/** Start time is the fallback when a crash prevents a normal cut. */
 	startedAt: string;
 	source: string;
 	/** The conversation's token, so a later tab can still send this audio. */
@@ -76,7 +76,7 @@ export type OutboxStore = {
 	/** Moves a group's slices into one queued chunk, atomically. Null if it has none. */
 	sealGroup: (
 		groupId: string,
-		options?: { recovered?: boolean },
+		options?: { recovered?: boolean; cutAt?: string },
 	) => Promise<ChunkItem | null>;
 	discardGroup: (groupId: string) => Promise<void>;
 	listSliceGroups: () => Promise<SliceGroup[]>;
@@ -238,7 +238,7 @@ export const openOutboxStore = async ({
 			await committed(tx);
 		},
 
-		sealGroup: async (groupId, { recovered } = {}) => {
+		sealGroup: async (groupId, { recovered, cutAt } = {}) => {
 			const tx = db.transaction([SLICES, OUTBOX], "readwrite");
 			const slices = tx.objectStore(SLICES);
 			const found = await request<Slice[]>(slices.getAll(groupRange(groupId)));
@@ -259,7 +259,7 @@ export const openOutboxStore = async ({
 				kind: "chunk",
 				mimeType: first.mimeType,
 				source: first.source,
-				timestamp: first.startedAt,
+				timestamp: cutAt ?? first.startedAt,
 				...(participantToken && { participantToken }),
 				...(recovered && { recovered: true as const }),
 			});

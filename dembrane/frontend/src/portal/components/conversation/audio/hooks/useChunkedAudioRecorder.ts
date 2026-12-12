@@ -24,12 +24,10 @@ export type ChunkSink = {
 };
 
 export type ChunkWriter = {
-	/** The server identifies each piece by the instant the recorder opened it. */
-	recordedAt?: string;
 	/** Each slice, in the order recorded. */
 	append: (slice: Blob) => void;
 	/** The chunk is good: its slices become one chunk to send. */
-	seal: () => Promise<void>;
+	seal: (cutAt?: Date) => Promise<void>;
 	/** The chunk holds no audio worth sending. */
 	discard: () => Promise<void>;
 };

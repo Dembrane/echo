@@ -1610,6 +1610,12 @@ msgstr "Про вас"
 #~ msgid "About: Nothing specific"
 #~ msgstr "Тема: нічого конкретного"
 
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Abridged transcript"
+msgstr "Скорочена транскрипція"
+
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Accept"
 msgstr "Прийняти"
@@ -1791,6 +1797,7 @@ msgstr "Активно · {0}"
 msgid "select.all.modal.loading.filters"
 msgstr "Active filters"
 
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/agent-access/OrgAgentAccessPanel.tsx
 msgid "Activity"
 msgstr "Активність"
@@ -2178,6 +2185,10 @@ msgstr "Бюджет ШІ вичерпано"
 msgid "AI costs"
 msgstr "Витрати на ШІ"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "AI draft"
+msgstr "Чернетка від ШІ"
+
 #: src/components/workspace/gateWalls.ts
 msgid "AI features and new recordings are paused until {resetDay}."
 msgstr "Функції ШІ та нові записи призупинено до {resetDay}."
@@ -2192,6 +2203,14 @@ msgstr "Функції ШІ та нові записи призупинено д
 #: src/components/ai-provider/Overview.tsx
 msgid "AI models"
 msgstr "Моделі ШІ"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "AI question"
+msgstr "Запитання від ШІ"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "AI review"
+msgstr "Перевірка ШІ"
 
 #: src/components/workspace/FreeAllowanceCard.tsx
 msgid "AI this month"
@@ -2694,6 +2713,10 @@ msgstr "Схвалити доступ для підтримки"
 #: src/components/conversation/VerifiedArtefactsSection.tsx
 msgid "conversation.verified.approved"
 msgstr "Approved"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Approved"
+msgstr "Схвалено"
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -3690,6 +3713,10 @@ msgstr "Змінюйте пароль у налаштуваннях без зв�
 msgid "Changed by"
 msgstr "Хто змінив"
 
+#: src/components/feedback/reasons.ts
+msgid "Changed the meaning"
+msgstr "Зміст змінився"
+
 #: src/components/popcorn/PopcornScreenSettings.tsx
 msgid "Changemaker plan takes it off"
 msgstr "Тариф Changemaker прибирає це"
@@ -3734,6 +3761,7 @@ msgstr "Списано з акаунтів"
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -4464,6 +4492,10 @@ msgstr "Розмова {0}"
 msgid "Conversation {name}"
 msgstr "Розмова {name}"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Conversation activity"
+msgstr "Перебіг розмови"
+
 #: src/components/conversation/hooks/index.ts
 msgid "Conversation added to chat"
 msgstr "Conversation added to chat"
@@ -4496,6 +4528,10 @@ msgstr "Сторінки розмов і завантаження даних о�
 #: src/components/conversation/hooks/index.ts
 msgid "Conversation removed from chat"
 msgstr "Conversation removed from chat"
+
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+msgid "Conversation sections"
+msgstr "Розділи розмови"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Conversation started"
@@ -4607,6 +4643,10 @@ msgstr "copy"
 #: src/components/common/CopyIconButton.tsx
 msgid "Copy"
 msgstr "Copy"
+
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Copy abridged transcript"
+msgstr "Копіювати скорочену транскрипцію"
 
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Copy approved outcomes to the new conversation so they aren't lost when the original is deleted."
@@ -4849,6 +4889,10 @@ msgstr "Не вдалося завантажити спогади. Оновіт�
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Couldn't load organisation members. Try refreshing, and if it keeps failing, contact support."
 msgstr "Не вдалося завантажити учасників організації. Спробуйте оновити сторінку, і якщо помилка не зникає, зверніться до підтримки."
+
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+msgid "Couldn’t load the conversation activity and outcomes."
+msgstr "Не вдалося завантажити перебіг і результати розмови."
 
 #: src/components/invite/InviteModal.tsx
 msgid "Couldn't load workspaces. Close and reopen to try again."
@@ -5129,7 +5173,7 @@ msgstr "Діапазон дат"
 msgid "Dates that work, context, anything else"
 msgstr "Зручні дати, контекст, будь-що інше"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Decision"
 msgstr "Рішення"
 
@@ -5559,13 +5603,17 @@ msgstr "Несхожі зв'язки: {0}"
 msgid "Distilling core idea…"
 msgstr "Виділяємо ключову ідею…"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Distinction"
 msgstr "Відмінність"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Do I need this?"
 msgstr "Do I need this?"
+
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Do you like this format?"
+msgstr "Вам подобається цей формат?"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
@@ -5903,6 +5951,10 @@ msgstr "Edited {0}"
 #: src/components/results/ResultItem.tsx
 msgid "Edited by {editedBy}, {editedOn}"
 msgstr "Змінено: {editedBy}, {editedOn}"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Edited by participant"
+msgstr "Відредаговано учасником"
 
 #: src/components/release/releaseHistory.ts
 msgid "Editing a conversation no longer triggers the affected save error."
@@ -6534,6 +6586,10 @@ msgstr "Відштовхування далеких пар: {0}"
 msgid "Fast model"
 msgstr "Швидка модель"
 
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
+msgid "Feedback on"
+msgstr "Відгук про"
+
 #: src/components/common/FeedbackPortalModal.tsx
 msgid "Feedback portal"
 msgstr "Feedback portal"
@@ -6981,6 +7037,10 @@ msgstr "Generate a summary first"
 msgid "generate a title"
 msgstr "згенерувати назву"
 
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Generate abridged transcript"
+msgstr "Створити скорочену транскрипцію"
+
 #: src/components/release/releaseHistory.ts
 msgid "Generate conversation titles automatically, with an option to turn this off."
 msgstr "Створюйте назви розмов автоматично, з можливістю це вимкнути."
@@ -7384,6 +7444,10 @@ msgstr "Посібник ведучого"
 msgid "Host guides are saved with the project and print with a white background."
 msgstr "Посібники ведучого зберігаються разом із проєктом і друкуються на білому тлі."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Host question"
+msgstr "Запитання від ведучого"
+
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
 msgstr "Відгук організатора"
@@ -7448,6 +7512,10 @@ msgstr "Я застосував ціль."
 msgid "I do not want to lose the trees for cars."
 msgstr "Я не хочу втрачати дерева заради автівок."
 
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "I don’t like this format"
+msgstr "Мені не подобається цей формат"
+
 #: src/components/pricing/questions.ts
 msgid "I have lots of big events coming up"
 msgstr "У мене попереду багато великих подій"
@@ -7455,6 +7523,10 @@ msgstr "У мене попереду багато великих подій"
 #: src/routes/auth/Register.tsx
 msgid "I have read and accept the <0>terms</0>"
 msgstr "Я ознайомився(-лася) та приймаю <0>умови</0>"
+
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "I like this format"
+msgstr "Мені подобається цей формат"
 
 #: src/components/pricing/questions.ts
 msgid "I need a specific language to be supported"
@@ -7485,7 +7557,7 @@ msgstr "IBAN"
 msgid "ID"
 msgstr "ID"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 #: src/features/support/parts.tsx
 msgid "Idea"
 msgstr "Ідея"
@@ -8332,6 +8404,14 @@ msgstr "Залишити робочий простір"
 msgid "Left"
 msgstr "Вийшов"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Left out"
+msgstr "Вилучено"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Left out of this summary"
+msgstr "Пропущено в цьому підсумку"
+
 #: src/components/settings/LegalBasisCard.tsx
 #: src/components/project/ShareGateModal.tsx
 #: src/components/project/ProjectLegalBasisSection.tsx
@@ -8561,6 +8641,10 @@ msgstr "Loading actions..."
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Loading collections..."
 msgstr "Loading collections..."
+
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+msgid "Loading conversation activity…"
+msgstr "Завантаження перебігу розмови…"
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Loading draft"
@@ -9112,6 +9196,10 @@ msgstr "Мінімальний інтервал Popcorn"
 msgid "Missed the question"
 msgstr "Не відповідає на питання"
 
+#: src/components/feedback/reasons.ts
+msgid "Missing context"
+msgstr "Бракує контексту"
+
 #: src/components/billing/BillingManager.tsx
 msgid "Missing features I need"
 msgstr "Бракує потрібних функцій"
@@ -9401,7 +9489,7 @@ msgstr "Імена в легенді"
 msgid "Narratives (English)"
 msgstr "Оповіді (англійська)"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Need"
 msgstr "Потреба"
 
@@ -9593,6 +9681,10 @@ msgstr "Чудова робота, ваш підсумок готовий"
 msgid "No"
 msgstr "Ні"
 
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "No abridged transcript yet."
+msgstr "Скороченої транскрипції ще немає."
+
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "No access"
 msgstr "Немає доступу"
@@ -9767,6 +9859,10 @@ msgstr "без терміну дії"
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "No explicit shares. Workspace admins still have access."
 msgstr "Немає наданого доступу. Адміністратори робочого простору все одно мають доступ."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "No Explore or Verify activity was recorded."
+msgstr "У розділах Explore і Verify активності не зафіксовано."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "No external-led organisations yet."
@@ -10098,6 +10194,10 @@ msgstr "Тренінгів ще немає."
 #: src/components/conversation/ConversationTranscriptSection.tsx
 msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "No transcript exists for this conversation yet. Please check back later."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "No transcript for this part of the recording."
+msgstr "Для цієї частини запису немає транскрипції."
 
 #: src/components/popcorn/PopcornStart.tsx
 msgid "No transcripts yet. You can run popcorn now; the screen fills as conversations land."
@@ -10433,11 +10533,11 @@ msgstr "Призупинено"
 msgid "Number, subject, organisation, email"
 msgstr "Номер, тема, організація, ел. пошта"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Objection"
 msgstr "Заперечення"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Observation"
 msgstr "Спостереження"
 
@@ -10700,6 +10800,10 @@ msgstr "Відкрити {label}"
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Open account actions"
 msgstr "Відкрити дії з акаунтом"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Open an item to see its wording and feedback. Older recordings may have gaps."
+msgstr "Відкрийте елемент, щоб побачити текст і відгуки. У старих записах можуть бути прогалини."
 
 #: src/features/processes/copy.ts
 msgid "Open chat"
@@ -11087,6 +11191,10 @@ msgstr "Інше, а саме"
 msgid "Our first major release"
 msgstr "Наш перший великий випуск"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Outcome"
+msgstr "Результат"
+
 #: src/portal/components/verify/VerifyArtefact.tsx
 #~ msgid "Outcome approved successfully!"
 #~ msgstr "Outcome approved successfully!"
@@ -11109,6 +11217,7 @@ msgstr "outcomes"
 
 #: src/routes/project/present/PresentRoute.tsx
 #: src/components/conversation/VerifiedArtefactsSection.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Outcomes"
 msgstr "Outcomes"
 
@@ -11128,6 +11237,7 @@ msgstr "Перевизначено для цього проєкту"
 msgid "Override for this project"
 msgstr "Перевизначити для цього проєкту"
 
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
@@ -11653,6 +11763,7 @@ msgstr "Погана відповідь"
 #: src/components/popcorn/PopcornIntroModal.tsx
 #: src/components/map/attributes.ts
 #: src/components/map/attributes.ts
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Popcorn"
 msgstr "Popcorn"
@@ -11758,7 +11869,7 @@ msgstr "Поштовий індекс"
 msgid "PR #{number}"
 msgstr "PR #{number}"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Practice"
 msgstr "Практика"
 
@@ -12211,9 +12322,17 @@ msgstr "Повернути"
 msgid "QR code"
 msgstr "QR-код"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Question"
+msgstr "Запитання"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Question no longer available"
+msgstr "Запитання більше недоступне"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Questions"
 msgstr "Запитання"
 
 #: src/components/chat/AgenticIntroModal.tsx
@@ -12275,6 +12394,14 @@ msgstr "Виконано {0} кроків одночасно"
 #: src/components/invite/InviteResultsList.tsx
 msgid "Rate limited"
 msgstr "Ліміт запитів перевищено"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rated helpful"
+msgstr "Позначено як корисне"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rated unhelpful"
+msgstr "Позначено як некорисне"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
@@ -12862,9 +12989,17 @@ msgstr "Продовження"
 msgid "Reopen"
 msgstr "Відкрити знову"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Reopened"
+msgstr "Знову відкрито"
+
 #: src/components/results/ResultRow.tsx
 msgid "repeats another finding"
 msgstr "повторює інший висновок"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Replaced"
+msgstr "Замінено"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Replay"
@@ -13333,6 +13468,10 @@ msgstr "Переглянути сказане вами"
 #: src/components/conversation/ProjectConversationsPanel.tsx
 msgid "Review, edit, and open every conversation in this project."
 msgstr "Переглядайте, редагуйте та відкривайте будь-яку розмову в цьому проєкті."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Revised from feedback"
+msgstr "Змінено на основі відгуку"
 
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Revision #{revisionNumber}"
@@ -14053,6 +14192,10 @@ msgstr "Вибрані файли ({0}/{MAX_FILES})"
 msgid "participant.selected.microphone"
 msgstr "Selected microphone:"
 
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
+msgstr "Вибрані уривки словами мовців. Три крапки (…) позначають пропуск."
+
 #: src/components/conversation/SelectAllConfirmationModal.tsx
 msgid "Selection too large"
 msgstr "Selection too large"
@@ -14520,6 +14663,7 @@ msgstr "Show less"
 #: src/components/workspace/SupportAccessSection.tsx
 #: src/components/inbox/Inbox.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show more"
@@ -14706,6 +14850,10 @@ msgstr "Пропустити"
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.now_paused.skip"
 msgstr "Перейти до результатів"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Skipped"
+msgstr "Пропущено"
 
 #. js-lingui-explicit-id
 #: src/components/conversation/SelectAllConfirmationModal.tsx
@@ -14953,6 +15101,10 @@ msgstr "Чат конкретних деталей враховує ручний
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Spend"
 msgstr "Витрати"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Spoken feedback on version {rev}"
+msgstr "Усний відгук про версію {rev}"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/SpotlightPanel.tsx
@@ -15355,6 +15507,7 @@ msgstr "Summarize this interview into a shareable article"
 #: src/portal/components/verify/receiptLabels.ts
 #: src/portal/components/verify/receiptLabels.ts
 #: src/components/conversation/ConversationEdit.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Summary"
 msgstr "Summary"
 
@@ -16935,6 +17088,7 @@ msgstr "Час не зафіксовано"
 
 #: src/components/conversation/LiveFunnelSection.tsx
 #: src/components/conversation/ConversationDrilldownModal.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Timeline"
 msgstr "Хронологія"
 
@@ -16962,6 +17116,7 @@ msgstr "Tip: You can also create a template from any chat message you send, or d
 #: src/portal/components/verify/receiptLabels.ts
 #: src/components/popcorn/PopcornVoiceSection.tsx
 #: src/components/conversation/ConversationEdit.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Title"
 msgstr "Title"
 
@@ -16994,7 +17149,7 @@ msgstr "Кому"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "Щоб призначити новий тег, спершу створіть його в налаштуваннях порталу."
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "To do"
 msgstr "До виконання"
 
@@ -17197,6 +17352,7 @@ msgstr "Transcribing..."
 msgid "transcript"
 msgstr "стенограма"
 
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
@@ -17351,6 +17507,7 @@ msgstr "Не вдається увійти? Напишіть на support@dembra
 
 #: src/routes/project/present/PresentRoute.tsx
 #: src/routes/project/present/PresentResultsPanel.tsx
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/routes/project/chat/ProjectChatRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
@@ -17365,6 +17522,7 @@ msgstr "Не вдається увійти? Напишіть на support@dembra
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/HistoryPanel.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
 #: src/components/billing/BillingManager.tsx
@@ -17507,6 +17665,10 @@ msgstr "Не призначено"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Без прив'язки"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Undecided"
+msgstr "Ще не вирішено"
 
 #: src/components/ai-provider/hooks.ts
 msgid "Under {price} at last month's usage"
@@ -18093,6 +18255,10 @@ msgstr "Результати перевірки використовують м�
 msgid "Verification prompts allow 10,000 characters, and verified outcomes have a copy button."
 msgstr "Підказки для перевірки можуть містити до 10 000 символів, а перевірені результати мають кнопку копіювання."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Verification started"
+msgstr "Перевірку розпочато"
+
 #: src/components/common/settingChange.tsx
 msgid "Verification topics"
 msgstr "Теми перевірки"
@@ -18165,8 +18331,15 @@ msgstr "Перевіряємо вашу адресу електронної по
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/components/popcorn/PopcornHistory.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Version"
 msgstr "Версія"
+
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Version {rev}"
+msgstr "Версія {rev}"
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Versions"
@@ -18205,6 +18378,10 @@ msgstr "Переглянути свій підсумок"
 #: src/portal/components/conversation/ConversationMessages.tsx
 msgid "View your responses"
 msgstr "View your responses"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Viewed"
+msgstr "Переглянуто"
 
 #. placeholder {0}: generationLabel(selected)
 #: src/routes/project/canvas/CanvasRoute.tsx
@@ -18407,6 +18584,10 @@ msgstr "Не вдалося завантажити ваші організаці
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "Не вдалося завантажити ваші очікувані запрошення. Спробуйте ще раз за мить."
+
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "We couldn’t select passages. The full transcript is still available below."
+msgstr "Не вдалося вибрати уривки. Повна транскрипція доступна нижче."
 
 #: src/components/billing/BillingManager.tsx
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
@@ -18690,6 +18871,10 @@ msgstr "Що пішло не так?"
 msgid "What were the key moments in this conversation?"
 msgstr "What were the key moments in this conversation?"
 
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "What would improve this format?"
+msgstr "Як покращити цей формат?"
+
 #: src/components/results/ResultItem.tsx
 #: src/components/results/curate/TensionsTab.tsx
 msgid "What would resolve this tension"
@@ -18874,6 +19059,7 @@ msgstr "Хто у вашій команді має дійсну ліцензію
 
 #: src/portal/components/verify/receiptLabels.ts
 #: src/portal/components/verify/receiptLabels.ts
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Who took part"
 msgstr "Хто брав участь"
 
@@ -19641,6 +19827,10 @@ msgstr "Ваш відгук"
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Your feedback and this response go to the dembrane team."
 msgstr "Ваш відгук і ця відповідь надходять команді dembrane."
+
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "Your feedback goes to the dembrane team without the transcript. Leave out names and personal details."
+msgstr "Команда dembrane отримає ваш відгук без транскрипції. Не вказуйте імен і персональних даних."
 
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"

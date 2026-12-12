@@ -255,7 +255,7 @@ export async function deleteCustomTopic(ctx: Ctx, who: Signed, projectId: string
 
 // ── artifacts ─────────────────────────────────────────────────────────
 
-function artifactView(a: ArtifactRow, fallbackConversation: string) {
+export function artifactView(a: ArtifactRow, fallbackConversation: string) {
   const r = directusRow(a);
   return {
     id: a.id,
@@ -422,6 +422,7 @@ export interface CompleteRequest<T> {
   /** multi_modal_pro with a thinking budget of 2048 unless said otherwise. */
   readonly group?: ModelGroup;
   readonly thinking?: number;
+  readonly maxOutputTokens?: number;
   /** A structured answer, parsed and checked; without one the answer is the text. */
   readonly schema?: z.ZodType<T>;
   /** Aborts the call early; it is cut off after COMPLETE_TIMEOUT_MS regardless. */
@@ -439,6 +440,8 @@ export async function complete<T = string>(
     const res = await generateText({
       model: ctx.d.models.model(req.group ?? "multi_modal_pro"),
       system: req.system,
+      maxRetries: 0,
+      ...(req.maxOutputTokens && { maxOutputTokens: req.maxOutputTokens }),
       messages: [{ role: "user", content: req.content }],
       providerOptions: {
         vertex: { thinkingConfig: { thinkingBudget: req.thinking ?? 2048 } },

@@ -536,16 +536,16 @@ export const OutboxProvider = ({
 							.catch(() => {});
 						release();
 					},
-					recordedAt: timestamp.toISOString(),
-
-					seal: async () => {
+					seal: async (cutAt = timestamp) => {
 						hold(conversationId, 1);
 						countsChanged();
 						try {
 							const store = (await written) && (await storeRef.current);
 							if (store) {
 								try {
-									const item = await store.sealGroup(groupId);
+									const item = await store.sealGroup(groupId, {
+										cutAt: cutAt.toISOString(),
+									});
 									if (item) {
 										await handedToStore(conversationId, item.audio.byteLength);
 										return;
@@ -565,7 +565,7 @@ export const OutboxProvider = ({
 							const sent = enqueueChunk(new Blob(slices, { type: mimeType }), {
 								conversationId,
 								source,
-								timestamp,
+								timestamp: cutAt,
 							});
 							hold(conversationId, -1);
 							countsChanged();

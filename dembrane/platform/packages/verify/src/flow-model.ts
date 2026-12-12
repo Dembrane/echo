@@ -1,0 +1,175 @@
+import {
+  type ItemStatus,
+  type ItemVersion,
+  type Receipt,
+  type ReceiptItem,
+  type Snapshot,
+  snapshotOf,
+} from "./receipt/model";
+
+type Ref = { item_id: string; rev: number };
+type Kind = ReceiptItem["block"];
+type Version = ItemVersion<Snapshot>;
+type Rating = "good" | "bad";
+export type FlowEntry =
+  | { type: "explore"; source: "host"; text: string }
+  | { type: "explore"; source: "ai"; reply_id: string }
+  | { type: "rating"; visit: string; rating: Rating }
+  | ({ type: "shown" | "skipped" } & Ref)
+  | ({ type: "decision"; status: ItemStatus } & Ref)
+  | { type: "archived"; item_id: string; block: Kind; label: string | null; versions: Version[] };
+
+type Timed = { at: string };
+type TimelineEntry = Timed &
+  (
+    | { type: "explore"; source: "host" | "ai"; text: string | null; rating: Rating | null }
+    | { type: "verify_started" }
+    | ({ type: "shown" | "skipped" | "version" } & Ref)
+    | ({ type: "decision"; status: ItemStatus } & Ref)
+  );
+type LogRow = { event_id: string; occurred_at: string; payload: FlowEntry };
+type Speech = { timestamp: string | null; transcript: string | null };
+const labelOf = (item: ReceiptItem) => (item.block === "summary" ? item.label : null);
+
+/** Only the server can record a decision. A retry or a deck prefetch is not a decision.
+ * The receipt retains a bounded edit history. Move versions about to fall out of it to
+ * the host timeline in the same transaction, keeping ordinary snapshots in one place. */
+export function receiptChanges(before: Receipt, after: Receipt): FlowEntry[] {
+  const out: FlowEntry[] = [];
+  const next = new Map(after.items.map((item) => [item.id, item]));
+  for (const old of before.items) {
+    const item = next.get(old.id);
+    if (!item || item.rev !== old.rev) {
+      const retained = new Set(item?.history.map((v) => v.rev));
+      const versions = old.history.filter((v) => !retained.has(v.rev));
+      if (versions.length)
+        out.push({
+          type: "archived",
+          item_id: old.id,
+          block: old.block,
+          label: labelOf(old),
+          versions,
+        });
+    }
+    if (
+      item &&
+      (old.status !== item.status || (item.rev !== old.rev && item.status !== "pending"))
+    ) {
+      out.push({ type: "decision", item_id: item.id, rev: item.rev, status: item.status });
+    }
+  }
+  return out;
+}
+
+function speechDuring(window: NonNullable<Version["feedback_window"]>, speech: readonly Speech[]) {
+  const from = Date.parse(window.from),
+    until = Date.parse(window.until);
+  return speech
+    .filter((chunk) => {
+      if (!chunk.timestamp) return false;
+      const t = Date.parse(chunk.timestamp);
+      return t > from && t <= until;
+    })
+    .map((chunk) => chunk.transcript?.trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Facts missing from an older recording stay unknown. A stored reply and a prefetched
+ * card are not evidence of a visit. Only the final decision is recoverable on older rows. */
+export function conversationHistory(
+  receipt: Receipt | null,
+  log: readonly LogRow[],
+  speech: readonly Speech[],
+  replies: ReadonlyMap<string, string>,
+) {
+  const events: TimelineEntry[] = [];
+  const ratings = new Map<string, Rating>();
+  const decisions = new Set<string>();
+  const histories = new Map<string, { block: Kind; label: string | null; versions: Version[] }>();
+  const key = (id: string, rev: number, status: ItemStatus) => `${id}/${rev}/${status}`;
+  if (receipt?.started_at) events.push({ type: "verify_started", at: receipt.started_at });
+  for (const row of log) {
+    const p = row.payload;
+    if (p.type === "rating") ratings.set(p.visit, p.rating);
+    if (p.type === "archived") {
+      const history = histories.get(p.item_id) ?? { block: p.block, label: p.label, versions: [] };
+      history.versions.push(...p.versions);
+      histories.set(p.item_id, history);
+    }
+  }
+  for (const item of receipt?.items ?? []) {
+    const versions: Version[] = [
+      ...(histories.get(item.id)?.versions ?? []),
+      ...(item.history ?? []),
+    ];
+    histories.set(item.id, { block: item.block, label: labelOf(item), versions });
+  }
+  // Insert versions before decisions at the same instant, including a save-and-approve.
+  const outcomes = Array.from(histories, ([id, history]) => {
+    const current = receipt?.items.find((i) => i.id === id);
+    const versions = history.versions
+      .sort((a, b) => a.rev - b.rev)
+      .map((v) => {
+        events.push({ type: "version", item_id: id, rev: v.rev, at: v.at });
+        const window = v.source === "voice_revise" ? v.feedback_window : undefined;
+        return {
+          rev: v.rev,
+          at: v.at,
+          source: v.source,
+          snapshot: v.snapshot,
+          ...(window
+            ? {
+                feedback: {
+                  about_rev: v.rev - 1,
+                  from: window.from,
+                  until: window.until,
+                  text: speechDuring(window, speech) || null,
+                },
+              }
+            : {}),
+        };
+      });
+    return {
+      id,
+      block: history.block,
+      label: history.label,
+      status: current?.status ?? null,
+      versions,
+      // Receipts imported without history have wording, but no trustworthy creation time.
+      ...(!versions.length && current
+        ? { current: { rev: current.rev, snapshot: snapshotOf(current) } }
+        : {}),
+    };
+  });
+  for (const { payload: p, occurred_at: at, event_id } of log) {
+    if (p.type === "explore") {
+      events.push({
+        type: p.type,
+        source: p.source,
+        text: p.source === "host" ? p.text : (replies.get(p.reply_id) ?? null),
+        at,
+        rating: ratings.get(event_id) ?? null,
+      });
+    } else if (p.type === "shown" || p.type === "skipped" || p.type === "decision") {
+      if (p.type === "decision") decisions.add(key(p.item_id, p.rev, p.status));
+      events.push({ ...p, at });
+    }
+  }
+  for (const item of receipt?.items ?? []) {
+    if (
+      item.status !== "pending" &&
+      item.decided_at &&
+      !decisions.has(key(item.id, item.rev, item.status))
+    )
+      events.push({
+        type: "decision",
+        item_id: item.id,
+        rev: item.rev,
+        status: item.status,
+        at: item.decided_at,
+      });
+  }
+  events.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return { events, outcomes };
+}

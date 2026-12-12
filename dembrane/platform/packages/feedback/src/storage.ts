@@ -25,6 +25,15 @@ export interface AdminFilter {
 
 export function feedbackStorage(db: Db) {
   return {
+    async abridgement(id: string) {
+      const { conversation_abridgement: a, conversation: c } = schema;
+      const [row] = await db
+        .select({ conversationId: c.id, projectId: c.project_id })
+        .from(a)
+        .innerJoin(c, eq(a.conversation_id, c.id))
+        .where(eq(a.id, id));
+      return row ?? null;
+    },
     async chatMessage(id: string) {
       const [row] = await db
         .select()

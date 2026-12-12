@@ -11,6 +11,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { Markdown } from "@/components/common/Markdown";
 import type { TalkCard } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
+import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { AiUnavailableText } from "../../AiUnavailable";
 import { DeckCard, type DeckExit, dealOff } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
@@ -104,6 +105,7 @@ export const TalkSource = ({
  * stage holds the ratings and the Dock Back and Next question (Check receipt past the end).
  */
 export const ExploreQuestionDeck = ({
+	conversationId,
 	welcome,
 	hostCards,
 	exploreOn,
@@ -121,6 +123,7 @@ export const ExploreQuestionDeck = ({
 	onPause,
 	onVerify,
 }: {
+	conversationId?: string;
 	/** Card 1: the welcome and the recording instructions. */
 	welcome: ReactNode;
 	/** The host's own cards, from the portal description. */
@@ -172,6 +175,22 @@ export const ExploreQuestionDeck = ({
 	const last = exploreOn ? cards.length : cards.length - 1;
 	const current = Math.max(0, Math.min(position.index, last));
 	const card = cards[current];
+	const incomplete =
+		!!card &&
+		card.source === "ai" &&
+		current === cards.length - 1 &&
+		(streaming || !card.text.trim());
+	const visit = useCardVisit(
+		conversationId,
+		card?.id ?? null,
+		card && card.source !== "welcome" && !incomplete
+			? {
+					source: card.source === "starter" ? "host" : "ai",
+					text: card.text,
+					type: "explore",
+				}
+			: null,
+	);
 	const slots = cards.length + (exploreOn && (pending || !card) ? 1 : 0);
 
 	// On the last host card, pre-fetch the first generated follow-up. Once on a generated
@@ -198,18 +217,19 @@ export const ExploreQuestionDeck = ({
 	const cardRef = useRef<HTMLDivElement>(null);
 
 	const next = (exit: DeckExit = "up") => {
-		if (current >= last) return;
+		if (current >= last || incomplete) return;
 		dealOff(cardRef.current, exit);
 		onPosition({ ...position, index: current + 1 });
 	};
 
 	const rate = (rating: Rating) => {
-		if (!card) return;
+		if (!card || incomplete) return;
 		// On the last card with Explore off the deck stays where it is.
 		if (current < last)
 			dealOff(cardRef.current, rating === "good" ? "right" : "left");
 		const rated = card.id in position.rated;
 		if (!rated) {
+			visit(rating);
 			posthog.capture("portal_explore_question_rated", {
 				rating,
 				source: card.source,
@@ -229,7 +249,7 @@ export const ExploreQuestionDeck = ({
 	// A question is rated by its swipe; any other card moves on the way it was sent.
 	useCardGestures(cardRef, {
 		card: card?.id,
-		enabled: !!card,
+		enabled: !!card && !incomplete && isRecording,
 		onLeft: () => (card?.question ? rate("bad") : next("left")),
 		onRight: () => (card?.question ? rate("good") : next("right")),
 	});
@@ -308,7 +328,8 @@ export const ExploreQuestionDeck = ({
 								enter={enter}
 								footer={
 									isRecording &&
-									card.question && (
+									card.question &&
+									!incomplete && (
 										<TalkRate name="portal-explore" onRate={rate} />
 									)
 								}
@@ -334,7 +355,7 @@ export const ExploreQuestionDeck = ({
 											>
 												<Markdown content={card.text} />
 											</Box>
-											{card.question && (
+											{card.question && !incomplete && (
 												<Text size="sm" c="dimmed">
 													<Trans id="participant.explore.swipe_hint">
 														Swipe right for a good question, left if it did not
@@ -401,7 +422,7 @@ export const ExploreQuestionDeck = ({
 					name="portal-explore"
 					onBack={current > 0 ? back : onPause}
 					next={
-						!card
+						!card || incomplete
 							? "waiting"
 							: current >= last
 								? null

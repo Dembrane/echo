@@ -228,14 +228,13 @@ vi.mock("./outbox/OutboxProvider", async () => {
 				openChunkSink: (meta: object) => ({
 					begin: () => {
 						const slices: Blob[] = [];
-						const timestamp = new Date();
+						const openedAt = new Date();
 						return {
 							append: (slice: Blob) => {
 								slices.push(slice);
 							},
 							discard: async () => {},
-							recordedAt: timestamp.toISOString(),
-							seal: async () => {
+							seal: async (timestamp = openedAt) => {
 								queued += 1;
 								rerender();
 								try {

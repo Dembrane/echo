@@ -232,6 +232,17 @@ it("hands the queue to the next page when the first goes away while it's startin
 	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
 });
 
+it("timestamps a normal cut at the end of the clip for Verify, even if the outbox sends it later", async () => {
+	render(tree());
+	const writer = begin();
+	writer.append(slice(1, 2, 3));
+	const cutAt = new Date(Date.parse(STARTED_AT) + 20000);
+	vi.setSystemTime(new Date(cutAt.getTime() + 30000));
+	await act(() => writer.seal(cutAt));
+	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+	expect(api.confirm.mock.calls[0][0].timestamp).toBe(cutAt.toISOString());
+});
+
 it("sends a chunk with its participant token after the tab that recorded it is gone", async () => {
 	setParticipantToken("conv-1", "p1.conv1.sig");
 	api.upload.mockRejectedValue(new Error("Network Error"));
