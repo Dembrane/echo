@@ -43,14 +43,12 @@ test("the Tally script is removed from the page when analytics is off", () => {
   expect(withoutTally(html)).toBe("<head>\n    <title>x</title>\n</head>");
 });
 
-test("the frontend's own index.html loses every Tally line", () => {
-  // withoutTally finds the embed by its text, so the real page is what it must match.
+test("the dashboard never loads the Tally script at startup", () => {
   const page = readFileSync(
     path.resolve(import.meta.dir, "../../../../frontend/index.html"),
     "utf8",
   );
-  expect(page).toContain("tally.so");
-  const stripped = withoutTally(page);
-  expect(stripped).not.toContain("tally.so");
-  expect(stripped).toContain("<title>dembrane</title>");
+  expect(page).not.toContain("tally.so");
+  expect(withoutTally(page)).toBe(page);
+  expect(page).toContain("<title>dembrane</title>");
 });
