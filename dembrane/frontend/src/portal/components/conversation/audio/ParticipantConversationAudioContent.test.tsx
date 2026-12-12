@@ -40,6 +40,7 @@ const state = vi.hoisted(() => ({
 	projectLoading: false,
 	replies: { data: [] as unknown[], isFetching: false },
 	status: "ready",
+	stop: vi.fn(),
 }));
 
 vi.mock("@ai-sdk/react", () => ({
@@ -55,6 +56,7 @@ vi.mock("@ai-sdk/react", () => ({
 			isLoading: false,
 			messages: state.messages,
 			status: state.echoError ? "error" : state.status,
+			stop: state.stop,
 		};
 	},
 }));
@@ -109,6 +111,7 @@ afterEach(() => {
 	state.chunks = [];
 	state.echoError = undefined;
 	state.handleSubmit.mockReset();
+	state.stop.mockReset();
 	state.flushAudio.mockReset();
 	state.messages = [];
 	state.project = {};
@@ -348,7 +351,7 @@ it("asks for a new follow-up only after moving past the last generated card and 
 	);
 });
 
-it("asks for a follow-up only on reaching the last host card", async () => {
+it("includes the answer to the last host card before buying the first follow-up", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.project = { default_conversation_description: HOST_CARDS };
 	await renderTalk();
@@ -356,6 +359,8 @@ it("asks for a follow-up only on reaching the last host card", async () => {
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 	fireEvent.click(deckButton("bad"));
 	expect(question()).toBe("Tell us about your street.");
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	fireEvent.click(deckButton("next"));
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
 });
 
@@ -488,4 +493,14 @@ it("never buys a follow-up when leaving Talk while an upload is in flight", asyn
 	land();
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	expect(state.handleSubmit).not.toHaveBeenCalled();
+});
+
+it("cancels the stream when the participant leaves Talk", async () => {
+	state.status = "streaming";
+	state.chunks = [{ id: "initial" }];
+	state.messages = [aReply];
+	const { unmount } = await renderTalk();
+	expect(state.stop).not.toHaveBeenCalled();
+	unmount();
+	expect(state.stop).toHaveBeenCalledTimes(1);
 });

@@ -97,8 +97,8 @@ export const TalkSource = ({
  * recording instructions, then the host's cards in their order, then each follow-up the AI
  * asks when Explore is on: the host's cards always come first. A question card is rated (a
  * swipe or a button) and a prompt card moves on; either way the next card shows. With
- * Explore on, the first follow-up is prepared on the last host card. Later ones wait for
- * the participant to move on. While recording, the
+ * Explore on, a follow-up is requested when the participant moves beyond the last
+ * available card. While recording, the
  * stage holds the ratings and the Dock Back and Next question (Check receipt past the end).
  */
 export const ExploreQuestionDeck = ({
@@ -190,11 +190,10 @@ export const ExploreQuestionDeck = ({
 	);
 	const slots = cards.length + (exploreOn && (pending || !card) ? 1 : 0);
 
-	// On the last host card, pre-fetch the first generated follow-up. Once on a generated
-	// card, wait until the participant finishes talking and moves past it (`current >= cards.length`)
-	// so everything spoken during that question is flushed and used for the next one.
-	const lastIsGenerated = cards[cards.length - 1]?.source === "ai";
-	const triggerIndex = lastIsGenerated ? cards.length : cards.length - 1;
+	// Wait for the participant to move past the last available card, including
+	// the last host prompt. Otherwise the request misses their final answer and
+	// spends tokens even when they go directly to Verify.
+	const triggerIndex = cards.length;
 	// Request each next card once. A failed or empty result needs an explicit
 	// retry. A cooldown, reconnect or focus change never submits it a second time.
 	const asked = useRef<string | null>(null);
@@ -239,17 +238,20 @@ export const ExploreQuestionDeck = ({
 		// On the last card with Explore off the deck stays where it is.
 		if (current < last)
 			dealOff(cardRef.current, rating === "good" ? "right" : "left");
-		const rated = card.id in position.rated;
-		if (!rated) {
-			visit(rating);
+		const previous = position.rated[card.id];
+		visit(rating);
+		if (!previous) {
 			posthog.capture("portal_explore_question_rated", {
 				rating,
 				source: card.source,
 			});
 		}
 		onPosition({
-			index: current + 1,
-			rated: rated ? position.rated : { ...position.rated, [card.id]: rating },
+			index: Math.min(last, current + 1),
+			rated:
+				previous === rating
+					? position.rated
+					: { ...position.rated, [card.id]: rating },
 		});
 	};
 
@@ -342,7 +344,11 @@ export const ExploreQuestionDeck = ({
 									isRecording &&
 									card.question &&
 									!incomplete && (
-										<TalkRate name="portal-explore" onRate={rate} />
+										<TalkRate
+											name="portal-explore"
+											onRate={rate}
+											selected={was}
+										/>
 									)
 								}
 								data-source={card.source}
@@ -450,13 +456,15 @@ export const ExploreQuestionDeck = ({
 					name="portal-explore"
 					onBack={current > 0 ? back : onPause}
 					next={
-						!card || incomplete
-							? "waiting"
-							: current >= last
-								? null
-								: cards[current + 1]?.question === false
-									? "card"
-									: "question"
+						!card && showError && onVerify
+							? null
+							: !card || incomplete
+								? "waiting"
+								: current >= last
+									? null
+									: cards[current + 1]?.question === false
+										? "card"
+										: "question"
 					}
 					onNext={() => next()}
 					onVerify={onVerify}

@@ -22,6 +22,7 @@ type OpenVisit = {
 	id: string | null;
 	leave: (at: string) => void;
 	mounted: boolean;
+	rating?: Reaction;
 };
 
 /** A completed visible card is a visit. Close it when leaving the card, tab
@@ -75,7 +76,9 @@ export function useCardVisit(
 		};
 	}, [conversationId, identity, card]);
 	return (rating: Reaction) => {
-		const visit = active.current?.id;
-		if (visit) recordVisit(conversationId, { rating, type: "rating", visit });
+		const current = active.current;
+		if (!current?.id || current.rating === rating) return;
+		current.rating = rating;
+		recordVisit(conversationId, { rating, type: "rating", visit: current.id });
 	};
 }
