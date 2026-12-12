@@ -1,4 +1,9 @@
-import { DrizzleStaffAudit, requireStaff } from "@dembrane/access";
+import {
+  DrizzleStaffAudit,
+  mayUseStaffVisit,
+  requireStaff,
+  sharedWorkspaceVisits,
+} from "@dembrane/access";
 import { allowanceSnapshot, isFreeTier } from "@dembrane/allowance";
 import {
   BadRequestError,
@@ -190,8 +195,23 @@ export function workspaceService(deps: TenancyDeps) {
       const me = await appUser(db, uid);
       const meEmail = (me?.email ?? "").trim().toLowerCase();
 
-      // Expired support rows are listed as before (spec L-9); only deleted rows drop out.
-      const memberships = await membershipsOfUser(db, uid);
+      const direct = (await membershipsOfUser(db, uid)).filter(
+        (m) =>
+          m.source !== "staff_support" ||
+          (mayUseStaffVisit(who, "staff:support_join") &&
+            m.expires_at &&
+            new Date(m.expires_at) > now),
+      );
+      const visits = mayUseStaffVisit(who, "staff:accounts")
+        ? await sharedWorkspaceVisits(db, uid, now)
+        : [];
+      const own = new Set(direct.map((m) => m.workspace_id));
+      const memberships = [
+        ...direct,
+        ...visits
+          .filter((v) => !own.has(v.workspace_id))
+          .map((v) => ({ ...v, role: "member", source: "staff_shared" })),
+      ];
       const orgMemberships = await orgMembershipsOfUser(db, uid);
       const internalOrgIds = new Set(orgMemberships.map((m) => m.org_id));
       if (!memberships.length && !orgMemberships.length)

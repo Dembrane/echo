@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { Access, DrizzleAccessStore, resolveWorkspace } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { and, eq } from "drizzle-orm";
@@ -26,6 +27,12 @@ run("CRM deals, Person 360, compliance and the shared room", () => {
   let decoyOrgId: string;
   beforeAll(async () => {
     w = await world(DB, accountsRoutes);
+    await w.db.insert(schema.staff_policy_grant).values({
+      id: newId(),
+      appUserId: w.people.staff.appUserId as string,
+      policy: "staff:accounts",
+      reason: "Fixture for shared workspace access",
+    });
     roomPersonId = newId();
     await w.db.insert(schema.account_room_person).values({
       id: roomPersonId,
@@ -280,6 +287,51 @@ run("CRM deals, Person 360, compliance and the shared room", () => {
     expect(JSON.stringify(asMember)).toContain("Proposal deck");
     const asAdmin = ok(await call(w, "GET", `/api/v2/orgs/${w.orgId}/shared-room`, "admin"));
     expect((asAdmin.documents as Json[]).map((d) => d.kind).sort()).toEqual(["dpa", "offer"]);
+  });
+
+  test("a shared visit is personal, limited to its room and cannot survive expiry or a replacement grant", async () => {
+    const join = `/api/v2/admin/orgs/${w.orgId}/shared-workspace/join-staff`;
+    expect((await call(w, "POST", join, "key", {})).status).toBe(403);
+    const joined = ok(await call(w, "POST", join, "staff", {}));
+    const workspaceId = joined.workspace_id as string;
+    const host = joined.staff_org_id as string;
+    const who = w.people.staff;
+    const store = new DrizzleAccessStore(w.db);
+    const access = new Access(store);
+    const now = w.clock.now;
+    expect(await store.orgRole(host, who.appUserId as string)).toBeNull();
+    expect(await store.workspaceMembership(workspaceId, who.appUserId as string, now)).toBeNull();
+    expect(await resolveWorkspace(store, workspaceId, who, now)).toMatchObject({
+      source: "staff_shared",
+      role: "member",
+    });
+    for (const policy of [
+      "workspace:export",
+      "member:manage",
+      "project:delete",
+      "workspace:update_payment",
+    ] as const)
+      await expect(access.workspace(who, workspaceId, policy, now)).rejects.toThrow();
+    for (const subject of [
+      w.people.key,
+      { ...who, isStaff: false },
+      { ...who, staffReadOnly: ["staff:accounts"] as const },
+    ])
+      expect(await resolveWorkspace(store, workspaceId, subject, now)).toBeNull();
+    expect(
+      await resolveWorkspace(store, workspaceId, who, new Date(now.getTime() + 86_400_000)),
+    ).toBeNull();
+    await w.db
+      .update(schema.staff_policy_grant)
+      .set({ revokedAt: now })
+      .where(eq(schema.staff_policy_grant.appUserId, who.appUserId as string));
+    await w.db.insert(schema.staff_policy_grant).values({
+      id: newId(),
+      appUserId: who.appUserId as string,
+      policy: "staff:accounts",
+      reason: "Replacement grant",
+    });
+    expect(await resolveWorkspace(store, workspaceId, who, now)).toBeNull();
   });
 
   test("staff add workspace members by email and by user, and clients stay apart", async () => {

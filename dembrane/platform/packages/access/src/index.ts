@@ -7,6 +7,7 @@ export {
   liveWorkspaceMembership,
   MADE_FOR_DEMO,
   madeForDemo,
+  sharedWorkspaceVisits,
   shownToOrganisation,
   stickyRemovedIds,
   workspaceReach,
@@ -24,6 +25,7 @@ export {
 export * from "./policies";
 export {
   deriveWorkspaceRole,
+  mayUseStaffVisit,
   type Principal,
   type ProjectAccess,
   resolveProject,

@@ -1,4 +1,4 @@
-import { BadRequestError, NotFoundError, newId } from "@dembrane/core";
+import { BadRequestError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 
@@ -373,11 +373,6 @@ export interface RecordRoomItemViewInput {
 
 export interface SharedWorkspacesStorage {
   getLiveOrg(orgId: string): Promise<LiveOrgSummary | null>;
-  ensureStaffOrgAdmin(
-    staffAppUserId: string,
-    now: Date,
-    configuredStaffOrgId?: string | null,
-  ): Promise<{ readonly staff_org_id: string } | null>;
   joinStaffToSharedWorkspace(input: {
     readonly orgId: string;
     readonly staffAppUserId: string;
@@ -737,8 +732,7 @@ async function findExistingStaffOrgId(
 
 /**
  * The internal staff organisation is the one earlier shared workspaces live in. Never look it
- * up by name: a customer can give their own organisation any name, and the staff
- * organisation's admins are admins of every `dembrane x <Client>` workspace.
+ * up by name because a customer can give their own organisation any name.
  */
 async function provisionedStaffOrgId(c: Conn): Promise<string | null> {
   const [row] = await c
@@ -751,125 +745,30 @@ async function provisionedStaffOrgId(c: Conn): Promise<string | null> {
   return row?.id ?? null;
 }
 
-/**
- * Ensures the staff user's `app_user` holds at least `admin` in `staffOrgId`, so
- * `resolveWorkspace` derives full `admin` access across every `dembrane x <Client>`
- * workspace (`visibility = 'open_to_organisation'`) with zero access to client-owned orgs.
- */
-async function upsertStaffAdminInOrg(
-  tx: Conn,
-  staffOrgId: string,
-  staffAppUserId: string,
-  nowIso: string,
-): Promise<void> {
-  const [existing] = await tx
-    .select({
-      id: org_membership.id,
-      role: org_membership.role,
-      deleted_at: org_membership.deleted_at,
-    })
-    .from(org_membership)
-    .where(and(eq(org_membership.org_id, staffOrgId), eq(org_membership.user_id, staffAppUserId)))
-    .orderBy(asc(org_membership.created_at))
-    .limit(1);
-
-  if (!existing) {
-    await tx.insert(org_membership).values({
-      id: newId(),
-      org_id: staffOrgId,
-      user_id: staffAppUserId,
-      role: "admin",
-      created_at: nowIso,
-      updated_at: nowIso,
-    });
-    return;
-  }
-
-  const nextRole = existing.role === "owner" ? "owner" : "admin";
-  if (existing.deleted_at !== null || existing.role !== nextRole) {
-    await tx
-      .update(org_membership)
-      .set({
-        role: nextRole,
-        deleted_at: null,
-        updated_at: nowIso,
-      })
-      .where(eq(org_membership.id, existing.id));
-  }
-}
-
-/**
- * Verifies `orgId` is a valid shared-workspaces host org and never a client org.
- */
-async function isClientOrg(c: Conn, orgId: string): Promise<boolean> {
-  const [row] = await c
-    .select({ orgId: account_shared_workspace.orgId })
-    .from(account_shared_workspace)
-    .where(eq(account_shared_workspace.orgId, orgId))
-    .limit(1);
-  return Boolean(row);
-}
-
-/**
- * Ensures the staff user's `app_user` holds direct `admin` workspace membership on a shared
- * workspace (`visibility = 'private'`), avoiding org-wide access leaks to non-staff org members.
- */
-async function upsertStaffWorkspaceAdmin(
-  tx: Conn,
-  workspaceId: string,
-  staffAppUserId: string,
-  now: Date,
-): Promise<void> {
-  const nowIso = now.toISOString();
-  await tx
-    .select({ id: workspace.id })
-    .from(workspace)
-    .where(eq(workspace.id, workspaceId))
-    .limit(1)
-    .for("update");
-
-  const [existing] = await tx
-    .select({
-      id: workspace_membership.id,
-      role: workspace_membership.role,
-      deleted_at: workspace_membership.deleted_at,
-      expires_at: workspace_membership.expires_at,
-    })
-    .from(workspace_membership)
+/** No host role or direct membership. The original grant must remain live for this visit. */
+async function openSharedVisit(tx: Tx, workspaceId: string, appUserId: string, now: Date) {
+  const { staff_policy_grant: g, staff_shared_workspace_visit: v } = schema;
+  const [grant] = await tx
+    .select({ id: g.id, expiresAt: g.expiresAt })
+    .from(g)
     .where(
       and(
-        eq(workspace_membership.workspace_id, workspaceId),
-        eq(workspace_membership.user_id, staffAppUserId),
+        eq(g.appUserId, appUserId),
+        eq(g.policy, "staff:accounts"),
+        eq(g.access, "write"),
+        isNull(g.revokedAt),
+        or(isNull(g.expiresAt), gt(g.expiresAt, now)),
       ),
     )
-    .orderBy(asc(workspace_membership.created_at))
-    .limit(1);
-
-  if (!existing) {
-    await tx.insert(workspace_membership).values({
-      id: newId(),
-      workspace_id: workspaceId,
-      user_id: staffAppUserId,
-      role: "admin",
-      source: "direct",
-      created_at: nowIso,
-      updated_at: nowIso,
-    });
-    return;
-  }
-
-  if (existing.role !== "admin" || existing.deleted_at !== null || existing.expires_at !== null) {
-    await tx
-      .update(workspace_membership)
-      .set({
-        role: "admin",
-        source: "direct",
-        deleted_at: null,
-        expires_at: null,
-        updated_at: nowIso,
-      })
-      .where(eq(workspace_membership.id, existing.id));
-  }
+    .limit(1)
+    .for("share");
+  if (!grant) throw new ForbiddenError("access.staff_only");
+  const until = new Date(now.getTime() + 24 * 3_600_000);
+  const expiresAt = grant.expiresAt && grant.expiresAt < until ? grant.expiresAt : until;
+  await tx
+    .insert(v)
+    .values({ grantId: grant.id, workspaceId, expiresAt })
+    .onConflictDoUpdate({ target: [v.grantId, v.workspaceId], set: { expiresAt } });
 }
 
 /**
@@ -1204,17 +1103,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
   return {
     getLiveOrg,
 
-    async ensureStaffOrgAdmin(staffAppUserId, now, configuredStaffOrgId) {
-      const staffUser = await findExistingAppUser(db, staffAppUserId);
-      if (!staffUser) return null;
-      const staffOrgId = await findExistingStaffOrgId(db, configuredStaffOrgId);
-      if (!staffOrgId) return null;
-      if (await isClientOrg(db, staffOrgId)) return null;
-      await upsertStaffAdminInOrg(db, staffOrgId, staffUser.id, now.toISOString());
-      return { staff_org_id: staffOrgId };
-    },
-
-    async joinStaffToSharedWorkspace({ orgId, staffAppUserId, configuredStaffOrgId, now }) {
+    async joinStaffToSharedWorkspace({ orgId, staffAppUserId, now }) {
       return db.transaction(async (tx) => {
         const [clientOrg] = await tx
           .select({ id: org.id })
@@ -1243,16 +1132,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
         const staffUser = await findExistingAppUser(tx, staffAppUserId);
         if (!staffUser) return { ok: false, reason: "user_not_found" } as const;
 
-        await upsertStaffWorkspaceAdmin(tx, shared.workspaceId, staffUser.id, now);
-
-        const hostStaffOrgId = await findExistingStaffOrgId(tx, configuredStaffOrgId);
-        if (
-          hostStaffOrgId &&
-          shared.staffOrgId === hostStaffOrgId &&
-          !(await isClientOrg(tx, hostStaffOrgId))
-        ) {
-          await upsertStaffAdminInOrg(tx, hostStaffOrgId, staffUser.id, now.toISOString());
-        }
+        await openSharedVisit(tx, shared.workspaceId, staffUser.id, now);
 
         return {
           ok: true,
@@ -1388,10 +1268,6 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
           });
         }
 
-        if (creatorAppUserId) {
-          await upsertStaffAdminInOrg(tx, staffOrgId, creatorAppUserId, nowIso);
-        }
-
         const [existingLink] = await tx
           .select({
             workspaceId: account_shared_workspace.workspaceId,
@@ -1469,7 +1345,7 @@ export function sharedWorkspacesStorage(db: Db): SharedWorkspacesStorage {
         }
 
         if (creatorAppUserId) {
-          await upsertStaffWorkspaceAdmin(tx, workspaceId, creatorAppUserId, now);
+          await openSharedVisit(tx, workspaceId, creatorAppUserId, now);
         }
 
         let invitedClientAdminsCount = 0;

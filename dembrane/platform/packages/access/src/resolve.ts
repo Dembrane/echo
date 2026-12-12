@@ -7,6 +7,7 @@ import {
   SUPPORT_READ_ONLY,
   type WorkspaceRole,
 } from "./policies";
+import type { StaffPolicy } from "./staff";
 import { type AccessStore, isStaffSupport, type ProjectRow, type WorkspaceRow } from "./store";
 
 export interface Principal {
@@ -19,12 +20,25 @@ export interface Principal {
    * email, signs nothing and grants nothing, whatever staff policies it holds.
    */
   readonly authKind?: "session" | "staff_api_key";
+  readonly isStaff?: boolean;
+  readonly staffPolicies?: readonly StaffPolicy[];
+  readonly staffReadOnly?: readonly StaffPolicy[];
 }
+
+const SHARED_ROOM_ACTIONS: ReadonlySet<Policy> = new Set([
+  "project:read",
+  "project:create",
+  "project:update",
+  "conversation:read",
+  "chat:use",
+  "report:view",
+  "report:generate",
+]);
 
 export interface WorkspaceAccess {
   readonly workspace: WorkspaceRow;
   readonly role: WorkspaceRole;
-  readonly source: "direct" | "inherited" | "staff_support";
+  readonly source: "direct" | "inherited" | "staff_support" | "staff_shared";
   readonly extra: readonly Policy[];
   /** Staff support sessions: the only policies the session may use, whatever its role. */
   readonly limitedTo?: ReadonlySet<Policy>;
@@ -40,6 +54,16 @@ export interface ProjectAccess {
   readonly tier: string | null;
 }
 
+/** A visit needs a current write grant even on GET. Only a signed-in person may use it. */
+export function mayUseStaffVisit(who: Principal, policy: "staff:accounts" | "staff:support_join") {
+  return (
+    who.authKind !== "staff_api_key" &&
+    who.isStaff === true &&
+    who.staffPolicies?.includes(policy) === true &&
+    !who.staffReadOnly?.includes(policy)
+  );
+}
+
 /**
  * The role a user holds in a workspace (spec 2.3). A direct, unexpired membership always
  * wins, even when an inherited one would rank higher. Otherwise the role is derived from
@@ -52,7 +76,7 @@ export async function resolveWorkspace(
   who: Principal,
   now: Date,
 ): Promise<WorkspaceAccess | null> {
-  if (!who.appUserId) return null;
+  if (!who.appUserId || who.authKind === "staff_api_key") return null;
   const workspace = await store.workspace(workspaceId);
   if (!workspace || workspace.deleted) return null;
 
@@ -60,7 +84,8 @@ export async function resolveWorkspace(
   if (direct) {
     const role = normaliseRole(direct.role);
     if (!role) return null;
-    if (isStaffSupport(direct))
+    if (isStaffSupport(direct)) {
+      if (!mayUseStaffVisit(who, "staff:support_join")) return null;
       return {
         workspace,
         role,
@@ -68,7 +93,20 @@ export async function resolveWorkspace(
         extra: [],
         limitedTo: direct.supportApproved ? SUPPORT_APPROVED : SUPPORT_READ_ONLY,
       };
+    }
     return { workspace, role, source: "direct", extra: customPolicies(direct.customPolicies) };
+  }
+  if (
+    mayUseStaffVisit(who, "staff:accounts") &&
+    (await store.hasSharedVisit?.(workspaceId, who.appUserId, now))
+  ) {
+    return {
+      workspace,
+      role: "member",
+      source: "staff_shared",
+      extra: [],
+      limitedTo: SHARED_ROOM_ACTIONS,
+    };
   }
   if (!workspace.orgId) return null;
   const derived = deriveWorkspaceRole(
@@ -110,6 +148,7 @@ export async function resolveProject(
   who: Principal,
   now: Date,
 ): Promise<ProjectAccess | null> {
+  if (who.authKind === "staff_api_key") return null;
   const project = await store.project(projectId);
   if (!project || project.deleted) return null;
 

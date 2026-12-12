@@ -276,12 +276,6 @@ function createMemorySharedWorkspacesStorage() {
       return orgs.get(orgId) ?? null;
     },
 
-    async ensureStaffOrgAdmin(staffAppUserId, _now, configuredStaffOrgId) {
-      ensuredStaffAdmins.push(staffAppUserId);
-      receivedStaffOrgIds.push(configuredStaffOrgId);
-      return { staff_org_id: configuredStaffOrgId ?? STAFF_ORG_ID };
-    },
-
     async joinStaffToSharedWorkspace({ orgId, staffAppUserId, configuredStaffOrgId }) {
       receivedStaffOrgIds.push(configuredStaffOrgId);
       const o = orgs.get(orgId);
@@ -1692,6 +1686,12 @@ runDb("sharedWorkspacesStorage SQL invariants against Postgres", () => {
         { id: newId(), org_id: clientOrgId, user_id: suspendedAppId, role: "member" },
       ]);
 
+      await db.insert(schema.staff_policy_grant).values({
+        id: newId(),
+        appUserId: staffAppId,
+        policy: "staff:accounts",
+        reason: "Fixture for shared workspace access",
+      });
       const provisioned = await storage.provisionSharedWorkspace({
         orgId: clientOrgId,
         staffAppUserId: staffAppId,

@@ -17,7 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { account_deal } from "./accounts";
+import { account_deal, account_shared_workspace } from "./accounts";
 import { auth_user } from "./auth";
 // Circular on purpose: app_user, org and training_session live in the baseline file,
 // and the foreign key callbacks run only after both modules have loaded.
@@ -180,6 +180,24 @@ export const staff_policy_grant = pgTable(
       .where(sql`${t.revokedAt} IS NULL`),
     index("staff_policy_grant_app_user_id_index").on(t.appUserId),
     check("staff_policy_grant_access_check", sql`${t.access} IN ('read', 'write')`),
+  ],
+);
+
+/** A visit is tied to one grant and one client room. It never gives a seat or a host role. */
+export const staff_shared_workspace_visit = pgTable(
+  "staff_shared_workspace_visit",
+  {
+    grantId: uuid("grant_id")
+      .notNull()
+      .references(() => staff_policy_grant.id, { onDelete: "cascade" }),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => account_shared_workspace.workspaceId, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.grantId, t.workspaceId] }),
+    index("staff_shared_visit_expiry").on(t.expiresAt),
   ],
 );
 

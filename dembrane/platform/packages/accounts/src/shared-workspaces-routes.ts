@@ -152,6 +152,12 @@ export function createSharedWorkspacesRoutes(deps: SharedWorkspacesRouteDeps) {
     detail?: Record<string, unknown>,
   ): Promise<Signed> {
     const who = requireUser(c);
+    if (
+      (action === "staff.shared_workspaces.join_staff" ||
+        action === "staff.shared_workspaces.provision") &&
+      (!who.isStaff || who.authKind === "staff_api_key")
+    )
+      throw new ForbiddenError("access.staff_only");
     await requireStaff(deps.staffAudit, who, {
       permission: "staff:accounts",
       action,

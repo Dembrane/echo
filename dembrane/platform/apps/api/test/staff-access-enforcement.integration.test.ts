@@ -393,7 +393,7 @@ run("staff policies are enforced per person through buildApp", () => {
       agent: "staff-api-key:cli|scope=staff:accounts,staff:privacy,staff:communications_send",
     };
     for (const key of [hashed, legacy]) {
-      expect(await me(key)).toEqual({
+      expect((await call("GET", "/api/v2/me", key)).data).toEqual({
         is_staff: false,
         staff_policies: ["staff:accounts"],
         staff_read_only: [],
