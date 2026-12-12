@@ -323,6 +323,7 @@ type HashState = {
   org_name: string | null;
   role: string | null;
   is_member: boolean | null;
+  current_role?: string;
   expires_at: string | null;
 };
 
@@ -361,20 +362,24 @@ export async function inspectByHash(ctx: InviteCtx, who: Signed, h: string) {
     const orgTarget = (await store.liveOrgInvites(email)).find((i) => hashMatches(secret, i.id, h));
     if (!orgTarget) return state({ status: "not_found" });
     const org = await store.org(orgTarget.org_id);
-    const isMember =
-      (await store.orgMemberships(orgTarget.org_id, me.id, { activeOnly: true })).length > 0;
+    const [active] = await store.orgMemberships(orgTarget.org_id, me.id, { activeOnly: true });
     const base = {
       type: "org" as const,
       org_id: orgTarget.org_id,
       org_name: org?.name || "",
       role: orgTarget.role,
-      is_member: isMember,
+      is_member: Boolean(active),
     };
     if (!org || org.deleted_at) return state({ status: "org_deleted", ...base });
     if (orgTarget.accepted_at) return state({ status: "accepted", ...base });
     if (expired(orgTarget.expires_at, now))
       return state({ status: "expired", ...base, expires_at: directusTime(orgTarget.expires_at) });
-    return state({ status: "pending", ...base, expires_at: directusTime(orgTarget.expires_at) });
+    return state({
+      status: "pending",
+      ...base,
+      ...(active && { current_role: active.role }),
+      expires_at: directusTime(orgTarget.expires_at),
+    });
   }
 
   const ws = await store.workspace(target.workspace_id);

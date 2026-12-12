@@ -41,7 +41,7 @@ export async function publicInviteStatus(
   const email = q.email.trim().toLowerCase();
   if (!email || !q.h || !EMAIL_RE.test(email)) return status({ status: "not_found" });
   const secret = deps.settings.inviteHashSecret;
-  const expired = (e: string | null) => e !== null && new Date(e).getTime() < now.getTime();
+  const expired = (e: string | null) => e !== null && new Date(e).getTime() <= now.getTime();
 
   const target = (await store.liveWorkspaceInvites(email)).find((i) =>
     hashMatches(secret, i.id, q.h),

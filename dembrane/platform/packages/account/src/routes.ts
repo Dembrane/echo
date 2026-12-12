@@ -66,10 +66,12 @@ export function accountRoutes(api: AccountApiDeps) {
       return c.json(await updateMe(store, who, body, new Date()));
     })
     .get("/api/v2/me/invites", async (c) => {
+      c.header("Cache-Control", "private, no-store");
       const who = requireUser(c);
       return c.json(await listMyInvites(ctx(), who));
     })
     .get("/api/v2/me/invites/by-hash", async (c) => {
+      c.header("Cache-Control", "private, no-store");
       const who = requireUser(c);
       const { query } = await v.validate(c, { query: { h: v.str() } });
       return c.json(await inspectByHash(ctx(), who, query.h));
@@ -122,6 +124,7 @@ export function accountRoutes(api: AccountApiDeps) {
       return c.json(await revokeInvite(ctx(), who, c.req.param("id")));
     })
     .get("/api/v2/auth/invite-status", async (c) => {
+      c.header("Cache-Control", "private, no-store");
       const { query } = await v.validate(c, { query: { email: v.str(), h: v.str() } });
       return c.json(await publicInviteStatus(ctx(), clientIp(c), query));
     })

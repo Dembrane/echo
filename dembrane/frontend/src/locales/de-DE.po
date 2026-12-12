@@ -777,8 +777,8 @@ msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} Adressen erfordern Aufmerksamkeit"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
-msgstr "{inviterName} hat dich eingeladen, {resolvedWorkspaceName} beizutreten"
+#~ msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
+#~ msgstr "{inviterName} hat dich eingeladen, {resolvedWorkspaceName} beizutreten"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "{liveProjectCount, plural, one {Delete the # project in this workspace before deleting the workspace itself.} other {Delete the # projects in this workspace before deleting the workspace itself.}}"
@@ -1303,7 +1303,6 @@ msgid "A typo"
 msgstr "Ein Tippfehler"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
 msgid "a workspace"
 msgstr "ein Arbeitsbereich"
 
@@ -1358,6 +1357,10 @@ msgstr "Über dich"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Accept"
 msgstr "Akzeptieren"
+
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Accept {roleName} role"
+msgstr "Rolle „{roleName}“ annehmen"
 
 #: src/components/project/setup-suggestions/SuggestedTerms/SuggestedTerms.tsx
 msgid "Accept all"
@@ -2603,6 +2606,11 @@ msgstr "Teilnehmer nach ihrem Namen fragen"
 msgid "ask the assistant"
 msgstr "den Assistenten fragen"
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Ask the person who invited you to send a new link."
+msgstr "Bitte die Person, die dich eingeladen hat, um einen neuen Link."
+
 #~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
 #~ msgstr "Frag uns alles über Support, unter Hilfe in der Seitenleiste. Wir antworten in der App und per E-Mail."
 
@@ -3002,6 +3010,10 @@ msgstr "Rechnungsdetails gespeichert."
 #: src/components/billing/BillingManager.tsx
 msgid "Billing is managed by your organisation"
 msgstr "Die Abrechnung wird von deiner Organisation verwaltet"
+
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
+msgstr "Mit der Rolle Abrechnung kannst du Rechnungen verwalten und Dokumente ohne zugewiesene unterzeichnende Person unterschreiben. Die Rolle gewährt keinen Zugriff auf Arbeitsbereiche."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Billing mode"
@@ -7391,6 +7403,14 @@ msgstr "Ungültiger Einladungslink"
 msgid "Invalid PIN or email. Please try again."
 msgstr "Ungültige PIN oder E-Mail. Bitte versuche es erneut."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Invitation"
+msgstr "Einladung"
+
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Invitation to {resolvedWorkspaceName}"
+msgstr "Einladung zu {resolvedWorkspaceName}"
+
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "Invitations waiting for you. Accept to get started."
 msgstr "Ausstehende Einladungen. Nimm an, um loszulegen."
@@ -7473,8 +7493,8 @@ msgstr "eingeladen von {0}"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Invites expire after 7 days. Ask {inviterName} to send a new one."
-msgstr "Einladungen verfallen nach 7 Tagen. Bitte {inviterName}, eine neue zu senden."
+#~ msgid "Invites expire after 7 days. Ask {inviterName} to send a new one."
+#~ msgstr "Einladungen verfallen nach 7 Tagen. Bitte {inviterName}, eine neue zu senden."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Invoice amount, EUR"
@@ -7593,8 +7613,8 @@ msgid "Join {0}?"
 msgstr "{0} beitreten?"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Join {subjectFromUrl} | dembrane"
-msgstr "{subjectFromUrl} beitreten | dembrane"
+#~ msgid "Join {subjectFromUrl} | dembrane"
+#~ msgstr "{subjectFromUrl} beitreten | dembrane"
 
 #: src/components/workspace/DiscoverableWorkspaces.tsx
 #: src/components/workspace/DiscoverableWorkspaces.tsx
@@ -7622,7 +7642,6 @@ msgid "Join our Slack community"
 msgstr "Trete unserer Slack-Community bei"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Join this organisation to discover workspaces and collaborate with your team."
 msgstr "Trete dieser Organisation bei, um Arbeitsbereiche zu entdecken und mit deinem Team zusammenzuarbeiten."
 
@@ -7640,7 +7659,6 @@ msgstr "Trete diesem Arbeitsbereich als Administrator bei, um Support zu leisten
 msgid "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 msgstr "Treten Sie diesem Arbeitsbereich als Administrator bei, um beim Support zu helfen. Ihr Zugriff endet automatisch nach 24 Stunden."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Join this workspace to collaborate on conversations, share insights, and build reports together."
 msgstr "Trete diesem Arbeitsbereich bei, um an Gesprächen mitzuwirken, Erkenntnisse zu teilen und gemeinsam Berichte zu erstellen."
@@ -8251,6 +8269,7 @@ msgstr "Gesperrtes Gespräch, Tarif upgraden zum Anzeigen"
 msgid "Locked to match the invite. To use a different address, ask the admin to re-invite that email."
 msgstr "Gesperrt, um mit der Einladung übereinzustimmen. Um eine andere Adresse zu verwenden, bitte den Administrator um eine neue Einladung an diese E-Mail-Adresse."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/auth/VerifyEmail.tsx
 #: src/routes/auth/Login.tsx
@@ -14098,8 +14117,8 @@ msgid "Some of the recent audio couldn't be transcribed. The recording is saved.
 msgstr "Ein Teil der letzten Audioaufnahmen konnte nicht transkribiert werden. Die Aufnahme ist gespeichert."
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Someone"
-msgstr "Jemand"
+#~ msgid "Someone"
+#~ msgstr "Jemand"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Someone changed this ticket just now. Check the latest, then choose again."
@@ -15752,6 +15771,10 @@ msgid "This insight has been deleted"
 msgstr "Diese Erkenntnis wurde gelöscht"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "Diese Einladung läuft am {deadline} UTC ab."
+
+#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "This invite has already been used"
 msgstr "Diese Einladung wurde bereits verwendet"
@@ -16616,6 +16639,7 @@ msgstr "Probleme bei der Anmeldung? Wende dich an support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
@@ -17593,6 +17617,10 @@ msgstr "Wir kümmern uns darum"
 msgid "participant.alert.microphone.access.issue"
 msgstr "Wir können dich nicht hören. Bitte versuche, dein Mikrofon zu ändern oder ein wenig näher an das Gerät zu kommen."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "We could not check this invitation."
+msgstr "Wir konnten diese Einladung nicht prüfen."
+
 #: src/features/support/AskBox.tsx
 msgid "We could not load your workspaces, so this ticket would go without one."
 msgstr "Ihre Arbeitsbereiche konnten nicht geladen werden, daher wird dieses Ticket ohne Arbeitsbereich gesendet."
@@ -18526,6 +18554,10 @@ msgstr "Du hast bereits <0>{existingContextCount, plural, one {# Unterhaltung} o
 msgid "You have already added all the conversations related to this"
 msgstr "Du hast bereits alle damit verbundenen Unterhaltungen hinzugefügt"
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "You have been invited as {roleName}."
+msgstr "Du wurdest für die Rolle „{roleName}“ eingeladen."
+
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.modal.change.mic.confirmation.text"
@@ -18586,6 +18618,10 @@ msgstr "Du hast diesen Durchlauf angehalten."
 #: src/components/workspace/gateWalls.ts
 msgid "You were trying to {action}."
 msgstr "Du wolltest {action}."
+
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
+msgstr "Du verlierst den Zugriff auf Arbeitsbereiche, die du nur als Mitglied öffnen kannst. Direkter Zugriff auf Arbeitsbereiche bleibt erhalten."
 
 #~ msgid "You, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "Sie, die Administratoren von {place} und dembrane können dieses Ticket sehen."
@@ -18897,6 +18933,10 @@ msgstr "Deine Organisation wartet auf dich. Klicke auf „Weiter“, um beizutre
 #: src/components/organisation/CreateOrganisationModal.tsx
 msgid "Your organisation or company"
 msgstr "Deine Organisation oder dein Unternehmen"
+
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Your organisation role will change to {roleName}."
+msgstr "Deine Rolle in der Organisation ändert sich zu „{roleName}“."
 
 #: src/components/agent-access/AgentAccessSection.tsx
 msgid "Your organisations"

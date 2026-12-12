@@ -28,7 +28,9 @@ import {
 } from "@/hooks/useMyInvites";
 import { presentError } from "@/lib/errors/present";
 
-// Link: /invite/accept?h=...&iss=...&(ws|org)=...&email=...&role=...; hash is the lookup key, inspect-on-mount drives UI state.
+import { displayRole, roleLevel } from "@/lib/roles";
+
+// Only the server can confirm the role and destination. Email is a sign-in hint.
 export const AcceptInviteRoute = () => {
 	const [searchParams] = useSearchParams();
 	const navigate = useI18nNavigate();
@@ -42,13 +44,6 @@ export const AcceptInviteRoute = () => {
 	const [errorStatus, setErrorStatus] = useState<number | null>(null);
 
 	const hash = searchParams.get("h") || "";
-	const inviterName = searchParams.get("iss") || t`Someone`;
-	const workspaceNameParam = searchParams.get("ws") || "";
-	const orgNameParam = searchParams.get("org") || "";
-	const subjectFromUrl = orgNameParam || workspaceNameParam || t`a workspace`;
-	const role = searchParams.get("role") || "member";
-	// Carried in URL so /register can pre-fill + lock the email field —
-	// prevents stray personal-org signups from typo'd addresses.
 	const invitedEmail = (searchParams.get("email") || "").toLowerCase();
 	const myEmail = (currentUser?.email || "").toLowerCase();
 	const emailMismatch =
@@ -57,41 +52,51 @@ export const AcceptInviteRoute = () => {
 	// Authenticated inspect only fires when email matches; the other
 	// branches render their own UI without hitting this endpoint.
 	const canInspect = isAuthenticated && !!hash && !emailMismatch;
-	const { data: inviteState, isLoading: inspectLoading } = useInviteByHash(
-		hash,
-		{ enabled: canInspect },
-	);
+	const inspect = useInviteByHash(hash, { enabled: canInspect });
 
 	// Public probe gates the unauth path so a cancelled/expired hash
 	// doesn't bounce visitors into register → stray personal org.
 	const canProbePublic = !authLoading && !isAuthenticated && !!hash;
-	const { data: publicInviteState, isLoading: publicInspectLoading } =
-		usePublicInviteStatus(invitedEmail, hash, { enabled: canProbePublic });
+	const probe = usePublicInviteStatus(invitedEmail, hash, {
+		enabled: canProbePublic,
+	});
 
-	useDocumentTitle(t`Join ${subjectFromUrl} | dembrane`);
+	const { data: inviteState, isLoading: inspectLoading } = inspect;
+	const { data: publicInviteState, isLoading: publicInspectLoading } = probe;
+	const lookup = isAuthenticated ? inspect : probe;
+	const invite = emailMismatch ? undefined : lookup.data;
+	const resolvedWorkspaceName = invite?.workspace_name || invite?.org_name;
+	const roleName = displayRole(invite?.role);
+	const deadline = invite?.expires_at
+		? new Date(invite.expires_at).toISOString().slice(0, 16).replace("T", " ")
+		: null;
+	const roleChange =
+		inviteState?.status === "pending" &&
+		inviteState.type === "org" &&
+		inviteState.is_member &&
+		inviteState.current_role &&
+		roleLevel(inviteState.role) > roleLevel(inviteState.current_role);
+	const title = resolvedWorkspaceName
+		? t`Invitation to ${resolvedWorkspaceName}`
+		: t`Invitation`;
+	useDocumentTitle(`${title} | dembrane`);
 
-	// Onboarding's Continue accepts every pending invite for this email.
-	const needsOnboarding = inviteState?.status === "not_onboarded";
+	// Onboarding handles ordinary Members and workspace invitations.
+	const needsOnboarding = canInspect && inviteState?.status === "not_onboarded";
 	useEffect(() => {
 		if (needsOnboarding) navigate("/onboarding", { replace: true });
 	}, [needsOnboarding, navigate]);
 
 	// Preserve invite URL through login/register. Pass the invited email
 	// as a separate query param so /register pre-fills the form.
-	const currentUrl = window.location.pathname + window.location.search;
+	const query = new URLSearchParams({ h: hash });
+	if (invitedEmail) query.set("email", invitedEmail);
+	const currentUrl = `${window.location.pathname}?${query}`;
 	const emailQs = invitedEmail
 		? `&email=${encodeURIComponent(invitedEmail)}`
 		: "";
 	const loginUrl = `/login?next=${encodeURIComponent(currentUrl)}${emailQs}`;
 	const registerUrl = `/register?next=${encodeURIComponent(currentUrl)}${emailQs}`;
-
-	// Backend-authoritative name (handles renames); falls back to URL param while loading. Org-only invites use org_name instead of workspace_name.
-	const resolvedWorkspaceName =
-		inviteState?.workspace_name ||
-		inviteState?.org_name ||
-		publicInviteState?.workspace_name ||
-		publicInviteState?.org_name ||
-		subjectFromUrl;
 
 	const handleAccept = async () => {
 		if (!hash) {
@@ -102,7 +107,7 @@ export const AcceptInviteRoute = () => {
 		setErrorStatus(null);
 		try {
 			const data = await acceptMutation.mutateAsync({
-				claimedRole: role,
+				claimedRole: inviteState?.role,
 				hash,
 			});
 			// already_member / healed shouldn't toast "Joined!" —
@@ -128,6 +133,8 @@ export const AcceptInviteRoute = () => {
 					: null;
 			setErrorMsg(msg);
 			setErrorStatus(status);
+			if (status === 400 || status === 404 || status === 409)
+				await inspect.refetch();
 		}
 	};
 
@@ -156,12 +163,77 @@ export const AcceptInviteRoute = () => {
 				<Paper p="xl" radius="md" withBorder>
 					<Stack gap="md">
 						<Stack gap="xs">
-							<Title order={2}>
-								<Trans>
-									{inviterName} invited you to join {resolvedWorkspaceName}
-								</Trans>
-							</Title>
+							<Title order={2}>{title}</Title>
+							{invite?.status === "pending" &&
+								!lookup.isError &&
+								(!isAuthenticated || !inviteState?.is_member || roleChange) && (
+									<>
+										{roleName && (
+											<Text size="sm">
+												{roleChange ? (
+													<Trans>
+														Your organisation role will change to {roleName}.
+													</Trans>
+												) : (
+													<Trans>You have been invited as {roleName}.</Trans>
+												)}
+											</Text>
+										)}
+										{invite.type === "org" && invite.role === "billing" && (
+											<Text size="sm">
+												{roleChange ? (
+													<Trans>
+														You will lose access to workspaces you can only open
+														as a Member. You keep any direct workspace access.
+													</Trans>
+												) : (
+													<Trans>
+														Billing lets you manage invoices and sign unassigned
+														documents. It does not give you workspace access.
+													</Trans>
+												)}
+											</Text>
+										)}
+										{!roleChange && invite.role !== "billing" && (
+											<Text size="sm" c="dimmed" lh={1.5}>
+												{invite.type === "org" ? (
+													<Trans>
+														Join this organisation to discover workspaces and
+														collaborate with your team.
+													</Trans>
+												) : (
+													<Trans>
+														Join this workspace to collaborate on conversations,
+														share insights, and build reports together.
+													</Trans>
+												)}
+											</Text>
+										)}
+										{deadline && (
+											<Text size="sm">
+												<Trans>
+													This invitation expires on {deadline} UTC.
+												</Trans>
+											</Text>
+										)}
+									</>
+								)}
 						</Stack>
+						{hash && !emailMismatch && lookup.isError && (
+							<Alert color="red" variant="light">
+								<Stack gap="xs">
+									<Text size="sm">
+										<Trans>We could not check this invitation.</Trans>
+									</Text>
+									<Button
+										loading={lookup.isFetching}
+										onClick={() => void lookup.refetch()}
+									>
+										<Trans>Try again</Trans>
+									</Button>
+								</Stack>
+							</Alert>
+						)}
 
 						{/* Missing hash → can't identify the invite; copy stays
 						    generic to avoid leaking link structure. */}
@@ -183,7 +255,7 @@ export const AcceptInviteRoute = () => {
 
 						{/* Unauth path — register/login only show on `pending`,
 						    so dead hashes can't fall through into signup. */}
-						{hash && !isAuthenticated && (
+						{hash && !isAuthenticated && !probe.isError && (
 							<>
 								{publicInspectLoading && (
 									<Stack align="center" py="md">
@@ -217,8 +289,7 @@ export const AcceptInviteRoute = () => {
 												</Text>
 												<Text size="xs">
 													<Trans>
-														Invites expire after 7 days. Ask {inviterName} to
-														send a new one.
+														Ask the person who invited you to send a new link.
 													</Trans>
 												</Text>
 											</Stack>
@@ -287,44 +358,30 @@ export const AcceptInviteRoute = () => {
 										</Stack>
 									)}
 
-								{/* Pending — the actual landing. Also the fallback
-								    when we can't probe (no email in URL). */}
+								{!invitedEmail && (
+									<Button onClick={() => navigate(loginUrl)}>
+										<Trans>Log in</Trans>
+									</Button>
+								)}
 								{!publicInspectLoading &&
-									(publicInviteState?.status === "pending" ||
-										!publicInviteState ||
-										!invitedEmail) && (
-										<>
-											<Text size="sm" c="dimmed" lh={1.5}>
-												{publicInviteState?.type === "org" ? (
-													<Trans>
-														Join this organisation to discover workspaces and
-														collaborate with your team.
-													</Trans>
-												) : (
-													<Trans>
-														Join this workspace to collaborate on conversations,
-														share insights, and build reports together.
-													</Trans>
-												)}
-											</Text>
-											<Stack gap="sm">
-												<Button
-													variant="filled"
-													size="md"
-													fullWidth
-													onClick={() => navigate(registerUrl)}
-												>
-													<Trans>Create an account to join</Trans>
-												</Button>
-												<Button
-													size="md"
-													fullWidth
-													onClick={() => navigate(loginUrl)}
-												>
-													<Trans>Already have an account? Log in</Trans>
-												</Button>
-											</Stack>
-										</>
+									publicInviteState?.status === "pending" && (
+										<Stack gap="sm">
+											<Button
+												variant="filled"
+												size="md"
+												fullWidth
+												onClick={() => navigate(registerUrl)}
+											>
+												<Trans>Create an account to join</Trans>
+											</Button>
+											<Button
+												size="md"
+												fullWidth
+												onClick={() => navigate(loginUrl)}
+											>
+												<Trans>Already have an account? Log in</Trans>
+											</Button>
+										</Stack>
 									)}
 							</>
 						)}
@@ -368,7 +425,7 @@ export const AcceptInviteRoute = () => {
 						)}
 
 						{/* Auth + email match — inspect drives the rest. */}
-						{hash && isAuthenticated && !emailMismatch && (
+						{hash && isAuthenticated && !emailMismatch && !inspect.isError && (
 							<>
 								{(inspectLoading || needsOnboarding) && (
 									<Stack align="center" py="md">
@@ -403,8 +460,7 @@ export const AcceptInviteRoute = () => {
 											</Text>
 											<Text size="xs">
 												<Trans>
-													Invites expire after 7 days. Ask {inviterName} to send
-													a new one.
+													Ask the person who invited you to send a new link.
 												</Trans>
 											</Text>
 										</Stack>
@@ -502,10 +558,11 @@ export const AcceptInviteRoute = () => {
 									</Stack>
 								)}
 
-								{/* Defensive — pending row but membership already exists. */}
+								{/* An independent Members invitation can still offer a higher role. */}
 								{!inspectLoading &&
 									inviteState?.status === "pending" &&
-									inviteState.is_member && (
+									inviteState.is_member &&
+									!roleChange && (
 										<Stack gap="sm">
 											<Alert color="primary" variant="light">
 												<Text size="sm">
@@ -535,26 +592,10 @@ export const AcceptInviteRoute = () => {
 										</Stack>
 									)}
 
-								{/* Pending + non-member — the only path that shows
-								    Accept. Buttons stay on error so retry works
-								    once the admin frees a seat. */}
 								{!inspectLoading &&
 									inviteState?.status === "pending" &&
-									!inviteState.is_member && (
+									(!inviteState.is_member || roleChange) && (
 										<>
-											<Text size="sm" c="dimmed" lh={1.5}>
-												{inviteState.type === "org" ? (
-													<Trans>
-														Join this organisation to discover workspaces and
-														collaborate with your team.
-													</Trans>
-												) : (
-													<Trans>
-														Join this workspace to collaborate on conversations,
-														share insights, and build reports together.
-													</Trans>
-												)}
-											</Text>
 											<Stack gap="sm">
 												<Button
 													variant="filled"
@@ -565,6 +606,8 @@ export const AcceptInviteRoute = () => {
 												>
 													{errorMsg ? (
 														<Trans>Try again</Trans>
+													) : roleChange ? (
+														<Trans>Accept {roleName} role</Trans>
 													) : (
 														<Trans>Accept and join</Trans>
 													)}
@@ -590,12 +633,15 @@ export const AcceptInviteRoute = () => {
 															<Trans>Couldn't join right now</Trans>
 														</Text>
 														<Text size="xs">{errorMsg}</Text>
-														<Text size="xs" c="dimmed">
-															<Trans>
-																Your invite is still pending. Try again once the
-																admin frees a seat or upgrades the workspace.
-															</Trans>
-														</Text>
+														{errorStatus === 402 && (
+															<Text size="xs" c="dimmed">
+																<Trans>
+																	Your invite is still pending. Try again once
+																	the admin frees a seat or upgrades the
+																	workspace.
+																</Trans>
+															</Text>
+														)}
 													</Stack>
 												</Alert>
 											)}

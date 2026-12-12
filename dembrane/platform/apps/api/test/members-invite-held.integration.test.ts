@@ -519,6 +519,51 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect((await one(a)).expires_at).toBe(grant.expires_at);
   });
 
+  test("a Members email still offers the verified higher role after joining the room", async () => {
+    const a = fresh("by-hash");
+    w.clock.now = new Date();
+    await addToRoom(a);
+    await register(a);
+    const sent = await apiAs("admin", "POST", `orgs/${w.orgId}/invites`, {
+      email: a,
+      role: "billing",
+    });
+    expect(sent.status).toBe(200);
+    const hash = new URL(
+      ((await sent.json()) as { invite_url: string }).invite_url,
+    ).searchParams.get("h");
+    expect((await acceptRoom(roomToken(a))).status).toBe(200);
+    const inspect = await apiAs("joiner", "GET", `me/invites/by-hash?h=${hash}`);
+    expect(await inspect.json()).toMatchObject({
+      status: "pending",
+      is_member: true,
+      current_role: "member",
+      role: "billing",
+    });
+    expect(inspect.headers.get("cache-control")).toContain("no-store");
+    const probe = await apiAs(
+      "joiner",
+      "GET",
+      `auth/invite-status?email=${encodeURIComponent(a)}&h=${hash}`,
+    );
+    const status = await probe.json();
+    expect(status).toMatchObject({ status: "pending", role: "billing" });
+    expect(status).not.toHaveProperty("current_role");
+    expect(probe.headers.get("cache-control")).toContain("no-store");
+    expect(await joinedAs(a)).toBe("member");
+    const accept = () =>
+      apiAs("joiner", "POST", "me/invites/accept-by-hash", { hash, claimed_role: "billing" });
+    expect((await accept()).status).toBe(200);
+    expect(await joinedAs(a)).toBe("billing");
+    expect(
+      await (await apiAs("joiner", "GET", `me/invites/by-hash?h=${hash}`)).json(),
+    ).toMatchObject({
+      status: "accepted",
+      is_member: true,
+    });
+    expect(await (await accept()).json()).toMatchObject({ status: "already_member" });
+  });
+
   test("a separate valid Members link can be accepted explicitly after joining the room", async () => {
     const a = fresh("explicit");
     w.clock.now = new Date();
