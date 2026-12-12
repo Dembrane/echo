@@ -33,11 +33,12 @@ import {
 	StaffCommandPalette,
 	StaffPageHeader,
 } from "./index";
+import { STAFF_POLICIES } from "./navConfig";
 import {
-	getStaffObjectFolderTitle,
-	groupStaffNavItems,
-	STAFF_POLICIES,
-} from "./navConfig";
+	matchesTable,
+	STAFF_WORKFLOW_TABLES,
+	staffNavigation,
+} from "./workflowTables";
 
 const LocationDisplay = () => {
 	const location = useLocation();
@@ -110,7 +111,7 @@ describe("navConfig", () => {
 			"workflows",
 			"objects",
 		]);
-		expect(STAFF_NAV_ITEMS).toHaveLength(38);
+		expect(STAFF_NAV_ITEMS).toHaveLength(39);
 		expect(STAFF_POLICIES).toContain("staff:automations");
 		expect(STAFF_POLICIES).toContain("staff:automations_run");
 		expect(STAFF_NAV_BY_ID.triage.supportsBadgeCount).toBe(true);
@@ -129,36 +130,16 @@ describe("navConfig", () => {
 			"workflow-analytics",
 			"workflow-access",
 		]);
-		expect(sectionIds("objects")).toHaveLength(28);
-		const objectsSection = STAFF_NAV_SECTIONS.find((s) => s.id === "objects");
-		expect(
-			groupStaffNavItems(objectsSection?.items ?? []).map(
-				({ group, items }) => [group, items.map((i) => i.id)],
-			),
-		).toEqual([
-			["accounts", ["organisations", "people", "deals", "quotes", "partners"]],
-			["billing", ["subscriptions", "invoices", "plans"]],
-			["support", ["tickets", "support-sessions", "canned-replies"]],
-			[
-				"communications",
-				["campaigns", "in-app-banners", "email-consent", "email-suppressions"],
-			],
-			["content", ["shared-workspaces", "resources", "training"]],
-			[
-				"trust",
-				[
-					"staff-members",
-					"compliance",
-					"response-feedback",
-					"policies",
-					"systems",
-					"system-access",
-					"staff-api-keys",
-					"audit-log",
-				],
-			],
-			["automations", ["automations", "automation-runs"]],
+		expect(sectionIds("objects")).toHaveLength(29);
+		expect(Object.keys(STAFF_WORKFLOW_TABLES).sort()).toEqual(
+			sectionIds("workflows")?.sort(),
+		);
+		const shortcuts = new Set([
+			...Object.values(STAFF_WORKFLOW_TABLES).flat(),
+			"automations",
+			"automation-runs",
 		]);
+		expect([...shortcuts].sort()).toEqual(sectionIds("objects")?.sort());
 		const objectPaths: Record<string, string> = {
 			"audit-log": "/staff/objects/audit-log",
 			"automation-runs": "/staff/objects/automation-runs",
@@ -169,6 +150,7 @@ describe("navConfig", () => {
 			"email-suppressions": "/staff/objects/email-suppressions",
 			"in-app-banners": "/staff/objects/in-app-banners",
 			policies: "/staff/objects/policies",
+			"policy-grants": "/staff/objects/policy-grants",
 			"staff-api-keys": "/staff/objects/staff-api-keys",
 			"support-sessions": "/staff/objects/support-sessions",
 			"system-access": "/staff/objects/system-access",
@@ -187,10 +169,9 @@ describe("navConfig", () => {
 		]) {
 			expect(STAFF_NAV_BY_ID.communications.keywords).toContain(term);
 		}
-		// Every object route belongs to a folder; nothing outside Objects has one.
-		for (const item of STAFF_NAV_ITEMS) {
-			expect(item.group !== undefined).toBe(item.section === "objects");
-		}
+		expect(new Set(STAFF_NAV_ITEMS.map((item) => item.to)).size).toBe(
+			STAFF_NAV_ITEMS.length,
+		);
 		expect(STAFF_NAV_BY_ID["workflow-sales"].to).toBe("/staff/workflows/sales");
 		expect(STAFF_NAV_BY_ID["workflow-gtm"].to).toBe("/staff/workflows/gtm");
 		expect(STAFF_NAV_BY_ID["workflow-renewals"].to).toBe(
@@ -208,7 +189,6 @@ describe("navConfig", () => {
 		expect(STAFF_NAV_BY_ID["workflow-access"].requiredPolicies).toEqual([
 			"staff:grant",
 			"staff:audit",
-			"staff:accounts",
 		]);
 		expect(STAFF_NAV_BY_ID.organisations.to).toBe("/staff/organisations");
 		// Schemas live in code: no Fields & views page and no Staff & keys page.
@@ -308,57 +288,73 @@ describe("navConfig", () => {
 		}
 		expect(getStaffSectionTitle("top")).toBeNull();
 		expect(getStaffSectionTitle("workflows")).toBe("Workflows");
-		expect(getStaffSectionTitle("objects")).toBe("Objects");
-		expect(getStaffObjectFolderTitle("accounts")).toBe("Accounts & CRM");
-		expect(getStaffObjectFolderTitle("billing")).toBe("Billing");
-		expect(getStaffObjectFolderTitle("support")).toBe("Support");
-		expect(getStaffObjectFolderTitle("communications")).toBe("Communications");
-		expect(getStaffObjectFolderTitle("content")).toBe("Content & training");
-		expect(getStaffObjectFolderTitle("trust")).toBe("Trust & access");
-		expect(getStaffObjectFolderTitle("automations")).toBe("Automations");
+		expect(getStaffSectionTitle("objects")).toBe("Tables");
 	});
 
 	it("filters navigation items according to staff policies", () => {
-		const supportOnly = {
-			is_staff: false,
-			staff_policies: ["staff:support"],
-		};
+		const supportOnly = { is_staff: true, staff_policies: ["staff:support"] };
 		expect(canViewStaffNavItem(supportOnly, STAFF_NAV_BY_ID.support)).toBe(
 			true,
 		);
 		expect(canViewStaffNavItem(supportOnly, STAFF_NAV_BY_ID.overview)).toBe(
-			true,
+			false,
 		);
-		expect(canViewStaffNavItem(supportOnly, STAFF_NAV_BY_ID.deals)).toBe(false);
-
-		const sections = getVisibleStaffNavSections(supportOnly);
-		const visibleIds = sections.flatMap((s) => s.items.map((i) => i.id));
-		expect(visibleIds).toContain("overview");
-		expect(visibleIds).toContain("triage");
-		expect(visibleIds).toContain("people");
-		expect(visibleIds).toContain("staff-members");
-		expect(visibleIds).toContain("support");
-		expect(visibleIds).not.toContain("deals");
-
-		expect(getVisibleStaffNavSections({ is_staff: false })).toHaveLength(0);
-		// Being staff alone grants nothing: only what needs no policy shows.
 		expect(
-			getVisibleStaffNavSections({ is_staff: true }).flatMap((s) => s.items),
-		).toHaveLength(2);
+			getVisibleStaffNavSections(supportOnly)
+				.flatMap((s) => s.items.map((item) => item.id))
+				.sort(),
+		).toEqual([
+			"canned-replies",
+			"staff-members",
+			"support",
+			"tickets",
+			"triage",
+		]);
+		for (const subject of [
+			null,
+			{ is_staff: false, staff_policies: [...STAFF_POLICIES] },
+			{ is_staff: true },
+			{ is_staff: true, staff_policies: ["staff:support_open"] },
+		]) {
+			expect(getVisibleStaffNavSections(subject)).toHaveLength(0);
+		}
 		expect(
 			getVisibleStaffNavSections({
 				is_staff: true,
 				staff_policies: [...STAFF_POLICIES],
 			}).flatMap((s) => s.items),
-		).toHaveLength(38);
-
-		const automationsOnly = { staff_policies: ["staff:automations"] };
+		).toHaveLength(39);
+		const automationsOnly = {
+			is_staff: true,
+			staff_policies: ["staff:automations"],
+		};
 		const automationsIds = getVisibleStaffNavSections(automationsOnly).flatMap(
 			(s) => s.items.map((i) => i.id),
 		);
 		expect(automationsIds).toContain("automations");
 		expect(automationsIds).toContain("automation-runs");
 		expect(automationsIds).not.toContain("workflow-access");
+	});
+	it("only accepts context for a visible workflow containing the selected table", () => {
+		const me = { is_staff: true, staff_policies: ["staff:accounts"] };
+		expect(staffNavigation(me, "deals", "gtm").workflow?.id).toBe(
+			"workflow-gtm",
+		);
+		expect(staffNavigation(me, "deals", "accounting").workflow?.id).toBe(
+			"workflow-sales",
+		);
+		expect(staffNavigation(me, "tickets", "support").workflow).toBeUndefined();
+		expect(staffNavigation(me, "workflow-access").workflow).toBeUndefined();
+		expect(staffNavigation(me).tables.map((item) => item.id)).not.toContain(
+			"policy-grants",
+		);
+		expect(staffNavigation(null, "workflow-access").related).toHaveLength(0);
+		expect(
+			matchesTable(STAFF_NAV_BY_ID["policy-grants"], "staff policies"),
+		).toBe(true);
+		expect(
+			matchesTable(STAFF_NAV_BY_ID["system-access"], "company_system_access"),
+		).toBe(true);
 	});
 });
 
@@ -530,7 +526,11 @@ describe("StaffPageHeader and StaffCommandPalette", () => {
 					);
 				}
 				return new Response(
-					JSON.stringify({ display_name: "Jorim", is_staff: true }),
+					JSON.stringify({
+						display_name: "Jorim",
+						is_staff: true,
+						staff_policies: [...STAFF_POLICIES],
+					}),
 					{
 						headers: { "Content-Type": "application/json" },
 						status: 200,

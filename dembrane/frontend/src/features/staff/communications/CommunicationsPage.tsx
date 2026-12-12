@@ -42,6 +42,7 @@ import {
 	useAdminResources,
 } from "@/features/staff/resources/api";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	EmailCell,
 	EmptyCell,
@@ -136,7 +137,11 @@ function resourcePublishedVersion(
 
 export function CommunicationsPage() {
 	const [searchParams, setSearchParams] = useSearchParams();
-	const activeTab = resolveTab(searchParams.get("tab"));
+	const { read, write, automations } = useStaffPermissions();
+	const canCompose = write("staff:announcements");
+	const requestedTab = resolveTab(searchParams.get("tab"));
+	const activeTab =
+		requestedTab === "automations" && !automations ? "campaigns" : requestedTab;
 
 	const [composerCampaignId, setComposerCampaignId] = useState<string | null>(
 		null,
@@ -167,7 +172,7 @@ export function CommunicationsPage() {
 			<StaffPageHeader
 				navId="communications"
 				primaryAction={
-					activeTab === "banners" ? (
+					!canCompose ? undefined : activeTab === "banners" ? (
 						<Button
 							variant="filled"
 							size="sm"
@@ -188,6 +193,8 @@ export function CommunicationsPage() {
 					)
 				}
 				actions={
+					!canCompose ||
+					!read("staff:accounts") ||
 					activeTab === "banners" ? undefined : (
 						<Button
 							variant="default"
@@ -227,15 +234,17 @@ export function CommunicationsPage() {
 					<Trans>In-app banners</Trans>
 					<span className={tabClasses.count}>{activeBannersCount}</span>
 				</button>
-				<button
-					type="button"
-					role="tab"
-					className={tabClasses.tab}
-					aria-selected={activeTab === "automations"}
-					onClick={() => setTab("automations")}
-				>
-					<Trans>Automations</Trans>
-				</button>
+				{automations && (
+					<button
+						type="button"
+						role="tab"
+						className={tabClasses.tab}
+						aria-selected={activeTab === "automations"}
+						onClick={() => setTab("automations")}
+					>
+						<Trans>Automations</Trans>
+					</button>
+				)}
 				<button
 					type="button"
 					role="tab"

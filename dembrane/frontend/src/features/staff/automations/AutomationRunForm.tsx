@@ -14,6 +14,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { type CSSProperties, useState } from "react";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	type AutomationDefinitionDto,
 	type AutomationRunDto,
@@ -122,6 +123,9 @@ export function AutomationRunForm({
 		input: Record<string, unknown>;
 		response: DryRunResponse;
 	} | null>(null);
+	const { write } = useStaffPermissions();
+	const dry = write("staff:automations");
+	const live = write("staff:automations_run");
 	const dryRun = useDryRunAutomation();
 	const liveRun = useRunAutomation();
 
@@ -239,6 +243,7 @@ export function AutomationRunForm({
 				<Button
 					variant="filled"
 					size="xs"
+					disabled={!dry}
 					loading={dryRun.isPending}
 					onClick={startDryRun}
 				>
@@ -247,6 +252,7 @@ export function AutomationRunForm({
 				<Button
 					variant="default"
 					size="xs"
+					disabled={!live}
 					loading={liveRun.isPending}
 					onClick={() => startLiveRun(readInput())}
 				>
@@ -317,6 +323,7 @@ export function AutomationRunForm({
 						<Button
 							variant="default"
 							size="xs"
+							disabled={!live}
 							loading={liveRun.isPending}
 							onClick={() => startLiveRun(dryResult.input)}
 						>

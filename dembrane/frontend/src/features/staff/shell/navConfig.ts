@@ -68,26 +68,6 @@ export type StaffPolicy = (typeof STAFF_POLICIES)[number];
 
 export type StaffNavSectionId = "top" | "workflows" | "objects";
 
-/** Domain folders that split the Objects section; one object route per table. */
-export type StaffObjectFolderId =
-	| "accounts"
-	| "billing"
-	| "support"
-	| "communications"
-	| "content"
-	| "trust"
-	| "automations";
-
-export const STAFF_OBJECT_FOLDER_ORDER: readonly StaffObjectFolderId[] = [
-	"accounts",
-	"billing",
-	"support",
-	"communications",
-	"content",
-	"trust",
-	"automations",
-];
-
 export type StaffNavId =
 	| "overview"
 	| "triage"
@@ -121,6 +101,7 @@ export type StaffNavId =
 	| "email-consent"
 	| "email-suppressions"
 	| "policies"
+	| "policy-grants"
 	| "systems"
 	| "system-access"
 	| "staff-api-keys"
@@ -130,7 +111,6 @@ export type StaffNavId =
 
 export interface StaffNavItem {
 	readonly description: string;
-	readonly group?: StaffObjectFolderId;
 	readonly icon: Icon;
 	readonly id: StaffNavId;
 	readonly keywords: readonly string[];
@@ -148,6 +128,7 @@ export interface StaffNavSection {
 }
 
 export interface StaffAccessSubject {
+	readonly directus_user_id?: string | null;
 	readonly is_staff?: boolean;
 	readonly isStaff?: boolean;
 	readonly policies?: readonly string[] | null;
@@ -182,7 +163,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		id: "overview",
 		keywords: ["home", "dashboard", "summary", "metrics", "kpi"],
 		label: "Overview",
-		requiredPolicies: [],
+		requiredPolicies: ["staff:accounts"],
 		section: "top",
 		to: "/staff/overview",
 	},
@@ -193,7 +174,12 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		id: "triage",
 		keywords: ["queue", "attention", "alerts", "tasks", "at risk"],
 		label: "Triage",
-		requiredPolicies: [],
+		requiredPolicies: [
+			"staff:accounts",
+			"staff:support",
+			"staff:feedback",
+			"staff:training",
+		],
 		section: "top",
 		supportsBadgeCount: true,
 		to: "/staff/triage",
@@ -204,7 +190,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		id: "support",
 		keywords: ["tickets", "helpdesk", "inbox", "messages", "support"],
 		label: "Support",
-		requiredPolicies: ["staff:support", "staff:support_open"],
+		requiredPolicies: ["staff:support"],
 		section: "workflows",
 		to: "/staff/support",
 	},
@@ -215,7 +201,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		id: "workflow-sales",
 		keywords: ["sales", "pipeline", "commercial", "rooms", "funnel"],
 		label: "Sales",
-		requiredPolicies: ["staff:accounts", "staff:billing", "staff:workspaces"],
+		requiredPolicies: ["staff:accounts"],
 		section: "workflows",
 		to: "/staff/workflows/sales",
 	},
@@ -263,11 +249,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 			"communications",
 		],
 		label: "Communications",
-		requiredPolicies: [
-			"staff:announcements",
-			"staff:communications_send",
-			"staff:accounts",
-		],
+		requiredPolicies: ["staff:announcements"],
 		section: "workflows",
 		to: "/staff/communications",
 	},
@@ -278,12 +260,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		id: "workflow-renewals",
 		keywords: ["renewals", "expiring", "trials", "expiry", "deadlines"],
 		label: "Renewals",
-		requiredPolicies: [
-			"staff:billing",
-			"staff:training",
-			"staff:privacy",
-			"staff:accounts",
-		],
+		requiredPolicies: ["staff:billing", "staff:training", "staff:accounts"],
 		section: "workflows",
 		to: "/staff/workflows/renewals",
 	},
@@ -304,7 +281,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		id: "workflow-analytics",
 		keywords: ["analytics", "ai costs", "usage", "quality", "spend"],
 		label: "Analytics",
-		requiredPolicies: ["staff:feedback", "staff:billing", "staff:accounts"],
+		requiredPolicies: ["staff:feedback", "staff:billing"],
 		section: "workflows",
 		to: "/staff/workflows/analytics",
 	},
@@ -323,13 +300,12 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 			"audit",
 		],
 		label: "Access",
-		requiredPolicies: ["staff:grant", "staff:audit", "staff:accounts"],
+		requiredPolicies: ["staff:grant", "staff:audit"],
 		section: "workflows",
 		to: "/staff/workflows/access",
 	},
 	{
 		description: "Customer accounts, workspaces, stages, and sign-ups.",
-		group: "accounts",
 		icon: Buildings,
 		id: "organisations",
 		keywords: [
@@ -341,25 +317,23 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 			"workspaces",
 		],
 		label: "Organisations",
-		requiredPolicies: ["staff:accounts", "staff:workspaces", "staff:billing"],
+		requiredPolicies: ["staff:accounts"],
 		section: "objects",
 		to: "/staff/organisations",
 	},
 	{
 		description: "Users, roles, invitations, and account memberships.",
-		group: "accounts",
 		icon: Users,
 		id: "people",
 		keywords: ["users", "contacts", "members", "directory"],
 		label: "People",
-		requiredPolicies: ["staff:accounts", "staff:workspaces", "staff:support"],
+		requiredPolicies: ["staff:accounts"],
 		section: "objects",
 		to: "/staff/people",
 	},
 	{
 		description:
 			"Staff directory with direct phone numbers and cal.com booking links used in customer sales data rooms.",
-		group: "trust",
 		icon: IdentificationBadge,
 		id: "staff-members",
 		keywords: [
@@ -382,7 +356,6 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	},
 	{
 		description: "Commercial pipeline, stages, owners, and renewals.",
-		group: "accounts",
 		icon: Kanban,
 		id: "deals",
 		keywords: ["pipeline", "opportunities", "sales", "crm", "renewals"],
@@ -393,40 +366,36 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	},
 	{
 		description: "Offers, order forms, and signature tracking.",
-		group: "accounts",
 		icon: FileText,
 		id: "quotes",
 		keywords: ["offers", "proposals", "contracts", "documents", "signing"],
 		label: "Quotes",
-		requiredPolicies: ["staff:accounts", "staff:billing"],
+		requiredPolicies: ["staff:accounts"],
 		section: "objects",
 		to: "/staff/quotes",
 	},
 	{
 		description: "Partner organisations, referrals, discounts, and kickbacks.",
-		group: "accounts",
 		icon: Handshake,
 		id: "partners",
 		keywords: ["resellers", "referrals", "kickbacks", "affiliates", "partners"],
 		label: "Partnerships",
-		requiredPolicies: ["staff:workspaces", "staff:accounts", "staff:billing"],
+		requiredPolicies: ["staff:partners"],
 		section: "objects",
 		to: "/staff/partners",
 	},
 	{
 		description: "Plan tiers, seat counts, metered usage, and AI budgets.",
-		group: "billing",
 		icon: ChartBar,
 		id: "subscriptions",
 		keywords: ["usage", "billing", "tiers", "ai costs", "meters", "allowances"],
 		label: "Subscriptions",
-		requiredPolicies: ["staff:billing", "staff:set_tier"],
+		requiredPolicies: ["staff:billing"],
 		section: "objects",
 		to: "/staff/subscriptions",
 	},
 	{
 		description: "Invoices, payment links, Mollie charges, and settlements.",
-		group: "billing",
 		icon: Receipt,
 		id: "invoices",
 		keywords: [
@@ -443,30 +412,27 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	},
 	{
 		description: "Tier definitions, free allowances, and list pricing.",
-		group: "billing",
 		icon: Gauge,
 		id: "plans",
 		keywords: ["free limits", "free tier", "quotas", "allowances", "pricing"],
 		label: "Plans & limits",
-		requiredPolicies: ["staff:set_tier", "staff:billing"],
+		requiredPolicies: ["staff:set_tier"],
 		section: "objects",
 		to: "/staff/plans",
 	},
 	{
 		description: "Customer data rooms and shared onboarding spaces.",
-		group: "content",
 		icon: Folders,
 		id: "shared-workspaces",
 		keywords: ["data rooms", "rooms", "onboarding", "portals"],
 		label: "Shared workspaces",
-		requiredPolicies: ["staff:accounts", "staff:workspaces"],
+		requiredPolicies: ["staff:accounts"],
 		section: "objects",
 		to: "/staff/shared-workspaces",
 	},
 	{
 		description:
 			"Legal, security and assessment documents with versions and the public mirror.",
-		group: "content",
 		icon: Books,
 		id: "resources",
 		keywords: [
@@ -480,13 +446,12 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 			"publish",
 		],
 		label: "Resources",
-		requiredPolicies: ["staff:accounts", "staff:resources_publish"],
+		requiredPolicies: ["staff:accounts"],
 		section: "objects",
 		to: "/staff/resources",
 	},
 	{
 		description: "Courses, completions, and facilitation licences.",
-		group: "content",
 		icon: GraduationCap,
 		id: "training",
 		keywords: ["courses", "academy", "licences", "certificates", "training"],
@@ -498,7 +463,6 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	{
 		description:
 			"Data subject requests, support access audit, and announcements.",
-		group: "trust",
 		icon: ShieldCheck,
 		id: "compliance",
 		keywords: [
@@ -510,17 +474,12 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 			"announcements",
 		],
 		label: "Compliance",
-		requiredPolicies: [
-			"staff:privacy",
-			"staff:support_join",
-			"staff:announcements",
-		],
+		requiredPolicies: ["staff:accounts", "staff:privacy", "staff:audit"],
 		section: "objects",
 		to: "/staff/compliance",
 	},
 	{
 		description: "Ratings and comments on AI chat responses.",
-		group: "trust",
 		icon: ThumbsUp,
 		id: "response-feedback",
 		keywords: ["feedback", "ratings", "thumbs", "ai quality", "chat"],
@@ -531,18 +490,16 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	},
 	{
 		description: "Every support ticket as one table, across organisations.",
-		group: "support",
 		icon: Ticket,
 		id: "tickets",
 		keywords: ["tickets", "support", "helpdesk", "sla", "requests"],
 		label: "Tickets",
-		requiredPolicies: ["staff:support", "staff:support_open"],
+		requiredPolicies: ["staff:support"],
 		section: "objects",
 		to: "/staff/objects/tickets",
 	},
 	{
 		description: "Staff visits to customer workspaces that are open now.",
-		group: "support",
 		icon: Headset,
 		id: "support-sessions",
 		keywords: ["support access", "visits", "join", "sessions", "revoke"],
@@ -553,7 +510,6 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	},
 	{
 		description: "Saved replies staff insert into a ticket with a shortcut.",
-		group: "support",
 		icon: ChatText,
 		id: "canned-replies",
 		keywords: ["macros", "canned responses", "templates", "shortcuts"],
@@ -564,87 +520,87 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	},
 	{
 		description: "Announcement and lifecycle email campaigns.",
-		group: "communications",
 		icon: Megaphone,
 		id: "campaigns",
 		keywords: ["email", "announcements", "broadcasts", "newsletter"],
 		label: "Campaigns",
-		requiredPolicies: [
-			"staff:announcements",
-			"staff:communications_send",
-			"staff:accounts",
-		],
+		requiredPolicies: ["staff:announcements"],
 		section: "objects",
 		to: "/staff/objects/campaigns",
 	},
 	{
 		description: "Banners shown inside the app.",
-		group: "communications",
 		icon: BellRinging,
 		id: "in-app-banners",
 		keywords: ["banners", "in-app", "notices", "announcements"],
 		label: "In-app banners",
-		requiredPolicies: ["staff:announcements", "staff:accounts"],
+		requiredPolicies: ["staff:announcements"],
 		section: "objects",
 		to: "/staff/objects/in-app-banners",
 	},
 	{
 		description: "Email consent ledger per person.",
-		group: "communications",
 		icon: EnvelopeSimpleOpen,
 		id: "email-consent",
 		keywords: ["consent", "opt-in", "marketing", "gdpr"],
 		label: "Email consent",
-		requiredPolicies: [
-			"staff:communications_send",
-			"staff:privacy",
-			"staff:accounts",
-		],
+		requiredPolicies: ["staff:announcements"],
 		section: "objects",
 		to: "/staff/objects/email-consent",
 	},
 	{
 		description: "Addresses that no longer receive email.",
-		group: "communications",
 		icon: Prohibit,
 		id: "email-suppressions",
 		keywords: ["suppressions", "unsubscribe", "bounces", "deliverability"],
 		label: "Email suppressions",
-		requiredPolicies: [
-			"staff:communications_send",
-			"staff:privacy",
-			"staff:accounts",
-		],
+		requiredPolicies: ["staff:announcements"],
 		section: "objects",
 		to: "/staff/objects/email-suppressions",
 	},
 	{
 		description: "Named staff policies and who holds them.",
-		group: "trust",
 		icon: ShieldCheck,
 		id: "policies",
 		keywords: ["policies", "permissions", "roles", "access"],
 		label: "Policies",
-		requiredPolicies: ["staff:grant", "staff:audit", "staff:accounts"],
+		requiredPolicies: ["staff:grant", "staff:audit"],
 		section: "objects",
 		to: "/staff/objects/policies",
 	},
 	{
 		description:
+			"One row per active grant, with its level, approver and expiry.",
+		icon: UserCheck,
+		id: "policy-grants",
+		keywords: [
+			"permissions",
+			"access",
+			"policy",
+			"grants",
+			"staff_policy_grant",
+			"expiry",
+			"approver",
+		],
+		label: "Grants",
+		requiredPolicies: ["staff:grant", "staff:audit"],
+		section: "objects",
+		to: "/staff/objects/policy-grants",
+	},
+	{
+		description:
 			"Company software stack, designated owners, access approvers, and review status.",
-		group: "trust",
 		icon: HardDrives,
 		id: "systems",
 		keywords: ["systems", "stack", "isms", "owner", "approver"],
 		label: "Systems",
-		requiredPolicies: ["staff:audit", "staff:grant", "staff:accounts"],
+		requiredPolicies: ["staff:audit", "staff:grant"],
 		section: "objects",
 		to: "/staff/objects/systems",
 	},
 	{
 		description:
 			"Per-person access ledger across dembrane's company stack, with offboarding alerts and approval provenance.",
-		group: "trust",
 		icon: UserCheck,
 		id: "system-access",
 		keywords: [
@@ -657,13 +613,12 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 			"authorisation",
 		],
 		label: "System access",
-		requiredPolicies: ["staff:audit", "staff:grant", "staff:accounts"],
+		requiredPolicies: ["staff:audit", "staff:grant"],
 		section: "objects",
 		to: "/staff/objects/system-access",
 	},
 	{
 		description: "Staff API keys, their scopes, and their expiry.",
-		group: "trust",
 		icon: Key,
 		id: "staff-api-keys",
 		keywords: ["api keys", "tokens", "service keys", "cli", "mint", "revoke"],
@@ -674,18 +629,16 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 	},
 	{
 		description: "Every audited staff action.",
-		group: "trust",
 		icon: Scroll,
 		id: "audit-log",
 		keywords: ["audit", "log", "history", "actions", "events"],
 		label: "Audit log",
-		requiredPolicies: ["staff:audit", "staff:grant"],
+		requiredPolicies: ["staff:audit"],
 		section: "objects",
 		to: "/staff/objects/audit-log",
 	},
 	{
 		description: "Code-defined automations, their schedules, and their state.",
-		group: "automations",
 		icon: FlowArrow,
 		id: "automations",
 		keywords: ["automations", "workflows", "jobs", "schedules", "cron"],
@@ -693,14 +646,13 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		requiredPolicies: [
 			"staff:automations",
 			"staff:automations_run",
-			"staff:accounts",
+			"staff:audit",
 		],
 		section: "objects",
 		to: "/staff/objects/automations",
 	},
 	{
 		description: "Every automation run with its step trace.",
-		group: "automations",
 		icon: ListChecks,
 		id: "automation-runs",
 		keywords: ["runs", "executions", "failures", "retries", "dry runs"],
@@ -708,7 +660,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 		requiredPolicies: [
 			"staff:automations",
 			"staff:automations_run",
-			"staff:accounts",
+			"staff:audit",
 		],
 		section: "objects",
 		to: "/staff/objects/automation-runs",
@@ -716,7 +668,7 @@ export const STAFF_NAV_ITEMS: readonly StaffNavItem[] = [
 ] as const;
 
 const SECTION_LABELS: Readonly<Record<StaffNavSectionId, string | null>> = {
-	objects: "Objects",
+	objects: "Tables",
 	top: null,
 	workflows: "Workflows",
 };
@@ -830,6 +782,8 @@ export function getStaffNavLabel(id: StaffNavId): string {
 			return t`Email consent`;
 		case "email-suppressions":
 			return t`Email suppressions`;
+		case "policy-grants":
+			return t`Grants`;
 		case "policies":
 			return t`Policies`;
 		case "systems":
@@ -911,6 +865,8 @@ export function getStaffNavDescription(id: StaffNavId): string {
 			return t`Email consent ledger per person.`;
 		case "email-suppressions":
 			return t`Addresses that no longer receive email.`;
+		case "policy-grants":
+			return t`One row per active grant, with its level, approver and expiry.`;
 		case "policies":
 			return t`Named staff policies and who holds them.`;
 		case "systems":
@@ -937,37 +893,8 @@ export function getStaffSectionTitle(
 		case "workflows":
 			return t`Workflows`;
 		case "objects":
-			return t`Objects`;
+			return t`Tables`;
 	}
-}
-
-export function getStaffObjectFolderTitle(group: StaffObjectFolderId): string {
-	switch (group) {
-		case "accounts":
-			return t`Accounts & CRM`;
-		case "billing":
-			return t`Billing`;
-		case "support":
-			return t`Support`;
-		case "communications":
-			return t`Communications`;
-		case "content":
-			return t`Content & training`;
-		case "trust":
-			return t`Trust & access`;
-		case "automations":
-			return t`Automations`;
-	}
-}
-
-/** Splits section items into their domain folders, in folder order, skipping empty folders. */
-export function groupStaffNavItems(
-	items: readonly StaffNavItem[],
-): readonly { group: StaffObjectFolderId; items: readonly StaffNavItem[] }[] {
-	return STAFF_OBJECT_FOLDER_ORDER.map((group) => ({
-		group,
-		items: items.filter((item) => item.group === group),
-	})).filter((entry) => entry.items.length > 0);
 }
 
 export function resolveStaffLegacyRedirect(
@@ -1032,7 +959,7 @@ export function staffSubjectFromMe(
 		| undefined,
 ): StaffAccessSubject | null {
 	if (!me) return null;
-	const isStaff = me.is_staff === true || me.isStaff === true;
+	const isStaff = (me.is_staff ?? me.isStaff) === true;
 	if (!isStaff) {
 		return { is_staff: false, policies: [], staff_policies: [] };
 	}
@@ -1057,17 +984,23 @@ export function canViewStaffNavItem(
 ): boolean {
 	if (!subject) return false;
 	const policies = resolveStaffPolicySet(subject);
-	const isStaffFlag =
-		subject.is_staff === true || subject.isStaff === true || policies.size > 0;
-	if (!isStaffFlag) return false;
+	if ((subject.is_staff ?? subject.isStaff) !== true || !policies.size)
+		return false;
 	if (item.requiredPolicies.length === 0) return true;
 	return item.requiredPolicies.some((policy) => policies.has(policy));
+}
+
+export function canSearchStaffRecords(subject?: StaffAccessSubject | null) {
+	return (
+		(subject?.is_staff ?? subject?.isStaff) === true &&
+		resolveStaffPolicySet(subject).has("staff:accounts")
+	);
 }
 
 export function getVisibleStaffNavItems(
 	subject?: StaffAccessSubject | null,
 ): readonly StaffNavItem[] {
-	if (subject === undefined) return STAFF_NAV_ITEMS;
+	if (!subject) return [];
 	return STAFF_NAV_ITEMS.filter((item) => canViewStaffNavItem(subject, item));
 }
 

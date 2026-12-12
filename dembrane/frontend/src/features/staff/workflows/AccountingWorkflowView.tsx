@@ -1,6 +1,14 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Group, Skeleton, Stack, Tabs, Text } from "@mantine/core";
+import {
+	Alert,
+	Button,
+	Group,
+	Skeleton,
+	Stack,
+	Tabs,
+	Text,
+} from "@mantine/core";
 import { ArrowSquareOut, Check } from "@phosphor-icons/react";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
@@ -30,6 +38,7 @@ import {
 	usePartnerCommissions,
 	useUpdateCommissionEntry,
 } from "@/features/staff/partners/api";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 
@@ -171,12 +180,20 @@ interface TierSummaryRow {
 }
 
 export function AccountingWorkflowView() {
-	const [activeTab, setActiveTab] = useState<string>("invoices");
+	const { read, write, automations } = useStaffPermissions();
+	const partners = read("staff:partners");
+	const approve = write("staff:partners");
+	const [requestedTab, setActiveTab] = useState<string>("invoices");
+	const activeTab =
+		(requestedTab === "commissions" && !partners) ||
+		(requestedTab === "automations" && !automations)
+			? "invoices"
+			: requestedTab;
 	const [agingFilter, setAgingFilter] = useState<AgingBucketKey | null>(null);
 	const rollupQuery = useBillingRollup(0);
 	const metricsQuery = useBillingMetrics({ months: 12 });
 	const invoicesQuery = useBillingInvoices();
-	const commissionsQuery = usePartnerCommissions();
+	const commissionsQuery = usePartnerCommissions(undefined, partners);
 	const updateCommission = useUpdateCommissionEntry();
 	const navigate = useI18nNavigate();
 
@@ -316,11 +333,11 @@ export function AccountingWorkflowView() {
 	);
 
 	const pendingCommissions = useMemo<PartnerCommissionRow[]>(() => {
-		const list = commissionsQuery.data ?? [];
+		const list = partners ? (commissionsQuery.data ?? []) : [];
 		return list
 			.filter((c) => c.status === "accrued" || c.status === "approved")
 			.sort((a, b) => b.commission_cents - a.commission_cents);
-	}, [commissionsQuery.data]);
+	}, [commissionsQuery.data, partners]);
 
 	const pendingCommissionCents = useMemo(
 		() => pendingCommissions.reduce((sum, c) => sum + c.commission_cents, 0),
@@ -643,7 +660,7 @@ export function AccountingWorkflowView() {
 				kind: "text",
 				label: t`Action`,
 				render: (row) =>
-					row.status === "accrued" ? (
+					row.status === "accrued" && approve ? (
 						<Button
 							size="compact-xs"
 							variant="outline"
@@ -683,12 +700,26 @@ export function AccountingWorkflowView() {
 				width: 150,
 			},
 		],
-		[updateCommission],
+		[updateCommission, approve],
 	);
 
 	return (
 		<Stack gap="md" data-testid="accounting-workflow-view">
-			<StatStrip items={statItems} ariaLabel={t`Accounting workflow summary`} />
+			{partners && commissionsQuery.isError && (
+				<Alert color="red">
+					<Trans>Could not load partner commissions.</Trans>
+				</Alert>
+			)}
+			<StatStrip
+				items={statItems.filter(
+					(item) =>
+						item.id !== "pending-commissions" ||
+						(partners &&
+							!commissionsQuery.isError &&
+							!commissionsQuery.isLoading),
+				)}
+				ariaLabel={t`Accounting workflow summary`}
+			/>
 
 			<div className={overviewClasses.analyticsGrid}>
 				<div className={overviewClasses.analyticsCell}>
@@ -741,12 +772,17 @@ export function AccountingWorkflowView() {
 					<Tabs.Tab value="revenue" style={{ whiteSpace: "nowrap" }}>
 						<Trans>Monthly revenue</Trans>
 					</Tabs.Tab>
-					<Tabs.Tab value="commissions" style={{ whiteSpace: "nowrap" }}>
-						<Trans>Partner commissions</Trans> ({pendingCommissions.length})
-					</Tabs.Tab>
-					<Tabs.Tab value="automations" style={{ whiteSpace: "nowrap" }}>
-						<Trans>Automations</Trans>
-					</Tabs.Tab>
+					{partners && (
+						<Tabs.Tab value="commissions" style={{ whiteSpace: "nowrap" }}>
+							<Trans>Partner commissions</Trans>{" "}
+							{commissionsQuery.isSuccess && `(${pendingCommissions.length})`}
+						</Tabs.Tab>
+					)}
+					{automations && (
+						<Tabs.Tab value="automations" style={{ whiteSpace: "nowrap" }}>
+							<Trans>Automations</Trans>
+						</Tabs.Tab>
+					)}
 				</Tabs.List>
 
 				<Tabs.Panel value="invoices" pt="md">
@@ -879,47 +915,52 @@ export function AccountingWorkflowView() {
 					</Stack>
 				</Tabs.Panel>
 
-				<Tabs.Panel value="commissions" pt="md">
-					<Stack gap="sm">
-						<Group justify="space-between" align="center" wrap="wrap">
-							<Text size="sm" c="dimmed">
-								<Trans>
-									Accrued and approved partner commissions awaiting settlement.
-								</Trans>
-							</Text>
-							<Button
-								component={I18nLink}
-								to="/staff/partners"
-								size="xs"
-								variant="outline"
-								rightSection={<ArrowSquareOut size={16} />}
-							>
-								<Trans>All partnerships</Trans>
-							</Button>
-						</Group>
+				{partners && (
+					<Tabs.Panel value="commissions" pt="md">
+						<Stack gap="sm">
+							<Group justify="space-between" align="center" wrap="wrap">
+								<Text size="sm" c="dimmed">
+									<Trans>
+										Accrued and approved partner commissions awaiting
+										settlement.
+									</Trans>
+								</Text>
+								<Button
+									component={I18nLink}
+									to="/staff/partners"
+									size="xs"
+									variant="outline"
+									rightSection={<ArrowSquareOut size={16} />}
+								>
+									<Trans>All partnerships</Trans>
+								</Button>
+							</Group>
 
-						<StaffDataView
-							objectKey="accounting_commission"
-							urlNamespace="accounting_commissions"
-							rows={pendingCommissions}
-							columns={commissionColumns}
-							getRowId={(row) => row.id}
-							enableRemoteViews={false}
-							availableLayouts={["table"]}
-							defaultState={{ aggregations: { commission: "sum" } }}
-							csvFilename="partner-commissions"
-							isLoading={commissionsQuery.isLoading}
-							onRowClick={openCommission}
-							onOpenFull={openCommission}
-							searchPlaceholder={t`Search partners, clients, or descriptions`}
-							emptyTitle={t`No partner commissions awaiting approval or payout`}
-							emptyDescription={t`Accrued and approved commissions appear here until they are paid.`}
-						/>
-					</Stack>
-				</Tabs.Panel>
-				<Tabs.Panel value="automations" pt="md">
-					<WorkflowAutomationsSection domain="accounting" />
-				</Tabs.Panel>
+							<StaffDataView
+								objectKey="accounting_commission"
+								urlNamespace="accounting_commissions"
+								rows={pendingCommissions}
+								columns={commissionColumns}
+								getRowId={(row) => row.id}
+								enableRemoteViews={false}
+								availableLayouts={["table"]}
+								defaultState={{ aggregations: { commission: "sum" } }}
+								csvFilename="partner-commissions"
+								isLoading={commissionsQuery.isLoading}
+								onRowClick={openCommission}
+								onOpenFull={openCommission}
+								searchPlaceholder={t`Search partners, clients, or descriptions`}
+								emptyTitle={t`No partner commissions awaiting approval or payout`}
+								emptyDescription={t`Accrued and approved commissions appear here until they are paid.`}
+							/>
+						</Stack>
+					</Tabs.Panel>
+				)}
+				{automations && (
+					<Tabs.Panel value="automations" pt="md">
+						<WorkflowAutomationsSection domain="accounting" />
+					</Tabs.Panel>
+				)}
 			</Tabs>
 		</Stack>
 	);

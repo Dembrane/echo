@@ -1,92 +1,27 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import {
-	ArrowLeft,
-	Books,
-	Buildings,
-	EnvelopeSimple,
-	FlowArrow,
-	type Icon,
-	Lifebuoy,
-	Lightning,
-	Receipt,
-	ShieldCheck,
-	Stack,
-} from "@phosphor-icons/react";
-import { motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { ArrowLeft, MagnifyingGlass } from "@phosphor-icons/react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { StaffI18n } from "@/features/staff/i18n";
 import {
 	findStaffNavItemByPath,
 	getStaffNavLabel,
-	getStaffObjectFolderTitle,
-	getStaffSectionTitle,
-	getVisibleStaffNavSections,
-	groupStaffNavItems,
 	type StaffNavItem,
-	type StaffNavSection,
-	type StaffNavSectionId,
-	type StaffObjectFolderId,
 	staffSubjectFromMe,
 } from "@/features/staff/shell/navConfig";
+import {
+	matchesTable,
+	staffNavigation,
+	tableShortcut,
+} from "@/features/staff/shell/workflowTables";
 import { useTriageQueue } from "@/features/staff/triage/api";
 import { useV2Me } from "@/hooks/useV2Me";
 import { cn } from "@/lib/utils";
-import {
-	EASE_OUT_CUBIC,
-	TIMINGS,
-	usePrefersReducedMotion,
-	VIEW_SLIDE_PX,
-} from "../../animations/motion";
 import { BackButton } from "../../primitives/BackButton";
 import { NavButton } from "../../primitives/NavButton";
 import { NavItem } from "../../primitives/NavItem";
 import { RAIL_ITEM_CLASS, RailTip, useInRail } from "../../shell/rail";
-
-type StaffDrillGroupId = Exclude<StaffNavSectionId, "top">;
-
-interface DrillTarget {
-	/** Open domain folder inside Objects; null shows the folder list. */
-	folder: StaffObjectFolderId | null;
-	group: StaffDrillGroupId | null;
-}
-
-interface DrillState extends DrillTarget {
-	direction: "none" | "pop" | "push";
-}
-
-const GROUP_ICONS: Readonly<Record<StaffDrillGroupId, Icon>> = {
-	objects: Stack,
-	workflows: FlowArrow,
-};
-
-const FOLDER_ICONS: Readonly<Record<StaffObjectFolderId, Icon>> = {
-	accounts: Buildings,
-	automations: Lightning,
-	billing: Receipt,
-	communications: EnvelopeSimple,
-	content: Books,
-	support: Lifebuoy,
-	trust: ShieldCheck,
-};
-
-const ROOT: DrillTarget = { folder: null, group: null };
-
-/** The view that shows the active route: its section, and for an object its folder. */
-function resolveDrillFromPathname(pathname: string): DrillTarget {
-	const item = findStaffNavItemByPath(pathname);
-	if (!item || item.section === "top") return ROOT;
-	return { folder: item.group ?? null, group: item.section };
-}
-
-const drillDepth = ({ folder, group }: DrillTarget) =>
-	group === null ? 0 : folder === null ? 1 : 2;
-
-function isDrillGroupSection(
-	section: StaffNavSection,
-): section is StaffNavSection & { id: StaffDrillGroupId } {
-	return section.id !== "top";
-}
 
 interface SubViewBackButtonProps {
 	label: ReactNode;
@@ -132,143 +67,161 @@ const SubViewBackButton = ({ label, onClick }: SubViewBackButtonProps) => {
 	);
 };
 
-const SectionItemLink = ({ item }: { item: StaffNavItem }) => (
-	<NavItem to={item.to} label={getStaffNavLabel(item.id)} icon={item.icon} />
-);
-
 export const AdminHomeView = () => (
 	<StaffI18n fallback={null}>
 		<AdminNav />
 	</StaffI18n>
 );
 
-const AdminNav = () => {
-	const { pathname } = useLocation();
-	const { data: me } = useV2Me();
-	const subject = staffSubjectFromMe(me);
-	const sections = getVisibleStaffNavSections(subject);
-	const { data: triage } = useTriageQueue({ enabled: me?.is_staff === true });
-	const openTriage = triage?.counts.all ?? 0;
-	const reduced = usePrefersReducedMotion();
+type SidebarScreen = "home" | "lookup" | "workflow";
 
-	const [drill, setDrill] = useState<DrillState>(() => ({
-		...resolveDrillFromPathname(pathname),
-		direction: "none",
-	}));
-	const go = (next: DrillTarget) =>
-		setDrill((prev) => ({
-			...next,
-			direction: drillDepth(next) < drillDepth(prev) ? "pop" : "push",
-		}));
-
-	const prevPathnameRef = useRef(pathname);
-	useEffect(() => {
-		if (prevPathnameRef.current === pathname) return;
-		prevPathnameRef.current = pathname;
-		const next = resolveDrillFromPathname(pathname);
-		setDrill((prev) => {
-			if (prev.group === next.group && prev.folder === next.folder) return prev;
-			return {
-				...next,
-				direction: drillDepth(next) < drillDepth(prev) ? "pop" : "push",
-			};
-		});
-	}, [pathname]);
-
-	const topSection = sections.find((section) => section.id === "top");
-	const groupSections = sections.filter(isDrillGroupSection);
-	const activeSection = drill.group
-		? groupSections.find((section) => section.id === drill.group)
-		: undefined;
-
-	const slide =
-		drill.direction === "push"
-			? VIEW_SLIDE_PX
-			: drill.direction === "pop"
-				? -VIEW_SLIDE_PX
-				: 0;
-
-	const motionProps = {
-		animate: { opacity: 1, x: 0 },
-		className: "flex flex-col gap-0.5 p-1.5",
-		initial: reduced || slide === 0 ? false : { opacity: 0, x: slide },
-		transition: { duration: TIMINGS.viewSwap, ease: EASE_OUT_CUBIC },
-	};
-
-	if (activeSection?.id === "objects") {
-		const sectionTitle = getStaffSectionTitle("objects");
-		const folders = groupStaffNavItems(activeSection.items);
-		const openFolder = folders.find(({ group }) => group === drill.folder);
-		if (openFolder) {
-			return (
-				<motion.nav key={`objects:${openFolder.group}`} {...motionProps}>
-					<SubViewBackButton
-						label={getStaffObjectFolderTitle(openFolder.group)}
-						onClick={() => go({ folder: null, group: "objects" })}
-					/>
-					{openFolder.items.map((item) => (
-						<SectionItemLink key={item.id} item={item} />
-					))}
-				</motion.nav>
-			);
-		}
-		return (
-			<motion.nav key="objects" {...motionProps}>
-				<SubViewBackButton label={sectionTitle} onClick={() => go(ROOT)} />
-				{folders.map(({ group }) => (
-					<NavButton
-						key={group}
-						label={getStaffObjectFolderTitle(group)}
-						icon={FOLDER_ICONS[group]}
-						pushes
-						onClick={() => go({ folder: group, group: "objects" })}
-					/>
-				))}
-			</motion.nav>
-		);
-	}
-
-	if (activeSection) {
-		const sectionTitle = getStaffSectionTitle(activeSection.id);
-		return (
-			<motion.nav key={activeSection.id} {...motionProps}>
-				<SubViewBackButton label={sectionTitle} onClick={() => go(ROOT)} />
-				{activeSection.items.map((item) => (
-					<SectionItemLink key={item.id} item={item} />
-				))}
-			</motion.nav>
-		);
-	}
-
-	return (
-		<motion.nav key="root" {...motionProps}>
-			<BackButton to="/" label={<Trans>Staff dashboard</Trans>} center />
-			{topSection?.items.map((item) => (
-				<NavItem
-					key={item.id}
-					to={item.to}
-					label={getStaffNavLabel(item.id)}
-					icon={item.icon}
-					{...(item.id === "triage" &&
-						openTriage > 0 && {
-							badge: openTriage,
-							badgeTone: "notification" as const,
-						})}
-				/>
-			))}
-			{groupSections.map((section) => {
-				const sectionTitle = getStaffSectionTitle(section.id);
-				if (!sectionTitle) return null;
-				return (
-					<NavButton
-						key={section.id}
-						label={sectionTitle}
-						icon={GROUP_ICONS[section.id]}
-						pushes
-						onClick={() => go({ folder: null, group: section.id })}
-					/>
-				);
-			})}
-		</motion.nav>
+function AdminNav() {
+	const { pathname, search } = useLocation();
+	const { data: me, isError } = useV2Me();
+	const [previousJob, setPreviousJob] = useState<string>();
+	const hint = new URLSearchParams(search).get("workflow");
+	const nav = staffNavigation(
+		staffSubjectFromMe(isError ? null : me),
+		findStaffNavItemByPath(pathname)?.id,
+		hint ?? previousJob,
 	);
-};
+	const job = nav.workflow?.id.replace(/^workflow-/, "");
+	useEffect(() => {
+		setPreviousJob(job);
+	}, [job]);
+	// Table filters and pagination should not reset the local sidebar screen.
+	return <WorkflowMenu key={`${pathname}:${hint}:${job}`} nav={nav} />;
+}
+
+function WorkflowMenu({ nav }: { nav: ReturnType<typeof staffNavigation> }) {
+	const { top, tables, workflows, workflow, related, tools, active } = nav;
+	const [screen, setScreen] = useState<SidebarScreen>(
+		workflow ? "workflow" : "home",
+	);
+	const [returnTo, setReturnTo] = useState<SidebarScreen>("home");
+	const [query, setQuery] = useState("");
+	const inRail = useInRail();
+	const { data: triage } = useTriageQueue({
+		enabled: top.some((item) => item.id === "triage"),
+	});
+	const openTriage = triage?.counts.all ?? 0;
+	const label = (name: string) => (
+		<span
+			className={
+				inRail
+					? "sr-only"
+					: "px-2 pt-3 pb-1 text-xs font-medium text-[var(--app-text-muted)]"
+			}
+		>
+			{name}
+		</span>
+	);
+	const link = (item: StaffNavItem) => (
+		<NavItem
+			key={item.id}
+			icon={item.icon}
+			label={getStaffNavLabel(item.id)}
+			to={
+				workflow && (related.includes(item) || tools.includes(item))
+					? tableShortcut(workflow, item)
+					: item.to
+			}
+			onClick={() =>
+				setScreen(
+					item.section === "workflows" ||
+						(workflow && item.section === "objects")
+						? "workflow"
+						: "home",
+				)
+			}
+			{...(item.id === "triage" &&
+				openTriage > 0 && {
+					badge: openTriage,
+					badgeTone: "notification" as const,
+				})}
+		/>
+	);
+	const lookup = tables.length > 0 && (
+		<NavButton
+			label={t`Find a table`}
+			icon={MagnifyingGlass}
+			onClick={() => {
+				setQuery("");
+				setReturnTo(screen);
+				setScreen("lookup");
+			}}
+		/>
+	);
+	if (screen === "lookup" && tables.length > 0) {
+		const matches = tables.filter((table) =>
+			matchesTable(table, inRail ? "" : query),
+		);
+		return (
+			<nav aria-label={t`Find a table`} className="flex flex-col gap-0.5 p-1.5">
+				<SubViewBackButton
+					label={
+						returnTo === "workflow" && workflow
+							? getStaffNavLabel(workflow.id)
+							: t`All workflows`
+					}
+					onClick={() => setScreen(returnTo)}
+				/>
+				{!inRail && (
+					<input
+						type="search"
+						aria-label={t`Find a table`}
+						placeholder={t`Find a table`}
+						className="mx-1 my-1 rounded border border-[var(--app-border)] bg-transparent px-2 py-1 text-sm focus-visible:ring-1 focus-visible:ring-primary"
+						value={query}
+						onChange={(event) => setQuery(event.target.value)}
+						onKeyDown={(event) => {
+							if (event.key === "Escape") setScreen(returnTo);
+						}}
+					/>
+				)}
+				{matches.map(link)}
+				{matches.length === 0 && (
+					<output className="p-2 text-sm">
+						<Trans>No matching tables</Trans>
+					</output>
+				)}
+			</nav>
+		);
+	}
+	if (screen === "workflow" && workflow) {
+		return (
+			<nav
+				aria-label={getStaffNavLabel(workflow.id)}
+				className="flex flex-col gap-0.5 p-1.5"
+			>
+				<SubViewBackButton
+					label={t`All workflows`}
+					onClick={() => setScreen("home")}
+				/>
+				{link(workflow)}
+				{related.length > 0 && label(t`Related tables`)}
+				{related.map(link)}
+				{tools.length > 0 && label(t`Tools`)}
+				{tools.map(link)}
+				{lookup}
+			</nav>
+		);
+	}
+	return (
+		<nav
+			aria-label={t`Staff dashboard`}
+			className="flex flex-col gap-0.5 p-1.5"
+		>
+			<BackButton to="/" label={<Trans>Staff dashboard</Trans>} center />
+			{top.map(link)}
+			{workflows.length > 0 && label(t`Workflows`)}
+			{workflows.map(link)}
+			{!workflows.length
+				? tables.map(link)
+				: active?.section === "objects" && !workflow
+					? link(active)
+					: null}
+			{lookup}
+		</nav>
+	);
+}

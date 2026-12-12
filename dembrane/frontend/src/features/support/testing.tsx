@@ -178,4 +178,8 @@ export const staffTicket = (over: Partial<StaffTicket> = {}): StaffTicket => ({
 });
 
 /** The signed-in staff member, as /v2/me answers. */
-export const staffMe = { directus_user_id: STAFF_ID, is_staff: true };
+export const staffMe = {
+	directus_user_id: STAFF_ID,
+	is_staff: true,
+	staff_policies: ["staff:support", "staff:automations"],
+};

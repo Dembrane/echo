@@ -831,8 +831,9 @@ export function useSaveSessionAttendance() {
 // W3-5A Practitioners & bulk actions (/api/v2/admin/training/practitioners)
 // ---------------------------------------------------------------------------
 
-export function usePractitioners(status?: string) {
+export function usePractitioners(status?: string, enabled = true) {
 	return useQuery({
+		enabled,
 		queryFn: async () => {
 			const params = new URLSearchParams();
 			if (status && status !== "all") params.set("status", status);

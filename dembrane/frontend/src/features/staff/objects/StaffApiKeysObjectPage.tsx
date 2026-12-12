@@ -25,8 +25,10 @@ import {
 	Warning,
 } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
+import { useAccessMatrix } from "@/features/staff/access-matrix/api";
 import { useStaffRoster } from "@/features/staff/governance/api";
 import { STAFF_POLICIES, StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	DateCell,
 	EmptyCell,
@@ -100,7 +102,11 @@ export function StaffApiKeysObjectPage({
 	embedded = false,
 }: StaffApiKeysObjectPageProps) {
 	const keysQuery = useStaffApiKeys();
-	const rosterQuery = useStaffRoster();
+	const permissions = useStaffPermissions();
+	const canManage = permissions.write("staff:grant");
+	const audit = permissions.read("staff:audit");
+	const rosterQuery = useStaffRoster(audit);
+	const matrix = useAccessMatrix(canManage && !audit);
 	const revokeMutation = useRevokeStaffApiKey();
 
 	const [mintModalOpen, setMintModalOpen] = useState(false);
@@ -111,30 +117,25 @@ export function StaffApiKeysObjectPage({
 	const rows = useMemo<StaffApiKeyRow[]>(() => {
 		const directKeys = keysQuery.data ?? [];
 		if (directKeys.length > 0) return directKeys;
-		const legacyKeys = rosterQuery.data?.staff_keys ?? [];
+		const legacyKeys = audit ? (rosterQuery.data?.staff_keys ?? []) : [];
 		return legacyKeys.map(normalizeLegacyStaffKey);
-	}, [keysQuery.data, rosterQuery.data?.staff_keys]);
+	}, [audit, keysQuery.data, rosterQuery.data?.staff_keys]);
 
-	const availableScopes = useMemo<string[]>(() => {
-		const merged = new Set<string>([
-			...STAFF_POLICIES,
-			...(rosterQuery.data?.available_policies ?? []),
-		]);
-		return Array.from(merged)
-			.filter((scope) => !FORBIDDEN_API_KEY_SCOPES.has(scope))
-			.sort();
-	}, [rosterQuery.data?.available_policies]);
+	const availableScopes = STAFF_POLICIES.filter(
+		(scope) => permissions.write(scope) && !FORBIDDEN_API_KEY_SCOPES.has(scope),
+	).sort();
 
-	const principalOptions = useMemo(
-		() =>
-			(rosterQuery.data?.staff_principals ?? []).map((principal) => ({
+	const principalOptions = audit
+		? (rosterQuery.data?.staff_principals ?? []).map((principal) => ({
 				label: principal.name
 					? `${principal.name} (${principal.email ?? principal.id})`
 					: (principal.email ?? principal.id),
 				value: principal.id,
-			})),
-		[rosterQuery.data?.staff_principals],
-	);
+			}))
+		: (matrix.data?.principals ?? []).map((principal) => ({
+				label: `${principal.display_name} (${principal.email})`,
+				value: principal.app_user_id,
+			}));
 
 	const handleRevoke = useCallback(
 		async (keyId: string) => {
@@ -331,7 +332,7 @@ export function StaffApiKeysObjectPage({
 		[revokingId, handleRevoke],
 	);
 
-	const mintButton = (
+	const mintButton = canManage && (
 		<Button
 			size="sm"
 			variant="filled"
@@ -366,7 +367,11 @@ export function StaffApiKeysObjectPage({
 				objectKey="staff_api_key"
 				urlNamespace={embedded ? "staff_api_keys" : undefined}
 				rows={rows}
-				columns={columns}
+				columns={
+					canManage
+						? columns
+						: columns.filter((column) => column.id !== "actions")
+				}
 				getRowId={(row) => row.id}
 				presets={presets}
 				enableRemoteViews
@@ -421,7 +426,7 @@ export function StaffApiKeysObjectPage({
 			</Box>
 
 			<MintStaffApiKeyModal
-				opened={mintModalOpen}
+				opened={canManage && mintModalOpen}
 				availableScopes={availableScopes}
 				principalOptions={principalOptions}
 				onClose={() => setMintModalOpen(false)}

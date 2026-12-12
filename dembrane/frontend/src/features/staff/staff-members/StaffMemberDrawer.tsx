@@ -20,7 +20,7 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { useAccessMatrix } from "@/features/staff/access-matrix";
 import { SplitDrawer } from "@/features/staff/shell";
-import { useV2Me } from "@/hooks/useV2Me";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	isValidHttpsUrl,
 	type StaffMemberRecord,
@@ -79,6 +79,11 @@ function StaffMemberForm({
 	readonly member: StaffMemberRecord;
 	readonly onClose: () => void;
 }) {
+	const permissions = useStaffPermissions();
+	const canEdit =
+		permissions.write("staff:accounts", "staff:grant") ||
+		(permissions.canEditOwnProfile &&
+			permissions.viewerId === member.directus_user_id);
 	const [jobTitle, setJobTitle] = useState(member.job_title ?? "");
 	const [phoneNumber, setPhoneNumber] = useState(member.phone_number ?? "");
 	const [calBookingUrl, setCalBookingUrl] = useState(
@@ -104,7 +109,7 @@ function StaffMemberForm({
 	const handleSubmit = async (event: FormEvent) => {
 		event.preventDefault();
 		setSubmitAttempted(true);
-		if (calUrlInvalid) return;
+		if (!canEdit || calUrlInvalid) return;
 
 		try {
 			await updateMutation.mutateAsync({
@@ -127,152 +132,162 @@ function StaffMemberForm({
 	return (
 		<Stack gap="lg">
 			<form onSubmit={(event) => void handleSubmit(event)} noValidate>
-				<Stack gap="md">
-					<TextInput
-						label={t`Job title`}
-						placeholder={t`Account manager`}
-						value={jobTitle}
-						onChange={(e) => setJobTitle(e.currentTarget.value)}
-					/>
-
-					<TextInput
-						label={t`Phone number`}
-						placeholder="+31 6 4120 8891"
-						description={t`Shown as a direct tel: link in customer sales data rooms.`}
-						value={phoneNumber}
-						onChange={(e) => setPhoneNumber(e.currentTarget.value)}
-					/>
-
-					<Stack gap="xs">
+				<fieldset disabled={!canEdit} className="min-w-0 border-0 p-0 m-0">
+					<Stack gap="md">
 						<TextInput
-							label={t`cal.com booking link`}
-							placeholder="https://cal.com/your-handle/intro"
-							value={calBookingUrl}
-							error={calUrlError}
-							onChange={(e) => setCalBookingUrl(e.currentTarget.value)}
+							label={t`Job title`}
+							placeholder={t`Account manager`}
+							value={jobTitle}
+							onChange={(e) => setJobTitle(e.currentTarget.value)}
 						/>
-						{calUrlValid && (
-							<Group gap="xs">
+
+						<TextInput
+							label={t`Phone number`}
+							placeholder="+31 6 4120 8891"
+							description={t`Shown as a direct tel: link in customer sales data rooms.`}
+							value={phoneNumber}
+							onChange={(e) => setPhoneNumber(e.currentTarget.value)}
+						/>
+
+						<Stack gap="xs">
+							<TextInput
+								label={t`cal.com booking link`}
+								placeholder="https://cal.com/your-handle/intro"
+								value={calBookingUrl}
+								error={calUrlError}
+								onChange={(e) => setCalBookingUrl(e.currentTarget.value)}
+							/>
+							{calUrlValid && (
+								<Group gap="xs">
+									<Button
+										component="a"
+										href={trimmedCalUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										size="xs"
+										variant="subtle"
+									>
+										<Trans>Open link ↗</Trans>
+									</Button>
+								</Group>
+							)}
+						</Stack>
+
+						<Textarea
+							label={t`Short bio`}
+							placeholder={t`Helps municipalities run large-scale citizen dialogues with dembrane.`}
+							description={t`One-line client-facing introduction shown in customer sales data rooms.`}
+							autosize
+							minRows={2}
+							value={bio}
+							onChange={(e) => setBio(e.currentTarget.value)}
+						/>
+
+						<Switch
+							label={t`Available as account manager`}
+							description={t`Show this staff member in the account manager picker for customer sales data rooms.`}
+							checked={activeAccountManager}
+							onChange={(e) => setActiveAccountManager(e.currentTarget.checked)}
+						/>
+
+						{updateMutation.isError && (
+							<Alert color="red">
+								<Trans>Could not save staff member profile. Try again.</Trans>
+							</Alert>
+						)}
+
+						{canEdit && (
+							<Group gap="sm">
 								<Button
-									component="a"
-									href={trimmedCalUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									size="xs"
-									variant="subtle"
+									type="submit"
+									variant="filled"
+									size="sm"
+									loading={updateMutation.isPending}
+									disabled={calUrlInvalid}
 								>
-									<Trans>Open link ↗</Trans>
+									<Trans>Save profile</Trans>
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									onClick={onClose}
+								>
+									<Trans>Cancel</Trans>
 								</Button>
 							</Group>
 						)}
 					</Stack>
-
-					<Textarea
-						label={t`Short bio`}
-						placeholder={t`Helps municipalities run large-scale citizen dialogues with dembrane.`}
-						description={t`One-line client-facing introduction shown in customer sales data rooms.`}
-						autosize
-						minRows={2}
-						value={bio}
-						onChange={(e) => setBio(e.currentTarget.value)}
-					/>
-
-					<Switch
-						label={t`Available as account manager`}
-						description={t`Show this staff member in the account manager picker for customer sales data rooms.`}
-						checked={activeAccountManager}
-						onChange={(e) => setActiveAccountManager(e.currentTarget.checked)}
-					/>
-
-					{updateMutation.isError && (
-						<Alert color="red">
-							<Trans>Could not save staff member profile. Try again.</Trans>
-						</Alert>
-					)}
-
-					<Group gap="sm">
-						<Button
-							type="submit"
-							variant="filled"
-							size="sm"
-							loading={updateMutation.isPending}
-							disabled={calUrlInvalid}
-						>
-							<Trans>Save profile</Trans>
-						</Button>
-						<Button type="button" variant="outline" size="sm" onClick={onClose}>
-							<Trans>Cancel</Trans>
-						</Button>
-					</Group>
-				</Stack>
+				</fieldset>
 			</form>
 
-			<StaffMemberPolicies member={member} />
+			{permissions.read("staff:grant", "staff:audit") && (
+				<StaffMemberPolicies member={member} />
+			)}
 
-			<Box pt="md" style={HAIRLINE}>
-				<Stack gap="sm">
-					<Group gap="xs" align="center">
-						<Buildings size={16} weight="light" />
-						<Title order={5}>
-							<Trans>Managed organisations</Trans>
-						</Title>
-						<Badge size="sm" variant="outline" color="gray" style={TABULAR}>
-							{member.managed_orgs.length}
-						</Badge>
-					</Group>
+			{permissions.read("staff:accounts") && (
+				<Box pt="md" style={HAIRLINE}>
+					<Stack gap="sm">
+						<Group gap="xs" align="center">
+							<Buildings size={16} weight="light" />
+							<Title order={5}>
+								<Trans>Managed organisations</Trans>
+							</Title>
+							<Badge size="sm" variant="outline" color="gray" style={TABULAR}>
+								{member.managed_orgs.length}
+							</Badge>
+						</Group>
 
-					{member.managed_orgs.length === 0 ? (
-						<Text size="sm" c="dimmed">
-							<Trans>No organisations assigned yet.</Trans>
-						</Text>
-					) : (
-						<Stack gap={0}>
-							{member.managed_orgs.map((org) => (
-								<Box key={org.id} py="xs" style={HAIRLINE}>
-									<Group justify="space-between" gap="sm" wrap="wrap">
-										<Group gap="xs" wrap="wrap">
-											<Text size="sm">{org.name}</Text>
-											{org.stage && (
-												<Badge size="xs" variant="outline" color="gray">
-													{org.stage.replace(/_/g, " ")}
-												</Badge>
-											)}
+						{member.managed_orgs.length === 0 ? (
+							<Text size="sm" c="dimmed">
+								<Trans>No organisations assigned yet.</Trans>
+							</Text>
+						) : (
+							<Stack gap={0}>
+								{member.managed_orgs.map((org) => (
+									<Box key={org.id} py="xs" style={HAIRLINE}>
+										<Group justify="space-between" gap="sm" wrap="wrap">
+											<Group gap="xs" wrap="wrap">
+												<Text size="sm">{org.name}</Text>
+												{org.stage && (
+													<Badge size="xs" variant="outline" color="gray">
+														{org.stage.replace(/_/g, " ")}
+													</Badge>
+												)}
+											</Group>
+											<Group gap="sm" wrap="nowrap">
+												<Anchor
+													component={I18nLink}
+													to={`/staff/accounts/${org.id}`}
+													size="xs"
+												>
+													<Trans>Org 360</Trans>
+												</Anchor>
+												<Anchor
+													href={`/o/${org.id}/room`}
+													target="_blank"
+													rel="noopener noreferrer"
+													size="xs"
+												>
+													<Group gap={4} wrap="nowrap">
+														<span>
+															<Trans>Sales data room</Trans>
+														</span>
+														<ArrowSquareOut size={16} weight="light" />
+													</Group>
+												</Anchor>
+											</Group>
 										</Group>
-										<Group gap="sm" wrap="nowrap">
-											<Anchor
-												component={I18nLink}
-												to={`/staff/accounts/${org.id}`}
-												size="xs"
-											>
-												<Trans>Org 360</Trans>
-											</Anchor>
-											<Anchor
-												href={`/o/${org.id}/room`}
-												target="_blank"
-												rel="noopener noreferrer"
-												size="xs"
-											>
-												<Group gap={4} wrap="nowrap">
-													<span>
-														<Trans>Sales data room</Trans>
-													</span>
-													<ArrowSquareOut size={16} weight="light" />
-												</Group>
-											</Anchor>
-										</Group>
-									</Group>
-								</Box>
-							))}
-						</Stack>
-					)}
-				</Stack>
-			</Box>
+									</Box>
+								))}
+							</Stack>
+						)}
+					</Stack>
+				</Box>
+			)}
 		</Stack>
 	);
 }
-
-/** Who may read the access matrix, as the server decides it. */
-const MATRIX_READERS = ["staff:audit", "staff:grant", "staff:accounts"];
 
 /**
  * The staff policies this person holds: each grant with its level, who gave it and until when,
@@ -283,10 +298,8 @@ function StaffMemberPolicies({
 }: {
 	readonly member: StaffMemberRecord;
 }) {
-	const { data: me } = useV2Me();
-	const canRead = MATRIX_READERS.some((p) => me?.staff_policies?.includes(p));
-	const { data: matrix } = useAccessMatrix(canRead);
-	const principal = matrix?.principals.find(
+	const { data: matrix } = useAccessMatrix();
+	const principal = matrix?.principals?.find(
 		(p) => p.app_user_id === member.app_user_id,
 	);
 	const grants = principal
@@ -310,11 +323,9 @@ function StaffMemberPolicies({
 							{count}
 						</Badge>
 					</Group>
-					{canRead && (
-						<Anchor component={I18nLink} to="/staff/workflows/access" size="xs">
-							<Trans>Change in the access matrix</Trans>
-						</Anchor>
-					)}
+					<Anchor component={I18nLink} to="/staff/workflows/access" size="xs">
+						<Trans>Open access matrix</Trans>
+					</Anchor>
 				</Group>
 
 				{count === 0 ? (

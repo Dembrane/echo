@@ -21,6 +21,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { SplitDrawer, StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	BooleanCell,
 	DEFAULT_VIEW_STATE,
@@ -86,6 +87,7 @@ export function SystemAccessObjectPage({
 	const upsertMutation = useUpsertSystemAccess();
 	const [, setSearchParams] = useSearchParams();
 
+	const canEdit = useStaffPermissions().write("staff:grant", "staff:audit");
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [editingEntry, setEditingEntry] =
 		useState<CompanySystemAccessRow | null>(null);
@@ -400,7 +402,7 @@ export function SystemAccessObjectPage({
 		[systemNameById, openEditDrawer, revokingId, handleMarkRevoked],
 	);
 
-	const addButton = (
+	const addButton = canEdit && (
 		<Button
 			size="sm"
 			variant="filled"
@@ -479,7 +481,11 @@ export function SystemAccessObjectPage({
 				objectKey="company_system_access"
 				urlNamespace={urlNamespace}
 				rows={rows}
-				columns={columns}
+				columns={
+					canEdit
+						? columns
+						: columns.filter((column) => column.id !== "actions")
+				}
 				getRowId={(row) => row.id}
 				presets={presets}
 				enableCsvExport
@@ -487,7 +493,7 @@ export function SystemAccessObjectPage({
 				enableRemoteViews
 				enableCustomFields
 				isLoading={accessQuery.isLoading}
-				onRowClick={openEditDrawer}
+				onRowClick={canEdit ? openEditDrawer : undefined}
 				primaryAction={embedded ? addButton : undefined}
 				searchPlaceholder={t`Search by person, email, system, access level, or open question`}
 				emptyTitle={t`No system access entries`}
@@ -495,7 +501,7 @@ export function SystemAccessObjectPage({
 			/>
 
 			<SystemAccessEditorDrawer
-				opened={drawerOpen}
+				opened={canEdit && drawerOpen}
 				entry={editingEntry}
 				systems={systems}
 				onClose={closeDrawer}

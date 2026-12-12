@@ -5,6 +5,7 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
+import { STAFF_POLICIES } from "@/features/staff/shell/navConfig";
 import { type SearchWorkspace, useSearchHits } from "./useSearchHits";
 
 i18n.loadAndActivate({ locale: "en", messages: {} });
@@ -91,7 +92,11 @@ it("a search for older text is aborted when the text changes", async () => {
 });
 
 it("surfaces staff pages alongside recents on empty query when on /staff/*", () => {
-	mockState.me = { display_name: "Jorim", is_staff: true };
+	mockState.me = {
+		display_name: "Jorim",
+		is_staff: true,
+		staff_policies: [...STAFF_POLICIES],
+	};
 	mockState.recents = [
 		{
 			href: "/w/ws-1/projects/p-1/home",
@@ -124,7 +129,11 @@ it("surfaces staff pages alongside recents on empty query when on /staff/*", () 
 });
 
 it("queries /v2/admin/search in parallel on /staff/* and places all 13 staff record kinds above workspace/project hits", async () => {
-	mockState.me = { display_name: "Jorim", is_staff: true };
+	mockState.me = {
+		display_name: "Jorim",
+		is_staff: true,
+		staff_policies: [...STAFF_POLICIES],
+	};
 	const workspaces: SearchWorkspace[] = [
 		{
 			id: "ws-1",
@@ -317,7 +326,11 @@ it("queries /v2/admin/search in parallel on /staff/* and places all 13 staff rec
 });
 
 it("does not query /v2/admin/search outside /staff/* and /admin/* routes", async () => {
-	mockState.me = { display_name: "Jorim", is_staff: true };
+	mockState.me = {
+		display_name: "Jorim",
+		is_staff: true,
+		staff_policies: [...STAFF_POLICIES],
+	};
 	const calledUrls: string[] = [];
 	vi.stubGlobal(
 		"fetch",
@@ -335,4 +348,36 @@ it("does not query /v2/admin/search outside /staff/* and /admin/* routes", async
 		expect(calledUrls.some((u) => u.includes("/home/search"))).toBe(true);
 	});
 	expect(calledUrls.some((u) => u.includes("/v2/admin/search"))).toBe(false);
+});
+it("clears staff hits immediately on revocation without querying staff search again", async () => {
+	mockState.me = { is_staff: true, staff_policies: ["staff:accounts"] };
+	const search = vi.fn((url: string) =>
+		url.includes("/v2/admin/search")
+			? Promise.resolve(
+					new Response(
+						JSON.stringify({
+							items: [{ id: "d1", kind: "deal", title: "Restricted offer" }],
+						}),
+						{ status: 200 },
+					),
+				)
+			: Promise.resolve(emptyAnswer()),
+	);
+	vi.stubGlobal("fetch", search);
+	const { result, rerender } = renderHook(() => useSearchHits("offer", []), {
+		wrapper: makeWrapper("/en-US/staff/overview"),
+	});
+	await waitFor(() =>
+		expect(
+			result.current.hits.some((hit) => hit.id === "staff-record-deal-d1"),
+		).toBe(true),
+	);
+	mockState.me = { is_staff: true, staff_policies: ["staff:support_open"] };
+	rerender();
+	expect(result.current.hits.some((hit) => hit.id.startsWith("staff-"))).toBe(
+		false,
+	);
+	expect(
+		search.mock.calls.filter(([url]) => url.includes("/v2/admin/search")),
+	).toHaveLength(1);
 });

@@ -27,6 +27,7 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { notifyError } from "@/components/error/notifyError";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	EmptyCell,
 	type SavedViewPreset,
@@ -162,6 +163,9 @@ function formatRoleMatchBadge(
 }
 
 export function StaffPolicyMatrixTab() {
+	const permissions = useStaffPermissions();
+	const canGrant = permissions.write("staff:grant");
+	const canReview = permissions.write("staff:grant", "staff:audit");
 	const matrixQuery = useAccessMatrix();
 	const [selectedCell, setSelectedCell] = useState<SelectedCell | null>(null);
 	const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -280,6 +284,14 @@ export function StaffPolicyMatrixTab() {
 					const grant = principal.grants[row.policy] ?? EMPTY_GRANT;
 					const isGranted = grant.granted;
 					const readOnly = isGranted && grant.access === "read";
+					if (!canGrant)
+						return readOnly ? (
+							<SelectPill label={t`Read only`} color="limeYellow" />
+						) : isGranted ? (
+							<SelectPill label={t`Granted`} color="green" />
+						) : (
+							<EmptyCell />
+						);
 					const cellLabel = isGranted
 						? readOnly
 							? t`Read only: ${row.policy} for ${principal.display_name}. Activate to inspect or revoke.`
@@ -329,7 +341,7 @@ export function StaffPolicyMatrixTab() {
 		);
 
 		return [...baseColumns, ...staffColumns];
-	}, [principals]);
+	}, [principals, canGrant]);
 
 	const [downloading, setDownloading] = useState(false);
 	async function download(format: "csv" | "md") {
@@ -392,28 +404,32 @@ export function StaffPolicyMatrixTab() {
 					</Group>
 
 					<Group gap="xs" wrap="wrap">
-						<Button
-							size="xs"
-							variant="filled"
-							leftSection={<ClipboardText size={16} weight="light" />}
-							onClick={() => setReviewModalOpen(true)}
-							data-testid="record-quarterly-review-btn"
-						>
-							<Trans>Record quarterly review</Trans>
-						</Button>
-						<Button
-							size="xs"
-							variant="default"
-							leftSection={<UserSwitch size={16} weight="light" />}
-							onClick={() => {
-								setApplyRolePrincipalId(principals[0]?.app_user_id ?? null);
-								setApplyRoleModalOpen(true);
-							}}
-							disabled={principals.length === 0}
-							data-testid="apply-staff-type-btn"
-						>
-							<Trans>Apply staff type</Trans>
-						</Button>
+						{canReview && (
+							<Button
+								size="xs"
+								variant="filled"
+								leftSection={<ClipboardText size={16} weight="light" />}
+								onClick={() => setReviewModalOpen(true)}
+								data-testid="record-quarterly-review-btn"
+							>
+								<Trans>Record quarterly review</Trans>
+							</Button>
+						)}
+						{canGrant && (
+							<Button
+								size="xs"
+								variant="default"
+								leftSection={<UserSwitch size={16} weight="light" />}
+								onClick={() => {
+									setApplyRolePrincipalId(principals[0]?.app_user_id ?? null);
+									setApplyRoleModalOpen(true);
+								}}
+								disabled={principals.length === 0}
+								data-testid="apply-staff-type-btn"
+							>
+								<Trans>Apply staff type</Trans>
+							</Button>
+						)}
 						<Button
 							onClick={() => void download("csv")}
 							disabled={downloading}
@@ -505,18 +521,20 @@ export function StaffPolicyMatrixTab() {
 													{badge.label}
 												</Badge>
 											</Tooltip>
-											<Button
-												size="xs"
-												variant="subtle"
-												color="primary"
-												onClick={() => {
-													setApplyRolePrincipalId(principal.app_user_id);
-													setApplyRoleModalOpen(true);
-												}}
-												data-testid={`change-staff-type-${principal.app_user_id}`}
-											>
-												<Trans>Change type</Trans>
-											</Button>
+											{canGrant && (
+												<Button
+													size="xs"
+													variant="subtle"
+													color="primary"
+													onClick={() => {
+														setApplyRolePrincipalId(principal.app_user_id);
+														setApplyRoleModalOpen(true);
+													}}
+													data-testid={`change-staff-type-${principal.app_user_id}`}
+												>
+													<Trans>Change type</Trans>
+												</Button>
+											)}
 										</Group>
 									</Box>
 								);
@@ -534,8 +552,7 @@ export function StaffPolicyMatrixTab() {
 				getRowId={(row) => row.policy}
 				presets={presets}
 				enableRemoteViews={false}
-				enableCsvExport
-				csvFilename="authorisation-matrix"
+				enableCsvExport={false}
 				searchPlaceholder={t`Search policies, domains, or capabilities`}
 				isLoading={matrixQuery.isLoading}
 				emptyTitle={t`No policies match this view`}
@@ -543,12 +560,12 @@ export function StaffPolicyMatrixTab() {
 			/>
 
 			<GrantRevokePolicyModal
-				cell={selectedCell}
+				cell={canGrant ? selectedCell : null}
 				onClose={() => setSelectedCell(null)}
 			/>
 
 			<ApplyStaffRoleModal
-				opened={applyRoleModalOpen}
+				opened={canGrant && applyRoleModalOpen}
 				principals={principals}
 				roleBundles={roleBundles}
 				initialPrincipalId={applyRolePrincipalId}
@@ -556,7 +573,7 @@ export function StaffPolicyMatrixTab() {
 			/>
 
 			<QuarterlyReviewModal
-				opened={reviewModalOpen}
+				opened={canReview && reviewModalOpen}
 				summary={data?.summary ?? null}
 				onClose={() => setReviewModalOpen(false)}
 			/>

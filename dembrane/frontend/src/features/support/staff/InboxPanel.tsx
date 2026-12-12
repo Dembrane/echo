@@ -26,6 +26,7 @@ import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { MeterList, TrendChart } from "@/features/staff/charts";
 import { StaffI18n } from "@/features/staff/i18n";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	resolveSupportLanguage,
 	SlaCountdownBadge,
@@ -175,7 +176,8 @@ export function InboxPanel() {
 		getInitialValueInEffect: false,
 	});
 	if (isLoading) return null;
-	if (!me?.is_staff) return <StaffOnlyNotice />;
+	if (!me?.is_staff || !me.staff_policies?.includes("staff:support"))
+		return <StaffOnlyNotice />;
 	return phone ? (
 		<Stack gap="md">
 			<Title order={2}>
@@ -235,7 +237,10 @@ function Inbox() {
 		);
 	// Older links asked for metrics as a queue.
 	const metrics = params.has("metrics") || params.get("queue") === "metrics";
-	const view = asInboxView(params.get("view"));
+	const { automations } = useStaffPermissions();
+	const requestedView = asInboxView(params.get("view"));
+	const view =
+		requestedView === "automations" && !automations ? "inbox" : requestedView;
 	const toggleMetrics = () =>
 		write((p) => {
 			if (metrics) p.delete("metrics");
@@ -387,9 +392,11 @@ function Inbox() {
 					<Tabs.Tab value="insights">
 						<Trans>Insights</Trans>
 					</Tabs.Tab>
-					<Tabs.Tab value="automations">
-						<Trans>Automations</Trans>
-					</Tabs.Tab>
+					{automations && (
+						<Tabs.Tab value="automations">
+							<Trans>Automations</Trans>
+						</Tabs.Tab>
+					)}
 				</Tabs.List>
 				<Tabs.Panel value="inbox" pt="md">
 					<section aria-label={t`Tickets`}>
@@ -406,11 +413,13 @@ function Inbox() {
 				<Tabs.Panel value="insights" pt="md">
 					<SupportInsights onOrg={showOrg} />
 				</Tabs.Panel>
-				<Tabs.Panel value="automations" pt="md">
-					<Suspense fallback={<Skeleton h={240} />}>
-						<WorkflowAutomationsSection domain="support" />
-					</Suspense>
-				</Tabs.Panel>
+				{automations && (
+					<Tabs.Panel value="automations" pt="md">
+						<Suspense fallback={<Skeleton h={240} />}>
+							<WorkflowAutomationsSection domain="support" />
+						</Suspense>
+					</Tabs.Panel>
+				)}
 			</Tabs>
 			{metrics && (
 				<Drawer onClose={toggleMetrics} label={t`All metrics`}>

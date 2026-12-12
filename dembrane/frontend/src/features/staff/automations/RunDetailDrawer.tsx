@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Alert, Box, Button, Group, Loader, Stack, Text } from "@mantine/core";
 import { type CSSProperties, useState } from "react";
 import { SplitDrawer } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { SelectPill } from "@/features/staff/views";
 import { AutomationFlowGraph } from "./AutomationFlowGraph";
 import {
@@ -58,6 +59,7 @@ export function RunDetailDrawer({
 	const run = runQuery.data;
 	const automationQuery = useAutomation(run?.automation_slug ?? null);
 	const automation = automationQuery.data?.automation;
+	const { write } = useStaffPermissions();
 	const retry = useRetryAutomationRun();
 	// Keyed by run so opening another run drops the old selection.
 	const [selection, setSelection] = useState<{
@@ -103,7 +105,7 @@ export function RunDetailDrawer({
 			actions={
 				run ? (
 					<Group gap="xs" wrap="nowrap">
-						{run.status === "failed" ? (
+						{write("staff:automations_run") && run.status === "failed" ? (
 							<Button
 								variant="filled"
 								size="xs"
@@ -125,6 +127,7 @@ export function RunDetailDrawer({
 						<Button
 							variant="default"
 							size="xs"
+							disabled={!write("staff:automations")}
 							onClick={() => {
 								setProposeStepKey(failedStep?.step_key);
 								setProposeOpen(true);
@@ -221,7 +224,7 @@ export function RunDetailDrawer({
 				</Stack>
 			)}
 
-			{proposeOpen && run ? (
+			{write("staff:automations") && proposeOpen && run ? (
 				<ProposeAutomationModal
 					opened
 					mode="change"

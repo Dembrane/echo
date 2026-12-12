@@ -65,6 +65,20 @@ afterEach(() => {
 	sessionStorage.clear();
 });
 
+it("cannot load tickets or metrics with the open-only permission", async () => {
+	const calls = show([], "/en-US/staff/support", null, (c) =>
+		c.path === "/v2/me"
+			? { ...staffMe, staff_policies: ["staff:support_open"] }
+			: undefined,
+	);
+	await waitFor(() =>
+		expect(calls.some((c) => c.path === "/v2/me")).toBe(true),
+	);
+	await act(async () => {});
+	expect(calls.some((c) => c.path.startsWith("/v2/admin/support"))).toBe(false);
+	expect(screen.queryByRole("tab", { name: "Inbox" })).toBeNull();
+});
+
 const HOUR = 3_600_000;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 

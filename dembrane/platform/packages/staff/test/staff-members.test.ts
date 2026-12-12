@@ -289,6 +289,13 @@ run("staff members routes against Postgres", () => {
         }),
       );
       expect(okRes.status).toBe(200);
+      const entry = (okRes.json.staff_members as Array<Record<string, unknown>>).find(
+        (row) => row.app_user_id === JORIM_APP_ID,
+      );
+      expect(entry?.policies).toEqual(
+        policy === "staff:grant" || policy === "staff:audit" ? ["staff:accounts"] : [],
+      );
+      expect(entry?.managed_orgs).toHaveLength(policy === "staff:accounts" ? 2 : 0);
     }
 
     const res = await req("GET", "/api/v2/admin/staff-members", jorim);
@@ -448,6 +455,7 @@ run("staff members routes against Postgres", () => {
       },
     );
     expect(selfUpdate.status).toBe(200);
+    expect(selfUpdate.json.staff_member).toMatchObject({ policies: [], managed_orgs: [] });
     expect(selfUpdate.json.staff_member).toMatchObject({
       app_user_id: NOOR_APP_ID,
       job_title: "Customer Success & Procurement Lead",

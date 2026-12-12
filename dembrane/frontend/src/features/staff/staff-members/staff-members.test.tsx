@@ -60,6 +60,19 @@ function renderPage(ui: ReactElement) {
 			queries: { retry: false },
 		},
 	});
+	queryClient.setQueryData(["v2", "me"], {
+		directus_user_id: "dir-1",
+		is_staff: true,
+		staff_policies: [
+			"staff:accounts",
+			"staff:grant",
+			"staff:audit",
+			"staff:billing",
+			"staff:support_open",
+			"staff:automations",
+		],
+		staff_read_only: [],
+	});
 	return render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider theme={theme}>

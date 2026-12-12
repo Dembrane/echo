@@ -2144,6 +2144,11 @@ msgstr "Tous les forfaits"
 msgid "All visible conversations selected"
 msgstr "Toutes les conversations visibles sont sélectionnées"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "All workflows"
+msgstr "Tous les flux de travail"
+
 #: src/components/workspace/OrganisationProjectsTable.tsx
 msgid "All workspaces"
 msgstr "Tous les espaces de travail"
@@ -6652,6 +6657,13 @@ msgstr "Filtrer par collection"
 msgid "Filter by name or id"
 msgstr "Filtrer par nom ou identifiant"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Find a table"
+msgstr "Rechercher un tableau"
+
 #: src/components/chat/ChatModeSelector.tsx
 msgid "Find contradictions and suggest follow-up questions"
 msgstr "Trouver des contradictions et suggérer des questions de suivi"
@@ -9890,6 +9902,10 @@ msgstr "Aucun résultat trouvé"
 msgid "No matching dembrane staff"
 msgstr ""
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "No matching tables"
+msgstr "Aucun tableau correspondant"
+
 #: src/components/training/TrainingRoster.tsx
 msgid "No members yet."
 msgstr "Aucun membre pour l'instant."
@@ -12774,6 +12790,10 @@ msgstr "Régénération du résumé. Patiente un peu..."
 msgid "Register | dembrane"
 msgstr "S'enregistrer | dembrane"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Related tables"
+msgstr "Tableaux associés"
+
 #: src/components/map/panels/NodeDetailCard.tsx
 #: src/components/map/panels/NodeDetailCard.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -15116,6 +15136,7 @@ msgid "Staff access needs two-factor authentication. If you have not set it up, 
 msgstr ""
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "Staff dashboard"
 msgstr ""
 
@@ -17270,6 +17291,7 @@ msgstr "Trop de retours à la fois. Patientez quelques minutes et réessayez"
 msgid "Tool"
 msgstr "Outil"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
 #: src/components/results/curate/CurateTable.tsx
 msgid "Tools"
 msgstr "Outils"
@@ -19194,6 +19216,10 @@ msgstr "Travaillez avec le nouvel assistant conversationnel."
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Worked through {0} steps"
 msgstr "{0} étapes traitées"
+
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Workflows"
+msgstr "Flux de travail"
 
 #: src/features/processes/copy.ts
 msgid "working"

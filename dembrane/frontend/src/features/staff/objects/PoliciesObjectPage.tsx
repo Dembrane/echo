@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Alert, Badge, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
-import { useStaffRoster } from "@/features/staff/governance/api";
+import { useAccessMatrix } from "@/features/staff/access-matrix/api";
 import { StaffPageHeader } from "@/features/staff/shell";
 import {
 	type SavedViewPreset,
@@ -10,7 +10,6 @@ import {
 	type StaffColumnDef,
 	StaffDataView,
 } from "@/features/staff/views";
-import { getPolicyDescription, getPolicyDomain } from "./policyMeta";
 
 export interface PoliciesObjectPageProps {
 	readonly embedded?: boolean;
@@ -39,35 +38,22 @@ const DOMAIN_OPTIONS: SelectOption[] = [
 export function PoliciesObjectPage({
 	embedded = false,
 }: PoliciesObjectPageProps) {
-	const rosterQuery = useStaffRoster();
-
+	const matrix = useAccessMatrix();
 	const rows = useMemo<PolicyObjectRow[]>(() => {
-		const principals = rosterQuery.data?.staff_principals ?? [];
-		const policySet = new Set<string>(
-			rosterQuery.data?.available_policies ?? [],
-		);
-		for (const principal of principals) {
-			for (const p of principal.policies) {
-				policySet.add(p);
-			}
-		}
-
-		return Array.from(policySet)
-			.sort()
-			.map((policy) => {
-				const count = principals.filter((p) =>
-					p.policies.includes(policy),
-				).length;
-				return {
-					description: getPolicyDescription(policy),
-					domain: getPolicyDomain(policy),
-					grantMode: "CLI / Access",
-					id: policy,
-					policy,
-					principalsCount: count,
-				};
-			});
-	}, [rosterQuery.data]);
+		const { policies = [], principals = [] } = matrix.data ?? {};
+		return policies
+			.map(({ policy, description, domain, can_grant_via_api_key }) => ({
+				description,
+				domain,
+				grantMode: can_grant_via_api_key ? "allowed" : "blocked",
+				id: policy,
+				policy,
+				principalsCount: principals.filter(
+					(person) => person.grants[policy]?.granted,
+				).length,
+			}))
+			.sort((a, b) => a.policy.localeCompare(b.policy));
+	}, [matrix.data]);
 
 	const presets = useMemo<SavedViewPreset[]>(
 		() => [
@@ -145,7 +131,7 @@ export function PoliciesObjectPage({
 				align: "right",
 				id: "principalsCount",
 				kind: "number",
-				label: t`Principals`,
+				label: t`Staff with access`,
 				render: (row) => (
 					<Text size="sm" style={{ fontVariantNumeric: "tabular-nums" }}>
 						{row.principalsCount}
@@ -158,20 +144,11 @@ export function PoliciesObjectPage({
 				groupable: true,
 				id: "grantMode",
 				kind: "select",
-				label: t`Grant mode`,
+				label: t`API key use`,
 				options: [
-					{ color: "gray", label: "CLI / Access", value: "CLI / Access" },
+					{ color: "gray", label: t`Blocked`, value: "blocked" },
+					{ color: "primary", label: t`Allowed`, value: "allowed" },
 				],
-				render: (row) => (
-					<Badge
-						size="sm"
-						color="gray"
-						variant="outline"
-						style={{ flexShrink: 0, whiteSpace: "nowrap" }}
-					>
-						{row.grantMode}
-					</Badge>
-				),
 				width: 130,
 			},
 		],
@@ -183,11 +160,11 @@ export function PoliciesObjectPage({
 			{!embedded ? (
 				<StaffPageHeader
 					title={t`Policies`}
-					description={t`Named staff permission tokens enforced across the dembrane API and staff console.`}
+					description={t`What each staff permission allows and how many staff members hold it.`}
 				/>
 			) : null}
 
-			{rosterQuery.isError ? (
+			{matrix.isError ? (
 				<Alert color="red" variant="outline">
 					<Trans>Could not load staff policies.</Trans>
 				</Alert>
@@ -201,8 +178,8 @@ export function PoliciesObjectPage({
 				getRowId={(row) => row.id}
 				presets={presets}
 				enableRemoteViews
-				enableCustomFields
-				isLoading={rosterQuery.isLoading}
+				enableCustomFields={false}
+				isLoading={matrix.isLoading}
 				searchPlaceholder={t`Search policies by token, domain, or description`}
 				csvFilename="staff-policies.csv"
 				emptyTitle={t`No policies found`}

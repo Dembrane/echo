@@ -26,7 +26,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useLocation } from "react-router";
 import { API_BASE_URL } from "@/config";
-import { getStaffNavCommandItems } from "@/features/staff/shell/navConfig";
+import {
+	canSearchStaffRecords,
+	getStaffNavCommandItems,
+} from "@/features/staff/shell/navConfig";
 import { useV2Me } from "@/hooks/useV2Me";
 import { stripLanguagePrefix } from "@/lib/language";
 import { useRecents } from "./useRecents";
@@ -324,11 +327,12 @@ export function useSearchHits(
 	const { enabled = true } = options;
 	const { i18n } = useLingui();
 	const { items: recents } = useRecents();
-	const { data: me } = useV2Me();
+	const { data: me, isError } = useV2Me();
 	const location = useLocation();
 
 	const cleanPath = stripLanguagePrefix(location.pathname);
 	const isStaffSurface =
+		!isError &&
 		me?.is_staff === true &&
 		(cleanPath === "/staff" ||
 			cleanPath.startsWith("/staff/") ||
@@ -352,8 +356,14 @@ export function useSearchHits(
 		staleTime: 30_000,
 	});
 
+	const canSearch =
+		enabled &&
+		isStaffSurface &&
+		canSearchStaffRecords(me) &&
+		debouncedQ.length >= 2;
 	const staffSearch = useQuery({
-		enabled: enabled && isStaffSurface && debouncedQ.length >= 2,
+		enabled: canSearch,
+		gcTime: 0,
 		queryFn: async ({ signal }): Promise<readonly StaffSearchApiItem[]> => {
 			const res = await fetch(
 				`${API_BASE_URL}/v2/admin/search?q=${encodeURIComponent(debouncedQ)}&limit=20`,
@@ -365,7 +375,15 @@ export function useSearchHits(
 			if (Array.isArray(data.results)) return data.results;
 			return [];
 		},
-		queryKey: ["staff-search", debouncedQ],
+		queryKey: [
+			"v2",
+			"admin",
+			"search",
+			"sidebar",
+			me?.directus_user_id,
+			me?.staff_policies,
+			debouncedQ,
+		],
 		retry: false,
 		staleTime: 15_000,
 	});
@@ -458,7 +476,7 @@ export function useSearchHits(
 		const tokens = needle.split(/\s+/).filter(Boolean);
 
 		const staffRecordHits: SearchHit[] = [];
-		if (isStaffSurface && debouncedQ.length >= 2) {
+		if (canSearch) {
 			const seenStaffRecordIds = new Set<string>();
 			const rawStaffItems = staffSearch.data ?? [];
 			for (let i = 0; i < rawStaffItems.length; i++) {
@@ -576,6 +594,7 @@ export function useSearchHits(
 		workspaces,
 		recents,
 		deepSearch.data,
+		canSearch,
 		staffSearch.data,
 		isStaffSurface,
 		me,
@@ -584,7 +603,6 @@ export function useSearchHits(
 
 	return {
 		hits,
-		isFetching:
-			deepSearch.isFetching || (isStaffSurface && staffSearch.isFetching),
+		isFetching: deepSearch.isFetching || (canSearch && staffSearch.isFetching),
 	};
 }

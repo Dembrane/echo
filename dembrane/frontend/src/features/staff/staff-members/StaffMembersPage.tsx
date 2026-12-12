@@ -13,6 +13,7 @@ import { ArrowSquareOut, Phone } from "@phosphor-icons/react";
 import { type CSSProperties, useCallback, useMemo, useState } from "react";
 import { StatStrip, type StatStripItem } from "@/features/staff/charts";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	EmptyCell,
 	type SavedViewPreset,
@@ -39,6 +40,11 @@ export function StaffMembersPage({
 	staffMembers: providedMembers,
 	enableRemoteViews = true,
 }: StaffMembersPageProps = {}) {
+	const permissions = useStaffPermissions();
+	const canEditAll = permissions.write("staff:accounts", "staff:grant");
+	const ownProfile = permissions.canEditOwnProfile
+		? permissions.viewerId
+		: undefined;
 	const query = useStaffMembers(providedMembers === undefined);
 	const rows = providedMembers ?? query.data?.staff_members ?? [];
 
@@ -264,7 +270,12 @@ export function StaffMembersPage({
 						style={{ flexShrink: 0, whiteSpace: "nowrap" }}
 						onClick={() => openMember(member)}
 					>
-						<Trans>Edit</Trans>
+						{canEditAll ||
+						(ownProfile && ownProfile === member.directus_user_id) ? (
+							<Trans>Edit</Trans>
+						) : (
+							<Trans>View</Trans>
+						)}
 					</Button>
 				),
 				resizable: false,
@@ -272,7 +283,7 @@ export function StaffMembersPage({
 				width: 112,
 			},
 		],
-		[openMember],
+		[openMember, canEditAll, ownProfile],
 	);
 
 	const selectedIndex = useMemo(
@@ -300,7 +311,11 @@ export function StaffMembersPage({
 			<StaffDataView
 				objectKey="staff_member"
 				rows={rows}
-				columns={columns}
+				columns={
+					permissions.read("staff:accounts")
+						? columns
+						: columns.filter((column) => column.id !== "managed_orgs_count")
+				}
 				getRowId={(member) => member.app_user_id}
 				presets={presets}
 				enableRemoteViews={enableRemoteViews}

@@ -23,6 +23,7 @@ export {
 	PoliciesObjectPage,
 	type PoliciesObjectPageProps,
 } from "./PoliciesObjectPage";
+export { PolicyGrantsObjectPage } from "./PolicyGrantsObjectPage";
 export {
 	getPolicyDescription,
 	getPolicyDomain,

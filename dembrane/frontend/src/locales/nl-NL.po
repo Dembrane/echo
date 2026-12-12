@@ -2144,6 +2144,11 @@ msgstr "Alle niveaus"
 msgid "All visible conversations selected"
 msgstr "Alle zichtbare gesprekken geselecteerd"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "All workflows"
+msgstr "Alle werkprocessen"
+
 #: src/components/workspace/OrganisationProjectsTable.tsx
 msgid "All workspaces"
 msgstr "Alle werkruimtes"
@@ -6649,6 +6654,13 @@ msgstr "Filter op collectie"
 msgid "Filter by name or id"
 msgstr "Filter op naam of id"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Find a table"
+msgstr "Tabel zoeken"
+
 #: src/components/chat/ChatModeSelector.tsx
 msgid "Find contradictions and suggest follow-up questions"
 msgstr "Vind tegenstrijdigheden en voeg volgende vragen voor"
@@ -9887,6 +9899,10 @@ msgstr "Geen resultaten gevonden"
 msgid "No matching dembrane staff"
 msgstr ""
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "No matching tables"
+msgstr "Geen overeenkomende tabellen"
+
 #: src/components/training/TrainingRoster.tsx
 msgid "No members yet."
 msgstr "Nog geen leden."
@@ -12771,6 +12787,10 @@ msgstr "Samenvatting wordt opnieuw gemaakt. Even wachten..."
 msgid "Register | dembrane"
 msgstr "Registreer | dembrane"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Related tables"
+msgstr "Gerelateerde tabellen"
+
 #: src/components/map/panels/NodeDetailCard.tsx
 #: src/components/map/panels/NodeDetailCard.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -15113,6 +15133,7 @@ msgid "Staff access needs two-factor authentication. If you have not set it up, 
 msgstr ""
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "Staff dashboard"
 msgstr ""
 
@@ -17267,6 +17288,7 @@ msgstr "Te veel feedback tegelijk. Wacht een paar minuten en probeer het opnieuw
 msgid "Tool"
 msgstr "Tool"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
 #: src/components/results/curate/CurateTable.tsx
 msgid "Tools"
 msgstr "Gereedschap"
@@ -19192,6 +19214,10 @@ msgstr "Werk met de nieuwe gespreksassistent."
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Worked through {0} steps"
 msgstr "{0} stappen doorlopen"
+
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Workflows"
+msgstr "Werkprocessen"
 
 #: src/features/processes/copy.ts
 msgid "working"

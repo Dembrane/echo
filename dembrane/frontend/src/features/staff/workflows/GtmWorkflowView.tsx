@@ -76,7 +76,10 @@ import {
 	useUpdatePartnerPlaybook,
 	useUpdateResourceEditorial,
 } from "@/features/staff/gtm";
-import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
+import {
+	useStaffGrant,
+	useStaffPermissions,
+} from "@/features/staff/shell/useStaffGrant";
 import {
 	type StaffBoardConfig,
 	type StaffColumnDef,
@@ -490,9 +493,14 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 	const [logRelationOpen, setLogRelationOpen] = useState(false);
 	const [logSpendOpen, setLogSpendOpen] = useState(false);
 
+	const { automations } = useStaffPermissions();
 	const rawTab = searchParams.get("tab") as GtmTabKey | null;
 	const activeTab: GtmTabKey =
-		rawTab && VALID_TABS.includes(rawTab) ? rawTab : "network";
+		rawTab &&
+		VALID_TABS.includes(rawTab) &&
+		(rawTab !== "automations" || automations)
+			? rawTab
+			: "network";
 
 	const handleTabChange = useCallback(
 		(next: string | null) => {
@@ -1430,9 +1438,11 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 					<Tabs.Tab value="economics">
 						<Trans>CAC &amp; economics</Trans>
 					</Tabs.Tab>
-					<Tabs.Tab value="automations">
-						<Trans>Automations</Trans>
-					</Tabs.Tab>
+					{automations && (
+						<Tabs.Tab value="automations">
+							<Trans>Automations</Trans>
+						</Tabs.Tab>
+					)}
 				</Tabs.List>
 
 				<Tabs.Panel value="network" pt="md">
@@ -1606,9 +1616,11 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 					</Stack>
 				</Tabs.Panel>
 
-				<Tabs.Panel value="automations" pt="md">
-					<WorkflowAutomationsSection domain="gtm" />
-				</Tabs.Panel>
+				{automations && (
+					<Tabs.Panel value="automations" pt="md">
+						<WorkflowAutomationsSection domain="gtm" />
+					</Tabs.Panel>
+				)}
 			</Tabs>
 
 			<LogRelationModal

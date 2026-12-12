@@ -16,6 +16,7 @@ import {
 } from "@mantine/core";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 import { SplitDrawer } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { StaffDataView } from "@/features/staff/views";
 import { AutomationFlowGraph } from "./AutomationFlowGraph";
 import { AutomationRunForm } from "./AutomationRunForm";
@@ -100,6 +101,9 @@ export function ScheduleControls({
 }: {
 	automation: AutomationDefinitionDto;
 }) {
+	const { write } = useStaffPermissions();
+	const change = write("staff:automations");
+	const run = write("staff:automations_run");
 	const update = useUpdateAutomation();
 	const [override, setOverride] = useState(automation.schedule_override ?? "");
 	const dirty = override.trim() !== (automation.schedule_override ?? "");
@@ -112,6 +116,7 @@ export function ScheduleControls({
 			<Switch
 				label={automation.enabled ? t`Active` : t`Paused`}
 				description={t`Paused automations skip their schedule and events.`}
+				disabled={!change || (!automation.enabled && !run)}
 				checked={automation.enabled}
 				onChange={(e) =>
 					update.mutate({
@@ -123,6 +128,7 @@ export function ScheduleControls({
 			{automation.trigger_kind === "schedule" ? (
 				<Group gap="xs" align="flex-end" wrap="nowrap">
 					<TextInput
+						disabled={!change || !run}
 						label={t`Schedule override`}
 						description={
 							previewCron
@@ -135,7 +141,7 @@ export function ScheduleControls({
 						onChange={(e) => setOverride(e.currentTarget.value)}
 						style={{ flex: 1 }}
 					/>
-					{dirty ? (
+					{change && run && dirty ? (
 						<Button
 							size="xs"
 							variant="default"
@@ -169,6 +175,7 @@ export function AutomationDetailDrawer({
 	onNext,
 	onPrevious,
 }: AutomationDetailDrawerProps) {
+	const change = useStaffPermissions().write("staff:automations");
 	const query = useAutomation(slug);
 	const automation = query.data?.automation;
 	const recentRuns = query.data?.recent_runs ?? [];
@@ -235,7 +242,7 @@ export function AutomationDetailDrawer({
 			onNext={onNext}
 			onPrevious={onPrevious}
 			actions={
-				automation ? (
+				change && automation ? (
 					<Button
 						variant="default"
 						size="xs"
@@ -396,6 +403,7 @@ export function AutomationDetailDrawer({
 							</Text>
 							<Group gap="xs" justify="flex-start">
 								<Button
+									disabled={!change}
 									variant="filled"
 									size="xs"
 									onClick={() => {
@@ -411,7 +419,7 @@ export function AutomationDetailDrawer({
 				</Tabs>
 			)}
 
-			{proposeOpen && automation ? (
+			{change && proposeOpen && automation ? (
 				<ProposeAutomationModal
 					opened
 					mode="change"

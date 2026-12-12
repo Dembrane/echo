@@ -70,12 +70,20 @@ function jsonResponse(body: unknown, status = 200) {
 function renderWithProviders(
 	ui: ReactElement,
 	initialEntry = "/en-US/staff/workflows/access",
+	policies = ["staff:grant", "staff:audit", "staff:accounts"],
+	readOnly: string[] = [],
 ) {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			mutations: { retry: false },
 			queries: { retry: false },
 		},
+	});
+	queryClient.setQueryData(["v2", "me"], {
+		directus_user_id: "dir-1",
+		is_staff: true,
+		staff_policies: policies,
+		staff_read_only: readOnly,
 	});
 	return render(
 		<I18nProvider i18n={i18n}>
@@ -255,6 +263,25 @@ const SAMPLE_ACCESS_ENTRIES: CompanySystemAccessRow[] = [
 ];
 
 describe("Authorisation Matrix frontend module", () => {
+	it("a read-only reviewer can see permissions without grant, role or sign-off actions", async () => {
+		vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+			jsonResponse(SAMPLE_MATRIX),
+		);
+		renderWithProviders(
+			<StaffPolicyMatrixTab />,
+			"/en-US/staff/workflows/access",
+			["staff:audit", "staff:grant"],
+			["staff:audit", "staff:grant"],
+		);
+		expect(await screen.findByText("staff:billing")).toBeTruthy();
+		expect(screen.queryByTestId("record-quarterly-review-btn")).toBeNull();
+		expect(screen.queryByTestId("apply-staff-type-btn")).toBeNull();
+		expect(screen.queryByTestId("change-staff-type-user-jorim")).toBeNull();
+		expect(
+			screen.queryByTestId("matrix-cell-user-jorim-staff:billing"),
+		).toBeNull();
+		expect(screen.getByTestId("export-matrix-csv-btn")).toBeTruthy();
+	});
 	it("renders Staff x Policy capabilities on StaffDataView with zero raw Table markup, hides raw endpoints/SHA-256 from main table, requires >= 8-char rationale, and calls grant & revoke endpoints", async () => {
 		const source = readFileSync(
 			resolve(import.meta.dirname, "StaffPolicyMatrixTab.tsx"),

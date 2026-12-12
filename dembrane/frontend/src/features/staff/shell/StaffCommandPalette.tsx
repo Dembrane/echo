@@ -30,7 +30,9 @@ import {
 	STAFF_SHORTCUTS_MODAL_OPEN_EVENT,
 } from "./KeyboardShortcutsModal";
 import {
+	canSearchStaffRecords,
 	getStaffNavCommandItems,
+	resolveStaffPolicySet,
 	type StaffAccessSubject,
 	type StaffCommandItem,
 	type StaffCommandKind,
@@ -320,7 +322,7 @@ export const StaffCommandPalette = ({
 
 	const location = useLocation();
 	const navigate = useI18nNavigate();
-	const { data: me } = useV2Me({ enabled: subject === undefined });
+	const { data: me, isError } = useV2Me({ enabled: subject === undefined });
 
 	const opened = controlledOpened ?? internalOpened;
 
@@ -356,7 +358,8 @@ export const StaffCommandPalette = ({
 		};
 	}, [setOpened]);
 
-	const effectiveSubject = subject !== undefined ? subject : (me ?? undefined);
+	const effectiveSubject =
+		subject !== undefined ? subject : isError ? null : me;
 
 	const navItems = useMemo(
 		() => getStaffNavCommandItems(effectiveSubject),
@@ -394,10 +397,14 @@ export const StaffCommandPalette = ({
 		[actionItems, query],
 	);
 
-	const shouldFetchRemote = opened && debouncedQuery.length > 0;
+	const shouldFetchRemote =
+		opened &&
+		debouncedQuery.length >= 2 &&
+		canSearchStaffRecords(effectiveSubject);
 
 	const { data: remoteResults = [], isFetching } = useQuery({
 		enabled: shouldFetchRemote,
+		gcTime: 0,
 		queryFn: async ({ signal }) => {
 			try {
 				const data = await apiJson<unknown>(
@@ -410,15 +417,27 @@ export const StaffCommandPalette = ({
 				return [];
 			}
 		},
-		queryKey: ["v2", "admin", "search", debouncedQuery],
+		queryKey: [
+			"v2",
+			"admin",
+			"search",
+			"palette",
+			effectiveSubject?.directus_user_id,
+			[...resolveStaffPolicySet(effectiveSubject)].sort(),
+			debouncedQuery,
+		],
 		retry: false,
 		staleTime: 15_000,
 	});
 
 	const combinedItems = useMemo<readonly PaletteCommandEntry[]>(() => {
 		if (!query.trim()) return [...filteredPages, ...filteredActions];
-		return [...remoteResults, ...filteredPages, ...filteredActions];
-	}, [filteredActions, filteredPages, query, remoteResults]);
+		return [
+			...(shouldFetchRemote ? remoteResults : []),
+			...filteredPages,
+			...filteredActions,
+		];
+	}, [filteredActions, filteredPages, query, remoteResults, shouldFetchRemote]);
 
 	const clampedActiveIndex =
 		combinedItems.length === 0

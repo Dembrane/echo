@@ -3,6 +3,7 @@ import { Skeleton, Stack, Tabs } from "@mantine/core";
 import { lazy, Suspense, useCallback, useState } from "react";
 import { AdminResponseFeedbackPanel } from "@/components/feedback/AdminResponseFeedbackPanel";
 import { WorkflowAutomationsSection } from "@/features/staff/automations";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 
 const AiCostsPanel = lazy(() =>
@@ -18,7 +19,16 @@ export interface AnalyticsWorkflowViewProps {
 export function AnalyticsWorkflowView({
 	onOpenAccount,
 }: AnalyticsWorkflowViewProps) {
-	const [activeTab, setActiveTab] = useState<string>("feedback");
+	const { read, automations } = useStaffPermissions();
+	const billing = read("staff:billing");
+	const feedback = read("staff:feedback");
+	const [requestedTab, setActiveTab] = useState<string>("feedback");
+	const activeTab =
+		requestedTab === "automations" && automations
+			? "automations"
+			: !feedback || (billing && requestedTab === "ai-costs")
+				? "ai-costs"
+				: "feedback";
 	const navigate = useI18nNavigate();
 
 	const handleOpenAccount = useCallback(
@@ -40,29 +50,41 @@ export function AnalyticsWorkflowView({
 				keepMounted={false}
 			>
 				<Tabs.List style={{ flexWrap: "wrap" }}>
-					<Tabs.Tab value="feedback">
-						<Trans>Response feedback</Trans>
-					</Tabs.Tab>
-					<Tabs.Tab value="ai-costs">
-						<Trans>AI costs & usage</Trans>
-					</Tabs.Tab>
-					<Tabs.Tab value="automations">
-						<Trans>Automations</Trans>
-					</Tabs.Tab>
+					{feedback && (
+						<Tabs.Tab value="feedback">
+							<Trans>Response feedback</Trans>
+						</Tabs.Tab>
+					)}
+					{billing && (
+						<Tabs.Tab value="ai-costs">
+							<Trans>AI costs & usage</Trans>
+						</Tabs.Tab>
+					)}
+					{automations && (
+						<Tabs.Tab value="automations">
+							<Trans>Automations</Trans>
+						</Tabs.Tab>
+					)}
 				</Tabs.List>
 
-				<Tabs.Panel value="feedback" pt="md">
-					<AdminResponseFeedbackPanel />
-				</Tabs.Panel>
+				{feedback && (
+					<Tabs.Panel value="feedback" pt="md">
+						<AdminResponseFeedbackPanel />
+					</Tabs.Panel>
+				)}
 
-				<Tabs.Panel value="ai-costs" pt="md">
-					<Suspense fallback={<Skeleton h={240} />}>
-						<AiCostsPanel onOpenAccount={handleOpenAccount} />
-					</Suspense>
-				</Tabs.Panel>
-				<Tabs.Panel value="automations" pt="md">
-					<WorkflowAutomationsSection domain="analytics" />
-				</Tabs.Panel>
+				{billing && (
+					<Tabs.Panel value="ai-costs" pt="md">
+						<Suspense fallback={<Skeleton h={240} />}>
+							<AiCostsPanel onOpenAccount={handleOpenAccount} />
+						</Suspense>
+					</Tabs.Panel>
+				)}
+				{automations && (
+					<Tabs.Panel value="automations" pt="md">
+						<WorkflowAutomationsSection domain="analytics" />
+					</Tabs.Panel>
+				)}
 			</Tabs>
 		</Stack>
 	);

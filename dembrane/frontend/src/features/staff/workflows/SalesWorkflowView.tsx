@@ -29,6 +29,7 @@ import {
 	type SharedWorkspaceRow,
 	useSharedWorkspaces,
 } from "@/features/staff/shared-workspaces/api";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 
@@ -88,7 +89,10 @@ function isQuoteAwaitingSignature(quote: CrmQuote): boolean {
 }
 
 export function SalesWorkflowView() {
-	const [activeTab, setActiveTab] = useState<string>("pipeline");
+	const { automations } = useStaffPermissions();
+	const [requestedTab, setActiveTab] = useState<string>("pipeline");
+	const activeTab =
+		requestedTab === "automations" && !automations ? "pipeline" : requestedTab;
 	const [stageFilter, setStageFilter] = useState<CrmDealStage | null>(null);
 	const [ownerFilter, setOwnerFilter] = useState<string | null>(null);
 	const dealsQuery = useCrmDeals();
@@ -645,9 +649,11 @@ export function SalesWorkflowView() {
 					<Tabs.Tab value="rooms" style={{ whiteSpace: "nowrap" }}>
 						<Trans>Shared client rooms</Trans> ({activeRooms.length})
 					</Tabs.Tab>
-					<Tabs.Tab value="automations" style={{ whiteSpace: "nowrap" }}>
-						<Trans>Automations</Trans>
-					</Tabs.Tab>
+					{automations && (
+						<Tabs.Tab value="automations" style={{ whiteSpace: "nowrap" }}>
+							<Trans>Automations</Trans>
+						</Tabs.Tab>
+					)}
 				</Tabs.List>
 
 				<Tabs.Panel value="pipeline" pt="md">
@@ -785,9 +791,11 @@ export function SalesWorkflowView() {
 						/>
 					</Stack>
 				</Tabs.Panel>
-				<Tabs.Panel value="automations" pt="md">
-					<WorkflowAutomationsSection domain="sales" />
-				</Tabs.Panel>
+				{automations && (
+					<Tabs.Panel value="automations" pt="md">
+						<WorkflowAutomationsSection domain="sales" />
+					</Tabs.Panel>
+				)}
 			</Tabs>
 		</Stack>
 	);

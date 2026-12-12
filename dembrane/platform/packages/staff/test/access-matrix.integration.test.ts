@@ -219,7 +219,7 @@ run("the authorisation matrix", () => {
     app.use(async (c, next) => {
       const as = c.req.header("x-as") as Name | "key" | undefined;
       c.set("requestId", "req-access");
-      c.set("principal", as === "key" ? await key() : as ? await signedIn(as) : null);
+      c.set("principal", as === "key" ? await key() : as ? await signedIn(as, c.req.method) : null);
       await next();
     });
     app.route(
@@ -647,7 +647,7 @@ run("the authorisation matrix", () => {
       ),
     ).toEqual(["Cloudflare", "GitHub"]);
 
-    // Reading is for whoever reviews access or works on accounts; writing for reviewers.
+    // Only access reviewers can read or maintain the system register.
     expect((await call("tess", "GET", "/systems")).status).toBe(403);
     expect((await call("customer", "GET", "/system-access")).status).toBe(403);
     expect(
@@ -947,6 +947,10 @@ run("the authorisation matrix", () => {
     expect((await policiesOf("tess")).sort()).toEqual(
       [...(STAFF_ROLE_BUNDLES.find((b) => b.key === "account_manager")?.policies ?? [])].sort(),
     );
+    // Managing customer accounts does not reveal the company's grants or internal systems.
+    for (const path of ["/matrix", "/systems", "/system-access", "/matrix/export"]) {
+      expect((await call("tess", "GET", path)).status).toBe(403);
+    }
     expect(await liveGrants(tess)).toEqual([
       `staff:accounts: ${REASON}`,
       "staff:announcements: Tess moves to account management",

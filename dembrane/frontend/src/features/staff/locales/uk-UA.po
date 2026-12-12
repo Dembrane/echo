@@ -682,6 +682,7 @@ msgid "Accepted"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/automations/api.ts
 msgid "Access"
 msgstr ""
@@ -759,7 +760,6 @@ msgstr ""
 msgid "Accounts"
 msgstr ""
 
-#: src/features/staff/shell/navConfig.ts
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Accounts & CRM"
 msgstr ""
@@ -832,7 +832,6 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/workflows/GtmWorkflowView.tsx
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/staff-members/StaffMembersPage.tsx
@@ -1375,6 +1374,10 @@ msgstr ""
 msgid "Allow orphaning {0} organisation(s) where this person is the sole admin"
 msgstr ""
 
+#: src/features/staff/objects/PoliciesObjectPage.tsx
+msgid "Allowed"
+msgstr ""
+
 #: src/features/staff/communications/labels.tsx
 msgid "Already enrolled"
 msgstr ""
@@ -1451,6 +1454,10 @@ msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
 msgid "API key minted"
+msgstr ""
+
+#: src/features/staff/objects/PoliciesObjectPage.tsx
+msgid "API key use"
 msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
@@ -1801,7 +1808,6 @@ msgstr ""
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/shell/navConfig.ts
-#: src/features/staff/shell/navConfig.ts
 #: src/features/staff/objects/AuditLogObjectPage.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/automations/WorkflowAutomationsSection.tsx
@@ -1904,7 +1910,6 @@ msgid "Billable seats"
 msgstr ""
 
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
-#: src/features/staff/shell/navConfig.ts
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/billing/SubscriptionsDataView.tsx
@@ -1938,6 +1943,10 @@ msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Blended CAC"
+msgstr ""
+
+#: src/features/staff/objects/PoliciesObjectPage.tsx
+msgid "Blocked"
 msgstr ""
 
 #: src/features/staff/communications/CommunicationsPage.tsx
@@ -2310,6 +2319,7 @@ msgid "Certificate verification summary copied"
 msgstr ""
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
+#: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/shell/navConfig.ts
 #: src/features/staff/people/PeopleDirectory.tsx
@@ -2416,8 +2426,8 @@ msgid "Change in 4 weeks"
 msgstr ""
 
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
-msgid "Change in the access matrix"
-msgstr ""
+#~ msgid "Change in the access matrix"
+#~ msgstr ""
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Change the logic"
@@ -2870,7 +2880,6 @@ msgid "Common levels: {0}."
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
-#: src/features/staff/shell/navConfig.ts
 #: src/features/staff/automations/api.ts
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Communications"
@@ -2966,6 +2975,7 @@ msgstr ""
 msgid "Completed {0} · Snapshot SHA-256: {1}"
 msgstr ""
 
+#: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/shell/navConfig.ts
 msgid "Compliance"
@@ -3143,8 +3153,8 @@ msgid "Content"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
-msgid "Content & training"
-msgstr ""
+#~ msgid "Content & training"
+#~ msgstr ""
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 msgid "Context"
@@ -3328,6 +3338,10 @@ msgstr ""
 msgid "Could not import the suppression CSV."
 msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+msgid "Could not load active grants."
+msgstr ""
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Could not load automated flows."
 #~ msgstr ""
@@ -3407,6 +3421,10 @@ msgstr ""
 
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Could not load organisations."
+msgstr ""
+
+#: src/features/staff/workflows/AccountingWorkflowView.tsx
+msgid "Could not load partner commissions."
 msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
@@ -4671,6 +4689,10 @@ msgstr ""
 msgid "Each meeting counts when booked and again on its scheduled day unless cancelled. Attendance is unknown. Dates use UTC."
 msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+msgid "Each row links a staff member to a policy they currently hold. Change permissions in Access."
+msgstr ""
+
 #: src/features/staff/org360/OrgSignalsPanel.tsx
 msgid "Earlier email, direction unknown"
 msgstr ""
@@ -5266,7 +5288,6 @@ msgstr ""
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/CertificateDetailDrawer.tsx
 #: src/features/staff/sales-crm/DealDetailPage.tsx
@@ -5275,6 +5296,7 @@ msgstr ""
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 #: src/features/staff/billing/SubscriptionsDataView.tsx
@@ -5874,8 +5896,8 @@ msgid "Grant {0} to {1}"
 msgstr ""
 
 #: src/features/staff/objects/PoliciesObjectPage.tsx
-msgid "Grant mode"
-msgstr ""
+#~ msgid "Grant mode"
+#~ msgstr ""
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Grant policy"
@@ -5885,9 +5907,15 @@ msgstr ""
 msgid "Grant staff policy"
 msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Granted"
+msgstr ""
+
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+msgid "Granted by"
 msgstr ""
 
 #. placeholder {0}: grant.granted_by_email
@@ -5907,6 +5935,11 @@ msgstr ""
 #. placeholder {1}: principal.display_name
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Granted: {0} for {1}. Activate to inspect or revoke."
+msgstr ""
+
+#: src/features/staff/shell/navConfig.ts
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+msgid "Grants"
 msgstr ""
 
 #: src/features/staff/training/OfferingModal.tsx
@@ -7390,7 +7423,6 @@ msgid "Missing: {0}"
 msgstr ""
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
@@ -7561,8 +7593,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/features/staff/objects/PoliciesObjectPage.tsx
-msgid "Named staff permission tokens enforced across the dembrane API and staff console."
-msgstr ""
+#~ msgid "Named staff permission tokens enforced across the dembrane API and staff console."
+#~ msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Named staff permissions, live customer workspace support sessions, and scoped CLI automation key metadata."
@@ -7779,6 +7811,10 @@ msgstr ""
 #~ msgid "No active customer workspace support sessions right now."
 #~ msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+msgid "No active grants"
+msgstr ""
+
 #: src/features/staff/people/Person360Page.tsx
 msgid "No active host certificate"
 msgstr ""
@@ -7811,7 +7847,6 @@ msgstr ""
 msgid "No active staff policies granted"
 msgstr ""
 
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 msgid "No active support sessions"
 msgstr ""
@@ -8001,6 +8036,10 @@ msgstr ""
 #~ msgid "No compliance records match this renewal horizon."
 #~ msgstr ""
 
+#: src/features/staff/governance/ComplianceGovernancePanel.tsx
+msgid "No compliance tools are available with your current permissions."
+msgstr ""
+
 #: src/features/staff/objects/ConsentObjectPage.tsx
 msgid "No consent events recorded"
 msgstr ""
@@ -8102,6 +8141,7 @@ msgid "No enrolments recorded for this flow yet."
 msgstr ""
 
 #: src/features/staff/people/Person360Page.tsx
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 msgid "No expiry"
 msgstr ""
@@ -8778,8 +8818,8 @@ msgid "Object schema selector"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
-msgid "Objects"
-msgstr ""
+#~ msgid "Objects"
+#~ msgstr ""
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Observer"
@@ -8875,6 +8915,10 @@ msgstr ""
 msgid "One organisation"
 msgstr ""
 
+#: src/features/staff/shell/navConfig.ts
+msgid "One row per active grant, with its level, approver and expiry."
+msgstr ""
+
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
 msgid "One-line client-facing introduction shown in customer sales data rooms."
 msgstr ""
@@ -8936,6 +8980,10 @@ msgstr ""
 msgid "Open a run to see this step's input, output and logs."
 msgstr ""
 
+#: src/features/staff/staff-members/StaffMemberDrawer.tsx
+msgid "Open access matrix"
+msgstr ""
+
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Open account"
 msgstr ""
@@ -8993,6 +9041,10 @@ msgstr ""
 #: src/features/staff/sales-crm/DealsPanel.tsx
 #: src/features/staff/sales-crm/DealsPanel.tsx
 msgid "Open full deal"
+msgstr ""
+
+#: src/features/staff/workflows/AccessWorkflowView.tsx
+msgid "Open grants"
 msgstr ""
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
@@ -9209,7 +9261,6 @@ msgstr ""
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -10063,6 +10114,7 @@ msgstr ""
 msgid "Policies"
 msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Policy"
 msgstr ""
@@ -10209,8 +10261,8 @@ msgid "Principal"
 msgstr ""
 
 #: src/features/staff/objects/PoliciesObjectPage.tsx
-msgid "Principals"
-msgstr ""
+#~ msgid "Principals"
+#~ msgstr ""
 
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/people/Person360Page.tsx
@@ -10613,6 +10665,7 @@ msgstr ""
 msgid "Raw status"
 msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Read"
@@ -10627,18 +10680,18 @@ msgid "Read & write"
 msgstr ""
 
 #: src/features/staff/workflows/AccessWorkflowView.tsx
-msgid "Read and write"
-msgstr ""
+#~ msgid "Read and write"
+#~ msgstr ""
 
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Read levels"
 msgstr ""
 
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Read only"
@@ -10680,6 +10733,7 @@ msgstr ""
 
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/objects/SuppressionsObjectPage.tsx
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 msgid "Reason"
@@ -11181,7 +11235,6 @@ msgstr ""
 msgid "Revocation reason: {0}"
 msgstr ""
 
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/training/CertificateDetailDrawer.tsx
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
 msgid "Revoke"
@@ -11219,10 +11272,9 @@ msgstr ""
 msgid "Revoked"
 msgstr ""
 
-#. placeholder {0}: s.workspace_name
 #: src/features/staff/workflows/AccessWorkflowView.tsx
-msgid "Revoked support access to {0}."
-msgstr ""
+#~ msgid "Revoked support access to {0}."
+#~ msgstr ""
 
 #: src/features/staff/training/CertificateDetailDrawer.tsx
 msgid "Revoking this certificate removes high-risk facilitation access across all affiliated organisations."
@@ -11659,6 +11711,10 @@ msgstr ""
 msgid "Search by person, email, system, access level, or open question"
 msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+msgid "Search by staff member or policy"
+msgstr ""
+
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
 msgid "Search by staff member, workspace, or organisation"
 msgstr ""
@@ -11676,8 +11732,8 @@ msgid "Search by title, slug, organisation, or audience"
 msgstr ""
 
 #: src/features/staff/workflows/AccessWorkflowView.tsx
-msgid "Search by workspace, organisation, or staff member"
-msgstr ""
+#~ msgid "Search by workspace, organisation, or staff member"
+#~ msgstr ""
 
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 msgid "Search campaigns by title or subject"
@@ -12619,6 +12675,10 @@ msgstr ""
 msgid "Soft opt-in"
 msgstr ""
 
+#: src/features/staff/workflows/RenewalsWorkflowView.tsx
+msgid "Some renewal records could not be loaded. Counts include only the available records."
+msgstr ""
+
 #: src/features/staff/org360/OrgFocusPanel.tsx
 msgid "source"
 msgstr ""
@@ -12745,6 +12805,7 @@ msgstr ""
 msgid "Staff directory with direct phone numbers and cal.com booking links used in customer sales data rooms."
 msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Staff email"
 msgstr ""
@@ -12762,11 +12823,11 @@ msgstr ""
 #~ msgstr ""
 
 #: src/features/staff/workflows/AccessWorkflowView.tsx
-msgid "Staff joins to customer workspaces appear here while they last."
-msgstr ""
+#~ msgid "Staff joins to customer workspaces appear here while they last."
+#~ msgstr ""
 
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Staff member"
@@ -12869,6 +12930,10 @@ msgstr ""
 msgid "Staff visits to customer workspaces that are open now."
 msgstr ""
 
+#: src/features/staff/objects/PoliciesObjectPage.tsx
+msgid "Staff with access"
+msgstr ""
+
 #: src/features/staff/shell/navConfig.ts
 msgid "Staff, policies, API keys, support sessions, and the audit log."
 msgstr ""
@@ -12919,7 +12984,6 @@ msgstr ""
 msgid "Start date and time"
 msgstr ""
 
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/automations/AutomationRunsPage.tsx
 msgid "Started"
 msgstr ""
@@ -13198,7 +13262,6 @@ msgstr ""
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/shell/navConfig.ts
-#: src/features/staff/shell/navConfig.ts
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/automations/api.ts
@@ -13334,6 +13397,10 @@ msgstr ""
 #: src/features/staff/shell/navConfig.ts
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Systems"
+msgstr ""
+
+#: src/features/staff/shell/navConfig.ts
+msgid "Tables"
 msgstr ""
 
 #. placeholder {0}: p.email
@@ -13847,8 +13914,8 @@ msgid "Trigger"
 msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
-msgid "Trust & access"
-msgstr ""
+#~ msgid "Trust & access"
+#~ msgstr ""
 
 #: src/features/staff/shell/navConfig.ts
 #~ msgid "Trust & quality"
@@ -14275,6 +14342,11 @@ msgstr ""
 #~ msgid "Video link"
 #~ msgstr ""
 
+#: src/features/staff/staff-members/StaffMembersPage.tsx
+#: src/features/staff/governance/ComplianceGovernancePanel.tsx
+msgid "View"
+msgstr ""
+
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "View billing, workspaces, members, and deals on the full organisation profile."
 msgstr ""
@@ -14383,6 +14455,10 @@ msgstr ""
 msgid "Welcome note"
 msgstr ""
 
+#: src/features/staff/objects/PoliciesObjectPage.tsx
+msgid "What each staff permission allows and how many staff members hold it."
+msgstr ""
+
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "What it allows"
 #~ msgstr ""
@@ -14486,7 +14562,6 @@ msgid "Workflows"
 msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
-#: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/people/Person360Page.tsx
@@ -14579,6 +14654,7 @@ msgstr ""
 #~ msgid "Would enroll"
 #~ msgstr ""
 
+#: src/features/staff/objects/PolicyGrantsObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Write"

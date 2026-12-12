@@ -90,6 +90,11 @@ function renderUi(ui: ReactNode) {
 			queries: { retry: false },
 		},
 	});
+	qc.setQueryData(["v2", "me"], {
+		directus_user_id: "test",
+		is_staff: true,
+		staff_policies: ["staff:automations", "staff:automations_run"],
+	});
 	return render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider theme={theme}>

@@ -11,6 +11,7 @@ import {
 	Title,
 } from "@mantine/core";
 import type { CSSProperties, ReactNode } from "react";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { SelectPill } from "@/features/staff/views";
 import { StepKindIcon } from "./AutomationFlowGraph";
 import {
@@ -62,6 +63,7 @@ export function StepInspectorPane({
 	onRetried,
 	onProposeChange,
 }: StepInspectorPaneProps) {
+	const { write } = useStaffPermissions();
 	const retry = useRetryAutomationRun();
 
 	if (!step) {
@@ -73,6 +75,7 @@ export function StepInspectorPane({
 	}
 
 	const canRunAgain =
+		write("staff:automations_run") &&
 		run !== undefined &&
 		stepRun !== undefined &&
 		(run.status === "failed" || run.status === "succeeded");
@@ -110,7 +113,7 @@ export function StepInspectorPane({
 				</Group>
 			) : null}
 
-			{(canRunAgain || onProposeChange) && (
+			{(canRunAgain || (write("staff:automations") && onProposeChange)) && (
 				<Group gap="xs" justify="flex-start">
 					{canRunAgain && run && stepRun ? (
 						<Button
@@ -131,7 +134,7 @@ export function StepInspectorPane({
 							<Trans>Run again from this step</Trans>
 						</Button>
 					) : null}
-					{onProposeChange ? (
+					{write("staff:automations") && onProposeChange ? (
 						<Button
 							variant="subtle"
 							size="xs"

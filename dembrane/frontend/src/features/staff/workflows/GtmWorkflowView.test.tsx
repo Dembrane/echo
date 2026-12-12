@@ -204,7 +204,7 @@ function renderGtm(initialEntry = "/en-US/staff/workflows/gtm") {
 	queryClient.setQueryData(["v2", "me"], {
 		directus_user_id: "staff-user",
 		is_staff: true,
-		staff_policies: ["staff:accounts"],
+		staff_policies: ["staff:accounts", "staff:automations"],
 	});
 	return render(
 		<I18nProvider i18n={i18n}>

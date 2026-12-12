@@ -13,6 +13,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import {
   type StaffMemberProfilePatch,
+  type StaffMemberRecord,
   type StaffMembersStorage,
   safeHttpsUrl,
   sanitizePhoneNumber,
@@ -35,6 +36,19 @@ const LIST_POLICIES: readonly StaffPolicy[] = [
 ];
 
 const WRITE_ANY_POLICIES: readonly StaffPolicy[] = ["staff:accounts", "staff:grant"];
+
+// The same directory is used by support, CRM and access administrators.
+function directoryEntry(
+  who: ReturnType<typeof requireUser>,
+  entry: StaffMemberRecord,
+): StaffMemberRecord {
+  const reviewer = hasStaffPolicy(who, "staff:audit") || hasStaffPolicy(who, "staff:grant");
+  return {
+    ...entry,
+    policies: reviewer ? entry.policies : [],
+    managed_orgs: hasStaffPolicy(who, "staff:accounts") ? entry.managed_orgs : [],
+  };
+}
 
 const PHONE_ALLOWED = /^[0-9 +\-()]+$/;
 
@@ -120,7 +134,7 @@ export function createStaffMembersRoutes(deps: StaffMembersRouteDeps) {
       requestId: c.get("requestId"),
     });
     const staff_members = await storage.listStaffMembers();
-    return c.json({ staff_members });
+    return c.json({ staff_members: staff_members.map((entry) => directoryEntry(who, entry)) });
   });
 
   app.patch("/api/v2/admin/staff-members/:app_user_id", async (c) => {
@@ -158,7 +172,7 @@ export function createStaffMembersRoutes(deps: StaffMembersRouteDeps) {
       who.appUserId,
       now(),
     );
-    return c.json({ staff_member }, 200);
+    return c.json({ staff_member: directoryEntry(who, staff_member) }, 200);
   });
 
   return app;

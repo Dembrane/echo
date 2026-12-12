@@ -22,6 +22,7 @@ import {
 	ConsentObjectPage,
 	InAppBannersObjectPage,
 	PoliciesObjectPage,
+	PolicyGrantsObjectPage,
 	StaffApiKeysObjectPage,
 	SuppressionsObjectPage,
 	TicketsObjectPage,
@@ -74,6 +75,19 @@ function renderWithProviders(
 			mutations: { retry: false },
 			queries: { retry: false },
 		},
+	});
+	queryClient.setQueryData(["v2", "me"], {
+		directus_user_id: "dir-1",
+		is_staff: true,
+		staff_policies: [
+			"staff:accounts",
+			"staff:grant",
+			"staff:audit",
+			"staff:billing",
+			"staff:support_open",
+			"staff:automations",
+		],
+		staff_read_only: [],
 	});
 	return render(
 		<I18nProvider i18n={i18n}>
@@ -346,40 +360,69 @@ describe("Staff Objects pages (8 extracted StaffDataView pages)", () => {
 		expect(await screen.findByLabelText(/Paste CSV contents/i)).toBeTruthy();
 	});
 
-	it("PoliciesObjectPage renders policy tokens, domains, descriptions, and principal counts", async () => {
-		vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-			const url = String(input);
-			if (url.includes("/v2/admin/governance/staff-roster")) {
-				return jsonResponse({
-					active_support_sessions: [],
-					available_policies: ["staff:accounts", "staff:audit"],
-					staff_keys: [],
-					staff_principals: [
-						{
-							audit_count_30d: 10,
-							email: "jorim@dembrane.com",
-							id: "u-jorim",
-							is_staff: true,
-							last_audit_at: "2026-12-08T10:00:00Z",
-							name: "Jorim",
-							policies: ["staff:accounts", "staff:audit"],
-							role: "Founder",
-							status: "active",
-						},
-					],
-				});
-			}
-			return jsonResponse({});
-		});
+	const matrixFixture = {
+		policies: [
+			{
+				can_grant_via_api_key: true,
+				description: "View customers.",
+				domain: "Accounts & CRM",
+				policy: "staff:accounts",
+			},
+			{
+				can_grant_via_api_key: false,
+				description: "Review staff activity.",
+				domain: "Governance & trust",
+				policy: "staff:audit",
+			},
+		],
+		principals: [
+			{
+				app_user_id: "u1",
+				display_name: "Noor",
+				email: "noor@example.test",
+				grants: {
+					"staff:accounts": {
+						access: "read",
+						expires_at: null,
+						granted: true,
+						granted_at: "2026-11-01T10:00:00Z",
+						granted_by_email: "approver@example.test",
+						reason: "Account support",
+					},
+					"staff:audit": { access: null, granted: false },
+				},
+			},
+		],
+	};
+	function mockMatrix() {
+		vi.spyOn(globalThis, "fetch").mockImplementation(async (input) =>
+			jsonResponse(
+				String(input).includes("/v2/admin/access/matrix") ? matrixFixture : {},
+			),
+		);
+	}
 
+	it("lists every policy with live descriptions and key eligibility, even without holders", async () => {
+		mockMatrix();
 		renderWithProviders(<PoliciesObjectPage />);
-
 		expect(await screen.findByText("staff:accounts")).toBeTruthy();
 		expect(screen.getByText("staff:audit")).toBeTruthy();
+		expect(screen.getByText("View customers.")).toBeTruthy();
 		expect(screen.getByText("Accounts & CRM")).toBeTruthy();
-		expect(screen.getAllByText("CLI / Access").length).toBeGreaterThanOrEqual(
-			2,
-		);
+		expect(screen.getByText("Blocked")).toBeTruthy();
+		expect(screen.getByText("Allowed")).toBeTruthy();
+	});
+	it("only shows held grants with level, approver, reason and expiry", async () => {
+		mockMatrix();
+		renderWithProviders(<PolicyGrantsObjectPage />);
+		expect(await screen.findByText("Noor")).toBeTruthy();
+		expect(screen.getByText("staff:accounts")).toBeTruthy();
+		expect(screen.getByText("Read")).toBeTruthy();
+		expect(screen.getByText("approver@example.test")).toBeTruthy();
+		expect(screen.getByText("Account support")).toBeTruthy();
+		expect(screen.getByText("No expiry")).toBeTruthy();
+		expect(screen.queryByText("staff:audit")).toBeNull();
+		expect(screen.queryByRole("button", { name: /export csv/i })).toBeNull();
 	});
 
 	it("StaffApiKeysObjectPage lists keys, mints a key with one-time raw_token display, and revokes a key", async () => {

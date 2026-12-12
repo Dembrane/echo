@@ -13,6 +13,7 @@ import {
 import { PencilSimple, Plus, Warning } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SplitDrawer, StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	DateCell,
 	EmailCell,
@@ -73,6 +74,7 @@ export function SystemsObjectPage({
 	embedded = false,
 }: SystemsObjectPageProps) {
 	const systemsQuery = useCompanySystems();
+	const canEdit = useStaffPermissions().write("staff:grant", "staff:audit");
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [editingSystem, setEditingSystem] = useState<CompanySystemRow | null>(
 		null,
@@ -251,7 +253,7 @@ export function SystemsObjectPage({
 		[openEditDrawer],
 	);
 
-	const addButton = (
+	const addButton = canEdit && (
 		<Button
 			size="sm"
 			variant="filled"
@@ -287,7 +289,11 @@ export function SystemsObjectPage({
 				objectKey="company_system"
 				urlNamespace={embedded ? "company_systems" : undefined}
 				rows={rows}
-				columns={columns}
+				columns={
+					canEdit
+						? columns
+						: columns.filter((column) => column.id !== "actions")
+				}
 				getRowId={(row) => row.id}
 				presets={presets}
 				enableCsvExport
@@ -295,7 +301,7 @@ export function SystemsObjectPage({
 				enableRemoteViews
 				enableCustomFields
 				isLoading={systemsQuery.isLoading}
-				onRowClick={openEditDrawer}
+				onRowClick={canEdit ? openEditDrawer : undefined}
 				primaryAction={embedded ? addButton : undefined}
 				searchPlaceholder={t`Search systems by name, owner, approver, or category`}
 				emptyTitle={t`No systems recorded`}
@@ -303,7 +309,7 @@ export function SystemsObjectPage({
 			/>
 
 			<SystemEditorDrawer
-				opened={drawerOpen}
+				opened={canEdit && drawerOpen}
 				system={editingSystem}
 				onClose={closeDrawer}
 			/>

@@ -32,6 +32,7 @@ import {
 	useUpsertOrgCompliance,
 } from "@/features/staff/org360/api";
 import { SplitDrawer, StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import sectionTabStyles from "@/features/staff/staffSectionTabs.module.css";
 import {
 	type QuickFilterDef,
@@ -208,7 +209,27 @@ function toIsoStart(dateStr: string): string | null {
 
 export function ComplianceGovernancePanel() {
 	const navigate = useI18nNavigate();
-	const [activeTab, setActiveTab] = useState<ComplianceTab>("register");
+	const { read, write } = useStaffPermissions();
+	const accounts = read("staff:accounts");
+	const audit = read("staff:audit");
+	const manage = write("staff:accounts");
+	const privacy = write("staff:privacy");
+	const allowed: Record<ComplianceTab, boolean> = {
+		audit,
+		gdpr: privacy,
+		matrix: accounts,
+		register: accounts,
+	};
+	const [requestedTab, setActiveTab] = useState<ComplianceTab>("register");
+	const activeTab = allowed[requestedTab]
+		? requestedTab
+		: accounts
+			? "register"
+			: audit
+				? "audit"
+				: privacy
+					? "gdpr"
+					: null;
 
 	// Audit server filter state
 	const [auditPermission, setAuditPermission] = useState<string | null>(null);
@@ -252,22 +273,32 @@ export function ComplianceGovernancePanel() {
 		useState<PersonPrivacyEraseResult | null>(null);
 	const [eraseError, setEraseError] = useState<string | null>(null);
 
-	const complianceQuery = useComplianceRegister();
-	const editingOrgComplianceQuery = useOrgCompliance(editingRow?.org_id ?? "");
-	const rosterQuery = useStaffRoster();
-	const auditQuery = useStaffAuditEvents({
-		limit: 200,
-		...(auditPermission ? { permission: auditPermission } : {}),
-		...(auditStaffId ? { staff_user_id: auditStaffId } : {}),
-		...(auditTargetType.trim() ? { target_type: auditTargetType.trim() } : {}),
-	});
+	const complianceQuery = useComplianceRegister(accounts);
+	const editingOrgComplianceQuery = useOrgCompliance(
+		manage ? (editingRow?.org_id ?? "") : "",
+	);
+	const rosterQuery = useStaffRoster(audit);
+	const auditQuery = useStaffAuditEvents(
+		{
+			limit: 200,
+			...(auditPermission ? { permission: auditPermission } : {}),
+			...(auditStaffId ? { staff_user_id: auditStaffId } : {}),
+			...(auditTargetType.trim()
+				? { target_type: auditTargetType.trim() }
+				: {}),
+		},
+		audit,
+	);
 	const upsertMutation = useUpsertOrgCompliance();
 
-	const complianceRows: ComplianceRegisterRow[] =
-		complianceQuery.data?.records ?? [];
-	const auditItems = auditQuery.data?.items ?? [];
+	const complianceRows: ComplianceRegisterRow[] = accounts
+		? (complianceQuery.data?.records ?? [])
+		: [];
+	const auditItems = audit ? (auditQuery.data?.items ?? []) : [];
 	const permissionsFacet = auditQuery.data?.permissions_facet ?? [];
-	const staffPrincipals = rosterQuery.data?.staff_principals ?? [];
+	const staffPrincipals = audit
+		? (rosterQuery.data?.staff_principals ?? [])
+		: [];
 
 	const orgDocumentOptions = useMemo(() => {
 		const options = new Map<string, string>();
@@ -850,6 +881,12 @@ export function ComplianceGovernancePanel() {
 							: expiring
 								? t`Expiring`
 								: meta.label;
+						if (!manage)
+							return (
+								<Badge size="xs" color={badgeColor} variant="outline">
+									{badgeLabel}
+								</Badge>
+							);
 						const syntheticRow: ComplianceRegisterRow = rec ?? {
 							auto_detected: false,
 							document: null,
@@ -922,7 +959,7 @@ export function ComplianceGovernancePanel() {
 				width: 100,
 			},
 		],
-		[openEditModal],
+		[openEditModal, manage],
 	);
 
 	const handleRunGdprExport = async () => {
@@ -1052,6 +1089,14 @@ export function ComplianceGovernancePanel() {
 		},
 	];
 
+	if (!activeTab)
+		return (
+			<Alert>
+				<Trans>
+					No compliance tools are available with your current permissions.
+				</Trans>
+			</Alert>
+		);
 	return (
 		<Stack gap="lg">
 			<StaffPageHeader
@@ -1059,10 +1104,14 @@ export function ComplianceGovernancePanel() {
 				description={t`Customer regulatory attestations across Dutch and EU frameworks alongside the immutable staff audit trail.`}
 			/>
 
-			<StatStrip
-				items={statItems}
-				ariaLabel={t`Compliance governance summary`}
-			/>
+			{(accounts || audit) && (
+				<StatStrip
+					items={statItems.filter((item) =>
+						item.id === "audit-events-30d" ? audit : accounts,
+					)}
+					ariaLabel={t`Compliance governance summary`}
+				/>
+			)}
 
 			<div
 				role="tablist"
@@ -1070,25 +1119,27 @@ export function ComplianceGovernancePanel() {
 				className={sectionTabStyles.tabList}
 				style={{ flexWrap: "wrap", rowGap: 4 }}
 			>
-				{tabs.map((tab) => {
-					const isActive = tab.key === activeTab;
-					return (
-						<button
-							key={tab.key}
-							type="button"
-							role="tab"
-							aria-selected={isActive}
-							onClick={() => setActiveTab(tab.key)}
-							className={sectionTabStyles.tab}
-							style={{ flexShrink: 0, whiteSpace: "nowrap" }}
-						>
-							<span>{tab.label}</span>
-							{tab.count !== undefined ? (
-								<span className={sectionTabStyles.count}>{tab.count}</span>
-							) : null}
-						</button>
-					);
-				})}
+				{tabs
+					.filter((tab) => allowed[tab.key])
+					.map((tab) => {
+						const isActive = tab.key === activeTab;
+						return (
+							<button
+								key={tab.key}
+								type="button"
+								role="tab"
+								aria-selected={isActive}
+								onClick={() => setActiveTab(tab.key)}
+								className={sectionTabStyles.tab}
+								style={{ flexShrink: 0, whiteSpace: "nowrap" }}
+							>
+								<span>{tab.label}</span>
+								{tab.count !== undefined ? (
+									<span className={sectionTabStyles.count}>{tab.count}</span>
+								) : null}
+							</button>
+						);
+					})}
 			</div>
 
 			{activeTab === "register" ? (
@@ -1096,7 +1147,11 @@ export function ComplianceGovernancePanel() {
 					objectKey="compliance"
 					urlNamespace="compliance"
 					rows={complianceRows}
-					columns={complianceColumns}
+					columns={
+						manage
+							? complianceColumns
+							: complianceColumns.filter((column) => column.id !== "actions")
+					}
 					getRowId={(r) => `${r.org_id}:${r.framework}`}
 					presets={compliancePresets}
 					quickFilters={complianceQuickFilters}
@@ -1106,9 +1161,9 @@ export function ComplianceGovernancePanel() {
 					enableRemoteViews={false}
 					enableCustomFields={false}
 					isLoading={complianceQuery.isLoading}
-					onOpenPeek={(r) => openEditModal(r)}
+					onOpenPeek={manage ? openEditModal : undefined}
 					onOpenFull={(r) => navigate(`/staff/accounts/${r.org_id}`)}
-					openLabel={t`Edit`}
+					openLabel={manage ? t`Edit` : t`View`}
 					searchPlaceholder={t`Search organisation, framework, document, or owner...`}
 					emptyTitle={t`No compliance records found`}
 					emptyDescription={t`Compliance attestations appear here once organisations sign a DPA or record framework reviews.`}
@@ -1523,7 +1578,7 @@ export function ComplianceGovernancePanel() {
 			)}
 
 			<Modal
-				opened={editingRow !== null}
+				opened={manage && editingRow !== null}
 				onClose={() => setEditingRow(null)}
 				title={
 					editingRow
@@ -1636,7 +1691,7 @@ export function ComplianceGovernancePanel() {
 			</Modal>
 
 			<SplitDrawer
-				opened={selectedAuditEvent !== null}
+				opened={audit && selectedAuditEvent !== null}
 				onClose={() => setSelectedAuditEvent(null)}
 				title={selectedAuditEvent?.action ?? t`Audit event`}
 				subtitle={

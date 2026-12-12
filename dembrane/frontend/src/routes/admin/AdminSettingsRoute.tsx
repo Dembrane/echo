@@ -75,6 +75,7 @@ import {
 	canViewStaffNavItem,
 	getStaffNavDescription,
 	getStaffNavLabel,
+	getVisibleStaffNavItems,
 	resolveStaffLegacyRedirect,
 	STAFF_NAV_BY_ID,
 	type StaffNavId,
@@ -3276,6 +3277,12 @@ const SuppressionsObjectPage = lazy(() =>
 	})),
 );
 
+const PolicyGrantsObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.PolicyGrantsObjectPage,
+	})),
+);
+
 const PoliciesObjectPage = lazy(() =>
 	import("@/features/staff/objects").then((m) => ({
 		default: m.PoliciesObjectPage,
@@ -3521,6 +3528,7 @@ const SELF_HEADER_TABS = new Set<StaffNavId>([
 	"email-consent",
 	"email-suppressions",
 	"policies",
+	"policy-grants",
 	"systems",
 	"system-access",
 	"staff-api-keys",
@@ -4193,6 +4201,12 @@ function StaffPanel({ id, recordId }: { id: StaffNavId; recordId?: string }) {
 					<SuppressionsObjectPage />
 				</Suspense>
 			);
+		case "policy-grants":
+			return (
+				<Suspense fallback={loading}>
+					<PolicyGrantsObjectPage />
+				</Suspense>
+			);
 		case "policies":
 			return (
 				<Suspense fallback={loading}>
@@ -4309,6 +4323,12 @@ export const AdminSettingsRoute = () => {
 	if (meError || me?.is_staff !== true) return <StaffOnlyNotice />;
 	const subject = staffSubjectFromMe(me);
 	if (!canViewStaffNavItem(subject, item)) {
+		if (item.id === "overview") {
+			const allowed = getVisibleStaffNavItems(subject);
+			const home =
+				allowed.find((entry) => entry.section === "workflows") ?? allowed[0];
+			if (home) return <Navigate to={`${prefix}${home.to}`} replace />;
+		}
 		return (
 			<Container size="sm" py="xl">
 				<StaffI18n>

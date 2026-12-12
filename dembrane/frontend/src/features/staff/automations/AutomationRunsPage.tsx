@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Alert, Button, Group, Stack } from "@mantine/core";
 import { type ReactNode, useMemo, useState } from "react";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	type SavedViewPreset,
 	type StaffColumnDef,
@@ -182,6 +183,7 @@ const ACTION_BUTTON = { flexShrink: 0, whiteSpace: "nowrap" } as const;
 const ACTION_GROUP = { flexShrink: 0, whiteSpace: "nowrap" } as const;
 
 export function AutomationRunsPage() {
+	const canRetry = useStaffPermissions().write("staff:automations_run");
 	const runsQuery = useAutomationRuns();
 	const retry = useRetryAutomationRun();
 	const { mutate: retryRun, isPending: retrying } = retry;
@@ -200,7 +202,7 @@ export function AutomationRunsPage() {
 				>
 					<Trans>Inspect trace</Trans>
 				</Button>
-				{run.status === "failed" ? (
+				{canRetry && run.status === "failed" ? (
 					<Button
 						size="xs"
 						variant="subtle"
@@ -218,7 +220,7 @@ export function AutomationRunsPage() {
 				) : null}
 			</Group>
 		),
-		[retryRun, retrying, retryingId],
+		[canRetry, retryRun, retrying, retryingId],
 	);
 	const columns = useAutomationRunColumns(actions);
 	const presets = useMemo(runPresets, []);

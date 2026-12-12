@@ -398,6 +398,7 @@ function installStandardFetchMock(overrides?: {
 					"staff:announcements",
 					"staff:communications_send",
 					"staff:accounts",
+					"staff:automations",
 				],
 			});
 		}

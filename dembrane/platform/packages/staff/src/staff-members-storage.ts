@@ -229,7 +229,7 @@ export function staffMembersStorage(db: Db): StaffMembersStorage {
           cal_booking_url: safeHttpsUrl(row.calBookingUrl),
           bio: row.bio ?? null,
           active_account_manager: row.activeAccountManager ?? true,
-          // Their stored grants; every policy for a staff member who has none stored.
+          // An inactive administrator or someone without active grants has no staff permissions.
           policies: isActiveAdmin ? (granted.get(row.appUserId) ?? []) : [],
           managed_orgs: managedOrgsByUser.get(row.appUserId) ?? [],
           updated_at: row.profileAppUserId ? toIso(row.profileUpdatedAt) : null,

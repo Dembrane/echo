@@ -60,6 +60,11 @@ function renderWithProviders(
 			queries: { retry: false },
 		},
 	});
+	queryClient.setQueryData(["v2", "me"], {
+		directus_user_id: "test",
+		is_staff: true,
+		staff_policies: ["staff:accounts", "staff:audit", "staff:privacy"],
+	});
 	return render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider theme={theme}>

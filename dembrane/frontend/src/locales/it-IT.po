@@ -2144,6 +2144,11 @@ msgstr "Tutti i piani"
 msgid "All visible conversations selected"
 msgstr "Tutte le conversazioni visibili selezionate"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "All workflows"
+msgstr "Tutti i flussi di lavoro"
+
 #: src/components/workspace/OrganisationProjectsTable.tsx
 msgid "All workspaces"
 msgstr "Tutti gli spazi di lavoro"
@@ -6652,6 +6657,13 @@ msgstr "Filter by collection"
 msgid "Filter by name or id"
 msgstr "Filtra per nome o ID"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Find a table"
+msgstr "Cerca una tabella"
+
 #: src/components/chat/ChatModeSelector.tsx
 msgid "Find contradictions and suggest follow-up questions"
 msgstr "Find contradictions and suggest follow-up questions"
@@ -9890,6 +9902,10 @@ msgstr "Nessun risultato trovato"
 msgid "No matching dembrane staff"
 msgstr ""
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "No matching tables"
+msgstr "Nessuna tabella corrispondente"
+
 #: src/components/training/TrainingRoster.tsx
 msgid "No members yet."
 msgstr "Nessun membro per ora."
@@ -12774,6 +12790,10 @@ msgstr "Regenerating the summary. Please wait..."
 msgid "Register | dembrane"
 msgstr "Register | dembrane"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Related tables"
+msgstr "Tabelle correlate"
+
 #: src/components/map/panels/NodeDetailCard.tsx
 #: src/components/map/panels/NodeDetailCard.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -15116,6 +15136,7 @@ msgid "Staff access needs two-factor authentication. If you have not set it up, 
 msgstr ""
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "Staff dashboard"
 msgstr ""
 
@@ -17270,6 +17291,7 @@ msgstr "Troppi feedback in una volta. Attendi qualche minuto e riprova"
 msgid "Tool"
 msgstr "Strumento"
 
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
 #: src/components/results/curate/CurateTable.tsx
 msgid "Tools"
 msgstr "Strumenti"
@@ -19197,6 +19219,10 @@ msgstr "Lavora con il nuovo assistente conversazionale."
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Worked through {0} steps"
 msgstr "Completati {0} passaggi"
+
+#: src/features/sidebar/views/admin/AdminHomeView.tsx
+msgid "Workflows"
+msgstr "Flussi di lavoro"
 
 #: src/features/processes/copy.ts
 msgid "working"

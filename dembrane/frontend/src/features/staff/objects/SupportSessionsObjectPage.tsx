@@ -10,6 +10,7 @@ import {
 	useStaffRoster,
 } from "@/features/staff/governance/api";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	DateCell,
 	EmptyCell,
@@ -25,11 +26,12 @@ type SessionStatus = "active" | "expired";
 
 // The roster only returns open sessions; one past its expiry is waiting to be closed.
 const sessionStatus = (s: ActiveSupportSession): SessionStatus =>
-	s.expires_at && Date.parse(s.expires_at) < Date.now() ? "expired" : "active";
+	s.expires_at && Date.parse(s.expires_at) <= Date.now() ? "expired" : "active";
 
 export function SupportSessionsObjectPage({
 	embedded = false,
 }: SupportSessionsObjectPageProps) {
+	const canRevoke = useStaffPermissions().write("staff:grant", "staff:audit");
 	const roster = useStaffRoster();
 	const revoke = useRevokeSupportSession();
 	const rows = roster.data?.active_support_sessions ?? [];
@@ -154,11 +156,14 @@ export function SupportSessionsObjectPage({
 			<StaffDataView
 				objectKey="support_session"
 				rows={rows}
-				columns={columns}
+				columns={
+					canRevoke
+						? columns
+						: columns.filter((column) => column.id !== "actions")
+				}
 				getRowId={(s) => s.id}
 				enableRemoteViews={false}
-				enableCsvExport
-				csvFilename="support-sessions"
+				enableCsvExport={false}
 				searchPlaceholder={t`Search by staff member, workspace, or organisation`}
 				isLoading={roster.isLoading}
 				emptyTitle={t`No open support sessions`}

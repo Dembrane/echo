@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Alert, Button, Group, Stack, Title } from "@mantine/core";
 import { Plus } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { StaffDataView } from "@/features/staff/views";
 import { AutomationDetailDrawer } from "./AutomationDetailDrawer";
 import { useAutomationColumns } from "./AutomationsPage";
@@ -39,6 +40,9 @@ export function WorkflowAutomationsSection({
 }: {
 	domain: WorkflowDomain;
 }) {
+	const { write } = useStaffPermissions();
+	const change = write("staff:automations");
+	const run = write("staff:automations_run");
 	const query = useAutomations({ domain });
 	const update = useUpdateAutomation();
 	const { mutate: updateAutomation, isPending: updating } = update;
@@ -54,6 +58,7 @@ export function WorkflowAutomationsSection({
 					size="xs"
 					variant="subtle"
 					style={ACTION_BUTTON}
+					disabled={!change || (!a.enabled && !run)}
 					loading={updating && updatingSlug === a.slug}
 					onClick={() =>
 						updateAutomation({ enabled: !a.enabled, slug: a.slug })
@@ -71,7 +76,7 @@ export function WorkflowAutomationsSection({
 				</Button>
 			</Group>
 		),
-		[updateAutomation, updating, updatingSlug],
+		[updateAutomation, updating, updatingSlug, change, run],
 	);
 	const baseColumns = useAutomationColumns(actions);
 	const columns = useMemo(
@@ -93,6 +98,7 @@ export function WorkflowAutomationsSection({
 					variant="default"
 					size="xs"
 					leftSection={<Plus size={16} weight="light" />}
+					disabled={!change}
 					onClick={() => setProposeOpen(true)}
 				>
 					<Trans>Propose new automation</Trans>
@@ -125,7 +131,7 @@ export function WorkflowAutomationsSection({
 			/>
 
 			<AutomationDetailDrawer slug={slug} onClose={() => setSlug(null)} />
-			{proposeOpen ? (
+			{change && proposeOpen ? (
 				<ProposeAutomationModal
 					opened
 					mode="new"

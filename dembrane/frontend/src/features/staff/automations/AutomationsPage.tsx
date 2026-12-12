@@ -5,6 +5,7 @@ import { Plus } from "@phosphor-icons/react";
 import { type ReactNode, useMemo, useState } from "react";
 import { StatStrip, type StatStripItem } from "@/features/staff/charts";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	type SavedViewPreset,
 	type StaffColumnDef,
@@ -212,6 +213,7 @@ const ACTION_BUTTON = { flexShrink: 0, whiteSpace: "nowrap" } as const;
 const ACTION_GROUP = { flexShrink: 0, whiteSpace: "nowrap" } as const;
 
 export function AutomationsPage() {
+	const change = useStaffPermissions().write("staff:automations");
 	const query = useAutomations();
 	const rows = query.data ?? [];
 	const [slug, setSlug] = useState<string | null>(null);
@@ -236,13 +238,14 @@ export function AutomationsPage() {
 					size="xs"
 					variant="subtle"
 					style={ACTION_BUTTON}
+					disabled={!change}
 					onClick={() => setProposal({ automation: a, mode: "change" })}
 				>
 					<Trans>Propose change</Trans>
 				</Button>
 			</Group>
 		),
-		[],
+		[change],
 	);
 	const columns = useAutomationColumns(actions);
 	const presets = useMemo(automationPresets, []);
@@ -280,6 +283,7 @@ export function AutomationsPage() {
 						variant="filled"
 						size="xs"
 						leftSection={<Plus size={16} weight="light" />}
+						disabled={!change}
 						onClick={() => setProposal({ mode: "new" })}
 					>
 						<Trans>Propose new automation</Trans>

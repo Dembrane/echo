@@ -83,6 +83,7 @@ const OBJECT_VIEW_FILES = {
 	people: "src/features/staff/people/PeopleDirectory.tsx",
 	plans: "src/routes/admin/AdminSettingsRoute.tsx",
 	policies: "src/features/staff/objects/PoliciesObjectPage.tsx",
+	"policy-grants": "src/features/staff/objects/PolicyGrantsObjectPage.tsx",
 	quotes: "src/features/staff/sales-crm/QuotesPanel.tsx",
 	resources: "src/features/staff/resources/ResourcesPage.tsx",
 	"response-feedback": "src/components/feedback/AdminResponseFeedbackPanel.tsx",

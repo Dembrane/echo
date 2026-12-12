@@ -35,9 +35,8 @@ export interface StaffAccessMatrixRouteDeps {
 }
 
 type Policies = readonly [StaffPolicy, ...StaffPolicy[]];
-/** Whoever reviews access, grants it, or works on customer accounts reads the matrix. */
-const READ: Policies = ["staff:audit", "staff:grant", "staff:accounts"];
-/** Whoever grants access or reviews it keeps the company stack, exports and signs off. */
+/** The company permission register is for access administrators and auditors. */
+const READ: Policies = ["staff:audit", "staff:grant"];
 const REVIEW: Policies = ["staff:grant", "staff:audit"];
 /** Who changes what a staff member holds. */
 const GRANT: Policies = ["staff:grant"];
