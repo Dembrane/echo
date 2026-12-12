@@ -138,6 +138,7 @@ describe("the customer's signer, for staff", () => {
 			options: {
 				body: {
 					email: "robin@example-town.example",
+					expected_named_at: null,
 					name: "Robin de Vries",
 					role: null,
 				},
@@ -154,6 +155,9 @@ describe("the customer's signer, for staff", () => {
 		fireEvent.click(screen.getByText("Change"));
 		expect(await screen.findByText("Change who signs the offer?")).toBeTruthy();
 		fill("Sam Jansen", "sam@example-town.example");
+		expect(
+			screen.getByText(/An outside signer may also accept the Billing role/),
+		).toBeTruthy();
 		fireEvent.click(screen.getByTestId("customer-signer-save"));
 		expect(
 			await screen.findByText(
@@ -163,6 +167,7 @@ describe("the customer's signer, for staff", () => {
 		expect(calls).toHaveLength(0);
 		fireEvent.click(screen.getByTestId("customer-signer-confirm-change"));
 		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(sent("staffNameSigner").body.expected_named_at).toBe(ROBIN.named_at);
 		expect((calls[0]?.options as { body: { email: string } }).body.email).toBe(
 			"sam@example-town.example",
 		);
@@ -181,6 +186,12 @@ describe("the customer's signer, for staff", () => {
 				"Robin de Vries stays the signer. Their link still works.",
 			]),
 		);
+	});
+
+	it("does not offer to change the signer of an expired offer", () => {
+		show(offer({ signer: ROBIN, signing_state: "expired" }));
+		expect(screen.queryByTestId("customer-signer-open")).toBeNull();
+		expect(screen.getByText("This offer has expired")).toBeTruthy();
 	});
 
 	it("a DPA uses its own wording", async () => {

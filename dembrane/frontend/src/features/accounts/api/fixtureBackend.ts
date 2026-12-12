@@ -582,7 +582,7 @@ function withUrls(
 ): DocumentDetailT {
 	const orgId = base.split("/").pop() as string;
 	const toTheCustomer =
-		access === "staff" && doc.status === "sent" && doc.requires_signature;
+		access === "staff" && doc.status === "sent" && awaitingSigner(doc);
 	const origin = window.location.origin;
 	const links = {
 		document: `${origin}/o/${orgId}/account/documents/${doc.id}/sign`,
@@ -591,6 +591,10 @@ function withUrls(
 	return {
 		...doc,
 		access,
+		...(access === "staff" &&
+			!doc.signature &&
+			["sent", "viewed"].includes(doc.status) &&
+			expiredOffer(doc) && { signing_state: "expired" as const }),
 		customer_email: toTheCustomer ? customerEmail(orgId, doc, links) : null,
 		customer_links: toTheCustomer ? links : null,
 		file_url: `${base}/documents/${doc.id}/file`,

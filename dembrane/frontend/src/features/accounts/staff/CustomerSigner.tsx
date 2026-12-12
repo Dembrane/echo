@@ -16,7 +16,11 @@ import { AccountsApiError } from "../api/client";
 import { useAccountsMutation } from "../api/hooks";
 import type { DocumentDetailT } from "../contract/contract.gen";
 import { NewSignerNotice, signerQuestion } from "../customer/room/confirm";
-import { signText } from "../customer/room/copy";
+import {
+	outsideSignerNotice,
+	signingRequestSaved,
+	signText,
+} from "../customer/room/copy";
 
 /** Who signs for the customer as a form holds it: empty strings where nothing is set. */
 export interface CustomerSigner {
@@ -110,6 +114,7 @@ export function CustomerSignerFields({
 					data-testid="customer-signer-role"
 				/>
 			</SimpleGrid>
+			{value.email.trim() && <Text size="sm">{outsideSignerNotice()}</Text>}
 		</Stack>
 	);
 }
@@ -140,6 +145,12 @@ export function CustomerSignerLine({
 		["sent", "viewed"].includes(doc.status) &&
 		!doc.signatures.some((s) => s.slot !== "dembrane");
 	if (!draft && !waiting) return null;
+	if (doc.signing_state === "expired")
+		return (
+			<Text size="sm">
+				<Trans>This offer has expired</Trans>
+			</Text>
+		);
 	const who = doc.signer ? personLine(doc.signer) : null;
 	return (
 		<Group gap="xs" align="center" data-testid="customer-signer-line">
@@ -213,7 +224,7 @@ function NameSignerModal({
 		>
 			{/* Mounted on opening, so each opening starts from the document as it is. */}
 			<NameSignerForm
-				key={doc.signer?.email ?? ""}
+				key={doc.signer?.named_at ?? doc.id}
 				onClose={onClose}
 				orgId={orgId}
 				doc={doc}
@@ -244,6 +255,7 @@ function NameSignerForm({
 		name.error instanceof AccountsApiError ? name.error.fields : {};
 	const before = doc.signer;
 	const newName = value.name.trim() || value.email.trim();
+	const email = value.email.trim();
 	const replaces =
 		before !== null &&
 		before.email.toLowerCase() !== value.email.trim().toLowerCase();
@@ -252,7 +264,8 @@ function NameSignerForm({
 		name.mutate(
 			{
 				body: {
-					email: value.email.trim(),
+					email,
+					expected_named_at: before?.named_at ?? null,
 					name: value.name.trim(),
 					role: value.role.trim() || null,
 				},
@@ -263,7 +276,7 @@ function NameSignerForm({
 					toast.success(
 						before && !replaces
 							? t`${newName} stays the signer. Their link still works.`
-							: t`${newName} gets an email with a link to sign.`,
+							: signingRequestSaved(newName, email),
 					);
 					onClose();
 				},

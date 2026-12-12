@@ -285,6 +285,12 @@ run("a replaced signer's invitation", () => {
     const token = lastToken(a) as string;
     await store.updateDocument(w.db, doc.id, { validUntil: "2020-01-01" });
     const path = `${C()}/documents/${doc.id}`;
+    const staff = await call(w, "GET", `${S()}/documents/${doc.id}`, "staff");
+    expect(staff.data).toMatchObject({
+      signing_state: "expired",
+      customer_links: null,
+      customer_email: null,
+    });
     const info = await call(w, "GET", `${path}/invite?invite=${token}`, null);
     expect(info.data).toEqual({ status: "expired" });
     expect(JSON.stringify(info.data)).not.toContain(a);
@@ -476,6 +482,14 @@ run("a replaced signer's invitation", () => {
     const old = fresh("old");
     await customerNames(offer.id, newSigner);
     const signer = { email: old, name: "Old decision", role: null };
+    expect(
+      (
+        await call(w, "POST", `${S()}/documents/${offer.id}/signer`, "staff", {
+          ...signer,
+          expected_named_at: null,
+        })
+      ).status,
+    ).toBe(409);
     const r = await call(w, "POST", `${C()}/documents/${offer.id}/signer`, "admin", {
       ...signer,
       expected_named_at: null,

@@ -219,8 +219,8 @@ msgid "{name} signed on {when}."
 msgstr "{name} підписав(-ла) {when}."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{newName} gets an email with a link to sign."
-msgstr "{newName} отримає лист із посиланням для підпису."
+#~ msgid "{newName} gets an email with a link to sign."
+#~ msgstr "{newName} отримає лист із посиланням для підпису."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "{newName} stays the signer. Their link still works."
@@ -510,8 +510,7 @@ msgstr "Сума"
 msgid "An organisation named {name} already exists."
 msgstr "Організація з назвою {name} уже існує."
 
-#: src/features/accounts/customer/WhoSigns.tsx
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#: src/features/accounts/customer/room/copy.ts
 msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
 msgstr "Зовнішній підписант також може прийняти роль «Оплата». З нею можна керувати оплатою, переглядати рахунки, відповідати на завдання й підписувати документи без призначеного підписанта."
 
@@ -3173,7 +3172,7 @@ msgstr "Підписання"
 msgid "Signing is complete for this link"
 msgstr "Підписання за цим посиланням завершено"
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#: src/features/accounts/customer/room/copy.ts
 msgid "Signing request saved for {name} ({email})."
 msgstr "Запит на підпис для {name} ({email}) збережено."
 
@@ -3695,6 +3694,7 @@ msgstr "Це не адреса електронної пошти."
 msgid "This link no longer works"
 msgstr "Це посилання більше не працює"
 
+#: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This offer has expired"
 msgstr "Термін дії пропозиції минув"

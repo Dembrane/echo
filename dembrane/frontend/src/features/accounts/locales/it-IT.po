@@ -219,8 +219,8 @@ msgid "{name} signed on {when}."
 msgstr "{name} ha firmato il {when}."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{newName} gets an email with a link to sign."
-msgstr "{newName} riceve un’email con un link per firmare."
+#~ msgid "{newName} gets an email with a link to sign."
+#~ msgstr "{newName} riceve un’email con un link per firmare."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "{newName} stays the signer. Their link still works."
@@ -510,8 +510,7 @@ msgstr "Importo"
 msgid "An organisation named {name} already exists."
 msgstr "Esiste già un'organizzazione chiamata {name}."
 
-#: src/features/accounts/customer/WhoSigns.tsx
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#: src/features/accounts/customer/room/copy.ts
 msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
 msgstr "Un firmatario esterno può anche accettare il ruolo Fatturazione. Potrà gestire la fatturazione, leggere le fatture, rispondere alle attività e firmare documenti senza un firmatario designato."
 
@@ -3173,7 +3172,7 @@ msgstr "Firma"
 msgid "Signing is complete for this link"
 msgstr "La firma per questo link è completata"
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#: src/features/accounts/customer/room/copy.ts
 msgid "Signing request saved for {name} ({email})."
 msgstr "Richiesta di firma salvata per {name} ({email})."
 
@@ -3695,6 +3694,7 @@ msgstr "Questo non è un indirizzo email."
 msgid "This link no longer works"
 msgstr "Questo link non funziona più"
 
+#: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This offer has expired"
 msgstr "Questa offerta è scaduta"

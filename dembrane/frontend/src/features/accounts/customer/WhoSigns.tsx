@@ -14,7 +14,7 @@ import { FitLabel, fitting } from "../FitLabel";
 import { taskText } from "../format";
 import { Rows } from "./PageSection";
 import { AddPersonSteps } from "./room/AddPersonSteps";
-import { signText } from "./room/copy";
+import { outsideSignerNotice, signText } from "./room/copy";
 import { mayNameSigner, type SignKind } from "./room/model";
 import { StepsModal } from "./StepsModal";
 import { KindIcon, secondary, TaskLine } from "./TaskLine";
@@ -502,11 +502,7 @@ export function WhoSigns({
 								)}
 								{mayName && (offerOther || dpaOther) && (
 									<Text size="sm" mt="xs">
-										<Trans>
-											An outside signer may also accept the Billing role. It
-											lets them manage billing, read invoices, answer tasks and
-											sign documents without a named signer.
-										</Trans>
+										{outsideSignerNotice()}
 									</Text>
 								)}
 								{kinds.some(

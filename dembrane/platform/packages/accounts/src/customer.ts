@@ -31,6 +31,7 @@ import {
   documentFor,
   inRoom,
   lockSigningDocument,
+  offerExpired,
   roomOrg,
   sameAssignment,
   signingActor,
@@ -216,7 +217,9 @@ export async function documentDetail(
         billingInvitation = { id: offer.id, expires_at: new Date(offer.expires_at).toISOString() };
     }
   }
-  const toTheCustomer = via === "staff" && doc.status === "sent" && doc.requiresSignature;
+  const expired =
+    via === "staff" && !sig && ["sent", "viewed"].includes(doc.status) && offerExpired(doc, now);
+  const toTheCustomer = via === "staff" && doc.status === "sent" && !sig && waitingToSign(doc, now);
   // A room member sees who signed and when; the signer's address, VAT number and what
   // they filled in stay with those who run the account (the signed PDF stays readable).
   const readerSafe = (v: ReturnType<typeof signatureView>) =>
@@ -240,6 +243,7 @@ export async function documentDetail(
       reader,
       bringsInNewPeople(customer?.role) && waitingToSign(doc, now) && !sig,
     ),
+    ...(expired && { signing_state: "expired" as const }),
     ...(customer?.email &&
       viewer && {
         signing_state: signingState(doc, sig, now, {

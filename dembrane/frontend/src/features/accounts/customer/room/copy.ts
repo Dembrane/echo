@@ -116,3 +116,10 @@ export function removeSigning(p: RoomPersonT): string | null {
 	if (p.signs[0] === "dpa") return t`${first} can still read and sign the DPA.`;
 	return null;
 }
+
+/** The choice at signature needs to be visible before anyone sends a request. */
+export const outsideSignerNotice = () =>
+	t`An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer.`;
+
+export const signingRequestSaved = (name: string, email: string) =>
+	t`Signing request saved for ${name} (${email}).`;

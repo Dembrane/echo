@@ -31,6 +31,7 @@ import type {
 import { FitLabel, fitting } from "../../FitLabel";
 import classes from "./AddPersonSteps.module.css";
 import { NewSignerNotice, type Replaced, signerQuestion } from "./confirm";
+import { outsideSignerNotice, signingRequestSaved } from "./copy";
 import { LabelChoices, type LabelValue } from "./LabelChoices";
 import {
 	firstName,
@@ -532,13 +533,7 @@ export function AddPersonSteps({
 							</>
 						)}
 						{(assignment || newSigns.length > 0) && !known?.org_role && (
-							<Text size="sm">
-								<Trans>
-									An outside signer may also accept the Billing role. It lets
-									them manage billing, read invoices, answer tasks and sign
-									documents without a named signer.
-								</Trans>
-							</Text>
+							<Text size="sm">{outsideSignerNotice()}</Text>
 						)}
 						{outside && (
 							<Text size="xs" c="dimmed">
@@ -677,14 +672,7 @@ function Sent({
 								: status === "updated" && !signing
 									? t`What ${first} does is saved.`
 									: null}
-						{signing && (
-							<>
-								{" "}
-								<Trans>
-									Signing request saved for {name} ({email}).
-								</Trans>
-							</>
-						)}
+						{signing && <> {signingRequestSaved(name, email)}</>}
 					</Text>
 					<WorkspaceReach first={first} reach={reach} />
 				</Stack>
