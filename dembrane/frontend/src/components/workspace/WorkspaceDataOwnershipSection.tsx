@@ -16,6 +16,7 @@ import { useState } from "react";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { API_BASE_URL } from "@/config";
+import { isValidEmail } from "@/lib/emailRule";
 import { ApiRequestError } from "@/lib/errors/read";
 
 type UsageContext = "internal" | "external";
@@ -76,7 +77,7 @@ export const WorkspaceDataOwnershipSection = ({
 	// agreement; an already external workspace already accepted it.
 	const goingExternalFresh =
 		usage === "external" && !settings.is_external_client;
-	const emailValid = /.+@.+\..+/.test(email.trim());
+	const emailValid = isValidEmail(email);
 	const orgValid = orgName.trim().length > 0;
 
 	const dirty =

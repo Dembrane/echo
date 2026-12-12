@@ -12,6 +12,7 @@ import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { hasOwn } from "@/lib/hasOwn";
 import { formatTrendValue } from "../charts";
 import { WorkspaceAdminModal } from "../org360/WorkspaceAdminControls";
 import { SplitDrawer } from "../shell";
@@ -154,7 +155,7 @@ function formatPaymentMode(mode: string): string {
 
 function formatTier(tier: string): string {
 	const key = tier.toLowerCase();
-	if (key in TIER_LABELS) return TIER_LABELS[key];
+	if (hasOwn(TIER_LABELS, key)) return TIER_LABELS[key];
 	return tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : "Free";
 }
 

@@ -202,7 +202,7 @@ const AGENTIC_REFERENCE_PATTERN =
 // prompt: plural tags and comma-separated id lists. Whatever still parses
 // becomes links; a tag with nothing usable is dropped rather than rendered
 // as a raw UUID wall.
-const AGENTIC_REFERENCE_LIST_PATTERN = /\[conversation_ids?:\s*([^\]]+)\]/g;
+const AGENTIC_REFERENCE_LIST_PATTERN = /\[conversation_ids?:([^[\]]+)\]/g;
 
 const LOOKS_LIKE_ID_PATTERN = /^[0-9a-f][0-9a-f-]{7,}$/i;
 

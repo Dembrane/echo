@@ -107,6 +107,13 @@ afterEach(() => {
 });
 
 describe("navConfig", () => {
+	it("does not redirect a name inherited from Object.prototype", () => {
+		for (const key of ["constructor", "__proto__", "toString"]) {
+			expect(resolveStaffLegacyRedirect(`/staff/${key}`)).toBeNull();
+			expect(resolveStaffLegacyRedirect(key)).toBeNull();
+		}
+	});
+
 	it("defines all staff sections, routes, triage badge support, and legacy redirects", () => {
 		expect(STAFF_NAV_SECTIONS.map((s) => s.id)).toEqual([
 			"top",

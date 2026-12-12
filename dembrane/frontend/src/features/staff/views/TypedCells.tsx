@@ -11,6 +11,7 @@ import {
 	Tag,
 	TextAa,
 } from "@phosphor-icons/react";
+import { hasOwn } from "@/lib/hasOwn";
 import { formatEur } from "./evaluate";
 import styles from "./recordTable.module.css";
 import type { FieldKind, SelectOption, StaffBadgeColor } from "./types";
@@ -36,7 +37,7 @@ const DIRECT_TAG_TINTS = new Set([
 
 export function tagTintForColor(color?: StaffBadgeColor | string): string {
 	if (!color) return "var(--app-tag-neutral)";
-	if (color in TAG_TINT_BY_COLOR) {
+	if (hasOwn(TAG_TINT_BY_COLOR, color)) {
 		return TAG_TINT_BY_COLOR[color as StaffBadgeColor];
 	}
 	if (DIRECT_TAG_TINTS.has(color)) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	computeAggregation,
+	computeFooterRollups,
 	DEFAULT_VIEW_STATE,
 	evaluateFilterClause,
 	exportToCsv,
@@ -10,11 +11,59 @@ import {
 	normalizeSavedViewState,
 	orderColumns,
 	parseViewUrlState,
+	pickChromeState,
+	resolveAggregationFn,
 	stateFromSavedView,
 	toggleQuickFilter,
 	writeViewUrlState,
 } from "./evaluate";
 import type { SavedViewRecord, StaffColumnDef } from "./types";
+
+it("keeps supplied column IDs as data without inheriting widths or aggregation functions", () => {
+	const view = pickChromeState(
+		JSON.parse(
+			'{"columnWidths":{"__proto__":120,"constructor":160,"nope":"x"},"aggregations":{"__proto__":"sum","toString":"count","bad":"all"}}',
+		),
+	);
+	expect(Object.getPrototypeOf(view.columnWidths as object)).toBeNull();
+	expect(Object.getPrototypeOf(view.aggregations as object)).toBeNull();
+	expect(JSON.parse(JSON.stringify(view))).toEqual(
+		JSON.parse(
+			'{"columnWidths":{"__proto__":120,"constructor":160},"aggregations":{"__proto__":"sum","toString":"count"}}',
+		),
+	);
+});
+
+it("does not mistake an inherited function for a saved calculation", () => {
+	const column: StaffColumnDef<number> = {
+		accessor: (n) => n,
+		aggregation: { kind: "sum" },
+		id: "constructor",
+		kind: "number",
+		label: "Amount",
+	};
+	expect(resolveAggregationFn(column, {})).toBe("sum");
+	expect(
+		resolveAggregationFn(column, JSON.parse('{"constructor":"max"}')),
+	).toBe("max");
+});
+
+it("keeps a footer result for a column named __proto__", () => {
+	const result = computeFooterRollups(
+		[1, 2],
+		[
+			{
+				accessor: (n) => n,
+				aggregation: { kind: "count" },
+				id: "__proto__",
+				kind: "number",
+				label: "Count",
+			},
+		],
+	);
+	expect(Object.getPrototypeOf(result)).toBeNull();
+	expect(result["__proto__"].value).toBe(2);
+});
 
 type Row = { name: string; stage: string | null; value: number | null };
 const stage: StaffColumnDef<Row> = {

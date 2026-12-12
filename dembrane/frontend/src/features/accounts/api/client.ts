@@ -86,7 +86,7 @@ const toApiError = async (
 	const { detail } = parsed.data;
 	if (typeof detail === "string")
 		return new AccountsApiError(status, detail, {}, raw);
-	const fields: Record<string, string> = {};
+	const fields: Record<string, string> = Object.create(null);
 	for (const issue of detail) {
 		const key = issue.loc.filter((l) => l !== "body").join(".");
 		fields[key] ??= issue.msg;

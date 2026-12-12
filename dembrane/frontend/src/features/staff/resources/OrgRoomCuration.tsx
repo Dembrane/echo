@@ -36,6 +36,7 @@ import {
 	useStaffMembers,
 } from "@/features/staff/staff-members";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
+import { withoutTrailingSlashes } from "@/lib/text";
 import {
 	addOrgRoomPerson,
 	type CatalogResource,
@@ -447,7 +448,7 @@ function WelcomeTab({ orgId, config }: { orgId: string; config: RoomConfig }) {
 	);
 
 	const normalizeBookingUrl = (url: string | null | undefined) =>
-		(url ?? "").trim().replace(/\/+$/, "");
+		withoutTrailingSlashes((url ?? "").trim());
 
 	const handleSelectStaff = (value: string | null) => {
 		const currentBooking = normalizeBookingUrl(draft.booking_url);

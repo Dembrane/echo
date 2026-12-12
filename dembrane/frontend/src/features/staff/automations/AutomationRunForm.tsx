@@ -15,6 +15,7 @@ import {
 } from "@mantine/core";
 import { type CSSProperties, useState } from "react";
 import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
+import { hasOwn } from "@/lib/hasOwn";
 import {
 	type AutomationDefinitionDto,
 	type AutomationRunDto,
@@ -76,9 +77,9 @@ export function buildInput(
 	fields: readonly SchemaField[],
 	values: Record<string, unknown>,
 ): Record<string, unknown> {
-	const input: Record<string, unknown> = {};
+	const input: Record<string, unknown> = Object.create(null);
 	for (const field of fields) {
-		const value = values[field.name];
+		const value = hasOwn(values, field.name) ? values[field.name] : undefined;
 		if (value === undefined || value === "" || value === null) continue;
 		input[field.name] =
 			field.type === "json" && typeof value === "string"
@@ -91,7 +92,7 @@ export function buildInput(
 function initialValues(
 	fields: readonly SchemaField[],
 ): Record<string, unknown> {
-	const values: Record<string, unknown> = {};
+	const values: Record<string, unknown> = Object.create(null);
 	for (const f of fields) {
 		if (f.defaultValue === undefined) continue;
 		values[f.name] =
@@ -175,7 +176,9 @@ export function AutomationRunForm({
 							label: field.label,
 							required: field.required,
 						};
-						const value = values[field.name];
+						const value = hasOwn(values, field.name)
+							? values[field.name]
+							: undefined;
 						switch (field.type) {
 							case "boolean":
 								return (

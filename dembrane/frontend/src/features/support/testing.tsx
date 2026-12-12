@@ -39,7 +39,7 @@ export const png = (name: string) =>
 
 // Multipart as sent: text fields as they are, images by file name.
 function formBody(form: FormData) {
-	const out: Record<string, unknown> = {};
+	const out: Record<string, unknown> = Object.create(null);
 	for (const [k, v] of form.entries())
 		if (v instanceof File)
 			out[k] = [...((out[k] as string[] | undefined) ?? []), v.name];

@@ -39,6 +39,7 @@ import {
 } from "@/features/staff/training/api";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { hasOwn } from "@/lib/hasOwn";
 
 const TABULAR: CSSProperties = { fontVariantNumeric: "tabular-nums" };
 const AMBER_BADGE_STYLE: CSSProperties = {
@@ -62,7 +63,7 @@ const FRAMEWORK_LABELS: Readonly<Record<string, string>> = {
 
 function formatFrameworkLabel(raw: string): string {
 	const key = raw.trim().toLowerCase();
-	if (key in FRAMEWORK_LABELS) return FRAMEWORK_LABELS[key];
+	if (hasOwn(FRAMEWORK_LABELS, key)) return FRAMEWORK_LABELS[key];
 	return raw.replace(/_/g, " ");
 }
 

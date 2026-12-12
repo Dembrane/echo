@@ -17,7 +17,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { theme } from "@/theme";
 import { useUpsertCustomFieldValue } from "./api";
 import { CustomFieldsSection } from "./CustomFieldsSection";
-import { parseNotionAttioCsv } from "./csvImport";
+import { normalizeCsvFieldSlug, parseNotionAttioCsv } from "./csvImport";
 import {
 	computeFooterRollups,
 	downloadCsv,
@@ -688,6 +688,20 @@ describe("StaffDataView, KanbanBoard, and CustomFieldsSection", () => {
 });
 
 describe("parseNotionAttioCsv, search shortcut, duplicate view, and CSV import modal", () => {
+	it("normalises headings in one pass and keeps imported values separate from inherited names", () => {
+		expect(normalizeCsvFieldSlug("APIKeyID")).toBe("api_key_id");
+		expect(normalizeCsvFieldSlug(`${"_".repeat(100_000)}Staff  Owner_`)).toBe(
+			"staff_owner",
+		);
+		const result = parseNotionAttioCsv(
+			"entity_id,constructor,constructor,Name\nid-1,explicit,later,Ada",
+		);
+		expect(result.rows[0]?.values).toEqual({
+			constructor: "explicit",
+			name: "Ada",
+		});
+		expect(Object.getPrototypeOf(result.rows[0]?.values as object)).toBeNull();
+	});
 	it("parses RFC 4180 CSV with BOM, quoted commas, embedded newlines, and Notion/Attio ID columns", () => {
 		const lf = String.fromCharCode(10);
 		const crlf = String.fromCharCode(13) + lf;

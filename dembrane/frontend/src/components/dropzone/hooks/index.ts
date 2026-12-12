@@ -137,7 +137,7 @@ export const useConversationUploader = () => {
 			hasCompletedRef.current = false;
 
 			// Initialize progress tracking for all files
-			const initialProgress: Record<string, number> = {};
+			const initialProgress: Record<string, number> = Object.create(null);
 			payload.chunks.forEach((chunk) => {
 				const name =
 					chunk instanceof File
@@ -205,7 +205,7 @@ export const useConversationUploader = () => {
 		const fileNames = Object.keys(progressRef.current);
 		if (fileNames.length > 0) {
 			// Update refs first
-			const newErrors = { ...errorsRef.current };
+			const newErrors: Record<string, string> = Object.create(null);
 			const errorMessage = uploadMutation.error?.message || "Upload failed";
 			const uploadError = uploadMutation.error;
 
@@ -219,7 +219,7 @@ export const useConversationUploader = () => {
 				// Re-present once the error messages have loaded.
 				void loadErrorMessages(i18n).then(() => {
 					if (errorsRef.current !== newErrors) return;
-					const loaded = { ...newErrors };
+					const loaded: Record<string, string> = Object.create(null);
 					for (const f of uploadError.failed)
 						loaded[f.name] = failedFileMessage(f.error, resetsAt);
 					errorsRef.current = loaded;

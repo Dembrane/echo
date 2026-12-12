@@ -39,6 +39,7 @@ import {
 	useUpdateCustomField,
 	useUpdateSavedView,
 } from "@/features/staff/views";
+import { asciiSlug } from "@/lib/text";
 import { type LegacyImportRow, useImportLegacyFieldRows } from "./api";
 
 export const ADMIN_OBJECT_KEYS = [
@@ -97,13 +98,7 @@ const IMPORT_EXAMPLE_JSON = JSON.stringify(
 );
 
 function slugifyLabel(raw: string): string {
-	return raw
-		.trim()
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "_")
-		.replace(/^_+|_+$/g, "")
-		.replace(/_+/g, "_")
-		.slice(0, 64);
+	return asciiSlug(raw, "_").slice(0, 64);
 }
 
 function parseImportRows(rawJson: string): LegacyImportRow[] {

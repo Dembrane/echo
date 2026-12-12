@@ -243,7 +243,10 @@ function invoiceStatusMeta(status: string): {
  * for the in-app invoice list so each row stays factual.
  */
 function cleanInvoiceDescription(desc: string): string {
-	return desc.replace(/\s*Cancel anytime\.?\s*$/i, "").trim();
+	return desc
+		.trim()
+		.replace(/Cancel anytime\.?$/i, "")
+		.trimEnd();
 }
 
 function SectionRow({

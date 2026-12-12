@@ -12,6 +12,7 @@ import type {
 } from "@/features/support/staff/api";
 import { apiJson } from "@/lib/apiJson";
 import { ensureOk } from "@/lib/errors/read";
+import { hasOwn } from "@/lib/hasOwn";
 
 const SUPPORT_BASE = "/v2/admin/support";
 const FEEDBACK_BASE = "/v2/admin/response-feedback";
@@ -268,7 +269,7 @@ export function resolveSupportLanguage(
 	if (!trimmed) return null;
 
 	const lower = trimmed.toLowerCase();
-	if (lower in SUPPORT_LANGUAGE_NAMES) {
+	if (hasOwn(SUPPORT_LANGUAGE_NAMES, lower)) {
 		const canonical = lower === "nb" ? "no" : lower;
 		return {
 			code: canonical,
@@ -285,7 +286,7 @@ export function resolveSupportLanguage(
 	}
 
 	const primary = lower.split(/[-_]/)[0] ?? "";
-	if (primary && primary in SUPPORT_LANGUAGE_NAMES) {
+	if (primary && hasOwn(SUPPORT_LANGUAGE_NAMES, primary)) {
 		const canonical = primary === "nb" ? "no" : primary;
 		return {
 			code: canonical,
@@ -469,7 +470,7 @@ function normalizeFeedbackTriageItem(
 function normalizeFeedbackTriageMap(
 	payload: unknown,
 ): Record<string, FeedbackTriageState> {
-	const out: Record<string, FeedbackTriageState> = {};
+	const out: Record<string, FeedbackTriageState> = Object.create(null);
 	const list = unwrapArray<Record<string, unknown>>(payload, [
 		"states",
 		"items",
@@ -631,7 +632,7 @@ export function useTicketsMetaBatch(
 				),
 			);
 			// GET /tickets-meta answers { tickets: { [id]: meta } }.
-			const out: Record<string, TicketMeta> = {};
+			const out: Record<string, TicketMeta> = Object.create(null);
 			for (const res of answers) {
 				const tickets = asRecord(asRecord(res)?.tickets) ?? {};
 				for (const [id, value] of Object.entries(tickets)) {
@@ -914,7 +915,7 @@ function parseCachedThreadTranslation(
 	const rawMessages = asRecord(record.messages_en);
 	if (!code || !name || !rawMessages) return null;
 
-	const messagesEn: Record<string, string> = {};
+	const messagesEn: Record<string, string> = Object.create(null);
 	for (const [id, val] of Object.entries(rawMessages)) {
 		if (typeof val === "string") {
 			messagesEn[id] = val;

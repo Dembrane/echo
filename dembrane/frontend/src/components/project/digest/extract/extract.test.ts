@@ -6,7 +6,6 @@ import { extractFiles } from "./index";
 import { docxText, pptxText, UnreadableFile } from "./ooxml";
 import { pageText, pdfDocumentText, pdfText } from "./pdf";
 import { plainText, tidyText } from "./text";
-import { decodeEntities } from "./xml";
 
 vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "" }));
 
@@ -84,6 +83,20 @@ describe("docx", () => {
 		expect(docxText(bytes)).toBe("Keep\nBox");
 	});
 
+	it("keeps literal text and decodes entities once across XML chunks", () => {
+		const long = "x".repeat(16_400);
+		const xml = `<w:p><w:t label="a > b">${long} &#x1F389; &#233; &amp;unknown;<![CDATA[ <keep>]]></w:t></w:p>`;
+		const bytes = zipSync({ "word/document.xml": strToU8(xml) });
+		expect(docxText(bytes)).toBe(`${long} 🎉 é &unknown; <keep>`);
+	});
+
+	it("rejects malformed or partial Office XML and documents with a DTD", () => {
+		for (const xml of ["<w:p><w:t>partial", "<!DOCTYPE w:p><w:p/>"]) {
+			const bytes = zipSync({ "word/document.xml": strToU8(xml) });
+			expect(() => docxText(bytes)).toThrow(UnreadableFile);
+		}
+	});
+
 	it("something that is not a Word file is unreadable", () => {
 		expect(() => docxText(strToU8("not a zip"))).toThrow(UnreadableFile);
 		expect(() => docxText(zipSync({ "a.txt": strToU8("x") }))).toThrow(
@@ -130,7 +143,6 @@ describe("text", () => {
 		);
 		expect(plainText(new Uint8Array([0x43, 0x61, 0x66, 0xe9]))).toBe("Café");
 		expect(tidyText("a  \r\n\r\n\r\n\r\nb\u0000")).toBe("a\n\nb");
-		expect(decodeEntities("&#x1F389; &#233; &unknown;")).toBe("🎉 é &unknown;");
 	});
 });
 

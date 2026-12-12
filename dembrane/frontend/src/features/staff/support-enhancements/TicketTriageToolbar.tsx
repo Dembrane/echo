@@ -16,6 +16,7 @@ import {
 } from "@mantine/core";
 import { Clock, Moon, Plus, Tag, X } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+import { asciiSlug } from "@/lib/text";
 import {
 	type SupportLabel,
 	type TicketPriority,
@@ -60,11 +61,7 @@ function semanticLabelColor(color: string | null | undefined): string {
 }
 
 function slugifyLabel(name: string): string {
-	return name
-		.trim()
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+	return asciiSlug(name, "-");
 }
 
 function laterTodayIso(now: Date): string {

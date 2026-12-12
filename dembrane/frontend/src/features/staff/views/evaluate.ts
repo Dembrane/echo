@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { hasOwn } from "@/lib/hasOwn";
 import type {
 	AggregationSpec,
 	ColumnAggregationFn,
@@ -263,7 +264,7 @@ function loadChrome(storageKey: string | undefined): ChromeByView {
 		if (!raw) return {};
 		const parsed: unknown = JSON.parse(raw);
 		if (!parsed || typeof parsed !== "object") return {};
-		const out: ChromeByView = {};
+		const out: ChromeByView = Object.create(null);
 		for (const [viewId, entry] of Object.entries(parsed)) {
 			out[viewId] = pickChromeState(entry);
 		}
@@ -345,7 +346,7 @@ export function useViewUrlState(
 		(viewId: string | null, map: ChromeByView): Partial<ViewState> => ({
 			...defaultChrome,
 			...pickChromeState(chromeBaseline?.(viewId)),
-			...map[viewId ?? NO_VIEW_KEY],
+			...(hasOwn(map, viewId ?? NO_VIEW_KEY) ? map[viewId ?? NO_VIEW_KEY] : {}),
 		}),
 		[defaultChrome, chromeBaseline],
 	);
@@ -378,14 +379,17 @@ export function useViewUrlState(
 					const chromePatch = pickChromeState(patch);
 					// A patch that names a view loads it: that view's local chrome is
 					// replaced, not merged (select, reset, save as new).
-					const switchedView = "activeViewId" in patch;
+					const switchedView = hasOwn(patch, "activeViewId");
 					if (switchedView || Object.keys(chromePatch).length > 0) {
 						const viewKey = merged.activeViewId ?? NO_VIEW_KEY;
 						const nextMap: ChromeByView = {
 							...map,
 							[viewKey]: switchedView
 								? chromePatch
-								: { ...map[viewKey], ...chromePatch },
+								: {
+										...(hasOwn(map, viewKey) ? map[viewKey] : {}),
+										...chromePatch,
+									},
 						};
 						latest.current = { ...latest.current, chromeMap: nextMap };
 						setChromeStore({ key: storageKey, map: nextMap });
@@ -459,7 +463,7 @@ export function pickChromeState(source: unknown): Partial<ViewState> {
 	const order = stringArray(raw.columnOrder);
 	if (order) out.columnOrder = order;
 	if (raw.columnWidths && typeof raw.columnWidths === "object") {
-		const widths: Record<string, number> = {};
+		const widths: Record<string, number> = Object.create(null);
 		for (const [id, w] of Object.entries(raw.columnWidths)) {
 			if (typeof w === "number" && Number.isFinite(w) && w > 0) widths[id] = w;
 		}
@@ -469,7 +473,7 @@ export function pickChromeState(source: unknown): Partial<ViewState> {
 		out.frozenColumns = Math.floor(raw.frozenColumns);
 	}
 	if (raw.aggregations && typeof raw.aggregations === "object") {
-		const aggs: Record<string, ColumnAggregationFn> = {};
+		const aggs: Record<string, ColumnAggregationFn> = Object.create(null);
 		for (const [id, fn] of Object.entries(raw.aggregations)) {
 			if (VALID_AGGREGATIONS.has(fn as ColumnAggregationFn)) {
 				aggs[id] = fn as ColumnAggregationFn;
@@ -623,7 +627,7 @@ export function serializeViewStateForSave(
 	state: ViewState,
 ): Partial<ViewState> & Record<string, unknown> {
 	const { q: _q, activeViewId: _id, ...rest } = state;
-	const out: Record<string, unknown> = {};
+	const out: Record<string, unknown> = Object.create(null);
 	for (const [key, value] of Object.entries(rest)) {
 		if (value !== undefined) out[key] = value;
 	}
@@ -853,7 +857,11 @@ export function resolveAggregationFn<T>(
 	column: StaffColumnDef<T>,
 	aggregations?: Readonly<Record<string, ColumnAggregationFn>>,
 ): ColumnAggregationFn {
-	return aggregations?.[column.id] ?? column.aggregation?.kind ?? "none";
+	const choice =
+		aggregations && hasOwn(aggregations, column.id)
+			? aggregations[column.id]
+			: undefined;
+	return choice ?? column.aggregation?.kind ?? "none";
 }
 
 const EUR = new Intl.NumberFormat("en-GB", {
@@ -1261,7 +1269,7 @@ export function computeFooterRollups<T>(
 	rows: readonly T[],
 	columns: readonly StaffColumnDef<T>[],
 ): Record<string, FooterRollupResult> {
-	const out: Record<string, FooterRollupResult> = {};
+	const out: Record<string, FooterRollupResult> = Object.create(null);
 
 	for (const col of columns) {
 		const spec = col.aggregation;

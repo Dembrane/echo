@@ -32,8 +32,8 @@ import { formatDate, humanise, isDone, personaShortLabel } from "./personas";
 export function initials(name: string | null | undefined, email = ""): string {
 	const extractWords = (raw: string) =>
 		raw
-			.replace(/\([^)]*\)/g, " ")
-			.replace(/\[[^\]]*\]/g, " ")
+			.replace(/\([^()]*\)/g, " ")
+			.replace(/\[[^[\]]*\]/g, " ")
 			.split(/[\s._-]+/)
 			.map((part) => part.replace(/[^\p{L}\p{N}]/gu, ""))
 			.filter(Boolean);

@@ -462,7 +462,7 @@ const HEADER_HEIGHT = 50;
  * follows once their profile has loaded.
  */
 const initialValues = (doc: DocumentDetailT): Values => {
-	const initial: Values = {};
+	const initial: Values = Object.create(null);
 	for (const f of doc.fields) {
 		if (f.kind === "date") initial[f.id] = todayForDocument();
 		if (

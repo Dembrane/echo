@@ -1,3 +1,4 @@
+import { asciiSlug } from "@/lib/text";
 export interface ParsedCsvImportRow {
 	entity_id: string;
 	external_id?: string;
@@ -39,13 +40,8 @@ export function normalizeCsvFieldSlug(raw: string): string {
 		? trimmed
 		: trimmed
 				.replace(/([a-z0-9])([A-Z])/g, "$1_$2")
-				.replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2");
-	return separated
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "_")
-		.replace(/^_+|_+$/g, "")
-		.replace(/_+/g, "_")
-		.slice(0, 64);
+				.replace(/([A-Z])([A-Z][a-z])/g, "$1_$2");
+	return asciiSlug(separated, "_").slice(0, 64);
 }
 
 const CSV_CR = String.fromCharCode(13);
@@ -239,7 +235,7 @@ export function parseNotionAttioCsv(csvText: string): ParsedNotionAttioCsv {
 		const externalIdRaw =
 			externalIdx >= 0 ? (cells[externalIdx] ?? "").trim() : "";
 
-		const values: Record<string, unknown> = {};
+		const values: Record<string, unknown> = Object.create(null);
 		for (const col of valueColumns) {
 			const rawCell = cells[col.index] ?? "";
 			const coerced = coerceCsvCellValue(rawCell);

@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { XIcon } from "@phosphor-icons/react";
 import { type ChangeEvent, type KeyboardEvent, useMemo, useState } from "react";
+import { isValidEmail } from "@/lib/emailRule";
 
 export interface EmailChip {
 	id: string;
@@ -38,7 +39,6 @@ interface Props {
 	"data-testid"?: string;
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SEPARATORS = /[\s,;]+/;
 
 function classify(
@@ -46,7 +46,7 @@ function classify(
 	selfEmail: string | null | undefined,
 ): EmailChip["state"] {
 	const trimmed = value.trim().toLowerCase();
-	if (!EMAIL_RE.test(trimmed)) return "invalid";
+	if (!isValidEmail(trimmed)) return "invalid";
 	if (selfEmail && trimmed === selfEmail.toLowerCase()) return "self";
 	return "valid";
 }

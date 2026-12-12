@@ -56,6 +56,7 @@ import {
 	useLiveConversations,
 } from "@/hooks/useLiveConversations";
 import { openConfirm } from "@/lib/openConfirm";
+import { escapeRegExp } from "@/lib/text";
 
 // ============================================================================
 // DESIGN SYSTEM - the app's roles and type ladder, as inline values because
@@ -172,10 +173,10 @@ const highlightKeywords = (
 	const allKeywords = [...BUTTON_KEYWORDS, ...customWords];
 	if (allKeywords.length === 0) return text;
 
-	const escaped = allKeywords.map((w) =>
-		w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+	const pattern = new RegExp(
+		`\\b(${allKeywords.map(escapeRegExp).join("|")})\\b`,
+		"g",
 	);
-	const pattern = new RegExp(`\\b(${escaped.join("|")})\\b`, "g");
 	const parts = text.split(pattern);
 
 	return parts.map((part) => {

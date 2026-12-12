@@ -35,6 +35,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Markdown } from "@/components/common/Markdown";
+import { withoutTrailingSlashes } from "@/lib/text";
 import {
 	type AdminResourceDetail,
 	type AdminResourceDetailResponse,
@@ -499,7 +500,7 @@ function previewUrl(
 ): string | null {
 	if (!base) return null;
 	const section = resource.public_section === "legal" ? "legal" : "resources";
-	return `${base.replace(/\/+$/, "")}/${section}/${resource.slug}`;
+	return `${withoutTrailingSlashes(base)}/${section}/${resource.slug}`;
 }
 
 function CopyHash({ value }: { value: string }) {

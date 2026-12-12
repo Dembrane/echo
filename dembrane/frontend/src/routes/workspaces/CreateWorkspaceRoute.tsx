@@ -34,6 +34,7 @@ import { API_BASE_URL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { isValidEmail } from "@/lib/emailRule";
 import { ApiRequestError } from "@/lib/errors/read";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import { openConfirm } from "@/lib/openConfirm";
@@ -411,7 +412,7 @@ export const CreateWorkspaceRoute = () => {
 	// External-client billing step (ISSUE-026): require a data owner email
 	// before leaving the Billing step / submitting.
 	const isClientWorkspace = billFor === "client";
-	const dataOwnerValid = /.+@.+\..+/.test(dataOwnerEmail.trim());
+	const dataOwnerValid = isValidEmail(dataOwnerEmail);
 	const ownerOrgValid = dataOwnerOrgName.trim().length > 0;
 	const canAdvanceFromBilling =
 		!isClientWorkspace || (ownerOrgValid && dataOwnerValid);

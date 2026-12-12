@@ -325,6 +325,24 @@ describe("StepInspectorPane", () => {
 });
 
 describe("AutomationRunForm", () => {
+	it("uses only supplied field values, even when a name exists on the prototype", () => {
+		const fields = schemaFields({
+			properties: JSON.parse(
+				'{"__proto__":{"type":"object"},"constructor":{"type":"string"}}',
+			),
+		});
+		expect(buildInput(fields, {})).toEqual({});
+		const values = Object.fromEntries([
+			["__proto__", '{"a":1}'],
+			["constructor", "label"],
+		]);
+		const input = buildInput(fields, values);
+		expect(Object.getPrototypeOf(input)).toBeNull();
+		expect(JSON.parse(JSON.stringify(input))).toEqual(
+			JSON.parse('{"__proto__":{"a":1},"constructor":"label"}'),
+		);
+	});
+
 	it("reads JSON Schema into typed fields and builds the input", () => {
 		const fields = schemaFields(AUTOMATION.input_schema);
 		expect(fields.map((f) => [f.name, f.type, f.required])).toEqual([

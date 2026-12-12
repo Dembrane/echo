@@ -33,6 +33,7 @@ import type {
 	InAppAnnouncementDto,
 	RenderedEmailPreviewResponse,
 } from "./api";
+import { estimateEmailsInCsv } from "./BrevoImportModal";
 import { CampaignComposerDrawer } from "./CampaignComposerDrawer";
 import { CommunicationsPage } from "./CommunicationsPage";
 import { FlowDetailDrawer } from "./FlowDetailDrawer";
@@ -596,6 +597,17 @@ function installStandardFetchMock(overrides?: {
 	});
 	return calls;
 }
+
+it("estimates distinct addresses in long lists without counting empty domain labels", () => {
+	const csv = [
+		"a".repeat(100_000),
+		'"A@b.example";1',
+		"a@b.example",
+		"bad@b..example",
+		"b@c.example,1",
+	].join("\n");
+	expect(estimateEmailsInCsv(csv)).toBe(2);
+});
 
 describe("CommunicationsPage", () => {
 	it("renders all four tabs with campaigns, flows, consent quarantine, and Brevo CSV import", async () => {

@@ -38,7 +38,9 @@ import {
 	UserCheck,
 	Users,
 } from "@phosphor-icons/react";
+import { hasOwn } from "@/lib/hasOwn";
 import { stripLanguagePrefix } from "@/lib/language";
+import { withoutTrailingSlashes } from "@/lib/text";
 
 export const STAFF_POLICIES = [
 	"staff:accounts",
@@ -916,12 +918,11 @@ export function resolveStaffLegacyRedirect(
 	const queryIdx = withoutHash.indexOf("?");
 	const rawPath = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
 	const embeddedSearch = queryIdx >= 0 ? withoutHash.slice(queryIdx + 1) : "";
-	const normalized = rawPath
-		.replace(/^\/+/, "")
-		.replace(/^(?:admin|staff)\/+/, "")
-		.replace(/\/+$/, "");
+	const normalized = withoutTrailingSlashes(
+		rawPath.replace(/^\/+/, "").replace(/^(?:admin|staff)\/+/, ""),
+	);
 
-	if (!(normalized in STAFF_LEGACY_TAB_REDIRECTS)) {
+	if (!hasOwn(STAFF_LEGACY_TAB_REDIRECTS, normalized)) {
 		return null;
 	}
 
@@ -1045,10 +1046,9 @@ export function resolveAdminToStaffPath(
 	hash = "",
 ): string {
 	const withoutLocale = stripLanguagePrefix(pathname);
-	const subPath = withoutLocale
-		.replace(/^\/+/, "")
-		.replace(/^admin(?:\/+|$)/, "")
-		.replace(/\/+$/, "");
+	const subPath = withoutTrailingSlashes(
+		withoutLocale.replace(/^\/+/, "").replace(/^admin(?:\/+|$)/, ""),
+	);
 
 	if (!subPath) {
 		return `/staff/overview${search}${hash}`;
@@ -1065,9 +1065,10 @@ export function resolveAdminToStaffPath(
 export function findStaffNavItemByPath(
 	pathname: string,
 ): StaffNavItem | undefined {
-	const clean = stripLanguagePrefix(pathname)
-		.replace(/\/+$/, "")
-		.replace(/^\/admin(?=\/|$)/, "/staff");
+	const clean = withoutTrailingSlashes(stripLanguagePrefix(pathname)).replace(
+		/^\/admin(?=\/|$)/,
+		"/staff",
+	);
 	return STAFF_NAV_ITEMS.find(
 		(item) => clean === item.to || clean.startsWith(`${item.to}/`),
 	);

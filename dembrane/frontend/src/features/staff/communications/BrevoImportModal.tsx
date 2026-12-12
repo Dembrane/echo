@@ -14,17 +14,18 @@ import {
 } from "@mantine/core";
 import { CheckCircle, ShieldCheck, UploadSimple } from "@phosphor-icons/react";
 import { useMemo, useRef, useState } from "react";
+import { isValidEmail } from "@/lib/emailRule";
 import {
 	type ImportSuppressionsResponse,
 	useImportBrevoSuppressions,
 } from "./api";
 
-const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-
-function estimateEmailsInCsv(csvText: string): number {
-	const matches = csvText.match(EMAIL_RE);
-	if (!matches) return 0;
-	return new Set(matches.map((m) => m.toLowerCase())).size;
+export function estimateEmailsInCsv(csvText: string): number {
+	const addresses = new Set<string>();
+	for (const [word] of csvText.matchAll(/[^\s,;'"<>]+/g)) {
+		if (isValidEmail(word)) addresses.add(word.toLowerCase());
+	}
+	return addresses.size;
 }
 
 export interface BrevoImportModalProps {

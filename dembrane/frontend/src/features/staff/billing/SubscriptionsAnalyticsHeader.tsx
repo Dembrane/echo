@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Box, SimpleGrid, Skeleton, Stack } from "@mantine/core";
 import { useCallback, useMemo } from "react";
+import { hasOwn } from "@/lib/hasOwn";
 import {
 	formatTrendValue,
 	StageFunnelBar,
@@ -57,7 +58,7 @@ const TIER_TONES: Readonly<Record<string, StageTone>> = {
 
 function formatTierLabel(tier: string): string {
 	const key = tier.toLowerCase();
-	if (key in TIER_LABELS) return TIER_LABELS[key];
+	if (hasOwn(TIER_LABELS, key)) return TIER_LABELS[key];
 	if (!tier) return "Other";
 	return tier.charAt(0).toUpperCase() + tier.slice(1);
 }

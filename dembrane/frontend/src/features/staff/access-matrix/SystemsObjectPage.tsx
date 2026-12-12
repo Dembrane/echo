@@ -24,6 +24,7 @@ import {
 	type StaffColumnDef,
 	StaffDataView,
 } from "@/features/staff/views";
+import { asciiSlug } from "@/lib/text";
 import {
 	type CompanySystemCategory,
 	type CompanySystemCriticality,
@@ -63,11 +64,7 @@ const STATUS_OPTIONS: SelectOption[] = [
 ];
 
 function slugifyName(name: string): string {
-	return name
-		.trim()
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+	return asciiSlug(name, "-");
 }
 
 export function SystemsObjectPage({
