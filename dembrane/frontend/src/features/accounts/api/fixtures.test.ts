@@ -230,6 +230,9 @@ describe("the fixture backend, through the client", () => {
 			params: { orgId: org },
 		});
 		expect(res.document.total_cents).toBe(775610);
+		expect(res.document.customer_email?.body).toContain(
+			"om te zien wie kan ondertekenen.",
+		);
 		expect(res.document.fields.some((f) => f.kind === "signature")).toBe(true);
 		const page = await client.call("accountPage", { params: { orgId: org } });
 		expect(page.documents[0]?.id).toBe(res.document.id);

@@ -622,7 +622,9 @@ function customerEmail(
 	doc: DocumentDetailT,
 	links: { document: string; sign_in: string },
 ): DocumentDetailT["customer_email"] {
-	const contact = storeFor(orgId).members.find((m) => m.email);
+	const contact = storeFor(orgId).members.find(
+		(m) => m.email && ["owner", "admin", "billing"].includes(m.role),
+	);
 	if (!contact?.email) return null;
 	const nl = doc.language === "nl";
 	const offer = doc.reference
@@ -637,14 +639,18 @@ function customerEmail(
 	const paragraphs = nl
 		? [
 				contact.name ? `Hallo ${contact.name},` : "Hallo,",
-				`De offerte ${offer} staat klaar om te lezen en te ondertekenen:\n${links.document}`,
+				doc.signer
+					? `Open ${offer} om te zien wie kan ondertekenen.\n${links.document}`
+					: `De offerte ${offer} staat klaar om te lezen en te ondertekenen:\n${links.document}`,
 				`Je logt in met je e-mailadres en een eenmalige code. Log hier in:\n${links.sign_in}`,
 				until ? `De offerte is geldig tot ${until}.` : null,
 				"Met vriendelijke groet,\nSam",
 			]
 		: [
 				contact.name ? `Hello ${contact.name},` : "Hello,",
-				`The offer ${offer} is ready to review and sign:\n${links.document}`,
+				doc.signer
+					? `Open ${offer} to see who can sign.\n${links.document}`
+					: `The offer ${offer} is ready to review and sign:\n${links.document}`,
 				`You sign in with your email address and a one-time code. Sign in here:\n${links.sign_in}`,
 				until ? `The offer is valid until ${until}.` : null,
 				"Kind regards,\nSam",

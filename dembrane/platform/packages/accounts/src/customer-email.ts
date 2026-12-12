@@ -18,8 +18,8 @@ const firstWord = (name: string | null | undefined) => name?.trim().split(/\s+/)
 
 /**
  * The email to send the account's contact for a sent offer, worded in the offer's language
- * so the staff page and any API caller get the same text. dembrane sends nothing: a person
- * copies this into their own mail. It goes to the person who has run the account longest
+ * so the staff page and any API caller get the same text. A person copies this into their
+ * own mail, separately from any signing request. It goes to the person who has run the account longest
  * and has an address; null when nobody does, since there is then no one to address.
  *
  * Signed with the first name of the staff member asking. A staff API key is not a person
@@ -40,19 +40,28 @@ export async function customerEmailFor(
   if (!sender) sender = firstWord((await accountManagerPayload(d.db, doc.orgId))?.name);
 
   const offer = doc.reference ? `"${doc.title}" (${doc.reference})` : `"${doc.title}"`;
-  const name = contact.name?.trim();
+  // A new prospect needs the sign-in link to verify the address. Keep the name,
+  // reference, title and terms out of that first message, just as in queued mail.
+  const name = contact.verified && contact.name?.trim();
+  const ready = doc.signerEmail
+    ? tr("email.account_offer_sent.preview", { document_title: offer })
+    : tr("offer_email.ready", { offer });
   const paragraphs = [
     name ? tr("offer_email.greeting", { name }) : tr("offer_email.greeting_plain"),
-    `${tr("offer_email.ready", { offer })}\n${customerSignUrl(d.settings.dashboardUrl, doc.orgId, doc.id)}`,
+    contact.verified
+      ? `${ready}\n${customerSignUrl(d.settings.dashboardUrl, doc.orgId, doc.id)}`
+      : null,
     `${tr("offer_email.sign_in")}\n${continueUrl(d.settings.dashboardUrl, doc.orgId)}`,
-    doc.validUntil
+    contact.verified && doc.validUntil
       ? tr("offer_email.valid_until", { date: e.day(doc.validUntil, doc.language) })
       : null,
     `${tr("offer_email.closing")}\n${sender || "dembrane"}`,
   ];
   return {
     to: contact.email,
-    subject: tr("offer_email.subject", { document_title: doc.title }),
+    subject: contact.verified
+      ? tr("offer_email.subject", { document_title: doc.title })
+      : `${tr("email.account_invite.cta")} | dembrane`,
     body: paragraphs.filter((p) => p !== null).join("\n\n"),
   };
 }

@@ -154,4 +154,37 @@ run("the email to send the customer", () => {
     expect(voided.customer_email).toBeNull();
     expect(emails()).toBe(0);
   });
+
+  test("staff cannot copy offer details to a contact before the first email verification", async () => {
+    const doc = await draft(w.orgId, { reference: "OFFER-505", title: "Private project" });
+    const verified = (emailVerified: boolean) =>
+      w.db
+        .update(schema.auth_user)
+        .set({ emailVerified })
+        .where(eq(schema.auth_user.id, w.people.admin.directusUserId as string));
+    await verified(false);
+    try {
+      const sent = await send(doc.id);
+      const message = sent.customer_email;
+      expect(message?.to).toBe("admin@example.test");
+      expect(message?.body).toContain(login());
+      expect(JSON.stringify(message)).not.toContain("Private project");
+      expect(message?.body).not.toContain("OFFER-505");
+      expect(message?.body).not.toContain(doc.id);
+      expect(message?.body).not.toContain("Noor");
+    } finally {
+      await verified(true);
+    }
+    expect((await read(doc.id)).customer_email?.body).toContain("Private project");
+  });
+
+  test("the account contact sees who can sign, without the other signer's address", async () => {
+    const doc = await draft(w.orgId, {
+      reference: "OFFER-506",
+      customer_signer: { name: "Other signer", email: "other@outside.example", role: null },
+    });
+    const sent = await send(doc.id);
+    expect(sent.customer_email?.body).toContain("to see who can sign.");
+    expect(sent.customer_email?.body).not.toContain("other@outside.example");
+  });
 });
