@@ -67,7 +67,7 @@ Merge in the order you tested. Admin-merging past branch protection needs a pers
 curl -sf https://api.staging.dembrane.com/api/health | jq .release
 ```
 
-Walk the flows the release touches as a host and as a participant, and the screens next to them. Recording needs a real phone on a real network; no agent can do that part. A defect found here goes back to step 2.
+Walk the flows the release touches as a host and as a participant, and the screens next to them; `skills/staging-qa.md` is the full checklist and browser harness for staging. Recording needs a real phone on a real network; no agent can do that part. A defect found here goes back to step 2.
 
 ## 6. Production
 
