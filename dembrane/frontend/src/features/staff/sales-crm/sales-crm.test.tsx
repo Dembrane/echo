@@ -534,6 +534,14 @@ describe("DealsPanel", () => {
 			/Stage/i,
 		) as HTMLSelectElement;
 		expect(stageSelect.value).toBe("qualified");
+		const planType = within(dialog).getByLabelText("Plan type");
+		expect(
+			within(dialog).getByLabelText("New annual recurring revenue (EUR)"),
+		).toBeTruthy();
+		fireEvent.change(planType, { target: { value: "renewal" } });
+		expect(
+			within(dialog).queryByLabelText("New annual recurring revenue (EUR)"),
+		).toBeNull();
 	});
 
 	it("opens New deal modal and submits POST /api/v2/admin/crm/deals", async () => {
@@ -571,6 +579,7 @@ describe("DealsPanel", () => {
 		fireEvent.change(within(dialog).getByLabelText(/Kind/i), {
 			target: { value: "partnership" },
 		});
+		expect(within(dialog).queryByLabelText("Plan type")).toBeNull();
 		fireEvent.change(within(dialog).getByLabelText(/Stage/i), {
 			target: { value: "qualified" },
 		});

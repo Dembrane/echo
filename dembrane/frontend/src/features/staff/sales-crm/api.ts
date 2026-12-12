@@ -132,7 +132,14 @@ export interface CrmOrganisation {
 	updated_at?: string | null;
 }
 
-export interface CrmDeal {
+export type DealMotion = "new_logo" | "expansion" | "renewal";
+export interface PlanRevenue {
+	motion?: DealMotion;
+	new_arr_eur_cents?: number | null;
+}
+
+export interface CrmDeal extends PlanRevenue {
+	won_at?: string | null;
 	id: string;
 	org_id: string;
 	org_name?: string | null;
@@ -216,7 +223,7 @@ export interface CrmDealDetail extends CrmDeal {
 	compliance_gate?: CrmDealComplianceGate | null;
 }
 
-export interface CreateCrmDealPayload {
+export interface CreateCrmDealPayload extends PlanRevenue {
 	org_id: string;
 	name: string;
 	kind: CrmDealKind;
@@ -227,7 +234,7 @@ export interface CreateCrmDealPayload {
 	partner_org_id?: string | null;
 }
 
-export interface UpdateCrmDealPayload {
+export interface UpdateCrmDealPayload extends PlanRevenue {
 	name?: string;
 	kind?: CrmDealKind;
 	stage?: CrmDealStage;
@@ -483,6 +490,7 @@ export function useCreateCrmDeal() {
 				queryKey: ["v2", "admin", "crm", "organisations"],
 			});
 			qc.invalidateQueries({ queryKey: salesCrmKeys.organisations() });
+			qc.invalidateQueries({ queryKey: ["staff", "gtm"] });
 			qc.invalidateQueries({ queryKey: ["v2", "admin", "overview"] });
 		},
 	});
@@ -555,6 +563,7 @@ export function useUpdateCrmDeal() {
 				queryKey: ["v2", "admin", "crm", "organisations"],
 			});
 			qc.invalidateQueries({ queryKey: salesCrmKeys.organisations() });
+			qc.invalidateQueries({ queryKey: ["staff", "gtm"] });
 			qc.invalidateQueries({ queryKey: ["v2", "admin", "overview"] });
 		},
 	});

@@ -343,6 +343,7 @@ run("GTM workflow backend against Postgres", () => {
         stage: "won",
         motion: "new_logo",
         acquisitionChannel: "peer_referral",
+        newArrEurCents: 1_200_000,
         expectedValueCents: 1_200_000, // EUR 12,000
         wonAt: new Date("2026-06-01T10:00:00.000Z"),
         partnerOrgId: PARTNER_ACTIVE,
@@ -354,6 +355,7 @@ run("GTM workflow backend against Postgres", () => {
         stage: "won",
         motion: "new_logo",
         acquisitionChannel: "peer_referral",
+        newArrEurCents: 1_200_000,
         expectedValueCents: 1_200_000, // EUR 12,000
         wonAt: new Date("2026-09-01T10:00:00.000Z"),
       },
@@ -364,6 +366,7 @@ run("GTM workflow backend against Postgres", () => {
         stage: "won",
         motion: "new_logo",
         acquisitionChannel: "partner_codelivery",
+        newArrEurCents: 600_000,
         expectedValueCents: 600_000, // EUR 6,000
         wonAt: new Date("2026-10-15T10:00:00.000Z"),
         partnerOrgId: PARTNER_ACTIVE,
@@ -391,6 +394,7 @@ run("GTM workflow backend against Postgres", () => {
         stage: "won",
         motion: "expansion",
         acquisitionChannel: "peer_referral",
+        newArrEurCents: 400_000,
         expectedValueCents: 400_000, // EUR 4,000
         wonAt: new Date("2026-11-10T10:00:00.000Z"),
       },
@@ -402,6 +406,7 @@ run("GTM workflow backend against Postgres", () => {
         motion: "new_logo",
         acquisitionChannel: "training",
         attributedTrainingSessionId: TRAINING_SESS,
+        newArrEurCents: 1_000_000,
         expectedValueCents: 1_000_000, // EUR 10,000
         wonAt: new Date("2026-11-20T10:00:00.000Z"),
       },
@@ -811,5 +816,65 @@ run("GTM workflow backend against Postgres", () => {
     expect(nudgeRun.run.status).toBe("succeeded");
     expect(nudgeRun.impact.affected_count).toBe(1);
     expect(nudgeRun.impact.items[0]?.entity_id).toBe(RES_PARTNER_KIT);
+  });
+
+  test("channel economics uses the first dated plan win, actual added revenue and contemporaneous euro spend", async () => {
+    const db = database.db;
+    const before = (await call("GET", "/overview")).json;
+    const existing = {
+      orgId: UTR_1,
+      acquisitionChannel: "peer_referral",
+      stage: "won",
+      name: "Additional deal",
+      expectedValueCents: 9000000,
+      wonAt: new Date("2026-12-01T10:00:00Z"),
+    };
+    await db.insert(schema.account_deal).values([
+      { ...existing, id: n("fd", 1) },
+      { ...existing, id: n("fd", 2), orgId: GEL_1, kind: "consultancy" },
+      { ...existing, id: n("fd", 3), orgId: GEL_1, kind: "training" },
+      { ...existing, id: n("fd", 4), orgId: GEL_1, kind: "event" },
+      {
+        ...existing,
+        id: n("fd", 5),
+        orgId: GEL_1,
+        wonAt: null,
+        updatedAt: NOW,
+        createdAt: new Date("2024-01-01"),
+      },
+      { ...existing, id: n("fd", 6), orgId: SHARED_ONLY_CLIENT, wonAt: new Date("2027-01-01") },
+      { ...existing, id: n("fd", 7), motion: "renewal" },
+    ]);
+    for (const [currency, month] of [
+      ["USD", "2026-11"],
+      ["EUR", "2027-01"],
+    ]) {
+      expect(
+        (
+          await call("POST", "/costs", {
+            currency,
+            period_month: month,
+            amount_cents: 500000,
+            cost_category: "event",
+            channel: "peer_referral",
+          })
+        ).status,
+      ).toBe(201);
+    }
+    const updated = (await call("GET", "/overview")).json;
+    expect(updated.channel_economics).toEqual(before.channel_economics);
+    expect(updated.kpis.new_logos_12m).toBe(before.kpis.new_logos_12m);
+    await db
+      .insert(schema.account_deal)
+      .values({ ...existing, id: n("fd", 8), motion: "expansion" });
+    const missing = (await call("GET", "/overview")).json;
+    expect(missing.kpis.payback_months).toBeNull();
+    expect(missing.channel_economics).toContainEqual(
+      expect.objectContaining({
+        channel: "peer_referral",
+        new_arr_eur: null,
+        payback_months: null,
+      }),
+    );
   });
 });

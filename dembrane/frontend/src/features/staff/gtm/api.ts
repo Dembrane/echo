@@ -132,7 +132,7 @@ export interface GtmChannelEconomicsRow {
 	spend_eur: number;
 	new_logos: number;
 	expansion_deals: number;
-	new_arr_eur: number;
+	new_arr_eur: number | null;
 	cac_eur: number | null;
 	payback_months: number | null;
 }

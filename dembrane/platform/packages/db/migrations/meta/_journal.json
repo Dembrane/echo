@@ -645,6 +645,13 @@
       "when": 1797038420418,
       "tag": "0091_expand_freeze_campaign_audience",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797038632578,
+      "tag": "0092_expand_deal_wins_and_recurring_revenue",
+      "breakpoints": true
     }
   ]
 }

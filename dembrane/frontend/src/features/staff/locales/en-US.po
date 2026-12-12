@@ -668,6 +668,10 @@ msgstr "A dry run changes nothing. It shows what a live run would touch."
 #~ msgid "A group is every organisation reachable from another through links."
 #~ msgstr "A group is every organisation reachable from another through links."
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "A later plan win for the same organisation counts as an expansion unless marked as a renewal."
+msgstr "A later plan win for the same organisation counts as an expansion unless marked as a renewal."
+
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "A schedule, an event or a manual start."
 msgstr "A schedule, an event or a manual start."
@@ -3865,6 +3869,10 @@ msgstr "Current draft"
 msgid "Current grant provenance"
 msgstr "Current grant provenance"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Current month and the previous 11 months, in EUR. Only the first plan win per organisation counts as a new customer. Payback uses confirmed new recurring revenue and an 85% gross margin. Missing revenue leaves payback blank."
+msgstr "Current month and the previous 11 months, in EUR. Only the first plan win per organisation counts as a new customer. Payback uses confirmed new recurring revenue and an 85% gross margin. Missing revenue leaves payback blank."
+
 #: src/features/staff/communications/InAppAnnouncementsPanel.tsx
 #~ msgid "Currently visible in dashboard"
 #~ msgstr "Currently visible in dashboard"
@@ -4968,6 +4976,10 @@ msgstr "Enrolments"
 msgid "Enter a campaign title before saving."
 msgstr "Enter a campaign title before saving."
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Enter a non-negative annual amount in euros with up to two decimal places."
+msgstr "Enter a non-negative annual amount in euros with up to two decimal places."
+
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Enter a quarter label such as 2026-Q4."
 msgstr "Enter a quarter label such as 2026-Q4."
@@ -4991,6 +5003,10 @@ msgstr "Enter at least three characters."
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Enter both person name and email."
 msgstr "Enter both person name and email."
+
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Enter only the confirmed increase. Leave blank if unknown. Exclude one-off fees."
+msgstr "Enter only the confirmed increase. Leave blank if unknown. Exclude one-off fees."
 
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/partners/PartnerModals.tsx
@@ -5143,6 +5159,10 @@ msgstr "Executing erasure permanently deletes this person's account, memberships
 #: src/features/staff/partners/PartnerModals.tsx
 msgid "Existing client organisation (optional)"
 msgstr "Existing client organisation (optional)"
+
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Expansion"
+msgstr "Expansion"
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Expansion deals"
@@ -5557,6 +5577,11 @@ msgstr "First seen"
 #: src/features/staff/people/Person360Page.tsx
 msgid "First seen {0}"
 msgstr "First seen {0}"
+
+#. placeholder {0}: formatShortDate(deal.won_at)
+#: src/features/staff/sales-crm/DealDetailPage.tsx
+msgid "First won {0}"
+msgstr "First won {0}"
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Fix a failure"
@@ -7600,6 +7625,10 @@ msgstr "New"
 msgid "New announcement"
 msgstr "New announcement"
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "New annual recurring revenue (EUR)"
+msgstr "New annual recurring revenue (EUR)"
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "New ARR"
 msgstr "New ARR"
@@ -7619,6 +7648,10 @@ msgstr "New custom field"
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "New custom field on {objectKey}"
 msgstr "New custom field on {objectKey}"
+
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "New customer"
+msgstr "New customer"
 
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/sales-crm/NewDealModal.tsx
@@ -9986,6 +10019,10 @@ msgstr "Plan tiers"
 msgid "Plan tiers, seat counts, metered usage, and AI budgets."
 msgstr "Plan tiers, seat counts, metered usage, and AI budgets."
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Plan type"
+msgstr "Plan type"
+
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "Planned effective date"
 msgstr "Planned effective date"
@@ -10898,6 +10935,7 @@ msgstr "Rendered email preview"
 msgid "Renew +1 year"
 msgstr "Renew +1 year"
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
 #: src/features/staff/org360/OrgFocusPanel.tsx
 msgid "Renewal"
 msgstr "Renewal"
@@ -13884,6 +13922,7 @@ msgstr "Unified directory of registered dembrane users, data room stakeholders, 
 msgid "Unique viewers"
 msgstr "Unique viewers"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Unknown"

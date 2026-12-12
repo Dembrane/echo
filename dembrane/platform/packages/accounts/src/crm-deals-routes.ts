@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import {
   CRM_DEAL_KINDS,
+  CRM_DEAL_MOTIONS,
   CRM_DEAL_STAGES,
   type CrmDealsStorage,
   crmDealsStorage,
@@ -104,6 +105,8 @@ const CreateDealBodySchema = z.object({
   kind: z.enum(CRM_DEAL_KINDS).default("plan"),
   stage: z.enum(CRM_DEAL_STAGES).default("prospect"),
   owner_user_id: z.string().uuid().nullable().optional(),
+  motion: z.enum(CRM_DEAL_MOTIONS).optional(),
+  new_arr_eur_cents: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
   expected_value_cents: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
   expected_close_date: NullableExpectedCloseDate.optional(),
   partner_org_id: z.string().uuid().nullable().optional(),
@@ -116,6 +119,8 @@ const UpdateDealBodySchema = z.object({
   kind: z.enum(CRM_DEAL_KINDS).optional(),
   stage: z.enum(CRM_DEAL_STAGES).optional(),
   owner_user_id: z.string().uuid().nullable().optional(),
+  motion: z.enum(CRM_DEAL_MOTIONS).optional(),
+  new_arr_eur_cents: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
   expected_value_cents: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
   expected_close_date: NullableExpectedCloseDate.optional(),
   partner_org_id: z.string().uuid().nullable().optional(),
@@ -258,6 +263,8 @@ export function createCrmDealsRoutes(deps: CrmDealsRouteDeps) {
       kind: data.kind,
       stage: data.stage,
       owner_user_id: data.owner_user_id ?? null,
+      motion: data.motion ?? "new_logo",
+      new_arr_eur_cents: data.new_arr_eur_cents ?? null,
       expected_value_cents: data.expected_value_cents ?? null,
       expected_close_date: data.expected_close_date ?? null,
       partner_org_id: data.partner_org_id ?? null,
@@ -297,6 +304,8 @@ export function createCrmDealsRoutes(deps: CrmDealsRouteDeps) {
       ...(data.kind !== undefined && { kind: data.kind }),
       ...(data.stage !== undefined && { stage: data.stage }),
       ...(data.owner_user_id !== undefined && { owner_user_id: data.owner_user_id }),
+      ...(data.motion !== undefined && { motion: data.motion }),
+      ...(data.new_arr_eur_cents !== undefined && { new_arr_eur_cents: data.new_arr_eur_cents }),
       ...(data.expected_value_cents !== undefined && {
         expected_value_cents: data.expected_value_cents,
       }),

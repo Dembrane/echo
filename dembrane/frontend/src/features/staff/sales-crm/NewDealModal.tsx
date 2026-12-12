@@ -23,6 +23,11 @@ import {
 	useCreateCrmDeal,
 	useCrmOrganisations,
 } from "./api";
+import {
+	EMPTY_PLAN,
+	PlanRevenueFields,
+	planPayload,
+} from "./PlanRevenueFields";
 
 const EMPTY_ORGANISATIONS: readonly CrmOrganisation[] = [];
 
@@ -55,6 +60,7 @@ export function NewDealModal({
 	const [kind, setKind] = useState<CrmDealKind>("plan");
 	const [stage, setStage] = useState<CrmDealStage>(defaultStage);
 	const [valueEur, setValueEur] = useState("");
+	const [plan, setPlan] = useState(EMPTY_PLAN);
 	const [closeDate, setCloseDate] = useState("");
 	const [notes, setNotes] = useState("");
 	const [errorText, setErrorText] = useState<string | null>(null);
@@ -72,6 +78,7 @@ export function NewDealModal({
 			setKind("plan");
 			setStage(defaultStage);
 			setValueEur("");
+			setPlan(EMPTY_PLAN);
 			setCloseDate("");
 			setNotes("");
 			setErrorText(null);
@@ -91,6 +98,7 @@ export function NewDealModal({
 		setKind("plan");
 		setStage(defaultStage);
 		setValueEur("");
+		setPlan(EMPTY_PLAN);
 		setCloseDate("");
 		setNotes("");
 		setErrorText(null);
@@ -103,6 +111,7 @@ export function NewDealModal({
 			const created = await createDeal.mutateAsync({
 				expected_close_date: closeDate.trim() || null,
 				expected_value_cents: eurToCents(valueEur),
+				...planPayload(kind, plan),
 				kind,
 				name: name.trim(),
 				notes: notes.trim() || null,
@@ -179,6 +188,9 @@ export function NewDealModal({
 					/>
 				</Group>
 
+				{kind === "plan" && (
+					<PlanRevenueFields value={plan} onChange={setPlan} />
+				)}
 				<Group gap="md" grow>
 					<TextInput
 						label={t`Expected value (EUR)`}

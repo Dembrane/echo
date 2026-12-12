@@ -1,4 +1,4 @@
-import { isUuid, newId } from "@dembrane/core";
+import { BadRequestError, isUuid, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { sql } from "drizzle-orm";
 import { type DealStage, dealStage } from "./deal-stage";
@@ -8,6 +8,9 @@ import { iso } from "./views";
 
 export const CRM_DEAL_KINDS = ["plan", "event", "partnership", "training", "consultancy"] as const;
 export type CrmDealKind = (typeof CRM_DEAL_KINDS)[number];
+
+export const CRM_DEAL_MOTIONS = ["new_logo", "expansion", "renewal"] as const;
+export type CrmDealMotion = (typeof CRM_DEAL_MOTIONS)[number];
 
 export const CRM_DEAL_STAGES = [
   "prospect",
@@ -68,6 +71,9 @@ export interface CrmOrganisationRow {
 }
 
 export interface CrmDealRow {
+  readonly won_at: string | null;
+  readonly motion: CrmDealMotion;
+  readonly new_arr_eur_cents: number | null;
   readonly id: string;
   readonly org_id: string;
   readonly org_name: string;
@@ -203,6 +209,8 @@ export interface ListCrmDealsFilter {
 }
 
 export interface CreateCrmDealInput {
+  readonly motion?: CrmDealMotion;
+  readonly new_arr_eur_cents?: number | null;
   readonly id: string;
   readonly org_id: string;
   readonly name: string;
@@ -220,6 +228,8 @@ export interface CreateCrmDealInput {
 }
 
 export interface UpdateCrmDealPatch {
+  readonly motion?: CrmDealMotion;
+  readonly new_arr_eur_cents?: number | null;
   readonly name?: string;
   readonly kind?: CrmDealKind;
   readonly stage?: CrmDealStage;
@@ -440,6 +450,9 @@ type RawOrgRow = {
 };
 
 type RawDealRow = {
+  won_at: Date | string | null;
+  motion: CrmDealMotion;
+  new_arr_eur_cents: number | null;
   id: string;
   org_id: string;
   org_name: string;
@@ -642,6 +655,18 @@ async function recordDealWon(
     readonly nowIso: string;
   },
 ): Promise<void> {
+  // Lock the organisation too. Two different plan deals can be won together,
+  // but only the first one can acquire a new customer.
+  await tx.execute(
+    sql`SELECT id FROM org WHERE id=(SELECT org_id FROM account_deal WHERE id=${e.dealId}::uuid) FOR NO KEY UPDATE`,
+  );
+  await tx.execute(sql`
+    UPDATE account_deal d SET won_at=${e.nowIso}::timestamptz,
+      motion=CASE WHEN d.kind='plan' AND d.motion='new_logo' AND EXISTS (
+        SELECT 1 FROM account_deal other WHERE other.org_id=d.org_id AND other.id<>d.id
+          AND other.kind='plan' AND (other.stage='won' OR other.won_at IS NOT NULL)
+      ) THEN 'expansion' ELSE d.motion END
+    WHERE d.id=${e.dealId}::uuid AND d.won_at IS NULL`);
   await tx.execute(sql`
     INSERT INTO account_event (
       id, org_id, actor_kind, actor_user_id, type, subject_type, subject_id, detail, created_at
@@ -659,6 +684,17 @@ async function recordDealWon(
     FROM account_deal d
     WHERE d.id = ${e.dealId}::uuid
   `);
+}
+
+function validateRevenue(
+  kind: CrmDealKind,
+  motion: CrmDealMotion,
+  value: number | null | undefined,
+) {
+  if (value != null && (kind !== "plan" || motion === "renewal"))
+    throw new BadRequestError("request.invalid", {
+      message: "Only new and expanded plans can add recurring revenue.",
+    });
 }
 
 export function crmDealsStorage(db: Db): CrmDealsStorage {
@@ -774,7 +810,7 @@ export function crmDealsStorage(db: Db): CrmDealsStorage {
         o.name AS org_name,
         d.name,
         d.kind,
-        d.stage,
+        d.stage,d.won_at,d.motion,d.new_arr_eur_cents,
         d.owner_user_id,
         owner_info.owner_name,
         owner_info.owner_email,
@@ -838,6 +874,9 @@ export function crmDealsStorage(db: Db): CrmDealsStorage {
         name: r.name,
         kind: r.kind as CrmDealKind,
         stage: r.stage as CrmDealStage,
+        won_at: r.won_at ? toIsoNonNull(r.won_at) : null,
+        motion: r.motion,
+        new_arr_eur_cents: toIntOrNull(r.new_arr_eur_cents),
         owner_user_id: r.owner_user_id ?? null,
         owner_name: r.owner_name ?? null,
         owner_email: r.owner_email ?? null,
@@ -966,10 +1005,11 @@ export function crmDealsStorage(db: Db): CrmDealsStorage {
     },
 
     async createDeal(input) {
+      validateRevenue(input.kind, input.motion ?? "new_logo", input.new_arr_eur_cents);
       await db.transaction(async (tx) => {
         await tx.execute(sql`
           INSERT INTO account_deal (
-            id, org_id, name, kind, stage, owner_user_id,
+            id, org_id, name, kind, stage,motion,new_arr_eur_cents, owner_user_id,
             expected_value_cents, expected_close_date, partner_org_id,
             lost_reason, notes, created_at, updated_at
           )
@@ -979,6 +1019,8 @@ export function crmDealsStorage(db: Db): CrmDealsStorage {
             ${input.name},
             ${input.kind},
             ${input.stage},
+            ${input.motion ?? "new_logo"},
+            ${input.new_arr_eur_cents ?? null},
             ${input.owner_user_id ? sql`${input.owner_user_id}::uuid` : sql`NULL`},
             ${input.expected_value_cents},
             ${input.expected_close_date},
@@ -1029,10 +1071,21 @@ export function crmDealsStorage(db: Db): CrmDealsStorage {
       const updated = await db.transaction(async (tx) => {
         // Held until the change is written: of two moves to won at once, the second finds
         // the deal won already and notes nothing.
-        const [before] = await tx.execute<{ stage: string }>(sql`
-          SELECT stage FROM account_deal WHERE id = ${dealId}::uuid FOR UPDATE
+        const [before] = await tx.execute<{
+          stage: string;
+          kind: CrmDealKind;
+          motion: CrmDealMotion;
+        }>(sql`
+          SELECT stage,kind,motion FROM account_deal WHERE id = ${dealId}::uuid FOR UPDATE
         `);
         if (!before) return false;
+        const kind = patch.kind ?? before.kind,
+          motion = patch.motion ?? before.motion;
+        validateRevenue(kind, motion, patch.new_arr_eur_cents);
+        if (patch.motion !== undefined) sets.push(sql`motion=${patch.motion}`);
+        if (kind !== "plan" || motion === "renewal") sets.push(sql`new_arr_eur_cents=null`);
+        else if (patch.new_arr_eur_cents !== undefined)
+          sets.push(sql`new_arr_eur_cents=${patch.new_arr_eur_cents}`);
         await tx.execute(sql`
           UPDATE account_deal
           SET ${sql.join(sets, sql`, `)}

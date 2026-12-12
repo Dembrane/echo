@@ -65,6 +65,11 @@ import {
 	useCrmQuotes,
 	useUpdateCrmDeal,
 } from "./api";
+import {
+	EMPTY_PLAN,
+	PlanRevenueFields,
+	planPayload,
+} from "./PlanRevenueFields";
 
 export interface DealDetailPageProps {
 	dealId?: string;
@@ -228,6 +233,7 @@ export function DealDetailPage({
 	const [stage, setStage] = useState<CrmDealStage>("prospect");
 	const [currentStage, setCurrentStage] = useState<CrmDealStage>("prospect");
 	const [valueEur, setValueEur] = useState("");
+	const [plan, setPlan] = useState(EMPTY_PLAN);
 	const [closeDate, setCloseDate] = useState("");
 	const [lostReason, setLostReason] = useState("");
 	const [notes, setNotes] = useState("");
@@ -245,6 +251,13 @@ export function DealDetailPage({
 		if (!deal) return;
 		setName(deal.name);
 		setKind(deal.kind);
+		setPlan({
+			amount:
+				deal.new_arr_eur_cents != null
+					? String(deal.new_arr_eur_cents / 100)
+					: "",
+			motion: deal.motion ?? "new_logo",
+		});
 		setStage(deal.stage);
 		setCurrentStage(deal.stage);
 		setValueEur(
@@ -349,6 +362,7 @@ export function DealDetailPage({
 				payload: {
 					expected_close_date: closeDate.trim() || null,
 					expected_value_cents: eurToCents(valueEur),
+					...planPayload(kind, plan),
 					kind,
 					lost_reason: stage === "lost" ? lostReason.trim() || null : null,
 					name: name.trim(),
@@ -753,9 +767,11 @@ export function DealDetailPage({
 					: "-",
 		},
 		{
-			hint: deal.expected_close_date
-				? t`Target ${formatShortDate(deal.expected_close_date)}`
-				: undefined,
+			hint: deal.won_at
+				? t`First won ${formatShortDate(deal.won_at)}`
+				: deal.expected_close_date
+					? t`Target ${formatShortDate(deal.expected_close_date)}`
+					: undefined,
 			id: "deal-stage",
 			label: t`Stage`,
 			tone:
@@ -821,6 +837,7 @@ export function DealDetailPage({
 				/>
 			</Group>
 
+			{kind === "plan" && <PlanRevenueFields value={plan} onChange={setPlan} />}
 			<Group gap="md" grow>
 				<TextInput
 					label={t`Expected value (EUR)`}

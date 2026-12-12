@@ -668,6 +668,10 @@ msgstr ""
 #~ msgid "A group is every organisation reachable from another through links."
 #~ msgstr ""
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "A later plan win for the same organisation counts as an expansion unless marked as a renewal."
+msgstr ""
+
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "A schedule, an event or a manual start."
 msgstr ""
@@ -3865,6 +3869,10 @@ msgstr ""
 msgid "Current grant provenance"
 msgstr ""
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Current month and the previous 11 months, in EUR. Only the first plan win per organisation counts as a new customer. Payback uses confirmed new recurring revenue and an 85% gross margin. Missing revenue leaves payback blank."
+msgstr ""
+
 #: src/features/staff/communications/InAppAnnouncementsPanel.tsx
 #~ msgid "Currently visible in dashboard"
 #~ msgstr ""
@@ -4968,6 +4976,10 @@ msgstr ""
 msgid "Enter a campaign title before saving."
 msgstr ""
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Enter a non-negative annual amount in euros with up to two decimal places."
+msgstr ""
+
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Enter a quarter label such as 2026-Q4."
 msgstr ""
@@ -4990,6 +5002,10 @@ msgstr ""
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Enter both person name and email."
+msgstr ""
+
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Enter only the confirmed increase. Leave blank if unknown. Exclude one-off fees."
 msgstr ""
 
 #: src/features/staff/triage/TriagePanel.tsx
@@ -5142,6 +5158,10 @@ msgstr ""
 
 #: src/features/staff/partners/PartnerModals.tsx
 msgid "Existing client organisation (optional)"
+msgstr ""
+
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Expansion"
 msgstr ""
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
@@ -5557,6 +5577,11 @@ msgstr "Voor het eerst gezien"
 #: src/features/staff/people/Person360Page.tsx
 msgid "First seen {0}"
 msgstr "Voor het eerst gezien op {0}"
+
+#. placeholder {0}: formatShortDate(deal.won_at)
+#: src/features/staff/sales-crm/DealDetailPage.tsx
+msgid "First won {0}"
+msgstr ""
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Fix a failure"
@@ -7600,6 +7625,10 @@ msgstr ""
 msgid "New announcement"
 msgstr ""
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "New annual recurring revenue (EUR)"
+msgstr ""
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "New ARR"
 msgstr ""
@@ -7619,6 +7648,10 @@ msgstr ""
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "New custom field on {objectKey}"
 msgstr "Nieuw aangepast veld voor {objectKey}"
+
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "New customer"
+msgstr ""
 
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/sales-crm/NewDealModal.tsx
@@ -9986,6 +10019,10 @@ msgstr ""
 msgid "Plan tiers, seat counts, metered usage, and AI budgets."
 msgstr "Abonnementsniveaus, aantal seats, verbruik en AI-budgetten."
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
+msgid "Plan type"
+msgstr ""
+
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "Planned effective date"
 msgstr ""
@@ -10898,6 +10935,7 @@ msgstr ""
 msgid "Renew +1 year"
 msgstr "Met 1 jaar verlengen"
 
+#: src/features/staff/sales-crm/PlanRevenueFields.tsx
 #: src/features/staff/org360/OrgFocusPanel.tsx
 msgid "Renewal"
 msgstr ""
@@ -13884,6 +13922,7 @@ msgstr ""
 msgid "Unique viewers"
 msgstr "Unieke kijkers"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Unknown"

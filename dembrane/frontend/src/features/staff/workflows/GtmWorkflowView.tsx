@@ -152,10 +152,6 @@ function currentYearMonth(): string {
 	return `${y}-${m}`;
 }
 
-function centsToEur(cents: number | null | undefined): number | null {
-	return cents == null ? null : cents / 100;
-}
-
 function formatEur(eur: number | null | undefined): string {
 	if (eur == null || !Number.isFinite(eur)) return "-";
 	return new Intl.NumberFormat("en-GB", {
@@ -1242,6 +1238,8 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 				id: "new_arr_eur",
 				kind: "currency_eur",
 				label: t`New ARR`,
+				render: (row) =>
+					row.new_arr_eur == null ? t`Unknown` : formatEur(row.new_arr_eur),
 				sortable: true,
 				width: 130,
 			},
@@ -1345,10 +1343,12 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 				width: 165,
 			},
 			{
-				accessor: (row) => centsToEur(row.amount_cents),
+				accessor: (row) =>
+					`${row.currency} ${(row.amount_cents / 100).toFixed(2)}`,
 				align: "right",
 				id: "amount",
-				kind: "currency_eur",
+				kind: "text",
+
 				label: t`Amount`,
 				sortable: true,
 				width: 120,
@@ -1540,6 +1540,14 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 							<Title order={5}>
 								<Trans>Channel economics</Trans>
 							</Title>
+							<Text size="sm" c="dimmed">
+								<Trans>
+									Current month and the previous 11 months, in EUR. Only the
+									first plan win per organisation counts as a new customer.
+									Payback uses confirmed new recurring revenue and an 85% gross
+									margin. Missing revenue leaves payback blank.
+								</Trans>
+							</Text>
 							<StaffDataView
 								objectKey="gtm_channel_economics"
 								urlNamespace="gtm_channel_econ"
@@ -1547,7 +1555,9 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 								availableLayouts={["table"]}
 								defaultState={{
 									aggregations: {
-										new_arr_eur: "sum",
+										...(channelEconomics.every((r) => r.new_arr_eur !== null)
+											? { new_arr_eur: "sum" as const }
+											: {}),
 										new_logos: "sum",
 										spend_eur: "sum",
 									},
@@ -1583,7 +1593,6 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 								urlNamespace="gtm_costs"
 								enableRemoteViews={false}
 								availableLayouts={["table"]}
-								defaultState={{ aggregations: { amount: "sum" } }}
 								rows={costs}
 								columns={costColumns}
 								getRowId={(row) => row.id}

@@ -113,7 +113,10 @@ export const account_deal = pgTable(
     stage: text("stage").notNull().default("prospect"),
     motion: text("motion").notNull().default("new_logo"),
     acquisitionChannel: text("acquisition_channel"),
+    /** Time of the first recorded win. Reopening or editing never resets it. */
     wonAt: timestamp("won_at", { withTimezone: true }),
+    /** Confirmed increase in annual recurring plan revenue, excluding one-off fees. */
+    newArrEurCents: integer("new_arr_eur_cents"),
     firstTouchAt: timestamp("first_touch_at", { withTimezone: true }),
     attributedTrainingSessionId: uuid("attributed_training_session_id"),
     ownerUserId: uuid("owner_user_id"),
@@ -144,6 +147,11 @@ export const account_deal = pgTable(
       foreignColumns: [training_session.id],
       name: "account_deal_attributed_training_session_id_foreign",
     }).onDelete("set null"),
+    check(
+      "account_deal_recurring_revenue_check",
+      sql`${t.newArrEurCents} is null or (${t.newArrEurCents} >=0 and ${t.kind}='plan' and ${t.motion}<>'renewal')`,
+    ),
+    index("account_deal_org_won_at_idx").on(t.orgId, t.wonAt).where(sql`${t.kind}='plan'`),
     check("account_deal_motion_check", sql`${t.motion} IN ('new_logo', 'expansion', 'renewal')`),
   ],
 );

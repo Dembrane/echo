@@ -75,6 +75,8 @@ interface SeedOrg {
 }
 
 interface StoredDeal {
+  motion?: CrmDealRow["motion"];
+  new_arr_eur_cents?: number | null;
   id: string;
   org_id: string;
   name: string;
@@ -317,6 +319,9 @@ function createMemoryCrmStorage() {
       name: d.name,
       kind: d.kind,
       stage: d.stage,
+      motion: d.motion ?? "new_logo",
+      won_at: d.stage === "won" ? d.updated_at : null,
+      new_arr_eur_cents: d.new_arr_eur_cents ?? null,
       owner_user_id: d.owner_user_id,
       owner_name: owner?.name ?? null,
       owner_email: owner?.email ?? null,
@@ -444,6 +449,8 @@ function createMemoryCrmStorage() {
         kind: input.kind,
         stage: input.stage,
         owner_user_id: input.owner_user_id,
+        motion: input.motion ?? "new_logo",
+        new_arr_eur_cents: input.new_arr_eur_cents ?? null,
         expected_value_cents: input.expected_value_cents,
         expected_close_date: input.expected_close_date,
         partner_org_id: input.partner_org_id,
@@ -465,6 +472,10 @@ function createMemoryCrmStorage() {
         ...(patch.kind !== undefined && { kind: patch.kind }),
         ...(patch.stage !== undefined && { stage: patch.stage }),
         ...(patch.owner_user_id !== undefined && { owner_user_id: patch.owner_user_id }),
+        ...(patch.motion !== undefined && { motion: patch.motion }),
+        ...(patch.new_arr_eur_cents !== undefined && {
+          new_arr_eur_cents: patch.new_arr_eur_cents,
+        }),
         ...(patch.expected_value_cents !== undefined && {
           expected_value_cents: patch.expected_value_cents,
         }),
@@ -1740,6 +1751,49 @@ runDb("crmDealsStorage SQL invariants against Postgres", () => {
     });
   }, 60_000);
 
+  test("one new customer per organisation, even with simultaneous plan wins, renewals and later edits", async () => {
+    await withOrg(async ({ storage, orgId }) => {
+      const first = await storage.createDeal({
+        ...dealInput(orgId, "negotiation", "plan", 990_000),
+        new_arr_eur_cents: 50_000,
+      });
+      const second = await storage.createDeal(dealInput(orgId, "prospect", "plan", 100_000));
+      const at = "2026-10-10T12:00:00.000Z";
+      const wins = await Promise.all(
+        [first, second].map((deal) => storage.updateDeal(deal.id, { stage: "won" }, at)),
+      );
+      expect(wins.map((d) => d?.motion).sort()).toEqual(["expansion", "new_logo"]);
+      expect(wins.map((d) => d?.won_at)).toEqual([at, at]);
+      expect(wins[0]?.new_arr_eur_cents).toBe(50_000);
+      const later = "2026-12-10T12:00:00.000Z";
+      await storage.updateDeal(first.id, { stage: "proposal" }, later);
+      expect(
+        await storage.updateDeal(
+          first.id,
+          { stage: "won", notes: "Updated", expected_value_cents: 5 },
+          later,
+        ),
+      ).toMatchObject({ won_at: at, new_arr_eur_cents: 50_000 });
+      const renewal = await storage.createDeal({
+        ...dealInput(orgId, "won", "plan", 200000),
+        motion: "renewal",
+      });
+      expect(renewal.motion).toBe("renewal");
+      await expect(storage.updateDeal(renewal.id, { new_arr_eur_cents: 5 }, later)).rejects.toThrow(
+        "recurring revenue",
+      );
+      await expect(
+        storage.createDeal({
+          ...dealInput(orgId, "won", "training", 5000),
+          new_arr_eur_cents: 5000,
+        }),
+      ).rejects.toThrow("recurring revenue");
+      expect(
+        (await storage.updateDeal(first.id, { kind: "consultancy" }, later))?.new_arr_eur_cents,
+      ).toBeNull();
+    });
+  }, 60_000);
+
   test("a deal is noted as won when it enters won here, and by nothing else", async () => {
     await withOrg(async ({ db, storage, orgId }) => {
       const STAFF = STAFF_USER.directusUserId;
@@ -1777,7 +1831,11 @@ runDb("crmDealsStorage SQL invariants against Postgres", () => {
         "2026-12-08T10:00:00.000Z",
         STAFF,
       );
-      expect(edited).toMatchObject({ stage: "won", updated_at: "2026-12-08T10:00:00.000Z" });
+      expect(edited).toMatchObject({
+        stage: "won",
+        won_at: null,
+        updated_at: "2026-12-08T10:00:00.000Z",
+      });
       await storage.updateDeal(loaded, { stage: "won" }, "2026-12-08T10:05:00.000Z", STAFF);
       expect(await noted()).toEqual([]);
 

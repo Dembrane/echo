@@ -149,7 +149,7 @@ export interface GtmChannelEconomicsRow {
   readonly spend_eur: number;
   readonly new_logos: number;
   readonly expansion_deals: number;
-  readonly new_arr_eur: number;
+  readonly new_arr_eur: number | null;
   readonly cac_eur: number | null;
   readonly payback_months: number | null;
 }
@@ -368,7 +368,7 @@ interface RawChannelDealRow extends Record<string, unknown> {
   channel: string;
   new_logos: number;
   expansion_deals: number;
-  new_arr_cents: string | number;
+  new_arr_cents: string | number | null;
 }
 
 function mapRelation(r: RawRelationRow): GtmRelationRow {
@@ -814,26 +814,30 @@ export function staffGtmStorage(db: Db): StaffGtmStorage {
             c.channel,
             COALESCE(SUM(c.amount_cents), 0)::bigint AS spend_cents
           FROM gtm_acquisition_cost c
-          WHERE c.period_month >= date_trunc('month', ${nowIso}::timestamptz - interval '11 months')::date
+          WHERE c.currency='EUR'
+            AND c.period_month >= (date_trunc('month', ${nowIso}::timestamptz AT TIME ZONE 'UTC') - interval '11 months')::date
+            AND c.period_month <= (${nowIso}::timestamptz AT TIME ZONE 'UTC')::date
           GROUP BY c.channel
         `),
           db.execute<RawChannelDealRow>(sql`
+          -- Rank before filtering by month. A later plan cannot reacquire an existing
+          -- customer. A win without an authoritative date never becomes a recent one.
+          WITH plans AS (
+            SELECT d.*,row_number() OVER (PARTITION BY org_id ORDER BY won_at NULLS FIRST,
+              CASE WHEN motion='new_logo' THEN 0 ELSE 1 END,id) AS position
+            FROM account_deal d
+            WHERE kind='plan' AND (stage='won' OR won_at IS NOT NULL)
+          )
           SELECT
-            COALESCE(
-              NULLIF(BTRIM(d.acquisition_channel), ''),
-              NULLIF(BTRIM(o.acquisition_channel), ''),
-              'unattributed'
-            ) AS channel,
+            COALESCE(NULLIF(BTRIM(d.acquisition_channel),''),NULLIF(BTRIM(o.acquisition_channel),''),'unattributed') AS channel,
             COUNT(*) FILTER (WHERE d.motion = 'new_logo')::int AS new_logos,
             COUNT(*) FILTER (WHERE d.motion = 'expansion')::int AS expansion_deals,
-            COALESCE(
-              SUM(COALESCE(d.expected_value_cents, 0)) FILTER (WHERE d.motion IN ('new_logo', 'expansion')),
-              0
-            )::bigint AS new_arr_cents
-          FROM account_deal d
-          JOIN org o ON o.id = d.org_id AND o.deleted_at IS NULL
-          WHERE d.stage = 'won'
-            AND COALESCE(d.won_at, d.updated_at, d.created_at) >= ${nowIso}::timestamptz - interval '12 months'
+            CASE WHEN count(d.new_arr_eur_cents)=count(*) THEN sum(d.new_arr_eur_cents)::bigint END AS new_arr_cents
+          FROM plans d
+          JOIN org o ON o.id=d.org_id AND o.deleted_at IS NULL
+          WHERE d.stage='won' AND (d.motion='expansion' OR (d.motion='new_logo' AND d.position=1))
+            AND d.won_at >= ((date_trunc('month', ${nowIso}::timestamptz AT TIME ZONE 'UTC') - interval '11 months') AT TIME ZONE 'UTC')
+            AND d.won_at <= ${nowIso}::timestamptz
           GROUP BY 1
         `),
         ]);
@@ -865,13 +869,13 @@ export function staffGtmStorage(db: Db): StaffGtmStorage {
       }
       const dealsByChannel = new Map<
         string,
-        { new_logos: number; expansion_deals: number; new_arr_cents: number }
+        { new_logos: number; expansion_deals: number; new_arr_cents: number | null }
       >();
       for (const r of rawDeals12m) {
         dealsByChannel.set(r.channel, {
           new_logos: Number(r.new_logos ?? 0),
           expansion_deals: Number(r.expansion_deals ?? 0),
-          new_arr_cents: Number(r.new_arr_cents ?? 0),
+          new_arr_cents: r.new_arr_cents === null ? null : Number(r.new_arr_cents),
         });
       }
 
@@ -885,7 +889,7 @@ export function staffGtmStorage(db: Db): StaffGtmStorage {
             new_arr_cents: 0,
           };
           const spendEur = round2(spendCents / 100);
-          const newArrEur = round2(d.new_arr_cents / 100);
+          const newArrEur = d.new_arr_cents === null ? null : round2(d.new_arr_cents / 100);
           return {
             channel,
             spend_eur: spendEur,
@@ -893,24 +897,24 @@ export function staffGtmStorage(db: Db): StaffGtmStorage {
             expansion_deals: d.expansion_deals,
             new_arr_eur: newArrEur,
             cac_eur: d.new_logos > 0 ? round2(spendEur / d.new_logos) : null,
-            payback_months: computePaybackMonths(spendEur, newArrEur),
+            payback_months: newArrEur === null ? null : computePaybackMonths(spendEur, newArrEur),
           };
         })
         .sort(
           (a, b) =>
-            b.new_arr_eur - a.new_arr_eur ||
+            (b.new_arr_eur ?? -1) - (a.new_arr_eur ?? -1) ||
             b.spend_eur - a.spend_eur ||
             a.channel.localeCompare(b.channel),
         );
 
       const totalSpendCents = [...spendByChannel.values()].reduce((acc, n) => acc + n, 0);
-      const totalNewArrCents = [...dealsByChannel.values()].reduce(
-        (acc, d) => acc + d.new_arr_cents,
+      const totalNewArrCents = [...dealsByChannel.values()].reduce<number | null>(
+        (acc, d) => (acc === null || d.new_arr_cents === null ? null : acc + d.new_arr_cents),
         0,
       );
       const newLogos12m = [...dealsByChannel.values()].reduce((acc, d) => acc + d.new_logos, 0);
       const totalAcquisitionSpendEur = round2(totalSpendCents / 100);
-      const totalNewArrEur = round2(totalNewArrCents / 100);
+      const totalNewArrEur = totalNewArrCents === null ? null : round2(totalNewArrCents / 100);
 
       const kpis: GtmKpis = {
         tipping_clusters: clusters.filter((c) => c.status === "tipping").length,
@@ -928,7 +932,10 @@ export function staffGtmStorage(db: Db): StaffGtmStorage {
             a.editorial_stage === "review",
         ).length,
         blended_cac_eur: newLogos12m > 0 ? round2(totalAcquisitionSpendEur / newLogos12m) : null,
-        payback_months: computePaybackMonths(totalAcquisitionSpendEur, totalNewArrEur),
+        payback_months:
+          totalNewArrEur === null
+            ? null
+            : computePaybackMonths(totalAcquisitionSpendEur, totalNewArrEur),
         total_acquisition_spend_eur: totalAcquisitionSpendEur,
         new_logos_12m: newLogos12m,
       };
