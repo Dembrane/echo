@@ -39,6 +39,8 @@ export const STAFF_POLICIES = [
   "staff:webhooks",
   /** Submit minimised daily signals from a dedicated service. */
   "staff:gtm_ingest",
+  /** Read the network and aggregate activity without access to the rest of the CRM. */
+  "staff:gtm_signals",
   /** Review new domains. No implicit grant and no API keys. */
   "staff:gtm_match",
   /** Partner profiles, referrals and commission ledger. */
@@ -59,13 +61,14 @@ export const STAFF_POLICIES = [
 /**
  * Permissions no API key may hold, whoever mints it: a key never grants staff or mints
  * keys, enters a customer workspace, reads support cases, handles a privacy request,
- * matches prospective organisations, publishes resources or approves a broadcast.
+ * reads the GTM network, matches prospective organisations, publishes resources or approves a broadcast.
  */
 export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
   "staff:grant",
   "staff:support_join",
   "staff:privacy",
   "staff:communications_send",
+  "staff:gtm_signals",
   "staff:gtm_match",
   "staff:support",
   "staff:resources_publish",
@@ -360,6 +363,7 @@ const sensitiveActions = new Set([
   "staff.data_room.grant_access",
   "staff.shared_workspace.link_conversation",
   "workspace.admin.change",
+  "gtm.domains.decide",
   "communications.campaign.approve",
   "communications.campaign.send",
   "communications.campaign.resume",

@@ -145,6 +145,12 @@ export const STAFF_POLICY_META: Record<
       "Submit daily email and meeting signals with a single-purpose reader key. No read access.",
     endpoint_summary: "POST /api/v2/admin/gtm/touches",
   },
+  "staff:gtm_signals": {
+    domain: "Accounts & CRM",
+    description:
+      "Read the organisation network and activity counts for known contacts. Account notes require separate account access.",
+    endpoint_summary: "GET /api/v2/admin/gtm/network and /api/v2/admin/gtm/orgs/:id/signals",
+  },
   "staff:gtm_match": {
     domain: "Accounts & CRM",
     description: "Review pending external domains and match them to organisations or ignore them.",

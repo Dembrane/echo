@@ -28,7 +28,9 @@ import { principalLookup } from "../src/principals";
 // middleware, the real principal lookup and every route in buildApp. Better Auth's session
 // read is the one thing replaced: it names the signed-in person from a test header, and the
 // session's stored user agent from another. A `dmb_sk_` key is presented as a bearer token.
-const HISTORICAL = STAFF_POLICIES.filter((p) => p !== "staff:gtm_match");
+const HISTORICAL = STAFF_POLICIES.filter(
+  (p) => p !== "staff:gtm_signals" && p !== "staff:gtm_match",
+);
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const DB = `staff_access_enforcement_${process.pid}`;
@@ -638,5 +640,29 @@ run("staff policies are enforced per person through buildApp", () => {
     // Not for someone without staff:grant or staff:audit, and not for a customer.
     expect(await status(`${X}/matrix/export?format=csv`, { as: "tess" })).toBe(403);
     expect(await status(`${X}/matrix/export?format=csv`, { as: "pat" })).toBe(403);
+  });
+  test("the network, a contact lookup and a domain decision have separate grants and limits", async () => {
+    const admin = { as: "kai" as const };
+    const reader = { as: "tess" as const };
+    const path = "/api/v2/admin/gtm";
+    const graph = path + "/network";
+    const domains = path + "/domains";
+    const contacts = path + "/orgs/" + newId() + "/signals";
+    const decision = () =>
+      call("POST", domains + "/" + newId() + "/decision", reader, { action: "ignore" });
+    expect(await status(graph, admin)).toBe(403);
+    expect((await grant(admin, "tess", "staff:gtm_signals", { access: "read" })).status).toBe(201);
+    expect(await status(graph, reader)).toBe(200);
+    expect(await status(domains, reader)).toBe(403);
+    for (let i = 0; i < 30; i++) expect(await status(contacts, reader)).toBe(200);
+    expect(await status(contacts, reader)).toBe(429);
+    expect(await status(graph, reader)).toBe(200);
+    expect((await revoke(admin, "tess", "staff:gtm_signals")).status).toBe(200);
+    expect(await status(graph, reader)).toBe(403);
+    expect((await grant(admin, "tess", "staff:gtm_match")).status).toBe(201);
+    for (let i = 0; i < 20; i++) expect((await decision()).status).toBe(404);
+    expect((await decision()).status).toBe(429);
+    expect(await status(domains, reader)).toBe(200);
+    expect((await revoke(admin, "tess", "staff:gtm_match")).status).toBe(200);
   });
 });

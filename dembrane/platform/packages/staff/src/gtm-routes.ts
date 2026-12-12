@@ -1,4 +1,4 @@
-import { requireStaff, type StaffAudit } from "@dembrane/access";
+import { hasStaffPolicy, requireStaff, type StaffAudit } from "@dembrane/access";
 import { BadRequestError, ForbiddenError, isUuid, NotFoundError, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
@@ -125,8 +125,8 @@ const PatchResourceEditorialBody = z.object({
 });
 
 /**
- * Go-To-Market workflow routes under `/api/v2/admin/gtm`, gated by `staff:accounts`.
- * Strictly metadata-only: never queries customer workspace content tables.
+ * CRM tools, the activity map, domain decisions and machine intake have
+ * independent grants. None queries customer workspace content tables.
  */
 export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
   const maybeStorage = deps.storage ?? (deps.db ? staffGtmStorage(deps.db) : null);
@@ -139,7 +139,11 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     action: string,
     target?: [string, string],
     detail?: Record<string, unknown>,
-    permission: "staff:accounts" | "staff:gtm_ingest" | "staff:gtm_match" = "staff:accounts",
+    permission:
+      | "staff:accounts"
+      | "staff:gtm_ingest"
+      | "staff:gtm_signals"
+      | "staff:gtm_match" = "staff:accounts",
   ) {
     const who = requireUser(c);
     await requireStaff(deps.staffAudit, who, {
@@ -168,7 +172,8 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     if (!Number.isInteger(weeks) || weeks < 8 || weeks > 260) {
       throw new BadRequestError("request.invalid", { message: "weeks must be 8 to 260" });
     }
-    await staff(c, "gtm.network.read");
+    human(c);
+    await staff(c, "gtm.network.read", undefined, undefined, "staff:gtm_signals");
     if (!deps.db) throw new Error("the network needs db");
     return c.json(await loadNetwork(deps.db, clock().toISOString(), weeks));
   });
@@ -177,7 +182,11 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
   app.get(`${P}/orgs/:id`, async (c) => {
     const id = c.req.param("id");
     if (!isUuid(id)) throw new BadRequestError("request.invalid", { message: "Invalid org id" });
-    await staff(c, "gtm.network.read", ["org", id]);
+    // Account detail also includes evidence and notes from manual CRM relations.
+    human(c);
+    if (!hasStaffPolicy(requireUser(c), "staff:accounts"))
+      throw new ForbiddenError("access.staff_only");
+    await staff(c, "gtm.network.read", ["org", id], undefined, "staff:gtm_signals");
     if (!deps.db) throw new Error("the network needs db");
     return c.json(await loadOrgNetwork(deps.db, clock().toISOString(), id));
   });
@@ -222,7 +231,7 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
 
   function human(c: Ctx) {
     const who = requireUser(c);
-    if (!who.isStaff || who.authKind === "staff_api_key")
+    if (!who.isStaff || who.apiKey || who.authKind === "staff_api_key")
       throw new ForbiddenError("access.staff_only");
     c.header("Cache-Control", "private, no-store");
   }
@@ -253,7 +262,7 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     human(c);
     const id = c.req.param("id");
     if (!isUuid(id)) throw new BadRequestError("request.invalid");
-    await staff(c, "gtm.org.signals", ["org", id]);
+    await staff(c, "gtm.org.signals", ["org", id], undefined, "staff:gtm_signals");
     if (!deps.db) throw new Error("signals need db");
     return c.json(await orgSignals(deps.db, id, deps.signalSecret, clock()));
   });

@@ -60,6 +60,11 @@ export const STAFF_POLICY_META: Record<string, StaffPolicyMeta> = {
 			"Review new email domains and match them to organisations or ignore them.",
 		domain: "Accounts & CRM",
 	},
+	"staff:gtm_signals": {
+		description:
+			"Read the organisation network and activity counts for known contacts. Account notes require separate account access.",
+		domain: "Accounts & CRM",
+	},
 	"staff:partners": {
 		description:
 			"Manage partner organisations, referrals, managed workspace handoffs, and commission ledgers.",

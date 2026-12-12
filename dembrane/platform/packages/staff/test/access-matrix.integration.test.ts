@@ -41,7 +41,9 @@ const appId = (who: Name) => n("a0", who === "customer" ? 9 : STAFF[who]);
 const A = "/api/v2/admin/access";
 const REASON = "Quarterly review, approved by the CISO";
 /** Migration 0084's carry-over of Administrators who held every policy, run as written. */
-const HISTORICAL = STAFF_POLICIES.filter((p) => p !== "staff:gtm_match");
+const HISTORICAL = STAFF_POLICIES.filter(
+  (p) => p !== "staff:gtm_signals" && p !== "staff:gtm_match",
+);
 const CARRY_OVER = (() => {
   const file = readFileSync(
     join(import.meta.dir, "..", "..", "db", "migrations", "0084_expand_staff_security.sql"),
@@ -262,6 +264,7 @@ run("the authorisation matrix", () => {
       "staff:resources_publish",
       "staff:communications_send",
       "staff:privacy",
+      "staff:gtm_signals",
       "staff:gtm_match",
       "staff:grant",
     ]);
@@ -269,6 +272,7 @@ run("the authorisation matrix", () => {
     for (const p of m.principals.filter((x) => x.display_name !== "sam")) {
       expect(p.enforcement_mode).toBe("explicit_grants");
       expect(p.active_policy_count).toBe(HISTORICAL.length);
+      expect(p.grants["staff:gtm_signals"]?.granted).toBe(false);
       expect(p.grants["staff:gtm_match"]?.granted).toBe(false);
       expect(
         HISTORICAL.every((policy) => {
@@ -880,11 +884,11 @@ run("the authorisation matrix", () => {
       best_role_label: "CTO / Security",
       exact_match: false,
       extra_policies: [],
-      missing_policies: ["staff:webhooks", "staff:gtm_match"],
+      missing_policies: ["staff:webhooks", "staff:gtm_signals", "staff:gtm_match"],
     });
     expect((await principal("noor")).role_match).toMatchObject({
       best_role_key: "cto_security",
-      missing_policies: ["staff:privacy", "staff:gtm_match"],
+      missing_policies: ["staff:privacy", "staff:gtm_signals", "staff:gtm_match"],
     });
     expect((await principal("tess")).role_match).toEqual({
       best_role_key: null,
@@ -1110,7 +1114,7 @@ run("the authorisation matrix", () => {
     expect((await applyRole("ciso", appId("ciso"), "cto_security")).data).toEqual({
       ok: true,
       role_key: "cto_security",
-      added: ["staff:webhooks", "staff:gtm_match"],
+      added: ["staff:webhooks", "staff:gtm_signals", "staff:gtm_match"],
       removed: [],
     });
     expect(await policiesOf("ciso")).toEqual([...STAFF_POLICIES]);

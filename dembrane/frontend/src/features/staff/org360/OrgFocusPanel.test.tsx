@@ -7,6 +7,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { AccountCardT } from "@/features/accounts/contract/contract.gen";
+import { V2_ME_KEY } from "@/hooks/useV2Me";
 import { theme } from "@/theme";
 import { staffBillingKeys } from "../billing/api";
 import { gtmKeys } from "../gtm";
@@ -54,11 +55,17 @@ function show(
 	stage: string | null,
 	deals: unknown[],
 	expiresInDays: number | null,
+	policies = ["staff:accounts", "staff:billing", "staff:gtm_signals"],
 ) {
 	const qc = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
 		},
+	});
+	qc.setQueryData(V2_ME_KEY, {
+		directus_user_id: "viewer",
+		is_staff: true,
+		staff_policies: policies,
 	});
 	qc.setQueryData(org360Keys.deals(ORG), deals);
 	qc.setQueryData(org360Keys.compliance(ORG), { documents: [], records: [] });
@@ -95,6 +102,10 @@ const cards = () =>
 	);
 
 describe("OrgFocusPanel", () => {
+	it("hides cached billing and network summaries without the corresponding grants", () => {
+		show("prospect", [], 10, ["staff:accounts"]);
+		expect(cards()).toEqual([]);
+	});
 	it("shows go-to-market for a prospect without an open deal", () => {
 		show("prospect", [], null);
 		expect(cards()).toEqual(["org-focus-gtm"]);

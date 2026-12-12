@@ -2633,6 +2633,7 @@ run("automations on a database", () => {
         "staff:support_join",
         "staff:privacy",
         "staff:communications_send",
+        "staff:gtm_signals",
         "staff:gtm_match",
         "staff:support",
         "staff:resources_publish",

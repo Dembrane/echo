@@ -117,9 +117,13 @@ run("GTM network (Postgres)", () => {
     appUserId: n("a1", 8),
     directusUserId: n("d1", 8),
     isStaff: true,
-    staffPolicies: ["staff:accounts"],
+    staffPolicies: ["staff:accounts", "staff:gtm_signals"],
   };
-  const REVIEWER: Signed = { ...ACCOUNTS, staffPolicies: ["staff:gtm_match"] };
+  const REVIEWER: Signed = {
+    ...ACCOUNTS,
+    staffPolicies: ["staff:gtm_match"],
+    staffConfirmed: true,
+  };
   const CUSTOMER = n("0c", 1);
   const PROSPECT = n("0c", 2);
 
@@ -227,6 +231,31 @@ run("GTM network (Postgres)", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(data),
     });
+
+  test("network access is human-only and separate from account notes, domain review and service keys", async () => {
+    const base = "/api/v2/admin/gtm";
+    const network = base + "/network";
+    const org = base + "/orgs/" + PROSPECT;
+    const signals = org + "/signals";
+    for (const who of [
+      { ...ACCOUNTS, staffPolicies: ["staff:accounts"] as const },
+      REVIEWER,
+      READER,
+      { ...READER, isStaff: true, staffPolicies: ["staff:accounts", "staff:gtm_signals"] as const },
+    ]) {
+      principal = who;
+      for (const path of [network, org, signals])
+        expect((await app.request(path)).status).toBe(403);
+    }
+    principal = { ...ACCOUNTS, staffPolicies: ["staff:gtm_signals"] };
+    for (const path of [network, signals]) {
+      const result = await app.request(path);
+      expect(result.status).toBe(200);
+      expect(result.headers.get("cache-control")).toContain("no-store");
+    }
+    for (const path of [org, base + "/domains", base + "/overview"])
+      expect((await app.request(path)).status).toBe(403);
+  });
 
   test("only the reader's permission can send touches", async () => {
     principal = ACCOUNTS;
@@ -397,6 +426,10 @@ run("GTM network (Postgres)", () => {
     const match = { action: "match", org_id: orgId };
     principal = { ...ACCOUNTS, authKind: "staff_api_key", staffPolicies: ["staff:gtm_match"] };
     expect((await decide(id, match)).status).toBe(403);
+    principal = { ...REVIEWER, staffConfirmed: false };
+    const locked = await decide(id, match);
+    expect(locked.status).toBe(403);
+    expect(await locked.json()).toMatchObject({ code: "staff.confirmation_required" });
     principal = REVIEWER;
     expect((await decide(id, match)).status).toBe(200);
     expect((await decide(id, { action: "ignore" })).status).toBe(409);

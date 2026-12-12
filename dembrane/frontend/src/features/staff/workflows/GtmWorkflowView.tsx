@@ -481,14 +481,25 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 /** Go-To-Market workflow: clusters, partner playbooks, media assets, CAC & economics, automations. */
 export function GtmWorkflowView() {
 	const accounts = useStaffGrant("staff:accounts");
-	return accounts.read ? (
-		<GtmOverview canWrite={accounts.write} />
+	const signals = useStaffGrant("staff:gtm_signals");
+	if (accounts.read)
+		return (
+			<GtmOverview canWrite={accounts.write} canReadSignals={signals.read} />
+		);
+	return signals.read ? (
+		<GtmNetworkSection />
 	) : (
 		<DomainReviewPanel standalone />
 	);
 }
 
-function GtmOverview({ canWrite }: { canWrite: boolean }) {
+function GtmOverview({
+	canWrite,
+	canReadSignals,
+}: {
+	canWrite: boolean;
+	canReadSignals: boolean;
+}) {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const [logRelationOpen, setLogRelationOpen] = useState(false);
 	const [logSpendOpen, setLogSpendOpen] = useState(false);
@@ -1447,7 +1458,7 @@ function GtmOverview({ canWrite }: { canWrite: boolean }) {
 
 				<Tabs.Panel value="network" pt="md">
 					<Stack gap="lg">
-						<GtmNetworkSection />
+						{canReadSignals ? <GtmNetworkSection /> : <DomainReviewPanel />}
 
 						<MeterList
 							title={t`Top clusters by won peers`}

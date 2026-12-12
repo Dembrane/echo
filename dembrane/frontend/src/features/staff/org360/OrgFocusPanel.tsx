@@ -18,6 +18,7 @@ import { kindOf } from "@/features/staff/charts/GtmNetworkMap";
 import { MomentumLine } from "@/features/staff/charts/MomentumLine";
 import { useGtmOrg } from "@/features/staff/gtm";
 import { CRM_DEAL_STAGES } from "@/features/staff/sales-crm/api";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { useOrgCompliance, useOrgDeals } from "./api";
 
 /** A subscription ending within this many days puts renewal on the page. */
@@ -62,9 +63,12 @@ export function OrgFocusPanel({
 	card: AccountCardT;
 }) {
 	const deals = useOrgDeals(orgId).data ?? [];
-	const accounts = (useBillingRollup(0).data?.accounts ?? []).filter(
-		(a) => a.org_id === orgId && a.tier_expires_at,
-	);
+	const { read } = useStaffPermissions();
+	const canReadBilling = read("staff:billing");
+	const billing = useBillingRollup(0, { enabled: canReadBilling });
+	const accounts = (
+		canReadBilling ? (billing.data?.accounts ?? []) : []
+	).filter((a) => a.org_id === orgId && a.tier_expires_at);
 	const ending = accounts.sort(
 		(x, y) =>
 			Date.parse(x.tier_expires_at ?? "") - Date.parse(y.tier_expires_at ?? ""),
@@ -80,7 +84,11 @@ export function OrgFocusPanel({
 		daysLeft !== null &&
 		daysLeft <= RENEWAL_WINDOW_DAYS;
 	const showSales = openDeals.length > 0;
-	const showGtm = !isCustomer && !showSales;
+	const showGtm =
+		!isCustomer &&
+		!showSales &&
+		read("staff:gtm_signals") &&
+		read("staff:accounts");
 	const gtm = useGtmOrg(orgId, { enabled: showGtm });
 	const compliance = useOrgCompliance(orgId).data?.records ?? [];
 

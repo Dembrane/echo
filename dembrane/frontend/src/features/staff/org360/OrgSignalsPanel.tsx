@@ -19,9 +19,15 @@ import {
 } from "@/features/staff/gtm";
 import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 
-export function OrgSignalsPanel({ orgId }: { orgId: string }) {
-	const { viewerId } = useStaffGrant("staff:accounts");
-	const [open, setOpen] = useState(false);
+export function OrgSignalsPanel({
+	orgId,
+	initiallyOpen = false,
+}: {
+	orgId: string;
+	initiallyOpen?: boolean;
+}) {
+	const { viewerId } = useStaffGrant("staff:gtm_signals");
+	const [open, setOpen] = useState(initiallyOpen);
 	const id = useId();
 	if (!viewerId) return null;
 	return (

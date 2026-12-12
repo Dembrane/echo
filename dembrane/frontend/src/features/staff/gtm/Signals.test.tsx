@@ -112,8 +112,13 @@ describe("Daily signals in the staff dashboard", () => {
 		expect(screen.queryAllByRole("button")).toHaveLength(0);
 		expect(fetch).not.toHaveBeenCalled();
 	});
+	it("an accounts grant alone never loads or offers contact counts", () => {
+		const { fetch } = show(["staff:accounts"]);
+		expect(screen.queryByText("Show activity")).toBeNull();
+		expect(fetch).not.toHaveBeenCalled();
+	});
 	it("loads contacts only on demand and releases the cached response on close", async () => {
-		const { qc, fetch } = show(["staff:accounts"], ["staff:accounts"]);
+		const { qc, fetch } = show(["staff:gtm_signals"], ["staff:gtm_signals"]);
 		expect(screen.queryByText("Review domains")).toBeNull();
 		expect(fetch).not.toHaveBeenCalled();
 		fireEvent.click(screen.getByRole("button", { name: "Show activity" }));

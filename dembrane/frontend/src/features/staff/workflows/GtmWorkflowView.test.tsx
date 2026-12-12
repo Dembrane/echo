@@ -36,6 +36,10 @@ vi.mock("@/components/error/notifyError", () => ({
 	notifyError: vi.fn(),
 }));
 
+vi.mock("@/features/staff/charts/GtmNetworkMap", () => ({
+	GtmNetworkMap: () => <div data-testid="map" />,
+}));
+
 const SAMPLE_OVERVIEW: GtmOverviewResponse = {
 	channel_economics: [
 		{
@@ -194,7 +198,10 @@ function LocationProbe() {
 	);
 }
 
-function renderGtm(initialEntry = "/en-US/staff/workflows/gtm") {
+function renderGtm(
+	initialEntry = "/en-US/staff/workflows/gtm",
+	policies = ["staff:accounts", "staff:automations"],
+) {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			mutations: { retry: false },
@@ -204,7 +211,7 @@ function renderGtm(initialEntry = "/en-US/staff/workflows/gtm") {
 	queryClient.setQueryData(["v2", "me"], {
 		directus_user_id: "staff-user",
 		is_staff: true,
-		staff_policies: ["staff:accounts", "staff:automations"],
+		staff_policies: policies,
 	});
 	return render(
 		<I18nProvider i18n={i18n}>
@@ -262,6 +269,41 @@ beforeEach(() => {
 		const url = typeof input === "string" ? input : input.toString();
 		const method = (init?.method ?? "GET").toUpperCase();
 
+		if (url.includes("/v2/admin/gtm/network?")) {
+			return jsonResponse({
+				edges: [],
+				groups: [],
+				nodes: [
+					{
+						community: 1,
+						customer_links: 0,
+						group: 1,
+						is_customer: false,
+						key: "org-id",
+						links: 1,
+						momentum: 5,
+						momentum_change: 1,
+						momentum_weekly: [4, 5],
+						name: "New organisation",
+						org_id: "org-id",
+						region: null,
+						sector: null,
+						status: "prospect",
+					},
+				],
+				week_starts: [],
+				weeks: 52,
+			});
+		}
+		if (url.endsWith("/gtm/orgs/org-id/signals")) {
+			return jsonResponse({
+				contacts: [],
+				days: [],
+				from: "2026-11-15",
+				previous_total: 0,
+				through: "2026-12-12",
+			});
+		}
 		if (url.includes("/v2/admin/gtm/overview") && method === "GET") {
 			return jsonResponse(SAMPLE_OVERVIEW);
 		}
@@ -326,6 +368,33 @@ afterEach(() => {
 });
 
 describe("GtmWorkflowView", () => {
+	it("lets a signals reader select one organisation without loading any CRM, domain or billing record", async () => {
+		renderGtm(undefined, ["staff:gtm_signals"]);
+		const name = await screen.findByText("New organisation");
+		expect(screen.getByTestId("map")).toBeTruthy();
+		expect(screen.queryByText("Blended CAC")).toBeNull();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		fireEvent.click(name);
+		expect(
+			await screen.findByText("No recorded activity in the last eight weeks."),
+		).toBeTruthy();
+		expect(screen.getByTestId("location-probe").textContent).toBe(
+			"/en-US/staff/workflows/gtm",
+		);
+		expect(
+			fetchMock.mock.calls.map(([url]) => String(url).split("/v2/admin/")[1]),
+		).toEqual(["gtm/network?weeks=52", "gtm/orgs/org-id/signals"]);
+	});
+	it("keeps the existing CRM overview separate from the network and contacts", async () => {
+		renderGtm(undefined, ["staff:accounts"]);
+		await screen.findByText("Tipping clusters");
+		expect(screen.queryByText("Network map")).toBeNull();
+		expect(
+			fetchMock.mock.calls.some(([url]) =>
+				String(url).includes("/gtm/network"),
+			),
+		).toBe(false);
+	});
 	it("renders the KPI StatStrip and top clusters meter list on the default network tab", async () => {
 		renderGtm();
 

@@ -152,6 +152,7 @@ run("accounts sign-in", () => {
       "staff:support_join",
       "staff:privacy",
       "staff:communications_send",
+      "staff:gtm_signals",
       "staff:gtm_match",
       "staff:support",
     ] as const) {

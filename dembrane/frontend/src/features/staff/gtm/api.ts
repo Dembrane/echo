@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import type { KanbanStageDef, StaffBadgeColor } from "@/features/staff/views";
 import { ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 const GTM_BASE = "/v2/admin/gtm";
 
@@ -384,7 +385,7 @@ async function gtmFetch<T>(
 		signal?: AbortSignal;
 	} = {},
 ): Promise<T> {
-	const res = await fetch(`${API_BASE_URL}${GTM_BASE}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${GTM_BASE}${path}`, {
 		body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
 		credentials: "include",
 		headers:
@@ -415,7 +416,7 @@ export const gtmKeys = {
 export type GtmNetworkLinkKind = string;
 
 export interface GtmNetworkNode {
-	/** The organisation id, or `domain:<domain>` for a domain that is no organisation yet. */
+	/** The organisation id, or an opaque prospect id for a reviewed name without an account. */
 	key: string;
 	org_id: string | null;
 	name: string;
@@ -475,9 +476,11 @@ export interface GtmOrgNetwork {
 export function useGtmOrg(orgId: string, opts?: { enabled?: boolean }) {
 	return useQuery({
 		enabled: Boolean(orgId) && (opts?.enabled ?? true),
+		gcTime: 0,
 		queryFn: ({ signal }) =>
 			gtmFetch<GtmOrgNetwork>(`/orgs/${orgId}`, { signal }),
 		queryKey: gtmKeys.org(orgId),
+		retry: false,
 		staleTime: 60_000,
 	});
 }
@@ -565,9 +568,11 @@ export function useDecideGtmDomain() {
 
 export function useGtmNetwork(weeks: number) {
 	return useQuery({
+		gcTime: 0,
 		queryFn: ({ signal }) =>
 			gtmFetch<GtmNetworkResponse>(`/network?weeks=${weeks}`, { signal }),
 		queryKey: gtmKeys.network(weeks),
+		retry: false,
 		staleTime: 60_000,
 	});
 }

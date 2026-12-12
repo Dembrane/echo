@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Group, NativeSelect, Stack, Text, Title } from "@mantine/core";
+import { Drawer, Group, NativeSelect, Stack, Text, Title } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { GtmNetworkMap } from "@/features/staff/charts/GtmNetworkMap";
 import { MomentumLine } from "@/features/staff/charts/MomentumLine";
@@ -8,10 +8,16 @@ import { type GtmNetworkNode, useGtmNetwork } from "@/features/staff/gtm";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { DomainReviewPanel } from "../gtm/DomainReviewPanel";
+import { OrgSignalsPanel } from "../org360/OrgSignalsPanel";
+import { useStaffGrant } from "../shell/useStaffGrant";
 
 /** Prospects ranked by how close they sit to customers, with their momentum over time. */
 export function GtmNetworkSection() {
 	const navigate = useI18nNavigate();
+	const accounts = useStaffGrant("staff:accounts");
+	const [selected, setSelected] = useState<{ id: string; name: string } | null>(
+		null,
+	);
 	const [weeks, setWeeks] = useState(52);
 	const query = useGtmNetwork(weeks);
 	const nodes = query.data?.nodes ?? [];
@@ -161,12 +167,29 @@ export function GtmNetworkSection() {
 					searchPlaceholder={t`Search organisations...`}
 					enableCsvExport={false}
 					onRowClick={(row) => {
-						if (row.org_id) navigate(`/staff/accounts/${row.org_id}`);
+						if (!row.org_id) return;
+						if (accounts.read) navigate(`/staff/accounts/${row.org_id}`);
+						else setSelected({ id: row.org_id, name: row.name });
 					}}
 					emptyTitle={t`No network yet`}
 					emptyDescription={t`Links appear after a relationship is logged or a daily signal connects two reviewed organisations.`}
 				/>
 			</Stack>
+			{selected && !accounts.read && (
+				<Drawer
+					opened
+					onClose={() => setSelected(null)}
+					title={selected.name}
+					position="right"
+					size="lg"
+				>
+					<OrgSignalsPanel
+						key={selected.id}
+						orgId={selected.id}
+						initiallyOpen
+					/>
+				</Drawer>
+			)}
 		</Stack>
 	);
 }
