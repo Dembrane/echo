@@ -1324,8 +1324,12 @@ msgid "Event or customer example"
 msgstr "Exemple d'événement ou de client"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
-msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
-msgstr "Toutes les personnes ajoutées ici peuvent lire l’offre et le DPA. Les factures et les données de facturation restent chez les propriétaires, les administrateurs et la Facturation."
+#~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
+#~ msgstr "Toutes les personnes ajoutées ici peuvent lire l’offre et le DPA. Les factures et les données de facturation restent chez les propriétaires, les administrateurs et la Facturation."
+
+#: src/features/accounts/customer/room/PeopleList.tsx
+msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
+msgstr "Tous les membres de la salle peuvent lire les offres, les DPA, les copies signées et les réponses aux tâches. Seuls les propriétaires, les administrateurs et les personnes ayant le rôle Facturation peuvent ouvrir les factures et les paramètres de facturation."
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Evidence"
@@ -2135,8 +2139,8 @@ msgid "One per line"
 msgstr "Un par ligne"
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
-msgid "One person signs each document."
-msgstr "Chaque document est signé par une seule personne."
+#~ msgid "One person signs each document."
+#~ msgstr "Chaque document est signé par une seule personne."
 
 #: src/features/accounts/customer/Pay.tsx
 msgid "Online"
@@ -2832,6 +2836,10 @@ msgstr "Génération des données"
 msgid "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
 msgstr "Sélectionnez un champ pour définir son type, son libellé et s'il est obligatoire. Glissez pour déplacer, étirez le coin pour redimensionner."
 
+#: src/features/accounts/customer/room/SigningChoice.tsx
+msgid "Select each document this person should sign."
+msgstr "Sélectionnez les documents que cette personne doit signer."
+
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Questions.tsx
@@ -3493,6 +3501,10 @@ msgstr "Il existe déjà une démo sur {name}, pour {email}."
 msgid "There is already a demo for {email}: {name}."
 msgstr "Il existe déjà une démo pour {email} : {name}."
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "These tasks are read-only. If you are a named signer, open the document to sign it."
+msgstr "Ces tâches sont en lecture seule. Si vous êtes la personne désignée pour signer, ouvrez le document pour le signer."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "These win over our standard terms"
 msgstr "Elles priment sur nos conditions standard"
@@ -3810,6 +3822,10 @@ msgstr "Voir l'accord"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View document"
 msgstr "Voir le document"
+
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "View documents"
+msgstr "Voir les documents"
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View offer"

@@ -91,10 +91,8 @@
 /* On a phone the section title may take two lines and the button says less (FitLabel),
  * so neither is cut. */
 .info {
-	color: var(--app-muted);
-	display: inline-block;
-	margin-left: 8px;
-	vertical-align: -2px;
+	margin-left: 4px;
+	vertical-align: middle;
 }
 
 /* The search and "Show all" of a long fold. */

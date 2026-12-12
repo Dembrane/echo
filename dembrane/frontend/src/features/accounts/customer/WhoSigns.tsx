@@ -391,7 +391,12 @@ export function WhoSigns({
 												actions={
 													// Named, and not theirs to change: shown as it is.
 													locked(kind) ? null : (
-														<Menu position="bottom-start" withinPortal>
+														<Menu
+															position="bottom-start"
+															withinPortal
+															withInitialFocusPlaceholder={false}
+															menuItemTabIndex={0}
+														>
 															<Menu.Target>
 																<Button
 																	{...secondary}
@@ -409,18 +414,36 @@ export function WhoSigns({
 																	)}
 																</Button>
 															</Menu.Target>
-															<Menu.Dropdown
-																style={{ maxWidth: "calc(100vw - 24px)" }}
-															>
+															<Menu.Dropdown className={classes.picker}>
+																{mayNameSigner(docOf(kind)) && room?.me && (
+																	<>
+																		<Menu.Item
+																			data-autofocus
+																			leftSection={
+																				<UserPlusIcon size={20} aria-hidden />
+																			}
+																			onClick={() => setAdding(kind)}
+																			data-testid="signer-new"
+																		>
+																			<Trans>Someone new</Trans>
+																		</Menu.Item>
+																		<Menu.Divider />
+																	</>
+																)}
 																{candidates
 																	.filter(
 																		(c) =>
 																			mayNameSigner(docOf(kind)) ||
 																			c.email === myEmail,
 																	)
-																	.map((c) => (
+																	.map((c, i) => (
 																		<Menu.Item
 																			key={c.email}
+																			data-autofocus={
+																				(!mayNameSigner(docOf(kind)) &&
+																					i === 0) ||
+																				undefined
+																			}
 																			leftSection={
 																				<PersonAvatar person={c} size={28} />
 																			}
@@ -449,20 +472,6 @@ export function WhoSigns({
 																			)}
 																		</Menu.Item>
 																	))}
-																{mayNameSigner(docOf(kind)) && room?.me && (
-																	<>
-																		<Menu.Divider />
-																		<Menu.Item
-																			leftSection={
-																				<UserPlusIcon size={20} aria-hidden />
-																			}
-																			onClick={() => setAdding(kind)}
-																			data-testid="signer-new"
-																		>
-																			<Trans>Someone new</Trans>
-																		</Menu.Item>
-																	</>
-																)}
 															</Menu.Dropdown>
 														</Menu>
 													)

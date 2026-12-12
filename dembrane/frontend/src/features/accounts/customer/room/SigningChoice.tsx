@@ -50,7 +50,7 @@ export function SigningChoice({
 						<Trans>Signing</Trans>
 					</Text>
 					<Text size="xs" c="dimmed">
-						<Trans>One person signs each document.</Trans>
+						<Trans>Select each document this person should sign.</Trans>
 					</Text>
 				</Stack>
 				<Stack gap="xs" align="flex-start">

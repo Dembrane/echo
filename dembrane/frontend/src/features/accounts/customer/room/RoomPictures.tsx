@@ -10,7 +10,7 @@ const SHOWN = 4;
 
 /**
  * The room's people at the top corner of Overview, Tasks and Documents: those who take
- * part first, joined drawn bright, invited faded with the tooltip saying so, then "+n",
+ * part first, joined in blue, invited in grey with the tooltip saying so, then "+n",
  * then a "+" that opens the add flow (the Members page's bubbles, AvatarBubbles). It says
  * who is in, never who has seen what.
  */

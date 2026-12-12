@@ -1324,8 +1324,12 @@ msgid "Event or customer example"
 msgstr "Příklad události nebo zákazníka"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
-msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
-msgstr "Všichni, kdo jsou tu přidaní, mohou číst nabídku a DPA. Faktury a fakturační údaje zůstávají u vlastníků, adminů a Billingu."
+#~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
+#~ msgstr "Všichni, kdo jsou tu přidaní, mohou číst nabídku a DPA. Faktury a fakturační údaje zůstávají u vlastníků, adminů a Billingu."
+
+#: src/features/accounts/customer/room/PeopleList.tsx
+msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
+msgstr "Všichni v místnosti mohou číst nabídky, smlouvy o zpracování údajů (DPA), podepsané kopie a odpovědi na úkoly. Faktury a nastavení fakturace mohou otevřít jen vlastníci, správci a lidé s rolí Fakturace."
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Evidence"
@@ -2135,8 +2139,8 @@ msgid "One per line"
 msgstr "Jedno na řádek"
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
-msgid "One person signs each document."
-msgstr "Každý dokument podepisuje jedna osoba."
+#~ msgid "One person signs each document."
+#~ msgstr "Každý dokument podepisuje jedna osoba."
 
 #: src/features/accounts/customer/Pay.tsx
 msgid "Online"
@@ -2832,6 +2836,10 @@ msgstr "Příprava dat"
 msgid "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
 msgstr "Vyberte pole a nastavte jeho typ, popisek a zda je povinné. Přetažením ho posunete, tažením za roh změníte velikost."
 
+#: src/features/accounts/customer/room/SigningChoice.tsx
+msgid "Select each document this person should sign."
+msgstr "Vyberte každý dokument, který má tato osoba podepsat."
+
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Questions.tsx
@@ -3493,6 +3501,10 @@ msgstr "Už existuje ukázka o {name}, pro {email}."
 msgid "There is already a demo for {email}: {name}."
 msgstr "Už existuje ukázka pro {email}: {name}."
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "These tasks are read-only. If you are a named signer, open the document to sign it."
+msgstr "Tyto úkoly jsou jen pro čtení. Pokud máte dokument podepsat, otevřete ho a podepište."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "These win over our standard terms"
 msgstr "Mají přednost před našimi standardními podmínkami"
@@ -3810,6 +3822,10 @@ msgstr "Zobrazit smlouvu"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View document"
 msgstr "Zobrazit dokument"
+
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "View documents"
+msgstr "Zobrazit dokumenty"
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View offer"

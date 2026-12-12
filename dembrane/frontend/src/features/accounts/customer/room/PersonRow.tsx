@@ -106,7 +106,11 @@ export function PersonRow({
 				</div>
 				<div>
 					{(change || remove) && (
-						<Menu position="bottom-end" withinPortal>
+						<Menu
+							position="bottom-end"
+							withinPortal
+							withInitialFocusPlaceholder={false}
+						>
 							<Menu.Target>
 								<ActionIcon
 									variant="subtle"
@@ -119,7 +123,11 @@ export function PersonRow({
 							</Menu.Target>
 							<Menu.Dropdown>
 								{change && (
-									<Menu.Item onClick={onChange} data-testid="person-change">
+									<Menu.Item
+										data-autofocus
+										onClick={onChange}
+										data-testid="person-change"
+									>
 										{you ? (
 											<Trans>Change what I do</Trans>
 										) : (
@@ -130,6 +138,7 @@ export function PersonRow({
 								{remove && (
 									<Menu.Item
 										color="red"
+										data-autofocus={!change || undefined}
 										onClick={onRemove}
 										data-testid="person-remove"
 									>

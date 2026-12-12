@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { Stack, Text } from "@mantine/core";
+import { Anchor, Stack, Text } from "@mantine/core";
+import { I18nLink } from "@/components/common/i18nLink";
 import type { DocumentSummaryT, TaskT } from "../../contract/contract.gen";
 import { DpaHint } from "../../DpaHint";
 import {
@@ -40,6 +41,21 @@ export function ReadOnlyTasks({
 			count={tasks.length}
 		>
 			<div data-testid="room-tasks">
+				<Text size="sm" py="sm">
+					<Trans>
+						These tasks are read-only. If you are a named signer, open the
+						document to sign it.
+					</Trans>{" "}
+					<Anchor
+						component={I18nLink}
+						to="../documents"
+						relative="path"
+						size="sm"
+						data-testid="room-documents"
+					>
+						<Trans>View documents</Trans>
+					</Anchor>
+				</Text>
 				{tasks.length === 0 ? (
 					<Text c="dimmed" py="sm">
 						<Trans>Nothing here yet.</Trans>
