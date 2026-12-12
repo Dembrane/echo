@@ -78,9 +78,24 @@
 .filter {
 	max-width: 100%;
 }
+.filter :global(.mantine-SegmentedControl-control) {
+	flex: 1 1 auto;
+	min-width: 0;
+}
 .filter :global(.mantine-SegmentedControl-label) {
 	white-space: normal;
-	overflow-wrap: anywhere;
+	overflow-wrap: normal;
+	min-height: 2.5rem;
+}
+.timeline,
+.outcomes {
+	max-width: 58rem;
+}
+.timeline .words,
+.entry .words,
+.speech,
+.discussion {
+	max-width: 42rem;
 }
 .timeline {
 	list-style: none;
@@ -198,6 +213,15 @@
 	}
 	.filter {
 		width: 100%;
+	}
+	.filter :global(.mantine-SegmentedControl-label) {
+		font-size: clamp(0.8125rem, 4.7cqi, 0.9375rem);
+		padding-inline: 0.25rem;
+		overflow-wrap: anywhere;
+		hyphens: auto;
+	}
+	.jump a {
+		padding-block: 0.25rem;
 	}
 	.jump {
 		justify-content: space-between;

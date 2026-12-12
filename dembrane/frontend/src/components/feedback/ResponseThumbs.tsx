@@ -23,7 +23,7 @@ export function ResponseThumbs({
 				<ActionIcon
 					aria-label={up}
 					size={format ? "lg" : undefined}
-					variant="subtle"
+					variant={format && shownRating === "up" ? "light" : "subtle"}
 					color={shownRating === "up" ? "primary" : "gray"}
 					disabled={disabled}
 					aria-pressed={shownRating === "up"}
@@ -37,7 +37,7 @@ export function ResponseThumbs({
 				<ActionIcon
 					aria-label={down}
 					size={format ? "lg" : undefined}
-					variant="subtle"
+					variant={format && shownRating === "down" ? "light" : "subtle"}
 					color={shownRating === "down" ? "primary" : "gray"}
 					disabled={disabled}
 					aria-pressed={shownRating === "down"}

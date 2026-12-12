@@ -185,7 +185,7 @@ for (const lang of ["en-US", "nl-NL"]) {
 			page.getByTestId("portal-editor-ask-email-checkbox"),
 		).toHaveCount(0);
 		if (shots) {
-			const section = page.locator("form").first();
+			const section = page.getByTestId("portal-editor-form");
 			await section.screenshot({ path: `${shots}/editor-${lang}-full.png` });
 		}
 		expect(errors).toEqual([]);

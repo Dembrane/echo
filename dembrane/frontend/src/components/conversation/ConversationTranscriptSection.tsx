@@ -186,6 +186,10 @@ export const ConversationTranscriptSection = ({
 	participantName,
 	retranscribeBlocked,
 }: ConversationTranscriptSectionProps) => {
+	// A fixed jump control should never cover a question or a decision above the transcript.
+	const { ref: transcriptRef, inView: readingTranscript } = useInView({
+		rootMargin: "0px 0px -96px 0px",
+	});
 	const { ref: loadMoreRef, inView } = useInView();
 	const { ref: bottomInViewRef, inView: isBottomVisible } = useInView({
 		threshold: 0.2,
@@ -299,7 +303,7 @@ export const ConversationTranscriptSection = ({
 	}
 
 	return (
-		<Stack>
+		<Stack ref={transcriptRef}>
 			<Group
 				justify="space-between"
 				className="sticky top-0 z-10 py-2 reading-measure"
@@ -453,7 +457,7 @@ export const ConversationTranscriptSection = ({
 							{...testId("transcript-scroll-to-bottom")}
 						>
 							<ScrollToBottomButton
-								visible={!isBottomVisible}
+								visible={readingTranscript && !isBottomVisible}
 								loading={isScrollingToEnd}
 								onClick={handleScrollToBottom}
 							/>

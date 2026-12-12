@@ -225,7 +225,7 @@ function TimelineRow({
 	if (event.type === "explore")
 		return (
 			<Stack gap={4}>
-				<Group gap="xs">
+				<Group gap="sm">
 					<Text size="sm">
 						<strong>
 							{event.source === "host" ? t`Host question` : t`AI question`}

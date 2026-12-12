@@ -63,9 +63,12 @@ vi.mock("./ImproveTranscriptAnimation", () => ({
 vi.mock("./LockedTranscriptOverlay", () => ({
 	LockedTranscriptOverlay: () => null,
 }));
-// Nothing is ever in view, so the button is shown.
+// The transcript is in view. Neither the end nor the next page is visible.
 vi.mock("react-intersection-observer", () => ({
-	useInView: () => ({ inView: false, ref: () => {} }),
+	useInView: (options?: IntersectionObserverInit) => ({
+		inView: Boolean(options?.rootMargin),
+		ref: () => {},
+	}),
 }));
 vi.mock("use-session-storage-state", () => ({
 	default: (_key: string, opts: { defaultValue: boolean }) => [
