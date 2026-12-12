@@ -299,7 +299,7 @@ export interface StaffAudit {
 }
 
 export class DrizzleStaffAudit implements StaffAudit {
-  constructor(private readonly db: Db) {}
+  constructor(private readonly db: Pick<Db, "insert">) {}
   async record(who: StaffSubject, e: StaffAuditEntry): Promise<void> {
     await this.db.insert(schema.staff_audit_event).values({
       id: newId(),

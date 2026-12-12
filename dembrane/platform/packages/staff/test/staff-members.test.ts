@@ -152,6 +152,12 @@ run("staff members routes against Postgres", () => {
         email: "customer@example.test",
       },
     ]);
+    await db.insert(schema.staff_policy_grant).values({
+      id: JORIM_APP_ID,
+      appUserId: JORIM_APP_ID,
+      policy: "staff:accounts",
+      reason: "Test staff directory",
+    });
     await db.insert(schema.staff_member_profile).values({
       appUserId: PROFILE_ONLY_APP_ID,
       jobTitle: "External Advisor",
@@ -307,7 +313,8 @@ run("staff members routes against Postgres", () => {
       active_account_manager: true,
       updated_at: null,
     });
-    expect(jorimRow?.policies).toContain("staff:accounts");
+    expect(jorimRow?.policies).toEqual(["staff:accounts"]);
+    expect(members.find((m) => m.app_user_id === NOOR_APP_ID)?.policies).toEqual([]);
     // Deduplicated across billing_account and account_room_config, excluding deleted orgs.
     expect(jorimRow?.managed_orgs).toEqual([
       { id: ORG_ROOM_ID, name: "Gemeente Utrecht", stage: "prospect" },

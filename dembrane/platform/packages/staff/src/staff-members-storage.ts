@@ -1,4 +1,4 @@
-import { STAFF_POLICIES, type StaffPolicy } from "@dembrane/access";
+import type { StaffPolicy } from "@dembrane/access";
 import { NotFoundError } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
@@ -230,7 +230,7 @@ export function staffMembersStorage(db: Db): StaffMembersStorage {
           bio: row.bio ?? null,
           active_account_manager: row.activeAccountManager ?? true,
           // Their stored grants; every policy for a staff member who has none stored.
-          policies: isActiveAdmin ? (granted.get(row.appUserId) ?? [...STAFF_POLICIES]) : [],
+          policies: isActiveAdmin ? (granted.get(row.appUserId) ?? []) : [],
           managed_orgs: managedOrgsByUser.get(row.appUserId) ?? [],
           updated_at: row.profileAppUserId ? toIso(row.profileUpdatedAt) : null,
         };

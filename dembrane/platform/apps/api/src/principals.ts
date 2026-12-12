@@ -32,7 +32,7 @@ export function principalLookup(db: Db) {
       .where(eq(schema.directus_users.id, userId))
       .limit(1);
     if (!row || row.status === "suspended" || row.status === "archived") return null;
-    const isStaff = row.roleName === STAFF_ROLE;
+    const isStaff = row.status === "active" && row.roleName === STAFF_ROLE;
     // Grants hang on the app user, and only a staff member's are ever read. A staff member
     // without an app user (never onboarded) holds none.
     const held =

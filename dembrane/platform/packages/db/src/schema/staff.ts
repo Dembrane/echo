@@ -139,6 +139,11 @@ export const staff_api_key = pgTable(
   ],
 );
 
+/** A stable name for each permission. The grant history is the junction with app_user. */
+export const staff_policy = pgTable("staff_policy", {
+  name: text("name").primaryKey(),
+});
+
 /**
  * One named staff policy held by one staff member, with who granted it and why. This is what
  * the API enforces (apps/api principals): a staff member holds exactly their rows that are
@@ -154,7 +159,9 @@ export const staff_policy_grant = pgTable(
       .notNull()
       .references(() => app_user.id, { onDelete: "cascade" }),
     /** One of STAFF_POLICIES in @dembrane/access; a name the code no longer knows grants nothing. */
-    policy: text("policy").notNull(),
+    policy: text("policy")
+      .notNull()
+      .references(() => staff_policy.name),
     /** "read" or "write"; write includes read. */
     access: text("access").$type<"read" | "write">().notNull().default("write"),
     grantedBy: uuid("granted_by").references(() => app_user.id, { onDelete: "set null" }),

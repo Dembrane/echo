@@ -1,10 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { ConflictError, newId, PlatformError } from "@dembrane/core";
-import { type Db, schema } from "@dembrane/db";
+import type { Db } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { Hono } from "hono";
-import { staffGrants } from "../src/grant";
 import { createStaffPartnersRoutes } from "../src/partners-routes";
 import {
   computeCommissionCents,
@@ -1431,95 +1430,6 @@ describe("privacy erasure & staff grant revocation completeness", () => {
       appId: appUserId,
       email: "erased.owner@example.test",
     });
-  });
-
-  test("staffGrants.revoke deletes staff_support workspace_membership rows and staff-api-key:% auth_session rows", async () => {
-    const audit = new MemoryStaffAudit();
-    const directusId = newId();
-    const appUserId = newId();
-    const roleId = newId();
-    const deletedTables: unknown[] = [];
-
-    const tx = {
-      select: () => ({
-        from: (t: unknown) => ({
-          innerJoin: async () => [],
-          where: () => {
-            if (t === schema.app_user) return Promise.resolve([{ id: appUserId }]);
-            if (t === schema.account_shared_workspace) return Promise.resolve([]);
-            return Promise.resolve([]);
-          },
-        }),
-      }),
-      update: () => ({
-        set: () => ({
-          where: async () => undefined,
-        }),
-      }),
-      delete: (t: unknown) => ({
-        where: async () => {
-          deletedTables.push(t);
-        },
-      }),
-    };
-
-    const actorDirectusId = newId();
-    let userLookupCount = 0;
-    const fakeDb = {
-      select: () => ({
-        from: (t: unknown) => ({
-          leftJoin: () => ({
-            where: () => ({
-              limit: async () => {
-                userLookupCount += 1;
-                if (userLookupCount === 1) {
-                  return [
-                    {
-                      id: actorDirectusId,
-                      email: "actor@dembrane.com",
-                      status: "active",
-                      role: "Administrator",
-                    },
-                  ];
-                }
-                return [
-                  {
-                    id: directusId,
-                    email: "ex-staff@dembrane.com",
-                    status: "active",
-                    role: "Administrator",
-                  },
-                ];
-              },
-            }),
-          }),
-          where: () => {
-            const p = Promise.resolve([]);
-            return Object.assign(p, {
-              limit: async () => {
-                if (t === schema.directus_roles) {
-                  return [{ id: roleId }];
-                }
-                return [];
-              },
-            });
-          },
-          orderBy: () => ({
-            limit: async () => [{ role: roleId }],
-          }),
-          limit: async () => [{ role: roleId }],
-        }),
-      }),
-      transaction: async <T>(fn: (arg: typeof tx) => Promise<T>) => fn(tx),
-    } as unknown as Db;
-
-    const res = await staffGrants(fakeDb, audit).revoke(
-      "ex-staff@dembrane.com",
-      "actor@dembrane.com",
-    );
-    expect(res).toEqual({ changed: true, userId: directusId });
-    expect(deletedTables).toContain(schema.workspace_membership);
-    expect(deletedTables).toContain(schema.auth_session);
   });
 });
 

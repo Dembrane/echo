@@ -232,8 +232,7 @@ function toIsoString(val: Date | string | null | undefined): string | null {
 
 /**
  * The named policies each staff member holds through stored grants, by app user id, as the
- * API enforces them (apps/api principals). Someone absent from the map has no grant at all
- * and holds every policy.
+ * API enforces them (apps/api principals). Someone absent from the map holds no policies.
  */
 export async function storedStaffPolicies(
   db: Pick<Db, "select">,
@@ -322,17 +321,18 @@ export function staffGovernanceStorage(db: Db): StaffGovernanceStorage {
       for (const u of userRows) {
         seenPrincipalIds.add(u.id);
         const stats = auditStatsByUser.get(u.id);
-        const isStaff = u.roleName === STAFF_ROLE_NAME && u.status === "active";
+        const policies =
+          u.roleName === STAFF_ROLE_NAME && u.status === "active" && u.appUserId
+            ? (granted.get(u.appUserId) ?? [])
+            : [];
         principals.push({
           id: u.id,
           email: u.email ?? u.authEmail ?? u.appEmail ?? null,
           name: formatFullName(u.firstName, u.lastName, u.appDisplayName, u.authName),
           role: u.roleName ?? null,
           status: u.status,
-          is_staff: isStaff,
-          policies: isStaff
-            ? ((u.appUserId ? granted.get(u.appUserId) : undefined) ?? [...STAFF_POLICIES])
-            : [],
+          is_staff: policies.length > 0,
+          policies,
           last_audit_at: stats?.lastAuditAt ?? null,
           audit_count_30d: stats?.auditCount30d ?? 0,
         });

@@ -596,6 +596,13 @@
       "when": 1796930000000,
       "tag": "0084_expand_staff_security",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797035829996,
+      "tag": "0085_expand_staff_policy_catalogue",
+      "breakpoints": true
     }
   ]
 }

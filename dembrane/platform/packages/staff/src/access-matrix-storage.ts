@@ -12,10 +12,11 @@ import {
 } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
-import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { staffKeyStorage } from "./governance-storage";
 import {
   decideGrant,
+  decideRoleChange,
   type GrantEvent,
   type GrantWrite,
   grantsForGood,
@@ -450,8 +451,7 @@ const heldAt = (p: StaffPerson, now: Date, access: StaffAccess): readonly StaffP
 };
 
 /**
- * Every staff member the API treats as staff (the Administrator role, neither suspended nor
- * archived), with their stored grants. The matrix, a review and the check on the last holder
+ * Every staff member the API treats as staff (an active Administrator), with their stored grants. The matrix, a review and the check on the last holder
  * of staff:grant all read people here, so they count the same people the API lets in.
  */
 async function staffPeople(db: Conn): Promise<StaffPerson[]> {
@@ -473,12 +473,7 @@ async function staffPeople(db: Conn): Promise<StaffPerson[]> {
     .leftJoin(app_user, eq(app_user.directus_user_id, directus_users.id))
     .leftJoin(auth_user, eq(auth_user.id, directus_users.id))
     .leftJoin(staff_member_profile, eq(staff_member_profile.appUserId, app_user.id))
-    .where(
-      and(
-        eq(directus_roles.name, STAFF_ROLE_NAME),
-        notInArray(directus_users.status, ["suspended", "archived"]),
-      ),
-    );
+    .where(and(eq(directus_roles.name, STAFF_ROLE_NAME), eq(directus_users.status, "active")));
   const grants = await db
     .select()
     .from(staff_policy_grant)
@@ -502,6 +497,106 @@ async function staffPeople(db: Conn): Promise<StaffPerson[]> {
       };
     })
     .sort((a, b) => a.displayName.localeCompare(b.displayName) || a.email.localeCompare(b.email));
+}
+
+type GrantsTx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+export async function lockStaffGrants(tx: GrantsTx) {
+  await tx.execute(sql`select pg_advisory_xact_lock(${GRANTS_LOCK})`);
+}
+
+async function applyGrantWrites(
+  tx: GrantsTx,
+  writes: readonly GrantWrite[],
+  appUserId: string,
+  by: { appUserId: string | null; email: string | null },
+  now: Date,
+) {
+  const opened: StoredGrantRow[] = [];
+  for (const w of writes) {
+    if (w.kind === "close") {
+      await tx
+        .update(staff_policy_grant)
+        .set({ revokedAt: now, revokedBy: by.appUserId, revokedReason: w.reason })
+        .where(and(eq(staff_policy_grant.id, w.rowId), isNull(staff_policy_grant.revokedAt)));
+      continue;
+    }
+    const row = {
+      id: newId(),
+      appUserId,
+      policy: w.policy,
+      access: w.access,
+      grantedBy: by.appUserId,
+      grantedByEmail: by.email,
+      reason: w.reason,
+      expiresAt: w.expiresAt,
+      createdAt: now,
+    };
+    await tx.insert(staff_policy_grant).values(row);
+    opened.push(row);
+  }
+  return opened;
+}
+
+/** Called inside the CLI's locked role transaction, including audit and session cleanup. */
+export async function changeRoleGrants(
+  tx: GrantsTx,
+  event: "join" | "leave" | "bootstrap" | "check",
+  actorId: string,
+  targetId: string,
+  now: Date,
+) {
+  const people = await staffPeople(tx);
+  const actor = people.find((p) => p.directusUserId === actorId);
+  const person = people.find((p) => p.directusUserId === targetId);
+  const actorMayGrant = !!actor && heldAt(actor, now, "write").includes("staff:grant");
+  if (event === "check") return actorMayGrant ? 0 : "not_a_granter";
+  if (event === "bootstrap" && (!person || actor !== person || !person.appUserId))
+    return "no_app_user";
+  const appUserId =
+    person?.appUserId ??
+    (
+      await tx
+        .select({ id: app_user.id })
+        .from(app_user)
+        .where(eq(app_user.directus_user_id, targetId))
+        .limit(1)
+    )[0]?.id;
+  const rows =
+    person?.rows ??
+    (appUserId
+      ? await tx
+          .select()
+          .from(staff_policy_grant)
+          .where(eq(staff_policy_grant.appUserId, appUserId))
+      : []);
+  const hasGrantHistory =
+    event === "bootstrap" &&
+    (
+      await tx
+        .select({ id: staff_policy_grant.id })
+        .from(staff_policy_grant)
+        .where(eq(staff_policy_grant.policy, "staff:grant"))
+        .limit(1)
+    ).length > 0;
+  const writes = decideRoleChange(event, {
+    now,
+    rows,
+    actorMayGrant,
+    hasGrantHistory,
+    targetIsOnlyGranter:
+      !!person && !people.some((p) => p !== person && grantsForGood(p.rows, now)),
+  });
+  if (typeof writes === "string") return writes;
+  if (appUserId)
+    await applyGrantWrites(
+      tx,
+      writes,
+      appUserId,
+      { appUserId: actor?.appUserId ?? null, email: actor?.email || null },
+      now,
+    );
+  return writes.length;
 }
 
 const reviewDto = (r: typeof staff_access_review_cycle.$inferSelect): AccessReview => ({
@@ -723,7 +818,7 @@ export function accessMatrixStorage(db: Db) {
     done: (opened: readonly StoredGrantRow[], held: readonly StaffPolicy[]) => T,
   ): Promise<T | GrantRefusal> =>
     db.transaction(async (tx) => {
-      await tx.execute(sql`select pg_advisory_xact_lock(${GRANTS_LOCK})`);
+      await lockStaffGrants(tx);
       const people = await staffPeople(tx);
       const person = people.find((p) => p.appUserId === c.target || p.directusUserId === c.target);
       if (!person) return "not_staff";
@@ -744,29 +839,7 @@ export function accessMatrixStorage(db: Db) {
         if (typeof d === "string") return d;
         decided.push(...d.writes);
       }
-      const opened: StoredGrantRow[] = [];
-      for (const w of decided) {
-        if (w.kind === "close") {
-          await tx
-            .update(staff_policy_grant)
-            .set({ revokedAt: c.now, revokedBy: by.appUserId, revokedReason: w.reason })
-            .where(eq(staff_policy_grant.id, w.rowId));
-          continue;
-        }
-        const row = {
-          id: newId(),
-          appUserId,
-          policy: w.policy,
-          access: w.access,
-          grantedBy: by.appUserId,
-          grantedByEmail: by.email,
-          reason: w.reason,
-          expiresAt: w.expiresAt,
-          createdAt: c.now,
-        };
-        await tx.insert(staff_policy_grant).values(row);
-        opened.push(row);
-      }
+      const opened = await applyGrantWrites(tx, decided, appUserId, by, c.now);
       return done(opened, held);
     });
 

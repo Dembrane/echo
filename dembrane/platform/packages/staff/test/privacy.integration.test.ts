@@ -761,7 +761,15 @@ run("data subject export and erasure against Postgres", () => {
   });
 
   test("staff grants: dembrane addresses only, audited, and revoke returns the signup role", async () => {
-    const grants = staffGrants(db(), new DrizzleStaffAudit(db()));
+    await db()
+      .insert(schema.staff_policy_grant)
+      .values({
+        id: n("bf", 1),
+        appUserId: STAFF.app,
+        policy: "staff:grant",
+        reason: "Test role administrator",
+      });
+    const grants = staffGrants(db());
     await expect(grants.grant(BOB.email, STAFF.email)).rejects.toBeInstanceOf(GrantError);
     await expect(grants.grant(CAROL.email, BOB.email)).rejects.toThrow("is not staff");
     expect(await grants.grant(CAROL.email, STAFF.email)).toEqual({

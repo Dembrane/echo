@@ -1,286 +1,124 @@
-import { describe, expect, test } from "bun:test";
-import { MemoryStaffAudit } from "@dembrane/access";
-import { type Db, schema } from "@dembrane/db";
-import { STAFF_ROLE, staffGrants } from "../src/grant";
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { randomUUID } from "node:crypto";
+import { STAFF_POLICIES } from "@dembrane/access";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
+import type postgres from "postgres";
+import { staffGovernanceStorage } from "../src/governance-storage";
+import { staffGrants } from "../src/grant";
 
-interface FakeUser {
-  id: string;
-  email: string;
-  status: string;
-  roleId: string | null;
-}
+const admin = process.env.TEST_DATABASE_ADMIN_URL;
+const dbName = `staff_role_${process.pid}`;
+const person = (name: string) => ({
+  email: `${name}@dembrane.com`,
+  app: randomUUID(),
+  id: randomUUID(),
+});
+const owner = person("owner");
+const deputy = person("deputy");
+const basic = person("basic");
+const role = randomUUID();
+const otherRole = randomUUID();
 
-/**
- * Minimal in-memory Drizzle-shaped mock covering the exact queries executed by `staffGrants.revoke`
- * so we can unit-test shared-workspace and host-org membership cleanup without Postgres.
- */
-function createFakeGrantDb() {
-  const adminRoleId = "role-admin";
-  const basicRoleId = "role-basic";
-  const staffActorId = "directus-actor";
-  const revokedDirectusId = "directus-revoked";
-  const revokedAppUserId = "app-revoked";
-  const otherAppUserId = "app-other";
-  const staffHostOrgId = "org-staff-shared";
-  const unrelatedOrgId = "org-unrelated";
-  const sharedWs1 = "ws-shared-1";
-  const sharedWs2 = "ws-shared-2";
-  const unrelatedWs = "ws-unrelated";
-
-  const roles = new Map<string, string>([
-    [adminRoleId, STAFF_ROLE],
-    [basicRoleId, "Basic"],
-  ]);
-  const users = new Map<string, FakeUser>([
-    [
-      staffActorId,
-      { id: staffActorId, email: "actor@example.test", status: "active", roleId: adminRoleId },
-    ],
-    [
-      revokedDirectusId,
-      {
-        id: revokedDirectusId,
-        email: "former-staff@example.test",
-        status: "active",
-        roleId: adminRoleId,
-      },
-    ],
-  ]);
-  const appUsers = [
-    { id: revokedAppUserId, directus_user_id: revokedDirectusId },
-    { id: otherAppUserId, directus_user_id: staffActorId },
-  ];
-  const sharedWorkspaces = [
-    { orgId: "org-client-1", workspaceId: sharedWs1, hostOrgId: staffHostOrgId },
-    { orgId: "org-client-2", workspaceId: sharedWs2, hostOrgId: staffHostOrgId },
-  ];
-
-  const workspaceMemberships = [
-    { id: "wm-1", user_id: revokedAppUserId, workspace_id: sharedWs1, role: "admin" },
-    { id: "wm-2", user_id: revokedAppUserId, workspace_id: sharedWs2, role: "admin" },
-    { id: "wm-3", user_id: revokedAppUserId, workspace_id: unrelatedWs, role: "member" },
-    { id: "wm-4", user_id: otherAppUserId, workspace_id: sharedWs1, role: "admin" },
-  ];
-  const orgMemberships = [
-    { id: "om-1", user_id: revokedAppUserId, org_id: staffHostOrgId, role: "admin" },
-    { id: "om-2", user_id: revokedAppUserId, org_id: unrelatedOrgId, role: "member" },
-    { id: "om-3", user_id: otherAppUserId, org_id: staffHostOrgId, role: "admin" },
-  ];
-
-  const deletedTables: Array<{ table: unknown; where: unknown }> = [];
-
-  function extractStrings(expr: unknown): string[] {
-    const found: string[] = [];
-    const seen = new Set<unknown>();
-    function walk(node: unknown) {
-      if (typeof node === "string") {
-        found.push(node);
-        return;
-      }
-      if (Array.isArray(node)) {
-        for (const item of node) walk(item);
-        return;
-      }
-      if (!node || typeof node !== "object" || seen.has(node)) return;
-      seen.add(node);
-      const rec = node as Record<string, unknown>;
-      const ctorName = (node as { constructor?: { name?: string } }).constructor?.name;
-      if (ctorName === "StringChunk") return;
-      if ("value" in rec) {
-        if (typeof rec.value === "string") found.push(rec.value);
-        else if (Array.isArray(rec.value)) {
-          for (const item of rec.value) {
-            if (typeof item === "string") found.push(item);
-          }
-        }
-      }
-      if (Array.isArray(rec.queryChunks)) {
-        for (const chunk of rec.queryChunks) walk(chunk);
-      }
+(admin ? describe : describe.skip)("Staff role and named grants", () => {
+  setDefaultTimeout(60_000);
+  let database: ReturnType<typeof createDb>;
+  let sql: postgres.Sql;
+  let grants: ReturnType<typeof staffGrants>;
+  beforeAll(async () => {
+    const url = await createTestDatabase(admin as string, dbName);
+    database = createDb({ url, poolMax: 1 });
+    sql = connect(url, { max: 1, onnotice: () => {} });
+    grants = staffGrants(database.db);
+    await sql`insert into directus_roles(id,name) values(${role}, 'Administrator'), (${otherRole}, 'Basic User')`;
+    await sql`insert into directus_settings(public_registration_role) values(${otherRole})`;
+    for (const u of [owner, deputy, basic]) {
+      await sql`insert into directus_users(id,email,role) values(${u.id},${u.email},${u === basic ? otherRole : role})`;
+      await sql`insert into auth_user(id,email,name) values(${u.id},${u.email},${u.email})`;
+      await sql`insert into app_user(id,directus_user_id,email,display_name) values(${u.app},${u.id},${u.email},${u.email})`;
     }
-    walk(expr);
-    return found;
-  }
-
-  function makeConn() {
-    return {
-      select(_shape?: unknown) {
-        let fromTable: unknown = null;
-        let whereExpr: unknown = null;
-        const resolve = (): unknown[] => {
-          if (fromTable === schema.directus_users) {
-            const vals = extractStrings(whereExpr);
-            const email = vals[0]?.toLowerCase();
-            const match = [...users.values()].find((u) => u.email.toLowerCase() === email);
-            if (!match) return [];
-            return [
-              {
-                id: match.id,
-                email: match.email,
-                status: match.status,
-                role: match.roleId ? (roles.get(match.roleId) ?? null) : null,
-              },
-            ];
-          }
-          if (fromTable === schema.directus_settings) {
-            return [{ role: basicRoleId }];
-          }
-          if (fromTable === schema.directus_access) {
-            return [];
-          }
-          if (fromTable === schema.app_user) {
-            const vals = extractStrings(whereExpr);
-            const directusId = vals[0];
-            return appUsers
-              .filter((u) => u.directus_user_id === directusId)
-              .map((u) => ({ id: u.id }));
-          }
-          if (fromTable === schema.account_shared_workspace) {
-            return sharedWorkspaces.map((s) => ({
-              workspaceId: s.workspaceId,
-              hostOrgId: s.hostOrgId,
-            }));
-          }
-          return [];
-        };
-        const builder = {
-          from(t: unknown) {
-            fromTable = t;
-            return builder;
-          },
-          leftJoin() {
-            return builder;
-          },
-          innerJoin() {
-            return builder;
-          },
-          where(w: unknown) {
-            whereExpr = w;
-            return builder;
-          },
-          limit() {
-            return Promise.resolve(resolve());
-          },
-          // biome-ignore lint/suspicious/noThenProperty: Drizzle queries are thenables
-          then(onFulfilled: (v: unknown[]) => unknown, onRejected?: (e: unknown) => unknown) {
-            return Promise.resolve(resolve()).then(onFulfilled, onRejected);
-          },
-        };
-        return builder;
-      },
-      update(table: unknown) {
-        return {
-          set(values: Record<string, unknown>) {
-            return {
-              where(w: unknown) {
-                if (table === schema.directus_users) {
-                  const id = extractStrings(w)[0];
-                  const user = id ? users.get(id) : undefined;
-                  if (user && "role" in values) {
-                    user.roleId = (values.role as string | null) ?? null;
-                  }
-                }
-                return Promise.resolve();
-              },
-            };
-          },
-        };
-      },
-      delete(table: unknown) {
-        return {
-          where(w: unknown) {
-            deletedTables.push({ table, where: w });
-            const vals = new Set(extractStrings(w));
-            if (table === schema.workspace_membership) {
-              for (let i = workspaceMemberships.length - 1; i >= 0; i--) {
-                const row = workspaceMemberships[i]!;
-                if (vals.has(row.user_id) && vals.has(row.workspace_id)) {
-                  workspaceMemberships.splice(i, 1);
-                }
-              }
-            }
-            if (table === schema.org_membership) {
-              for (let i = orgMemberships.length - 1; i >= 0; i--) {
-                const row = orgMemberships[i]!;
-                if (vals.has(row.user_id) && vals.has(row.org_id)) {
-                  orgMemberships.splice(i, 1);
-                }
-              }
-            }
-            return Promise.resolve();
-          },
-        };
-      },
-      async transaction<T>(fn: (tx: unknown) => Promise<T>): Promise<T> {
-        return fn(makeConn());
-      },
-    };
-  }
-
-  return {
-    db: makeConn() as unknown as Db,
-    users,
-    workspaceMemberships,
-    orgMemberships,
-    deletedTables,
-    ids: {
-      revokedDirectusId,
-      revokedAppUserId,
-      otherAppUserId,
-      staffHostOrgId,
-      unrelatedOrgId,
-      sharedWs1,
-      sharedWs2,
-      unrelatedWs,
-      basicRoleId,
-    },
-  };
-}
-
-describe("staffGrants.revoke shared-workspace cleanup", () => {
-  test("revoking staff strips org_membership in shared-workspace host orgs and direct workspace_membership on shared workspaces", async () => {
-    const env = createFakeGrantDb();
-    const audit = new MemoryStaffAudit();
-    const grants = staffGrants(env.db, audit);
-
-    const result = await grants.revoke("former-staff@example.test", "actor@example.test");
-    expect(result).toEqual({ changed: true, userId: env.ids.revokedDirectusId });
-
-    // Directus role reverted to default signup role
-    expect(env.users.get(env.ids.revokedDirectusId)?.roleId).toBe(env.ids.basicRoleId);
-
-    // Revoked user's direct memberships on shared workspaces are removed; unrelated & other users kept
-    expect(env.workspaceMemberships).toEqual([
-      {
-        id: "wm-3",
-        user_id: env.ids.revokedAppUserId,
-        workspace_id: env.ids.unrelatedWs,
-        role: "member",
-      },
-      {
-        id: "wm-4",
-        user_id: env.ids.otherAppUserId,
-        workspace_id: env.ids.sharedWs1,
-        role: "admin",
-      },
+  });
+  afterAll(async () => {
+    await sql?.end();
+    await database?.close();
+    const a = connect(admin as string, { max: 1, onnotice: () => {} });
+    await a.unsafe(`drop database if exists ${dbName} with (force)`);
+    await a.end();
+  });
+  test("the catalogue matches the code and the database refuses typos", async () => {
+    expect((await sql`select name from staff_policy order by name`).map((r) => r.name)).toEqual(
+      [...STAFF_POLICIES].sort(),
+    );
+    await expect(
+      sql`insert into staff_policy_grant (id,app_user_id,policy,reason)
+      values(gen_random_uuid(),${deputy.app},'staff:typo','test refusal')`.then((r) => r),
+    ).rejects.toMatchObject({
+      code: "23503",
+    });
+  });
+  test("an empty installation can appoint one first granter, with no other powers", async () => {
+    await expect(grants.grant(basic.email, deputy.email)).rejects.toThrow("not_a_granter");
+    await expect(grants.bootstrap(basic.email)).rejects.toThrow("is not staff");
+    expect((await grants.bootstrap(owner.email)).changed).toBe(true);
+    await expect(grants.bootstrap(deputy.email)).rejects.toThrow("already_bootstrapped");
+    expect([
+      ...(await sql`select policy,access from staff_policy_grant where app_user_id=${owner.app}`),
+    ]).toEqual([{ policy: "staff:grant", access: "write" }]);
+    const roster = await staffGovernanceStorage(database.db).getStaffRoster(new Date());
+    expect(roster.staff_principals.find((u) => u.email === deputy.email)).toMatchObject({
+      is_staff: false,
+      policies: [],
+    });
+  });
+  test("a reader cannot change a role and a temporary granter cannot remove the last permanent one", async () => {
+    await sql`insert into staff_policy_grant(id,app_user_id,policy,reason,access)
+      values(gen_random_uuid(),${deputy.app},'staff:grant','Read only test','read')`;
+    await expect(grants.revoke(owner.email, deputy.email)).rejects.toThrow("not_a_granter");
+    await sql`update staff_policy_grant set revoked_at = now() where app_user_id=${deputy.app}`;
+    await sql`insert into staff_policy_grant(id,app_user_id,policy,reason,expires_at)
+      values(gen_random_uuid(),${deputy.app},'staff:grant','Temporary test', now()+interval '1 hour'),
+      (gen_random_uuid(),${deputy.app},'staff:accounts','Expired test', now()-interval '1 hour')`;
+    await expect(grants.revoke(owner.email, deputy.email)).rejects.toThrow("last_grant_holder");
+    expect([...(await sql`select action from staff_audit_event`)]).toEqual([
+      { action: "staff.bootstrap" },
     ]);
-
-    // Revoked user's org_membership in the shared-workspace host org is removed; unrelated & other users kept
-    expect(env.orgMemberships).toEqual([
-      {
-        id: "om-2",
-        user_id: env.ids.revokedAppUserId,
-        org_id: env.ids.unrelatedOrgId,
-        role: "member",
-      },
-      {
-        id: "om-3",
-        user_id: env.ids.otherAppUserId,
-        org_id: env.ids.staffHostOrgId,
-        role: "admin",
-      },
+  });
+  test("revocation removes support visits, sessions and grants but keeps genuine memberships, including on rehire", async () => {
+    const org = randomUUID(),
+      account = randomUUID(),
+      shared = randomUUID(),
+      visit = randomUUID();
+    await sql`insert into org(id,name) values(${org},'Host')`;
+    await sql`insert into billing_account(id,tier,org_id) values(${account},'free',${org})`;
+    await sql`insert into workspace(id, name,org_id,billing_account_id) values
+      (${shared},'Workspace',${org},${account}), (${visit},'Support',${org},${account})`;
+    await sql`insert into workspace_membership(id,workspace_id,user_id,role,source) values
+      (gen_random_uuid(),${shared},${deputy.app},'member','direct'),
+      (gen_random_uuid(),${visit},${deputy.app},'admin','staff_support'),
+      (gen_random_uuid(),${shared},${owner.app},'admin','direct')`;
+    await sql`insert into org_membership(id,org_id,user_id,role) values(gen_random_uuid(),${org},${deputy.app},'member')`;
+    await sql`insert into auth_session(id,user_id,token,user_agent,expires_at) values
+      (gen_random_uuid(),${deputy.id},'browser','browser',now()+interval '1 hour'),
+      (gen_random_uuid(),${deputy.id},'legacy','staff-api-key:old',now()+interval '1 hour')`;
+    expect((await grants.revoke(deputy.email, owner.email)).changed).toBe(true);
+    expect([...(await sql`select role from directus_users where id=${deputy.id}`)]).toEqual([
+      { role: otherRole },
     ]);
-
-    expect(audit.entries.at(-1)?.action).toBe("staff.revoke");
+    expect([...(await sql`select role from org_membership where user_id=${deputy.app}`)]).toEqual([
+      { role: "member" },
+    ]);
+    expect([
+      ...(await sql`select role from workspace_membership where user_id=${deputy.app}`),
+    ]).toEqual([{ role: "member" }]);
+    expect([
+      ...(await sql`select role from workspace_membership where user_id=${owner.app}`),
+    ]).toEqual([{ role: "admin" }]);
+    expect(await sql`select id from auth_session where user_id=${deputy.id}`).toHaveLength(0);
+    expect(
+      await sql`select id from staff_policy_grant where app_user_id=${deputy.app} and revoked_by=${owner.app}`,
+    ).toHaveLength(2);
+    expect((await grants.grant(deputy.email, owner.email)).changed).toBe(true);
+    expect(
+      await sql`select id from staff_policy_grant where app_user_id=${deputy.app} and revoked_at is null`,
+    ).toHaveLength(0);
   });
 });

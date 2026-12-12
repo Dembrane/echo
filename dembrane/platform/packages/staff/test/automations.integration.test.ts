@@ -2590,7 +2590,10 @@ run("automations on a database", () => {
           principal_app_user_id: PEOPLE.second.appUserId,
         }),
       );
-      const grants = staffGrants(database.db, new DrizzleStaffAudit(database.db));
+      await sql`insert into staff_policy_grant (id, app_user_id, policy, reason)
+        values (gen_random_uuid(), ${PEOPLE.admin.appUserId}, 'staff:grant', 'Test role administrator')
+        on conflict do nothing`;
+      const grants = staffGrants(database.db);
       await expect(
         grants.revoke("admin@dembrane.test", "admin@dembrane.test"),
       ).rejects.toBeInstanceOf(GrantError);

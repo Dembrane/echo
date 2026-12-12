@@ -157,3 +157,31 @@ export function decideGrant(event: GrantEvent, ctx: GrantContext): GrantDecision
     ],
   };
 }
+
+/** Leaving the role also closes expired grants and names retired from the catalogue.
+ * Returning staff start from an empty set. The only exception to needing a granter is
+ * the first grant on a fresh installation, made from the database CLI.
+ */
+export function decideRoleChange(
+  event: "join" | "leave" | "bootstrap",
+  ctx: GrantContext & { readonly hasGrantHistory: boolean },
+): readonly GrantWrite[] | GrantRefusal | "already_bootstrapped" {
+  if (event === "bootstrap") {
+    if (ctx.hasGrantHistory) return "already_bootstrapped";
+    const first = decideGrant(
+      {
+        type: "GRANT",
+        policy: "staff:grant",
+        access: "write",
+        expiresAt: null,
+        reason: "Initial grant administrator, appointed from the database CLI",
+      },
+      { ...ctx, actorMayGrant: true },
+    );
+    return typeof first === "string" ? first : first.writes;
+  }
+  if (!ctx.actorMayGrant) return "not_a_granter";
+  if (ctx.targetIsOnlyGranter && grantsForGood(ctx.rows, ctx.now)) return "last_grant_holder";
+  const reason = event === "leave" ? "Staff role revoked" : "Previous staff assignment ended";
+  return ctx.rows.filter((r) => !r.revokedAt).map((r) => ({ kind: "close", rowId: r.id, reason }));
+}

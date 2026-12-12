@@ -1,11 +1,9 @@
-import type { StaffAudit } from "@dembrane/access";
-import type { Db } from "@dembrane/db";
-import { schema } from "@dembrane/db";
-import { and, asc, eq, inArray, isNotNull, isNull, like, sql } from "drizzle-orm";
-import { pgErrorCode } from "./views-storage";
+import { DrizzleStaffAudit } from "@dembrane/access";
+import { type Db, schema } from "@dembrane/db";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { changeRoleGrants, lockStaffGrants } from "./access-matrix-storage";
 
 const {
-  account_shared_workspace,
   app_user,
   auth_session,
   directus_users,
@@ -13,80 +11,145 @@ const {
   directus_access,
   directus_policies,
   directus_settings,
-  org_membership,
   staff_api_key,
-  workspace,
   workspace_membership,
 } = schema;
 
-type TxLike = Parameters<Parameters<Db["transaction"]>[0]>[0];
-
-async function runOptionalCleanup(tx: TxLike, savepoint: string, fn: () => Promise<unknown>) {
-  const exec = (tx as { execute?: (q: unknown) => Promise<unknown> }).execute;
-  if (typeof exec === "function") {
-    await exec.call(tx, sql.raw(`savepoint ${savepoint}`));
-    try {
-      await fn();
-      await exec.call(tx, sql.raw(`release savepoint ${savepoint}`));
-    } catch (err) {
-      await exec.call(tx, sql.raw(`rollback to savepoint ${savepoint}`));
-      await exec.call(tx, sql.raw(`release savepoint ${savepoint}`));
-      const code = pgErrorCode(err);
-      if (code !== "42P01" && code !== "42703") throw err;
-    }
-    return;
-  }
-  try {
-    await fn();
-  } catch (err) {
-    const code = pgErrorCode(err);
-    if (code && code !== "42P01" && code !== "42703") throw err;
-  }
-}
-
-/** The role that makes a user staff: apps/api's principal lookup reads exactly this name. */
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export const STAFF_ROLE = "Administrator";
 export const STAFF_DOMAIN = "@dembrane.com";
 
 export class GrantError extends Error {}
 
-/**
- * Staff are the users whose Directus role is Administrator: every named staff permission
- * follows from it (access/staff.ts) and the API reads it on each request, so a change holds
- * from the next call. No route grants staff; this runs from the CLI with the database login,
- * and each change is recorded in staff_audit_event under the staff member who made it.
- */
-export function staffGrants(db: Db, audit: StaffAudit) {
-  const byEmail = async (email: string) => {
-    const [row] = await db
-      .select({
-        id: directus_users.id,
-        email: directus_users.email,
-        status: directus_users.status,
-        role: directus_roles.name,
-      })
-      .from(directus_users)
-      .leftJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-      .where(sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`)
-      .limit(1);
-    if (!row) throw new GrantError(`no user ${email}`);
-    return row;
-  };
+async function byEmail(tx: Tx, email: string) {
+  const rows = await tx
+    .select({
+      id: directus_users.id,
+      status: directus_users.status,
+      role: directus_roles.name,
+    })
+    .from(directus_users)
+    .leftJoin(directus_roles, eq(directus_roles.id, directus_users.role))
+    .where(sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`)
+    .limit(2)
+    .for("update", { of: directus_users });
+  if (rows.length !== 1 || !rows[0]) throw new GrantError(`expected one user for ${email}`);
+  return rows[0];
+}
 
-  const actor = async (email: string) => {
-    const by = await byEmail(email);
-    if (by.role !== STAFF_ROLE) throw new GrantError(`--by ${email} is not staff`);
-    return { directusUserId: by.id, isStaff: true };
-  };
+function staffAddress(email: string) {
+  if (!/^[^@\s]+@dembrane\.com$/i.test(email.trim()))
+    throw new GrantError(`staff must have a ${STAFF_DOMAIN} address`);
+}
 
-  const roleId = async (name: string) => {
-    const [row] = await db
-      .select({ id: directus_roles.id })
-      .from(directus_roles)
-      .where(eq(directus_roles.name, name))
-      .limit(1);
-    return row?.id ?? null;
-  };
+/** Changing a role never grants policies. The first grant requires a separate CLI command. */
+export function staffGrants(db: Db) {
+  const change = (cmd: "grant" | "revoke" | "bootstrap", email: string, by: string) =>
+    db.transaction(async (tx) => {
+      await lockStaffGrants(tx);
+      if (cmd !== "revoke") staffAddress(email);
+      const actor = await byEmail(tx, by);
+      if (actor.role !== STAFF_ROLE || actor.status !== "active")
+        throw new GrantError(`--by ${by} is not staff`);
+      const user = await byEmail(tx, email);
+      const now = new Date();
+      const who = { directusUserId: actor.id, isStaff: true };
+      const unchanged = { changed: false, userId: user.id };
+      if (cmd === "revoke" && user.id === actor.id)
+        throw new GrantError("staff cannot revoke themselves");
+      if (cmd !== "revoke" && user.status !== "active")
+        throw new GrantError(`${email} is ${user.status}`);
+
+      const event =
+        cmd === "grant"
+          ? user.role === STAFF_ROLE
+            ? "check"
+            : "join"
+          : cmd === "revoke"
+            ? "leave"
+            : "bootstrap";
+      const changedGrants = await changeRoleGrants(tx, event, actor.id, user.id, now);
+      if (typeof changedGrants === "string") throw new GrantError(changedGrants);
+      if (event === "check") return unchanged;
+      let removed = 0;
+      if (cmd === "grant") {
+        const [admin] = await tx
+          .select({ id: directus_roles.id })
+          .from(directus_roles)
+          .where(eq(directus_roles.name, STAFF_ROLE))
+          .limit(1);
+        if (!admin) throw new GrantError(`no ${STAFF_ROLE} role in this database`);
+        await tx
+          .update(directus_users)
+          .set({ role: admin.id })
+          .where(eq(directus_users.id, user.id));
+      } else if (cmd === "revoke") {
+        const direct = await tx
+          .delete(directus_access)
+          .where(
+            and(
+              eq(directus_access.user, user.id),
+              inArray(
+                directus_access.policy,
+                tx
+                  .select({ id: directus_policies.id })
+                  .from(directus_policies)
+                  .where(eq(directus_policies.admin_access, true)),
+              ),
+            ),
+          )
+          .returning({ id: directus_access.id });
+        removed = direct.length;
+        if (user.role !== STAFF_ROLE && !removed && !changedGrants) return unchanged;
+        if (user.role === STAFF_ROLE) {
+          const [settings] = await tx
+            .select({ role: directus_settings.public_registration_role })
+            .from(directus_settings)
+            .limit(1);
+          const [fallback] = settings?.role
+            ? await tx
+                .select({ name: directus_roles.name })
+                .from(directus_roles)
+                .where(eq(directus_roles.id, settings.role))
+            : [];
+          if (fallback?.name === STAFF_ROLE)
+            throw new GrantError("unsafe public registration role");
+          await tx
+            .update(directus_users)
+            .set({ role: settings?.role ?? null })
+            .where(eq(directus_users.id, user.id));
+        }
+      }
+      // A change of role or initial bootstrap requires a fresh sign-in. Credentials
+      // issued under a former role must never revive when someone comes back.
+      await tx.delete(auth_session).where(eq(auth_session.userId, user.id));
+      await tx
+        .update(staff_api_key)
+        .set({ revokedAt: now, revokedBy: actor.id })
+        .where(and(eq(staff_api_key.principalUserId, user.id), isNull(staff_api_key.revokedAt)));
+      await tx
+        .delete(workspace_membership)
+        .where(
+          and(
+            inArray(
+              workspace_membership.user_id,
+              tx
+                .select({ id: app_user.id })
+                .from(app_user)
+                .where(eq(app_user.directus_user_id, user.id)),
+            ),
+            eq(workspace_membership.source, "staff_support"),
+          ),
+        );
+      await new DrizzleStaffAudit(tx).record(who, {
+        permission: "staff:grant",
+        action: `staff.${cmd}`,
+        targetType: "user",
+        targetId: user.id,
+        detail: { from_role: user.role, direct_policies: removed, changed_grants: changedGrants },
+      });
+      return { changed: true, userId: user.id };
+    });
 
   return {
     /** Everyone who passes the staff gate, plus old direct admin-policy grants the gate ignores. */
@@ -107,148 +170,8 @@ export function staffGrants(db: Db, audit: StaffAudit) {
       return { staff, directPolicyOnly: direct.filter((d) => !staff.some((s) => s.id === d.id)) };
     },
 
-    async grant(email: string, by: string) {
-      if (!email.trim().toLowerCase().endsWith(STAFF_DOMAIN))
-        throw new GrantError(`staff must have a ${STAFF_DOMAIN} address`);
-      const who = await actor(by);
-      const user = await byEmail(email);
-      if (user.status !== "active") throw new GrantError(`${email} is ${user.status}`);
-      if (user.role === STAFF_ROLE) return { changed: false, userId: user.id };
-      const admin = await roleId(STAFF_ROLE);
-      if (!admin) throw new GrantError(`no ${STAFF_ROLE} role in this database`);
-      await audit.record(who, {
-        permission: "staff:grant",
-        action: "staff.grant",
-        targetType: "user",
-        targetId: user.id,
-        detail: { from_role: user.role },
-      });
-      await db.update(directus_users).set({ role: admin }).where(eq(directus_users.id, user.id));
-      return { changed: true, userId: user.id };
-    },
-
-    /**
-     * Back to the public signup role (Basic User on prod), and any admin policy attached to
-     * the user directly is detached, so no older Directus-era grant keeps them staff anywhere.
-     */
-    async revoke(email: string, by: string) {
-      const who = await actor(by);
-      const user = await byEmail(email);
-      if (user.id === who.directusUserId) throw new GrantError("staff cannot revoke themselves");
-      const admins = await db
-        .select({ id: directus_policies.id })
-        .from(directus_policies)
-        .where(eq(directus_policies.admin_access, true));
-      const direct = admins.length
-        ? await db
-            .select({ id: directus_access.id })
-            .from(directus_access)
-            .where(
-              and(
-                eq(directus_access.user, user.id),
-                inArray(
-                  directus_access.policy,
-                  admins.map((a) => a.id),
-                ),
-              ),
-            )
-        : [];
-      if (user.role !== STAFF_ROLE && !direct.length) return { changed: false, userId: user.id };
-      const [settings] = await db
-        .select({ role: directus_settings.public_registration_role })
-        .from(directus_settings)
-        .limit(1);
-      await audit.record(who, {
-        permission: "staff:grant",
-        action: "staff.revoke",
-        targetType: "user",
-        targetId: user.id,
-        detail: { from_role: user.role, direct_policies: direct.length },
-      });
-      await db.transaction(async (tx) => {
-        if (user.role === STAFF_ROLE)
-          await tx
-            .update(directus_users)
-            .set({ role: settings?.role ?? null })
-            .where(eq(directus_users.id, user.id));
-        if (direct.length)
-          await tx.delete(directus_access).where(
-            inArray(
-              directus_access.id,
-              direct.map((d) => d.id),
-            ),
-          );
-
-        const appUsers = await tx
-          .select({ id: app_user.id })
-          .from(app_user)
-          .where(eq(app_user.directus_user_id, user.id));
-        if (appUsers.length > 0) {
-          const appUserIds = appUsers.map((u) => u.id);
-          const sharedRows = await tx
-            .select({
-              workspaceId: account_shared_workspace.workspaceId,
-              hostOrgId: workspace.org_id,
-            })
-            .from(account_shared_workspace)
-            .innerJoin(workspace, eq(workspace.id, account_shared_workspace.workspaceId));
-          const sharedWorkspaceIds = [...new Set(sharedRows.map((r) => r.workspaceId))];
-          const hostOrgIds = [...new Set(sharedRows.map((r) => r.hostOrgId))];
-
-          if (sharedWorkspaceIds.length > 0) {
-            await tx
-              .delete(workspace_membership)
-              .where(
-                and(
-                  inArray(workspace_membership.user_id, appUserIds),
-                  inArray(workspace_membership.workspace_id, sharedWorkspaceIds),
-                ),
-              );
-          }
-          if (hostOrgIds.length > 0) {
-            await tx
-              .delete(org_membership)
-              .where(
-                and(
-                  inArray(org_membership.user_id, appUserIds),
-                  inArray(org_membership.org_id, hostOrgIds),
-                ),
-              );
-          }
-
-          await runOptionalCleanup(tx, "sp_revoke_staff_support_memberships", () =>
-            tx
-              .delete(workspace_membership)
-              .where(
-                and(
-                  inArray(workspace_membership.user_id, appUserIds),
-                  eq(workspace_membership.source, "staff_support"),
-                ),
-              ),
-          );
-        }
-
-        await runOptionalCleanup(tx, "sp_revoke_staff_api_key_sessions", () =>
-          tx
-            .delete(auth_session)
-            .where(
-              and(
-                eq(auth_session.userId, user.id),
-                like(auth_session.userAgent, "staff-api-key:%"),
-              ),
-            ),
-        );
-        // Their hashed keys stop with the role already; revoked, a later grant does not revive them.
-        await runOptionalCleanup(tx, "sp_revoke_staff_api_keys", () =>
-          tx
-            .update(staff_api_key)
-            .set({ revokedAt: new Date(), revokedBy: who.directusUserId })
-            .where(
-              and(eq(staff_api_key.principalUserId, user.id), isNull(staff_api_key.revokedAt)),
-            ),
-        );
-      });
-      return { changed: true, userId: user.id };
-    },
+    grant: (email: string, by: string) => change("grant", email, by),
+    revoke: (email: string, by: string) => change("revoke", email, by),
+    bootstrap: (email: string) => change("bootstrap", email, email),
   };
 }
