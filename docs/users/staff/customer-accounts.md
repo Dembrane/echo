@@ -135,28 +135,38 @@ picks the first of their own organisations.
 1. On the account card, select "Push offer".
 2. Choose the "Template" ("Subscription", "Event" or "Custom") and the "Language" (English or
    Dutch).
-3. Add the lines: "Description", "Bullets", "Quantity", "Unit price (EUR)" and "VAT %".
-4. Select "Save draft" to look at the PDF first, or "Send offer".
+3. Add the description, quantity, unit price and VAT for each line.
+4. Check "Who signs for the customer?" If you name someone here, check the address.
+   Placing the offer sends a signing request to that person. Leave the fields empty
+   if the customer will choose.
+5. Select "Save draft" to review the PDF first or "Send offer" to place it. Only staff
+   can see a draft. Open it with "Review and send" and edit it with "Change". If the
+   draft has changed, open it again and check the terms and recipient before approving.
 
-A draft is yours alone: "Only staff see this draft. When you send it, it gets that day's date and
-is valid for 14 days." Open it with "Review and send", edit it with "Change", and send it with
-"Send offer".
+When you choose "Approve and place the offer", it appears in the customer's account.
+A named signer gets a link. You send any other email yourself. Check the recipient
+before using "Copy the whole email" or "Open in your mail app". For a contact who has
+yet to verify their address, the draft gives sign-in instructions only.
 
-What sending does:
+The offer usually stays open for 14 days. Check the date on the document. The offer
+records the versions of the terms, SLA and DPA that apply. An event offer has no SLA.
+Any unfinished "Get started" steps close. Billing details open after signing if the
+customer still needs to supply them.
 
-- The offer is valid for 14 days. After that it cannot be signed.
-- It pins the versions of the terms, the SLA and the DPA in force that day. An event offer has no
-  SLA.
-- Each owner, admin and billing member of the organisation gets the email "Your offer from
-  dembrane is ready to sign".
-- The customer gets their tasks: "Tell us who signs the offer", "Review and sign the offer",
-  "Sign the DPA" and "Fill in billing details". The last one opens after
-  they sign.
-- "Get started" steps the prospect has not done yet are withdrawn.
+### Check the signer
 
-A sent offer cannot be changed. Select "Withdraw" and push a new one. A signed document cannot be
-withdrawn. When it is signed, "Open signed PDF" gives you the copy with the signature and its
-audit page.
+Before the first customer signature, open the offer or DPA and select "Name the signer"
+or "Change". Check each document separately. Changing the signer closes the previous
+link for that document. A signing request does not add the recipient to the data room.
+
+An outside signer can sign without joining. They may also be offered Billing for up to
+30 days. If they accept while signing, they keep access to account tasks and invoices
+and can sign documents with no named signer. A separate role offered in "Members"
+must be accepted there.
+
+A sent offer cannot be edited. Use "Revise" for a new version. A signed document
+cannot be withdrawn. "Open signed PDF" gives you the copy with the signing record.
+Customers in the data room can also download signed offers and DPAs.
 
 ## Send another document
 
@@ -194,13 +204,20 @@ from your side.
 |---|---|
 | "Your dembrane account for {org_name}" | You publish a demo with the sign-in invitation on. |
 | "Your demo is ready: {demo_name}" | You publish a demo in an organisation they already work in, with "Email them the demo" on. |
-| "Your offer from dembrane is ready to sign" | You send an offer. |
+| "Request to sign for {org_name}" | You or the customer name a signer, or the customer sends a reminder. |
+| "Your offer from dembrane is ready to sign" | Account notifications are requested when an offer is placed. The staff screen leaves this off. |
 | "Still open for {org_name}: {task_title}" | You select "Remind" on a task and send it. |
 | "{document_title} has been withdrawn" | You select "Email the customer" on a withdrawn document and send it. |
 
-The last two never go out by themselves. You see a preview first and can add "Your own line
-(optional)". An open task does not remind the customer on its own: "The customer gets no automatic
-reminder. After seven days the account manager is asked to check in."
+For a reminder or a withdrawal, check the recipients and the preview, then add "Your
+own line (optional)" if needed. Only verified contacts who can act on a task get its
+reminder. If the preview changes, check it again before sending. A queued email can
+still be skipped if access changes before delivery. The timeline records what was
+queued. It cannot confirm delivery.
+
+Everyone in the data room can read replies and notes on tasks about offers and DPAs.
+Keep private questions under "Questions". See
+[sharing an offer with your team](../../features/sharing-offers-with-your-team.md).
 
 ## The invoice
 

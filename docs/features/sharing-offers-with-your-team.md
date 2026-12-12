@@ -1,105 +1,112 @@
 ---
 title: Sharing an offer with your team
-description: Bring colleagues in to read dembrane's offer and DPA, say what each of them does in the decision (yourself included), choose who signs, and take someone out again.
+description: Choose who can read the data room, who signs each document and which access remains when you remove someone.
 audience: all
 ---
 
 # Sharing an offer with your team
 
-A decision about dembrane is rarely one person's. On your organisation's "Overview",
-"Involved in procurement" lists the colleagues who read the offer and the DPA with you,
-and what each of them does in the decision. Add someone with "Add someone", the "+" next
-to the pictures at the top of the page, or "Share with a colleague" on the offer or the
-DPA under "Documents". The "DPA" label shows its full name when you hover or tap it: "DPA:
-data processing agreement".
+To request a signature on one document, open it and choose **Send to someone else**.
+To review the purchase with colleagues, choose **Share the data room**.
+Even when you start from one offer, sharing opens the whole room.
 
-## Who can add whom
+## What people in the room can see
 
-| You are | You can add |
-|---|---|
-| Owner or admin | Anyone: a member of your organisation, or someone new by email |
-| Billing | Members of your organisation |
-| A colleague who was added | Members of your organisation |
+On your organisation's "Overview", "Involved in procurement" lists who is involved,
+their email addresses and what they do. Everyone in the room can read the offers and
+data processing agreements (DPAs) shared with your organisation, including earlier
+signed copies.
 
-Someone new gets an email invitation. They confirm their name, get a code by email (no
-password), and land on the organisation's "Overview". If the code does not come, the
-sign-in step says what to do: "No code after a minute? Check your spam folder, or ask the
-person who shared this with you to add you." If you may not invite someone new, the
-dialog says so: "Only an owner or admin can invite someone who is not a member yet. You
-can add a colleague who is already a member."
+Under "Tasks", colleagues can read the tasks about those documents, the replies and
+dembrane's notes. Keep private questions out of shared replies. Choose "View documents"
+and then "Read" to open a document. Once it is signed, choose "Download PDF".
 
-An owner or admin can also invite them from the "Members" page, in the role they choose.
-That invitation is theirs: it stays when you take the person out of the room or choose
-someone else to sign.
+A signed copy can include addresses, VAT numbers, names and email addresses from the
+signing record, IP addresses and browser details. Removing someone cannot recall a copy
+they saved.
 
-When the address is not on your own email domain, the dialog says so under the field and
-again before you send. It is a reminder to check the address, nothing more.
+Room access by itself gives no permission to sign, answer tasks or read invoices,
+billing details or questions to dembrane.
 
-## What someone does
+## Add a colleague
 
-When you add someone, you can say what they do. Choose any number, or none:
+Anyone in the room can add an existing organisation member. Only owners and admins can
+invite someone new.
 
-- "Gives the go-ahead"
-- "Will run the rollout"
-- "Checks IT and security"
-- "Checks privacy and AI rules"
-- "Handles contract"
-- "Represents staff or stakeholders"
-- "Other", in your own words
+1. Choose "Add someone" on "Overview", or "Share the data room" under "Documents".
+2. Enter the colleague's email address. Check it carefully, especially if the form flags
+   a different email domain.
+3. Choose any labels that describe what they do, or leave them blank. Only select a
+   document under "Signing" if you also want them to sign it.
+4. Check what they will be able to open before you confirm. An existing member gets
+   access straight away. Someone new gets a personal invitation, valid for 30 days.
+   Each new signature request has its own email.
 
-With nothing chosen, they are kept informed. The people who sign or say what they do lead
-the list; everyone else is under "Other members". Owners, admins and Billing also see the
-members who are "not added yet" there, each with one link: "Involve {first} in
-procurement".
+## Join the room
 
-When nobody covers something that often holds a decision up, the list says so, one line
-at a time, for example "Nobody checks privacy and AI rules yet." Choose "Add someone" to
-fill it, or "Not needed" (owners, admins and Billing).
+Open the email "Data room invitation". Sign in with the invited address. You can request
+a one-time code by email. Choose "Join the room" to accept.
 
-A colleague you add is asked once, on their first visit, whether what you chose is right.
-They can say "Yes, that is right" or "Change" it.
+If you are new to the organisation, joining also makes you a Member. That can open
+workspaces shared with all members, including projects and transcripts shared there.
+The 30 days are for accepting the invitation. Access continues until it is removed.
 
-Anyone in the list can change what they do themselves, at any time: open the "..." menu
-on your own row and choose "Change what I do". The dialog asks "What do you do?". To change
-what someone else does, choose "Change what {first} does" in their menu (whoever runs the
-account, or the person who added them).
+A separate invitation from "Members" lasts seven days. Joining the room does not accept
+a different role offered there. You can still open that invitation before it expires to
+accept a higher role. Check the deadline in each email.
 
-## Who signs
+If you already joined, choose "Open the room". If the invitation expired or was
+withdrawn, ask an owner or admin for a new one. If the screen shows the wrong account,
+sign out and use the address the invitation went to.
 
-Who signs the offer and who signs the DPA is set in the same dialog, under "Signing", and
-in the task "Tell us who signs the offer". A blue "Signs the offer" or "Signs the DPA"
-marker shows who it is. Only owners and admins choose or change who signs; Billing signs
-themselves or reminds the person already named. One person signs each document, so
-choosing someone else asks first: "Change who signs the offer?" The person who had it can
-no longer sign: the link we sent them stops working, and the invitation to your
-organisation that came with it is withdrawn.
+## Change what you do
 
-dembrane can name who signs when it sends the offer. The task "Tell us who signs the
-offer" then starts from that person.
+When asked on your first visit, check the labels your colleague chose. Select
+"Yes, that is right" or "Change". Later, use "Change what I do" on your own row.
+You can choose several labels, write your own under "Other" or clear them all.
 
-## What a colleague sees
+Labels such as "Gives the go-ahead" describe what you do. They never grant permission
+to sign or change an organisation role. Owners, admins and Billing can change other
+people's labels. Anyone in the room can change the labels of people they added.
 
-A colleague you add reads the offer and the DPA. Under "Documents" each document shows its
-tools as icons, each named when you hover it: "Open to sign", "Read", "Download PDF", and
-"Share with a colleague" on the offer and the DPA. A colleague opens a document with
-"Read"; "Download PDF" appears once it is signed. Under "Tasks", "On the offer and the DPA"
-lists the tasks about them, read only, with the answers and our notes. Each says what it
-is about, such as "Who signs the offer and the DPA", not what to do.
+## Choose a signer
 
-They do not see invoices, billing details or questions to us, and they cannot answer
-tasks or sign, unless they are the person named to sign. They can add other members of
-the organisation.
+Owners and admins can choose a signer on the document or in the task "Tell us who
+signs the offer". Check the offer and the DPA separately. You can choose the same
+person for both or someone different for each. Choosing a new signer here sends
+a signature request without adding them to the room.
 
-## Taking someone out
+If nobody is named, any owner, admin or Billing member can sign. Choosing yourself
+in the task leaves this open to the others too. Once someone is named, only they can
+provide that signature. Billing can remind them. If an offer needs a second customer
+signature, a different person must provide it.
 
-Open the "..." menu next to their name and choose "Remove {first}". If they had not
-joined yet, their invitation is withdrawn and the link we sent stops working. If they had
-joined, they stay a member of your organisation, but can no longer read the offer and the
-DPA. Owners, admins and Billing are in by their role; change their role on the "Members"
-page. You cannot take yourself out from your own row.
+An outside signer can sign without joining. If offered, the optional Billing role
+gives continuing access to invoices, account tasks and documents. It also lets them
+sign documents without a named signer. See [offers and invoices](./offers-and-invoices.md).
+
+## Remove access
+
+- **Room.** Under "Involved in procurement", open the menu next to their name and
+  choose "Remove {first}". This cancels a pending room invitation or ends room access.
+  Organisation membership, workspace access, separate invitations from "Members" and
+  signing requests stay in place.
+- **Signature request.** Before they sign, choose "Send to someone else" on that
+  document. The previous link stops working. A request to sign another document,
+  room access and existing roles stay in place.
+- **Pending organisation invitation.** Choose "Revoke invite" in "Members". A separate
+  room invitation and any signing requests stay in place.
+- **Organisation membership.** Removing someone in "Members" also ends their room
+  access and access to the organisation's workspaces. Check the signer on each open
+  document. They can still sign one assigned to them.
+
+Owners, admins and Billing can remove other people from the room. Other colleagues can
+remove people they added. You cannot remove yourself. Owners, admins and Billing have
+room access through their role. Change that role in "Members" first, then check whether
+they also have room access through an invitation.
 
 ## Related
 
-- [Offers & invoices](./offers-and-invoices.md): signing, billing details and invoices.
-- [Invites & access](./invites-and-access.md): how people join an organisation.
-- [Roles & permissions](./roles-and-permissions.md): owners, admins, Billing and members.
+- [Offers and invoices](./offers-and-invoices.md)
+- [Invites and access](./invites-and-access.md)
+- [Roles and permissions](./roles-and-permissions.md)

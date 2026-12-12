@@ -98,7 +98,7 @@ An organisation has four roles. Most people only need a workspace role.
 | Action | owner | admin | billing | member |
 |---|---|---|---|---|
 | Open the organisation, see its member list | ✓ | ✓ | ✓ | ✓ |
-| See other members' email addresses | ✓ | ✓ | ✗ | ✗ |
+| See other members' email addresses on the organisation's "Members" page | ✓ | ✓ | ✗ | ✗ |
 | See usage for every workspace of the organisation | ✓ | ✓ | ✓ | only the workspaces they can reach |
 | Open the "Usage" and "Billing" sections | ✓ | ✓ | ✓ | ✗ |
 | Rename the organisation, edit its description | ✓ | ✓ | ✗ | ✗ |
@@ -110,7 +110,8 @@ An organisation has four roles. Most people only need a workspace role.
 | Approve or decline requests to join a workspace | ✓ | ✓ | ✗ | ✗ |
 | Request access to an open workspace | joins directly | joins directly | ✓ | ✓ |
 | Open "MCP access" in organisation settings | ✓ | ✓ | ✗ | ✗ |
-| Offers, billing details, tasks and invoices | ✓ | ✓ | ✓ | ✗ |
+| Manage offers, billing details, tasks and invoices | ✓ | ✓ | ✓ | ✗ |
+| Sign a document when nobody is named | ✓ | ✓ | ✓ | ✗ |
 | Name or change who signs an offer or the DPA | ✓ | ✓ | ✗ | ✗ |
 
 - The role picker on a person's card offers "Member" and "Admin". You give "Billing"
@@ -118,9 +119,16 @@ An organisation has four roles. Most people only need a workspace role.
 - An organisation role is not a workspace role. What an organisation admin can reach
   without an invite depends on each workspace's access setting. See
   [visibility & discovery](./visibility-and-discovery.md).
-- The organisation Billing role never opens a workspace or its projects.
-- A member brought in under "Involved in procurement" reads the offer and the DPA, and the
-  tasks about them, without invoices or billing details. See
+- Billing lets someone read invoices, manage billing and sign documents without a
+  named signer. It gives no workspace access on its own. If you change a Member to
+  Billing, they lose access inherited from that role and keep direct workspace access.
+- The data room has its own list. Everyone there sees each other's email addresses
+  and labels. Owners, admins and Billing can also see other members there to add them.
+  A label such as "Gives the go-ahead" grants no permissions.
+- A Member added to the room can read offers, DPAs and the tasks, replies and notes
+  about them. Room access does not include invoices or billing details.
+- A named signer can sign that document even without room access or an organisation
+  role. Only the person named can give that signature. See
   [sharing an offer with your team](./sharing-offers-with-your-team.md).
 - There is no external or observer role for an organisation. Those two exist only in a
   workspace.

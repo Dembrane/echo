@@ -42,67 +42,76 @@ Each address gets a result line.
 | Result | What it means |
 |---|---|
 | "Added" | They are already in the workspace's organisation, so they are in the workspace now. They get a notification and the email "You've been added to {workspace_name}". |
-| "Sent" | They must accept first. They get the email "{inviter_name} invited you to collaborate on dembrane" with a link. If they have an account, they also get a notification marked "Action needed". |
+| "Sent" | They need to accept. Look for an email with a personal link. If they have an account, they can also get a notification marked "Action needed". |
 | "Already a member" | Nothing changes. |
 | "Already invited" | Their invite is still open. No second email goes out. |
 | "Rate limited" | You reached 20 workspace invites this hour. |
 | "Reactivate plan" | Your plan is cancelled or a payment is overdue. See [seats](#seats). |
 
-An invite to the organisation alone always waits for acceptance, unless the person is
-already a member. Someone whose only open invite came from naming them to sign an offer,
-or from bringing them in under "Involved in procurement", gets a new invite in the role
-you chose, with its own email. That one stays when someone else is chosen to sign or they
-are taken out of "Involved in procurement". See
-[sharing an offer with your team](./sharing-offers-with-your-team.md).
+An organisation invitation from "Members" offers the role you chose for seven days.
+If the person already has an invitation to the data room, they can still use that
+separate link to join as a Member. If they were asked to sign, the role you choose
+replaces any optional Billing invitation that came with the request. They can still
+sign the document. Removing them from the room or choosing another signer leaves
+your invitation from "Members" in place.
+
+See [sharing an offer with your team](./sharing-offers-with-your-team.md) for what
+people can read and sign.
 
 The result is the same for an address that has a dembrane account and one that does not.
 Sending an invite never tells you whether someone has an account.
 
 ## What the invited person does
 
-The link opens a page titled "{inviterName} invited you to join {name}".
+Open the link and check the organisation or workspace, role and expiry time before
+accepting. Use the email address the invitation went to.
 
-- No account yet: "Create an account to join". The email field is filled in and locked:
-  "Locked to match the invite. To use a different address, ask the admin to re-invite that
-  email." After they verify their email, the welcome screen names your organisation and
-  "Continue" accepts every invite waiting for them.
-- An account, signed out: "Already have an account? Log in".
-- Signed in with the invited address: "Accept and join" or "Not now".
-- Signed in with another address: "This invite isn't for this account", with "Log out and
-  use the invited email".
+- If you are new, choose "Create an account to join" and verify your email. The welcome
+  screen can accept your pending organisation and workspace invitations together.
+- If you have an account, choose "Already have an account? Log in".
+- Once signed in, choose "Accept and join" or "Not now". If you already joined through
+  the data room, the page shows any higher role still on offer. Choose "Accept {roleName}
+  role" only if you want to change your organisation role.
+- If the account is wrong, choose "Log out and use the invited email".
 
-People with an account also find their invites under "Pending invites". The account menu
-shows "You have a pending invite". Each invite shows the role and who sent it, with "Accept
-and join" and "Decline".
+If you have an account, you can also open "Pending invites". Check who sent the
+invitation, the role, any change to workspace access and the deadline. You can
+decline an invitation there.
 
 Good to know:
 
 - Only the invited email address can accept. Someone who registers with a different address
   gets no invite and starts with an organisation of their own.
-- Accepting one invite also accepts every other open invite from the same organisation.
+- Accepting an organisation or workspace invitation can also accept other workspace
+  invitations in the same organisation. A higher organisation role still needs your
+  approval if you are already a member.
+- Joining the room or signing a document does not accept a role offered in "Members".
+  A room invitation and a request to sign have their own links.
+- Changing from Member to Billing ends access to workspaces you could only open as
+  a Member. You keep any direct workspace access.
 - Accepting a workspace invite as Member, Billing or Admin also makes the person a member
   of your organisation.
-- Declining removes the invite. You are told: "{name} declined your invite".
-- When someone accepts, you are told: "{name} joined {workspace}". Organisation admins are
-  told about a new organisation member. Workspace admins are told when an external or an
-  observer joins.
+- Declining removes the invite and tells the person who sent it.
+- When someone accepts a workspace invitation, the sender is notified. Workspace admins
+  are told when an external or an observer joins.
 
 ## Links, expiry, resend and revoke
 
-- An invite expires after 7 days. The invited person then reads "Invites expire after 7
-  days. Ask {inviterName} to send a new one."
-- Every open invite has its own link. "Copy invite link" is on the result line and in the
-  "Pending invites" list. The link is personal: it works only for someone signed in with
-  the invited address. There is no general join link.
-- "Pending invites" lists the email, the role, who invited them, and the workspace name or
-  "Org only". Organisation admins see every open invite of the organisation. Workspace
-  admins see those of their workspace, on its "Members" page. Other members do not see the
-  list.
-- "Resend invite email" sends the email again and gives the invite 7 more days. The person
-  who sent the invite and organisation admins can do this.
-- "Revoke invite" cancels it: "Revoke the invite sent to {email}? You can invite them again
-  later." The person who sent it, organisation admins, and the workspace's admins can do
-  this.
+An invitation from "Members" expires after seven days. For an organisation role, check
+the UTC deadline in the email or on the page. If the link has expired or been revoked,
+ask for a new invitation. A used link cannot restore a removed organisation role.
+
+- Choose "Copy invite link" on the result line or under "Pending invites". Each link
+  works only for the person who verifies the invited address.
+- Organisation admins can see pending organisation and workspace invitations.
+  Workspace admins see their own workspace's invitations. Look under "Involved in
+  procurement" for room invitations and on each document for signing requests.
+- Choose "Resend invite email" to send another copy. For an organisation role the
+  original deadline stays the same. For a workspace, resending gives the person
+  another seven days.
+- Choose "Revoke invite" to cancel the invitation. Owners and admins can do this for
+  organisation invitations. A signature request or room invitation stays open until
+  you change it separately.
 
 ## Seats
 
@@ -123,7 +132,9 @@ The full rules are in [tiers & billing](./tiers-and-billing.md#seats).
   admin.
 - When an admin removes someone from a workspace, that person's organisation role does not
   let them back in. They return through a new invite.
-- Removing someone from the organisation also removes them from all its workspaces.
+- Removing someone from the organisation also removes them from all its workspaces
+  and the data room. Check open offers and DPAs separately. If they are still named to
+  sign, an owner or admin can choose "Send to someone else" on each document.
 - Someone who has lost all access sees on their home screen, for 30 days: "Your access to
   {workspace} ended on {date}."
 - You cannot turn an external into a member, or a member into an external, with the role

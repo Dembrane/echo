@@ -79,12 +79,15 @@ step is listed for you under "Access history". See
 
 ## Agreements
 
-The DPA is its own document. The dashboard spells it out when you hover or tap the label:
-"DPA: data processing agreement". It comes with your offer and you sign it in the
-dashboard, next to the offer. An offer fixes the versions of the terms, the service level
-agreement and the DPA that were in force when it was sent. With
-the offer, dembrane also asks whether you need your own data protection impact assessment.
-See [offers & invoices](./offers-and-invoices.md).
+DPA stands for data processing agreement. If you see a separate DPA under "Documents",
+check who signs it as well as who signs the offer. An offer records the versions of the
+terms and agreements that apply to it. dembrane also asks whether you need your own
+data protection impact assessment (DPIA).
+
+Everyone in the [data room](./sharing-offers-with-your-team.md) can read the replies and
+notes on tasks about the offer and the DPA. They can download signed copies, including
+the signing record. This can include names, email addresses, IP addresses and browser
+details. See [offers and invoices](./offers-and-invoices.md).
 
 ## Requests about your own data
 

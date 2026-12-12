@@ -175,10 +175,11 @@ There is no checkout, no plan picker and no upgrade request in the dashboard. Th
    which takes about two minutes, and you can book a short call with the dembrane team at the
    end. What you fill in there is linked to your dashboard account without your email being
    put in the link.
-4. The offer arrives by email and under your organisation's "Documents" and "Tasks". It is
-   valid for 14 days. An organisation owner, admin or billing member signs it on screen; an
-   owner or admin can send it to someone else to sign. The DPA comes with it as its own
-   document.
+4. Open "Documents" or "Tasks" in your organisation. Check the last day shown on the
+   offer, usually 14 days after its date. If nobody is named, any organisation owner,
+   admin or Billing member can sign. Otherwise only the named person can give that
+   signature. Owners and admins can choose "Send to someone else". Check the signer
+   separately for any data processing agreement (DPA) that needs a signature.
 5. Fill in your billing details. The invoice follows.
 
 Signing the offer does not switch your plan by itself. The dembrane team sets the plan on your
