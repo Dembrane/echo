@@ -236,7 +236,7 @@ run("a replaced signer's invitation", () => {
     await store.updateDocument(w.db, doc.id, { validUntil: "2020-01-01" });
     const path = `${C()}/documents/${doc.id}`;
     const info = await call(w, "GET", `${path}/invite?invite=${token}`, null);
-    expect(info.data).toMatchObject({ status: "closed" });
+    expect(info.data).toEqual({ status: "expired" });
     expect(JSON.stringify(info.data)).not.toContain(a);
     expect(await mayGetCode(a)).toBe(false);
     await signedIn(a);

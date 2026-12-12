@@ -17,6 +17,7 @@ import {
   roomOrg,
   runsAccount,
   staffOrg,
+  verifiedEmail,
 } from "./access";
 import {
   HintLabel,
@@ -713,23 +714,36 @@ async function invitedRow(d: AccountsDeps, c: Conn, orgId: string, token: string
 }
 
 /** What the invitation page shows before anyone signs in. */
-export async function roomInvite(d: AccountsDeps, orgId: string, token: string) {
+export async function roomInvite(
+  d: AccountsDeps,
+  orgId: string,
+  token: string,
+  who: Signed | null = null,
+) {
   const { org, hit } = await invitedRow(d, d.db, orgId, token);
   const { row } = hit;
   const grant = await store.roomGrant(d.db, row);
-  const status =
-    grant?.accepted_at && memberOf(await store.members(d.db, org.id), row)
-      ? ("accepted" as const)
-      : grant && !grant.accepted_at && Date.parse(grant.expires_at) > d.now().getTime()
-        ? ("open" as const)
-        : ("closed" as const);
+  if (!grant) return { status: "closed" as const };
+  const viewer = who && { for_viewer: (await verifiedEmail(d, who)) === row.email };
+  if (grant.accepted_at) {
+    const member = memberOf(await store.members(d.db, org.id), row);
+    if (!member) return { status: "closed" as const };
+    return {
+      status: "accepted" as const,
+      ...(who && { for_viewer: viewer?.for_viewer === true && member.appUserId === who.appUserId }),
+    };
+  }
+  if (Date.parse(grant.expires_at) <= d.now().getTime()) return { status: "expired" as const };
   return {
     organisation: { name: org.name },
     inviter: hit.inviterName ? { name: hit.inviterName } : null,
     person: { email: row.email, ...splitName(row.name) },
-    labels: inOrder(row.labels),
-    other: row.other,
-    status,
+    // Older dashboards still require these keys. Never send anyone's actual labels.
+    labels: [],
+    other: null,
+    status: "open" as const,
+    expires_at: new Date(grant.expires_at).toISOString(),
+    ...viewer,
     has_account: (await store.appUserByEmail(d.db, row.email)) !== null,
   };
 }

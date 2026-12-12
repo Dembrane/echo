@@ -157,8 +157,7 @@ run("staff name the customer's signer", () => {
       (await call(w, "GET", `${C()}/documents/${doc.id}/invite?invite=${lastToken(email)}`, null))
         .data,
     );
-    expect(invite.signer.email).toBe(email);
-    expect(invite.inviter).toBeNull();
+    expect(invite).toMatchObject({ status: "open", signer: { email }, inviter: null });
   });
 
   test("a draft keeps the signer staff gave and invites them only when it is sent", async () => {

@@ -434,6 +434,40 @@ describe("the fixture backend's room", () => {
 			expect(noor?.status).toBe("member");
 		});
 
+		it("keeps a signer link bound to its current naming, document and recipient", async () => {
+			const docId = fx.offerDetail.id;
+			const name = (email: string) =>
+				client.call("nameSigner", {
+					body: { email, name: "Sam Example", role: null },
+					params: { docId, orgId },
+				});
+			const email = "sam@example-town.example";
+			const { signer } = await name(email);
+			const invite = backend.fixtureSignerToken(
+				docId,
+				signer.named_at,
+			) as string;
+			const read = () =>
+				client.call("signerInvite", {
+					params: { docId, orgId },
+					query: { invite },
+				});
+			const accept = () =>
+				client.call("acceptSignerInvite", {
+					body: { first_name: "Sam", invite, last_name: "Example" },
+					params: { docId, orgId },
+				});
+			expect(await read()).toMatchObject({ for_viewer: false, status: "open" });
+			await expect(accept()).rejects.toMatchObject({ status: 403 });
+			as("colleague");
+			expect(await accept()).toEqual({ document_id: docId, org_id: orgId });
+			as("admin");
+			expect((await name(email)).signer.named_at).toBe(signer.named_at);
+			await name("kim@example-town.example");
+			await name(email);
+			await expect(read()).rejects.toMatchObject({ status: 404 });
+		});
+
 		it("opens nothing for a token it did not make", async () => {
 			await expect(read("not-a-token-0123456789")).rejects.toMatchObject(
 				refused(404, "invite.not_found"),

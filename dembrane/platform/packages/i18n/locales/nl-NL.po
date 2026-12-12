@@ -1204,7 +1204,7 @@ msgstr "Je kunt de offerte tot en met {date} (UTC) ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Ben je nog geen lid van de organisatie? Als je vóór {deadline} UTC ondertekent, kun je ook de rol Facturatie en toegang tot facturen krijgen. Controleer je toegang voordat je tekent."
+msgstr "Ben je nog geen lid van de organisatie? Als je vóór {deadline} UTC ondertekent, kun je ook de rol Facturering en toegang tot facturen krijgen. Controleer je toegang voordat je tekent."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"

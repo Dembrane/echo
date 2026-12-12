@@ -38,6 +38,7 @@ export interface RoomRow {
 	other: string | null;
 	/** Set: they read the offer and the DPA (while a member or invited). Null: labels only. */
 	access_granted_at: string | null;
+	expires_at?: string;
 	invited_by: { app_user_id: string; name: string } | null;
 	labels_answered_at: string | null;
 }
@@ -232,6 +233,9 @@ function baseRoom(): RoomState {
 			access_granted_at:
 				p.room === "by_invite" ? (p.invited_at ?? now()) : null,
 			email: p.email,
+			...(p.status === "invited" && {
+				expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+			}),
 			id: p.id as string,
 			invited_by: p.invited_by,
 			labels: [...p.labels],
@@ -580,27 +584,36 @@ const invitedRow = (r: RoomState, token: string) => {
 	return row;
 };
 
+const roomDeadline = (row: RoomRow) =>
+	row.expires_at ??
+	new Date(
+		Date.parse(row.access_granted_at as string) + 30 * 86_400_000,
+	).toISOString();
+
 export function roomInvite(r: RoomState, orgName: string, token: string) {
 	const row = invitedRow(r, token);
 	const [first, ...rest] = row.name.split(" ");
-	// Joined: accepted; an invitation still waiting: open; else it lapsed or was withdrawn.
-	const status = memberByEmail(r, row.email)
-		? ("accepted" as const)
-		: r.invites.includes(row.email)
-			? ("open" as const)
-			: ("closed" as const);
+	if (memberByEmail(r, row.email))
+		return {
+			for_viewer: row.email === me().email,
+			status: "accepted" as const,
+		};
+	if (!r.invites.includes(row.email)) return { status: "closed" as const };
+	const expires_at = roomDeadline(row);
+	if (Date.parse(expires_at) <= Date.now())
+		return { status: "expired" as const };
 	return {
+		expires_at,
+		for_viewer: row.email === me().email,
 		has_account: false,
 		inviter: row.invited_by ? { name: row.invited_by.name } : null,
-		labels: inOrder(row.labels),
 		organisation: { name: orgName },
-		other: row.other,
 		person: {
 			email: row.email,
 			first_name: first ?? "",
 			last_name: rest.join(" "),
 		},
-		status,
+		status: "open" as const,
 	};
 }
 
@@ -613,7 +626,11 @@ export function acceptRoomInvite(
 	const row = invitedRow(r, body.invite);
 	if (me().email !== row.email) throw refuse(403, "invite.not_for_you");
 	if (memberByEmail(r, row.email)) return { org_id: orgId };
-	if (!r.invites.includes(row.email)) throw refuse(404, "invite.not_found");
+	if (
+		!r.invites.includes(row.email) ||
+		Date.parse(roomDeadline(row)) <= Date.now()
+	)
+		throw refuse(404, "invite.not_found");
 	r.members.push({
 		app_user_id: me().app_user_id,
 		email: row.email,

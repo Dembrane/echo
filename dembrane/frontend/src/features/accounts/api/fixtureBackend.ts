@@ -104,6 +104,8 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 function demoStore(): Store {
 	const offer = clone(fx.offerDetail);
+	// The illustrative dates in the contract are fixed. Start a live demo with an open offer.
+	offer.valid_until = addDays(now(), 14).slice(0, 10);
 	const dpa = clone(fx.signedDpaDetail);
 	const invoiceSummary = fx.accountPage.documents.find(
 		(d) => d.kind === "invoice",
@@ -1210,6 +1212,21 @@ type Body = Record<string, unknown>;
 /** Someone named to sign, as staff and customers give them (a draft's may lack a name). */
 type Named = { email: string; name: string | null; role: string | null };
 
+const expiredOffer = (d: DocumentDetailT) =>
+	d.kind === "offer" && d.valid_until !== null && d.valid_until < today();
+const awaitingSigner = (d: DocumentDetailT) =>
+	d.requires_signature &&
+	["sent", "viewed"].includes(d.status) &&
+	!d.signature &&
+	!expiredOffer(d);
+
+/** Deterministic for the synthetic harness only. Production links are signed on the server. */
+export function fixtureSignerToken(id: string, namedAt: string | null) {
+	return namedAt
+		? `${id.replace(/-/g, "")}${Date.parse(namedAt).toString(36)}`
+		: null;
+}
+
 /**
  * Names who signs a document, or changes who it is, as the server's setSigner does for
  * every path: the customer's route, their answer to "who signs", the staff route and an
@@ -1221,12 +1238,29 @@ function nameSignerIn(
 	p: Named,
 	actor: "customer" | "staff",
 ) {
+	if (!awaitingSigner(d))
+		throw new AccountsApiError(409, "This document is not open for signing.");
 	const previous = d.signer;
 	const email = p.email.trim().toLowerCase();
+	if (previous?.email === email && previous.named_at) {
+		previous.name = p.name;
+		previous.role = p.role;
+		if (d.kind === "offer" || d.kind === "dpa")
+			room.nameRoomSigner(roomOf(s), d.kind, {
+				document_id: d.id,
+				email,
+				name: p.name,
+			});
+		return { signer: previous };
+	}
 	d.signer = {
 		email,
 		name: p.name,
-		named_at: now(),
+		named_at: previous?.named_at
+			? new Date(
+					Math.max(Date.now(), Date.parse(previous.named_at) + 1),
+				).toISOString()
+			: now(),
 		reminded_at: null,
 		role: p.role ?? null,
 	};
@@ -2057,15 +2091,41 @@ export async function handle(
 					if (t.code === "watch_tutorial" && t.status === "open")
 						t.status = "done";
 				return { recorded: true };
-			// Any token opens the invitation in fixture mode; the API checks it.
-			case "signerInvite": {
+			case "signerInvite":
+			case "acceptSignerInvite": {
 				const d = doc();
-				if (!d.signer) throw notFound();
+				const token = name === "signerInvite" ? query?.invite : body.invite;
+				if (
+					!d.signer?.named_at ||
+					fixtureSignerToken(d.id, d.signer.named_at) !== token
+				)
+					throw notFound();
+				const mine = d.signer.email.toLowerCase() === room.actorEmail();
+				if (name === "acceptSignerInvite") {
+					if (!mine) throw room.forbidden();
+					if (!awaitingSigner(d))
+						throw new AccountsApiError(
+							409,
+							"This document is not open for signing.",
+						);
+					return { document_id: d.id, org_id: orgId };
+				}
+				if (d.status === "signed" || d.signature) return { status: "signed" };
+				if (!awaitingSigner(d))
+					return {
+						status:
+							expiredOffer(d) && ["sent", "viewed"].includes(d.status)
+								? "expired"
+								: "closed",
+					};
 				const [first = "", ...rest] = (d.signer.name ?? "").split(" ");
 				return {
 					document: { kind: d.kind, reference: d.reference, title: d.title },
-					has_account: false,
-					inviter: { name: "Anna de Vries" },
+					for_viewer: mine,
+					has_account: roomOf(s).members.some(
+						(m) => m.email === d.signer?.email,
+					),
+					inviter: { name: "Robin Example" },
 					organisation: { name: s.name },
 					signer: {
 						email: d.signer.email,
@@ -2073,16 +2133,9 @@ export async function handle(
 						last_name: rest.join(" "),
 						role: d.signer.role,
 					},
-					status:
-						d.status === "signed"
-							? "signed"
-							: d.status === "sent" || d.status === "viewed"
-								? "open"
-								: "closed",
+					status: "open",
 				};
 			}
-			case "acceptSignerInvite":
-				return { document_id: doc().id, org_id: orgId };
 			case "signingRequests":
 				return s.docs
 					.filter(

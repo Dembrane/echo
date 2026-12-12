@@ -246,17 +246,28 @@ run("who does what in the data room", () => {
   test("the invitation page greets them before sign-in; accepting makes them a member with room access", async () => {
     const token = tokenOf(mailTo("noor@example.test").at(-1));
     const page = `${C()}/room/invite`;
+    const expires = new Date((await orgInvites("noor@example.test"))[0]?.expires_at as string);
     const seen = await call(w, "GET", `${page}?invite=${token}`, null);
     expect(seen.status).toBe(200);
     expect(K.RoomInvite.parse(seen.data)).toEqual({
       organisation: { name: "Gemeente Testdorp" },
       inviter: { name: "admin" },
       person: { email: "noor@example.test", first_name: "Some", last_name: "One" },
-      labels: ["go_ahead", "privacy_ai"],
-      other: "Wethouder",
+      expires_at: expires.toISOString(),
       status: "open",
       has_account: false,
     });
+    expect(JSON.stringify(seen.data)).not.toContain("Wethouder");
+    expect(JSON.stringify(seen.data)).not.toContain("privacy_ai");
+    expect((await call(w, "GET", `${page}?invite=${token}`, "admin")).data).toMatchObject({
+      for_viewer: false,
+    });
+    const old = w.clock.now;
+    w.clock.now = expires;
+    expect((await call(w, "GET", `${page}?invite=${token}`, null)).data).toEqual({
+      status: "expired",
+    });
+    w.clock.now = old;
     const wrong = `${token.slice(0, -1)}${token.endsWith("A") ? "B" : "A"}`;
     expect((await call(w, "GET", `${page}?invite=${wrong}`, null)).status).toBe(404);
 
@@ -283,7 +294,10 @@ run("who does what in the data room", () => {
     expect([me?.status, me?.org_role, me?.app_user_id]).toEqual(["member", "member", appUserId]);
     // The link has done its work.
     const after = K.RoomInvite.parse((await call(w, "GET", `${page}?invite=${token}`, null)).data);
-    expect(after.status).toBe("accepted");
+    expect(after).toEqual({ status: "accepted" });
+    expect((await call(w, "GET", `${page}?invite=${token}`, null)).data).toEqual({
+      status: "accepted",
+    });
     const [ev] = events("server_room_invite_accepted");
     expect(ev?.distinctId).toBe(w.people[noor].directusUserId);
     expect(ev?.properties).toMatchObject({ org_id: w.orgId, person_id: me?.id });

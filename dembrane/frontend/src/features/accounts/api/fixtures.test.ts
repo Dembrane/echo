@@ -185,7 +185,10 @@ describe("the fixture backend, through the client", () => {
 
 	it("pushes an offer the customer then sees", async () => {
 		const res = await client.call("pushOffer", {
-			body: fx.pushOfferRequest,
+			body: {
+				...fx.pushOfferRequest,
+				date: new Date().toISOString().slice(0, 10),
+			},
 			params: { orgId: org },
 		});
 		expect(res.document.total_cents).toBe(775610);
@@ -413,7 +416,11 @@ describe("the fixture backend, through the client", () => {
 
 	it("keeps a draft offer without a task until it is sent", async () => {
 		const res = await client.call("pushOffer", {
-			body: { ...fx.pushOfferRequest, send: false },
+			body: {
+				...fx.pushOfferRequest,
+				date: new Date().toISOString().slice(0, 10),
+				send: false,
+			},
 			params: { orgId: org },
 		});
 		expect(res.document.status).toBe("draft");

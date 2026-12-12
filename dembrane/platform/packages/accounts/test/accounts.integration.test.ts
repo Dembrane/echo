@@ -698,7 +698,11 @@ run("accounts routes against Postgres", () => {
     const signerSees = K.SignerInvite.parse(
       (await call(w, "GET", `${invitePath}?invite=${token}`, "signer")).data,
     );
-    expect(signerSees.signer.email).toBe("fresh@example.test");
+    expect(signerSees).toMatchObject({
+      status: "open",
+      signer: { email: "fresh@example.test" },
+      for_viewer: false,
+    });
 
     // Taking it up needs the session of that address; the names land on someone new.
     const accept = { invite: token, first_name: "Taylor", last_name: "Lake" };
@@ -729,9 +733,8 @@ run("accounts routes against Postgres", () => {
       (w.jobs.of("account.send-email").at(-1) as { data: { sign_url: string } }).data.sign_url,
     ).searchParams.get("invite") as string;
     expect(
-      K.SignerInvite.parse((await call(w, "GET", `${invitePath}?invite=${again}`, null)).data)
-        .has_account,
-    ).toBe(true);
+      K.SignerInvite.parse((await call(w, "GET", `${invitePath}?invite=${again}`, null)).data),
+    ).toMatchObject({ status: "open", has_account: true });
     expect(
       (await call(w, "POST", `${invitePath}/accept`, "signer", { ...accept, invite: again }))
         .status,

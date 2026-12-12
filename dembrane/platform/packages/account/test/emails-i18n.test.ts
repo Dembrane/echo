@@ -169,7 +169,7 @@ test("the signer invite says who asked, for which organisation, and what to do i
     for (const body of [sign.html, sign.text]) {
       expect(body).toContain("12:15 UTC");
       expect(body).toContain("2026-10-15");
-      expect(body).toContain(locale === "en-US" ? "Billing" : "Facturatie");
+      expect(body).toContain(locale === "en-US" ? "Billing" : "Facturering");
     }
     for (const body of [join.html, join.text]) {
       expect(body).toContain("12:15 UTC");

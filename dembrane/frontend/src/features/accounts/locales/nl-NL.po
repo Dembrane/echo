@@ -50,10 +50,9 @@ msgstr "{0} excl. btw, {1} incl."
 msgid "{0} incl. VAT"
 msgstr "{0} incl. btw"
 
-#. placeholder {0}: invite.data.document.title
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{0} is signed"
-msgstr "{0} is ondertekend"
+#~ msgid "{0} is signed"
+#~ msgstr "{0} is ondertekend"
 
 #. placeholder {0}: r.name
 #: src/features/accounts/customer/WhoSigns.tsx
@@ -252,8 +251,8 @@ msgid "A new organisation"
 msgstr "Een nieuwe organisatie"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
-msgstr "Misschien is er een nieuwere uitnodiging verstuurd. Vraag degene die je uitnodigde om hem opnieuw te sturen."
+#~ msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
+#~ msgstr "Misschien is er een nieuwere uitnodiging verstuurd. Vraag degene die je uitnodigde om hem opnieuw te sturen."
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "A photo or scan of your signature, PNG or JPEG."
@@ -509,6 +508,10 @@ msgid "Ask a workspace's admins to let you in. If they approve your request, you
 msgstr "Vraag de beheerders van een werkruimte om je toe te laten. Keuren ze je verzoek goed, dan kun je 24 uur lang bewerken. Hebben ze supporttoegang zelf aangezet, dan kun je meelezen en alsnog vragen om te bewerken."
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "Ask the person who invited you for the current document."
+msgstr "Vraag degene die je heeft uitgenodigd om de actuele versie van het document."
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Ask the person who invited you to send a new one."
 msgstr "Vraag wie je heeft uitgenodigd om een nieuwe te sturen."
 
@@ -703,6 +706,10 @@ msgstr "Wijzigingen in onze voorwaarden"
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Charged"
 msgstr "Berekend"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Check invitation again"
+msgstr "Uitnodiging opnieuw controleren"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "check IT and security"
@@ -1447,6 +1454,10 @@ msgstr "Zo factureren we"
 msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Zo niet, dan wordt de DPA een apart document voor iemand die dat mag."
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+msgstr "Ben je nog geen lid van deze organisatie? Als je deelneemt aan de dataroom, word je ook lid en krijg je toegang tot de gedeelde werkruimtes."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
 msgstr "Zo ja, dan nemen we contact op om die samen met jullie te maken."
@@ -1625,6 +1636,11 @@ msgstr "Functie"
 msgid "Join read-only"
 msgstr "Meelezen"
 
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Join the room"
+msgstr "Deelnemen aan de dataroom"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
@@ -1693,14 +1709,12 @@ msgid "Locked"
 msgstr "Vergrendeld"
 
 #: src/features/accounts/signing/signInLink.tsx
-#: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "Log in"
 msgstr "Inloggen"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "Log in to download the signed copy."
-msgstr "Log in om het ondertekende exemplaar te downloaden."
+#~ msgid "Log in to download the signed copy."
+#~ msgstr "Log in om het ondertekende exemplaar te downloaden."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Log in to read the offer and the DPA."
@@ -1958,6 +1972,10 @@ msgstr "pas live als je publiceert"
 msgid "Not needed"
 msgstr "Niet nodig"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Not now"
+msgstr "Nu niet"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Not sent"
 msgstr "Niet verstuurd"
@@ -2101,6 +2119,7 @@ msgid "Open the demo"
 msgstr "Open de demo"
 
 #: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Open the document"
 msgstr "Open het document"
 
@@ -2124,6 +2143,10 @@ msgstr "Open de pdf"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Open the record"
 msgstr "Dossier openen"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Open the room"
+msgstr "Dataroom openen"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Open the signed PDF"
@@ -2986,6 +3009,10 @@ msgstr "Ondertekenaar weggehaald"
 msgid "Signing"
 msgstr "Ondertekenen"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Signing is complete for this link"
+msgstr "Je hoeft via deze link niets meer te ondertekenen"
+
 #: src/features/accounts/format.ts
 msgid "Signing the DPA"
 msgstr "Ondertekening van de DPA"
@@ -3011,6 +3038,10 @@ msgstr "Ondertekent de offerte"
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "Since {0}"
 msgstr "Sinds {0}"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Six-digit code"
+msgstr "Zescijferige code"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "So the signature record can read it"
@@ -3431,8 +3462,24 @@ msgid "This invitation could not be loaded"
 msgstr "Deze uitnodiging kon niet worden geladen"
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation does not give you signing rights or access to invoices."
+msgstr "Deze uitnodiging geeft je geen recht om te ondertekenen of facturen te bekijken."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "Deze uitnodiging verloopt op {deadline} UTC."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has already been accepted"
+msgstr "Deze uitnodiging is al geaccepteerd"
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation has closed"
 msgstr "Deze uitnodiging werkt niet meer"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has expired"
+msgstr "Deze uitnodiging is verlopen"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation is for {invitee}"
@@ -3443,9 +3490,12 @@ msgid "This is not an email address."
 msgstr "Dit is geen e-mailadres."
 
 #: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "This link no longer works"
 msgstr "Deze link werkt niet meer"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This offer has expired"
+msgstr "Deze offerte is verlopen"
 
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "This page could not be loaded. Try again in a moment."
@@ -3517,6 +3567,7 @@ msgid "To: {0}"
 msgstr "Aan: {0}"
 
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
 msgid "Try again"
 msgstr "Opnieuw proberen"
@@ -3582,6 +3633,10 @@ msgstr "Uploaden en versturen"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Upload PDF"
 msgstr "Pdf uploaden"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Use the address that received this invitation"
+msgstr "Gebruik het e-mailadres waarop je deze uitnodiging hebt ontvangen"
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Use these initials"
@@ -3700,6 +3755,10 @@ msgstr "We konden dit document niet vinden voor {email}. Misschien is het naar e
 #: src/features/accounts/signing/DocumentLoadError.tsx
 msgid "We could not find this document for the address you use. It may have been sent to another address."
 msgstr "We konden dit document niet vinden voor het adres waarmee je bent ingelogd. Misschien is het naar een ander adres gestuurd."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "We could not sign you out. Try again."
+msgstr "Uitloggen is niet gelukt. Probeer het opnieuw."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
@@ -3905,8 +3964,8 @@ msgid "you"
 msgstr "jij"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "You accepted this invitation"
-msgstr "Je hebt deze uitnodiging aangenomen"
+#~ msgid "You accepted this invitation"
+#~ msgstr "Je hebt deze uitnodiging aangenomen"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
@@ -3916,6 +3975,7 @@ msgstr "Je hebt al een dembrane-account met {email}. We mailen je een code om in
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "Je hebt al een dembrane-account met {email}. We mailen je een code om het document te openen."
 
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You are invited to {org}"
 msgstr "Je bent uitgenodigd voor {org}"
@@ -3971,6 +4031,11 @@ msgstr "Jij: {text}"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Je ondertekent elektronisch. Je elektronische handtekening is net zo bindend als een handgeschreven handtekening."
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You're signed in as {email}."
+msgstr "Je bent ingelogd als {email}."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."

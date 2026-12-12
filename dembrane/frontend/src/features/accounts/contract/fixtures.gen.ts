@@ -758,8 +758,7 @@ export const roomInvite: Out<typeof RoomInvite> = {
   organisation: { name: "Example Town Council (sample)" },
   inviter: { name: "Robin Example" },
   person: { email: "noor@example-town.example", first_name: "Noor", last_name: "Example" },
-  labels: ["go_ahead"],
-  other: "Wethouder",
+  expires_at: "2026-10-29T09:00:00.000Z",
   status: "open",
   has_account: false,
 };

@@ -803,19 +803,23 @@ export const SignerInviteQuery = z.object({ invite: InviteToken });
  * split into the names the page fills in. `has_account`: the address already has a dembrane
  * account, so the page asks only for the code. `status`: `open` while it waits for them.
  */
-export const SignerInvite = z.object({
-  organisation: z.object({ name: z.string() }),
-  inviter: z.object({ name: z.string() }).nullable(),
-  document: z.object({ title: z.string(), kind: DocumentKind, reference: z.string().nullable() }),
-  signer: z.object({
-    email: z.string(),
-    first_name: z.string(),
-    last_name: z.string(),
-    role: z.string().nullable(),
+export const SignerInvite = z.union([
+  z.object({ status: z.enum(["closed", "signed", "expired"]) }),
+  z.object({
+    organisation: z.object({ name: z.string() }),
+    inviter: z.object({ name: z.string() }).nullable(),
+    document: z.object({ title: z.string(), kind: DocumentKind, reference: z.string().nullable() }),
+    signer: z.object({
+      email: z.string(),
+      first_name: z.string(),
+      last_name: z.string(),
+      role: z.string().nullable(),
+    }),
+    status: z.literal("open"),
+    has_account: z.boolean(),
+    for_viewer: z.boolean().optional(),
   }),
-  status: z.enum(["open", "signed", "closed"]),
-  has_account: z.boolean(),
-});
+]);
 /** After the code sign-in: the names someone new confirmed; an existing account keeps its own. */
 export const AcceptSignerInviteRequest = z.object({
   invite: InviteToken,
@@ -1734,19 +1738,22 @@ export const DismissHintResponse = z.object({ dismissed_hints: z.array(HintLabel
 /** The token from the room invitation link (`?invite=`). */
 export const RoomInviteQuery = SignerInviteQuery;
 /**
- * The room invitation page, before sign-in: who asked, the person as typed (split into the
- * names the page fills in), the labels they were given. `status`: `open` while the
- * invitation waits, `accepted` once taken up, `closed` when it expired.
+ * A link shows no labels. Once accepted or closed, it also stops showing names,
+ * email and account status. Only a verified session can be the intended viewer.
  */
-export const RoomInvite = z.object({
-  organisation: z.object({ name: z.string() }),
-  inviter: z.object({ name: z.string() }).nullable(),
-  person: z.object({ email: z.string(), first_name: z.string(), last_name: z.string() }),
-  labels: z.array(RoomLabel),
-  other: z.string().nullable(),
-  status: z.enum(["open", "accepted", "closed"]),
-  has_account: z.boolean(),
-});
+export const RoomInvite = z.union([
+  z.object({ status: z.enum(["closed", "expired"]) }),
+  z.object({ status: z.literal("accepted"), for_viewer: z.boolean().optional() }),
+  z.object({
+    organisation: z.object({ name: z.string() }),
+    inviter: z.object({ name: z.string() }).nullable(),
+    person: z.object({ email: z.string(), first_name: z.string(), last_name: z.string() }),
+    status: z.literal("open"),
+    has_account: z.boolean(),
+    for_viewer: z.boolean().optional(),
+    expires_at: z.string().optional(),
+  }),
+]);
 /** After the code sign-in, as for a signer: someone new confirms their name. */
 export const AcceptRoomInviteRequest = AcceptSignerInviteRequest;
 export const AcceptRoomInviteResponse = z.object({ org_id: Uuid });

@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	Alert,
 	Anchor,
@@ -15,7 +15,7 @@ import {
 } from "@mantine/core";
 import { useDocumentTitle } from "@mantine/hooks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { useAuthenticated } from "@/components/auth/hooks";
 import { SignedInElsewhere } from "@/components/auth/SignedInElsewhere";
@@ -48,10 +48,11 @@ import { AccountsApiError, call, type ResponseOf } from "../api/client";
 import { DpaHint } from "../DpaHint";
 import { AccountsI18n } from "../i18n";
 import { SignRoute } from "./SignRoute";
-import { LogInButton, logInPath, signPath as signPathOf } from "./signInLink";
+import { LogInButton, signPath as signPathOf } from "./signInLink";
 import { clearAllDrafts } from "./signingDraft";
 
-type Invite = ResponseOf<"signerInvite">;
+type Invite = Extract<ResponseOf<"signerInvite">, { status: "open" }>;
+type RoomInvitation = Extract<ResponseOf<"roomInvite">, { status: "open" }>;
 
 /**
  * The door to signing. A signing link from an invitation (`?invite=`) opens a page made for
@@ -84,11 +85,7 @@ const Gate = () => {
 			</Protected>
 		);
 	if (loading && !answered.current) return <BeautifulLoading />;
-	return isAuthenticated ? (
-		<SignedInWithInvite token={invite} />
-	) : (
-		<InvitePage token={invite} />
-	);
+	return <InvitePage token={invite} signedIn={isAuthenticated} />;
 };
 
 const useRouteIds = () => {
@@ -102,6 +99,7 @@ const useRouteIds = () => {
 const useInvite = (token: string) => {
 	const { orgId, docId } = useRouteIds();
 	return useQuery({
+		gcTime: 0,
 		queryFn: () =>
 			call("signerInvite", {
 				params: { docId, orgId },
@@ -112,42 +110,69 @@ const useInvite = (token: string) => {
 	});
 };
 
-/** Signed in already: the document when it is theirs, else a stop before it. */
-function SignedInWithInvite({ token }: { token: string }) {
-	const invite = useInvite(token);
-	const me = useV2Me();
-	// A link that no longer opens says nothing about who is signed in; the document's own
-	// access check decides.
-	if (invite.isError) return <SignRoute />;
-	if (!invite.data || !me.data) return <BeautifulLoading />;
-	const invitee = invite.data.signer.email.toLowerCase();
-	if (me.data.email.toLowerCase() === invitee) return <SignRoute />;
-	return <NotYou invitee={invitee} email={me.data.email} />;
+function InviteUnavailable({ retry }: { retry: () => void }) {
+	return (
+		<Frame>
+			<Stack gap="md" data-testid="invite-unavailable">
+				<Title order={2}>
+					<Trans>This invitation could not be loaded</Trans>
+				</Title>
+				<Text>
+					<Trans>Check your connection and try again.</Trans>
+				</Text>
+				<Button onClick={retry}>
+					<Trans>Try again</Trans>
+				</Button>
+			</Stack>
+		</Frame>
+	);
 }
 
 /** Signed in under another address: a stop before anything opens or is accepted. */
-function NotYou({ invitee, email }: { invitee: string; email: string }) {
+function NotYou({ invitee, email }: { invitee: string | null; email: string }) {
 	const queryClient = useQueryClient();
 	const [leaving, setLeaving] = useState(false);
+	const [failed, setFailed] = useState(false);
 	const switchAccount = async () => {
+		if (leaving) return;
+		setFailed(false);
 		setLeaving(true);
-		await signOut().catch(() => {});
-		clearAllDrafts();
-		emitAuthCacheBoundary();
-		// Reset, not clear: the gate's own session query must refetch to show the invitation.
-		await queryClient.resetQueries();
+		try {
+			await signOut();
+			clearAllDrafts();
+			emitAuthCacheBoundary();
+			// Reset, not clear: the gate's own session query must refetch to show the invitation.
+			await queryClient.resetQueries();
+		} catch {
+			setFailed(true);
+		} finally {
+			setLeaving(false);
+		}
 	};
 	return (
 		<Frame>
 			<Stack gap="md" data-testid="invite-not-you">
 				<Title order={2} style={{ overflowWrap: "anywhere" }}>
-					<Trans>This invitation is for {invitee}</Trans>
+					{invitee ? (
+						<Trans>This invitation is for {invitee}</Trans>
+					) : (
+						<Trans>Use the address that received this invitation</Trans>
+					)}
 				</Title>
 				<Text>
-					<Trans>
-						You're signed in as {email}. Sign out to open it as {invitee}.
-					</Trans>
+					{invitee ? (
+						<Trans>
+							You're signed in as {email}. Sign out to open it as {invitee}.
+						</Trans>
+					) : (
+						<Trans>You're signed in as {email}.</Trans>
+					)}
 				</Text>
+				{failed && (
+					<Alert color="red" role="alert">
+						<Trans>We could not sign you out. Try again.</Trans>
+					</Alert>
+				)}
 				<Button
 					size="md"
 					variant="filled"
@@ -167,67 +192,72 @@ function NotYou({ invitee, email }: { invitee: string; email: string }) {
 	);
 }
 
-/** Before sign-in: the invitation, the names to confirm, then the emailed code. */
-function InvitePage({ token }: { token: string }) {
+/** An invalid token must not silently open the ordinary signing route. */
+function InvitePage({ token, signedIn }: { token: string; signedIn: boolean }) {
 	const { orgId, docId } = useRouteIds();
 	const invite = useInvite(token);
+	const me = useV2Me({ enabled: signedIn });
 	useDocumentTitle(
-		invite.data
+		invite.data?.status === "open"
 			? `${invite.data.document.title} | dembrane`
 			: t`Sign | dembrane`,
 	);
-	const signPath = signPathOf(orgId, docId);
-
 	if (invite.isLoading) return <BeautifulLoading />;
-	if (!invite.data) {
-		const gone =
+	if (!invite.data || invite.isError) {
+		if (
 			invite.error instanceof AccountsApiError &&
-			[404, 422].includes(invite.error.status);
-		return (
-			<Frame>
-				<Stack gap="md" data-testid="invite-gone">
-					<Title order={2}>
-						{gone ? (
-							<Trans>This link no longer works</Trans>
-						) : (
-							<Trans>This invitation could not be loaded</Trans>
-						)}
-					</Title>
-					<Text>
-						{gone ? (
-							<Trans>
-								A newer invitation may have replaced it. Ask the person who
-								invited you to send it again.
-							</Trans>
-						) : (
-							<Trans>Check your connection and try again.</Trans>
-						)}
-					</Text>
-					<LogInButton next={signPath} />
-				</Stack>
-			</Frame>
-		);
+			[404, 422].includes(invite.error.status)
+		)
+			return <RoomGone />;
+		return <InviteUnavailable retry={() => void invite.refetch()} />;
 	}
-	if (invite.data.status !== "open")
+	if (invite.data.status !== "open") {
+		const signed = invite.data.status === "signed";
+		const path = signPathOf(orgId, docId);
 		return (
 			<Frame>
 				<Stack gap="md" data-testid="invite-closed">
 					<Title order={2}>
-						{invite.data.status === "signed" ? (
-							<Trans>{invite.data.document.title} is signed</Trans>
+						{signed ? (
+							<Trans>Signing is complete for this link</Trans>
+						) : invite.data.status === "expired" ? (
+							<Trans>This offer has expired</Trans>
 						) : (
 							<Trans>This document is no longer open for signing</Trans>
 						)}
 					</Title>
-					{invite.data.status === "signed" && (
+					{signed ? (
+						signedIn ? (
+							<Button component={I18nLink} to={path}>
+								<Trans>Open the document</Trans>
+							</Button>
+						) : (
+							<LogInButton next={path} />
+						)
+					) : (
 						<Text>
-							<Trans>Log in to download the signed copy.</Trans>
+							<Trans>
+								Ask the person who invited you for the current document.
+							</Trans>
 						</Text>
 					)}
-					<LogInButton next={signPath} />
 				</Stack>
 			</Frame>
 		);
+	}
+	if (signedIn) {
+		if (me.isLoading) return <BeautifulLoading />;
+		if (!me.data || me.isError)
+			return <InviteUnavailable retry={() => void me.refetch()} />;
+		const invitee = invite.data.signer.email.toLowerCase();
+		const mine =
+			invite.data.for_viewer ?? me.data.email.toLowerCase() === invitee;
+		return mine ? (
+			<SignRoute />
+		) : (
+			<NotYou invitee={invitee} email={me.data.email} />
+		);
+	}
 	return <SignerInvite invite={invite.data} token={token} />;
 }
 
@@ -282,6 +312,7 @@ function OpenInvite({
 	banner,
 	title,
 	reference,
+	roomExpiry,
 	signs,
 	onAccept,
 }: {
@@ -290,6 +321,7 @@ function OpenInvite({
 	banner: ReactNode;
 	title: ReactNode;
 	reference: string | null;
+	roomExpiry?: string | undefined;
 	/** An invitation to sign: says how it signs, and opens "the document". */
 	signs: boolean;
 	onAccept: (names: {
@@ -298,12 +330,13 @@ function OpenInvite({
 	}) => Promise<void>;
 }) {
 	const email = person.email;
-	const [first, setFirst] = useState(person.first_name);
-	const [last, setLast] = useState(person.last_name);
+	const [first, setFirst] = useState(person.first_name.slice(0, 100));
+	const [last, setLast] = useState(person.last_name.slice(0, 100));
 	const [step, setStep] = useState<"details" | "code">("details");
 	const [code, setCode] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
+	const [entryError, setEntryError] = useState<unknown>(null);
 	const [elsewhere, setElsewhere] = useState<{ devices: OtherDevice[] } | null>(
 		null,
 	);
@@ -332,12 +365,17 @@ function OpenInvite({
 		}
 	};
 
-	// Signed in: keep the confirmed names, then go on (the document, or the room).
-	const enter = () =>
-		onAccept({
-			first_name: first.trim() || email,
-			last_name: last.trim() || null,
-		});
+	// Once a code is used, an acceptance failure needs a fresh invitation check, not another code.
+	const enter = async () => {
+		try {
+			await onAccept({
+				first_name: first.trim() || email.slice(0, 100),
+				last_name: last.trim() || null,
+			});
+		} catch (e) {
+			setEntryError(e);
+		}
+	};
 
 	const submitCode = async (value: string) => {
 		if (busy || value.length < 6) return;
@@ -364,6 +402,7 @@ function OpenInvite({
 		}
 	};
 
+	if (entryError) return <EntryFailed error={entryError} />;
 	return (
 		<Frame>
 			{elsewhere && (
@@ -409,7 +448,12 @@ function OpenInvite({
 					)}
 				</Stack>
 
-				{error && <Alert color="red">{error}</Alert>}
+				{!signs && <RoomScope expires={roomExpiry} />}
+				{error && (
+					<Alert color="red" role="alert">
+						{error}
+					</Alert>
+				)}
 
 				{step === "details" ? (
 					<Stack gap="md">
@@ -446,6 +490,7 @@ function OpenInvite({
 									<TextInput
 										size="md"
 										label={<Trans>First name</Trans>}
+										maxLength={100}
 										autoComplete="given-name"
 										value={first}
 										onChange={(e) => setFirst(e.currentTarget.value)}
@@ -454,6 +499,7 @@ function OpenInvite({
 									<TextInput
 										size="md"
 										label={<Trans>Last name</Trans>}
+										maxLength={100}
 										autoComplete="family-name"
 										value={last}
 										onChange={(e) => setLast(e.currentTarget.value)}
@@ -492,7 +538,8 @@ function OpenInvite({
 							inputMode="numeric"
 							value={code}
 							onChange={setCode}
-							onComplete={submitCode}
+							onComplete={signs ? submitCode : undefined}
+							aria-label={t`Six-digit code`}
 							data-testid="invite-code"
 						/>
 						<Button
@@ -504,7 +551,11 @@ function OpenInvite({
 							onClick={() => submitCode(code)}
 							data-testid="invite-open"
 						>
-							{signs ? <Trans>Open the document</Trans> : <Trans>Log in</Trans>}
+							{signs ? (
+								<Trans>Open the document</Trans>
+							) : (
+								<Trans>Join the room</Trans>
+							)}
 						</Button>
 						{/* Same for every address, so it never says whether one is known. */}
 						<Stack gap={4} align="center">
@@ -568,7 +619,7 @@ function Frame({ children }: { children: ReactNode }) {
 			py={{ base: 32, sm: 64 }}
 			style={{ background: "var(--app-background)" }}
 		>
-			<Box maw={480} mx="auto">
+			<Box maw={480} mx="auto" style={{ overflowWrap: "anywhere" }}>
 				<Box mb="lg">
 					<Logo hideTitle={false} alwaysDembrane hideEnvBadge />
 				</Box>
@@ -600,6 +651,7 @@ const ROOM_HOME = (orgId: string) => `/o/${orgId}/overview`;
 const useRoomInvite = (token: string) => {
 	const { orgId } = useRouteIds();
 	return useQuery({
+		gcTime: 0,
 		queryFn: () =>
 			call("roomInvite", { params: { orgId }, query: { invite: token } }),
 		queryKey: ["accounts", "room-invite", orgId, token],
@@ -616,94 +668,178 @@ const RoomGate = () => {
 	const answered = useRef(false);
 	if (!loading) answered.current = true;
 	if (loading && !answered.current) return <BeautifulLoading />;
-	return isAuthenticated ? (
-		<RoomSignedIn token={token} />
-	) : (
-		<RoomInvitePage token={token} />
-	);
+	return <RoomInvitePage token={token} signedIn={isAuthenticated} />;
 };
 
-/**
- * Signed in already: accept once when it is theirs and open, then the room, read afresh
- * so it shows at once. A refusal (withdrawn meanwhile, not for them) is said, not retried.
- */
-function RoomSignedIn({ token }: { token: string }) {
-	const { orgId } = useRouteIds();
-	const invite = useRoomInvite(token);
-	const me = useV2Me();
-	const navigate = useI18nNavigate();
-	const queryClient = useQueryClient();
-	const accepting = useRef(false);
-	const [failed, setFailed] = useState<unknown>(null);
-	const invitee = invite.data?.person.email.toLowerCase() ?? "";
-	const mine = Boolean(me.data) && me.data?.email.toLowerCase() === invitee;
-	const status = invite.data?.status;
-	useEffect(() => {
-		if (!mine || accepting.current) return;
-		if (status === "accepted") {
-			accepting.current = true;
-			navigate(ROOM_HOME(orgId));
-		} else if (status === "open") {
-			accepting.current = true;
-			call("acceptRoomInvite", {
-				body: {
-					first_name: invite.data?.person.first_name || invitee,
-					invite: token,
-					last_name: invite.data?.person.last_name || null,
-				},
-				params: { orgId },
-			})
-				.then(async () => {
-					await queryClient.resetQueries();
-					navigate(ROOM_HOME(orgId));
-				})
-				.catch(setFailed);
-		}
-	}, [mine, status, orgId, token, invitee, invite.data, navigate, queryClient]);
-	if (failed)
-		return (
-			<Frame>
-				<Stack gap="md" data-testid="invite-failed">
-					<ErrorNotice error={failed} />
-					<LogInLink next={ROOM_HOME(orgId)} />
-				</Stack>
-			</Frame>
-		);
-	if (invite.isError) return <RoomGone orgId={orgId} />;
-	if (!invite.data || !me.data) return <BeautifulLoading />;
-	if (!mine) return <NotYou invitee={invitee} email={me.data.email} />;
-	if (status === "closed") return <RoomClosed orgId={orgId} />;
-	return <BeautifulLoading />;
+function RoomScope({ expires }: { expires?: string | undefined }) {
+	const { i18n } = useLingui();
+	const deadline =
+		expires &&
+		new Intl.DateTimeFormat(i18n.locale, {
+			dateStyle: "medium",
+			hourCycle: "h23",
+			timeStyle: "short",
+			timeZone: "UTC",
+		}).format(new Date(expires));
+	return (
+		<Stack gap={4} data-testid="room-scope">
+			<Text>
+				<Trans>
+					If you are new to this organisation, joining the room also makes you a
+					member and gives you access to its shared workspaces.
+				</Trans>
+			</Text>
+			<Text size="sm">
+				<Trans>
+					This invitation does not give you signing rights or access to
+					invoices.
+				</Trans>
+			</Text>
+			{deadline && (
+				<Text size="sm">
+					<Trans>This invitation expires on {deadline} UTC.</Trans>
+				</Text>
+			)}
+		</Stack>
+	);
 }
 
-/** Before sign-in: the invitation, or what became of it. */
-function RoomInvitePage({ token }: { token: string }) {
+function EntryFailed({ error }: { error: unknown }) {
+	return (
+		<Frame>
+			<Stack gap="md" data-testid="invite-failed">
+				<ErrorNotice error={error} />
+				<Button onClick={() => window.location.reload()}>
+					<Trans>Check invitation again</Trans>
+				</Button>
+			</Stack>
+		</Frame>
+	);
+}
+
+/** Following a link, returning to a tab or refreshing it never joins an organisation. */
+function RoomSignedIn({
+	token,
+	invite,
+}: {
+	token: string;
+	invite: RoomInvitation;
+}) {
+	const { orgId } = useRouteIds();
+	const queryClient = useQueryClient();
+	const navigate = useI18nNavigate();
+	const [busy, setBusy] = useState(false);
+	const [failed, setFailed] = useState<unknown>(null);
+	const accept = async () => {
+		if (busy) return;
+		setBusy(true);
+		try {
+			await call("acceptRoomInvite", {
+				body: {
+					first_name:
+						invite.person.first_name || invite.person.email.slice(0, 100),
+					invite: token,
+					last_name: invite.person.last_name || null,
+				},
+				params: { orgId },
+			});
+			await queryClient.resetQueries();
+			navigate(ROOM_HOME(orgId), { replace: true });
+		} catch (error) {
+			setFailed(error);
+		}
+	};
+	if (failed) return <EntryFailed error={failed} />;
+	const org = invite.organisation.name;
+	const email = invite.person.email;
+	return (
+		<Frame>
+			<Stack gap="md" data-testid="invite-confirm">
+				<Title order={2}>
+					<Trans>You are invited to {org}</Trans>
+				</Title>
+				<Text>
+					<Trans>You're signed in as {email}.</Trans>
+				</Text>
+				<RoomScope expires={invite.expires_at} />
+				<Button loading={busy} onClick={accept} data-testid="invite-join">
+					<Trans>Join the room</Trans>
+				</Button>
+				<Anchor component={I18nLink} to="/o">
+					<Trans>Not now</Trans>
+				</Anchor>
+			</Stack>
+		</Frame>
+	);
+}
+
+function RoomInvitePage({
+	token,
+	signedIn,
+}: {
+	token: string;
+	signedIn: boolean;
+}) {
 	const { orgId } = useRouteIds();
 	const invite = useRoomInvite(token);
+	const me = useV2Me({ enabled: signedIn });
 	const navigate = useI18nNavigate();
 	const queryClient = useQueryClient();
 	useDocumentTitle(
-		invite.data
+		invite.data?.status === "open"
 			? `${invite.data.organisation.name} | dembrane`
 			: t`Invitation | dembrane`,
 	);
 	if (invite.isLoading) return <BeautifulLoading />;
-	if (!invite.data) return <RoomGone orgId={orgId} />;
-	if (invite.data.status === "closed") return <RoomClosed orgId={orgId} />;
-	if (invite.data.status === "accepted")
+	if (!invite.data || invite.isError) {
+		if (
+			invite.error instanceof AccountsApiError &&
+			[404, 422].includes(invite.error.status)
+		)
+			return <RoomGone />;
+		return <InviteUnavailable retry={() => void invite.refetch()} />;
+	}
+	if (invite.data.status === "closed" || invite.data.status === "expired")
+		return <RoomClosed expired={invite.data.status === "expired"} />;
+	if (invite.data.status === "accepted") {
+		if (signedIn && invite.data.for_viewer === false)
+			return <NotYou invitee={null} email={me.data?.email ?? ""} />;
 		return (
 			<Frame>
 				<Stack gap="md" data-testid="invite-accepted">
 					<Title order={2}>
-						<Trans>You accepted this invitation</Trans>
+						<Trans>This invitation has already been accepted</Trans>
 					</Title>
-					<Text>
-						<Trans>Log in to read the offer and the DPA.</Trans>
-					</Text>
-					<LogInButton next={ROOM_HOME(orgId)} />
+					{signedIn ? (
+						<Button component={I18nLink} to={ROOM_HOME(orgId)}>
+							<Trans>Open the room</Trans>
+						</Button>
+					) : (
+						<>
+							<Text>
+								<Trans>Log in to read the offer and the DPA.</Trans>
+							</Text>
+							<LogInButton next={ROOM_HOME(orgId)} />
+						</>
+					)}
 				</Stack>
 			</Frame>
 		);
+	}
+	if (invite.data.status !== "open") return <RoomClosed expired={false} />;
+	if (signedIn) {
+		if (me.isLoading) return <BeautifulLoading />;
+		if (!me.data || me.isError)
+			return <InviteUnavailable retry={() => void me.refetch()} />;
+		const invitee = invite.data.person.email.toLowerCase();
+		const mine =
+			invite.data.for_viewer ?? me.data.email.toLowerCase() === invitee;
+		return mine ? (
+			<RoomSignedIn token={token} invite={invite.data} />
+		) : (
+			<NotYou invitee={invitee} email={me.data.email} />
+		);
+	}
 	const inviter = invite.data.inviter?.name;
 	const org = invite.data.organisation.name;
 	return (
@@ -727,6 +863,7 @@ function RoomInvitePage({ token }: { token: string }) {
 				</DpaHint>
 			}
 			reference={null}
+			roomExpiry={invite.data.expires_at}
 			signs={false}
 			onAccept={async (names) => {
 				await call("acceptRoomInvite", {
@@ -737,13 +874,13 @@ function RoomInvitePage({ token }: { token: string }) {
 				resetSupportRequestSeen();
 				emitAuthCacheBoundary();
 				await queryClient.resetQueries();
-				navigate(ROOM_HOME(orgId));
+				navigate(ROOM_HOME(orgId), { replace: true });
 			}}
 		/>
 	);
 }
 
-function RoomGone({ orgId }: { orgId: string }) {
+function RoomGone() {
 	return (
 		<Frame>
 			<Stack gap="md" data-testid="invite-gone">
@@ -756,33 +893,26 @@ function RoomGone({ orgId }: { orgId: string }) {
 						person who invited you to send it again.
 					</Trans>
 				</Text>
-				<LogInLink next={ROOM_HOME(orgId)} />
 			</Stack>
 		</Frame>
 	);
 }
 
-function RoomClosed({ orgId }: { orgId: string }) {
+function RoomClosed({ expired }: { expired: boolean }) {
 	return (
 		<Frame>
 			<Stack gap="md" data-testid="invite-closed">
 				<Title order={2}>
-					<Trans>This invitation has closed</Trans>
+					{expired ? (
+						<Trans>This invitation has expired</Trans>
+					) : (
+						<Trans>This invitation has closed</Trans>
+					)}
 				</Title>
 				<Text>
 					<Trans>Ask the person who invited you to send a new one.</Trans>
 				</Text>
-				<LogInLink next={ROOM_HOME(orgId)} />
 			</Stack>
 		</Frame>
-	);
-}
-
-/** On a page that ends here, logging in is a way on, not the page's action: a link. */
-function LogInLink({ next }: { next: string }) {
-	return (
-		<Anchor component={I18nLink} to={logInPath(next)} data-testid="sign-log-in">
-			<Trans>Log in</Trans>
-		</Anchor>
 	);
 }

@@ -4,7 +4,7 @@ import { ConflictError, ForbiddenError, NotFoundError, newId } from "@dembrane/c
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
-import { waitingToSign } from "./access";
+import { offerExpired, verifiedEmail, waitingToSign } from "./access";
 import { type AccountsDeps, type Conn, isUuid } from "./deps";
 import { accountPageUrl } from "./jobs";
 import { ensureUser } from "./prospect";
@@ -124,17 +124,20 @@ export function splitName(name: string | null): { first_name: string; last_name:
  * What the invitation page shows before anyone signs in. `has_account`: the address already
  * has a dembrane account, so the page asks for nothing but the code and leaves its name be.
  */
-export async function signerInvite(d: AccountsDeps, orgId: string, docId: string, token: string) {
+export async function signerInvite(
+  d: AccountsDeps,
+  orgId: string,
+  docId: string,
+  token: string,
+  who: Signed | null = null,
+) {
   const { doc, org } = await invitedDocument(d, d.db, orgId, docId, token);
-  if (!waitingToSign(doc, d.now()) || (await store.signatureOf(d.db, doc.id)))
-    return {
-      status: doc.status === "signed" ? ("signed" as const) : ("closed" as const),
-      organisation: { name: "" },
-      inviter: null,
-      document: { title: "", kind: doc.kind, reference: null },
-      signer: { email: "", first_name: "", last_name: "", role: null },
-      has_account: false,
-    };
+  if (doc.status === "signed" || (await store.signatureOf(d.db, doc.id)))
+    return { status: "signed" as const };
+  const now = d.now();
+  if (offerExpired(doc, now) && ["sent", "viewed"].includes(doc.status))
+    return { status: "expired" as const };
+  if (!waitingToSign(doc, now)) return { status: "closed" as const };
   const email = (doc.signerEmail as string).toLowerCase();
   const [named] = await d.db
     .select({ actor: schema.account_event.actorUserId, kind: schema.account_event.actorKind })
@@ -154,7 +157,8 @@ export async function signerInvite(d: AccountsDeps, orgId: string, docId: string
   const appUser = await store.appUserByEmail(d.db, email);
   return {
     organisation: { name: org.name },
-    inviter: inviter ? { name: inviter.name || inviter.email } : null,
+    inviter: inviter?.name ? { name: inviter.name } : null,
+    ...(who && { for_viewer: (await verifiedEmail(d, who)) === email }),
     document: { title: doc.title, kind: doc.kind, reference: doc.reference },
     signer: { email, ...splitName(doc.signerName), role: doc.signerRole },
     status: "open" as const,

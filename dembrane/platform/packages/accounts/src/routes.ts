@@ -239,7 +239,9 @@ export function accountsRoutes(d: AccountsDeps) {
   app.get(R.signerInvite.path, async (c) => {
     c.header("cache-control", "private, no-store");
     const q = parse(K.SignerInviteQuery, { invite: c.req.query("invite") });
-    return c.json(await signerInvite(d, p(c, "orgId"), p(c, "docId"), q.invite));
+    return c.json(
+      await signerInvite(d, p(c, "orgId"), p(c, "docId"), q.invite, c.get("principal")),
+    );
   });
   app.post(R.acceptSignerInvite.path, async (c) => {
     const who = requireUser(c);
@@ -271,7 +273,7 @@ export function accountsRoutes(d: AccountsDeps) {
   app.get(R.roomInvite.path, async (c) => {
     c.header("cache-control", "private, no-store");
     const q = parse(K.RoomInviteQuery, { invite: c.req.query("invite") });
-    return c.json(await roomInvite(d, p(c, "orgId"), q.invite));
+    return c.json(await roomInvite(d, p(c, "orgId"), q.invite, c.get("principal")));
   });
   app.post(R.acceptRoomInvite.path, async (c) => {
     const who = requireUser(c);

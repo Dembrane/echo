@@ -50,10 +50,9 @@ msgstr "{0} bez VAT, {1} vč."
 msgid "{0} incl. VAT"
 msgstr "{0} vč. DPH"
 
-#. placeholder {0}: invite.data.document.title
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{0} is signed"
-msgstr "{0} je podepsáno"
+#~ msgid "{0} is signed"
+#~ msgstr "{0} je podepsáno"
 
 #. placeholder {0}: r.name
 #: src/features/accounts/customer/WhoSigns.tsx
@@ -252,8 +251,8 @@ msgid "A new organisation"
 msgstr "Nová organizace"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
-msgstr "Mohla ji nahradit novější pozvánka. Požádejte toho, kdo vás pozval, aby ji poslal znovu."
+#~ msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
+#~ msgstr "Mohla ji nahradit novější pozvánka. Požádejte toho, kdo vás pozval, aby ji poslal znovu."
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "A photo or scan of your signature, PNG or JPEG."
@@ -509,6 +508,10 @@ msgid "Ask a workspace's admins to let you in. If they approve your request, you
 msgstr "Požádejte správce pracovního prostoru, aby vás pustili dovnitř. Když vaši žádost schválí, můžete 24 hodin upravovat. Když přístup pro podporu zapnuli sami, můžete se připojit pro čtení a přesto požádat o úpravy."
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "Ask the person who invited you for the current document."
+msgstr "Požádejte odesílatele pozvánky o aktuální dokument."
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Ask the person who invited you to send a new one."
 msgstr "Požádej toho, kdo tě pozval, aby poslal novou."
 
@@ -703,6 +706,10 @@ msgstr "Změny našich podmínek"
 #: src/features/accounts/staff/LinesEditor.tsx
 msgid "Charged"
 msgstr "Účtováno"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Check invitation again"
+msgstr "Znovu ověřit pozvánku"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "check IT and security"
@@ -1447,6 +1454,10 @@ msgstr "Jak fakturujeme"
 msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Pokud ne, DPA se stane samostatným dokumentem pro někoho, kdo ho podepsat smí."
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+msgstr "Pokud nejste členem této organizace, vstupem do datové místnosti se jím stanete a získáte přístup ke sdíleným pracovním prostorům."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
 msgstr "Pokud ano, ozveme se a připravíme ho společně s vámi."
@@ -1625,6 +1636,11 @@ msgstr "Pracovní pozice"
 msgid "Join read-only"
 msgstr "Jen číst"
 
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Join the room"
+msgstr "Vstoupit do datové místnosti"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
@@ -1693,14 +1709,12 @@ msgid "Locked"
 msgstr "Uzamčeno"
 
 #: src/features/accounts/signing/signInLink.tsx
-#: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "Log in"
 msgstr "Přihlásit se"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "Log in to download the signed copy."
-msgstr "Přihlaste se a stáhněte si podepsanou kopii."
+#~ msgid "Log in to download the signed copy."
+#~ msgstr "Přihlaste se a stáhněte si podepsanou kopii."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Log in to read the offer and the DPA."
@@ -1958,6 +1972,10 @@ msgstr "není aktivní, dokud nezveřejníte"
 msgid "Not needed"
 msgstr "Není potřeba"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Not now"
+msgstr "Teď ne"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Not sent"
 msgstr "Neodesláno"
@@ -2101,6 +2119,7 @@ msgid "Open the demo"
 msgstr "Otevřít ukázku"
 
 #: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Open the document"
 msgstr "Otevřít dokument"
 
@@ -2124,6 +2143,10 @@ msgstr "Otevřít PDF"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Open the record"
 msgstr "Otevřít záznam"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Open the room"
+msgstr "Otevřít datovou místnost"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Open the signed PDF"
@@ -2986,6 +3009,10 @@ msgstr "Podepisující odebrán"
 msgid "Signing"
 msgstr "Podpis"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Signing is complete for this link"
+msgstr "Podpis přes tento odkaz je dokončen"
+
 #: src/features/accounts/format.ts
 msgid "Signing the DPA"
 msgstr "Podpis DPA"
@@ -3011,6 +3038,10 @@ msgstr "Podepisuje nabídku"
 #: src/features/accounts/staff/AccountsPanel.tsx
 msgid "Since {0}"
 msgstr "Od {0}"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Six-digit code"
+msgstr "Šestimístný kód"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "So the signature record can read it"
@@ -3431,8 +3462,24 @@ msgid "This invitation could not be loaded"
 msgstr "Pozvánku se nepodařilo načíst"
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation does not give you signing rights or access to invoices."
+msgstr "Tato pozvánka vám nedává právo podepisovat ani přístup k fakturám."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "Platnost pozvánky končí {deadline} UTC."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has already been accepted"
+msgstr "Tato pozvánka už byla přijata"
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation has closed"
 msgstr "Tato pozvánka vypršela"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has expired"
+msgstr "Platnost pozvánky vypršela"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation is for {invitee}"
@@ -3443,9 +3490,12 @@ msgid "This is not an email address."
 msgstr "Toto není e-mailová adresa."
 
 #: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "This link no longer works"
 msgstr "Tento odkaz už nefunguje"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This offer has expired"
+msgstr "Platnost nabídky vypršela"
 
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "This page could not be loaded. Try again in a moment."
@@ -3517,6 +3567,7 @@ msgid "To: {0}"
 msgstr "Komu: {0}"
 
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
 msgid "Try again"
 msgstr "Zkusit znovu"
@@ -3582,6 +3633,10 @@ msgstr "Nahrát a odeslat"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Upload PDF"
 msgstr "Nahrát PDF"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Use the address that received this invitation"
+msgstr "Použijte adresu, na kterou vám přišla pozvánka"
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Use these initials"
@@ -3700,6 +3755,10 @@ msgstr "Tento dokument jsme pro {email} nenašli. Možná byl odeslán na jinou 
 #: src/features/accounts/signing/DocumentLoadError.tsx
 msgid "We could not find this document for the address you use. It may have been sent to another address."
 msgstr "Tento dokument jsme pro adresu, kterou používáte, nenašli. Možná byl odeslán na jinou adresu."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "We could not sign you out. Try again."
+msgstr "Odhlášení se nezdařilo. Zkuste to znovu."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
@@ -3905,8 +3964,8 @@ msgid "you"
 msgstr "ty"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "You accepted this invitation"
-msgstr "Tuto pozvánku jsi přijal"
+#~ msgid "You accepted this invitation"
+#~ msgstr "Tuto pozvánku jsi přijal"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
@@ -3916,6 +3975,7 @@ msgstr "Už máš účet dembrane s adresou {email}. Pošleme ti kód pro přihl
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "S adresou {email} už účet dembrane máte. Pošleme vám e-mailem kód k otevření dokumentu."
 
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You are invited to {org}"
 msgstr "Jsi pozván do {org}"
@@ -3971,6 +4031,11 @@ msgstr "Vy: {text}"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Podepíšete elektronicky. Váš elektronický podpis je stejně závazný jako vlastnoruční."
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You're signed in as {email}."
+msgstr "Jste přihlášeni jako {email}."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
