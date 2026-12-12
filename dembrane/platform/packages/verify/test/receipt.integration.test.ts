@@ -7,6 +7,7 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
+import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -376,16 +377,35 @@ run("the receipt routes", () => {
       call("POST", post, { event_id, at: at(n), data }, headers);
     const first = newId();
     const question = { type: "explore", source: "host", text: "What would help?" };
+    const digest = (text: string) => createHash("sha256").update(text).digest("hex");
+    const answered = newId();
+    await addChunk(conversation, { text: "Keep one bus after midnight.", at: 113 });
+    await addChunk(conversation, { text: "Outside this card.", at: 114 });
     expect(
       (await call("POST", post, { event_id: first, at: at(110), data: question }, owner)).status,
     ).toBe(401);
     expect((await visit(question, 110, first)).status).toBe(204);
     expect((await visit(question, 110, first)).status).toBe(204);
     expect((await visit({ type: "rating", visit: first, rating: "good" }, 111)).status).toBe(204);
-    expect((await visit({ ...question, source: "ai", text: "Who would pay?" }, 112)).status).toBe(
-      204,
-    );
-    expect((await visit(question, 114)).status).toBe(204);
+    expect(
+      (
+        await visit(
+          { type: "explore", source: "ai", fingerprint: digest("Who would pay?") },
+          112,
+          answered,
+        )
+      ).status,
+    ).toBe(204);
+    expect((await visit({ type: "left", visit: answered }, 113)).status).toBe(204);
+    expect((await visit({ type: "left", visit: newId() }, 113)).status).toBe(400);
+    expect(
+      (await visit({ type: "explore", source: "host", fingerprint: digest(question.text) }, 114))
+        .status,
+    ).toBe(204);
+    expect(
+      (await visit({ type: "explore", source: "host", fingerprint: digest("Invented") }, 114))
+        .status,
+    ).toBe(400);
     expect((await visit({ ...question, text: "Not from the host" }, 115)).status).toBe(400);
     expect((await visit({ ...question, source: "ai", text: "Unstored" }, 116)).status).toBe(400);
     expect(
@@ -402,6 +422,10 @@ run("the receipt routes", () => {
       "What would help?",
     ]);
     expect(body.events.map((e) => e.rating)).toEqual(["good", null, null]);
+    expect(body.events[1]).toMatchObject({
+      discussion: { text: "Keep one bus after midnight.", approximate: true },
+    });
+    expect(JSON.stringify(body)).not.toContain("Outside this card");
     expect(JSON.stringify(body)).not.toContain("Unseen");
     expect(calls).toHaveLength(0);
     const path = `${root}/abridged-transcript`;
@@ -960,6 +984,23 @@ run("the receipt routes", () => {
     expect((await stored(conversation)).content).toContain("<redacted_name> wants six benches");
   });
 
+  test("a recording stays anonymised after the project stops redacting new recordings", async () => {
+    const { conversation } = await written();
+    await sql`update conversation set is_anonymized = true where id = ${conversation}`;
+    script.spans = [{ text: "Jan de Vries", kind: "name" }];
+    await ok(
+      edit(conversation, "p1", {
+        rev: 1,
+        phrase: "Jan de Vries wants shade",
+        kind: "idea",
+        approve: true,
+      }),
+    );
+    const saved = JSON.stringify(await stored(conversation));
+    expect(saved).toContain("<redacted_name>");
+    expect(saved).not.toContain("Jan de Vries");
+  });
+
   test("an edit of an approved title updates conversation.title, cut to 60 code points", async () => {
     const { conversation } = await written();
     await ok(decide(conversation, "title", "approved", 1));
@@ -972,6 +1013,34 @@ run("the receipt routes", () => {
     expect(title?.status).toBe("approved");
     const [conv] = await sql`select title from conversation where id = ${conversation}`;
     expect(conv?.title).toBe(text);
+  });
+
+  test("a participant can correct the type without changing the quote or calling a model", async () => {
+    const { conversation } = await written({
+      template: { ...POPCORNS_ON, popcorns: { on: true, prompt: null, kinds: ["need", "idea"] } },
+    });
+    expect(await get(conversation)).toMatchObject({ popcorn_kinds: ["need", "idea"] });
+    const body = { rev: 1, phrase: "Benches need shade", approve: true };
+    for (const kind of ["decision", "other"]) {
+      expect((await edit(conversation, "p1", { ...body, kind })).status).toBe(400);
+    }
+    expect(
+      (await edit(conversation, "title", { text: "Shade", rev: 1, kind: "idea" })).status,
+    ).toBe(400);
+    const result = await ok(edit(conversation, "p1", { ...body, kind: "idea" }));
+    expect(result.items.find((i) => i.id === "p1")).toMatchObject({
+      kind: "idea",
+      phrase: body.phrase,
+      last_source: "manual_edit",
+      rev: 2,
+      status: "approved",
+    });
+    expect((await itemOf(conversation, "p1"))?.history.map((v) => v.snapshot)).toEqual([
+      { phrase: body.phrase, kind: "need", quote: null },
+      { phrase: body.phrase, kind: "idea", quote: null },
+    ]);
+    expect((await edit(conversation, "p1", body)).status).toBe(409);
+    expect(modelsCalled()).toEqual([]);
   });
 
   test("an identical edit adds no version", async () => {

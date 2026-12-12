@@ -4,6 +4,7 @@ import {
 	Box,
 	Button,
 	Group,
+	NativeSelect,
 	Stack,
 	Text,
 	Textarea,
@@ -19,13 +20,16 @@ import {
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { type ReactNode, type RefObject, useEffect, useState } from "react";
+import { InfoTip } from "@/components/common/InfoTip";
 import { Markdown } from "@/components/common/Markdown";
 import type {
 	ReceiptItemView,
+	ReceiptKind,
 	ReceiptPopcornSnapshot,
 	ReceiptRowsSnapshot,
 	ReceiptTextSnapshot,
 } from "@/lib/api";
+import { kindDescription } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { DeckCard } from "../frame/DeckCard";
@@ -38,6 +42,7 @@ import { changed, diffRows } from "./summaryDiff";
 import { type CardIntent, useCardGestures } from "./useCardGestures";
 
 const TITLE_MAX = 60;
+const POPCORN_MAX = 140;
 const RULE = { borderColor: "var(--app-rule-color)" };
 
 /** A typed change being made, in the item's own shape. */
@@ -54,6 +59,12 @@ export const draftOf = (item: ReceiptItemView): Draft => {
 			return { rows: item.rows.map(({ key, value }) => ({ key, value })) };
 	}
 };
+
+/** Only the heading follows an unsaved type change. Keep the original item and revision for the save. */
+export const headingItem = (item: ReceiptItemView, draft: Draft | null) =>
+	item.block === "popcorn" && draft && "kind" in draft && draft.kind
+		? { ...item, kind: draft.kind }
+		: item;
 
 export const emptyDraft = (draft: Draft) =>
 	"text" in draft
@@ -108,16 +119,30 @@ const BLOCK_ICON: Record<"title" | "summary" | "demographics", Icon> = {
 	title: TextTIcon,
 };
 
+export const KindInfo = ({ kind }: { kind: ReceiptKind }) => (
+	<InfoTip
+		label={t`What does this type mean?`}
+		testId="portal-receipt-kind-info"
+	>
+		{kindDescription(kind)}
+	</InfoTip>
+);
+
 /** The card's name with its icon: Title, Summary, Who took part, or Popcorn · its kind. */
 const Kicker = ({ item }: { item: ReceiptItemView }) => {
 	const KindIcon =
 		item.block === "popcorn" ? KIND_ICON[item.kind] : BLOCK_ICON[item.block];
 	const kind = item.block === "popcorn" ? kindLabel(item.kind) : "";
 	return (
-		<Text size="md" className="inline-flex items-center gap-2">
-			<KindIcon size={20} weight="light" aria-hidden className="flex-none" />
-			{item.block === "popcorn" ? t`Popcorn · ${kind}` : receiptItemLabel(item)}
-		</Text>
+		<Group gap="xs" wrap="nowrap">
+			<Text size="md" className="inline-flex items-center gap-2">
+				<KindIcon size={20} weight="light" aria-hidden className="flex-none" />
+				{item.block === "popcorn"
+					? t`Popcorn · ${kind}`
+					: receiptItemLabel(item)}
+			</Text>
+			{item.block === "popcorn" && <KindInfo kind={item.kind} />}
+		</Group>
 	);
 };
 
@@ -251,15 +276,37 @@ const Wording = ({ item }: { item: ReceiptItemView }) => {
 	}
 };
 
-export const EditFields = ({
-	item,
-	draft,
-	onChange,
-}: {
+type EditProps = {
 	item: ReceiptItemView;
+	kinds?: readonly ReceiptKind[];
 	draft: Draft;
 	onChange: (draft: Draft) => void;
-}) => {
+	saving?: boolean;
+	startedOn?: number;
+};
+
+export const EditFields = (props: EditProps) => (
+	<Stack gap="sm" className="ph-no-capture">
+		<fieldset disabled={props.saving} className="m-0 min-w-0 border-0 p-0">
+			<Inputs {...props} />
+		</fieldset>
+		{props.startedOn !== undefined &&
+			props.item.rev !== props.startedOn &&
+			!props.saving && (
+				<Stack gap={4} role="alert">
+					<Text size="sm">
+						<Trans>
+							This card changed. Compare the latest wording below before saving
+							your edit.
+						</Trans>
+					</Text>
+					<Wording item={props.item} />
+				</Stack>
+			)}
+	</Stack>
+);
+
+const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 	if ("rows" in draft && item.block === "demographics")
 		return (
 			<Stack gap="sm">
@@ -281,15 +328,41 @@ export const EditFields = ({
 				))}
 			</Stack>
 		);
-	if ("phrase" in draft)
+	if ("phrase" in draft && item.block === "popcorn") {
+		const selected = draft.kind ?? item.kind;
+		const choices = kinds.includes(item.kind) ? kinds : [item.kind, ...kinds];
 		return (
-			<TextInput
-				aria-label={receiptItemLabel(item)}
-				value={draft.phrase}
-				onChange={(e) => onChange({ phrase: e.currentTarget.value })}
-				{...testId("portal-receipt-edit-field")}
-			/>
+			<Stack gap="sm">
+				<TextInput
+					aria-label={t`Popcorn`}
+					value={draft.phrase}
+					maxLength={POPCORN_MAX}
+					description={`${[...draft.phrase].length} / ${POPCORN_MAX}`}
+					inputWrapperOrder={["label", "input", "description"]}
+					onChange={(e) =>
+						onChange({ ...draft, phrase: e.currentTarget.value })
+					}
+					{...testId("portal-receipt-edit-field")}
+				/>
+				{choices.length > 1 && (
+					<NativeSelect
+						label={t`Popcorn type`}
+						description={kindDescription(selected)}
+						value={selected}
+						data={choices.map((kind) => ({
+							label: kindLabel(kind),
+							value: kind,
+						}))}
+						onChange={(event) => {
+							const kind = choices.find((k) => k === event.currentTarget.value);
+							if (kind) onChange({ ...draft, kind });
+						}}
+						{...testId("portal-receipt-edit-kind")}
+					/>
+				)}
+			</Stack>
 		);
+	}
 	if ("text" in draft && item.block === "title")
 		return (
 			<TextInput
@@ -359,8 +432,11 @@ const LeftOut = ({ items }: { items: string[] }) => (
 export const ReceiptCard = ({
 	conversationId,
 	item,
+	kinds,
 	note,
 	draft,
+	startedOn,
+	saving,
 	onDraft,
 	canRevise,
 	reviseHint,
@@ -373,9 +449,12 @@ export const ReceiptCard = ({
 }: {
 	conversationId?: string;
 	item: ReceiptItemView;
+	kinds?: readonly ReceiptKind[];
 	note: ReceiptItemNote | null;
 	/** The open edit, or null. */
 	draft: Draft | null;
+	startedOn?: number;
+	saving?: boolean;
 	onDraft: (draft: Draft) => void;
 	/** False shows "Recording is paused". */
 	canRevise: boolean;
@@ -430,7 +509,16 @@ export const ReceiptCard = ({
 	if (inlineDiff && !clean)
 		body = <SummaryDiff before={before} after={item.text} />;
 	if (editing)
-		body = <EditFields item={item} draft={draft} onChange={onDraft} />;
+		body = (
+			<EditFields
+				item={item}
+				kinds={kinds}
+				draft={draft}
+				startedOn={startedOn}
+				saving={saving}
+				onChange={onDraft}
+			/>
+		);
 
 	return (
 		<Stack gap="md" className="flex-1">
@@ -452,7 +540,7 @@ export const ReceiptCard = ({
 			>
 				<Stack gap="md">
 					<Group justify="space-between" wrap="nowrap" align="center">
-						<Kicker item={item} />
+						<Kicker item={headingItem(item, draft)} />
 						{intent ? (
 							<Stamp intent={intent} popcorn={isPopcorn} />
 						) : (
@@ -506,6 +594,14 @@ export const ReceiptCard = ({
 							<Trans id="participant.receipt.card.no_change_heard_rewrite">
 								No change heard yet. Say what should change, then tap Rewrite
 								this.
+							</Trans>
+						</CardNote>
+					)}
+					{note === "audio_pending" && !editing && (
+						<CardNote icon={WarningCircleIcon} id="portal-receipt-note-audio">
+							<Trans>
+								The latest audio didn’t arrive in time. Say the change again
+								when you’re connected, or tap Edit.
 							</Trans>
 						</CardNote>
 					)}

@@ -855,6 +855,10 @@ msgstr "{amount} výchozí"
 msgid "{amount} until {until}"
 msgstr "{amount} do {until}"
 
+#: src/components/conversation/ConversationActivity.tsx
+#~ msgid "{approved} of {total} outcomes approved"
+#~ msgstr ""
+
 #: src/components/map/MapPage.tsx
 msgid "{argumentCount, plural, one {# argument} other {# arguments}}"
 msgstr "{argumentCount, plural, one {# argument} few {# argumenty} other {# argumentů}}"
@@ -1391,6 +1395,10 @@ msgstr "Banner tě upozorní, když se vyčerpají bezplatné hodiny na tento m�
 msgid "A blue bar across the top of every tab, with your text and a link back to the opening."
 msgstr "Modrý pruh v horní části každé záložky s vaším textem a odkazem zpět na úvod."
 
+#: src/lib/receiptKind.ts
+msgid "A choice someone explicitly made or agreed to."
+msgstr "Volba, kterou někdo výslovně učinil nebo odsouhlasil."
+
 #: src/components/release/releases.ts
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Přehlednější a přístupnější dashboard a portál."
@@ -1402,6 +1410,10 @@ msgstr "Pár rychlých otázek a jste uvnitř."
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A dembrane staff app_user id. The server checks the @dembrane.com address."
 msgstr "ID uživatele app_user z týmu dembrane. Server kontroluje adresu @dembrane.com."
+
+#: src/lib/receiptKind.ts
+msgid "A difference between two things that are easy to confuse."
+msgstr "Rozdíl mezi dvěma věcmi, které lze snadno zaměnit."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A downgrade applies the matrix downgrade effects and notifies workspace admins. A paid tier puts the account on dembrane-managed billing."
@@ -1493,6 +1505,14 @@ msgstr "Dotaz"
 msgid "A quiet park is not an empty park"
 msgstr "Tichý park neznamená prázdný park"
 
+#: src/lib/receiptKind.ts
+msgid "A reason to challenge a proposal or assumption."
+msgstr "Důvod ke zpochybnění návrhu nebo předpokladu."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "A recording clip may start before this card appeared."
+msgstr "Úsek nahrávky může začínat před zobrazením této karty."
+
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
 msgid "A report is already being generated for this project. Please wait for it to complete."
@@ -1542,9 +1562,17 @@ msgstr "A short blurb shown on the organisation overview."
 msgid "A smoother conversation workspace"
 msgstr "Plynulejší prostor pro rozhovory"
 
+#: src/lib/receiptKind.ts
+msgid "A specific next step someone agreed to take."
+msgstr "Konkrétní další krok, ke kterému se někdo zavázal."
+
 #: src/features/support/AskBox.tsx
 #~ msgid "a subject"
 #~ msgstr "předmět"
+
+#: src/lib/receiptKind.ts
+msgid "A suggestion that no one has committed to yet."
+msgstr "Návrh, k jehož uskutečnění se zatím nikdo nezavázal."
 
 #: src/components/popcorn/PopcornOpeningSettings.tsx
 msgid "A switch without words shows nothing on the screen."
@@ -1558,6 +1586,10 @@ msgstr "Název a podnázev před odpočtem."
 #: src/components/results/ResultItem.tsx
 msgid "A typo"
 msgstr "Překlep"
+
+#: src/lib/receiptKind.ts
+msgid "A way of doing something that someone has already tried."
+msgstr "Postup, který už někdo vyzkoušel."
 
 #: src/portal/preview/fixtures.ts
 msgid "A weekly market on the square"
@@ -1822,7 +1854,7 @@ msgstr "Aktivita"
 #: src/components/chat/TagsUpdateSuggestionCard.tsx
 #: src/components/billing/BillingManager.tsx
 msgid "Add"
-msgstr "Add"
+msgstr "Přidat"
 
 #. placeholder {0}: member.display_name || member.email || t`this person`
 #. placeholder {0}: member.display_name || member.email || t`this person`
@@ -2016,7 +2048,7 @@ msgstr "Přidal hostitel"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Added emails"
-msgstr "Added emails"
+msgstr "Přidané e-mailové adresy"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Added to workspace"
@@ -2589,7 +2621,7 @@ msgstr "anonymized conversation"
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Anonymized conversation"
-msgstr "Anonymized conversation"
+msgstr "Anonymizovaný rozhovor"
 
 #: src/components/conversation/FunnelCanvas.tsx
 msgid "Anonymous"
@@ -2724,11 +2756,19 @@ msgstr "Schválit přístup pro podporu"
 #. js-lingui-explicit-id
 #: src/components/conversation/VerifiedArtefactsSection.tsx
 msgid "conversation.verified.approved"
-msgstr "Approved"
+msgstr "Schváleno"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Approved"
 msgstr "Schváleno"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Approved outcomes · {approved} of {total}"
+msgstr "Schválené výstupy · {approved} z {total}"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
+msgstr "Schválené výstupy mohou obsahovat jména. Při anonymizaci kopie zůstanou v původním rozhovoru."
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -2770,7 +2810,7 @@ msgstr "Are you sure you want to finish the conversation?"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Are you sure you want to regenerate the summary? You will lose the current summary."
-msgstr "Are you sure you want to regenerate the summary? You will lose the current summary."
+msgstr "Chcete souhrn vytvořit znovu? O současný souhrn přijdete."
 
 #: src/components/settings/AccountSettingsCard.tsx
 msgid "Are you sure you want to remove your avatar?"
@@ -3153,7 +3193,7 @@ msgstr "Zpět"
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/conversation/audio/TalkDock.tsx
 msgid "participant.button.back"
-msgstr "Back"
+msgstr "Zpět"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDeck.tsx
@@ -4491,7 +4531,7 @@ msgstr "conversation"
 #: src/components/conversation/ConversationDrilldownModal.tsx
 #: src/components/chat/ChatHistoryMessage.tsx
 msgid "Conversation"
-msgstr "Conversation"
+msgstr "Rozhovor"
 
 #. placeholder {0}: conv.id.slice(-6)
 #. placeholder {0}: slot + 1
@@ -5171,7 +5211,7 @@ msgstr "Zásady nakládání s daty a prohlášení"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/billing/BillingManager.tsx
 msgid "Date"
-msgstr "Date"
+msgstr "Datum"
 
 #: src/components/results/ResultItem.tsx
 #: src/components/results/ResultItem.tsx
@@ -5639,7 +5679,7 @@ msgstr "Plánujete dembrane používat ve zdravotnictví, školství, náboru, s
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Do you want to stay in the loop?"
-msgstr "Do you want to stay in the loop?"
+msgstr "Chcete dostávat novinky?"
 
 #: src/features/sidebar/views/HelpView.tsx
 #: src/features/sidebar/blocks/HelpBlock.tsx
@@ -5672,7 +5712,7 @@ msgstr "Neaktualizuje se automaticky. Aktualizováno {updatedAgo}."
 #: src/components/chat/AgenticPlanCard.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Done"
-msgstr "Done"
+msgstr "Hotovo"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Downgrade to Free now"
@@ -5882,7 +5922,7 @@ msgstr "Čitelnější přepisy"
 #: src/components/chat/TemplatesModal.tsx
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Edit"
-msgstr "Edit"
+msgstr "Upravit"
 
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Edit conversation"
@@ -5993,7 +6033,7 @@ msgstr "Část editoru"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/common/RedactedText.tsx
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts
@@ -6501,7 +6541,7 @@ msgstr "Failed to delete response"
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "Failed to finish conversation. Please try again."
-msgstr "Failed to finish conversation. Please try again."
+msgstr "Rozhovor se nepodařilo ukončit. Zkuste to znovu."
 
 #: src/portal/components/verify/VerifySelection.tsx
 #~ msgid "Failed to generate {label}. Please try again."
@@ -6509,7 +6549,7 @@ msgstr "Failed to finish conversation. Please try again."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Failed to generate the summary. Please try again later."
-msgstr "Failed to generate the summary. Please try again later."
+msgstr "Souhrn se nepodařilo vytvořit. Zkuste to později."
 
 #: src/components/conversation/ConversationChunkAudioTranscript.tsx
 msgid "Failed to load audio or the audio is not available"
@@ -6540,7 +6580,7 @@ msgstr "Failed to mark announcement as unread"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Failed to regenerate the summary. Please try again later."
-msgstr "Failed to regenerate the summary. Please try again later."
+msgstr "Souhrn se nepodařilo znovu vytvořit. Zkuste to později."
 
 #: src/portal/components/verify/VerifyArtefact.tsx
 #~ msgid "Failed to reload. Please try again."
@@ -6564,7 +6604,7 @@ msgstr "Failed to retranscribe conversation. Please try again."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "Failed to stop recording on device change. Please try again."
-msgstr "Failed to stop recording on device change. Please try again."
+msgstr "Při změně zařízení se nepodařilo zastavit nahrávání. Zkuste to znovu."
 
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Failed to stop run"
@@ -6738,7 +6778,7 @@ msgstr "Dokončit"
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "participant.button.finish"
-msgstr "Finish"
+msgstr "Ukončit"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 msgid "Finish"
@@ -7126,7 +7166,7 @@ msgstr "Generating report..."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Generating the summary. Please wait..."
-msgstr "Generating the summary. Please wait..."
+msgstr "Vytváří se souhrn…"
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 msgid "Generating your report..."
@@ -7312,7 +7352,7 @@ msgstr "Guided"
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Has verified artifacts"
-msgstr "Has verified artifacts"
+msgstr "Obsahuje ověřené výsledky"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 msgid "Have you completed a training?"
@@ -8751,7 +8791,7 @@ msgstr "Parametry z článku LocalMAP"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Locked"
-msgstr "Locked"
+msgstr "Uzamčeno"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/LiveMonitorSection.tsx
@@ -9238,7 +9278,7 @@ msgstr "Režim"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Mode"
-msgstr "Mode"
+msgstr "Režim"
 
 #: src/components/ai-provider/ProviderModelPicker.tsx
 #: src/components/ai-provider/ProviderModelPicker.tsx
@@ -9656,7 +9696,7 @@ msgstr "Newest First"
 #: src/components/release/ReleaseTimeline.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Next"
-msgstr "Next"
+msgstr "Další"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/TalkDock.tsx
@@ -11040,7 +11080,7 @@ msgstr "Zapojte se do testování experimentálních funkcí a pomozte utvářet
 #: src/components/billing/BillingManager.tsx
 #: src/components/billing/BillingManager.tsx
 msgid "Optional"
-msgstr "Optional"
+msgstr "Nepovinné"
 
 #: src/components/project/CustomTopicModal.tsx
 msgid "Optional (falls back to English)"
@@ -11103,7 +11143,7 @@ msgstr "Org only"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/agent-access/YourOrganisations.tsx
 msgid "Organisation"
-msgstr "Organisation"
+msgstr "Organizace"
 
 #. js-lingui-explicit-id
 #: src/components/workspace/CreateMenu/CreateMenu.tsx
@@ -11235,13 +11275,13 @@ msgstr "Výsledek"
 
 #: src/components/conversation/VerifiedArtefactsSection.tsx
 msgid "outcomes"
-msgstr "outcomes"
+msgstr "výsledky"
 
 #: src/routes/project/present/PresentRoute.tsx
 #: src/components/conversation/VerifiedArtefactsSection.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Outcomes"
-msgstr "Outcomes"
+msgstr "Výsledky"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "Output objects: {outputObjects}"
@@ -11266,7 +11306,7 @@ msgstr "Přepsat pro tento projekt"
 #: src/features/sidebar/views/org/OrgAiModelsView.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Overview"
-msgstr "Overview"
+msgstr "Přehled"
 
 #: src/components/chat/ChatAccordion.tsx
 msgid "Overview - Themes & patterns"
@@ -11714,7 +11754,7 @@ msgstr "Please enable participation to enable sharing"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Please enter a valid email."
-msgstr "Please enter a valid email."
+msgstr "Zadejte platnou e-mailovou adresu."
 
 #: src/routes/auth/Login.tsx
 msgid "Please log in to continue."
@@ -11778,6 +11818,7 @@ msgstr "Špatná odpověď"
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/portal/routes/ParticipantSharedReceipt.tsx
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/components/results/ResultsList.tsx
 #: src/components/results/curate/CurateTabs.tsx
@@ -11817,6 +11858,10 @@ msgstr "Popcorn připraven v {ready}"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn ukazuje publiku jeho vlastní slova, zatímco ještě mluví: živé snímky z rozhovorů v tomto projektu pro velkou obrazovku. Funkce je v rané fázi a můžete ji v nastavení projektu kdykoli vypnout."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Popcorn type"
+msgstr "Typ popcornu"
 
 #: src/components/ai-provider/hooks.ts
 #~ msgid "Popcorn, summaries and other quick tasks."
@@ -12650,7 +12695,7 @@ msgstr "Znovu se připojuje"
 #: src/portal/components/frame/PortalChannel.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "participant.button.record"
-msgstr "Record"
+msgstr "Nahrávat"
 
 #: src/components/voice/VoiceTextField.tsx
 #: src/components/pricing/PricingTextInput.tsx
@@ -12772,7 +12817,7 @@ msgstr "Zpřesnění zobrazuje správný popisek a nelze ho spustit, dokud se ge
 #: src/components/common/UsageFreshness.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Obnovit"
 
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Refresh audit logs"
@@ -12804,7 +12849,7 @@ msgstr "Refreshing…"
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Regenerate"
-msgstr "Regenerate"
+msgstr "Vytvořit znovu"
 
 #: src/components/workspace/gateWalls.ts
 msgid "regenerate a summary"
@@ -12821,11 +12866,11 @@ msgstr "Znovu vygenerovat Popcorn?"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Regenerate summary"
-msgstr "Regenerate summary"
+msgstr "Vytvořit souhrn znovu"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Regenerating the summary. Please wait..."
-msgstr "Regenerating the summary. Please wait..."
+msgstr "Znovu se vytváří souhrn…"
 
 #: src/routes/auth/Register.tsx
 msgid "Register | dembrane"
@@ -13744,6 +13789,10 @@ msgstr "Uloženo jako cíl tohoto projektu."
 msgid "Saved in the history. A rerun keeps these."
 msgstr "Uloženo v historii. Opětovné spuštění tyto hodnoty zachová."
 
+#: src/portal/components/verify/ReceiptDeck.tsx
+msgid "Saving your changes…"
+msgstr "Ukládání změn…"
+
 #: src/components/form/SaveStatus.tsx
 msgid "Saving..."
 msgstr "Saving..."
@@ -14243,7 +14292,7 @@ msgstr "Samoobslužné"
 #: src/components/feedback/ResponseFeedbackControls.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Send"
-msgstr "Send"
+msgstr "Odeslat"
 
 #. placeholder {0}: pendingInvites.length
 #. placeholder {0}: validChips.length
@@ -14534,7 +14583,7 @@ msgstr "Sdílet s pracovním prostorem"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Share your details here"
-msgstr "Share your details here"
+msgstr "Zde zadejte své údaje"
 
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
@@ -14694,7 +14743,7 @@ msgstr "Show less"
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show more"
-msgstr "Show more"
+msgstr "Zobrazit další"
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Show more versions"
@@ -14865,7 +14914,7 @@ msgstr "Šest víkendů v průběhu sedmi měsíců"
 #: src/components/organisation/CreateOrganisationModal.tsx
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Skip"
-msgstr "Skip"
+msgstr "Přeskočit"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx
@@ -14958,6 +15007,10 @@ msgstr "Někdo to přeformuloval po tobě. Jeho slova zůstávají. Otevři to a
 msgid "Someone should just write to them."
 msgstr "Někdo by jim měl prostě napsat."
 
+#: src/lib/receiptKind.ts
+msgid "Something a person needs to be able to do or count on."
+msgstr "Něco, co člověk potřebuje mít možnost dělat nebo na co se potřebuje spolehnout."
+
 #: src/components/popcorn/PopcornVoiceSection.tsx
 msgid "Something else"
 msgstr "Něco jiného"
@@ -14980,6 +15033,14 @@ msgstr "Something is blocking your connection. Your audio will not be saved unle
 msgid "Something seems wrong"
 msgstr "Něco se pokazilo"
 
+#: src/lib/receiptKind.ts
+msgid "Something someone asked that still needs an answer."
+msgstr "Otázka, která zatím zůstala bez odpovědi."
+
+#: src/lib/receiptKind.ts
+msgid "Something someone noticed or experienced."
+msgstr "Něco, čeho si někdo všiml nebo co zažil."
+
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/routes/auth/Login.tsx
 #: src/components/report/reportError.ts
@@ -14990,7 +15051,7 @@ msgstr "Něco se pokazilo"
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Something went wrong"
-msgstr "Something went wrong"
+msgstr "Něco se nepovedlo"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/ConversationErrorView.tsx
@@ -15333,7 +15394,7 @@ msgstr "Stop"
 #. js-lingui-explicit-id
 #: src/portal/components/frame/PortalChannel.tsx
 msgid "participant.button.stop"
-msgstr "Stop"
+msgstr "Zastavit"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 msgid "Stop coloring graph by conversation"
@@ -15411,7 +15472,7 @@ msgstr "Předmět"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Submit"
-msgstr "Submit"
+msgstr "Odeslat"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
@@ -15526,7 +15587,7 @@ msgstr "Summarize this interview into a shareable article"
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Summary"
-msgstr "Summary"
+msgstr "Souhrn"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Summary (when available)"
@@ -15534,15 +15595,15 @@ msgstr "Summary (when available)"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Summary generated."
-msgstr "Summary generated."
+msgstr "Souhrn byl vytvořen."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Summary regenerated."
-msgstr "Summary regenerated."
+msgstr "Souhrn byl vytvořen znovu."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Summary will be available once the conversation is transcribed"
-msgstr "Summary will be available once the conversation is transcribed"
+msgstr "Souhrn bude k dispozici po přepisu rozhovoru."
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "Superseded"
@@ -15675,7 +15736,7 @@ msgstr "Přepnout na text"
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.link.switch.text"
-msgstr "Switch to text input"
+msgstr "Přejít na zadávání textu"
 
 #: src/components/billing/BillingManager.tsx
 msgid "Switching to another tool"
@@ -15882,11 +15943,11 @@ msgstr "Textové příspěvky a navazující formuláře."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Thank you for participating!"
-msgstr "Thank you for participating!"
+msgstr "Děkujeme za účast!"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "Thank you!"
-msgstr "Thank you!"
+msgstr "Děkujeme!"
 
 #: src/components/pricing/PricingBookingStep.tsx
 msgid "Thank you! We will get in touch as soon as possible. You can also write to us at info@dembrane.com."
@@ -16144,6 +16205,10 @@ msgstr "poslední chyba, kterou jste viděli"
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "Poslední generování selhalo, takže toto je stále předchozí mapa. {0}"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+msgstr "Poslední zvukový záznam nedorazil včas. Po obnovení připojení změnu zopakujte nebo klepněte na Upravit."
+
 #: src/components/map/MapExperience.tsx
 msgid "The layout could not be computed for this scope."
 msgstr "Rozvržení pro tento rozsah se nepodařilo spočítat."
@@ -16386,11 +16451,11 @@ msgstr "Seznam týmu se nepodařilo načíst."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "The summary is being generated. Please wait for it to be available."
-msgstr "The summary is being generated. Please wait for it to be available."
+msgstr "Počkejte, až bude souhrn hotový."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "The summary is being regenerated. Please wait for it to be available."
-msgstr "The summary is being regenerated. Please wait for it to be available."
+msgstr "Počkejte, až bude nový souhrn hotový."
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "The ticket has no requester email."
@@ -16575,6 +16640,10 @@ msgstr "This can happen when a VPN or firewall is blocking the connection. Try d
 msgid "This canvas could not update."
 msgstr "Toto plátno se nepodařilo aktualizovat."
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "This card changed. Compare the latest wording below before saving your edit."
+msgstr "Tato karta se změnila. Před uložením porovnejte svou úpravu s nejnovějším zněním níže."
+
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
 msgstr "Tímto se mění způsob ukládání přepisů od nynějška dál. Již nahrané rozhovory zůstanou v podobě, v jaké byly uloženy."
@@ -16632,7 +16701,7 @@ msgstr "Toto nasazení zobrazuje až {applied} uzlů."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "This email is already in the list."
-msgstr "This email is already in the list."
+msgstr "Tato e-mailová adresa už je na seznamu."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This field already holds the proposed value."
@@ -17143,7 +17212,7 @@ msgstr "Tip: You can also create a template from any chat message you send, or d
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Title"
-msgstr "Title"
+msgstr "Název"
 
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Title auto-generated"
@@ -17384,7 +17453,7 @@ msgstr "přepis"
 #: src/components/conversation/ConversationTranscriptSection.tsx
 #: src/components/chat/ChatHistoryMessage.tsx
 msgid "Transcript"
-msgstr "Transcript"
+msgstr "Přepis"
 
 #: src/components/release/releaseHistory.ts
 msgid "Transcript anonymisation and retranscription use consistent privacy settings."
@@ -17553,7 +17622,7 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/components/common/FetchErrorPanel.tsx
 #: src/components/billing/BillingManager.tsx
 msgid "Try again"
-msgstr "Try again"
+msgstr "Zkusit znovu"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDeck.tsx
@@ -17844,7 +17913,7 @@ msgstr "Plátno bez názvu"
 #: src/components/conversation/ConversationsMiniList.tsx
 #: src/components/chat/References.tsx
 msgid "Untitled conversation"
-msgstr "Untitled conversation"
+msgstr "Rozhovor bez názvu"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
 msgid "Untitled methodology"
@@ -17989,7 +18058,7 @@ msgstr "Upgrade your workspace to view summaries for new conversations."
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Upgrade your workspace to view this conversation"
-msgstr "Upgrade your workspace to view this conversation"
+msgstr "Tento rozhovor zobrazíte po přechodu na vyšší tarif pracovního prostoru."
 
 #: src/components/conversation/LockedTranscriptOverlay.tsx
 msgid "Upgrade your workspace to view transcripts for new conversations."
@@ -18321,7 +18390,7 @@ msgstr "verified artifacts"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
 msgid "Verified artifacts"
-msgstr "Verified artifacts"
+msgstr "Ověřené výsledky"
 
 #. js-lingui-explicit-id
 #: src/portal/preview/PreviewScreens.tsx
@@ -18685,7 +18754,7 @@ msgstr "Platbu se stále nepodařilo strhnout. Aktualizujte platební metodu a z
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
-msgstr "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
+msgstr "Napíšeme vám pouze v případě, že pořadatel vytvoří zprávu. Vaše údaje s nikým nesdílíme. Odběr můžete kdykoli zrušit."
 
 #: src/components/ai-provider/parts.tsx
 msgid "We would like to use {name} for our organisation."
@@ -18757,7 +18826,7 @@ msgstr "Webhooky jsou součástí placeného tarifu."
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 msgid "Welcome"
-msgstr "Welcome"
+msgstr "Vítejte"
 
 #: src/routes/auth/Login.tsx
 #: src/routes/auth/Login.tsx
@@ -18813,6 +18882,10 @@ msgstr "K čemu plánujete dembrane používat?"
 #: src/components/pricing/questions.ts
 msgid "What do you want to use dembrane for?"
 msgstr "K čemu chcete dembrane používat?"
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "What does this type mean?"
+msgstr "Co tento typ znamená?"
 
 #: src/components/chat/InsightNoteCard.tsx
 msgid "What gets sent"
@@ -18887,6 +18960,10 @@ msgstr "Co tento projekt v tomto cyklu čerpá."
 #: src/components/results/curate/TensionsTab.tsx
 msgid "What this tension is about"
 msgstr "O čem toto napětí je"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "What was said while this card was open"
+msgstr "Co zaznělo během zobrazení této karty"
 
 #: src/features/support/SentAlong.tsx
 #: src/features/support/AskBox.tsx
@@ -19805,6 +19882,7 @@ msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Váš prohlížeč blokuje mikrofon. Povolte k němu přístup a zkuste to znovu."
 
 #: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptDeck.tsx
 msgid "Your change was not saved. Try again."
 msgstr "Vaše změna se neuložila. Zkuste to znovu."
 
@@ -19869,6 +19947,11 @@ msgstr "Týmu dembrane pošleme vaši zpětnou vazbu bez přepisu. Vynechte jmé
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Váš tarif Free zahrnuje měsíční příděl AI"
+
+#: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
+msgstr "Organizátor vidí předchozí verze, vaši zpětnou vazbu i karty, které přeskočíte nebo vynecháte."
 
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."

@@ -65,6 +65,8 @@ export interface SourceConversation {
 export interface SourceSnapshot {
   projectId: string;
   projectName: string;
+  /** Verify was on in every project covered by the report. */
+  verifyEnabled?: boolean;
   /** `contextForPrompt(project.context)`; null when the project has none. */
   projectContext: string | null;
   language: string;
@@ -90,6 +92,8 @@ export type Embeddings = ReadonlyMap<string, readonly number[]> | null;
 
 /** Everything the eligibility read returns, keyed by node id. Map order is live order. */
 export interface LiveSnapshot {
+  /** Fallback for reports created before the setting was saved with the spec. */
+  verifyEnabled?: boolean;
   popcorns: ReadonlyMap<
     string,
     {

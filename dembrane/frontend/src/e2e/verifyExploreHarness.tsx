@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider, useParams } from "react-router";
 import { Toaster } from "@/components/common/Toaster";
 import { I18nProvider } from "@/components/layout/I18nProvider";
+import { useSettingsCatalog } from "@/components/project/portal-editor/i18n";
 import { PortalSectionEditor } from "@/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor";
 import {
 	isSectionKey,
@@ -35,12 +36,13 @@ import {
 	VerifyDeckContext,
 	VerifyDeckScreen,
 } from "@/portal/preview/PreviewScreens";
+import { ProjectConversationRoute } from "@/routes/project/conversation/ProjectConversationRoute";
 import { cssVariablesResolver, theme } from "@/theme";
 
 // The participant's recording frame (Talk › Verify), Verify deck and Now paused menu, and
 // the portal editor's Verify and Explore sections (ECHO-1052), outside the app shell, for
 // screenshots and for clicking through with HMR. ?view= picks the state (frame, deck,
-// reminder, editor), ?section= the editor's page (welcome, privacy, about, explore, verify,
+// reminder, editor, history), ?section= the editor's page (welcome, privacy, about, explore, verify,
 // finish; verify by default) and ?option= its open option, ?modes=
 // the project's Explore and Verify switches for the frame (both, verify, explore, none),
 // ?card=popcorn opens the deck on a popcorn instead of the summary, and ?lang= the
@@ -189,7 +191,8 @@ const editorProject = {
 // saved values, so the page works without the API.
 const Editor = () => {
 	const { section, option } = useParams();
-	if (!isSectionKey(section)) return null;
+	const ready = useSettingsCatalog();
+	if (!ready || !isSectionKey(section)) return null;
 	return (
 		<PortalSectionEditor
 			key={section}
@@ -351,15 +354,21 @@ const router = createMemoryRouter(
 			),
 			path: "/:language/w/:workspaceId/projects/:projectId/portal/:section/:option?",
 		},
+		{
+			element: <ProjectConversationRoute />,
+			path: "/:language/w/:workspaceId/projects/:projectId/conversations/:conversationId",
+		},
 		{ element: <div data-testid="harness-landed" />, path: "*" },
 	],
 	{
 		initialEntries: [
-			view === "editor"
-				? `/${lang}/w/w1/projects/p1/portal/${params.get("section") ?? "verify"}/${params.get("option") ?? ""}`
-				: view === "deck"
-					? `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`
-					: `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}`,
+			view === "history"
+				? `/${lang}/w/w1/projects/p1/conversations/c1`
+				: view === "editor"
+					? `/${lang}/w/w1/projects/p1/portal/${params.get("section") ?? "verify"}/${params.get("option") ?? ""}`
+					: view === "deck"
+						? `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`
+						: `/${lang}/p1/conversation/${PREVIEW_CONVERSATION_ID}`,
 		],
 	},
 );

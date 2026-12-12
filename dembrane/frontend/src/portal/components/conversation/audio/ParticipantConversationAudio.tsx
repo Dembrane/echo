@@ -28,6 +28,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useVideoWakeLockFallback } from "@/hooks/useVideoWakeLockFallback";
 import type { RecordingRefusal } from "@/lib/freeTier";
 import { testId } from "@/lib/testUtils";
+import { useResumeVisits } from "@/portal/hooks/useCardVisit";
 import { ChannelAlert } from "../../frame/ChannelAlert";
 import { type Lens, LensRail } from "../../frame/LensRail";
 import { PortalChannel } from "../../frame/PortalChannel";
@@ -90,6 +91,7 @@ const silentLevel = () => 0;
 
 export const ParticipantConversationAudio = () => {
 	const { projectId, conversationId } = useParams();
+	useResumeVisits(conversationId);
 	const location = useLocation();
 	const conversationUrl = `/${projectId}/conversation/${conversationId}`;
 	const textModeUrl = `${conversationUrl}/text`;

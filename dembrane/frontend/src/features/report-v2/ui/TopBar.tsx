@@ -38,8 +38,12 @@ export function TopBar({
 		active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 	}, [viewId]);
 
-	const renderViewSwitcher = () => (
-		<nav aria-label={t`Views`} className={classes.layoutList} ref={viewListRef}>
+	const renderViewSwitcher = (inMenu = false) => (
+		<nav
+			aria-label={t`Views`}
+			className={classes.layoutList}
+			ref={inMenu ? undefined : viewListRef}
+		>
 			{views.map((view) => {
 				const label = viewLabel(view);
 				return (
@@ -47,6 +51,7 @@ export function TopBar({
 						aria-pressed={viewId === view.id}
 						className={classes.layoutButton}
 						data-active={viewId === view.id}
+						data-autofocus={inMenu && viewId === view.id ? true : undefined}
 						data-testid={`report-v2-layout-${view.id}`}
 						data-view-id={view.id}
 						key={view.id}
@@ -87,7 +92,7 @@ export function TopBar({
 				<span className={classes.brand} data-testid="report-v2-brand">
 					<Logo alwaysDembrane h="24px" hideEnvBadge />
 				</span>
-				<h1 className={classes.title}>{title}</h1>
+				<span className={classes.title}>{title}</span>
 			</div>
 
 			<div className={classes.desktopOnly}>{renderActions()}</div>
@@ -97,24 +102,35 @@ export function TopBar({
 			</div>
 
 			<div className={classes.mobileMenuTrigger}>
-				<Popover onChange={setMenuOpen} opened={menuOpen} position="bottom-end">
+				<Popover
+					onChange={setMenuOpen}
+					opened={menuOpen}
+					position="bottom-end"
+					trapFocus
+					returnFocus
+				>
 					<Popover.Target>
 						<Button
 							aria-expanded={menuOpen}
 							data-testid="report-v2-mobile-menu"
 							leftSection={<ListIcon size={16} />}
 							onClick={() => setMenuOpen((o) => !o)}
-							size="xs"
+							size="sm"
 							variant="outline"
 						>
 							{t`Menu`}
 						</Button>
 					</Popover.Target>
-					<Popover.Dropdown>
+					<Popover.Dropdown
+						onKeyDown={(event) => {
+							// Escape closes the menu without leaving the selected map item.
+							if (event.key === "Escape") event.stopPropagation();
+						}}
+					>
 						<div className={classes.mobileMenuBody}>
 							<div className={classes.mobileSection}>
 								<p className={classes.mobileLabel}>{t`View`}</p>
-								{renderViewSwitcher()}
+								{renderViewSwitcher(true)}
 							</div>
 							{topBarActions || portalHref ? (
 								<div className={classes.mobileSection}>{renderActions()}</div>

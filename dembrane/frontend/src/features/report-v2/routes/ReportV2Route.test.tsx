@@ -691,7 +691,7 @@ describe("ReportV2Route", () => {
 
 		const notice = await screen.findByTestId("report-v2-new-popcorns-notice");
 		expect(notice.textContent).toContain(
-			"This report shows 3000 Popcorns, the most a report can hold.",
+			"This report has reached its size limit. You cannot add more Popcorns.",
 		);
 		expect(
 			screen.queryByRole("button", { name: "Add new Popcorns" }),
@@ -779,6 +779,10 @@ describe("ReportV2Route", () => {
 		expect(revokedNotice.textContent).toContain(
 			"2 chapters went back to standard text. Generate again to rewrite them.",
 		);
-		expect(screen.getByTestId("report-v2-lexical-notice")).toBeDefined();
+		const layout = screen.getByTestId("report-v2-lexical-notice");
+		expect(layout.textContent).toContain(
+			"This map groups Popcorns by shared words.",
+		);
+		expect(layout.textContent).not.toContain("without AI");
 	});
 });

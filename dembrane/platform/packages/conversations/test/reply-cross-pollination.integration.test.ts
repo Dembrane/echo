@@ -98,6 +98,15 @@ run("Explore cross-pollination", () => {
     noPeople(payload);
   });
 
+  test("a recording keeps its own anonymisation rule when project settings change", async () => {
+    await sql`update conversation set is_anonymized = true where id = ${current}`;
+    try {
+      expect(await reply()).toContain("This conversation is anonymized");
+    } finally {
+      await sql`update conversation set is_anonymized = false where id = ${current}`;
+    }
+  });
+
   test("off: only this conversation, plus context and key terms", async () => {
     await sql`update project set is_get_reply_cross_pollination_enabled = false where id = ${project}`;
     const payload = await reply();

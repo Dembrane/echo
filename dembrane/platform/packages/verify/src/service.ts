@@ -319,7 +319,7 @@ export async function getArtifact(ctx: Ctx, artifactId: string, token: string | 
  */
 export async function verifiableConversation<
   R extends {
-    conversation: { readonly deleted_at: string | null };
+    conversation: { readonly deleted_at: string | null; readonly is_anonymized?: boolean | null };
     project: {
       readonly deleted_at: string | null;
       readonly is_verify_enabled: boolean | null;
@@ -338,7 +338,11 @@ export async function verifiableConversation<
     throw new NotFoundError("conversation.not_found");
   checkToken(ctx, token, conversationId);
   if (!row.project.is_verify_enabled) throw new ForbiddenError("verify.not_enabled");
-  return row as R & { project: NonNullable<R["project"]> };
+  // A recording keeps its privacy setting across a move or a later settings change.
+  const resolved = row.conversation.is_anonymized
+    ? { ...row, project: { ...row.project, anonymize_transcripts: true } }
+    : row;
+  return resolved as R & { project: NonNullable<R["project"]> };
 }
 
 /** Python's datetime.isoformat() of a Directus timestamp: microseconds only when present. */

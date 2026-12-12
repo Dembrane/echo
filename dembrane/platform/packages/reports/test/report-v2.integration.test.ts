@@ -30,6 +30,7 @@ import {
   generateReportV2,
   generateReportV2Workflow,
 } from "../src/v2/jobs";
+import { readLiveSnapshot, readSourceSnapshot } from "../src/v2/source";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
@@ -387,8 +388,8 @@ run("Report v2.1 end-to-end runtime and API", () => {
     await sql`insert into billing_account (id, org_id, tier) values (${billing}, ${org}, 'guardian')`;
     await sql`insert into workspace (id, name, org_id, billing_account_id) values (${workspaceId}, 'Front Door WS', ${org}, ${billing})`;
     await sql`insert into workspace_membership (id, workspace_id, user_id, role) values (${newId()}, ${workspaceId}, ${owner.appUserId}, 'owner')`;
-    await sql`insert into project (id, name, context, language, workspace_id, is_conversation_allowed, created_at, updated_at)
-      values (${frontDoorProjectId}, 'Front door to dembrane', 'Listening sessions with civic hosts.', 'en-US', ${workspaceId}, true, now(), now())`;
+    await sql`insert into project (id, name, context, language, workspace_id, is_conversation_allowed, is_verify_enabled, created_at, updated_at)
+      values (${frontDoorProjectId}, 'Front door to dembrane', 'Listening sessions with civic hosts.', 'en-US', ${workspaceId}, true, true, now(), now())`;
 
     const tag1 = newId();
     const tag2 = newId();
@@ -532,6 +533,7 @@ run("Report v2.1 end-to-end runtime and API", () => {
       const [stored] = await sql<{ content: string }[]>`
         select content from project_report where id = ${happyReportId}`;
       const parsedSpec = ReportV2Spec.parse(JSON.parse(stored!.content));
+      expect(parsedSpec.meta.verifyEnabled).toBe(true);
       expect(parsedSpec.meta.vectorSource).toBe("embedding");
       expect(parsedSpec.views.some((v) => v.origin === "explored")).toBe(true);
       expect(parsedSpec.chapters.some((ch) => ch.author === "ai")).toBe(true);
@@ -563,6 +565,7 @@ run("Report v2.1 end-to-end runtime and API", () => {
       expect(detail.new_popcorns).toBe(0);
       expect(detail.can_add).toBe(true);
       expect(detail.artifact?.popcorns.length).toBe(42);
+      expect(detail.artifact?.meta.verifyEnabled).toBe(true);
 
       // Publish and read public projection.
       await sql`update project_report set status = 'published', show_portal_link = true where id = ${happyReportId}`;
@@ -573,6 +576,7 @@ run("Report v2.1 end-to-end runtime and API", () => {
       const pubBody = PublicReportV2.parse(await pubRes.json());
       expect("host" in pubBody.artifact).toBe(false);
       expect(pubBody.artifact.popcorns.length).toBe(42);
+      expect(pubBody.artifact.meta.verifyEnabled).toBe(true);
 
       // List route returns ReportV2Summary array.
       const listRes = await app.request(`/api/v2/projects/${frontDoorProjectId}/reports-v2`);
@@ -738,6 +742,19 @@ ${user}`);
     expect(pubRes.status).toBe(200);
     const pubBody = PublicReportV2.parse(await pubRes.json());
     expect(pubBody.artifact.version).toBe(2);
+    expect(pubBody.artifact.meta.verifyEnabled).toBe(true);
+  });
+
+  test("a report cannot claim verification for a project that had Verify off", async () => {
+    const disabled = newId();
+    await sql`insert into project (id, name, language, workspace_id, is_verify_enabled, is_conversation_allowed, created_at, updated_at)
+      values (${disabled}, 'Verify off', 'en', ${workspaceId}, false, true, now(), now())`;
+    const db = database.db;
+    expect((await readSourceSnapshot(db, disabled))?.verifyEnabled).toBe(false);
+    expect((await readLiveSnapshot(db, disabled)).verifyEnabled).toBe(false);
+    const mixed = await readSourceSnapshot(db, frontDoorProjectId, null, [disabled]);
+    expect(mixed?.verifyEnabled).toBe(false);
+    expect((await readLiveSnapshot(db, frontDoorProjectId, [disabled])).verifyEnabled).toBe(false);
   });
 
   test("readiness counts a recording, an unverified, and a pending conversation", async () => {

@@ -15,6 +15,14 @@
 	overflow: visible;
 }
 
+/* Keep the microphone and the pencil together at phone widths, including
+ * longer translations. Text size and touch height stay unchanged. */
+@media (max-width: 26rem) {
+	.row :global(.mantine-Button-root).grow {
+		padding-inline: var(--mantine-spacing-sm);
+	}
+}
+
 /* The card's buttons share their row; one that wraps fills its own line. */
 .grow {
 	flex: 1 0 auto;

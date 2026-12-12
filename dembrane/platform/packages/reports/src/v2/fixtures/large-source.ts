@@ -1606,6 +1606,7 @@ export function loadLargeSource(): SourceSnapshot {
 
   return {
     projectId: LARGE_PROJECT_ID,
+    verifyEnabled: true,
     projectName: "Synthetic neighbourhood consultation across three districts",
     projectContext:
       "Synthetic 18-conversation dataset spanning buses, housing, parks, school crossings, library hours and local markets.",

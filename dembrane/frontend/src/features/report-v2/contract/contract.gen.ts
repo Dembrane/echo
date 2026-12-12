@@ -397,6 +397,8 @@ export const ReportV2Spec = z.object({
   meta: z.object({
     /** The project's name when built. */
     title: z.string().max(200),
+    /** Verify was enabled in every source project at generation. Absent on older specs. */
+    verifyEnabled: z.boolean().optional(),
     language: z.string(),
     generatedAt: z.string(),
     capped: z.boolean(),
@@ -497,6 +499,8 @@ export const ReportV2Artifact = z.object({
   meta: z.object({
     /** The project's name. */
     title: z.string().max(200),
+    /** Whether Verify was on. Individual approvals still come from the live items. */
+    verifyEnabled: z.boolean().optional(),
     language: z.string(),
     generatedAt: z.string(),
     counts: z.object({

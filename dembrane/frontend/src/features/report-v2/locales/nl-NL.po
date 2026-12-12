@@ -58,8 +58,10 @@ msgstr "[[{0}|{1}]] raakt aan {themes} thema's met {popcorns} Popcorns."
 msgid "{0, plural, one {# chapter went back to standard text. Generate again to rewrite it.} other {# chapters went back to standard text. Generate again to rewrite them.}}"
 msgstr "{0, plural, one {# hoofdstuk is teruggezet naar standaardtekst. Genereer opnieuw om het te herschrijven.} other {# hoofdstukken zijn teruggezet naar standaardtekst. Genereer opnieuw om ze te herschrijven.}}"
 
+#. placeholder {0}: counts.conversations
 #. placeholder {0}: event.detail.conversations
 #. placeholder {0}: detail.new_conversations
+#: src/features/report-v2/ui/rail/ReportCover.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "{0, plural, one {# conversation} other {# conversations}}"
@@ -79,11 +81,18 @@ msgstr "{0, plural, one {# nieuwe Popcorn} other {# nieuwe Popcorns}}"
 msgid "{0, plural, one {# Popcorn was withdrawn since this report was made.} other {# Popcorns were withdrawn since this report was made.}}"
 msgstr "{0, plural, one {# Popcorn is ingetrokken sinds dit rapport is gemaakt.} other {# Popcorns zijn ingetrokken sinds dit rapport is gemaakt.}}"
 
+#. placeholder {0}: counts.popcorns
 #. placeholder {0}: event.detail.popcorns
+#: src/features/report-v2/ui/rail/ReportCover.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "{0, plural, one {# Popcorn} other {# Popcorns}}"
 msgstr "{0, plural, one {# Popcorn} other {# Popcorns}}"
+
+#. placeholder {0}: counts.themes
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{0, plural, one {# theme} other {# themes}}"
+msgstr "{0, plural, one {# thema} other {# thema’s}}"
 
 #. placeholder {0}: event.detail.views
 #: src/features/report-v2/routes/progressFormat.tsx
@@ -161,6 +170,10 @@ msgstr "{pct}% tussen de drie"
 msgid "{pct}% on the axis"
 msgstr "{pct}% op de as"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{points, plural, one {the key point} other {all # key points}}"
+msgstr "{points, plural, one {het kernpunt} other {alle # kernpunten}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{popcorns} Popcorns"
@@ -174,6 +187,10 @@ msgstr "{popcornsLabel} uit {conversationsLabel} sinds dit rapport."
 msgid "{popcornsLabel} since this report."
 msgstr "{popcornsLabel} sinds dit rapport."
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{summaries, plural, one {the summary} other {all # summaries}}"
+msgstr "{summaries, plural, one {de samenvatting} other {alle # samenvattingen}}"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "{title} splits the map into {buckets} groups."
 msgstr "{title} verdeelt de kaart in {buckets} groepen."
@@ -185,6 +202,14 @@ msgstr "{title} verdeelt de kaart in {buckets} groepen. De grootste is {largest}
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
 msgstr "{unfinished, plural, one {# gesprek neemt nog op of is nog niet geverifieerd. Een rapport dat je nu maakt, slaat deze Popcorns over. Je kunt ze later toevoegen.} other {# gesprekken nemen nog op of zijn nog niet geverifieerd. Een rapport dat je nu maakt, slaat hun Popcorns over. Je kunt ze later toevoegen.}}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedPoints} of {points} key points"
+msgstr "{verifiedPoints} van de {points} kernpunten"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedSummaries} of {summaries} summaries"
+msgstr "{verifiedSummaries} van de {summaries} samenvattingen"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{x} by {y}"
@@ -203,6 +228,10 @@ msgstr "1 Popcorn"
 #: src/features/report-v2/ui/labels.ts
 msgid "A bridge across themes"
 msgstr "Een brug tussen thema's"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "A language model grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "Een taalmodel heeft de bevestigde Popcorns per standpunt gegroepeerd. Elk gesprek telt één keer, ongeacht hoeveel mensen er spraken."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "A main branch"
@@ -231,10 +260,6 @@ msgstr "Laat je stem horen"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Adding"
 msgstr "Toevoegen"
-
-#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
-msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
-msgstr "AI heeft bevestigde Popcorns per standpunt gegroepeerd. Elk gesprek telt één keer, ongeacht hoeveel mensen er spraken."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -301,10 +326,6 @@ msgid "Building your report map"
 msgstr "Je rapportkaart wordt gemaakt"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Built without AI. Positions follow shared words. Generate again later for a map by meaning."
-msgstr "Gemaakt zonder AI. Posities volgen gedeelde woorden. Genereer later opnieuw voor een kaart op betekenis."
-
-#: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -362,6 +383,10 @@ msgstr "Gesprek {key}"
 #: src/features/report-v2/ui/labels.ts
 msgid "Conversation by conversation"
 msgstr "Gesprek voor gesprek"
+
+#: src/features/report-v2/ui/labels.ts
+msgid "Conversation report"
+msgstr "Gespreksverslag"
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/labels.ts
@@ -509,6 +534,10 @@ msgstr "Instructies (optioneel)"
 #: src/features/report-v2/ui/ReportV2.tsx
 msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
 msgstr "Interactieve rapportkaart met {0} Popcorns en {1} gesprekken in de weergave {activeViewName}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Key points and summaries were verified with participants."
+msgstr "De kernpunten en samenvattingen zijn samen met de deelnemers gecontroleerd."
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Kind"
@@ -701,6 +730,14 @@ msgstr "Meer dan {limit} projecten: filter de kaart om ze te zien"
 #: src/features/report-v2/ui/labels.ts
 msgid "Over time"
 msgstr "In de loop van de tijd"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checked}."
+msgstr "De deelnemers hebben {checked} gecontroleerd."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checkedPoints} and {checkedSummaries}."
+msgstr "De deelnemers hebben {checkedPoints} en {checkedSummaries} gecontroleerd."
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Planning the story"
@@ -960,13 +997,29 @@ msgstr "Deze tak verzamelt {popcorns} Popcorns uit {conversations} gesprekken."
 msgid "This map brings together {popcorns} Popcorns from {conversations} conversations across {themes} themes."
 msgstr "Deze kaart brengt {popcorns} Popcorns uit {conversations} gesprekken samen over {themes} thema's."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This map groups Popcorns by shared words. Generate the report again later to group them by meaning."
+msgstr "Deze kaart groepeert Popcorns op basis van gedeelde woorden. Maak het rapport later opnieuw om ze op betekenis te groeperen."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This map groups similar words. People using the same words may disagree."
+msgstr "Deze kaart groepeert vergelijkbare woorden. Mensen die dezelfde woorden gebruiken, kunnen van mening verschillen."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This report has reached its size limit. You cannot add more Popcorns."
+msgstr "Dit rapport heeft de maximale grootte bereikt. Je kunt geen Popcorns meer toevoegen."
+
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "This report is not yet available."
 msgstr "Dit rapport is nog niet beschikbaar."
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "This report shows {POPCORN_MAX} Popcorns, the most a report can hold."
-msgstr "Dit rapport toont {POPCORN_MAX} Popcorns, het maximale aantal voor een rapport."
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report shows a selection of contributions."
+msgstr "Dit rapport toont een selectie van de bijdragen."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report was made using language models."
+msgstr "Dit rapport is gemaakt met behulp van taalmodellen."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This transcript is locked."

@@ -92,6 +92,7 @@ const receiptEditBody = model({
   text: optional(nullable(str({ max: 4_000 })), null),
   // A transport cap like `text`: a long phrase is cut after redaction, never refused.
   phrase: optional(nullable(str({ max: 1_000 })), null),
+  kind: optional(nullable(str({ min: 1, max: 24 })), null),
   rows: optional(
     nullable(
       list(

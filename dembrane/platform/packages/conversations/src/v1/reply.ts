@@ -201,8 +201,9 @@ export async function* generateReply(
   const store = v1Store(d.db);
   const conv = await store.conversation(conversationId);
   if (!conv || conv.deleted_at) throw new Error(`Conversation ${conversationId} not found`);
-  const project = await store.projectAny(conv.project_id);
-  if (!project) throw new Error(`Conversation ${conversationId} not found`);
+  const settings = await store.liveProject(conv.project_id);
+  if (!settings) throw new Error(`Conversation ${conversationId} not found`);
+  const project = conv.is_anonymized ? { ...settings, anonymize_transcripts: true } : settings;
   if (project.is_get_reply_enabled === false)
     throw new Error(`Echo is not enabled for project ${project.id}`);
 
@@ -259,7 +260,7 @@ export async function* generateReply(
     {
       language: project.language || "en",
       hotwords: hotwords ? hotwords.split(",").map((w) => w.trim()) : null,
-      anonymize: Boolean(conv.is_anonymized || project.anonymize_transcripts),
+      anonymize: Boolean(project.anonymize_transcripts),
       customGuidancePrompt: hotwords,
     },
     // Labelled audio/mp3 whatever the container, as the Python API sent it.

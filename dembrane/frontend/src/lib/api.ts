@@ -1893,6 +1893,8 @@ export type ReceiptView = {
 	/** +1 on every write: the higher one is newer. */
 	seq: number;
 	plan: ReceiptPlanEntry[];
+	/** Editable Popcorn types for this project. Missing on older servers. */
+	popcorn_kinds?: ReceiptKind[];
 	/** Plan ids written at least once. */
 	blocks: string[];
 	/** Deck order. */
@@ -1935,6 +1937,7 @@ export type ReceiptItemEditBody = {
 	text?: string;
 	/** Popcorn. */
 	phrase?: string;
+	kind?: ReceiptKind;
 	/** Who took part: the item's own keys. */
 	rows?: { key: string; value: string }[];
 	/** Also approve, in the same write. */
@@ -1999,7 +2002,7 @@ export const decideReceiptItem = (
 	apiNoAuth.post<unknown, ReceiptView>(
 		`${receiptItemPath(conversationId, itemId)}/decision`,
 		body,
-		participantTokenConfig(conversationId),
+		{ timeout: 10_000, ...participantTokenConfig(conversationId) },
 	);
 
 export const editReceiptItem = (
@@ -2010,7 +2013,10 @@ export const editReceiptItem = (
 	apiNoAuth.put<unknown, ReceiptView>(
 		receiptItemPath(conversationId, itemId),
 		body,
-		participantTokenConfig(conversationId),
+		{
+			timeout: RECEIPT_MODEL_TIMEOUT_MS,
+			...participantTokenConfig(conversationId),
+		},
 	);
 
 /** A voice rewrite: `card_shown_at` and `until` are on the portal's clock, as ISO strings. */

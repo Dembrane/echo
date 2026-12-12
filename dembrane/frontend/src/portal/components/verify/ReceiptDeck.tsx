@@ -105,14 +105,30 @@ const sleep = (ms: number) =>
 /** How long a flush may take before the deck goes on without the cut. */
 const FLUSH_MS = 5000;
 
-/** The flush, or null after FLUSH_MS; a late failure is dropped, not left unhandled. */
-const flushWithin = (outlet: AudioOutletContext) => {
+class AudioPending extends Error {}
+
+/** Entering can start from previously received audio. A rewrite must have
+ * the correction before paying for a model call. */
+const flushWithin = async (outlet: AudioOutletContext, required = false) => {
 	const flush = Promise.resolve().then(() => outlet.flushAudio());
 	flush.then(
 		(cut) => cut?.landed.catch(() => {}),
 		() => {},
 	);
-	return Promise.race([flush, sleep(FLUSH_MS).then(() => null)]);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			flush,
+			new Promise<null>((resolve, reject) => {
+				timer = setTimeout(
+					() => (required ? reject(new AudioPending()) : resolve(null)),
+					FLUSH_MS,
+				);
+			}),
+		]);
+	} finally {
+		clearTimeout(timer);
+	}
 };
 
 const isNoChunks = (error: unknown) => errorCode(error) === "verify.no_chunks";
@@ -223,7 +239,13 @@ export const ReceiptDeck = () => {
 	/** `finishing` for the rail's Finish and the Dock's, which may both be tapped. */
 	const finishingNow = useRef(false);
 	const [seenTick, setSeenTick] = useState(0);
-	const [draft, setDraft] = useState<{ id: string; value: Draft } | null>(null);
+	const [draft, setDraft] = useState<{
+		id: string;
+		value: Draft;
+		rev: number;
+	} | null>(null);
+	const [saving, setSaving] = useState(false);
+	const [waiting, setWaiting] = useState(0);
 	/** Items whose Rewrite this note is gone: Edit or a decision came after it. */
 	const [quiet, setQuiet] = useState<string[]>([]);
 	const hush = (id: string) =>
@@ -284,17 +306,13 @@ export const ReceiptDeck = () => {
 			.catch(() => {})
 			.then(fn);
 		writes.current.set(id, run);
+		setWaiting((n) => n + 1);
+		const settled = () => {
+			if (writes.current.get(id) === run) writes.current.delete(id);
+			setWaiting((n) => n - 1);
+		};
+		void run.then(settled, settled);
 		return run;
-	};
-	/**
-	 * The rev a decision sends: the one on screen, or, after an earlier write of this
-	 * visit for the item (a Save, an Undo), the newest once that write has answered.
-	 */
-	const revFor = (item: ReceiptItemView) => {
-		const queued = writes.current.has(item.id);
-		return () =>
-			(queued && latest()?.items.find((i) => i.id === item.id)?.rev) ||
-			item.rev;
 	};
 
 	const writeBlock = useCallback(
@@ -487,11 +505,10 @@ export const ReceiptDeck = () => {
 	const onDecide = (item: ReceiptItemView, kind: "approved" | "dropped") => {
 		const m = moment();
 		if (!m) return;
-		const rev = revFor(item);
 		hush(item.id);
 		dispatch({ id: item.id, kind, type: "decided", ...m });
 		enqueue(item.id, () =>
-			decide.mutateAsync({ itemId: item.id, rev: rev(), status: kind }),
+			decide.mutateAsync({ itemId: item.id, rev: item.rev, status: kind }),
 		).catch(() => restore(item.id, kind === "approved" ? "right" : "left"));
 	};
 
@@ -507,22 +524,32 @@ export const ReceiptDeck = () => {
 		dispatch({ id: item.id, type: "skipped", ...m });
 	};
 
-	const onSave = (item: ReceiptItemView) => {
-		const m = moment();
-		if (!m || !draft || emptyDraft(draft.value)) return;
+	const onSave = async (item: ReceiptItemView) => {
+		if (saving || !draft || draft.id !== item.id || emptyDraft(draft.value))
+			return;
 		const change = draft.value;
-		const rev = revFor(item);
-		setDraft(null);
-		dealOff(cardRef.current, "right");
-		dispatch({ id: item.id, kind: "approved", type: "decided", ...m });
-		enqueue(item.id, () =>
-			edit.mutateAsync({
-				approve: true,
-				itemId: item.id,
-				rev: rev(),
-				...change,
-			}),
-		).catch(() => restore(item.id, "right"));
+		setSaving(true);
+		try {
+			// Keep the editor mounted until this wording is accepted, including
+			// when a slow redaction, a conflict or a lost connection interrupts Save.
+			await enqueue(item.id, () =>
+				edit.mutateAsync({
+					approve: true,
+					itemId: item.id,
+					rev: item.rev,
+					...change,
+				}),
+			);
+			const m = moment();
+			if (!m) return;
+			setDraft(null);
+			dealOff(cardRef.current, "right");
+			dispatch({ id: item.id, kind: "approved", type: "decided", ...m });
+		} catch {
+			toast.error(t`Your change was not saved. Try again.`);
+		} finally {
+			setSaving(false);
+		}
 	};
 
 	const onUndo = () => {
@@ -536,7 +563,7 @@ export const ReceiptDeck = () => {
 		};
 		setDraft(null);
 		dispatch({ type: "undo", ...m });
-		// A skip was never sent. Otherwise reset the decision, not the wording, with the
+		// A skip has no decision to undo. Otherwise reopen the item with the
 		// rev the item has once the writes before this one have answered.
 		if (target.kind === "skipped") return;
 		enqueue(target.id, async () => {
@@ -581,8 +608,27 @@ export const ReceiptDeck = () => {
 		const run = (async () => {
 			let note: ReceiptItemNote = "updated";
 			try {
-				const cut = await flushWithin(outletRef.current);
-				if (cut) await Promise.race([cut.landed, sleep(REVISE_LAND_MS)]);
+				const cut = await flushWithin(outletRef.current, true).catch(() => {
+					throw new AudioPending();
+				});
+				if (cut) {
+					let timer: ReturnType<typeof setTimeout> | undefined;
+					try {
+						await Promise.race([
+							cut.landed,
+							new Promise<never>((_, reject) => {
+								timer = setTimeout(
+									() => reject(new AudioPending()),
+									REVISE_LAND_MS,
+								);
+							}),
+						]);
+					} catch {
+						throw new AudioPending();
+					} finally {
+						clearTimeout(timer);
+					}
+				}
 				const after = await revise.mutateAsync({
 					card_shown_at: cardShownAt,
 					itemId: item.id,
@@ -593,9 +639,11 @@ export const ReceiptDeck = () => {
 				if (revised && reviseChangedNothing(revised)) note = "no_feedback";
 			} catch (error) {
 				note =
-					errorCode(error) === "verify.no_new_feedback"
-						? "no_feedback"
-						: "error";
+					error instanceof AudioPending
+						? "audio_pending"
+						: errorCode(error) === "verify.no_new_feedback"
+							? "no_feedback"
+							: "error";
 				// The server cleared revising_at; take that before the card comes back.
 				await queryClient.invalidateQueries({ queryKey }).catch(() => {});
 			}
@@ -612,7 +660,7 @@ export const ReceiptDeck = () => {
 	};
 
 	const onFinish = async () => {
-		if (finishingNow.current) return;
+		if (finishingNow.current || draft || writes.current.size) return;
 		finishingNow.current = true;
 		setFinishing(true);
 		await Promise.race([
@@ -748,7 +796,7 @@ export const ReceiptDeck = () => {
 		const editing = draft?.id === item.id ? draft.value : null;
 		const onEdit = () => {
 			hush(item.id);
-			setDraft({ id: item.id, value: draftOf(item) });
+			setDraft({ id: item.id, rev: item.rev, value: draftOf(item) });
 		};
 		const moves = {
 			onLeft: () => {
@@ -769,9 +817,12 @@ export const ReceiptDeck = () => {
 					cardRef={cardRef}
 					onShown={() => onShown(item.id)}
 					item={item}
+					kinds={view?.popcorn_kinds}
 					note={quiet.includes(item.id) ? null : screen.note}
 					draft={editing}
-					onDraft={(value) => setDraft({ id: item.id, value })}
+					onDraft={(value) => setDraft((d) => (d ? { ...d, value } : null))}
+					saving={saving}
+					startedOn={draft?.rev}
 					canRevise={outlet.isRecording}
 					reviseHint={hintFor === item.id}
 					demo={demoCard === item.id}
@@ -798,6 +849,7 @@ export const ReceiptDeck = () => {
 		dock = editing ? (
 			<EditDock
 				empty={emptyDraft(editing)}
+				saving={saving}
 				onCancel={() => setDraft(null)}
 				onSave={() => onSave(item)}
 			/>
@@ -862,7 +914,12 @@ export const ReceiptDeck = () => {
 			</CardStage>
 		);
 		dock = (
-			<FinishDock loading={isFinishing} onFinish={onFinish} onBack={back} />
+			<FinishDock
+				loading={isFinishing}
+				saving={waiting > 0}
+				onFinish={onFinish}
+				onBack={back}
+			/>
 		);
 	} else {
 		const unsettled =
@@ -897,7 +954,8 @@ export const ReceiptDeck = () => {
 		);
 	}
 
-	const finishLink = !rail?.status && unlocked && screen?.kind !== "done";
+	const finishLink =
+		!draft && !rail?.status && unlocked && screen?.kind !== "done";
 
 	return (
 		<>
@@ -920,14 +978,18 @@ export const ReceiptDeck = () => {
 						justify="space-between"
 						wrap="nowrap"
 						align="center"
-						className={rail.status || finishLink ? "mt-1" : undefined}
+						className={
+							waiting || rail.status || finishLink ? "mt-1" : undefined
+						}
 					>
 						<Text
 							size="sm"
 							aria-live="polite"
 							{...testId("portal-receipt-status")}
 						>
-							{rail.status?.kind === "rewriting" ? (
+							{waiting > 0 ? (
+								<Trans>Saving your changes…</Trans>
+							) : rail.status?.kind === "rewriting" ? (
 								<Trans id="participant.receipt.rail.rewriting">
 									Rewriting {receiptItemLabel(rail.status.item)}
 								</Trans>
@@ -943,6 +1005,7 @@ export const ReceiptDeck = () => {
 								size="compact-sm"
 								onClick={onFinish}
 								loading={isFinishing}
+								disabled={waiting > 0}
 								{...testId("portal-receipt-finish-button")}
 							>
 								<Trans id="participant.receipt.finish">Finish recording</Trans>

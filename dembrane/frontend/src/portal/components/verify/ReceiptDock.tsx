@@ -118,11 +118,13 @@ const BackButton = ({ onBack }: { onBack?: () => void }) => (
 /** While a card is edited: Cancel on the left, Save on the right. */
 export const EditDock = ({
 	empty,
+	saving,
 	onCancel,
 	onSave,
 }: {
 	/** Nothing typed: Save waits. */
 	empty: boolean;
+	saving?: boolean;
 	onCancel: () => void;
 	onSave: () => void;
 }) => (
@@ -133,6 +135,7 @@ export const EditDock = ({
 				color="gray"
 				size="md"
 				onClick={onCancel}
+				disabled={saving}
 				{...testId("portal-receipt-cancel-button")}
 			>
 				<Trans id="participant.receipt.action.cancel">Cancel</Trans>
@@ -141,6 +144,7 @@ export const EditDock = ({
 				variant="filled"
 				size="md"
 				onClick={onSave}
+				loading={saving}
 				disabled={empty}
 				{...testId("portal-receipt-save-button")}
 			>
@@ -189,10 +193,12 @@ export const ExplainerDock = ({ onDismiss }: { onDismiss: () => void }) => (
  */
 export const FinishDock = ({
 	loading,
+	saving,
 	onFinish,
 	onBack,
 }: {
 	loading: boolean;
+	saving?: boolean;
 	onFinish: () => void;
 	onBack?: () => void;
 }) => (
@@ -202,7 +208,8 @@ export const FinishDock = ({
 			<Button
 				variant="filled"
 				size="md"
-				aria-busy={loading}
+				aria-busy={loading || saving}
+				disabled={saving}
 				rightSection={
 					loading ? (
 						<Loader size="xs" color="currentColor" />

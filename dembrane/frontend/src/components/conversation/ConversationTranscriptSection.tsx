@@ -44,6 +44,8 @@ type ConversationTranscriptSectionProps = {
 	conversationId: string;
 	isAnonymized: boolean;
 	isFinished: boolean;
+	onFinalReady?: () => void;
+	hasVerifiedArtifacts?: boolean;
 	isLocked: boolean;
 	participantName: string;
 	retranscribeBlocked?: Conversation["retranscribe_blocked"];
@@ -180,10 +182,16 @@ export const ConversationTranscriptSection = ({
 	conversationId,
 	isAnonymized,
 	isFinished,
+	onFinalReady,
+	hasVerifiedArtifacts,
 	isLocked,
 	participantName,
 	retranscribeBlocked,
 }: ConversationTranscriptSectionProps) => {
+	// A fixed jump control should never cover a question or a decision above the transcript.
+	const { ref: transcriptRef, inView: readingTranscript } = useInView({
+		rootMargin: "0px 0px -96px 0px",
+	});
 	const { ref: loadMoreRef, inView } = useInView();
 	const { ref: bottomInViewRef, inView: isBottomVisible } = useInView({
 		threshold: 0.2,
@@ -249,6 +257,17 @@ export const ConversationTranscriptSection = ({
 		}
 	};
 	const hasFinal = finalTranscript !== null;
+	const previous = useRef({ draft: false, id: conversationId });
+	useEffect(() => {
+		const was = previous.current;
+		if (was.id === conversationId && was.draft && hasFinal) {
+			onFinalReady?.();
+		}
+		previous.current = {
+			draft: finalQuery.data?.available === false,
+			id: conversationId,
+		};
+	}, [hasFinal, finalQuery.data?.available, conversationId, onFinalReady]);
 	const showFinal = hasFinal && view === "final";
 	// Under Live after the conversation ended, each part has its own player, as while it was recorded.
 	const partsPlayer = hasFinal ? !isAnonymized : showAudioPlayer;
@@ -286,7 +305,7 @@ export const ConversationTranscriptSection = ({
 	}
 
 	return (
-		<Stack>
+		<Stack ref={transcriptRef}>
 			<Group
 				justify="space-between"
 				className="sticky top-0 z-10 py-2 reading-measure"
@@ -325,6 +344,7 @@ export const ConversationTranscriptSection = ({
 							<RetranscribeConversationModalActionIcon
 								conversationId={conversationId}
 								conversationName={participantName}
+								hasVerifiedArtifacts={hasVerifiedArtifacts}
 								isAnonymized={isAnonymized}
 								blocked={retranscribeBlocked}
 							/>
@@ -440,7 +460,7 @@ export const ConversationTranscriptSection = ({
 							{...testId("transcript-scroll-to-bottom")}
 						>
 							<ScrollToBottomButton
-								visible={!isBottomVisible}
+								visible={readingTranscript && !isBottomVisible}
 								loading={isScrollingToEnd}
 								onClick={handleScrollToBottom}
 							/>

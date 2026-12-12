@@ -76,5 +76,11 @@ export const ReceiptOnboarding = () => (
 				</Trans>
 			</Row>
 		</Box>
+		<Text size="sm" c="dimmed">
+			<Trans>
+				Your host can see earlier versions, your feedback and cards you skip or
+				leave out.
+			</Trans>
+		</Text>
 	</Stack>
 );

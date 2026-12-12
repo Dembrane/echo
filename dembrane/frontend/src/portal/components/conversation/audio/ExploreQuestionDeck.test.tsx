@@ -179,7 +179,7 @@ it("does not ask on Card 1 while host cards follow it", () => {
 	expect(onAsk).not.toHaveBeenCalled();
 });
 
-it("does not ask for a follow-up while host cards remain, then asks on the last one", () => {
+it("waits for the last host answer before asking for a follow-up", () => {
 	const onAsk = vi.fn();
 	render(
 		page({
@@ -195,6 +195,8 @@ it("does not ask for a follow-up while host cards remain, then asks on the last 
 	expect(onAsk).not.toHaveBeenCalled();
 	fireEvent.click(button("next"));
 	expect(question()).toBe("Three?");
+	expect(onAsk).not.toHaveBeenCalled();
+	fireEvent.click(button("next"));
 	expect(onAsk).toHaveBeenCalledTimes(1);
 });
 
@@ -252,8 +254,13 @@ it("rates with the buttons, reports only the source and rating, and moves on", (
 	);
 	fireEvent.click(button("previous"));
 	expect(question()).toBe("What would you change?");
+	expect(button("bad").getAttribute("aria-pressed")).toBe("true");
 	fireEvent.click(button("good"));
 	expect(question()).toBe("And why is that?");
+	fireEvent.click(button("previous"));
+	expect(button("good").getAttribute("aria-pressed")).toBe("true");
+	expect(button("bad").getAttribute("aria-pressed")).toBe("false");
+	// A changed opinion is associated with its visit, never counted twice in analytics.
 	expect(capture).toHaveBeenCalledTimes(2);
 });
 
@@ -296,17 +303,17 @@ it("rates with a swipe: right is good, left is not helpful, a short drag is neit
 	expect(question()).toBe("And why is that?");
 });
 
-it("asks for the next follow-up on the last card, once, and lands on it as it arrives", () => {
+it("requests a single follow-up after the last answer and lands on it as it arrives", () => {
 	const onAsk = vi.fn();
 	const { rerender } = render(page({ canAsk: true, onAsk }));
+	expect(onAsk).not.toHaveBeenCalled();
+	fireEvent.click(button("good"));
 	expect(onAsk).not.toHaveBeenCalled();
 	fireEvent.click(button("good"));
 	expect(onAsk).toHaveBeenCalledTimes(1);
 	rerender(page({ canAsk: true, onAsk }));
 	expect(onAsk).toHaveBeenCalledTimes(1);
-
 	rerender(page({ onAsk, status: "submitted" }));
-	fireEvent.click(button("good"));
 	expect(count()).toBe("Card 4 of 4");
 	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
 		"Finding the next question...",
@@ -327,8 +334,9 @@ it("requires a deliberate retry after a failed or empty response", () => {
 	const onAsk = vi.fn();
 	const props = { hostCards: parseTalkCards("One question?"), onAsk };
 	const { rerender } = render(page({ ...props, canAsk: true }));
-	expect(onAsk).toHaveBeenCalledTimes(1);
+	expect(onAsk).not.toHaveBeenCalled();
 	fireEvent.click(button("good"));
+	expect(onAsk).toHaveBeenCalledTimes(1);
 	rerender(page({ ...props, status: "submitted" }));
 	rerender(
 		page({ ...props, cooldownTime: "0:05", error: new Error("Server error") }),
@@ -462,4 +470,11 @@ it("has no Check receipt when Verify is off", () => {
 	expect(
 		screen.queryByTestId("portal-explore-check-receipt-button"),
 	).toBeNull();
+});
+
+it("keeps Verify reachable when a question fails", () => {
+	const onVerify = vi.fn();
+	render(page({ error: new Error("Server error"), hostCards: [], onVerify }));
+	fireEvent.click(button("check-receipt"));
+	expect(onVerify).toHaveBeenCalledTimes(1);
 });

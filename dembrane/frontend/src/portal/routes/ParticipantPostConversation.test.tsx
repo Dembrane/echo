@@ -14,7 +14,7 @@ import {
 import { type ReactNode, StrictMode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { getReceipt, type ReceiptView } from "@/lib/api";
+import { editReceiptItem, getReceipt, type ReceiptView } from "@/lib/api";
 import {
 	clearAllParticipantTokens,
 	getParticipantToken,
@@ -784,4 +784,23 @@ it("never loads the private transcript on a tokenless finish screen", async () =
 	} finally {
 		requests.mockRestore();
 	}
+});
+
+it("keeps an edit available for retry on the finish page after a failed request", async () => {
+	server.s.exists = true;
+	renderFinish(RECEIPT);
+	await screen.findByTestId("portal-receipt-section");
+	startEditing();
+	const title = within(item("title"));
+	fireEvent.click(title.getByTestId("portal-receipt-edit-button"));
+	const text = title.getByTestId(
+		"portal-receipt-edit-field",
+	) as HTMLInputElement;
+	fireEvent.change(text, { target: { value: "A wet morning" } });
+	vi.mocked(editReceiptItem).mockRejectedValueOnce(new Error("not saved"));
+	fireEvent.click(title.getByTestId("portal-receipt-save-button"));
+	await waitFor(() => expect(text.closest("fieldset")?.disabled).toBe(false));
+	expect(text.value).toBe("A wet morning");
+	fireEvent.click(title.getByTestId("portal-receipt-save-button"));
+	expect(await screen.findByText("A wet morning")).toBeTruthy();
 });

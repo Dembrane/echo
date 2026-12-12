@@ -89,6 +89,7 @@ export const ParticipantConversationAudioContent = () => {
 		messages: echoMessages,
 		isLoading: echoIsLoading,
 		status: echoStatus,
+		stop: stopStreaming,
 		error: echoError,
 		handleSubmit,
 		data: echoData,
@@ -132,6 +133,15 @@ export const ParticipantConversationAudioContent = () => {
 		hasContent: hasEchoContent,
 		isLoading: echoIsLoading,
 	});
+
+	useEffect(() => {
+		if (!conversationId) return;
+		// Cancel a live stream when leaving Talk. A paused microphone alone
+		// should not discard a question the participant is still reading.
+		return () => {
+			stopStreaming?.();
+		};
+	}, [conversationId, stopStreaming]);
 
 	const busy = echoStatus === "submitted" || echoStatus === "streaming";
 	const [flushing, setFlushing] = useState(false);
@@ -202,8 +212,8 @@ export const ParticipantConversationAudioContent = () => {
 			setDeckPosition((p) => (p.index === 0 ? { ...p, index: 1 } : p));
 	}, [isRecording, hasMore]);
 
-	// The deck asks for the next follow-up by itself while the participant is on its last
-	// card. It may while recording with audio on the server, once the project (with its
+	// The deck asks after the last card, while recording with audio on
+	// the server, once the project (with its
 	// cards) and the stored replies have loaded fresh: coming back from Verify, the cache
 	// can still say none while a reply from before is already saved.
 	const historyFailed = repliesQuery.isError && !repliesQuery.data;

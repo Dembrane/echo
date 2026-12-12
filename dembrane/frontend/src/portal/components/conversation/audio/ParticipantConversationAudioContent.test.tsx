@@ -40,6 +40,7 @@ const state = vi.hoisted(() => ({
 	projectLoading: false,
 	replies: { data: [] as unknown[], isFetching: false },
 	status: "ready",
+	stop: vi.fn(),
 }));
 
 vi.mock("@ai-sdk/react", () => ({
@@ -55,6 +56,7 @@ vi.mock("@ai-sdk/react", () => ({
 			isLoading: false,
 			messages: state.messages,
 			status: state.echoError ? "error" : state.status,
+			stop: state.stop,
 		};
 	},
 }));
@@ -109,6 +111,7 @@ afterEach(() => {
 	state.chunks = [];
 	state.echoError = undefined;
 	state.handleSubmit.mockReset();
+	state.stop.mockReset();
 	state.flushAudio.mockReset();
 	state.messages = [];
 	state.project = {};
@@ -305,24 +308,27 @@ it("records host questions, ratings, revisits and complete AI questions, never t
 		expect(question()).toBe("Who can join?");
 		await waitFor(() => expect(writes).toHaveLength(1));
 		fireEvent.click(deckButton("good"));
-		await waitFor(() => expect(writes).toHaveLength(2));
+		await waitFor(() => expect(writes).toHaveLength(3));
 		expect(writes[1].data).toEqual({
 			rating: "good",
 			type: "rating",
 			visit: writes[0].event_id,
 		});
+		expect(writes[2].data).toEqual({ type: "left", visit: writes[0].event_id });
 		state.status = "ready";
 		rerender(page(TALK, 1));
-		await waitFor(() => expect(writes).toHaveLength(3));
-		expect(writes[2].data).toEqual({
-			source: "ai",
-			text: "A question",
-			type: "explore",
-		});
-		fireEvent.click(deckButton("previous"));
 		await waitFor(() => expect(writes).toHaveLength(4));
-		expect(writes[3].data).toEqual(writes[0].data);
-		expect(writes[3].event_id).not.toEqual(writes[0].event_id);
+		expect(writes[3].data).toMatchObject({ source: "ai", type: "explore" });
+		expect(writes[3].data.fingerprint ?? writes[3].data.text).toBeTruthy();
+		fireEvent.click(deckButton("previous"));
+		await waitFor(() => expect(writes).toHaveLength(6));
+		expect(writes[4].data).toEqual({ type: "left", visit: writes[3].event_id });
+		expect(writes[5].data).toEqual(writes[0].data);
+		expect(writes[5].event_id).not.toEqual(writes[0].event_id);
+		// Close the last interval before returning to the real fetch.
+		cleanup();
+		await waitFor(() => expect(writes).toHaveLength(7));
+		expect(writes[6].data).toEqual({ type: "left", visit: writes[5].event_id });
 	} finally {
 		send.mockRestore();
 	}
@@ -345,7 +351,7 @@ it("asks for a new follow-up only after moving past the last generated card and 
 	);
 });
 
-it("asks for a follow-up only on reaching the last host card", async () => {
+it("includes the answer to the last host card before buying the first follow-up", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.project = { default_conversation_description: HOST_CARDS };
 	await renderTalk();
@@ -353,6 +359,8 @@ it("asks for a follow-up only on reaching the last host card", async () => {
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 	fireEvent.click(deckButton("bad"));
 	expect(question()).toBe("Tell us about your street.");
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	fireEvent.click(deckButton("next"));
 	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
 });
 
@@ -485,4 +493,14 @@ it("never buys a follow-up when leaving Talk while an upload is in flight", asyn
 	land();
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	expect(state.handleSubmit).not.toHaveBeenCalled();
+});
+
+it("cancels the stream when the participant leaves Talk", async () => {
+	state.status = "streaming";
+	state.chunks = [{ id: "initial" }];
+	state.messages = [aReply];
+	const { unmount } = await renderTalk();
+	expect(state.stop).not.toHaveBeenCalled();
+	unmount();
+	expect(state.stop).toHaveBeenCalledTimes(1);
 });

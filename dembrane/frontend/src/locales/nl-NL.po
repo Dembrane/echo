@@ -855,6 +855,10 @@ msgstr "{amount} standaard"
 msgid "{amount} until {until}"
 msgstr "{amount} tot {until}"
 
+#: src/components/conversation/ConversationActivity.tsx
+#~ msgid "{approved} of {total} outcomes approved"
+#~ msgstr ""
+
 #: src/components/map/MapPage.tsx
 msgid "{argumentCount, plural, one {# argument} other {# arguments}}"
 msgstr "{argumentCount, plural, one {# argument} other {# argumenten}}"
@@ -1391,6 +1395,10 @@ msgstr "Een banner laat zien wanneer de gratis uren van deze maand op zijn."
 msgid "A blue bar across the top of every tab, with your text and a link back to the opening."
 msgstr "Een blauwe balk boven aan elk tabblad, met jouw tekst en een link terug naar de opening."
 
+#: src/lib/receiptKind.ts
+msgid "A choice someone explicitly made or agreed to."
+msgstr "Een keuze die iemand uitdrukkelijk heeft gemaakt of waarmee iemand heeft ingestemd."
+
 #: src/components/release/releases.ts
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Een overzichtelijker, toegankelijker dashboard en portaal."
@@ -1402,6 +1410,10 @@ msgstr "Een paar korte vragen en je bent binnen."
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A dembrane staff app_user id. The server checks the @dembrane.com address."
 msgstr "Een app_user-id van dembrane-personeel. De server controleert het @dembrane.com-adres."
+
+#: src/lib/receiptKind.ts
+msgid "A difference between two things that are easy to confuse."
+msgstr "Een verschil tussen twee dingen die je makkelijk met elkaar verwart."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A downgrade applies the matrix downgrade effects and notifies workspace admins. A paid tier puts the account on dembrane-managed billing."
@@ -1493,6 +1505,14 @@ msgstr "Een vraag"
 msgid "A quiet park is not an empty park"
 msgstr "Een rustig park is geen leeg park"
 
+#: src/lib/receiptKind.ts
+msgid "A reason to challenge a proposal or assumption."
+msgstr "Een reden om een voorstel of aanname in twijfel te trekken."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "A recording clip may start before this card appeared."
+msgstr "Een opnamefragment kan beginnen voordat deze kaart verscheen."
+
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
 msgid "A report is already being generated for this project. Please wait for it to complete."
@@ -1542,9 +1562,17 @@ msgstr "Een korte tekst die op het organisatieoverzicht wordt getoond."
 msgid "A smoother conversation workspace"
 msgstr "Een soepelere plek voor je gesprekken"
 
+#: src/lib/receiptKind.ts
+msgid "A specific next step someone agreed to take."
+msgstr "Een concrete vervolgstap die iemand heeft toegezegd."
+
 #: src/features/support/AskBox.tsx
 #~ msgid "a subject"
 #~ msgstr "een onderwerp"
+
+#: src/lib/receiptKind.ts
+msgid "A suggestion that no one has committed to yet."
+msgstr "Een voorstel waar nog niemand zich aan heeft verbonden."
 
 #: src/components/popcorn/PopcornOpeningSettings.tsx
 msgid "A switch without words shows nothing on the screen."
@@ -1558,6 +1586,10 @@ msgstr "Een titel en ondertitel voor het aftellen."
 #: src/components/results/ResultItem.tsx
 msgid "A typo"
 msgstr "Een typfout"
+
+#: src/lib/receiptKind.ts
+msgid "A way of doing something that someone has already tried."
+msgstr "Een aanpak die iemand al heeft uitgeprobeerd."
 
 #: src/portal/preview/fixtures.ts
 msgid "A weekly market on the square"
@@ -2726,6 +2758,14 @@ msgstr "Goedgekeurd"
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Approved"
 msgstr "Goedgekeurd"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Approved outcomes · {approved} of {total}"
+msgstr "Goedgekeurde resultaten · {approved} van {total}"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
+msgstr "Goedgekeurde uitkomsten kunnen namen bevatten. Als je de kopie anonimiseert, blijven ze bij het oorspronkelijke gesprek."
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -11775,6 +11815,7 @@ msgstr "Slecht antwoord"
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/portal/routes/ParticipantSharedReceipt.tsx
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/components/results/ResultsList.tsx
 #: src/components/results/curate/CurateTabs.tsx
@@ -11814,6 +11855,10 @@ msgstr "Popcorn klaar om {ready}"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn laat een zaal haar eigen woorden zien terwijl er nog gepraat wordt: live dia's van de gesprekken van dit project, voor een groot scherm. Het is nog vroeg, en je kunt het weer uitschakelen in de projectinstellingen."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Popcorn type"
+msgstr "Soort popcorn"
 
 #: src/components/ai-provider/hooks.ts
 #~ msgid "Popcorn, summaries and other quick tasks."
@@ -13741,6 +13786,10 @@ msgstr "Opgeslagen als doel van dit project."
 msgid "Saved in the history. A rerun keeps these."
 msgstr "Opgeslagen in de geschiedenis. Een nieuwe run bewaart deze."
 
+#: src/portal/components/verify/ReceiptDeck.tsx
+msgid "Saving your changes…"
+msgstr "Je wijzigingen worden opgeslagen…"
+
 #: src/components/form/SaveStatus.tsx
 msgid "Saving..."
 msgstr "Opslaan..."
@@ -14955,6 +15004,10 @@ msgstr "Iemand heeft dit na jou herschreven. Hun woorden blijven staan. Open het
 msgid "Someone should just write to them."
 msgstr "Iemand zou ze gewoon moeten schrijven."
 
+#: src/lib/receiptKind.ts
+msgid "Something a person needs to be able to do or count on."
+msgstr "Iets wat iemand moet kunnen doen of waarop iemand moet kunnen rekenen."
+
 #: src/components/popcorn/PopcornVoiceSection.tsx
 msgid "Something else"
 msgstr "Iets anders"
@@ -14976,6 +15029,14 @@ msgstr "Iets blokkeert je verbinding. Je audio wordt niet opgeslagen tenzij dit 
 #: src/features/support/labels.ts
 msgid "Something seems wrong"
 msgstr "Er lijkt iets mis te zijn"
+
+#: src/lib/receiptKind.ts
+msgid "Something someone asked that still needs an answer."
+msgstr "Een vraag waar nog geen antwoord op is."
+
+#: src/lib/receiptKind.ts
+msgid "Something someone noticed or experienced."
+msgstr "Iets wat iemand heeft opgemerkt of meegemaakt."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/routes/auth/Login.tsx
@@ -16141,6 +16202,10 @@ msgstr "de laatste foutmelding die je zag"
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "De laatste keer genereren is mislukt, dus dit is nog de vorige kaart. {0}"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+msgstr "De laatste audio kwam niet op tijd aan. Zeg de wijziging opnieuw zodra je verbinding hebt, of tik op Bewerken."
+
 #: src/components/map/MapExperience.tsx
 msgid "The layout could not be computed for this scope."
 msgstr "De lay-out kon niet worden berekend voor dit bereik."
@@ -16571,6 +16636,10 @@ msgstr "Dit kan gebeuren wanneer een VPN of firewall de verbinding blokkeert. Pr
 #: src/components/canvas/CanvasFrame.tsx
 msgid "This canvas could not update."
 msgstr "Dit canvas kon niet worden bijgewerkt."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "This card changed. Compare the latest wording below before saving your edit."
+msgstr "Deze kaart is gewijzigd. Vergelijk je bewerking met de nieuwste tekst hieronder voordat je opslaat."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
@@ -18809,6 +18878,10 @@ msgstr "Waarvoor wil je dembrane gebruiken?"
 msgid "What do you want to use dembrane for?"
 msgstr "Waarvoor wil je dembrane gebruiken?"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "What does this type mean?"
+msgstr "Wat betekent deze soort?"
+
 #: src/components/chat/InsightNoteCard.tsx
 msgid "What gets sent"
 msgstr "Wat er verstuurd wordt"
@@ -18882,6 +18955,10 @@ msgstr "Wat dit project deze cyclus verbruikt."
 #: src/components/results/curate/TensionsTab.tsx
 msgid "What this tension is about"
 msgstr "Waar deze spanning over gaat"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "What was said while this card was open"
+msgstr "Wat er werd gezegd toen deze kaart openstond"
 
 #: src/features/support/SentAlong.tsx
 #: src/features/support/AskBox.tsx
@@ -19800,6 +19877,7 @@ msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Je browser blokkeert de microfoon. Geef toegang en probeer het opnieuw."
 
 #: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptDeck.tsx
 msgid "Your change was not saved. Try again."
 msgstr "Je wijziging is niet opgeslagen. Probeer het opnieuw."
 
@@ -19864,6 +19942,11 @@ msgstr "Het team van dembrane ontvangt je feedback zonder het transcript. Laat n
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Je Free-abonnement bevat een maandelijks AI-budget"
+
+#: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
+msgstr "De organisator ziet eerdere versies, je feedback en de kaarten die je overslaat of weglaat."
 
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."

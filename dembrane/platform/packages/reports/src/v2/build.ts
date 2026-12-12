@@ -333,6 +333,7 @@ export const buildSkeleton: BuildSkeleton = (source, embeddings, now, themeGroup
     version: SPEC_VERSION,
     meta: {
       title: source.projectName.slice(0, 200),
+      verifyEnabled: source.verifyEnabled,
       language: source.language,
       generatedAt: now,
       capped: source.capped,

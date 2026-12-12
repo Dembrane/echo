@@ -20,10 +20,12 @@ export type TalkNext = "question" | "card" | "waiting" | null;
  */
 export const TalkRate = ({
 	name,
+	selected,
 	onRate,
 }: {
 	/** Test id prefix: `${name}-good-button` and so on. */
 	name: string;
+	selected?: "good" | "bad";
 	onRate: (rating: "good" | "bad") => void;
 }) => (
 	<Group wrap="wrap" gap="xs" className={classes.row}>
@@ -32,6 +34,7 @@ export const TalkRate = ({
 			size="md"
 			className={`${classes.rate} ${classes.bad}`}
 			leftSection={<ThumbsDownIcon size={20} weight="light" aria-hidden />}
+			aria-pressed={selected === "bad"}
 			onClick={() => onRate("bad")}
 			{...testId(`${name}-bad-button`)}
 		>
@@ -42,6 +45,7 @@ export const TalkRate = ({
 			size="md"
 			className={`${classes.rate} ${classes.good}`}
 			leftSection={<ThumbsUpIcon size={20} weight="light" aria-hidden />}
+			aria-pressed={selected === "good"}
 			onClick={() => onRate("good")}
 			{...testId(`${name}-good-button`)}
 		>
