@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	screen,
+	waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { renderAt, setupDom } from "@/features/support/testing";
 import { ApiRequestError } from "@/lib/errors/read";
@@ -11,7 +18,21 @@ const mutation = vi.hoisted(() => ({
 	error: null as unknown,
 	isPending: false,
 	mutate: vi.fn(),
+	reset: vi.fn(),
 	variables: undefined as unknown,
+}));
+const grant = vi.hoisted(() => ({
+	read: true,
+	viewerId: "agent",
+	write: true,
+}));
+vi.mock("@/features/staff/shell/useStaffGrant", () => ({
+	useStaffGrant: () => grant,
+}));
+const read = vi.hoisted(() => vi.fn());
+vi.mock("../api/client", async (original) => ({
+	...(await original<typeof import("../api/client")>()),
+	call: read,
 }));
 // The last arguments the card made its mutation with.
 const made = vi.hoisted(() => ({ args: [] as unknown[] }));
@@ -32,6 +53,9 @@ afterEach(() => {
 	mutation.isPending = false;
 	mutation.variables = undefined;
 	mutation.mutate.mockReset();
+	read.mockReset();
+	grant.write = true;
+	grant.read = true;
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -51,6 +75,64 @@ const open = (ticket = fx.ticket) => {
 const write = (value: string) =>
 	fireEvent.change(screen.getByLabelText("Reply"), { target: { value } });
 const box = () => screen.getByLabelText("Reply") as HTMLTextAreaElement;
+
+it("reads only the expanded question, discards it on close and keeps an unsent draft", async () => {
+	let cache: QueryClient | undefined;
+	function Screen() {
+		cache = useQueryClient();
+		return (
+			<Questions
+				orgId="org"
+				tickets={[
+					{ ...fx.ticket, messages: [], summary_only: true },
+					{
+						...fx.ticket,
+						id: "two",
+						messages: [],
+						subject: "Another question",
+						summary_only: true,
+					},
+				]}
+			/>
+		);
+	}
+	const answer = {
+		...fx.ticket,
+		messages: [
+			{ ...fx.ticket.messages[0], body: "One confidential conversation" },
+		],
+	};
+	read.mockResolvedValue(answer);
+	renderAt("/en-US/staff/accounts/x", <Screen />);
+	expect(read).not.toHaveBeenCalled();
+	fireEvent.click(screen.getByText(fx.ticket.subject));
+	expect(await screen.findByText("One confidential conversation")).toBeTruthy();
+	expect(read).toHaveBeenCalledTimes(1);
+	expect(read).toHaveBeenCalledWith(
+		"staffReadTicket",
+		expect.objectContaining({
+			params: { orgId: "org", ticketId: fx.ticket.id },
+		}),
+	);
+	const key = ["accounts", "staff", "question", "org", fx.ticket.id, "agent"];
+	expect(cache?.getQueryData(key)).toEqual(answer);
+	write("Draft text");
+	fireEvent.click(screen.getByText(fx.ticket.subject));
+	await waitFor(() => expect(cache?.getQueryData(key)).toBeUndefined());
+	expect(screen.queryByText("One confidential conversation")).toBeNull();
+	fireEvent.click(screen.getByText(fx.ticket.subject));
+	await screen.findByText("One confidential conversation");
+	expect(read).toHaveBeenCalledTimes(2);
+	expect(box().value).toBe("Draft text");
+});
+
+it("leaves the conversation readable without controls for a read-only account grant", () => {
+	grant.write = false;
+	open();
+	expect(screen.getByText(fx.ticket.subject)).toBeTruthy();
+	expect(screen.queryByTestId("ask-question")).toBeNull();
+	expect(screen.queryByLabelText("Reply")).toBeNull();
+});
 
 it("staff see who wrote each customer message, its links, and answer with Reply and resolve", () => {
 	const [asked, answered] = fx.ticket.messages;

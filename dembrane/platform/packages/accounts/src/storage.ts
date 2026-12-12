@@ -1,6 +1,6 @@
 import { shownToOrganisation } from "@dembrane/access";
 import { schema } from "@dembrane/db";
-import { storedAs } from "@dembrane/support";
+import { normalizeStatus, storedAs } from "@dembrane/support";
 import {
   and,
   asc,
@@ -1216,6 +1216,30 @@ export const store = {
   },
 
   // ── staff list ────────────────────────────────────────────────────────
+
+  /** The account card does not need messages, attachments or ticket context. */
+  async accountQuestions(c: Conn, orgId: string) {
+    const t = schema.support_ticket;
+    const rows = await c
+      .select({
+        id: t.id,
+        subject: t.subject,
+        status: t.status,
+        createdAt: t.createdAt,
+        updatedAt: t.updatedAt,
+        resolvedAt: t.resolvedAt,
+      })
+      .from(t)
+      .where(and(eq(t.orgId, orgId), eq(t.scope, "account"), notInArray(t.kind, ["internal"])))
+      .orderBy(desc(t.updatedAt), desc(t.id));
+    return rows.map((row) => ({
+      ...row,
+      status: normalizeStatus(row.status),
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      resolvedAt: row.resolvedAt?.toISOString() ?? null,
+    }));
+  },
 
   async ticketCounts(c: Conn, orgId: string): Promise<{ open: number; total: number }> {
     const [row] = await c.execute<{ open: number; total: number }>(

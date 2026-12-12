@@ -150,6 +150,15 @@ describe("the fixture backend, through the client", () => {
 		});
 		expect(answered.status).toBe("waiting_on_customer");
 		expect(answered.messages).toHaveLength(2);
+		const card = await client.call("accountCard", { params: { orgId: org } });
+		expect(card.tickets.find((t) => t.id === ticket.id)).toMatchObject({
+			messages: [],
+			summary_only: true,
+		});
+		const detail = await client.call("staffReadTicket", {
+			params: { orgId: org, ticketId: ticket.id },
+		});
+		expect(detail.messages).toEqual(answered.messages);
 	});
 
 	it("a question staff close is resolved and no longer counts as open", async () => {

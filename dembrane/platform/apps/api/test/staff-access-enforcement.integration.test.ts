@@ -287,7 +287,10 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(await status(`${path}/messages/${newId()}/attachments/0`, { as: "ciso" })).toBe(429);
     expect(await status(path, { as: "noor" })).toBe(404);
     // Customer profiles can also include support subjects.
-    expect(await status("/api/v2/admin/crm/people/" + random, { as: "ciso" })).toBe(429);
+    expect(await status(`/api/v2/admin/crm/people/${random}`, { as: "ciso" })).toBe(429);
+    expect(await status(`/api/v2/admin/accounts/${random}/tickets/${random}`, { as: "ciso" })).toBe(
+      429,
+    );
   });
 
   test("the migrated staff grants match the policies reported by /me", async () => {

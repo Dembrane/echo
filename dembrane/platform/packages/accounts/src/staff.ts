@@ -2,6 +2,7 @@ import { type EmailTemplate, sendEmail } from "@dembrane/account";
 import {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   newId,
   ValidationError,
@@ -11,7 +12,6 @@ import type { Signed } from "@dembrane/http";
 import {
   customerAuthorNames,
   openTicket,
-  orgTickets,
   postMessage,
   resolveTicket,
   STAFF_VIEWER,
@@ -78,6 +78,7 @@ import {
   fieldView,
   staffBase,
   taskView,
+  ticketHeader,
   ticketView,
 } from "./views";
 
@@ -140,7 +141,7 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
       store.documents(d.db, org.id),
       store.signatures(d.db, org.id),
       store.tasks(d.db, org.id),
-      orgTickets(d.db, org.id, STAFF_VIEWER(who.directusUserId), "account"),
+      who.isStaff && who.authKind !== "staff_api_key" ? store.accountQuestions(d.db, org.id) : [],
       store.ticketCounts(d.db, org.id),
       store.billing(d.db, org.id),
       store.members(d.db, org.id),
@@ -169,7 +170,6 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
         gt(schema.org_invite.expires_at, d.now().toISOString()),
       ),
     );
-  const authors = await customerAuthorNames(d.db, tickets);
   const demo = events.find((e) => e.type === "demo.seeded");
   const staffNames = await store.userNames(
     d.db,
@@ -241,7 +241,11 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
         })
       : [],
     tasks: tasks.map((t) => taskView(t, docs)),
-    tickets: tickets.map((t) => ticketView(t, asCard(who), authors)),
+    tickets: tickets.map((t) => ({
+      ...ticketHeader(t),
+      summary_only: true as const,
+      messages: [],
+    })),
     open_tickets: ticketCounts.open,
     total_tickets: ticketCounts.total,
     timeline: events.map((e) => {
@@ -1636,7 +1640,7 @@ export async function reviewTask(
 
 // ── questions ───────────────────────────────────────────────────────────
 
-// The card's contract has no visibility field yet, so it shows only what the customer sees.
+// Account staff see the public conversation. Internal notes stay in the support inbox.
 const asCard = (who: Signed): ViewerFacts => ({
   ...STAFF_VIEWER(who.directusUserId),
   staff: false,
@@ -1650,6 +1654,7 @@ export async function staffOpenTicket(
   orgId: string,
   input: { subject: string; body: string },
 ) {
+  assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   return cardTicket(
     d,
@@ -1681,9 +1686,24 @@ export async function staffOpenTicket(
 
 /** The account card answers account questions; support tickets are the inbox's. */
 async function accountQuestion(d: AccountsDeps, orgId: string, ticketId: string, who: Signed) {
-  const ticket = await visibleTicket(d, orgId, ticketId, STAFF_VIEWER(who.directusUserId));
+  const ticket = await visibleTicket(d, orgId, ticketId, {
+    ...asCard(who),
+    accountOrgIds: new Set([orgId]),
+  });
   if (ticket.scope !== "account") throw new NotFoundError("question.not_found");
   return ticket;
+}
+
+export async function staffReadTicket(
+  d: AccountsDeps,
+  who: Signed,
+  orgId: string,
+  ticketId: string,
+) {
+  if (!who.isStaff || who.authKind === "staff_api_key")
+    throw new ForbiddenError("access.staff_only");
+  const org = await staffOrg(d, orgId);
+  return cardTicket(d, who, await accountQuestion(d, org.id, ticketId, who));
 }
 
 export async function staffReply(
@@ -1693,6 +1713,7 @@ export async function staffReply(
   ticketId: string,
   input: { body: string; close: boolean; id?: string | undefined },
 ) {
+  assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   const ticket = await accountQuestion(d, org.id, ticketId, who);
   const replied = await postMessage(d.db, {
@@ -1717,6 +1738,7 @@ export async function staffReply(
 }
 
 export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, ticketId: string) {
+  assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   const ticket = await accountQuestion(d, org.id, ticketId, who);
   return cardTicket(

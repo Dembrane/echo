@@ -77,6 +77,7 @@ import {
   staffFile,
   staffNameSigner,
   staffOpenTicket,
+  staffReadTicket,
   staffReply,
   updateAccount,
   updateOffer,
@@ -517,6 +518,20 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
     const who = await staff(c, "accounts.task.review");
     const b = await body(c, K.ReviewTaskRequest);
     return c.json(await reviewTask(d, who, p(c, "orgId"), p(c, "taskId"), b.decision, b.note));
+  });
+  app.get(R.staffReadTicket.path, async (c) => {
+    const who = requireUser(c);
+    const ticketId = p(c, "ticketId");
+    const orgId = p(c, "orgId");
+    await staffCan(
+      d,
+      who,
+      "accounts.ticket.read",
+      { type: "ticket", id: ticketId },
+      c.get("requestId"),
+      { org_id: orgId },
+    );
+    return c.json(await staffReadTicket(d, who, orgId, ticketId));
   });
   app.post(R.staffOpenTicket.path, async (c) => {
     const who = await staff(c, "accounts.ticket.open");

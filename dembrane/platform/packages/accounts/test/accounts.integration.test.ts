@@ -1408,11 +1408,15 @@ run("accounts routes against Postgres", () => {
     // Staff see who wrote each customer message, as the support inbox names them.
     const authors = (t: K.TicketT | undefined) => t?.messages.map((m) => m.author_name);
     const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
-    expect(authors(card.tickets.find((t) => t.id === ticket.id))).toEqual([
-      "admin",
-      null,
-      "billing",
-    ]);
+    expect(card.tickets.find((t) => t.id === ticket.id)).toMatchObject({
+      subject: ticket.subject,
+      summary_only: true,
+      messages: [],
+    });
+    const detail = K.Ticket.parse(
+      (await call(w, "GET", `${S()}/tickets/${ticket.id}`, "staff")).data,
+    );
+    expect(authors(detail)).toEqual(["admin", null, "billing"]);
     const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
     expect(authors(page.tickets.find((t) => t.id === ticket.id))).toEqual([null, null, null]);
     expect(
@@ -1598,9 +1602,49 @@ run("accounts routes against Postgres", () => {
       (await call(w, "POST", `${S()}/tickets/${id}/messages`, "staff", { body: "x" })).status,
     ).toBe(404);
     expect((await call(w, "POST", `${S()}/tickets/${id}/close`, "staff")).status).toBe(404);
+    expect((await call(w, "GET", `${S()}/tickets/${id}`, "staff")).status).toBe(404);
+    const privateId = newId();
+    await w.db.execute(sql`insert into support_ticket(id,org_id,scope,kind,subject,status)
+      values (${privateId},${w.orgId},'account','internal','Private topic','waiting_on_dembrane')`);
+    expect((await call(w, "GET", `${S()}/tickets/${privateId}`, "staff")).status).toBe(404);
+    expect((await call(w, "POST", `${S()}/tickets/${privateId}/close`, "staff")).status).toBe(404);
+    expect(JSON.stringify((await call(w, "GET", S(), "staff")).data)).not.toContain(
+      "Private topic",
+    );
     const [row] = await w.db.execute(sql`select status from support_ticket where id = ${id}`);
     expect(row).toMatchObject({ status: "waiting_on_dembrane" });
     expect(w.jobs.of(sendEmail.name)).toHaveLength(0);
+  });
+
+  test("account keys cannot read questions or write through endpoints that can email customers", async () => {
+    const body = "Confidential account message";
+    const ticket = K.Ticket.parse(
+      (await call(w, "POST", `${C()}/tickets`, "admin", { subject: "Billing period", body })).data,
+    );
+    const path = `${S()}/tickets/${ticket.id}`;
+    const question = { subject: "From the team", body: "Checking in" };
+    w.jobs.jobs.length = 0;
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "key")).data);
+    expect(card.tickets).toEqual([]);
+    expect(JSON.stringify(card)).not.toContain(body);
+    expect((await call(w, "GET", path, "key")).status).toBe(403);
+    for (const result of [
+      await call(w, "POST", `${S()}/tickets`, "key", question),
+      await call(w, "POST", `${path}/messages`, "key", { body: question.body }),
+      await call(w, "POST", `${path}/close`, "key"),
+    ])
+      expect(result).toMatchObject({ status: 403, data: { code: "staff.key_cannot_email" } });
+    expect(w.jobs.of(sendEmail.name)).toHaveLength(0);
+    expect((await call(w, "GET", path, "admin")).status).toBe(403);
+    expect(
+      (await call(w, "GET", `/api/v2/admin/accounts/${w.otherOrgId}/tickets/${ticket.id}`, "staff"))
+        .status,
+    ).toBe(404);
+    const summary = K.AccountCard.parse((await call(w, "GET", S(), "scoped")).data);
+    expect(JSON.stringify(summary)).not.toContain(body);
+    const detail = K.Ticket.parse((await call(w, "GET", path, "scoped")).data);
+    expect(detail.messages.map((m) => m.body)).toEqual([body]);
+    expect(detail.status).toBe("waiting_on_dembrane");
   });
 
   test("a staff answer on a question emails the customer who asked, and only them", async () => {
@@ -1661,6 +1705,10 @@ run("accounts routes against Postgres", () => {
         .data,
     );
     expect(bodies(answered)).not.toContain(note);
+    const detail = K.Ticket.parse(
+      (await call(w, "GET", `${S()}/tickets/${ticket.id}`, "staff")).data,
+    );
+    expect(bodies(detail)).toEqual(["When?", "And?", "March."]);
     const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
     const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
     for (const listed of [page.tickets, card.tickets])

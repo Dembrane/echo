@@ -33,6 +33,7 @@ export type Params = Record<string, string>;
 
 export interface CallOptions<N extends RouteName> {
 	params?: Params;
+	signal?: AbortSignal;
 	body?: RequestOf<N>;
 	query?: Record<string, string | number | undefined>;
 }
@@ -210,6 +211,7 @@ export async function call<N extends RouteName>(
 			headers:
 				body === undefined ? undefined : { "Content-Type": "application/json" },
 			method: spec.method,
+			...(options.signal && { signal: options.signal }),
 		});
 		const raw = await res.json().catch(() => null);
 		if (!res.ok) throw await toApiError(res.status, raw);

@@ -29,10 +29,18 @@ function budget(entry: StaffAuditEntry): Limit | null {
       return contacts;
     case "staff.search":
       return searches;
+    case "accounts.ticket.read":
+    case "accounts.ticket.reply":
+    case "accounts.ticket.open":
+    case "accounts.ticket.close":
     case "staff.crm.people.read":
       return records;
     case "support.ticket.list":
     case "support.person.find":
+    case "staff.crm.people.list":
+    case "accounts.card":
+    case "accounts.update":
+    case "accounts.enable":
     case "staff.triage.list":
     case "communications.contacts.list":
     case "communications.campaign.sends":

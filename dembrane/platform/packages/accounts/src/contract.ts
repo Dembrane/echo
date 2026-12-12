@@ -1021,7 +1021,9 @@ export const AccountCard = z.object({
   /** Signed offers whose invoice is not asked for yet, and what each still waits for. */
   invoice_waits: z.array(z.object({ document_id: Uuid, waits_for: z.array(InvoiceWait) })),
   tasks: z.array(Task),
-  tickets: z.array(Ticket),
+  /** A staff card lists account questions. Open one to read its public messages.
+   * Older servers sent the whole thread without the summary flag. */
+  tickets: z.array(Ticket.extend({ summary_only: z.literal(true).optional() })),
   /** Support tickets of the organisation in every scope, internal ones left out; a previous-release API pod sends neither. */
   open_tickets: z.number().int().default(0),
   total_tickets: z.number().int().default(0),
@@ -2184,6 +2186,12 @@ export const ROUTES = {
     permission: "staff:accounts",
     request: ReviewTaskRequest,
     response: Task,
+  },
+  staffReadTicket: {
+    method: "GET",
+    path: `${S}/:orgId/tickets/:ticketId`,
+    permission: "staff:accounts",
+    response: Ticket,
   },
   staffOpenTicket: {
     method: "POST",

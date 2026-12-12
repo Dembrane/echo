@@ -274,10 +274,8 @@ export function taskView(t: TaskRow, docs: readonly DocumentRow[] = []) {
   };
 }
 
-export function ticketView(
-  t: Ticket,
-  v: ViewerFacts,
-  names: ReadonlyMap<string, string> = new Map(),
+export function ticketHeader(
+  t: Pick<Ticket, "id" | "subject" | "status" | "createdAt" | "updatedAt" | "resolvedAt">,
 ) {
   return {
     id: t.id,
@@ -288,6 +286,16 @@ export function ticketView(
     updated_at: t.updatedAt,
     resolved_at: t.resolvedAt,
     closed_at: t.resolvedAt,
+  };
+}
+
+export function ticketView(
+  t: Ticket,
+  v: ViewerFacts,
+  names: ReadonlyMap<string, string> = new Map(),
+) {
+  return {
+    ...ticketHeader(t),
     messages: visibleMessages(v, t.messages).map((m) => ({
       id: m.id,
       body: m.body,

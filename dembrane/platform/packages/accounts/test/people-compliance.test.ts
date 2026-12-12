@@ -787,13 +787,22 @@ describe("GET /api/v2/admin/crm/people/:person_id", () => {
       expect(res.status).toBe(200);
       return (await res.json()) as Partial<Person360> & Pick<Person360, "support_tickets">;
     };
-    const key = (...staffPolicies: NonNullable<Signed["staffPolicies"]>): Signed => ({
+    const signed = (...staffPolicies: NonNullable<Signed["staffPolicies"]>): Signed => ({
       ...STAFF_KEY_ACCOUNTS,
       staffPolicies,
     });
 
-    // sam's key: staff:support_open opens tickets and reads none.
-    const accounts = await profileAs(key("staff:accounts", "staff:support_open"));
+    // Keys cannot see question subjects, even with a claimed full support policy.
+    for (const policy of ["staff:support_open", "staff:support"] as const) {
+      const keyed = await profileAs({
+        ...signed("staff:accounts", policy),
+        isStaff: false,
+        authKind: "staff_api_key",
+      });
+      expect(keyed.support_tickets).toEqual([]);
+      expect(JSON.stringify(keyed)).not.toContain(question.subject);
+    }
+    const accounts = await profileAs(signed("staff:accounts", "staff:support_open"));
     expect(accounts.person?.person_id).toBe(USER_1_ID);
     expect(accounts.organisations).toHaveLength(2);
     expect(accounts.deals_and_documents?.signatures).toHaveLength(1);
@@ -805,17 +814,17 @@ describe("GET /api/v2/admin/crm/people/:person_id", () => {
     for (const leak of ["DEMB-2026-001", "may churn", "Great synthesis"])
       expect([leak, text.includes(leak)]).toEqual([leak, false]);
 
-    const support = await profileAs(key("staff:accounts", "staff:support"));
+    const support = await profileAs(signed("staff:accounts", "staff:support"));
     expect(support.support_tickets).toHaveLength(4);
     expect("certifications" in support).toBe(false);
     expect("response_feedback" in support).toBe(false);
 
-    const training = await profileAs(key("staff:accounts", "staff:training"));
+    const training = await profileAs(signed("staff:accounts", "staff:training"));
     expect(training.certifications?.licenses[0]?.certificate_code).toBe("DEMB-2026-001");
     expect(training.support_tickets).toHaveLength(1);
     expect("response_feedback" in training).toBe(false);
 
-    const feedback = await profileAs(key("staff:accounts", "staff:feedback"));
+    const feedback = await profileAs(signed("staff:accounts", "staff:feedback"));
     expect(feedback.response_feedback).toHaveLength(1);
     expect("certifications" in feedback).toBe(false);
 

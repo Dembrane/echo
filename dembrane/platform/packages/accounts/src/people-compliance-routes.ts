@@ -1,7 +1,7 @@
-import { hasStaffPolicy, requireStaff, type StaffAudit, type StaffSubject } from "@dembrane/access";
+import { hasStaffPolicy, requireStaff, type StaffAudit } from "@dembrane/access";
 import { isUuid, NotFoundError, safeHttpUrl } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { type Ctx, type Env, requireUser } from "@dembrane/http";
+import { type Ctx, type Env, requireUser, type Signed } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -66,16 +66,19 @@ const UpsertComplianceBody = z.object({
  * another staff permission guards is left out without it: training records
  * (staff:training), feedback on AI answers (staff:feedback) and support tickets
  * (staff:support). The questions a customer asked on their account stay: those are account
- * data, as on the account card.
+ * data for human account managers. Keys see no questions or ticket subjects.
  */
-export function person360For(who: StaffSubject, profile: Person360) {
+export function person360For(who: Signed, profile: Person360) {
   const { certifications, response_feedback, support_tickets, ...account } = profile;
   return {
     ...account,
     ...(hasStaffPolicy(who, "staff:training") && { certifications }),
-    support_tickets: hasStaffPolicy(who, "staff:support")
-      ? support_tickets
-      : support_tickets.filter((t) => t.scope === "account" && t.kind !== "internal"),
+    support_tickets:
+      !who.isStaff || who.authKind === "staff_api_key"
+        ? []
+        : hasStaffPolicy(who, "staff:support")
+          ? support_tickets
+          : support_tickets.filter((t) => t.scope === "account" && t.kind !== "internal"),
     ...(hasStaffPolicy(who, "staff:feedback") && { response_feedback }),
   };
 }
