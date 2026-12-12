@@ -1300,11 +1300,11 @@ const isDocumentKind = (v: unknown): v is (typeof DOCUMENT_KINDS)[number] =>
  */
 export async function tasksSummary(d: AccountsDeps, who: Signed) {
   if (!who.appUserId) return [];
+  const email = await verifiedEmail(d, who);
+  if (!email) return [];
   const [rows, roomRows] = await Promise.all([
     store.tasksSummary(d.db, who.appUserId, ACCOUNT_ROLES),
-    verifiedEmail(d, who).then((email) =>
-      store.roomTasksSummary(d.db, who.appUserId as string, email, ACCOUNT_ROLES),
-    ),
+    store.roomTasksSummary(d.db, who.appUserId, email, ACCOUNT_ROLES),
   ]);
   const room = roomRows.map((r) => ({
     ...r,

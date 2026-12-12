@@ -71,7 +71,7 @@ function memberOf(members: readonly Member[], row: RoomPersonRow): Member | null
     members.find(
       (m) =>
         (row.appUserId && m.appUserId === row.appUserId) ||
-        (!row.appUserId && m.email?.toLowerCase() === row.email),
+        (!row.appUserId && m.verified && m.email?.toLowerCase() === row.email),
     ) ?? null
   );
 }
@@ -255,7 +255,8 @@ async function roomPeople(
     Boolean(r.row.orgInviteId && waiting.get(r.row.orgInviteId) === r.row.email);
   const seen = new Set<string>();
   for (const m of members) {
-    const email = (m.email ?? "").toLowerCase();
+    if (!m.verified || !m.email) continue;
+    const email = m.email.toLowerCase();
     const r = rows.find((x) => (x.accepted || invited(x)) && memberOf([m], x.row) !== null) ?? null;
     if (r) seen.add(r.row.id);
     const role = m.role as NonNullable<RoomPersonT["org_role"]>;
@@ -434,7 +435,7 @@ export async function addRoomPerson(
     const { access, members, me } = await roomWriter(tx, who, orgId);
     const { org } = access;
     const now = d.now();
-    const member = members.find((m) => m.email?.toLowerCase() === email);
+    const member = members.find((m) => m.verified && m.email?.toLowerCase() === email);
     if (me.email.toLowerCase() === email || member?.appUserId === who.appUserId)
       throw new BadRequestError("invite.self");
     const accepted = member ? await store.roomPersonOf(tx, orgId, member.appUserId, email) : null;
@@ -710,6 +711,8 @@ export async function answerRoomLabels(
 export async function dismissRoomHint(d: AccountsDeps, who: Signed, orgId: string, label: string) {
   const org = await customerOrg(d, who, orgId, "account:read");
   await d.db.transaction(async (tx) => {
+    const { access } = await roomWriter(tx, who, orgId);
+    if (access.via !== "account") throw new ForbiddenError("organisation.no_access");
     const made = await store.dismissHint(tx, {
       orgId: org.id,
       label,

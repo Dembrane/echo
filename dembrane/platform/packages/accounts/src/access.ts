@@ -48,12 +48,12 @@ export async function customerOrgAs(
   who: Signed,
   orgId: string,
   policy: OrgPolicy,
-): Promise<{ org: OrgRow; role: string }> {
+): Promise<{ org: OrgRow; role: string; email: string }> {
   if (!isUuid(orgId)) throw new NotFoundError("organisation.not_found");
   const { role } = await d.access.org(who, orgId, policy);
-  const org = await store.org(d.db, orgId);
-  if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
-  return { org, role };
+  const [org, email] = await Promise.all([store.org(d.db, orgId), verifiedEmail(d, who)]);
+  if (!org || org.deleted_at || !email) throw new NotFoundError("organisation.not_found");
+  return { org, role, email };
 }
 
 /** The live organisation, when the caller's org role holds the policy. */
@@ -157,16 +157,17 @@ export async function documentFor(
   policy: "account:read" | "account:sign",
 ): Promise<DocumentAccess> {
   if (!isUuid(orgId) || !isUuid(docId)) throw new NotFoundError("document.not_found");
-  const email = await verifiedEmail(d, who);
+  let email: string | null;
   let org: OrgRow | null = null;
   let role: string | null = null;
   let refused: Error | null = null;
   try {
-    ({ org, role } = await customerOrgAs(d, who, orgId, policy));
+    ({ org, role, email } = await customerOrgAs(d, who, orgId, policy));
   } catch (err) {
     // A plain member (403) or an outsider (404) may still be the named signer.
     if (!(err instanceof NotFoundError) && !(err instanceof ForbiddenError)) throw err;
     refused = err;
+    email = await verifiedEmail(d, who);
   }
   const doc = await store.document(d.db, orgId, docId);
   if (org) {

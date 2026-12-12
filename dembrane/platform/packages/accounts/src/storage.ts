@@ -303,7 +303,8 @@ export const store = {
       .select({
         appUserId: app_user.id,
         directusUserId: app_user.directus_user_id,
-        email: sql<string | null>`coalesce(${auth_user.email}, ${app_user.email})`,
+        email: auth_user.email,
+        verified: auth_user.emailVerified,
         name: app_user.display_name,
         role: org_membership.role,
         since: org_membership.created_at,
@@ -338,7 +339,7 @@ export const store = {
         and(
           eq(org_membership.org_id, row.orgId),
           isNull(org_membership.deleted_at),
-          sql`lower(coalesce(${auth_user.email}, ${app_user.email})) = ${e}`,
+          sql`lower(${auth_user.email}) = ${e}`,
         ),
       )
       .limit(1);

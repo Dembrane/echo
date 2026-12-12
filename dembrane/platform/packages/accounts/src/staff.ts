@@ -165,6 +165,7 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
     .where(
       and(
         eq(schema.org_invite.org_id, org.id),
+        eq(schema.org_invite.purpose, "membership"),
         isNull(schema.org_invite.accepted_at),
         isNull(schema.org_invite.deleted_at),
         gt(schema.org_invite.expires_at, d.now().toISOString()),

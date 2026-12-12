@@ -398,6 +398,45 @@ run("who does what in the data room", () => {
     );
   });
 
+  test("losing verification closes account reads and writes even for an active manager", async () => {
+    const email = "inactive-admin@example.test";
+    const who = await person("inactiveAdmin", email, { role: "admin" });
+    const tasks = () => call(w, "GET", "/api/v2/account/tasks-summary", who);
+    expect((await tasks()).data).toMatchObject([{ access: "account" }]);
+    expect((await call(w, "GET", `${C()}/room`, who)).status).toBe(200);
+    await w.db
+      .update(schema.auth_user)
+      .set({ emailVerified: false })
+      .where(eq(schema.auth_user.id, w.people[who].directusUserId));
+    expect((await call(w, "GET", `${C()}/room`, who)).status).toBe(404);
+    expect((await call(w, "GET", `${C()}/documents/${offerId}`, who)).status).toBe(404);
+    expect((await tasks()).data).toEqual([]);
+    expect((await call(w, "POST", `${C()}/room/hints/go_ahead/dismiss`, who, {})).status).toBe(404);
+    expect(await personIn("admin", email)).toBeUndefined();
+  });
+
+  test("an unverified member cannot be given immediate room access by email", async () => {
+    const email = "unverified-member@example.test";
+    const who = await person("unverifiedMember", email, { role: "member" });
+    await w.db
+      .update(schema.auth_user)
+      .set({ emailVerified: false })
+      .where(eq(schema.auth_user.id, w.people[who].directusUserId));
+    expect((await add("billing", email)).status).toBe(403);
+    expect((await add("admin", email)).status).toBe(404);
+    expect(await store.roomPersonByEmail(w.db, w.orgId, email)).toBeNull();
+    expect(mailTo(email)).toHaveLength(0);
+  });
+
+  test("staff see standalone membership offers separately from pending room access", async () => {
+    const email = "only-room@example.test";
+    expect((await add("admin", email)).status).toBe(200);
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
+    expect(card.pending_invites.map((i) => i.email)).not.toContain(email);
+    const page = K.RoomPage.parse((await call(w, "GET", `${S()}/room`, "staff")).data);
+    expect(page.people.find((p) => p.email === email)?.status).toBe("invited");
+  });
+
   test("someone who runs the account with no room row and no verified address: not found, and no row is made", async () => {
     const who = await person("unverified", "unverified@example.test", { role: "admin" });
     await w.db
@@ -409,7 +448,7 @@ run("who does what in the data room", () => {
       labels: ["go_ahead"],
       other: null,
     });
-    expect([r.status, codeOf(r)]).toEqual([404, "room.person_not_found"]);
+    expect([r.status, codeOf(r)]).toEqual([404, "organisation.not_found"]);
     expect(await w.db.select().from(schema.account_room_person)).toHaveLength(before);
   });
 
