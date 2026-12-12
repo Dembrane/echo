@@ -473,7 +473,7 @@ run("GTM network (Postgres)", () => {
       .values({ day: "2026-09-01", domainId: n("ba", 1), otherId: old, kind: "email_in", n: 25 });
     principal = ACCOUNTS;
     const network = async (weeks: number) =>
-      (await (await app.request("/api/v2/admin/gtm/network?weeks=" + weeks)).json()) as GtmNetwork;
+      (await (await app.request(`/api/v2/admin/gtm/network?weeks=${weeks}`)).json()) as GtmNetwork;
     expect((await network(8)).edges.some((e) => e.b === orgId)).toBe(false);
     expect((await network(26)).edges.some((e) => e.b === orgId)).toBe(true);
   });
@@ -515,6 +515,83 @@ run("GTM network (Postgres)", () => {
     expect(summary.contacts).toEqual([
       expect.objectContaining({ id: n("a2", 1), previous_total: 1 }),
     ]);
+  });
+
+  test("a reviewed prospect can join the network before having an account, then merge into one without duplicate edges", async () => {
+    const db = database.db;
+    await ingestTouches(
+      db,
+      [
+        {
+          ...meeting,
+          dedupe_key: key("discovery"),
+          parties: [meeting.parties[0]!, { domain: "newnetwork.test", contacts: [] }],
+        },
+      ],
+      NOW,
+    );
+    const [domain] = await db
+      .select()
+      .from(schema.gtm_domain)
+      .where(eq(schema.gtm_domain.name, "newnetwork.test"));
+    const id = domain!.id;
+    const before = (await db.select().from(schema.org)).length;
+    principal = REVIEWER;
+    expect((await decide(id, { action: "prospect", name: "newnetwork.test" })).status).toBe(400);
+    for (const name of ["person@newnetwork.test", "\n"])
+      expect((await decide(id, { action: "prospect", name })).status).toBe(422);
+    expect((await decide(id, { action: "prospect", name: "Municipal Network" })).status).toBe(200);
+    expect((await decide(id, { action: "ignore" })).status).toBe(409);
+    expect((await db.select().from(schema.org)).length).toBe(before);
+    expect(
+      await (await app.request("/api/v2/admin/gtm/domains?state=prospect")).json(),
+    ).toMatchObject({ domains: [{ id, prospect_name: "Municipal Network" }] });
+    principal = ACCOUNTS;
+    const network = async () =>
+      (await (await app.request("/api/v2/admin/gtm/network")).json()) as GtmNetwork;
+    const net = await network();
+    expect(net.nodes).toContainEqual(
+      expect.objectContaining({
+        key: `prospect:${id}`,
+        org_id: null,
+        name: "Municipal Network",
+        customer_links: 1,
+      }),
+    );
+    expect(JSON.stringify(net)).not.toContain("newnetwork.test");
+    principal = REVIEWER;
+    expect(
+      (await decide(id, { action: "match", org_id: PROSPECT, expected_state: "prospect" })).status,
+    ).toBe(200);
+    principal = ACCOUNTS;
+    const merged = await network();
+    expect(merged.nodes.some((n) => n.key === `prospect:${id}`)).toBe(false);
+    expect(merged.edges.filter((e) => e.a === CUSTOMER && e.b === PROSPECT)).toHaveLength(1);
+  });
+
+  test("the reviewer can move beyond the oldest twenty and a stale candidate is never approved", async () => {
+    const db = database.db;
+    await db.insert(schema.gtm_domain).values(
+      Array.from({ length: 22 }, (_, i) => ({
+        id: n("dd", i + 1),
+        name: `queue${i}.test`,
+        firstSeen: i === 0 ? "2026-10-01" : "2026-12-01",
+        lastSeen: "2026-12-01",
+      })),
+    );
+    principal = REVIEWER;
+    const url = "/api/v2/admin/gtm/domains";
+    const first = (await (await app.request(url)).json()) as {
+      domains: { id: string }[];
+      next: string;
+    };
+    expect(first.domains).toHaveLength(20);
+    const second = (await (
+      await app.request(`${url}?after=${encodeURIComponent(first.next)}`)
+    ).json()) as { domains: { id: string }[] };
+    expect(second.domains.map((row) => row.id)).toEqual([n("dd", 22)]);
+    expect((await app.request(`${url}?after=not-a-cursor`)).status).toBe(400);
+    expect((await decide(n("dd", 1), { action: "match", org_id: CUSTOMER })).status).toBe(404);
   });
 
   test("replay tokens expire separately. Older events cannot be replayed and contact retention leaves org totals", async () => {

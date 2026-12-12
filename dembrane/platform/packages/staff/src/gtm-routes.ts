@@ -75,9 +75,33 @@ const CreateCostBody = z.object({
   notes: z.string().trim().max(4000).nullable().optional(),
 });
 
+const ReviewQuery = z.strictObject({
+  state: z.enum(["pending", "prospect"]).optional(),
+  after: z
+    .string()
+    .refine((v) => {
+      const parts = v.split("/");
+      return (
+        parts.length === 2 &&
+        z.iso.date().safeParse(parts[0]).success &&
+        z.uuid().safeParse(parts[1]).success
+      );
+    })
+    .optional(),
+});
+const expected_state = z.enum(["pending", "prospect"]).optional();
 const DomainDecisionBody = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("match"), org_id: z.uuid() }),
-  z.strictObject({ action: z.literal("ignore") }),
+  z.strictObject({ action: z.literal("match"), org_id: z.uuid(), expected_state }),
+  z.strictObject({ action: z.literal("ignore"), expected_state }),
+  z.strictObject({
+    action: z.literal("prospect"),
+    name: z
+      .string()
+      .trim()
+      .min(2)
+      .max(100)
+      .regex(/^[\p{L}\p{M}\p{N} ()&'’.,-]+$/u),
+  }),
 ]);
 
 const PatchPartnerPlaybookBody = z.object({
@@ -206,14 +230,22 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     human(c);
     await staff(c, "gtm.domains.review", undefined, undefined, "staff:gtm_match");
     if (!deps.db) throw new Error("domain matching needs db");
-    return c.json(await pendingDomains(deps.db, clock()));
+    const query = ReviewQuery.safeParse(c.req.query());
+    if (!query.success) throw new BadRequestError("request.invalid");
+    return c.json(await pendingDomains(deps.db, clock(), query.data.state, query.data.after));
   });
   app.post(`${P}/domains/:id/decision`, async (c) => {
     human(c);
     const id = c.req.param("id");
     if (!isUuid(id)) throw new BadRequestError("request.invalid");
     const decision = await body(c, DomainDecisionBody);
-    await staff(c, "gtm.domains.decide", ["gtm_domain", id], { ...decision }, "staff:gtm_match");
+    await staff(
+      c,
+      "gtm.domains.decide",
+      ["gtm_domain", id],
+      decision.action === "prospect" ? { action: decision.action } : { ...decision },
+      "staff:gtm_match",
+    );
     if (!deps.db) throw new Error("domain matching needs db");
     return c.json(await decideDomain(deps.db, id, decision, clock()));
   });

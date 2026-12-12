@@ -76,11 +76,13 @@ import {
 	useUpdatePartnerPlaybook,
 	useUpdateResourceEditorial,
 } from "@/features/staff/gtm";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type StaffBoardConfig,
 	type StaffColumnDef,
 	StaffDataView,
 } from "@/features/staff/views";
+import { DomainReviewPanel } from "../gtm/DomainReviewPanel";
 import { GtmNetworkSection } from "./GtmNetworkSection";
 
 type GtmTabKey = "network" | "partners" | "media" | "economics" | "automations";
@@ -479,6 +481,15 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 
 /** Go-To-Market workflow: clusters, partner playbooks, media assets, CAC & economics, automations. */
 export function GtmWorkflowView() {
+	const accounts = useStaffGrant("staff:accounts");
+	return accounts.read ? (
+		<GtmOverview canWrite={accounts.write} />
+	) : (
+		<DomainReviewPanel standalone />
+	);
+}
+
+function GtmOverview({ canWrite }: { canWrite: boolean }) {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const [logRelationOpen, setLogRelationOpen] = useState(false);
 	const [logSpendOpen, setLogSpendOpen] = useState(false);
@@ -803,6 +814,7 @@ export function GtmWorkflowView() {
 						variant="subtle"
 						color="red"
 						leftSection={<Trash size={16} weight="light" />}
+						disabled={!canWrite}
 						loading={deletingRelation && deletingRelationId === row.id}
 						onClick={(event) => {
 							event.stopPropagation();
@@ -815,7 +827,7 @@ export function GtmWorkflowView() {
 				width: 112,
 			},
 		],
-		[deletingRelation, deletingRelationId, handleDeleteRelation],
+		[canWrite, deletingRelation, deletingRelationId, handleDeleteRelation],
 	);
 
 	const handlePartnerStageChange = useCallback(
@@ -890,6 +902,7 @@ export function GtmWorkflowView() {
 				options: ENABLEMENT_STAGE_COLUMN_OPTIONS,
 				render: (row) => (
 					<NativeSelect
+						disabled={!canWrite}
 						aria-label={t`Enablement stage for ${row.org_name}`}
 						data={ENABLEMENT_STAGE_SELECT_DATA}
 						size="xs"
@@ -979,6 +992,7 @@ export function GtmWorkflowView() {
 				minWidth: 184,
 				render: (row) => (
 					<NativeSelect
+						disabled={!canWrite}
 						aria-label={t`Financing model for ${row.org_name}`}
 						data={FINANCING_MODEL_SELECT_DATA}
 						size="xs"
@@ -995,7 +1009,7 @@ export function GtmWorkflowView() {
 				width: 184,
 			},
 		],
-		[handlePartnerFinancingChange, handlePartnerStageChange],
+		[canWrite, handlePartnerFinancingChange, handlePartnerStageChange],
 	);
 
 	const partnerBoardConfig = useMemo<StaffBoardConfig<GtmPartnerPlaybookRow>>(
@@ -1076,6 +1090,7 @@ export function GtmWorkflowView() {
 				options: EDITORIAL_STAGE_COLUMN_OPTIONS,
 				render: (row) => (
 					<NativeSelect
+						disabled={!canWrite}
 						aria-label={t`Editorial stage for ${row.title}`}
 						data={EDITORIAL_STAGE_SELECT_DATA}
 						size="xs"
@@ -1164,7 +1179,7 @@ export function GtmWorkflowView() {
 				width: 130,
 			},
 		],
-		[handleEditorialStageChange],
+		[canWrite, handleEditorialStageChange],
 	);
 
 	const mediaBoardConfig = useMemo<StaffBoardConfig<GtmMediaAssetRow>>(
@@ -1366,6 +1381,7 @@ export function GtmWorkflowView() {
 						variant="subtle"
 						color="red"
 						leftSection={<Trash size={16} weight="light" />}
+						disabled={!canWrite}
 						loading={deletingCost && deletingCostId === row.id}
 						onClick={(event) => {
 							event.stopPropagation();
@@ -1378,7 +1394,7 @@ export function GtmWorkflowView() {
 				width: 112,
 			},
 		],
-		[deletingCost, deletingCostId, handleDeleteCost],
+		[canWrite, deletingCost, deletingCostId, handleDeleteCost],
 	);
 
 	return (
@@ -1458,6 +1474,7 @@ export function GtmWorkflowView() {
 									size="xs"
 									variant="default"
 									leftSection={<Plus size={16} weight="light" />}
+									disabled={!canWrite}
 									onClick={() => setLogRelationOpen(true)}
 								>
 									<Trans>Log relationship</Trans>
@@ -1486,8 +1503,8 @@ export function GtmWorkflowView() {
 						objectKey="gtm_partner_playbook"
 						urlNamespace="gtm_partners"
 						enableRemoteViews={false}
-						availableLayouts={["table", "board"]}
-						board={partnerBoardConfig}
+						availableLayouts={canWrite ? ["table", "board"] : ["table"]}
+						board={canWrite ? partnerBoardConfig : undefined}
 						rows={partners}
 						columns={partnerColumns}
 						getRowId={(row) => row.org_id}
@@ -1504,8 +1521,8 @@ export function GtmWorkflowView() {
 						objectKey="gtm_media_asset"
 						urlNamespace="gtm_media"
 						enableRemoteViews={false}
-						availableLayouts={["table", "board"]}
-						board={mediaBoardConfig}
+						availableLayouts={canWrite ? ["table", "board"] : ["table"]}
+						board={canWrite ? mediaBoardConfig : undefined}
 						rows={mediaAssets}
 						columns={mediaColumns}
 						getRowId={(row) => row.id}
@@ -1555,6 +1572,7 @@ export function GtmWorkflowView() {
 									size="xs"
 									variant="default"
 									leftSection={<Plus size={16} weight="light" />}
+									disabled={!canWrite}
 									onClick={() => setLogSpendOpen(true)}
 								>
 									<Trans>Log spend</Trans>

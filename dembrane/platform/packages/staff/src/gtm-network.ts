@@ -17,7 +17,7 @@ export function momentumSeries(weekly: readonly number[], halfLifeWeeks = 4): nu
 }
 
 export interface GtmNetworkNode {
-  /** Only organisations with a CRM identity appear on the map. */
+  /** A CRM organisation id or a reviewed prospect key. Never a raw domain. */
   readonly key: string;
   readonly org_id: string | null;
   readonly name: string;
@@ -73,6 +73,7 @@ export interface NetworkInputs {
     id: string;
     name: string;
     is_customer: boolean;
+    prospect_only?: boolean;
     account_stage?: string | null;
     region?: string | null;
     sector?: string | null;
@@ -146,7 +147,7 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
     const org = orgById.get(key);
     return {
       key,
-      org_id: org?.id ?? null,
+      org_id: org?.prospect_only ? null : (org?.id ?? null),
       name: org?.name ?? "",
       is_customer: isCustomer(key),
       status: (isCustomer(key)
@@ -302,11 +303,14 @@ export async function loadNetwork(
       region: string | null;
       sector: string | null;
       is_customer: boolean;
+      prospect_only: boolean;
     }>(sql`
       SELECT o.id::text AS id, o.name, o.account_stage, o.region, o.sector,
         (o.account_stage = 'customer'
-          OR EXISTS (SELECT 1 FROM account_deal d WHERE d.org_id = o.id AND d.stage = 'won')) AS is_customer
+          OR EXISTS (SELECT 1 FROM account_deal d WHERE d.org_id = o.id AND d.stage = 'won')) AS is_customer, false AS prospect_only
       FROM org o WHERE o.deleted_at IS NULL
+      UNION ALL SELECT 'prospect:'||id::text, prospect_name, 'prospect', null, null, false, true
+      FROM gtm_domain WHERE state='prospect'
     `),
     db.execute<{ a: string; b: string; people: number }>(sql`
       SELECT m1.org_id::text AS a, m2.org_id::text AS b, COUNT(DISTINCT m1.user_id)::int AS people
@@ -322,17 +326,26 @@ export async function loadNetwork(
       FROM org_relation
     `),
     db.execute<{ source: TouchSource; a: string; b: string; n: number }>(sql`
-        SELECT least(x.org_id,y.org_id)::text AS a,greatest(x.org_id,y.org_id)::text AS b,
+        WITH visible AS (
+          SELECT id,coalesce(org_id::text,'prospect:'||id::text) AS node
+          FROM gtm_domain WHERE state IN ('matched','prospect')
+        )
+        SELECT least(x.node,y.node) AS a,greatest(x.node,y.node) AS b,
           CASE WHEN p.kind LIKE 'email%' THEN 'email' ELSE 'meeting' END AS source,
           SUM(p.n)::int AS n
-        FROM gtm_pair_daily p JOIN gtm_domain x ON x.id=p.domain_id JOIN gtm_domain y ON y.id=p.other_id
-        WHERE x.org_id <> y.org_id AND p.day BETWEEN ${linksFrom}::date AND ${today}::date
+        FROM gtm_pair_daily p JOIN visible x ON x.id=p.domain_id JOIN visible y ON y.id=p.other_id
+        WHERE x.node <> y.node AND p.day BETWEEN ${linksFrom}::date AND ${today}::date
         GROUP BY 1,2,3 ORDER BY 1,2,3
       `),
     db.execute<{ org_id: string; week: string; n: number }>(sql`
         SELECT a.org_id::text AS org_id,to_char(date_trunc('week',a.day::timestamp),'YYYY-MM-DD') AS week,
           SUM(a.n)::int AS n
         FROM (${matchedActivity(fromIso.slice(0, 10), today)}) a
+        GROUP BY 1,2
+        UNION ALL
+        SELECT 'prospect:'||d.id::text,to_char(date_trunc('week',a.day::timestamp),'YYYY-MM-DD'),sum(a.n)::int
+        FROM gtm_activity_daily a JOIN gtm_domain d ON d.id=a.domain_id
+        WHERE d.state='prospect' AND a.day BETWEEN ${fromIso.slice(0, 10)}::date AND ${today}::date
         GROUP BY 1,2 ORDER BY 1,2
       `),
     db.execute<{ org_id: string; week: string; n: number }>(sql`

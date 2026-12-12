@@ -454,10 +454,14 @@ function MintStaffApiKeyModal({
 	const scopeSelectData = useMemo(
 		() =>
 			availableScopes.map((scope) => ({
+				disabled:
+					scopes.length > 0 &&
+					!scopes.includes(scope) &&
+					(scope === "staff:gtm_ingest" || scopes.includes("staff:gtm_ingest")),
 				label: scope,
 				value: scope,
 			})),
-		[availableScopes],
+		[availableScopes, scopes],
 	);
 
 	const handleClose = () => {
@@ -481,6 +485,12 @@ function MintStaffApiKeyModal({
 		}
 		if (scopes.length === 0) {
 			setErrorMsg(t`Select at least one policy scope.`);
+			return;
+		}
+		if (scopes.includes("staff:gtm_ingest") && scopes.length !== 1) {
+			setErrorMsg(
+				t`GTM delivery needs a separate key with only staff:gtm_ingest.`,
+			);
 			return;
 		}
 		const safeScopes = scopes.filter(

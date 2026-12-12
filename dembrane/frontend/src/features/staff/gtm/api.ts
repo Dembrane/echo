@@ -402,9 +402,13 @@ async function gtmFetch<T>(
 
 export const gtmKeys = {
 	all: ["staff", "gtm"] as const,
+	domains: (viewerId: string, state: DomainReviewState, after: string) =>
+		[...gtmKeys.all, "domains", viewerId, state, after] as const,
 	network: (weeks: number) => [...gtmKeys.all, "network", weeks] as const,
 	org: (orgId: string) => [...gtmKeys.all, "org", orgId] as const,
 	overview: () => [...gtmKeys.all, "overview"] as const,
+	signals: (orgId: string, viewerId: string) =>
+		[...gtmKeys.org(orgId), "signals", viewerId] as const,
 };
 
 /** email, meeting, shared_people, or a relationship kind such as client_of. */
@@ -475,6 +479,87 @@ export function useGtmOrg(orgId: string, opts?: { enabled?: boolean }) {
 			gtmFetch<GtmOrgNetwork>(`/orgs/${orgId}`, { signal }),
 		queryKey: gtmKeys.org(orgId),
 		staleTime: 60_000,
+	});
+}
+
+export type GtmSignalKind =
+	| "email_in"
+	| "email_out"
+	| "email_unknown"
+	| "meeting_booked"
+	| "meeting_held";
+export interface OrgSignals {
+	from: string;
+	through: string;
+	previous_total: number;
+	days: { day: string; kind: GtmSignalKind; n: number }[];
+	contacts: {
+		id: string;
+		name: string | null;
+		type: "user" | "room_person";
+		last_day: string;
+		total: number;
+		previous_total: number;
+		counts: Partial<Record<GtmSignalKind, number>>;
+	}[];
+}
+export type DomainReviewState = "pending" | "prospect";
+export interface GtmPendingDomain {
+	prospect_name: string | null;
+	id: string;
+	name: string;
+	suggestions: { id: string; name: string }[];
+}
+export type GtmDomainDecision =
+	| { action: "prospect"; name: string }
+	| (({ action: "ignore" } | { action: "match"; org_id: string }) & {
+			expected_state: DomainReviewState;
+	  });
+
+export function useGtmSignals(orgId: string, viewerId: string) {
+	return useQuery({
+		gcTime: 0,
+		queryFn: ({ signal }) =>
+			gtmFetch<OrgSignals>(`/orgs/${orgId}/signals`, { signal }),
+		queryKey: gtmKeys.signals(orgId, viewerId),
+		retry: false,
+	});
+}
+export function useGtmDomains(
+	viewerId: string,
+	state: DomainReviewState,
+	after: string,
+) {
+	const query = new URLSearchParams({ state });
+	if (after) query.set("after", after);
+	return useQuery({
+		gcTime: 0,
+		queryFn: ({ signal }) =>
+			gtmFetch<{ domains: GtmPendingDomain[]; next?: string }>(
+				`/domains?${query}`,
+				{ signal },
+			),
+		queryKey: gtmKeys.domains(viewerId, state, after),
+		retry: false,
+	});
+}
+export function useDecideGtmDomain() {
+	const qc = useQueryClient();
+	return useMutation({
+		gcTime: 0,
+		mutationFn: ({
+			id,
+			decision,
+		}: {
+			id: string;
+			decision: GtmDomainDecision;
+		}) =>
+			gtmFetch<{ id: string; state: "ignored" | "matched" | "prospect" }>(
+				`/domains/${id}/decision`,
+				{ body: decision, method: "POST" },
+			),
+		onSettled: () => qc.invalidateQueries({ queryKey: gtmKeys.all }),
+		retry: false,
 	});
 }
 

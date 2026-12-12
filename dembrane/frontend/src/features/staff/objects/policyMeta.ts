@@ -52,7 +52,12 @@ export const STAFF_POLICY_META: Record<string, StaffPolicyMeta> = {
 	},
 	"staff:gtm_ingest": {
 		description:
-			"Send email and meeting metadata (time and outside email domains only) to the Go-To-Market network. For the mail and calendar reader's key.",
+			"Submit daily email and meeting signals with a dedicated reader key.",
+		domain: "Accounts & CRM",
+	},
+	"staff:gtm_match": {
+		description:
+			"Review new email domains and match them to organisations or ignore them.",
 		domain: "Accounts & CRM",
 	},
 	"staff:partners": {

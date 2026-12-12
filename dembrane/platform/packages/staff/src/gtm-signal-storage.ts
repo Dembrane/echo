@@ -136,38 +136,73 @@ export async function ingestTouches(db: Db, touches: readonly TouchInput[], now:
 }
 
 /** Matching is deliberately separate from ingestion. A suggestion is never a grant of identity. */
-export async function pendingDomains(db: Db, now: Date) {
+export async function pendingDomains(
+  db: Db,
+  now: Date,
+  state: "pending" | "prospect" = "pending",
+  cursor?: string,
+) {
+  const [day, id] = cursor?.split("/") ?? [];
   const rows = await db.execute<{
     id: string;
     name: string;
+    prospect_name: string | null;
+    cursor: string;
     suggestions: { id: string; name: string }[];
   }>(sql`
     WITH pending AS (
-      SELECT id,name,first_seen FROM gtm_domain
-      WHERE state='pending' AND first_seen >= ${signalDay(now, 1 - REVIEW_DAYS)}::date
-      ORDER BY first_seen,id LIMIT 20
+      SELECT id,name,first_seen,prospect_name FROM gtm_domain
+      WHERE state=${state}
+        ${state === "pending" ? sql`AND first_seen >= ${signalDay(now, 1 - REVIEW_DAYS)}::date` : sql``}
+        ${day && id ? sql`AND (first_seen,id)>(${day}::date,${id}::uuid)` : sql``}
+      ORDER BY first_seen,id LIMIT 21
     )
-    SELECT d.id,d.name,coalesce((
+    SELECT d.id,d.name,d.prospect_name,to_char(d.first_seen,'YYYY-MM-DD')||'/'||d.id::text AS cursor,coalesce((
       SELECT jsonb_agg(s) FROM (
         SELECT o.id,o.name FROM org o WHERE o.deleted_at IS NULL
           AND lower(regexp_replace(regexp_replace(lower(o.website),'^(https?://)?(www[.])?',''),'[/:?#].*$','')) = d.name
         ORDER BY o.name,o.id LIMIT 3
       ) s
     ),'[]'::jsonb) AS suggestions FROM pending d ORDER BY d.first_seen,d.id`);
-  return { domains: [...rows] };
+  return {
+    domains: rows.slice(0, 20).map(({ cursor: _, ...row }) => row),
+    ...(rows.length > 20 && { next: rows[19]?.cursor }),
+  };
 }
 
-export type DomainDecision = { action: "match"; org_id: string } | { action: "ignore" };
+export type DomainDecision = (
+  | { action: "match"; org_id: string }
+  | { action: "ignore" }
+  | { action: "prospect"; name: string }
+) & { expected_state?: "prospect" | "pending" | undefined };
 export async function decideDomain(db: Db, id: string, decision: DomainDecision, now: Date) {
   return db.transaction(async (tx) => {
     await lock(tx);
     const [row] = await tx.select().from(domain).where(eq(domain.id, id)).for("update");
-    if (!row || row.firstSeen < signalDay(now, 1 - REVIEW_DAYS))
+    if (!row || (row.state === "pending" && row.firstSeen < signalDay(now, 1 - REVIEW_DAYS)))
       throw new NotFoundError("organisation.not_found");
-    if (row.state !== "pending")
+    if (
+      row.state !== (decision.expected_state ?? "pending") ||
+      (row.state === "prospect" && decision.action === "prospect")
+    )
       throw new ConflictError("request.invalid", {
         message: "This domain has already been reviewed.",
       });
+    if (decision.action === "prospect") {
+      // A graph identity only. Never provision a tenant, membership or billing account.
+      if (
+        decision.name.toLowerCase() === row.name ||
+        /\b[a-z0-9.-]+\.[a-z]{2,}\b/i.test(decision.name)
+      )
+        throw new BadRequestError("request.invalid", {
+          message: "Use a verified organisation name without a domain.",
+        });
+      await tx
+        .update(domain)
+        .set({ state: "prospect", prospectName: decision.name })
+        .where(eq(domain.id, id));
+      return { id, state: "prospect" };
+    }
     if (decision.action === "match") {
       const [target] = await tx
         .select({ id: org.id })
@@ -175,14 +210,17 @@ export async function decideDomain(db: Db, id: string, decision: DomainDecision,
         .where(and(eq(org.id, decision.org_id), isNull(org.deleted_at)))
         .for("share");
       if (!target) throw new NotFoundError("organisation.not_found");
-      await tx.update(domain).set({ state: "matched", orgId: target.id }).where(eq(domain.id, id));
+      await tx
+        .update(domain)
+        .set({ state: "matched", orgId: target.id, prospectName: null })
+        .where(eq(domain.id, id));
       return { id, state: "matched", org_id: target.id };
     }
     // Keep only the exclusion rule so the next delivery does not recreate the candidate.
     await tx.delete(activity).where(eq(activity.domainId, id));
     await tx.delete(contact).where(eq(contact.domainId, id));
     await tx.delete(pair).where(or(eq(pair.domainId, id), eq(pair.otherId, id)));
-    await tx.update(domain).set({ state: "ignored" }).where(eq(domain.id, id));
+    await tx.update(domain).set({ state: "ignored", prospectName: null }).where(eq(domain.id, id));
     return { id, state: "ignored" };
   });
 }
@@ -204,6 +242,8 @@ export async function purgeGtmSignals(db: Db, now: Date) {
     await tx.execute(
       sql`DELETE FROM gtm_activity_daily WHERE day < ${signalDay(now, 1 - SIGNAL_DAYS)}::date`,
     );
+    await tx.execute(sql`DELETE FROM gtm_domain d WHERE state='prospect' AND NOT EXISTS
+      (SELECT FROM gtm_activity_daily a WHERE a.domain_id=d.id)`);
     await tx.execute(
       sql`DELETE FROM staff_shared_workspace_visit WHERE expires_at <= ${now.toISOString()}::timestamptz`,
     );

@@ -313,6 +313,13 @@ msgstr "{0} subscriptions"
 msgid "{0} tasks"
 msgstr "{0} tasks"
 
+#. placeholder {0}: person.total
+#. placeholder {1}: person.previous_total
+#. placeholder {2}: person.last_day
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "{0} this period, {1} previously. Last active {2}."
+msgstr "{0} this period, {1} previously. Last active {2}."
+
 #. placeholder {0}: data.total_views
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "{0} total views"
@@ -497,6 +504,10 @@ msgstr "{repeatablePartners} repeatable · {0} total"
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 msgid "{signedCount} signed"
 msgstr "{signedCount} signed"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "{total} signals in the last four weeks, {previous} in the previous four."
+msgstr "{total} signals in the last four weeks, {previous} in the previous four."
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 msgid "{totalRoomViews} total views"
@@ -1108,6 +1119,10 @@ msgstr "Add system"
 msgid "Add system access"
 msgstr "Add system access"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Add to map"
+msgstr "Add to map"
+
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Add walk-in participant"
 msgstr "Add walk-in participant"
@@ -1435,8 +1450,8 @@ msgid "API key minted"
 msgstr "API key minted"
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
-msgid "API keys require a human session with staff:grant and can never carry staff:grant or staff:support_join. You can also mint keys from the platform CLI:"
-msgstr "API keys require a human session with staff:grant and can never carry staff:grant or staff:support_join. You can also mint keys from the platform CLI:"
+#~ msgid "API keys require a human session with staff:grant and can never carry staff:grant or staff:support_join. You can also mint keys from the platform CLI:"
+#~ msgstr "API keys require a human session with staff:grant and can never carry staff:grant or staff:support_join. You can also mint keys from the platform CLI:"
 
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "App"
@@ -2492,6 +2507,10 @@ msgstr "Choose an expiry date and time in the future."
 msgid "Choose from organisation list"
 msgstr "Choose from organisation list"
 
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "Choose from your own policies. Only a signed-in person can grant access, join a customer workspace, handle privacy requests or approve and send campaigns."
+msgstr "Choose from your own policies. Only a signed-in person can grant access, join a customer workspace, handle privacy requests or approve and send campaigns."
+
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -2658,6 +2677,10 @@ msgstr "Close drawer"
 #: src/features/staff/shell/KeyboardShortcutsModal.tsx
 msgid "Close keyboard shortcuts"
 msgstr "Close keyboard shortcuts"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Close review"
+msgstr "Close review"
 
 #. placeholder {0}: date(d.expected_close_date)
 #: src/features/staff/org360/OrgFocusPanel.tsx
@@ -3028,6 +3051,10 @@ msgstr "Confirm emergency usage reset for {workspaceName}. Audio hours and cycle
 msgid "Confirm mark paid"
 msgstr "Confirm mark paid"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Confirm match"
+msgstr "Confirm match"
+
 #: src/features/staff/training/CertificateDetailDrawer.tsx
 msgid "Confirm revoke"
 msgstr "Confirm revoke"
@@ -3324,6 +3351,10 @@ msgstr "Could not load deals for this organisation."
 msgid "Could not load deals."
 msgstr "Could not load deals."
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Could not load domain reviews."
+msgstr "Could not load domain reviews."
+
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 msgid "Could not load email campaigns."
 msgstr "Could not load email campaigns."
@@ -3416,6 +3447,10 @@ msgstr "Could not load support tickets."
 msgid "Could not load the comparison."
 msgstr "Could not load the comparison."
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Could not load the network."
+msgstr "Could not load the network."
+
 #: src/features/staff/resources/PublicManifestModal.tsx
 msgid "Could not load the public manifest."
 msgstr "Could not load the public manifest."
@@ -3447,6 +3482,10 @@ msgstr "Could not load this automation. Try again."
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Could not load this campaign."
 msgstr "Could not load this campaign."
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Could not load this organisation’s activity."
+msgstr "Could not load this organisation’s activity."
 
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "Could not load this resource."
@@ -3590,6 +3629,10 @@ msgstr "Could not save the room welcome."
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Could not save the system record. Try again."
 msgstr "Could not save the system record. Try again."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Could not save this decision. Check the name and the latest review status."
+msgstr "Could not save this decision. Check the name and the latest review status."
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Could not save this system access record. Try again."
@@ -4121,9 +4164,17 @@ msgstr "Deals pipeline metrics"
 msgid "Decided"
 msgstr "Decided"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Decision"
+msgstr "Decision"
+
 #: src/features/staff/resources/labels.tsx
 msgid "Decision Maker"
 msgstr "Decision Maker"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Decision saved."
+msgstr "Decision saved."
 
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Decline"
@@ -4358,9 +4409,14 @@ msgid "Document URL (optional)"
 msgstr "Document URL (optional)"
 
 #: src/features/staff/objects/PoliciesObjectPage.tsx
+#: src/features/staff/gtm/DomainReviewPanel.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Domain"
 msgstr "Domain"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Domain review"
+msgstr "Domain review"
 
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
@@ -4585,6 +4641,14 @@ msgstr "e.g. Support compensation after duplicate test upload"
 msgid "e.g. workspace, organisation"
 msgstr "e.g. workspace, organisation"
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Each meeting counts when booked and again on its scheduled day unless cancelled. Attendance is unknown. Dates use UTC."
+msgstr "Each meeting counts when booked and again on its scheduled day unless cancelled. Attendance is unknown. Dates use UTC."
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Earlier email, direction unknown"
+msgstr "Earlier email, direction unknown"
+
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/staff-members/StaffMembersPage.tsx
@@ -4767,6 +4831,10 @@ msgstr "Email"
 msgid "Email address"
 msgstr "Email address"
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Email and meeting activity"
+msgstr "Email and meeting activity"
+
 #: src/features/staff/shell/navConfig.ts
 msgid "Email consent"
 msgstr "Email consent"
@@ -4915,6 +4983,10 @@ msgstr "Enter a valid https:// booking URL."
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Enter an access level such as Read, Write, Admin, or None."
 msgstr "Enter an access level such as Read, Write, Admin, or None."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Enter at least three characters."
+msgstr "Enter at least three characters."
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Enter both person name and email."
@@ -5820,6 +5892,10 @@ msgstr "Gross EUR"
 #~ msgid "Group"
 #~ msgstr "Group"
 
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "GTM delivery needs a separate key with only staff:gtm_ingest."
+msgstr "GTM delivery needs a separate key with only staff:gtm_ingest."
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Guardian"
@@ -5911,6 +5987,10 @@ msgstr "Helps municipalities run large-scale citizen dialogues with dembrane."
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Hide {0} from client"
 msgstr "Hide {0} from client"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Hide activity"
+msgstr "Hide activity"
 
 #: src/features/staff/shell/RecordPage.tsx
 msgid "Hide context"
@@ -6007,6 +6087,14 @@ msgstr "Idea"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Ignore 2-per-7-day frequency cap"
 msgstr "Ignore 2-per-7-day frequency cap"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Ignore and remove counts"
+msgstr "Ignore and remove counts"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Ignore this domain"
+msgstr "Ignore this domain"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Immutable GDPR Art. 7(1) proof of consent. Erased addresses appear anonymised with their zero-PII HMAC hash prefix."
@@ -6391,8 +6479,8 @@ msgstr "Keyboard shortcuts (?)"
 #~ msgstr "Keyed HMAC-SHA256"
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
-msgid "Keys inherit only the scopes you choose below (subset of your own policies). High-privilege scopes staff:grant and staff:support_join are excluded by policy."
-msgstr "Keys inherit only the scopes you choose below (subset of your own policies). High-privilege scopes staff:grant and staff:support_join are excluded by policy."
+#~ msgid "Keys inherit only the scopes you choose below (subset of your own policies). High-privilege scopes staff:grant and staff:support_join are excluded by policy."
+#~ msgstr "Keys inherit only the scopes you choose below (subset of your own policies). High-privilege scopes staff:grant and staff:support_join are excluded by policy."
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -6412,6 +6500,10 @@ msgstr "Kind"
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Kind of change"
 msgstr "Kind of change"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Known contacts"
+msgstr "Known contacts"
 
 #: src/features/staff/training/CreateTrainingModal.tsx
 #: src/features/staff/training/CreateTrainingModal.tsx
@@ -6623,6 +6715,10 @@ msgstr "Linked deal"
 msgid "Linked document"
 msgstr "Linked document"
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Linked organisations sit close together. Select one to see its links."
+msgstr "Linked organisations sit close together. Select one to see its links."
+
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #~ msgid "Linked signed account document"
 #~ msgstr "Linked signed account document"
@@ -6641,8 +6737,12 @@ msgid "Links"
 msgstr "Links"
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged."
-msgstr "Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged."
+msgid "Links appear after a relationship is logged or a daily signal connects two reviewed organisations."
+msgstr "Links appear after a relationship is logged or a daily signal connects two reviewed organisations."
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+#~ msgid "Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged."
+#~ msgstr "Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged."
 
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 msgid "List base"
@@ -6680,6 +6780,10 @@ msgstr "Live runs need the staff:automations_run policy. Ask a staff admin to gr
 #: src/features/staff/objects/TicketsObjectPage.tsx
 msgid "Load more tickets"
 msgstr "Load more tickets"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Loading activity..."
+msgstr "Loading activity..."
 
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Loading attendance sheet..."
@@ -6720,6 +6824,10 @@ msgstr "Loading customer context..."
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Loading delivery records..."
 msgstr "Loading delivery records..."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Loading domains..."
+msgstr "Loading domains..."
 
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 #~ msgid "Loading enrollments..."
@@ -7095,6 +7203,10 @@ msgstr "Marked done"
 msgid "Marketing"
 msgstr "Marketing"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Match an existing organisation"
+msgstr "Match an existing organisation"
+
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Matched against default role bundles"
 msgstr "Matched against default role bundles"
@@ -7110,6 +7222,14 @@ msgstr "Media assets in pipeline"
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "meeting"
 msgstr "meeting"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Meetings booked"
+msgstr "Meetings booked"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Meetings scheduled"
+msgstr "Meetings scheduled"
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "member"
@@ -7353,6 +7473,10 @@ msgstr "Multi-select"
 msgid "Name"
 msgstr "Name"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Name a new prospect"
+msgstr "Name a new prospect"
+
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Name, email, or ID"
 #~ msgstr "Name, email, or ID"
@@ -7368,6 +7492,10 @@ msgstr "Named policies"
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 msgid "Named policy catalogue"
 msgstr "Named policy catalogue"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Named prospects"
+msgstr "Named prospects"
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 msgid "Named staff accounts"
@@ -7506,6 +7634,10 @@ msgstr "New deal"
 msgid "New demo"
 msgstr "New demo"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "New domains"
+msgstr "New domains"
+
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 msgid "New in-app banner"
@@ -7540,6 +7672,10 @@ msgstr "New offering"
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "New resource"
 msgstr "New resource"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Next"
+msgstr "Next"
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Next 30 days"
@@ -7881,6 +8017,10 @@ msgstr "No direct link to a customer yet."
 msgid "No document linked"
 msgstr "No document linked"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "No domains to review."
+msgstr "No domains to review."
+
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "No DPA"
 msgstr "No DPA"
@@ -7996,6 +8136,10 @@ msgstr "No log lines."
 msgid "No managed client workspaces"
 msgstr "No managed client workspaces"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "No matches found"
+msgstr "No matches found"
+
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 msgid "No matching candidates"
 msgstr "No matching candidates"
@@ -8030,6 +8174,10 @@ msgstr "No monthly billing history recorded yet"
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #~ msgid "No monthly billing history recorded yet."
 #~ msgstr "No monthly billing history recorded yet."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "No named prospects on this page."
+msgstr "No named prospects on this page."
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "No network yet"
@@ -8212,6 +8360,10 @@ msgstr "No quotes or documents attached to this deal yet."
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "No recent negative feedback."
 msgstr "No recent negative feedback."
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "No recorded activity in the last eight weeks."
+msgstr "No recorded activity in the last eight weeks."
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
 msgid "No referrals logged yet"
@@ -8689,6 +8841,14 @@ msgstr "Online"
 msgid "Only public resources are exported. Room, organisation and staff resources are left out."
 msgstr "Only public resources are exported. Room, organisation and staff resources are left out."
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Only reviewers can see these domains. Unreviewed entries expire after 30 days. Check the organisation before adding it to the map."
+msgstr "Only reviewers can see these domains. Unreviewed entries expire after 30 days. Check the organisation before adding it to the map."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Only the name appears on the map. This creates no customer account. Leave out domains and email addresses."
+msgstr "Only the name appears on the map. This creates no customer account. Leave out domains and email addresses."
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 #: src/features/staff/sales-crm/QuotesPanel.tsx
@@ -8996,6 +9156,7 @@ msgstr "Org-specific"
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -9025,6 +9186,7 @@ msgstr "Org-specific"
 #: src/features/staff/partners/PartnerModals.tsx
 #: src/features/staff/objects/TicketsObjectPage.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
+#: src/features/staff/gtm/DomainReviewPanel.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
@@ -9121,8 +9283,8 @@ msgid "Organisation members"
 msgstr "Organisation members"
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Organisation or domain"
-msgstr "Organisation or domain"
+#~ msgid "Organisation or domain"
+#~ msgstr "Organisation or domain"
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Organisation record"
@@ -9132,6 +9294,10 @@ msgstr "Organisation record"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Organisation roles"
 msgstr "Organisation roles"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Organisation search failed."
+msgstr "Organisation search failed."
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -9164,12 +9330,16 @@ msgid "Organisations count"
 msgstr "Organisations count"
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
-msgstr "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
+#~ msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
+#~ msgstr "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Organisations placed by their links: linked organisations sit close together. Click one to see its links."
-msgstr "Organisations placed by their links: linked organisations sit close together. Click one to see its links."
+msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity. A signal from four weeks ago counts half as much as one today."
+msgstr "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity. A signal from four weeks ago counts half as much as one today."
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+#~ msgid "Organisations placed by their links: linked organisations sit close together. Click one to see its links."
+#~ msgstr "Organisations placed by their links: linked organisations sit close together. Click one to see its links."
 
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Organisations will appear here once accounts or demos are created."
@@ -9959,6 +10129,10 @@ msgstr "Preview translation"
 msgid "Preview what will be removed, scrubbed, and retained before confirming irreversible deletion via POST /api/v2/admin/people/erase."
 msgstr "Preview what will be removed, scrubbed, and retained before confirming irreversible deletion via POST /api/v2/admin/people/erase."
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Previous"
+msgstr "Previous"
+
 #: src/features/staff/shell/SplitDrawer.tsx
 msgid "Previous item"
 msgstr "Previous item"
@@ -10464,6 +10638,10 @@ msgstr "Reason"
 msgid "Receivables aging"
 msgstr "Receivables aging"
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Received"
+msgstr "Received"
+
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "Recent negative feedback"
 msgstr "Recent negative feedback"
@@ -10919,6 +11097,10 @@ msgstr "Return to draft"
 #: src/features/staff/automations/api.ts
 msgid "Reused"
 msgstr "Reused"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Review domains"
+msgstr "Review domains"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Review notes"
@@ -11562,9 +11744,13 @@ msgstr "Search organisation, framework, document, or owner..."
 msgid "Search organisation, requester, or notes..."
 msgstr "Search organisation, requester, or notes..."
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Search organisations"
+msgstr "Search organisations"
+
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Search organisations and domains..."
-msgstr "Search organisations and domains..."
+#~ msgid "Search organisations and domains..."
+#~ msgstr "Search organisations and domains..."
 
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 msgid "Search organisations or workspace names..."
@@ -11582,6 +11768,7 @@ msgstr "Search organisations, frameworks, or owners"
 msgid "Search organisations, roles..."
 msgstr "Search organisations, roles..."
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Search organisations..."
@@ -11825,6 +12012,10 @@ msgstr "Select a step to inspect it."
 msgid "Select a system."
 msgstr "Select a system."
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Select a verified match"
+msgstr "Select a verified match"
+
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #~ msgid "Select an account document"
 #~ msgstr "Select an account document"
@@ -11915,6 +12106,7 @@ msgstr "Sending"
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 #: src/features/staff/sales-crm/DealDetailPage.tsx
+#: src/features/staff/org360/OrgSignalsPanel.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/communications/labels.tsx
@@ -12153,6 +12345,10 @@ msgstr "Show {hiddenConversationsCount} more transcripts"
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Show {hiddenProjectsCount} more projects"
 msgstr "Show {hiddenProjectsCount} more projects"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Show activity"
+msgstr "Show activity"
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Show all {0}"
@@ -13241,6 +13437,10 @@ msgstr "this organisation"
 msgid "This person is currently a data room contact without a registered dembrane account ID. Custom properties attach automatically once they create an app account."
 msgstr "This person is currently a data room contact without a registered dembrane account ID. Custom properties attach automatically once they create an app account."
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "This removes the stored counts for this domain and excludes it from future deliveries."
+msgstr "This removes the stored counts for this domain and excludes it from future deliveries."
+
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "Thumbs down on AI response"
 msgstr "Thumbs down on AI response"
@@ -13698,6 +13898,10 @@ msgstr "Unknown merge variables detected: {0}"
 msgid "Unknown person"
 msgstr "Unknown person"
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Unnamed contact"
+msgstr "Unnamed contact"
+
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Unnamed member"
@@ -13813,6 +14017,10 @@ msgstr "Unverified or suspended"
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Unverified source"
 msgstr "Unverified source"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Up to 25 contacts from this organisation. An email to several people counts once for the organisation."
+msgstr "Up to 25 contacts from this organisation. An email to several people counts once for the organisation."
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Upcoming sessions"
@@ -13977,6 +14185,10 @@ msgstr "Verified"
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Verified least-privilege grants and resolved offboarding actions."
 msgstr "Verified least-privilege grants and resolved offboarding actions."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Verified organisation name"
+msgstr "Verified organisation name"
 
 #: src/features/staff/resources/PublicManifestModal.tsx
 msgid "Version"
@@ -14323,6 +14535,14 @@ msgstr "You are revoking {resolvedCount} practitioner certificate(s). Revoked pr
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 msgid "You can still mark this deal as won as a staff override and track the DPA under Closing compliance."
 msgstr "You can still mark this deal as won as a staff override and track the DPA under Closing compliance."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "You can view this queue. A reviewer with write access can make a decision."
+msgstr "You can view this queue. A reviewer with write access can make a decision."
+
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "You need staff:grant to create a key here. You can also use the platform CLI."
+msgstr "You need staff:grant to create a key here. You can also use the platform CLI."
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Zero-PII HMAC records"

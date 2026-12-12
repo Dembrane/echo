@@ -50,6 +50,7 @@ import {
 	useOrgWorkspaces,
 } from "../../staff/org360";
 import { OrgFocusPanel } from "../../staff/org360/OrgFocusPanel";
+import { OrgSignalsPanel } from "../../staff/org360/OrgSignalsPanel";
 import { OrgDataRoomSection } from "../../staff/shared-workspaces";
 import { CustomFieldsSection } from "../../staff/views/CustomFieldsSection";
 import { openPdf } from "../api/client";
@@ -167,6 +168,7 @@ function Card() {
 				</Stack>
 				<Milestones card={data} />
 				<OrgFocusPanel orgId={orgId} card={data} />
+				<OrgSignalsPanel key={orgId} orgId={orgId} />
 				{/* Flex, not Grid: Grid would join the shared Mantine chunk the portal loads. */}
 				<Flex
 					direction={{ base: "column", md: "row" }}

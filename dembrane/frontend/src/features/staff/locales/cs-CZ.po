@@ -313,6 +313,13 @@ msgstr ""
 msgid "{0} tasks"
 msgstr "Úkoly: {0}"
 
+#. placeholder {0}: person.total
+#. placeholder {1}: person.previous_total
+#. placeholder {2}: person.last_day
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "{0} this period, {1} previously. Last active {2}."
+msgstr ""
+
 #. placeholder {0}: data.total_views
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "{0} total views"
@@ -497,6 +504,10 @@ msgstr ""
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 msgid "{signedCount} signed"
 msgstr "{signedCount} podepsáno"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "{total} signals in the last four weeks, {previous} in the previous four."
+msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 msgid "{totalRoomViews} total views"
@@ -1108,6 +1119,10 @@ msgstr ""
 msgid "Add system access"
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Add to map"
+msgstr ""
+
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Add walk-in participant"
 msgstr "Přidat neohlášeného účastníka"
@@ -1435,8 +1450,8 @@ msgid "API key minted"
 msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
-msgid "API keys require a human session with staff:grant and can never carry staff:grant or staff:support_join. You can also mint keys from the platform CLI:"
-msgstr ""
+#~ msgid "API keys require a human session with staff:grant and can never carry staff:grant or staff:support_join. You can also mint keys from the platform CLI:"
+#~ msgstr ""
 
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "App"
@@ -2492,6 +2507,10 @@ msgstr ""
 msgid "Choose from organisation list"
 msgstr ""
 
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "Choose from your own policies. Only a signed-in person can grant access, join a customer workspace, handle privacy requests or approve and send campaigns."
+msgstr ""
+
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
@@ -2658,6 +2677,10 @@ msgstr "Zavřít panel"
 #: src/features/staff/shell/KeyboardShortcutsModal.tsx
 msgid "Close keyboard shortcuts"
 msgstr "Zavřít klávesové zkratky"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Close review"
+msgstr ""
 
 #. placeholder {0}: date(d.expected_close_date)
 #: src/features/staff/org360/OrgFocusPanel.tsx
@@ -3028,6 +3051,10 @@ msgstr ""
 msgid "Confirm mark paid"
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Confirm match"
+msgstr ""
+
 #: src/features/staff/training/CertificateDetailDrawer.tsx
 msgid "Confirm revoke"
 msgstr "Potvrdit zrušení"
@@ -3324,6 +3351,10 @@ msgstr "Obchody pro tuto organizaci se nepodařilo načíst."
 msgid "Could not load deals."
 msgstr "Obchody se nepodařilo načíst."
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Could not load domain reviews."
+msgstr ""
+
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 msgid "Could not load email campaigns."
 msgstr ""
@@ -3416,6 +3447,10 @@ msgstr ""
 msgid "Could not load the comparison."
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Could not load the network."
+msgstr ""
+
 #: src/features/staff/resources/PublicManifestModal.tsx
 msgid "Could not load the public manifest."
 msgstr ""
@@ -3446,6 +3481,10 @@ msgstr ""
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Could not load this campaign."
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Could not load this organisation’s activity."
 msgstr ""
 
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
@@ -3589,6 +3628,10 @@ msgstr ""
 
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Could not save the system record. Try again."
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Could not save this decision. Check the name and the latest review status."
 msgstr ""
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
@@ -4121,8 +4164,16 @@ msgstr "Metriky rozpracovaných obchodů"
 msgid "Decided"
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Decision"
+msgstr ""
+
 #: src/features/staff/resources/labels.tsx
 msgid "Decision Maker"
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Decision saved."
 msgstr ""
 
 #: src/features/staff/triage/TriagePanel.tsx
@@ -4358,8 +4409,13 @@ msgid "Document URL (optional)"
 msgstr ""
 
 #: src/features/staff/objects/PoliciesObjectPage.tsx
+#: src/features/staff/gtm/DomainReviewPanel.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Domain"
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Domain review"
 msgstr ""
 
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
@@ -4585,6 +4641,14 @@ msgstr ""
 msgid "e.g. workspace, organisation"
 msgstr "např. pracovní prostor, organizace"
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Each meeting counts when booked and again on its scheduled day unless cancelled. Attendance is unknown. Dates use UTC."
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Earlier email, direction unknown"
+msgstr ""
+
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/staff-members/StaffMembersPage.tsx
@@ -4767,6 +4831,10 @@ msgstr "E-mail"
 msgid "Email address"
 msgstr "E-mailová adresa"
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Email and meeting activity"
+msgstr ""
+
 #: src/features/staff/shell/navConfig.ts
 msgid "Email consent"
 msgstr ""
@@ -4914,6 +4982,10 @@ msgstr ""
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Enter an access level such as Read, Write, Admin, or None."
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Enter at least three characters."
 msgstr ""
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
@@ -5820,6 +5892,10 @@ msgstr "Hrubá částka v EUR"
 #~ msgid "Group"
 #~ msgstr ""
 
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "GTM delivery needs a separate key with only staff:gtm_ingest."
+msgstr ""
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Guardian"
@@ -5911,6 +5987,10 @@ msgstr ""
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Hide {0} from client"
 msgstr "Skrýt {0} před klientem"
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Hide activity"
+msgstr ""
 
 #: src/features/staff/shell/RecordPage.tsx
 msgid "Hide context"
@@ -6006,6 +6086,14 @@ msgstr "Nápad"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Ignore 2-per-7-day frequency cap"
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Ignore and remove counts"
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Ignore this domain"
 msgstr ""
 
 #: src/features/staff/communications/CommunicationsPage.tsx
@@ -6391,8 +6479,8 @@ msgstr "Klávesové zkratky (?)"
 #~ msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
-msgid "Keys inherit only the scopes you choose below (subset of your own policies). High-privilege scopes staff:grant and staff:support_join are excluded by policy."
-msgstr ""
+#~ msgid "Keys inherit only the scopes you choose below (subset of your own policies). High-privilege scopes staff:grant and staff:support_join are excluded by policy."
+#~ msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -6411,6 +6499,10 @@ msgstr "Typ"
 
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Kind of change"
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Known contacts"
 msgstr ""
 
 #: src/features/staff/training/CreateTrainingModal.tsx
@@ -6623,6 +6715,10 @@ msgstr "Propojený obchod"
 msgid "Linked document"
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Linked organisations sit close together. Select one to see its links."
+msgstr ""
+
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #~ msgid "Linked signed account document"
 #~ msgstr "Připojený podepsaný dokument k účtu"
@@ -6641,8 +6737,12 @@ msgid "Links"
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged."
+msgid "Links appear after a relationship is logged or a daily signal connects two reviewed organisations."
 msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+#~ msgid "Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged."
+#~ msgstr ""
 
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 msgid "List base"
@@ -6679,6 +6779,10 @@ msgstr ""
 
 #: src/features/staff/objects/TicketsObjectPage.tsx
 msgid "Load more tickets"
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Loading activity..."
 msgstr ""
 
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
@@ -6719,6 +6823,10 @@ msgstr "Načítání kontextu zákazníka..."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Loading delivery records..."
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Loading domains..."
 msgstr ""
 
 #: src/features/staff/communications/FlowDetailDrawer.tsx
@@ -7095,6 +7203,10 @@ msgstr "Označeno jako hotové"
 msgid "Marketing"
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Match an existing organisation"
+msgstr ""
+
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Matched against default role bundles"
 msgstr ""
@@ -7109,6 +7221,14 @@ msgstr ""
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "meeting"
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Meetings booked"
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Meetings scheduled"
 msgstr ""
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
@@ -7353,6 +7473,10 @@ msgstr "Vícenásobný výběr"
 msgid "Name"
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Name a new prospect"
+msgstr ""
+
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Name, email, or ID"
 #~ msgstr ""
@@ -7368,6 +7492,10 @@ msgstr "Jmenovité zásady"
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 msgid "Named policy catalogue"
 msgstr "Katalog jmenovitých zásad"
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Named prospects"
+msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 msgid "Named staff accounts"
@@ -7506,6 +7634,10 @@ msgstr "Nový obchod"
 msgid "New demo"
 msgstr "Nové demo"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "New domains"
+msgstr ""
+
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
 msgid "New in-app banner"
@@ -7539,6 +7671,10 @@ msgstr "Nová nabídka"
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "New resource"
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Next"
 msgstr ""
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -7881,6 +8017,10 @@ msgstr ""
 msgid "No document linked"
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "No domains to review."
+msgstr ""
+
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "No DPA"
 msgstr ""
@@ -7996,6 +8136,10 @@ msgstr ""
 msgid "No managed client workspaces"
 msgstr "Žádné spravované klientské pracovní prostory"
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "No matches found"
+msgstr ""
+
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 msgid "No matching candidates"
 msgstr ""
@@ -8030,6 +8174,10 @@ msgstr "Zatím není zaznamenána žádná historie měsíční fakturace"
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #~ msgid "No monthly billing history recorded yet."
 #~ msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "No named prospects on this page."
+msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 msgid "No network yet"
@@ -8212,6 +8360,10 @@ msgstr "K tomuto obchodu zatím nejsou připojeny žádné nabídky ani dokument
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "No recent negative feedback."
 msgstr "Žádná nedávná negativní zpětná vazba."
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "No recorded activity in the last eight weeks."
+msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
 msgid "No referrals logged yet"
@@ -8689,6 +8841,14 @@ msgstr "Online"
 msgid "Only public resources are exported. Room, organisation and staff resources are left out."
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Only reviewers can see these domains. Unreviewed entries expire after 30 days. Check the organisation before adding it to the map."
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Only the name appears on the map. This creates no customer account. Leave out domains and email addresses."
+msgstr ""
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 #: src/features/staff/sales-crm/QuotesPanel.tsx
@@ -8996,6 +9156,7 @@ msgstr ""
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/workflows/AccessWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -9025,6 +9186,7 @@ msgstr ""
 #: src/features/staff/partners/PartnerModals.tsx
 #: src/features/staff/objects/TicketsObjectPage.tsx
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
+#: src/features/staff/gtm/DomainReviewPanel.tsx
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
@@ -9121,8 +9283,8 @@ msgid "Organisation members"
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Organisation or domain"
-msgstr ""
+#~ msgid "Organisation or domain"
+#~ msgstr ""
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Organisation record"
@@ -9131,6 +9293,10 @@ msgstr "Záznam organizace"
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Organisation roles"
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Organisation search failed."
 msgstr ""
 
 #: src/features/staff/communications/CommunicationsPage.tsx
@@ -9164,12 +9330,16 @@ msgid "Organisations count"
 msgstr "Počet organizací"
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
+#~ msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity; activity four weeks old counts half."
+#~ msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+msgid "Organisations linked to customers through shared emails, meetings, people or logged relationships. Momentum counts recent activity. A signal from four weeks ago counts half as much as one today."
 msgstr ""
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Organisations placed by their links: linked organisations sit close together. Click one to see its links."
-msgstr ""
+#~ msgid "Organisations placed by their links: linked organisations sit close together. Click one to see its links."
+#~ msgstr ""
 
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 msgid "Organisations will appear here once accounts or demos are created."
@@ -9959,6 +10129,10 @@ msgstr ""
 msgid "Preview what will be removed, scrubbed, and retained before confirming irreversible deletion via POST /api/v2/admin/people/erase."
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Previous"
+msgstr ""
+
 #: src/features/staff/shell/SplitDrawer.tsx
 msgid "Previous item"
 msgstr "Předchozí položka"
@@ -10464,6 +10638,10 @@ msgstr ""
 msgid "Receivables aging"
 msgstr ""
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Received"
+msgstr ""
+
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "Recent negative feedback"
 msgstr "Nedávná negativní zpětná vazba"
@@ -10918,6 +11096,10 @@ msgstr ""
 
 #: src/features/staff/automations/api.ts
 msgid "Reused"
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Review domains"
 msgstr ""
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
@@ -11562,9 +11744,13 @@ msgstr ""
 msgid "Search organisation, requester, or notes..."
 msgstr "Hledat organizaci, žadatele nebo poznámky..."
 
-#: src/features/staff/workflows/GtmNetworkSection.tsx
-msgid "Search organisations and domains..."
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Search organisations"
 msgstr ""
+
+#: src/features/staff/workflows/GtmNetworkSection.tsx
+#~ msgid "Search organisations and domains..."
+#~ msgstr ""
 
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 msgid "Search organisations or workspace names..."
@@ -11582,6 +11768,7 @@ msgstr ""
 msgid "Search organisations, roles..."
 msgstr ""
 
+#: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Search organisations..."
@@ -11825,6 +12012,10 @@ msgstr ""
 msgid "Select a system."
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Select a verified match"
+msgstr ""
+
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #~ msgid "Select an account document"
 #~ msgstr "Vyberte dokument k účtu"
@@ -11915,6 +12106,7 @@ msgstr ""
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 #: src/features/staff/sales-crm/DealDetailPage.tsx
+#: src/features/staff/org360/OrgSignalsPanel.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/communications/labels.tsx
@@ -12152,6 +12344,10 @@ msgstr ""
 
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Show {hiddenProjectsCount} more projects"
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Show activity"
 msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
@@ -13241,6 +13437,10 @@ msgstr "tato organizace"
 msgid "This person is currently a data room contact without a registered dembrane account ID. Custom properties attach automatically once they create an app account."
 msgstr ""
 
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "This removes the stored counts for this domain and excludes it from future deliveries."
+msgstr ""
+
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "Thumbs down on AI response"
 msgstr "Palec dolů pro odpověď AI"
@@ -13698,6 +13898,10 @@ msgstr ""
 msgid "Unknown person"
 msgstr "Neznámá osoba"
 
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Unnamed contact"
+msgstr ""
+
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Unnamed member"
@@ -13812,6 +14016,10 @@ msgstr ""
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Unverified source"
+msgstr ""
+
+#: src/features/staff/org360/OrgSignalsPanel.tsx
+msgid "Up to 25 contacts from this organisation. An email to several people counts once for the organisation."
 msgstr ""
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -13976,6 +14184,10 @@ msgstr ""
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Verified least-privilege grants and resolved offboarding actions."
+msgstr ""
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "Verified organisation name"
 msgstr ""
 
 #: src/features/staff/resources/PublicManifestModal.tsx
@@ -14323,6 +14535,14 @@ msgstr ""
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 msgid "You can still mark this deal as won as a staff override and track the DPA under Closing compliance."
 msgstr "Tento obchod můžete jako člen týmu i tak označit za vyhraný a sledovat DPA v sekci Plnění před uzavřením."
+
+#: src/features/staff/gtm/DomainReviewPanel.tsx
+msgid "You can view this queue. A reviewer with write access can make a decision."
+msgstr ""
+
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "You need staff:grant to create a key here. You can also use the platform CLI."
+msgstr ""
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Zero-PII HMAC records"

@@ -6,10 +6,12 @@ import { GtmNetworkMap } from "@/features/staff/charts/GtmNetworkMap";
 import { MomentumLine } from "@/features/staff/charts/MomentumLine";
 import { type GtmNetworkNode, useGtmNetwork } from "@/features/staff/gtm";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
+import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { DomainReviewPanel } from "../gtm/DomainReviewPanel";
 
-/** Momentum over the chosen history as a small line, oldest on the left. */
 /** Prospects ranked by how close they sit to customers, with their momentum over time. */
 export function GtmNetworkSection() {
+	const navigate = useI18nNavigate();
 	const [weeks, setWeeks] = useState(52);
 	const query = useGtmNetwork(weeks);
 	const nodes = query.data?.nodes ?? [];
@@ -26,7 +28,7 @@ export function GtmNetworkSection() {
 				id: "name",
 				isPrimary: true,
 				kind: "text",
-				label: t`Organisation or domain`,
+				label: t`Organisation`,
 				sortable: true,
 				width: 240,
 			},
@@ -100,28 +102,33 @@ export function GtmNetworkSection() {
 
 	return (
 		<Stack gap="lg">
+			<DomainReviewPanel />
 			<Stack gap="xs">
 				<Title order={5}>
 					<Trans>Network map</Trans>
 				</Title>
 				<Text size="sm" c="dimmed">
 					<Trans>
-						Organisations placed by their links: linked organisations sit close
-						together. Click one to see its links.
+						Linked organisations sit close together. Select one to see its
+						links.
 					</Trans>
 				</Text>
 				{query.data && query.data.nodes.length > 0 ? (
 					<GtmNetworkMap data={query.data} />
 				) : (
 					<Text size="sm" c="dimmed">
-						{query.isLoading ? t`Loading the network...` : t`No links yet.`}
+						{query.isError
+							? t`Could not load the network.`
+							: query.isLoading
+								? t`Loading the network...`
+								: t`No links yet.`}
 					</Text>
 				)}
 			</Stack>
 
 			<Stack gap="xs">
 				<Group justify="space-between" align="end" gap="sm">
-					<Stack gap={2}>
+					<Stack gap="xs">
 						<Title order={5}>
 							<Trans>Warm prospects</Trans>
 						</Title>
@@ -129,7 +136,8 @@ export function GtmNetworkSection() {
 							<Trans>
 								Organisations linked to customers through shared emails,
 								meetings, people or logged relationships. Momentum counts recent
-								activity; activity four weeks old counts half.
+								activity. A signal from four weeks ago counts half as much as
+								one today.
 							</Trans>
 						</Text>
 					</Stack>
@@ -150,10 +158,13 @@ export function GtmNetworkSection() {
 					columns={nodeColumns}
 					getRowId={(row) => row.key}
 					isLoading={query.isLoading}
-					searchPlaceholder={t`Search organisations and domains...`}
-					csvFilename="gtm-warm-prospects.csv"
+					searchPlaceholder={t`Search organisations...`}
+					enableCsvExport={false}
+					onRowClick={(row) => {
+						if (row.org_id) navigate(`/staff/accounts/${row.org_id}`);
+					}}
 					emptyTitle={t`No network yet`}
-					emptyDescription={t`Links appear once the mail and calendar reader sends emails and meetings, or once relationships are logged.`}
+					emptyDescription={t`Links appear after a relationship is logged or a daily signal connects two reviewed organisations.`}
 				/>
 			</Stack>
 		</Stack>

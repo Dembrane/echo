@@ -414,13 +414,17 @@ export const gtm_acquisition_cost = pgTable(
   ],
 );
 
-// Only reviewers see an unmatched domain. Normal network queries join on a confirmed org.
+// Reviewers can name a prospect before it has a customer account. Its domain remains private.
 export const gtm_domain = pgTable(
   "gtm_domain",
   {
     id: uuid("id").primaryKey(),
     name: text("name").notNull().unique(),
-    state: text("state").$type<"pending" | "matched" | "ignored">().default("pending").notNull(),
+    state: text("state")
+      .$type<"pending" | "prospect" | "matched" | "ignored">()
+      .default("pending")
+      .notNull(),
+    prospectName: text("prospect_name"),
     orgId: uuid("org_id").references(() => org.id, { onDelete: "cascade" }),
     firstSeen: date("first_seen").notNull(),
     lastSeen: date("last_seen").notNull(),
@@ -428,7 +432,10 @@ export const gtm_domain = pgTable(
   (t) => [
     check(
       "gtm_domain_valid_state",
-      sql`(${t.state} = 'matched' and ${t.orgId} is not null) or (${t.state} in ('pending','ignored') and ${t.orgId} is null)`,
+      sql`(${t.state} = 'matched' and ${t.orgId} is not null and ${t.prospectName} is null)
+        or (${t.state} in ('pending','ignored') and ${t.orgId} is null and ${t.prospectName} is null)
+        or (${t.state} = 'prospect' and ${t.orgId} is null and ${t.prospectName} is not null
+          and length(trim(${t.prospectName})) between 2 and 100 and ${t.prospectName} !~ '[@[:cntrl:]]')`,
     ),
     check(
       "gtm_domain_valid_name",
