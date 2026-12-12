@@ -37,8 +37,10 @@ export const STAFF_POLICIES = [
   "staff:privacy",
   /** Point a project webhook at sam's inbox (dembrane's own sales calls), or back at its URL. */
   "staff:webhooks",
-  /** Send email and meeting metadata (time and outside domains) to the GTM network (the mail reader's key). */
+  /** Submit minimised daily signals from a dedicated service. */
   "staff:gtm_ingest",
+  /** Review new domains. No implicit grant and no API keys. */
+  "staff:gtm_match",
   /** Partner profiles, referrals and commission ledger. */
   "staff:partners",
   /** Read the staff audit log across staff members and resources. */
@@ -63,6 +65,7 @@ export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
   "staff:support_join",
   "staff:privacy",
   "staff:communications_send",
+  "staff:gtm_match",
 ];
 
 /** Older CLI keys with no explicit scopes keep the minimum operational defaults. */
@@ -268,6 +271,9 @@ export function keyStaffPolicies(
   scopes: readonly StaffPolicy[],
   holder: StaffSubject,
 ): HeldStaffPolicies {
+  // Never turn a mixed-purpose key into a reader key by removing another grant.
+  if (scopes.includes("staff:gtm_ingest") && scopes.length !== 1)
+    return { staffPolicies: [], staffReadOnly: [] };
   const may = (held: readonly StaffPolicy[] | undefined) =>
     STAFF_POLICIES.filter(
       (p) => scopes.includes(p) && held?.includes(p) && !NEVER_API_KEY_POLICIES.includes(p),

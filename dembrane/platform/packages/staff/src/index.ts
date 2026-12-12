@@ -93,15 +93,14 @@ export {
   type GtmNetworkNode,
   type GtmOrgLink,
   type GtmOrgNetwork,
-  ingestTouches,
   loadNetwork,
   loadOrgNetwork,
-  MAX_TOUCH_DOMAINS,
   momentumSeries,
   TOUCH_SOURCES,
-  touchDomains,
 } from "./gtm-network";
 export { createStaffGtmRoutes, type StaffGtmRouteDeps } from "./gtm-routes";
+export { ingestTouches, purgeGtmSignals } from "./gtm-signal-storage";
+export { MAX_TOUCH_DOMAINS, projectGtmSignals, signGtmBatch, touchDomains } from "./gtm-signals";
 export {
   type CreateGtmCostInput,
   type CreateGtmRelationInput,

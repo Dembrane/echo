@@ -28,6 +28,7 @@ import { principalLookup } from "../src/principals";
 // middleware, the real principal lookup and every route in buildApp. Better Auth's session
 // read is the one thing replaced: it names the signed-in person from a test header, and the
 // session's stored user agent from another. A `dmb_sk_` key is presented as a bearer token.
+const HISTORICAL = STAFF_POLICIES.filter((p) => p !== "staff:gtm_match");
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const DB = `staff_access_enforcement_${process.pid}`;
@@ -233,7 +234,7 @@ run("staff policies are enforced per person through buildApp", () => {
   test("staff without named grants hold every policy, and /me says which the caller holds", async () => {
     const noor = await me({ as: "noor" });
     expect(noor.is_staff).toBe(true);
-    expect(noor.staff_policies).toEqual([...STAFF_POLICIES].sort());
+    expect(noor.staff_policies).toEqual([...HISTORICAL].sort());
     for (const path of [BILLING, SET_TIER, AUDIT, `${X}/matrix`])
       expect([path, await status(path, { as: "noor" })]).toEqual([path, 200]);
     // A customer is nobody's staff.
@@ -255,12 +256,10 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(rows.filter((r) => r.revoked_at === null)).toHaveLength(19);
     const after = await me({ as: "noor" });
     expect(after.is_staff).toBe(true);
-    expect(after.staff_policies).toEqual(
-      STAFF_POLICIES.filter((p) => p !== "staff:billing").sort(),
-    );
+    expect(after.staff_policies).toEqual(HISTORICAL.filter((p) => p !== "staff:billing").sort());
     // Her colleagues are as they were.
     expect(await status(BILLING, { as: "ciso" })).toBe(200);
-    expect((await me({ as: "kai" })).staff_policies).toHaveLength(STAFF_POLICIES.length);
+    expect((await me({ as: "kai" })).staff_policies).toHaveLength(HISTORICAL.length);
 
     // The roster and the staff directory say the same as the matrix: what she really holds.
     const held = (list: { email: string | null; policies: string[] }[]) =>
@@ -269,7 +268,7 @@ run("staff policies are enforced per person through buildApp", () => {
           .filter((p) => p.email?.endsWith("@example.test"))
           .map((p) => [p.email?.split("@")[0], p.policies.length]),
       );
-    const all = STAFF_POLICIES.length;
+    const all = HISTORICAL.length;
     const roster = (await call("GET", "/api/v2/admin/governance/staff-roster", { as: "ciso" }))
       .data as { staff_principals: { email: string | null; policies: string[] }[] };
     expect(held(roster.staff_principals)).toEqual({
@@ -491,7 +490,7 @@ run("staff policies are enforced per person through buildApp", () => {
         await sql`select count(*)::int as n from staff_policy_grant
         where app_user_id = ${users.ciso.app}`
       )[0]?.n,
-    ).toBe(STAFF_POLICIES.length);
+    ).toBe(HISTORICAL.length);
     expect((await grant({ as: "ciso" }, "kai", "staff:grant")).status).toBe(201);
     expect((await revoke({ as: "ciso" }, "ciso", "staff:grant")).status).toBe(200);
     expect((await grant({ as: "ciso" }, "noor", "staff:grant")).status).toBe(403);

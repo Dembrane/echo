@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { MemoryStaffAudit } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
 import { connect, createDb, migrate, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
+import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import {
   buildNetwork,
@@ -12,6 +13,8 @@ import {
   momentumSeries,
   touchDomains,
 } from "../src";
+import { decideDomain, ingestTouches, purgeGtmSignals } from "../src/gtm-signal-storage";
+import { contactKey, projectGtmSignals, signGtmBatch } from "../src/gtm-signals";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
@@ -19,7 +22,8 @@ const dbName = `staff_gtm_network_${process.pid}`;
 const NOW = new Date("2026-12-10T10:00:00.000Z");
 const n = (prefix: string, i: number) =>
   `${prefix}000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
-const key = (id: string) => createHash("sha256").update(id).digest("hex");
+const secret = "synthetic-reader-key-for-integration-only";
+const key = (id: string) => createHmac("sha256", secret).update(id).digest("hex");
 
 describe("network helpers", () => {
   test("touchDomains keeps outside organisations only, and drops mass mail", () => {
@@ -43,26 +47,18 @@ describe("network helpers", () => {
           { id: "c2", name: "Customer 2", is_customer: true },
           { id: "p1", name: "Prospect", is_customer: false },
         ],
-        orgDomains: [
-          { org_id: "c1", domain: "c1.nl", people: 2 },
-          { org_id: "c2", domain: "c2.nl", people: 1 },
-          { org_id: "p1", domain: "p1.nl", people: 1 },
-        ],
         sharedPeople: [{ a: "c2", b: "p1", people: 1 }],
         relations: [],
-        touchLinks: [{ source: "meeting", domains: ["c1.nl", "p1.nl"] }],
-        domainActivity: [
-          { domain: "c1.nl", week: 3, n: 1 },
-          { domain: "p1.nl", week: 3, n: 1 },
-          { domain: "lone.nl", week: 3, n: 1 },
+        touchLinks: [{ source: "meeting", a: "c1", b: "p1", n: 1 }],
+        orgActivity: [
+          { org_id: "c1", week: 3, n: 1 },
+          { org_id: "p1", week: 3, n: 1 },
         ],
-        orgActivity: [],
       },
       4,
     );
     expect(net.nodes.map((x) => [x.key, x.customer_links])).toEqual([
       ["p1", 2],
-      ["domain:lone.nl", 0],
       ["c1", 0],
       ["c2", 0],
     ]);
@@ -81,7 +77,6 @@ test("two tight triangles joined by one link are two communities, and links keep
         is_customer: id === "a1",
         account_stage: "prospect",
       })),
-      orgDomains: [],
       sharedPeople: [],
       relations: [
         rel("a1", "a2"),
@@ -93,7 +88,6 @@ test("two tight triangles joined by one link are two communities, and links keep
         rel("a3", "b1", "client_of"),
       ],
       touchLinks: [],
-      domainActivity: [],
       orgActivity: [],
     },
     4,
@@ -114,7 +108,9 @@ run("GTM network (Postgres)", () => {
   const READER: Signed = {
     appUserId: n("a1", 9),
     directusUserId: n("d1", 9),
-    isStaff: true,
+    isStaff: false,
+    authKind: "staff_api_key",
+    apiKey: { kind: "staff_api_key", id: n("ab", 3) },
     staffPolicies: ["staff:gtm_ingest"],
   };
   const ACCOUNTS: Signed = {
@@ -123,6 +119,7 @@ run("GTM network (Postgres)", () => {
     isStaff: true,
     staffPolicies: ["staff:accounts"],
   };
+  const REVIEWER: Signed = { ...ACCOUNTS, staffPolicies: ["staff:gtm_match"] };
   const CUSTOMER = n("0c", 1);
   const PROSPECT = n("0c", 2);
 
@@ -148,13 +145,31 @@ run("GTM network (Postgres)", () => {
       { id: n("0e", 2), org_id: PROSPECT, user_id: n("a2", 2), role: "member" },
     ]);
 
+    await db.insert(schema.gtm_domain).values([
+      {
+        id: n("ba", 1),
+        name: "utrecht.nl",
+        state: "matched",
+        orgId: CUSTOMER,
+        firstSeen: "2026-11-01",
+        lastSeen: "2026-11-01",
+      },
+      {
+        id: n("ba", 2),
+        name: "zeist.nl",
+        state: "matched",
+        orgId: PROSPECT,
+        firstSeen: "2026-11-01",
+        lastSeen: "2026-11-01",
+      },
+    ]);
     // Customer activity late on Sunday (UTC) counts in that week, whatever the session zone.
     await db.insert(schema.account_event).values({
       id: n("0f", 1),
       orgId: PROSPECT,
       actorKind: "customer",
       type: "room.viewed",
-      createdAt: new Date("2026-11-08T23:30:00Z"),
+      createdAt: new Date("2026-12-06T23:30:00Z"),
     });
 
     app = new Hono<Env>();
@@ -170,7 +185,12 @@ run("GTM network (Postgres)", () => {
     );
     app.route(
       "/",
-      createStaffGtmRoutes({ db, staffAudit: new MemoryStaffAudit(), clock: () => NOW }),
+      createStaffGtmRoutes({
+        db,
+        staffAudit: new MemoryStaffAudit(),
+        clock: () => NOW,
+        signalSecret: secret,
+      }),
     );
   });
 
@@ -181,18 +201,32 @@ run("GTM network (Postgres)", () => {
     await a.end();
   });
 
-  const post = (touches: unknown[]) =>
-    app.request("/api/v2/admin/gtm/touches", {
+  const post = (touches: unknown[], sig?: string) => {
+    const body = JSON.stringify({ touches });
+    return app.request("/api/v2/admin/gtm/touches", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-gtm-signature": sig ?? signGtmBatch(secret, body),
+      },
+      body,
+    });
+  };
+  const meeting = {
+    kind: "meeting_held" as const,
+    dedupe_key: key("occurrence-1"),
+    day: "2026-12-03",
+    parties: [
+      { domain: "utrecht.nl", contacts: [contactKey(secret, "a@utrecht.nl")] },
+      { domain: "zeist.nl", contacts: [contactKey(secret, "b@zeist.nl")] },
+    ],
+  };
+  const decide = (id: string, data: object) =>
+    app.request(`/api/v2/admin/gtm/domains/${id}/decision`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ touches }),
+      body: JSON.stringify(data),
     });
-  const meeting = {
-    source: "meeting",
-    dedupe_key: key("ical-uid-1@google.com"),
-    occurred_at: "2026-11-02T09:00:00Z",
-    domains: ["a@utrecht.nl", "b@zeist.nl", "staff@dembrane.com"],
-  };
 
   test("only the reader's permission can send touches", async () => {
     principal = ACCOUNTS;
@@ -220,8 +254,8 @@ run("GTM network (Postgres)", () => {
     expect(after.edges).toEqual([{ a: CUSTOMER, b: PROSPECT, weight: 1, kinds: ["meeting"] }]);
     const zeist = after.nodes.find((x) => x.key === PROSPECT);
     expect(zeist).toMatchObject({ customer_links: 1, name: "Gemeente Zeist" });
-    // The meeting and the app visit fall in the week of Monday 2026-11-02; momentum decays after.
-    const week = after.week_starts.indexOf("2026-11-02");
+    // The meeting and the app visit fall in the week of Monday 2026-11-30; momentum decays after.
+    const week = after.week_starts.indexOf("2026-11-30");
     expect(after.week_starts).toHaveLength(8);
     expect(zeist?.momentum_weekly).toHaveLength(8);
     expect(zeist?.momentum_weekly[week]).toBe(2);
@@ -246,5 +280,262 @@ run("GTM network (Postgres)", () => {
   test("weeks outside 8 to 260 are refused", async () => {
     principal = ACCOUNTS;
     expect((await app.request("/api/v2/admin/gtm/network?weeks=3")).status).toBe(400);
+  });
+  test("the intake refuses dashboard users, broad keys, untrusted batches, addresses, text and out-of-window signals", async () => {
+    for (const who of [
+      { ...ACCOUNTS, staffPolicies: ["staff:gtm_ingest"] as const },
+      { ...READER, staffPolicies: ["staff:gtm_ingest", "staff:accounts"] as const },
+      { ...READER, apiKey: { id: n("ac", 1), kind: "legacy" as const } },
+    ]) {
+      principal = who;
+      expect((await post([meeting])).status).toBe(403);
+    }
+    principal = READER;
+    expect((await post([meeting], "0".repeat(64))).status).toBe(403);
+    for (const extra of [
+      { subject: "private" },
+      { day: "2026-12-11" },
+      { day: "2026-11-26" },
+      { parties: [{ domain: "name@company.nl", contacts: [] }] },
+      { parties: [{ domain: "company.nl", contacts: ["person@company.nl"] }] },
+      { occurred_at: NOW.toISOString() },
+      { day: "2026-02-31" },
+      { dedupe_key: "raw id" },
+    ]) {
+      const res = await post([{ ...meeting, ...extra }]);
+      expect(res.status).toBe(400);
+      expect(await res.text()).not.toContain("company.nl");
+    }
+    expect((await app.request("/api/v2/admin/gtm/network")).status).toBe(403);
+    expect((await app.request("/api/v2/admin/gtm/domains")).status).toBe(403);
+  });
+  test("booking and occurrence count on different days, matching contacts once and adding one pair per phase", async () => {
+    const calendar = {
+      source: "meeting" as const,
+      bookedAt: new Date("2026-12-08T09:00:00Z"),
+      startsAt: new Date("2026-12-10T09:00:00Z"),
+      stableId: "ical/instance",
+      cancelled: false,
+      externalAddresses: [
+        "A@utrecht.nl",
+        "a@utrecht.nl",
+        "b@zeist.nl",
+        "second@utrecht.nl",
+        "us@dembrane.com",
+      ],
+    };
+    const yesterday = new Date("2026-12-09T23:59:59Z");
+    const booked = projectGtmSignals(secret, calendar, new Date("2026-12-07"), yesterday);
+    const held = projectGtmSignals(secret, calendar, yesterday, NOW);
+    expect(booked.map((t) => [t.day, t.kind])).toEqual([["2026-12-08", "meeting_booked"]]);
+    expect(held.map((t) => [t.day, t.kind])).toEqual([["2026-12-10", "meeting_held"]]);
+    expect(projectGtmSignals(secret, { ...calendar, cancelled: true }, yesterday, NOW)).toEqual([]);
+    expect(
+      projectGtmSignals(secret, { ...calendar, startsAt: new Date("2026-12-14") }, yesterday, NOW),
+    ).toEqual([]);
+    expect(
+      projectGtmSignals(secret, { ...calendar, bookedAt: calendar.startsAt }, yesterday, NOW),
+    ).toHaveLength(2);
+    expect(JSON.stringify([...booked, ...held])).not.toMatch(/@|ical|09:00/);
+    principal = READER;
+    const replies = await Promise.all([post([...booked, ...held]), post([...booked, ...held])]);
+    const counts = await Promise.all(
+      replies.map(async (r) => ((await r.json()) as { inserted: number }).inserted),
+    );
+    expect(counts.sort()).toEqual([0, 2]);
+    const url = `/api/v2/admin/gtm/orgs/${CUSTOMER}/signals`;
+    expect((await app.request(url)).status).toBe(403);
+    principal = ACCOUNTS;
+    const res = await app.request(url);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const out = (await res.json()) as {
+      days: { day: string; kind: string; n: number }[];
+      contacts: unknown[];
+    };
+    expect(out.days.map((r) => [r.day, r.kind, r.n])).toEqual([
+      ["2026-12-03", "meeting_held", 1],
+      ["2026-12-08", "meeting_booked", 1],
+      ["2026-12-10", "meeting_held", 1],
+    ]);
+    expect(out.contacts).toEqual([expect.objectContaining({ id: n("a2", 1), total: 3 })]);
+    expect(JSON.stringify(out)).not.toMatch(/@|contact_key|dedupe_key|[0-9a-f]{64}/);
+    expect((await database.db.select().from(schema.gtm_pair_daily)).length).toBe(3);
+  });
+  test("unknown domains are review-only. Matching retains history and ignoring deletes signal rows", async () => {
+    const db = database.db;
+    const item = {
+      source: "email" as const,
+      stableId: "email-2",
+      direction: "in" as const,
+      sentAt: NOW,
+      externalAddresses: [
+        "a@utrecht.nl",
+        "x@newco.test",
+        "other@noise.test",
+        "sales@sub.dembrane.com",
+        "test@gmail.com",
+      ],
+    };
+    const touches = projectGtmSignals(secret, item, new Date("2026-12-09"), NOW);
+    principal = READER;
+    expect((await post(touches)).status).toBe(200);
+    const list = () => app.request("/api/v2/admin/gtm/domains");
+    principal = ACCOUNTS;
+    expect((await list()).status).toBe(403);
+    expect(await (await app.request("/api/v2/admin/gtm/network")).text()).not.toMatch(
+      /newco|noise|sub.dembrane|gmail/,
+    );
+    principal = REVIEWER;
+    const { domains } = (await (await list()).json()) as {
+      domains: { id: string; name: string }[];
+    };
+    expect(domains.map((x) => x.name).sort()).toEqual(["newco.test", "noise.test"]);
+    const id = domains.find((d) => d.name === "newco.test")!.id;
+    const ignored = domains.find((d) => d.name === "noise.test")!.id;
+    const orgId = n("0c", 3);
+    await db.insert(schema.org).values({ id: orgId, name: "New customer" });
+    const match = { action: "match", org_id: orgId };
+    principal = { ...ACCOUNTS, authKind: "staff_api_key", staffPolicies: ["staff:gtm_match"] };
+    expect((await decide(id, match)).status).toBe(403);
+    principal = REVIEWER;
+    expect((await decide(id, match)).status).toBe(200);
+    expect((await decide(id, { action: "ignore" })).status).toBe(409);
+    expect((await decide(ignored, { action: "ignore" })).status).toBe(200);
+    expect(await (await list()).json()).toEqual({ domains: [] });
+    principal = ACCOUNTS;
+    const net = (await (await app.request("/api/v2/admin/gtm/network")).json()) as GtmNetwork;
+    expect(net.edges).toContainEqual({ a: CUSTOMER, b: orgId, weight: 1, kinds: ["email"] });
+    expect(
+      await db
+        .select()
+        .from(schema.gtm_activity_daily)
+        .where(eq(schema.gtm_activity_daily.domainId, ignored)),
+    ).toHaveLength(0);
+    expect(
+      await db
+        .select()
+        .from(schema.gtm_contact_daily)
+        .where(eq(schema.gtm_contact_daily.domainId, ignored)),
+    ).toHaveLength(0);
+    expect(
+      await db.execute(
+        sql`select * from gtm_pair_daily where domain_id=${ignored} or other_id=${ignored}`,
+      ),
+    ).toHaveLength(0);
+  });
+  test("one org with two approved domains counts once and old pairs never link outside the window", async () => {
+    const db = database.db;
+    const alias = n("ab", 7);
+    await db.insert(schema.gtm_domain).values({
+      id: alias,
+      name: "utrecht.test",
+      state: "matched",
+      orgId: CUSTOMER,
+      firstSeen: "2026-12-01",
+      lastSeen: "2026-12-01",
+    });
+    await ingestTouches(
+      db,
+      [
+        {
+          ...meeting,
+          dedupe_key: key("alias"),
+          day: "2026-12-10",
+          kind: "email_out",
+          parties: [...meeting.parties, { domain: "utrecht.test", contacts: [key("new-person")] }],
+        },
+      ],
+      NOW,
+    );
+    const rows = await db
+      .select()
+      .from(schema.gtm_activity_daily)
+      .where(eq(schema.gtm_activity_daily.kind, "email_out"));
+    expect(rows).toHaveLength(2);
+    const pairs = await db
+      .select()
+      .from(schema.gtm_pair_daily)
+      .where(eq(schema.gtm_pair_daily.kind, "email_out"));
+    expect(pairs).toHaveLength(1);
+    const orgId = n("0c", 4),
+      old = n("bb", 4);
+    await db.insert(schema.org).values({ id: orgId, name: "Old lead" });
+    await db.insert(schema.gtm_domain).values({
+      id: old,
+      name: "old.test",
+      state: "matched",
+      orgId,
+      firstSeen: "2026-09-01",
+      lastSeen: "2026-09-01",
+    });
+    await db
+      .insert(schema.gtm_pair_daily)
+      .values({ day: "2026-09-01", domainId: n("ba", 1), otherId: old, kind: "email_in", n: 25 });
+    principal = ACCOUNTS;
+    const network = async (weeks: number) =>
+      (await (await app.request("/api/v2/admin/gtm/network?weeks=" + weeks)).json()) as GtmNetwork;
+    expect((await network(8)).edges.some((e) => e.b === orgId)).toBe(false);
+    expect((await network(26)).edges.some((e) => e.b === orgId)).toBe(true);
+  });
+  test("the previous four weeks remain comparable and a late alias does not add a second signal", async () => {
+    const db = database.db;
+    const day = "2026-11-07";
+    const p = meeting.parties[0]!;
+    await ingestTouches(
+      db,
+      [
+        {
+          ...meeting,
+          day,
+          kind: "email_in",
+          dedupe_key: key("old-alias"),
+          parties: [p, { domain: "new-alias.test", contacts: [key("new-person")] }],
+        },
+      ],
+      new Date(day),
+    );
+    const [alias] = await db
+      .select()
+      .from(schema.gtm_domain)
+      .where(eq(schema.gtm_domain.name, "new-alias.test"));
+    // Review while the candidate is still inside its 30-day window.
+    await decideDomain(
+      db,
+      alias!.id,
+      { action: "match", org_id: CUSTOMER },
+      new Date("2026-11-12"),
+    );
+    principal = ACCOUNTS;
+    const url = `/api/v2/admin/gtm/orgs/${CUSTOMER}/signals`;
+    const summary = (await (await app.request(url)).json()) as {
+      previous_total: number;
+      contacts: unknown[];
+    };
+    expect(summary.previous_total).toBe(1);
+    expect(summary.contacts).toEqual([
+      expect.objectContaining({ id: n("a2", 1), previous_total: 1 }),
+    ]);
+  });
+
+  test("replay tokens expire separately. Older events cannot be replayed and contact retention leaves org totals", async () => {
+    const db = database.db;
+    expect(await db.select().from(schema.gtm_seen)).not.toHaveLength(0);
+    const later = new Date("2027-04-04");
+    await purgeGtmSignals(db, new Date("2027-01-02"));
+    expect(
+      await db
+        .select()
+        .from(schema.gtm_contact_daily)
+        .where(eq(schema.gtm_contact_daily.day, "2026-11-07")),
+    ).toHaveLength(0);
+    expect(await db.select().from(schema.gtm_contact_daily)).not.toHaveLength(0);
+    await purgeGtmSignals(db, later);
+    expect(await db.select().from(schema.gtm_seen)).toHaveLength(0);
+    expect(await db.select().from(schema.gtm_contact_daily)).toHaveLength(0);
+    expect(await db.select().from(schema.gtm_activity_daily)).not.toHaveLength(0);
+    await expect(ingestTouches(db, [meeting], later)).rejects.toThrow("14-day");
+    expect(await db.execute(sql`select to_regclass('public.gtm_touch') as old`)).toMatchObject([
+      { old: null },
+    ]);
   });
 });

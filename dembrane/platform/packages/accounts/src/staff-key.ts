@@ -71,6 +71,8 @@ export async function mintStaffKey(
   const unknown = scope.filter((p) => !(STAFF_POLICIES as readonly string[]).includes(p));
   if (unknown.length || !scope.length)
     throw new Error(`scope: unknown policies ${unknown.join(",")}`);
+  if (scope.includes("staff:gtm_ingest"))
+    throw new Error("scope: GTM delivery requires a dedicated hashed service key");
   const never = scope.filter((p) => NEVER_API_KEY_POLICIES.includes(p));
   if (never.length) throw new Error(`scope: a key never holds ${never.join(" or ")}`);
   const [user] = await db

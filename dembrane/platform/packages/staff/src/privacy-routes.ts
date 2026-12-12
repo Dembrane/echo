@@ -18,6 +18,7 @@ export interface PrivacyRouteDeps {
   readonly now?: () => Date;
   /** The key email addresses are hashed with; an erasure leaves the hash on the suppression list. */
   readonly emailHmacKey?: string | null;
+  readonly gtmSignalSecret?: string | undefined;
 }
 
 /**
@@ -27,7 +28,10 @@ export interface PrivacyRouteDeps {
  * erasure without keeping what was erased.
  */
 export function privacyRoutes(deps: PrivacyRouteDeps) {
-  const store = privacyStorage(deps.db, { emailHmacKey: deps.emailHmacKey ?? null });
+  const store = privacyStorage(deps.db, {
+    emailHmacKey: deps.emailHmacKey ?? null,
+    gtmSignalSecret: deps.gtmSignalSecret,
+  });
   const now = deps.now ?? (() => new Date());
   const app = new Hono<Env>();
   const A = "/api/v2/admin/people";

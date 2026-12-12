@@ -29,6 +29,7 @@ import {
   automationsTick,
   communicationsRegistration,
   communicationsSecrets,
+  purgeGtmSignals,
 } from "@dembrane/staff";
 import { FilesystemStorage, requireBucket, S3Storage } from "@dembrane/storage";
 import { queueSink } from "@dembrane/tenancy";
@@ -384,6 +385,12 @@ const automations = ticker(
   (err) => logger.warn({ err }, "automations tick failed"),
 );
 
+const retention = ticker(
+  () => purgeGtmSignals(database.db, new Date()),
+  3_600_000,
+  (err) => logger.warn({ err }, "staff retention failed"),
+);
+
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
@@ -392,6 +399,7 @@ async function shutdown(signal: string) {
   clearInterval(signals);
   // No new pass once the worker stops; one in flight fails into its own log line.
   automations.stop();
+  retention.stop();
   // The queue hands this worker's running jobs to the others only after everything here is
   // closed, and the exit follows at once: a step still in flight ends with the process.
   await queue.stop(async () => {

@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { type SQLWrapper, sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -6,6 +6,7 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   json,
   jsonb,
   pgTable,
@@ -413,23 +414,95 @@ export const gtm_acquisition_cost = pgTable(
   ],
 );
 
-/** An email or meeting with people outside dembrane: when, and their email domains. Metadata only. */
-export const gtm_touch = pgTable(
-  "gtm_touch",
+// Only reviewers see an unmatched domain. Normal network queries join on a confirmed org.
+export const gtm_domain = pgTable(
+  "gtm_domain",
   {
     id: uuid("id").primaryKey(),
-    source: text("source").notNull(),
-    /** Hash of the RFC Message-ID or the iCalUID, so one message seen in many mailboxes is one row. */
-    dedupeKey: text("dedupe_key").notNull(),
-    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
-    externalDomains: text("external_domains").array().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    name: text("name").notNull().unique(),
+    state: text("state").$type<"pending" | "matched" | "ignored">().default("pending").notNull(),
+    orgId: uuid("org_id").references(() => org.id, { onDelete: "cascade" }),
+    firstSeen: date("first_seen").notNull(),
+    lastSeen: date("last_seen").notNull(),
   },
   (t) => [
-    unique("gtm_touch_dedupe_key_unique").on(t.dedupeKey),
-    index("gtm_touch_occurred_at_idx").on(t.occurredAt),
-    index("gtm_touch_external_domains_idx").using("gin", t.externalDomains),
-    check("gtm_touch_source_check", sql`${t.source} IN ('email', 'meeting')`),
-    check("gtm_touch_domains_check", sql`cardinality(${t.externalDomains}) BETWEEN 1 AND 8`),
+    check(
+      "gtm_domain_valid_state",
+      sql`(${t.state} = 'matched' and ${t.orgId} is not null) or (${t.state} in ('pending','ignored') and ${t.orgId} is null)`,
+    ),
+    check(
+      "gtm_domain_valid_name",
+      sql`length(${t.name}) between 3 and 253 and ${t.name} ~ '^[a-z0-9.-]+$'`,
+    ),
+    index("gtm_domain_org_idx").on(t.orgId),
+    index("gtm_domain_review_idx").on(t.state, t.firstSeen),
+  ],
+);
+
+// An event token can only prevent a replay. It cannot be joined back to any party.
+export const gtm_seen = pgTable(
+  "gtm_seen",
+  {
+    token: text("token").notNull(),
+    phase: text("phase").notNull(),
+    expiresOn: date("expires_on").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.token, t.phase] }),
+    index("gtm_seen_expiry_idx").on(t.expiresOn),
+    check("gtm_seen_valid_token", sql`${t.token} ~ '^[0-9a-f]{64}$'`),
+    check("gtm_seen_valid_phase", sql`${t.phase} in ('email','meeting_booked','meeting_held')`),
+  ],
+);
+
+const signalFields = () => ({
+  day: date("day").notNull(),
+  domainId: uuid("domain_id")
+    .notNull()
+    .references(() => gtm_domain.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  n: integer("n").notNull(),
+});
+const signalCheck = (kind: SQLWrapper) =>
+  sql`${kind} in ('email_in','email_out','email_unknown','meeting_booked','meeting_held')`;
+
+export const gtm_activity_daily = pgTable("gtm_activity_daily", signalFields(), (t) => [
+  primaryKey({ columns: [t.day, t.domainId, t.kind] }),
+  check("gtm_activity_daily_kind", signalCheck(t.kind)),
+  check("gtm_activity_daily_positive", sql`${t.n} > 0`),
+  index("gtm_activity_daily_party_idx").on(t.domainId, t.day),
+]);
+
+export const gtm_contact_daily = pgTable(
+  "gtm_contact_daily",
+  {
+    ...signalFields(),
+    contactKey: text("contact_key").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.day, t.domainId, t.contactKey, t.kind] }),
+    check("gtm_contact_daily_valid_key", sql`${t.contactKey} ~ '^[0-9a-f]{64}$'`),
+    check("gtm_contact_daily_kind", signalCheck(t.kind)),
+    check("gtm_contact_daily_positive", sql`${t.n} > 0`),
+    index("gtm_contact_daily_party_idx").on(t.domainId, t.day),
+    index("gtm_contact_daily_contact_idx").on(t.contactKey),
+  ],
+);
+
+export const gtm_pair_daily = pgTable(
+  "gtm_pair_daily",
+  {
+    ...signalFields(),
+    otherId: uuid("other_id")
+      .notNull()
+      .references(() => gtm_domain.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.day, t.domainId, t.otherId, t.kind] }),
+    check("gtm_pair_daily_order", sql`${t.domainId} < ${t.otherId}`),
+    check("gtm_pair_daily_kind", signalCheck(t.kind)),
+    check("gtm_pair_daily_positive", sql`${t.n} > 0`),
+    index("gtm_pair_daily_party_idx").on(t.domainId, t.day),
+    index("gtm_pair_daily_other_idx").on(t.otherId, t.day),
   ],
 );

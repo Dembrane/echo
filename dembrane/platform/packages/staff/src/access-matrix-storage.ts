@@ -142,8 +142,14 @@ export const STAFF_POLICY_META: Record<
   "staff:gtm_ingest": {
     domain: "Accounts & CRM",
     description:
-      "Send email and meeting metadata (time and outside email domains, nothing else) to the go-to-market network. For the mail and calendar reader's key.",
+      "Submit daily email and meeting signals with a single-purpose reader key. No read access.",
     endpoint_summary: "POST /api/v2/admin/gtm/touches",
+  },
+  "staff:gtm_match": {
+    domain: "Accounts & CRM",
+    description: "Review pending external domains and match them to organisations or ignore them.",
+    endpoint_summary:
+      "GET /api/v2/admin/gtm/domains and POST /api/v2/admin/gtm/domains/:id/decision",
   },
   "staff:partners": {
     domain: "Accounts & CRM",

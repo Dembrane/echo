@@ -41,6 +41,7 @@ const appId = (who: Name) => n("a0", who === "customer" ? 9 : STAFF[who]);
 const A = "/api/v2/admin/access";
 const REASON = "Quarterly review, approved by the CISO";
 /** Migration 0084's carry-over of Administrators who held every policy, run as written. */
+const HISTORICAL = STAFF_POLICIES.filter((p) => p !== "staff:gtm_match");
 const CARRY_OVER = (() => {
   const file = readFileSync(
     join(import.meta.dir, "..", "..", "db", "migrations", "0084_expand_staff_security.sql"),
@@ -258,16 +259,19 @@ run("the authorisation matrix", () => {
       "staff:support_join",
       "staff:communications_send",
       "staff:privacy",
+      "staff:gtm_match",
       "staff:grant",
     ]);
     expect(m.principals.map((p) => p.display_name)).toEqual(["ciso", "noor", "sam", "tess"]);
     for (const p of m.principals.filter((x) => x.display_name !== "sam")) {
       expect(p.enforcement_mode).toBe("explicit_grants");
-      expect(p.active_policy_count).toBe(20);
+      expect(p.active_policy_count).toBe(HISTORICAL.length);
+      expect(p.grants["staff:gtm_match"]?.granted).toBe(false);
       expect(
-        Object.values(p.grants).every(
-          (g) => g.granted && g.access === "write" && g.reason === CARRIED_OVER_REASON,
-        ),
+        HISTORICAL.every((policy) => {
+          const g = p.grants[policy];
+          return g?.granted && g.access === "write" && g.reason === CARRIED_OVER_REASON;
+        }),
       ).toBe(true);
     }
     expect((await principal("ciso")).job_title).toBe("CTO and interim CISO");
@@ -279,7 +283,7 @@ run("the authorisation matrix", () => {
     expect(m.last_review).toBeNull();
     expect(m.summary).toEqual({
       total_staff: 4,
-      total_policies: 20,
+      total_policies: STAFF_POLICIES.length,
       total_systems: 0,
       unowned_systems: 0,
       offboarding_alerts: 0,
@@ -288,7 +292,7 @@ run("the authorisation matrix", () => {
   });
 
   test("taking one policy leaves the other 19, and the trail keeps the one taken", async () => {
-    expect(await policiesOf("noor")).toEqual([...STAFF_POLICIES]);
+    expect(await policiesOf("noor")).toEqual(HISTORICAL);
     const res = await revoke("ciso", "noor", "staff:billing", "Noor does not work on billing");
     expect([res.status, res.data]).toEqual([200, { ok: true }]);
 
@@ -299,7 +303,7 @@ run("the authorisation matrix", () => {
         .filter((r) => r.revoked_at === null)
         .map((r) => r.policy)
         .sort(),
-    ).toEqual(STAFF_POLICIES.filter((p) => p !== "staff:billing").sort());
+    ).toEqual(HISTORICAL.filter((p) => p !== "staff:billing").sort());
     expect(rows.find((r) => r.policy === "staff:billing")).toMatchObject({
       reason: CARRIED_OVER_REASON,
       revoked_reason: "Noor does not work on billing",
@@ -307,7 +311,7 @@ run("the authorisation matrix", () => {
     });
 
     // Enforcement reads the same rows: only the one policy is gone.
-    expect(await policiesOf("noor")).toEqual(STAFF_POLICIES.filter((p) => p !== "staff:billing"));
+    expect(await policiesOf("noor")).toEqual(HISTORICAL.filter((p) => p !== "staff:billing"));
     const noor = await principal("noor");
     expect(noor.enforcement_mode).toBe("explicit_grants");
     expect(noor.active_policy_count).toBe(19);
@@ -352,7 +356,7 @@ run("the authorisation matrix", () => {
       reason: REASON,
       expires_at: until,
     });
-    expect(await policiesOf("noor")).toEqual([...STAFF_POLICIES]);
+    expect(await policiesOf("noor")).toEqual(HISTORICAL);
 
     // Granted again without an end date: the earlier grant is closed, one stays in force.
     expect((await grant("ciso", "noor", "staff:billing", { reason: "Now permanent" })).status).toBe(
@@ -385,7 +389,8 @@ run("the authorisation matrix", () => {
       sql`update staff_policy_grant set reason = 'Rewritten afterwards' where ${live}`,
       sql`update staff_policy_grant set revoked_at = null where app_user_id = ${appId("noor")}`,
       sql`delete from staff_policy_grant where app_user_id = ${appId("noor")}`,
-      sql`truncate staff_policy_grant`,
+      // Include dependent visits so PostgreSQL exercises the trail guard itself.
+      sql`truncate staff_policy_grant cascade`,
     ])
       await expect((async () => change)()).rejects.toThrow("staff_policy_grant");
     expect(await grantRows("noor")).toHaveLength(22);
@@ -395,11 +400,11 @@ run("the authorisation matrix", () => {
     const soon = new Date(Date.now() + 1500).toISOString();
     expect((await grant("ciso", "noor", "staff:billing", { expires_at: soon })).status).toBe(201);
     await Bun.sleep(1600);
-    expect(await policiesOf("noor")).toEqual(STAFF_POLICIES.filter((p) => p !== "staff:billing"));
+    expect(await policiesOf("noor")).toEqual(HISTORICAL.filter((p) => p !== "staff:billing"));
     expect((await principal("noor")).grants["staff:billing"]?.granted).toBe(false);
     // The expired row still holds the one unrevoked place: a new grant closes it first.
     expect((await grant("ciso", "noor", "staff:billing")).status).toBe(201);
-    expect(await policiesOf("noor")).toEqual([...STAFF_POLICIES]);
+    expect(await policiesOf("noor")).toEqual(HISTORICAL);
   });
 
   test("with every grant revoked a staff member holds nothing, not everything", async () => {
@@ -449,7 +454,7 @@ run("the authorisation matrix", () => {
     expect(last.status).toBe(409);
     expect(String(last.data.detail)).toContain("staff:grant must stay");
     expect(await grantRows("ciso")).toHaveLength(20);
-    expect(await policiesOf("ciso")).toEqual([...STAFF_POLICIES]);
+    expect(await policiesOf("ciso")).toEqual(HISTORICAL);
 
     // Nor move it to read only, nor give the last one an end date.
     expect((await grant("ciso", "ciso", "staff:grant", { access: "read" })).status).toBe(409);
@@ -763,7 +768,9 @@ run("the authorisation matrix", () => {
       "record,system,principal_name,principal_email,employment_status,entitlement,held,can_read,can_write,can_admin,basis,approved_by,approved_at,expires_at,reason,open_question,needs_revocation,system_owner,system_approver,system_status,exported_at",
     );
     // Every staff member against every policy, held or not.
-    expect(lines.filter((l) => l.startsWith("staff_policy,"))).toHaveLength(3 * 20);
+    expect(lines.filter((l) => l.startsWith("staff_policy,"))).toHaveLength(
+      3 * STAFF_POLICIES.length,
+    );
     expect(csv.text).toContain(
       "staff_policy,dembrane app (staff policies),tess,tess@dembrane.com,active,staff:billing,false,,,,explicit_grants",
     );
@@ -864,17 +871,17 @@ run("the authorisation matrix", () => {
       "cto_security",
       "auditor",
     ]);
-    // The CISO holds everything but one policy, noor everything but another; tess nothing.
+    // The review permission was not part of the original carry-over.
     expect((await principal("ciso")).role_match).toEqual({
       best_role_key: "cto_security",
       best_role_label: "CTO / Security",
       exact_match: false,
       extra_policies: [],
-      missing_policies: ["staff:webhooks"],
+      missing_policies: ["staff:webhooks", "staff:gtm_match"],
     });
     expect((await principal("noor")).role_match).toMatchObject({
       best_role_key: "cto_security",
-      missing_policies: ["staff:privacy"],
+      missing_policies: ["staff:privacy", "staff:gtm_match"],
     });
     expect((await principal("tess")).role_match).toEqual({
       best_role_key: null,
@@ -1035,7 +1042,7 @@ run("the authorisation matrix", () => {
     // The trail shows each policy she held until now, and why it was taken.
     const taken = await sql`select policy, reason, revoked_reason from staff_policy_grant
       where app_user_id = ${app} and revoked_at is not null`;
-    expect(taken).toHaveLength(19);
+    expect(taken).toHaveLength(STAFF_POLICIES.length - 1);
     expect(taken.every((r) => r.reason === REASON && r.revoked_reason === "Lena audits only")).toBe(
       true,
     );
@@ -1096,7 +1103,7 @@ run("the authorisation matrix", () => {
     expect((await applyRole("ciso", appId("ciso"), "cto_security")).data).toEqual({
       ok: true,
       role_key: "cto_security",
-      added: ["staff:webhooks"],
+      added: ["staff:webhooks", "staff:gtm_match"],
       removed: [],
     });
     expect(await policiesOf("ciso")).toEqual([...STAFF_POLICIES]);

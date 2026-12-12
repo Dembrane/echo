@@ -253,12 +253,14 @@ describe("policy grant machine", () => {
     expect(writers).toEqual(["packages/staff/src/access-matrix-storage.ts"]);
   });
 
-  test("migration 0084 carries over exactly the policies the code knows", () => {
+  test("migration 0084 grants only the original policies, excluding new domain review", () => {
     const sql = readFileSync(
       join(PLATFORM, "packages", "db", "migrations", "0084_expand_staff_security.sql"),
       "utf8",
     );
     const listed = /unnest\(ARRAY\[([^\]]+)\]\)/.exec(sql)?.[1]?.match(/'staff:[a-z_]+'/g) ?? [];
-    expect(listed.map((p) => p.slice(1, -1))).toEqual([...STAFF_POLICIES]);
+    expect(listed.map((p) => p.slice(1, -1))).toEqual(
+      STAFF_POLICIES.filter((p) => p !== "staff:gtm_match"),
+    );
   });
 });

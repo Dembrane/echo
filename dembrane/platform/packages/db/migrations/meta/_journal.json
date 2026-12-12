@@ -617,6 +617,20 @@
       "when": 1797036597241,
       "tag": "0087_expand_shared_recording_boundary",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797036924513,
+      "tag": "0088_expand_daily_gtm_signals",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797036952804,
+      "tag": "0089_contract_retire_gtm_touch",
+      "breakpoints": true
     }
   ]
 }

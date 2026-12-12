@@ -425,6 +425,11 @@ export const schema = defineSchema({
         "Signs the unsubscribe and email preference links in announcement emails. Unset outside local and test: campaigns, flows and the unsubscribe pages answer 503. Changing it breaks the links in emails already sent.",
       secret: true,
     }),
+    gtmSignalSecret: key("GTM_SIGNAL_SECRET", z.string().min(32).optional(), {
+      description:
+        "Dedicated secret for GTM contact pseudonyms and signed daily inputs. Leave unset to disable the reader.",
+      secret: true,
+    }),
     suppressionHmacKey: key("EMAIL_SUPPRESSION_HMAC_KEY", z.string().min(32).optional(), {
       description:
         "Key of the hash an email address is stored under in the suppression list and the consent ledger. Unset outside local and test: campaigns, flows and the unsubscribe pages answer 503. Never change it: every stored hash stops matching, so unsubscribed and erased people could be written to again.",

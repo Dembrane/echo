@@ -1,91 +1,10 @@
-import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { sql } from "drizzle-orm";
+import { matchedActivity } from "./gtm-signal-storage";
 
-/**
- * The GTM network: organisations (and outside email domains that are not an organisation
- * yet) linked by emails and meetings they shared with dembrane, by people they share, and by
- * staff-logged relations. Metadata only: never reads customer workspace content.
- */
-
+/** Only approved organisations reach the graph. The matching queue is separate. */
 export const TOUCH_SOURCES = ["email", "meeting"] as const;
 export type TouchSource = (typeof TOUCH_SOURCES)[number];
-
-/** dembrane's own domains: never an outside party. */
-const INTERNAL_DOMAINS = new Set(["dembrane.com"]);
-/** Public mailboxes name a person, not an organisation. */
-const PERSONAL_DOMAINS = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "outlook.com",
-  "hotmail.com",
-  "live.com",
-  "live.nl",
-  "msn.com",
-  "icloud.com",
-  "me.com",
-  "yahoo.com",
-  "proton.me",
-  "protonmail.com",
-  "ziggo.nl",
-  "kpnmail.nl",
-  "hetnet.nl",
-  "planet.nl",
-  "xs4all.nl",
-  "gmx.de",
-  "web.de",
-  "t-online.de",
-]);
-/** More outside organisations than this on one message reads as a newsletter or a mass invite. */
-export const MAX_TOUCH_DOMAINS = 8;
-const DOMAIN_RE =
-  /^(?=.{3,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
-
-/** The outside organisations' domains on a message, or null when it is not worth a touch. */
-export function touchDomains(raw: readonly string[]): string[] | null {
-  const out = new Set<string>();
-  for (const r of raw) {
-    const d = (r.trim().toLowerCase().split("@").at(-1) ?? "").replace(/^www\./, "");
-    if (!DOMAIN_RE.test(d) || INTERNAL_DOMAINS.has(d) || PERSONAL_DOMAINS.has(d)) continue;
-    out.add(d);
-  }
-  return out.size === 0 || out.size > MAX_TOUCH_DOMAINS ? null : [...out].sort();
-}
-
-export interface TouchInput {
-  readonly source: TouchSource;
-  /** Hex SHA-256 of the RFC Message-ID or the iCalUID (plus the instance start for a recurring meeting). */
-  readonly dedupe_key: string;
-  readonly occurred_at: string;
-  readonly domains: readonly string[];
-}
-
-/** Stores new touches; one already seen (from another mailbox, or a rerun) is skipped. */
-export async function ingestTouches(
-  db: Db,
-  touches: readonly TouchInput[],
-): Promise<{ inserted: number; skipped: number }> {
-  const rows = touches.flatMap((t) => {
-    const domains = touchDomains(t.domains);
-    return domains ? [{ ...t, domains }] : [];
-  });
-  if (rows.length === 0) return { inserted: 0, skipped: touches.length };
-  const values = sql.join(
-    rows.map(
-      (r) =>
-        sql`(${newId()}, ${r.source}, ${r.dedupe_key}, ${r.occurred_at}::timestamptz, string_to_array(${r.domains.join(",")}, ','))`,
-    ),
-    sql`, `,
-  );
-  const inserted = await db.execute<{ id: string }>(sql`
-    INSERT INTO gtm_touch (id, source, dedupe_key, occurred_at, external_domains)
-    VALUES ${values}
-    ON CONFLICT (dedupe_key) DO NOTHING
-    RETURNING id
-  `);
-  const n = [...inserted].length;
-  return { inserted: n, skipped: touches.length - n };
-}
 
 /** Each week's activity counts the week's own, plus last week's score halved every `halfLifeWeeks`. */
 export function momentumSeries(weekly: readonly number[], halfLifeWeeks = 4): number[] {
@@ -98,7 +17,7 @@ export function momentumSeries(weekly: readonly number[], halfLifeWeeks = 4): nu
 }
 
 export interface GtmNetworkNode {
-  /** The organisation id, or `domain:<domain>` for an outside domain that is no organisation yet. */
+  /** Only organisations with a CRM identity appear on the map. */
   readonly key: string;
   readonly org_id: string | null;
   readonly name: string;
@@ -158,15 +77,11 @@ export interface NetworkInputs {
     region?: string | null;
     sector?: string | null;
   }[];
-  /** People's email domains per organisation, with how many people. */
-  readonly orgDomains: readonly { org_id: string; domain: string; people: number }[];
   /** Organisation pairs that share a person. */
   readonly sharedPeople: readonly { a: string; b: string; people: number }[];
   readonly relations: readonly { a: string; b: string; kind?: string }[];
-  /** Touches with two or more outside domains: they make links. */
-  readonly touchLinks: readonly { source: TouchSource; domains: readonly string[] }[];
-  /** Touches per outside domain per week index. */
-  readonly domainActivity: readonly { domain: string; week: number; n: number }[];
+  /** One count per unordered organisation pair and channel in the selected window. */
+  readonly touchLinks: readonly { source: TouchSource; a: string; b: string; n: number }[];
   /** Other activity of an organisation (app use, training) per week index. */
   readonly orgActivity: readonly { org_id: string; week: number; n: number }[];
 }
@@ -177,17 +92,6 @@ export interface NetworkInputs {
  */
 export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
   const orgById = new Map(input.orgs.map((o) => [o.id, o]));
-  // A domain belongs to the organisation with most people on it (a consultant's domain
-  // can sit in many organisations; it stays one node).
-  const domainOrg = new Map<string, { org_id: string; people: number }>();
-  for (const d of input.orgDomains) {
-    if (touchDomains([d.domain]) === null || !orgById.has(d.org_id)) continue;
-    const cur = domainOrg.get(d.domain);
-    if (!cur || d.people > cur.people || (d.people === cur.people && d.org_id < cur.org_id))
-      domainOrg.set(d.domain, d);
-  }
-  const nodeOf = (domain: string) => domainOrg.get(domain)?.org_id ?? `domain:${domain}`;
-
   const weekly = new Map<string, number[]>();
   const bump = (key: string, week: number, n: number) => {
     if (week < 0 || week >= weeks) return;
@@ -204,13 +108,8 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
     e.kinds.add(kind);
   };
 
-  for (const d of input.domainActivity) bump(nodeOf(d.domain), d.week, d.n);
-  for (const t of input.touchLinks) {
-    const nodes = [...new Set(t.domains.map(nodeOf))];
-    nodes.forEach((x, i) => {
-      for (const y of nodes.slice(i + 1)) link(x, y, t.source);
-    });
-  }
+  for (const t of input.touchLinks)
+    if (orgById.has(t.a) && orgById.has(t.b)) link(t.a, t.b, t.source, t.n);
   for (const a of input.orgActivity) if (orgById.has(a.org_id)) bump(a.org_id, a.week, a.n);
   for (const s of input.sharedPeople)
     if (orgById.has(s.a) && orgById.has(s.b)) link(s.a, s.b, "shared_people", s.people);
@@ -218,7 +117,6 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
     if (orgById.has(r.a) && orgById.has(r.b)) link(r.a, r.b, r.kind ?? "relation");
 
   // Groups: connected components (union-find).
-  // ponytail: components, not communities; one big hub joins everything. Add community detection if groups get too coarse.
   const parent = new Map<string, string>();
   const find = (x: string): string => {
     const p = parent.get(x) ?? x;
@@ -249,7 +147,7 @@ export function buildNetwork(input: NetworkInputs, weeks: number, limit = 500) {
     return {
       key,
       org_id: org?.id ?? null,
-      name: org?.name ?? key.replace(/^domain:/, ""),
+      name: org?.name ?? "",
       is_customer: isCustomer(key),
       status: (isCustomer(key)
         ? "customer"
@@ -380,47 +278,37 @@ function weekStart(d: Date): Date {
 const WARMUP_WEEKS = 16;
 
 /** The network as it stands at `nowIso`, with momentum over the `weeks` before it. */
-export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promise<GtmNetwork> {
+export async function loadNetwork(
+  db: Db,
+  nowIso: string,
+  weeks: number,
+  limit = 500,
+): Promise<GtmNetwork> {
   const end = weekStart(new Date(nowIso));
   const total = weeks + WARMUP_WEEKS;
   const from = new Date(end.getTime() - (total - 1) * WEEK_MS);
   const fromIso = from.toISOString();
-  const untilIso = new Date(end.getTime() + WEEK_MS).toISOString();
+  const today = new Date(nowIso).toISOString().slice(0, 10);
+  const linksFrom = new Date(end.getTime() - (weeks - 1) * WEEK_MS).toISOString().slice(0, 10);
   /** `week` is a UTC Monday as YYYY-MM-DD. */
   const weekIdx = (week: string) =>
     Math.round((Date.parse(`${week}T00:00:00Z`) - from.getTime()) / WEEK_MS);
 
-  const [orgs, orgDomains, sharedPeople, relations, touchLinks, domainActivity, orgActivity] =
-    await Promise.all([
-      db.execute<{
-        id: string;
-        name: string;
-        account_stage: string | null;
-        region: string | null;
-        sector: string | null;
-        is_customer: boolean;
-      }>(sql`
+  const [orgs, sharedPeople, relations, touchLinks, daily, orgActivity] = await Promise.all([
+    db.execute<{
+      id: string;
+      name: string;
+      account_stage: string | null;
+      region: string | null;
+      sector: string | null;
+      is_customer: boolean;
+    }>(sql`
       SELECT o.id::text AS id, o.name, o.account_stage, o.region, o.sector,
         (o.account_stage = 'customer'
           OR EXISTS (SELECT 1 FROM account_deal d WHERE d.org_id = o.id AND d.stage = 'won')) AS is_customer
       FROM org o WHERE o.deleted_at IS NULL
     `),
-      db.execute<{ org_id: string; domain: string; people: number }>(sql`
-      SELECT org_id::text AS org_id, domain, COUNT(DISTINCT email)::int AS people FROM (
-        SELECT m.org_id, lower(u.email) AS email, lower(split_part(u.email, '@', 2)) AS domain
-        FROM org_membership m JOIN app_user u ON u.id = m.user_id
-        WHERE m.deleted_at IS NULL AND u.email LIKE '%@%'
-        UNION
-        SELECT p.org_id, lower(p.email), lower(split_part(p.email, '@', 2))
-        FROM account_room_person p WHERE p.email LIKE '%@%'
-      ) x GROUP BY org_id, domain
-      UNION ALL
-      -- The organisation's own website outranks any count of people on a domain.
-      SELECT id::text, lower(regexp_replace(regexp_replace(website, '^[a-zA-Z]+://(www\.)?', ''), '[/:?#].*$', '')),
-        1000000
-      FROM org WHERE website IS NOT NULL AND deleted_at IS NULL
-    `),
-      db.execute<{ a: string; b: string; people: number }>(sql`
+    db.execute<{ a: string; b: string; people: number }>(sql`
       SELECT m1.org_id::text AS a, m2.org_id::text AS b, COUNT(DISTINCT m1.user_id)::int AS people
       FROM org_membership m1
       JOIN org_membership m2 ON m2.user_id = m1.user_id AND m2.org_id > m1.org_id
@@ -429,22 +317,25 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
         AND lower(split_part(coalesce(u.email, ''), '@', 2)) NOT IN ('dembrane.com')
       GROUP BY m1.org_id, m2.org_id
     `),
-      db.execute<{ a: string; b: string; kind: string }>(sql`
+    db.execute<{ a: string; b: string; kind: string }>(sql`
       SELECT source_org_id::text AS a, target_org_id::text AS b, relation_kind AS kind
       FROM org_relation
     `),
-      db.execute<{ source: TouchSource; domains: string[] }>(sql`
-      SELECT source, external_domains AS domains FROM gtm_touch
-      WHERE cardinality(external_domains) > 1 AND occurred_at < ${untilIso}::timestamptz
-    `),
-      db.execute<{ domain: string; week: string; n: number }>(sql`
-      SELECT d AS domain, to_char(date_trunc('week', occurred_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week,
-        COUNT(*)::int AS n
-      FROM gtm_touch, unnest(external_domains) d
-      WHERE occurred_at >= ${fromIso}::timestamptz AND occurred_at < ${untilIso}::timestamptz
-      GROUP BY 1, 2
-    `),
-      db.execute<{ org_id: string; week: string; n: number }>(sql`
+    db.execute<{ source: TouchSource; a: string; b: string; n: number }>(sql`
+        SELECT least(x.org_id,y.org_id)::text AS a,greatest(x.org_id,y.org_id)::text AS b,
+          CASE WHEN p.kind LIKE 'email%' THEN 'email' ELSE 'meeting' END AS source,
+          SUM(p.n)::int AS n
+        FROM gtm_pair_daily p JOIN gtm_domain x ON x.id=p.domain_id JOIN gtm_domain y ON y.id=p.other_id
+        WHERE x.org_id <> y.org_id AND p.day BETWEEN ${linksFrom}::date AND ${today}::date
+        GROUP BY 1,2,3 ORDER BY 1,2,3
+      `),
+    db.execute<{ org_id: string; week: string; n: number }>(sql`
+        SELECT a.org_id::text AS org_id,to_char(date_trunc('week',a.day::timestamp),'YYYY-MM-DD') AS week,
+          SUM(a.n)::int AS n
+        FROM (${matchedActivity(fromIso.slice(0, 10), today)}) a
+        GROUP BY 1,2 ORDER BY 1,2
+      `),
+    db.execute<{ org_id: string; week: string; n: number }>(sql`
       SELECT org_id::text AS org_id,
         to_char(date_trunc('week', at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS week, COUNT(*)::int AS n
       FROM (
@@ -453,21 +344,20 @@ export async function loadNetwork(db: Db, nowIso: string, weeks: number): Promis
         UNION ALL
         SELECT org_id, attended_at FROM training_attendance
         WHERE org_id IS NOT NULL AND attended_at >= ${fromIso}::timestamptz
-      ) x WHERE at < ${untilIso}::timestamptz GROUP BY 1, 2
+      ) x WHERE at <= ${nowIso}::timestamptz GROUP BY 1, 2
     `),
-    ]);
+  ]);
 
   const network = buildNetwork(
     {
       orgs: [...orgs],
-      orgDomains: [...orgDomains],
       sharedPeople: [...sharedPeople],
       relations: [...relations],
       touchLinks: [...touchLinks],
-      domainActivity: [...domainActivity].map((d) => ({ ...d, week: weekIdx(d.week) })),
-      orgActivity: [...orgActivity].map((a) => ({ ...a, week: weekIdx(a.week) })),
+      orgActivity: [...daily, ...orgActivity].map((a) => ({ ...a, week: weekIdx(a.week) })),
     },
     total,
+    limit,
   );
   return {
     weeks,
@@ -504,9 +394,9 @@ export async function loadOrgNetwork(
   nowIso: string,
   orgId: string,
 ): Promise<GtmOrgNetwork> {
-  // ponytail: builds the whole network for one organisation; cache or query locally if it gets slow.
+  // The graph's display limit must not remove the requested organisation or its neighbours.
   const [net, evidence] = await Promise.all([
-    loadNetwork(db, nowIso, 26),
+    loadNetwork(db, nowIso, 26, Number.POSITIVE_INFINITY),
     db.execute<{ other: string; source_url: string | null; notes: string | null }>(sql`
       SELECT CASE WHEN source_org_id = ${orgId}::uuid THEN target_org_id ELSE source_org_id END::text
           AS other,

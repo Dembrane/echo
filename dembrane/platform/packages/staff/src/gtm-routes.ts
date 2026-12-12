@@ -1,11 +1,13 @@
 import { requireStaff, type StaffAudit } from "@dembrane/access";
-import { BadRequestError, isUuid, NotFoundError, newId } from "@dembrane/core";
+import { BadRequestError, ForbiddenError, isUuid, NotFoundError, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { z } from "zod";
-import { ingestTouches, loadNetwork, loadOrgNetwork, TOUCH_SOURCES } from "./gtm-network";
+import { loadNetwork, loadOrgNetwork } from "./gtm-network";
+import { decideDomain, ingestTouches, orgSignals, pendingDomains } from "./gtm-signal-storage";
+import { IngestTouchesBody, verifyGtmBatch } from "./gtm-signals";
 import {
   INTERMEDIARY_MODES,
   ORG_RELATION_KINDS,
@@ -24,6 +26,7 @@ import {
 export type StaffGtmRouteDeps = {
   readonly staffAudit: StaffAudit;
   readonly clock?: () => Date;
+  readonly signalSecret?: string | undefined;
 } & (
   | { readonly db: Db; readonly storage?: StaffGtmStorage }
   | { readonly db?: Db; readonly storage: StaffGtmStorage }
@@ -72,19 +75,10 @@ const CreateCostBody = z.object({
   notes: z.string().trim().max(4000).nullable().optional(),
 });
 
-const IngestTouchesBody = z.object({
-  touches: z
-    .array(
-      z.object({
-        source: z.enum(TOUCH_SOURCES),
-        dedupe_key: z.string().regex(/^[0-9a-f]{64}$/, "Expected a hex SHA-256"),
-        occurred_at: z.iso.datetime({ offset: true }),
-        domains: z.array(z.string().max(320)).min(1).max(200),
-      }),
-    )
-    .min(1)
-    .max(500),
-});
+const DomainDecisionBody = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("match"), org_id: z.uuid() }),
+  z.strictObject({ action: z.literal("ignore") }),
+]);
 
 const PatchPartnerPlaybookBody = z.object({
   enablement_stage: z.enum(PARTNER_ENABLEMENT_STAGES).optional(),
@@ -121,7 +115,7 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     action: string,
     target?: [string, string],
     detail?: Record<string, unknown>,
-    permission: "staff:accounts" | "staff:gtm_ingest" = "staff:accounts",
+    permission: "staff:accounts" | "staff:gtm_ingest" | "staff:gtm_match" = "staff:accounts",
   ) {
     const who = requireUser(c);
     await requireStaff(deps.staffAudit, who, {
@@ -164,18 +158,72 @@ export function createStaffGtmRoutes(deps: StaffGtmRouteDeps) {
     return c.json(await loadOrgNetwork(deps.db, clock().toISOString(), id));
   });
 
-  // ── 1c. POST /api/v2/admin/gtm/touches (the mail and calendar reader) ─
+  // This is a one-way delivery from a server. A dashboard session cannot send a batch.
   app.post(`${P}/touches`, async (c) => {
-    const data = await body(c, IngestTouchesBody);
+    const who = requireUser(c);
+    if (
+      who.authKind !== "staff_api_key" ||
+      who.apiKey?.kind !== "staff_api_key" ||
+      who.staffPolicies?.length !== 1 ||
+      who.staffPolicies[0] !== "staff:gtm_ingest" ||
+      who.staffReadOnly?.length ||
+      !deps.signalSecret
+    )
+      throw new ForbiddenError("access.staff_only");
+    const payload = await c.req.text();
+    if (
+      payload.length > 2_000_000 ||
+      !verifyGtmBatch(deps.signalSecret, payload, c.req.header("x-gtm-signature"))
+    )
+      throw new ForbiddenError("access.staff_only");
+    let raw: unknown;
+    try {
+      raw = JSON.parse(payload);
+    } catch {
+      throw new BadRequestError("request.invalid_json");
+    }
+    const data = IngestTouchesBody.safeParse(raw);
+    if (!data.success)
+      throw new BadRequestError("request.invalid", { message: "Invalid daily signal batch" });
     await staff(
       c,
       "gtm.touches.ingest",
       undefined,
-      { count: data.touches.length },
+      { count: data.data.touches.length },
       "staff:gtm_ingest",
     );
     if (!deps.db) throw new Error("touches need db");
-    return c.json(await ingestTouches(deps.db, data.touches));
+    return c.json(await ingestTouches(deps.db, data.data.touches, clock()));
+  });
+
+  function human(c: Ctx) {
+    const who = requireUser(c);
+    if (!who.isStaff || who.authKind === "staff_api_key")
+      throw new ForbiddenError("access.staff_only");
+    c.header("Cache-Control", "private, no-store");
+  }
+  app.get(`${P}/domains`, async (c) => {
+    human(c);
+    await staff(c, "gtm.domains.review", undefined, undefined, "staff:gtm_match");
+    if (!deps.db) throw new Error("domain matching needs db");
+    return c.json(await pendingDomains(deps.db, clock()));
+  });
+  app.post(`${P}/domains/:id/decision`, async (c) => {
+    human(c);
+    const id = c.req.param("id");
+    if (!isUuid(id)) throw new BadRequestError("request.invalid");
+    const decision = await body(c, DomainDecisionBody);
+    await staff(c, "gtm.domains.decide", ["gtm_domain", id], { ...decision }, "staff:gtm_match");
+    if (!deps.db) throw new Error("domain matching needs db");
+    return c.json(await decideDomain(deps.db, id, decision, clock()));
+  });
+  app.get(`${P}/orgs/:id/signals`, async (c) => {
+    human(c);
+    const id = c.req.param("id");
+    if (!isUuid(id)) throw new BadRequestError("request.invalid");
+    await staff(c, "gtm.org.signals", ["org", id]);
+    if (!deps.db) throw new Error("signals need db");
+    return c.json(await orgSignals(deps.db, id, deps.signalSecret, clock()));
   });
 
   // ── 2. POST /api/v2/admin/gtm/relations ───────────────────────────────

@@ -2323,6 +2323,14 @@ run("automations on a database", () => {
     });
 
     test("a key never reaches further than the person minting it, and never grants or joins support", async () => {
+      expect(
+        (
+          await mint("admin", {
+            label: "mixed reader",
+            scopes: ["staff:gtm_ingest", "staff:accounts"],
+          })
+        ).status,
+      ).toBe(400);
       for (const p of NEVER_API_KEY_POLICIES) {
         const res = await mint("admin", { label: "too much", scopes: ["staff:accounts", p] });
         expect([p, res.status, (await json<{ detail: string }>(res)).detail]).toEqual([
@@ -2621,6 +2629,7 @@ run("automations on a database", () => {
         "staff:support_join",
         "staff:privacy",
         "staff:communications_send",
+        "staff:gtm_match",
       ]);
     });
   });

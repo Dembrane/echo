@@ -7,6 +7,7 @@ import {
   emailErasureCounts,
   eraseEmailCommunications,
 } from "./communications-storage";
+import { contactKey } from "./gtm-signals";
 import { pgErrorCode } from "./views-storage";
 
 const {
@@ -307,7 +308,13 @@ export async function scrubStaffDashboardEmailPii(
  * with it an erasure leaves the hash on the suppression list, so the person is never
  * written to again. Without it the email tables are still scrubbed, by address and user id.
  */
-export function privacyStorage(db: Db, opts: { readonly emailHmacKey?: string | null } = {}) {
+export function privacyStorage(
+  db: Db,
+  opts: {
+    readonly emailHmacKey?: string | null;
+    readonly gtmSignalSecret?: string | undefined;
+  } = {},
+) {
   const emailHmacKey = opts.emailHmacKey ?? null;
   return {
     async person(email: string): Promise<Person | null> {
@@ -1105,6 +1112,15 @@ export function privacyStorage(db: Db, opts: { readonly emailHmacKey?: string | 
         if (await legacyRequests(tx)) await tx.execute(sql`delete from ${legacyRequestsOf(ids)}`);
 
         for (const targetEmail of emailsToScrub) {
+          if (opts.gtmSignalSecret)
+            await tx
+              .delete(schema.gtm_contact_daily)
+              .where(
+                eq(
+                  schema.gtm_contact_daily.contactKey,
+                  contactKey(opts.gtmSignalSecret, targetEmail),
+                ),
+              );
           await tx
             .delete(pricing_configuration)
             .where(

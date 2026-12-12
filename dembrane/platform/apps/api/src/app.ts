@@ -331,7 +331,7 @@ export function buildApp(deps: Deps) {
   app.route("/", createStaffOverviewTriageRoutes(deps));
   app.route("/", createStaffBillingLedgerRoutes(deps));
   app.route("/", createStaffPartnersRoutes(deps));
-  app.route("/", createStaffGtmRoutes(deps));
+  app.route("/", createStaffGtmRoutes({ ...deps, signalSecret: deps.config.mail.gtmSignalSecret }));
   app.route("/", createStaffGovernanceRoutes({ ...deps, support: supportAccessOf(deps) }));
   // Who holds which staff policy (what the principal lookup enforces), access reviews and
   // the company stack.
@@ -466,6 +466,7 @@ export function buildApp(deps: Deps) {
       // The hash key on its own, not through the email secrets as a set: an erasure leaves
       // the address's hash on the suppression list whether or not unsubscribe links are
       // configured here (MAIL_UNSUBSCRIBE_SECRET), so an erased person is never written to.
+      gtmSignalSecret: deps.config.mail.gtmSignalSecret,
       emailHmacKey: suppressionHmacKey(deps.config.app.env, deps.config.mail.suppressionHmacKey),
     }),
   );

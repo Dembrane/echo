@@ -408,6 +408,10 @@ export function createStaffGovernanceRoutes(deps: StaffGovernanceRouteDeps) {
       throw new ForbiddenError("access.staff_only", { message: "Staff-only" });
     const input = await body(c, MintStaffKeyBody);
     const scopes = [...new Set(input.scopes)];
+    if (scopes.includes("staff:gtm_ingest") && scopes.length !== 1)
+      throw new BadRequestError("request.invalid", {
+        message: "GTM delivery needs a separate key with only staff:gtm_ingest",
+      });
     const never = scopes.filter((p) => NEVER_API_KEY_POLICIES.includes(p));
     if (never.length)
       throw new ForbiddenError("access.staff_only", {

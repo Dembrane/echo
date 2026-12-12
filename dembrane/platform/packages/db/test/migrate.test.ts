@@ -46,6 +46,7 @@ run("migrate", () => {
       "mig_constraints",
       "mig_adopt",
       "mig_hold",
+      "mig_gtm",
       "mig_guard",
       "mig_preview",
       "mig_release",
@@ -403,6 +404,46 @@ run("migrate", () => {
     const [row] = await db`select to_regclass('public.project_analysis_run') is not null as kept`;
     await db.end();
     expect(row?.kept).toBe(true);
+  }, 30_000);
+
+  test("rolls old GTM signals up once, drains late deliveries and drops the empty event table on release", async () => {
+    const url = `${base}/mig_gtm`;
+    await migrate(url, { holdContract: true, appEnv: "test" });
+    const db = postgres(url, { max: 1, onnotice: () => {} });
+    try {
+      await db`INSERT INTO gtm_touch(id,source,dedupe_key,occurred_at,external_domains) VALUES
+        (gen_random_uuid(),'email','old',now(),ARRAY['Alpha.test','www.alpha.test','beta.test','sub.dembrane.com','gmail.com','proton.me']),
+        (gen_random_uuid(),'meeting','future',now()+interval '1 day',ARRAY['future.test']),
+        (gen_random_uuid(),'email','ancient',now()-interval '6 years',ARRAY['expired.test'])`;
+      await db`SELECT staff_rollup_legacy_gtm()`;
+      await db`SELECT staff_rollup_legacy_gtm()`;
+      expect([...(await db`SELECT name FROM gtm_domain ORDER BY name`)]).toEqual([
+        { name: "alpha.test" },
+        { name: "beta.test" },
+      ]);
+      expect([...(await db`SELECT kind,n FROM gtm_pair_daily`)]).toEqual([
+        { kind: "email_unknown", n: 1 },
+      ]);
+      expect((await db`SELECT * FROM gtm_touch`).length).toBe(0);
+      expect((await db`SELECT * FROM gtm_contact_daily`).length).toBe(0);
+      await db`INSERT INTO gtm_touch(id,source,dedupe_key,occurred_at,external_domains) VALUES
+        (gen_random_uuid(),'meeting','late',now(),ARRAY['alpha.test','beta.test'])`;
+      await migrate(url, { appEnv: "test" });
+      expect((await migrate(url, { appEnv: "test" })).applied).toBe(0);
+      expect((await db`SELECT to_regclass('public.gtm_touch') AS old`)[0]?.old).toBeNull();
+      expect([...(await db`SELECT kind,n FROM gtm_pair_daily ORDER BY kind`)]).toEqual([
+        { kind: "email_unknown", n: 1 },
+        { kind: "meeting_held", n: 1 },
+      ]);
+      expect([
+        ...(await db`SELECT kind,sum(n)::int AS n FROM gtm_activity_daily GROUP BY kind ORDER BY kind`),
+      ]).toEqual([
+        { kind: "email_unknown", n: 2 },
+        { kind: "meeting_held", n: 2 },
+      ]);
+    } finally {
+      await db.end();
+    }
   }, 30_000);
 
   test("refuses a contract migration outside local, test and preview until its archive is recorded", async () => {

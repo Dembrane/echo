@@ -81,6 +81,17 @@ test("a read-only policy counts on a request that changes nothing, never on a ch
   expect(hasStaffPolicy(staffForRequest(reader, "POST"), "staff:support")).toBe(true);
 });
 
+test("a mixed GTM key is unusable even when revocation leaves just one effective grant", () => {
+  const holder = { ...staff, staffPolicies: ["staff:gtm_ingest"] as const };
+  expect(keyStaffPolicies(["staff:gtm_ingest", "staff:accounts"], holder)).toEqual({
+    staffPolicies: [],
+    staffReadOnly: [],
+  });
+  expect(keyStaffPolicies(["staff:gtm_ingest"], holder).staffPolicies).toEqual([
+    "staff:gtm_ingest",
+  ]);
+});
+
 test("a key uses its scopes only within what its staff member holds, at their level, never grants or joins", () => {
   expect(
     keyStaffPolicies(["staff:accounts", "staff:grant", "staff:support_join", "staff:audit"], staff),
