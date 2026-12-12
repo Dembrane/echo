@@ -13,6 +13,7 @@ import type {
   ReportV2Artifact,
   ReportV2Spec,
   Signal,
+  ThemePosition,
   TrianglePosition,
 } from "./contract";
 import type { ReportV2ArtifactV1 } from "./contract-v1";
@@ -268,7 +269,10 @@ export interface Scope {
 
 /** The kept writer answers, already sanitised, with the scope each was written from. */
 export interface Prose {
-  themes: ReadonlyMap<string, { title: string; lead: string; synthesis: string; scope: Scope }>;
+  themes: ReadonlyMap<
+    string,
+    { title: string; lead: string; synthesis: string; scope: Scope; position?: ThemePosition }
+  >;
   chapters: ReadonlyMap<string, { title: string; body: string; scope: Scope }>;
   kinds: ReadonlyMap<ReceiptKind, { lead: string; synthesis: string; scope: Scope }>;
 }

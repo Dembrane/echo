@@ -394,6 +394,19 @@ export const validateSpec: ValidateSpec = (spec) => {
       else themeAssignments.set(pid, [t.id]);
     }
 
+    if (t.position) {
+      const ids = [...t.position.support, ...t.position.oppose];
+      const convs = new Set(ids.map((id) => popcornById.get(id)?.conversationId));
+      if (
+        t.author !== "ai" ||
+        convs.size < 2 ||
+        new Set(ids).size !== ids.length ||
+        ids.some((id) => !seen.has(id) || !t.sourcePopcornIds.includes(id)) ||
+        (t.position.complete && t.popcornIds.some((id) => !t.sourcePopcornIds.includes(id)))
+      ) {
+        errors.push(`theme ${t.id}: invalid position evidence`);
+      }
+    }
     for (const pid of t.sourcePopcornIds) {
       if (!popcornById.has(pid)) {
         errors.push(`theme ${t.id}: sourcePopcornIds references unknown Popcorn ${pid}`);

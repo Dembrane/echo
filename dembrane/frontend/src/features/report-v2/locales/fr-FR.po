@@ -212,6 +212,10 @@ msgstr "Une branche principale"
 msgid "A map of several projects cannot be shared yet."
 msgstr "Une carte de plusieurs projets ne peut pas encore être partagée."
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Across all {total} conversations"
+msgstr "Sur les {total} conversations"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "Across two tensions"
 msgstr "À travers deux tensions"
@@ -227,6 +231,10 @@ msgstr "Ajoutez votre voix"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Adding"
 msgstr "Ajout en cours"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "L’IA a regroupé les Popcorns confirmés par position. Chaque conversation compte une fois, quel que soit le nombre de personnes qui ont parlé."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -280,6 +288,10 @@ msgstr "Entre {themeA} et {themeB}"
 #~ msgid "Both"
 #~ msgstr "Les deux"
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Both positions"
+msgstr "Les deux positions"
+
 #: src/features/report-v2/ui/TopBar.tsx
 #~ msgid "Building block"
 #~ msgstr "Élément de base"
@@ -299,6 +311,10 @@ msgstr "Annuler"
 #: src/features/report-v2/ui/labels.ts
 msgid "Categories"
 msgstr "Catégories"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Check the evidence"
+msgstr "Consulter les sources"
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Checking views"
@@ -373,6 +389,10 @@ msgstr "Copié"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Copy link"
 msgstr "Copier le lien"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Counterpoint"
+msgstr "Contre-argument"
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
@@ -456,6 +476,16 @@ msgstr "Groupes"
 #: src/features/report-v2/ui/MapCanvas.tsx
 msgid "Idea"
 msgstr "Idée"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "In opposition"
+msgstr "Contre"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "In support"
+msgstr "Pour"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Include other projects"
@@ -583,6 +613,10 @@ msgstr "Chapitre suivant"
 #~ msgid "No passage found for this Popcorn."
 #~ msgstr "Aucun passage trouvé pour ce Popcorn."
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "No position identified"
+msgstr "Aucune position identifiée"
+
 #: src/features/report-v2/ui/TopBar.tsx
 #~ msgid "Not available in this view"
 #~ msgstr "Non disponible dans cette vue"
@@ -621,6 +655,10 @@ msgstr "Un Popcorn et les {echoes} échos qui lui sont liés sur la carte."
 msgid "One Popcorn up close"
 msgstr "Un Popcorn de près"
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Only a selection of the evidence was assessed. Other positions may be missing."
+msgstr "Seule une partie des sources a été analysée. D’autres positions peuvent manquer."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
@@ -631,6 +669,14 @@ msgstr "Ouvrir"
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
 msgid "Open conversation"
 msgstr "Ouvrir la conversation"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Opposition in a majority of conversations"
+msgstr "Opposition dans la majorité des conversations"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Opposition only"
+msgstr "Contre uniquement"
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Original positions"
@@ -694,6 +740,10 @@ msgstr "Popcorns positionnés le long d'une tension. Les éléments sous la lign
 #: src/features/report-v2/ui/labels.ts
 msgid "Popcorns placed from {left} on the left to {right} on the right. Items below the line sit outside this tension."
 msgstr "Popcorns positionnés de {left} à gauche à {right} à droite. Les éléments sous la ligne sont en dehors de cette tension."
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Positions in the report"
+msgstr "Positions dans le rapport"
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
@@ -826,6 +876,14 @@ msgstr "Récit"
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "strongest cell {rounded} times the expected"
 msgstr "case la plus forte {rounded} fois la valeur attendue"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Support in a majority of conversations"
+msgstr "Soutien dans la majorité des conversations"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Support only"
+msgstr "Pour uniquement"
 
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 #: src/features/report-v2/ui/rail/PopcornRail.tsx

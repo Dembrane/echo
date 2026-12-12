@@ -547,7 +547,19 @@ export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
     }
 
     const title = t.title ?? computeFallback();
+    // Withdrawals must never turn a previous tie into a majority by shrinking
+    // the denominator. A reopened decision can lose approval without a new rev.
+    const position =
+      t.position &&
+      !withdrawn &&
+      [...t.position.support, ...t.position.oppose].every(
+        (id) => memberSet.has(id) && live.popcorns.get(id)?.verified,
+      ) &&
+      (!t.position.complete || t.popcornIds.every((id) => live.popcorns.get(id)?.verified))
+        ? t.position
+        : undefined;
     return {
+      ...(position && { position }),
       id: t.id,
       title,
       lead: t.lead,
