@@ -47,6 +47,7 @@ run("migrate", () => {
       "mig_adopt",
       "mig_hold",
       "mig_gtm",
+      "mig_demo_grant",
       "mig_guard",
       "mig_preview",
       "mig_release",
@@ -404,6 +405,68 @@ run("migrate", () => {
     const [row] = await db`select to_regclass('public.project_analysis_run') is not null as kept`;
     await db.end();
     expect(row?.kept).toBe(true);
+  }, 30_000);
+
+  test("binds only proven demo maker rows to their original grant, including on upgrade retries", async () => {
+    const url = `${base}/mig_demo_grant`;
+    await migrate(url, { appEnv: "test" });
+    const db = postgres(url, { max: 1, onnotice: () => {} });
+    try {
+      const file = await Bun.file(
+        new URL("../migrations/0096_expand_demo_workspace_access.sql", import.meta.url),
+      ).text();
+      const fixture = async (original: boolean, changed = false) => {
+        const ids = Array.from({ length: 8 }, () => crypto.randomUUID());
+        const [u, p, o, b, w, d, m, g] = ids as [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+        ];
+        await db`INSERT INTO directus_users (id,role,status) SELECT ${u},id,'active' FROM directus_roles WHERE name='Administrator' LIMIT 1`;
+        await db`INSERT INTO app_user (id,directus_user_id) VALUES (${p},${u})`;
+        await db`INSERT INTO org (id,name) VALUES (${o},'Example organisation')`;
+        await db`INSERT INTO billing_account (id,org_id,tier) VALUES (${b},${o},'free')`;
+        await db`INSERT INTO workspace (id,org_id,billing_account_id,name) VALUES (${w},${o},${b},'Demo')`;
+        const seed = { workspace_id: w, contact_user_id: crypto.randomUUID() };
+        await db`INSERT INTO account_demo (id,created_by,org_id,steps,input,seed,created_at)
+          VALUES (${d},${u},${o},'{}','{}',${db.json(seed)},now()-interval '2 days')`;
+        await db`INSERT INTO staff_policy_grant (id,app_user_id,policy,access,reason,created_at)
+          VALUES (${g},${p},'staff:accounts','write','demo maker',now()- ${original ? 3 : 1} * interval '1 day')`;
+        await db`INSERT INTO workspace_membership (id,workspace_id,user_id,role,source,created_at,updated_at)
+          VALUES (${m},${w},${p},'admin','direct',now()-interval '1 day',now()-${changed ? 0 : 1} * interval '1 day')`;
+        const detail = { demo_id: d, staff_member_added_to_workspace: p };
+        await db`INSERT INTO account_event (id,org_id,actor_kind,actor_user_id,type,detail)
+          VALUES (gen_random_uuid(),${o},'staff',${u},'demo.seeded',${db.json(detail)})`;
+        return { member: m, grant: g };
+      };
+      await db`INSERT INTO directus_roles(id,name) VALUES (gen_random_uuid(),'Administrator')`;
+      const live = await fixture(true);
+      const later = await fixture(false);
+      const independent = await fixture(true, true);
+      for (let n = 0; n < 2; n++)
+        for (const statement of file.split("--> statement-breakpoint"))
+          if (statement.trim()) await db.unsafe(statement);
+      const state = async (id: string) =>
+        (
+          await db`SELECT source,deleted_at IS NULL AS live FROM workspace_membership WHERE id=${id}`
+        )[0];
+      expect(await state(live.member)).toEqual({ source: "staff_demo", live: true });
+      expect(await state(later.member)).toEqual({ source: "staff_demo", live: false });
+      expect(await state(independent.member)).toEqual({ source: "direct", live: true });
+      expect([
+        ...(await db`SELECT membership_id,grant_id FROM staff_demo_workspace_access`),
+      ]).toEqual([{ membership_id: live.member, grant_id: live.grant }]);
+      await db`UPDATE staff_policy_grant SET revoked_at=now(),revoked_reason='Ended demo duties' WHERE id=${live.grant}`;
+      expect(await state(live.member)).toEqual({ source: "staff_demo", live: false });
+      expect(await state(independent.member)).toEqual({ source: "direct", live: true });
+    } finally {
+      await db.end();
+    }
   }, 30_000);
 
   test("rolls old GTM signals up once, drains late deliveries and drops the empty event table on release", async () => {

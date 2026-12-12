@@ -4,6 +4,7 @@ export {
   endSupportApprovals,
   HELD_FOR_DEMO,
   heldForDemo,
+  liveDemoMembership,
   liveWorkspaceMembership,
   MADE_FOR_DEMO,
   madeForDemo,

@@ -489,7 +489,7 @@ export function settingsService(deps: TenancyDeps) {
         guardOwnerTarget(ctx, m.role);
       }
       // Support rows are not managers: they neither count toward nor are held by the last-manager rule.
-      const realManager = m.source !== "staff_support";
+      const realManager = m.source !== "staff_support" && m.source !== "staff_demo";
       if (
         realManager &&
         m.role === "owner" &&

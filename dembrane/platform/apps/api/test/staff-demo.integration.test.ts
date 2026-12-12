@@ -1343,9 +1343,8 @@ run("a staff demo where the deployment is production", () => {
     });
   });
 
-  // The follow-up: the @dembrane.com staff member who starts a demo is a direct admin of its
-  // workspace from the draft on, so they open, tune and present it in the dashboard. Read
-  // through the real routes, with the organisation's people beside them.
+  // A maker can tune and present their demo only while the original grant is live.
+  // Read through the real routes with the organisation's people beside them.
   describe("the dembrane person who made a demo is in its workspace", () => {
     let maker: Person;
     const nowIso = new Date().toISOString();
@@ -1365,6 +1364,21 @@ run("a staff demo where the deployment is production", () => {
     };
     beforeAll(async () => {
       maker = await somebody("maker@dembrane.com", "Demo Maker", true);
+      const [staff] = await db
+        .select({ role: schema.directus_users.role })
+        .from(schema.directus_users)
+        .where(eq(schema.directus_users.id, people.staff.directusUserId));
+      await db
+        .update(schema.directus_users)
+        .set({ role: staff!.role })
+        .where(eq(schema.directus_users.id, maker.directusUserId));
+      await db.insert(schema.staff_policy_grant).values({
+        id: newId(),
+        appUserId: maker.appUserId as string,
+        policy: "staff:accounts",
+        access: "write",
+        reason: "Present sales demos",
+      });
     });
     const send = async (who: Person, method: string, path: string, body?: unknown) => {
       const res = await app.request(path, {
@@ -1413,7 +1427,7 @@ run("a staff demo where the deployment is production", () => {
     const inList = (who: Person, role: string) => ({
       user_id: who.appUserId as string,
       role,
-      source: "direct",
+      source: who === maker ? "staff_demo" : "direct",
     });
     const theirList = async (who: Person) =>
       (
@@ -1516,17 +1530,23 @@ run("a staff demo where the deployment is production", () => {
           rollup_workspace: 0,
           rollup_forecast: accountMonthlyForecast("innovator", 0, "annual", null),
         });
-        // The invite preview: the maker again adds none, someone new adds one.
-        const estimate = async (emails: string) =>
+        // The maker cannot use the customer's invite or seat lookup tools.
+        expect(
           (
             await send(
               maker,
               "GET",
-              `/api/v2/workspaces/${prospect.workspace}/seat-estimate?emails=${encodeURIComponent(emails)}`,
+              `/api/v2/workspaces/${prospect.workspace}/seat-estimate?emails=new%40saltmarsh.example`,
             )
-          ).data.added_seats;
-        expect(await estimate("maker@dembrane.com")).toBe(0);
-        expect(await estimate("new@saltmarsh.example")).toBe(1);
+          ).status,
+        ).toBe(403);
+        expect(
+          (
+            await send(maker, "PATCH", `/api/v2/workspaces/${prospect.workspace}/settings`, {
+              allow_support_access: true,
+            })
+          ).status,
+        ).toBe(403);
       });
 
       test("released by a publish with sign-in: the contact joins as before and the member list shows both", async () => {
@@ -1560,6 +1580,17 @@ run("a staff demo where the deployment is production", () => {
         expect(await memberList(sky, prospect.workspace)).toEqual(expected);
         expect(await memberList(maker, prospect.workspace)).toEqual(expected);
         expect((await theirList(sky)).find((w) => w.id === prospect.workspace)?.role).toBe("admin");
+        // The customer admin retains the invite preview, including its correct seat count.
+        const estimate = async (emails: string) =>
+          (
+            await send(
+              sky,
+              "GET",
+              `/api/v2/workspaces/${prospect.workspace}/seat-estimate?emails=${encodeURIComponent(emails)}`,
+            )
+          ).data.added_seats;
+        expect(await estimate("maker@dembrane.com")).toBe(0);
+        expect(await estimate("new@saltmarsh.example")).toBe(1);
         // Released, the contact takes their one seat and the maker still none.
         expect(await prospectSeats()).toEqual({
           seats: 1,
@@ -1713,16 +1744,10 @@ run("a staff demo where the deployment is production", () => {
           expect(seen).not.toContain("Pier demo");
           expect(after[who]).toEqual(before[who]);
         }
-        // The ladders that send notices reach the maker only.
-        expect(await workspaceAdmins(billingStorage(db), placed.workspace)).toEqual([
-          maker.appUserId as string,
-        ]);
-        expect(
-          (await audiences(db).effectiveMembers(placed.workspace)).map((m) => m.userId),
-        ).toEqual([maker.appUserId as string]);
-        expect(await projectsStorage(db).effectiveMemberIds(placed.workspace)).toEqual([
-          maker.appUserId as string,
-        ]);
+        // No customer notices or billing mail go to the staff maker.
+        expect(await workspaceAdmins(billingStorage(db), placed.workspace)).toEqual([]);
+        expect(await audiences(db).effectiveMembers(placed.workspace)).toEqual([]);
+        expect(await projectsStorage(db).effectiveMemberIds(placed.workspace)).toEqual([]);
         expect(await notices()).toEqual([]);
         expect(await crewNotices()).toHaveLength(crewNoticesBefore);
         expect(mailer.sent.slice(sentBefore)).toEqual([]);
@@ -1815,6 +1840,80 @@ run("a staff demo where the deployment is production", () => {
       expect(
         (await send(owner, "GET", `/api/v2/workspaces/${demo.workspace}/settings`)).status,
       ).toBe(404);
+    });
+
+    test("losing the maker grant closes demo access, even if another accounts grant is later issued", async () => {
+      const demo = await makeDemo({
+        organisation_name: "Canal Council (sample)",
+        contact_name: "River Demo",
+        contact_email: "river@canal.example",
+      });
+      const endpoint = `/api/v2/workspaces/${demo.workspace}/settings`;
+      expect((await send(maker, "GET", endpoint)).status).toBe(200);
+      const project = await resolveProject(
+        new DrizzleAccessStore(db),
+        demo.project,
+        maker,
+        new Date(),
+      );
+      expect(project?.limitedTo?.has("project:update")).toBe(true);
+      for (const permission of [
+        "project:share",
+        "member:invite",
+        "workspace:update_payment",
+        "workspace:export",
+      ] as const)
+        expect(project?.limitedTo?.has(permission)).toBe(false);
+      // A stale or read-only principal cannot borrow this generated row.
+      expect(
+        await resolveProject(
+          new DrizzleAccessStore(db),
+          demo.project,
+          { ...maker, staffPolicies: [], staffReadOnly: ["staff:accounts"] },
+          new Date(),
+        ),
+      ).toBeNull();
+      expect(
+        (
+          await send(maker, "POST", `/api/v2/admin/accounts/demos/${demo.view.id}/publish`, {
+            sign_in: true,
+          })
+        ).status,
+      ).toBe(200);
+      const grants = schema.staff_policy_grant;
+      await db
+        .update(grants)
+        .set({
+          revokedAt: new Date(),
+          revokedReason: "Rotated duties",
+          revokedBy: people.staff.appUserId,
+        })
+        .where(
+          and(eq(grants.appUserId, maker.appUserId as string), eq(grants.policy, "staff:accounts")),
+        );
+      expect((await send(maker, "GET", endpoint)).status).toBe(403);
+      await db.insert(grants).values({
+        id: newId(),
+        appUserId: maker.appUserId as string,
+        policy: "staff:accounts",
+        access: "write",
+        reason: "New duties",
+      });
+      expect((await send(maker, "GET", endpoint)).status).toBe(403);
+      expect((await theirList(maker)).some((w) => w.id === demo.workspace)).toBe(false);
+      expect((await send(maker, "GET", `/api/v2/projects/${demo.project}`)).status).toBe(404);
+      const customer = await db
+        .select({ id: schema.app_user.id })
+        .from(schema.app_user)
+        .where(eq(schema.app_user.email, "river@canal.example"));
+      const previous = await db
+        .select({
+          source: schema.workspace_membership.source,
+          deleted: schema.workspace_membership.deleted_at,
+        })
+        .from(schema.workspace_membership)
+        .where(eq(schema.workspace_membership.user_id, customer[0]!.id));
+      expect(previous).toContainEqual({ source: "direct", deleted: null });
     });
 
     // Seats on a paid account (offline, so reconcile records what it counts), read where

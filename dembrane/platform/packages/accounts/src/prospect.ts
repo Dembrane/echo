@@ -2,7 +2,7 @@ import { HELD_FOR_DEMO, heldForDemo } from "@dembrane/access";
 import { NotFoundError, newId, ValidationError, withoutTrailingSlashes } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type { AccountsDeps, Conn } from "./deps";
 import { emit } from "./events";
 import type { Language } from "./offer";
@@ -186,6 +186,7 @@ export async function joinDemoWorkspace(
   workspaceId: string,
   appUserId: string,
   nowIso: string,
+  makerDemoId?: string,
 ): Promise<boolean> {
   // The workspace row is locked for the rest of the caller's transaction: workspace
   // membership has no unique (workspace, user) index, so two callers at once (a seed run
@@ -215,15 +216,56 @@ export async function joinDemoWorkspace(
     )
     .limit(1);
   if (row) return false;
+  let grant: { id: string; expiresAt: Date | null } | undefined;
+  if (makerDemoId) {
+    // Recovery may resume a build after the maker has left or changed jobs.
+    // Only the grant that was live when this demo started can add the maker.
+    const {
+      staff_policy_grant: g,
+      app_user: u,
+      directus_users: du,
+      directus_roles: r,
+      account_demo: d,
+    } = schema;
+    [grant] = await tx
+      .select({ id: g.id, expiresAt: g.expiresAt })
+      .from(g)
+      .innerJoin(u, eq(u.id, g.appUserId))
+      .innerJoin(du, eq(du.id, u.directus_user_id))
+      .innerJoin(r, eq(r.id, du.role))
+      .innerJoin(d, eq(d.createdBy, du.id))
+      .where(
+        and(
+          eq(d.id, makerDemoId),
+          eq(g.appUserId, appUserId),
+          eq(du.status, "active"),
+          eq(r.name, "Administrator"),
+          eq(g.policy, "staff:accounts"),
+          eq(g.access, "write"),
+          lte(g.createdAt, d.createdAt),
+          isNull(g.revokedAt),
+          or(isNull(g.expiresAt), gt(g.expiresAt, new Date(nowIso))),
+        ),
+      )
+      .limit(1)
+      .for("share");
+    if (!grant) return false;
+  }
+  const membershipId = newId();
   await tx.insert(schema.workspace_membership).values({
-    id: newId(),
+    id: membershipId,
     workspace_id: workspaceId,
     user_id: appUserId,
     role: "admin",
-    source: "direct",
+    source: makerDemoId ? "staff_demo" : "direct",
+    expires_at: grant?.expiresAt?.toISOString() ?? null,
     created_at: nowIso,
     updated_at: nowIso,
   });
+  if (makerDemoId && grant)
+    await tx
+      .insert(schema.staff_demo_workspace_access)
+      .values({ membershipId, grantId: grant.id, demoId: makerDemoId });
   return true;
 }
 

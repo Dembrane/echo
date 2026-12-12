@@ -38,7 +38,7 @@ const SHARED_ROOM_ACTIONS: ReadonlySet<Policy> = new Set([
 export interface WorkspaceAccess {
   readonly workspace: WorkspaceRow;
   readonly role: WorkspaceRole;
-  readonly source: "direct" | "inherited" | "staff_support" | "staff_shared";
+  readonly source: "direct" | "inherited" | "staff_support" | "staff_shared" | "staff_demo";
   readonly extra: readonly Policy[];
   /** Staff support sessions: the only policies the session may use, whatever its role. */
   readonly limitedTo?: ReadonlySet<Policy>;
@@ -84,6 +84,12 @@ export async function resolveWorkspace(
   if (direct) {
     const role = normaliseRole(direct.role);
     if (!role) return null;
+    if (direct.source === "staff_demo") {
+      if (!mayUseStaffVisit(who, "staff:accounts")) return null;
+      // The maker can tune and present the demo, but cannot add a second
+      // administrator, export the workspace or change customer consent.
+      return { workspace, role, source: "staff_demo", extra: [], limitedTo: SHARED_ROOM_ACTIONS };
+    }
     if (isStaffSupport(direct)) {
       if (!mayUseStaffVisit(who, "staff:support_join")) return null;
       return {

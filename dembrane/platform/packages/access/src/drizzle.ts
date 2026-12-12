@@ -15,9 +15,17 @@ const {
 
 type Conn = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
+/** Customer memberships are independent. Generated demo access must still
+ * belong to its original account grant and to the same organisation. */
+export const liveDemoMembership = (now?: Date) =>
+  sql`(${workspace_membership.source} <> 'staff_demo' or staff_demo_access_live(
+    ${workspace_membership.id}, ${workspace_membership.user_id}, ${workspace_membership.workspace_id},
+    ${now ? sql`${now.toISOString()}::timestamptz` : sql`now()`}))`;
+
 export const liveWorkspaceMembership = (now: Date) =>
   and(
     isNull(workspace_membership.deleted_at),
+    liveDemoMembership(now),
     or(
       isNull(workspace_membership.expires_at),
       gt(workspace_membership.expires_at, now.toISOString()),

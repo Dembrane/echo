@@ -1,5 +1,6 @@
 import {
   deriveWorkspaceRole,
+  mayUseStaffVisit,
   ORG_MANAGERS,
   ROLE_RANK,
   resolveWorkspace,
@@ -630,7 +631,16 @@ export function orgService(deps: TenancyDeps) {
       // they are a direct member of (the staff member who made it) is not left out. The
       // private-workspace rule below still applies: a plain member of the organisation
       // gets no card for a private workspace, held or not, even with a direct row.
-      const mine = (await membershipsOfUser(db, member.appUserId)).map((m) => m.workspace_id);
+      const mine = (await membershipsOfUser(db, member.appUserId))
+        .filter((m) => m.source !== "staff_demo" || mayUseStaffVisit(who, "staff:accounts"))
+        .filter(
+          (m) =>
+            m.source !== "staff_support" ||
+            (mayUseStaffVisit(who, "staff:support_join") &&
+              m.expires_at &&
+              new Date(m.expires_at) > clock(deps)),
+        )
+        .map((m) => m.workspace_id);
       let accessible: string[] | null = null;
       if (!isMember) {
         accessible = mine;

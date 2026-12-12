@@ -72,7 +72,7 @@ export class WorkspaceContext {
    * grant reads and helps but never makes them (spec H-13, CTO Q4).
    */
   requireCustomer(): void {
-    if (this.isSupportSession || this.access.source === "staff_shared")
+    if (this.access.limitedTo)
       throw new ForbiddenError("access.support_session_limited", { message: "Access denied" });
   }
 }

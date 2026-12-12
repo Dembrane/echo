@@ -1,4 +1,4 @@
-import { shownToOrganisation } from "@dembrane/access";
+import { liveDemoMembership, shownToOrganisation } from "@dembrane/access";
 import { schema } from "@dembrane/db";
 import { and, asc, desc, eq, gte, inArray, isNull, ne, or, type SQL, sql } from "drizzle-orm";
 import { type Conn, isUuid, type Tx } from "../db";
@@ -210,6 +210,7 @@ export async function membershipsOfUser(
       and(
         eq(workspace_membership.user_id, userId),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         opts.workspaceIds
           ? inArray(workspace_membership.workspace_id, [...opts.workspaceIds])
           : undefined,
@@ -230,6 +231,7 @@ export async function activeMembership(db: Conn, workspaceId: string, userId: st
         eq(workspace_membership.workspace_id, workspaceId),
         eq(workspace_membership.user_id, userId),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
       ),
     )
     .orderBy(asc(workspace_membership.id))
@@ -263,6 +265,7 @@ export async function workspaceMembers(
       and(
         eq(workspace_membership.workspace_id, workspaceId),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         opts.includeSupport ? undefined : ne(workspace_membership.source, "staff_support"),
         opts.roles ? inArray(workspace_membership.role, [...opts.roles]) : undefined,
       ),
@@ -284,6 +287,7 @@ export async function membershipsIn(
       and(
         inArray(workspace_membership.workspace_id, [...workspaceIds]),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         opts.userIds ? inArray(workspace_membership.user_id, [...opts.userIds]) : undefined,
         opts.role ? eq(workspace_membership.role, opts.role) : undefined,
       ),
@@ -363,7 +367,9 @@ export async function countManagers(db: Conn, workspaceId: string, roles: readon
         eq(workspace_membership.workspace_id, workspaceId),
         inArray(workspace_membership.role, [...roles]),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
         ne(workspace_membership.source, "staff_support"),
+        ne(workspace_membership.source, "staff_demo"),
       ),
     );
   return row?.n ?? 0;
@@ -457,6 +463,7 @@ export async function memberIdsByWorkspace(db: Conn, workspaceIds: readonly stri
       and(
         inArray(workspace_membership.workspace_id, [...workspaceIds]),
         isNull(workspace_membership.deleted_at),
+        liveDemoMembership(),
       ),
     );
 }

@@ -84,6 +84,7 @@ export function billingStorage(db: Db): BillingStore {
             eq(workspace_membership.workspace_id, workspaceId),
             isNull(workspace_membership.deleted_at),
             ne(workspace_membership.source, "staff_support"),
+            ne(workspace_membership.source, "staff_demo"),
           ),
         )
         .orderBy(asc(workspace_membership.id));

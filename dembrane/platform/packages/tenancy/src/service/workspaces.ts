@@ -196,12 +196,13 @@ export function workspaceService(deps: TenancyDeps) {
       const me = await appUser(db, uid);
       const meEmail = (me?.email ?? "").trim().toLowerCase();
 
-      const direct = (await membershipsOfUser(db, uid)).filter(
-        (m) =>
-          m.source !== "staff_support" ||
-          (mayUseStaffVisit(who, "staff:support_join") &&
-            m.expires_at &&
-            new Date(m.expires_at) > now),
+      const direct = (await membershipsOfUser(db, uid)).filter((m) =>
+        m.source === "staff_demo"
+          ? mayUseStaffVisit(who, "staff:accounts")
+          : m.source !== "staff_support" ||
+            (mayUseStaffVisit(who, "staff:support_join") &&
+              m.expires_at &&
+              new Date(m.expires_at) > now),
       );
       const visits = mayUseStaffVisit(who, "staff:accounts")
         ? await sharedWorkspaceVisits(db, uid, now)
@@ -254,7 +255,9 @@ export function workspaceService(deps: TenancyDeps) {
           const role =
             m.role === "observer"
               ? "observer"
-              : m.role === "external" || (m.source === "direct" && !internalOrgIds.has(ws.org_id))
+              : m.role === "external" ||
+                  ((m.source === "direct" || m.source === "staff_demo") &&
+                    !internalOrgIds.has(ws.org_id))
                 ? "external"
                 : m.role;
           const tier = billing?.tier ?? "";

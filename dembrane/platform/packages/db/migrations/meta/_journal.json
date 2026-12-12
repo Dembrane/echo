@@ -673,6 +673,13 @@
       "when": 1797045774499,
       "tag": "0095_expand_gtm_read_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1797047856181,
+      "tag": "0096_expand_demo_workspace_access",
+      "breakpoints": true
     }
   ]
 }

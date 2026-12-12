@@ -18,11 +18,11 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { account_deal, account_shared_workspace } from "./accounts";
+import { account_deal, account_demo, account_shared_workspace } from "./accounts";
 import { auth_user } from "./auth";
 // Circular on purpose: app_user, org and training_session live in the baseline file,
 // and the foreign key callbacks run only after both modules have loaded.
-import { app_user, org, training_session } from "./index";
+import { app_user, org, training_session, workspace_membership } from "./index";
 
 // One row per use of a staff permission (spec 7 H-14): who, which permission, what they
 // did and to which resource. Written in the same request as the action, read by the
@@ -181,6 +181,30 @@ export const staff_policy_grant = pgTable(
       .where(sql`${t.revokedAt} IS NULL`),
     index("staff_policy_grant_app_user_id_index").on(t.appUserId),
     check("staff_policy_grant_access_check", sql`${t.access} IN ('read', 'write')`),
+  ],
+);
+
+/** A demo maker's generated membership ends with the original account grant.
+ * A customer's independently assigned membership never has this binding. */
+export const staff_demo_workspace_access = pgTable(
+  "staff_demo_workspace_access",
+  {
+    membershipId: uuid("membership_id").primaryKey(),
+    grantId: uuid("grant_id")
+      .notNull()
+      .references(() => staff_policy_grant.id, { onDelete: "cascade" }),
+    demoId: uuid("demo_id")
+      .notNull()
+      .references(() => account_demo.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    foreignKey({
+      name: "staff_demo_access_membership_fk",
+      columns: [t.membershipId],
+      foreignColumns: [workspace_membership.id],
+    }).onDelete("cascade"),
+    index("staff_demo_access_grant").on(t.grantId),
+    index("staff_demo_access_demo").on(t.demoId),
   ],
 );
 

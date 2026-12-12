@@ -501,17 +501,15 @@ async function seed(d: DemoBuildDeps, row: Row, input: DemoInput) {
   const contact = await store.identityByEmail(d.db, input.contact_email);
   if (!contact) throw new ValidationError("demo.contact_not_created");
   await d.db.transaction(async (tx) => {
-    // The staff member who made the demo, as an admin of its own workspace from the draft
-    // on, under joinDemoWorkspace's rule (any row of theirs there is left as it is). Only a
-    // @dembrane.com user, as for defaultManager. A held workspace stays held: a direct row
-    // opens it to them alone, and it takes no seat (MADE_FOR_DEMO). A maker who is also the
-    // demo's contact is held like any contact and gets their place at hand-over or release.
+    // The maker's row is bound to the original staff grant. A customer
+    // membership or earlier removal wins. A maker who is also the contact
+    // waits for the handover like any other contact.
     const staffAdded =
       !sharedWorkspace &&
       staffApp !== null &&
       isStaffEmail(staffApp.email) &&
       row.createdBy !== contact.id &&
-      (await joinDemoWorkspace(tx, orgId, workspaceId, staffApp.id, d.now().toISOString()));
+      (await joinDemoWorkspace(tx, orgId, workspaceId, staffApp.id, d.now().toISOString(), row.id));
     // The prospect's way from the demo into the product. Only a demo in their own
     // workspace can be opened by them; one in staff's workspace has no "Explore" step. An
     // organisation people already work in is no newcomer and gets no onboarding.
