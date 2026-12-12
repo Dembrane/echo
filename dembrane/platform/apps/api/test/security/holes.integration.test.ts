@@ -656,6 +656,12 @@ run("security: new holes and medium and low fixes against the whole API", () => 
     expect(
       (await bearer(key, "GET", `/api/v2/admin/workspaces/${WS.bDefault}/members`)).status,
     ).toBe(200);
+    // A user-agent string is insufficient, even when it names a current permission.
+    await h.sql`DELETE FROM staff_key_grant WHERE session_id IN (SELECT id FROM auth_session WHERE token=${key})`;
+    expect((await bearer(key, "GET", "/api/v2/me")).status).toBe(401);
+    expect(
+      (await bearer(key, "GET", `/api/v2/admin/workspaces/${WS.bDefault}/members`)).status,
+    ).toBe(401);
     expect(await revokeStaffKeys(h.deps.db, "slide")).toBe(1);
   });
 

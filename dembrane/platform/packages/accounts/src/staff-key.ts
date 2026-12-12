@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import {
+  bindStaffKeyGrants,
   DEFAULT_STAFF_KEY_POLICIES,
   NEVER_API_KEY_POLICIES,
   STAFF_POLICIES,
@@ -87,14 +88,18 @@ export async function mintStaffKey(
   const now = opts.now ?? new Date();
   const expiresAt = new Date(now.getTime() + (opts.days ?? DEFAULT_DAYS) * 86_400_000);
   const key = randomBytes(32).toString("base64url");
-  await db.insert(schema.auth_session).values({
-    id: newId(),
-    userId: user.id,
-    token: key,
-    expiresAt,
-    userAgent: `${KEY_AGENT}${label}|until=${Math.floor(expiresAt.getTime() / 1000)}|scope=${scope.join(",")}`,
-    createdAt: now,
-    updatedAt: now,
+  await db.transaction(async (tx) => {
+    const id = newId();
+    await tx.insert(schema.auth_session).values({
+      id,
+      userId: user.id,
+      token: key,
+      expiresAt,
+      userAgent: `${KEY_AGENT}${label}|until=${Math.floor(expiresAt.getTime() / 1000)}|scope=${scope.join(",")}`,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await bindStaffKeyGrants(tx, { id, kind: "legacy" }, user.id, scope, now);
   });
   return { key, userId: user.id, expiresAt, scope };
 }

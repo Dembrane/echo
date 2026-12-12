@@ -19,7 +19,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { account_deal, account_demo, account_shared_workspace } from "./accounts";
-import { auth_user } from "./auth";
+import { auth_session, auth_user } from "./auth";
 // Circular on purpose: app_user, org and training_session live in the baseline file,
 // and the foreign key callbacks run only after both modules have loaded.
 import { app_user, org, training_session, workspace_membership } from "./index";
@@ -181,6 +181,26 @@ export const staff_policy_grant = pgTable(
       .where(sql`${t.revokedAt} IS NULL`),
     index("staff_policy_grant_app_user_id_index").on(t.appUserId),
     check("staff_policy_grant_access_check", sql`${t.access} IN ('read', 'write')`),
+  ],
+);
+
+/** One credential scope is tied to one immutable grant. A subsequent grant
+ * with the same name can never reactivate that scope on an older credential. */
+export const staff_key_grant = pgTable(
+  "staff_key_grant",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    keyId: uuid("key_id").references(() => staff_api_key.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").references(() => auth_session.id, { onDelete: "cascade" }),
+    grantId: uuid("grant_id")
+      .notNull()
+      .references(() => staff_policy_grant.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    unique("staff_key_grant_key").on(t.keyId, t.grantId),
+    unique("staff_key_grant_session").on(t.sessionId, t.grantId),
+    index("staff_key_grant_grant").on(t.grantId),
+    check("staff_key_grant_one_credential", sql`num_nonnulls(${t.keyId}, ${t.sessionId}) = 1`),
   ],
 );
 

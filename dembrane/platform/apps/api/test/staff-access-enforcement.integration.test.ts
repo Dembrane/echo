@@ -23,6 +23,7 @@ import postgres from "postgres";
 import { buildApp } from "../src/app";
 import type { Deps } from "../src/deps";
 import { principalLookup } from "../src/principals";
+import { sessionIds } from "./staff-key-fixture";
 
 // Which staff member may do what, through the whole app as main.ts wires it: the real session
 // middleware, the real principal lookup and every route in buildApp. Better Auth's session
@@ -152,6 +153,7 @@ run("staff policies are enforced per person through buildApp", () => {
     await person("pat");
     // Staff who existed before named grants, as migration 0084 wrote them down.
     await carryOverStaffGrants(db);
+    const sessionId = sessionIds(db);
 
     const loaded = loadConfig({
       APP_ENV: "test",
@@ -169,7 +171,7 @@ run("staff policies are enforced per person through buildApp", () => {
           return {
             user: { id, twoFactorEnabled: !headers.has("x-test-factor-off") },
             session: {
-              id: `s-${id}`,
+              id: await sessionId(id, headers.get("x-test-agent")),
               held: false,
               staffConfirmedAt: confirmed.get(id),
               staffActiveAt: headers.has("x-test-active-at")
@@ -525,6 +527,11 @@ run("staff policies are enforced per person through buildApp", () => {
 
   test("a policy taken from a staff member is taken from their API key with the same request", async () => {
     const key = { bearer: await mintFor("noor", ["staff:billing", "staff:audit"]) };
+    const legacy = {
+      as: "noor" as const,
+      agent: "staff-api-key:grant-history|scope=staff:billing,staff:audit",
+    };
+    expect(await status(BILLING, legacy)).toBe(200);
     expect(await status(BILLING, key)).toBe(200);
     expect(await status(AUDIT, key)).toBe(200);
     expect(await me(key)).toEqual(
@@ -535,6 +542,20 @@ run("staff policies are enforced per person through buildApp", () => {
     );
 
     expect((await revoke({ as: "ciso" }, "noor", "staff:billing")).status).toBe(200);
+    const invalid = await call(
+      "POST",
+      K,
+      { as: "ciso" },
+      {
+        label: "unheld grant",
+        scopes: ["staff:billing", "staff:audit"],
+        principal_app_user_id: users.noor.app,
+      },
+    );
+    expect(invalid.status).toBe(403);
+    expect(
+      (await sql`select count(*)::int as n from staff_api_key where label='unheld grant'`)[0]?.n,
+    ).toBe(0);
     // The key itself is neither revoked nor expired; what it may use is what she holds.
     expect(await status(BILLING, key)).toBe(403);
     expect(await status(AUDIT, key)).toBe(200);
@@ -542,7 +563,24 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(await status(BILLING, { as: "noor" })).toBe(403);
 
     expect((await grant({ as: "ciso" }, "noor", "staff:billing")).status).toBe(201);
-    expect(await status(BILLING, key)).toBe(200);
+    // The person gets a fresh grant. Neither old key gets its scope back.
+    expect(await status(BILLING, { as: "noor" })).toBe(200);
+    for (const previous of [key, legacy]) {
+      expect(await status(BILLING, previous)).toBe(403);
+      expect(await status(AUDIT, previous)).toBe(200);
+    }
+    const keys = (await call("GET", K, { as: "ciso" })).data.keys as {
+      label: string;
+      scopes: string[];
+      effective_scopes: string[];
+    }[];
+    for (const label of ["Key for noor", "grant-history"]) {
+      expect(keys.find((k) => k.label === label)).toMatchObject({
+        scopes: ["staff:billing", "staff:audit"],
+        effective_scopes: ["staff:audit"],
+      });
+    }
+    expect(await status(BILLING, { bearer: await mintFor("noor", ["staff:billing"]) })).toBe(200);
     // A key never reaches past its own scopes, whatever its staff member holds.
     expect(await status(SET_TIER, key)).toBe(403);
   });

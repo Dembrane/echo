@@ -73,6 +73,7 @@ export function StaffAndKeysPanel({
 			keys.filter(
 				(k) =>
 					!k.revoked_at &&
+					k.policies.length > 0 &&
 					(!k.expires_at || new Date(k.expires_at).getTime() > Date.now()),
 			).length,
 		[keys],
@@ -329,7 +330,7 @@ export function StaffAndKeysPanel({
 				value: principals.length,
 			},
 			{
-				hint: t`Active non-revoked keys`,
+				hint: t`Keys with at least one active permission`,
 				id: "keys",
 				label: t`Staff API keys`,
 				value: activeKeyCount,

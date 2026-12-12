@@ -24,6 +24,7 @@ import postgres from "postgres";
 import { buildApp } from "../src/app";
 import type { Deps } from "../src/deps";
 import { principalLookup } from "../src/principals";
+import { sessionIds } from "./staff-key-fixture";
 
 // The staff dashboard's routes, called through the whole app as main.ts wires it: the
 // session middleware, the real principal lookup and every route mounted in buildApp. Only
@@ -105,6 +106,7 @@ run("staff dashboard routes through buildApp", () => {
     users.customer = await person("pat@example.test", "Pat Rivers");
     // Staff who existed before named grants, as migration 0084 wrote them down.
     await carryOverStaffGrants(db);
+    const sessionId = sessionIds(db);
 
     const loaded = loadConfig({
       APP_ENV: "test",
@@ -156,7 +158,7 @@ run("staff dashboard routes through buildApp", () => {
           return {
             user: { id, twoFactorEnabled: true },
             session: {
-              id: `s-${id}`,
+              id: await sessionId(id, headers.get("x-test-agent")),
               held: false,
               userAgent,
               // A staff sign-in that passed the authenticator code, unless a test says otherwise.

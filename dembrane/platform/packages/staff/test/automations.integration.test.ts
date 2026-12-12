@@ -564,6 +564,11 @@ run("automations on a database", () => {
       await sql`insert into app_user (id, directus_user_id, email, display_name)
         values (${who.appUserId}, ${who.directusUserId}, ${email}, ${name})`;
     }
+    for (const who of [PEOPLE.admin, PEOPLE.second, PEOPLE.narrow]) {
+      for (const policy of who.staffPolicies ?? [])
+        await sql`insert into staff_policy_grant(id, app_user_id, policy, reason, created_at)
+        values(gen_random_uuid(), ${who.appUserId}, ${policy}, 'Synthetic staff permissions', ${at(-1000)})`;
+    }
     await sql`insert into org (id, name) values (${ORG}, 'Gemeente Utrecht')`;
 
     const secrets = communicationsSecrets("test", {});
@@ -2281,6 +2286,7 @@ run("automations on a database", () => {
         principal_name: "admin Tester",
         token_prefix: minted.raw_token.slice(0, 15),
         scopes: ["staff:accounts", "staff:automations"],
+        effective_scopes: ["staff:accounts", "staff:automations"],
         created_at: NOW.toISOString(),
         last_used_at: null,
         expires_at: at(30 * 1440),
@@ -2521,6 +2527,7 @@ run("automations on a database", () => {
         principal_name: "second",
         token_prefix: null,
         scopes: ["staff:accounts"],
+        effective_scopes: [],
         created_at: at(-1440),
         last_used_at: null,
         expires_at: at(60 * 1440),
@@ -2580,8 +2587,9 @@ run("automations on a database", () => {
       });
       expect(seen.roster.find((k) => k.id === staff)).toMatchObject({
         scopes: ["staff:accounts"],
-        policies: ["staff:accounts"],
+        policies: [],
       });
+      expect(seen.keys.find((k) => k.id === staff)?.effective_scopes).toEqual([]);
       // Suspended, the same session is nobody's key; active again, it is listed again.
       await sql`update directus_users set status = 'suspended' where id = ${PEOPLE.second.directusUserId}`;
       const suspended = await listed();

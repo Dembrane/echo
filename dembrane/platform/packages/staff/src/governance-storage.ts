@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
+  bindStaffKeyGrants,
   DEFAULT_STAFF_KEY_POLICIES,
   endSupportApprovals,
   grantedStaffPolicies,
@@ -357,7 +358,7 @@ export function staffGovernanceStorage(db: Db): StaffGovernanceStorage {
 
       // 3. Load staff API keys metadata from auth_session WITHOUT selecting auth_session.token!
       const staffKeys: StaffKeyMetadata[] = [];
-      for (const row of await legacyKeySessions(db)) {
+      for (const row of await legacyKeySessions(db, now)) {
         const claims = parseStaffKeyAgent(row.userAgent, row.createdAt);
         if (!claims) continue;
         const effectiveExpiry =
@@ -369,7 +370,7 @@ export function staffGovernanceStorage(db: Db): StaffGovernanceStorage {
           staff_user_id: row.userId,
           staff_email: row.email ?? null,
           scopes: [...claims.scopes],
-          policies: [...claims.scopes],
+          policies: effectiveScopes(claims.scopes, row.boundScopes, effectiveExpiry, now),
           created_at: row.createdAt.toISOString(),
           last_used_at: row.lastSeenAt ? row.lastSeenAt.toISOString() : null,
           expires_at: effectiveExpiry.toISOString(),
@@ -378,7 +379,7 @@ export function staffGovernanceStorage(db: Db): StaffGovernanceStorage {
       }
 
       // The hashed keys beside them, in the same shape: never the hash, only what names a key.
-      for (const k of await listKeyRows(db)) {
+      for (const k of await listKeyRows(db, now)) {
         // Listed here while it exists, as a CLI key is; /staff-keys also lists the revoked.
         if (k.revokedAt) continue;
         staffKeys.push({
@@ -388,7 +389,7 @@ export function staffGovernanceStorage(db: Db): StaffGovernanceStorage {
           staff_user_id: k.principalUserId,
           staff_email: k.principalEmail,
           scopes: usableScopes(k.scopes),
-          policies: usableScopes(k.scopes),
+          policies: effectiveScopes(k.scopes, k.boundScopes, k.expiresAt, now),
           created_at: k.createdAt.toISOString(),
           last_used_at: k.lastUsedAt?.toISOString() ?? null,
           expires_at: k.expiresAt.toISOString(),
@@ -721,6 +722,7 @@ export interface StaffApiKeyRow {
   /** `dmb_sk_` and eight characters; null for a key minted by the CLI before keys were hashed. */
   readonly token_prefix: string | null;
   readonly scopes: readonly StaffPolicy[];
+  readonly effective_scopes: readonly StaffPolicy[];
   readonly created_at: string;
   readonly last_used_at: string | null;
   readonly expires_at: string;
@@ -758,15 +760,41 @@ export interface StaffKeyStorage {
 
 type Conn = Pick<Db, "select">;
 
+/** Show issued scopes and live access separately. An expired or replaced grant
+ * can never be substituted by another row with the same policy name. */
+function keyBindings(legacy: boolean, now: Date) {
+  const match = legacy
+    ? sql`b.session_id = ${auth_session.id} AND u.directus_user_id = ${auth_session.userId}`
+    : sql`b.key_id = ${staff_api_key.id} AND u.directus_user_id = ${staff_api_key.principalUserId}`;
+  return sql<string[]>`ARRAY(SELECT g.policy FROM staff_key_grant b
+    JOIN staff_policy_grant g ON g.id=b.grant_id
+    JOIN app_user u ON u.id=g.app_user_id
+    JOIN directus_users du ON du.id=u.directus_user_id AND du.status='active'
+    JOIN directus_roles r ON r.id=du.role AND r.name='Administrator'
+    WHERE ${match} AND g.revoked_at IS NULL
+      AND (g.expires_at IS NULL OR g.expires_at>${now.toISOString()}::timestamptz))`;
+}
+
+function effectiveScopes(
+  scopes: readonly string[],
+  bound: readonly string[],
+  expires: Date,
+  now: Date,
+) {
+  if (expires <= now || (scopes.includes("staff:gtm_ingest") && scopes.length !== 1)) return [];
+  return usableScopes(scopes).filter((p) => bound.includes(p));
+}
+
 /**
  * The sessions the CLI minted as keys, without their token. Only those of active staff are
  * keys: for anyone else the API treats such a session as nobody, so one that merely carries
  * the mark in its user agent is never listed as a key.
  */
-function legacyKeySessions(db: Conn, id?: string) {
+function legacyKeySessions(db: Conn, now: Date, id?: string) {
   return db
     .select({
       id: auth_session.id,
+      boundScopes: keyBindings(true, now),
       userId: auth_session.userId,
       userAgent: auth_session.userAgent,
       createdAt: auth_session.createdAt,
@@ -793,10 +821,11 @@ function legacyKeySessions(db: Conn, id?: string) {
     .orderBy(desc(auth_session.createdAt));
 }
 
-function listKeyRows(db: Conn, id?: string) {
+function listKeyRows(db: Conn, now: Date, id?: string) {
   return db
     .select({
       id: staff_api_key.id,
+      boundScopes: keyBindings(false, now),
       label: staff_api_key.label,
       tokenPrefix: staff_api_key.tokenPrefix,
       principalUserId: staff_api_key.principalUserId,
@@ -831,6 +860,7 @@ const keyDto = (k: KeyRow, now: Date): StaffApiKeyRow => ({
   principal_name: formatFullName(k.firstName, k.lastName, k.displayName, k.authName),
   token_prefix: k.tokenPrefix,
   scopes: usableScopes(k.scopes),
+  effective_scopes: k.revokedAt ? [] : effectiveScopes(k.scopes, k.boundScopes, k.expiresAt, now),
   created_at: k.createdAt.toISOString(),
   last_used_at: k.lastUsedAt?.toISOString() ?? null,
   expires_at: k.expiresAt.toISOString(),
@@ -843,7 +873,7 @@ const keyDto = (k: KeyRow, now: Date): StaffApiKeyRow => ({
 export function staffKeyStorage(db: Db): StaffKeyStorage {
   // Keys the CLI minted as sessions before keys were hashed. Their token is never selected.
   const legacyKeys = async (now: Date, id?: string): Promise<StaffApiKeyRow[]> => {
-    const rows = await legacyKeySessions(db, id);
+    const rows = await legacyKeySessions(db, now, id);
     return rows.flatMap((r) => {
       const claims = parseStaffKeyAgent(r.userAgent, r.createdAt);
       if (!claims) return [];
@@ -857,6 +887,7 @@ export function staffKeyStorage(db: Db): StaffKeyStorage {
           principal_name: formatFullName(null, null, r.displayName, r.name),
           token_prefix: null,
           scopes: [...claims.scopes],
+          effective_scopes: effectiveScopes(claims.scopes, r.boundScopes, until, now),
           created_at: r.createdAt.toISOString(),
           last_used_at: r.lastSeenAt?.toISOString() ?? null,
           expires_at: until.toISOString(),
@@ -870,7 +901,7 @@ export function staffKeyStorage(db: Db): StaffKeyStorage {
 
   return {
     async list(now) {
-      const hashed = (await listKeyRows(db)).map((k) => keyDto(k, now));
+      const hashed = (await listKeyRows(db, now)).map((k) => keyDto(k, now));
       return [...hashed, ...(await legacyKeys(now))].sort((a, b) =>
         b.created_at.localeCompare(a.created_at),
       );
@@ -897,18 +928,27 @@ export function staffKeyStorage(db: Db): StaffKeyStorage {
     async mint(input) {
       // 256 random bits. Only its SHA-256 and its first characters are kept.
       const rawToken = `${STAFF_KEY_PREFIX}${randomBytes(32).toString("hex")}`;
-      await db.insert(staff_api_key).values({
-        id: input.id,
-        label: input.label,
-        tokenPrefix: rawToken.slice(0, KEY_PREFIX_LENGTH),
-        tokenHash: hashStaffKey(rawToken),
-        principalUserId: input.principalUserId,
-        scopes: [...input.scopes],
-        createdBy: input.createdBy,
-        expiresAt: input.expiresAt,
-        createdAt: input.now,
+      await db.transaction(async (tx) => {
+        await tx.insert(staff_api_key).values({
+          id: input.id,
+          label: input.label,
+          tokenPrefix: rawToken.slice(0, KEY_PREFIX_LENGTH),
+          tokenHash: hashStaffKey(rawToken),
+          principalUserId: input.principalUserId,
+          scopes: [...input.scopes],
+          createdBy: input.createdBy,
+          expiresAt: input.expiresAt,
+          createdAt: input.now,
+        });
+        await bindStaffKeyGrants(
+          tx,
+          { id: input.id, kind: "staff_api_key" },
+          input.principalUserId,
+          input.scopes,
+          input.now,
+        );
       });
-      const [row] = await listKeyRows(db, input.id);
+      const [row] = await listKeyRows(db, input.now, input.id);
       if (!row) throw new Error("The staff API key was not saved");
       return { key: keyDto(row, input.now), rawToken };
     },

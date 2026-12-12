@@ -1,7 +1,7 @@
-import { grantedStaffPolicies } from "@dembrane/access";
+import { boundGrant, grantedStaffPolicies } from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Signed } from "./deps";
 
 const STAFF_ROLE = "Administrator";
@@ -19,7 +19,7 @@ const STAFF_ROLE = "Administrator";
  * one-day session.
  */
 export function principalLookup(db: Db) {
-  return async (userId: string): Promise<Signed | null> => {
+  return async (userId: string, credential?: Signed["apiKey"]): Promise<Signed | null> => {
     const [row] = await db
       .select({
         appUserId: schema.app_user.id,
@@ -46,7 +46,12 @@ export function principalLookup(db: Db) {
                 expiresAt: schema.staff_policy_grant.expiresAt,
               })
               .from(schema.staff_policy_grant)
-              .where(eq(schema.staff_policy_grant.appUserId, row.appUserId)),
+              .where(
+                and(
+                  eq(schema.staff_policy_grant.appUserId, row.appUserId),
+                  credential ? boundGrant(credential) : undefined,
+                ),
+              ),
             new Date(),
           )
         : { staffPolicies: [], staffReadOnly: [] };

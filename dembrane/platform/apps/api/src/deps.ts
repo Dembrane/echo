@@ -31,7 +31,7 @@ export interface Deps {
   readonly workerFreshness: (release?: string) => Promise<WorkerFreshness>;
   readonly auth: Pick<Auth, "handler" | "api">;
   /** Maps a signed-in user to the ids memberships use; null when the user has no app_user row. */
-  readonly principalFor: (userId: string) => Promise<Signed | null>;
+  readonly principalFor: (userId: string, credential?: Signed["apiKey"]) => Promise<Signed | null>;
   readonly access: Access;
   readonly db: Db;
   readonly models: Models;

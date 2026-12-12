@@ -977,8 +977,8 @@ msgid "Active member"
 msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
-msgid "Active non-revoked keys"
-msgstr ""
+#~ msgid "Active non-revoked keys"
+#~ msgstr ""
 
 #: src/features/staff/training/OfferingModal.tsx
 msgid "Active offering"
@@ -1015,6 +1015,10 @@ msgstr ""
 
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 msgid "Active quote value"
+msgstr ""
+
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "Active scopes"
 msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
@@ -2531,7 +2535,15 @@ msgid "Choose from organisation list"
 msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
-msgid "Choose from your own policies. Only a signed-in person can grant access, join a customer workspace, handle privacy requests or approve and send campaigns."
+#~ msgid "Choose from your own policies. Only a signed-in person can grant access, join a customer workspace, handle privacy requests or approve and send campaigns."
+#~ msgstr ""
+
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "Choose permissions you and the key holder both have."
+msgstr ""
+
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "Choose permissions you and the key holder both have. Revoking or replacing a grant permanently removes that permission from this key."
 msgstr ""
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
@@ -6475,6 +6487,10 @@ msgstr ""
 msgid "Issued"
 msgstr ""
 
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "Issued scopes"
+msgstr ""
+
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Issued YTD"
 msgstr ""
@@ -6561,6 +6577,10 @@ msgstr ""
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
 #~ msgid "Keys inherit only the scopes you choose below (subset of your own policies). High-privilege scopes staff:grant and staff:support_join are excluded by policy."
 #~ msgstr ""
+
+#: src/features/staff/governance/StaffAndKeysPanel.tsx
+msgid "Keys with at least one active permission"
+msgstr ""
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -7838,6 +7858,10 @@ msgstr ""
 #: src/features/staff/people/Person360Page.tsx
 #~ msgid "No active practitioner certification"
 #~ msgstr ""
+
+#: src/features/staff/objects/StaffApiKeysObjectPage.tsx
+msgid "No active scopes"
+msgstr ""
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "No active staff automation keys minted."
@@ -11642,8 +11666,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
-msgid "Scopes"
-msgstr ""
+#~ msgid "Scopes"
+#~ msgstr ""
 
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Score"
@@ -12183,8 +12207,8 @@ msgid "Selected owner"
 msgstr ""
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
-msgid "Selected scopes cannot be assigned to API keys. Choose operational scopes only."
-msgstr ""
+#~ msgid "Selected scopes cannot be assigned to API keys. Choose operational scopes only."
+#~ msgstr ""
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 msgid "Self-serve"

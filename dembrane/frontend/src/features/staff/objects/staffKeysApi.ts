@@ -17,6 +17,7 @@ export interface StaffApiKeyRow {
 	principal_name: string | null;
 	token_prefix: string | null;
 	scopes: string[];
+	effective_scopes?: string[];
 	created_at: string;
 	last_used_at: string | null;
 	expires_at: string | null;
@@ -88,6 +89,7 @@ export function normalizeLegacyStaffKey(
 		item.scopes && item.scopes.length > 0 ? item.scopes : (item.policies ?? []);
 	return {
 		created_at: item.created_at,
+		effective_scopes: item.policies ?? [],
 		expires_at: item.expires_at ?? null,
 		id: item.id,
 		label: item.label || item.name,
@@ -119,6 +121,8 @@ export function useStaffApiKeys(enabled = true) {
 export function useMintStaffApiKey() {
 	const qc = useQueryClient();
 	return useMutation({
+		// The response contains a one-time secret. Drop the mutation on reset or unmount.
+		gcTime: 0,
 		mutationFn: (payload: MintStaffApiKeyPayload) =>
 			apiJson<MintStaffApiKeyResponse>(`${GOVERNANCE_BASE}/staff-keys`, {
 				body: payload,

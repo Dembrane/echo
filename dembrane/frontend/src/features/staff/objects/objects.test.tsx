@@ -472,6 +472,7 @@ describe("Staff Objects pages (8 extracted StaffDataView pages)", () => {
 					keys: [
 						{
 							created_at: "2026-10-01T00:00:00Z",
+							effective_scopes: [],
 							expires_at: "2027-10-01T00:00:00Z",
 							id: "key-1",
 							label: "sam-automation",
@@ -521,6 +522,7 @@ describe("Staff Objects pages (8 extracted StaffDataView pages)", () => {
 
 		expect(await screen.findByText("sam-automation")).toBeTruthy();
 		expect(screen.getByText("dmb_sk_live99")).toBeTruthy();
+		expect(screen.getByText("No active scopes")).toBeTruthy();
 
 		// Revoke existing active key
 		fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
@@ -539,6 +541,16 @@ describe("Staff Objects pages (8 extracted StaffDataView pages)", () => {
 		const labelInput = await screen.findByLabelText(/Key label/i);
 		fireEvent.change(labelInput, { target: { value: "ci-billing-sync" } });
 
+		// The issuer has billing, but this key holder does not.
+		fireEvent.click(
+			await screen.findByPlaceholderText(
+				"Default: current signed-in staff user",
+			),
+		);
+		fireEvent.click(
+			await screen.findByRole("option", { name: "Jorim (jorim@dembrane.com)" }),
+		);
+
 		// Select scope in MultiSelect and confirm forbidden scopes are excluded
 		const scopesInput = screen.getByPlaceholderText(
 			"Select one or more scopes",
@@ -546,6 +558,7 @@ describe("Staff Objects pages (8 extracted StaffDataView pages)", () => {
 		fireEvent.focus(scopesInput);
 		fireEvent.click(scopesInput);
 		expect(screen.queryByRole("option", { name: "staff:grant" })).toBeNull();
+		expect(screen.queryByRole("option", { name: "staff:billing" })).toBeNull();
 		expect(
 			screen.queryByRole("option", { name: "staff:support_join" }),
 		).toBeNull();
@@ -571,8 +584,14 @@ describe("Staff Objects pages (8 extracted StaffDataView pages)", () => {
 		expect(postMint?.body).toMatchObject({
 			expires_in_days: 90,
 			label: "ci-billing-sync",
+			principal_app_user_id: "u-jorim",
 			scopes: ["staff:accounts"],
 		});
+		fireEvent.click(screen.getByRole("button", { name: "Done" }));
+		expect(screen.queryByTestId("minted-raw-token")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Mint API key" }));
+		expect(await screen.findByLabelText(/Key label/i)).toBeTruthy();
+		expect(screen.queryByTestId("minted-raw-token")).toBeNull();
 	});
 
 	it("AuditLogObjectPage renders atomic Actor, Actor email, Target type, Target ID cells and opens JSON drawer", async () => {

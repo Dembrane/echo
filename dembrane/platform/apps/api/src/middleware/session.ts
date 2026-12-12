@@ -31,21 +31,22 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
     }
     let principal: Signed | null = null;
     const found = await deps.auth.api.getSession({ headers: c.req.raw.headers }).catch(() => null);
-    // A held session is a sign-in still waiting for the person to replace their sessions on
-    // other browsers (auth/overlap.ts): until then it is nobody.
-    if (found?.user && found.session.held !== true) {
-      principal = await deps.principalFor(found.user.id);
-      touch(deps, found.session);
-    }
     const key = found
       ? staffKeyClaims(found.session.userAgent, new Date(found.session.createdAt))
       : null;
+    const legacy = found && key ? { id: found.session.id, kind: "legacy" as const } : undefined;
+    // A held session is a sign-in still waiting for the person to replace their sessions on
+    // other browsers (auth/overlap.ts): until then it is nobody.
+    if (found?.user && found.session.held !== true) {
+      principal = await deps.principalFor(found.user.id, legacy);
+      touch(deps, found.session);
+    }
     // A session the CLI minted as a key. Like a hashed key it is one only while its user is
     // staff and until its hard expiry; otherwise it is nobody.
-    if (principal && key && found)
+    if (principal && key && legacy)
       principal =
         principal.isStaff && key.until.getTime() > Date.now()
-          ? asKey(principal, key.scope, { id: found.session.id, kind: "legacy" })
+          ? asKey(principal, key.scope, legacy)
           : null;
     else if (principal && found) {
       principal = staffSession(
@@ -91,9 +92,10 @@ function forRequest(who: Signed | null, method: string, path: string): Signed | 
 async function staffKeyPrincipal(deps: Deps, token: string): Promise<Signed | null> {
   const key = await findUsableStaffKey(deps.db, token, new Date());
   if (!key?.scopes.length) return null;
-  const who = await deps.principalFor(key.principalUserId);
+  const credential = { id: key.id, kind: "staff_api_key" as const };
+  const who = await deps.principalFor(key.principalUserId, credential);
   if (who?.isStaff !== true) return null;
-  return asKey(who, key.scopes, { id: key.id, kind: "staff_api_key" });
+  return asKey(who, key.scopes, credential);
 }
 
 /**

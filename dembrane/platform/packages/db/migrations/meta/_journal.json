@@ -687,6 +687,13 @@
       "when": 1797050782732,
       "tag": "0097_expand_staff_session_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797051310440,
+      "tag": "0098_expand_staff_key_grants",
+      "breakpoints": true
     }
   ]
 }

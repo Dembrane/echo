@@ -13,6 +13,7 @@ export {
   stickyRemovedIds,
   workspaceReach,
 } from "./drizzle";
+export { bindStaffKeyGrants, boundGrant, type StaffCredential } from "./key-grants";
 export { MemoryAccessStore } from "./memory";
 export {
   ORG_MANAGERS,

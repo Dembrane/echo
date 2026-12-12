@@ -23,6 +23,7 @@ import postgres from "postgres";
 import { buildApp } from "../src/app";
 import type { Deps } from "../src/deps";
 import { principalLookup } from "../src/principals";
+import { sessionIds } from "./staff-key-fixture";
 
 // Staff automations and hashed staff API keys through the whole app as main.ts wires it: the
 // real session middleware, the real principal lookup and every route in buildApp. Better
@@ -104,6 +105,7 @@ run("staff automations and API keys through buildApp", () => {
     users.customer = await person("pat@example.test", "Pat Rivers");
     // Staff who existed before named grants, as migration 0084 wrote them down.
     await carryOverStaffGrants(db);
+    const sessionId = sessionIds(db);
 
     const loaded = loadConfig({
       APP_ENV: "test",
@@ -121,7 +123,7 @@ run("staff automations and API keys through buildApp", () => {
           return {
             user: { id, twoFactorEnabled: true },
             session: {
-              id: `s-${id}`,
+              id: await sessionId(id, headers.get("x-test-agent")),
               held: false,
               userAgent: headers.get("x-test-agent"),
               // A staff sign-in that passed the authenticator code, unless a test says otherwise.
@@ -391,15 +393,22 @@ run("staff automations and API keys through buildApp", () => {
     expect(res.status).toBe(200);
     const text = await res.text();
     const { keys } = JSON.parse(text) as {
-      keys: { token_prefix: string; status: string; principal_email: string }[];
+      keys: {
+        token_prefix: string | null;
+        legacy: boolean;
+        status: string;
+        principal_email: string;
+      }[];
     };
-    expect(keys.length).toBeGreaterThanOrEqual(6);
+    const issued = keys.filter((k) => !k.legacy);
+    expect(issued.length).toBeGreaterThanOrEqual(6);
+    expect(keys.filter((k) => k.legacy).every((k) => k.token_prefix === null)).toBe(true);
     expect(new Set(keys.map((k) => k.status))).toEqual(new Set(["active", "revoked", "expired"]));
-    expect(keys.every((k) => /^dmb_sk_[0-9a-f]{8}$/.test(k.token_prefix))).toBe(true);
+    expect(issued.every((k) => /^dmb_sk_[0-9a-f]{8}$/.test(k.token_prefix ?? ""))).toBe(true);
     const hashes = (await sql`select token_hash from staff_api_key`).map(
       (r) => r.token_hash as string,
     );
-    expect(hashes.length).toBe(keys.length);
+    expect(hashes.length).toBe(issued.length);
     expect(hashes.some((h) => text.includes(h))).toBe(false);
     expect(res.headers.get("cache-control") ?? "").not.toContain("public");
   });

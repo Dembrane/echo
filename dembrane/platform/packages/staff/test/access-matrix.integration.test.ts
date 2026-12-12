@@ -672,6 +672,9 @@ run("the authorisation matrix", () => {
         ${directusId("noor")}, ${["staff:accounts", "staff:privacy"]}, ${directusId("ciso")},
         now() + interval '30 days')`;
 
+    await sql`insert into staff_key_grant(key_id,grant_id) select ${n("e0", 7)},id from staff_policy_grant
+      where app_user_id=${appId("noor")} and policy='staff:accounts' and revoked_at is null`;
+
     for (const bad of [{}, { quarter_label: "Q4 2026" }, { quarter_label: "2026-Q5" }])
       expect((await call("noor", "POST", "/reviews", bad)).status).toBe(422);
     expect((await call("tess", "POST", "/reviews", { quarter_label: "2026-Q4" })).status).toBe(403);

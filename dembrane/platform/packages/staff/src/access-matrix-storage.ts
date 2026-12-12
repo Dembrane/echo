@@ -801,7 +801,7 @@ export function accessMatrixStorage(db: Db) {
           // A key whose staff member is no longer staff is nobody's: it can use nothing.
           effective_scopes: holder
             ? (() => {
-                const may = keyStaffPolicies(k.scopes, {
+                const may = keyStaffPolicies(k.effective_scopes, {
                   directusUserId: holder.directusUserId,
                   isStaff: true,
                   staffPolicies: heldAt(holder, now, "write"),

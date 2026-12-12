@@ -126,14 +126,22 @@ export function StaffApiKeysObjectPage({
 	).sort();
 
 	const principalOptions = audit
-		? (rosterQuery.data?.staff_principals ?? []).map((principal) => ({
-				label: principal.name
-					? `${principal.name} (${principal.email ?? principal.id})`
-					: (principal.email ?? principal.id),
-				value: principal.id,
-			}))
+		? (rosterQuery.data?.staff_principals ?? [])
+				.filter(
+					(principal) => principal.is_staff && principal.status === "active",
+				)
+				.map((principal) => ({
+					label: principal.name
+						? `${principal.name} (${principal.email ?? principal.id})`
+						: (principal.email ?? principal.id),
+					policies: principal.policies,
+					value: principal.id,
+				}))
 		: (matrix.data?.principals ?? []).map((principal) => ({
 				label: `${principal.display_name} (${principal.email})`,
+				policies: Object.entries(principal.grants)
+					.filter(([, grant]) => grant.granted)
+					.map(([policy]) => policy),
 				value: principal.app_user_id,
 			}));
 
@@ -240,7 +248,7 @@ export function StaffApiKeysObjectPage({
 				accessor: (row) => row.scopes,
 				id: "scopes",
 				kind: "multiselect",
-				label: t`Scopes`,
+				label: t`Issued scopes`,
 				minWidth: 200,
 				render: (row) =>
 					row.scopes.length === 0 ? (
@@ -272,6 +280,31 @@ export function StaffApiKeysObjectPage({
 						</Group>
 					),
 				width: 240,
+			},
+			{
+				accessor: (row) => row.effective_scopes ?? [],
+				id: "effective_scopes",
+				kind: "multiselect",
+				label: t`Active scopes`,
+				minWidth: 180,
+				render: (row) => {
+					if (!row.effective_scopes) return <EmptyCell />;
+					if (!row.effective_scopes.length)
+						return (
+							<Text size="sm" c="dimmed">
+								<Trans>No active scopes</Trans>
+							</Text>
+						);
+					const active = row.effective_scopes.join(", ");
+					return (
+						<Tooltip label={active} withArrow>
+							<Text size="sm" truncate>
+								{active}
+							</Text>
+						</Tooltip>
+					);
+				},
+				width: 220,
 			},
 			{
 				accessor: (row) => row.status,
@@ -425,25 +458,28 @@ export function StaffApiKeysObjectPage({
 				</Stack>
 			</Box>
 
-			<MintStaffApiKeyModal
-				opened={canManage && mintModalOpen}
-				availableScopes={availableScopes}
-				principalOptions={principalOptions}
-				onClose={() => setMintModalOpen(false)}
-			/>
+			{canManage && mintModalOpen ? (
+				<MintStaffApiKeyModal
+					availableScopes={availableScopes}
+					principalOptions={principalOptions}
+					onClose={() => setMintModalOpen(false)}
+				/>
+			) : null}
 		</Stack>
 	);
 }
 
 function MintStaffApiKeyModal({
-	opened,
 	availableScopes,
 	principalOptions,
 	onClose,
 }: {
-	readonly opened: boolean;
 	readonly availableScopes: readonly string[];
-	readonly principalOptions: readonly { label: string; value: string }[];
+	readonly principalOptions: readonly {
+		label: string;
+		value: string;
+		policies: readonly string[];
+	}[];
 	readonly onClose: () => void;
 }) {
 	const mintMutation = useMintStaffApiKey();
@@ -456,30 +492,25 @@ function MintStaffApiKeyModal({
 	const [mintedLabel, setMintedLabel] = useState<string | null>(null);
 	const [tokenCopied, setTokenCopied] = useState(false);
 
+	const held = principalId
+		? (principalOptions.find((option) => option.value === principalId)
+				?.policies ?? [])
+		: availableScopes;
 	const scopeSelectData = useMemo(
 		() =>
-			availableScopes.map((scope) => ({
-				disabled:
-					scopes.length > 0 &&
-					!scopes.includes(scope) &&
-					(scope === "staff:gtm_ingest" || scopes.includes("staff:gtm_ingest")),
-				label: scope,
-				value: scope,
-			})),
-		[availableScopes, scopes],
+			availableScopes
+				.filter((scope) => held.includes(scope))
+				.map((scope) => ({
+					disabled:
+						scopes.length > 0 &&
+						!scopes.includes(scope) &&
+						(scope === "staff:gtm_ingest" ||
+							scopes.includes("staff:gtm_ingest")),
+					label: scope,
+					value: scope,
+				})),
+		[availableScopes, held, scopes],
 	);
-
-	const handleClose = () => {
-		setLabel("");
-		setPrincipalId(null);
-		setScopes([]);
-		setExpiresInDays(90);
-		setErrorMsg(null);
-		setMintedToken(null);
-		setMintedLabel(null);
-		setTokenCopied(false);
-		onClose();
-	};
 
 	const handleMint = async () => {
 		setErrorMsg(null);
@@ -499,12 +530,13 @@ function MintStaffApiKeyModal({
 			return;
 		}
 		const safeScopes = scopes.filter(
-			(scope) => !FORBIDDEN_API_KEY_SCOPES.has(scope),
+			(scope) =>
+				availableScopes.includes(scope) &&
+				held.includes(scope) &&
+				!FORBIDDEN_API_KEY_SCOPES.has(scope),
 		);
-		if (safeScopes.length === 0) {
-			setErrorMsg(
-				t`Selected scopes cannot be assigned to API keys. Choose operational scopes only.`,
-			);
+		if (safeScopes.length !== scopes.length) {
+			setErrorMsg(t`Choose permissions you and the key holder both have.`);
 			return;
 		}
 
@@ -515,6 +547,7 @@ function MintStaffApiKeyModal({
 				...(principalId ? { principal_app_user_id: principalId } : {}),
 				scopes: safeScopes,
 			});
+			mintMutation.reset();
 			setMintedToken(res.raw_token);
 			setMintedLabel(res.key.label);
 		} catch (err) {
@@ -537,8 +570,8 @@ function MintStaffApiKeyModal({
 
 	return (
 		<Modal
-			opened={opened}
-			onClose={handleClose}
+			opened
+			onClose={onClose}
 			title={mintedToken ? t`API key minted` : t`Mint staff API key`}
 			size="lg"
 		>
@@ -574,6 +607,7 @@ function MintStaffApiKeyModal({
 							<Text
 								size="sm"
 								ff="monospace"
+								className="ph-no-capture"
 								data-testid="minted-raw-token"
 								style={{ wordBreak: "break-all" }}
 							>
@@ -600,7 +634,7 @@ function MintStaffApiKeyModal({
 								<Trans>Copy token</Trans>
 							)}
 						</Button>
-						<Button variant="default" onClick={handleClose}>
+						<Button variant="default" onClick={onClose}>
 							<Trans>Done</Trans>
 						</Button>
 					</Group>
@@ -614,9 +648,9 @@ function MintStaffApiKeyModal({
 					>
 						<Text size="xs">
 							<Trans>
-								Choose from your own policies. Only a signed-in person can grant
-								access, join a customer workspace, handle privacy requests or
-								approve and send campaigns.
+								Choose permissions you and the key holder both have. Revoking or
+								replacing a grant permanently removes that permission from this
+								key.
 							</Trans>
 						</Text>
 					</Alert>
@@ -633,9 +667,16 @@ function MintStaffApiKeyModal({
 						<Select
 							label={t`Staff principal (optional)`}
 							placeholder={t`Default: current signed-in staff user`}
-							data={principalOptions.slice()}
+							data={principalOptions.map(({ label, value }) => ({
+								label,
+								value,
+							}))}
 							value={principalId}
-							onChange={setPrincipalId}
+							onChange={(value) => {
+								setPrincipalId(value);
+								setScopes([]);
+								setErrorMsg(null);
+							}}
 							clearable
 							searchable
 						/>
@@ -678,7 +719,7 @@ function MintStaffApiKeyModal({
 						>
 							<Trans>Mint API key</Trans>
 						</Button>
-						<Button variant="default" onClick={handleClose}>
+						<Button variant="default" onClick={onClose}>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>

@@ -48,6 +48,7 @@ run("migrate", () => {
       "mig_hold",
       "mig_gtm",
       "mig_demo_grant",
+      "mig_staff_key",
       "mig_guard",
       "mig_preview",
       "mig_release",
@@ -405,6 +406,53 @@ run("migrate", () => {
     const [row] = await db`select to_regclass('public.project_analysis_run') is not null as kept`;
     await db.end();
     expect(row?.kept).toBe(true);
+  }, 30_000);
+
+  test("binds only original live grants on previously issued hashed keys when the upgrade is replayed", async () => {
+    const url = `${base}/mig_staff_key`;
+    await migrate(url, { appEnv: "test" });
+    const db = postgres(url, { max: 1, onnotice: () => {} });
+    try {
+      const file = await Bun.file(
+        new URL("../migrations/0098_expand_staff_key_grants.sql", import.meta.url),
+      ).text();
+      const user = crypto.randomUUID();
+      const member = crypto.randomUUID();
+      const original = crypto.randomUUID();
+      const issued = crypto.randomUUID();
+      await db`INSERT INTO directus_roles(id,name) VALUES (gen_random_uuid(),'Administrator')`;
+      await db`INSERT INTO directus_users (id,role,status)
+        SELECT ${user},id,'active' FROM directus_roles WHERE name='Administrator' LIMIT 1`;
+      await db`INSERT INTO auth_user (id,name,email) VALUES (${user},'Operator','operator@example.test')`;
+      await db`INSERT INTO app_user (id,directus_user_id) VALUES (${member},${user})`;
+      await db`INSERT INTO staff_policy_grant (id,app_user_id,policy,access,reason,created_at,expires_at)
+        VALUES (${original},${member},'staff:accounts','read','original grant',now()-interval '4 days',null),
+          (gen_random_uuid(),${member},'staff:billing','write','later grant',now()-interval '1 day',null),
+          (gen_random_uuid(),${member},'staff:workspaces','write','expired grant',now()-interval '4 days',now()-interval '1 hour'),
+          (gen_random_uuid(),${member},'staff:audit','read','outside scope',now()-interval '4 days',null)`;
+      await db`INSERT INTO staff_api_key (id,label,token_prefix,token_hash,principal_user_id,scopes,created_by,expires_at,created_at)
+        VALUES (${issued},'current','prefix','hash1',${user},ARRAY['staff:accounts','staff:billing','staff:workspaces'],${user},now()+interval '1 day',now()-interval '2 days'),
+          (gen_random_uuid(),'expired','prefix2','hash2',${user},ARRAY['staff:accounts'],${user},now()-interval '1 day',now()-interval '2 days')`;
+      await db`INSERT INTO auth_session (id,user_id,token,user_agent,expires_at)
+        VALUES (gen_random_uuid(),${user},'test-token','staff-api-key:old-session|scope=staff:accounts',now()+interval '1 day')`;
+      const upgrade = async () => {
+        for (const statement of file.split("--> statement-breakpoint"))
+          if (statement.trim()) await db.unsafe(statement);
+      };
+      const bindings = async () => [
+        ...(await db`SELECT key_id,session_id,grant_id FROM staff_key_grant`),
+      ];
+      const expected = [{ key_id: issued, session_id: null, grant_id: original }];
+      await upgrade();
+      expect(await bindings()).toEqual(expected);
+      await db`UPDATE staff_policy_grant SET revoked_at=now(),revoked_reason='Access changed' WHERE id=${original}`;
+      await db`INSERT INTO staff_policy_grant (id,app_user_id,policy,access,reason)
+        VALUES (gen_random_uuid(),${member},'staff:accounts','write','replacement')`;
+      await upgrade();
+      expect(await bindings()).toEqual(expected);
+    } finally {
+      await db.end();
+    }
   }, 30_000);
 
   test("binds only proven demo maker rows to their original grant, including on upgrade retries", async () => {
