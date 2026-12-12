@@ -14,6 +14,23 @@ function publicLarge() {
 }
 
 describe("toPublicArtifact", () => {
+  test("preserves Verify at generation, falling back to the live setting only for older reports", () => {
+    const live = liveSnapshotFromSource(loadLargeSource());
+    for (const enabled of [true, false]) {
+      const current = verifiedLive({ ...live, verifyEnabled: enabled });
+      const spec = structuredClone(largeSpec);
+      spec.meta.verifyEnabled = !enabled;
+      const saved = hydrateReportV2(spec, current).artifact;
+      expect(saved.meta.verifyEnabled).toBe(!enabled);
+      expect(toPublicArtifact(saved).meta.verifyEnabled).toBe(!enabled);
+
+      delete spec.meta.verifyEnabled;
+      const legacy = hydrateReportV2(spec, current).artifact;
+      expect(legacy.meta.verifyEnabled).toBe(enabled);
+      expect(toPublicArtifact(legacy).meta.verifyEnabled).toBe(enabled);
+    }
+  });
+
   test("PUBLIC_DEMOGRAPHIC_VIEWS is false", () => {
     expect(PUBLIC_DEMOGRAPHIC_VIEWS).toBe(false);
   });

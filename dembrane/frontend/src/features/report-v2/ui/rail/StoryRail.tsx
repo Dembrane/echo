@@ -198,7 +198,7 @@ export function StoryRail({
 						sectionRefs.current[0] = el;
 					}}
 				>
-					<ReportCover meta={index.artifact.meta} />
+					<ReportCover artifact={index.artifact} />
 				</section>
 				{chapters.map((chapter, idx) => {
 					const card = idx + offset;

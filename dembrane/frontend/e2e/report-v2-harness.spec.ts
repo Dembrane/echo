@@ -88,6 +88,9 @@ test("the phone menu keeps the top row and Escape only closes the menu", async (
 	await expect(cover).toContainText(
 		"12 conversations · 37 Popcorns · 3 themes",
 	);
+	await expect(cover).toContainText(
+		"Participants verified all 37 key points and 11 of 12 summaries.",
+	);
 	expect(await cover.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
 		true,
 	);
@@ -164,7 +167,15 @@ for (const fixture of FIXTURES) {
 			await expect(cover.getByRole("heading", { level: 1 })).toBeInViewport({
 				ratio: 1,
 			});
-			await expect(cover).toContainText("AI helped prepare this report");
+			await expect(cover).toContainText(
+				"This report was made using language models.",
+			);
+			await expect(cover).not.toContainText("AI");
+			if (fixture === "front-door") {
+				await expect(cover).toContainText(
+					"Participants verified 37 of 42 key points and 11 of 12 summaries.",
+				);
+			}
 			await expect(page.getByTestId("report-v2-chapter-prev")).toBeDisabled();
 			await shot("chapter-01");
 			for (let i = 1; i < totalChapters; i += 1) {

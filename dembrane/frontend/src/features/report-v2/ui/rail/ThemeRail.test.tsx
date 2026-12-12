@@ -217,6 +217,9 @@ describe("ThemeRail tabs", () => {
 			screen.getByText("Support in a majority of conversations"),
 		).toBeTruthy();
 		expect(screen.getByText("Across all 3 conversations")).toBeTruthy();
+		expect(
+			screen.getByText(/A language model grouped confirmed Popcorns/),
+		).toBeTruthy();
 		const lengths = [
 			...document.querySelectorAll<HTMLElement>("dd [aria-hidden] > span"),
 		].map((node) => Number.parseFloat(node.style.width));

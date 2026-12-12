@@ -177,7 +177,10 @@ describe("ReportV2", () => {
 		expect(cover.textContent).toContain(
 			"3 conversations · 8 Popcorns · 2 themes",
 		);
-		expect(cover.textContent).toContain("AI helped prepare this report");
+		expect(cover.textContent).toContain(
+			"This report was made using language models. Participants verified all 8 key points and 1 of 2 summaries.",
+		);
+		expect(cover.textContent).not.toContain("AI");
 		expect(cover.textContent).not.toContain("a selection of contributions");
 		expect(cover.dataset.active).toBe("true");
 		expect(prev.hasAttribute("disabled")).toBe(true);
@@ -202,6 +205,7 @@ describe("ReportV2", () => {
 				body: null,
 				title: null,
 			})),
+			kindSummaries: [],
 			meta: {
 				...tinyArtifact.meta,
 				ai: { story: false, themes: false, views: false },
@@ -209,6 +213,7 @@ describe("ReportV2", () => {
 				counts: { conversations: 1, popcorns: 1, themes: 1 },
 				title: "  ",
 				vectorSource: "lexical",
+				verifyEnabled: false,
 			},
 		};
 		render(wrap(<ReportV2 artifact={plain} reportKey="plain" />));
@@ -217,6 +222,8 @@ describe("ReportV2", () => {
 		expect(cover.textContent).toContain("1 conversation · 1 Popcorn · 1 theme");
 		expect(cover.textContent).toContain("a selection of contributions");
 		expect(cover.textContent).toContain("This map groups similar words.");
+		expect(cover.textContent).not.toContain("language models");
+		expect(cover.textContent).not.toContain("verified");
 		expect(cover.textContent).not.toContain("AI");
 		expect(screen.queryByTestId("report-v2-chapter-intro")).toBeNull();
 		expect(screen.getByTestId("report-v2-chapter-counter").textContent).toBe(

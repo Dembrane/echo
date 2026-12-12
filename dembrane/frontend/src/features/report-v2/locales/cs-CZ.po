@@ -170,6 +170,10 @@ msgstr "{pct} % mezi těmito třemi"
 msgid "{pct}% on the axis"
 msgstr "{pct} % na ose"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{points, plural, one {the key point} other {all # key points}}"
+msgstr "{points, plural, one {hlavní bod} few {všechny # hlavní body} other {všech # hlavních bodů}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{popcorns} Popcorns"
@@ -183,6 +187,10 @@ msgstr "{popcornsLabel} z {conversationsLabel} od této zprávy."
 msgid "{popcornsLabel} since this report."
 msgstr "{popcornsLabel} od této zprávy."
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{summaries, plural, one {the summary} other {all # summaries}}"
+msgstr "{summaries, plural, one {shrnutí} few {všechna # shrnutí} other {všech # shrnutí}}"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "{title} splits the map into {buckets} groups."
 msgstr "{title} dělí mapu do {buckets} skupin."
@@ -194,6 +202,14 @@ msgstr "{title} dělí mapu do {buckets} skupin. Největší je {largest} s {lar
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
 msgstr "{unfinished, plural, one {# rozhovor se stále nahrává nebo ještě není ověřen. Zpráva vytvořená nyní jeho Popcorns vynechá. Můžete je přidat později.} few {# rozhovory se stále nahrávají nebo ještě nejsou ověřeny. Zpráva vytvořená nyní jejich Popcorns vynechá. Můžete je přidat později.} other {# rozhovorů se stále nahrává nebo ještě není ověřeno. Zpráva vytvořená nyní jejich Popcorns vynechá. Můžete je přidat později.}}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedPoints} of {points} key points"
+msgstr "{verifiedPoints} z {points} hlavních bodů"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedSummaries} of {summaries} summaries"
+msgstr "{verifiedSummaries} z {summaries} shrnutí"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{x} by {y}"
@@ -212,6 +228,10 @@ msgstr "1 Popcorn"
 #: src/features/report-v2/ui/labels.ts
 msgid "A bridge across themes"
 msgstr "Most mezi tématy"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "A language model grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "Jazykový model seskupil potvrzené Popcorny podle stanoviska. Každý rozhovor se počítá jednou bez ohledu na počet mluvčích."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "A main branch"
@@ -240,14 +260,6 @@ msgstr "Přidejte svůj hlas"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Adding"
 msgstr "Přidávání"
-
-#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
-msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
-msgstr "AI seskupila potvrzené Popcorny podle postojů. Každý rozhovor se počítá jednou bez ohledu na počet mluvčích."
-
-#: src/features/report-v2/ui/rail/ReportCover.tsx
-msgid "AI helped prepare this report and may have missed context. Check key points with participants."
-msgstr "S přípravou zprávy pomáhala umělá inteligence. Mohla přehlédnout některé souvislosti. Ověřte si klíčové body u účastníků."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -523,6 +535,10 @@ msgstr "Pokyny (volitelné)"
 msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
 msgstr "Interaktivní mapa zprávy zobrazující {0} Popcorns a {1} rozhovorů v zobrazení {activeViewName}"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Key points and summaries were verified with participants."
+msgstr "Hlavní body a shrnutí jsme ověřili společně s účastníky."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Kind"
 msgstr "Druh"
@@ -714,6 +730,14 @@ msgstr "Více než {limit} projektů: vyfiltrujte mapu, abyste je viděli"
 #: src/features/report-v2/ui/labels.ts
 msgid "Over time"
 msgstr "V čase"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checked}."
+msgstr "Účastníci ověřili {checked}."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checkedPoints} and {checkedSummaries}."
+msgstr "Účastníci ověřili {checkedPoints} a {checkedSummaries}."
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Planning the story"
@@ -992,6 +1016,10 @@ msgstr "Tato zpráva ještě není k dispozici."
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "This report shows a selection of contributions."
 msgstr "Zpráva obsahuje výběr z příspěvků."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report was made using language models."
+msgstr "Tato zpráva vznikla s pomocí jazykových modelů."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This transcript is locked."

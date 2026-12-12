@@ -170,6 +170,10 @@ msgstr "{pct}% між трьома"
 msgid "{pct}% on the axis"
 msgstr "{pct}% на осі"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{points, plural, one {the key point} other {all # key points}}"
+msgstr "{points, plural, =1 {ключовий пункт} one {# із # ключових пунктів} few {усі # ключові пункти} many {усі # ключових пунктів} other {усі # ключових пунктів}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{popcorns} Popcorns"
@@ -183,6 +187,10 @@ msgstr "{popcornsLabel} із {conversationsLabel} після створення 
 msgid "{popcornsLabel} since this report."
 msgstr "{popcornsLabel} після створення цього звіту."
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{summaries, plural, one {the summary} other {all # summaries}}"
+msgstr "{summaries, plural, =1 {підсумок} one {# із # підсумків} few {усі # підсумки} many {усі # підсумків} other {усі # підсумків}}"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "{title} splits the map into {buckets} groups."
 msgstr "{title} ділить мапу на {buckets} груп."
@@ -194,6 +202,14 @@ msgstr "{title} ділить мапу на {buckets} груп. Найбільш�
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
 msgstr "{unfinished, plural, one {# розмова все ще записується або ще не перевірена. Якщо створити звіт зараз, її Popcorns не увійдуть. Ви зможете додати їх пізніше.} few {# розмови все ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} many {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} other {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.}}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedPoints} of {points} key points"
+msgstr "{verifiedPoints} із {points} ключових пунктів"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedSummaries} of {summaries} summaries"
+msgstr "{verifiedSummaries} із {summaries} підсумків"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{x} by {y}"
@@ -212,6 +228,10 @@ msgstr "1 Popcorn"
 #: src/features/report-v2/ui/labels.ts
 msgid "A bridge across themes"
 msgstr "Міст між темами"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "A language model grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "Мовна модель згрупувала підтверджені Popcorns за позиціями. Кожну розмову враховано один раз незалежно від кількості учасників."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "A main branch"
@@ -240,14 +260,6 @@ msgstr "Додайте свій голос"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Adding"
 msgstr "Додавання"
-
-#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
-msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
-msgstr "ШІ згрупував підтверджені Popcorns за позиціями. Кожну розмову враховано один раз незалежно від кількості учасників."
-
-#: src/features/report-v2/ui/rail/ReportCover.tsx
-msgid "AI helped prepare this report and may have missed context. Check key points with participants."
-msgstr "У підготовці цього звіту допомагав ШІ. Він міг не врахувати частину контексту. Звірте ключові моменти з учасниками."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -523,6 +535,10 @@ msgstr "Інструкції (необов’язково)"
 msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
 msgstr "Інтерактивна карта звіту, що показує {0} Popcorns і {1} розмов у режимі «{activeViewName}»"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Key points and summaries were verified with participants."
+msgstr "Ключові пункти й підсумки перевірено разом з учасниками."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Kind"
 msgstr "Тип"
@@ -714,6 +730,14 @@ msgstr "Понад {limit} проєктів: відфільтруйте мапу
 #: src/features/report-v2/ui/labels.ts
 msgid "Over time"
 msgstr "У часі"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checked}."
+msgstr "Учасники перевірили {checked}."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checkedPoints} and {checkedSummaries}."
+msgstr "Учасники перевірили {checkedPoints} і {checkedSummaries}."
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Planning the story"
@@ -992,6 +1016,10 @@ msgstr "Цей звіт ще недоступний."
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "This report shows a selection of contributions."
 msgstr "У звіті представлено добірку висловлювань."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report was made using language models."
+msgstr "Цей звіт створено за допомогою мовних моделей."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This transcript is locked."

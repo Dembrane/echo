@@ -44,6 +44,7 @@ export const tinyArtifact: ReportV2Artifact = {
   version: 2,
   meta: {
     title: "Tiny town listening",
+    verifyEnabled: true,
     language: "en-US",
     generatedAt: "2026-12-01T10:00:00.000Z",
     counts: { popcorns: 8, conversations: 3, themes: 2 },
@@ -486,6 +487,7 @@ export const tinySpec: ReportV2Spec = {
   version: 2,
   meta: {
     title: tinyArtifact.meta.title,
+    verifyEnabled: tinyArtifact.meta.verifyEnabled,
     language: tinyArtifact.meta.language,
     generatedAt: tinyArtifact.meta.generatedAt,
     capped: tinyArtifact.meta.capped,

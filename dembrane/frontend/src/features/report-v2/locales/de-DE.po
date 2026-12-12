@@ -170,6 +170,10 @@ msgstr "{pct}% zwischen den dreien"
 msgid "{pct}% on the axis"
 msgstr "{pct}% auf der Achse"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{points, plural, one {the key point} other {all # key points}}"
+msgstr "{points, plural, one {den Kernpunkt} other {alle # Kernpunkte}}"
+
 #: src/features/report-v2/ui/MapCanvas.tsx
 #: src/features/report-v2/ui/rail/ProjectRail.tsx
 msgid "{popcorns} Popcorns"
@@ -183,6 +187,10 @@ msgstr "{popcornsLabel} aus {conversationsLabel} seit diesem Bericht."
 msgid "{popcornsLabel} since this report."
 msgstr "{popcornsLabel} seit diesem Bericht."
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{summaries, plural, one {the summary} other {all # summaries}}"
+msgstr "{summaries, plural, one {die Zusammenfassung} other {alle # Zusammenfassungen}}"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "{title} splits the map into {buckets} groups."
 msgstr "{title} unterteilt die Karte in {buckets} Gruppen."
@@ -194,6 +202,14 @@ msgstr "{title} unterteilt die Karte in {buckets} Gruppen. Die größte ist {lar
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
 msgstr "{unfinished, plural, one {# Gespräch wird noch aufgezeichnet oder ist noch nicht verifiziert. Ein jetzt erstellter Bericht lässt dessen Popcorns aus. Sie können sie später hinzufügen.} other {# Gespräche werden noch aufgezeichnet oder sind noch nicht verifiziert. Ein jetzt erstellter Bericht lässt deren Popcorns aus. Sie können sie später hinzufügen.}}"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedPoints} of {points} key points"
+msgstr "{verifiedPoints} von {points} Kernpunkten"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "{verifiedSummaries} of {summaries} summaries"
+msgstr "{verifiedSummaries} von {summaries} Zusammenfassungen"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "{x} by {y}"
@@ -212,6 +228,10 @@ msgstr "1 Popcorn"
 #: src/features/report-v2/ui/labels.ts
 msgid "A bridge across themes"
 msgstr "Eine Brücke über Themen hinweg"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "A language model grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "Ein Sprachmodell hat die bestätigten Popcorns nach Standpunkt gruppiert. Jedes Gespräch zählt einmal, unabhängig davon, wie viele Menschen gesprochen haben."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "A main branch"
@@ -240,14 +260,6 @@ msgstr "Beteiligen"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Adding"
 msgstr "Wird hinzugefügt"
-
-#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
-msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
-msgstr "Die KI hat bestätigte Popcorns nach Standpunkt gruppiert. Jedes Gespräch zählt einmal, unabhängig davon, wie viele Menschen gesprochen haben."
-
-#: src/features/report-v2/ui/rail/ReportCover.tsx
-msgid "AI helped prepare this report and may have missed context. Check key points with participants."
-msgstr "Bei der Erstellung dieses Berichts hat KI geholfen. Dabei kann Kontext fehlen. Prüfen Sie wichtige Punkte gemeinsam mit den Teilnehmenden."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -523,6 +535,10 @@ msgstr "Anweisungen (optional)"
 msgid "Interactive report map showing {0} Popcorns and {1} conversations in {activeViewName} view"
 msgstr "Interaktive Berichtskarte mit {0} Popcorns und {1} Gesprächen in der Ansicht „{activeViewName}“"
 
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Key points and summaries were verified with participants."
+msgstr "Die Kernpunkte und Zusammenfassungen wurden gemeinsam mit den Teilnehmenden überprüft."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Kind"
 msgstr "Art"
@@ -714,6 +730,14 @@ msgstr "Mehr als {limit} Projekte: Filtern Sie die Karte, um sie zu sehen"
 #: src/features/report-v2/ui/labels.ts
 msgid "Over time"
 msgstr "Im Zeitverlauf"
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checked}."
+msgstr "Die Teilnehmenden haben {checked} überprüft."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "Participants verified {checkedPoints} and {checkedSummaries}."
+msgstr "Die Teilnehmenden haben {checkedPoints} und {checkedSummaries} überprüft."
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Planning the story"
@@ -992,6 +1016,10 @@ msgstr "Dieser Bericht ist noch nicht verfügbar."
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "This report shows a selection of contributions."
 msgstr "Dieser Bericht zeigt eine Auswahl der Beiträge."
+
+#: src/features/report-v2/ui/rail/ReportCover.tsx
+msgid "This report was made using language models."
+msgstr "Dieser Bericht wurde mit Sprachmodellen erstellt."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This transcript is locked."

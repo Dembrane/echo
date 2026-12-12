@@ -112,15 +112,18 @@ function stripAi(artifact: AnyArtifact): AnyArtifact {
 	return {
 		...artifact,
 		chapters,
+		kindSummaries: [],
 		measures,
 		meta: {
 			...artifact.meta,
 			ai: { story: false, themes: false, views: false },
+			vectorSource: "lexical",
 		},
 		themes: artifact.themes.map((th) => ({
 			...th,
 			author: th.author === "ai" ? ("template" as const) : th.author,
 			lead: null,
+			position: undefined,
 			sourceConversationIds: [],
 			sourcePopcornIds: [],
 			synthesis: null,
