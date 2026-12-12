@@ -126,8 +126,7 @@ function AskBody({
 			/>
 			<Text size="sm" c="dimmed">
 				<Trans>
-					The dembrane team answers you directly. Write in your own language; we
-					translate automatically.
+					Write in your own language. The dembrane team will reply directly.
 				</Trans>
 			</Text>
 			{send.isError && (

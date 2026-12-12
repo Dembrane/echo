@@ -1549,7 +1549,7 @@ function AccountBillingTable({
 						<Group justify="space-between" align="center">
 							<Title order={5}>
 								<Trans>
-									Workspaces: {accountIdentifyingName(expandedAccount)}
+									Workspaces for {accountIdentifyingName(expandedAccount)}
 								</Trans>
 							</Title>
 							<Button
@@ -2949,7 +2949,7 @@ function ManagedBillingPanel() {
 									<Alert color="yellow" variant="light">
 										<Text size="xs">
 											<Trans>
-												Warning: this will downgrade this account from{" "}
+												This will downgrade the account from{" "}
 												<b>{selected.tier}</b> to <b>{tier}</b>.
 											</Trans>
 										</Text>
@@ -3577,7 +3577,7 @@ function PlansAndLimitsSection() {
 			{
 				aiCapRule: t`50% of agreed subscription or event price (enforced in code)`,
 				billingType: "paid",
-				governance: t`Standard terms & DPA; DPIA / security questionnaire EUR 1,500`,
+				governance: t`Standard terms and DPA. The DPIA and security questionnaire cost EUR 1,500.`,
 				hosting: t`Shared EU cloud (99.5% uptime)`,
 				hostingType: "shared_eu",
 				label: t`Innovator`,
@@ -3614,7 +3614,7 @@ function PlansAndLimitsSection() {
 				aiCapRule: t`No usage limit (dedicated infrastructure)`,
 				billingType: "paid",
 				governance: t`Custom contract, DPA, SLA, SSO, and full client privacy & security support`,
-				hosting: t`Dedicated EU instance or on-premise`,
+				hosting: t`Dedicated EU instance or on-premises deployment`,
 				hostingType: "dedicated",
 				label: t`Guardian`,
 				pricingModel: t`Held on subscription (annual commitment + setup fee)`,
@@ -3692,7 +3692,7 @@ function PlansAndLimitsSection() {
 				filterable: true,
 				id: "pricing_model",
 				kind: "text",
-				label: t`Where price lives`,
+				label: t`Pricing model`,
 				minWidth: 220,
 				render: (row) => (
 					<Text size="xs" truncate title={row.pricingModel}>
@@ -3839,9 +3839,9 @@ function PlansAndLimitsSection() {
 				</Title>
 				<Text size="sm" c="dimmed">
 					<Trans>
-						Tiers are not seat-based. Every tier defines capabilities,
-						governance, hosting, and AI spend cap rules from code; subscriptions
-						and events hold seats or organisation size and the agreed price.
+						Each tier defines features, governance, hosting and AI spending
+						limits. The subscription or event records the seat count or
+						organisation size and the agreed price.
 					</Trans>
 				</Text>
 			</Stack>
@@ -3877,7 +3877,7 @@ function PlansAndLimitsSection() {
 								label={selected.label}
 							/>
 							<Title order={4}>
-								<Trans>Tier entitlement (Read-only)</Trans>
+								<Trans>Tier entitlements (read-only)</Trans>
 							</Title>
 						</Group>
 					) : null
@@ -3917,7 +3917,7 @@ function PlansAndLimitsSection() {
 						</Stack>
 						<Stack gap={4}>
 							<Title order={5}>
-								<Trans>Where price lives</Trans>
+								<Trans>Pricing model</Trans>
 							</Title>
 							<Text size="sm">{selected.pricingModel}</Text>
 						</Stack>

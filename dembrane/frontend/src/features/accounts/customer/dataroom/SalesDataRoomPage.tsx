@@ -114,8 +114,8 @@ function SalesDataRoom({
 				<Alert color={denied ? "gray" : "red"}>
 					{denied ? (
 						<Trans>
-							This room is open to the organisation's members and the colleagues
-							invited to it.
+							Organisation owners, admins, billing staff and invited members
+							have access to this room.
 						</Trans>
 					) : (
 						<Trans>This room could not be loaded. Try again in a moment.</Trans>

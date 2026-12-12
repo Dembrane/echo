@@ -100,7 +100,7 @@ msgstr "(Jij)"
 #. placeholder {0}: managedAccounts.length
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "{0, plural, one {# account} other {# accounts}}"
-msgstr ""
+msgstr "{0, plural, one {# account} other {# accounts}}"
 
 #. placeholder {0}: rows.length
 #: src/routes/admin/AdminSettingsRoute.tsx
@@ -508,7 +508,7 @@ msgstr "{0} van {total}"
 #. placeholder {1}: reply(row.avg_first_reply_minutes)
 #: src/features/support/staff/InboxPanel.tsx
 msgid "{0} open, {1}"
-msgstr ""
+msgstr "{0} open, {1}"
 
 #. placeholder {0}: pendingInvites.length
 #: src/components/project/ProjectSharingModal.tsx
@@ -850,11 +850,11 @@ msgstr "{nextCadence} min"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "{open_tickets} open, {breached_sla} SLA breaches"
-msgstr ""
+msgstr "{open_tickets} open, {breached_sla} SLA-overschrijdingen"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "{open_tickets} open, 1 SLA breach"
-msgstr ""
+msgstr "{open_tickets} open, 1 SLA-overschrijding"
 
 #: src/features/support/staff/labels.ts
 msgid "{org} (unplaced)"
@@ -1066,17 +1066,17 @@ msgstr "< 1 min"
 #. placeholder {0}: state.maskedEmail
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "<0>{0}</0> has already been removed from dembrane and will not receive non-essential emails."
-msgstr ""
+msgstr "<0>{0}</0> is al verwijderd uit dembrane en ontvangt geen niet-noodzakelijke e-mails meer."
 
 #. placeholder {0}: state.maskedEmail
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "<0>{0}</0> has been unsubscribed from <1>{targetTopicTitle}</1>."
-msgstr ""
+msgstr "<0>{0}</0> is afgemeld voor <1>{targetTopicTitle}</1>."
 
 #. placeholder {0}: state.maskedEmail
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "<0>{0}</0> has been unsubscribed from all non-essential dembrane emails."
-msgstr ""
+msgstr "<0>{0}</0> is afgemeld voor alle niet-noodzakelijke e-mails van dembrane."
 
 #: src/components/ai-provider/hooks.ts
 msgid "~{price} at last month's usage"
@@ -1107,7 +1107,7 @@ msgstr "€75 / zetel / maand"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "00000000-0000-4000-8000-000000000000"
-msgstr ""
+msgstr "00000000-0000-4000-8000-000000000000"
 
 #: src/components/invite/EmailChipsInput.tsx
 msgid "1 address needs attention"
@@ -1123,7 +1123,7 @@ msgstr "1 uur"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "1 year + setup"
-msgstr ""
+msgstr "1 jaar plus inrichting"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "1. You provide a URL where you want to receive notifications"
@@ -1166,7 +1166,7 @@ msgstr "3 maanden geleden"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "3 months, then yearly"
-msgstr ""
+msgstr "3 maanden, daarna jaarlijks"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "3. Your system receives the data and can act on it (e.g., save to a database, send an email, update a spreadsheet)"
@@ -1180,7 +1180,7 @@ msgstr "50 tot 250."
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "50% of agreed subscription or event price (enforced in code)"
-msgstr ""
+msgstr "50% van de afgesproken prijs van het abonnement of evenement (afgedwongen door het systeem)"
 
 #: src/components/pricing/questions.ts
 msgid "6 to 15."
@@ -1213,7 +1213,7 @@ msgstr "Een paar korte vragen en je bent binnen."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A dembrane staff app_user UUID. The server checks the @dembrane.com address."
-msgstr ""
+msgstr "De app_user-UUID van een medewerker van dembrane. De server controleert het adres dat eindigt op @dembrane.com."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A downgrade applies the matrix downgrade effects and notifies workspace admins. A paid tier puts the account on dembrane-managed billing."
@@ -1489,7 +1489,7 @@ msgstr "Toegangsverzoeken"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Access restricted"
-msgstr ""
+msgstr "Beperkte toegang"
 
 #: src/routes/admin/AiCostsPanel.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
@@ -1512,7 +1512,7 @@ msgstr "Account en beveiliging"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Account access and invitations"
-msgstr ""
+msgstr "Accounttoegang en uitnodigingen"
 
 #: src/features/support/labels.ts
 msgid "Account and access"
@@ -1543,7 +1543,7 @@ msgstr "Accountwachtwoord"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Account security alerts, sign-in notices, and critical incident advisories."
-msgstr ""
+msgstr "Beveiligingswaarschuwingen voor je account, inlogmeldingen en berichten over ernstige incidenten."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Account set to managed billing."
@@ -1874,7 +1874,7 @@ msgstr "Adres"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Address already removed"
-msgstr ""
+msgstr "Adres al verwijderd"
 
 #: src/components/billing/BillingManager.tsx
 msgid "Address line 1"
@@ -1890,7 +1890,7 @@ msgstr "Pas de basislettergrootte voor de interface aan"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Adjust the tier, status, or search filters above."
-msgstr ""
+msgstr "Pas hierboven de filters voor abonnement, status of zoekopdracht aan."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -2023,11 +2023,11 @@ msgstr "AI-modellen"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "AI spend cap"
-msgstr ""
+msgstr "Uitgavenlimiet voor AI"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "AI spend cap rule"
-msgstr ""
+msgstr "Regel voor de uitgavenlimiet voor AI"
 
 #: src/components/workspace/FreeAllowanceCard.tsx
 msgid "AI this month"
@@ -2096,7 +2096,7 @@ msgstr "Alle openstaande"
 
 #: src/features/account/emailLabels.ts
 msgid "All optional topics"
-msgstr ""
+msgstr "Alle optionele onderwerpen"
 
 #: src/routes/project/ProjectsHome.tsx
 msgid "All projects"
@@ -2213,7 +2213,7 @@ msgstr "Al uitgenodigd. Het project wordt gedeeld zodra ze meedoen."
 #: src/features/account/PublicUnsubscribePage.tsx
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Already unsubscribed. To re-subscribe, log in to your account settings."
-msgstr ""
+msgstr "Je bent al afgemeld. Log in en open je accountinstellingen om je opnieuw aan te melden."
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 msgid "Already used in this chat"
@@ -2229,7 +2229,7 @@ msgstr "Ook van {org}"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Always on"
-msgstr ""
+msgstr "Altijd aan"
 
 #: src/components/pricing/questions.ts
 msgid "Always on, it lives on our website"
@@ -2739,7 +2739,7 @@ msgstr "Toegewezen aan"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Assignee ID"
-msgstr ""
+msgstr "ID van behandelaar"
 
 #: src/routes/settings/UserSettingsRoute.tsx
 #: src/features/support/labels.ts
@@ -2905,7 +2905,7 @@ msgstr "Conversatiegegevens automatisch verzenden naar je andere tools en servic
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Automations"
-msgstr ""
+msgstr "Automatiseringen"
 
 #: src/components/workspace/FeatureGate.tsx
 msgid "Available on a paid plan"
@@ -2976,7 +2976,7 @@ msgstr "Terug naar gesprekken"
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Back to inbox"
-msgstr ""
+msgstr "Terug naar de inbox"
 
 #~ msgid "Back to list"
 #~ msgstr "Terug naar overzicht"
@@ -2997,7 +2997,7 @@ msgstr "Terug naar mijn werkruimtes"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Back to overview"
-msgstr ""
+msgstr "Terug naar overzicht"
 
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "Back to projects"
@@ -3120,11 +3120,11 @@ msgstr "Facturatie-accounts met AI-calls"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Billing accounts with AI calls will appear here."
-msgstr ""
+msgstr "Hier verschijnen facturatieaccounts met AI-aanvragen."
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Billing and contract notices"
-msgstr ""
+msgstr "Berichten over facturatie en contracten"
 
 #: src/components/billing/BillingManager.tsx
 msgid "Billing details"
@@ -3164,7 +3164,7 @@ msgstr "Allebei"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Breached"
-msgstr ""
+msgstr "Overschreden"
 
 #~ msgid "Breadcrumb"
 #~ msgstr "Kruimelpad"
@@ -3431,11 +3431,11 @@ msgstr "Canvas: {name}"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Capabilities"
-msgstr ""
+msgstr "Functies"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Capabilities & governance"
-msgstr ""
+msgstr "Functies en beheer"
 
 #: src/components/chat/InsightNoteCard.tsx
 msgid "capability gap"
@@ -3461,24 +3461,24 @@ msgstr "Categorie"
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Certificate"
-msgstr ""
+msgstr "Certificaat"
 
 #: src/DashboardRouter.tsx
 msgid "Certificate code"
-msgstr ""
+msgstr "Certificaatcode"
 
 #: src/DashboardRouter.tsx
 msgid "Certificate not found"
-msgstr ""
+msgstr "Certificaat niet gevonden"
 
 #: src/DashboardRouter.tsx
 #: src/DashboardRouter.tsx
 msgid "Certificate verification"
-msgstr ""
+msgstr "Certificaat controleren"
 
 #: src/DashboardRouter.tsx
 msgid "Certified host"
-msgstr ""
+msgstr "Gecertificeerd gespreksleider"
 
 #: src/components/training/OrgTrainingPanel.tsx
 msgid "Certified training for teams using dembrane in high-risk settings. A separate product, billed per session."
@@ -3568,7 +3568,7 @@ msgstr "Wijzig je wachtwoord in de instellingen zonder contact met ondersteuning
 
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "Changed at"
-msgstr ""
+msgstr "Gewijzigd op"
 
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "Changed by"
@@ -3576,7 +3576,7 @@ msgstr "Gewijzigd door"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Changemaker"
-msgstr ""
+msgstr "Changemaker"
 
 #: src/components/popcorn/PopcornScreenSettings.tsx
 msgid "Changemaker plan takes it off"
@@ -3779,7 +3779,7 @@ msgstr "Je sessie wordt gecontroleerd."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Checking your unsubscribe link..."
-msgstr ""
+msgstr "Afmeldlink controleren..."
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
@@ -3843,7 +3843,7 @@ msgstr "Kiezen wanneer je meldingen wilt ontvangen"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Choose which optional dembrane emails you receive. Essential security, billing, and legal notices cannot be turned off."
-msgstr ""
+msgstr "Kies welke optionele e-mails van dembrane je wilt ontvangen. Noodzakelijke berichten over beveiliging, facturatie en juridische zaken kun je niet uitschakelen."
 
 #: src/components/settings/LanguageSettingsCard.tsx
 msgid "Choose your preferred language for the interface"
@@ -3982,7 +3982,7 @@ msgstr "Sluiten en naar dembrane"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Closed"
-msgstr ""
+msgstr "Gesloten"
 
 #: src/lib/tiers.ts
 msgid "Cloud Act Safe"
@@ -4127,7 +4127,7 @@ msgstr "Voltooid op"
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Compliance"
-msgstr ""
+msgstr "Naleving"
 
 #: src/components/project/ProjectListItem.tsx
 msgid "Configure portal"
@@ -4153,7 +4153,7 @@ msgstr "Bevestigen en versturen"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm below to unsubscribe from optional emails. Visiting this page alone has not changed your settings."
-msgstr ""
+msgstr "Bevestig hieronder dat je je wilt afmelden voor optionele e-mails. Door deze pagina te openen zijn je instellingen niet gewijzigd."
 
 #: src/routes/auth/PasswordReset.tsx
 #: src/routes/auth/PasswordReset.tsx
@@ -4171,7 +4171,7 @@ msgstr "Herplanning bevestigen"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm unsubscribe"
-msgstr ""
+msgstr "Afmelding bevestigen"
 
 #: src/components/project/ProjectQRCode.tsx
 msgid "Confirm who is hosting this project before sharing the participant link."
@@ -4330,7 +4330,7 @@ msgstr "Verder op dembrane.com"
 
 #: src/features/account/emailLabels.ts
 msgid "Contractual"
-msgstr ""
+msgstr "Contractueel"
 
 #: src/components/map/renderers/LocalMapGraph.tsx
 msgid "Controls how far charge forces act (higher = more global)"
@@ -4570,7 +4570,7 @@ msgstr "Kopiëren…"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Core recording, transcription, and analysis within free monthly allowance"
-msgstr ""
+msgstr "Opnemen, transcriberen en analyseren binnen de gratis maandlimiet"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Cost"
@@ -4656,7 +4656,7 @@ msgstr "Kon de organisatorgegevens van dit project niet laden. Probeer het opnie
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Could not load your email preferences."
-msgstr ""
+msgstr "Je e-mailvoorkeuren konden niet worden geladen."
 
 #: src/routes/project/chat/NewChatRoute.tsx
 msgid "Could not open the conversation list. Try again."
@@ -4728,19 +4728,19 @@ msgstr "Kon deze run niet stoppen. Probeer het opnieuw."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Could not update your email preference. Please try again."
-msgstr ""
+msgstr "Je e-mailvoorkeur kon niet worden bijgewerkt. Probeer het opnieuw."
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Could not update your email preferences."
-msgstr ""
+msgstr "Je e-mailvoorkeuren konden niet worden bijgewerkt."
 
 #: src/DashboardRouter.tsx
 msgid "Could not verify this certificate right now."
-msgstr ""
+msgstr "Het certificaat kon nu niet worden gecontroleerd."
 
 #: src/DashboardRouter.tsx
 msgid "Could not verify this certificate right now. Please try again later."
-msgstr ""
+msgstr "Het certificaat kon nu niet worden gecontroleerd. Probeer het later opnieuw."
 
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 msgid "Couldn't add {failed} members. Add them from workspace settings."
@@ -4782,7 +4782,7 @@ msgstr "Kon niet opslaan"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Counted"
-msgstr ""
+msgstr "Meegeteld"
 
 #: src/components/billing/BillingManager.tsx
 msgid "Country"
@@ -4909,7 +4909,7 @@ msgstr "Aanmaken in <0>{0}</0>"
 
 #: src/DashboardRouter.tsx
 msgid "Credential"
-msgstr ""
+msgstr "Bewijs van kwalificatie"
 
 #: src/components/settings/AccountSettingsCard.tsx
 msgid "Crop avatar"
@@ -4966,7 +4966,7 @@ msgstr "Eigen chattemplates worden weer correct opgeslagen en gedeeld."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Custom contract, DPA, SLA, SSO, and full client privacy & security support"
-msgstr ""
+msgstr "Maatwerkcontract, verwerkersovereenkomst, SLA, SSO en volledige ondersteuning bij privacy en beveiliging"
 
 #: src/components/conversation/DownloadConversationTranscript.tsx
 msgid "Custom filename"
@@ -4990,7 +4990,7 @@ msgstr "Klant"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Customer 360"
-msgstr ""
+msgstr "Klantoverzicht"
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "Customer email"
@@ -4998,7 +4998,7 @@ msgstr "E-mailadres van klant"
 
 #: src/features/account/emailLabels.ts
 msgid "Customer opt-in"
-msgstr ""
+msgstr "Toestemming van de klant"
 
 #: src/components/release/releaseHistory.ts
 msgid "Czech conversations, Czech answers"
@@ -5070,7 +5070,7 @@ msgstr "Data die passen, context, alles wat verder relevant is"
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Deal"
-msgstr ""
+msgstr "Deal"
 
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
@@ -5103,15 +5103,19 @@ msgstr "Dit toegangsverzoek weigeren? De aanvrager krijgt geen melding en zou op
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Dedicated"
-msgstr ""
+msgstr "Dedicated"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Dedicated EU instance or on-premise"
-msgstr ""
+#~ msgid "Dedicated EU instance or on-premise"
+#~ msgstr "Eigen omgeving in de EU of op eigen servers"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Dedicated EU instance or on-premises deployment"
+msgstr "Eigen omgeving in de EU of op eigen servers"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Dedicated instance in the EU or on customer servers, updates and support from dembrane"
-msgstr ""
+msgstr "Eigen omgeving in de EU of op servers van de klant, met updates en ondersteuning van dembrane"
 
 #: src/components/map/attributes.ts
 msgid "Deduplicate arguments"
@@ -5129,7 +5133,7 @@ msgstr "Ontdubbelde argumenten"
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Deep dive"
-msgstr ""
+msgstr "Verdieping"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #~ msgid "Deep Dive"
@@ -5296,7 +5300,7 @@ msgstr "dembrane events"
 
 #: src/DashboardRouter.tsx
 msgid "dembrane facilitator credentials are portable across organisations for the duration of their validity window."
-msgstr ""
+msgstr "Certificaten voor gespreksleiders van dembrane zijn tijdens de hele geldigheidsduur bij verschillende organisaties te gebruiken."
 
 #: src/features/sidebar/shell/SidebarHeader.tsx
 #: src/features/sidebar/shell/SidebarHeader.tsx
@@ -5436,7 +5440,7 @@ msgstr "Verschillende perspectieven en afwegingen"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Directory"
-msgstr ""
+msgstr "Adresboek"
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
 msgid "Disable 2FA"
@@ -5628,7 +5632,7 @@ msgstr "DPA"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "DPA sub-processor changes, general terms updates, and statutory privacy notices."
-msgstr ""
+msgstr "Wijzigingen in subverwerkers volgens de verwerkersovereenkomst, updates van de algemene voorwaarden en wettelijk verplichte privacyberichten."
 
 #: src/components/chat/ChatModeSelector.tsx
 msgid "Draft next actions and organize them by priority"
@@ -5727,6 +5731,10 @@ msgstr "Elk nieuw lid wordt per stoel in rekening gebracht volgens je abonnement
 #: src/components/popcorn/PopcornLanguageSettings.tsx
 msgid "Each popcorn pops once per language: the original first, then these in random order."
 msgstr "Elke popcorn popt één keer per taal: eerst het origineel, daarna deze in willekeurige volgorde."
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Each tier defines features, governance, hosting and AI spending limits. The subscription or event records the seat count or organisation size and the agreed price."
+msgstr "Elke abonnementsvorm bepaalt de functies, het beheer, de hosting en de uitgavenlimieten voor AI. Bij het abonnement of evenement staan het aantal plaatsen of de organisatiegrootte en de afgesproken prijs."
 
 #: src/components/map/panels/HistoryPanel.tsx
 msgid "Earlier in the spotlight"
@@ -5888,7 +5896,7 @@ msgstr "E-mailadres"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Email category"
-msgstr ""
+msgstr "E-mailcategorie"
 
 #: src/routes/auth/Login.tsx
 msgid "Email me a code"
@@ -5901,15 +5909,15 @@ msgstr "Mail me liever een inlogcode"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Email preferences"
-msgstr ""
+msgstr "E-mailvoorkeuren"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Email preferences saved."
-msgstr ""
+msgstr "E-mailvoorkeuren opgeslagen."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Email preferences updated"
-msgstr ""
+msgstr "E-mailvoorkeuren bijgewerkt"
 
 #: src/routes/auth/VerifyEmail.tsx
 msgid "Email verification"
@@ -5981,7 +5989,7 @@ msgstr "Ingeschakeld"
 
 #: src/components/layout/BaseLayout.tsx
 msgid "End support visit"
-msgstr ""
+msgstr "Supportbezoek beëindigen"
 
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/canvas/CanvasRoute.tsx
@@ -6034,7 +6042,7 @@ msgstr "Voer een geldige link in die begint met http:// of https:// (maximaal 25
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Enter app_user ID manually"
-msgstr ""
+msgstr "app_user-ID handmatig invoeren"
 
 #: src/components/settings/ChangePasswordCard.tsx
 msgid "Enter current password"
@@ -6110,15 +6118,15 @@ msgstr "Fout opgetreden"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Essential contractual or statutory notices for your dembrane account."
-msgstr ""
+msgstr "Noodzakelijke contractuele of wettelijke berichten over je dembrane-account."
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Essential service and legal notices"
-msgstr ""
+msgstr "Noodzakelijke serviceberichten en juridische meldingen"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Essential service notices (security advisories, billing, and contractual legal notices such as DPA updates) remain active while you hold a dembrane account."
-msgstr ""
+msgstr "Zolang je een dembrane-account hebt, blijf je noodzakelijke berichten ontvangen over beveiliging, facturatie en contractuele verplichtingen, zoals wijzigingen in de verwerkersovereenkomst."
 
 #: src/components/training/StaffTrainingPanel.tsx
 msgid "Estimated cost"
@@ -6137,7 +6145,7 @@ msgstr "In de EU gehoste taalmodellen inbegrepen"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "EUR 0 (no subscription required)"
-msgstr ""
+msgstr "EUR 0 (geen abonnement nodig)"
 
 #~ msgid "European"
 #~ msgstr "Europees"
@@ -6156,7 +6164,7 @@ msgstr "Gebeurtenissen"
 
 #: src/features/account/emailLabels.ts
 msgid "Events and community"
-msgstr ""
+msgstr "Evenementen en community"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Events to listen for"
@@ -6224,11 +6232,11 @@ msgstr "Iedereen op de lijst is getraind."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Everything in Changemaker plus client project workspaces and enterprise procurement terms"
-msgstr ""
+msgstr "Alles van Changemaker, plus werkruimtes voor klantprojecten en inkoopvoorwaarden voor grote organisaties"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Everything in Innovator plus roles, audit log, and online support during events"
-msgstr ""
+msgstr "Alles van Innovator, plus rollen, een auditlogboek en online ondersteuning tijdens evenementen"
 
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
@@ -6282,15 +6290,15 @@ msgstr "Verloopt"
 
 #: src/components/layout/BaseLayout.tsx
 msgid "Expires in {diffMinutes}m"
-msgstr ""
+msgstr "Verloopt over {diffMinutes} min"
 
 #: src/components/layout/BaseLayout.tsx
 msgid "Expires in {hours}h"
-msgstr ""
+msgstr "Verloopt over {hours} uur"
 
 #: src/components/layout/BaseLayout.tsx
 msgid "Expires in {hours}h {mins}m"
-msgstr ""
+msgstr "Verloopt over {hours} uur en {mins} min"
 
 #: src/components/training/TrainingRoster.tsx
 #: src/components/layout/BaseLayout.tsx
@@ -6299,7 +6307,7 @@ msgstr "Verloopt binnenkort"
 
 #: src/features/account/emailLabels.ts
 msgid "Explicit opt-in"
-msgstr ""
+msgstr "Uitdrukkelijke toestemming"
 
 #. js-lingui-explicit-id
 #: src/portal/components/refine/RefineSelection.tsx
@@ -6740,7 +6748,7 @@ msgstr "Eerste reactie"
 #. placeholder {0}: humanDuration(m)
 #: src/features/support/staff/InboxPanel.tsx
 msgid "First reply in {0}"
-msgstr ""
+msgstr "Eerste antwoord na {0}"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "First reply this month"
@@ -6895,7 +6903,7 @@ msgstr "Kader"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Free"
-msgstr ""
+msgstr "Free"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Free accounts at 100% or more"
@@ -6923,7 +6931,7 @@ msgstr "Limieten Free-abonnement"
 
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "Free plan limits will appear here once configured."
-msgstr ""
+msgstr "De limieten van het gratis abonnement verschijnen hier zodra ze zijn ingesteld."
 
 #: src/components/release/releaseHistory.ts
 msgid "Free-plan limits and upgrade options are clearer."
@@ -6931,7 +6939,7 @@ msgstr "De limieten van het gratis abonnement en upgradeopties zijn duidelijker.
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Free-tier monthly budget defaults (editable below)"
-msgstr ""
+msgstr "Standaard maandbudgetten voor Free (hieronder aan te passen)"
 
 #: src/components/invite/RoleSelect.tsx
 msgid "Free, read-only. Sees projects, conversations, and reports. Cannot chat or generate reports."
@@ -7229,7 +7237,7 @@ msgstr "Antwoord gekregen?"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Governance & security"
-msgstr ""
+msgstr "Beheer en beveiliging"
 
 #: src/components/training/TrainingRowActions.tsx
 msgid "Grant licenses"
@@ -7245,7 +7253,7 @@ msgstr "Groeperen op"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Guardian"
-msgstr ""
+msgstr "Guardian"
 
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
@@ -7272,13 +7280,13 @@ msgstr "Heb je een training afgerond?"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Held on subscription (annual commitment + setup fee)"
-msgstr ""
+msgstr "In het abonnement (jaarcontract en eenmalige inrichtingskosten)"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Held on subscription (by organisation size) or event"
-msgstr ""
+msgstr "In het abonnement (op basis van de organisatiegrootte) of bij het evenement"
 
 #: src/features/sidebar/views/HelpView.tsx
 #: src/features/sidebar/blocks/HelpBlock.tsx
@@ -7358,7 +7366,7 @@ msgstr "Revisiegegevens verbergen"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Hide snoozed"
-msgstr ""
+msgstr "Uitgestelde tickets verbergen"
 
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Hide steps"
@@ -7429,7 +7437,7 @@ msgstr "Hostgidsen worden bij het project opgeslagen en met een witte achtergron
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host ratings and comments on chat responses will appear here."
-msgstr ""
+msgstr "Hier verschijnen beoordelingen en opmerkingen van gespreksleiders over chatantwoorden."
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
@@ -7438,7 +7446,7 @@ msgstr "Feedback van de host"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Hosting"
-msgstr ""
+msgstr "Hosting"
 
 #: src/components/release/releaseHistory.ts
 msgid "Hosts can enable replies and customise their prompt in portal settings."
@@ -7568,7 +7576,7 @@ msgstr "Als je tevreden bent met {objectLabel}, klik dan op \"Goedkeuren\" om te
 
 #: src/DashboardRouter.tsx
 msgid "If you believe this credential should be listed, check the code and try again or contact support@dembrane.com."
-msgstr ""
+msgstr "Hoort dit certificaat hier te staan? Controleer de code en probeer het opnieuw of mail naar support@dembrane.com."
 
 #: src/components/billing/BillingManager.tsx
 msgid "If you need something different, we will draft an offer for your use case."
@@ -7724,7 +7732,7 @@ msgstr "Begin"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Innovator"
-msgstr ""
+msgstr "Innovator"
 
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "Innovator or higher"
@@ -7745,7 +7753,7 @@ msgstr "inzicht {0}"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Insights"
-msgstr ""
+msgstr "Inzichten"
 
 #: src/components/map/MapPage.tsx
 msgid "Inspect missing arguments"
@@ -7899,7 +7907,7 @@ msgstr "Uitnodigingen verlopen na 7 dagen. Vraag {inviterName} om een nieuwe te 
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Invoice"
-msgstr ""
+msgstr "Factuur"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Invoice amount, EUR"
@@ -7919,7 +7927,7 @@ msgstr "Facturen"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Invoices, payment receipts, renewals, and contractual account updates."
-msgstr ""
+msgstr "Facturen, betalingsbewijzen, verlengingen en contractuele wijzigingen voor je account."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Invoicing"
@@ -7947,7 +7955,7 @@ msgstr "Betaallink uitgeven"
 
 #: src/DashboardRouter.tsx
 msgid "Issued"
-msgstr ""
+msgstr "Afgegeven op"
 
 #. placeholder {0}: settings.org_name
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -8255,7 +8263,7 @@ msgstr "Taal"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Last 7 days"
-msgstr ""
+msgstr "Afgelopen 7 dagen"
 
 #: src/components/auth/SignedInElsewhere.tsx
 msgid "Last active {lastActiveAt}"
@@ -8365,7 +8373,7 @@ msgstr "Werkruimte verlaten"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Ledger"
-msgstr ""
+msgstr "Overzicht"
 
 #: src/components/conversation/StatePill.tsx
 msgid "Left"
@@ -8373,11 +8381,11 @@ msgstr "Vertrokken"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Legacy accounts"
-msgstr ""
+msgstr "Oude accounts"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Legal and sub-processor notices"
-msgstr ""
+msgstr "Juridische berichten en meldingen over subverwerkers"
 
 #: src/components/settings/LegalBasisCard.tsx
 #: src/components/project/ShareGateModal.tsx
@@ -8401,7 +8409,7 @@ msgstr "Naam rechtspersoon"
 
 #: src/features/account/emailLabels.ts
 msgid "Legal requirement"
-msgstr ""
+msgstr "Wettelijke verplichting"
 
 #: src/components/map/panels/MapSettingsMenu.tsx
 #: src/components/map/panels/Legend.tsx
@@ -8611,7 +8619,7 @@ msgstr "Collecties worden geladen..."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Loading dembrane staff..."
-msgstr ""
+msgstr "Medewerkers van dembrane laden…"
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Loading draft"
@@ -8619,7 +8627,7 @@ msgstr "Concept laden"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Loading email preferences..."
-msgstr ""
+msgstr "E-mailvoorkeuren laden..."
 
 #: src/routes/project/HostGuidePage.tsx
 msgid "Loading host guide"
@@ -8734,7 +8742,7 @@ msgstr "Log in bij {resolvedWorkspaceName} om verder te gaan."
 
 #: src/components/common/StaffOnlyNotice.tsx
 msgid "Log in with your authenticator code"
-msgstr ""
+msgstr "Log in met de code uit je authenticator-app"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 #: src/components/common/StaffOnlyNotice.tsx
@@ -8824,7 +8832,7 @@ msgstr "Beheer facturatieaccounts, betalingen en upgradeverzoeken voor werkruimt
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Manage email subscription"
-msgstr ""
+msgstr "E-mailabonnement beheren"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Manage members"
@@ -8853,7 +8861,7 @@ msgstr "Beheerd"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Managed accounts"
-msgstr ""
+msgstr "Beheerde accounts"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Managed accounts pay by invoice, not by card. Setting an account managed keeps every feature on and turns off auto-charging, dunning, and expiry. Assign a dembrane account manager so the client knows who to contact."
@@ -8861,7 +8869,7 @@ msgstr "Beheerde accounts betalen op factuur, niet met een kaart. Een account be
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Managed accounts will appear here once configured."
-msgstr ""
+msgstr "Beheerde accounts verschijnen hier zodra ze zijn ingesteld."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
@@ -8878,7 +8886,7 @@ msgstr "Beheert leden, werkruimtes en organisatie-instellingen."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Mandatory service, security, and contractual legal notices (such as DPA sub-processor changes) are not affected by unsubscribing."
-msgstr ""
+msgstr "Afmelden heeft geen invloed op verplichte berichten over de dienstverlening, beveiliging en contractuele verplichtingen, zoals wijzigingen in subverwerkers volgens de verwerkersovereenkomst."
 
 #: src/components/map/hooks/useMapFactCheck.ts
 msgid "Many fact-checks were started just now. Try again in a moment."
@@ -9133,7 +9141,7 @@ msgstr "Berichten van {0} - {1}%"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Met"
-msgstr ""
+msgstr "Gehaald"
 
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
 msgid "Methodologies"
@@ -9192,7 +9200,7 @@ msgstr "Ik mis functies die ik nodig heb"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Missing unsubscribe token."
-msgstr ""
+msgstr "De afmeldcode ontbreekt."
 
 #: src/components/invite/InviteModal.tsx
 msgid "mo"
@@ -9218,7 +9226,7 @@ msgstr "Modellen: {models}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Mollie"
-msgstr ""
+msgstr "Mollie"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Mollie is not configured in this environment, so no live transactions are shown. The dashboard link still points to the right Mollie environment."
@@ -9244,7 +9252,7 @@ msgstr "Maandelijkse gratis bundel"
 
 #: src/features/support/staff/MetricsView.tsx
 msgid "Monthly support numbers will appear here."
-msgstr ""
+msgstr "Hier verschijnen de maandcijfers van de klantenservice."
 
 #: src/components/results/curate/CurateOpen.tsx
 #: src/components/chat/ChatTemplatesMenu.tsx
@@ -9487,7 +9495,7 @@ msgstr "Vereist aandacht"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Needs follow-up"
-msgstr ""
+msgstr "Opvolging nodig"
 
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "Needs review"
@@ -9559,7 +9567,7 @@ msgstr "Nieuwe functies, verbeteringen en oplossingen in dembrane."
 
 #: src/features/account/emailLabels.ts
 msgid "New features, platform improvements, and release notes for dembrane."
-msgstr ""
+msgstr "Nieuwe functies, verbeteringen aan het platform en release-informatie van dembrane."
 
 #: src/components/release/releaseHistory.ts
 msgid "New look, new features"
@@ -9667,7 +9675,7 @@ msgstr "Geen accounts"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "No accounts charged"
-msgstr ""
+msgstr "Geen accounts belast"
 
 #: src/components/settings/AuditLogsCard.tsx
 msgid "No actions found"
@@ -9838,11 +9846,11 @@ msgstr "Nog geen bevindingen. Ze verschijnen na de eerste analyse."
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "No first replies"
-msgstr ""
+msgstr "Nog geen eerste antwoorden"
 
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "No free plan limits"
-msgstr ""
+msgstr "Geen limieten voor het gratis abonnement"
 
 #: src/components/billing/BillingManager.tsx
 msgid "No further charges"
@@ -9881,7 +9889,7 @@ msgstr "Geen logo ingesteld. De standaard van dembrane wordt gebruikt."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "No managed accounts"
-msgstr ""
+msgstr "Geen beheerde accounts"
 
 #: src/components/map/MapPage.tsx
 msgid "No map has been generated for this project yet."
@@ -9902,7 +9910,7 @@ msgstr "Geen resultaten gevonden"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "No matching dembrane staff"
-msgstr ""
+msgstr "Geen medewerkers van dembrane gevonden"
 
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "No matching tables"
@@ -9922,7 +9930,7 @@ msgstr "Er was geen microfoon beschikbaar. Controleer of er een is aangesloten e
 
 #: src/features/support/staff/MetricsView.tsx
 msgid "No months yet"
-msgstr ""
+msgstr "Nog geen maandgegevens"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
@@ -10089,7 +10097,7 @@ msgstr "Nog geen rapporten"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "No resolved tickets in this period."
-msgstr ""
+msgstr "In deze periode zijn geen tickets opgelost."
 
 #: src/features/support/SupportRoute.tsx
 msgid "No resolved tickets yet."
@@ -10109,7 +10117,7 @@ msgstr "Geen selecteerbare gesprekken"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "No SLA history yet."
-msgstr ""
+msgstr "Nog geen SLA-geschiedenis."
 
 #: src/components/map/attributes.ts
 msgid "No stakeholders saved yet."
@@ -10153,7 +10161,7 @@ msgstr "Geen tickets hier."
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "No tickets in this period."
-msgstr ""
+msgstr "Geen tickets in deze periode."
 
 #: src/features/support/SupportRoute.tsx
 msgid "No tickets match your search."
@@ -10168,7 +10176,7 @@ msgstr "Geen niveau"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "No tiers configured"
-msgstr ""
+msgstr "Geen abonnementsvormen ingesteld"
 
 #: src/components/training/StaffTrainingPanel.tsx
 msgid "No trainings match your filters."
@@ -10192,7 +10200,7 @@ msgstr "Geen tutorial"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "No usage limit (dedicated infrastructure)"
-msgstr ""
+msgstr "Geen gebruikslimiet (eigen infrastructuur)"
 
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "No usage yet this cycle."
@@ -10236,7 +10244,7 @@ msgstr "Geen wijziging van werkruimterol. Voeg deze persoon toe aan de organisat
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "No workspaces"
-msgstr ""
+msgstr "Geen werkruimtes"
 
 #: src/routes/organisation/OrganisationExternalView.tsx
 msgid "No workspaces from this organisation are shared with you right now."
@@ -10410,7 +10418,7 @@ msgstr "notitie"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Note"
-msgstr ""
+msgstr "Notitie"
 
 #: src/components/workspace/SupportAccessRequestPrompt.tsx
 msgid "Note from {name}"
@@ -10494,7 +10502,7 @@ msgstr "Er wacht niets op jou."
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Number"
-msgstr ""
+msgstr "Nummer"
 
 #~ msgid "Number, subject, organisation or email"
 #~ msgstr "Nummer, onderwerp, organisatie of e-mailadres"
@@ -10605,7 +10613,7 @@ msgstr "Met het Free-abonnement gaan uploads naar {name}."
 
 #: src/features/account/emailLabels.ts
 msgid "Onboarding tips"
-msgstr ""
+msgstr "Tips om te beginnen"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyInstructions.tsx
@@ -10773,7 +10781,7 @@ msgstr "Open {label}"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Open / Active"
-msgstr ""
+msgstr "Open / actief"
 
 #: src/routes/admin/AiCostsPanel.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
@@ -10866,7 +10874,7 @@ msgstr "Rapport openen"
 
 #: src/components/common/StaffOnlyNotice.tsx
 msgid "Open settings"
-msgstr ""
+msgstr "Instellingen openen"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Open staff account card"
@@ -10990,7 +10998,7 @@ msgstr "Zet experimentele functies aan en help dembrane vormgeven. Deze functies
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Opted out"
-msgstr ""
+msgstr "Afgemeld"
 
 #: src/routes/auth/Register.tsx
 #: src/components/project/CustomTopicModal.tsx
@@ -11008,7 +11016,7 @@ msgstr "Optioneel (valt terug naar Engels)"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Optional dembrane emails"
-msgstr ""
+msgstr "Optionele e-mails van dembrane"
 
 #: src/components/project/setup-suggestions/SessionBrief/SessionBrief.tsx
 msgid "Optional. An invitation or project page; dembrane reads it once."
@@ -11038,7 +11046,7 @@ msgstr "Of liever direct chatten?"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Or turn off specific optional email topics:"
-msgstr ""
+msgstr "Of schakel specifieke onderwerpen voor optionele e-mails uit"
 
 #: src/components/report/ReportFocusSelector.tsx
 msgid "Or write your own"
@@ -11137,7 +11145,7 @@ msgstr "Organisaties | dembrane"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Organisations created by partner collaborators will appear here."
-msgstr ""
+msgstr "Hier verschijnen organisaties die medewerkers van partners hebben aangemaakt."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Organisations created by people who are external collaborators of a partner. A signal they may want their own plan."
@@ -11165,7 +11173,7 @@ msgstr "Oorspronkelijke taal"
 
 #: src/DashboardRouter.tsx
 msgid "Originating organisation"
-msgstr ""
+msgstr "Oorspronkelijke organisatie"
 
 #: src/components/feedback/reasons.ts
 #: src/components/billing/BillingManager.tsx
@@ -11276,7 +11284,7 @@ msgstr "Apart betaald"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Paid tiers"
-msgstr ""
+msgstr "Betaalde abonnementen"
 
 #~ msgid "Paris"
 #~ msgstr "Parijs"
@@ -11384,7 +11392,7 @@ msgstr "Partner"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Partner hub"
-msgstr ""
+msgstr "Partnercentrum"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
@@ -11393,7 +11401,7 @@ msgstr "Partnerorganisatie"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Partner referral agreements will appear here once configured."
-msgstr ""
+msgstr "Hier verschijnen de afspraken over doorverwijzingen van partners zodra ze zijn vastgelegd."
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Partner workspace, billed on its own and not part of the organisation's plan."
@@ -11489,11 +11497,11 @@ msgstr "De betaling is gelukt. Je plan is up-to-date."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Payments"
-msgstr ""
+msgstr "Betalingen"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Payments matching the selected status will appear here."
-msgstr ""
+msgstr "Betalingen met de gekozen status verschijnen hier."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "pending"
@@ -11559,11 +11567,11 @@ msgstr "Periode"
 
 #: src/features/account/emailLabels.ts
 msgid "Periodic usage summaries and guidance for getting more value from your workspace."
-msgstr ""
+msgstr "Periodieke gebruiksoverzichten en tips om meer uit je werkruimte te halen."
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Person"
-msgstr ""
+msgstr "Persoon"
 
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Personal information will be replaced with placeholders. Audio playback, download, and retranscription will be disabled for the new conversation."
@@ -11585,7 +11593,7 @@ msgstr "Kies een datum"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Pick a tier"
-msgstr ""
+msgstr "Abonnementsvorm kiezen"
 
 #: src/components/pricing/PricingBookingStep.tsx
 msgid "Pick a time"
@@ -11610,7 +11618,7 @@ msgstr "Kies minstens één werkruimte om de uitnodiging te versturen."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Pick from dembrane staff list"
-msgstr ""
+msgstr "Kiezen uit de medewerkers van dembrane"
 
 #: src/components/invite/EmailChipsInput.tsx
 msgid "Pick from your organisation, or type an email to invite."
@@ -11690,7 +11698,7 @@ msgstr "Plan eindigt"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Plan tiers and entitlement rules appear here."
-msgstr ""
+msgstr "Hier verschijnen de abonnementsvormen en bijbehorende toegangsregels."
 
 #: src/features/sidebar/views/HelpView.tsx
 #: src/features/sidebar/blocks/HelpBlock.tsx
@@ -11885,7 +11893,7 @@ msgstr "PR #{number}"
 
 #: src/features/account/emailLabels.ts
 msgid "Practical tips for setting up projects, portals, and facilitation workflows."
-msgstr ""
+msgstr "Praktische tips voor het inrichten van projecten, portalen en werkprocessen voor gespreksbegeleiding."
 
 #: src/components/chat/InsightNoteCard.tsx
 msgid "praise"
@@ -11985,7 +11993,7 @@ msgstr "Voorbeeld van PR #{number}"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Preview translation"
-msgstr ""
+msgstr "Vertaling bekijken"
 
 #: src/components/settings/FontSizeSettingsCard.tsx
 msgid "Preview: The quick brown fox jumps over the lazy dog."
@@ -12013,11 +12021,16 @@ msgstr "Vorig ticket"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Pricing & AI caps"
-msgstr ""
+msgstr "Prijzen en AI-limieten"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Pricing model"
+msgstr "Prijsmodel"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Priority"
-msgstr ""
+msgstr "Prioriteit"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/components/layout/Footer.tsx
@@ -12098,7 +12111,7 @@ msgstr "Hulp bij inkoop"
 
 #: src/features/account/emailLabels.ts
 msgid "Product updates"
-msgstr ""
+msgstr "Productupdates"
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "project"
@@ -12367,7 +12380,7 @@ msgstr "Sneller aan de slag"
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Quote"
-msgstr ""
+msgstr "Offerte"
 
 #: src/components/map/panels/DetailsSheet.tsx
 #: src/components/map/panels/ArgumentAccordion.tsx
@@ -12581,7 +12594,7 @@ msgstr "Recepten konden niet worden geladen."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Recipient"
-msgstr ""
+msgstr "Ontvanger"
 
 #: src/components/results/curate/RowTools.tsx
 msgid "Recognizable"
@@ -12627,7 +12640,7 @@ msgstr "Opnemen in elk project"
 
 #: src/DashboardRouter.tsx
 msgid "Recorded"
-msgstr ""
+msgstr "Geregistreerd"
 
 #: src/components/voice/VoiceRecordingBar.tsx
 #: src/components/conversation/StatePill.tsx
@@ -12717,7 +12730,7 @@ msgstr "Referenties"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Referral ledger"
-msgstr ""
+msgstr "Overzicht van doorverwijzingen"
 
 #: src/components/release/releaseHistory.ts
 msgid "Refine shows the correct label and cannot run while another reply is being generated."
@@ -13453,7 +13466,7 @@ msgstr "Bekijk, bewerk en open elk gesprek in dit project."
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Reviewed"
-msgstr ""
+msgstr "Beoordeeld"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/VerifyArtefact.tsx
@@ -13525,7 +13538,7 @@ msgstr "Rol bijgewerkt"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Roles & permissions, audit log, standard terms & DPA"
-msgstr ""
+msgstr "Rollen en rechten, auditlogboek, standaardvoorwaarden en verwerkersovereenkomst"
 
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Rough estimate to finish transcribing the backlog"
@@ -13642,7 +13655,7 @@ msgstr "Korting opslaan"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Save email preferences"
-msgstr ""
+msgstr "E-mailvoorkeuren opslaan"
 
 #: src/components/chat/TemplatesModal.tsx
 msgid "Save template"
@@ -13763,7 +13776,7 @@ msgstr "Beurs"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Scope"
-msgstr ""
+msgstr "Bereik"
 
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
@@ -13810,11 +13823,11 @@ msgstr "Zoek op account, werkruimte, organisatie, e-mail, tier"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Search accounts"
-msgstr ""
+msgstr "Accounts zoeken"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Search accounts, plans, features..."
-msgstr ""
+msgstr "Accounts, abonnementen, functies zoeken…"
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 msgid "Search and select the conversations for this chat."
@@ -13839,11 +13852,11 @@ msgstr "Zoek gesprekken"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Search dembrane staff"
-msgstr ""
+msgstr "Medewerkers van dembrane zoeken"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Search dembrane staff (@dembrane.com) to assign as account manager."
-msgstr ""
+msgstr "Zoek een medewerker van dembrane (@dembrane.com) om als accountmanager aan te wijzen."
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "Search failed. Type again to retry."
@@ -13851,11 +13864,11 @@ msgstr "Zoeken mislukt. Typ opnieuw om het nog eens te proberen."
 
 #: src/routes/admin/FreeLimitsPanel.tsx
 msgid "Search limits"
-msgstr ""
+msgstr "Limieten zoeken"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Search managed accounts"
-msgstr ""
+msgstr "Beheerde accounts zoeken"
 
 #: src/components/release/releaseHistory.ts
 msgid "Search matches your words in any order."
@@ -13863,7 +13876,7 @@ msgstr "Zoeken vindt je woorden in elke volgorde."
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Search messages, organisations, or projects..."
-msgstr ""
+msgstr "Zoek berichten, organisaties of projecten..."
 
 #: src/components/members/MembersToolbar.tsx
 msgid "Search name or email"
@@ -13871,7 +13884,7 @@ msgstr "Zoek op naam of e-mail"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Search organisations"
-msgstr ""
+msgstr "Organisaties zoeken"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Search partner, client, workspace"
@@ -13918,7 +13931,7 @@ msgstr "Zoekresultaten"
 
 #: src/features/sidebar/blocks/SearchBlock.tsx
 msgid "Search staff records, workflows, projects, transcripts…"
-msgstr ""
+msgstr "Interne gegevens, werkprocessen, projecten en transcripties doorzoeken…"
 
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "Search tags"
@@ -13934,7 +13947,7 @@ msgstr "Zoek templates..."
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Search text"
-msgstr ""
+msgstr "Zoektekst"
 
 #. js-lingui-explicit-id
 #: src/components/conversation/SelectAllConfirmationModal.tsx
@@ -13948,7 +13961,7 @@ msgstr "Tickets zoeken"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Search tiers, capabilities, governance, or pricing..."
-msgstr ""
+msgstr "Abonnementen, functies, beheer of prijzen zoeken…"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Search webhooks..."
@@ -14024,7 +14037,7 @@ msgstr "Geheim gekopieerd"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Security advisories"
-msgstr ""
+msgstr "Beveiligingsberichten"
 
 #: src/components/release/releaseHistory.ts
 msgid "See audio quality indicators for noise, silence and overlapping speech."
@@ -14247,12 +14260,12 @@ msgstr "Feedback versturen"
 #. placeholder {0}: activePreview.targetLanguageName
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Send in {0}"
-msgstr ""
+msgstr "In het {0} versturen"
 
 #. placeholder {0}: activePreview.targetLanguageName
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Send in {0} and resolve"
-msgstr ""
+msgstr "In het {0} versturen en als opgelost markeren"
 
 #: src/components/project/ProjectSharingModal.tsx
 #: src/components/invite/InviteModal.tsx
@@ -14313,7 +14326,7 @@ msgstr "Scheid met komma's, spaties of nieuwe regels."
 #: src/features/account/emailLabels.ts
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Service notice"
-msgstr ""
+msgstr "Servicebericht"
 
 #: src/portal/components/start/ParticipantInitiateForm.tsx
 msgid "Session name"
@@ -14517,13 +14530,13 @@ msgstr "Gedeeld over alle werkruimtes in deze organisatie"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Shared EU cloud"
-msgstr ""
+msgstr "Gedeelde cloud in de EU"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Shared EU cloud (99.5% uptime)"
-msgstr ""
+msgstr "Gedeelde cloud in de EU (99,5% beschikbaarheid)"
 
 #: src/components/project/ProjectSharingStrip.tsx
 msgid "Shared with"
@@ -14543,7 +14556,7 @@ msgstr "Gedeeld met {0} en {overflow} anderen"
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Shared workspace"
-msgstr ""
+msgstr "Gedeelde werkruimte"
 
 #: src/components/release/releases.ts
 msgid "Sharing a private project with a non-member now offers an invitation instead of an error, granting access when they join the workspace."
@@ -14642,7 +14655,7 @@ msgstr "Toon details"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Show English translation"
-msgstr ""
+msgstr "Engelse vertaling tonen"
 
 #: src/components/map/MapPage.tsx
 msgid "Show every tag"
@@ -14692,7 +14705,7 @@ msgstr "Alleen wijzigingen tonen"
 #. placeholder {0}: translation?.detectedLanguageName ?? ""
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Show original {0}"
-msgstr ""
+msgstr "Origineel tonen ({0})"
 
 #: src/components/release/releases.ts
 msgid "Show popcorn in up to three extra languages at once."
@@ -14781,7 +14794,7 @@ msgstr "{rangeStart}-{rangeEnd} van {total}"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Showing {total} tickets"
-msgstr ""
+msgstr "{total} tickets weergegeven"
 
 #. placeholder {0}: tagIndex.tags .filter((tag) => chosenTags.has(tag.id)) .map((tag) => tag.name) .join(", ")
 #: src/components/map/MapPage.tsx
@@ -14846,7 +14859,7 @@ msgstr "Inloglinks controleren je toegang voordat ze een organisatie of project 
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Sign-in links, verification codes, password resets, and workspace invitations."
-msgstr ""
+msgstr "Inloglinks, verificatiecodes, wachtwoordherstel en uitnodigingen voor werkruimtes."
 
 #: src/features/support/AskBox.tsx
 msgid "Similar tickets you've opened"
@@ -14875,11 +14888,11 @@ msgstr "Overgeslagen omdat de selectie te groot was."
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "SLA"
-msgstr ""
+msgstr "SLA"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "SLA compliance"
-msgstr ""
+msgstr "Naleving van de SLA"
 
 #: src/features/sidebar/views/HelpView.tsx
 msgid "Slack community"
@@ -14895,7 +14908,7 @@ msgstr "Soepeler opnemen en sneller vragen stellen"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Snoozed"
-msgstr ""
+msgstr "Uitgesteld"
 
 #~ msgid "Solved"
 #~ msgstr "Opgelost"
@@ -15127,7 +15140,7 @@ msgstr "Spotlight"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "SSO on org domains, custom contract/DPA/SLA, DPIA & security questionnaire included, client privacy help"
-msgstr ""
+msgstr "SSO op organisatiedomeinen, maatwerkcontract, verwerkersovereenkomst en SLA, inclusief DPIA, beveiligingsvragenlijst en ondersteuning bij privacy"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "Staff"
@@ -15135,7 +15148,7 @@ msgstr "Personeel"
 
 #: src/components/common/StaffOnlyNotice.tsx
 msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then log out and log in again with your password and the code from your authenticator app."
-msgstr ""
+msgstr "Voor toegang als medewerker heb je tweefactorauthenticatie nodig. Zet die aan in je instellingen als je dat nog niet hebt gedaan. Log daarna uit en weer in met je wachtwoord en de code uit je authenticator-app."
 
 #: src/components/common/StaffOnlyNotice.tsx
 #~ msgid "Staff access needs two-factor authentication. If you have not set it up, turn it on in your settings. Then sign out and sign in again with your password and the code from your authenticator app."
@@ -15144,11 +15157,11 @@ msgstr ""
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 #: src/features/sidebar/views/admin/AdminHomeView.tsx
 msgid "Staff dashboard"
-msgstr ""
+msgstr "Medewerkersdashboard"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Staff dashboard, dembrane"
-msgstr ""
+msgstr "Medewerkersdashboard van dembrane"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Staff demos and voice outside projects"
@@ -15196,11 +15209,15 @@ msgstr "Standaardtoegang. Werkt samen in de werkruimtes waaraan ze zijn toegevoe
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Standard terms & DPA"
-msgstr ""
+msgstr "Standaardvoorwaarden en verwerkersovereenkomst"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Standard terms & DPA; DPIA / security questionnaire EUR 1,500"
-msgstr ""
+#~ msgid "Standard terms & DPA; DPIA / security questionnaire EUR 1,500"
+#~ msgstr ""
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Standard terms and DPA. The DPIA and security questionnaire cost EUR 1,500."
+msgstr "Standaardvoorwaarden en verwerkersovereenkomst. De DPIA en beveiligingsvragenlijst kosten EUR 1.500."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Standing guidance the assistant gets in every project chat in this workspace. Saves automatically."
@@ -15279,7 +15296,7 @@ msgstr "Start meteen"
 
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "State"
-msgstr ""
+msgstr "Status"
 
 #: src/components/results/curate/ArgumentsTab.tsx
 msgid "Statement"
@@ -15340,7 +15357,7 @@ msgstr "Stappen en logs"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Steward"
-msgstr ""
+msgstr "Steward"
 
 #: src/components/auth/LoginBlockedNotice.tsx
 msgid "Still stuck? Email <0>{SUPPORT_EMAIL}</0> and we will help you log in."
@@ -15422,7 +15439,7 @@ msgstr "Stoppen tijdens de microfoontoestemming geeft de microfoon vrij, zodat j
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Stops product updates, onboarding tips, usage reviews, and event invitations."
-msgstr ""
+msgstr "Je ontvangt geen productupdates, tips voor beginners, gebruiksoverzichten of uitnodigingen voor evenementen meer."
 
 #: src/components/chat/templates.ts
 msgid "Strategic Planning"
@@ -15460,15 +15477,15 @@ msgstr "Abonneer je op rapportmeldingen."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "subscribed"
-msgstr ""
+msgstr "aangemeld"
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Subscription"
-msgstr ""
+msgstr "Abonnement"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Subscriptions"
-msgstr ""
+msgstr "Abonnementen"
 
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Success"
@@ -15603,7 +15620,7 @@ msgstr "Ondersteuning | dembrane"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Support access"
-msgstr ""
+msgstr "Toegang voor ondersteuning"
 
 #: src/components/workspace/supportVisit.ts
 msgid "Support access ended."
@@ -15851,7 +15868,7 @@ msgstr "Tabblad Spanningen"
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Term"
-msgstr ""
+msgstr "Looptijd"
 
 #: src/components/layout/Footer.tsx
 msgid "Terms"
@@ -16135,7 +16152,7 @@ msgstr "De host heeft nog geen presentatie voorbereid."
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "The insights did not load."
-msgstr ""
+msgstr "De inzichten konden niet worden geladen."
 
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "The invite was sent to {invitedEmail}, but you're signed in as {myEmail}. Log out and sign up with the right address, or ask the admin to re-invite {myEmail}."
@@ -16549,7 +16566,7 @@ msgstr "Dit argument is observerend of gebalanceerd, noch voor noch tegen."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "This billing account has no workspaces."
-msgstr ""
+msgstr "Aan dit facturatieaccount zijn geen werkruimtes gekoppeld."
 
 #: src/components/voice/VoiceInputError.tsx
 msgid "This browser cannot record audio. Chrome, Edge and Safari can."
@@ -16621,11 +16638,11 @@ msgstr "Deze implementatie toont maximaal {applied} knooppunten."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "This email"
-msgstr ""
+msgstr "Deze e-mail"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "This email address has already been removed from dembrane and will not receive non-essential emails."
-msgstr ""
+msgstr "Dit e-mailadres is al verwijderd uit dembrane en ontvangt geen niet-noodzakelijke e-mails meer."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "This email is already in the list."
@@ -16980,11 +16997,11 @@ msgstr "Dit duurde te lang. Probeer het opnieuw."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "This unsubscribe link is invalid or has expired. You can still update your email preferences from your dembrane account settings or by emailing privacy@dembrane.com."
-msgstr ""
+msgstr "Deze afmeldlink is ongeldig of verlopen. Je kunt je e-mailvoorkeuren nog steeds wijzigen in de instellingen van je dembrane-account of mailen naar privacy@dembrane.com."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "This unsubscribe link is no longer valid"
-msgstr ""
+msgstr "Deze afmeldlink is niet meer geldig"
 
 #: src/components/chat/CustomVerificationTopicSuggestionCard.tsx
 msgid "This verification prompt is added to your project."
@@ -17001,6 +17018,11 @@ msgstr "Dit zal een kopie van het huidige project maken. Alleen instellingen en 
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "This will create a new conversation with the same audio but a fresh transcription. The original conversation will remain unchanged."
 msgstr "Dit zal een nieuw gesprek maken met dezelfde audio maar een nieuwe transcriptie. Het originele gesprek blijft ongewijzigd."
+
+#. placeholder {0}: selected.tier
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "This will downgrade the account from <0>{0}</0> to <1>{tier}</1>."
+msgstr "Hiermee verlaag je het abonnement van dit account van <0>{0}</0> naar <1>{tier}</1>."
 
 #. js-lingui-explicit-id
 #: src/components/conversation/AddTagFilterModal.tsx
@@ -17101,7 +17123,7 @@ msgstr "Ticket #{number} verzonden."
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Ticket opened"
-msgstr ""
+msgstr "Ticket geopend"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Tickets"
@@ -17109,19 +17131,19 @@ msgstr "Tickets"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Tickets by organisation"
-msgstr ""
+msgstr "Tickets per organisatie"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Tickets in this view will appear here."
-msgstr ""
+msgstr "Hier verschijnen de tickets voor deze weergave."
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Tickets resolved by staff member"
-msgstr ""
+msgstr "Opgeloste tickets per medewerker"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Tickets that met or breached their SLA, per month."
-msgstr ""
+msgstr "Tickets waarvoor de SLA is gehaald of overschreden, per maand."
 
 #: src/routes/project/CreateProjectRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
@@ -17138,16 +17160,20 @@ msgid "Tier changed"
 msgstr "Niveau gewijzigd"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Tier entitlement (Read-only)"
-msgstr ""
+#~ msgid "Tier entitlement (Read-only)"
+#~ msgstr ""
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Tier entitlements (read-only)"
+msgstr "Rechten per abonnement (alleen-lezen)"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Tier entitlements, pricing & AI spend caps"
-msgstr ""
+msgstr "Rechten per abonnement, prijzen en uitgavenlimieten voor AI"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Tiers are not seat-based. Every tier defines capabilities, governance, hosting, and AI spend cap rules from code; subscriptions and events hold seats or organisation size and the agreed price."
-msgstr ""
+#~ msgid "Tiers are not seat-based. Every tier defines capabilities, governance, hosting, and AI spend cap rules from code; subscriptions and events hold seats or organisation size and the agreed price."
+#~ msgstr ""
 
 #: src/components/report/ScheduleDateTimePicker.tsx
 msgid "Time"
@@ -17782,7 +17808,7 @@ msgstr "Onbekende tijd"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Unmetered recording & analysis for everyone in org, own workspaces, 150+ languages, free read-only observers"
-msgstr ""
+msgstr "Onbeperkt opnemen en analyseren voor iedereen in de organisatie, eigen werkruimtes, meer dan 150 talen en gratis leestoegang voor waarnemers"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -17824,15 +17850,15 @@ msgstr "Afmelden"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Unsubscribe from {targetTopicTitle}"
-msgstr ""
+msgstr "Afmelden voor {targetTopicTitle}"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Unsubscribe from all non-essential emails"
-msgstr ""
+msgstr "Afmelden voor alle niet-noodzakelijke e-mails"
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "Unsubscribe from all optional emails"
-msgstr ""
+msgstr "Afmelden voor alle optionele e-mails"
 
 #: src/portal/routes/ProjectUnsubscribe.tsx
 msgid "Unsubscribe from notifications"
@@ -17840,7 +17866,7 @@ msgstr "Afmelden voor meldingen"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "unsubscribed"
-msgstr ""
+msgstr "afgemeld"
 
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Untagged"
@@ -17890,7 +17916,7 @@ msgstr "Naamloos rapport"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Untriaged"
-msgstr ""
+msgstr "Nog te beoordelen"
 
 #: src/components/map/attributes.ts
 #: src/components/map/panels/shared.tsx
@@ -18155,7 +18181,7 @@ msgstr "Gebruik wordt bijgehouden voor je organisatie. Bekijk het in de organisa
 
 #: src/features/account/emailLabels.ts
 msgid "Usage reviews"
-msgstr ""
+msgstr "Gebruiksoverzichten"
 
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "Usage this cycle"
@@ -18262,7 +18288,7 @@ msgstr "Verkeerd adres gebruikt? <0>Registreer opnieuw</0>."
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "User"
-msgstr ""
+msgstr "Gebruiker"
 
 #: src/features/sidebar/shell/UserMenu.tsx
 msgid "User settings"
@@ -18303,7 +18329,7 @@ msgstr "Valentie"
 
 #: src/DashboardRouter.tsx
 msgid "Valid until"
-msgstr ""
+msgstr "Geldig tot"
 
 #: src/components/popcorn/PopcornStatus.tsx
 msgid "Validation progress"
@@ -18361,7 +18387,7 @@ msgstr "Geverifieerd"
 
 #: src/DashboardRouter.tsx
 msgid "Verified active"
-msgstr ""
+msgstr "Geldigheid bevestigd"
 
 #: src/components/conversation/ConversationAccordion.tsx
 msgid "verified artifacts"
@@ -18415,7 +18441,7 @@ msgstr "Verifieert"
 
 #: src/DashboardRouter.tsx
 msgid "Verifying certificate..."
-msgstr ""
+msgstr "Certificaat controleren..."
 
 #: src/routes/auth/VerifyEmail.tsx
 msgid "Verifying your email address."
@@ -18466,7 +18492,7 @@ msgstr "Je bekijkt {0}"
 
 #: src/components/layout/BaseLayout.tsx
 msgid "Viewing customer workspace as dembrane support"
-msgstr ""
+msgstr "Je bekijkt de werkruimte van de klant als supportmedewerker van dembrane"
 
 #: src/components/report/ReportTimeline.tsx
 msgid "Views"
@@ -18561,7 +18587,7 @@ msgstr "Wachten op het volgende knooppunt"
 
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Waiting on customer"
-msgstr ""
+msgstr "Wacht op de klant"
 
 #: src/features/support/staff/labels.ts
 #: src/features/support/staff/labels.ts
@@ -18581,10 +18607,9 @@ msgstr "Wachten om te beginnen"
 msgid "Walks you through setup and suggests next steps."
 msgstr "Loopt de installatie met je door en stelt volgende stappen voor."
 
-#. placeholder {0}: selected.tier
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Warning: this will downgrade this account from <0>{0}</0> to <1>{tier}</1>."
-msgstr ""
+#~ msgid "Warning: this will downgrade this account from <0>{0}</0> to <1>{tier}</1>."
+#~ msgstr ""
 
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Watch live recordings, transcription progress, and errors across this project as they happen."
@@ -18613,7 +18638,7 @@ msgstr "We kunnen je niet horen. Probeer je microfoon te wisselen of een beetje 
 #. placeholder {0}: trimmedCode || "-"
 #: src/DashboardRouter.tsx
 msgid "We could not find an active dembrane facilitator certificate matching code <0>{0}</0>."
-msgstr ""
+msgstr "We hebben geen geldig dembrane-certificaat voor gespreksleiders gevonden met de code <0>{0}</0>."
 
 #: src/features/support/AskBox.tsx
 msgid "We could not load your workspaces, so this ticket would go without one."
@@ -18630,11 +18655,11 @@ msgstr "We konden dembrane niet bereiken. Controleer je internetverbinding en pr
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "We could not verify this link. If you would like to stop receiving optional emails, contact privacy@dembrane.com."
-msgstr ""
+msgstr "We konden deze link niet controleren. Mail naar privacy@dembrane.com als je geen optionele e-mails meer wilt ontvangen."
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "We could not verify this unsubscribe link."
-msgstr ""
+msgstr "We konden deze afmeldlink niet controleren."
 
 #: src/components/billing/BillingManager.tsx
 msgid "We couldn't charge your payment method"
@@ -18798,7 +18823,7 @@ msgstr "Webhooks zijn beschikbaar met een betaald abonnement."
 
 #: src/features/account/emailLabels.ts
 msgid "Webinars, training sessions, and dembrane community invitations."
-msgstr ""
+msgstr "Uitnodigingen voor webinars, trainingen en bijeenkomsten van de dembrane-community."
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/auth/Login.tsx
@@ -19076,8 +19101,8 @@ msgstr "Bij het upgraden helpt de prijscalculator op dembrane.com je een abonnem
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Where price lives"
-msgstr ""
+#~ msgid "Where price lives"
+#~ msgstr ""
 
 #: src/components/verify/topics.tsx
 msgid "Where views stayed different, each side in one line."
@@ -19169,7 +19194,7 @@ msgstr "Met externe klanten"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "With note"
-msgstr ""
+msgstr "Met notitie"
 
 #: src/components/popcorn/PopcornOpeningSettings.tsx
 msgid "With several lines, the first reads as a subtitle."
@@ -19337,6 +19362,11 @@ msgstr "Werkruimtes"
 msgid "Workspaces billed separately"
 msgstr "Werkruimtes apart gefactureerd"
 
+#. placeholder {0}: accountIdentifyingName(expandedAccount)
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Workspaces for {0}"
+msgstr "Werkruimtes voor {0}"
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Workspaces in this account"
 msgstr "Werkruimtes in dit account"
@@ -19357,10 +19387,9 @@ msgstr "Werkruimtes waar je lid van kunt worden"
 msgid "Workspaces you've been invited to join. Accept to start collaborating."
 msgstr "Werkruimtes waarvoor je bent uitgenodigd. Accepteer om te gaan samenwerken."
 
-#. placeholder {0}: accountIdentifyingName(expandedAccount)
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Workspaces: {0}"
-msgstr ""
+#~ msgid "Workspaces: {0}"
+#~ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/components/conversation/AddTagFilterModal.tsx
@@ -19432,7 +19461,7 @@ msgstr "Je bent al afgemeld of je link is ongeldig."
 
 #: src/features/account/EmailPreferencesCard.tsx
 msgid "You are currently unsubscribed from all non-essential dembrane emails. Toggle any topic on below to re-subscribe."
-msgstr ""
+msgstr "Je bent afgemeld voor alle niet-noodzakelijke e-mails van dembrane. Zet hieronder een onderwerp aan om je opnieuw aan te melden."
 
 #: src/components/auth/SignedInRecoveryNotice.tsx
 msgid "You are logged in, but we could not open dembrane just now. Try again in a moment."
@@ -19586,7 +19615,7 @@ msgstr "Je hebt alle gerelateerde gesprekken al toegevoegd"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "You have been unsubscribed"
-msgstr ""
+msgstr "Je bent afgemeld"
 
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
@@ -20059,12 +20088,12 @@ msgstr "Je sessie is verlopen. Log opnieuw in om verder te gaan."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Your staff account does not have permission to view this page."
-msgstr ""
+msgstr "Je medewerkersaccount heeft geen toegang tot deze pagina."
 
 #. placeholder {0}: state.maskedEmail
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Your topic preferences for <0>{0}</0> have been saved."
-msgstr ""
+msgstr "Je voorkeuren voor onderwerpen voor <0>{0}</0> zijn opgeslagen."
 
 #: src/components/ai-provider/OrgAiProviderPanel.tsx
 msgid "Your transcripts will be processed by {provider} in the EU."

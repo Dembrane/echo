@@ -5109,8 +5109,12 @@ msgid "Dedicated"
 msgstr "Dedicated"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Dedicated EU instance or on-premise"
-msgstr "Dedicated EU instance or on-premise"
+#~ msgid "Dedicated EU instance or on-premise"
+#~ msgstr "Dedicated EU instance or on-premise"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Dedicated EU instance or on-premises deployment"
+msgstr "Dedicated EU instance or on-premises deployment"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Dedicated instance in the EU or on customer servers, updates and support from dembrane"
@@ -5730,6 +5734,10 @@ msgstr "Each new member is billed per seat on your plan."
 #: src/components/popcorn/PopcornLanguageSettings.tsx
 msgid "Each popcorn pops once per language: the original first, then these in random order."
 msgstr "Each popcorn pops once per language: the original first, then these in random order."
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Each tier defines features, governance, hosting and AI spending limits. The subscription or event records the seat count or organisation size and the agreed price."
+msgstr "Each tier defines features, governance, hosting and AI spending limits. The subscription or event records the seat count or organisation size and the agreed price."
 
 #: src/components/map/panels/HistoryPanel.tsx
 msgid "Earlier in the spotlight"
@@ -12018,6 +12026,11 @@ msgstr "Previous ticket"
 msgid "Pricing & AI caps"
 msgstr "Pricing & AI caps"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Pricing model"
+msgstr "Pricing model"
+
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Priority"
 msgstr "Priority"
@@ -15202,8 +15215,12 @@ msgid "Standard terms & DPA"
 msgstr "Standard terms & DPA"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Standard terms & DPA; DPIA / security questionnaire EUR 1,500"
-msgstr "Standard terms & DPA; DPIA / security questionnaire EUR 1,500"
+#~ msgid "Standard terms & DPA; DPIA / security questionnaire EUR 1,500"
+#~ msgstr "Standard terms & DPA; DPIA / security questionnaire EUR 1,500"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Standard terms and DPA. The DPIA and security questionnaire cost EUR 1,500."
+msgstr "Standard terms and DPA. The DPIA and security questionnaire cost EUR 1,500."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Standing guidance the assistant gets in every project chat in this workspace. Saves automatically."
@@ -17005,6 +17022,11 @@ msgstr "This will create a copy of the current project. Only settings and tags a
 msgid "This will create a new conversation with the same audio but a fresh transcription. The original conversation will remain unchanged."
 msgstr "This will create a new conversation with the same audio but a fresh transcription. The original conversation will remain unchanged."
 
+#. placeholder {0}: selected.tier
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "This will downgrade the account from <0>{0}</0> to <1>{tier}</1>."
+msgstr "This will downgrade the account from <0>{0}</0> to <1>{tier}</1>."
+
 #. js-lingui-explicit-id
 #: src/components/conversation/AddTagFilterModal.tsx
 msgid "add.tag.filter.modal.info"
@@ -17141,16 +17163,20 @@ msgid "Tier changed"
 msgstr "Tier changed"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Tier entitlement (Read-only)"
-msgstr "Tier entitlement (Read-only)"
+#~ msgid "Tier entitlement (Read-only)"
+#~ msgstr "Tier entitlement (Read-only)"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Tier entitlements (read-only)"
+msgstr "Tier entitlements (read-only)"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Tier entitlements, pricing & AI spend caps"
 msgstr "Tier entitlements, pricing & AI spend caps"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Tiers are not seat-based. Every tier defines capabilities, governance, hosting, and AI spend cap rules from code; subscriptions and events hold seats or organisation size and the agreed price."
-msgstr "Tiers are not seat-based. Every tier defines capabilities, governance, hosting, and AI spend cap rules from code; subscriptions and events hold seats or organisation size and the agreed price."
+#~ msgid "Tiers are not seat-based. Every tier defines capabilities, governance, hosting, and AI spend cap rules from code; subscriptions and events hold seats or organisation size and the agreed price."
+#~ msgstr "Tiers are not seat-based. Every tier defines capabilities, governance, hosting, and AI spend cap rules from code; subscriptions and events hold seats or organisation size and the agreed price."
 
 #: src/components/report/ScheduleDateTimePicker.tsx
 msgid "Time"
@@ -18586,10 +18612,9 @@ msgstr "Waiting to start"
 msgid "Walks you through setup and suggests next steps."
 msgstr "Walks you through setup and suggests next steps."
 
-#. placeholder {0}: selected.tier
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Warning: this will downgrade this account from <0>{0}</0> to <1>{tier}</1>."
-msgstr "Warning: this will downgrade this account from <0>{0}</0> to <1>{tier}</1>."
+#~ msgid "Warning: this will downgrade this account from <0>{0}</0> to <1>{tier}</1>."
+#~ msgstr "Warning: this will downgrade this account from <0>{0}</0> to <1>{tier}</1>."
 
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Watch live recordings, transcription progress, and errors across this project as they happen."
@@ -19081,8 +19106,8 @@ msgstr "When you upgrade, the pricing calculator on dembrane.com helps you pick 
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Where price lives"
-msgstr "Where price lives"
+#~ msgid "Where price lives"
+#~ msgstr "Where price lives"
 
 #: src/components/verify/topics.tsx
 msgid "Where views stayed different, each side in one line."
@@ -19342,6 +19367,11 @@ msgstr "Workspaces"
 msgid "Workspaces billed separately"
 msgstr "Workspaces billed separately"
 
+#. placeholder {0}: accountIdentifyingName(expandedAccount)
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Workspaces for {0}"
+msgstr "Workspaces for {0}"
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Workspaces in this account"
 msgstr "Workspaces in this account"
@@ -19362,10 +19392,9 @@ msgstr "Workspaces you can join"
 msgid "Workspaces you've been invited to join. Accept to start collaborating."
 msgstr "Workspaces you've been invited to join. Accept to start collaborating."
 
-#. placeholder {0}: accountIdentifyingName(expandedAccount)
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Workspaces: {0}"
-msgstr "Workspaces: {0}"
+#~ msgid "Workspaces: {0}"
+#~ msgstr "Workspaces: {0}"
 
 #. js-lingui-explicit-id
 #: src/components/conversation/AddTagFilterModal.tsx

@@ -1024,7 +1024,7 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 			<Modal
 				opened={opened}
 				onClose={() => setOpened(false)}
-				title={t`Manage plan & billing: ${card.organisation.name}`}
+				title={t`Manage plan and billing for ${card.organisation.name}`}
 				size="lg"
 				data-testid="manage-billing-modal"
 			>

@@ -2074,10 +2074,14 @@ msgstr "Make another link"
 msgid "Manage billing"
 msgstr "Manage billing"
 
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#~ msgid "Manage plan & billing: {0}"
+#~ msgstr "Manage plan & billing: {0}"
+
 #. placeholder {0}: card.organisation.name
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Manage plan & billing: {0}"
-msgstr "Manage plan & billing: {0}"
+msgid "Manage plan and billing for {0}"
+msgstr "Manage plan and billing for {0}"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Managed offline"
@@ -2659,6 +2663,10 @@ msgstr "Organisation"
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Organisation name"
 msgstr "Organisation name"
+
+#: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
+msgid "Organisation owners, admins, billing staff and invited members have access to this room."
+msgstr "Organisation owners, admins, billing staff and invited members have access to this room."
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
@@ -3857,8 +3865,8 @@ msgid "The dembrane team"
 msgstr "The dembrane team"
 
 #: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
-msgid "The dembrane team answers you directly. Write in your own language; we translate automatically."
-msgstr "The dembrane team answers you directly. Write in your own language; we translate automatically."
+#~ msgid "The dembrane team answers you directly. Write in your own language; we translate automatically."
+#~ msgstr "The dembrane team answers you directly. Write in your own language; we translate automatically."
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The document could not be loaded. Check your connection and try again."
@@ -4097,8 +4105,8 @@ msgid "This room could not be loaded. Try again in a moment."
 msgstr "This room could not be loaded. Try again in a moment."
 
 #: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
-msgid "This room is open to the organisation's members and the colleagues invited to it."
-msgstr "This room is open to the organisation's members and the colleagues invited to it."
+#~ msgid "This room is open to the organisation's members and the colleagues invited to it."
+#~ msgstr "This room is open to the organisation's members and the colleagues invited to it."
 
 #: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
 msgid "this version"
@@ -4609,6 +4617,10 @@ msgstr "Workspace"
 #: src/features/accounts/staff/Questions.tsx
 msgid "Write a reply"
 msgstr "Write a reply"
+
+#: src/features/accounts/customer/dataroom/AskQuestionDrawer.tsx
+msgid "Write in your own language. The dembrane team will reply directly."
+msgstr "Write in your own language. The dembrane team will reply directly."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Yes"
