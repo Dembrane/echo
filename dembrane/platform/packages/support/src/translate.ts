@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { assetPath, BadRequestError } from "@dembrane/core";
+import { assetPath, BadRequestError, ConflictError } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import { type Completer, LANGUAGE_NAMES, withoutClosingFence } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 const EM_DASH = String.fromCharCode(0x2014);
@@ -100,7 +100,11 @@ export interface TicketTranslationRecord {
 
 export interface SupportTranslationStorage {
   getTicketForTranslation(ticketId: string): Promise<TicketTranslationRecord | null>;
-  saveCachedThreadTranslation(ticketId: string, cached: CachedThreadTranslation): Promise<void>;
+  saveCachedThreadTranslation(
+    ticketId: string,
+    cached: CachedThreadTranslation,
+    version: number,
+  ): Promise<void>;
 }
 
 interface GlossaryLanguageEntry {
@@ -208,11 +212,22 @@ export function parseCachedThreadTranslation(raw: unknown): CachedThreadTranslat
   };
 }
 
+/** An older translation may include a removed message or an internal note. Invalidate the
+ * entire translation in that case, since the model saw those messages together. */
+function currentTranslation(ticket: TicketTranslationRecord) {
+  const cached = parseCachedThreadTranslation(ticket.context.staff_translation);
+  if (!cached) return null;
+  const visible = new Set(
+    ticket.messages.filter((m) => m.visibility === "public").map((m) => m.id),
+  );
+  return Object.keys(cached.messages_en).every((id) => visible.has(id)) ? cached : null;
+}
+
 export function readTicketTranslationStatus(
-  ticket: Pick<TicketTranslationRecord, "id" | "context">,
+  ticket: TicketTranslationRecord,
 ): TicketTranslationStatus {
   const clientLocale = extractClientLocale(ticket.context);
-  const cached = parseCachedThreadTranslation(ticket.context.staff_translation);
+  const cached = currentTranslation(ticket);
   return {
     ticket_id: ticket.id,
     client_locale: clientLocale,
@@ -376,9 +391,10 @@ export async function translateSupportThread(opts: {
   const { completer, storage, ticket, force = false } = opts;
   const now = opts.now ?? (() => new Date());
   const clientLocale = extractClientLocale(ticket.context);
-  const existing = parseCachedThreadTranslation(ticket.context.staff_translation);
+  const existing = currentTranslation(ticket);
+  const messages = ticket.messages.filter((message) => message.visibility === "public");
 
-  if (!force && isCacheCompleteForMessages(existing, ticket.messages)) {
+  if (!force && isCacheCompleteForMessages(existing, messages)) {
     return {
       ticket_id: ticket.id,
       client_locale: clientLocale,
@@ -389,8 +405,8 @@ export async function translateSupportThread(opts: {
 
   const messagesToTranslate =
     !force && existing
-      ? ticket.messages.filter((m) => typeof existing.messages_en[m.id] !== "string")
-      : ticket.messages;
+      ? messages.filter((m) => typeof existing.messages_en[m.id] !== "string")
+      : messages;
 
   const fallbackLang = resolveSupportLanguage(existing?.detected_language_code) ??
     resolveSupportLanguage(clientLocale) ?? { code: "en", name: "English" };
@@ -426,7 +442,7 @@ export async function translateSupportThread(opts: {
 
   const freshMessages = extractMessagesEnMap(parsed);
   const mergedMessagesEn: Record<string, string> = {};
-  for (const m of ticket.messages) {
+  for (const m of messages) {
     const fresh = freshMessages[m.id];
     const prior = !force ? existing?.messages_en[m.id] : undefined;
     mergedMessagesEn[m.id] = fresh ?? prior ?? sanitizeSupportTranslation(m.body);
@@ -445,7 +461,7 @@ export async function translateSupportThread(opts: {
     translated_at: now().toISOString(),
   };
 
-  await storage.saveCachedThreadTranslation(ticket.id, cached);
+  await storage.saveCachedThreadTranslation(ticket.id, cached, ticket.version);
 
   return {
     ticket_id: ticket.id,
@@ -553,7 +569,12 @@ export function drizzleSupportTranslationStorage(db: Db): SupportTranslationStor
           visibility: schema.support_ticket_message.visibility,
         })
         .from(schema.support_ticket_message)
-        .where(eq(schema.support_ticket_message.ticketId, ticketId))
+        .where(
+          and(
+            eq(schema.support_ticket_message.ticketId, ticketId),
+            eq(schema.support_ticket_message.visibility, "public"),
+          ),
+        )
         .orderBy(
           asc(schema.support_ticket_message.createdAt),
           asc(schema.support_ticket_message.id),
@@ -576,15 +597,20 @@ export function drizzleSupportTranslationStorage(db: Db): SupportTranslationStor
     async saveCachedThreadTranslation(
       ticketId: string,
       cached: CachedThreadTranslation,
+      version: number,
     ): Promise<void> {
       // Merge into support_ticket.context without touching support_ticket.version,
       // so an open staff reply tab is never invalidated by translating a thread.
-      await db
+      const [saved] = await db
         .update(schema.support_ticket)
         .set({
           context: sql`jsonb_set(coalesce(${schema.support_ticket.context}, '{}'::jsonb), '{staff_translation}', ${JSON.stringify(cached)}::jsonb, true)`,
         })
-        .where(eq(schema.support_ticket.id, ticketId));
+        .where(
+          and(eq(schema.support_ticket.id, ticketId), eq(schema.support_ticket.version, version)),
+        )
+        .returning({ id: schema.support_ticket.id });
+      if (!saved) throw new ConflictError("support.ticket_changed");
     },
   };
 }

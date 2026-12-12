@@ -674,7 +674,28 @@ export function privacyStorage(db: Db, opts: { readonly emailHmacKey?: string | 
         .from(support_ticket)
         .where(raisedBy(p.id))
         .orderBy(asc(support_ticket.createdAt), asc(support_ticket.number));
-      const tickets = rows.map(({ id: _id, ...t }) => t);
+      // Only carry the requester's context into the archive. Staff annotations and
+      // translation caches can include text written by other people.
+      const fields = new Set([
+        "page_url",
+        "page_context",
+        "client",
+        "client_name",
+        "locale",
+        "trail",
+        "about",
+        "project_id",
+        "chat_id",
+        "legacy_request",
+        "support_request",
+        "legacy",
+      ]);
+      const tickets = rows.map(({ id: _id, context, ...t }) => ({
+        ...t,
+        context: Object.fromEntries(
+          Object.entries(context ?? {}).filter(([key]) => fields.has(key)),
+        ),
+      }));
       const publicMessages = await db
         .select({
           id: support_ticket_message.id,
@@ -1023,7 +1044,7 @@ export function privacyStorage(db: Db, opts: { readonly emailHmacKey?: string | 
         if (lostMessages.length)
           await tx
             .update(support_ticket)
-            .set(bump)
+            .set({ ...bump, context: sql`${support_ticket.context} - 'staff_translation'` })
             .where(inArray(support_ticket.id, [...new Set(lostMessages.map((m) => m.ticketId))]));
         await tx
           .update(support_ticket)

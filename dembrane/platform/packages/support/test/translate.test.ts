@@ -315,6 +315,13 @@ ${EM_DASH} try again`),
       completer,
     });
 
+    const privateId = "20000000-0000-4000-8000-000000000004";
+    tickets.get(TICKET_NL)?.messages.push({
+      id: privateId,
+      visibility: "internal_note",
+      from_staff: true,
+      body: "Sensitive handover note",
+    });
     // 1. First translate-thread call hits FakeCompleter.
     const res1 = await app.request(`/api/v2/admin/support/tickets/${TICKET_NL}/translate-thread`, {
       method: "POST",
@@ -343,6 +350,8 @@ ${EM_DASH} try again`),
     expect(completer.calls).toHaveLength(1);
     expect(completer.calls[0]?.group).toBe("multi_modal_fast");
     expect(completer.calls[0]?.temperature).toBe(0);
+    expect(String(completer.calls[0]?.user)).not.toContain("Sensitive handover note");
+    expect(body1.cached.messages_en[privateId]).toBeUndefined();
 
     // Ticket version is still 4 and original context fields are preserved!
     const storedTicket = tickets.get(TICKET_NL);
@@ -385,6 +394,10 @@ ${EM_DASH} try again`),
     expect(getAfter.status).toBe(200);
     const statusAfter = (await getAfter.json()) as { cached: CachedThreadTranslation };
     expect(Object.keys(statusAfter.cached.messages_en)).toEqual([MSG_1, MSG_2, MSG_3]);
+    // A cached translation from the older writer must disappear after a message is removed.
+    if (storedTicket) storedTicket.messages = storedTicket.messages.filter((m) => m.id !== MSG_3);
+    const stale = await app.request(`/api/v2/admin/support/tickets/${TICKET_NL}/translation`);
+    expect(((await stale.json()) as { cached: unknown }).cached).toBeNull();
 
     // 5. Missing ticket returns 404.
     const missing = await app.request(

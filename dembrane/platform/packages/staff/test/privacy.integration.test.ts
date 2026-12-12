@@ -608,7 +608,7 @@ run("data subject export and erasure against Postgres", () => {
       `select count(*) n from support_ticket where id = '${T_BOB}' and requester_user_id = '${BOB.id}'`,
       `select count(*) n from support_ticket_message where ticket_id = '${T_BOB}' and author_user_id = '${BOB.id}'`,
       // A ticket the erase changed moves on, so a staff tab opened before cannot write over it.
-      `select count(*) n from support_ticket where id = '${T_BOB}' and version > 0`,
+      `select count(*) n from support_ticket where id = '${T_BOB}' and version > 0 and not (context ? 'staff_translation')`,
       // The links themselves stay, and so does everything the rooms hold about other people.
       `select count(*) n from account_resource_share_link where id = '${LINK_TO_ALICE}' and recipient_hint_email is null and created_by_email = '${BOB.email}'`,
       `select count(*) n from account_resource_share_link where id = '${LINK_BY_ALICE}' and created_by_email is null and recipient_hint_email = 'legal@lawfirm.test'`,
@@ -1229,7 +1229,11 @@ async function seed(
       orgId: ORG_A,
       subject: "Invites never arrive",
       status: "waiting_on_customer",
-      context: ALICE_CONTEXT,
+      context: {
+        ...ALICE_CONTEXT,
+        staff_translation: { messages_en: { note: "confidential staff note" } },
+        staff_annotation: "private",
+      },
       openedBy: ALICE.id,
       requesterUserId: ALICE.id,
       createdAt: new Date("2026-09-05T10:00:00Z"),
@@ -1239,6 +1243,7 @@ async function seed(
       number: 102,
       orgId: ORG_B,
       subject: "Exports are slow",
+      context: { staff_translation: { messages_en: { private: "a cached contribution" } } },
       openedBy: ALICE.id,
       requesterUserId: BOB.id,
       assigneeUserId: ALICE.id,
