@@ -536,6 +536,11 @@ msgstr "Mapa"
 msgid "Map controls"
 msgstr "Ovládání mapy"
 
+#. placeholder {0}: subset.popcorns.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Map of the selected {0} Popcorns"
+msgstr "Mapa vybraných položek Popcorn ({0})"
+
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Mapping Popcorns"
 msgstr "Mapování Popcorns"
@@ -791,6 +796,7 @@ msgstr "Zobrazit odkaz Přidat svůj hlas na publikované zprávě."
 msgid "Show on the map"
 msgstr "Zobrazit na mapě"
 
+#: src/features/report-v2/ui/ReportV2.tsx
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Show the whole map"
 msgstr "Zobrazit celou mapu"

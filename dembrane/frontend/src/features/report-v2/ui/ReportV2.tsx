@@ -13,6 +13,7 @@ import { useReportV2Catalog } from "../i18n";
 import { matchFilters } from "../model/filters";
 import { buildIndex, viewModes } from "../model/index";
 import {
+	isolatedTree,
 	keepPopcorns,
 	layerCounts,
 	MODE_LAYERS,
@@ -229,11 +230,15 @@ export function ReportV2({
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape" && state.selection.type !== "none") {
 				dispatch({ type: "CLEAR_SELECTION" });
+				if (state.treeGroup) {
+					dispatch({ type: "CLEAR_FILTERS" });
+					setCamera({ type: "fit_all" });
+				}
 			}
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [state.selection.type]);
+	}, [state.selection.type, state.treeGroup]);
 
 	const matchResult = useMemo(
 		() => matchFilters(index, state.filters),
@@ -242,14 +247,31 @@ export function ReportV2({
 
 	// The map shows the switched-on types of card that fit, at most SCREEN_ITEM_MAX after the
 	// filters, dropping the finest first.
-	const activeView = index.viewById.get(state.viewId) ?? index.views[0];
+	const groupTree = useMemo(() => {
+		const group = isolatedTree(artifact, state.treeGroup);
+		return group ? buildIndex(group) : null;
+	}, [artifact, state.treeGroup]);
+	const subset =
+		groupTree &&
+		!state.arranged &&
+		!state.filters.query.trim() &&
+		(state.selection.type !== "popcorn" ||
+			groupTree.popcorns.has(state.selection.id))
+			? groupTree
+			: null;
+	const viewId = subset ? "mst" : state.viewId;
+	const activeView = index.viewById.get(viewId) ?? index.views[0];
 	const offeredModes = activeView ? viewModes(activeView) : ENTITY_MODES;
 	const counts = useMemo(
 		() => layerCounts(index, matchResult),
 		[index, matchResult],
 	);
 	const shownKey =
-		shownLayers(offeredModes, state.layers, counts)?.join() ?? "";
+		shownLayers(
+			offeredModes,
+			subset ? MODE_LAYERS.popcorns : state.layers,
+			counts,
+		)?.join() ?? "";
 	const { entityMode, hiddenTypes, shown } = useMemo(() => {
 		const shown = shownKey ? (shownKey.split(",") as NodeType[]) : null;
 		const mode = shown ? modeFor(offeredModes, shown) : null;
@@ -264,10 +286,11 @@ export function ReportV2({
 	const keptPopcornIds = mapPopcornIds(index, matchResult, shown);
 	const mapIndex = useMemo(
 		() =>
-			keptPopcornIds
+			subset ??
+			(keptPopcornIds
 				? buildIndex(keepPopcorns(artifact, keptPopcornIds))
-				: index,
-		[artifact, index, keptPopcornIds],
+				: index),
+		[artifact, index, keptPopcornIds, subset],
 	);
 	// Why a type is not shown, for the toggle and the bar.
 	const locale = i18n.locale;
@@ -288,9 +311,11 @@ export function ReportV2({
 		}
 		return notes;
 	}, [counts, locale, offeredModes, shown]);
-	const droppedLayer = offeredLayers(offeredModes).find(
-		(type) => state.layers.includes(type) && !shown?.includes(type),
-	);
+	const droppedLayer =
+		!subset &&
+		offeredLayers(offeredModes).find(
+			(type) => state.layers.includes(type) && !shown?.includes(type),
+		);
 	const screenNote =
 		shown === null
 			? (layerNotes.get(offeredLayers(offeredModes)[0] ?? "popcorn") ?? null)
@@ -366,7 +391,12 @@ export function ReportV2({
 			}
 		}
 
-		const matchIds = matchResult ? matchResult.all : null;
+		if (subset && state.selection.type !== "popcorn") {
+			// All the cards belong to this group. No phantom spokes from a hidden parent.
+			selectedId = null;
+			highlightIds = EMPTY_SET;
+		}
+		const matchIds = subset ? null : matchResult ? matchResult.all : null;
 
 		// A selection outside the matches would be hidden by the grid: show the map instead.
 		// A selected Popcorn brings its links into the arrangement, after the matches.
@@ -392,7 +422,7 @@ export function ReportV2({
 			matchIds,
 			selectedId,
 			spotlightIds,
-			viewId: state.viewId,
+			viewId,
 		};
 	}, [
 		artifact.chapters,
@@ -409,6 +439,8 @@ export function ReportV2({
 		hiddenTypes,
 		state.selection,
 		state.viewId,
+		subset,
+		viewId,
 		userPickedView,
 	]);
 
@@ -528,6 +560,7 @@ export function ReportV2({
 
 	const handleClearFilters = useCallback(() => {
 		dispatch({ type: "CLEAR_FILTERS" });
+		setCamera({ type: "fit_all" });
 	}, []);
 
 	const handleSurprise = useCallback(() => {
@@ -652,12 +685,14 @@ export function ReportV2({
 			spotlightIds: [...all(engineView.spotlightIds)],
 		};
 	}, [engineView, index, mapIndex]);
-	const mapCamera = useMemo(
+	const mapCamera = useMemo<ChapterCamera | undefined>(
 		() =>
-			camera?.type === "closeup" && mapIndex !== index
-				? { ...camera, id: onMap(index, mapIndex)(camera.id) }
-				: camera,
-		[camera, index, mapIndex],
+			subset && (camera?.type !== "closeup" || !subset.popcorns.has(camera.id))
+				? { type: "fit_all" }
+				: camera?.type === "closeup" && mapIndex !== index
+					? { ...camera, id: onMap(index, mapIndex)(camera.id) }
+					: camera,
+		[camera, index, mapIndex, subset],
 	);
 
 	return (
@@ -667,7 +702,7 @@ export function ReportV2({
 				portalHref={portalHref}
 				title={artifact.meta.title}
 				topBarActions={topBarActions}
-				viewId={state.viewId}
+				viewId={viewId}
 				views={index.views}
 			/>
 
@@ -681,7 +716,11 @@ export function ReportV2({
 							camera={mapCamera}
 							engineRef={handleEngineRef}
 							index={mapIndex}
-							label={canvasLabel}
+							label={
+								subset
+									? t`Map of the selected ${subset.popcorns.size} Popcorns`
+									: canvasLabel
+							}
 							onCamera={handleCameraUpdate}
 							onSelect={handleCanvasSelect}
 							view={mapView}
@@ -712,6 +751,16 @@ export function ReportV2({
 							onSelectTheme={(id) => handleSelect({ id, type: "theme" })}
 							onUpdateFilters={handleUpdateFilters}
 						/>
+						{subset && (
+							<div className={bar.group}>
+								<button
+									type="button"
+									className={bar.btn}
+									data-testid="report-v2-leave-tree"
+									onClick={() => handleCanvasSelect(null)}
+								>{t`Show the whole map`}</button>
+							</div>
+						)}
 						<EntityToggle
 							layers={offeredLayers(offeredModes)}
 							notes={layerNotes}

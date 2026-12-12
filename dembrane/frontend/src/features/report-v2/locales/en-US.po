@@ -536,6 +536,11 @@ msgstr "Map"
 msgid "Map controls"
 msgstr "Map controls"
 
+#. placeholder {0}: subset.popcorns.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Map of the selected {0} Popcorns"
+msgstr "Map of the selected {0} Popcorns"
+
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Mapping Popcorns"
 msgstr "Mapping Popcorns"
@@ -791,6 +796,7 @@ msgstr "Show an Add your voice link on the published report."
 msgid "Show on the map"
 msgstr "Show on the map"
 
+#: src/features/report-v2/ui/ReportV2.tsx
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Show the whole map"
 msgstr "Show the whole map"

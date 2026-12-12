@@ -26,6 +26,8 @@ export function useLayouts(index: ReportIndex): {
 	const [ready, setReady] = useState<ReadyLayouts | null>(null);
 	const worker = useRef<Worker | null>(null);
 	const requestId = useRef(0);
+	// Keep the full map while looking at a group, so returning needs no second settle.
+	const cache = useRef(new WeakMap<ReportIndex, ReadyLayouts>());
 
 	useEffect(() => {
 		if (inline) return;
@@ -45,9 +47,16 @@ export function useLayouts(index: ReportIndex): {
 		const current = worker.current;
 		if (inline || !current) return;
 		const id = ++requestId.current;
+		const cached = cache.current.get(index);
+		if (cached) {
+			setReady(cached);
+			return;
+		}
 		current.onmessage = (event: MessageEvent<LayoutsAnswer>) => {
 			if (event.data.id === requestId.current) {
-				setReady({ index, layouts: event.data.layouts });
+				const result = { index, layouts: event.data.layouts };
+				cache.current.set(index, result);
+				setReady(result);
 			}
 		};
 		current.postMessage({ artifact: index.artifact, id });

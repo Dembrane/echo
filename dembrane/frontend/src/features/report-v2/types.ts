@@ -381,6 +381,8 @@ export interface ViewState {
 	layers: readonly NodeType[];
 	viewId: ViewId;
 	selection: Selection;
+	/** Isolate this group until the reader changes view, layers or filters. */
+	treeGroup?: string;
 	/** Earlier selections, newest last, at most 8. "Back" pops one. */
 	back: Selection[];
 	filters: Filters;

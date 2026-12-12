@@ -5,6 +5,7 @@
  * reconnects trees after withdrawals, drops only prose blocks whose sources were withdrawn or
  * edited, refreshes deterministic chapter facts, and counts unincluded live Popcorns.
  */
+
 import {
   ARTIFACT_VERSION,
   type Camera,
@@ -24,6 +25,7 @@ import {
   type ViewSpec,
 } from "./contract";
 import { round4, treeCenter } from "./geometry";
+import { liveSubsetTrees } from "./subset-trees";
 import { fallbackThemeTitle } from "./themes";
 import type { HydrateReportV2 } from "./types";
 
@@ -826,6 +828,14 @@ export const hydrateReportV2: HydrateReportV2 = (spec, live) => {
     },
     popcorns: remainingPopcorns,
     conversations: remainingConversations,
+    ...(spec.subsetTrees && {
+      subsetTrees: liveSubsetTrees(
+        spec.subsetTrees,
+        remainingConversations,
+        themes,
+        affectedPopcornIds,
+      ),
+    }),
     ...(spec.projects ? { projects: spec.projects.map((pr) => ({ ...pr })) } : {}),
     themes,
     kindSummaries,

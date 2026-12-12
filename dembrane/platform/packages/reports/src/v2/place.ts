@@ -5,6 +5,7 @@
  * trees connected as single trees, appends to view orders/bins, fills measures for new nodes,
  * and leaves chapters, prose sources and signals untouched.
  */
+
 import {
   CONVERSATION_MAX,
   type Dimension,
@@ -24,6 +25,7 @@ import {
   aggregateConversationScale,
   aggregateConversationTriangle,
 } from "./signal";
+import { buildSubsetTrees } from "./subset-trees";
 import type { PlaceNewNodes, ScoreAnswer } from "./types";
 import { formatTimeBinKey } from "./views";
 
@@ -495,6 +497,7 @@ export const placeNewNodes: PlaceNewNodes = (spec, live, vectors, labels) => {
     popcorns: finalPopcorns,
     conversations: finalConversations,
     themes: finalThemes,
+    subsetTrees: buildSubsetTrees(finalConversations, finalThemes, vectors),
     measures: finalMeasures,
     views: finalViews,
     host: {

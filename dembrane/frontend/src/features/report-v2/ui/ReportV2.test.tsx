@@ -3,10 +3,17 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { IconContext } from "@phosphor-icons/react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ReportV2Artifact } from "../contract/contract.gen";
+import { multiArtifact } from "../contract/multi.gen";
 import { tinyArtifact, tinyPublicArtifact } from "../contract/tiny.gen";
 import type { MapCanvasProps, MapEngine } from "../types";
 import { ReportV2 } from "./ReportV2";
@@ -88,6 +95,50 @@ describe("ReportV2", () => {
 		capturedProps.length = 0;
 		vi.clearAllMocks();
 		window.history.replaceState(null, "", window.location.pathname);
+	});
+
+	it("isolates an actual group tree, keeps it while reading a card and returns to the previous map", () => {
+		render(
+			wrap(
+				<ReportV2
+					artifact={multiArtifact}
+					reportKey="groups"
+					initialViewId="projects"
+				/>,
+			),
+		);
+		const canvas = () =>
+			capturedProps[capturedProps.length - 1] as MapCanvasProps;
+		const project = multiArtifact.projects?.[0];
+		if (!project) throw new Error("missing project");
+		const conversation = multiArtifact.conversations.find(
+			(c) => c.projectId === project.id,
+		);
+		const theme = multiArtifact.themes[0];
+		if (!conversation || !theme) throw new Error("missing group");
+		for (const id of [project.id, conversation.id, theme.id]) {
+			act(() => canvas().onSelect(id));
+			expect(canvas().view.viewId).toBe("mst");
+			expect(canvas().view.entityMode).toBe("popcorns");
+			expect(canvas().view.selectedId).toBeNull();
+			expect(canvas().index.popcornEdges.length).toBe(
+				canvas().index.popcorns.size - 1,
+			);
+			expect(canvas().index.popcornEdges.length).toBe(
+				multiArtifact.subsetTrees?.[id]?.edges.length,
+			);
+			expect(canvas().camera).toEqual({ type: "fit_all" });
+			const pid = canvas().index.artifact.popcorns[0]?.id as string;
+			act(() => canvas().onSelect(pid));
+			expect(canvas().view.selectedId).toBe(pid);
+			expect(canvas().index.popcorns.size).toBeLessThan(
+				multiArtifact.popcorns.length,
+			);
+			fireEvent.click(screen.getByTestId("mock-clear-canvas"));
+			expect(canvas().index.artifact).toBe(multiArtifact);
+			expect(canvas().view.viewId).toBe("projects");
+			expect(canvas().camera).toEqual({ type: "fit_all" });
+		}
 	});
 
 	it("renders host artifact, shows quote and demographics, and loads transcript only when opened", () => {

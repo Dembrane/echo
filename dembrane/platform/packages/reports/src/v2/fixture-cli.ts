@@ -377,6 +377,17 @@ export function buildMultiFixtures(): {
 
 const NL = String.fromCharCode(10);
 
+/** One line per group keeps thousands of numeric edge tuples out of fixture diffs. */
+function fixtureText(value: ReportV2Spec | ReportV2Artifact | PublicReportV2Artifact): string {
+  const { subsetTrees, ...body } = value;
+  const text = JSON.stringify(body, null, 2);
+  if (!subsetTrees) return text;
+  const rows = Object.entries(subsetTrees).map(
+    ([id, tree]) => `    ${JSON.stringify(id)}: ${JSON.stringify(tree)}`,
+  );
+  return `${text.slice(0, -2)},\n  "subsetTrees": {\n${rows.join(",\n")}\n  }\n}`;
+}
+
 /** Renders `fixtures/front-door.ts` as deterministic TypeScript importing only `"../contract"`. */
 export function renderFrontDoorFixture(): string {
   const { spec, artifact, publicArtifact } = buildFrontDoorFixtures();
@@ -385,11 +396,11 @@ export function renderFrontDoorFixture(): string {
     "// and fixtures/front-door-explore.json. Do not edit by hand; re-run fixture-cli.ts to update.",
     'import type { PublicReportV2Artifact, ReportV2Artifact, ReportV2Spec } from "../contract";',
     "",
-    `export const frontDoorSpec: ReportV2Spec = ${JSON.stringify(spec, null, 2)};`,
+    `export const frontDoorSpec: ReportV2Spec = ${fixtureText(spec)};`,
     "",
-    `export const frontDoorArtifact: ReportV2Artifact = ${JSON.stringify(artifact, null, 2)};`,
+    `export const frontDoorArtifact: ReportV2Artifact = ${fixtureText(artifact)};`,
     "",
-    `export const frontDoorPublicArtifact: PublicReportV2Artifact = ${JSON.stringify(publicArtifact, null, 2)};`,
+    `export const frontDoorPublicArtifact: PublicReportV2Artifact = ${fixtureText(publicArtifact)};`,
     "",
   ].join(NL);
 }
@@ -403,11 +414,11 @@ export function renderLargeFixture(): string {
     "// Do not edit by hand; re-run fixture-cli.ts to update.",
     'import type { PublicReportV2Artifact, ReportV2Artifact, ReportV2Spec } from "../contract";',
     "",
-    `export const largeSpec: ReportV2Spec = ${JSON.stringify(spec, null, 2)};`,
+    `export const largeSpec: ReportV2Spec = ${fixtureText(spec)};`,
     "",
-    `export const largeArtifact: ReportV2Artifact = ${JSON.stringify(artifact, null, 2)};`,
+    `export const largeArtifact: ReportV2Artifact = ${fixtureText(artifact)};`,
     "",
-    `export const largePublicArtifact: PublicReportV2Artifact = ${JSON.stringify(publicArtifact, null, 2)};`,
+    `export const largePublicArtifact: PublicReportV2Artifact = ${fixtureText(publicArtifact)};`,
     "",
   ].join(NL);
 }
@@ -421,9 +432,9 @@ export function renderMultiFixture(): string {
     "// Do not edit by hand; re-run fixture-cli.ts to update.",
     'import type { ReportV2Artifact, ReportV2Spec } from "../contract";',
     "",
-    `export const multiSpec: ReportV2Spec = ${JSON.stringify(spec, null, 2)};`,
+    `export const multiSpec: ReportV2Spec = ${fixtureText(spec)};`,
     "",
-    `export const multiArtifact: ReportV2Artifact = ${JSON.stringify(artifact, null, 2)};`,
+    `export const multiArtifact: ReportV2Artifact = ${fixtureText(artifact)};`,
     "",
   ].join(NL);
 }

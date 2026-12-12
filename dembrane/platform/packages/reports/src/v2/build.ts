@@ -4,6 +4,7 @@
  * Produces a complete, valid `ReportV2Spec` from a `SourceSnapshot` and optional embeddings,
  * with no participant text, no AI-written prose and only the four base views.
  */
+
 import { buildChapters } from "./chapters";
 import {
   RECEIPT_KINDS,
@@ -22,6 +23,7 @@ import {
 } from "./geometry";
 import { projectNodeId, sourceConversationNodeId, sourcePopcornNodeId, textKey } from "./keys";
 import { type LexicalDocument, lexicalVectors, normaliseVector } from "./lexical";
+import { buildSubsetTrees } from "./subset-trees";
 import { buildThemes, themesFromGroups } from "./themes";
 import type { BuildSkeleton, EmbeddingTexts, SourceConversation, SourcePopcorn } from "./types";
 
@@ -344,6 +346,7 @@ export const buildSkeleton: BuildSkeleton = (source, embeddings, now, themeGroup
       ? { projects: projects.map((pr) => ({ id: pr.id, code: pr.code, name: pr.name })) }
       : {}),
     themes: themeResult.themes,
+    subsetTrees: buildSubsetTrees(conversations, themeResult.themes, popcornVectors),
     kindSummaries: kindsOrder.map((kind) => ({
       kind,
       lead: null,

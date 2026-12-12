@@ -173,6 +173,14 @@ export function selectionForFilters(
 		: { type: "none" };
 }
 
+function groupId(selection: Selection) {
+	return selection.type === "theme" ||
+		selection.type === "conversation" ||
+		selection.type === "project"
+		? selection.id
+		: undefined;
+}
+
 function sameSelection(a: Selection, b: Selection): boolean {
 	if (a.type !== b.type) return false;
 	if (a.type === "none" && b.type === "none") return true;
@@ -305,31 +313,40 @@ export function reportReducer(
 				action.mode,
 			);
 			const layers = MODE_LAYERS[action.mode];
-			if (nextMode === state.entityMode && layers === state.layers)
+			if (
+				!state.treeGroup &&
+				nextMode === state.entityMode &&
+				layers === state.layers
+			)
 				return state;
-			return { ...state, entityMode: nextMode, layers };
+			return { ...state, entityMode: nextMode, layers, treeGroup: undefined };
 		}
 
 		case "SET_LAYERS": {
-			return { ...state, layers: action.layers };
+			return { ...state, layers: action.layers, treeGroup: undefined };
 		}
 
 		case "SET_VIEW": {
 			const view = viewById?.get(action.viewId);
 			// The Conversations view already draws each conversation as a frame: opening it shows
 			// the Popcorns inside the frames, whatever was switched on before.
-			if (view?.type === "frames" && action.viewId !== state.viewId) {
+			if (
+				view?.type === "frames" &&
+				(action.viewId !== state.viewId || state.treeGroup)
+			) {
 				return {
 					...state,
 					colorBy: action.colorBy ?? state.colorBy,
 					entityMode: clampEntityMode(view, "popcorns"),
 					layers: MODE_LAYERS.popcorns,
+					treeGroup: undefined,
 					viewId: action.viewId,
 				};
 			}
 			const nextMode = clampEntityMode(view, state.entityMode);
 			const nextColorBy = action.colorBy ?? state.colorBy;
 			if (
+				!state.treeGroup &&
 				action.viewId === state.viewId &&
 				nextMode === state.entityMode &&
 				nextColorBy === state.colorBy
@@ -340,6 +357,7 @@ export function reportReducer(
 				...state,
 				colorBy: nextColorBy,
 				entityMode: nextMode,
+				treeGroup: undefined,
 				viewId: action.viewId,
 			};
 		}
@@ -355,7 +373,11 @@ export function reportReducer(
 		}
 
 		case "SELECT": {
-			if (sameSelection(state.selection, action.selection)) {
+			if (
+				sameSelection(state.selection, action.selection) &&
+				(action.selection.type === "popcorn" ||
+					state.treeGroup === groupId(action.selection))
+			) {
 				return state;
 			}
 			const nextBack =
@@ -365,9 +387,14 @@ export function reportReducer(
 			const nextFilters = filtersForSelection(action.selection, state.filters);
 			return {
 				...state,
+				arranged: groupId(action.selection) ? false : state.arranged,
 				back: nextBack,
 				filters: nextFilters,
 				selection: action.selection,
+				treeGroup:
+					action.selection.type === "popcorn"
+						? state.treeGroup
+						: groupId(action.selection),
 			};
 		}
 
@@ -380,13 +407,14 @@ export function reportReducer(
 				...state,
 				filters: nextFilters,
 				selection: action.selection,
+				treeGroup: groupId(action.selection),
 			};
 		}
 
 		case "BACK": {
 			if (state.back.length === 0) {
 				if (state.selection.type === "none") return state;
-				return { ...state, selection: { type: "none" } };
+				return { ...state, selection: { type: "none" }, treeGroup: undefined };
 			}
 			const nextSelection = state.back[state.back.length - 1] ?? {
 				type: "none",
@@ -394,7 +422,11 @@ export function reportReducer(
 			return {
 				...state,
 				back: state.back.slice(0, -1),
+				filters: groupId(nextSelection)
+					? filtersForSelection(nextSelection, state.filters)
+					: state.filters,
 				selection: nextSelection,
+				treeGroup: groupId(nextSelection),
 			};
 		}
 
@@ -406,6 +438,7 @@ export function reportReducer(
 				...state,
 				back: [],
 				selection: { type: "none" },
+				treeGroup: undefined,
 			};
 		}
 
@@ -423,6 +456,7 @@ export function reportReducer(
 				entityMode: nextMode,
 				filters: stageFilterToFilters(action.chapter.stage.filter),
 				layers: MODE_LAYERS[action.chapter.stage.entityMode],
+				treeGroup: undefined,
 				viewId: nextViewId,
 			};
 		}
@@ -431,7 +465,12 @@ export function reportReducer(
 			const arranged = filtersAreActive(action.filters)
 				? state.arranged
 				: false;
-			return { ...state, arranged, filters: action.filters };
+			return {
+				...state,
+				arranged,
+				filters: action.filters,
+				treeGroup: undefined,
+			};
 		}
 
 		case "UPDATE_FILTERS": {
@@ -442,11 +481,17 @@ export function reportReducer(
 				arranged,
 				filters: nextFilters,
 				selection: selectionForFilters(state.selection, nextFilters),
+				treeGroup: groupId(selectionForFilters({ type: "none" }, nextFilters)),
 			};
 		}
 
 		case "CLEAR_FILTERS": {
-			return { ...state, arranged: false, filters: emptyFilters() };
+			return {
+				...state,
+				arranged: false,
+				filters: emptyFilters(),
+				treeGroup: undefined,
+			};
 		}
 
 		case "SHOW_WHOLE_MAP": {
@@ -462,6 +507,7 @@ export function reportReducer(
 				filters: emptyFilters(),
 				layers: MODE_LAYERS.popcorns,
 				selection: { type: "none" },
+				treeGroup: undefined,
 				viewId: wholeViewId,
 			};
 		}

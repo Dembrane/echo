@@ -3,6 +3,7 @@
  *
  * Runs Zod parsing plus all cross-field invariants that Zod cannot express on its own.
  */
+
 import {
   type Dimension,
   type Measure,
@@ -11,6 +12,7 @@ import {
   REF_PATTERN,
   ReportV2Spec,
 } from "./contract";
+import { liveSubsetTrees } from "./subset-trees";
 import type { ValidateSpec } from "./types";
 
 const BASE_VIEW_IDS = ["mst", "themes", "kinds", "conversations"] as const;
@@ -291,6 +293,12 @@ export const validateSpec: ValidateSpec = (spec) => {
   // Spanning trees
   validateTree(spec.popcorns, "popcorns", errors);
   validateTree(spec.conversations, "conversations", errors);
+  if (spec.subsetTrees) {
+    const valid = liveSubsetTrees(spec.subsetTrees, spec.conversations, spec.themes);
+    for (const id of Object.keys(spec.subsetTrees)) {
+      if (!valid[id]) errors.push(`invalid subset tree for ${id}`);
+    }
+  }
 
   // Popcorn -> conversation links and echoes
   const popcornsInConv = new Map<string, Set<string>>();

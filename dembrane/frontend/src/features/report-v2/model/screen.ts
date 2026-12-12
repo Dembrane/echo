@@ -185,6 +185,37 @@ export function onMap(
 		map.typeOf.has(id) ? id : (full.popcorns.get(id)?.conversationId ?? id);
 }
 
+/** Build just the chosen group's tree. An older report or a group whose membership
+ * changed keeps its normal map. Never infer distances through absent cards. */
+export function isolatedTree(
+	artifact: AnyArtifact,
+	id?: string,
+): AnyArtifact | null {
+	const tree = id && artifact.subsetTrees?.[id];
+	const view = artifact.views.find((v) => v.id === "mst" && v.type === "tree");
+	if (!tree || !view || tree.edges.length >= SCREEN_ITEM_MAX) return null;
+	const neighbors = new Map<string, Neighbor[]>([[tree.rootId, []]]);
+	const link = (a: string, b: string, distance: number) => {
+		const list = neighbors.get(a) ?? [];
+		list.push({ distance, id: b });
+		neighbors.set(a, list);
+	};
+	for (const [a, b, d] of tree.edges) {
+		link(a, b, d);
+		link(b, a, d);
+	}
+	const popcorns = artifact.popcorns
+		.filter((p) => neighbors.has(p.id))
+		.map((p) => ({ ...p, mstNeighbors: neighbors.get(p.id) ?? [] }));
+	if (popcorns.length !== tree.edges.length + 1) return null;
+	return {
+		...artifact,
+		meta: { ...artifact.meta, rootId: tree.rootId },
+		popcorns,
+		views: [{ ...view, coords: undefined, entityModes: ["popcorns"] }],
+	} as AnyArtifact;
+}
+
 /**
  * The artifact with only the `keep` Popcorns. Each kept Popcorn's tree neighbours become its
  * nearest kept neighbours along the full tree, so the kept Popcorns still form one tree; the

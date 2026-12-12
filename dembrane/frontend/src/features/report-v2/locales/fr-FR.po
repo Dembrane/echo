@@ -536,6 +536,11 @@ msgstr "Carte"
 msgid "Map controls"
 msgstr "Commandes de la carte"
 
+#. placeholder {0}: subset.popcorns.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Map of the selected {0} Popcorns"
+msgstr "Carte des {0} Popcorns sélectionnés"
+
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Mapping Popcorns"
 msgstr "Cartographie des Popcorns"
@@ -791,6 +796,7 @@ msgstr "Afficher un lien « Ajouter votre voix » sur le rapport publié."
 msgid "Show on the map"
 msgstr "Afficher sur la carte"
 
+#: src/features/report-v2/ui/ReportV2.tsx
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Show the whole map"
 msgstr "Afficher toute la carte"

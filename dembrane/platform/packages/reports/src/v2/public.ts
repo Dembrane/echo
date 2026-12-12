@@ -8,6 +8,7 @@
  * recordedAt, demographic views (and their chapters), and merges tag groups with fewer than
  * MIN_GROUP distinct conversations into the dimension's `merged` array.
  */
+
 import {
   type Camera,
   type Chapter,
@@ -22,6 +23,7 @@ import {
   type Theme,
   type ViewSpec,
 } from "./contract";
+import { liveSubsetTrees } from "./subset-trees";
 import type { LiveSnapshot, ToPublicArtifact } from "./types";
 
 /** Demographic views are host-only until per-cell suppression is added (spec 3.8). */
@@ -292,6 +294,14 @@ export const toPublicArtifact: ToPublicArtifact = (artifact) => {
       rootId: artifact.meta.rootId,
       conversationRootId: artifact.meta.conversationRootId,
     },
+    ...(artifact.subsetTrees && {
+      // Project ids never leave the host projection.
+      subsetTrees: liveSubsetTrees(
+        artifact.subsetTrees,
+        artifact.conversations.map(({ id, popcornIds }) => ({ id, popcornIds })),
+        artifact.themes,
+      ),
+    }),
     popcorns: artifact.popcorns.map(
       (p): PopcornNode => ({
         id: p.id,

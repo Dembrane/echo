@@ -536,6 +536,11 @@ msgstr "Kaart"
 msgid "Map controls"
 msgstr "Kaartbediening"
 
+#. placeholder {0}: subset.popcorns.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Map of the selected {0} Popcorns"
+msgstr "Kaart met de {0} geselecteerde Popcorns"
+
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Mapping Popcorns"
 msgstr "Popcorns in kaart brengen"
@@ -791,6 +796,7 @@ msgstr "Toon een \"Laat je horen\"-link op het gepubliceerde rapport."
 msgid "Show on the map"
 msgstr "Toon op de kaart"
 
+#: src/features/report-v2/ui/ReportV2.tsx
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Show the whole map"
 msgstr "Toon de hele kaart"

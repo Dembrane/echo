@@ -371,6 +371,17 @@ export const HostSection = z.object({
   }),
 });
 
+/** One tree per non-empty theme, conversation or project, keyed by its map id.
+ * Store one copy of each undirected edge. Embeddings stay on the server. */
+const SubsetTrees = z.record(
+  z.union([ThemeId, NodeId]),
+  z.object({
+    rootId: NodeId,
+    edges: z.array(z.tuple([NodeId, NodeId, z.number().min(0).max(1)])).max(POPCORN_MAX - 1),
+  }),
+);
+export type SubsetTrees = z.infer<typeof SubsetTrees>;
+
 export const ReportV2Spec = z.object({
   version: z.literal(SPEC_VERSION),
   meta: z.object({
@@ -388,6 +399,7 @@ export const ReportV2Spec = z.object({
   /** Set only on a report of 2+ projects, the owning project first. */
   projects: z.array(ReportProject).min(2).max(PROJECT_MAX).optional(),
   themes: z.array(SpecTheme).max(THEME_MAX),
+  subsetTrees: SubsetTrees.optional(),
   /** One per kind with at least one Popcorn, in RECEIPT_KINDS order. */
   kindSummaries: z.array(SpecKindSummary).max(RECEIPT_KINDS.length).default([]),
   measures: z.array(Measure).max(MEASURE_MAX),
@@ -496,6 +508,7 @@ export const ReportV2Artifact = z.object({
   /** Set only on a report of 2+ projects, the owning project first. */
   projects: z.array(ReportProject).max(PROJECT_MAX).optional(),
   themes: z.array(Theme).max(THEME_MAX),
+  subsetTrees: SubsetTrees.optional(),
   /** One per kind with at least one Popcorn, in RECEIPT_KINDS order. */
   kindSummaries: z.array(KindSummary).max(RECEIPT_KINDS.length).default([]),
   measures: z.array(Measure).max(MEASURE_MAX),

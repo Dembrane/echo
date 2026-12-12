@@ -536,6 +536,11 @@ msgstr "Карта"
 msgid "Map controls"
 msgstr "Керування картою"
 
+#. placeholder {0}: subset.popcorns.size
+#: src/features/report-v2/ui/ReportV2.tsx
+msgid "Map of the selected {0} Popcorns"
+msgstr "Карта вибраних елементів Popcorn ({0})"
+
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Mapping Popcorns"
 msgstr "Розміщення Popcorns на карті"
@@ -791,6 +796,7 @@ msgstr "Показувати посилання «Додайте свій гол
 msgid "Show on the map"
 msgstr "Показати на мапі"
 
+#: src/features/report-v2/ui/ReportV2.tsx
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Show the whole map"
 msgstr "Показати всю мапу"
