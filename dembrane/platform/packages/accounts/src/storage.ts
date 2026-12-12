@@ -108,6 +108,29 @@ const acceptedRoom = sql`${roomPerson.appUserId} is not null and (
     and i.purpose = 'room' and i.accepted_at is not null and i.deleted_at is null)
 )`;
 
+// An independent account role can carry labels while this invitation is waiting or
+// after it expires. Neither the labels nor a matching address count as acceptance.
+const unclaimedUntil = sql<
+  string | null
+>`(select i.expires_at from org_invite i where i.id = ${roomPerson.orgInviteId}
+  and i.org_id = ${roomPerson.orgId} and i.email = ${roomPerson.email}
+  and i.purpose = 'room' and i.accepted_at is null and i.deleted_at is null)`;
+
+/** Keep the row id for edits. An unclaimed, expired invitation supplies no profile data. */
+export function roleLabels(
+  profile: { row: RoomPersonRow; unclaimedUntil: string | null },
+  now: Date,
+): RoomPersonRow {
+  const { row, unclaimedUntil: until } = profile;
+  if (!until || Date.parse(until) > now.getTime()) return row;
+  return {
+    ...row,
+    invitedBy: null,
+    accessGrantedAt: null,
+    ...(!row.appUserId && { labels: [], other: null, labelsAnsweredAt: null }),
+  };
+}
+
 /** The first customer signature closes the naming, even if another party still signs. */
 function waitingForCustomer(email: string, now: Date) {
   return and(
@@ -888,6 +911,7 @@ export const store = {
         row: roomPerson,
         inviterName: inviter.display_name,
         accepted: sql<boolean>`${acceptedRoom}`,
+        unclaimedUntil,
       })
       .from(roomPerson)
       .leftJoin(inviter, eq(inviter.id, roomPerson.invitedBy))
@@ -921,6 +945,34 @@ export const store = {
       .where(and(eq(roomPerson.orgId, orgId), acceptedRoom, eq(roomPerson.appUserId, appUserId)))
       .limit(1);
     return row ?? null;
+  },
+
+  /** For a verified owner, admin or Billing member only. Never use this to grant access. */
+  async labelsForRole(c: Conn, orgId: string, appUserId: string, email: string, now: Date) {
+    const unclaimedRoom = isNotNull(unclaimedUntil);
+    const [profile] = await c
+      .select({ row: roomPerson, unclaimedUntil })
+      .from(roomPerson)
+      .where(
+        and(
+          eq(roomPerson.orgId, orgId),
+          or(
+            and(eq(roomPerson.appUserId, appUserId), or(acceptedRoom, unclaimedRoom)),
+            and(isNull(roomPerson.appUserId), eq(roomPerson.email, email), unclaimedRoom),
+          ),
+        ),
+      )
+      .orderBy(sql`${roomPerson.appUserId} is null`)
+      .limit(1);
+    return profile ? roleLabels(profile, now) : null;
+  },
+
+  /** A pending link cannot follow an address to a different person after a label edit. */
+  async roomRecipientMatches(c: Conn, row: RoomPersonRow) {
+    if (!row.appUserId) return true;
+    const user = await store.appUser(c, row.appUserId);
+    const identity = user?.directus_user_id ? await store.identity(c, user.directus_user_id) : null;
+    return Boolean(identity?.verified && identity.email.toLowerCase() === row.email);
   },
 
   /** False when the address is in the organisation's room already (unique per address). */

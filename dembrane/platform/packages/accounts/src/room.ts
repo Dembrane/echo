@@ -39,6 +39,7 @@ import {
   type DocumentRow,
   type OrgRow,
   type RoomPersonRow,
+  roleLabels,
   type SignatureRow,
   store,
 } from "./storage";
@@ -84,7 +85,7 @@ const managesPerson = (access: RoomAccess, row: RoomPersonRow | null, who: Signe
   access.via === "account" || (row?.invitedBy != null && row.invitedBy === who.appUserId);
 
 /** Recheck access after taking the same organisation lock as grants and removals. */
-async function roomWriter(tx: Tx, who: Signed, orgId: string) {
+async function roomWriter(d: AccountsDeps, tx: Tx, who: Signed, orgId: string) {
   await store.lockOrg(tx, orgId);
   const org = await store.org(tx, orgId);
   const members = await store.members(tx, orgId);
@@ -95,8 +96,10 @@ async function roomWriter(tx: Tx, who: Signed, orgId: string) {
     throw new NotFoundError("organisation.not_found");
   const me = await store.identity(tx, who.directusUserId);
   if (!me?.verified || !me.email) throw new NotFoundError("room.person_not_found");
-  const row = await store.roomPersonOf(tx, orgId, who.appUserId);
   const byRole = runsAccount(actor.role);
+  const row = byRole
+    ? await store.labelsForRole(tx, orgId, who.appUserId, me.email.toLowerCase(), d.now())
+    : await store.roomPersonOf(tx, orgId, who.appUserId);
   if (!byRole && !row?.accessGrantedAt) throw new NotFoundError("room.person_not_found");
   const access: RoomAccess = byRole
     ? { org, via: "account", row: null, role: actor.role, email: me.email.toLowerCase() }
@@ -212,11 +215,7 @@ async function roomPeople(
   c: Conn = d.db,
 ): Promise<RoomPersonT[]> {
   const now = d.now();
-  const [members, rows, pending] = await Promise.all([
-    store.members(c, orgId),
-    store.roomPeople(c, orgId),
-    store.pendingOrgInvites(c, orgId, now),
-  ]);
+  const [members, rows] = await Promise.all([store.members(c, orgId), store.roomPeople(c, orgId)]);
   const view = (
     r: RoomRow | null,
     who: {
@@ -250,18 +249,24 @@ async function roomPeople(
     };
   };
   const people: RoomPersonT[] = [];
-  const waiting = new Map(pending.filter((i) => i.purpose === "room").map((i) => [i.id, i.email]));
-  const invited = (r: RoomRow) =>
-    Boolean(r.row.orgInviteId && waiting.get(r.row.orgInviteId) === r.row.email);
+  const invited = (r: RoomRow) => r.unclaimedUntil && Date.parse(r.unclaimedUntil) > now.getTime();
   const seen = new Set<string>();
   for (const m of members) {
     if (!m.verified || !m.email) continue;
     const email = m.email.toLowerCase();
-    const r = rows.find((x) => (x.accepted || invited(x)) && memberOf([m], x.row) !== null) ?? null;
+    const r =
+      rows.find(
+        (x) =>
+          (x.accepted || invited(x) || (x.unclaimedUntil && runsAccount(m.role))) &&
+          memberOf([m], x.row) !== null,
+      ) ?? null;
     if (r) seen.add(r.row.id);
     const role = m.role as NonNullable<RoomPersonT["org_role"]>;
     const room = runsAccount(role) ? "by_role" : r?.row.accessGrantedAt ? "by_invite" : "none";
-    people.push(view(r, { appUserId: m.appUserId, name: m.name || email, email, role, room }));
+    const profile = r && room === "by_role" ? { ...r, row: roleLabels(r, now) } : r;
+    people.push(
+      view(profile, { appUserId: m.appUserId, name: m.name || email, email, role, room }),
+    );
   }
   for (const r of rows)
     if (!seen.has(r.row.id) && r.row.accessGrantedAt && invited(r))
@@ -432,20 +437,27 @@ export async function addRoomPerson(
   const { other, labels_only: edit } = input;
   if (!edit) await d.limiter.check(ROOM_LIMIT, orgId);
   const result = await d.db.transaction(async (tx) => {
-    const { access, members, me } = await roomWriter(tx, who, orgId);
+    const { access, members, me } = await roomWriter(d, tx, who, orgId);
     const { org } = access;
     const now = d.now();
     const member = members.find((m) => m.verified && m.email?.toLowerCase() === email);
     if (me.email.toLowerCase() === email || member?.appUserId === who.appUserId)
       throw new BadRequestError("invite.self");
-    const accepted = member ? await store.roomPersonOf(tx, orgId, member.appUserId) : null;
-    const row = accepted ?? (await store.roomPersonByEmail(tx, orgId, email));
+    const profile =
+      member && runsAccount(member.role)
+        ? await store.labelsForRole(tx, orgId, member.appUserId, email, now)
+        : member
+          ? await store.roomPersonOf(tx, orgId, member.appUserId)
+          : null;
+    const row = profile ?? (await store.roomPersonByEmail(tx, orgId, email));
     if (row?.appUserId && row.appUserId !== member?.appUserId)
       throw new NotFoundError("room.person_not_found");
-    const grant = row && !accepted ? await store.roomGrant(tx, row) : null;
+    if (member && runsAccount(member.role) && row && !profile)
+      throw new NotFoundError("room.person_not_found");
+    const grant = row && !profile ? await store.roomGrant(tx, row) : null;
     const pending = grant && !grant.accepted_at && Date.parse(grant.expires_at) > now.getTime();
     const inRoom =
-      (member && runsAccount(member.role)) || (row?.accessGrantedAt && (accepted || pending));
+      (member && runsAccount(member.role)) || (row?.accessGrantedAt && (profile || pending));
     if (
       edit &&
       (!inRoom ||
@@ -480,7 +492,13 @@ export async function addRoomPerson(
       if (!managesPerson(access, row, who)) throw new ForbiddenError("room.manage_forbidden");
       const change = labelChange(row, labels, other);
       if (row) {
-        if (change.changed) await store.updateRoomPerson(tx, id, { labels, other, updatedAt: now });
+        if (change.changed)
+          await store.updateRoomPerson(tx, id, {
+            labels,
+            other,
+            updatedAt: now,
+            ...(member && runsAccount(member.role) && { appUserId: member.appUserId }),
+          });
       } else if (
         !(await store.insertRoomPerson(tx, {
           id,
@@ -603,7 +621,7 @@ export async function removeRoomPerson(
 ) {
   await roomOrg(d, who, orgId);
   const result = await d.db.transaction(async (tx) => {
-    const { access, members } = await roomWriter(tx, who, orgId);
+    const { access, members } = await roomWriter(d, tx, who, orgId);
     const row = isUuid(personId) ? await store.roomPerson(tx, orgId, personId) : null;
     if (!row) throw new NotFoundError("room.person_not_found");
     const member = memberOf(members, row);
@@ -655,7 +673,7 @@ export async function answerRoomLabels(
   await roomOrg(d, who, orgId);
   const labels = inOrder(input.labels);
   const { asked, change, person } = await d.db.transaction(async (tx) => {
-    const { access, row, me } = await roomWriter(tx, who, orgId);
+    const { access, row, me } = await roomWriter(d, tx, who, orgId);
     const email = me.email.toLowerCase();
     const asked = asksLabels(row, who.appUserId);
     const change = labelChange(row, labels, input.other);
@@ -664,6 +682,7 @@ export async function answerRoomLabels(
     const patch = {
       labels,
       other: input.other,
+      appUserId: who.appUserId,
       labelsAnsweredAt: row?.labelsAnsweredAt ?? now,
       updatedAt: now,
     };
@@ -674,7 +693,6 @@ export async function answerRoomLabels(
         id,
         orgId,
         email,
-        appUserId: who.appUserId,
         name: me.name || email,
         ...patch,
         invitedBy: null,
@@ -711,7 +729,7 @@ export async function answerRoomLabels(
 export async function dismissRoomHint(d: AccountsDeps, who: Signed, orgId: string, label: string) {
   const org = await customerOrg(d, who, orgId, "account:read");
   await d.db.transaction(async (tx) => {
-    const { access } = await roomWriter(tx, who, orgId);
+    const { access } = await roomWriter(d, tx, who, orgId);
     if (access.via !== "account") throw new ForbiddenError("organisation.no_access");
     const made = await store.dismissHint(tx, {
       orgId: org.id,
@@ -740,7 +758,8 @@ async function invitedRow(d: AccountsDeps, c: Conn, orgId: string, token: string
     const expected = roomInviteToken(d.settings.inviteSecret, r.row);
     return expected !== null && sameToken(expected, token);
   });
-  if (!hit?.row.orgInviteId) throw new NotFoundError("invite.not_found");
+  if (!hit?.row.orgInviteId || !(await store.roomRecipientMatches(c, hit.row)))
+    throw new NotFoundError("invite.not_found");
   return { org, hit };
 }
 
@@ -816,7 +835,8 @@ export async function acceptRoomInvite(
       now,
       { roomId: grant.id },
     );
-    if (!appUserId) throw new NotFoundError("invite.not_found");
+    if (!appUserId || (row.appUserId && row.appUserId !== appUserId))
+      throw new NotFoundError("invite.not_found");
     await store.updateRoomPerson(tx, row.id, { appUserId, updatedAt: now });
     await emit(d, tx, {
       orgId,

@@ -106,7 +106,9 @@ export interface RoomAccess {
 
 /** The caller's own room row: their access, or the labels someone set for them. */
 export const myRoomRow = (d: AccountsDeps, who: Signed, access: RoomAccess) =>
-  access.row ? Promise.resolve(access.row) : roomRowOf(d, who, access.org.id, access.email);
+  access.via === "account" && who.appUserId
+    ? store.labelsForRole(d.db, access.org.id, who.appUserId, access.email, d.now())
+    : Promise.resolve(access.row);
 
 /**
  * `account:room`: whoever runs the account, or a member with room access. A plain member

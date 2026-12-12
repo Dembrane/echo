@@ -70,18 +70,12 @@ export async function canDeliverAccountMail(
   }
   const row = await store.roomPerson(c, orgId, subjectId);
   if (!row || row.email !== email || row.accessGrantedAt?.toISOString() !== issuedAt) return false;
+  if (!(await store.roomRecipientMatches(c, row))) return false;
   if (row.orgInviteId) {
     const invite = await store.roomGrant(c, row);
     return Boolean(invite && !invite.accepted_at && Date.parse(invite.expires_at) > now.getTime());
   }
-  if (!row.appUserId) return false;
-  const member = await store.appUser(c, row.appUserId);
-  const identity = member?.directus_user_id
-    ? await store.identity(c, member.directus_user_id)
-    : null;
   return Boolean(
-    identity?.verified &&
-      identity.email.toLowerCase() === email &&
-      (await store.orgMembership(c, orgId, row.appUserId))?.deleted_at === null,
+    row.appUserId && (await store.orgMembership(c, orgId, row.appUserId))?.deleted_at === null,
   );
 }

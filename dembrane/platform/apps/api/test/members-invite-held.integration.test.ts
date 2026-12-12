@@ -569,6 +569,134 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(await (await accept()).json()).toMatchObject({ status: "already_member" });
   });
 
+  for (const role of ["admin", "billing"]) {
+    test(`accepting ${role} first allows label edits without taking up the separate room grant`, async () => {
+      const a = fresh("labels");
+      w.clock.now = new Date();
+      const user = await register(a);
+      const row = await addToRoom(a);
+      const token = roomToken(a);
+      await membersInvite(a, role);
+      const invitation = await one(a, "membership");
+      expect((await apiAs("joiner", "POST", `me/invites/${invitation.id}/accept`)).status).toBe(
+        200,
+      );
+      const room = await one(a, "room");
+      const view = async () =>
+        K.RoomPage.parse((await call(w, "GET", `${C()}/room`, "joiner" as "admin")).data);
+      const save = () =>
+        call(w, "POST", `${C()}/room/me/labels`, "joiner" as "admin", {
+          labels: ["rollout"],
+          other: null,
+        });
+      const before = await view();
+      expect(before.people.find((p) => p.app_user_id === user)).toMatchObject({
+        id: row,
+        room: "by_role",
+        labels: ["it_security"],
+        may_relabel: true,
+      });
+      expect((await save()).status).toBe(200);
+      expect(before.me?.labels_question).toBe(true);
+      expect((await view()).me?.labels_question).toBe(false);
+      // Nobody needs to accept the room link to keep their labels on the account.
+      if (role === "billing") w.clock.now = new Date(w.clock.now.getTime() + 31 * 86_400_000);
+      expect((await view()).people.find((p) => p.app_user_id === user)).toMatchObject({
+        id: row,
+        room: "by_role",
+        labels: ["rollout"],
+        org_role: role,
+      });
+      expect((await save()).status).toBe(200);
+      expect(await one(a, "room")).toEqual(room);
+      expect(accountsEmails(a)).toHaveLength(1);
+      expect(await joinedAs(a)).toBe(role);
+      expect(
+        (await apiAs("admin", "PATCH", `orgs/${w.orgId}/members/${user}`, { role: "member" }))
+          .status,
+      ).toBe(200);
+      expect((await call(w, "GET", `${C()}/room`, "joiner" as "admin")).status).toBe(403);
+      expect((await acceptRoom(token)).status).toBe(role === "admin" ? 200 : 404);
+      if (role === "admin") {
+        expect((await view()).people.find((p) => p.app_user_id === user)).toMatchObject({
+          room: "by_invite",
+          labels: ["rollout"],
+        });
+      }
+    });
+  }
+
+  test("an expired, unclaimed room offer supplies no labels to an admin invited later", async () => {
+    const email = fresh("later");
+    w.clock.now = new Date(Date.now() - 31 * 86_400_000);
+    await addToRoom(email);
+    const token = roomToken(email);
+    w.clock.now = new Date();
+    const user = await register(email);
+    await membersInvite(email, "admin");
+    const grant = await one(email, "membership");
+    expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(200);
+    const view = K.RoomPage.parse((await call(w, "GET", `${C()}/room`, "joiner" as "admin")).data);
+    expect(view.people.find((p) => p.app_user_id === user)).toMatchObject({
+      room: "by_role",
+      labels: [],
+      other: null,
+      invited_by: null,
+      invited_at: null,
+    });
+    expect(view.me?.labels_question).toBe(false);
+    const save = await call(w, "POST", `${C()}/room/me/labels`, "joiner" as "admin", {
+      labels: ["rollout"],
+      other: null,
+    });
+    expect(save.status).toBe(200);
+    expect(save.data).toMatchObject({ labels: ["rollout"], invited_by: null, invited_at: null });
+    expect((await acceptRoom(token)).status).toBe(404);
+  });
+
+  test("a label edit for an account member cannot transfer a pending link to a recycled address", async () => {
+    const email = fresh("recycled");
+    w.clock.now = new Date();
+    const user = await register(email);
+    const id = await addToRoom(email);
+    const token = roomToken(email);
+    await membersInvite(email, "billing");
+    const invitation = await one(email, "membership");
+    expect((await apiAs("joiner", "POST", `me/invites/${invitation.id}/accept`)).status).toBe(200);
+    const edit = await call(w, "POST", `${C()}/room/people`, "admin", {
+      email,
+      name: "Kamer Lid",
+      labels: ["privacy_ai"],
+      other: null,
+      labels_only: { person_id: id, app_user_id: user },
+    });
+    expect(edit.status).toBe(200);
+    expect(edit.data).toMatchObject({
+      status: "updated",
+      email_sent: false,
+      person: { labels: ["privacy_ai"] },
+    });
+    const job = sendEmail.schema.parse(accountsEmails(email)[0]);
+    if (!job.delivery) throw new Error("Missing room delivery check");
+    expect(await canDeliverAccountMail(w.db, job.delivery, email, w.clock.now)).toBe(true);
+    const next = fresh("moved");
+    const actor = w.people["joiner" as "admin"].directusUserId;
+    await w.db.update(schema.auth_user).set({ email: next }).where(eq(schema.auth_user.id, actor));
+    await w.db
+      .update(schema.directus_users)
+      .set({ email: next })
+      .where(eq(schema.directus_users.id, actor));
+    await recipient(email);
+    expect(await canDeliverAccountMail(w.db, job.delivery, email, w.clock.now)).toBe(false);
+    expect((await acceptRoom(token)).status).toBe(404);
+    expect(await one(email, "room")).toMatchObject({ accepted_at: null });
+    const [bound] = await w.db
+      .select()
+      .from(schema.account_room_person)
+      .where(eq(schema.account_room_person.id, id));
+    expect(bound).toMatchObject({ appUserId: user, labels: ["privacy_ai"] });
+  });
+
   test("a separate valid Members link can be accepted explicitly after joining the room", async () => {
     const a = fresh("explicit");
     w.clock.now = new Date();
