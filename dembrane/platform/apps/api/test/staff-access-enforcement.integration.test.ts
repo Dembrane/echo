@@ -22,6 +22,7 @@ import { FakeTranscriber } from "@dembrane/transcription";
 import postgres from "postgres";
 import { buildApp } from "../src/app";
 import type { Deps } from "../src/deps";
+import { staffLimitWarning } from "../src/middleware/staff-guard";
 import { principalLookup } from "../src/principals";
 import { sessionIds } from "./staff-key-fixture";
 
@@ -53,6 +54,7 @@ run("staff policies are enforced per person through buildApp", () => {
   /** Each person's auth user id (their Directus user id) and their app user id. */
   const users = {} as Record<Name, { id: string; app: string }>;
   let role: string;
+  const warnings: Record<string, unknown>[] = [];
   const confirmed = new Map<string, Date>();
   const interactions = new Map<string, Date>();
 
@@ -131,8 +133,14 @@ run("staff policies are enforced per person through buildApp", () => {
     const db = database.db;
     sql = postgres(url, { max: 2, onnotice: () => {} });
     const logger = createLogger(
-      { service: "t", release: "r", env: "test", level: "error" },
-      new Writable({ write: (_c, _e, cb) => cb() }),
+      { service: "t", release: "r", env: "test", level: "warn" },
+      new Writable({
+        write: (chunk, _e, cb) => {
+          const row = JSON.parse(chunk.toString());
+          if (row.signal?.startsWith("staff.")) warnings.push(row);
+          cb();
+        },
+      }),
     );
     const nowIso = new Date().toISOString();
     role = newId();
@@ -219,7 +227,12 @@ run("staff policies are enforced per person through buildApp", () => {
         },
       } as Deps["identity"],
       notifier: new Notifier(db, logger),
-      limiter: new RateLimiter(new MemoryRateCounter()),
+      limiter: new RateLimiter(
+        new MemoryRateCounter(),
+        undefined,
+        undefined,
+        staffLimitWarning(logger),
+      ),
       jobs: queue as unknown as Deps["jobs"],
       files: new FilesystemStorage(join(root, "files"), loaded.values.http.publicUrl),
       staffAudit: new DrizzleStaffAudit(db),
@@ -325,6 +338,15 @@ run("staff policies are enforced per person through buildApp", () => {
     for (let i = 0; i < 5; i++)
       expect((await confirm({ ...laptop, as: "noor" }, "000000")).status).toBe(403);
     expect((await confirm({ ...laptop, as: "noor" }, "240187")).status).toBe(429);
+    expect(warnings.filter((row) => row.signal === "staff.access_changed")).toHaveLength(0);
+    const warning = warnings.find((row) => row.limit === "staff.confirm");
+    expect(warning).toMatchObject({
+      signal: "staff.limit",
+      actor_id: users.noor.id,
+      window_seconds: 300,
+    });
+    expect(warning).not.toHaveProperty("code");
+    expect(warning).not.toHaveProperty("body");
   });
 
   test("document details share a limit and evidence uses the export allowance", async () => {
@@ -354,6 +376,14 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(await status(`/api/v2/admin/accounts/${random}/tickets/${random}`, { as: "ciso" })).toBe(
       429,
     );
+    const ticketLimits = warnings.filter((row) => row.limit === "staff.ticket");
+    expect(ticketLimits).toHaveLength(1);
+    expect(ticketLimits[0]).toMatchObject({
+      signal: "staff.limit",
+      actor_id: users.ciso.id,
+      window_seconds: 900,
+    });
+    expect(JSON.stringify(ticketLimits)).not.toContain(random);
   });
 
   test("the migrated staff grants match the policies reported by /me", async () => {
@@ -526,6 +556,7 @@ run("staff policies are enforced per person through buildApp", () => {
   });
 
   test("a policy taken from a staff member is taken from their API key with the same request", async () => {
+    const offset = warnings.length;
     const key = { bearer: await mintFor("noor", ["staff:billing", "staff:audit"]) };
     const legacy = {
       as: "noor" as const,
@@ -583,6 +614,23 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(await status(BILLING, { bearer: await mintFor("noor", ["staff:billing"]) })).toBe(200);
     // A key never reaches past its own scopes, whatever its staff member holds.
     expect(await status(SET_TIER, key)).toBe(403);
+    const changes = () =>
+      warnings.slice(offset).filter((row) => row.signal === "staff.access_changed");
+    expect(changes().map((row) => row.action)).toEqual([
+      "governance.staff_key.mint",
+      "access.policy.revoke",
+      "access.policy.grant",
+      "governance.staff_key.mint",
+    ]);
+    const issued = changes()[0];
+    expect(issued).toMatchObject({ actor_id: users.ciso.id, principal_id: users.noor.id });
+    expect(changes()[1]).toMatchObject({ app_user_id: users.noor.app, policy: "staff:billing" });
+    const revokeKey = () => call("POST", `${K}/${issued?.key_id}/revoke`, { as: "ciso" }, {});
+    expect((await revokeKey()).status).toBe(200);
+    expect((await revokeKey()).status).toBe(200);
+    expect(changes().filter((row) => row.action === "governance.staff_key.revoke")).toHaveLength(1);
+    for (const secret of [key.bearer, REASON, "unheld grant", "Key for noor", "@example.test"])
+      expect(JSON.stringify(changes())).not.toContain(secret);
   });
 
   test("both kinds of key see only their own scopes and cannot act as the holder", async () => {

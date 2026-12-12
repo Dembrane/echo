@@ -37,8 +37,10 @@ export class RateLimiter {
   constructor(
     private readonly counter: RateCounter,
     private readonly clock: () => Date = () => new Date(),
-    /** Told when the counter store fails; the request then proceeds unlimited. */
+    /** A counter failure rejects sensitive requests, while ordinary limits fail open. */
     private readonly onError: (err: unknown, limit: Limit) => void = () => {},
+    /** The first denied sensitive request per counter window, across API replicas. */
+    private readonly onSensitiveLimit?: (limit: Limit, userId: string) => void,
   ) {}
 
   /**
@@ -59,6 +61,7 @@ export class RateLimiter {
   private async enforce(limit: Limit, identifier: string, strict: boolean): Promise<void> {
     const verdict = await this.consume(limit, identifier, strict);
     if (verdict.allowed) return;
+    if (strict && verdict.firstDenied) this.onSensitiveLimit?.(limit, identifier);
     if (verdict.retryAfterSeconds === undefined) throw new RateLimitedError("rate_limit.exceeded");
     throw new RateLimitedError("rate_limit.exceeded", {
       params: { retry_after_seconds: verdict.retryAfterSeconds },
@@ -84,20 +87,24 @@ export class RateLimiter {
     limit: Limit,
     identifier: string,
     strict = false,
-  ): Promise<{ allowed: boolean; retryAfterSeconds?: number }> {
+  ): Promise<{ allowed: boolean; retryAfterSeconds?: number; firstDenied?: boolean }> {
     if (!identifier) return { allowed: true };
     const key = `${limit.name}:${identifier}`;
     const now = this.clock();
     try {
       if (!this.counter.hitWindow) {
         const count = await this.counter.hit(key, limit.windowSeconds, now);
-        return { allowed: count <= limit.capacity };
+        return { allowed: count <= limit.capacity, firstDenied: count === limit.capacity + 1 };
       }
       const w = await this.counter.hitWindow(key, limit.windowSeconds, now);
       if (w.count <= limit.capacity) return { allowed: true };
       // Whole seconds, at least one: a refusal never says "try again in 0 seconds".
       const left = Math.ceil((w.resetAt.getTime() - now.getTime()) / 1000);
-      return { allowed: false, retryAfterSeconds: Math.max(1, left) };
+      return {
+        allowed: false,
+        firstDenied: w.count === limit.capacity + 1,
+        retryAfterSeconds: Math.max(1, left),
+      };
     } catch (err) {
       this.onError(err, limit);
       if (strict) throw new UnavailableError("internal.unavailable");

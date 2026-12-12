@@ -18,6 +18,7 @@ import { type Ctx, type Env, requireUser, type Signed } from "@dembrane/http";
 import { body, fieldErrors, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { z } from "zod";
+import { reportAccessChange } from "./access-change";
 import {
   type AccessEvidence,
   accessMatrixStorage,
@@ -519,6 +520,12 @@ export function createStaffAccessMatrixRoutes(deps: StaffAccessMatrixRouteDeps) 
       now,
     });
     if (typeof grant === "string") throw refusedGrant(grant);
+    reportAccessChange(c, who.directusUserId, {
+      action: "access.policy.grant",
+      app_user_id: input.app_user_id,
+      policy: input.policy,
+      access: input.access,
+    });
     return c.json({ ok: true, grant }, 201);
   });
 
@@ -538,6 +545,12 @@ export function createStaffAccessMatrixRoutes(deps: StaffAccessMatrixRouteDeps) 
       now: clock(),
     });
     if (typeof done === "string") throw refusedGrant(done);
+    if (done.changed)
+      reportAccessChange(c, who.directusUserId, {
+        action: "access.policy.revoke",
+        app_user_id: input.app_user_id,
+        policy: input.policy,
+      });
     return c.json({ ok: true });
   });
 
@@ -562,6 +575,12 @@ export function createStaffAccessMatrixRoutes(deps: StaffAccessMatrixRouteDeps) 
       now: clock(),
     });
     if (typeof done === "string") throw refusedGrant(done);
+    if (done.added.length || done.removed.length)
+      reportAccessChange(c, who.directusUserId, {
+        action: "access.role.apply",
+        app_user_id: input.app_user_id,
+        role_key: role.key,
+      });
     return c.json({ ok: true, role_key: role.key, added: done.added, removed: done.removed });
   });
 

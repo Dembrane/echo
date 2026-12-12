@@ -37,6 +37,35 @@ run("the Postgres counter", () => {
     expect(await counter.hit("k", 60, new Date(t0.getTime() + 61_000))).toBe(1);
   });
 
+  test("multiple API replicas report one sensitive refusal per user and window", async () => {
+    let now = new Date("2026-11-10T02:00:00Z");
+    const alerts: string[] = [];
+    const replica = () =>
+      new RateLimiter(
+        new PostgresRateCounter(database.db),
+        () => now,
+        undefined,
+        (limit, id) => alerts.push(`${limit.name}:${id}`),
+      );
+    const a = replica();
+    const b = replica();
+    const limit = { name: "staff.ticket", capacity: 2, windowSeconds: 60 };
+    const burst = async () => {
+      const results = await Promise.allSettled(
+        [a, b, a, b, a, b].map((limiter) => limiter.checkSensitive(limit, "staff-a")),
+      );
+      expect(results.filter((x) => x.status === "fulfilled")).toHaveLength(2);
+      for (const result of results)
+        if (result.status === "rejected") expect(result.reason.status).toBe(429);
+    };
+    await burst();
+    await b.checkSensitive(limit, "staff-b");
+    expect(alerts).toEqual(["staff.ticket:staff-a"]);
+    now = new Date(now.getTime() + 60_000);
+    await burst();
+    expect(alerts).toEqual(["staff.ticket:staff-a", "staff.ticket:staff-a"]);
+  });
+
   test("a refusal carries retry_after_seconds", async () => {
     let now = new Date("2026-11-10T01:00:00Z");
     const limiter = new RateLimiter(new PostgresRateCounter(database.db), () => now);

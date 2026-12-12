@@ -39,6 +39,16 @@ Some records describe relationships. `staff_policy_grant` links staff members an
 - For a lost device, sign out the affected sessions and revoke exposed keys. For a departed staff member, use the role revocation command. Check active visits, outstanding public links, role changes, exports, campaign actions, new keys and domain decisions since the last known safe sign-in. Check the underlying records as well as `staff_audit_event`.
 - A valid dashboard session can still read the records its owner needs. A compromised collector, API host or database has a different risk profile. Review those systems separately before connecting any mailbox.
 
+### Monitor access independently
+
+Route the API's warning logs to a security destination that staff dashboard users cannot edit. Enable warning-level output. Configure a separate notification for each of the following signals and test delivery with synthetic accounts before rollout.
+
+- `staff.access_changed` records a successful API grant, revocation, role change, key creation or key revocation. Check the actor, affected account or key and the corresponding approval. Check CLI and database administrator activity separately.
+- `staff.limit` records the first request refused for a staff account and counter in each window. Review repeated alerts across windows, particularly for tickets, contacts, exports and confirmation attempts. A single warning can be legitimate.
+- `ratelimit.store_failed` means the counter could not be read or updated. Sensitive operations are blocked until the counter works again.
+
+The warnings are independent of the dashboard audit table. They exclude key material, labels, reasons, entered codes and case text. The application writes the warnings to its logger. An operator must connect the notification destination. For a missed or delayed alert, reconcile the audit trail with the current grants and keys.
+
 ## Upgrade an existing environment
 
 1. Rehearse on an isolated database. Keep external delivery and incoming readers off. Inventory service keys and pause issuance and dependent jobs until the new API is live. Stop every writer of `gtm_touch` before migration 0088. Plan a forward recovery because the roll-up deliberately discards individual events.

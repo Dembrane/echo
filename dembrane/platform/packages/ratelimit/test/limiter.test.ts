@@ -17,6 +17,29 @@ test("a sensitive action needs an identified user and a working counter", async 
   expect(await limiter.allow(guard, "u")).toBe(true);
 });
 
+test("a counter without window metadata also reports just the first sensitive refusal", async () => {
+  const alerts: string[] = [];
+  let count = 0;
+  const limiter = new RateLimiter(
+    {
+      async hit() {
+        return ++count;
+      },
+    },
+    undefined,
+    undefined,
+    (limit, userId) => alerts.push(`${limit.name}:${userId}`),
+  );
+  const guard = { name: "secure", capacity: 1, windowSeconds: 60 };
+  await limiter.checkSensitive(guard, "u");
+  for (let i = 0; i < 2; i++)
+    await expect(limiter.checkSensitive(guard, "u")).rejects.toMatchObject({ status: 429 });
+  count = 0;
+  await limiter.check(guard, "u");
+  await expect(limiter.check(guard, "u")).rejects.toMatchObject({ status: 429 });
+  expect(alerts).toEqual(["secure:u"]);
+});
+
 test("the hit after capacity is refused until the window passes", async () => {
   let now = new Date("2026-09-27T00:00:00Z");
   const limiter = new RateLimiter(new MemoryRateCounter(), () => now);

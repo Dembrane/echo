@@ -69,6 +69,23 @@ function budget(entry: StaffAuditEntry): Limit | null {
   }
 }
 
+/** Keep operational warnings independent of the staff audit table. Never include a
+ * submitted code, query, target record or content in a volume warning. */
+export function staffLimitWarning(logger: Deps["logger"]) {
+  return (limit: Limit, userId: string) => {
+    if (!limit.name.startsWith("staff.") && limit.name !== "staff_unscoped_transcription") return;
+    logger.warn(
+      {
+        signal: "staff.limit",
+        actor_id: userId,
+        limit: limit.name,
+        window_seconds: limit.windowSeconds,
+      },
+      "staff request limit reached",
+    );
+  };
+}
+
 export function limitedStaffAudit({
   staffAudit,
   limiter,

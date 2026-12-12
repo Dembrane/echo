@@ -19,6 +19,7 @@ import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { z } from "zod";
+import { reportAccessChange } from "./access-change";
 import {
   type AuditEventsFilter,
   type StaffAuditEventItem,
@@ -457,6 +458,11 @@ export function createStaffGovernanceRoutes(deps: StaffGovernanceRouteDeps) {
     });
     c.header("Cache-Control", "no-store");
     c.header("Pragma", "no-cache");
+    reportAccessChange(c, who.directusUserId, {
+      action: "governance.staff_key.mint",
+      key_id: id,
+      principal_id: principalUserId,
+    });
     return c.json({ key: minted.key, raw_token: minted.rawToken }, 201);
   });
 
@@ -468,6 +474,11 @@ export function createStaffGovernanceRoutes(deps: StaffGovernanceRouteDeps) {
     const done = isUuid(id) ? await keyStore().revoke(id, who.directusUserId, clock()) : null;
     if (!done)
       throw new NotFoundError("request.route_not_found", { message: "Staff API key not found" });
+    if (done.changed)
+      reportAccessChange(c, who.directusUserId, {
+        action: "governance.staff_key.revoke",
+        key_id: id,
+      });
     return c.json({ ok: true, revoked_at: done.revokedAt });
   });
 

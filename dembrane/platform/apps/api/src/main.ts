@@ -56,6 +56,7 @@ import { tenancyApiJobs } from "@dembrane/tenancy";
 import { httpDeliver, samInboxAll, webhookJobs } from "@dembrane/webhooks";
 import { buildApp } from "./app";
 import { API_ASSETS } from "./assets";
+import { staffLimitWarning } from "./middleware/staff-guard";
 import { principalLookup } from "./principals";
 import { overlapReporter } from "./sign-in-overlap";
 
@@ -379,15 +380,19 @@ const app = buildApp({
   }),
   identity: identityAccount(auth, database.db),
   notifier: new Notifier(database.db, logger),
-  limiter: new RateLimiter(new PostgresRateCounter(database.db), undefined, (err, limit) =>
-    logger.error(
-      {
-        err: { message: (err as Error).message },
-        limit: limit.name,
-        signal: "ratelimit.store_failed",
-      },
-      "rate limit store failed; request not limited",
-    ),
+  limiter: new RateLimiter(
+    new PostgresRateCounter(database.db),
+    undefined,
+    (err, limit) =>
+      logger.error(
+        {
+          err: { message: (err as Error).message },
+          limit: limit.name,
+          signal: "ratelimit.store_failed",
+        },
+        "rate limit store failed",
+      ),
+    staffLimitWarning(logger),
   ),
   jobs: enqueuer,
   files,

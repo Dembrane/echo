@@ -755,7 +755,11 @@ export interface StaffKeyStorage {
   /** Stores the hash and answers the key once: it cannot be read back afterwards. */
   mint(input: MintStaffKeyInput): Promise<{ key: StaffApiKeyRow; rawToken: string }>;
   /** Ends a key. Null when there is none; an already revoked key answers when it was. */
-  revoke(id: string, revokedBy: string, now: Date): Promise<{ revokedAt: string } | null>;
+  revoke(
+    id: string,
+    revokedBy: string,
+    now: Date,
+  ): Promise<{ revokedAt: string; changed: boolean } | null>;
 }
 
 type Conn = Pick<Db, "select">;
@@ -959,18 +963,18 @@ export function staffKeyStorage(db: Db): StaffKeyStorage {
         .set({ revokedAt: now, revokedBy })
         .where(and(eq(staff_api_key.id, id), isNull(staff_api_key.revokedAt)))
         .returning({ revokedAt: staff_api_key.revokedAt });
-      if (done) return { revokedAt: (done.revokedAt ?? now).toISOString() };
+      if (done) return { revokedAt: (done.revokedAt ?? now).toISOString(), changed: true };
       const [was] = await db
         .select({ revokedAt: staff_api_key.revokedAt })
         .from(staff_api_key)
         .where(eq(staff_api_key.id, id));
-      if (was?.revokedAt) return { revokedAt: was.revokedAt.toISOString() };
+      if (was?.revokedAt) return { revokedAt: was.revokedAt.toISOString(), changed: false };
       // A CLI key is its session: revoking it deletes the session, as the CLI does.
       const [gone] = await db
         .delete(auth_session)
         .where(and(eq(auth_session.id, id), like(auth_session.userAgent, `${KEY_AGENT_PREFIX}%`)))
         .returning({ id: auth_session.id });
-      return gone ? { revokedAt: now.toISOString() } : null;
+      return gone ? { revokedAt: now.toISOString(), changed: true } : null;
     },
   };
 }
