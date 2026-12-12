@@ -7,8 +7,10 @@
     "layer": "namespace",
     "allow": {
       "account": "Emails a published report's subscribers through account's email job and templates.",
+      "analysis": "Report v2 stores its phrase embeddings in the analysis store the portal map shares, and parses model answers with its jsonFromText.",
       "notifications": "Notifies the requester when a report is ready.",
       "projects": "Handles the report job that projects defines and enqueues.",
+      "verify": "Report v2 reads approved Popcorns and reuses the portal map's node ids, spanning tree and phrase vectors.",
       "webhooks": "A finished report fires the project's webhooks."
     }
   },
@@ -22,6 +24,7 @@
     "@dembrane/access": "workspace:*",
     "@dembrane/account": "workspace:*",
     "@dembrane/allowance": "workspace:*",
+    "@dembrane/analysis": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
     "@dembrane/http": "workspace:*",
@@ -33,6 +36,7 @@
     "@dembrane/queue": "workspace:*",
     "@dembrane/ratelimit": "workspace:*",
     "@dembrane/realtime": "workspace:*",
+    "@dembrane/verify": "workspace:*",
     "@dembrane/webhooks": "workspace:*",
     "hono": "^4.9.0",
     "postgres": "^3.4.9",

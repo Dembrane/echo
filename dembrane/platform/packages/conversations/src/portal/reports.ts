@@ -19,6 +19,8 @@ const portalLinkShown = (row: {
   is_share_gate_pending: boolean;
 }) => (row.is_share_gate_pending ? false : row.show_portal_link);
 
+const ALLOWED_PUBLIC_REPORT_KINDS = new Set(["report", "report_v2"]);
+
 /**
  * The portal's published-report pages and report notification sign-up (v1
  * /api/participant/.../report/*). No session: a published report is public by design;
@@ -29,11 +31,34 @@ export function publicReportRoutes(d: ConversationsDeps) {
   const app = new Hono<Env>();
 
   app.get("/api/participant/:project_id/report/latest", async (c) => {
-    const row = await store.latestPublished(c.req.param("project_id"));
+    const rawKinds = c.req.query("kinds");
+    if (rawKinds === undefined) {
+      const row = await store.latestPublished(c.req.param("project_id"));
+      return c.json(
+        row
+          ? {
+              id: reportId(row.id),
+              status: row.status,
+              project_id: row.project_id,
+              show_portal_link: portalLinkShown(row),
+            }
+          : null,
+      );
+    }
+    const kinds = [
+      ...new Set(
+        rawKinds
+          .split(",")
+          .map((k) => k.trim())
+          .filter((k) => ALLOWED_PUBLIC_REPORT_KINDS.has(k)),
+      ),
+    ];
+    const row = await store.latestPublished(c.req.param("project_id"), kinds);
     return c.json(
       row
         ? {
             id: reportId(row.id),
+            kind: row.kind,
             status: row.status,
             project_id: row.project_id,
             show_portal_link: portalLinkShown(row),
@@ -82,7 +107,10 @@ export function publicReportRoutes(d: ConversationsDeps) {
       }),
     });
     const projectId = c.req.param("project_id");
-    const row = await store.publishedDetail(projectId, body.data.project_report_id);
+    const row = await store.publishedDetail(projectId, body.data.project_report_id, [
+      "report",
+      "report_v2",
+    ]);
     if (!row) throw new NotFoundError("participant.report_not_found");
     await store.addMetric(body.data.project_report_id, body.data.type, d.now());
     return c.json({ status: "ok" });

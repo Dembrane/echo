@@ -3204,6 +3204,7 @@ msgstr "Než odkaz nasdílíte účastníkům"
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
 #: src/components/project/ProjectExperimentalSection.tsx

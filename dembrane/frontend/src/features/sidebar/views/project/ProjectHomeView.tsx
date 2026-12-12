@@ -9,6 +9,7 @@ import {
 	FileTextIcon,
 	GearIcon,
 	GraphIcon,
+	MapTrifoldIcon,
 	NotePencilIcon,
 	PlayIcon,
 	PopcornIcon,
@@ -19,6 +20,8 @@ import { useConversationsCountByProjectId } from "@/components/conversation/hook
 import { useProjectById } from "@/components/project/hooks";
 import { ENABLE_CANVAS, ENABLE_MONITOR, ENABLE_PRESENT } from "@/config";
 import { useToolStatuses } from "@/features/processes/store";
+import { ENABLE_REPORT_V2 } from "@/features/report-v2/flag";
+import { ReportV2NavLabel } from "@/features/report-v2/NavLabel";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isReadOnlyRole } from "@/lib/roles";
 import { BackButton } from "../../primitives/BackButton";
@@ -162,7 +165,16 @@ export const ProjectHomeView = () => {
 					label={<Trans>Report</Trans>}
 					process={{ status: processes.report, tool: "report" }}
 					icon={FileTextIcon}
+					end
 				/>
+				{ENABLE_REPORT_V2 && (
+					<NavItem
+						to={`${base}/report/map`}
+						label={<ReportV2NavLabel />}
+						icon={MapTrifoldIcon}
+						badge={<Trans>Beta</Trans>}
+					/>
+				)}
 			</div>
 			{/* Who has access, usage, export and the rest (ECHO-1060). Webhooks moved from
 			    Automation to Manage, Advanced. */}

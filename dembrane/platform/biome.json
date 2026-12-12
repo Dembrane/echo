@@ -10,6 +10,9 @@
       "!**/.parity-out",
       "!**/.terraform",
       "!**/test/fixtures/*.html",
+      "!packages/reports/src/v2/fixtures/front-door.ts",
+      "!packages/reports/src/v2/fixtures/large.ts",
+      "!packages/reports/src/v2/fixtures/multi.ts",
       "!packages/popcorn/eval/runs"
     ]
   },

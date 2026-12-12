@@ -165,6 +165,28 @@ describe("routing models", () => {
 });
 
 describe("an embedding batch is pinned to one decision", () => {
+  test("a report batch never persists results after a project changes provider", async () => {
+    let now: "scaleway" | "google" = "scaleway";
+    const calls: string[][] = [];
+    const scaleway = Object.assign(new FakeEmbedder(8, "scaleway/embedding"), {
+      batchMax: 10,
+      async embedMany(texts: readonly string[]) {
+        calls.push([...texts]);
+        now = "google";
+        return texts.map(() => [1, 0]);
+      },
+    });
+    const google = new FakeEmbedder(8, "google/embedding");
+    const embedder = routingEmbedder({ scaleway, google }, policy, async () => decision(now));
+    await inProject(GOOGLE_PROJECT, async () => {
+      const pin = await embedder.pinned?.();
+      expect(pin?.batchMax).toBe(10);
+      await expect(pin?.embedMany?.(["one", "two"])).rejects.toBeInstanceOf(EmbeddingRouteChanged);
+      await expect(pin?.embedMany?.(["three"])).rejects.toBeInstanceOf(EmbeddingRouteChanged);
+    });
+    expect(calls).toEqual([["one", "two"]]);
+    expect(google.calls).toEqual([]);
+  });
   test("identity and every embed follow it, and a change drops the batch before the next call", async () => {
     let now: "scaleway" | "google" = "scaleway";
     const resolver: ProviderResolver = async () => decision(now);

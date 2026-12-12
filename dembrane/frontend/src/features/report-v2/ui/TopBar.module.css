@@ -1,0 +1,173 @@
+.bar {
+	align-items: center;
+	background: var(--app-surface);
+	border-bottom: 1px solid var(--app-rule-color);
+	display: flex;
+	flex-shrink: 0;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	justify-content: space-between;
+	min-height: 48px;
+	padding: 8px 16px 0;
+}
+
+.left {
+	align-items: center;
+	display: flex;
+	flex: 1 1 auto;
+	gap: 16px;
+	min-width: 0;
+}
+
+.brand {
+	align-items: center;
+	border-right: 1px solid var(--app-rule-color);
+	display: inline-flex;
+	flex-shrink: 0;
+	padding-right: 16px;
+}
+
+.title {
+	color: var(--app-text);
+	flex-shrink: 1;
+	min-width: 0;
+	font-size: var(--app-font-size-md);
+	font-weight: 320;
+	line-height: var(--app-line-height-sm);
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The views: their own row under the logo and the title. */
+.controls {
+	align-items: center;
+	display: flex;
+	flex: 1 0 100%;
+	margin: 0 -8px;
+	min-width: 0;
+}
+
+/* One row of views. More than fit scroll sideways; the bar never grows a second row. */
+.layoutList {
+	display: flex;
+	gap: 4px;
+	max-width: 100%;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.layoutList::-webkit-scrollbar {
+	display: none;
+}
+
+.layoutButton {
+	align-items: center;
+	background: transparent;
+	border: 1px solid transparent;
+	border-bottom: 1px solid var(--app-rule-color);
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	flex-shrink: 0;
+	height: 30px;
+	max-width: 220px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.layoutButtonLabel {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.layoutButton:hover {
+	background: var(--app-quiet);
+	color: var(--app-text);
+}
+
+.layoutButton[data-active="true"] {
+	border-bottom: 2px solid var(--app-action);
+	color: var(--app-text);
+}
+
+.layoutButton:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.actions {
+	align-items: center;
+	display: inline-flex;
+	flex-shrink: 0;
+	gap: 8px;
+}
+
+.mobileMenuTrigger {
+	display: none;
+}
+
+.mobileMenuBody {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	max-height: calc(100dvh - 80px);
+	max-width: calc(100vw - 32px);
+	min-width: 240px;
+	overflow-y: auto;
+	padding: 8px;
+}
+
+.mobileMenuBody .layoutList {
+	flex-direction: column;
+	overflow-x: visible;
+}
+
+.mobileMenuBody .layoutButton {
+	max-width: 100%;
+}
+
+.mobileSection {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.mobileLabel {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-weight: 240;
+	margin: 0;
+}
+
+@media (max-width: 760px) {
+	.bar {
+		gap: 8px;
+		padding: 8px;
+	}
+
+	.brand {
+		padding-right: 8px;
+	}
+
+	.title {
+		flex-shrink: 1;
+		max-width: none;
+	}
+
+	.desktopOnly {
+		display: none;
+	}
+
+	.mobileMenuTrigger {
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+}

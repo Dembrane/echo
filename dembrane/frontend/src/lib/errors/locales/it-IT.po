@@ -84,6 +84,16 @@ msgid "error.report.already_generating"
 msgstr "È già in corso la creazione di un report per questo progetto. Attendi che finisca e riprova."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_too_few_popcorns"
+msgstr "Una mappa del report ha bisogno di almeno tre Popcorn verificati. Riprova quando più partecipanti avranno controllato i propri."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_multi_project_not_shareable"
+msgstr "Una mappa del report che copre più di un progetto non può ancora essere condivisa."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Accetta l'informativa sui rischi relativi ai dati per connettere il tuo agente."
@@ -789,6 +799,11 @@ msgid "error.agent.insight_update_empty"
 msgstr "Non ci sono modifiche da salvare."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_nothing_to_add"
+msgstr "Non ci sono nuovi Popcorn da aggiungere a questo report."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.no_active_turn"
 msgstr "Non c'è nessuna risposta in corso da interrompere."
@@ -1169,6 +1184,11 @@ msgid "error.project.no_workspace"
 msgstr "Questo progetto non fa parte di uno spazio di lavoro, quindi questa impostazione non è disponibile. Contatta l'assistenza per spostarlo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_report_full"
+msgstr "Questo report contiene già il numero massimo di Popcorn. Creane uno nuovo per includere gli altri."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.report_not_found"
 msgstr "Questo report non è disponibile. Potrebbe non essere stato ancora pubblicato."
@@ -1177,6 +1197,11 @@ msgstr "Questo report non è disponibile. Potrebbe non essere stato ancora pubbl
 #: src/lib/errors/messages/report.ts
 msgid "error.report.not_scheduled"
 msgstr "Questo report non è programmato, quindi non c'è nulla da pubblicare in anticipo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_not_editable"
+msgstr "Questa mappa del report non può essere modificata. Creane una nuova per cambiare ciò che mostra."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts

@@ -60,7 +60,7 @@ function queries(sql: Sql) {
         set status = 'error', error_code = ${code}, error_message = ${message}, date_updated = ${now}
         from project p
         where p.id = r.project_id and p.is_sample is not true
-          and r.kind = 'report' and r.status = 'draft' and r.deleted_at is null
+          and r.kind in ('report', 'report_v2') and r.status = 'draft' and r.deleted_at is null
           and coalesce(r.date_updated, r.date_created) < ${before}
         returning r.id::int`;
       return rows.map((r) => r.id as number).sort((a, b) => a - b);

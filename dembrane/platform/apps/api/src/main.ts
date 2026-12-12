@@ -49,6 +49,7 @@ import { projectJobs } from "@dembrane/projects";
 import { Queue, workerFreshness } from "@dembrane/queue";
 import { PostgresRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { Hub } from "@dembrane/realtime";
+import { reportApiJobs } from "@dembrane/reports";
 import { samplesApiJobs } from "@dembrane/samples/jobs";
 import { FilesystemStorage, requireBucket, S3Storage } from "@dembrane/storage";
 import { tenancyApiJobs } from "@dembrane/tenancy";
@@ -160,6 +161,7 @@ const queueReady = (async () => {
     try {
       await queue.start([
         ...projectJobs,
+        ...reportApiJobs,
         ...webhookJobs,
         ...tenancyApiJobs,
         ...billingApiJobs,

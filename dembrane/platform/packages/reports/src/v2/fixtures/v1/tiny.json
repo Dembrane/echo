@@ -1,0 +1,564 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Tiny town listening",
+    "language": "en-US",
+    "generatedAt": "2026-12-01T10:00:00.000Z",
+    "counts": {
+      "popcorns": 8,
+      "conversations": 3,
+      "themes": 2
+    },
+    "capped": false,
+    "vectorSource": "lexical",
+    "ai": {
+      "themes": true,
+      "tensions": true,
+      "story": true
+    },
+    "rootId": "tiny-pop-301",
+    "conversationRootId": "tiny-conv-03"
+  },
+  "popcorns": [
+    {
+      "id": "tiny-pop-101",
+      "code": "01.1",
+      "conversationId": "tiny-conv-01",
+      "kind": "need",
+      "phrase": "A bus that still runs after the late shift ends",
+      "quote": "When my shift ends at eleven there is simply no bus left to take.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": ["transport"],
+      "demographics": [
+        {
+          "key": "area",
+          "label": "Area",
+          "value": "North"
+        }
+      ],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-102",
+          "distance": 0.2
+        },
+        {
+          "id": "tiny-pop-301",
+          "distance": 0.3
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-301",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-pop-201",
+          "distance": 0.55
+        }
+      ]
+    },
+    {
+      "id": "tiny-pop-102",
+      "code": "01.2",
+      "conversationId": "tiny-conv-01",
+      "kind": "observation",
+      "phrase": "The night routes skip the new housing on the edge of town",
+      "quote": "The route map is ten years old, the new streets are not on it.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 2,
+      "tags": ["transport"],
+      "demographics": [
+        {
+          "key": "area",
+          "label": "Area",
+          "value": "North"
+        }
+      ],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-101",
+          "distance": 0.2
+        },
+        {
+          "id": "tiny-pop-103",
+          "distance": 0.25
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-301",
+          "distance": 0.4
+        }
+      ]
+    },
+    {
+      "id": "tiny-pop-103",
+      "code": "01.3",
+      "conversationId": "tiny-conv-01",
+      "kind": "idea",
+      "phrase": "Shared rides booked through the library desk",
+      "quote": null,
+      "rev": 2,
+      "themeId": "t1",
+      "importanceRank": 3,
+      "tags": ["transport"],
+      "demographics": [
+        {
+          "key": "area",
+          "label": "Area",
+          "value": "North"
+        }
+      ],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-102",
+          "distance": 0.25
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-201",
+          "distance": 0.45
+        },
+        {
+          "id": "tiny-pop-301",
+          "distance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tiny-pop-201",
+      "code": "02.1",
+      "conversationId": "tiny-conv-02",
+      "kind": "practice",
+      "phrase": "Students study in the library until it closes at six",
+      "quote": "We all leave at six and then sit in the station hall.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 1,
+      "tags": ["youth"],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-202",
+          "distance": 0.2
+        },
+        {
+          "id": "tiny-pop-302",
+          "distance": 0.3
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-302",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-pop-103",
+          "distance": 0.45
+        }
+      ]
+    },
+    {
+      "id": "tiny-pop-202",
+      "code": "02.2",
+      "conversationId": "tiny-conv-02",
+      "kind": "objection",
+      "phrase": "Longer opening hours cost more than the branch receives",
+      "quote": "Every extra hour is staff we do not have.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 2,
+      "tags": ["youth"],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-201",
+          "distance": 0.2
+        },
+        {
+          "id": "tiny-pop-203",
+          "distance": 0.22
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-302",
+          "distance": 0.42
+        }
+      ]
+    },
+    {
+      "id": "tiny-pop-203",
+      "code": "02.3",
+      "conversationId": "tiny-conv-02",
+      "kind": "question",
+      "phrase": "Could volunteers keep one room open in the evening?",
+      "quote": null,
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": null,
+      "tags": ["youth"],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-202",
+          "distance": 0.22
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-302",
+          "distance": 0.48
+        }
+      ]
+    },
+    {
+      "id": "tiny-pop-301",
+      "code": "03.1",
+      "conversationId": "tiny-conv-03",
+      "kind": "idea",
+      "phrase": "Move the market to the evening so people come after work",
+      "quote": "Nobody can shop on a Tuesday morning except retirees.",
+      "rev": 1,
+      "themeId": "t1",
+      "importanceRank": 1,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-101",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-pop-302",
+          "distance": 0.45
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-101",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-pop-102",
+          "distance": 0.4
+        }
+      ]
+    },
+    {
+      "id": "tiny-pop-302",
+      "code": "03.2",
+      "conversationId": "tiny-conv-03",
+      "kind": "decision",
+      "phrase": "The square stays car free on market days",
+      "quote": "We agreed the cars stay out, that is settled.",
+      "rev": 1,
+      "themeId": "t2",
+      "importanceRank": 2,
+      "tags": [],
+      "demographics": [],
+      "mstNeighbors": [
+        {
+          "id": "tiny-pop-301",
+          "distance": 0.45
+        },
+        {
+          "id": "tiny-pop-201",
+          "distance": 0.3
+        }
+      ],
+      "echoes": [
+        {
+          "id": "tiny-pop-201",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-pop-202",
+          "distance": 0.42
+        }
+      ]
+    }
+  ],
+  "conversations": [
+    {
+      "id": "tiny-conv-01",
+      "code": "01",
+      "title": "Getting home after the late shift",
+      "summary": "Shift workers from the north side talked about night buses, the routes that miss the new housing, and sharing rides.",
+      "provenance": "verified",
+      "textKey": "tinyKey01aaa",
+      "popcornIds": ["tiny-pop-101", "tiny-pop-102", "tiny-pop-103"],
+      "themeIds": ["t1"],
+      "primaryThemeId": "t1",
+      "tags": ["transport"],
+      "demographics": [
+        {
+          "key": "area",
+          "label": "Area",
+          "value": "North"
+        }
+      ],
+      "createdAt": "2026-11-20T18:30:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "tiny-conv-03",
+          "distance": 0.3
+        }
+      ],
+      "similar": [
+        {
+          "id": "tiny-conv-03",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-conv-02",
+          "distance": 0.6
+        }
+      ]
+    },
+    {
+      "id": "tiny-conv-02",
+      "code": "02",
+      "title": "The library after six",
+      "summary": "Students and staff weighed longer opening hours against the branch's budget.",
+      "provenance": "host",
+      "textKey": "tinyKey02aaa",
+      "popcornIds": ["tiny-pop-201", "tiny-pop-202", "tiny-pop-203"],
+      "themeIds": ["t2"],
+      "primaryThemeId": "t2",
+      "tags": ["youth"],
+      "demographics": [],
+      "createdAt": "2026-11-21T15:00:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "tiny-conv-03",
+          "distance": 0.35
+        }
+      ],
+      "similar": [
+        {
+          "id": "tiny-conv-03",
+          "distance": 0.35
+        },
+        {
+          "id": "tiny-conv-01",
+          "distance": 0.6
+        }
+      ]
+    },
+    {
+      "id": "tiny-conv-03",
+      "code": "03",
+      "title": "",
+      "summary": null,
+      "provenance": "verified",
+      "textKey": "tinyKey03aaa",
+      "popcornIds": ["tiny-pop-301", "tiny-pop-302"],
+      "themeIds": ["t1", "t2"],
+      "primaryThemeId": "t1",
+      "tags": [],
+      "demographics": [],
+      "createdAt": "2026-11-22T09:15:00.000Z",
+      "mstNeighbors": [
+        {
+          "id": "tiny-conv-01",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-conv-02",
+          "distance": 0.35
+        }
+      ],
+      "similar": [
+        {
+          "id": "tiny-conv-01",
+          "distance": 0.3
+        },
+        {
+          "id": "tiny-conv-02",
+          "distance": 0.35
+        }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "id": "t1",
+      "title": "Getting around after work",
+      "lead": "Late shifts and old routes leave people without a way home.",
+      "synthesis": "Shift workers describe [[01.1|a bus after the late shift]] and routes that miss the new streets.\n\nThe market conversation links the same evening rhythm to [[03.1|an evening market]].",
+      "colorToken": "blue",
+      "popcornIds": ["tiny-pop-101", "tiny-pop-102", "tiny-pop-103", "tiny-pop-301"],
+      "conversationIds": ["tiny-conv-01", "tiny-conv-03"]
+    },
+    {
+      "id": "t2",
+      "title": "Shared spaces in the evening",
+      "lead": "People want places to be after six, and the budget pushes back.",
+      "synthesis": "Students ask for [[02.1|a place to study after six]], staff answer with [[02.2|the cost]].\n\n[[03|The market conversation]] keeps the square for people, not cars.",
+      "colorToken": "green",
+      "popcornIds": ["tiny-pop-201", "tiny-pop-202", "tiny-pop-203", "tiny-pop-302"],
+      "conversationIds": ["tiny-conv-02", "tiny-conv-03"]
+    }
+  ],
+  "layouts": [
+    {
+      "id": "mst",
+      "showEdges": true,
+      "entityModes": ["popcorns", "conversations"]
+    },
+    {
+      "id": "themes",
+      "showEdges": false,
+      "entityModes": ["popcorns", "conversations"],
+      "order": ["t1", "t2"]
+    },
+    {
+      "id": "kinds",
+      "showEdges": false,
+      "entityModes": ["popcorns"],
+      "order": ["need", "observation", "practice", "idea", "objection", "question", "decision"]
+    },
+    {
+      "id": "conversations",
+      "showEdges": false,
+      "entityModes": ["popcorns", "conversations"],
+      "order": ["tiny-conv-01", "tiny-conv-02", "tiny-conv-03"]
+    },
+    {
+      "id": "tension_1d",
+      "showEdges": false,
+      "entityModes": ["popcorns", "conversations"],
+      "axis": {
+        "left": "Keep what works",
+        "right": "Change the evening",
+        "horizon": "Not about this"
+      },
+      "scores": {
+        "tiny-pop-101": {
+          "x": 1
+        },
+        "tiny-pop-102": {
+          "x": 0.5
+        },
+        "tiny-pop-103": {
+          "x": 0.5
+        },
+        "tiny-pop-201": {
+          "x": 0.5
+        },
+        "tiny-pop-202": {
+          "x": -1
+        },
+        "tiny-pop-203": null,
+        "tiny-pop-301": {
+          "x": 1
+        },
+        "tiny-pop-302": {
+          "x": -0.5
+        },
+        "tiny-conv-01": {
+          "x": 0.67
+        },
+        "tiny-conv-02": {
+          "x": -0.25
+        },
+        "tiny-conv-03": {
+          "x": 0.25
+        }
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "intro",
+      "template": "intro",
+      "facts": {
+        "popcorns": 8,
+        "conversations": 3,
+        "themes": 2
+      },
+      "title": "What Tiny town said about its evenings",
+      "body": "Three conversations, eight Popcorns, two themes: [[t1|getting around]] and [[t2|shared spaces]].",
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    },
+    {
+      "id": "hub",
+      "template": "hub",
+      "facts": {
+        "code": "03.1",
+        "neighbors": 2,
+        "conversations": 2
+      },
+      "title": null,
+      "body": null,
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": ["tiny-pop-301", "tiny-pop-101", "tiny-pop-302"],
+      "highlightThemeId": null,
+      "callouts": [
+        {
+          "id": "tiny-pop-301",
+          "label": "03.1 Move the market to the"
+        }
+      ],
+      "camera": {
+        "type": "fit_focus"
+      }
+    },
+    {
+      "id": "themes",
+      "template": "themes",
+      "facts": {
+        "themes": 2,
+        "popcorns": 8
+      },
+      "title": "Two themes",
+      "body": "Most Popcorns sit in [[t1|getting around]]; [[02.2|the cost]] holds the other side.",
+      "entityMode": "popcorns",
+      "layoutId": "themes",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    },
+    {
+      "id": "finale",
+      "template": "finale",
+      "facts": {
+        "popcorns": 8,
+        "conversations": 3
+      },
+      "title": null,
+      "body": null,
+      "entityMode": "popcorns",
+      "layoutId": "mst",
+      "focusIds": [],
+      "highlightThemeId": null,
+      "callouts": [],
+      "camera": {
+        "type": "fit_all"
+      }
+    }
+  ],
+  "host": {
+    "conversationIds": {
+      "tiny-conv-01": "00000000-0000-4000-8000-000000000001",
+      "tiny-conv-02": "00000000-0000-4000-8000-000000000002",
+      "tiny-conv-03": "00000000-0000-4000-8000-000000000003"
+    }
+  }
+}

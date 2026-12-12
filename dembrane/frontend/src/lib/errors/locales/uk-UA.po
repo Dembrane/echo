@@ -84,6 +84,16 @@ msgid "error.report.already_generating"
 msgstr "Звіт для цього проєкту вже створюється. Зачекайте на завершення і спробуйте знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_too_few_popcorns"
+msgstr "Для карти звіту потрібно щонайменше три підтверджені Popcorns. Спробуйте ще раз, коли більше учасників перевірять свої."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_multi_project_not_shareable"
+msgstr "Мапою звіту, що охоплює більше ніж один проєкт, поки не можна поділитися."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent_access.ts
 msgid "error.agent_access.risk_not_accepted"
 msgstr "Прийміть повідомлення про ризики обробки даних, щоб підключити свого агента."
@@ -789,6 +799,11 @@ msgid "error.agent.insight_update_empty"
 msgstr "Немає змін для збереження."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_nothing_to_add"
+msgstr "Немає нових Popcorns для додавання до цього звіту."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.no_active_turn"
 msgstr "Немає активної відповіді для зупинення."
@@ -1169,6 +1184,11 @@ msgid "error.project.no_workspace"
 msgstr "Цей проєкт не належить до жодного робочого простору, тому це налаштування недоступне. Зверніться до підтримки, щоб перемістити його."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_report_full"
+msgstr "У цьому звіті вже максимально можлива кількість Popcorns. Створіть новий звіт, щоб додати решту."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/participant.ts
 msgid "error.participant.report_not_found"
 msgstr "Цей звіт недоступний. Можливо, його ще не опубліковано."
@@ -1177,6 +1197,11 @@ msgstr "Цей звіт недоступний. Можливо, його ще н
 #: src/lib/errors/messages/report.ts
 msgid "error.report.not_scheduled"
 msgstr "Цей звіт не заплановано, тому публікувати достроково нічого."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/report.ts
+msgid "error.report.v2_not_editable"
+msgstr "Цю карту звіту не можна змінити. Створіть нову, щоб змінити те, що вона показує."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/project.ts

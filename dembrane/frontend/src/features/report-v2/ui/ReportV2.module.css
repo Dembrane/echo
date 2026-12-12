@@ -1,0 +1,85 @@
+.shell {
+	background: var(--app-background);
+	color: var(--app-text);
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	overflow: hidden;
+	width: 100%;
+}
+
+.notice {
+	background: var(--app-surface);
+	border-bottom: 1px solid var(--app-rule-color);
+	flex-shrink: 0;
+	padding: 8px 16px;
+}
+
+.workspace {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	width: 100%;
+}
+
+.stage {
+	background: var(--app-background);
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+	overflow: hidden;
+}
+
+/* The map alone, so nothing ever draws over it. */
+.canvasArea {
+	flex: 1;
+	min-height: 0;
+	position: relative;
+}
+
+.railSlot {
+	flex-shrink: 0;
+	height: 100%;
+	min-height: 0;
+	width: clamp(380px, 34vw, 480px);
+}
+
+.srOnly {
+	border: 0;
+	clip: rect(0, 0, 0, 0);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+@media (max-width: 980px) and (min-width: 761px) {
+	.railSlot {
+		width: 360px;
+	}
+}
+
+@media (max-width: 760px) {
+	.workspace {
+		flex-direction: column;
+	}
+
+	.stage {
+		flex: none;
+		height: 46%;
+		width: 100%;
+	}
+
+	.railSlot {
+		flex: none;
+		height: 54%;
+		width: 100%;
+	}
+}

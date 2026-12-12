@@ -32,6 +32,7 @@ if [ "${SKIP_CONTRACT_SYNC:-0}" != "1" ]; then
   (
     cd "$frontend"
     node scripts/sync-accounts-contract.mjs --check
+    node scripts/sync-report-v2-contract.mjs --check
     node scripts/sync-error-codes.mjs --check
   )
 fi

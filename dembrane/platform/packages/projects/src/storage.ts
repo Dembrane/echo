@@ -474,7 +474,7 @@ export function projectsStorage(db: Db) {
         .where(
           and(
             eq(project_report.project_id, projectId),
-            eq(project_report.kind, "report"),
+            inArray(project_report.kind, ["report", "report_v2"]),
             eq(project_report.status, "published"),
             ne(project_report.id, exceptId),
             isNull(project_report.deleted_at),

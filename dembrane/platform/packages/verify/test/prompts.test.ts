@@ -188,6 +188,8 @@ test("the popcorn prompt lists locked and open popcorns, and says read-aloud is 
   expect(later).toContain('return it with "replaces" set to its id.\n- p2: Bins');
   expect(later).toContain("That speech is not a new popcorn.");
   expect(later).not.toContain("Return at most 8 items");
+  expect(later).toContain("cover only part of the conversation");
+  expect(later).toContain("one popcorn for every distinct point made, up to 40");
 });
 
 test("the popcorn prompt defines every kind the template allows, and only those", () => {

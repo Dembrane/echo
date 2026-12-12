@@ -208,7 +208,13 @@ export function buildApp(deps: Deps) {
     }),
   );
   app.route("/", notificationRoutes(deps));
-  app.route("/", reportRoutes(deps));
+  app.route(
+    "/",
+    reportRoutes({
+      ...deps,
+      enableReportV2: deps.config.reports.enableReportV2,
+    }),
+  );
   // One set of model calls for the analysis, map, canvas and popcorn routes.
   const completer =
     deps.ai?.completer ?? vertexCompleter(deps.models, completerConfigOf(deps.config.llm));

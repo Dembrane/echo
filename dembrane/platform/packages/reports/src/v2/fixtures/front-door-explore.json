@@ -1,0 +1,372 @@
+{
+  "usage": {
+    "calls": 18,
+    "tokens": 28400
+  },
+  "themes": [
+    {
+      "label": "Spoken formats that outgrow surveys",
+      "codes": [
+        "03.1",
+        "03.2",
+        "03.3",
+        "03.4",
+        "04.1",
+        "04.2",
+        "04.3",
+        "05.1",
+        "05.2",
+        "05.3",
+        "07.1",
+        "07.2",
+        "07.3",
+        "07.4",
+        "09.1",
+        "09.2",
+        "09.3",
+        "09.4",
+        "11.1",
+        "11.2"
+      ]
+    },
+    {
+      "label": "Reaching people who stay away",
+      "codes": [
+        "01.1",
+        "01.2",
+        "01.3",
+        "01.4",
+        "02.1",
+        "02.2",
+        "02.3",
+        "12.1",
+        "12.2",
+        "12.3",
+        "12.4"
+      ]
+    },
+    {
+      "label": "What people say in private, and proving it",
+      "codes": ["06.1", "06.2", "06.3", "08.1", "08.2", "08.3"]
+    },
+    { "label": "Missing voices before decisions lock", "codes": ["10.1", "10.2", "10.3"] }
+  ],
+  "propose": {
+    "tensions": [
+      {
+        "title": "What is broken vs how to listen",
+        "left": "What is broken",
+        "right": "How to listen",
+        "horizon": "Context and next steps"
+      }
+    ],
+    "triangle": {
+      "title": "What makes listening hold up",
+      "a": "Reaching missing voices",
+      "b": "Safe honest speech",
+      "c": "Verifiable exact words",
+      "horizon": "Operational pilot details"
+    },
+    "categorisations": [
+      {
+        "title": "Where the work sits",
+        "buckets": [
+          {
+            "label": "Who gets left out",
+            "description": "People absent from meetings, surveys, or archives because of timing, language, or confidence."
+          },
+          {
+            "label": "Format and setting",
+            "description": "Spoken small-group or field formats that replace forms and open microphones."
+          },
+          {
+            "label": "Trust and safety",
+            "description": "Conditions that let participants speak honestly without fear of blame or exposure."
+          },
+          {
+            "label": "Evidence and action",
+            "description": "Linking summaries to exact sentences and turning shared patterns into decisions."
+          }
+        ]
+      }
+    ],
+    "pair_tensions": false,
+    "matrices": [],
+    "spotlights": [
+      {
+        "code": "04.3",
+        "why": "Connects spoken listening to verifiable verbatim quotes across three themes."
+      }
+    ]
+  },
+  "scores": [
+    {
+      "keys": ["s1", "tr1", "c1"],
+      "items": [
+        { "code": "01.1", "v0": "-2", "v1": "a", "v2": "b1" },
+        { "code": "01.2", "v0": "1", "v1": "a", "v2": "b1" },
+        { "code": "01.3", "v0": "2", "v1": "a", "v2": "b2" },
+        { "code": "01.4", "v0": "1", "v1": "c", "v2": "b4" },
+        { "code": "02.1", "v0": "-1", "v1": "b", "v2": "b3" },
+        { "code": "02.2", "v0": "-2", "v1": "b", "v2": "b2" },
+        { "code": "02.3", "v0": "0", "v1": "b", "v2": "b3" },
+        { "code": "03.1", "v0": "-2", "v1": "a", "v2": "b1" },
+        { "code": "03.2", "v0": "-1", "v1": "c", "v2": "b4" },
+        { "code": "03.3", "v0": "2", "v1": "ac", "v2": "b2" },
+        { "code": "03.4", "v0": "1", "v1": "c", "v2": "b4" },
+        { "code": "04.1", "v0": "-2", "v1": "b", "v2": "b3" },
+        { "code": "04.2", "v0": "2", "v1": "b", "v2": "b2" },
+        { "code": "04.3", "v0": "1", "v1": "c", "v2": "b4" },
+        { "code": "05.1", "v0": "-2", "v1": "ab", "v2": "b1" },
+        { "code": "05.2", "v0": "2", "v1": "ab", "v2": "b2" },
+        { "code": "05.3", "v0": "0", "v1": "b", "v2": "b3" },
+        { "code": "05.4", "v0": "1", "v1": "abc", "v2": "b4" },
+        { "code": "06.1", "v0": "-1", "v1": "bc", "v2": "b3" },
+        { "code": "06.2", "v0": "-2", "v1": "c", "v2": "b4" },
+        { "code": "06.3", "v0": "2", "v1": "c", "v2": "b4" },
+        { "code": "07.1", "v0": "-2", "v1": "a", "v2": "b1" },
+        { "code": "07.2", "v0": "2", "v1": "a", "v2": "b2" },
+        { "code": "07.3", "v0": "2", "v1": "ab", "v2": "b2" },
+        { "code": "07.4", "v0": "0", "v1": "bc", "v2": "b3" }
+      ]
+    },
+    {
+      "keys": ["s1", "tr1", "c1"],
+      "items": [
+        { "code": "08.1", "v0": "-1", "v1": "b", "v2": "b3" },
+        { "code": "08.2", "v0": "0", "v1": "bc", "v2": "b4" },
+        { "code": "08.3", "v0": "2", "v1": "a", "v2": "b2" },
+        { "code": "09.1", "v0": "-2", "v1": "a", "v2": "b1" },
+        { "code": "09.2", "v0": "2", "v1": "a", "v2": "b2" },
+        { "code": "09.3", "v0": "1", "v1": "c", "v2": "b4" },
+        { "code": "09.4", "v0": "off", "v1": "off", "v2": "other" },
+        { "code": "10.1", "v0": "-2", "v1": "a", "v2": "b1" },
+        { "code": "10.2", "v0": "1", "v1": "a", "v2": "b4" },
+        { "code": "10.3", "v0": "0", "v1": "b", "v2": "b3" },
+        { "code": "11.1", "v0": "0", "v1": "ab", "v2": "b1" },
+        { "code": "11.2", "v0": "2", "v1": "b", "v2": "b2" },
+        { "code": "11.3", "v0": "off", "v1": "off", "v2": "other" },
+        { "code": "12.1", "v0": "-2", "v1": "a", "v2": "b1" },
+        { "code": "12.2", "v0": "2", "v1": "ac", "v2": "b4" },
+        { "code": "12.3", "v0": "0", "v1": "bc", "v2": "b3" },
+        { "code": "12.4", "v0": "off", "v1": "off", "v2": "other" }
+      ]
+    }
+  ],
+  "plan": {
+    "chapters": [
+      {
+        "kind": "view",
+        "ref": "categories",
+        "entity_mode": "popcorns",
+        "color_by": "category:m1",
+        "focus_codes": [],
+        "spotlight_codes": [],
+        "filter_kinds": [],
+        "filter_theme_ids": [],
+        "below_horizon": "dim",
+        "edge_label": null
+      },
+      {
+        "kind": "view",
+        "ref": "tension_1d",
+        "entity_mode": "popcorns",
+        "color_by": "theme",
+        "focus_codes": [],
+        "spotlight_codes": [],
+        "filter_kinds": [],
+        "filter_theme_ids": [],
+        "below_horizon": "dim",
+        "edge_label": null
+      },
+      {
+        "kind": "view",
+        "ref": "triangle",
+        "entity_mode": "popcorns",
+        "color_by": "theme",
+        "focus_codes": [],
+        "spotlight_codes": [],
+        "filter_kinds": [],
+        "filter_theme_ids": [],
+        "below_horizon": "dim",
+        "edge_label": null
+      },
+      {
+        "kind": "view",
+        "ref": "matrix_theme_kind",
+        "entity_mode": "popcorns",
+        "color_by": "theme",
+        "focus_codes": [],
+        "spotlight_codes": [],
+        "filter_kinds": [],
+        "filter_theme_ids": [],
+        "below_horizon": "dim",
+        "edge_label": null
+      },
+      {
+        "kind": "view",
+        "ref": "timeline",
+        "entity_mode": "popcorns",
+        "color_by": "theme",
+        "focus_codes": [],
+        "spotlight_codes": [],
+        "filter_kinds": [],
+        "filter_theme_ids": [],
+        "below_horizon": "dim",
+        "edge_label": null
+      },
+      {
+        "kind": "bridge",
+        "ref": "br1",
+        "entity_mode": "popcorns",
+        "color_by": "theme",
+        "focus_codes": [],
+        "spotlight_codes": [],
+        "filter_kinds": [],
+        "filter_theme_ids": [],
+        "below_horizon": "dim",
+        "edge_label": "Exact sentences vs survey self-reports"
+      },
+      {
+        "kind": "spotlight",
+        "ref": "04.3",
+        "entity_mode": "popcorns",
+        "color_by": "theme",
+        "focus_codes": [],
+        "spotlight_codes": [],
+        "filter_kinds": [],
+        "filter_theme_ids": [],
+        "below_horizon": "dim",
+        "edge_label": null
+      }
+    ]
+  },
+  "prose": {
+    "themes": {
+      "t1": {
+        "title": "Spoken formats that outgrow surveys",
+        "lead": "Six hosts want open spoken conversations in place of surveys and rooms dominated by the loudest voice.",
+        "synthesis": "Across six organisations, the problem with standard listening is the same: [[04.1|students do not answer surveys from the principal honestly]], [[07.1|written surveys quietly exclude members who do not speak Dutch first]], and [[03.1|the loudest customer wins]] while [[05.1|the most confident speaker frames the issue]].\n\nEach host describes a spoken alternative that scales without losing plain speech. They propose [[05.2|small kitchen table conversations of six]], [[04.2|listening to students talk among themselves]], [[07.2|letting people speak in their own language]], and [[09.2|a listening table in the lobby]]. Several want shared reading afterwards: [[03.3|ask fifty farmers the same open question and compare their own words]] and [[09.3|visitors see patterns across all stories instead of the museum choosing]].\n\nTwo guardrails appear inside the same branch: [[04.3|clicking through from any summary to what a student actually said]] and [[09.4|checking how long recordings may be kept and how people withdraw]]."
+      },
+      "t2": {
+        "title": "Reaching people who stay away",
+        "lead": "Public and care leads focus on riders, night-shift nurses and residents who never attend consultation evenings or fill in online forms.",
+        "synthesis": "Three conversations start from who is missing. In municipal consultations, [[01.1|the same twenty people show up to every consultation evening]] while [[01.2|early-shift riders never have an evening free]]. In budget cuts, [[12.1|those who lose most are least likely to fill in online forms]].\n\nIn a hospital ward, the problem is compression as much as attendance: [[02.2|a survey forces people to pick one answer when both are true]], hiding [[02.3|where people are quietly afraid]]. Hosts want to [[01.3|go where people already are]] and return [[12.2|a shared map of exact words]], while asking [[12.3|how to keep exact words while protecting who said them]]."
+      },
+      "t3": {
+        "title": "What people say in private, and proving it",
+        "lead": "Research and union leads distinguish break-room truth from manager-facing answers, and insist every claim links back to its exact sentence.",
+        "synthesis": "Two hosts name the gap between public and private talk: [[08.1|what workers say in the break room differs from what they say before a manager]], and [[06.1|what people say they want differs from what they describe doing]].\n\nBoth treat provenance as non-negotiable after seeing summaries fail. One dropped an earlier experiment when [[06.2|a chatbot confidently invented a quote]] and now requires that [[06.3|every insight comes with the exact sentence it came from]]. The union negotiator plans to [[08.3|collect voice notes at every site for two weeks]] so the team can [[08.2|walk into negotiations knowing what really matters beyond the wage number]]."
+      },
+      "t4": {
+        "title": "Missing voices before decisions lock",
+        "lead": "A housing association wants every district and young family heard before renovation plans reach the board.",
+        "synthesis": "The smallest theme captures a governance bottleneck: [[10.1|young families are invisible on the tenant board]], and standard records miss lived experience such as [[10.3|what makes a home feel unsafe when it never shows in maintenance tickets]].\n\nThe decision is procedural: [[10.2|no renovation plan goes to the board without input from every district]]."
+      }
+    },
+    "chapters": {
+      "intro": {
+        "title": "Twelve hosts, one question about listening",
+        "body": "Twelve hosts across municipalities, schools, hospitals, unions, museums and farms answered the same prompt: where could collective intelligence help? Their 42 Popcorns settle into four branches, from [[t1|spoken formats that outgrow surveys]] to [[t2|reaching people who stay away]]."
+      },
+      "hub": {
+        "title": "Where honest surveys break down",
+        "body": "At the centre of the map sits [[04.1|students not answering surveys from the principal honestly]]. Five neighbours branch directly from it across four conversations, linking survey scepticism to [[07.1|language exclusion]], [[02.2|forced-choice forms]], and [[04.2|listening to peers talk among themselves]]."
+      },
+      "branch-t1": {
+        "title": "Half the map asks for spoken formats",
+        "body": "The largest branch gathers 22 Popcorns across six conversations around [[07.1|written surveys excluding non-native speakers]]. Hosts describe kitchen-table sessions, lobby tables, and short check-ins that let people speak in their own words before anyone writes a summary."
+      },
+      "branch-t2": {
+        "title": "Going where people already are",
+        "body": "Eleven Popcorns across three conversations turn on attendance and candour. Rather than waiting for evening meetings, hosts point to [[01.3|the bus stop and the school gate]], where early-shift riders and residents affected by cuts actually pass."
+      },
+      "outliers": {
+        "title": "Five edges that widen the frame",
+        "body": "At the outer leaves sit concrete commitments and risks from five different conversations, including [[09.4|retention and withdrawal rules]] and [[06.2|the invented quote that ended a chatbot trial]]. They sit further from the core phrasing, yet each marks a real boundary."
+      },
+      "themes": {
+        "title": "Four branches, unequal in weight",
+        "body": "Spread into columns, the balance is clear: [[t1|spoken formats]] carries more than half of the Popcorns, followed by [[t2|reaching absent groups]], [[t3|break-room truth and provenance]], and [[t4|district input before board decisions]]."
+      },
+      "kinds": {
+        "title": "Needs, ideas and objections lead",
+        "body": "Grouped by kind, every conversation mixes diagnosis with concrete design. Objections name why surveys and open rooms fail, while needs, practices and ideas describe how to hear quieter groups and verify every claim."
+      },
+      "conversations": {
+        "title": "Twelve rooms, parallel stories",
+        "body": "Reading one conversation at a time shows how consistent the pattern is across sectors. A hospital matron, a farm-tech founder, a union negotiator and a village mayor never use the same vocabulary, yet each moves from who is missing to how to return exact words."
+      },
+      "view-categories": {
+        "title": "Four buckets across the same listening problem",
+        "body": "Sorting the 42 Popcorns into four buckets splits the work evenly between diagnosis and method. Eleven describe who gets left out, ten propose spoken formats, ten name trust and safety, and eight insist on traceable evidence before acting."
+      },
+      "view-tension-1d": {
+        "title": "From what is broken to how to listen",
+        "body": "On the left sit fourteen observations and objections about rooms and forms that filter people out, from [[01.1|the same twenty people at meetings]] to [[06.2|invented quotes]]. On the right sit twenty concrete practices and decisions, from [[01.3|meeting people at the bus stop]] to [[06.3|attaching every insight to its exact sentence]]."
+      },
+      "view-triangle": {
+        "title": "Three conditions that hold listening together",
+        "body": "Placing the Popcorns between three poles shows why one fix alone fails. [[01.3|Reaching missing voices]] sits on the top pole, [[04.1|safe honest speech]] anchors the bottom left, and [[06.3|verifiable exact words]] anchors the bottom right, with synthesis formats like [[05.4|seeing hidden overlap before an assembly]] sitting in the centre."
+      },
+      "view-matrix-theme-kind": {
+        "title": "Where kinds cluster inside themes",
+        "body": "Crossing themes with kinds highlights where hosts are still diagnosing versus ready to test. Ideas and practices concentrate inside [[t1|spoken formats]], while distinctions between private and stated views cluster in [[t3|break-room truth and provenance]]."
+      },
+      "view-timeline": {
+        "title": "Twelve days of conversations",
+        "body": "Laid out day by day, no single theme arrived late. Objections to surveys and proposals for spoken formats appeared on the very first day and kept echoing across all twelve sessions."
+      },
+      "bridge-br1": {
+        "title": "When verbatim links meet stated versus lived truth",
+        "body": "The closest cross-theme echo joins [[04.3|clicking through from any summary to what a student actually said]] with [[06.1|what people say they want differing from what they describe doing]]. Traceable wording is how teams catch the gap between polite answers and lived reality."
+      },
+      "spotlight-04-3": {
+        "title": "One requirement echoed across four rooms",
+        "body": "[[04.3|Click through from any summary to what a student actually said]] bridges four conversations. Whether a host worries about invented chatbot quotes or paraphrased council minutes, the link back to the speaker's exact sentence is what earns trust."
+      },
+      "finale": {
+        "title": "Now explore the map yourself",
+        "body": "Every card on this map links back to the conversation it came from. Switch views above to cross themes by kind, trace the three conditions of listening, or follow any bridge to the words behind it."
+      }
+    },
+    "kinds": {
+      "need": {
+        "lead": "People need to hear those who rarely get a say, and to trace every insight back to what was actually said.",
+        "synthesis": "Two needs are about who gets heard: [[01.2|early-shift riders who never have a free evening]] and [[11.1|quietly struggling students before they drop out]]. In both, the people who matter most are the least likely to turn up.\n\nThe other needs are about trust in what comes back. People want to [[04.3|click from a summary to what a student said]] and want [[06.3|every insight tied to its exact sentence]], so that [[03.2|insights do not live only with whoever was on the call]].\n\nOne need joins both threads: [[08.2|knowing what really matters beyond the wage number]] before negotiations start."
+      },
+      "observation": {
+        "lead": "The usual ways of asking reach the same few people and miss the ones with most at stake.",
+        "synthesis": "Several observations show the same pattern from different sides. [[01.1|The same twenty people come to every consultation evening]], [[10.1|young families are invisible on the tenant board]], and [[12.1|those who lose most from a cut rarely fill in online forms]].\n\nOthers notice how a room or a record shapes what counts. [[05.1|The most confident speaker frames the issue]] and everyone else reacts, while an archive [[09.1|holds shipping companies and council minutes, not the residents]]."
+      },
+      "distinction": {
+        "lead": "People drew lines between what is said on the surface and what is felt or done underneath.",
+        "synthesis": "Three distinctions separate the stated from the real. [[02.1|Saying yes for childcare is not the same as feeling safe in hour eleven]]. [[06.1|What people say they want differs from what they describe doing]], and [[08.1|workers speak differently in the break room than in front of a manager]].\n\nThe fourth draws a different line: [[05.3|farmers and students share a fear of blame, not a position]]. Here the common ground lies in the feeling, not in the stance."
+      },
+      "practice": {
+        "lead": "The practices people brought in meet people where they are and let them speak in their own setting.",
+        "synthesis": "Some practices are about place: [[01.3|going to the bus stop and the school gate]] rather than waiting for people to come to a meeting, and [[04.2|listening to students among themselves]] instead of surveying them.\n\nOthers are about format: [[05.2|small kitchen table conversations of six, recorded with consent]], and assemblies that [[07.3|open with ten minutes of members recording their views]] before any plan is shown."
+      },
+      "idea": {
+        "lead": "The ideas put forward replace forms and checkboxes with spoken answers in people's own words.",
+        "synthesis": "Most ideas swap a written format for a spoken one: [[03.3|asking fifty farmers the same open question and comparing their words]], [[11.2|three short spoken check ins instead of end of term evaluations]], and [[07.2|letting people speak in their own language]].\n\nTwo ideas focus on where the words go next: [[09.2|a listening table in the lobby where former residents record a story]], and [[12.2|a shared map with your words next to your neighbours']] so trade offs become visible."
+      },
+      "objection": {
+        "lead": "The objections push back on surveys, on loud voices and on tools that cannot be trusted with people's words.",
+        "synthesis": "Surveys draw most of the objections. [[02.2|A survey forces one answer when both are true]], [[04.1|students do not answer the principal's surveys honestly]], and [[07.1|written surveys exclude members who do not speak Dutch first]].\n\nTwo objections are about whose words win: [[03.1|the loudest customer wins]], and [[06.2|a chatbot invented a quote]], which ended the experiment."
+      },
+      "question": {
+        "lead": "The open questions ask how to find what people do not say out loud, and how to give their words back with care.",
+        "synthesis": "Some questions look for what stays hidden: [[02.3|where people are quietly afraid]], since that is where patient safety lives, [[10.3|what makes a home feel unsafe when it never shows in tickets]], and whether it is possible to [[05.4|see hidden overlap before the big assembly]].\n\nThe other questions are about giving words back: [[07.4|how to return people's words so they feel heard, not counted]], and [[12.3|whether exact words can be kept while protecting who said them]]."
+      },
+      "decision": {
+        "lead": "The decisions commit to hearing widely before choosing.",
+        "synthesis": "Two decisions set a rule for who must be heard: [[03.4|no feature for one customer unless five others share the need]], and [[10.2|no renovation plan to the board without input from every district]].\n\nThe other two set how listening happens: [[08.3|voice notes collected at every site for two weeks]] before the first round, and [[09.3|visitors seeing patterns across all stories]] instead of the museum choosing for them."
+      },
+      "todo": {
+        "lead": "The next steps are small and concrete: a pilot, a legal check and invitations to host.",
+        "synthesis": "Two actions start something new: [[11.3|a pilot with two programmes this term]], and [[12.4|asking village councils to host a recording afternoon]].\n\nTwo actions protect the people who speak: [[09.4|checking with legal how long recordings may be kept]] and how people can withdraw, and [[01.4|showing the council what was said without paraphrasing it]]."
+      }
+    }
+  }
+}

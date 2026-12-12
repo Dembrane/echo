@@ -1,0 +1,228 @@
+.bar {
+	align-items: center;
+	display: flex;
+	flex-shrink: 0;
+	gap: 8px;
+}
+
+.activeCounts {
+	color: var(--app-text);
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	max-height: 70vh;
+	max-width: 340px;
+	overflow-y: auto;
+	padding: 8px;
+	width: 320px;
+}
+
+.section {
+	border-top: 1px solid var(--app-rule-color);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 8px;
+}
+
+.sectionHeading {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-weight: 240;
+	margin: 0;
+}
+
+.segmentGroup {
+	border: 1px solid var(--app-control-rule);
+	border-radius: 0;
+	display: inline-flex;
+	width: fit-content;
+}
+
+.segmentButton {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	border-right: 1px solid var(--app-control-rule);
+	color: var(--app-text);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	height: 30px;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+
+.segmentButton:last-child {
+	border-right: 0;
+}
+
+.segmentButton:hover {
+	background: var(--app-quiet);
+}
+
+.segmentButton[data-active="true"] {
+	background: var(--app-action-tint);
+	color: var(--app-action);
+}
+
+.segmentButton:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.themeList {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.themeRow {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+	justify-content: space-between;
+}
+
+.themeToggle {
+	align-items: center;
+	background: transparent;
+	border: 1px solid var(--app-rule-color);
+	border-radius: 0;
+	color: var(--app-text);
+	cursor: pointer;
+	display: inline-flex;
+	flex: 1;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 8px;
+	min-width: 0;
+	padding: 4px 8px;
+	text-align: left;
+}
+
+.themeToggle:hover {
+	background: var(--app-quiet);
+}
+
+.themeToggle[data-active="true"] {
+	border-color: var(--app-action);
+	color: var(--app-action);
+}
+
+.themeToggle:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.swatch {
+	display: inline-block;
+	flex-shrink: 0;
+	height: 12px;
+	width: 12px;
+}
+
+.swatchNeutral {
+	background: var(--app-quiet);
+	border: 1px solid var(--app-control-rule);
+	display: inline-block;
+	flex-shrink: 0;
+	height: 12px;
+	width: 12px;
+}
+
+/* A card's top and bottom rules: solid for verified, dashed and muted for not verified. */
+.swatchRules {
+	border-bottom: 1px solid var(--app-control-rule);
+	border-top: 1px solid var(--app-control-rule);
+	display: inline-block;
+	flex-shrink: 0;
+	height: 12px;
+	width: 16px;
+}
+
+.swatchRulesDashed {
+	border-bottom: 1px dashed var(--app-muted);
+	border-top: 1px dashed var(--app-muted);
+	display: inline-block;
+	flex-shrink: 0;
+	height: 12px;
+	width: 16px;
+}
+
+.legendRow {
+	align-items: center;
+	color: var(--app-muted);
+	display: flex;
+	font-size: var(--app-font-size-xs);
+	font-weight: 240;
+	gap: 8px;
+	padding: 4px 8px;
+}
+
+.themeTitle {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chipGroup {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.chip {
+	align-items: center;
+	background: transparent;
+	border: 1px solid var(--app-control-rule);
+	border-radius: 0;
+	color: var(--app-text);
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	font-size: var(--app-font-size-xs);
+	font-weight: 320;
+	gap: 4px;
+	max-width: 100%;
+	padding: 4px 8px;
+	text-align: left;
+}
+
+.chip:hover {
+	background: var(--app-quiet);
+}
+
+.chip[data-active="true"] {
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+	color: var(--app-action);
+}
+
+.chip:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.chipText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.footer {
+	align-items: center;
+	border-top: 1px solid var(--app-rule-color);
+	display: flex;
+	justify-content: space-between;
+	padding-top: 8px;
+}

@@ -531,6 +531,10 @@ export const schema = defineSchema({
     }),
   },
   reports: {
+    enableReportV2: key("ENABLE_REPORT_V2", bool.default(false), {
+      description:
+        "Report v2 rollout switch. Off answers 404 on creating a report map; published ones stay readable. On in local, preview and staging, off on prod.",
+    }),
     maxContextTokens: key("REPORT_MAX_CONTEXT_TOKENS", int.min(1000).default(102_400), {
       description:
         "Token budget of a report prompt: 80% of the smallest multi_modal_pro context, as the Python router computed it when the model was unknown to it.",

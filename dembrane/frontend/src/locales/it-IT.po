@@ -3204,6 +3204,7 @@ msgstr "Prima di condividere con i partecipanti"
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
+#: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
 #: src/components/project/ProjectExperimentalSection.tsx
