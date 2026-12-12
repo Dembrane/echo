@@ -258,9 +258,7 @@ run("staff automations and API keys through buildApp", () => {
     // The trace of that run holds the company's revenue. The scope a key gets when none is
     // named opens customer accounts, and with them no automation, run or trace.
     const accounts = {
-      bearer: (
-        await mint(["staff:accounts", "staff:privacy", "staff:workspaces", "staff:announcements"])
-      ).raw_token,
+      bearer: (await mint(["staff:accounts", "staff:workspaces", "staff:announcements"])).raw_token,
     };
     for (const path of [A, `${A}/accounting-mrr-monthly-snapshot`, R, `${R}/${run.id}`])
       expect([path, (await call("GET", path, accounts)).status]).toEqual([path, 403]);
@@ -327,7 +325,12 @@ run("staff automations and API keys through buildApp", () => {
     expect((await call("GET", A, legacy)).status).toBe(200);
     expect((await call("POST", K, legacy, body)).status).toBe(403);
     // No scope a key may never hold, from a person either.
-    for (const scope of ["staff:grant", "staff:support_join"])
+    for (const scope of [
+      "staff:grant",
+      "staff:support_join",
+      "staff:privacy",
+      "staff:communications_send",
+    ])
       expect(
         (await call("POST", K, { as: users.staff }, { label: "Too much", scopes: [scope] })).status,
       ).toBe(403);

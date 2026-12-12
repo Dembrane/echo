@@ -32,6 +32,7 @@ export {
 } from "./resolve";
 export { staffGuestTakesNoSeat } from "./seats";
 export {
+  DEFAULT_STAFF_KEY_POLICIES,
   DrizzleStaffAudit,
   grantedStaffPolicies,
   type HeldStaffPolicies,

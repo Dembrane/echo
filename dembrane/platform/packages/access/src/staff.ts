@@ -56,9 +56,21 @@ export const STAFF_POLICIES = [
 
 /**
  * Permissions no API key may hold, whoever mints it: a key never grants staff or mints
- * keys, and never opens a support session into a customer's workspace.
+ * keys, enters a customer workspace, handles a privacy request or approves a broadcast.
  */
-export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = ["staff:grant", "staff:support_join"];
+export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
+  "staff:grant",
+  "staff:support_join",
+  "staff:privacy",
+  "staff:communications_send",
+];
+
+/** Older CLI keys with no explicit scopes keep the minimum operational defaults. */
+export const DEFAULT_STAFF_KEY_POLICIES: readonly StaffPolicy[] = [
+  "staff:accounts",
+  "staff:workspaces",
+  "staff:announcements",
+];
 
 export type StaffPolicy = (typeof STAFF_POLICIES)[number];
 

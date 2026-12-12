@@ -2612,11 +2612,16 @@ run("automations on a database", () => {
       expect(await findUsableStaffKey(database.db, theirs.raw_token, NOW)).toBeNull();
     });
 
-    test("every named policy but the two forbidden ones can be a scope", () => {
+    test("sensitive actions require a person even when a key claims the policy", () => {
       expect(STAFF_POLICIES.filter((p) => !NEVER_API_KEY_POLICIES.includes(p))).toContain(
         "staff:automations_run",
       );
-      expect([...NEVER_API_KEY_POLICIES]).toEqual(["staff:grant", "staff:support_join"]);
+      expect([...NEVER_API_KEY_POLICIES]).toEqual([
+        "staff:grant",
+        "staff:support_join",
+        "staff:privacy",
+        "staff:communications_send",
+      ]);
     });
   });
 });

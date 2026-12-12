@@ -142,7 +142,12 @@ run("accounts sign-in", () => {
   });
 
   test("no key is minted with a policy no key may hold, and no session's claim to one is read", async () => {
-    for (const never of ["staff:grant", "staff:support_join"] as const) {
+    for (const never of [
+      "staff:grant",
+      "staff:support_join",
+      "staff:privacy",
+      "staff:communications_send",
+    ] as const) {
       await expect(
         mintStaffKey(w.db, "staff@example.test", "too-much", {
           scope: ["staff:accounts", never],

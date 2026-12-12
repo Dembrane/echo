@@ -25,6 +25,11 @@ test("a staff sign-in over a day old is nobody, however recently it was used", (
   ).toBeNull();
 });
 
+test("a staff session ends exactly at the one-day boundary and invalid timestamps fail closed", () => {
+  for (const createdAt of [ago(STAFF_SESSION_MS), ago(-1), "invalid"])
+    expect(staffSession(admin, { createdAt, secondFactor: true }, now)).toBeNull();
+});
+
 test("a staff sign-in without the second factor is the person without staff standing", () => {
   for (const secondFactor of [false, undefined, null])
     expect(staffSession(admin, { createdAt: ago(60_000), secondFactor }, now)).toEqual({

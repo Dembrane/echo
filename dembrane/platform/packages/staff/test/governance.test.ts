@@ -361,7 +361,6 @@ describe("parseStaffKeyAgent", () => {
     expect(legacy?.label).toBe("legacy-sync");
     expect(legacy?.scopes).toEqual([
       "staff:accounts",
-      "staff:privacy",
       "staff:workspaces",
       "staff:announcements",
     ] satisfies StaffPolicy[]);
@@ -373,7 +372,7 @@ describe("parseStaffKeyAgent and the policies no key may hold", () => {
     const created = new Date("2026-12-01T00:00:00.000Z");
     expect(
       parseStaffKeyAgent(
-        "staff-api-key:cli|scope=staff:accounts,staff:support_join,staff:grant,staff:audit",
+        "staff-api-key:cli|scope=staff:accounts,staff:support_join,staff:grant,staff:privacy,staff:communications_send,staff:audit",
         created,
       )?.scopes,
     ).toEqual(["staff:accounts", "staff:audit"]);

@@ -386,6 +386,28 @@ run("staff policies are enforced per person through buildApp", () => {
     expect(await status(SET_TIER, key)).toBe(403);
   });
 
+  test("both kinds of key see only their own scopes and cannot act as the holder", async () => {
+    const hashed = { bearer: await mintFor("noor", ["staff:accounts"]) };
+    const legacy = {
+      as: "noor" as const,
+      agent: "staff-api-key:cli|scope=staff:accounts,staff:privacy,staff:communications_send",
+    };
+    for (const key of [hashed, legacy]) {
+      expect(await me(key)).toEqual({
+        is_staff: false,
+        staff_policies: ["staff:accounts"],
+        staff_read_only: [],
+      });
+      expect((await call("PATCH", "/api/v2/me", key, { display_name: "Updated" })).status).toBe(
+        401,
+      );
+      expect(await status("/api/v2/me/invites", key)).toBe(401);
+    }
+    expect(
+      await status(AUDIT, { as: "noor", agent: "staff-api-key:cli|scope=staff:privacy" }),
+    ).toBe(401);
+  });
+
   test("a staff member with named grants is still a person; their key is still a key", async () => {
     // Naming a signer emails them: the route refuses a key before it reads the body.
     const path = `/api/v2/admin/accounts/${newId()}/documents/${newId()}/signer`;
@@ -410,7 +432,7 @@ run("staff policies are enforced per person through buildApp", () => {
     for (const path of [BILLING, AUDIT, "/api/v2/me", `${X}/matrix`])
       expect([path, await status(path, { as: "pat", agent: claimed })]).toEqual([path, 401]);
 
-    // Staff holding everything: the scopes named, never the two no key may hold.
+    // Staff holding everything: the scopes named, never a policy reserved for people.
     const kai = {
       as: "kai" as const,
       agent: agent("staff:billing,staff:grant,staff:support_join"),

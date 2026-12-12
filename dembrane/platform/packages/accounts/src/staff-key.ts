@@ -1,5 +1,10 @@
 import { randomBytes } from "node:crypto";
-import { NEVER_API_KEY_POLICIES, STAFF_POLICIES, type StaffPolicy } from "@dembrane/access";
+import {
+  DEFAULT_STAFF_KEY_POLICIES,
+  NEVER_API_KEY_POLICIES,
+  STAFF_POLICIES,
+  type StaffPolicy,
+} from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
@@ -8,17 +13,7 @@ import { eq, like, or, sql } from "drizzle-orm";
 /** The label prefix that marks a session as a staff API key. */
 export const KEY_AGENT = "staff-api-key:";
 
-/**
- * What a key may do when minted without a scope: the operational skills (customer
- * accounts, data subject requests, demos, announcements). Never support sessions,
- * billing, tiers or staff grants: a leaked key must not open customer data.
- */
-export const KEY_DEFAULT_SCOPE: readonly StaffPolicy[] = [
-  "staff:accounts",
-  "staff:privacy",
-  "staff:workspaces",
-  "staff:announcements",
-];
+export const KEY_DEFAULT_SCOPE = DEFAULT_STAFF_KEY_POLICIES;
 
 const DEFAULT_DAYS = 365;
 

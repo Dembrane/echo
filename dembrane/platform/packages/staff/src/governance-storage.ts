@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
+  DEFAULT_STAFF_KEY_POLICIES,
   endSupportApprovals,
   grantedStaffPolicies,
   NEVER_API_KEY_POLICIES,
@@ -49,12 +50,7 @@ const DEFAULT_KEY_DAYS = 365;
 const SUPPORT_APPROVAL_MS = 86_400_000;
 const THIRTY_DAYS_MS = 30 * 86_400_000;
 
-const KEY_DEFAULT_SCOPE: readonly StaffPolicy[] = [
-  "staff:accounts",
-  "staff:privacy",
-  "staff:workspaces",
-  "staff:announcements",
-];
+const KEY_DEFAULT_SCOPE = DEFAULT_STAFF_KEY_POLICIES;
 
 export type SupportSessionMode = "read_only" | "read_write";
 

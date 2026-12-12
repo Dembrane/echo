@@ -51,7 +51,7 @@ export interface StaffApiKeysObjectPageProps {
 }
 
 const CLI_MINT_COMMAND =
-	"bun run accounts:staff-key mint <staff-email> <label> 365 staff:accounts,staff:privacy";
+	"bun run accounts:staff-key mint <staff-email> <label> 30 staff:accounts";
 
 const STATUS_OPTIONS: SelectOption[] = [
 	{ color: "green", label: "Active", value: "active" },
@@ -394,9 +394,8 @@ export function StaffApiKeysObjectPage({
 					</Group>
 					<Text size="xs" c="dimmed">
 						<Trans>
-							API keys require a human session with staff:grant and can never
-							carry staff:grant or staff:support_join. You can also mint keys
-							from the platform CLI:
+							You need staff:grant to create a key here. You can also use the
+							platform CLI.
 						</Trans>
 					</Text>
 					<Group justify="space-between" align="center" wrap="wrap" gap="sm">
@@ -600,9 +599,9 @@ function MintStaffApiKeyModal({
 					>
 						<Text size="xs">
 							<Trans>
-								Keys inherit only the scopes you choose below (subset of your
-								own policies). High-privilege scopes staff:grant and
-								staff:support_join are excluded by policy.
+								Choose from your own policies. Only a signed-in person can grant
+								access, join a customer workspace, handle privacy requests or
+								approve and send campaigns.
 							</Trans>
 						</Text>
 					</Alert>

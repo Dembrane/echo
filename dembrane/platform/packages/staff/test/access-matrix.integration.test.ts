@@ -253,9 +253,11 @@ run("the authorisation matrix", () => {
       expect(p.endpoint_summary.length).toBeGreaterThan(20);
     }
     expect(Object.keys(STAFF_POLICY_META).sort()).toEqual([...STAFF_POLICIES].sort());
-    // No key may hold these two, whoever mints it.
+    // These actions require a person.
     expect(m.policies.filter((p) => !p.can_grant_via_api_key).map((p) => p.policy)).toEqual([
       "staff:support_join",
+      "staff:communications_send",
+      "staff:privacy",
       "staff:grant",
     ]);
     expect(m.principals.map((p) => p.display_name)).toEqual(["ciso", "noor", "sam", "tess"]);
@@ -703,7 +705,7 @@ run("the authorisation matrix", () => {
         label: "sam drafts",
         token_prefix: "dmb_sk_77777777",
         principal_email: "noor@dembrane.com",
-        scopes: ["staff:accounts", "staff:privacy"],
+        scopes: ["staff:accounts"],
         effective_scopes: ["staff:accounts"],
         expires_at: expect.any(String),
         legacy: false,
@@ -765,7 +767,7 @@ run("the authorisation matrix", () => {
     expect(csv.text).toContain(
       "staff_policy,dembrane app (staff policies),tess,tess@dembrane.com,active,staff:billing,false,,,,explicit_grants",
     );
-    expect(csv.text).toContain(
+    expect(csv.text).not.toContain(
       "staff_api_key,dembrane app (staff policies),sam drafts (dmb_sk_77777777),noor@dembrane.com,,staff:privacy,false",
     );
     expect(lines.filter((l) => l.startsWith("system,"))).toHaveLength(2);

@@ -52,6 +52,8 @@ export interface RevokeStaffApiKeyResponse {
 export const FORBIDDEN_API_KEY_SCOPES: ReadonlySet<string> = new Set([
 	"staff:grant",
 	"staff:support_join",
+	"staff:privacy",
+	"staff:communications_send",
 ]);
 
 export const staffApiKeysQueryKey = [

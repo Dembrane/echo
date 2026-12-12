@@ -24,7 +24,7 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
         deps.logger.warn({ err }, "staff API key not checked");
         return null;
       });
-      c.set("principal", keyed && staffForRequest(keyed, c.req.method));
+      c.set("principal", forRequest(keyed, c.req.method, c.req.path));
       await next();
       return;
     }
@@ -56,9 +56,22 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
           .where(eq(schema.auth_session.id, found.session.id))
           .catch((err: unknown) => deps.logger.warn({ err }, "expired staff session not removed"));
     }
-    c.set("principal", principal && staffForRequest(principal, c.req.method));
+    c.set("principal", forRequest(principal, c.req.method, c.req.path));
     await next();
   };
+}
+
+/** Keys cannot act through the holder's personal, project, workspace or invitation routes.
+ * The only exception outside admin is read-only inspection of the key's own scopes.
+ */
+function forRequest(who: Signed | null, method: string, path: string): Signed | null {
+  if (!who) return null;
+  if (who.authKind === "staff_api_key") {
+    if (!who.staffPolicies?.length && !who.staffReadOnly?.length) return null;
+    if (!path.startsWith("/api/v2/admin/") && !(path === "/api/v2/me" && method === "GET"))
+      return null;
+  }
+  return staffForRequest(who, method);
 }
 
 /**
@@ -110,7 +123,8 @@ export function staffSession(
   now: Date,
 ): Signed | null {
   if (!who.isStaff) return who;
-  if (now.getTime() - new Date(session.createdAt).getTime() > STAFF_SESSION_MS) return null;
+  const age = now.getTime() - new Date(session.createdAt).getTime();
+  if (!Number.isFinite(age) || age < 0 || age >= STAFF_SESSION_MS) return null;
   if (session.secondFactor === true) return who;
   return {
     ...who,

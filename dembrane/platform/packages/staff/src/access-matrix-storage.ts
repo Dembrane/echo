@@ -185,7 +185,7 @@ export interface MatrixPolicy {
   readonly policy: StaffPolicy;
   readonly domain: string;
   readonly description: string;
-  /** Whether a staff API key may hold it at all (never staff:grant or staff:support_join). */
+  /** Whether a staff API key may hold it at all. */
   readonly can_grant_via_api_key: boolean;
   readonly endpoint_summary: string;
 }
