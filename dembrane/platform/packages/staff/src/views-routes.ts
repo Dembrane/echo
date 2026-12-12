@@ -42,12 +42,9 @@ export function normalizeFieldSlug(raw: string): string {
   const trimmed = raw.trim();
   const separated = /[\s_-]/.test(trimmed)
     ? trimmed
-    : trimmed.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2");
-  return separated
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .replace(/_+/g, "_");
+    : trimmed.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z])([A-Z][a-z])/g, "$1_$2");
+  const words = separated.toLowerCase().match(/[a-z0-9]+/g);
+  return words?.join("_") ?? "";
 }
 
 function labelFromKey(raw: string): string {

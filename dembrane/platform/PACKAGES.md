@@ -44,7 +44,7 @@ Most namespaces use core, db, observability, http, access, queue, ratelimit, llm
 
 **Capabilities**
 
-- **core** (in 38, out 0): Errors, ids, the operation context and asset paths every package shares. Used by db, http, access, ratelimit and 34 more. Uses nothing.
+- **core** (in 39, out 0): Errors, ids, the operation context and asset paths every package shares. Used by db, http, access, ratelimit and 35 more. Uses nothing.
 - **db** (in 36, out 1): The Drizzle schema for every table, migrations and the database connection. Used by access, queue, ratelimit, allowance and 32 more. Uses core.
 - **observability** (in 35, out 0): Structured logging and tracing. Used by http, queue, llm, allowance and 31 more. Uses nothing.
 - **http** (in 28, out 3): What every route shares: the signed-in caller, body validation, project and workspace guards. Used by legacy-shape, webhooks, projects, billing and 24 more. Uses access, observability, core.
@@ -59,7 +59,7 @@ Most namespaces use core, db, observability, http, access, queue, ratelimit, llm
 - **realtime** (in 10, out 2): Live updates: Postgres LISTEN fanned out to server-sent event streams. Used by projects, analysis, conversations, popcorn and 6 more. Uses observability, core.
 - **storage** (in 10, out 0): Object storage (S3 or local disk) and presigned uploads. Used by account, conversations, tenancy, support and 6 more. Uses nothing.
 - **analytics** (in 8, out 1): Product analytics capture (PostHog). Used by conversations, popcorn, accounts, chats and 4 more. Uses observability.
-- **mail** (in 8, out 0): Sending email (SendGrid, or memory in tests). Used by billing, account, tenancy, accounts and 4 more. Uses nothing.
+- **mail** (in 8, out 1): Sending email (SendGrid, or memory in tests). Used by billing, account, tenancy, accounts and 4 more. Uses core.
 - **audio** (in 4, out 0): ffmpeg and ffprobe wrappers, audio formats, and the client for the media app. Used by conversations, api, media, worker. Uses nothing.
 - **metering** (in 4, out 6): What each model call cost: one log line and one model_call row per call, which the obs views aggregate. Used by staff, ai-providers, api, worker. Uses allowance, llm, queue, observability, db and 1 more.
 - **prompts** (in 3, out 0): The Jinja prompt templates carried over from Python, rendered the same way. Used by transcription, conversations, verify. Uses nothing.

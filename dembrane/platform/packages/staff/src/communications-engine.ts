@@ -5,6 +5,7 @@ import {
   newId,
   UnavailableError,
   ValidationError,
+  withoutTrailingSlashes,
 } from "@dembrane/core";
 import { resolveLocale, translator } from "@dembrane/i18n";
 import {
@@ -292,7 +293,7 @@ function fill(text: string, vars: Readonly<Record<string, string>>): string {
     .replace(/,([.!?])/g, "$1");
 }
 
-const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+const LINK = /\[([^[\]]+)\]\(([^)\s]+)\)/g;
 const bold = (html: string) =>
   html.replace(/\*\*([^*]+)\*\*/g, '<strong style="font-weight:600;">$1</strong>');
 const plain = (s: string) => s.replace(LINK, "$1 ($2)").replace(/\*\*([^*]+)\*\*/g, "$1");
@@ -317,7 +318,12 @@ function inline(s: string): string {
 export function markdownToEmail(markdown: string): { html: string; text: string } {
   const html: string[] = [];
   const text: string[] = [];
-  const clean = markdown.replace(/<[^>]*>/g, "").replace(/\r\n?/g, "\n");
+  // Drop tag tokens for readability. All remaining text, including unmatched angle
+  // brackets, is escaped at the HTML boundary by inline() or the list renderer.
+  const clean = markdown
+    .replace(/\r\n?/g, "\n")
+    .split(/<[a-zA-Z/!?][^<>]*>/)
+    .join("");
   for (const block of clean.split(/\n{2,}/)) {
     const lines = block
       .split("\n")
@@ -452,7 +458,7 @@ export function renderEmail(
           now: ctx.now(),
         });
   const page = token
-    ? `${ctx.dashboardUrl.replace(/\/+$/, "")}/unsubscribe/${encodeURIComponent(token)}`
+    ? `${withoutTrailingSlashes(ctx.dashboardUrl)}/unsubscribe/${encodeURIComponent(token)}`
     : null;
   const signoff = tr("email.common.signoff");
   const html = emailFrame({

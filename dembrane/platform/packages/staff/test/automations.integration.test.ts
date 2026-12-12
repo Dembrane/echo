@@ -333,6 +333,15 @@ describe("what a run trace may hold", () => {
     expect((traceSafe(Array.from({ length: 900 }, (_, i) => i)) as unknown[]).length).toBe(500);
   });
 
+  test("a trace masks whole local parts before truncating a message", () => {
+    expect(traceSafe("Élodie+sales@eu.example, o'neil@example.org and Kim@staff.test")).toBe(
+      "É***@eu.example, o***@example.org and K***@staff.test",
+    );
+    const prefix = "A".repeat(1992);
+    expect(traceSafe(`${prefix} contact.person@example.org`)).toBe(`${prefix} c***@ex…`);
+    expect(traceSafe("Progress 25% today. @support")).toBe("Progress 25% today. @support");
+  });
+
   test("a stable id is a uuid and the same for the same name", () => {
     expect(stableId("a:b")).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/,

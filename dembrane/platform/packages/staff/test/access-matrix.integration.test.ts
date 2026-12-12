@@ -755,6 +755,20 @@ run("the authorisation matrix", () => {
     expect((await sql`select count(*)::int as n from staff_access_review_cycle`)[0]?.n).toBe(2);
   });
 
+  test("Markdown exports keep staff names in one column, including the header", async () => {
+    const name = "ciso\\| team\r\n  reviewer";
+    await sql`update app_user set display_name = ${name} where id = ${appId("ciso")}`;
+    try {
+      const md = await call("noor", "GET", "/matrix/export?format=md");
+      expect(md.status).toBe(200);
+      const escaped = String.raw`ciso\\\| team reviewer`;
+      expect(md.text).toContain(`| Policy | Domain | ${escaped} | noor |`);
+      expect(md.text).toContain(`| ${escaped} | ciso@dembrane.com |`);
+    } finally {
+      await sql`update app_user set display_name = 'ciso' where id = ${appId("ciso")}`;
+    }
+  });
+
   test("the export is dated, complete, and safe to open in a spreadsheet", async () => {
     // Text a person typed, as a spreadsheet would run it.
     const hostile = await call("noor", "POST", "/system-access", {

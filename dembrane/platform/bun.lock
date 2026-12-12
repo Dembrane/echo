@@ -528,6 +528,9 @@
     },
     "packages/mail": {
       "name": "@dembrane/mail",
+      "dependencies": {
+        "@dembrane/core": "workspace:*",
+      },
     },
     "packages/map": {
       "name": "@dembrane/map",

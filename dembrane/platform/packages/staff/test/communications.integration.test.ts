@@ -286,6 +286,35 @@ describe("sending window, rendering, imports and webhook signatures", () => {
     expect(mail.html.match(/<img /g)).toHaveLength(1);
   });
 
+  test("mail keeps comparisons as text, strips raw tags and escapes markup in every block", () => {
+    const mail = engine.markdownToEmail(
+      "# Status <b>update</b>\r\n\r\n1 < 3 and 5 > 4 & <em>ready</em>\r\n\r\n- 1 < 2\r\n- <i>ready</i>",
+    );
+    expect(mail.html).toContain("1 &lt; 3 and 5 &gt; 4 &amp; ready");
+    expect(mail.html).not.toContain("<em>");
+    expect(mail.html).not.toContain("<i>");
+    expect(mail.text).toBe("Status update\n\n1 < 3 and 5 > 4 & ready\n\n- 1 < 2\n- ready");
+    // Literal angle brackets that are not complete tags must remain inert in HTML.
+    const fragments = engine.markdownToEmail("# <draft\n\n**<draft**\n\n- <draft");
+    expect(fragments.html).not.toContain("<draft");
+    expect(fragments.html.match(/&lt;draft/g)).toHaveLength(3);
+  });
+
+  test("unsubscribe links preserve a configured path and remove only trailing slashes", () => {
+    const mail = engine.renderEmail(
+      {
+        ...ctx,
+        dashboardUrl: "https://dashboard.test/app///",
+        apiPublicUrl: "https://api.test/base///",
+      },
+      { content, messageClass: "product", topic: "product_updates", recipient, inertLinks: true },
+    );
+    expect(mail.html).toContain("https://dashboard.test/app/unsubscribe/preview");
+    expect(mail.headers["List-Unsubscribe"]).toBe(
+      "<https://api.test/base/api/v2/public/email/unsubscribe/preview>",
+    );
+  });
+
   test("a service notice carries no unsubscribe header and falls back to English", () => {
     const mail = engine.renderEmail(ctx, {
       content,

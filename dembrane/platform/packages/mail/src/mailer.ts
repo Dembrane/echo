@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { withoutTrailingSlashes } from "@dembrane/core";
 
 /** One outgoing email, already rendered. Multipart: the text part goes first, then HTML. */
 export interface MailAttachment {
@@ -266,7 +267,7 @@ export function buildBroadcastUnsubscribeHeaders(
   token: string,
 ): Record<string, string> {
   return {
-    "List-Unsubscribe": `<${apiPublicUrl.replace(/\/+$/, "")}/api/v2/public/email/unsubscribe/${encodeURIComponent(token)}>`,
+    "List-Unsubscribe": `<${withoutTrailingSlashes(apiPublicUrl)}/api/v2/public/email/unsubscribe/${encodeURIComponent(token)}>`,
     "List-Unsubscribe-Post": ONE_CLICK,
     Precedence: "bulk",
     "Auto-Submitted": "auto-generated",

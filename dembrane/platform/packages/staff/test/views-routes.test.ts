@@ -333,6 +333,9 @@ describe("helpers", () => {
     expect(normalizeFieldSlug("KvK Number")).toBe("kvk_number");
     expect(normalizeFieldSlug("LinkedIn URL")).toBe("linkedin_url");
     expect(normalizeFieldSlug("  my--custom__field!  ")).toBe("my_custom_field");
+    expect(normalizeFieldSlug("HTTPServerID")).toBe("http_server_id");
+    expect(normalizeFieldSlug("____sales___2026____")).toBe("sales_2026");
+    expect(normalizeFieldSlug("---__!")).toBe("");
   });
 
   test("escapeIlike escapes wildcard and escape characters", () => {

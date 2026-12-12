@@ -231,13 +231,15 @@ export function formatAccessCsv(e: AccessEvidence, now: Date): string {
 /** One Markdown table cell: no pipe ends it early and no line break splits its row. */
 const cell = (v: unknown) =>
   String(v ?? "")
-    .replace(/\s*\r?\n\s*/g, " ")
-    .replace(/\|/g, "\\|")
-    .trim() || "-";
+    .split(/[\r\n\u2028\u2029]+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(" ")
+    .replace(/[\\|<>[\]]/g, "\\$&") || "-";
 const table = (head: readonly string[], rows: readonly (readonly unknown[])[]) =>
   rows.length
     ? [
-        `| ${head.join(" | ")} |`,
+        `| ${head.map(cell).join(" | ")} |`,
         `| ${head.map(() => "---").join(" | ")} |`,
         ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`),
       ].join("\n")

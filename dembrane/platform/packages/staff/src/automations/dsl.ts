@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Db } from "@dembrane/db";
 import { z } from "zod";
-import { type CommunicationsContext, isTimeZone, maskEmail } from "../communications-engine";
+import { type CommunicationsContext, isTimeZone } from "../communications-engine";
 
 /**
  * How a staff automation is written. An automation is a typed definition in code: a slug, a
@@ -409,7 +409,8 @@ export function nextRunAt(expr: string, timezone: string, after: Date): Date | n
 // ── what may be saved in a run trace ───────────────────────────────────────────
 
 const SECRET_KEY = /token|secret|password|authorization|api_?key|cookie|private_?key|signature/i;
-const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+// Read each possible local part once. Mask before truncation even if the domain is incomplete.
+const ADDRESS_PART = /[\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~-]+/gu;
 const MAX_STRING = 2_000;
 const MAX_ITEMS = 500;
 export const MAX_TRACE_BYTES = 256 * 1024;
@@ -424,7 +425,11 @@ export const MAX_TRACE_BYTES = 256 * 1024;
 export function traceSafe(value: unknown, depth = 0): Json {
   if (value === null || value === undefined) return null;
   if (typeof value === "string") {
-    const masked = value.replace(EMAIL, (m) => maskEmail(m));
+    const masked = value.includes("@")
+      ? value.replace(ADDRESS_PART, (part, offset: number) =>
+          value[offset + part.length] === "@" ? `${part.match(/^./u)?.[0]}***` : part,
+        )
+      : value;
     return masked.length > MAX_STRING ? `${masked.slice(0, MAX_STRING)}…` : masked;
   }
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
