@@ -11,6 +11,7 @@ export interface MyPendingInvite {
 	org_id: string;
 	org_name: string;
 	role: string;
+	current_role?: string;
 	invited_by_name: string | null;
 	created_at: string | null;
 	expires_at: string | null;

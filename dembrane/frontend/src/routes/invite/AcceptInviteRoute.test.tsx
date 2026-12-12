@@ -13,6 +13,7 @@ import {
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { AcceptInviteRoute } from "./AcceptInviteRoute";
+import { MyInvitesRoute } from "./MyInvitesRoute";
 
 const navigate = vi.fn();
 let signedIn = true;
@@ -57,7 +58,7 @@ const stubByHash = (status: number, body: unknown) =>
 		vi.fn(async () => new Response(JSON.stringify(body), { status })),
 	);
 
-const renderRoute = () =>
+const renderRoute = (page = <AcceptInviteRoute />) =>
 	render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider>
@@ -71,7 +72,7 @@ const renderRoute = () =>
 							"/invite/accept?h=abc&iss=Spoof&role=owner&ws=Fake&email=invitee%40example.org",
 						]}
 					>
-						<AcceptInviteRoute />
+						{page}
 					</MemoryRouter>
 				</QueryClientProvider>
 			</MantineProvider>
@@ -117,6 +118,7 @@ it("offers the exact Members role and its consequences after joining the room fi
 	});
 	expect(screen.getByText(/2026-12-17 14:00 UTC/)).toBeTruthy();
 	expect(screen.getByText(/lose access to workspaces/i)).toBeTruthy();
+	expect(screen.getByText(/sign unassigned documents/)).toBeTruthy();
 	expect(screen.queryByText(/Spoof|Fake|owner/i)).toBeNull();
 	fireEvent.click(accept);
 	await waitFor(() =>
@@ -174,3 +176,40 @@ it.each([true, false])(
 		).toBeTruthy();
 	},
 );
+
+it("Pending invites explains the same change of role and workspace access as the link", async () => {
+	stubByHash(200, [{ ...pending, current_role: "member", id: "a" }]);
+	renderRoute(<MyInvitesRoute />);
+	const accept = await screen.findByRole("button", {
+		name: "Accept Billing role",
+	});
+	expect(screen.getByText(/2026-12-17 14:00 UTC/)).toBeTruthy();
+	expect(screen.getByText(/lose access to workspaces/i)).toBeTruthy();
+	expect(screen.getByText(/sign unassigned documents/)).toBeTruthy();
+	expect(accept.hasAttribute("disabled")).toBe(false);
+});
+
+it("Pending invites cannot suggest changing to a lower role", async () => {
+	stubByHash(200, [{ ...pending, current_role: "admin", id: "a" }]);
+	renderRoute(<MyInvitesRoute />);
+	expect(await screen.findByText(/already in Town/)).toBeTruthy();
+	expect(screen.queryByRole("button", { name: /^Accept/ })).toBeNull();
+});
+
+it("refreshes Pending invites after withdrawal without suggesting a seat upgrade", async () => {
+	const send = vi
+		.fn()
+		.mockResolvedValueOnce(
+			Response.json([{ ...pending, current_role: "member", id: "a" }]),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ code: "invite.not_found" }, { status: 404 }),
+		)
+		.mockResolvedValueOnce(Response.json([]));
+	vi.stubGlobal("fetch", send);
+	renderRoute(<MyInvitesRoute />);
+	fireEvent.click(await screen.findByRole("button", { name: /^Accept/ }));
+	expect(await screen.findByText("No pending invites")).toBeTruthy();
+	expect(screen.queryByText(/frees a seat/)).toBeNull();
+	expect(send.mock.calls[1]?.[0]).toContain("/me/invites/a/accept");
+});

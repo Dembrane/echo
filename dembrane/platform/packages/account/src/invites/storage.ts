@@ -357,13 +357,22 @@ export function inviteStorage(db: Conn) {
       return row ?? null;
     },
 
-    async liveOrgNames(ids: readonly string[]) {
-      if (!ids.length) return new Map<string, string>();
+    /** Show the current role on the verified recipient's own invitation only. */
+    async invitedOrgs(ids: readonly string[], userId: string | null) {
+      if (!ids.length) return new Map<string, { name: string; role: string | null }>();
       const rows = await db
-        .select({ id: org.id, name: org.name })
+        .select({ id: org.id, name: org.name, role: org_membership.role })
         .from(org)
+        .leftJoin(
+          org_membership,
+          and(
+            eq(org.id, org_membership.org_id),
+            isNull(org_membership.deleted_at),
+            userId ? eq(org_membership.user_id, userId) : sql`false`,
+          ),
+        )
         .where(and(inArray(org.id, [...ids]), isNull(org.deleted_at)));
-      return new Map(rows.map((r) => [r.id, r.name ?? ""]));
+      return new Map(rows.map((r) => [r.id, { name: r.name ?? "", role: r.role }]));
     },
 
     // ── memberships ──

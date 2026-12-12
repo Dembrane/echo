@@ -68,7 +68,7 @@ export async function listMyInvites(ctx: InviteCtx, who: Signed) {
   const orgIds = new Set<string>();
   for (const w of workspaces) if (w.orgId) orgIds.add(w.orgId);
   for (const i of orgInvites) orgIds.add(i.org_id);
-  const orgNames = await store.liveOrgNames([...orgIds]);
+  const orgs = await store.invitedOrgs([...orgIds], who.appUserId ?? null);
   const inviters = await store.appUserNames([
     ...new Set(
       [...wsInvites, ...orgInvites].map((i) => i.invited_by).filter((x): x is string => !!x),
@@ -83,6 +83,7 @@ export async function listMyInvites(ctx: InviteCtx, who: Signed) {
     org_id: string;
     org_name: string;
     role: string;
+    current_role?: string;
     invited_by_name: string | null;
     created_at: string | null;
     expires_at: string | null;
@@ -96,7 +97,7 @@ export async function listMyInvites(ctx: InviteCtx, who: Signed) {
       workspace_id: inv.workspace_id,
       workspace_name: ws.name,
       org_id: ws.orgId ?? "",
-      org_name: (ws.orgId && orgNames.get(ws.orgId)) || "",
+      org_name: (ws.orgId && orgs.get(ws.orgId)?.name) || "",
       role: inv.role,
       invited_by_name: (inv.invited_by && inviters.get(inv.invited_by)) || null,
       created_at: directusTime(inv.created_at),
@@ -104,14 +105,16 @@ export async function listMyInvites(ctx: InviteCtx, who: Signed) {
     });
   }
   for (const inv of orgInvites) {
-    if (!orgNames.has(inv.org_id)) continue; // org deleted
+    const org = orgs.get(inv.org_id);
+    if (!org) continue; // org deleted
     out.push({
       id: inv.id,
       type: "org",
       workspace_id: null,
       workspace_name: null,
       org_id: inv.org_id,
-      org_name: orgNames.get(inv.org_id) ?? "",
+      org_name: org.name,
+      ...(org.role && { current_role: org.role }),
       role: inv.role,
       invited_by_name: (inv.invited_by && inviters.get(inv.invited_by)) || null,
       created_at: directusTime(inv.created_at),

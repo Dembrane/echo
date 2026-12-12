@@ -1358,6 +1358,7 @@ msgstr "Про вас"
 msgid "Accept"
 msgstr "Прийняти"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Accept {roleName} role"
 msgstr "Прийняти роль «{roleName}»"
@@ -2082,6 +2083,7 @@ msgstr "Майже готово"
 msgid "Almost there"
 msgstr "Almost there"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/components/invite/InviteResultsList.tsx
 msgid "Already a member"
 msgstr "Уже є учасником"
@@ -3011,7 +3013,7 @@ msgstr "Платіжні реквізити збережено."
 msgid "Billing is managed by your organisation"
 msgstr "Оплатою керує ваша організація"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
 msgstr "Роль «Оплата» дозволяє керувати рахунками й підписувати документи без призначеного підписанта. Вона не надає доступу до робочих просторів."
 
@@ -7641,7 +7643,7 @@ msgstr "Приєднатися для підтримки (24 год)"
 msgid "Join our Slack community"
 msgstr "Приєднуйтеся до нашої спільноти в Slack"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this organisation to discover workspaces and collaborate with your team."
 msgstr "Приєднайтеся до цієї організації, щоб знаходити робочі простори та співпрацювати з командою."
 
@@ -7659,7 +7661,7 @@ msgstr "Приєднайтеся до цього робочого простор
 msgid "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 msgstr "Приєднайтеся до цього робочого простору як адміністратор, щоб допомогти з підтримкою. Ваш доступ автоматично завершиться через 24 години."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this workspace to collaborate on conversations, share insights, and build reports together."
 msgstr "Приєднайтеся до цього робочого простору, щоб спільно працювати над розмовами, ділитися висновками та створювати звіти."
 
@@ -15770,7 +15772,7 @@ msgstr "This information is anonymized"
 msgid "This insight has been deleted"
 msgstr "Цей інсайт видалено"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "This invitation expires on {deadline} UTC."
 msgstr "Термін дії цього запрошення спливає {deadline} UTC."
 
@@ -18556,7 +18558,7 @@ msgstr "You have already added <0>{existingContextCount, plural, one {# conversa
 msgid "You have already added all the conversations related to this"
 msgstr "You have already added all the conversations related to this"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You have been invited as {roleName}."
 msgstr "Вас запрошено на роль «{roleName}»."
 
@@ -18621,7 +18623,7 @@ msgstr "Ви зупинили цей запуск."
 msgid "You were trying to {action}."
 msgstr "Ви намагалися {action}."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
 msgstr "Ви втратите доступ до робочих просторів, які можете відкрити лише як учасник. Прямий доступ до робочих просторів збережеться."
 
@@ -18686,6 +18688,7 @@ msgstr "Усе переглянуто."
 msgid "You're already a member of {resolvedWorkspaceName}."
 msgstr "Ви вже є учасником {resolvedWorkspaceName}."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're already in {resolvedWorkspaceName}."
 msgstr "Ви вже в {resolvedWorkspaceName}."
@@ -18694,6 +18697,7 @@ msgstr "Ви вже в {resolvedWorkspaceName}."
 msgid "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 msgstr "Ви є зовнішнім учасником у цій організації. Відкрийте один із доступних вам робочих просторів нижче."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're in"
 msgstr "Ви всередині"
@@ -18886,7 +18890,6 @@ msgstr "Ваш тариф Free включає щомісячний ліміт Ш
 msgid "Your inputs will be saved automatically."
 msgstr "Your inputs will be saved automatically."
 
-#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
 msgstr "Ваше запрошення все ще очікує. Спробуйте знову, коли адміністратор звільнить місце або оновить тариф робочого простору."
@@ -18936,7 +18939,7 @@ msgstr "Ваша організація чекає на вас. Натисніт
 msgid "Your organisation or company"
 msgstr "Ваша організація або компанія"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Your organisation role will change to {roleName}."
 msgstr "Ваша роль в організації зміниться на «{roleName}»."
 

@@ -533,6 +533,11 @@ run("a Members invitation of someone a naming or the room invited", () => {
       ((await sent.json()) as { invite_url: string }).invite_url,
     ).searchParams.get("h");
     expect((await acceptRoom(roomToken(a))).status).toBe(200);
+    const pending = await apiAs("joiner", "GET", "me/invites");
+    expect(pending.headers.get("cache-control")).toContain("no-store");
+    expect(await pending.json()).toMatchObject([
+      { org_id: w.orgId, role: "billing", current_role: "member", type: "org" },
+    ]);
     const inspect = await apiAs("joiner", "GET", `me/invites/by-hash?h=${hash}`);
     expect(await inspect.json()).toMatchObject({
       status: "pending",

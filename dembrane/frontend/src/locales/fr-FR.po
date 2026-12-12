@@ -1358,6 +1358,7 @@ msgstr "À propos de vous"
 msgid "Accept"
 msgstr "Accepter"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Accept {roleName} role"
 msgstr "Accepter le rôle {roleName}"
@@ -2082,6 +2083,7 @@ msgstr "Presque prêt"
 msgid "Almost there"
 msgstr "Presque terminé"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/components/invite/InviteResultsList.tsx
 msgid "Already a member"
 msgstr "Déjà membre"
@@ -3011,7 +3013,7 @@ msgstr "Coordonnées de facturation enregistrées."
 msgid "Billing is managed by your organisation"
 msgstr "La facturation est gérée par votre organisation"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
 msgstr "Le rôle Facturation permet de gérer les factures et de signer les documents sans signataire désigné. Il ne donne pas accès aux espaces de travail."
 
@@ -7641,7 +7643,7 @@ msgstr "Rejoindre pour l'assistance (24 h)"
 msgid "Join our Slack community"
 msgstr "Rejoindre notre communauté Slack"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this organisation to discover workspaces and collaborate with your team."
 msgstr "Rejoignez cette organisation pour découvrir des espaces de travail et collaborer avec votre équipe."
 
@@ -7659,7 +7661,7 @@ msgstr "Rejoignez cet espace de travail en tant qu'administrateur pour apporter 
 msgid "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 msgstr "Rejoignez cet espace de travail en tant qu'administrateur pour apporter de l'aide. Votre accès prend fin automatiquement après 24 heures."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this workspace to collaborate on conversations, share insights, and build reports together."
 msgstr "Rejoignez cet espace de travail pour collaborer sur des conversations, partager des insights et créer des rapports ensemble."
 
@@ -15770,7 +15772,7 @@ msgstr "Ces informations sont anonymisées"
 msgid "This insight has been deleted"
 msgstr "Cet insight a été supprimé"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "This invitation expires on {deadline} UTC."
 msgstr "Cette invitation expire le {deadline} UTC."
 
@@ -18553,7 +18555,7 @@ msgstr "Vous avez déjà ajouté <0>{existingContextCount, plural, one {# conver
 msgid "You have already added all the conversations related to this"
 msgstr "Vous avez déjà ajouté toutes les conversations liées à ceci"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You have been invited as {roleName}."
 msgstr "On vous invite à prendre le rôle {roleName}."
 
@@ -18618,7 +18620,7 @@ msgstr "Vous avez interrompu cette exécution."
 msgid "You were trying to {action}."
 msgstr "Vous vouliez {action}."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
 msgstr "Vous perdrez l’accès aux espaces de travail que vous pouvez ouvrir uniquement en tant que membre. Vous conserverez les accès directs aux espaces de travail."
 
@@ -18683,6 +18685,7 @@ msgstr "Vous êtes à jour."
 msgid "You're already a member of {resolvedWorkspaceName}."
 msgstr "Vous êtes déjà membre de {resolvedWorkspaceName}."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're already in {resolvedWorkspaceName}."
 msgstr "Vous êtes déjà dans {resolvedWorkspaceName}."
@@ -18691,6 +18694,7 @@ msgstr "Vous êtes déjà dans {resolvedWorkspaceName}."
 msgid "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 msgstr "Vous êtes un collaborateur externe dans cette organisation. Ouvrez l'un des espaces de travail partagés avec vous ci-dessous."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're in"
 msgstr "Vous y êtes"
@@ -18883,7 +18887,6 @@ msgstr "Votre forfait Free inclut un quota mensuel d'IA"
 msgid "Your inputs will be saved automatically."
 msgstr "Vos entrées seront automatiquement enregistrées."
 
-#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
 msgstr "Votre invitation est toujours en attente. Réessayez une fois que l'administrateur aura libéré une place ou mis à niveau l'espace de travail."
@@ -18933,7 +18936,7 @@ msgstr "Votre organisation vous attend. Cliquez sur Continuer pour la rejoindre.
 msgid "Your organisation or company"
 msgstr "Votre organisation ou entreprise"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Your organisation role will change to {roleName}."
 msgstr "Votre rôle dans l’organisation deviendra {roleName}."
 

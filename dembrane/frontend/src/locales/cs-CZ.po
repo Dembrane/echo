@@ -1358,6 +1358,7 @@ msgstr "O vás"
 msgid "Accept"
 msgstr "Přijmout"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Accept {roleName} role"
 msgstr "Přijmout roli {roleName}"
@@ -2082,6 +2083,7 @@ msgstr "Téměř hotovo"
 msgid "Almost there"
 msgstr "Almost there"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/components/invite/InviteResultsList.tsx
 msgid "Already a member"
 msgstr "Already a member"
@@ -3011,7 +3013,7 @@ msgstr "Fakturační údaje uloženy."
 msgid "Billing is managed by your organisation"
 msgstr "Fakturaci spravuje vaše organizace"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
 msgstr "Role Billing umožňuje spravovat faktury a podepisovat dokumenty bez určeného podepisujícího. Nedává přístup do pracovních prostorů."
 
@@ -7641,7 +7643,7 @@ msgstr "Připojit se pro podporu (24 h)"
 msgid "Join our Slack community"
 msgstr "Připojte se k naší komunitě na Slacku"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this organisation to discover workspaces and collaborate with your team."
 msgstr "Join this organisation to discover workspaces and collaborate with your team."
 
@@ -7659,7 +7661,7 @@ msgstr "Připojte se k tomuto pracovnímu prostoru jako správce a pomozte s pod
 msgid "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 msgstr "Připojte se k tomuto pracovnímu prostoru jako správce a pomozte s podporou. Váš přístup automaticky vyprší po 24 hodinách."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this workspace to collaborate on conversations, share insights, and build reports together."
 msgstr "Join this workspace to collaborate on conversations, share insights, and build reports together."
 
@@ -15770,7 +15772,7 @@ msgstr "This information is anonymized"
 msgid "This insight has been deleted"
 msgstr "Tento postřeh byl smazán"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "This invitation expires on {deadline} UTC."
 msgstr "Platnost této pozvánky končí {deadline} UTC."
 
@@ -18556,7 +18558,7 @@ msgstr "You have already added <0>{existingContextCount, plural, one {# conversa
 msgid "You have already added all the conversations related to this"
 msgstr "You have already added all the conversations related to this"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You have been invited as {roleName}."
 msgstr "Máte pozvánku pro roli {roleName}."
 
@@ -18621,7 +18623,7 @@ msgstr "Tento běh jste zastavili."
 msgid "You were trying to {action}."
 msgstr "Pokusili jste se {action}."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
 msgstr "Ztratíte přístup k pracovním prostorům, které můžete otevřít pouze s rolí Člen. Přímý přístup k pracovním prostorům vám zůstane."
 
@@ -18686,6 +18688,7 @@ msgstr "You're all caught up."
 msgid "You're already a member of {resolvedWorkspaceName}."
 msgstr "You're already a member of {resolvedWorkspaceName}."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're already in {resolvedWorkspaceName}."
 msgstr "You're already in {resolvedWorkspaceName}."
@@ -18694,6 +18697,7 @@ msgstr "You're already in {resolvedWorkspaceName}."
 msgid "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 msgstr "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're in"
 msgstr "You're in"
@@ -18886,7 +18890,6 @@ msgstr "Váš tarif Free zahrnuje měsíční příděl AI"
 msgid "Your inputs will be saved automatically."
 msgstr "Your inputs will be saved automatically."
 
-#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
 msgstr "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
@@ -18936,7 +18939,7 @@ msgstr "Your organisation is waiting for you. Click continue to join."
 msgid "Your organisation or company"
 msgstr "Your organisation or company"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Your organisation role will change to {roleName}."
 msgstr "Vaše role v organizaci se změní na {roleName}."
 

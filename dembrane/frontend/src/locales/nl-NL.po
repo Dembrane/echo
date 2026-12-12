@@ -1358,6 +1358,7 @@ msgstr "Over jou"
 msgid "Accept"
 msgstr "Accepteren"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Accept {roleName} role"
 msgstr "Rol {roleName} accepteren"
@@ -2082,6 +2083,7 @@ msgstr "Bijna klaar"
 msgid "Almost there"
 msgstr "Bijna klaar"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/components/invite/InviteResultsList.tsx
 msgid "Already a member"
 msgstr "Al lid"
@@ -3008,7 +3010,7 @@ msgstr "Factuurgegevens opgeslagen."
 msgid "Billing is managed by your organisation"
 msgstr "Facturering wordt beheerd door je organisatie"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
 msgstr "Met de rol Facturering kun je facturen beheren en documenten ondertekenen waarvoor geen ondertekenaar is aangewezen. Deze rol geeft geen toegang tot werkruimtes."
 
@@ -7638,7 +7640,7 @@ msgstr "Aansluiten voor support (24 uur)"
 msgid "Join our Slack community"
 msgstr "Word lid van onze Slack-community"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this organisation to discover workspaces and collaborate with your team."
 msgstr "Word lid van deze organisatie om werkruimtes te ontdekken en samen te werken met je team."
 
@@ -7656,7 +7658,7 @@ msgstr "Sluit je als beheerder aan bij deze werkruimte om te helpen met support.
 msgid "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 msgstr "Word beheerder van deze werkruimte om te helpen met support. Je toegang verloopt automatisch na 24 uur."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this workspace to collaborate on conversations, share insights, and build reports together."
 msgstr "Word lid van deze werkruimte om samen te werken aan gesprekken, inzichten te delen en samen rapporten te maken."
 
@@ -15767,7 +15769,7 @@ msgstr "Deze informatie is anoniem"
 msgid "This insight has been deleted"
 msgstr "Dit inzicht is verwijderd"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "This invitation expires on {deadline} UTC."
 msgstr "Deze uitnodiging verloopt op {deadline} UTC."
 
@@ -18551,7 +18553,7 @@ msgstr "U heeft al <0>{existingContextCount, plural, one {# conversatie} other {
 msgid "You have already added all the conversations related to this"
 msgstr "Je hebt alle gerelateerde gesprekken al toegevoegd"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You have been invited as {roleName}."
 msgstr "Je bent uitgenodigd voor de rol {roleName}."
 
@@ -18616,7 +18618,7 @@ msgstr "Je hebt deze run gestopt."
 msgid "You were trying to {action}."
 msgstr "Je wilde {action}."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
 msgstr "Je verliest toegang tot werkruimtes die je alleen via de rol Lid kunt openen. Je houdt toegang tot werkruimtes waar je rechtstreeks aan bent toegevoegd."
 
@@ -18681,6 +18683,7 @@ msgstr "Je bent helemaal bij."
 msgid "You're already a member of {resolvedWorkspaceName}."
 msgstr "Je bent al lid van {resolvedWorkspaceName}."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're already in {resolvedWorkspaceName}."
 msgstr "Je zit al in {resolvedWorkspaceName}."
@@ -18689,6 +18692,7 @@ msgstr "Je zit al in {resolvedWorkspaceName}."
 msgid "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 msgstr "Je bent een externe medewerker in deze organisatie. Open hieronder een van de werkruimtes die met je zijn gedeeld."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're in"
 msgstr "Je zit erin"
@@ -18881,7 +18885,6 @@ msgstr "Je Free-abonnement bevat een maandelijks AI-budget"
 msgid "Your inputs will be saved automatically."
 msgstr "Uw invoer wordt automatisch opgeslagen."
 
-#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
 msgstr "Je uitnodiging staat nog open. Probeer het opnieuw zodra de beheerder een plek vrijmaakt of de werkruimte upgradet."
@@ -18931,7 +18934,7 @@ msgstr "Je organisatie staat voor je klaar. Klik op doorgaan om mee te doen."
 msgid "Your organisation or company"
 msgstr "Je organisatie of bedrijf"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Your organisation role will change to {roleName}."
 msgstr "Je rol in de organisatie verandert in {roleName}."
 

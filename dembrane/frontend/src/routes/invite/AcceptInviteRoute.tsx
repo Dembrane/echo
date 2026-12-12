@@ -28,7 +28,8 @@ import {
 } from "@/hooks/useMyInvites";
 import { presentError } from "@/lib/errors/present";
 
-import { displayRole, roleLevel } from "@/lib/roles";
+import { displayRole } from "@/lib/roles";
+import { changesRole, InvitationTerms } from "./InvitationTerms";
 
 // Only the server can confirm the role and destination. Email is a sign-in hint.
 export const AcceptInviteRoute = () => {
@@ -67,15 +68,10 @@ export const AcceptInviteRoute = () => {
 	const invite = emailMismatch ? undefined : lookup.data;
 	const resolvedWorkspaceName = invite?.workspace_name || invite?.org_name;
 	const roleName = displayRole(invite?.role);
-	const deadline = invite?.expires_at
-		? new Date(invite.expires_at).toISOString().slice(0, 16).replace("T", " ")
-		: null;
 	const roleChange =
 		inviteState?.status === "pending" &&
-		inviteState.type === "org" &&
 		inviteState.is_member &&
-		inviteState.current_role &&
-		roleLevel(inviteState.role) > roleLevel(inviteState.current_role);
+		changesRole(inviteState);
 	const title = resolvedWorkspaceName
 		? t`Invitation to ${resolvedWorkspaceName}`
 		: t`Invitation`;
@@ -167,56 +163,7 @@ export const AcceptInviteRoute = () => {
 							{invite?.status === "pending" &&
 								!lookup.isError &&
 								(!isAuthenticated || !inviteState?.is_member || roleChange) && (
-									<>
-										{roleName && (
-											<Text size="sm">
-												{roleChange ? (
-													<Trans>
-														Your organisation role will change to {roleName}.
-													</Trans>
-												) : (
-													<Trans>You have been invited as {roleName}.</Trans>
-												)}
-											</Text>
-										)}
-										{invite.type === "org" && invite.role === "billing" && (
-											<Text size="sm">
-												{roleChange ? (
-													<Trans>
-														You will lose access to workspaces you can only open
-														as a Member. You keep any direct workspace access.
-													</Trans>
-												) : (
-													<Trans>
-														Billing lets you manage invoices and sign unassigned
-														documents. It does not give you workspace access.
-													</Trans>
-												)}
-											</Text>
-										)}
-										{!roleChange && invite.role !== "billing" && (
-											<Text size="sm" c="dimmed" lh={1.5}>
-												{invite.type === "org" ? (
-													<Trans>
-														Join this organisation to discover workspaces and
-														collaborate with your team.
-													</Trans>
-												) : (
-													<Trans>
-														Join this workspace to collaborate on conversations,
-														share insights, and build reports together.
-													</Trans>
-												)}
-											</Text>
-										)}
-										{deadline && (
-											<Text size="sm">
-												<Trans>
-													This invitation expires on {deadline} UTC.
-												</Trans>
-											</Text>
-										)}
-									</>
+									<InvitationTerms invite={invite} />
 								)}
 						</Stack>
 						{hash && !emailMismatch && lookup.isError && (
