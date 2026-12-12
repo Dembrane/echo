@@ -2,7 +2,7 @@ import { ConflictError, ForbiddenError, newId, ValidationError } from "@dembrane
 import type { Signed } from "@dembrane/http";
 import { assertInTime, assertMaySign, documentFor, lockSigningDocument } from "./access";
 import type { AccountsDeps, Conn } from "./deps";
-import { sha256Hex, storeRendered, writeFields } from "./documents";
+import { sha256Hex, storeRendered, verifiedPdf, writeFields } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
 import { joinByInvite, releaseSignerInvite } from "./invite";
 import { requestInvoices } from "./invoice";
@@ -175,6 +175,36 @@ export function checkValues(
   }
 }
 
+/** Each signature builds on the exact bytes recorded by the preceding signature. */
+export async function signingBase(d: AccountsDeps, doc: DocumentRow, previous?: SignatureRow) {
+  const read = async (key: string | null, expected: string | null) =>
+    verifiedPdf(d, doc.id, key ? await d.files.get(key) : null, expected);
+  const original = await read(doc.fileKey, doc.sha256);
+  if (!previous) return original;
+  if (
+    previous.documentId !== doc.id ||
+    previous.documentVersion !== doc.version ||
+    previous.orgId !== doc.orgId ||
+    previous.sha256 !== doc.sha256
+  )
+    throw new ConflictError("document.changed");
+  return read(previous.signedPdfKey, previous.signedPdfSha256);
+}
+
+export async function cleanupSignatureFiles(
+  d: AccountsDeps,
+  doc: DocumentRow,
+  signatureId: string,
+  keys: string[],
+) {
+  const deleted = await Promise.allSettled(keys.map((key) => d.files.delete(key)));
+  if (deleted.some((x) => x.status === "rejected"))
+    d.logger.warn(
+      { document_id: doc.id, signature_id: signatureId },
+      "signature cleanup incomplete",
+    );
+}
+
 /**
  * Signs a sent document. The stored PDF must still hash to the sha256 recorded at send
  * time and to the one the signer's page presents; every required field must be filled;
@@ -209,7 +239,7 @@ export async function signDocument(
   if (slot === "second") {
     const first = before.find((x) => x.slot === "customer");
     const named = content?.second_signer?.kind === "customer" ? content.second_signer.email : null;
-    if (first?.email.toLowerCase() === access.email)
+    if (first?.signerUserId === who.directusUserId || first?.email.toLowerCase() === access.email)
       throw new ForbiddenError("document.second_signer_same");
     if (named && named.toLowerCase() !== access.email)
       throw new ForbiddenError("document.second_signer_only", { params: { email: named } });
@@ -217,15 +247,7 @@ export async function signDocument(
   const now = d.now();
   assertInTime(doc, now);
   if (input.sha256 !== doc.sha256) throw new ConflictError("document.changed");
-  const file = doc.fileKey ? await d.files.get(doc.fileKey) : null;
-  const unsigned = file ? new Uint8Array(await file.arrayBuffer()) : null;
-  if (!unsigned || sha256Hex(unsigned) !== doc.sha256) {
-    d.logger.error(
-      { document_id: doc.id, signal: "accounts.document_hash_mismatch" },
-      "stored document PDF is missing or no longer matches its sha256",
-    );
-    throw new ConflictError("document.signing_unavailable");
-  }
+  const base = await signingBase(d, doc, before.at(-1));
   if (doc.kind === "dpa" && !input.dpa_authorised)
     throw new ValidationError("document.dpa_not_authorised");
   // An offer whose DPA is its own document asks nothing about data processing: its signer
@@ -299,10 +321,6 @@ export async function signDocument(
     trail: await auditTrail(d, doc, access.email, signedAt),
     ...(choice && { choices: choice.record }),
   };
-  // A second signature stamps the copy the first one made, so the signed PDF carries both.
-  const last = before.at(-1);
-  const lastFile = last ? await d.files.get(last.signedPdfKey) : null;
-  const base = lastFile ? new Uint8Array(await lastFile.arrayBuffer()) : unsigned;
   let pdf: Uint8Array;
   try {
     pdf = await signedPdf(
@@ -409,12 +427,7 @@ export async function signDocument(
   } catch (err) {
     if (!readyToCommit) {
       const keys = [imageKey, pdfKey, ...(initialsKey ? [initialsKey] : [])];
-      const deleted = await Promise.allSettled(keys.map((key) => d.files.delete(key)));
-      if (deleted.some((x) => x.status === "rejected"))
-        d.logger.warn(
-          { document_id: doc.id, signature_id: signatureId },
-          "signature cleanup incomplete",
-        );
+      await cleanupSignatureFiles(d, doc, signatureId, keys);
     }
     // Two signatures racing: the unique document id lets exactly one row in.
     if ((err as { code?: string }).code === "23505")

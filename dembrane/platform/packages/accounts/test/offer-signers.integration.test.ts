@@ -168,6 +168,114 @@ run("annexes and a second signature", () => {
     expect(late.status).toBe(409);
   });
 
+  test("changing a verified email cannot make the same account a second signatory", async () => {
+    const doc = await draft({ second_signer: { kind: "customer", name: null, email: null } });
+    await send(doc.id);
+    expect((await sign(doc.id, "admin", "Anna de Vries")).res.status).toBe(200);
+    const setEmail = (email: string) =>
+      w.db
+        .update(schema.auth_user)
+        .set({ email })
+        .where(eq(schema.auth_user.id, w.people.admin.directusUserId));
+    try {
+      await setEmail("new-admin@example.test");
+      expect((await sign(doc.id, "admin", "Anna de Vries")).res.status).toBe(403);
+      expect(await store.signaturesOf(w.db, doc.id)).toHaveLength(1);
+    } finally {
+      await setEmail(w.people.admin.email);
+    }
+  });
+
+  for (const kind of ["customer", "dembrane"] as const) {
+    test(`a ${kind} second signature must preserve the first signed PDF`, async () => {
+      const doc = await draft({
+        second_signer:
+          kind === "customer"
+            ? { kind, name: null, email: null }
+            : { kind, name: "Jordan Staff", email: "staff@dembrane.com" },
+      });
+      await send(doc.id);
+      expect((await sign(doc.id, "admin", "Anna de Vries")).res.status).toBe(200);
+      const first = await store.signatureOf(w.db, doc.id);
+      if (!first) throw new Error("Missing first signature");
+      const next = async () =>
+        kind === "customer"
+          ? (await sign(doc.id, "billing", "Bram Jansen")).res
+          : call(w, "POST", `${S()}/documents/${doc.id}/countersign`, "staff", {
+              signature: { png_base64: pngB64(), method: "drawn" },
+            });
+      const file = await w.files.get(first.signedPdfKey);
+      if (!file) throw new Error("Missing signed PDF");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      await w.files.delete(first.signedPdfKey);
+      expect((await next()).status).toBe(409);
+      await w.files.put(
+        first.signedPdfKey,
+        Buffer.from(await plan(1), "base64"),
+        "application/pdf",
+      );
+      expect((await next()).status).toBe(409);
+      expect(await store.signaturesOf(w.db, doc.id)).toHaveLength(1);
+      expect(requested(doc.id)).toEqual([]);
+      await w.files.put(first.signedPdfKey, bytes, "application/pdf");
+      expect((await next()).status).toBe(200);
+      expect(await store.signaturesOf(w.db, doc.id)).toHaveLength(2);
+    });
+  }
+
+  test("neither download endpoint serves PDF bytes with the wrong checksum", async () => {
+    const doc = await draft();
+    await send(doc.id);
+    expect((await sign(doc.id, "admin", "Anna de Vries")).res.status).toBe(200);
+    const signed = await store.signatureOf(w.db, doc.id);
+    const sent = await store.document(w.db, w.orgId, doc.id);
+    if (!signed || !sent?.fileKey) throw new Error("Missing test PDF");
+    const wrong = Buffer.from(await plan(1), "base64");
+    for (const [file, key] of [
+      ["file", sent.fileKey],
+      ["signed.pdf", signed.signedPdfKey],
+    ] as const) {
+      await w.files.put(key, wrong, "application/pdf");
+      expect((await call(w, "GET", `${C()}/documents/${doc.id}/${file}`, "billing")).status).toBe(
+        409,
+      );
+    }
+  });
+
+  test("a staff countersignature needs the same verified person when committing", async () => {
+    const doc = await draft({
+      second_signer: { kind: "dembrane", name: "Jordan Staff", email: "staff@dembrane.com" },
+    });
+    await send(doc.id);
+    const signAsStaff = () =>
+      call(w, "POST", `${S()}/documents/${doc.id}/countersign`, "staff", {
+        signature: { png_base64: pngB64(), method: "drawn" },
+      });
+    const verified = (emailVerified: boolean) =>
+      w.db
+        .update(schema.auth_user)
+        .set({ emailVerified })
+        .where(eq(schema.auth_user.id, w.people.staff.directusUserId));
+    const put = w.files.put;
+    const written: string[] = [];
+    w.files.put = async (key, body, contentType) => {
+      await put.call(w.files, key, body, contentType);
+      written.push(key);
+      if (key.includes("/signed-")) await verified(false);
+    };
+    try {
+      expect((await signAsStaff()).status).toBe(403);
+      expect(written).toHaveLength(2);
+      expect((await signAsStaff()).status).toBe(403);
+      expect(written).toHaveLength(2);
+      for (const key of written) expect(await w.files.get(key)).toBeNull();
+      expect(await store.signaturesOf(w.db, doc.id)).toHaveLength(0);
+    } finally {
+      w.files.put = put;
+      await verified(true);
+    }
+  });
+
   test("a second signatory of the customer: the offer is accepted, and invoiced, once both have signed", async () => {
     const doc = await draft({ second_signer: { kind: "customer", name: null, email: null } });
     expect(doc.body).toContain("### Second signature");

@@ -40,6 +40,7 @@ import {
 import { checkBilling, countryCodeOf, countryName, type Delivery } from "./billing-rules";
 import { customerEmailFor } from "./customer-email";
 import { type AccountsDeps, type Conn, isUuid, supportEmail, type Tx } from "./deps";
+import { verifiedPdf } from "./documents";
 import { type Actor, billingPayload, emit, orgPayload, taskPayload } from "./events";
 import { releaseSignerInvite, signerInviteUrl } from "./invite";
 import { customerSignUrl, requestInvoices, staffAccountUrl, staffDocumentUrl } from "./invoice";
@@ -458,6 +459,7 @@ export async function setSigner(
     // lands first or waits, and who is named is decided on the row as it is now.
     if (how.actor.kind === "customer")
       assertMayNameSigner((await signingActor(tx, who, org.id)).role);
+    else await signingActor(tx, who, org.id, true);
     const now = d.now();
     const current = await lockAwaiting(tx, org.id, doc.id, now);
     if (how.kind && how.kind !== current.kind) throw new ConflictError("document.changed");
@@ -879,7 +881,9 @@ export async function mySigningRequests(d: AccountsDeps, who: Signed) {
 export async function fileBytes(d: AccountsDeps, doc: DocumentRow): Promise<Uint8Array> {
   const blob = doc.fileKey ? await d.files.get(doc.fileKey) : null;
   if (!blob) throw new NotFoundError("document.no_pdf");
-  return new Uint8Array(await blob.arrayBuffer());
+  // An invoice mirrors an external PDF. Its digest covers the invoice text, not the file.
+  if (doc.kind === "invoice") return new Uint8Array(await blob.arrayBuffer());
+  return verifiedPdf(d, doc.id, blob, doc.sha256);
 }
 
 /**
@@ -892,8 +896,8 @@ export async function signedBytes(d: AccountsDeps, doc: DocumentRow): Promise<Ui
   // dembrane's signature applied when sending is not a signed copy of its own.
   const sig = all.some((x) => x.slot === "customer") ? all.at(-1) : null;
   const blob = sig ? await d.files.get(sig.signedPdfKey) : null;
-  if (!blob) throw new NotFoundError("document.not_signed");
-  return new Uint8Array(await blob.arrayBuffer());
+  if (!blob || !sig) throw new NotFoundError("document.not_signed");
+  return verifiedPdf(d, doc.id, blob, sig.signedPdfSha256);
 }
 
 export async function customerFile(

@@ -1,10 +1,28 @@
 import { createHash } from "node:crypto";
-import { newId } from "@dembrane/core";
+import { ConflictError, newId } from "@dembrane/core";
 import type { AccountsDeps, Conn } from "./deps";
 import type { PlacedField, RenderedPdf } from "./pdf";
 import { type FieldRow, store } from "./storage";
 
 export const sha256Hex = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
+
+/** Never display, sign or append to different bytes than the document record describes. */
+export async function verifiedPdf(
+  d: AccountsDeps,
+  documentId: string,
+  file: Blob | null,
+  expected: string | null,
+) {
+  const bytes = file ? new Uint8Array(await file.arrayBuffer()) : null;
+  if (!bytes || sha256Hex(bytes) !== expected) {
+    d.logger.error(
+      { document_id: documentId, signal: "accounts.document_hash_mismatch" },
+      "stored document PDF is missing or no longer matches its sha256",
+    );
+    throw new ConflictError("document.signing_unavailable");
+  }
+  return bytes;
+}
 
 /** The unsigned PDF's storage key. One per document: a sent document never changes. */
 export const fileKeyOf = (orgId: string, docId: string) =>
