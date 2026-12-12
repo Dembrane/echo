@@ -198,9 +198,7 @@ export async function readFlow(ctx: Ctx, who: Signed, id: string) {
   return {
     abridged_transcript: source?.outcome ?? null,
     has_transcript: !!source,
-    artifacts: artifacts
-      .filter((a) => a.approved_at && a.key !== RECEIPT_KEY)
-      .map((a) => artifactView(a, id)),
+    artifacts: artifacts.filter((a) => a.approved_at).map((a) => artifactView(a, id)),
     ...conversationHistory(
       receipt,
       rows,

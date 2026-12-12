@@ -33,9 +33,13 @@ import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { CopyIconButton } from "@/components/common/CopyIconButton";
 import { Markdown } from "@/components/common/Markdown";
 import { toast } from "@/components/common/Toaster";
+import { AbridgedTranscriptPanel } from "@/components/conversation/AbridgedTranscriptPanel";
+import { ConversationActivity } from "@/components/conversation/ConversationActivity";
 import { ConversationDangerZone } from "@/components/conversation/ConversationDangerZone";
+import styles from "@/components/conversation/ConversationFlow.module.css";
 import { ConversationLink } from "@/components/conversation/ConversationLink";
 import { ConversationTranscriptSection } from "@/components/conversation/ConversationTranscriptSection";
+import { useConversationFlow } from "@/components/conversation/flow";
 import {
 	useConversationById,
 	useConversationChunks,
@@ -108,6 +112,17 @@ export const ProjectConversationRoute = () => {
 	const isAnonymized = conversation?.is_anonymized ?? false;
 	const isLocked = conversation?.locked === true;
 	const isFinished = conversation?.is_finished === true;
+	const flow = useConversationFlow(
+		conversationId ?? "",
+		!!conversation && !isLocked && !gone,
+		isFinished,
+	);
+	const history = !isLocked && !gone && conversation ? flow.data : undefined;
+	const showSummary = !!(
+		conversation?.summary ||
+		conversationChunksQuery.data?.length ||
+		history?.has_transcript
+	);
 	const verified = conversation ? hasVerifiedArtifacts(conversation) : false;
 	const primary =
 		conversation?.title?.trim() ||
@@ -337,120 +352,174 @@ export const ProjectConversationRoute = () => {
 				)}
 			</Stack>
 
-			{/*
-			  Single column: summary + verified artifacts, then the transcript
-			  directly below the summary, then links + danger zone. The
-			  transcript used to sit in a sticky right-hand column; product
-			  feedback (2026-06-18) asked for it stacked below the summary.
-			*/}
-			<Stack gap="xl">
-				<Stack gap="xl" className="min-w-0">
-					{(conversation?.summary ||
-						(conversationChunksQuery.data &&
-							conversationChunksQuery.data.length > 0)) && (
-						<Stack gap="lg">
-							<Group>
-								<Title order={4}>
-									<Trans>Summary</Trans>
-								</Title>
-								{!isLocked && (
-									<Group gap="sm">
-										{conversation?.summary && (
-											<CopyIconButton
-												size={20}
-												onCopy={() => {
-													clipboard.copy(conversation?.summary ?? "");
-												}}
-												copied={clipboard.copied}
-												copyTooltip={t`Copy summary`}
-												{...testId("conversation-overview-copy-summary-button")}
-											/>
-										)}
-										{conversation?.summary && canGenerateSummary && (
-											<Tooltip label={t`Regenerate summary`}>
-												<ActionIcon
-													variant="subtle"
-													color="gray"
-													loading={isMutationPending}
-													onClick={openRegenerateConfirm}
+			<Stack gap="xl" className={styles.page}>
+				{!isLocked && history && (
+					<nav className={styles.jump} aria-label={t`Conversation sections`}>
+						{showSummary && (
+							<a href="#overview">
+								<Trans>Overview</Trans>
+							</a>
+						)}
+						<a href="#activity">
+							<Trans>Activity</Trans>
+						</a>
+						<a href="#transcript">
+							<Trans>Transcript</Trans>
+						</a>
+					</nav>
+				)}
+				{showSummary && (
+					<div id="overview" className={styles.section}>
+						<div className={styles.overview}>
+							<Stack gap="lg">
+								<Group>
+									<Title order={4}>
+										<Trans>Summary</Trans>
+									</Title>
+									{!isLocked && (
+										<Group gap="sm">
+											{conversation?.summary && (
+												<CopyIconButton
+													size={20}
+													onCopy={() => {
+														clipboard.copy(conversation?.summary ?? "");
+													}}
+													copied={clipboard.copied}
+													copyTooltip={t`Copy summary`}
 													{...testId(
-														"conversation-overview-regenerate-summary-button",
+														"conversation-overview-copy-summary-button",
 													)}
-												>
-													<ArrowClockwiseIcon size={20} />
-												</ActionIcon>
-											</Tooltip>
-										)}
-									</Group>
-								)}
-							</Group>
-
-							{isLocked ? (
-								<LockedTranscriptOverlay variant="summary" />
-							) : (
-								<>
-									<div {...testId("conversation-overview-summary-content")}>
-										<Markdown
-											className="reading-text"
-											content={
-												conversation?.summary ??
-												(useHandleGenerateSummaryManually.data &&
-												"summary" in useHandleGenerateSummaryManually.data
-													? useHandleGenerateSummaryManually.data.summary
-													: "")
-											}
-										/>
-									</div>
-
-									{canGenerateSummary &&
-										!conversationQuery.isFetching &&
-										!conversation?.summary && (
-											<div>
-												<Tooltip
-													position="bottom-start"
-													label={
-														!hasTranscript
-															? t`Summary will be available once the conversation is transcribed`
-															: undefined
-													}
-													disabled={hasTranscript}
-												>
-													<Button
-														variant="filled"
+												/>
+											)}
+											{conversation?.summary && canGenerateSummary && (
+												<Tooltip label={t`Regenerate summary`}>
+													<ActionIcon
+														variant="subtle"
+														color="gray"
 														loading={isMutationPending}
-														disabled={!hasTranscript}
-														onClick={() => {
-															useHandleGenerateSummaryManually.mutate(false);
-														}}
+														onClick={openRegenerateConfirm}
 														{...testId(
-															"conversation-overview-generate-summary-button",
+															"conversation-overview-regenerate-summary-button",
 														)}
 													>
-														{t`Generate summary`}
-													</Button>
+														<ArrowClockwiseIcon size={20} />
+													</ActionIcon>
 												</Tooltip>
-											</div>
-										)}
-								</>
-							)}
+											)}
+										</Group>
+									)}
+								</Group>
 
-							{conversation?.summary && conversation?.is_finished && (
-								<Divider />
-							)}
-						</Stack>
-					)}
+								{isLocked ? (
+									<LockedTranscriptOverlay variant="summary" />
+								) : (
+									<>
+										<div {...testId("conversation-overview-summary-content")}>
+											<Markdown
+												className="reading-text"
+												content={
+													conversation?.summary ??
+													(useHandleGenerateSummaryManually.data &&
+													"summary" in useHandleGenerateSummaryManually.data
+														? useHandleGenerateSummaryManually.data.summary
+														: "")
+												}
+											/>
+										</div>
 
-					{/* Verified artefacts */}
-					{conversationId && projectId && (
-						<VerifiedArtefactsSection
-							conversationId={conversationId}
-							projectId={projectId}
-							projectLanguage={projectQuery.data?.language}
-						/>
-					)}
-				</Stack>
-
-				<div className="min-w-0">
+										{canGenerateSummary &&
+											!conversationQuery.isFetching &&
+											!conversation?.summary && (
+												<div>
+													<Tooltip
+														position="bottom-start"
+														label={
+															!hasTranscript
+																? t`Summary will be available once the conversation is transcribed`
+																: undefined
+														}
+														disabled={hasTranscript}
+													>
+														<Button
+															variant="filled"
+															loading={isMutationPending}
+															disabled={!hasTranscript}
+															onClick={() => {
+																useHandleGenerateSummaryManually.mutate(false);
+															}}
+															{...testId(
+																"conversation-overview-generate-summary-button",
+															)}
+														>
+															{t`Generate summary`}
+														</Button>
+													</Tooltip>
+												</div>
+											)}
+									</>
+								)}
+							</Stack>
+							{history?.has_transcript &&
+								(history.abridged_transcript || canGenerateSummary) &&
+								conversationId && (
+									<AbridgedTranscriptPanel
+										key={conversationId}
+										id={conversationId}
+										outcome={history.abridged_transcript}
+										canGenerate={canGenerateSummary}
+										onError={(error) => {
+											setAiAction("summary");
+											aiWall.openFor(error);
+										}}
+									/>
+								)}
+						</div>
+					</div>
+				)}
+				{conversationId && projectId && !!history?.artifacts.length && (
+					<VerifiedArtefactsSection
+						artifacts={history.artifacts}
+						conversationId={conversationId}
+						projectId={projectId}
+						projectLanguage={projectQuery.data?.language}
+					/>
+				)}
+				{conversationId && !isLocked && (
+					<div id="activity" className={styles.section}>
+						{history ? (
+							<>
+								<Divider mb="xl" />
+								<ConversationActivity
+									key={conversationId}
+									events={history.events}
+									outcomes={history.outcomes}
+								/>
+							</>
+						) : flow.isError ? (
+							<Group gap="sm" role="alert">
+								<Text size="sm">
+									<Trans>
+										Couldn’t load the conversation activity and outcomes.
+									</Trans>
+								</Text>
+								<Button
+									size="xs"
+									variant="subtle"
+									loading={flow.isFetching}
+									onClick={() => void flow.refetch()}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</Group>
+						) : flow.isLoading ? (
+							<Text size="sm" c="dimmed" role="status">
+								<Trans>Loading conversation activity…</Trans>
+							</Text>
+						) : null}
+					</div>
+				)}
+				<Divider />
+				<div id="transcript" className={styles.section}>
 					{conversationId && (
 						<ConversationTranscriptSection
 							conversationId={conversationId}

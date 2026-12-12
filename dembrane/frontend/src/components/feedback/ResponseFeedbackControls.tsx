@@ -23,7 +23,12 @@ import {
 	useClearResponseFeedbackMutation,
 	useSetResponseFeedbackMutation,
 } from "./hooks";
-import { REASON_KEYS, type ReasonKey, reasonLabel } from "./reasons";
+import {
+	ABRIDGEMENT_REASONS,
+	REASON_KEYS,
+	type ReasonKey,
+	reasonLabel,
+} from "./reasons";
 
 interface Props {
 	targetType: FeedbackTargetType;
@@ -49,6 +54,9 @@ export const ResponseFeedbackControls = ({
 	const setFeedback = useSetResponseFeedbackMutation();
 	const clearFeedback = useClearResponseFeedbackMutation();
 
+	const format = targetType === "abridged_transcript";
+	const up = format ? t`I like this format` : t`Good response`;
+	const down = format ? t`I don’t like this format` : t`Poor response`;
 	const rating = current?.rating;
 	const onError = () => toast.error(t`Could not save feedback`);
 
@@ -145,8 +153,10 @@ export const ResponseFeedbackControls = ({
 	return (
 		<>
 			<Group gap="xs">
-				<Tooltip label={t`Good response`}>
+				<Tooltip label={up}>
 					<ActionIcon
+						aria-label={up}
+						size={format ? "lg" : undefined}
 						variant="subtle"
 						color={shownRating === "up" ? "primary" : "gray"}
 						disabled={disabled || busy}
@@ -157,8 +167,10 @@ export const ResponseFeedbackControls = ({
 						<ThumbsUp size={20} />
 					</ActionIcon>
 				</Tooltip>
-				<Tooltip label={t`Poor response`}>
+				<Tooltip label={down}>
 					<ActionIcon
+						aria-label={down}
+						size={format ? "lg" : undefined}
 						variant="subtle"
 						color={shownRating === "down" ? "primary" : "gray"}
 						disabled={disabled || busy}
@@ -173,7 +185,9 @@ export const ResponseFeedbackControls = ({
 			<Modal
 				opened={modalOpen}
 				onClose={dismissModal}
-				title={t`What went wrong?`}
+				title={
+					format ? t`What would improve this format?` : t`What went wrong?`
+				}
 				size="sm"
 				centered
 				data-testid="response-feedback-modal"
@@ -181,7 +195,7 @@ export const ResponseFeedbackControls = ({
 				<Stack gap="md">
 					{/* One reason at most; picking the chosen one again clears it. */}
 					<Group>
-						{REASON_KEYS.map((key) => (
+						{(format ? ABRIDGEMENT_REASONS : REASON_KEYS).map((key) => (
 							<Chip
 								key={key}
 								checked={reason === key}
@@ -205,9 +219,16 @@ export const ResponseFeedbackControls = ({
 						data-testid="response-feedback-comment"
 					/>
 					<Text size="sm">
-						<Trans>
-							Your feedback and this response go to the dembrane team.
-						</Trans>
+						{format ? (
+							<Trans>
+								Your feedback goes to the dembrane team without the transcript.
+								Leave out names and personal details.
+							</Trans>
+						) : (
+							<Trans>
+								Your feedback and this response go to the dembrane team.
+							</Trans>
+						)}
 					</Text>
 					<Group justify="flex-start" gap="sm">
 						<Button

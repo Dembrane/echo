@@ -12,10 +12,13 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { ConversationFlow } from "@/components/conversation/flow";
+import { api } from "@/lib/api";
 import { ApiRequestError } from "@/lib/errors/read";
 import { ProjectConversationRoute } from "./ProjectConversationRoute";
 
 const role = vi.hoisted(() => ({ current: "owner" }));
+const locked = vi.hoisted(() => ({ current: false }));
 const summary = vi.hoisted(() => ({ current: null as string | null }));
 // Set to make the conversation request fail.
 const failure = vi.hoisted(() => ({ current: null as unknown }));
@@ -33,6 +36,16 @@ const { summarize, toastMock } = vi.hoisted(() => ({
 
 vi.mock("@/lib/api", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/api")>()),
+	api: {
+		get: vi.fn(async () => ({
+			abridged_transcript: null,
+			artifacts: [],
+			events: [],
+			has_transcript: true,
+			outcomes: [],
+		})),
+		post: vi.fn(),
+	},
 	generateConversationSummary: summarize,
 }));
 vi.mock("@/components/common/Toaster", () => ({ toast: toastMock }));
@@ -84,6 +97,7 @@ vi.mock("@/components/conversation/hooks", () => ({
 					data: {
 						id: "c1",
 						is_finished: true,
+						locked: locked.current,
 						participant_name: "P",
 						summary: summary.current,
 					},
@@ -119,6 +133,10 @@ afterEach(() => {
 	cleanup();
 	role.current = "owner";
 	summary.current = null;
+	locked.current = false;
+	vi.unstubAllGlobals();
+	vi.mocked(api.get).mockClear();
+	vi.mocked(api.post).mockReset();
 	failure.current = null;
 	navigateMock.mockReset();
 	summarize.mockReset();
@@ -126,6 +144,11 @@ afterEach(() => {
 });
 
 beforeAll(() => {
+	window.ResizeObserver ||= class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	};
 	window.matchMedia =
 		window.matchMedia ||
 		((query: string) => ({
@@ -268,5 +291,154 @@ describe("ProjectConversationRoute summary at a used-up AI budget", () => {
 			),
 		);
 		expect(screen.queryByTestId("upgrade-modal")).toBeNull();
+	});
+});
+
+describe("Explore and Verify on the conversation page", () => {
+	const at = "2026-12-01T10:01:00Z";
+	const then = "2026-12-01T10:02:00Z";
+	const flow: ConversationFlow = {
+		abridged_transcript: null,
+		artifacts: [],
+		events: [
+			{
+				at,
+				rating: null,
+				source: "host",
+				text: "What should change?",
+				type: "explore",
+			},
+			{
+				at,
+				rating: "good",
+				source: "ai",
+				text: "What about the cost?",
+				type: "explore",
+			},
+			{
+				at,
+				rating: null,
+				source: "host",
+				text: "What should change?",
+				type: "explore",
+			},
+			{ at, type: "verify_started" },
+			{ at, item_id: "choice", rev: 1, type: "version" },
+			{ at, item_id: "choice", rev: 1, type: "shown" },
+			{ at, item_id: "choice", rev: 1, type: "skipped" },
+			{ at: then, item_id: "choice", rev: 2, type: "version" },
+			{
+				at: then,
+				item_id: "choice",
+				rev: 2,
+				status: "approved",
+				type: "decision",
+			},
+		],
+		has_transcript: true,
+		outcomes: [
+			{
+				block: "popcorn",
+				id: "choice",
+				label: null,
+				status: "approved",
+				versions: [
+					{
+						at,
+						rev: 1,
+						snapshot: { kind: "decision", phrase: "We agreed", quote: null },
+						source: "ai_fast",
+					},
+					{
+						at: then,
+						feedback: {
+							about_rev: 1,
+							from: at,
+							text: "We haven’t agreed yet.",
+							until: then,
+						},
+						rev: 2,
+						snapshot: {
+							kind: "idea",
+							phrase: "One option",
+							quote: "This might work.",
+						},
+						source: "voice_revise",
+					},
+				],
+			},
+		],
+	};
+	it("retains repeat visits, orders actual questions and ties a spoken revision to the previous wording", async () => {
+		vi.mocked(api.get).mockResolvedValueOnce(flow);
+		renderConversation();
+		fireEvent.click(await screen.findByText("Questions"));
+		expect(
+			screen
+				.getAllByText(/^(What should change|What about the cost)\?/)
+				.map((el) => el.textContent),
+		).toEqual([
+			"What should change?",
+			"What about the cost?",
+			"What should change?",
+		]);
+		expect(screen.getByText("Rated helpful")).toBeTruthy();
+		expect(screen.queryByText("Verification started")).toBeNull();
+		fireEvent.click(screen.getByText("Outcomes"));
+		const heading = screen
+			.getByText("One option", { selector: "summary span" })
+			.closest("summary");
+		expect(heading?.textContent).toContain("Approved");
+		fireEvent.click(heading as HTMLElement);
+		const feedback = screen.getByText("We haven’t agreed yet.");
+		expect(feedback.parentElement?.textContent).toContain(
+			"Spoken feedback on version 1",
+		);
+		expect(
+			screen.getByText("We agreed").compareDocumentPosition(feedback) &
+				Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
+		expect(screen.getByText("Skipped")).toBeTruthy();
+		expect(screen.getByText("This might work.")).toBeTruthy();
+	});
+	it("shows a private abridgement next to the summary and rates the format, without generating on page load", async () => {
+		const fetch = vi.fn(async () => new Response("[]", { status: 200 }));
+		vi.stubGlobal("fetch", fetch);
+		summary.current = "Meeting summary";
+		vi.mocked(api.post).mockResolvedValueOnce({
+			created_at: at,
+			id: "abridgement-1",
+			text: "Source … words.",
+			type: "abridged_transcript",
+		});
+		renderConversation();
+		const button = await screen.findByText("Generate abridged transcript");
+		expect(api.post).not.toHaveBeenCalled();
+		fireEvent.click(button);
+		expect(await screen.findByText("Source … words.")).toBeTruthy();
+		expect(screen.getByText("Meeting summary")).toBeTruthy();
+		expect(api.post).toHaveBeenCalledWith(
+			"/v2/conversations/c1/abridged-transcript",
+		);
+		expect(fetch).toHaveBeenCalledWith(
+			expect.stringContaining(
+				"target_ids=abridgement-1&target_type=abridged_transcript",
+			),
+			expect.anything(),
+		);
+		expect(screen.getByText("Do you like this format?")).toBeTruthy();
+		expect(screen.getByLabelText("I like this format")).toBeTruthy();
+	});
+	it("does not fetch private activity for a locked recording", () => {
+		locked.current = true;
+		renderConversation();
+		expect(api.get).not.toHaveBeenCalled();
+		expect(screen.queryByText("Activity")).toBeNull();
+	});
+	it("offers no paid generation to observers", async () => {
+		role.current = "observer";
+		renderConversation();
+		await screen.findByText("Activity");
+		expect(screen.queryByText("Generate abridged transcript")).toBeNull();
 	});
 });
