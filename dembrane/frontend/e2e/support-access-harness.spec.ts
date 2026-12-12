@@ -394,6 +394,151 @@ async function answerStaffApi(page: Page, workspaces = WORKSPACES) {
 	);
 }
 
+const sessionCard = `/e2e/account-harness.html?path=/en-US/staff/accounts/${ORG}&access=session`;
+const activeStaff = {
+	directus_user_id: "staff",
+	is_staff: true,
+	staff_idle_ms: 600_000,
+	staff_policies: ["staff:accounts"],
+	staff_read_only: [] as string[],
+};
+
+test("an idle staff session closes the open form and reloads current grants only after confirmation", async ({
+	page,
+}) => {
+	test.setTimeout(60_000);
+	await page.clock.install();
+	await answerStaffApi(page);
+	let locked = false;
+	let readOnly = false;
+	const activity: string[] = [];
+	await page.route("**/e2e/staff-session.json", (route) =>
+		route.fulfill({
+			json: locked
+				? {
+						directus_user_id: "staff",
+						is_staff: false,
+						staff_locked: true,
+						staff_policies: [],
+					}
+				: {
+						...activeStaff,
+						staff_read_only: readOnly ? ["staff:accounts"] : [],
+					},
+		}),
+	);
+	await page.route("**/v2/admin/access/activity", (route) => {
+		activity.push(route.request().postData() ?? "");
+		return route.fulfill({ json: { staff_idle_ms: 600_000 } });
+	});
+	await page.route("**/v2/admin/access/confirm", (route) => {
+		if (route.request().postDataJSON().code !== "123456")
+			return route.fulfill({ json: { ok: false }, status: 403 });
+		locked = false;
+		readOnly = true;
+		return route.fulfill({ json: { ok: true } });
+	});
+	await page.goto(sessionCard);
+	await page.getByTestId("new-task").click();
+	await page.getByTestId("task-title").fill("Unsaved customer details");
+	await expect.poll(() => activity).toEqual(["{}"]);
+	locked = true;
+	await page.clock.fastForward(601_000);
+	const unlock = page.getByRole("button", { name: "Unlock dashboard" });
+	await expect(unlock).toBeVisible();
+	await expect(page.getByTestId("staff-tasks")).toHaveCount(0);
+	await expect(page.getByTestId("task-title")).toHaveCount(0);
+	await expect(page.getByTestId("org-data-room-section")).toHaveCount(0);
+	expect(activity).toEqual(["{}"]);
+	await unlock.click();
+	const code = page.getByLabel("Six-digit code");
+	await code.fill("000000");
+	const submit = page.getByRole("button", { name: "Confirm and continue" });
+	await submit.click();
+	await expect(
+		page.getByText("Check the code or wait for the next one."),
+	).toBeVisible();
+	await expect(page.getByTestId("staff-tasks")).toHaveCount(0);
+	await expect(code).toHaveValue("");
+	await code.fill("123456");
+	await submit.click();
+	await expect(page.getByTestId("staff-tasks")).toBeVisible();
+	await expect(page.getByTestId("new-task")).toHaveCount(0);
+	await expect(page.getByTestId("task-title")).toHaveCount(0);
+	await expect(unlock).toHaveCount(0);
+});
+
+test("a delayed identity response cannot reopen a card after the local idle deadline", async ({
+	page,
+}) => {
+	test.setTimeout(60_000);
+	await page.clock.install();
+	await answerStaffApi(page);
+	let hold = false;
+	let waiting = false;
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	await page.route("**/e2e/staff-session.json", async (route) => {
+		if (hold) {
+			waiting = true;
+			await gate;
+		}
+		await route.fulfill({ json: activeStaff });
+	});
+	await page.goto(sessionCard);
+	await expect(page.getByTestId("staff-tasks")).toBeVisible();
+	const locked = page.getByRole("button", { name: "Unlock dashboard" });
+	hold = true;
+	try {
+		await page.clock.fastForward(61_000);
+		await expect.poll(() => waiting).toBe(true);
+		await page.clock.fastForward(540_000);
+		await expect(locked).toBeVisible();
+		await expect(page.getByTestId("staff-tasks")).toHaveCount(0);
+	} finally {
+		release();
+	}
+	await page.unrouteAll({ behavior: "wait" });
+	await page.clock.runFor(250);
+	await expect(locked).toBeVisible();
+	await expect(page.getByTestId("staff-tasks")).toHaveCount(0);
+});
+
+test("periodic refresh removes a revoked staff card without posting activity", async ({
+	page,
+}) => {
+	test.setTimeout(60_000);
+	await page.clock.install();
+	await answerStaffApi(page);
+	let revoked = false;
+	let activity = 0;
+	await page.route("**/e2e/staff-session.json", (route) =>
+		route.fulfill({
+			json: revoked
+				? { directus_user_id: "staff", is_staff: false, staff_policies: [] }
+				: activeStaff,
+		}),
+	);
+	await page.route("**/v2/admin/access/activity", (route) => {
+		activity++;
+		return route.fulfill({ json: {}, status: 403 });
+	});
+	await page.goto(sessionCard);
+	await expect(page.getByTestId("staff-tasks")).toBeVisible();
+	revoked = true;
+	await page.clock.fastForward(61_000);
+	await expect(
+		page.getByText("This area is for dembrane staff."),
+	).toBeVisible();
+	await expect(page.getByTestId("staff-tasks")).toHaveCount(0);
+	await expect(
+		page.getByRole("button", { name: "Unlock dashboard" }),
+	).toHaveCount(0);
+	expect(activity).toBe(0);
+});
+
 test("an accounts reader sees the account without retrieving support, workspace, billing or signal data", async ({
 	page,
 }) => {

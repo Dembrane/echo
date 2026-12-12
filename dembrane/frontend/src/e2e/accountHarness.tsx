@@ -92,7 +92,9 @@ if (path.includes("/staff/") || path.includes("/admin/")) {
 	const realFetch = window.fetch.bind(window);
 	window.fetch = (url, init) =>
 		String(url) === `${API_BASE_URL}/v2/me`
-			? Promise.resolve(Response.json(viewer))
+			? search.get("access") === "session"
+				? realFetch("/e2e/staff-session.json", init)
+				: Promise.resolve(Response.json(viewer))
 			: realFetch(url, init);
 } else if (!path.includes("/account/join") && !path.includes("?invite=")) {
 	queryClient.setQueryData(["v2", "me"], {
