@@ -984,6 +984,23 @@ run("the receipt routes", () => {
     expect((await stored(conversation)).content).toContain("<redacted_name> wants six benches");
   });
 
+  test("a recording stays anonymised after the project stops redacting new recordings", async () => {
+    const { conversation } = await written();
+    await sql`update conversation set is_anonymized = true where id = ${conversation}`;
+    script.spans = [{ text: "Jan de Vries", kind: "name" }];
+    await ok(
+      edit(conversation, "p1", {
+        rev: 1,
+        phrase: "Jan de Vries wants shade",
+        kind: "idea",
+        approve: true,
+      }),
+    );
+    const saved = JSON.stringify(await stored(conversation));
+    expect(saved).toContain("<redacted_name>");
+    expect(saved).not.toContain("Jan de Vries");
+  });
+
   test("an edit of an approved title updates conversation.title, cut to 60 code points", async () => {
     const { conversation } = await written();
     await ok(decide(conversation, "title", "approved", 1));
