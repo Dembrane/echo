@@ -862,9 +862,9 @@ export async function answerWhoSigns(
 
 /** Documents waiting for the caller's own signature, in any organisation. */
 export async function mySigningRequests(d: AccountsDeps, who: Signed) {
-  const me = await store.identity(d.db, who.directusUserId);
-  if (!me?.verified) return [];
-  const docs = await store.waitingForSigner(d.db, me.email, d.now());
+  const email = await verifiedEmail(d, who);
+  if (!email) return [];
+  const docs = await store.waitingForSigner(d.db, email, d.now());
   const out = [];
   for (const doc of docs) {
     const org = await store.org(d.db, doc.orgId);

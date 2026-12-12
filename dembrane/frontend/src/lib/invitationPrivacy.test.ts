@@ -38,6 +38,17 @@ describe("invitation privacy", () => {
 			expect(JSON.stringify(safe)).not.toMatch(/secret|Ann|example.org/);
 		},
 	);
+	it.each(["overview", "tasks", "documents", "members", "account/join"])(
+		"keeps the room controls on %s out of automatic click capture",
+		(page) => {
+			const url = `https://dash.test/nl-NL/o/123/${page}?tab=open`;
+			expect(
+				invitationPrivacy(url).autocapture.url_ignorelist.some((re) =>
+					re.test(url),
+				),
+			).toBe(true);
+		},
+	);
 	it("keeps ordinary page visits and masks redirects to invitations", () => {
 		const page = "https://dash.test/en/o/123/projects";
 		expect(invitationPrivacy(page).mask_personal_data_properties).toBe(false);

@@ -184,6 +184,14 @@ run("a replaced signer's invitation", () => {
     await dropDatabase(DB);
   });
 
+  test("a staff key cannot list the personal signing requests of the person who issued it", async () => {
+    const doc = await pushed({ customer_signer: person(w.people.staff.email) });
+    const path = "/api/v2/account/signing-requests";
+    const own = K.SigningRequests.parse((await call(w, "GET", path, "staff")).data);
+    expect(own.some((r) => r.document.id === doc.id)).toBe(true);
+    expect((await call(w, "GET", path, "key")).data).toEqual([]);
+  });
+
   for (const change of ["replace", "expire", "unverify", "demote"] as const) {
     test(`recheck at signature commit after a concurrent change: ${change}`, async () => {
       const as = change === "demote" ? "billing" : ("late" as keyof World["people"]);

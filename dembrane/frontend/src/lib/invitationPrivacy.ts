@@ -8,7 +8,7 @@ export const invitationPrivacy = (url: string) => ({
 	// Automatic clicks can capture names, labels and document titles from the DOM.
 	autocapture: {
 		url_ignorelist: [
-			/\/(?:o\/[^/?#]+\/account|admin\/accounts|invite\/accept|invites|members)(?:[/?#]|$)/,
+			/\/(?:o\/[^/?#]+\/(?:account|overview|tasks|documents)|admin\/accounts|invite\/accept|invites|members)(?:[/?#]|$)/,
 			/\/(?:o|w)\/[^/?#]+\/members(?:[/?#]|$)/,
 		],
 	},
