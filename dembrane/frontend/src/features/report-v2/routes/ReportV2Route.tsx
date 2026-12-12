@@ -55,7 +55,6 @@ import {
 	useUpdateReportV2Mutation,
 } from "../api";
 import {
-	POPCORN_MAX,
 	PROJECT_MAX,
 	REPORT_V2_PROGRESS,
 	type ReportV2Progress,
@@ -681,8 +680,8 @@ function ReportV2Dashboard() {
 						<Text size="sm">
 							{showCappedNotice ? (
 								<Trans>
-									This report shows {POPCORN_MAX} Popcorns, the most a report
-									can hold.
+									This report has reached its size limit. You cannot add more
+									Popcorns.
 								</Trans>
 							) : (
 								newPopcornsMessage
@@ -746,8 +745,8 @@ function ReportV2Dashboard() {
 						/>
 						<Text size="sm">
 							<Trans>
-								Built without AI. Positions follow shared words. Generate again
-								later for a map by meaning.
+								This map groups Popcorns by shared words. Generate the report
+								again later to group them by meaning.
 							</Trans>
 						</Text>
 					</div>

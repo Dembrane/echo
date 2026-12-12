@@ -161,6 +161,93 @@ describe("ReportV2", () => {
 		}
 	});
 
+	it("opens the public report on its cover and remembers the written introduction after visiting a point", () => {
+		render(
+			wrap(<ReportV2 artifact={tinyPublicArtifact} reportKey="opening" />),
+		);
+		const cover = screen.getByTestId("report-v2-cover");
+		const intro = screen.getByTestId("report-v2-chapter-intro");
+		const count = screen.getByTestId("report-v2-chapter-counter");
+		const prev = screen.getByTestId("report-v2-chapter-prev");
+		expect(cover.parentElement?.firstElementChild).toBe(cover);
+		expect(cover.nextElementSibling).toBe(intro);
+		expect(cover.querySelector("h1")?.textContent).toBe(
+			tinyPublicArtifact.meta.title,
+		);
+		expect(cover.textContent).toContain(
+			"3 conversations · 8 Popcorns · 2 themes",
+		);
+		expect(cover.textContent).toContain("AI helped prepare this report");
+		expect(cover.textContent).not.toContain("a selection of contributions");
+		expect(cover.dataset.active).toBe("true");
+		expect(prev.hasAttribute("disabled")).toBe(true);
+		fireEvent.click(screen.getByTestId("report-v2-chapter-next"));
+		expect(count.textContent).toBe("2 / 5");
+		expect(intro.dataset.active).toBe("true");
+		fireEvent.click(screen.getByTestId("mock-select-p101"));
+		fireEvent.click(screen.getByTestId("report-v2-rail-back"));
+		expect(screen.getByTestId("report-v2-chapter-intro").dataset.active).toBe(
+			"true",
+		);
+		fireEvent.click(screen.getByTestId("report-v2-chapter-prev"));
+		expect(screen.getByTestId("report-v2-cover").dataset.active).toBe("true");
+	});
+
+	it("replaces a counts-only intro, with a specific caveat for a limited word-based report", () => {
+		const plain: ReportV2Artifact = {
+			...tinyArtifact,
+			chapters: tinyArtifact.chapters.map((chapter) => ({
+				...chapter,
+				author: "template",
+				body: null,
+				title: null,
+			})),
+			meta: {
+				...tinyArtifact.meta,
+				ai: { story: false, themes: false, views: false },
+				capped: true,
+				counts: { conversations: 1, popcorns: 1, themes: 1 },
+				title: "  ",
+				vectorSource: "lexical",
+			},
+		};
+		render(wrap(<ReportV2 artifact={plain} reportKey="plain" />));
+		const cover = screen.getByTestId("report-v2-cover");
+		expect(cover.querySelector("h1")?.textContent).toBe("Conversation report");
+		expect(cover.textContent).toContain("1 conversation · 1 Popcorn · 1 theme");
+		expect(cover.textContent).toContain("a selection of contributions");
+		expect(cover.textContent).toContain("This map groups similar words.");
+		expect(cover.textContent).not.toContain("AI");
+		expect(screen.queryByTestId("report-v2-chapter-intro")).toBeNull();
+		expect(screen.getByTestId("report-v2-chapter-counter").textContent).toBe(
+			"1 / 4",
+		);
+		fireEvent.click(screen.getByTestId("report-v2-chapter-next"));
+		expect(screen.getByTestId("report-v2-chapter-hub").dataset.active).toBe(
+			"true",
+		);
+		fireEvent.click(screen.getByTestId("report-v2-chapter-prev"));
+		expect(cover.dataset.active).toBe("true");
+	});
+
+	it("keeps explicit chapter links pointing at the saved chapters", () => {
+		render(
+			wrap(
+				<ReportV2
+					artifact={tinyPublicArtifact}
+					reportKey="linked"
+					initialChapter={1}
+				/>,
+			),
+		);
+		expect(screen.getByTestId("report-v2-chapter-hub").dataset.active).toBe(
+			"true",
+		);
+		expect(screen.getByTestId("report-v2-chapter-counter").textContent).toBe(
+			"3 / 5",
+		);
+	});
+
 	it("renders host artifact, shows quote and demographics, and loads transcript only when opened", () => {
 		const renderTranscript = vi.fn((dbId: string) => (
 			<p>Transcript content for {dbId}</p>
@@ -176,10 +263,12 @@ describe("ReportV2", () => {
 			),
 		);
 
-		expect(screen.getByText("Tiny town listening")).toBeTruthy();
+		expect(
+			screen.getByRole("heading", { level: 1, name: "Tiny town listening" }),
+		).toBeTruthy();
 		expect(screen.getByTestId("report-v2-story-rail")).toBeTruthy();
 		expect(screen.getByTestId("report-v2-chapter-counter").textContent).toBe(
-			"1 / 4",
+			"1 / 5",
 		);
 
 		// Select Popcorn 01.1 via canvas.
@@ -285,7 +374,9 @@ describe("ReportV2", () => {
 
 		render(wrap(<ReportV2 artifact={stagedArtifact} reportKey="test-stage" />));
 
-		// Step to chapter 2 where the stage sets colour, filter, edges, spotlight and belowHorizon.
+		// Step through the cover and introduction to the second chapter.
+		fireEvent.click(screen.getByTestId("report-v2-chapter-next"));
+		expect(capturedProps.at(-1)?.view.highlightEdges).toEqual([]);
 		fireEvent.click(screen.getByTestId("report-v2-chapter-next"));
 
 		const stagedView = capturedProps.at(-1)?.view;

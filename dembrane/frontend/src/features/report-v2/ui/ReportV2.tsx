@@ -45,7 +45,7 @@ import type {
 import { EntityToggle } from "./EntityToggle";
 import { Hud, type ZoomFeed } from "./Hud";
 import { LegendFilter } from "./LegendFilter";
-import { conversationTitle, kindLabel, viewLabel } from "./labels";
+import { conversationTitle, kindLabel, reportTitle, viewLabel } from "./labels";
 import { MapCanvas } from "./MapCanvas";
 import classes from "./ReportV2.module.css";
 import { Rail } from "./rail/Rail";
@@ -128,6 +128,9 @@ function LoadedReport({
 		}),
 	);
 
+	// The cover and the opening chapter share the overview map. Remember
+	// which was visible when a reader follows a link and returns to the story.
+	const [atCover, setAtCover] = useState(initialChapter === undefined);
 	const [userPickedView, setUserPickedView] = useState<boolean>(() => {
 		if (!initialViewId) return false;
 		const startChapter = artifact.chapters[state.chapter];
@@ -553,9 +556,11 @@ function LoadedReport({
 	);
 
 	const handleChapterChange = useCallback(
-		(chapterIndex: number) => {
+		(target: number | null) => {
+			const chapterIndex = target ?? 0;
 			const chapter = artifact.chapters[chapterIndex];
 			if (!chapter) return;
+			setAtCover(target === null);
 			setUserPickedView(false);
 			dispatch({ chapter, index: chapterIndex, type: "SET_CHAPTER" });
 			setCamera(chapter.stage.camera);
@@ -709,7 +714,7 @@ function LoadedReport({
 			<TopBar
 				onViewChange={handleViewChange}
 				portalHref={portalHref}
-				title={artifact.meta.title}
+				title={reportTitle(artifact.meta.title)}
 				topBarActions={topBarActions}
 				viewId={viewId}
 				views={index.views}
@@ -788,7 +793,7 @@ function LoadedReport({
 
 				<div className={classes.railSlot}>
 					<Rail
-						activeChapter={state.chapter}
+						activeChapter={atCover ? null : state.chapter}
 						backDepth={state.back.length}
 						entityMode={entityMode}
 						index={index}

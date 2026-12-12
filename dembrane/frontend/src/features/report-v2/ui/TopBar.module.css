@@ -149,19 +149,17 @@
 
 @media (max-width: 760px) {
 	.bar {
+		flex-wrap: nowrap;
 		gap: 8px;
-		padding: 8px;
+		padding: 8px 12px;
 	}
 
 	.brand {
-		padding-right: 8px;
+		border-right: 0;
+		padding-right: 0;
 	}
 
-	.title {
-		flex-shrink: 1;
-		max-width: none;
-	}
-
+	.title,
 	.desktopOnly {
 		display: none;
 	}
@@ -169,5 +167,6 @@
 	.mobileMenuTrigger {
 		display: inline-flex;
 		flex-shrink: 0;
+		margin-inline-start: auto;
 	}
 }
