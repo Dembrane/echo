@@ -13,7 +13,12 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { generateReceiptBlock, reviseReceiptItem } from "@/lib/api";
+import {
+	decideReceiptItem,
+	editReceiptItem,
+	generateReceiptBlock,
+	reviseReceiptItem,
+} from "@/lib/api";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { PortalFrame } from "../frame/PortalFrame";
 import { reviseChangedNothing } from "./ReceiptCard";
@@ -890,3 +895,92 @@ it("says the next card is being made ready while the next block is written", asy
 		if (real) generate.mockImplementation(real);
 	}
 });
+
+it("keeps the typed draft through a failed save and advances only on a successful retry", async () => {
+	server.s.unlockAfter = 0;
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
+	expect(screen.queryByTestId("portal-receipt-finish-button")).toBeNull();
+	const field = () =>
+		screen.getByTestId("portal-receipt-edit-field") as HTMLInputElement;
+	fireEvent.change(field(), { target: { value: "Our Saturday market" } });
+	vi.mocked(editReceiptItem).mockRejectedValueOnce(new Error("offline"));
+	fireEvent.click(screen.getByTestId("portal-receipt-save-button"));
+	await waitFor(() => expect(vi.mocked(editReceiptItem)).toHaveBeenCalled());
+	await waitFor(() =>
+		expect(field().closest("fieldset")?.disabled).toBe(false),
+	);
+	expect(field().value).toBe("Our Saturday market");
+	fireEvent.click(screen.getByTestId("portal-receipt-save-button"));
+	expect(await screen.findByText("We spoke about the market.")).toBeTruthy();
+	expect(vi.mocked(editReceiptItem).mock.calls.at(-1)?.[2]).toMatchObject({
+		approve: true,
+		rev: 1,
+		text: "Our Saturday market",
+	});
+});
+
+it("does not finish ahead of an outstanding decision", async () => {
+	server.s.unlockAfter = 0;
+	const ctx = outlet();
+	renderDeck(ctx, true);
+	await startChecking();
+	await screen.findByText("Market day");
+	let send = () => {};
+	vi.mocked(decideReceiptItem).mockImplementationOnce(
+		() =>
+			new Promise((resolve) => {
+				send = () => resolve(server.bump() as never);
+			}),
+	);
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+	const finish = screen.getByTestId(
+		"portal-receipt-finish-button",
+	) as HTMLButtonElement;
+	expect(finish.disabled).toBe(true);
+	fireEvent.click(finish);
+	expect(ctx.finishRecording).not.toHaveBeenCalled();
+	await act(async () => send());
+	await waitFor(() => expect(finish.disabled).toBe(false));
+	fireEvent.click(finish);
+	await waitFor(() => expect(ctx.finishRecording).toHaveBeenCalledTimes(1));
+});
+
+it.each(["cut", "upload"])(
+	"does not buy a rewrite if the %s has timed out",
+	async (part) => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		try {
+			sessionStorage.setItem("portal_verify_revise_explained", "1");
+			const ctx = outlet();
+			renderDeck(ctx, true);
+			await startChecking();
+			await screen.findByText("Market day");
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(3000);
+			});
+			const waiting = new Promise<never>(() => {});
+			ctx.flushAudio = vi.fn(async () =>
+				part === "cut"
+					? waiting
+					: { landed: waiting, until: new Date().toISOString() },
+			);
+			const before = vi.mocked(reviseReceiptItem).mock.calls.length;
+			fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
+			await screen.findByText("We spoke about the market.");
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(46_000);
+			});
+			fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+			expect(
+				await screen.findByTestId("portal-receipt-note-audio"),
+			).toBeTruthy();
+			expect(vi.mocked(reviseReceiptItem).mock.calls).toHaveLength(before);
+		} finally {
+			vi.useRealTimers();
+		}
+	},
+);

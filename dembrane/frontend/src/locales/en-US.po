@@ -13756,6 +13756,10 @@ msgstr "Saved as this project's goal."
 msgid "Saved in the history. A rerun keeps these."
 msgstr "Saved in the history. A rerun keeps these."
 
+#: src/portal/components/verify/ReceiptDeck.tsx
+msgid "Saving your changes…"
+msgstr "Saving your changes…"
+
 #: src/components/form/SaveStatus.tsx
 msgid "Saving..."
 msgstr "Saving..."
@@ -16156,6 +16160,10 @@ msgstr "the last error you saw"
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "The last generation failed, so this is still the previous map. {0}"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+msgstr "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+
 #: src/components/map/MapExperience.tsx
 msgid "The layout could not be computed for this scope."
 msgstr "The layout could not be computed for this scope."
@@ -16586,6 +16594,10 @@ msgstr "This can happen when a VPN or firewall is blocking the connection. Try d
 #: src/components/canvas/CanvasFrame.tsx
 msgid "This canvas could not update."
 msgstr "This canvas could not update."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "This card changed. Compare the latest wording below before saving your edit."
+msgstr "This card changed. Compare the latest wording below before saving your edit."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
@@ -19821,6 +19833,7 @@ msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Your browser is blocking the microphone. Allow access, then try again."
 
 #: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptDeck.tsx
 msgid "Your change was not saved. Try again."
 msgstr "Your change was not saved. Try again."
 

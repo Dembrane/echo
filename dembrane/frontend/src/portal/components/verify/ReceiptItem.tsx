@@ -104,7 +104,7 @@ const Wording = ({
  */
 export const ReceiptItem = ({
 	item,
-	busy = false,
+	busy: parentBusy = false,
 	editMode = false,
 	onDecide,
 	onSave,
@@ -113,20 +113,42 @@ export const ReceiptItem = ({
 	editMode?: boolean;
 }) => {
 	const [draft, setDraft] = useState<Draft | null>(null);
+	const [startedOn, setStartedOn] = useState(item.rev);
+	const [sending, setSending] = useState(false);
+	const busy = parentBusy || sending;
 	const isPopcorn = item.block === "popcorn";
 	const pending = item.status === "pending";
 
-	const save = () => {
-		if (!draft || emptyDraft(draft)) return;
-		onSave(draft);
-		setDraft(null);
+	const save = async () => {
+		if (busy || !draft || emptyDraft(draft)) return;
+		setSending(true);
+		try {
+			if (await onSave(draft)) setDraft(null);
+		} finally {
+			setSending(false);
+		}
+	};
+	const decide = async (choice: Parameters<typeof onDecide>[0]) => {
+		if (busy) return;
+		setSending(true);
+		try {
+			await onDecide(choice);
+		} finally {
+			setSending(false);
+		}
 	};
 
 	return (
 		<Stack gap="xs" {...testId(`portal-receipt-item-${item.id}`)}>
 			<Heading item={item} label={receiptKicker(item)} />
 			{draft ? (
-				<EditFields item={item} draft={draft} onChange={setDraft} />
+				<EditFields
+					item={item}
+					draft={draft}
+					saving={busy}
+					startedOn={startedOn}
+					onChange={setDraft}
+				/>
 			) : (
 				<Wording item={item} struck={item.status === "dropped"} />
 			)}
@@ -138,6 +160,7 @@ export const ReceiptItem = ({
 								size="sm"
 								variant="filled"
 								onClick={save}
+								loading={busy}
 								disabled={busy || emptyDraft(draft)}
 								{...testId("portal-receipt-save-button")}
 							>
@@ -148,6 +171,7 @@ export const ReceiptItem = ({
 								variant="subtle"
 								color="gray"
 								onClick={() => setDraft(null)}
+								disabled={busy}
 								{...testId("portal-receipt-cancel-button")}
 							>
 								<Trans id="participant.receipt.action.cancel">Cancel</Trans>
@@ -159,7 +183,7 @@ export const ReceiptItem = ({
 								<Button
 									size="sm"
 									variant="filled"
-									onClick={() => onDecide("approved")}
+									onClick={() => decide("approved")}
 									disabled={busy}
 									{...testId("portal-receipt-keep-button")}
 								>
@@ -171,7 +195,7 @@ export const ReceiptItem = ({
 									size="sm"
 									variant="subtle"
 									color="gray"
-									onClick={() => onDecide("approved")}
+									onClick={() => decide("approved")}
 									disabled={busy}
 									{...testId("portal-receipt-put-back-button")}
 								>
@@ -185,7 +209,7 @@ export const ReceiptItem = ({
 										size="sm"
 										variant="subtle"
 										color="gray"
-										onClick={() => onDecide("dropped")}
+										onClick={() => decide("dropped")}
 										disabled={busy}
 										{...testId("portal-receipt-leave-out-button")}
 									>
@@ -199,7 +223,10 @@ export const ReceiptItem = ({
 								<ActionIcon
 									variant="subtle"
 									color="gray"
-									onClick={() => setDraft(draftOf(item))}
+									onClick={() => {
+										setStartedOn(item.rev);
+										setDraft(draftOf(item));
+									}}
 									disabled={busy}
 									aria-label={t`Edit`}
 									{...testId("portal-receipt-edit-button")}

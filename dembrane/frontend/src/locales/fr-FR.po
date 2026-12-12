@@ -13756,6 +13756,10 @@ msgstr "Enregistré comme objectif de ce projet."
 msgid "Saved in the history. A rerun keeps these."
 msgstr "Enregistré dans l'historique. Une nouvelle exécution conserve ces éléments."
 
+#: src/portal/components/verify/ReceiptDeck.tsx
+msgid "Saving your changes…"
+msgstr "Enregistrement de vos modifications…"
+
 #: src/components/form/SaveStatus.tsx
 msgid "Saving..."
 msgstr "Enregistrement..."
@@ -16156,6 +16160,10 @@ msgstr "la dernière erreur rencontrée"
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "La dernière génération a échoué ; la carte précédente reste affichée. {0}"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+msgstr "Le dernier extrait audio n’est pas arrivé à temps. Répétez la modification une fois la connexion rétablie ou appuyez sur Modifier."
+
 #: src/components/map/MapExperience.tsx
 msgid "The layout could not be computed for this scope."
 msgstr "Impossible de calculer la disposition pour ce périmètre."
@@ -16586,6 +16594,10 @@ msgstr "Cela peut se produire lorsqu'un VPN ou un pare-feu bloque la connexion. 
 #: src/components/canvas/CanvasFrame.tsx
 msgid "This canvas could not update."
 msgstr "Ce canvas n'a pas pu être mis à jour."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "This card changed. Compare the latest wording below before saving your edit."
+msgstr "Cette carte a changé. Comparez vos modifications avec la dernière version ci-dessous avant d’enregistrer."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
@@ -19818,6 +19830,7 @@ msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Votre navigateur bloque le micro. Autorisez l'accès, puis réessayez."
 
 #: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptDeck.tsx
 msgid "Your change was not saved. Try again."
 msgstr "Votre modification n'a pas été enregistrée. Réessayez."
 

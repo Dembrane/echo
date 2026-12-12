@@ -1,7 +1,11 @@
 import type { ReceiptItemStatus, ReceiptItemView } from "@/lib/api";
 
 /** Why a card came back to the deck after a voice rewrite. */
-export type ReceiptItemNote = "updated" | "no_feedback" | "error";
+export type ReceiptItemNote =
+	| "updated"
+	| "no_feedback"
+	| "error"
+	| "audio_pending";
 
 /** A typed change, in the item's own shape. */
 export type ReceiptItemEdit =
@@ -15,7 +19,7 @@ export interface ReceiptItemProps {
 	/** A write for this item is under way. */
 	busy?: boolean;
 	/** Keep, Leave out, Put back. */
-	onDecide: (status: ReceiptItemStatus) => void;
+	onDecide: (status: ReceiptItemStatus) => Promise<void>;
 	/** Save of an inline edit. */
-	onSave: (edit: ReceiptItemEdit) => void;
+	onSave: (edit: ReceiptItemEdit) => Promise<boolean>;
 }

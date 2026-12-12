@@ -13756,6 +13756,10 @@ msgstr "Als Ziel dieses Projekts gespeichert."
 msgid "Saved in the history. A rerun keeps these."
 msgstr "Im Verlauf gespeichert. Ein erneuter Durchlauf behält diese bei."
 
+#: src/portal/components/verify/ReceiptDeck.tsx
+msgid "Saving your changes…"
+msgstr "Deine Änderungen werden gespeichert…"
+
 #: src/components/form/SaveStatus.tsx
 msgid "Saving..."
 msgstr "Speichern..."
@@ -16156,6 +16160,10 @@ msgstr "der letzte Fehler, der angezeigt wurde"
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "Die letzte Generierung ist fehlgeschlagen, daher siehst du noch die vorherige Karte. {0}"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+msgstr "Die letzte Aufnahme kam nicht rechtzeitig an. Wiederhole die Änderung, sobald du wieder online bist, oder tippe auf Bearbeiten."
+
 #: src/components/map/MapExperience.tsx
 msgid "The layout could not be computed for this scope."
 msgstr "Das Layout konnte für diesen Bereich nicht berechnet werden."
@@ -16586,6 +16594,10 @@ msgstr "Dies kann passieren, wenn ein VPN oder eine Firewall die Verbindung bloc
 #: src/components/canvas/CanvasFrame.tsx
 msgid "This canvas could not update."
 msgstr "Dieses Canvas konnte nicht aktualisiert werden."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "This card changed. Compare the latest wording below before saving your edit."
+msgstr "Diese Karte wurde geändert. Vergleiche deine Änderung vor dem Speichern mit der aktuellen Fassung unten."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
@@ -19819,6 +19831,7 @@ msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Dein Browser blockiert das Mikrofon. Erlaube den Zugriff und versuche es erneut."
 
 #: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptDeck.tsx
 msgid "Your change was not saved. Try again."
 msgstr "Ihre Änderung wurde nicht gespeichert. Versuchen Sie es erneut."
 

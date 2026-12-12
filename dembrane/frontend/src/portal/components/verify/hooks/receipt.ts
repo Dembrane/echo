@@ -19,7 +19,6 @@ export const receiptQueryKey = (conversationId: string | undefined) =>
 	["verify", "receipt", conversationId] as const;
 
 /** Read as "no receipt": the recording screen asks for every conversation of a Verify project. */
-const NO_RECEIPT = new Set([401, 403, 404]);
 const POLL_MS = 4000;
 const DECISION_RETRIES = 3;
 
@@ -40,6 +39,7 @@ export const useReceipt = (
 	const queryKey = receiptQueryKey(conversationId);
 	return useQuery({
 		enabled: enabled && !!conversationId,
+		gcTime: 0,
 		queryFn: async (): Promise<ReceiptView | null> => {
 			if (!conversationId) return null;
 			try {
@@ -50,8 +50,9 @@ export const useReceipt = (
 				);
 			} catch (error) {
 				const { status } = readApiError(error);
+				if (status === 401 || status === 403) return null;
 				// A late "no receipt" never wipes one a write has put in the cache.
-				if (status !== null && NO_RECEIPT.has(status))
+				if (status === 404)
 					return queryClient.getQueryData<ReceiptView | null>(queryKey) ?? null;
 				throw error;
 			}
@@ -71,9 +72,16 @@ const useReceiptWrite = <V>(
 	const queryKey = receiptQueryKey(conversationId);
 	return useMutation({
 		mutationFn: write,
+		// Offline mutation pausing otherwise leaves an editor waiting indefinitely.
+		// Retry decisions with their revision, and return failed edits to the author.
+		networkMode: "always",
 		onError: (error) => {
-			if (readApiError(error).status === 409)
-				void queryClient.invalidateQueries({ queryKey });
+			const { status } = readApiError(error);
+			if (status === 401 || status === 403) {
+				void queryClient.cancelQueries({ queryKey });
+				queryClient.setQueryData(queryKey, null);
+			}
+			if (status === 409) void queryClient.invalidateQueries({ queryKey });
 		},
 		onSuccess: (view) => {
 			queryClient.setQueryData<ReceiptView | null>(queryKey, (cached) =>

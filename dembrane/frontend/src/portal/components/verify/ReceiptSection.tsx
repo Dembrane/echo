@@ -48,7 +48,9 @@ export const ReceiptSection = ({
 
 	if (!view || view.items.length === 0) return null;
 
-	const notSaved = () => toast.error(t`Your change was not saved. Try again.`);
+	const notSaved = () => {
+		toast.error(t`Your change was not saved. Try again.`);
+	};
 	const busy = (id: string) =>
 		(decide.isPending && decide.variables?.itemId === id) ||
 		(edit.isPending && edit.variables?.itemId === id);
@@ -64,7 +66,7 @@ export const ReceiptSection = ({
 				onDecide={(status) =>
 					decide
 						.mutateAsync({ itemId: item.id, rev: item.rev, status })
-						.catch(notSaved)
+						.then(() => undefined, notSaved)
 				}
 				onSave={(change) =>
 					edit
@@ -74,7 +76,13 @@ export const ReceiptSection = ({
 							rev: item.rev,
 							...change,
 						})
-						.catch(notSaved)
+						.then(
+							() => true,
+							() => {
+								notSaved();
+								return false;
+							},
+						)
 				}
 			/>
 			{firstSummary === item && !editMode && (

@@ -38,6 +38,7 @@ import { changed, diffRows } from "./summaryDiff";
 import { type CardIntent, useCardGestures } from "./useCardGestures";
 
 const TITLE_MAX = 60;
+const POPCORN_MAX = 140;
 const RULE = { borderColor: "var(--app-rule-color)" };
 
 /** A typed change being made, in the item's own shape. */
@@ -251,15 +252,36 @@ const Wording = ({ item }: { item: ReceiptItemView }) => {
 	}
 };
 
-export const EditFields = ({
-	item,
-	draft,
-	onChange,
-}: {
+type EditProps = {
 	item: ReceiptItemView;
 	draft: Draft;
 	onChange: (draft: Draft) => void;
-}) => {
+	saving?: boolean;
+	startedOn?: number;
+};
+
+export const EditFields = (props: EditProps) => (
+	<Stack gap="sm" className="ph-no-capture">
+		<fieldset disabled={props.saving} className="m-0 min-w-0 border-0 p-0">
+			<Inputs {...props} />
+		</fieldset>
+		{props.startedOn !== undefined &&
+			props.item.rev !== props.startedOn &&
+			!props.saving && (
+				<Stack gap={4} role="alert">
+					<Text size="sm">
+						<Trans>
+							This card changed. Compare the latest wording below before saving
+							your edit.
+						</Trans>
+					</Text>
+					<Wording item={props.item} />
+				</Stack>
+			)}
+	</Stack>
+);
+
+const Inputs = ({ item, draft, onChange }: EditProps) => {
 	if ("rows" in draft && item.block === "demographics")
 		return (
 			<Stack gap="sm">
@@ -286,6 +308,9 @@ export const EditFields = ({
 			<TextInput
 				aria-label={receiptItemLabel(item)}
 				value={draft.phrase}
+				maxLength={POPCORN_MAX}
+				description={`${[...draft.phrase].length} / ${POPCORN_MAX}`}
+				inputWrapperOrder={["label", "input", "description"]}
 				onChange={(e) => onChange({ phrase: e.currentTarget.value })}
 				{...testId("portal-receipt-edit-field")}
 			/>
@@ -361,6 +386,8 @@ export const ReceiptCard = ({
 	item,
 	note,
 	draft,
+	startedOn,
+	saving,
 	onDraft,
 	canRevise,
 	reviseHint,
@@ -376,6 +403,8 @@ export const ReceiptCard = ({
 	note: ReceiptItemNote | null;
 	/** The open edit, or null. */
 	draft: Draft | null;
+	startedOn?: number;
+	saving?: boolean;
 	onDraft: (draft: Draft) => void;
 	/** False shows "Recording is paused". */
 	canRevise: boolean;
@@ -430,7 +459,15 @@ export const ReceiptCard = ({
 	if (inlineDiff && !clean)
 		body = <SummaryDiff before={before} after={item.text} />;
 	if (editing)
-		body = <EditFields item={item} draft={draft} onChange={onDraft} />;
+		body = (
+			<EditFields
+				item={item}
+				draft={draft}
+				startedOn={startedOn}
+				saving={saving}
+				onChange={onDraft}
+			/>
+		);
 
 	return (
 		<Stack gap="md" className="flex-1">
@@ -506,6 +543,14 @@ export const ReceiptCard = ({
 							<Trans id="participant.receipt.card.no_change_heard_rewrite">
 								No change heard yet. Say what should change, then tap Rewrite
 								this.
+							</Trans>
+						</CardNote>
+					)}
+					{note === "audio_pending" && !editing && (
+						<CardNote icon={WarningCircleIcon} id="portal-receipt-note-audio">
+							<Trans>
+								The latest audio didn’t arrive in time. Say the change again
+								when you’re connected, or tap Edit.
 							</Trans>
 						</CardNote>
 					)}

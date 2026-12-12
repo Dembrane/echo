@@ -1999,7 +1999,7 @@ export const decideReceiptItem = (
 	apiNoAuth.post<unknown, ReceiptView>(
 		`${receiptItemPath(conversationId, itemId)}/decision`,
 		body,
-		participantTokenConfig(conversationId),
+		{ timeout: 10_000, ...participantTokenConfig(conversationId) },
 	);
 
 export const editReceiptItem = (
@@ -2010,7 +2010,10 @@ export const editReceiptItem = (
 	apiNoAuth.put<unknown, ReceiptView>(
 		receiptItemPath(conversationId, itemId),
 		body,
-		participantTokenConfig(conversationId),
+		{
+			timeout: RECEIPT_MODEL_TIMEOUT_MS,
+			...participantTokenConfig(conversationId),
+		},
 	);
 
 /** A voice rewrite: `card_shown_at` and `until` are on the portal's clock, as ISO strings. */

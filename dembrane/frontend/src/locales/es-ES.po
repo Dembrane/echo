@@ -13756,6 +13756,10 @@ msgstr "Guardado como objetivo de este proyecto."
 msgid "Saved in the history. A rerun keeps these."
 msgstr "Guardado en el historial. Se conservan al volver a ejecutar."
 
+#: src/portal/components/verify/ReceiptDeck.tsx
+msgid "Saving your changes…"
+msgstr "Guardando tus cambios…"
+
 #: src/components/form/SaveStatus.tsx
 msgid "Saving..."
 msgstr "Guardando..."
@@ -16156,6 +16160,10 @@ msgstr "el último error que viste"
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "La última generación falló, por lo que este sigue siendo el mapa anterior. {0}"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+msgstr "El último audio no llegó a tiempo. Repite el cambio cuando vuelvas a tener conexión o pulsa Editar."
+
 #: src/components/map/MapExperience.tsx
 msgid "The layout could not be computed for this scope."
 msgstr "No se pudo calcular el diseño para este alcance."
@@ -16586,6 +16594,10 @@ msgstr "Esto puede ocurrir cuando una VPN o un firewall está bloqueando la cone
 #: src/components/canvas/CanvasFrame.tsx
 msgid "This canvas could not update."
 msgstr "No se pudo actualizar este lienzo."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "This card changed. Compare the latest wording below before saving your edit."
+msgstr "Esta tarjeta ha cambiado. Compara tus cambios con la última versión que aparece debajo antes de guardarlos."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
@@ -19821,6 +19833,7 @@ msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Tu navegador está bloqueando el micrófono. Permite el acceso y vuelve a intentarlo."
 
 #: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptDeck.tsx
 msgid "Your change was not saved. Try again."
 msgstr "No se guardó tu cambio. Inténtalo de nuevo."
 

@@ -13753,6 +13753,10 @@ msgstr "Opgeslagen als doel van dit project."
 msgid "Saved in the history. A rerun keeps these."
 msgstr "Opgeslagen in de geschiedenis. Een nieuwe run bewaart deze."
 
+#: src/portal/components/verify/ReceiptDeck.tsx
+msgid "Saving your changes…"
+msgstr "Je wijzigingen worden opgeslagen…"
+
 #: src/components/form/SaveStatus.tsx
 msgid "Saving..."
 msgstr "Opslaan..."
@@ -16153,6 +16157,10 @@ msgstr "de laatste foutmelding die je zag"
 msgid "The last generation failed, so this is still the previous map. {0}"
 msgstr "De laatste keer genereren is mislukt, dus dit is nog de vorige kaart. {0}"
 
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "The latest audio didn’t arrive in time. Say the change again when you’re connected, or tap Edit."
+msgstr "De laatste audio kwam niet op tijd aan. Zeg de wijziging opnieuw zodra je verbinding hebt, of tik op Bewerken."
+
 #: src/components/map/MapExperience.tsx
 msgid "The layout could not be computed for this scope."
 msgstr "De lay-out kon niet worden berekend voor dit bereik."
@@ -16583,6 +16591,10 @@ msgstr "Dit kan gebeuren wanneer een VPN of firewall de verbinding blokkeert. Pr
 #: src/components/canvas/CanvasFrame.tsx
 msgid "This canvas could not update."
 msgstr "Dit canvas kon niet worden bijgewerkt."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "This card changed. Compare the latest wording below before saving your edit."
+msgstr "Deze kaart is gewijzigd. Vergelijk je bewerking met de nieuwste tekst hieronder voordat je opslaat."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This changes how transcripts are stored from here on. Conversations already recorded keep the form they were saved in."
@@ -19816,6 +19828,7 @@ msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Je browser blokkeert de microfoon. Geef toegang en probeer het opnieuw."
 
 #: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptDeck.tsx
 msgid "Your change was not saved. Try again."
 msgstr "Je wijziging is niet opgeslagen. Probeer het opnieuw."
 
