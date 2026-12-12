@@ -112,39 +112,42 @@ const strength = (momentum: number, max: number) =>
 const tint = (color: string, pct: number) =>
 	`color-mix(in oklab, ${color} ${pct}%, var(--mantine-color-body))`;
 
-/** How many link steps a hover follows outward. */
-const RIPPLE_HOPS = 4;
-/** Card and link strength per step from the hovered card: the fall-off of the ripple. */
-const HOP_CARD = [1, 1, 0.55, 0.3, 0.17];
-const HOP_LINE = [0.95, 0.95, 0.6, 0.35, 0.2];
-/** Each step lights this much later than the one before it. */
-const HOP_DELAY_MS = 90;
-const hopRules = HOP_CARD.map(
-	(card, d) => `
-[data-focus] [data-card][data-hop="${d}"] { opacity: ${card}; animation-delay: ${d * HOP_DELAY_MS}ms; }
-[data-focus] line[data-hop="${d}"] { stroke-opacity: ${HOP_LINE[d]}; animation-delay: ${d * HOP_DELAY_MS}ms; }`,
+/** Final brightness from the focused card through four steps of connections. */
+const HOPS = [
+	{ card: 1, line: 0.95 },
+	{ card: 1, line: 0.95 },
+	{ card: 0.55, line: 0.6 },
+	{ card: 0.3, line: 0.35 },
+	{ card: 0.17, line: 0.2 },
+];
+const hopRules = HOPS.map(
+	({ card, line }, d) => `
+.gtm-network [data-hop="${d}"] { --gtm-hop: ${d}; }
+.gtm-network[data-focus] [data-card][data-hop="${d}"] { opacity: ${card}; }
+.gtm-network[data-focus] line[data-hop="${d}"] { stroke-opacity: ${line}; }`,
 ).join("");
 
 /**
- * Highlighting is drawn by these rules from attributes set on the page directly (see
- * `light`), so hovering never re-renders the map. A hover dims the map, then lights it
- * again step by step outward from the hovered card, each step fainter than the last.
+ * Transition from the current brightness, even when focus moves mid-fade. Start at the
+ * outermost visible step. The focused card and its neighbours are always clear.
  */
 const MAP_CSS = `
-[data-focus] [data-card] { opacity: 0.07; }
-[data-focus] line { stroke-opacity: 0.04; }
-[data-focus] [data-hop] { animation: 240ms ease-out backwards; }
-[data-focus] [data-card][data-hop] { animation-name: gtm-card-in; }
-[data-focus] line[data-hop] { animation-name: gtm-line-in; }${hopRules}
-[data-card][data-hop="0"] .gtm-card-face { stroke: var(--mantine-color-text); stroke-width: 2.5px; }
-[data-card] { cursor: grab; outline: none; touch-action: none; }
-@keyframes gtm-card-in { from { opacity: 0.07; } }
-@keyframes gtm-line-in { from { stroke-opacity: 0.04; } }
-@media (prefers-reduced-motion: reduce) { [data-focus] [data-hop] { animation: none; } }
+.gtm-network[data-focus] [data-card] { opacity: 0.07; }
+.gtm-network[data-focus] line { stroke-opacity: 0.04; }${hopRules}
+.gtm-network [data-card][data-hop="0"] .gtm-card-face { stroke: var(--mantine-color-text); stroke-width: 2.5px; }
+.gtm-network [data-card] { cursor: grab; outline: none; touch-action: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gtm-network [data-card] { transition: opacity 240ms ease-out; }
+  .gtm-network line { transition: stroke-opacity 240ms ease-out; }
+  .gtm-network [data-hop] { transition-delay: calc((var(--gtm-outer-hop) - var(--gtm-hop)) * 90ms); }
+  .gtm-network [data-hop="0"], .gtm-network [data-hop="1"] { transition: none; }
+}
 `;
 
-/** Keys are ids and domains; CSS.escape keeps them safe inside a selector. */
-const esc = (s: string) => (typeof CSS === "undefined" ? s : CSS.escape(s));
+function setHop(el: SVGElement, hop: number | undefined) {
+	if (hop === undefined) el.removeAttribute("data-hop");
+	else if (el.dataset.hop !== String(hop)) el.dataset.hop = String(hop);
+}
 
 type CardProps = {
 	tabStop: boolean;
@@ -474,27 +477,34 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		(focus: string | null) => {
 			const layer = layerRef.current;
 			if (!layer) return;
-			for (const el of layer.querySelectorAll("[data-hop]"))
-				el.removeAttribute("data-hop");
 			if (!focus) {
 				layer.removeAttribute("data-focus");
+				layer.style.removeProperty("--gtm-outer-hop");
+				for (const el of layer.querySelectorAll("[data-hop]"))
+					el.removeAttribute("data-hop");
 				return;
 			}
-			layer.setAttribute("data-focus", "");
-			const hops = hopsFrom(neighbours, focus, RIPPLE_HOPS);
-			for (const [k, d] of hops)
-				layer
-					.querySelector(`[data-key="${esc(k)}"]`)
-					?.setAttribute("data-hop", String(d));
-			// A link lights with the farther of its two ends.
+			const hops = hopsFrom(neighbours, focus, HOPS.length - 1);
+			// Disconnected cards and those beyond four steps fade together first.
+			let outer = 0;
+			for (const card of layer.querySelectorAll<SVGGElement>("[data-card]")) {
+				const hop = hops.get(card.dataset.key ?? "");
+				outer = Math.max(outer, hop ?? HOPS.length);
+				setHop(card, hop);
+			}
+			// Each link fades with its farther endpoint.
 			for (const line of layer.querySelectorAll<SVGLineElement>(
 				"line[data-a]",
 			)) {
 				const a = hops.get(line.dataset.a ?? "");
 				const b = hops.get(line.dataset.b ?? "");
-				if (a !== undefined && b !== undefined)
-					line.setAttribute("data-hop", String(Math.max(a, b, 1)));
+				setHop(
+					line,
+					a === undefined || b === undefined ? undefined : Math.max(a, b, 1),
+				);
 			}
+			layer.style.setProperty("--gtm-outer-hop", String(outer));
+			layer.setAttribute("data-focus", "");
 		},
 		[neighbours],
 	);
@@ -698,6 +708,7 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 					{/* biome-ignore lint/a11y/noStaticElementInteractions: one listener for every card on the map; each card is a focusable button. */}
 					<g
 						ref={layerRef}
+						className="gtm-network"
 						onPointerDown={onPointerDown}
 						onPointerMove={onPointerMove}
 						onPointerUp={onPointerUp}

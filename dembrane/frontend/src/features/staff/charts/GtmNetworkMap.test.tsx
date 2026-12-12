@@ -77,11 +77,11 @@ const network: GtmNetworkResponse = {
 	week_starts: ["2026-12-07"],
 	weeks: 1,
 };
-function mount() {
+function mount(data: GtmNetworkResponse = network) {
 	const { container } = render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider env="test">
-				<GtmNetworkMap data={network} />
+				<GtmNetworkMap data={data} />
 			</MantineProvider>
 		</I18nProvider>,
 	);
@@ -96,6 +96,42 @@ function mount() {
 }
 
 describe("GTM map interaction", () => {
+	it("starts at the outermost visible step and keeps links with their farther endpoint", () => {
+		const keys = ["A", "B", "C", "D", "E", "F"];
+		const { container, card } = mount({
+			...network,
+			edges: keys.slice(1).map((b, i) => ({
+				a: keys[i],
+				b,
+				kinds: ["email"],
+				weight: 1,
+			})),
+			nodes: keys.map((key, i) =>
+				org(key, "customer", i === 0 || i === keys.length - 1 ? 1 : 2),
+			),
+		});
+		const layer = card("A").parentElement;
+		const outer = () => layer?.style.getPropertyValue("--gtm-outer-hop");
+		const hops = (selector: string) =>
+			Array.from(container.querySelectorAll(selector), (el) =>
+				el.getAttribute("data-hop"),
+			);
+
+		fireEvent.pointerOver(card("A"));
+		expect(outer()).toBe("5");
+		expect(hops("[data-card]")).toEqual(["0", "1", "2", "3", "4", null]);
+		expect(hops("line[data-a]")).toEqual(["1", "2", "3", "4", null]);
+
+		// Moving straight to the middle shortens the fade and brings F back into range.
+		fireEvent.pointerOver(card("D"));
+		expect(outer()).toBe("3");
+		expect(hops("[data-card]")).toEqual(["3", "2", "1", "0", "1", "2"]);
+		expect(hops("line[data-a]")).toEqual(["3", "2", "1", "1", "2"]);
+		fireEvent.pointerLeave(card("D"));
+		expect(outer()).toBe("");
+		expect(container.querySelector("[data-hop]")).toBeNull();
+	});
+
 	it("uses one Tab stop and lets the keyboard move between visible cards", () => {
 		const { container, card } = mount();
 		const a = card("A");
