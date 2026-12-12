@@ -772,6 +772,15 @@ run("demos made in echo", () => {
     demo_project: "admin",
     member_as: "admin",
   } as const;
+  // Publishing creates the membership. Only a code sign-in verifies a new contact's address.
+  const verifyContact = async (who: string, view: K.DemoStatusT) => {
+    expect(await has(who, view)).toEqual({ ...ADMIN, account_page: 404, in_tasks_summary: false });
+    expect(await store.mayReceiveCode(w.db, `${who}@example.test`, w.clock.now)).toBe(true);
+    await w.db
+      .update(schema.auth_user)
+      .set({ emailVerified: true })
+      .where(eq(schema.auth_user.id, w.people[who as keyof World["people"]].directusUserId));
+  };
   /** A draft demo for a contact; someone new is added to the world's people under `who`. */
   const draftFor = async (who: string) => {
     const email = `${who}@example.test`;
@@ -810,8 +819,8 @@ run("demos made in echo", () => {
     expect((await publish(theirs.id)).status).toBe(200);
     expect((await publish(fresh.id)).status).toBe(200);
     expect(await has("outsider", theirs)).toEqual(ADMIN);
+    await verifyContact("nieuw", fresh);
     expect(await has("nieuw", fresh)).toEqual(ADMIN);
-    expect(await store.mayReceiveCode(w.db, "nieuw@example.test", w.clock.now)).toBe(true);
     expect(w.jobs.of("account.send-email").map((m) => (m as { to: string }).to)).toEqual([
       "outsider@example.test",
       "nieuw@example.test",
@@ -858,6 +867,7 @@ run("demos made in echo", () => {
     const second = await draftFor("tweemaal");
     expect(second.org_id).not.toBe(first.org_id);
     expect((await publish(second.id)).status).toBe(200);
+    await verifyContact("tweemaal", second);
     expect(await has("tweemaal", second)).toEqual(ADMIN);
     expect(await has("tweemaal", first)).toEqual(NOTHING);
     expect((await publish(first.id)).status).toBe(200);

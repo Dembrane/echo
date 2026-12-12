@@ -250,11 +250,16 @@ run("an approval ends with the support visit it was given to", () => {
       role: "member",
     });
     const visitRow = await approvedVisit();
-    const removed = await call(
-      people.customer,
-      "DELETE",
-      `/api/v2/orgs/${ws.org}/members/${people.staff.appUserId}`,
-    );
+    const remove = () =>
+      call(people.customer, "DELETE", `/api/v2/orgs/${ws.org}/members/${people.staff.appUserId}`);
+    // ensureUser created the customer before their first code sign-in.
+    expect((await remove()).status).toBe(403);
+    expect(await canChange()).toBe(true);
+    await db
+      .update(schema.auth_user)
+      .set({ emailVerified: true })
+      .where(eq(schema.auth_user.id, people.customer.directusUserId));
+    const removed = await remove();
     expect(removed.status).toBe(200);
     expect((await setSwitch(true)).status).toBe(200);
     const back = await join();
