@@ -215,6 +215,7 @@ export function previewReceipt(message: PreviewMessage): ReceiptView {
 		landscape_status: null,
 		markdown: "",
 		plan,
+		popcorn_kinds: r.popcorns.kinds,
 		seq: 1,
 		share_token: PREVIEW_SHARE_TOKEN,
 		title_max: 60,
@@ -438,6 +439,10 @@ function receiptAnswer(
 				next.text = body.text;
 			if (typeof body.phrase === "string" && "phrase" in next)
 				next.phrase = body.phrase;
+			if (next.block === "popcorn") {
+				const kind = view.popcorn_kinds?.find((k) => k === body.kind);
+				if (kind) next.kind = kind;
+			}
 			if (Array.isArray(body.rows) && next.block === "demographics")
 				next.rows = next.rows.map((row) => ({
 					...row,

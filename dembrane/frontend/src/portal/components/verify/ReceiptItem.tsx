@@ -11,7 +11,14 @@ import {
 	popcornIcon,
 	popcornKicker,
 } from "@/portal/routes/ParticipantSharedReceipt";
-import { type Draft, draftOf, EditFields, emptyDraft } from "./ReceiptCard";
+import {
+	type Draft,
+	draftOf,
+	EditFields,
+	emptyDraft,
+	headingItem,
+	KindInfo,
+} from "./ReceiptCard";
 import type { ReceiptItemProps } from "./receiptItemTypes";
 import { receiptItemLabel } from "./receiptLabels";
 
@@ -29,6 +36,7 @@ const Heading = ({
 			<Text size="sm" c="dimmed">
 				{label}
 			</Text>
+			{item.block === "popcorn" && <KindInfo kind={item.kind} />}
 		</Group>
 	);
 };
@@ -104,6 +112,7 @@ const Wording = ({
  */
 export const ReceiptItem = ({
 	item,
+	kinds,
 	busy: parentBusy = false,
 	editMode = false,
 	onDecide,
@@ -117,6 +126,7 @@ export const ReceiptItem = ({
 	const [sending, setSending] = useState(false);
 	const busy = parentBusy || sending;
 	const isPopcorn = item.block === "popcorn";
+	const heading = headingItem(item, draft);
 	const pending = item.status === "pending";
 
 	const save = async () => {
@@ -140,10 +150,11 @@ export const ReceiptItem = ({
 
 	return (
 		<Stack gap="xs" {...testId(`portal-receipt-item-${item.id}`)}>
-			<Heading item={item} label={receiptKicker(item)} />
+			<Heading item={heading} label={receiptKicker(heading)} />
 			{draft ? (
 				<EditFields
 					item={item}
+					kinds={kinds}
 					draft={draft}
 					saving={busy}
 					startedOn={startedOn}

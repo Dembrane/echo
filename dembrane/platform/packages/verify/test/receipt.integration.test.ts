@@ -998,6 +998,34 @@ run("the receipt routes", () => {
     expect(conv?.title).toBe(text);
   });
 
+  test("a participant can correct the type without changing the quote or calling a model", async () => {
+    const { conversation } = await written({
+      template: { ...POPCORNS_ON, popcorns: { on: true, prompt: null, kinds: ["need", "idea"] } },
+    });
+    expect(await get(conversation)).toMatchObject({ popcorn_kinds: ["need", "idea"] });
+    const body = { rev: 1, phrase: "Benches need shade", approve: true };
+    for (const kind of ["decision", "other"]) {
+      expect((await edit(conversation, "p1", { ...body, kind })).status).toBe(400);
+    }
+    expect(
+      (await edit(conversation, "title", { text: "Shade", rev: 1, kind: "idea" })).status,
+    ).toBe(400);
+    const result = await ok(edit(conversation, "p1", { ...body, kind: "idea" }));
+    expect(result.items.find((i) => i.id === "p1")).toMatchObject({
+      kind: "idea",
+      phrase: body.phrase,
+      last_source: "manual_edit",
+      rev: 2,
+      status: "approved",
+    });
+    expect((await itemOf(conversation, "p1"))?.history.map((v) => v.snapshot)).toEqual([
+      { phrase: body.phrase, kind: "need", quote: null },
+      { phrase: body.phrase, kind: "idea", quote: null },
+    ]);
+    expect((await edit(conversation, "p1", body)).status).toBe(409);
+    expect(modelsCalled()).toEqual([]);
+  });
+
   test("an identical edit adds no version", async () => {
     const { conversation } = await written();
     await ok(edit(conversation, "p1", { rev: 1, phrase: "Benches need shade" }));

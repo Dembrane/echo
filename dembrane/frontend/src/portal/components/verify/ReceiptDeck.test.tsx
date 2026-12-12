@@ -94,6 +94,7 @@ const server = vi.hoisted(() => {
 			landscape_status: null,
 			markdown: "",
 			plan: PLAN,
+			popcorn_kinds: ["need", "idea"],
 			seq: s.seq,
 			share_token: "share-token",
 			title_max: 60,
@@ -984,3 +985,38 @@ it.each(["cut", "upload"])(
 		}
 	},
 );
+
+it("offers the enabled Popcorn types and saves the corrected type with the wording", async () => {
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("More benches");
+	fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
+	const select = screen.getByTestId(
+		"portal-receipt-edit-kind",
+	) as HTMLSelectElement;
+	expect([...select.options].map((o) => o.value)).toEqual(["need", "idea"]);
+	fireEvent.change(select, { target: { value: "idea" } });
+	expect(screen.getByText("Popcorn · Idea")).toBeTruthy();
+	expect(
+		screen.getByRole("combobox", {
+			description: "A suggestion that no one has committed to yet.",
+			name: "Popcorn type",
+		}),
+	).toBe(select);
+	fireEvent.change(screen.getByTestId("portal-receipt-edit-field"), {
+		target: { value: "Try a longer bench" },
+	});
+	fireEvent.click(screen.getByTestId("portal-receipt-save-button"));
+	await waitFor(() =>
+		expect(vi.mocked(editReceiptItem).mock.calls.at(-1)?.[2]).toMatchObject({
+			approve: true,
+			kind: "idea",
+			phrase: "Try a longer bench",
+			rev: 1,
+		}),
+	);
+});

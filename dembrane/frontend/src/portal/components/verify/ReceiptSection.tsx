@@ -60,6 +60,7 @@ export const ReceiptSection = ({
 		<Fragment key={item.id}>
 			<ReceiptItem
 				item={item}
+				kinds={view.popcorn_kinds}
 				busy={busy(item.id)}
 				editMode={editMode}
 				// mutateAsync, not mutate's callbacks: those fire only for the latest call.

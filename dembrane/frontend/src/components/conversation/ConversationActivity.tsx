@@ -315,6 +315,9 @@ function OutcomeRow({
 										<Trans>Version {rev}</Trans>
 									</strong>
 								</Text>
+								{"kind" in v.snapshot && (
+									<Text size="sm">{kindLabel(v.snapshot.kind)}</Text>
+								)}
 								<Text size="sm">{sourceName(v.source)}</Text>
 								<Timestamp at={v.at} clock={clock} />
 							</Group>

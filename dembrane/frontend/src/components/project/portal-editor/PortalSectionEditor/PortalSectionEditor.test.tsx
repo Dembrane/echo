@@ -430,7 +430,7 @@ describe("portal editor pages: Verify and Explore", () => {
 		).toBeTruthy();
 		expect(
 			screen.getByText(
-				"Explore may bring in what other groups in this project said. Off: it only looks at this conversation.",
+				"Explore can draw on a sample of other conversations in this project. Turn it off to use only this conversation.",
 			),
 		).toBeTruthy();
 		expect(screen.getByTestId("portal-option-mode-summary").textContent).toBe(
@@ -584,7 +584,7 @@ describe("portal editor pages: receipt cards", () => {
 		});
 	});
 
-	it("offers every kind of popcorn, each by its name", () => {
+	it("names every kind of popcorn and explains the difference between proposals and commitments", () => {
 		renderPage("verify", "moments", {
 			is_verify_enabled: true,
 			receipt_template: {
@@ -600,6 +600,15 @@ describe("portal editor pages: receipt cards", () => {
 			expect(label?.textContent).toBeTruthy();
 			expect(label?.textContent).not.toBe(kind);
 		}
+		expect(
+			screen.getByText("A suggestion that no one has committed to yet."),
+		).toBeTruthy();
+		expect(
+			screen.getByText("A choice someone explicitly made or agreed to."),
+		).toBeTruthy();
+		expect(
+			screen.getByText("A specific next step someone agreed to take."),
+		).toBeTruthy();
 	});
 
 	it("keeps at least one card and one kind of popcorn on", async () => {

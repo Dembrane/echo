@@ -1395,6 +1395,10 @@ msgstr "Une bannière te prévient quand les heures gratuites du mois sont épui
 msgid "A blue bar across the top of every tab, with your text and a link back to the opening."
 msgstr "Une barre bleue en haut de chaque onglet, avec votre texte et un lien vers l'ouverture."
 
+#: src/lib/receiptKind.ts
+msgid "A choice someone explicitly made or agreed to."
+msgstr "Un choix qu’une personne a fait ou accepté explicitement."
+
 #: src/components/release/releases.ts
 msgid "A cleaner, more accessible dashboard and portal."
 msgstr "Un tableau de bord et un portail plus clairs et plus accessibles."
@@ -1406,6 +1410,10 @@ msgstr "Quelques questions rapides et vous y êtes."
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A dembrane staff app_user id. The server checks the @dembrane.com address."
 msgstr "Un app_user id de l'équipe dembrane. Le serveur vérifie l'adresse @dembrane.com."
+
+#: src/lib/receiptKind.ts
+msgid "A difference between two things that are easy to confuse."
+msgstr "Une différence entre deux choses qu’on peut facilement confondre."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "A downgrade applies the matrix downgrade effects and notifies workspace admins. A paid tier puts the account on dembrane-managed billing."
@@ -1497,6 +1505,10 @@ msgstr "Une question"
 msgid "A quiet park is not an empty park"
 msgstr "Un parc calme n'est pas un parc vide"
 
+#: src/lib/receiptKind.ts
+msgid "A reason to challenge a proposal or assumption."
+msgstr "Une raison de contester une proposition ou une hypothèse."
+
 #: src/components/conversation/ConversationActivity.tsx
 msgid "A recording clip may start before this card appeared."
 msgstr "Un extrait peut commencer avant l’affichage de cette carte."
@@ -1550,9 +1562,17 @@ msgstr "Une courte présentation affichée dans la vue d'ensemble de l'organisat
 msgid "A smoother conversation workspace"
 msgstr "Un espace de conversations plus fluide"
 
+#: src/lib/receiptKind.ts
+msgid "A specific next step someone agreed to take."
+msgstr "Une action précise qu’une personne s’est engagée à mener."
+
 #: src/features/support/AskBox.tsx
 #~ msgid "a subject"
 #~ msgstr "un sujet"
+
+#: src/lib/receiptKind.ts
+msgid "A suggestion that no one has committed to yet."
+msgstr "Une proposition que personne ne s’est encore engagé à mettre en œuvre."
 
 #: src/components/popcorn/PopcornOpeningSettings.tsx
 msgid "A switch without words shows nothing on the screen."
@@ -1566,6 +1586,10 @@ msgstr "Un titre et un sous-titre avant le compte à rebours."
 #: src/components/results/ResultItem.tsx
 msgid "A typo"
 msgstr "Une faute de frappe"
+
+#: src/lib/receiptKind.ts
+msgid "A way of doing something that someone has already tried."
+msgstr "Une façon de faire que quelqu’un a déjà essayée."
 
 #: src/portal/preview/fixtures.ts
 msgid "A weekly market on the square"
@@ -11790,6 +11814,7 @@ msgstr "Mauvaise réponse"
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/portal/routes/ParticipantSharedReceipt.tsx
+#: src/portal/components/verify/ReceiptCard.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/components/results/ResultsList.tsx
 #: src/components/results/curate/CurateTabs.tsx
@@ -11829,6 +11854,10 @@ msgstr "Popcorn prêt à {ready}"
 #: src/components/popcorn/PopcornIntroModal.tsx
 msgid "Popcorn shows a room its own words while it is still talking: live slides from this project's conversations, for a big screen. It is early, and you can turn it off again in the project settings."
 msgstr "Popcorn renvoie à une salle ses propres mots pendant qu'elle s'exprime : des diapositives en direct tirées des conversations de ce projet, pour grand écran. Il s'agit d'une version préliminaire, désactivable à tout moment dans les paramètres du projet."
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "Popcorn type"
+msgstr "Type de popcorn"
 
 #: src/components/ai-provider/hooks.ts
 #~ msgid "Popcorn, summaries and other quick tasks."
@@ -14974,6 +15003,10 @@ msgstr "Quelqu'un a reformulé ceci après vous. Ses mots restent. Ouvrez pour l
 msgid "Someone should just write to them."
 msgstr "Quelqu'un devrait simplement leur écrire."
 
+#: src/lib/receiptKind.ts
+msgid "Something a person needs to be able to do or count on."
+msgstr "Ce qu’une personne doit pouvoir faire ou ce sur quoi elle doit pouvoir compter."
+
 #: src/components/popcorn/PopcornVoiceSection.tsx
 msgid "Something else"
 msgstr "Autre chose"
@@ -14995,6 +15028,14 @@ msgstr "Quelque chose bloque votre connexion. Votre audio ne sera pas sauvegard�
 #: src/features/support/labels.ts
 msgid "Something seems wrong"
 msgstr "Un problème semble survenir"
+
+#: src/lib/receiptKind.ts
+msgid "Something someone asked that still needs an answer."
+msgstr "Une question posée qui attend encore une réponse."
+
+#: src/lib/receiptKind.ts
+msgid "Something someone noticed or experienced."
+msgstr "Ce qu’une personne a remarqué ou vécu."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/routes/auth/Login.tsx
@@ -18834,6 +18875,10 @@ msgstr "Comment prévoyez-vous d'utiliser dembrane ?"
 #: src/components/pricing/questions.ts
 msgid "What do you want to use dembrane for?"
 msgstr "Pourquoi souhaitez-vous utiliser dembrane ?"
+
+#: src/portal/components/verify/ReceiptCard.tsx
+msgid "What does this type mean?"
+msgstr "Que signifie ce type ?"
 
 #: src/components/chat/InsightNoteCard.tsx
 msgid "What gets sent"

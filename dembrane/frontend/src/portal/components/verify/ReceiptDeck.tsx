@@ -817,6 +817,7 @@ export const ReceiptDeck = () => {
 					cardRef={cardRef}
 					onShown={() => onShown(item.id)}
 					item={item}
+					kinds={view?.popcorn_kinds}
 					note={quiet.includes(item.id) ? null : screen.note}
 					draft={editing}
 					onDraft={(value) => setDraft((d) => (d ? { ...d, value } : null))}

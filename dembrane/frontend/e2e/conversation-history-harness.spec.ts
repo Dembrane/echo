@@ -167,6 +167,9 @@ for (const width of [375, 1280]) {
 			else expect(panel.y).toBeGreaterThan(summary.y + summary.height);
 		}
 		await expect(overview.getByText(abridged)).toBeVisible();
+		const fullTranscript = page.locator("#transcript");
+		for (const passage of abridged.split(" … "))
+			await expect(fullTranscript).toContainText(passage);
 		const activity = page.locator("#activity");
 		await expect(activity.getByRole("listitem")).toHaveCount(
 			flow.events.length,

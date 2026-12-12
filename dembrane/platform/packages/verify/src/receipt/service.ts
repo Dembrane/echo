@@ -141,6 +141,8 @@ async function open(ctx: ReceiptCtx, conversationId: string, token: string | und
 
 /** The view the recording device gets: the receipt, its read-only share token and its markdown. */
 export interface OwnerReceiptView extends ReceiptView {
+  /** The participant can correct a Popcorn's type within the host's selection. */
+  popcorn_kinds: readonly ReceiptKind[];
   /** Opens GET /api/verify/receipt/shared for anyone it is handed to. */
   share_token: string;
   /** The approved markdown, as stored. */
@@ -151,8 +153,10 @@ const viewOf = (
   ctx: Pick<ReceiptCtx, "d">,
   row: ArtifactRow,
   conv: Conversation,
+  project: Project,
   now: Date,
 ): OwnerReceiptView => ({
+  popcorn_kinds: resolveReceiptTemplate(project.receipt_template).popcorns.kinds,
   ...toView(
     row.receipt as Receipt,
     {
@@ -498,7 +502,7 @@ export async function startReceipt(ctx: ReceiptCtx, conversationId: string, toke
   const { conversation: conv, project } = await open(ctx, conversationId, token);
   const now = ctx.d.now();
   const found = await ctx.store.receipt(conversationId);
-  if (found?.receipt) return viewOf(ctx, found, conv, now);
+  if (found?.receipt) return viewOf(ctx, found, conv, project, now);
   const chunks = await ctx.store.chunks(conversationId);
   if (!chunks.length) throw noChunks();
   await requirePortalAi(ctx.d.db, project.id, now);
@@ -516,7 +520,7 @@ export async function startReceipt(ctx: ReceiptCtx, conversationId: string, toke
     items: [],
   };
   const row = await ctx.store.createReceipt({ id: newId(), conversationId, receipt, now });
-  return viewOf(ctx, row, conv, now);
+  return viewOf(ctx, row, conv, project, now);
 }
 
 /** GET: the view, or 404. Clears what went stale, once (settleStale). */
@@ -530,7 +534,7 @@ export async function getReceipt(ctx: ReceiptCtx, conversationId: string, token?
     });
     receipt = row.receipt as Receipt;
   }
-  return viewOf(ctx, row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, project, ctx.d.now());
 }
 
 /**
@@ -908,7 +912,7 @@ export async function generateBlock(
     const entry = stored.plan.find((e) => e.id === blockId);
     if (!entry) throw new NotFoundError("verify.receipt_block_unknown");
     const now = ctx.d.now();
-    const unchanged = () => viewOf(ctx, row, conv, now);
+    const unchanged = () => viewOf(ctx, row, conv, project, now);
 
     const first = !(entry.id in stored.blocks);
     // A refresh may rewrite a card that was seen but not decided (2.12). nothingToWrite tests
@@ -949,7 +953,7 @@ export async function generateBlock(
         },
       };
     });
-    return viewOf(ctx, written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, project, ctx.d.now());
   })().finally(() => active.delete(key));
   active.set(key, task);
   return task;
@@ -1002,7 +1006,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
   const { conversation: conv, project } = await open(ctx, conversationId, token);
   const { row, receipt } = await existing(ctx, conversationId);
   const now = ctx.d.now();
-  if (!upgradeDue(receipt, now)) return viewOf(ctx, row, conv, now);
+  if (!upgradeDue(receipt, now)) return viewOf(ctx, row, conv, project, now);
 
   const reason = await skipReason(ctx, conv, project, receipt, now);
   if (reason) {
@@ -1023,7 +1027,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
         },
       };
     });
-    return viewOf(ctx, written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, project, ctx.d.now());
   }
 
   const won: { claim?: Claim; receipt?: Receipt } = {};
@@ -1044,7 +1048,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
   });
   const claim = won.claim;
   const claimed = won.receipt;
-  if (!claim || !claimed) return viewOf(ctx, afterClaim, conv, ctx.d.now());
+  if (!claim || !claimed) return viewOf(ctx, afterClaim, conv, project, ctx.d.now());
 
   const finish = (fn: (r: Receipt, at: Date) => Receipt) =>
     mutate(ctx, conversationId, project, (r, at) =>
@@ -1070,7 +1074,7 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
   } catch (err) {
     if (!(err instanceof PlatformError && err.status === 429)) throw err;
     const written = await finish((r, at) => ended(r, at, "skipped", "rate_limited"));
-    return viewOf(ctx, written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, project, ctx.d.now());
   }
 
   let candidates: ReturnType<typeof shapeReceiptPopcorns>;
@@ -1085,20 +1089,20 @@ export async function upgradePopcorns(ctx: ReceiptCtx, conversationId: string, t
       "receipt popcorn upgrade failed",
     );
     const written = await finish((r, at) => ended(r, at, "failed", "model_failed"));
-    return viewOf(ctx, written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, project, ctx.d.now());
   }
 
   // The receipt page must not change under a participant who finished meanwhile.
   const again = await ctx.store.conversation(conversationId);
   if (!again || again.conversation.is_finished) {
     const written = await finish((r, at) => ended(r, at, "skipped", "finished"));
-    return viewOf(ctx, written, conv, ctx.d.now());
+    return viewOf(ctx, written, conv, project, ctx.d.now());
   }
   // isTouched is tested here, on the row as it is now, not on what the model was shown.
   const written = await finish((r, at) =>
     ended(mergePopcorns(r, candidates, "ai_pro", at), at, "done"),
   );
-  return viewOf(ctx, written, conv, ctx.d.now());
+  return viewOf(ctx, written, conv, project, ctx.d.now());
 }
 
 /** The pro pass reads no chunk newer than the fast pass it belongs to. */
@@ -1162,7 +1166,7 @@ export async function markSeen(
     });
     return changed ? { receipt: { ...r, items } } : null;
   });
-  return viewOf(ctx, row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, project, ctx.d.now());
 }
 
 /** POST items/:item_id/decision: approve, drop or put back, on the wording the participant saw. */
@@ -1187,7 +1191,7 @@ export async function decideItem(
     };
     return withItem(r, index, next, item);
   });
-  return viewOf(ctx, row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, project, ctx.d.now());
 }
 
 // ── typed edit ───────────────────────────────────────────────────────
@@ -1196,6 +1200,7 @@ export interface EditBody {
   readonly rev: number;
   readonly text: string | null;
   readonly phrase: string | null;
+  readonly kind?: string | null;
   readonly rows: readonly { key: string; value: string }[] | null;
   readonly approve: boolean;
 }
@@ -1214,6 +1219,7 @@ async function editedSnapshot(
   item: ReceiptItem,
   body: EditBody,
 ): Promise<Snapshot> {
+  if (body.kind != null && item.block !== "popcorn") throw new BadRequestError("request.invalid");
   const anonymised = project.anonymize_transcripts === true;
   const redact = (text: string) =>
     redactEdit(ctx, conversationId, text, RECEIPT_EDIT_REDACTION_LIMIT);
@@ -1234,10 +1240,17 @@ async function editedSnapshot(
     }
     case "popcorn": {
       if (!body.phrase?.trim()) throw fieldRequired("phrase");
+      // A host can narrow the choices after this card was written. Preserve
+      // its original type on a wording-only edit, but forbid a new disabled type.
+      const kind =
+        body.kind == null || body.kind === item.kind
+          ? item.kind
+          : kindWithin(body.kind, resolveReceiptTemplate(project.receipt_template).popcorns.kinds);
+      if (!kind) throw new BadRequestError("request.invalid");
       let phrase = collapse(body.phrase);
       if (anonymised && phrase !== item.phrase) phrase = collapse(await redact(phrase));
       phrase = cutAtWord(phrase, popcornShared.MAX_POPCORN_PHRASE_CHARS);
-      return { phrase, kind: item.kind, quote: item.quote };
+      return { phrase, kind, quote: item.quote };
     }
     case "demographics": {
       if (!body.rows) throw fieldRequired("rows");
@@ -1291,7 +1304,7 @@ export async function editItem(
       next = { ...next, decided_at: stamp };
     return withItem(r, index, next, current);
   });
-  return viewOf(ctx, row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, project, ctx.d.now());
 }
 
 // ── voice rewrite ────────────────────────────────────────────────────
@@ -1446,7 +1459,7 @@ export async function reviseItem(
   });
   const lockedAt = lock.at;
   const lockedItem = lock.item;
-  if (!lockedAt || !lockedItem) return viewOf(ctx, locked, conv, ctx.d.now());
+  if (!lockedAt || !lockedItem) return viewOf(ctx, locked, conv, project, ctx.d.now());
 
   const release = () =>
     mutate(ctx, conversationId, project, (r) => {
@@ -1488,5 +1501,5 @@ export async function reviseItem(
     return withItem(r, index, next, item);
   });
   if (outcome.conflict) throw itemChanged();
-  return viewOf(ctx, row, conv, ctx.d.now());
+  return viewOf(ctx, row, conv, project, ctx.d.now());
 }

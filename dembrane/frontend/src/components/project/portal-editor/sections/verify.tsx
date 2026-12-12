@@ -28,7 +28,8 @@ import {
 } from "@/components/project/hooks";
 import { TopicIcon, topicDescription } from "@/components/verify/topics";
 import { useLanguage } from "@/hooks/useLanguage";
-import type { ReceiptKind, VerificationTopicMetadata } from "@/lib/api";
+import type { VerificationTopicMetadata } from "@/lib/api";
+import { kindDescription, kindLabel } from "@/lib/receiptKind";
 import {
 	DEFAULT_RECEIPT_TEMPLATE,
 	fieldKey,
@@ -86,21 +87,6 @@ export const useTopicRows = (
 		[topics, locale],
 	);
 };
-
-/** Every popcorn kind's name. */
-const KIND_LABELS: Record<ReceiptKind, () => string> = {
-	decision: () => t`Decision`,
-	distinction: () => t`Distinction`,
-	idea: () => t`Idea`,
-	need: () => t`Need`,
-	objection: () => t`Objection`,
-	observation: () => t`Observation`,
-	practice: () => t`Practice`,
-	question: () => t`Question`,
-	todo: () => t`To do`,
-};
-
-const kindLabel = (kind: ReceiptKind): string => KIND_LABELS[kind]();
 
 const blocksOn = (r: ReceiptTemplate) =>
 	[r.title.on, r.summary.on, r.demographics.on, r.popcorns.on].filter(Boolean)
@@ -432,12 +418,19 @@ export const useVerifyOptions = ({
 				change({ ...r, popcorns: { ...r.popcorns, kinds } });
 			}}
 		>
-			<div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+			<div
+				className="mt-3 grid gap-4"
+				style={{
+					gridTemplateColumns:
+						"repeat(auto-fit, minmax(min(100%, 14rem), 1fr))",
+				}}
+			>
 				{RECEIPT_KINDS.map((kind) => (
 					<Checkbox
 						key={kind}
 						value={kind}
 						label={kindLabel(kind)}
+						description={kindDescription(kind)}
 						{...testId(`portal-editor-receipt-kind-${kind}`)}
 					/>
 				))}
@@ -548,12 +541,10 @@ export const useVerifyOptions = ({
 				body: (
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
-							<Trans id="dashboard.dembrane.feature.verify.description">
-								Enable this feature to allow participants to verify and approve
-								"outcomes" from their submissions. This helps crystallize key
-								ideas, concerns, or summaries. After the conversation, you can
-								filter for discussions with verified outcomes and review them in
-								the overview.
+							<Trans>
+								Participants can check, correct and approve each part of their
+								receipt. Open the conversation to see which version they
+								approved and what they changed.
 							</Trans>
 						</Text>
 						<Controller
@@ -584,8 +575,9 @@ export const useVerifyOptions = ({
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
 							<Trans>
-								Short phrases from the conversation, each with a quote: needs,
-								ideas, questions and more.
+								Each Popcorn captures one point from the conversation. Choose
+								which types participants can review. A quote appears when the
+								transcript supports it.
 							</Trans>
 						</Text>
 						{blockSwitch(

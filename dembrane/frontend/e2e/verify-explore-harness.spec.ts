@@ -32,6 +32,7 @@ for (const lang of ["en-US", "nl-NL"]) {
 		const shot = async (name: string) => {
 			if (shots)
 				await page.screenshot({
+					animations: "disabled",
 					fullPage: true,
 					path: `${shots}/portal-${lang}-${name}.png`,
 				});
@@ -297,3 +298,44 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 		});
 	}
 }
+
+test("check the Popcorn definition and correct the type on a phone", async ({
+	page,
+}) => {
+	await page.setViewportSize({ height: 740, width: 360 });
+	await open(page, "deck&card=popcorn", "en-US");
+	const help = page.getByTestId("portal-receipt-kind-info");
+	await help.focus();
+	await expect(page.getByTestId("portal-receipt-kind-info-tip")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(
+		page.getByTestId("portal-receipt-kind-info-tip"),
+	).not.toBeVisible();
+	await page.getByTestId("portal-receipt-edit-button").click();
+	const kind = page.getByTestId("portal-receipt-edit-kind");
+	await kind.selectOption("decision");
+	await expect(
+		page
+			.getByText("A choice someone explicitly made or agreed to.")
+			.filter({ visible: true }),
+	).toBeVisible();
+	await kind.selectOption("idea");
+	await expect(
+		page
+			.getByText("A suggestion that no one has committed to yet.")
+			.filter({ visible: true }),
+	).toBeVisible();
+	await page
+		.getByTestId("portal-receipt-edit-field")
+		.fill("Try a weekend market");
+	await expect(kind).toHaveValue("idea");
+	await expect(page.getByText("Popcorn · Idea", { exact: true })).toBeVisible();
+	if (shots)
+		await page.screenshot({
+			fullPage: true,
+			path: `${shots}/portal-popcorn-type.png`,
+		});
+	expect(await noSideScroll(page)).toBe(true);
+	await page.getByTestId("portal-receipt-save-button").click();
+	await expect(kind).toHaveCount(0);
+});

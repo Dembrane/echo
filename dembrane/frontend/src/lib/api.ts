@@ -1893,6 +1893,8 @@ export type ReceiptView = {
 	/** +1 on every write: the higher one is newer. */
 	seq: number;
 	plan: ReceiptPlanEntry[];
+	/** Editable Popcorn types for this project. Missing on older servers. */
+	popcorn_kinds?: ReceiptKind[];
 	/** Plan ids written at least once. */
 	blocks: string[];
 	/** Deck order. */
@@ -1935,6 +1937,7 @@ export type ReceiptItemEditBody = {
 	text?: string;
 	/** Popcorn. */
 	phrase?: string;
+	kind?: ReceiptKind;
 	/** Who took part: the item's own keys. */
 	rows?: { key: string; value: string }[];
 	/** Also approve, in the same write. */
