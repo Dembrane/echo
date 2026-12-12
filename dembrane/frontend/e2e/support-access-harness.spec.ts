@@ -403,7 +403,9 @@ test("an accounts reader sees the account without retrieving support, workspace,
 		const path = new URL(request.url()).pathname;
 		if (
 			path.startsWith("/api/v2/admin/") &&
-			/\/(billing-rollup|workspaces|ai-providers|support|gtm)(\/|$)/.test(path)
+			/\/(billing-rollup|billing-summary|workspaces|ai-providers|support|gtm)(\/|$)/.test(
+				path,
+			)
 		)
 			forbidden.push(path);
 	});

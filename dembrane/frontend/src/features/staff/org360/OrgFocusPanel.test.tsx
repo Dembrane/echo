@@ -69,7 +69,7 @@ function show(
 	});
 	qc.setQueryData(org360Keys.deals(ORG), deals);
 	qc.setQueryData(org360Keys.compliance(ORG), { documents: [], records: [] });
-	qc.setQueryData(staffBillingKeys.rollup(0), {
+	qc.setQueryData(staffBillingKeys.orgSummary(ORG), {
 		accounts:
 			expiresInDays === null
 				? []

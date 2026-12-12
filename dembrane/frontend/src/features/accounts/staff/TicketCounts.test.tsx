@@ -133,8 +133,40 @@ it("an accounts reader sees counts without a support link, edit actions or unrel
 	])
 		expect(screen.queryByRole("button", { name: label })).toBeNull();
 	expect(fetcher.mock.calls.map(([url]) => String(url)).join("\n")).not.toMatch(
-		/billing-rollup|\/workspaces|ai-providers|\/gtm\//,
+		/billing-rollup|billing-summary|\/workspaces|ai-providers|\/gtm\//,
 	);
+});
+
+it("a billing reader gets one shared request for this organisation's plan, never the whole report", async () => {
+	permissions.policies = ["staff:accounts", "staff:billing"];
+	permissions.readOnly = permissions.policies;
+	const path = `/v2/admin/orgs/${ORG}/billing-summary`;
+	const fetcher = vi.fn(async (url: string) =>
+		Response.json(
+			String(url).endsWith(path)
+				? {
+						accounts: [
+							{ org_id: ORG, tier: "changemaker", tier_expires_at: null },
+						],
+					}
+				: {},
+		),
+	);
+	vi.stubGlobal("fetch", fetcher);
+	open(
+		`/en-US/staff/accounts/${ORG}`,
+		"/:language/staff/accounts/:orgId",
+		<AccountCardRoute />,
+	);
+	expect((await screen.findByTestId("account-current-tier")).textContent).toBe(
+		"Changemaker",
+	);
+	expect(screen.getByTestId("upgrade-account").textContent).toBe(
+		"Billing details",
+	);
+	const urls = fetcher.mock.calls.map(([url]) => String(url));
+	expect(urls.filter((url) => url.endsWith(path))).toHaveLength(1);
+	expect(urls.some((url) => url.includes("billing-rollup"))).toBe(false);
 });
 
 it("an accounts reader can inspect the listing without creating organisations or demos", async () => {

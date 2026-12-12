@@ -47,7 +47,7 @@ import type { Logger } from "@dembrane/observability";
 import { inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { aiCosts } from "./ai-costs";
-import { atRisk, billingRollup } from "./rollup";
+import { atRisk, billingRollup, orgBillingSummary } from "./rollup";
 import { cancelPendingTasks, SUPPORT_TASKS, scheduleTask } from "./scheduled";
 import { staffStorage } from "./storage";
 import { EVENTS, membershipExpired, REQUEST_TTL_MS, SupportAccess } from "./support";
@@ -264,6 +264,14 @@ export function staffRoutes(deps: StaffRouteDeps) {
       month_offset: query.month_offset,
     });
     return c.json(await billingRollup(s, clock(), query.month_offset));
+  });
+
+  app.get(`${A}/orgs/:org_id/billing-summary`, async (c) => {
+    const id = c.req.param("org_id");
+    await staff(c, "staff:billing", "admin.org_billing.read", ["org", id]);
+    const org = isUuid(id) ? await s.org(id) : null;
+    if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
+    return c.json(await orgBillingSummary(s, clock(), org.id));
   });
 
   app.get(`${A}/at-risk`, async (c) => {

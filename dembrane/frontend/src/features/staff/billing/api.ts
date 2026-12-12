@@ -714,6 +714,8 @@ export const staffBillingKeys = {
 		] as const,
 	metrics: (months = 6) =>
 		["v2", "admin", "billing", "metrics", months] as const,
+	orgSummary: (orgId: string) =>
+		["v2", "admin", "billing-rollup", "organisation", orgId] as const,
 	rollup: (monthOffset = 0) =>
 		["v2", "admin", "billing-rollup", monthOffset] as const,
 };
@@ -839,6 +841,35 @@ export function useMarkInvoicePaid() {
 				queryKey: ["v2", "admin", "billing-rollup"],
 			});
 		},
+	});
+}
+
+type OrgPlan = Pick<
+	AccountRow,
+	| "billing_account_id"
+	| "org_id"
+	| "tier"
+	| "tier_expires_at"
+	| "type_discount"
+	| "percent_discount"
+	| "payment_mode"
+	| "seat_count"
+	| "external_count"
+	| "active_workspace_count"
+	| "total_forecast_eur"
+> & { primary_workspace_id: string | null };
+
+export function useOrgBillingSummary(orgId: string, enabled = true) {
+	return useQuery({
+		enabled: enabled && Boolean(orgId),
+		gcTime: 0,
+		queryFn: ({ signal }) =>
+			apiJson<{ accounts: OrgPlan[] }>(
+				`${BASE}/orgs/${encodeURIComponent(orgId)}/billing-summary`,
+				{ signal },
+			),
+		queryKey: staffBillingKeys.orgSummary(orgId),
+		staleTime: 60_000,
 	});
 }
 

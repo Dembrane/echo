@@ -257,13 +257,13 @@ function aggregateAccounts(
 }
 
 /**
- * The monthly invoicing rollup across every live workspace (old admin.billing_rollup):
+ * The monthly invoicing rollup across live workspaces on the selected plans:
  * per-workspace usage and seats, then one row per billing account with pooled seats and
  * the discounted forecast. Trials and comped accounts forecast EUR 0.
  */
-export async function billingRollup(s: StaffStorage, now: Date, monthOffset: number) {
+async function billingRows(s: StaffStorage, now: Date, monthOffset: number, orgId?: string) {
   const [cycleStart, cycleEnd] = monthWindow(now, monthOffset);
-  const workspaces = await s.rollupWorkspaces();
+  const workspaces = await s.rollupWorkspaces(orgId);
   const orgIds = workspaces.map((w) => w.org_id).filter(Boolean);
   const orgRows = await s.orgs(orgIds);
   const orgNames = new Map(orgRows.map((o) => [o.id, o.name ?? ""]));
@@ -314,14 +314,15 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
   for (const ws of workspaces) {
     const direct = directByWs.get(ws.id) ?? [];
     membersByWs.set(ws.id, effectiveMembersFromRows(ws, direct, orgRowsByOrg.get(ws.org_id) ?? []));
-    // Admin contacts: first three admin or owner rows, staff support included, as before.
-    adminUidsByWs.set(
-      ws.id,
-      direct
-        .filter((r) => r.role === "admin" || r.role === "owner")
-        .slice(0, 3)
-        .map((r) => r.user_id),
-    );
+    // The full billing report lists contacts. The account card does not.
+    if (orgId === undefined)
+      adminUidsByWs.set(
+        ws.id,
+        direct
+          .filter((r) => r.role === "admin" || r.role === "owner")
+          .slice(0, 3)
+          .map((r) => r.user_id),
+      );
   }
 
   // A workspace dembrane made for a demo takes no seats, and a dembrane person outside the
@@ -463,6 +464,34 @@ export async function billingRollup(s: StaffStorage, now: Date, monthOffset: num
     pooled.set(acc, all.size);
   }
   const accounts = aggregateAccounts(rows, orgNames, labels, modes, pooled, budgets, now);
+  return { accounts, rows, cycleStart, cycleEnd };
+}
+
+/** The account card shows one organisation's plans, without the ledger or contact list. */
+export async function orgBillingSummary(s: StaffStorage, now: Date, orgId: string) {
+  const { accounts } = await billingRows(s, now, 0, orgId);
+  return {
+    accounts: accounts
+      .filter((a) => a.org_id === orgId)
+      .map((a) => ({
+        billing_account_id: a.billing_account_id,
+        org_id: orgId,
+        tier: a.tier,
+        tier_expires_at: a.tier_expires_at,
+        type_discount: a.type_discount,
+        percent_discount: a.percent_discount,
+        payment_mode: a.payment_mode,
+        seat_count: a.seat_count,
+        external_count: a.external_count,
+        active_workspace_count: a.active_workspace_count,
+        total_forecast_eur: a.total_forecast_eur,
+        primary_workspace_id: a.workspaces.find((w) => w.org_id === orgId)?.workspace_id ?? null,
+      })),
+  };
+}
+
+export async function billingRollup(s: StaffStorage, now: Date, monthOffset: number) {
+  const { accounts, rows, cycleStart, cycleEnd } = await billingRows(s, now, monthOffset);
   // Both totals over the same accounts and seats: the base is the forecast before discounts,
   // trials and comps, so the forecast never exceeds it.
   const totalBase = accounts.reduce((s2, a) => s2 + (a.base_price_eur ?? 0), 0);

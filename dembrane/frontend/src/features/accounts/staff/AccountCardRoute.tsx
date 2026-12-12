@@ -42,7 +42,7 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { apiJson } from "@/lib/apiJson";
 import { isComingSoon, TIER_ORDER } from "@/lib/tiers";
-import { useBillingRollup } from "../../staff/billing/api";
+import { useOrgBillingSummary } from "../../staff/billing/api";
 import { StaffI18n } from "../../staff/i18n";
 import {
 	CrmNotesSection,
@@ -858,20 +858,20 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 	const qc = useQueryClient();
 	const [opened, setOpened] = useState(false);
 
-	const rollupQuery = useBillingRollup(0);
+	const billingQuery = useOrgBillingSummary(orgId);
 	const workspacesQuery = useOrgWorkspaces(orgId, {
 		enabled: opened && canSetTier && read("staff:support_join"),
 	});
 
 	const account = useMemo(
 		() =>
-			rollupQuery.data?.accounts.find((acc) => acc.org_id === orgId) ?? null,
-		[rollupQuery.data?.accounts, orgId],
+			billingQuery.data?.accounts.find((acc) => acc.org_id === orgId) ?? null,
+		[billingQuery.data?.accounts, orgId],
 	);
 
 	const primaryWorkspaceId = useMemo(() => {
-		const fromRollup = account?.workspaces[0]?.workspace_id;
-		if (fromRollup) return fromRollup;
+		const fromSummary = account?.primary_workspace_id;
+		if (fromSummary) return fromSummary;
 		return workspacesQuery.data?.[0]?.id ?? null;
 	}, [account, workspacesQuery.data]);
 
@@ -1094,11 +1094,11 @@ function ManageAccountBilling({ card }: { card: AccountCardT }) {
 				data-testid="manage-billing-modal"
 			>
 				<Stack gap="md">
-					{rollupQuery.isError || (workspacesQuery.isError && !account) ? (
+					{billingQuery.isError || (workspacesQuery.isError && !account) ? (
 						<Alert color="red">
 							<Trans>This account could not be loaded.</Trans>
 						</Alert>
-					) : rollupQuery.isLoading ||
+					) : billingQuery.isLoading ||
 						(!account && workspacesQuery.isLoading) ? (
 						<Group gap="xs" py="sm">
 							<Loader size="xs" />

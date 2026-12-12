@@ -13,7 +13,7 @@ import {
 import type { ReactNode } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
 import type { AccountCardT } from "@/features/accounts/contract/contract.gen";
-import { useBillingRollup } from "@/features/staff/billing/api";
+import { useOrgBillingSummary } from "@/features/staff/billing/api";
 import { kindOf } from "@/features/staff/charts/GtmNetworkMap";
 import { MomentumLine } from "@/features/staff/charts/MomentumLine";
 import { useGtmOrg } from "@/features/staff/gtm";
@@ -65,7 +65,7 @@ export function OrgFocusPanel({
 	const deals = useOrgDeals(orgId).data ?? [];
 	const { read } = useStaffPermissions();
 	const canReadBilling = read("staff:billing");
-	const billing = useBillingRollup(0, { enabled: canReadBilling });
+	const billing = useOrgBillingSummary(orgId, canReadBilling);
 	const accounts = (
 		canReadBilling ? (billing.data?.accounts ?? []) : []
 	).filter((a) => a.org_id === orgId && a.tier_expires_at);
