@@ -166,27 +166,30 @@ test("visibleText keeps the block structure and drops hidden elements and commen
 describe("visibleText on hostile bodies is linear", () => {
   // ECHO-1043 review: lazy patterns were quadratic here (320 KB of "<!--" took seconds), and
   // the scan is synchronous, so the read's timeout could not stop it. A megabyte is the cap.
-  // Measured as growth, not against a fixed budget, so a busy runner can't fail it: four
-  // times the body takes about four times as long when the scan is linear, and sixteen when
-  // it is quadratic. The best of a few interleaved runs keeps one pause from deciding it.
-  // Linear at 400 KB is linear at the cap too, in less time.
-  const took = (body: string) => {
-    const started = performance.now();
-    visibleText(body, "text/html");
-    return performance.now() - started;
+  // Four times the input should take about four times the work, versus sixteen for a
+  // quadratic scan. Warm both sizes and time equal batches of reads. Calibrate on
+  // the smaller body so even fast paths give a measurable baseline on CI.
+  const elapsed = (body: string, reads: number) => {
+    const start = performance.now();
+    for (let i = 0; i < reads; i++) visibleText(body, "text/html");
+    return performance.now() - start;
   };
   for (const shape of ["<!--", "<object x", "<script", "<", "</script <script"]) {
     test(`a body of ${JSON.stringify(shape)}`, () => {
       const quarter = shape.repeat(Math.ceil(100_000 / shape.length));
       const whole = shape.repeat(Math.ceil(400_000 / shape.length));
-      took(quarter);
-      let small = Number.POSITIVE_INFINITY;
-      let large = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < 3; i++) {
-        small = Math.min(small, took(quarter));
-        large = Math.min(large, took(whole));
+      let reads = 1;
+      while (reads < 512 && elapsed(quarter, reads) < 1) reads *= 2;
+      elapsed(whole, reads);
+      const growth = [];
+      for (let i = 0; i < 7; i++) {
+        const small = elapsed(quarter, reads);
+        const large = elapsed(whole, reads);
+        growth.push(large / small);
       }
-      expect(large / small).toBeLessThan(8);
+      // A scheduling pause in one pair should not decide the result.
+      const median = growth.sort((a, b) => a - b)[3];
+      expect(median).toBeLessThan(8);
     });
   }
 });
