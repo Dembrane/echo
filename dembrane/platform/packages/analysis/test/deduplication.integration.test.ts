@@ -2,10 +2,11 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { FakeCompleter } from "@dembrane/llm";
 import type postgres from "postgres";
 import type { Json } from "../src/contracts";
-import { type ExecutorDeps, execute, requestRun } from "../src/executor";
+import { type ExecutorDeps, requestRun } from "../src/executor";
 import {
   appClient,
   dropDatabase,
+  executeRun,
   executorDeps,
   freshDatabase,
   hasTemplate,
@@ -73,11 +74,11 @@ run("deduplicated arguments against the seed", () => {
     expect(outcome.run.status).toBe("waiting_for_inputs");
     expect(outcome.dependencies.map((r) => r.recipeId)).toEqual(["arguments"]);
     const upstream = outcome.dependencies[0];
-    expect(await execute(deps, String(upstream?.id), "lease-args")).toBe("ready");
+    expect(await executeRun(deps, String(upstream?.id), "lease-args")).toBe("ready");
     const woken = await deps.store.wakeWaitingRuns(P1);
     expect(woken.woken.map((r) => r.id)).toEqual([outcome.run.id]);
 
-    expect(await execute(deps, outcome.run.id, "lease-dedup")).toBe("ready");
+    expect(await executeRun(deps, outcome.run.id, "lease-dedup")).toBe("ready");
     const ready = await deps.store.getRun(outcome.run.id);
     const pinned = ((ready?.inputManifest?.dependencies ?? {}) as Json).arguments as Json;
     expect(pinned.runId).toBe(upstream?.id);
