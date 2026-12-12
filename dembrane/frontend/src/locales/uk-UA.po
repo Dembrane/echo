@@ -855,6 +855,10 @@ msgstr "{amount} за замовчуванням"
 msgid "{amount} until {until}"
 msgstr "{amount} до {until}"
 
+#: src/components/conversation/ConversationActivity.tsx
+#~ msgid "{approved} of {total} outcomes approved"
+#~ msgstr ""
+
 #: src/components/map/MapPage.tsx
 msgid "{argumentCount, plural, one {# argument} other {# arguments}}"
 msgstr "{argumentCount, plural, one {# аргумент} few {# аргументи} many {# аргументів} other {# аргументу}}"
@@ -1492,6 +1496,10 @@ msgstr "Запитання"
 #: src/portal/preview/fixtures.ts
 msgid "A quiet park is not an empty park"
 msgstr "Тихий парк не означає порожній парк"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "A recording clip may start before this card appeared."
+msgstr "Фрагмент запису може починатися до появи цієї картки."
 
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
@@ -2729,6 +2737,10 @@ msgstr "Approved"
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Approved"
 msgstr "Схвалено"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Approved outcomes · {approved} of {total}"
+msgstr "Підтверджені результати · {approved} з {total}"
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -18888,6 +18900,10 @@ msgstr "Скільки ресурсів використовує цей проє
 msgid "What this tension is about"
 msgstr "Про що це напруження"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "What was said while this card was open"
+msgstr "Що говорили, поки ця картка була відкрита"
+
 #: src/features/support/SentAlong.tsx
 #: src/features/support/AskBox.tsx
 msgid "What we send"
@@ -19869,6 +19885,11 @@ msgstr "Команда dembrane отримає ваш відгук без тра
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Ваш тариф Free включає щомісячний ліміт ШІ"
+
+#: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
+msgstr "Організатор бачить попередні версії, ваші відгуки та картки, які ви пропускаєте або вилучаєте."
 
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."

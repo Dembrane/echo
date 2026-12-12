@@ -4,6 +4,7 @@
  * and changes the receipt only through verifyStorage.mutateReceipt. Model calls, budget
  * and limit checks run before that transaction, never inside it.
  */
+
 import { aiBudgetForProject } from "@dembrane/allowance";
 import { popcornShared } from "@dembrane/analysis";
 import { conversationExcerpt, requirePortalAi } from "@dembrane/conversations";
@@ -43,6 +44,7 @@ import {
   type VerifyProject,
   verifiableConversation,
 } from "../service";
+import { excerptDuring, spokenParts } from "../speech";
 import type { ArtifactRow, ReceiptChange, VerifyStorage } from "../storage";
 import {
   MAP_EMBED_MAX_NEW,
@@ -1315,8 +1317,12 @@ export function feedbackOf(chunks: Chunk[], from: Date, until: Date) {
     if (t === null || t <= from.getTime() || t > until.getTime()) return;
     const text = (c.transcript ?? "").trim();
     const end = iso(c.timestamp) as string;
-    if (text) lines.push(`[${end}] ${text}`);
-    else if (c.path) {
+    if (text) {
+      // A clip may have started on the previous card. Use only sentences
+      // belonging to this feedback window when reliable timings exist.
+      const speech = excerptDuring(spokenParts(c), from.getTime(), until.getTime());
+      if (speech.text) lines.push(`[${end}] ${speech.text}`);
+    } else if (c.path) {
       clips.push(c);
       const prev = chunks[i - 1];
       windows.push({
@@ -1452,7 +1458,7 @@ export async function reviseItem(
 
   let snapshot: Snapshot;
   try {
-    const chunks = await ctx.store.chunks(conversationId);
+    const chunks = await ctx.store.chunks(conversationId, true);
     snapshot = await withPayer(payer(conversationId), () =>
       rewrite(ctx, conversationId, project, lockedItem, chunks, body),
     );

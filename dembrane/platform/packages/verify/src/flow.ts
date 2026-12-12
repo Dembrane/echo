@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { requireAiBudget } from "@dembrane/allowance";
 import { conversationForBff, conversationLock } from "@dembrane/conversations";
 import {
@@ -19,7 +20,7 @@ import {
 } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { withPayer } from "@dembrane/observability";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { conversationHistory, type FlowEntry } from "./flow-model";
 import { RECEIPT_KEY, type Receipt } from "./receipt/model";
@@ -35,13 +36,18 @@ const event = z.object({
     z.object({
       type: z.literal("explore"),
       source: z.enum(["host", "ai"]),
-      text: z.string().trim().min(1).max(10000),
+      text: z.string().trim().min(1).max(10000).optional(),
+      fingerprint: z
+        .string()
+        .regex(/^[\da-f]{64}$/)
+        .optional(),
     }),
     z.object({
       type: z.literal("format_feedback"),
       outcome_id: z.string().uuid(),
       rating: z.enum(["up", "down"]).nullable(),
     }),
+    z.object({ type: z.literal("left"), visit: z.string().uuid() }),
     z.object({
       type: z.literal("rating"),
       visit: z.string().uuid(),
@@ -92,7 +98,12 @@ export function hostCards(description: string | null) {
 }
 
 const replyScope = (id: string) =>
-  and(eq(reply.conversation_id, id), eq(reply.type, "assistant_reply"));
+  or(
+    and(eq(reply.conversation_id, id), eq(reply.type, "assistant_reply")),
+    and(isNull(reply.conversation_id), eq(reply.reply, id), eq(reply.type, "assistant_reply")),
+  );
+
+const fingerprint = (text: string) => createHash("sha256").update(text.trim()).digest("hex");
 
 async function privateOutcome(ctx: Ctx, id: string, projectId: string, enabled: boolean | null) {
   if (!enabled) throw notFound();
@@ -154,9 +165,11 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
   const { db } = ctx.d;
   let payload: FlowEntry;
   if (data.type === "explore") {
+    const digest = data.fingerprint ?? (data.text && fingerprint(data.text));
+    if (!digest) throw invalid();
     if (data.source === "host") {
       const text = hostCards(found.project.default_conversation_description).find(
-        (q) => q === data.text,
+        (q) => fingerprint(q) === digest,
       );
       if (!text) throw invalid();
       payload = { type: "explore", source: "host", text };
@@ -164,7 +177,12 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
       const [matched] = await db
         .select({ id: reply.id })
         .from(reply)
-        .where(and(replyScope(id), eq(reply.content_text, data.text)))
+        .where(
+          and(
+            replyScope(id),
+            sql`encode(sha256(convert_to(btrim(${reply.content_text}), 'UTF8')), 'hex') = ${digest}`,
+          ),
+        )
         .orderBy(desc(reply.date_created))
         .limit(1);
       if (!matched) throw invalid();
@@ -179,7 +197,7 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
     );
     if (outcome?.id !== data.outcome_id) throw invalid();
     payload = data;
-  } else if (data.type === "rating") {
+  } else if (data.type === "rating" || data.type === "left") {
     const [visit] = await db
       .select({ id: events.event_id })
       .from(events)
@@ -187,7 +205,9 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
         and(
           eq(events.conversation_id, id),
           eq(events.event_id, data.visit),
-          sql`${events.payload}->>'type' = 'explore'`,
+          data.type === "rating"
+            ? sql`${events.payload}->>'type' = 'explore'`
+            : sql`${events.payload}->>'type' in ('explore','shown')`,
         ),
       );
     if (!visit) throw invalid();
@@ -203,7 +223,13 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
   // Keep the tap order across a short network delay. Server-authored decisions
   // always use the server clock.
   const stamp = Date.parse(at);
-  const occurred_at = Math.abs(stamp - now.getTime()) <= 120_000 ? at : now.toISOString();
+  // Delayed visits can arrive after a network outage in this recording.
+  const earliest = Math.min(
+    now.getTime() - 120_000,
+    Date.parse(found.conversation.created_at ?? now.toISOString()) - 120_000,
+  );
+  const occurred_at =
+    stamp >= earliest && stamp <= now.getTime() + 120_000 ? at : now.toISOString();
   await db
     .insert(events)
     .values({ conversation_id: id, event_id, occurred_at, payload })
@@ -247,9 +273,22 @@ export async function readFlow(ctx: Ctx, who: Signed, id: string) {
   const needsSpeech =
     receipt?.items.some((i) => i.history?.some((v) => v.feedback_window)) ||
     rows.some(
-      (r) => r.payload.type === "archived" && r.payload.versions.some((v) => v.feedback_window),
+      (r) =>
+        r.payload.type === "left" ||
+        (r.payload.type === "archived" && r.payload.versions.some((v) => v.feedback_window)),
     );
-  const chunks = needsSpeech ? await ctx.store.chunks(id) : [];
+  const chunk = schema.conversation_chunk;
+  const chunks = needsSpeech
+    ? await db
+        .select({
+          timestamp: chunk.timestamp,
+          transcript: chunk.transcript,
+          segments: chunk.segments,
+        })
+        .from(chunk)
+        .where(eq(chunk.conversation_id, id))
+        .orderBy(asc(chunk.timestamp), asc(chunk.id))
+    : [];
   return {
     abridged_transcript: source?.outcome ?? null,
     has_transcript: !!source,

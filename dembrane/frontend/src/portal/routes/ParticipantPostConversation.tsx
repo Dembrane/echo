@@ -54,6 +54,7 @@ import { ParticipantShareModal } from "@/portal/components/ParticipantShareModal
 import { useReceipt } from "@/portal/components/verify/hooks/receipt";
 import { ReceiptSection } from "@/portal/components/verify/ReceiptSection";
 import { ReceiptShareTray } from "@/portal/components/verify/ReceiptShareTray";
+import { useResumeVisits } from "@/portal/hooks/useCardVisit";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import {
 	MapEntryButton,
@@ -132,6 +133,7 @@ const leaving = new Map<string, ReturnType<typeof setTimeout>>();
 
 export const ParticipantPostConversation = () => {
 	const { projectId, conversationId } = useParams();
+	useResumeVisits(conversationId);
 	const project = useParticipantProjectById(projectId ?? "");
 	const [emails, setEmails] = useState<string[]>([]);
 	const [email, setEmail] = useState("");

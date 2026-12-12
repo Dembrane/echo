@@ -204,13 +204,14 @@ export function verifyStorage(db: Db) {
       return row ?? null;
     },
 
-    async chunks(conversationId: string) {
+    async chunks(conversationId: string, timing = false) {
       return db
         .select({
           id: conversation_chunk.id,
           timestamp: conversation_chunk.timestamp,
           transcript: conversation_chunk.transcript,
           path: conversation_chunk.path,
+          ...(timing ? { segments: conversation_chunk.segments } : {}),
         })
         .from(conversation_chunk)
         .where(eq(conversation_chunk.conversation_id, conversationId))

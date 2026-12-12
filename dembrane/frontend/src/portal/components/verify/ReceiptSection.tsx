@@ -127,6 +127,12 @@ export const ReceiptSection = ({
 					</Group>
 				)}
 			</Group>
+			<Text size="sm" c="dimmed" mb="md">
+				<Trans>
+					Your host can see earlier versions, your feedback and cards you skip
+					or leave out.
+				</Trans>
+			</Text>
 			{decided
 				.filter((i) => i.block !== "popcorn")
 				.map((item) => (

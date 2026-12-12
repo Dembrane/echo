@@ -305,24 +305,27 @@ it("records host questions, ratings, revisits and complete AI questions, never t
 		expect(question()).toBe("Who can join?");
 		await waitFor(() => expect(writes).toHaveLength(1));
 		fireEvent.click(deckButton("good"));
-		await waitFor(() => expect(writes).toHaveLength(2));
+		await waitFor(() => expect(writes).toHaveLength(3));
 		expect(writes[1].data).toEqual({
 			rating: "good",
 			type: "rating",
 			visit: writes[0].event_id,
 		});
+		expect(writes[2].data).toEqual({ type: "left", visit: writes[0].event_id });
 		state.status = "ready";
 		rerender(page(TALK, 1));
-		await waitFor(() => expect(writes).toHaveLength(3));
-		expect(writes[2].data).toEqual({
-			source: "ai",
-			text: "A question",
-			type: "explore",
-		});
-		fireEvent.click(deckButton("previous"));
 		await waitFor(() => expect(writes).toHaveLength(4));
-		expect(writes[3].data).toEqual(writes[0].data);
-		expect(writes[3].event_id).not.toEqual(writes[0].event_id);
+		expect(writes[3].data).toMatchObject({ source: "ai", type: "explore" });
+		expect(writes[3].data.fingerprint ?? writes[3].data.text).toBeTruthy();
+		fireEvent.click(deckButton("previous"));
+		await waitFor(() => expect(writes).toHaveLength(6));
+		expect(writes[4].data).toEqual({ type: "left", visit: writes[3].event_id });
+		expect(writes[5].data).toEqual(writes[0].data);
+		expect(writes[5].event_id).not.toEqual(writes[0].event_id);
+		// Close the last interval before returning to the real fetch.
+		cleanup();
+		await waitFor(() => expect(writes).toHaveLength(7));
+		expect(writes[6].data).toEqual({ type: "left", visit: writes[5].event_id });
 	} finally {
 		send.mockRestore();
 	}

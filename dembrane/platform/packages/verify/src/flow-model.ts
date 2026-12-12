@@ -6,6 +6,7 @@ import {
   type Snapshot,
   snapshotOf,
 } from "./receipt/model";
+import { excerptDuring, type SpeechChunk, spokenParts } from "./speech";
 
 type Ref = { item_id: string; rev: number };
 type Kind = ReceiptItem["block"];
@@ -17,11 +18,12 @@ export type FlowEntry =
   | { type: "explore"; source: "host"; text: string }
   | { type: "explore"; source: "ai"; reply_id: string }
   | { type: "rating"; visit: string; rating: Rating }
+  | { type: "left"; visit: string }
   | ({ type: "shown" | "skipped" } & Ref)
   | ({ type: "decision"; status: ItemStatus } & Ref)
   | { type: "archived"; item_id: string; block: Kind; label: string | null; versions: Version[] };
 
-type Timed = { at: string };
+type Timed = { at: string; discussion?: { until: string; text: string; approximate: boolean } };
 type TimelineEntry = Timed &
   (
     | { type: "explore"; source: "host" | "ai"; text: string | null; rating: Rating | null }
@@ -31,7 +33,6 @@ type TimelineEntry = Timed &
     | ({ type: "decision"; status: ItemStatus } & Ref)
   );
 type LogRow = { event_id: string; occurred_at: string; payload: FlowEntry };
-type Speech = { timestamp: string | null; transcript: string | null };
 const labelOf = (item: ReceiptItem) => (item.block === "summary" ? item.label : null);
 
 /** Only the server can record a decision. A retry or a deck prefetch is not a decision.
@@ -64,29 +65,17 @@ export function receiptChanges(before: Receipt, after: Receipt): FlowEntry[] {
   return out;
 }
 
-function speechDuring(window: NonNullable<Version["feedback_window"]>, speech: readonly Speech[]) {
-  const from = Date.parse(window.from),
-    until = Date.parse(window.until);
-  return speech
-    .filter((chunk) => {
-      if (!chunk.timestamp) return false;
-      const t = Date.parse(chunk.timestamp);
-      return t > from && t <= until;
-    })
-    .map((chunk) => chunk.transcript?.trim())
-    .filter(Boolean)
-    .join("\n");
-}
-
 /** Facts missing from an older recording stay unknown. A stored reply and a prefetched
  * card are not evidence of a visit. Only the final decision is recoverable on older rows. */
 export function conversationHistory(
   receipt: Receipt | null,
   log: readonly LogRow[],
-  speech: readonly Speech[],
+  speech: readonly SpeechChunk[],
   replies: ReadonlyMap<string, string>,
 ) {
   const events: TimelineEntry[] = [];
+  const parts = speech.flatMap(spokenParts);
+  const closed = new Map<string, string>();
   const ratings = new Map<string, Rating>();
   const decisions = new Set<string>();
   const histories = new Map<string, { block: Kind; label: string | null; versions: Version[] }>();
@@ -95,6 +84,7 @@ export function conversationHistory(
   for (const row of log) {
     const p = row.payload;
     if (p.type === "rating") ratings.set(p.visit, p.rating);
+    if (p.type === "left" && !closed.has(p.visit)) closed.set(p.visit, row.occurred_at);
     if (p.type === "archived") {
       const history = histories.get(p.item_id) ?? { block: p.block, label: p.label, versions: [] };
       history.versions.push(...p.versions);
@@ -127,7 +117,7 @@ export function conversationHistory(
                   about_rev: v.rev - 1,
                   from: window.from,
                   until: window.until,
-                  text: speechDuring(window, speech) || null,
+                  ...excerptDuring(parts, Date.parse(window.from), Date.parse(window.until)),
                 },
               }
             : {}),
@@ -145,7 +135,26 @@ export function conversationHistory(
         : {}),
     };
   });
+  // Only an explicit end establishes a viewing interval. A missing close
+  // (old clients or a lost tab) must not pull in the rest of the recording.
+  // Limit overlapping views to the next actual visit, e.g. on two devices.
+  let nextStart = Number.POSITIVE_INFINITY;
+  const discussions = new Map<string, NonNullable<Timed["discussion"]>>();
+  for (let i = log.length - 1; i >= 0; i--) {
+    const row = log[i];
+    if (!row || (row.payload.type !== "explore" && row.payload.type !== "shown")) continue;
+    const start = Date.parse(row.occurred_at);
+    const end = closed.get(row.event_id);
+    if (end) {
+      const until = Math.min(nextStart, Date.parse(end));
+      const { text, approximate } = excerptDuring(parts, start, until);
+      if (text)
+        discussions.set(row.event_id, { until: new Date(until).toISOString(), text, approximate });
+    }
+    nextStart = start;
+  }
   for (const { payload: p, occurred_at: at, event_id } of log) {
+    const discussion = discussions.get(event_id);
     if (p.type === "explore") {
       events.push({
         type: p.type,
@@ -153,12 +162,13 @@ export function conversationHistory(
         text: p.source === "host" ? p.text : (replies.get(p.reply_id) ?? null),
         at,
         rating: ratings.get(event_id) ?? null,
+        ...(discussion && { discussion }),
       });
     } else if (p.type === "format_feedback") {
       events.push({ ...p, at });
     } else if (p.type === "shown" || p.type === "skipped" || p.type === "decision") {
       if (p.type === "decision") decisions.add(key(p.item_id, p.rev, p.status));
-      events.push({ ...p, at });
+      events.push({ ...p, at, ...(discussion && { discussion }) });
     }
   }
   for (const item of receipt?.items ?? []) {

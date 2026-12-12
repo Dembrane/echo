@@ -310,6 +310,11 @@ describe("Explore and Verify on the conversation page", () => {
 			},
 			{
 				at,
+				discussion: {
+					approximate: true,
+					text: "The budget is limited.",
+					until: then,
+				},
 				rating: "good",
 				source: "ai",
 				text: "What about the cost?",
@@ -324,7 +329,17 @@ describe("Explore and Verify on the conversation page", () => {
 			},
 			{ at, type: "verify_started" },
 			{ at, item_id: "choice", rev: 1, type: "version" },
-			{ at, item_id: "choice", rev: 1, type: "shown" },
+			{
+				at,
+				discussion: {
+					approximate: false,
+					text: "I am still deciding.",
+					until: then,
+				},
+				item_id: "choice",
+				rev: 1,
+				type: "shown",
+			},
 			{ at, item_id: "choice", rev: 1, type: "skipped" },
 			{ at: then, item_id: "choice", rev: 2, type: "version" },
 			{
@@ -383,6 +398,11 @@ describe("Explore and Verify on the conversation page", () => {
 			"What should change?",
 		]);
 		expect(screen.getByText("Rated helpful")).toBeTruthy();
+		fireEvent.click(screen.getByText("What was said while this card was open"));
+		expect(screen.getByText("The budget is limited.")).toBeTruthy();
+		expect(
+			screen.getByText("A recording clip may start before this card appeared."),
+		).toBeTruthy();
 		expect(screen.queryByText("Verification started")).toBeNull();
 		fireEvent.click(screen.getByText("Outcomes"));
 		const heading = screen
@@ -399,7 +419,30 @@ describe("Explore and Verify on the conversation page", () => {
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy();
 		expect(screen.getByText("Skipped")).toBeTruthy();
+		expect(screen.getByText("I am still deciding.")).toBeTruthy();
+		expect(screen.getByText("Approved outcomes · 1 of 1")).toBeTruthy();
 		expect(screen.getByText("This might work.")).toBeTruthy();
+	});
+	it("shows imported wording even when there are no events to put on a timeline", async () => {
+		vi.mocked(api.get).mockResolvedValueOnce({
+			...flow,
+			events: [],
+			outcomes: [
+				{
+					block: "title",
+					current: { rev: 1, snapshot: { text: "An older title" } },
+					id: "old",
+					label: null,
+					status: "pending",
+					versions: [],
+				},
+			],
+		});
+		renderConversation();
+		expect(
+			await screen.findByText("An older title", { selector: "summary span" }),
+		).toBeTruthy();
+		expect(screen.queryByText("Timeline")).toBeNull();
 	});
 	it("shows a private abridgement next to the summary and rates the format, without generating on page load", async () => {
 		const fetch = vi.fn(async () => new Response("[]", { status: 200 }));

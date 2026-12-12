@@ -128,6 +128,33 @@ function Wording({ snapshot }: { snapshot: Snapshot }) {
 	);
 }
 
+function TimeNote() {
+	return (
+		<Text size="xs" c="dimmed">
+			<Trans>A recording clip may start before this card appeared.</Trans>
+		</Text>
+	);
+}
+function Discussion({ event, clock }: { event: FlowEvent; clock: Clock }) {
+	const part = event.discussion;
+	if (!part) return null;
+	return (
+		<details className={styles.discussion}>
+			<summary>
+				<Trans>What was said while this card was open</Trans>
+			</summary>
+			<Stack gap={4} mt="xs" className={styles.speech}>
+				<Text size="xs" c="dimmed">
+					{clock(event.at)} – {clock(part.until)}
+				</Text>
+				{part.approximate && <TimeNote />}
+				<Text className={styles.words} dir="auto" size="sm">
+					{part.text}
+				</Text>
+			</Stack>
+		</details>
+	);
+}
 function Speech({
 	feedback,
 	clock,
@@ -146,6 +173,7 @@ function Speech({
 			<Text size="xs" c="dimmed">
 				{clock(feedback.from)} – {clock(feedback.until)}
 			</Text>
+			{feedback.approximate && <TimeNote />}
 			<Text className={styles.words} dir="auto" size="sm">
 				{feedback.text || t`No transcript for this part of the recording.`}
 			</Text>
@@ -212,6 +240,7 @@ function TimelineRow({
 				<Text dir="auto" className={styles.words}>
 					{event.text || t`Question no longer available`}
 				</Text>
+				<Discussion event={event} clock={clock} />
 			</Stack>
 		);
 	const { rev } = event;
@@ -240,6 +269,7 @@ function TimelineRow({
 					<Speech feedback={version.feedback} clock={clock} />
 				)}
 				<Wording snapshot={snapshot} />
+				<Discussion event={event} clock={clock} />
 			</Stack>
 		</details>
 	);
@@ -292,10 +322,15 @@ function OutcomeRow({
 							{events
 								.filter((e) => e.rev === rev)
 								.map((e, i) => (
-									<Group gap="xs" key={`${e.at}/${e.type}/${i}`}>
-										<Timestamp at={e.at} clock={clock} />
-										<Text size="sm">{actionName(e)}</Text>
-									</Group>
+									<div key={`${e.at}/${e.type}/${i}`}>
+										<Group gap="xs">
+											<Timestamp at={e.at} clock={clock} />
+											<Text size="sm">{actionName(e)}</Text>
+										</Group>
+										{e.discussion?.text !== speech?.text && (
+											<Discussion event={e} clock={clock} />
+										)}
+									</div>
 								))}
 							{speech && <Speech feedback={speech} clock={clock} />}
 						</Stack>
@@ -308,7 +343,7 @@ function OutcomeRow({
 }
 type Props = Pick<ConversationFlow, "events" | "outcomes">;
 export function ConversationActivity({ events, outcomes }: Props) {
-	const [mode, setMode] = useState("all");
+	const [selected, setMode] = useState("all");
 	const [limit, setLimit] = useState(pageSize);
 	const { language } = useLanguage();
 	const format = new Intl.DateTimeFormat(language, { timeStyle: "medium" });
@@ -322,16 +357,26 @@ export function ConversationActivity({ events, outcomes }: Props) {
 			list.push(e);
 			actions.set(e.item_id, list);
 		}
+	const mode =
+		!events.length && outcomes.length
+			? "outcomes"
+			: (selected === "questions" && !questions.length) ||
+					(selected === "outcomes" && !outcomes.length)
+				? "all"
+				: selected;
 	const entries = mode === "questions" ? questions : events;
+	const reviewed = outcomes.filter((o) => o.status !== null);
+	const approved = reviewed.filter((o) => o.status === "approved").length;
+	const total = reviewed.length;
 	const count = mode === "outcomes" ? outcomes.length : entries.length;
 	const empty = !events.length && !outcomes.length;
 	return (
-		<Stack gap="md">
+		<Stack gap="md" className="ph-no-capture">
 			<Group justify="space-between" gap="sm">
 				<Title order={4}>
 					<Trans>Conversation activity</Trans>
 				</Title>
-				{!empty && (
+				{!!events.length && !!(questions.length || outcomes.length) && (
 					<SegmentedControl
 						size="sm"
 						className={styles.filter}
@@ -358,6 +403,15 @@ export function ConversationActivity({ events, outcomes }: Props) {
 				</Text>
 			) : (
 				<>
+					{total > 0 && (
+						<Text size="sm">
+							<strong>
+								<Trans>
+									Approved outcomes · {approved} of {total}
+								</Trans>
+							</strong>
+						</Text>
+					)}
 					<Text c="dimmed" size="sm">
 						<Trans>
 							Open an item to see its wording and feedback. Older recordings may

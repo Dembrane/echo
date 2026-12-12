@@ -855,6 +855,10 @@ msgstr "{amount} výchozí"
 msgid "{amount} until {until}"
 msgstr "{amount} do {until}"
 
+#: src/components/conversation/ConversationActivity.tsx
+#~ msgid "{approved} of {total} outcomes approved"
+#~ msgstr ""
+
 #: src/components/map/MapPage.tsx
 msgid "{argumentCount, plural, one {# argument} other {# arguments}}"
 msgstr "{argumentCount, plural, one {# argument} few {# argumenty} other {# argumentů}}"
@@ -1492,6 +1496,10 @@ msgstr "Dotaz"
 #: src/portal/preview/fixtures.ts
 msgid "A quiet park is not an empty park"
 msgstr "Tichý park neznamená prázdný park"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "A recording clip may start before this card appeared."
+msgstr "Úsek nahrávky může začínat před zobrazením této karty."
 
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
@@ -2729,6 +2737,10 @@ msgstr "Approved"
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Approved"
 msgstr "Schváleno"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Approved outcomes · {approved} of {total}"
+msgstr "Schválené výstupy · {approved} z {total}"
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -18888,6 +18900,10 @@ msgstr "Co tento projekt v tomto cyklu čerpá."
 msgid "What this tension is about"
 msgstr "O čem toto napětí je"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "What was said while this card was open"
+msgstr "Co zaznělo během zobrazení této karty"
+
 #: src/features/support/SentAlong.tsx
 #: src/features/support/AskBox.tsx
 msgid "What we send"
@@ -19869,6 +19885,11 @@ msgstr "Týmu dembrane pošleme vaši zpětnou vazbu bez přepisu. Vynechte jmé
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Váš tarif Free zahrnuje měsíční příděl AI"
+
+#: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
+msgstr "Organizátor vidí předchozí verze, vaši zpětnou vazbu i karty, které přeskočíte nebo vynecháte."
 
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."

@@ -7,6 +7,7 @@ import {
   setDefaultTimeout,
   test,
 } from "bun:test";
+import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -376,16 +377,35 @@ run("the receipt routes", () => {
       call("POST", post, { event_id, at: at(n), data }, headers);
     const first = newId();
     const question = { type: "explore", source: "host", text: "What would help?" };
+    const digest = (text: string) => createHash("sha256").update(text).digest("hex");
+    const answered = newId();
+    await addChunk(conversation, { text: "Keep one bus after midnight.", at: 113 });
+    await addChunk(conversation, { text: "Outside this card.", at: 114 });
     expect(
       (await call("POST", post, { event_id: first, at: at(110), data: question }, owner)).status,
     ).toBe(401);
     expect((await visit(question, 110, first)).status).toBe(204);
     expect((await visit(question, 110, first)).status).toBe(204);
     expect((await visit({ type: "rating", visit: first, rating: "good" }, 111)).status).toBe(204);
-    expect((await visit({ ...question, source: "ai", text: "Who would pay?" }, 112)).status).toBe(
-      204,
-    );
-    expect((await visit(question, 114)).status).toBe(204);
+    expect(
+      (
+        await visit(
+          { type: "explore", source: "ai", fingerprint: digest("Who would pay?") },
+          112,
+          answered,
+        )
+      ).status,
+    ).toBe(204);
+    expect((await visit({ type: "left", visit: answered }, 113)).status).toBe(204);
+    expect((await visit({ type: "left", visit: newId() }, 113)).status).toBe(400);
+    expect(
+      (await visit({ type: "explore", source: "host", fingerprint: digest(question.text) }, 114))
+        .status,
+    ).toBe(204);
+    expect(
+      (await visit({ type: "explore", source: "host", fingerprint: digest("Invented") }, 114))
+        .status,
+    ).toBe(400);
     expect((await visit({ ...question, text: "Not from the host" }, 115)).status).toBe(400);
     expect((await visit({ ...question, source: "ai", text: "Unstored" }, 116)).status).toBe(400);
     expect(
@@ -402,6 +422,10 @@ run("the receipt routes", () => {
       "What would help?",
     ]);
     expect(body.events.map((e) => e.rating)).toEqual(["good", null, null]);
+    expect(body.events[1]).toMatchObject({
+      discussion: { text: "Keep one bus after midnight.", approximate: true },
+    });
+    expect(JSON.stringify(body)).not.toContain("Outside this card");
     expect(JSON.stringify(body)).not.toContain("Unseen");
     expect(calls).toHaveLength(0);
     const path = `${root}/abridged-transcript`;

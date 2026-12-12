@@ -26,6 +26,7 @@ export type Version = Wording & {
 	source: ReceiptVersionSource;
 	feedback?: {
 		about_rev: number;
+		approximate?: boolean;
 		from: string;
 		until: string;
 		text: string | null;
@@ -39,7 +40,10 @@ export type Outcome = {
 	versions: Version[];
 	current?: Wording;
 };
-export type FlowEvent = { at: string } & (
+export type FlowEvent = {
+	at: string;
+	discussion?: { text: string; until: string; approximate: boolean };
+} & (
 	| {
 			type: "explore";
 			source: "host" | "ai";
@@ -80,7 +84,13 @@ export const useConversationFlow = (
 				{ signal },
 			),
 		queryKey: flowKey(id),
-		refetchInterval: finished ? false : 15000,
+		// Finish, the final transcript and the last receipt edits land in separate requests.
+		// Reconcile briefly after Finish without polling historical recordings forever.
+		refetchInterval: ({ state }) =>
+			!finished ||
+			(state.data?.has_transcript === false && state.dataUpdateCount < 4)
+				? 15000
+				: false,
 		retry: 1,
 	});
 

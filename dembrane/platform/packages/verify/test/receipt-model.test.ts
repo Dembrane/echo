@@ -1023,3 +1023,54 @@ describe("toSharedView", () => {
     expect(body).not.toContain("30s");
   });
 });
+
+test("discussion is attached to a visit, never inferred after an open card or copied into the next version", () => {
+  const at = (s: number) => new Date(Date.parse(T0) + s * 1000).toISOString();
+  const shown = (id: string, second: number, rev: number) => ({
+    event_id: id,
+    occurred_at: at(second),
+    payload: { type: "shown" as const, item_id: "title", rev },
+  });
+  const left = (id: string, second: number) => ({
+    event_id: id + "end",
+    occurred_at: at(second),
+    payload: { type: "left" as const, visit: id },
+  });
+  const result = conversationHistory(
+    null,
+    [shown("a", 0, 1), shown("b", 10, 2), left("a", 14), left("b", 20), shown("c", 22, 3)],
+    [
+      {
+        timestamp: at(20),
+        transcript: "First. Second.",
+        segments: {
+          seconds: 20,
+          sentences: [
+            { text: "First.", start: 1, end: 10 },
+            { text: "Second.", start: 12, end: 14 },
+          ],
+        },
+      },
+      { timestamp: at(25), transcript: "Unattributed." },
+      {
+        timestamp: at(15),
+        transcript: null,
+        segments: { seconds: 3, sentences: [{ text: "Hidden.", start: 1, end: 2 }] },
+      },
+    ],
+    new Map(),
+  );
+  expect(result.events).toHaveLength(3);
+  expect(result.events[0]?.discussion).toEqual({
+    text: "First.",
+    until: at(10),
+    approximate: false,
+  });
+  expect(result.events[1]?.discussion).toEqual({
+    text: "Second.",
+    until: at(20),
+    approximate: false,
+  });
+  expect(result.events[2]?.discussion).toBeUndefined();
+  expect(JSON.stringify(result)).not.toContain("Hidden");
+});

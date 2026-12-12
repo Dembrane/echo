@@ -44,6 +44,7 @@ type ConversationTranscriptSectionProps = {
 	conversationId: string;
 	isAnonymized: boolean;
 	isFinished: boolean;
+	onFinalReady?: () => void;
 	isLocked: boolean;
 	participantName: string;
 	retranscribeBlocked?: Conversation["retranscribe_blocked"];
@@ -180,6 +181,7 @@ export const ConversationTranscriptSection = ({
 	conversationId,
 	isAnonymized,
 	isFinished,
+	onFinalReady,
 	isLocked,
 	participantName,
 	retranscribeBlocked,
@@ -249,6 +251,17 @@ export const ConversationTranscriptSection = ({
 		}
 	};
 	const hasFinal = finalTranscript !== null;
+	const previous = useRef({ draft: false, id: conversationId });
+	useEffect(() => {
+		const was = previous.current;
+		if (was.id === conversationId && was.draft && hasFinal) {
+			onFinalReady?.();
+		}
+		previous.current = {
+			draft: finalQuery.data?.available === false,
+			id: conversationId,
+		};
+	}, [hasFinal, finalQuery.data?.available, conversationId, onFinalReady]);
 	const showFinal = hasFinal && view === "final";
 	// Under Live after the conversation ended, each part has its own player, as while it was recorded.
 	const partsPlayer = hasFinal ? !isAnonymized : showAudioPlayer;

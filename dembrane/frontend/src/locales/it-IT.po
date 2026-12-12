@@ -855,6 +855,10 @@ msgstr "{amount} predefinito"
 msgid "{amount} until {until}"
 msgstr "{amount} fino al {until}"
 
+#: src/components/conversation/ConversationActivity.tsx
+#~ msgid "{approved} of {total} outcomes approved"
+#~ msgstr ""
+
 #: src/components/map/MapPage.tsx
 msgid "{argumentCount, plural, one {# argument} other {# arguments}}"
 msgstr "{argumentCount, plural, one {# argomento} other {# argomenti}}"
@@ -1492,6 +1496,10 @@ msgstr "Una domanda"
 #: src/portal/preview/fixtures.ts
 msgid "A quiet park is not an empty park"
 msgstr "Un parco tranquillo non è un parco vuoto"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "A recording clip may start before this card appeared."
+msgstr "Un estratto della registrazione può iniziare prima della comparsa di questa scheda."
 
 #: src/components/report/UpdateReportModalButton.tsx
 #: src/components/report/CreateReportForm.tsx
@@ -2729,6 +2737,10 @@ msgstr "Approved"
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Approved"
 msgstr "Approvato"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Approved outcomes · {approved} of {total}"
+msgstr "Risultati approvati · {approved} su {total}"
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -18888,6 +18900,10 @@ msgstr "I consumi di questo progetto nel ciclo corrente."
 msgid "What this tension is about"
 msgstr "Di che cosa parla questa tensione"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "What was said while this card was open"
+msgstr "Cosa è stato detto mentre questa scheda era aperta"
+
 #: src/features/support/SentAlong.tsx
 #: src/features/support/AskBox.tsx
 msgid "What we send"
@@ -19869,6 +19885,11 @@ msgstr "Il team di dembrane riceve il tuo feedback senza la trascrizione. Ometti
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"
 msgstr "Il tuo piano Free include una quota mensile di IA"
+
+#: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
+msgstr "Chi organizza può vedere le versioni precedenti, i tuoi commenti e le schede che salti o escludi."
 
 #: src/portal/components/verify/PrivateAbridgement.tsx
 msgid "Your host can see this rating."

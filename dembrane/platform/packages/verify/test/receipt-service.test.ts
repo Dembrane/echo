@@ -372,3 +372,25 @@ test("feedback is what was cut after the card appeared and up to until", () => {
     { from: "2026-12-01T10:00:00.000Z", until: "2026-12-01T10:00:30.000Z" },
   ]);
 });
+
+test("a rewrite reads only the sentences in the feedback interval and cannot recover unredacted segments", () => {
+  const chunk = {
+    id: "card",
+    timestamp: "2026-12-01T10:00:20Z",
+    transcript: "Earlier answer. Change the title.",
+    path: null,
+    segments: {
+      seconds: 20,
+      sentences: [
+        { text: "Earlier answer.", start: 2, end: 9 },
+        { text: "Change the title.", start: 12, end: 18 },
+      ],
+    },
+  };
+  const feedback = (c: typeof chunk) =>
+    feedbackOf([c], new Date("2026-12-01T10:00:10Z"), new Date("2026-12-01T10:00:20Z"));
+  expect(feedback(chunk).feedback).toBe("[2026-12-01T10:00:20.000Z] Change the title.");
+  expect(feedback({ ...chunk, transcript: "[redacted]" }).feedback).toBe(
+    "[2026-12-01T10:00:20.000Z] [redacted]",
+  );
+});

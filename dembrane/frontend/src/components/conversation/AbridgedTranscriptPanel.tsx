@@ -65,7 +65,7 @@ export function AbridgedTranscriptPanel({
 			</Text>
 			{outcome ? (
 				<>
-					<div className={styles.words} dir="auto">
+					<div className={`ph-no-capture ${styles.words}`} dir="auto">
 						{outcome.text}
 					</div>
 					<FormatFeedback key={outcome.id} id={outcome.id} />
