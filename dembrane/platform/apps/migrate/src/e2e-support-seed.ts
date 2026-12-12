@@ -84,6 +84,17 @@ try {
         ...(who.staff && { directusRoleId: role }),
       }),
     );
+    // Exercise the same named grant as the support desk. The test enrols
+    // this disposable login through the settings API before signing in again.
+    if (who.staff) {
+      await db.insert(schema.staff_policy_grant).values({
+        id: crypto.randomUUID(),
+        appUserId: person.appUserId,
+        policy: "staff:support",
+        access: "write",
+        reason: "Disposable support round-trip test",
+      });
+    }
     // Past the sign-up questionnaire, which the dashboard otherwise opens on every login.
     await db
       .update(schema.app_user)

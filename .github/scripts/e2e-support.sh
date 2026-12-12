@@ -23,14 +23,16 @@ frontend=$root/dembrane/frontend
 : "${E2E_API_PORT:=8080}"
 : "${E2E_WEB_PORT:=5173}"
 : "${E2E_LOG_DIR:=$(mktemp -d)}"
-# Throwaway logins on a throwaway database: no secret here is worth hiding.
+# Generate fresh credentials for this database and keep them out of the build.
 : "${E2E_SUPPORT_CUSTOMER_EMAIL:=e2e-customer@example.test}"
-: "${E2E_SUPPORT_CUSTOMER_PASSWORD:=e2e-support-customer-password}"
+: "${E2E_SUPPORT_CUSTOMER_PASSWORD:=$(openssl rand -hex 24)}"
 : "${E2E_SUPPORT_STAFF_EMAIL:=e2e-staff@example.test}"
-: "${E2E_SUPPORT_STAFF_PASSWORD:=e2e-support-staff-password}"
+: "${E2E_SUPPORT_STAFF_PASSWORD:=$(openssl rand -hex 24)}"
 export E2E_DB_ADMIN_URL E2E_DB_NAME
-export E2E_SUPPORT_CUSTOMER_EMAIL E2E_SUPPORT_CUSTOMER_PASSWORD
-export E2E_SUPPORT_STAFF_EMAIL E2E_SUPPORT_STAFF_PASSWORD
+export_support_logins() {
+  export E2E_SUPPORT_CUSTOMER_EMAIL E2E_SUPPORT_CUSTOMER_PASSWORD
+  export E2E_SUPPORT_STAFF_EMAIL E2E_SUPPORT_STAFF_PASSWORD
+}
 
 db_url=${E2E_DB_ADMIN_URL%/*}/$E2E_DB_NAME
 web_url=http://localhost:$E2E_WEB_PORT
@@ -80,7 +82,7 @@ if [ "${E2E_SKIP_BUILD:-}" != "1" ]; then
 fi
 
 echo "--- database $E2E_DB_NAME"
-(cd "$platform" && bun apps/migrate/src/e2e-support-seed.ts up)
+(cd "$platform" && export_support_logins && bun apps/migrate/src/e2e-support-seed.ts up)
 
 # The API, on the throwaway database. Mail stays in memory and files on disk: no outside
 # service is reachable from here, and the round trip needs none.
@@ -93,8 +95,8 @@ echo "--- api on :$E2E_API_PORT"
   DASHBOARD_URL=$web_url \
   PORTAL_URL=$web_url \
   DATABASE_URL=$db_url \
-  AUTH_SECRET=e2e-support-auth-secret-0000000000000000 \
-  INVITE_HASH_SECRET=e2e-support-invite-secret-0000 \
+  AUTH_SECRET=$(openssl rand -hex 32) \
+  INVITE_HASH_SECRET=$(openssl rand -hex 32) \
   FILES_LOCAL_ROOT=$E2E_LOG_DIR/files \
   AUDIO_LOCAL_ROOT=$E2E_LOG_DIR/audio \
   exec bun apps/api/src/main.ts
@@ -127,5 +129,6 @@ wait_for "$web_url/login" dashboard 60
 
 echo "--- support round trip"
 cd "$frontend"
-E2E_BASE_URL=$web_url \
+export_support_logins
+E2E_SUPPORT_ENROL_STAFF=1 E2E_BASE_URL=$web_url \
   pnpm exec playwright test -c e2e/playwright.config.ts e2e/support-roundtrip.spec.ts "$@"
