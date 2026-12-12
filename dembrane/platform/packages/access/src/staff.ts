@@ -356,6 +356,15 @@ const sensitiveActions = new Set([
   "access.policy.revoke",
   "access.role.apply",
   "access.matrix.export",
+  "accounts.enable",
+  "accounts.offer_template.change",
+  "accounts.offer_template.reset",
+  "accounts.document.accept_outside",
+  "accounts.document.countersign",
+  "accounts.document.void",
+  "accounts.document.evidence",
+  "staff.data_room.override",
+  "staff.data_room.config",
   "governance.staff_key.mint",
   "governance.audit_events.export",
   "workspace.support.join",
@@ -395,8 +404,18 @@ const liveAutomationActions = new Set([
   "automation.update",
 ]);
 
+// Account integrations may mirror invoices and publish without notifying a
+// customer. Routes that would email a signer or a customer also call assertPersonSends.
+const accountPublicationActions = new Set([
+  "accounts.invoice.upsert",
+  "accounts.demo.publish",
+  "accounts.document.send",
+  "accounts.document.signer.set",
+]);
+
 function requiresConfirmation(who: StaffSubject, entry: StaffAuditEntry): boolean {
   if (sensitiveActions.has(entry.action)) return true;
+  if (accountPublicationActions.has(entry.action)) return who.authKind !== "staff_api_key";
   if (entry.action.startsWith("billing_account.") && !entry.action.endsWith(".read")) return true;
   if (entry.action === "announcement.expiry.update") {
     const expiry = entry.detail?.expires_at;

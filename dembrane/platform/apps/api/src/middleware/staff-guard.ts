@@ -15,6 +15,7 @@ const contacts = { name: "staff.contacts", capacity: 30, windowSeconds: 900 };
 const networks = { name: "staff.network", capacity: 30, windowSeconds: 900 };
 const reviews = { name: "staff.domains", capacity: 30, windowSeconds: 900 };
 const decisions = { name: "staff.domain_decisions", capacity: 20, windowSeconds: 900 };
+const documents = { name: "staff.documents", capacity: 60, windowSeconds: 900 };
 const searches = { name: "staff.search", capacity: 120, windowSeconds: 900 };
 const bulk = { name: "staff.exports", capacity: 3, windowSeconds: 3600 };
 
@@ -25,6 +26,7 @@ function budget(entry: StaffAuditEntry): Limit | null {
     case "person.export":
     case "person.erase":
     case "access.matrix.export":
+    case "accounts.document.evidence":
     case "governance.audit_events.export":
       return bulk;
     case "gtm.org.signals":
@@ -37,6 +39,10 @@ function budget(entry: StaffAuditEntry): Limit | null {
       return decisions;
     case "staff.search":
       return searches;
+    case "accounts.document.file":
+    case "accounts.document.signed_pdf":
+    case "accounts.document.read":
+      return documents;
     case "accounts.ticket.read":
     case "accounts.ticket.reply":
     case "accounts.ticket.open":

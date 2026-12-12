@@ -358,7 +358,13 @@ function Documents({ orgId, card }: { orgId: string; card: AccountCardT }) {
 					</Menu.Item>
 				)}
 				{doc.signed_pdf_url && (
-					<Menu.Item onClick={() => void openPdf(doc.signed_pdf_url as string)}>
+					<Menu.Item
+						onClick={() =>
+							void openPdf(doc.signed_pdf_url as string).catch(
+								(e) => void notifyError(e),
+							)
+						}
+					>
 						<Trans>Open signed PDF</Trans>
 					</Menu.Item>
 				)}

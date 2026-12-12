@@ -1674,6 +1674,11 @@ msgid "error.upload.transcription_failed"
 msgstr "Не вдалося перетворити це аудіо на текст. Спробуйте ще раз."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "Не вдалося перевірити цей файл. Зверніться до служби підтримки."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.context_size_unavailable"
 msgstr "Не вдалося визначити обсяг цього чату. Спробуйте ще раз за мить."

@@ -1,3 +1,4 @@
+import { requireStaffConfirmation } from "@dembrane/access";
 import { UnavailableError, ValidationError } from "@dembrane/core";
 import { type Ctx, clientIp, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
@@ -380,13 +381,19 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   });
   app.patch(R.updateAccount.path, async (c) => {
     const who = await staff(c, "accounts.update");
-    return c.json(
-      await updateAccount(d, who, p(c, "orgId"), await body(c, K.UpdateAccountRequest)),
-    );
+    const b = await body(c, K.UpdateAccountRequest);
+    if (
+      who.authKind !== "staff_api_key" &&
+      (b.invoice_delivery !== undefined || b.account_manager_id !== undefined)
+    )
+      requireStaffConfirmation(who);
+    return c.json(await updateAccount(d, who, p(c, "orgId"), b));
   });
   app.post(R.pushOffer.path, async (c) => {
     const who = await staff(c, "accounts.offer.push");
-    return c.json(await pushOffer(d, who, p(c, "orgId"), await body(c, K.PushOfferRequest)), 201);
+    const b = await body(c, K.PushOfferRequest);
+    if (b.send && who.authKind !== "staff_api_key") requireStaffConfirmation(who);
+    return c.json(await pushOffer(d, who, p(c, "orgId"), b), 201);
   });
   app.put(R.updateOffer.path, async (c) => {
     const who = await staff(c, "accounts.offer.update");
@@ -396,6 +403,7 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   app.post(R.pushDocument.path, async (c) => {
     const who = await staff(c, "accounts.document.push");
     const b = await body(c, K.PushDocumentRequest);
+    if (b.send && who.authKind !== "staff_api_key") requireStaffConfirmation(who);
     return c.json(
       await pushDocument(d, who, p(c, "orgId"), {
         ...b,
@@ -418,7 +426,9 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   });
   app.get(R.staffSignedPdf.path, async (c) => {
     await staff(c, "accounts.document.signed_pdf");
-    const r = await staffFile(d, p(c, "orgId"), p(c, "docId"), "signed");
+    const r = await staffFile(d, p(c, "orgId"), p(c, "docId"), {
+      checkEvidence: () => staff(c, "accounts.document.evidence"),
+    });
     return pdfResponse(c, r.bytes, `${r.doc.title} (signed)`);
   });
   app.get(R.staffDocumentFields.path, async (c) => {

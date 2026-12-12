@@ -216,6 +216,15 @@ test("the closest role is the one with the fewest policies to add or take away",
 test("billing, changing a live audience and enabling automation require recent confirmation", async () => {
   const audit = new MemoryStaffAudit();
   const sensitive: [StaffPolicy, string, Record<string, unknown>?][] = [
+    ["staff:accounts", "accounts.enable"],
+    ["staff:accounts", "accounts.offer_template.change"],
+    ["staff:accounts", "accounts.offer_template.reset"],
+    ["staff:accounts", "accounts.document.accept_outside"],
+    ["staff:accounts", "accounts.document.countersign"],
+    ["staff:accounts", "accounts.document.void"],
+    ["staff:accounts", "accounts.document.evidence"],
+    ["staff:accounts", "staff.data_room.override"],
+    ["staff:accounts", "staff.data_room.config"],
     ["staff:billing", "billing_account.invoice.mark_paid"],
     ["staff:billing", "billing_account.manager.assign"],
     ["staff:billing", "billing_account.details.update"],
@@ -252,6 +261,23 @@ test("billing, changing a live audience and enabling automation require recent c
     await requireStaff(audit, { ...staff, staffConfirmed: true }, entry);
   }
   expect(audit.entries).toHaveLength(sensitive.length + 3);
+});
+
+test("customer document delivery and invoice changes need fresh confirmation on a laptop", async () => {
+  const audit = new MemoryStaffAudit();
+  for (const action of [
+    "accounts.invoice.upsert",
+    "accounts.document.signer.set",
+    "accounts.demo.publish",
+    "accounts.document.send",
+  ]) {
+    const entry = { permission: "staff:accounts" as const, action };
+    await expect(requireStaff(audit, staff, entry)).rejects.toMatchObject({
+      code: "staff.confirmation_required",
+    });
+    await requireStaff(audit, { ...staff, staffConfirmed: true }, entry);
+  }
+  expect(audit.entries).toHaveLength(4);
 });
 
 test("an older session can read billing, stop automations and take a notice down", async () => {

@@ -22,7 +22,7 @@ import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
-import { openPdf } from "../api/client";
+import { downloadEvidence, openPdf } from "../api/client";
 import {
 	useAccountCard,
 	useAccountsMutation,
@@ -267,7 +267,13 @@ function DocumentPage() {
 						{outside?.evidence_url && (
 							<Button
 								variant="default"
-								onClick={() => void openPdf(outside.evidence_url as string)}
+								onClick={() => {
+									if (outside.evidence_url)
+										void downloadEvidence(
+											outside.evidence_url,
+											outside.evidence_name,
+										).catch((e) => void notifyError(e));
+								}}
 								data-testid="open-evidence"
 							>
 								<Trans>Open evidence</Trans>
@@ -276,7 +282,11 @@ function DocumentPage() {
 						{d.signed_pdf_url && (
 							<Button
 								variant="default"
-								onClick={() => void openPdf(d.signed_pdf_url as string)}
+								onClick={() =>
+									void openPdf(d.signed_pdf_url as string).catch(
+										(e) => void notifyError(e),
+									)
+								}
 							>
 								{outside ? (
 									<Trans>Open the record</Trans>

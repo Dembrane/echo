@@ -270,6 +270,24 @@ run("staff policies are enforced per person through buildApp", () => {
         translations: [{ language: "en-US", title: "Test", message: "New notice" }],
       }),
       await call("POST", "/api/v2/admin/automations/test/run", laptop, {}),
+      await call("POST", `/api/v2/admin/accounts/${newId()}/enable`, laptop, {}),
+      await call("PUT", `/api/v2/admin/accounts/${newId()}/invoices/MIRROR`, laptop, {}),
+      await call("PATCH", `/api/v2/admin/accounts/${newId()}`, laptop, {
+        invoice_delivery: "email",
+      }),
+      await call(
+        "POST",
+        `/api/v2/admin/accounts/${newId()}/documents/${newId()}/accepted-outside`,
+        laptop,
+        {},
+      ),
+      await call(
+        "POST",
+        `/api/v2/admin/accounts/${newId()}/documents/${newId()}/countersign`,
+        laptop,
+        {},
+      ),
+      await call("GET", `/api/v2/admin/accounts/${newId()}/documents/${newId()}/evidence`, laptop),
     ]) {
       expect([blocked.status, blocked.data.code]).toEqual([403, "staff.confirmation_required"]);
     }
@@ -290,6 +308,19 @@ run("staff policies are enforced per person through buildApp", () => {
     for (let i = 0; i < 5; i++)
       expect((await confirm({ ...laptop, as: "noor" }, "000000")).status).toBe(403);
     expect((await confirm({ ...laptop, as: "noor" }, "240187")).status).toBe(429);
+  });
+
+  test("document details share a limit and evidence uses the export allowance", async () => {
+    const path = `/api/v2/admin/accounts/${newId()}/documents/${newId()}`;
+    const viewer = { as: "noor" as const };
+    for (let i = 0; i < 60; i++) expect(await status(path, viewer)).toBe(404);
+    for (const suffix of ["file", "signed.pdf"]) {
+      expect(await status(`${path}/${suffix}`, viewer)).toBe(429);
+    }
+    for (let i = 0; i < 3; i++) expect(await status(`${path}/evidence`, viewer)).toBe(404);
+    expect(await status(`${X}/matrix/export?format=csv`, viewer)).toBe(429);
+    expect(await status(`${path}/evidence`, viewer)).toBe(429);
+    expect(await status(path, { as: "ciso" })).toBe(404);
   });
 
   test("the account limit covers alternate ticket views and different requests", async () => {

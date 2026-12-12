@@ -2,7 +2,7 @@ import { i18n } from "@lingui/core";
 import type { z } from "zod4";
 import { API_BASE_URL } from "@/config";
 import { presentError } from "@/lib/errors/present";
-import { staffFetch } from "@/lib/staffFetch";
+import { downloadStaffFile, staffFetch } from "@/lib/staffFetch";
 import { ErrorBody, ROUTES, type RouteName } from "../contract/contract.gen";
 
 /**
@@ -265,19 +265,42 @@ export async function fetchPdf(url: string): Promise<Uint8Array> {
 		const fx = await loadFixtures();
 		return fx.pdfFor(url);
 	}
-	const res = await fetch(url.startsWith("/api/") ? apiUrl(url) : url, {
+	const res = await staffFetch(url.startsWith("/api/") ? apiUrl(url) : url, {
 		credentials: "include",
 	});
 	if (!res.ok) throw new AccountsApiError(res.status, `HTTP ${res.status}`);
 	return new Uint8Array(await res.arrayBuffer());
 }
 
+/** An original acceptance attachment may be a customer email. Use the
+ * verified staff download path so a direct tab cannot skip confirmation. */
+export async function downloadEvidence(url: string, filename: string) {
+	if (FIXTURE_MODE) return openPdf(url);
+	if (
+		!/^\/api\/v2\/admin\/accounts\/[a-f0-9-]{36}\/documents\/[a-f0-9-]{36}\/evidence$/i.test(
+			url,
+		)
+	)
+		throw new AccountsApiError(400, "Invalid evidence URL");
+	const basename = filename
+		.split(/[\\/]/)
+		.pop()
+		?.replace(/[^\p{L}\p{N}._ -]+/gu, "_")
+		.trim();
+	await downloadStaffFile(
+		apiUrl(url),
+		basename && /\.(pdf|eml)$/i.test(basename) ? basename : "evidence",
+	);
+}
+
 /**
- * Opens a PDF in a new tab. The real API serves it with the session cookie, so a plain
- * link works; fixture mode builds the file in the page and opens it as a blob.
+ * Opening a signed staff copy can require confirmation because it can contain evidence.
+ * Customer PDFs and unsigned staff files use the ordinary same-site link.
  */
 export async function openPdf(url: string): Promise<void> {
-	if (!FIXTURE_MODE) {
+	const staffSigned =
+		url.startsWith("/api/v2/admin/accounts/") && url.endsWith("/signed.pdf");
+	if (!FIXTURE_MODE && !staffSigned) {
 		window.open(
 			url.startsWith("/api/") ? apiUrl(url) : url,
 			"_blank",
@@ -285,11 +308,29 @@ export async function openPdf(url: string): Promise<void> {
 		);
 		return;
 	}
-	// Opened before the await so the browser still counts it as the click's popup.
-	const tab = window.open("", "_blank");
+	// The confirmation prompt belongs to the current tab. Wait for it before
+	// opening a signed staff copy, then offer a download if pop-ups are blocked.
 	const bytes = await fetchPdf(url);
-	const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
-	const href = URL.createObjectURL(blob);
-	if (tab) tab.location.href = href;
-	else window.location.href = href;
+	const href = URL.createObjectURL(
+		new Blob([bytes as BlobPart], { type: "application/pdf" }),
+	);
+	try {
+		const tab = window.open("", "_blank");
+		if (tab) {
+			tab.opener = null;
+			tab.location.href = href;
+		} else {
+			const link = document.createElement("a");
+			link.href = href;
+			link.download = "signed-document.pdf";
+			document.body.appendChild(link);
+			try {
+				link.click();
+			} finally {
+				link.remove();
+			}
+		}
+	} finally {
+		window.setTimeout(() => URL.revokeObjectURL(href), 60_000);
+	}
 }

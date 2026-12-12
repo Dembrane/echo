@@ -185,6 +185,7 @@ run("a staff demo where the deployment is production", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
+        staffConfirmed: Boolean(directusRoleId),
         staffPolicies: directusRoleId ? STAFF_POLICIES : [],
         email,
       };
@@ -198,6 +199,8 @@ run("a staff demo where the deployment is production", () => {
       byId.set(`key ${permission}`, {
         ...people.staff,
         isStaff: false,
+        authKind: "staff_api_key",
+        staffConfirmed: false,
         staffPolicies: [permission],
       });
 
@@ -1356,6 +1359,7 @@ run("a staff demo where the deployment is production", () => {
         appUserId: u.appUserId,
         directusUserId: u.userId,
         isStaff,
+        staffConfirmed: isStaff,
         staffPolicies: isStaff ? STAFF_POLICIES : [],
         email,
       };

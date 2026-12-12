@@ -1400,10 +1400,13 @@ export async function staffFile(
   d: AccountsDeps,
   orgId: string,
   docId: string,
-  which: "file" | "signed",
+  which: "file" | { checkEvidence: () => Promise<unknown> },
 ) {
   const doc = await staffDocument(d, orgId, docId);
-  return { doc, bytes: which === "file" ? await fileBytes(d, doc) : await signedBytes(d, doc) };
+  return {
+    doc,
+    bytes: which === "file" ? await fileBytes(d, doc) : await signedBytes(d, doc, which),
+  };
 }
 
 // ── invoices (sam) ──────────────────────────────────────────────────────
@@ -1466,7 +1469,9 @@ export async function upsertInvoice(
         if (sha256Hex(original) !== sha256Hex(input.pdf))
           throw new ConflictError("billing.invoice_immutable");
       } else if (input.pdf) {
-        fileKey = `accounts/${org.id}/invoices/${id}/${newId()}.pdf`;
+        // The invoice row already binds the original terms. Bind the attachment's
+        // digest in its own unique object key, even if it arrives after issue.
+        fileKey = `accounts/${org.id}/invoices/${id}/${newId()}/${sha256Hex(input.pdf)}.pdf`;
       }
       const payment = {
         invoiceStatus: input.status,

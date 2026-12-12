@@ -1674,6 +1674,11 @@ msgid "error.upload.transcription_failed"
 msgstr "We konden deze audio niet omzetten naar tekst. Probeer het opnieuw."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "We konden dit bestand niet verifiëren. Neem contact op met de ondersteuning."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.context_size_unavailable"
 msgstr "We konden de contextgrootte van deze chat op dit moment niet bepalen. Probeer het zo opnieuw."

@@ -3,7 +3,7 @@ import type { Signed } from "@dembrane/http";
 import { staffOrg } from "./access";
 import { documentDetail } from "./customer";
 import { type AccountsDeps, isUuid } from "./deps";
-import { sha256Hex } from "./documents";
+import { sha256Hex, verifiedDocumentBytes } from "./documents";
 import { amsterdamDay } from "./invoice-plan";
 import type { FieldKind, OfferContent } from "./offer";
 import { type AuditRecord, signedPdf } from "./pdf";
@@ -106,8 +106,15 @@ export async function countersign(
   };
   // Stamped on the copy the signatures before it made, so the signed PDF carries all.
   const last = before.at(-1);
-  const lastFile = last ? await d.files.get(last.signedPdfKey) : null;
-  const base = lastFile ? new Uint8Array(await lastFile.arrayBuffer()) : unsigned;
+  const base = last
+    ? await verifiedDocumentBytes(
+        d,
+        doc.id,
+        "signed",
+        await d.files.get(last.signedPdfKey),
+        last.signedPdfSha256,
+      )
+    : unsigned;
   const pdf = await signedPdf(
     base,
     fields.map((f) => ({ ...f, kind: f.kind as FieldKind })),

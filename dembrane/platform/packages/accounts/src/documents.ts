@@ -1,10 +1,29 @@
 import { createHash } from "node:crypto";
-import { newId } from "@dembrane/core";
+import { ConflictError, newId } from "@dembrane/core";
 import type { AccountsDeps, Conn } from "./deps";
 import type { PlacedField, RenderedPdf } from "./pdf";
 import { type FieldRow, store } from "./storage";
 
 export const sha256Hex = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
+
+/** Never present a different file or stamp a signature on an unverified earlier copy. */
+export async function verifiedDocumentBytes(
+  d: AccountsDeps,
+  documentId: string,
+  kind: "original" | "signed" | "evidence",
+  blob: Blob | null,
+  expected: string | null,
+): Promise<Uint8Array> {
+  const bytes = blob && new Uint8Array(await blob.arrayBuffer());
+  if (!bytes || !expected || sha256Hex(bytes) !== expected) {
+    d.logger.error(
+      { document_id: documentId, kind, signal: "accounts.document_hash_mismatch" },
+      "stored document file failed verification",
+    );
+    throw new ConflictError("document.file_integrity");
+  }
+  return bytes;
+}
 
 /** The unsigned PDF's storage key. One per document: a sent document never changes. */
 export const fileKeyOf = (orgId: string, docId: string) =>

@@ -1674,6 +1674,11 @@ msgid "error.upload.transcription_failed"
 msgstr "Non siamo riusciti a trascrivere questo audio. Riprova."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "Non è stato possibile verificare questo file. Contatta l’assistenza."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.context_size_unavailable"
 msgstr "Non siamo riusciti a calcolare la capienza di questa chat in questo momento. Riprova tra poco."

@@ -3,7 +3,7 @@ import type { Signed } from "@dembrane/http";
 import { staffOrg } from "./access";
 import { documentDetail } from "./customer";
 import { type AccountsDeps, isUuid } from "./deps";
-import { sha256Hex } from "./documents";
+import { sha256Hex, verifiedDocumentBytes } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
 import { requestInvoices } from "./invoice";
 import { amsterdamDay } from "./invoice-plan";
@@ -366,7 +366,7 @@ export async function staffEvidence(d: AccountsDeps, orgId: string, docId: strin
   const blob = sig?.evidenceKey ? await d.files.get(sig.evidenceKey) : null;
   if (!sig || !blob) throw new NotFoundError("document.no_evidence");
   return {
-    bytes: new Uint8Array(await blob.arrayBuffer()),
+    bytes: await verifiedDocumentBytes(d, doc.id, "evidence", blob, sig.evidenceSha256),
     name: sig.evidenceName ?? "evidence",
     type: sig.evidenceType ?? "application/octet-stream",
   };

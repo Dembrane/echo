@@ -1821,6 +1821,33 @@ run("accounts routes against Postgres", () => {
     expect((await call(w, "PUT", path, "key", next)).status).toBe(200);
   });
 
+  test("a legacy invoice with only the terms hash remains readable at its original key", async () => {
+    const invoice = {
+      number: "2026-0419",
+      issued_on: "2026-09-28",
+      due_on: "2026-10-28",
+      subtotal_cents: 10000,
+      vat_cents: 2100,
+      total_cents: 12100,
+      status: "open",
+    };
+    const path = `${S()}/invoices/EX-LEGACY`;
+    const doc = K.DocumentDetail.parse((await call(w, "PUT", path, "staff", invoice)).data);
+    const key = `accounts/${w.orgId}/invoices/${doc.id}.pdf`;
+    await w.files.put(key, "%PDF-legacy", "application/pdf");
+    await store.updateDocument(w.db, doc.id, { fileKey: key });
+    const read = () => call(w, "GET", `${C()}/documents/${doc.id}/file`, "billing");
+    const legacy = await read();
+    expect(legacy.status).toBe(200);
+    expect(new TextDecoder().decode(legacy.data as Uint8Array)).toBe("%PDF-legacy");
+    const replace = await call(w, "PUT", path, "staff", {
+      ...invoice,
+      pdf_base64: Buffer.from("%PDF-different").toString("base64"),
+    });
+    expect(replace.status).toBe(409);
+    expect((await read()).status).toBe(200);
+  });
+
   test("concurrent first uploads keep exactly one invoice PDF and retries preserve it", async () => {
     const invoice = {
       number: "2026-0422",
@@ -1844,6 +1871,13 @@ run("accounts routes against Postgres", () => {
     const repeat = await upload(pdfs[winner]!);
     expect(repeat.status).toBe(200);
     expect(K.DocumentDetail.parse(repeat.data).id).toBe(doc.id);
+    // The attachment binds its own digest. The invoice row hashes the terms.
+    const persisted = await store.documentByExactId(w.db, "EX-CONCURRENT");
+    await w.files.put(persisted!.fileKey!, "%PDF-wrong", "application/pdf");
+    const tampered = await call(w, "GET", `${C()}/documents/${doc.id}/file`, "billing");
+    expect(tampered.status).toBe(409);
+    expect(tampered.data).toMatchObject({ code: "document.file_integrity" });
+    expect((await upload(pdfs[winner]!)).status).toBe(409);
   });
 
   test("invoice mirrors: sam upserts on the Exact id; bank details always, Mollie only when present", async () => {

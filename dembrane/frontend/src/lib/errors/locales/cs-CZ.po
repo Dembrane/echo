@@ -1674,6 +1674,11 @@ msgid "error.upload.transcription_failed"
 msgstr "Tento zvuk se nepodařilo převést na text. Zkuste to znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "Tento soubor se nepodařilo ověřit. Obraťte se na podporu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.context_size_unavailable"
 msgstr "Kapacitu tohoto chatu se právě nepodařilo zjistit. Zkuste to za chvíli znovu."
