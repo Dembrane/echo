@@ -27,6 +27,7 @@ import type {
 	ReceiptTextSnapshot,
 } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
+import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { DeckCard } from "../frame/DeckCard";
 import { StageTip } from "../frame/StageTip";
 import classes from "./ReceiptCard.module.css";
@@ -355,6 +356,7 @@ const LeftOut = ({ items }: { items: string[] }) => (
  * Dock; the swipes call the same handlers.
  */
 export const ReceiptCard = ({
+	conversationId,
 	item,
 	note,
 	draft,
@@ -368,6 +370,7 @@ export const ReceiptCard = ({
 	footer,
 	moves,
 }: {
+	conversationId?: string;
 	item: ReceiptItemView;
 	note: ReceiptItemNote | null;
 	/** The open edit, or null. */
@@ -391,6 +394,11 @@ export const ReceiptCard = ({
 }) => {
 	// Once, when the card mounts.
 	useEffect(onShown, []);
+	useCardVisit(conversationId, `${item.id}/${item.rev}`, {
+		item_id: item.id,
+		rev: item.rev,
+		type: "shown",
+	});
 	const editing = draft !== null;
 	const intent = useCardGestures(cardRef, { enabled: !editing, ...moves });
 	const isPopcorn = item.block === "popcorn";

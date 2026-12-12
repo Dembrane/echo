@@ -2,6 +2,7 @@ import { PARTICIPANT_TOKEN_HEADER } from "@dembrane/conversations";
 import { type Env, requireUser } from "@dembrane/http";
 import { p, type Type } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
+import { makeAbridgement, readFlow, recordVisit } from "./flow";
 import {
   decideItem,
   editItem,
@@ -120,6 +121,23 @@ export function verifyRoutes(d: VerifyDeps) {
   const token = (c: { req: { header(n: string): string | undefined } }) =>
     c.req.header(PARTICIPANT_TOKEN_HEADER);
 
+  app.post("/api/verify/flow/:conversation_id/events", async (c) => {
+    await recordVisit(
+      ctx,
+      c.req.param("conversation_id"),
+      token(c),
+      await c.req.json().catch(() => null),
+    );
+    return c.body(null, 204);
+  });
+  app.get("/api/v2/conversations/:conversation_id/flow", async (c) => {
+    c.header("Cache-Control", "private, no-store");
+    return c.json(await readFlow(ctx, requireUser(c), c.req.param("conversation_id")));
+  });
+  app.post("/api/v2/conversations/:conversation_id/abridged-transcript", async (c) => {
+    c.header("Cache-Control", "private, no-store");
+    return c.json(await makeAbridgement(ctx, requireUser(c), c.req.param("conversation_id")));
+  });
   app.get("/api/verify/topics/:project_id", async (c) =>
     c.json(await getTopics(ctx, c.req.param("project_id"))),
   );

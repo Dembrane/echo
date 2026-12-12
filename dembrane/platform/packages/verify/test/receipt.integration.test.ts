@@ -16,6 +16,7 @@ import { AI_SPEND_KEY, allowanceForProject, invalidateFreeLimits } from "@dembra
 import { AudioUrls, PARTICIPANT_TOKEN_HEADER, ParticipantTokens } from "@dembrane/conversations";
 import { errorBody, newId, PlatformError, RateLimitedError } from "@dembrane/core";
 import { createDb, migrate } from "@dembrane/db";
+import type { Env, Signed } from "@dembrane/http";
 import {
   fakeCalls,
   fakeModels,
@@ -97,6 +98,7 @@ function answer(o: LanguageModelV4CallOptions): string {
   if (system.includes("You find personal details")) return JSON.stringify({ spans: script.spans });
   if (system.includes("Rewrite the card so it says what they asked for"))
     return typeof script.revise === "string" ? script.revise : JSON.stringify(script.revise);
+  if (system.includes("Select numbered passages")) return JSON.stringify({ passages: [1, 3] });
   if (system.includes("Task: a title")) return script.title;
   if (system.includes("Task: one summary")) return script.summary;
   if (system.includes("Task: who took part")) return JSON.stringify({ values: script.rows });
@@ -155,8 +157,8 @@ const modelsCalled = () => fakeCalls().map((c) => c.model);
 run("the receipt routes", () => {
   let database: ReturnType<typeof createDb>;
   let sql: postgres.Sql;
-  let app: Hono;
-  let strictApp: Hono;
+  let app: Hono<Env>;
+  let strictApp: Hono<Env>;
   let clock = new Date(T0);
   const tokens = new ParticipantTokens("s".repeat(48), false);
   const audioDir = mkdtempSync(join(tmpdir(), "verify-receipt-"));
@@ -167,7 +169,17 @@ run("the receipt routes", () => {
     limiter = new RateLimiter(new MemoryRateCounter()),
     db = database.db,
   ) => {
-    const a = new Hono();
+    const a = new Hono<Env>();
+    a.use(async (c, next) => {
+      const user = c.req.header("x-app");
+      if (user)
+        c.set("principal", {
+          appUserId: user,
+          directusUserId: c.req.header("x-directus"),
+          isStaff: false,
+        } as Signed);
+      await next();
+    });
     a.route(
       "/",
       verifyRoutes({
@@ -287,7 +299,7 @@ run("the receipt routes", () => {
     path: string,
     body?: unknown,
     headers: Record<string, string> = {},
-    on: Hono = app,
+    on: Hono<Env> = app,
   ) =>
     on.request(path, {
       method,
@@ -334,6 +346,124 @@ run("the receipt routes", () => {
     calls.length = 0;
     return s;
   }
+
+  async function host(project: string, role = "owner") {
+    const [person, directus, org, billing, ws] = [newId(), newId(), newId(), newId(), newId()];
+    await sql`insert into directus_users (id) values (${directus})`;
+    await sql`insert into app_user (id, directus_user_id) values (${person}, ${directus})`;
+    await sql`insert into org (id,name) values (${org},'Org')`;
+    await sql`insert into billing_account (id,org_id,tier) values (${billing},${org},'innovator')`;
+    await sql`insert into workspace (id,name,org_id,billing_account_id) values (${ws},'Workspace',${org},${billing})`;
+    await sql`insert into workspace_membership(id,workspace_id,user_id,role) values (${newId()},${ws},${person},${role})`;
+    await sql`update project set workspace_id=${ws} where id=${project}`;
+    return { "x-app": person, "x-directus": directus };
+  }
+
+  test("a host sees actual Explore visits in order, even with Verify off. Prefetch and a replay add nothing", async () => {
+    const { project, conversation } = await seed();
+    const owner = await host(project);
+    const other = await seed();
+    const outsider = await host(other.project);
+    const token = tokens.issue({ conversationId: conversation, projectId: project });
+    const headers = { [PARTICIPANT_TOKEN_HEADER]: token };
+    await sql`update project set is_verify_enabled=false,default_conversation_description='1. What would help?' where id=${project}`;
+    for (const text of ["Who would pay?", "Unseen prefetched question?"]) {
+      await sql`insert into conversation_reply(id,conversation_id,type,content_text) values (${newId()},${conversation},'assistant_reply',${text})`;
+    }
+    const root = `/api/v2/conversations/${conversation}`;
+    const post = `/api/verify/flow/${conversation}/events`;
+    const visit = (data: object, n: number, event_id = newId()) =>
+      call("POST", post, { event_id, at: at(n), data }, headers);
+    const first = newId();
+    const question = { type: "explore", source: "host", text: "What would help?" };
+    expect(
+      (await call("POST", post, { event_id: first, at: at(110), data: question }, owner)).status,
+    ).toBe(401);
+    expect((await visit(question, 110, first)).status).toBe(204);
+    expect((await visit(question, 110, first)).status).toBe(204);
+    expect((await visit({ type: "rating", visit: first, rating: "good" }, 111)).status).toBe(204);
+    expect((await visit({ ...question, source: "ai", text: "Who would pay?" }, 112)).status).toBe(
+      204,
+    );
+    expect((await visit(question, 114)).status).toBe(204);
+    expect((await visit({ ...question, text: "Not from the host" }, 115)).status).toBe(400);
+    expect((await visit({ ...question, source: "ai", text: "Unstored" }, 116)).status).toBe(400);
+    expect(
+      (await visit({ type: "decision", item_id: "title", status: "approved", rev: 1 }, 117)).status,
+    ).toBe(400);
+    expect((await call("GET", root + "/flow", undefined, headers)).status).toBe(401);
+    expect([403, 404]).toContain((await call("GET", root + "/flow", undefined, outsider)).status);
+    const read = await call("GET", root + "/flow", undefined, owner);
+    expect(read.status).toBe(200);
+    const body = (await read.json()) as { events: { text: string; rating: string | null }[] };
+    expect(body.events.map((e) => e.text)).toEqual([
+      "What would help?",
+      "Who would pay?",
+      "What would help?",
+    ]);
+    expect(body.events.map((e) => e.rating)).toEqual(["good", null, null]);
+    expect(JSON.stringify(body)).not.toContain("Unseen");
+    expect(calls).toHaveLength(0);
+    const path = root + "/abridged-transcript";
+    expect([403, 404]).toContain((await call("POST", path, {}, outsider)).status);
+    const [a, b] = await Promise.all([
+      call("POST", path, {}, owner),
+      call("POST", path, {}, owner),
+    ]);
+    expect(a.status).toBe(200);
+    const outcome = (await a.json()) as { id: string; text: string };
+    expect(outcome.text).toContain("older people");
+    expect(outcome.text).not.toContain("shade");
+    expect(await b.json()).toMatchObject({ id: outcome.id });
+    expect(await (await call("GET", root + "/flow", undefined, owner)).json()).toMatchObject({
+      abridged_transcript: { id: outcome.id },
+    });
+    expect(calls).toHaveLength(1);
+    expect(lastPayer()).toEqual({ ref: "conversation", id: conversation });
+  });
+
+  test("only explicit visits appear. A host sees each version, undo and the recording used to revise the previous one", async () => {
+    const { project, conversation } = await written();
+    const owner = await host(project);
+    const token = tokens.issue({ conversationId: conversation, projectId: project });
+    await seen(conversation, ["title", "summary"]);
+    expect(
+      (
+        await call(
+          "POST",
+          `/api/verify/flow/${conversation}/events`,
+          { event_id: newId(), at: at(120), data: { type: "shown", item_id: "title", rev: 1 } },
+          { [PARTICIPANT_TOKEN_HEADER]: token },
+        )
+      ).status,
+    ).toBe(204);
+    await ok(decide(conversation, "title", "approved", 1));
+    await ok(decide(conversation, "title", "approved", 1));
+    await ok(decide(conversation, "title", "pending", 1));
+    clock = new Date(at(165));
+    await addChunk(conversation, { text: "Call it Shade first.", at: 160 });
+    await addChunk(conversation, { text: "Not part of that response.", at: 164 });
+    await ok(revise(conversation, "title", { card_shown_at: at(140), until: at(160), rev: 1 }));
+    await ok(edit(conversation, "title", { rev: 2, text: "Shade on the square", approve: true }));
+    const res = await call("GET", `/api/v2/conversations/${conversation}/flow`, undefined, owner);
+    const log = (await res.json()) as {
+      events: { type: string; status?: string; rev?: number }[];
+      outcomes: { id: string; versions: unknown[] }[];
+    };
+    expect(log.events.filter((e) => e.type === "shown")).toHaveLength(1);
+    expect(log.events.filter((e) => e.type === "decision").map((e) => [e.rev, e.status])).toEqual([
+      [1, "approved"],
+      [1, "pending"],
+      [3, "approved"],
+    ]);
+    expect(log.outcomes.find((o) => o.id === "title")?.versions).toMatchObject([
+      { rev: 1, source: "ai_fast" },
+      { rev: 2, source: "voice_revise", feedback: { about_rev: 1, text: "Call it Shade first." } },
+      { rev: 3, source: "manual_edit", snapshot: { text: "Shade on the square" } },
+    ]);
+    expect(JSON.stringify(log)).not.toContain("Not part of that response.");
+    expect(JSON.stringify(await get(conversation))).not.toContain("Call it Shade first.");
+  });
 
   // ── start and read ─────────────────────────────────────────────────
 
@@ -1176,7 +1306,7 @@ run("the receipt routes", () => {
   // ── the read-only share ────────────────────────────────────────────
 
   const SHARE_HEADER = "x-receipt-share";
-  const shared = (token: string | null, project: string, on: Hono) =>
+  const shared = (token: string | null, project: string, on: Hono<Env>) =>
     call(
       "GET",
       `/api/verify/receipt/shared?project_id=${project}`,
