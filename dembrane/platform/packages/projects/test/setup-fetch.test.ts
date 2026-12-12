@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { isPrivateAddress } from "@dembrane/webhooks";
-import { checkUrl, fetchPageText, PageFetchError, visibleText } from "../src/setup/fetch-page";
+import {
+  checkUrl,
+  fetchPageText,
+  PAGE_LIMITS,
+  PageFetchError,
+  visibleText,
+} from "../src/setup/fetch-page";
 
 // ECHO-1043: the linked page is read on our server, bounded on every side. A local server
 // stands in for the web. Its 127.0.0.1 is the one private address the tests allow; every
@@ -164,30 +170,41 @@ test("visibleText keeps the block structure and drops hidden elements and commen
 });
 
 describe("visibleText on hostile bodies is linear", () => {
-  // ECHO-1043 review: lazy patterns were quadratic here (320 KB of "<!--" took seconds), and
-  // the scan is synchronous, so the read's timeout could not stop it. A megabyte is the cap.
-  // Four times the input should take about four times the work, versus sixteen for a
-  // quadratic scan. Warm both sizes and time equal batches of reads. Calibrate on
-  // the smaller body so even fast paths give a measurable baseline on CI.
-  const elapsed = (body: string, reads: number) => {
-    const start = performance.now();
+  // ECHO-1043. The read timeout cannot stop a synchronous scan. Lazy patterns took
+  // seconds on 320 KB of unclosed comments. A quadratic scan needs 16x the work
+  // for 4x the input. CPU time excludes waits for other jobs on a shared runner.
+  const cpuMicros = (body: string, reads: number) => {
+    const start = process.cpuUsage();
     for (let i = 0; i < reads; i++) visibleText(body, "text/html");
-    return performance.now() - start;
+    const { user, system } = process.cpuUsage(start);
+    return user + system;
   };
-  for (const shape of ["<!--", "<object x", "<script", "<", "</script <script"]) {
+
+  for (const [shape, visible] of [
+    ["<!--"],
+    ["<object x"],
+    ["<script", ""],
+    ["<"],
+    ["</script <script", "</script"],
+  ] as const) {
     test(`a body of ${JSON.stringify(shape)}`, () => {
-      const quarter = shape.repeat(Math.ceil(100_000 / shape.length));
-      const whole = shape.repeat(Math.ceil(400_000 / shape.length));
+      const cap = PAGE_LIMITS.maxBytes;
+      const whole = shape.repeat(Math.ceil(cap / shape.length)).slice(0, cap);
+      const quarter = whole.slice(0, Math.floor(cap / 4));
+      expect(visibleText(whole, "text/html")).toBe(visible ?? whole.trim());
+      // Include a complete tag to exercise the general parser too.
+      expect(visibleText(`<br>${quarter}`, "text/html")).toBe(visible ?? quarter.trim());
+
+      // Warm both sizes and calibrate equal batches to get a measurable baseline.
       let reads = 1;
-      while (reads < 512 && elapsed(quarter, reads) < 1) reads *= 2;
-      elapsed(whole, reads);
+      while (reads < 512 && cpuMicros(quarter, reads) < 2_000) reads *= 2;
+      cpuMicros(whole, reads);
       const growth = [];
       for (let i = 0; i < 7; i++) {
-        const small = elapsed(quarter, reads);
-        const large = elapsed(whole, reads);
+        const small = cpuMicros(quarter, reads);
+        const large = cpuMicros(whole, reads);
         growth.push(large / small);
       }
-      // A scheduling pause in one pair should not decide the result.
       const median = growth.sort((a, b) => a - b)[3];
       expect(median).toBeLessThan(8);
     });
