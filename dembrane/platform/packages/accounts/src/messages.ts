@@ -10,7 +10,7 @@ import { accountPageUrl } from "./jobs";
 import { accountRecipients } from "./recipients";
 import { store } from "./storage";
 import { taskBody, taskTitle } from "./task-text";
-import { WAITING_ON_CUSTOMER } from "./tasks";
+import { actionableTasks, WAITING_ON_CUSTOMER } from "./tasks";
 
 /**
  * The emails an account manager sends from the staff card to the people who run an
@@ -30,7 +30,7 @@ export async function sendMessage(
   if (!m.dry_run) assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   const manager = await accountManagerPayload(d.db, org.id);
-  const recipients = await accountRecipients(d.db, org.id);
+  let recipients = (await accountRecipients(d.db, org.id)).filter((r) => r.verified);
   const base = {
     org_name: org.name,
     account_url: accountPageUrl(d.settings.dashboardUrl, org.id),
@@ -45,6 +45,11 @@ export async function sendMessage(
     if (!task) throw new NotFoundError("task.not_found");
     if (!(WAITING_ON_CUSTOMER as readonly string[]).includes(task.status))
       throw new ConflictError("task.not_waiting");
+    const open = await store.openTasks(d.db, org.id);
+    const now = d.now();
+    recipients = recipients.filter((r) =>
+      actionableTasks(open, r, now).some((t) => t.id === task.id),
+    );
     subjectId = { type: "task", id: task.id };
     build = (language) => {
       const lang = language as Parameters<typeof taskTitle>[1];
@@ -83,6 +88,7 @@ export async function sendMessage(
         sendEmail,
         {
           to: msg.to,
+          delivery: { kind: m.kind, orgId, subjectId: subjectId.id, recipientId: r.appUserId },
           subject: msg.subject,
           template: msg.template.template,
           data: msg.template.data as unknown as Record<string, string>,

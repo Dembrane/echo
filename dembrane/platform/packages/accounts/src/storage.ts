@@ -311,7 +311,9 @@ export const store = {
     return c
       .select({
         appUserId: app_user.id,
-        email: sql<string | null>`coalesce(${auth_user.email}, ${app_user.email})`,
+        userId: auth_user.id,
+        email: auth_user.email,
+        verified: auth_user.emailVerified,
         name: app_user.display_name,
         role: org_membership.role,
         language: schema.directus_users.language,
@@ -1055,6 +1057,17 @@ export const store = {
         )
         .orderBy(asc(org.name))
     );
+  },
+
+  /** The same open tasks used by the dashboard prompt, for account reminder emails. */
+  async openTasks(c: Conn, orgId: string) {
+    const [row] = await c
+      .select({ open: openTaskFacts })
+      .from(task)
+      .leftJoin(doc, taskDocument)
+      .leftJoin(signature, taskSignature)
+      .where(and(eq(task.orgId, orgId), inArray(task.status, [...OPEN])));
+    return row?.open ?? [];
   },
 
   /** Room members see task counts only for their own accepted grants and shared documents. */

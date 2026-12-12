@@ -320,15 +320,15 @@ msgstr "Tu oferta está lista para firmar"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "Hemos preparado una oferta para {org_name}. Léela con calma y fírmala en línea cuando quieras."
+msgstr "Hemos preparado una oferta para {org_name}. Ábrela para ver quién puede firmar."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Leer y firmar la oferta"
+msgstr "Abrir la oferta"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Leer y firmar la oferta:"
+msgstr "Abrir la oferta"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,11 +800,11 @@ msgstr "Total con IVA"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: léela y fírmala en línea."
+msgstr "Abre {document_title} para ver quién puede firmar."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "¿Firma otra persona por {org_name}? Abre la oferta e indícala allí; recibirá su propio enlace."
+msgstr "Solo puede firmar la persona designada. Si no se ha designado a nadie, puede firmar cualquier propietario, administrador o miembro con el rol de Facturación de {org_name}. Los propietarios y administradores pueden cambiar de firmante."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

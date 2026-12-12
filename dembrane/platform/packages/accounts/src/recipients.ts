@@ -6,12 +6,15 @@ import { languageOf } from "./task-text";
 export interface AccountRecipient {
   readonly appUserId: string;
   readonly email: string;
+  readonly userId: string;
+  readonly verified: boolean;
+  readonly role: string;
   readonly language: Locale;
 }
 
 /**
  * Who an email about an account goes to: the people who run it (owners, admins, billing)
- * that have an address, each address once. Each is written to in their own language (their
+ * that have a sign-in address, each address once. Each is written to in their own language (their
  * dashboard setting), else in the organisation's (the language of its newest document),
  * else in English. Every email the server sends about an account takes its recipients
  * from here, so they all reach the same people in the same language.
@@ -29,11 +32,15 @@ export async function accountRecipients(
   const fallback = await orgLanguage(c, orgId);
   const byAddress = new Map<string, AccountRecipient>();
   for (const p of people) {
-    const email = p.email as string;
+    if (!p.email || !p.userId) continue;
+    const email = p.email;
     const address = email.trim().toLowerCase();
     if (byAddress.has(address)) continue;
     byAddress.set(address, {
       appUserId: p.appUserId,
+      userId: p.userId,
+      role: p.role,
+      verified: p.verified === true,
       email,
       language: p.language ? languageOf(p.language) : fallback,
     });

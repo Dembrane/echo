@@ -320,15 +320,15 @@ msgstr "Vaše nabídka je připravena k podpisu"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "Připravili jsme nabídku pro organizaci {org_name}. Přečtěte si ji a podepište ji online, až budete připraveni."
+msgstr "Připravili jsme nabídku pro {org_name}. Po otevření uvidíte, kdo ji může podepsat."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Přečíst a podepsat nabídku"
+msgstr "Otevřít nabídku"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Přečtěte si nabídku a podepište ji:"
+msgstr "Otevřít nabídku"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,11 +800,11 @@ msgstr "Celkem vč. DPH"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: přečtěte si ji a podepište online."
+msgstr "Otevřete dokument {document_title} a zjistěte, kdo jej může podepsat."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "Podepisuje za organizaci {org_name} někdo jiný? Otevřete nabídku a uveďte ho tam; dostane vlastní odkaz."
+msgstr "Podepsat může pouze určená osoba. Není-li nikdo určen, může podepsat vlastník, správce nebo člen s rolí Fakturace v organizaci {org_name}. Vlastníci a správci mohou podepisujícího změnit."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

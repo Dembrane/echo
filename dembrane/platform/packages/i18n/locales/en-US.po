@@ -322,15 +322,15 @@ msgstr "Your offer is ready to sign"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "We've prepared an offer for {org_name}. Read it through, and sign it online when you're ready."
+msgstr "We've prepared an offer for {org_name}. Open it to see who can sign."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Read and sign the offer"
+msgstr "Open the offer"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Read and sign the offer:"
+msgstr "Open the offer"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -805,11 +805,11 @@ msgstr "Total incl. VAT"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: read it and sign it online."
+msgstr "Open {document_title} to see who can sign."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "Someone else signs for {org_name}? Open the offer and name them there; they get their own link."
+msgstr "Only the named signer can sign. If no one is named, any owner, admin or Billing member of {org_name} can sign. Owners and admins can change the signer."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

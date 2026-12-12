@@ -320,15 +320,15 @@ msgstr "Votre offre est prête à être signée"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "Nous avons préparé une offre pour {org_name}. Prenez le temps de la lire, puis signez-la en ligne quand vous êtes prêt."
+msgstr "Nous avons préparé une offre pour {org_name}. Ouvrez-la pour voir qui peut signer."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Lire et signer l'offre"
+msgstr "Ouvrir l’offre"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Lire et signer l'offre :"
+msgstr "Ouvrir l’offre"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,11 +800,11 @@ msgstr "Total TTC"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title} : lisez l'offre et signez-la en ligne."
+msgstr "Ouvrez {document_title} pour voir qui peut signer."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "Quelqu'un d'autre signe pour {org_name} ? Ouvrez l'offre et indiquez son nom ; cette personne recevra son propre lien."
+msgstr "Seul le signataire désigné peut signer. Si personne n’est désigné, tout propriétaire, administrateur ou membre ayant le rôle Facturation de {org_name} peut signer. Les propriétaires et administrateurs peuvent changer de signataire."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

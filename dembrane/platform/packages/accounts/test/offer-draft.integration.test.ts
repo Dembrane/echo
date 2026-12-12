@@ -6,6 +6,7 @@ import { MemoryMailer } from "@dembrane/mail";
 import { deliverSamMessage } from "@dembrane/webhooks";
 import { eq, sql } from "drizzle-orm";
 import * as K from "../src/contract";
+import { canDeliverAccountMail } from "../src/delivery";
 import type { AccountsDeps } from "../src/deps";
 import { addMonths } from "../src/invoice-plan";
 import { runInvoicePartsTick } from "../src/jobs";
@@ -570,6 +571,12 @@ run("an offer draft, and the invoice request after the signature", () => {
         subject: "Your offer from dembrane is ready to sign",
         language: "en-US",
         template: "account_offer_sent",
+        delivery: {
+          kind: "offer_sent",
+          orgId: w.orgId,
+          subjectId: pushed.id,
+          recipientId: w.people.admin.appUserId,
+        },
         data: {
           org_name: "Gemeente Testdorp",
           document_title: "Yearly license offer OFFER-910",
@@ -586,7 +593,10 @@ run("an offer draft, and the invoice request after the signature", () => {
 
     // The worker's handler turns the job into the message the mailer sends.
     const mailer = new MemoryMailer();
-    for (const job of offerEmails(pushed.id)) await emailHandler(mailer, silent)(job as never);
+    for (const job of offerEmails(pushed.id))
+      await emailHandler(mailer, silent, undefined, (grant, to) =>
+        canDeliverAccountMail(w.db, grant, to, w.clock.now),
+      )(sendEmail.schema.parse(job));
     expect(mailer.sent.map((m) => m.to)).toEqual(["admin@example.test", "billing@example.test"]);
     expect(mailer.sent[0]).toMatchObject({
       subject: "Your offer from dembrane is ready to sign",
@@ -620,7 +630,10 @@ run("an offer draft, and the invoice request after the signature", () => {
         ["billing@example.test", "nl-NL", "Your offer from dembrane is ready to sign"],
       ]);
       const mailer = new MemoryMailer();
-      for (const job of offerEmails(pushed.id)) await emailHandler(mailer, silent)(job as never);
+      for (const job of offerEmails(pushed.id))
+        await emailHandler(mailer, silent, undefined, (grant, to) =>
+          canDeliverAccountMail(w.db, grant, to, w.clock.now),
+        )(sendEmail.schema.parse(job));
       expect(mailer.sent.map((m) => [m.to, m.subject])).toEqual([
         ["admin@example.test", "Dein Angebot von dembrane liegt zur Unterzeichnung bereit"],
         ["billing@example.test", "Je offerte van dembrane staat klaar om te ondertekenen"],

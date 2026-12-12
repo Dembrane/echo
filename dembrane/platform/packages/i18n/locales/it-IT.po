@@ -320,15 +320,15 @@ msgstr "La tua offerta è pronta da firmare"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "Abbiamo preparato un'offerta per {org_name}. Leggila con calma e firmala online quando sei pronto."
+msgstr "Abbiamo preparato un’offerta per {org_name}. Aprila per vedere chi può firmare."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Leggi e firma l'offerta"
+msgstr "Apri l’offerta"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Leggi e firma l'offerta:"
+msgstr "Apri l’offerta"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,11 +800,11 @@ msgstr "Totale IVA inclusa"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: leggila e firmala online."
+msgstr "Apri {document_title} per vedere chi può firmare."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "Firma qualcun altro per {org_name}? Apri l'offerta e indica lì la persona: riceverà un link tutto suo."
+msgstr "Può firmare solo il firmatario designato. Se non è stato designato nessuno, può firmare qualsiasi proprietario, amministratore o membro con il ruolo Fatturazione di {org_name}. I proprietari e gli amministratori possono cambiare il firmatario."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

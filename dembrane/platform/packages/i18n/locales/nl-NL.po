@@ -320,15 +320,15 @@ msgstr "Je offerte staat klaar om te ondertekenen"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "We hebben een offerte voor {org_name} klaargezet. Lees hem rustig door en onderteken hem online als je zover bent."
+msgstr "We hebben een offerte voor {org_name} klaargezet. Open de offerte om te zien wie kan ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Offerte lezen en ondertekenen"
+msgstr "Offerte openen"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Offerte lezen en ondertekenen:"
+msgstr "Offerte openen"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,11 +800,11 @@ msgstr "Totaal incl. btw"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: lees de offerte en onderteken hem online."
+msgstr "Open {document_title} om te zien wie kan ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "Tekent iemand anders voor {org_name}? Open de offerte en vul daar zijn of haar naam in; diegene krijgt een eigen link."
+msgstr "Alleen de aangewezen ondertekenaar kan tekenen. Is er niemand aangewezen? Dan kunnen eigenaren, beheerders en mensen met de rol Facturering bij {org_name} tekenen. Eigenaren en beheerders kunnen de ondertekenaar wijzigen."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

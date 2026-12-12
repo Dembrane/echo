@@ -172,13 +172,13 @@ function clip(s: string, max: number): { text: string; cut: boolean } {
  */
 export interface OfferSentData {
   org_name: string;
-  document_title: string;
+  document_title?: string;
   sign_url: string;
   /** The offer's reference, e.g. "OFF-2026-014". */
   reference?: string;
-  /** The total including VAT, in cents, with its currency code. An offer always has one. */
-  total_cents: string;
-  currency: string;
+  /** The total including VAT, in cents, with its currency code. Omitted from a first sign-in notice. */
+  total_cents?: string;
+  currency?: string;
   /** ISO date the offer is valid until. */
   valid_until?: string;
   /** Who at dembrane owns the account: signs the email and gets the replies. */
@@ -257,7 +257,9 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
     case "account_demo_ready":
       return tr("email.account_demo_ready.subject", { demo_name: t.data.demo_name });
     case "account_offer_sent":
-      return tr("email.account_offer_sent.subject", { document_title: t.data.document_title });
+      return tr("email.account_offer_sent.subject", {
+        document_title: t.data.document_title ?? "",
+      });
     case "account_signed_copy":
       return tr("email.account_signed_copy.subject", { document_title: t.data.document_title });
     case "account_document_withdrawn":
@@ -574,11 +576,12 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // offer where it is read and signed; someone signed out signs in first. Signed by the
       // account's manager when it has one, and replies reach them (see the job's replyTo).
       const d = t.data;
-      const v = { org_name: d.org_name, document_title: d.document_title };
+      const v = { org_name: d.org_name, document_title: d.document_title ?? "" };
       const k = "email.account_offer_sent";
-      const total = e.money(Number(d.total_cents), d.currency, lang);
+      const total =
+        d.total_cents && d.currency ? e.money(Number(d.total_cents), d.currency, lang) : "";
       const facts = [
-        { label: tr("email.facts.offer"), value: d.document_title },
+        { label: tr("email.facts.offer"), value: d.document_title ?? "" },
         { label: tr("email.facts.reference"), value: d.reference ?? "" },
         {
           label: tr("email.facts.valid_until"),
@@ -592,9 +595,9 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         html: emailFrame({
           ...c,
           title: tr(`${k}.subject`, v),
-          preview: tr(`${k}.preview`, v),
+          preview: d.document_title ? tr(`${k}.preview`, v) : tr(`${k}.heading`),
           heading: tr(`${k}.heading`),
-          body: `${e.lead(tr(`${k}.body`, { org_name: esc(d.org_name) }))}${e.facts(facts)}${e.p(tr(`${k}.signer`, { org_name: esc(d.org_name) }))}`,
+          body: `${e.lead(tr(`${k}.body`, { org_name: esc(d.org_name) }))}${d.document_title ? e.facts(facts) : ""}${e.p(tr(`${k}.signer`, { org_name: esc(d.org_name) }))}`,
           action: act(tr(`${k}.cta`), d.sign_url),
           ...(questions && { after: e.note(esc(questions)) }),
           signoff: manager ? { name: manager, role: "dembrane" } : c.signoff,

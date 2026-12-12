@@ -320,15 +320,15 @@ msgstr "Ваша пропозиція готова до підписання"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "Ми підготували пропозицію для {org_name}. Прочитайте її та підпишіть онлайн, коли будете готові."
+msgstr "Ми підготували пропозицію для {org_name}. Відкрийте її, щоб побачити, хто може підписати."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Переглянути й підписати пропозицію"
+msgstr "Відкрити пропозицію"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Переглянути й підписати пропозицію:"
+msgstr "Відкрити пропозицію"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,11 +800,11 @@ msgstr "Разом з ПДВ"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: прочитайте й підпишіть онлайн."
+msgstr "Відкрийте {document_title}, щоб побачити, хто може підписати."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "Підписує хтось інший від імені {org_name}? Відкрийте пропозицію та вкажіть цю людину; вона отримає власне посилання."
+msgstr "Підписати може лише призначений підписант. Якщо нікого не призначено, підписати може будь-який власник, адміністратор або учасник із роллю «Оплата» в організації {org_name}. Власники й адміністратори можуть змінити підписанта."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

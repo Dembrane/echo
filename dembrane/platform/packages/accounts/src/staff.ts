@@ -1011,7 +1011,16 @@ async function tellCustomerOfOffer(d: AccountsDeps, tx: Conn, orgId: string, doc
     await d.jobs.enqueue(
       sendEmail,
       {
-        ...email,
+        template: email.template,
+        // A new prospect may need this first link to verify their address. Keep the
+        // commercial details behind sign-in until they have done so.
+        data: r.verified ? email.data : { org_name: org.name, sign_url: email.data.sign_url },
+        delivery: {
+          kind: r.verified ? "offer_sent" : "offer_notice",
+          orgId,
+          subjectId: doc.id,
+          recipientId: r.appUserId,
+        },
         language: r.language,
         to: r.email,
         subject: OFFER_SENT_SUBJECT,

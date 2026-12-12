@@ -91,12 +91,12 @@ test("the offer sent email names the organisation and the offer and links where 
   expect(subjectOf(sent)).toBe("Your offer from dembrane is ready to sign");
   const en = render(sent);
   expect(en.text).toBe(
-    "Your offer is ready to sign\n\nWe've prepared an offer for Acme & Co. Read it through, and sign it online when you're ready.\n\nOffer: Acme x dembrane\nTotal incl. VAT: €1,000.00\n\nSomeone else signs for Acme & Co? Open the offer and name them there; they get their own link.\n\nRead and sign the offer:\nhttps://d/o/1/account/documents/2/sign\n\nThe dembrane team\n",
+    "Your offer is ready to sign\n\nWe've prepared an offer for Acme & Co. Open it to see who can sign.\n\nOffer: Acme x dembrane\nTotal incl. VAT: €1,000.00\n\nOnly the named signer can sign. If no one is named, any owner, admin or Billing member of Acme & Co can sign. Owners and admins can change the signer.\n\nOpen the offer\nhttps://d/o/1/account/documents/2/sign\n\nThe dembrane team\n",
   );
   expect(en.html).toContain("We've prepared an offer for Acme &amp; Co.");
   expect(en.html).toContain(">Acme x dembrane</td>");
   expect(en.html).toContain('href="https://d/o/1/account/documents/2/sign"');
-  expect(en.html).toContain("Read and sign the offer");
+  expect(en.html).toContain("Open the offer");
   expect(en.html).toContain("Or open this link:<br>");
   // Without a manager, the team signs and nobody is offered as a reply address.
   expect(en.html).not.toContain("Reply to this email");
@@ -108,7 +108,8 @@ test("the offer sent email names the organisation and the offer and links where 
   );
   expect(nl.text).toEndWith("\n\nHet dembrane-team\n");
   expect(nl.html).toContain('href="https://d/o/1/account/documents/2/sign"');
-  expect(nl.html).toContain("Offerte lezen en ondertekenen");
+  expect(nl.html).toContain("Offerte openen");
+  expect(nl.text).toContain("Alleen de aangewezen ondertekenaar kan tekenen.");
 });
 
 test("the offer sent email shows the offer's facts in the reader's language and is signed by the manager", () => {

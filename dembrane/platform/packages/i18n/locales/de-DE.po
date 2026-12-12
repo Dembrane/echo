@@ -320,15 +320,15 @@ msgstr "Dein Angebot ist bereit zur Unterschrift"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "Wir haben ein Angebot für {org_name} vorbereitet. Lies es in Ruhe durch und unterschreibe es online, wenn du so weit bist."
+msgstr "Wir haben ein Angebot für {org_name} vorbereitet. Öffne es, um zu sehen, wer unterschreiben kann."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Angebot lesen und unterzeichnen"
+msgstr "Angebot öffnen"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Angebot lesen und unterzeichnen:"
+msgstr "Angebot öffnen"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,11 +800,11 @@ msgstr "Gesamt inkl. MwSt."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: Lies das Angebot und unterschreibe es online."
+msgstr "Öffne „{document_title}“, um zu sehen, wer unterschreiben kann."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "Unterschreibt jemand anderes für {org_name}? Öffne das Angebot und trage die Person dort ein; sie bekommt einen eigenen Link."
+msgstr "Nur die benannte Person kann unterschreiben. Ist niemand benannt, kann jede Person mit der Rolle Eigentümer, Admin oder Abrechnung bei {org_name} unterschreiben. Eigentümer und Admins können die Person ändern."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"

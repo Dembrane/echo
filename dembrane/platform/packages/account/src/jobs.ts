@@ -15,6 +15,12 @@ const invitation = z.object({
 const delivery = z.union([
   invitation,
   z.object({
+    kind: z.enum(["offer_sent", "offer_notice", "task_reminder", "document_withdrawn"]),
+    orgId: z.string(),
+    subjectId: z.string(),
+    recipientId: z.string(),
+  }),
+  z.object({
     kind: z.literal("signed_copy"),
     orgId: z.string(),
     subjectId: z.string(),
@@ -70,10 +76,18 @@ export function emailHandler(
     try {
       if (p.delivery) {
         if (!isCurrent) throw new Error("Delivery check unavailable");
+        const { kind } = p.delivery;
         const expected =
-          p.delivery.kind === "signed_copy"
-            ? "account_signed_copy"
-            : `account_${p.delivery.kind}_invite`;
+          kind === "room" || kind === "signer"
+            ? `account_${kind}_invite`
+            : kind === "offer_notice"
+              ? "account_offer_sent"
+              : `account_${kind}`;
+        if (
+          kind === "offer_notice" &&
+          Object.keys(p.data).some((key) => key !== "sign_url" && key !== "org_name")
+        )
+          return;
         if (p.template !== expected || !(await isCurrent(p.delivery, p.to))) return;
       }
       const template = { template: p.template, data: p.data } as EmailTemplate;
@@ -105,6 +119,10 @@ export function emailHandler(
       if (p.template === "account_signed_copy") {
         logger.error({ template: p.template }, "signed copy delivery failed, will retry");
         throw new Error("Signed copy delivery failed");
+      }
+      if (p.delivery && "recipientId" in p.delivery) {
+        logger.error({ template: p.template }, "account message delivery failed, will retry");
+        throw new Error("Account message delivery failed");
       }
       if (p.delivery || p.template.endsWith("_invite")) {
         logger.error({ template: p.template }, "invitation delivery failed, will retry");

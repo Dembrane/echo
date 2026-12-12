@@ -2,6 +2,7 @@ import type { AccountDelivery } from "@dembrane/account";
 import { waitingToSign } from "./access";
 import type { Conn } from "./deps";
 import { store } from "./storage";
+import { actionableTasks } from "./tasks";
 
 /** Recheck on each delivery attempt, including a retry after a provider failure. */
 export async function canDeliverAccountMail(
@@ -13,6 +14,30 @@ export async function canDeliverAccountMail(
   const { orgId, subjectId } = grant;
   const email = to.toLowerCase();
   if ((await store.org(c, orgId))?.deleted_at !== null) return false;
+  if ("recipientId" in grant) {
+    const recipient = (await store.accountPeople(c, orgId)).find(
+      (p) => p.appUserId === grant.recipientId,
+    );
+    if (
+      !recipient?.userId ||
+      recipient.email?.toLowerCase() !== email ||
+      (grant.kind !== "offer_notice" && !recipient.verified)
+    )
+      return false;
+    if (grant.kind === "task_reminder") {
+      const open = await store.openTasks(c, orgId);
+      return actionableTasks(
+        open,
+        { userId: recipient.userId, role: recipient.role, email },
+        now,
+      ).some((t) => t.id === subjectId);
+    }
+    const doc = await store.document(c, orgId, subjectId);
+    if (grant.kind === "document_withdrawn") return doc?.status === "void";
+    return Boolean(
+      doc?.kind === "offer" && waitingToSign(doc, now) && !(await store.signatureOf(c, doc.id)),
+    );
+  }
   if (grant.kind === "signed_copy") {
     const doc = await store.document(c, orgId, subjectId);
     if (doc?.status !== "signed") return false;
