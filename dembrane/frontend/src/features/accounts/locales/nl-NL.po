@@ -1028,7 +1028,7 @@ msgstr "Naam contactpersoon"
 #: src/features/accounts/customer/dataroom/personas.ts
 #: src/features/accounts/customer/dataroom/personas.ts
 msgid "Contract & Purchasing"
-msgstr "Contract en inkoop"
+msgstr "Inkoop en contracten"
 
 #: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/staff/SendOfferModals.tsx
