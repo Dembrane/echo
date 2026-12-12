@@ -16,7 +16,7 @@ import { onboardingSignals } from "../src/onboarding";
 import { ensureUser, joinDemoWorkspace } from "../src/prospect";
 import { accountsRoutes } from "../src/routes";
 import { store } from "../src/storage";
-import { existingOrganisation, personWithAccount } from "./demo-helpers";
+import { demoMaker, existingOrganisation, MAKER_PLACE, personWithAccount } from "./demo-helpers";
 import { admin, call, dropDatabase, type World, world } from "./helpers";
 
 // A demo made in echo, end to end on a fake model, a fake website and a fake popcorn read:
@@ -362,18 +362,11 @@ run("demos made in echo", () => {
   });
 
   test("the @dembrane.com staff member who started a demo becomes the prospect's account manager", async () => {
-    const sales = await w.db.transaction((tx) =>
-      ensureUser(tx, {
-        email: "sales@dembrane.com",
-        name: "Sales Person",
-        passwordHash: null,
-        nowIso: w.clock.now.toISOString(),
-      }),
-    );
+    const sales = await demoMaker(w, "sales@dembrane.com", "Sales Person");
     const status = K.DemoStatus.parse((await start()).data);
     await w.db
       .update(schema.account_demo)
-      .set({ createdBy: sales.userId })
+      .set({ createdBy: sales.directusUserId })
       .where(eq(schema.account_demo.id, status.id));
     await buildDemo(deps, status.id, 1);
     const orgId = (await load(status.id))?.orgId as string;
@@ -392,24 +385,10 @@ run("demos made in echo", () => {
     expect((await store.billing(w.db, orgId))?.account_manager_id).toBeNull();
   });
 
-  describe("the dembrane person who made a demo is in its workspace", () => {
+  describe("the demo maker has temporary project access through an account grant", () => {
     let builder: World["people"]["admin"];
     beforeAll(async () => {
-      const u = await w.db.transaction((tx) =>
-        ensureUser(tx, {
-          email: "maker@dembrane.com",
-          name: "Demo Maker",
-          passwordHash: null,
-          nowIso: w.clock.now.toISOString(),
-        }),
-      );
-      builder = {
-        appUserId: u.appUserId,
-        directusUserId: u.userId,
-        isStaff: true,
-        staffPolicies: STAFF_POLICIES,
-        email: "maker@dembrane.com",
-      };
+      builder = await demoMaker(w);
     });
     /** Starts a demo for `email` as `who` (a directus user id) and builds it to a draft. */
     const draftBy = async (
@@ -448,7 +427,7 @@ run("demos made in echo", () => {
       return rows[0]?.detail as Record<string, unknown>;
     };
 
-    test("a new prospect: after the seed the @dembrane.com builder is an admin of the demo's workspace and opens the draft project", async () => {
+    test("the maker can edit the draft without managing workspace settings", async () => {
       const view = await draftBy(builder.directusUserId, "maker1@voorbeeldstad.example");
       expect(view.status).toBe("draft");
       const { workspace_id } = await seedOf(view.id);
@@ -457,10 +436,13 @@ run("demos made in echo", () => {
         .from(schema.workspace)
         .where(eq(schema.workspace.id, workspace_id));
       expect(ws).toEqual({ org: view.org_id as string, name: "dembrane demo" });
-      expect(await placesIn(workspace_id, builder.email)).toEqual([ADMIN_PLACE]);
+      expect(await placesIn(workspace_id, builder.email)).toEqual([MAKER_PLACE]);
       expect(await roleOn(view.links.projects[0]?.project_id as string)).toBe("admin");
-      expect((await w.deps.access.workspace(builder, workspace_id, "settings:manage")).role).toBe(
-        "admin",
+      await expect(
+        w.deps.access.workspace(builder, workspace_id, "settings:manage"),
+      ).rejects.toMatchObject({ code: "access.support_session_limited" });
+      expect((await w.deps.access.workspace(builder, workspace_id, "project:update")).source).toBe(
+        "staff_demo",
       );
       // A place in the workspace only: not a member of the prospect's organisation.
       expect(
@@ -550,12 +532,12 @@ run("demos made in echo", () => {
       expect(await roleOn(view.links.projects[0]?.project_id as string)).toBeNull();
     });
 
-    test("after a publish with sign-in the contact joins as before and the builder stays an admin", async () => {
+    test("publishing with sign-in gives the contact full access and keeps the maker restricted", async () => {
       const view = await draftBy(builder.directusUserId, "maker5@voorbeeldstad.example");
       const { workspace_id } = await seedOf(view.id);
       expect((await publish(view.id)).status).toBe(200);
       expect(await placesIn(workspace_id, "maker5@voorbeeldstad.example")).toEqual([ADMIN_PLACE]);
-      expect(await placesIn(workspace_id, builder.email)).toEqual([ADMIN_PLACE]);
+      expect(await placesIn(workspace_id, builder.email)).toEqual([MAKER_PLACE]);
     });
 
     test("a builder who is also the demo's contact is held like any contact, and joins at release", async () => {

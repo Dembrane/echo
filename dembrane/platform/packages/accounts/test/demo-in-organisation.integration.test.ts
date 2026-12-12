@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { heldForDemo, resolveProject, STAFF_POLICIES, shownToOrganisation } from "@dembrane/access";
+import { heldForDemo, resolveProject, shownToOrganisation } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { resolveLocale } from "@dembrane/i18n";
@@ -14,10 +14,12 @@ import {
   ADMIN_PLACE,
   accountOf,
   DEMO_SITE,
+  demoMaker,
   emailsQueued,
   existingOrganisation,
   fakeDemoBuild,
   joinOrganisation,
+  MAKER_PLACE,
   type OrgRole,
   organisationCount,
   type Person,
@@ -701,21 +703,7 @@ run("a demo placed in an organisation the contact already works in", () => {
   describe("the dembrane person who made the demo is in its held workspace", () => {
     let builder: Person;
     beforeAll(async () => {
-      const u = await w.db.transaction((tx) =>
-        ensureUser(tx, {
-          email: "maker@dembrane.com",
-          name: "Demo Maker",
-          passwordHash: null,
-          nowIso: w.clock.now.toISOString(),
-        }),
-      );
-      builder = {
-        appUserId: u.appUserId,
-        directusUserId: u.userId,
-        isStaff: true,
-        staffPolicies: STAFF_POLICIES,
-        email: "maker@dembrane.com",
-      };
+      builder = await demoMaker(w);
     });
     /** Starts a demo in the organisation, made by the builder, and builds it to a draft. */
     const draftByBuilder = async (orgId: string, contact: Person) => {
@@ -740,7 +728,7 @@ run("a demo placed in an organisation the contact already works in", () => {
         () => null,
       );
 
-    test("after the seed the builder is its admin and opens the draft, while the organisation's people get nothing of it and nothing is sent", async () => {
+    test("only the maker can edit the draft before handoff and nobody is notified", async () => {
       const { org, owner, contact, colleague } = await organisation("member");
       const before = await accountOf(w, org.id);
       w.jobs.jobs.length = 0;
@@ -748,7 +736,7 @@ run("a demo placed in an organisation the contact already works in", () => {
       expect(view.status).toBe("draft");
       const where = await placedIn(view, org.id);
       const workspaceId = where.workspace_id as string;
-      expect(await placesIn(w, workspaceId, builder)).toEqual([ADMIN_PLACE]);
+      expect(await placesIn(w, workspaceId, builder)).toEqual([MAKER_PLACE]);
       expect(await projectRole(builder, projectOf(view))).toBe("admin");
       expect(await workspaceRole(builder, workspaceId)).toBe("admin");
       // Still held back from the organisation: no role for its owner, admin or the contact.
@@ -817,16 +805,16 @@ run("a demo placed in an organisation the contact already works in", () => {
         .where(eq(schema.account_demo.id, view.id));
       await buildDemo(deps, view.id, 2);
       expect((await statusOf(view.id)).status).toBe("draft");
-      expect(await placesIn(w, workspaceId, builder)).toEqual([{ ...ADMIN_PLACE, role: "member" }]);
+      expect(await placesIn(w, workspaceId, builder)).toEqual([{ ...MAKER_PLACE, role: "member" }]);
     });
 
-    test("handed over with the email on: the contact joins as before and the builder stays its admin", async () => {
+    test("handoff gives the contact a direct membership and keeps the maker restricted", async () => {
       const { org, contact } = await organisation("member");
       const view = await draftByBuilder(org.id, contact);
       const workspaceId = (await placedIn(view, org.id)).workspace_id as string;
       expect((await publish(view.id, true)).status).toBe(200);
       expect(await placesIn(w, workspaceId, contact)).toEqual([ADMIN_PLACE]);
-      expect(await placesIn(w, workspaceId, builder)).toEqual([ADMIN_PLACE]);
+      expect(await placesIn(w, workspaceId, builder)).toEqual([MAKER_PLACE]);
       expect(emailsQueued(w).filter((e) => e.to === builder.email)).toEqual([]);
     });
 

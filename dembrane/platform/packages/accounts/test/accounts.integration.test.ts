@@ -1434,7 +1434,15 @@ run("accounts routes against Postgres", () => {
     ).toBe(404);
   });
 
-  test("a customer reply on a question someone took emails its assignee", async () => {
+  test("a customer reply alerts an authorised support assignee without copying the question", async () => {
+    await w.db.insert(schema.staff_policy_grant).values({
+      id: newId(),
+      appUserId: w.people.staff.appUserId as string,
+      policy: "staff:support",
+      access: "write",
+      reason: "Handle support replies",
+      createdAt: w.clock.now,
+    });
     const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
       subject: "BTW?",
       body: "Hoe?",
@@ -1450,6 +1458,8 @@ run("accounts routes against Postgres", () => {
         .of(sendEmail.name)
         .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
     ).toEqual([["support_requester_replied", w.people.staff.email]]);
+    expect(w.jobs.of(sendEmail.name)[0]).toMatchObject({ data: { content: "pointer" } });
+    expect(JSON.stringify(w.jobs.of(sendEmail.name))).not.toContain("Nog iets");
   });
 
   // main's frontend/src/features/accounts/contract/contract.gen.ts, which tabs opened before this release run.
