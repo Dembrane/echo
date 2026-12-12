@@ -1340,6 +1340,10 @@ msgstr "Voorbeeld van een evenement of klant"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Iedereen die hier is toegevoegd, kan de offerte en de DPA lezen. Facturen en factuurgegevens blijven bij eigenaren, beheerders en Facturering."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Iedereen in de dataroom kan een exemplaar downloaden."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Iedereen in de dataroom kan offertes, DPA’s, ondertekende documenten en antwoorden op taken lezen. Alleen eigenaren, beheerders en mensen met de rol Facturatie kunnen facturen en facturatie-instellingen openen."
@@ -3092,6 +3096,11 @@ msgstr "Ondertekend op {0}"
 msgid "Signed by"
 msgstr "Ondertekend door"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Ondertekende exemplaren kunnen adressen, btw-nummers, e-mailadressen, IP-adressen en browsergegevens bevatten."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Getekend namens dembrane door"
@@ -3474,6 +3483,10 @@ msgstr "De herinnering is niet verstuurd. Probeer het zo opnieuw."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Het ondertekende exemplaar staat bij je documenten."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "De ondertekende pdf bevat je antwoorden, handtekening en e-mailadres. Ook je IP-adres en browsergegevens worden vastgelegd als die beschikbaar zijn."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email

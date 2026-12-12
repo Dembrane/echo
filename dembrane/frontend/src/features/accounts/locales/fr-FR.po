@@ -1340,6 +1340,10 @@ msgstr "Exemple d'événement ou de client"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Toutes les personnes ajoutées ici peuvent lire l’offre et le DPA. Les factures et les données de facturation restent chez les propriétaires, les administrateurs et la Facturation."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Toute personne ayant accès à la salle de données peut télécharger une copie."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Tous les membres de la salle peuvent lire les offres, les DPA, les copies signées et les réponses aux tâches. Seuls les propriétaires, les administrateurs et les personnes ayant le rôle Facturation peuvent ouvrir les factures et les paramètres de facturation."
@@ -3092,6 +3096,11 @@ msgstr "Signé le {0}"
 msgid "Signed by"
 msgstr "Signé par"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Les copies signées peuvent inclure des adresses postales, des numéros de TVA, des adresses e-mail et IP et des informations sur le navigateur."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Signé pour dembrane par"
@@ -3474,6 +3483,10 @@ msgstr "La relance n'est pas partie. Réessayez dans un instant."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "L'exemplaire signé se trouve dans vos documents."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "Le PDF signé contient vos réponses, votre signature et votre adresse e-mail. Il indique aussi votre adresse IP et les informations sur votre navigateur si elles sont disponibles."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email

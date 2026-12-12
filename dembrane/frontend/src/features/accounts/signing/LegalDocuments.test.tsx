@@ -118,6 +118,12 @@ describe("optional Billing invitation at signing", () => {
 			name: /also join the organisation with the billing role/i,
 		}) as HTMLInputElement;
 		expect(checkbox.checked).toBe(false);
+		expect(screen.getByTestId("sign-privacy").textContent).toContain(
+			"your IP address",
+		);
+		expect(screen.getByTestId("sign-privacy").textContent).toContain(
+			"Everyone in the data room",
+		);
 		const disclosure = screen.getByText(/optional until.*2035/i);
 		expect(disclosure.textContent).toContain("continues after signing");
 		expect(disclosure.textContent).toContain(

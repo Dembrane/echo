@@ -1340,6 +1340,10 @@ msgstr "Приклад події або клієнта"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Усі, кого тут додано, можуть читати пропозицію і DPA. Рахунки й платіжні дані лишаються у власників, адміністраторів і Оплати."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Усі учасники кімнати даних можуть завантажити копію."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Усі в кімнаті можуть читати пропозиції, угоди про обробку даних (DPA), підписані копії та відповіді на завдання. Лише власники, адміністратори й користувачі з роллю «Рахунки» можуть відкривати рахунки та налаштування оплати."
@@ -3092,6 +3096,11 @@ msgstr "Підписано {0}"
 msgid "Signed by"
 msgstr "Хто підписав"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Підписані копії можуть містити адреси, номери платників ПДВ, електронні та IP-адреси й відомості про браузер."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Підписує від dembrane"
@@ -3474,6 +3483,10 @@ msgstr "Нагадування не надіслано. Спробуйте ще 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Підписана копія міститься у ваших документах."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "Підписаний PDF містить ваші відповіді, підпис і електронну адресу. Якщо доступні, у ньому також фіксуються ваша IP-адреса й відомості про браузер."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email

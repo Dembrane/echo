@@ -303,6 +303,9 @@ describe("send", () => {
 			"signed copies",
 		);
 		expect(screen.getByTestId("person-review").textContent).toContain(
+			"IP addresses",
+		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
 			"transcripts",
 		);
 		next();

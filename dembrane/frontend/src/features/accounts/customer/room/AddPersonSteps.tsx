@@ -506,6 +506,10 @@ export function AddPersonSteps({
 										<Trans>
 											They can see everyone in the room, all offers and DPAs,
 											signed copies and replies to shared tasks.
+										</Trans>{" "}
+										<Trans>
+											Signed copies can include addresses, VAT numbers, email
+											addresses, IP addresses and browser details.
 										</Trans>
 									</Text>
 								)}

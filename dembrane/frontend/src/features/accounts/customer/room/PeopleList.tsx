@@ -157,6 +157,10 @@ export function PeopleList({
 						Everyone in the room can read offers, DPAs, signed copies and task
 						replies. Only owners, admins and Billing can open invoices and
 						billing settings.
+					</Trans>{" "}
+					<Trans>
+						Signed copies can include addresses, VAT numbers, email addresses,
+						IP addresses and browser details.
 					</Trans>
 				</Text>
 				<Rows>

@@ -1490,6 +1490,18 @@ export function FinishStep({
 					data-testid="sign-accept-billing"
 				/>
 			)}
+			<Text size="sm" data-testid="sign-privacy">
+				<Trans>
+					The signed PDF includes your answers, signature and email. It also
+					records your IP address and browser details when available.
+				</Trans>
+				{(doc.kind === "offer" || doc.kind === "dpa") && (
+					<>
+						{" "}
+						<Trans>Everyone in the data room can download a copy.</Trans>
+					</>
+				)}
+			</Text>
 			{complete && !unanswered && (
 				<Text size="xs" c="dimmed" data-testid="sign-consent">
 					<Trans>

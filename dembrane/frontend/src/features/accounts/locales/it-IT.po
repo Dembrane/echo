@@ -1340,6 +1340,10 @@ msgstr "Esempio di evento o cliente"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Tutte le persone aggiunte qui possono leggere l’offerta e il DPA. Fatture e dati di fatturazione restano a proprietari, amministratori e Fatturazione."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Chiunque abbia accesso alla sala dati può scaricarne una copia."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Tutti nella stanza possono leggere le offerte, i DPA, le copie firmate e le risposte alle attività. Solo i proprietari, gli amministratori e chi ha il ruolo Fatturazione possono aprire le fatture e le impostazioni di fatturazione."
@@ -3092,6 +3096,11 @@ msgstr "Firmato il {0}"
 msgid "Signed by"
 msgstr "Firmato da"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Le copie firmate possono includere indirizzi postali, partite IVA, indirizzi email e IP e dati del browser."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Firmato per dembrane da"
@@ -3474,6 +3483,10 @@ msgstr "Il promemoria non è stato inviato. Riprova tra poco."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "La copia firmata si trova tra i tuoi documenti."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "Il PDF firmato contiene le tue risposte, la firma e l’indirizzo email. Se disponibili, registra anche l’indirizzo IP e i dati del browser."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email

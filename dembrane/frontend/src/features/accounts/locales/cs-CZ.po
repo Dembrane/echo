@@ -1340,6 +1340,10 @@ msgstr "Příklad události nebo zákazníka"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Všichni, kdo jsou tu přidaní, mohou číst nabídku a DPA. Faktury a fakturační údaje zůstávají u vlastníků, adminů a Billingu."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Kopii si může stáhnout každý v datové místnosti."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Všichni v místnosti mohou číst nabídky, smlouvy o zpracování údajů (DPA), podepsané kopie a odpovědi na úkoly. Faktury a nastavení fakturace mohou otevřít jen vlastníci, správci a lidé s rolí Fakturace."
@@ -3092,6 +3096,11 @@ msgstr "Podepsáno {0}"
 msgid "Signed by"
 msgstr "Podepsal(a)"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Podepsané kopie mohou obsahovat adresy, DIČ, e-mailové a IP adresy a údaje o prohlížeči."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Za dembrane podepisuje"
@@ -3474,6 +3483,10 @@ msgstr "Připomínka se neodeslala. Zkuste to za chvíli znovu."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Podepsaná kopie je ve vašich dokumentech."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "Podepsané PDF obsahuje vaše odpovědi, podpis a e-mail. Pokud jsou údaje dostupné, zaznamená se také vaše IP adresa a informace o prohlížeči."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email

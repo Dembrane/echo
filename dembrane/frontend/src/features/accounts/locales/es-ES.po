@@ -1340,6 +1340,10 @@ msgstr "Ejemplo de evento o cliente"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Todas las personas añadidas aquí pueden leer la oferta y el DPA. Las facturas y los datos de facturación quedan con propietarios, administradores y Facturación."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Todas las personas de la sala de datos pueden descargar una copia."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Todas las personas de la sala pueden leer las ofertas, los DPA, las copias firmadas y las respuestas a las tareas. Solo los propietarios, los administradores y quienes tienen el rol de Facturación pueden abrir las facturas y los ajustes de facturación."
@@ -3092,6 +3096,11 @@ msgstr "Firmado el {0}"
 msgid "Signed by"
 msgstr "Firmado por"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Las copias firmadas pueden incluir direcciones postales, números de IVA, direcciones de correo electrónico e IP y datos del navegador."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Firma en nombre de dembrane"
@@ -3474,6 +3483,10 @@ msgstr "El recordatorio no se envió. Inténtalo de nuevo en un momento."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "La copia firmada está en tus documentos."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "El PDF firmado incluye tus respuestas, tu firma y tu correo electrónico. También registra tu dirección IP y los datos del navegador si están disponibles."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email

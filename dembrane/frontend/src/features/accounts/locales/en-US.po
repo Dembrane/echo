@@ -1340,6 +1340,10 @@ msgstr "Event or customer example"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Everyone in the data room can download a copy."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
@@ -3092,6 +3096,11 @@ msgstr "Signed {0}"
 msgid "Signed by"
 msgstr "Signed by"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Signed for dembrane by"
@@ -3474,6 +3483,10 @@ msgstr "The reminder did not go out. Try again in a moment."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "The signed copy is in your documents."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email

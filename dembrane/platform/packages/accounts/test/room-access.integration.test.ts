@@ -164,6 +164,23 @@ run("data room access", () => {
     await dropDatabase(DB);
   });
 
+  test("private room, document and task data is never offered for reuse from an HTTP cache", async () => {
+    for (const path of [
+      C(),
+      `${C()}/room`,
+      `${C()}/documents/${offerId}`,
+      "/api/v2/account/tasks-summary",
+      "/api/v2/account/signing-requests",
+      `${S()}/room`,
+    ]) {
+      const res = await w.app.request(path, {
+        headers: { "x-as": path.startsWith(S()) ? "staff" : "admin" },
+      });
+      expect([path, res.status]).toEqual([path, 200]);
+      expect([path, res.headers.get("cache-control")]).toEqual([path, "private, no-store"]);
+    }
+  });
+
   test("owners, admins and Billing keep what they have today, and see the room by their role", async () => {
     for (const as of ["admin", "billing"] as const) {
       const page = await call(w, "GET", C(), as);

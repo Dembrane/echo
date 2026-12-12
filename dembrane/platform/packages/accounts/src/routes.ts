@@ -144,6 +144,13 @@ export function accountsRoutes(d: AccountsDeps) {
   const app = new Hono<Env>();
   const R = K.ROUTES;
 
+  // Never reuse a previous viewer's account, document or invitation after a change of access.
+  for (const prefix of [R.accountPage.path, "/api/v2/account", "/api/v2/admin/accounts"])
+    app.use(`${prefix}/*`, async (c, next) => {
+      c.header("cache-control", "private, no-store");
+      await next();
+    });
+
   // ── customer ────────────────────────────────────────────────────────
   app.get(R.accountPage.path, async (c) =>
     c.json(await accountPage(d, requireUser(c), p(c, "orgId"))),
@@ -237,7 +244,6 @@ export function accountsRoutes(d: AccountsDeps) {
     c.json(await recordTutorialOpened(d, requireUser(c), p(c, "orgId"))),
   );
   app.get(R.signerInvite.path, async (c) => {
-    c.header("cache-control", "private, no-store");
     const q = parse(K.SignerInviteQuery, { invite: c.req.query("invite") });
     return c.json(
       await signerInvite(d, p(c, "orgId"), p(c, "docId"), q.invite, c.get("principal")),
@@ -271,7 +277,6 @@ export function accountsRoutes(d: AccountsDeps) {
     return c.json(await dismissRoomHint(d, who, p(c, "orgId"), label));
   });
   app.get(R.roomInvite.path, async (c) => {
-    c.header("cache-control", "private, no-store");
     const q = parse(K.RoomInviteQuery, { invite: c.req.query("invite") });
     return c.json(await roomInvite(d, p(c, "orgId"), q.invite, c.get("principal")));
   });

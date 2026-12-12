@@ -1340,6 +1340,10 @@ msgstr "Veranstaltungs- oder Kundenbeispiel"
 #~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 #~ msgstr "Alle, die hier hinzugefügt sind, können das Angebot und die DPA lesen. Rechnungen und Rechnungsdaten bleiben bei Eigentümern, Admins und Abrechnung."
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Alle im Datenraum können eine Kopie herunterladen."
+
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
 msgstr "Alle im Datenraum können Angebote, DPAs, unterzeichnete Kopien und Antworten auf Aufgaben lesen. Nur Inhaber, Administratoren und Personen mit der Rolle Abrechnung können Rechnungen und Abrechnungseinstellungen öffnen."
@@ -3092,6 +3096,11 @@ msgstr "Unterzeichnet am {0}"
 msgid "Signed by"
 msgstr "Unterzeichnet von"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Unterschriebene Kopien können Anschriften, Umsatzsteuer-IDs, E-Mail-Adressen, IP-Adressen und Browserdaten enthalten."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Unterzeichnet für dembrane von"
@@ -3474,6 +3483,10 @@ msgstr "Die Erinnerung wurde nicht gesendet. Versuche es gleich noch einmal."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Die unterschriebene Kopie befindet sich in deinen Dokumenten."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "Die unterschriebene PDF enthält deine Antworten, deine Unterschrift und deine E-Mail-Adresse. Wenn verfügbar, werden auch deine IP-Adresse und Browserdaten erfasst."
 
 #. placeholder {0}: named.name
 #. placeholder {1}: named.email
