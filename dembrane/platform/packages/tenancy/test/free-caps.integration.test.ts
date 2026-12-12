@@ -45,9 +45,10 @@ run("free caps", () => {
         c.set("principal", {
           appUserId: app_,
           directusUserId: c.req.header("x-directus") ?? null,
-          isStaff: c.req.header("x-staff") === "1",
+          isStaff: !!c.req.header("x-staff"),
           staffConfirmed: c.req.header("x-confirmed") === "1",
           staffPolicies: c.req.header("x-staff") === "1" ? STAFF_POLICIES : [],
+          staffReadOnly: c.req.header("x-staff") === "gtm" ? ["staff:gtm_signals"] : [],
         } as Signed);
       await next();
     });
@@ -302,7 +303,27 @@ run("free caps", () => {
       }
     });
 
-    test("staff are exempt", async () => {
+    test("a GTM reader cannot exceed project, workspace or organisation limits", async () => {
+      const f = await freeWorkspace();
+      await orgMember(f.org, f.owner, "owner");
+      await project(f.ws);
+      const send = (path: string, body: object) =>
+        app.request(path, {
+          method: "POST",
+          headers: { ...headers(f.owner), "x-staff": "gtm" },
+          body: JSON.stringify(body),
+        });
+      await expectRefused(
+        await send(`/api/v2/workspaces/${f.ws}/projects`, { name: "New", language: "en" }),
+        "projects",
+      );
+      await expectRefused(await send("/api/v2/orgs", { name: "Mine" }), "organisations");
+      await expectRefused(
+        await send("/api/v2/workspaces", { org_id: f.org, name: "New room" }),
+        "workspaces",
+      );
+    });
+    test("workspace operators are exempt", async () => {
       const f = await freeWorkspace();
       await project(f.ws);
       expect((await createProject(f.owner, f.ws, true)).status).toBe(200);
@@ -412,7 +433,7 @@ run("free caps", () => {
       expect((await createOrg(await person())).status).toBe(200);
     });
 
-    test("staff can", async () => {
+    test("workspace operators can create additional organisations", async () => {
       const { p } = await memberOf("free", "owner");
       expect((await createOrg(p, true)).status).toBe(200);
     });

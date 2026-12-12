@@ -13,7 +13,7 @@ export const STAFF_POLICIES = [
   "staff:billing",
   /** Change a workspace's or billing account's tier. */
   "staff:set_tier",
-  /** Org partner flag, workspace member list, change admin, reset usage. */
+  /** Manage workspaces, usage, partner status and staff exceptions to free-tier limits. */
   "staff:workspaces",
   /** Self-join a customer workspace for support, and request that access. */
   "staff:support_join",

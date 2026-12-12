@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { ForbiddenError } from "@dembrane/core";
 import {
   grantedStaffPolicies,
+  hasHumanStaffWrite,
   hasStaffPolicy,
   keyStaffPolicies,
   MemoryStaffAudit,
@@ -23,6 +24,21 @@ test("being an Administrator grants nothing: a caller holds exactly the list it 
   expect(staffPoliciesOf(user).size).toBe(0);
   expect(staffPoliciesOf(null).size).toBe(0);
   expect(hasStaffPolicy({ directusUserId: "d1", isStaff: true }, "staff:grant")).toBe(false);
+});
+
+test("a workspace exception needs a human write grant even on a read request", () => {
+  const operator = { ...staff, appUserId: "a1" };
+  expect(hasHumanStaffWrite(operator, "staff:workspaces")).toBe(true);
+  for (const person of [
+    { ...operator, authKind: "staff_api_key" as const },
+    { ...operator, isStaff: false },
+    { ...operator, staffPolicies: ["staff:gtm_signals"] as const },
+    staffForRequest(
+      { ...operator, staffPolicies: [], staffReadOnly: ["staff:workspaces"] as const },
+      "GET",
+    ),
+  ])
+    expect(hasHumanStaffWrite(person, "staff:workspaces")).toBe(false);
 });
 
 test("staff answer support tickets, other users do not", () => {

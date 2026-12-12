@@ -1,5 +1,6 @@
 import {
   DrizzleStaffAudit,
+  hasHumanStaffWrite,
   mayUseStaffVisit,
   requireStaff,
   sharedWorkspaceVisits,
@@ -367,6 +368,7 @@ export function workspaceService(deps: TenancyDeps) {
       const member = requireOnboarded(who);
       const now = clock(deps);
       let orgId = body.org_id;
+      const exempt = hasHumanStaffWrite(who, "staff:workspaces");
       let onBehalf = false;
       const wsId = newId();
       if (!orgId) {
@@ -428,7 +430,7 @@ export function workspaceService(deps: TenancyDeps) {
           const blocked = blocksNewWorkspace(account);
           if (blocked) throw new PaymentRequiredError(blocked);
           if (
-            !who.isStaff &&
+            !exempt &&
             account?.tier === "free" &&
             (await countOrgWorkspaces(tx, orgId, accountId)) >= FREE_TIER_MAX_WORKSPACES
           )
@@ -438,7 +440,7 @@ export function workspaceService(deps: TenancyDeps) {
               details: freeTierLimit("workspaces"),
             });
         }
-        if (body.visibility !== "open_to_organisation" && !who.isStaff) {
+        if (body.visibility !== "open_to_organisation" && !exempt) {
           const acct = await billingAccountById(tx, accountId);
           const tier = acct?.tier || "free";
           if (!["innovator", "changemaker", "guardian"].includes(tier))

@@ -54,14 +54,19 @@ export interface ProjectAccess {
   readonly tier: string | null;
 }
 
-/** A visit needs a current write grant even on GET. Only a signed-in person may use it. */
-export function mayUseStaffVisit(who: Principal, policy: "staff:accounts" | "staff:support_join") {
+/** Exceptions to normal customer limits and staff visits require a signed-in
+ * person with write access, even if a GET has expanded their read policies. */
+export function hasHumanStaffWrite(who: Principal, policy: StaffPolicy) {
   return (
     who.authKind !== "staff_api_key" &&
     who.isStaff === true &&
     who.staffPolicies?.includes(policy) === true &&
     !who.staffReadOnly?.includes(policy)
   );
+}
+
+export function mayUseStaffVisit(who: Principal, policy: "staff:accounts" | "staff:support_join") {
+  return hasHumanStaffWrite(who, policy);
 }
 
 /**

@@ -1,3 +1,4 @@
+import { hasHumanStaffWrite } from "@dembrane/access";
 import { allowanceForWorkspace, requireProjectRoom, withAllowanceLock } from "@dembrane/allowance";
 import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
@@ -188,7 +189,9 @@ export function projectService(deps: TenancyDeps) {
             now: iso(now),
           });
       };
-      const a = ctx.who.isStaff ? null : await allowanceForWorkspace(db, ctx.workspaceId, now);
+      const a = hasHumanStaffWrite(ctx.who, "staff:workspaces")
+        ? null
+        : await allowanceForWorkspace(db, ctx.workspaceId, now);
       if (a)
         await withAllowanceLock(db, a, async (tx) => {
           await requireProjectRoom(tx, a);

@@ -103,7 +103,9 @@ run("stateless transcription against the seed", () => {
           ? { ...alice }
           : who === "staff"
             ? { ...alice, isStaff: true, staffPolicies: STAFF_POLICIES }
-            : null,
+            : who === "reader"
+              ? { ...alice, isStaff: true, staffReadOnly: ["staff:gtm_signals"] }
+              : null,
       );
       await next();
     });
@@ -191,6 +193,12 @@ run("stateless transcription against the seed", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ transcript: "hello from the note", note: "" });
     expect((await call({ purpose: "signup", file: note() })).status).toBe(422);
+  });
+
+  test("only a workspace operator can omit both project and purpose, with a per-person limit", async () => {
+    expect((await call({ file: note() }, "reader")).status).toBe(403);
+    for (let i = 0; i < 30; i++) expect((await call({ file: note() }, "staff")).status).toBe(200);
+    expect((await call({ file: note() }, "staff")).status).toBe(429);
   });
 
   test("a model failure answers 502 and still removes the upload", async () => {

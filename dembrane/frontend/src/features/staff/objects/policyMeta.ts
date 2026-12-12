@@ -109,7 +109,7 @@ export const STAFF_POLICY_META: Record<string, StaffPolicyMeta> = {
 	},
 	"staff:workspaces": {
 		description:
-			"Provision workspaces for customer owners, manage admins and usage, and set AI providers and partner status.",
+			"Manage customer workspaces, admins, usage, AI providers and partner status. Write access also allows staff to exceed free-tier limits and transcribe without a project.",
 		domain: "Accounts & CRM",
 	},
 };

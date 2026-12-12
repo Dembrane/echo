@@ -26,6 +26,7 @@ export {
 export * from "./policies";
 export {
   deriveWorkspaceRole,
+  hasHumanStaffWrite,
   mayUseStaffVisit,
   type Principal,
   type ProjectAccess,

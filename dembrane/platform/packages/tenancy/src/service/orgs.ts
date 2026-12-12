@@ -1,5 +1,6 @@
 import {
   deriveWorkspaceRole,
+  hasHumanStaffWrite,
   mayUseStaffVisit,
   ORG_MANAGERS,
   ROLE_RANK,
@@ -252,8 +253,9 @@ export function orgService(deps: TenancyDeps) {
       const name = oneLine(rawName);
       if (!name) throw new BadRequestError("organisation.name_required");
       // One free org per manager; the refusal names it so the wall upgrades that org.
+      const exempt = hasHumanStaffWrite(who, "staff:workspaces");
       const refuseIfFree = async (conn: Conn) => {
-        if (who.isStaff) return;
+        if (exempt) return;
         const free = (await managedOrgTiers(conn, member.appUserId)).find((o) =>
           isFreeTier(o.tier),
         );
@@ -268,7 +270,7 @@ export function orgService(deps: TenancyDeps) {
       const orgId = newId();
       const wsId = newId();
       await db.transaction(async (tx) => {
-        if (!who.isStaff) {
+        if (!exempt) {
           await lockOrgCreate(tx, member.appUserId);
           await refuseIfFree(tx);
         }
