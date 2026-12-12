@@ -1770,9 +1770,7 @@ export function trainingCohortsStorage(db: Db): TrainingCohortsStorage {
         rawStatus === "revoked" ? "revoked" : isExpired ? "expired" : "active";
 
       const fallbackTitle = row.training_type
-        ? row.training_type
-            .replace(/[_-]+/g, " ")
-            .replace(/\b\w/g, (ch) => ch.toUpperCase())
+        ? row.training_type.replace(/[_-]+/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase())
         : "Certified dembrane practitioner";
 
       return {

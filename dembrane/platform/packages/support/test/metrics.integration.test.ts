@@ -30,8 +30,9 @@ run("support metrics", () => {
     // Assignees are active staff, or their tickets count as unassigned.
     const role = newId();
     await sql`insert into directus_roles (id, name) values (${role}, 'Administrator')`;
-    await sql`insert into directus_users (id, email, role)
-      values (${me}, 'me@dembrane.test', ${role}), (${other}, 'other@dembrane.test', ${role})`;
+    await sql`insert into directus_users (id, email, role, first_name, last_name)
+      values (${me}, 'me@dembrane.test', ${role}, 'Noor', 'van Dijk'),
+             (${other}, 'other@dembrane.test', ${role}, null, null)`;
     await seed({
       created: "2026-11-02T10:00:00Z",
       category: "billing",
@@ -300,40 +301,34 @@ run("support metrics", () => {
     supportMetrics(database.db, { now: "2026-11-15T12:00:00Z", months: 6, staffUserId: me });
 
   test("per staff member: resolved in the period, open now and the mean first reply; internal tickets left out", async () => {
-    await sql`insert into directus_users (id, email, first_name, last_name)
-      values (${me}, 'noor@dembrane.test', 'Noor', 'van Dijk')`;
-    try {
-      expect((await acrossObjects()).byStaff).toEqual([
-        // Four resolved in November and the legacy closed one of September; four open. The
-        // mean is of customers' requests only: 60, 30, 10 and 90 minutes, never feedback, a
-        // ticket staff opened, or December's.
-        {
-          staffUserId: null,
-          staffName: "Unassigned",
-          resolvedCount: 5,
-          openCount: 4,
-          avgFirstReplyMinutes: 48,
-        },
-        {
-          staffUserId: me,
-          staffName: "Noor van Dijk",
-          resolvedCount: 0,
-          openCount: 1,
-          avgFirstReplyMinutes: null,
-        },
-        // Assigned before the period and still open: it counts as open. With the same counts
-        // a person whose user row is gone lists after the ones with a name.
-        {
-          staffUserId: other,
-          staffName: "Former staff",
-          resolvedCount: 0,
-          openCount: 1,
-          avgFirstReplyMinutes: null,
-        },
-      ]);
-    } finally {
-      await sql`delete from directus_users where id = ${me}`;
-    }
+    expect((await acrossObjects()).byStaff).toEqual([
+      // Four resolved in November and the legacy closed one of September; four open. The
+      // mean is of customers' requests only: 60, 30, 10 and 90 minutes, never feedback, a
+      // ticket staff opened, or December's.
+      {
+        staffUserId: null,
+        staffName: "Unassigned",
+        resolvedCount: 5,
+        openCount: 4,
+        avgFirstReplyMinutes: 48,
+      },
+      {
+        staffUserId: me,
+        staffName: "Noor van Dijk",
+        resolvedCount: 0,
+        openCount: 1,
+        avgFirstReplyMinutes: null,
+      },
+      // Assigned before the period and still open: it counts as open. With the same counts
+      // the email is used when a staff member has no display name.
+      {
+        staffUserId: other,
+        staffName: "other@dembrane.test",
+        resolvedCount: 0,
+        openCount: 1,
+        avgFirstReplyMinutes: null,
+      },
+    ]);
   });
 
   test("per organisation: tickets of the period or still open, and requests past the 24 hour first reply", async () => {

@@ -76,6 +76,21 @@ const ALLOWED: readonly { file: string; includes: string; why: string }[] = [
     includes: "row?.context",
     why: "the workspace's context, not the project's",
   },
+  {
+    file: "accounts/src/shared-workspaces-storage.ts",
+    includes: "context: project.context,",
+    why: "the room displays the project description",
+  },
+  {
+    file: "accounts/src/shared-workspaces-storage.ts",
+    includes: "description: p.context,",
+    why: "the room displays the project description",
+  },
+  {
+    file: "support/src/translate.ts",
+    includes: "row.context",
+    why: "a support ticket's page context and translation cache",
+  },
   { file: "analysis/src/store.ts", includes: "row.context", why: "an analysis run's own context" },
   { file: "feedback/src/responses.ts", includes: "r.row.context", why: "a feedback response" },
   {

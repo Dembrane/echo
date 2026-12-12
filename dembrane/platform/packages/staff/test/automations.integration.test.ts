@@ -49,7 +49,7 @@ import { PROPOSAL_LIMIT } from "../src/automations/routes";
 import { staffGovernanceStorage } from "../src/governance-storage";
 
 const SRC = join(import.meta.dir, "../src/automations");
-const REPO = join(import.meta.dir, "../../../../..");
+const SOURCE_PREFIX = "dembrane/platform/packages/staff/src/automations/";
 
 // ── no database ───────────────────────────────────────────────────────────────
 
@@ -144,7 +144,10 @@ describe("the registry", () => {
   });
 
   test("the source file each names exists in the repository", () => {
-    for (const a of AUTOMATIONS) expect(existsSync(join(REPO, a.sourceFile))).toBe(true);
+    for (const a of AUTOMATIONS) {
+      expect(a.sourceFile.startsWith(SOURCE_PREFIX)).toBe(true);
+      expect(existsSync(join(SRC, a.sourceFile.slice(SOURCE_PREFIX.length)))).toBe(true);
+    }
   });
 
   test("the lists the database constrains are the lists the code uses", () => {
