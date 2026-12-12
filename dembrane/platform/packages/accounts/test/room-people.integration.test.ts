@@ -230,11 +230,11 @@ run("who does what in the data room", () => {
     // On the timeline, and in PostHog under the inviter, never with the invitee's address.
     expect((await store.events(w.db, w.orgId)).map((e) => e.type)).toContain("room.person_invited");
     const [ev] = events("server_room_person_invited");
-    expect(ev?.distinctId).toBe("admin@example.test");
+    expect(ev?.distinctId).toBe(w.people.admin.directusUserId);
     expect(ev?.properties).toMatchObject({
       org_id: w.orgId,
       person_id: res.person.id,
-      labels: ["go_ahead", "privacy_ai"],
+      label_count: 2,
       has_other: true,
       existing_member: false,
     });
@@ -285,7 +285,7 @@ run("who does what in the data room", () => {
     const after = K.RoomInvite.parse((await call(w, "GET", `${page}?invite=${token}`, null)).data);
     expect(after.status).toBe("accepted");
     const [ev] = events("server_room_invite_accepted");
-    expect(ev?.distinctId).toBe("noor@example.test");
+    expect(ev?.distinctId).toBe(w.people[noor].directusUserId);
     expect(ev?.properties).toMatchObject({ org_id: w.orgId, person_id: me?.id });
   });
 
@@ -303,13 +303,12 @@ run("who does what in the data room", () => {
     expect(mine.labels_answered_at).toBe(w.clock.now.toISOString());
     expect((await room(noor)).me?.labels_question).toBe(false);
     const [ev] = events("server_room_labels_corrected");
-    expect(ev?.distinctId).toBe("noor@example.test");
+    expect(ev?.distinctId).toBe(w.people[noor].directusUserId);
     expect(ev?.properties).toMatchObject({
       org_id: w.orgId,
       person_id: mine.id,
-      labels: ["go_ahead", "it_security"],
-      added: ["it_security"],
-      removed: ["privacy_ai"],
+      added_count: 1,
+      removed_count: 1,
       other_changed: true,
     });
     expect(await store.events(w.db, w.orgId)).toContainEqual(
@@ -346,14 +345,15 @@ run("who does what in the data room", () => {
       },
     ]);
     const ev = events("server_room_labels_changed").at(-1);
-    expect(ev?.distinctId).toBe("noor@example.test");
+    expect(ev?.distinctId).toBe(w.people[noor].directusUserId);
     expect(ev?.properties).toMatchObject({
       org_id: w.orgId,
       person_id: mine.id,
-      added: ["rollout"],
-      removed: ["go_ahead", "it_security"],
+      added_count: 1,
+      removed_count: 2,
       own: true,
     });
+    expect(JSON.stringify(ev)).not.toMatch(/@|Projectleider|rollout|go_ahead|it_security/);
     // The same labels again change nothing and record nothing.
     const same = await call(w, "POST", `${C()}/room/me/labels`, noor, {
       labels: ["rollout"],
@@ -379,7 +379,9 @@ run("who does what in the data room", () => {
       may_remove: false,
     });
     expect((await room("admin")).me?.labels_question).toBe(false);
-    expect(events("server_room_labels_changed").at(-1)?.distinctId).toBe("admin@example.test");
+    expect(events("server_room_labels_changed").at(-1)?.distinctId).toBe(
+      w.people.admin.directusUserId,
+    );
   });
 
   test("someone who runs the account with no room row and no verified address: not found, and no row is made", async () => {
@@ -395,6 +397,103 @@ run("who does what in the data room", () => {
     });
     expect([r.status, codeOf(r)]).toEqual([404, "room.person_not_found"]);
     expect(await w.db.select().from(schema.account_room_person)).toHaveLength(before);
+  });
+
+  test("a verified address is required even with a row, and cannot claim another user's row", async () => {
+    const email = "original@example.test";
+    const original = await person("original", email, { role: "admin" });
+    const save = (who: Who, labels: string[]) =>
+      call(w, "POST", `${C()}/room/me/labels`, who, { labels, other: null });
+    expect((await save(original, ["rollout"])).status).toBe(200);
+    await w.db
+      .update(schema.auth_user)
+      .set({ emailVerified: false })
+      .where(eq(schema.auth_user.id, w.people[original].directusUserId));
+    expect((await save(original, ["go_ahead"])).status).toBe(404);
+    await w.db
+      .update(schema.auth_user)
+      .set({ email: "moved@example.test" })
+      .where(eq(schema.auth_user.id, w.people[original].directusUserId));
+    const replacement = await person("replacement", "new@example.test", { role: "admin" });
+    await w.db
+      .update(schema.auth_user)
+      .set({ email })
+      .where(eq(schema.auth_user.id, w.people[replacement].directusUserId));
+    expect((await save(replacement, ["privacy_ai"])).status).toBe(404);
+    expect(await store.roomPersonByEmail(w.db, w.orgId, email)).toMatchObject({
+      labels: ["rollout"],
+      appUserId: w.people[original].appUserId,
+      accessGrantedAt: null,
+    });
+  });
+
+  test("a stale label edit cannot invite someone again or change their access", async () => {
+    const email = "gone@example.test";
+    const added = K.AddRoomPersonResponse.parse((await add("admin", email)).data);
+    const edit = () =>
+      call(w, "POST", `${C()}/room/people`, "admin", {
+        email,
+        name: "Gone",
+        labels: ["go_ahead"],
+        other: null,
+        labels_only: { person_id: added.person.id, app_user_id: null },
+      });
+    expect((await edit()).status).toBe(200);
+    const removed = await call(
+      w,
+      "POST",
+      `${C()}/room/people/${added.person.id}/remove`,
+      "admin",
+      {},
+    );
+    expect(removed.status).toBe(200);
+    expect((await edit()).status).toBe(404);
+    expect(mailTo(email)).toHaveLength(1);
+    expect(await store.roomPersonByEmail(w.db, w.orgId, email)).toBeNull();
+    expect(await store.pendingOrgInvite(w.db, w.orgId, email, w.clock.now)).toBeNull();
+  });
+
+  test("simultaneous first answers record one answer, and a failed capture cannot undo it", async () => {
+    const email = "concurrent@example.test";
+    const { who, person: target } = await inviteAndAccept("admin", "concurrent", email, []);
+    const save = () =>
+      call(w, "POST", `${C()}/room/me/labels`, who, {
+        labels: ["go_ahead"],
+        other: "Not a signer",
+        email: w.people.admin.email,
+        role: "admin",
+      });
+    const capture = w.deps.capture;
+    try {
+      Object.assign(w.deps, {
+        capture: async () => {
+          throw new Error("offline");
+        },
+      });
+      expect((await Promise.all([save(), save()])).map((r) => r.status)).toEqual([200, 200]);
+    } finally {
+      Object.assign(w.deps, { capture });
+    }
+    const history = (await store.events(w.db, w.orgId)).filter(
+      (e) => e.subjectId === target.id && e.type.startsWith("room.labels_"),
+    );
+    expect(history.map((e) => e.type)).toEqual(["room.labels_answered"]);
+    expect(JSON.stringify(history)).not.toContain("Not a signer");
+    expect(await personIn(who, email)).toMatchObject({
+      labels: ["go_ahead"],
+      signs: [],
+      org_role: "member",
+      may_remove: false,
+    });
+    expect(
+      (
+        await call(w, "POST", `${C()}/documents/${offerId}/signer`, who, {
+          email,
+          name: "Concurrent",
+          role: null,
+        })
+      ).status,
+    ).toBe(403);
   });
 
   test("a member already: room access and labels at once, an email in their own language, no invitation", async () => {
@@ -420,7 +519,7 @@ run("who does what in the data room", () => {
     expect(K.AccountPage.parse((await call(w, "GET", C(), asKees)).data).access).toBe("room");
     const ev = events("server_room_person_invited").at(-1);
     expect([ev?.distinctId, ev?.properties.existing_member]).toEqual([
-      "billing@example.test",
+      w.people.billing.directusUserId,
       true,
     ]);
     // Confirming the labels as they are is an answer, and no correction.
@@ -465,7 +564,7 @@ run("who does what in the data room", () => {
       own: false,
     });
     const ev = events("server_room_labels_changed").at(-1);
-    expect([ev?.distinctId, ev?.properties.own]).toEqual(["admin@example.test", false]);
+    expect([ev?.distinctId, ev?.properties.own]).toEqual([w.people.admin.directusUserId, false]);
   });
 
   test("the same address twice keeps one invitation and sends nothing new", async () => {
@@ -536,7 +635,7 @@ run("who does what in the data room", () => {
     expect(await personIn("admin", "weg@example.test")).toBeUndefined();
     expect((await call(w, "POST", path, "admin", {})).status).toBe(404);
     const ev = events("server_room_person_removed").at(-1);
-    expect(ev?.distinctId).toBe("admin@example.test");
+    expect(ev?.distinctId).toBe(w.people.admin.directusUserId);
     expect(ev?.properties).toMatchObject({
       org_id: w.orgId,
       person_id: target?.id,

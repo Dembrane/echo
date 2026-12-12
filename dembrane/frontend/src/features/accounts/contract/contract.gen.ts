@@ -1636,6 +1636,8 @@ export const AddRoomPersonRequest = z.object({
   name: text(200),
   labels: RoomLabels,
   other: optText(80),
+  /** An edit must still be about the same person. It never grants access or sends mail. */
+  labels_only: z.object({ person_id: Uuid.nullable(), app_user_id: Uuid.nullable() }).optional(),
 });
 
 /**

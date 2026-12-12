@@ -1646,6 +1646,10 @@ msgstr "Numero KvK"
 msgid "Label"
 msgstr "Etichetta"
 
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "Labels describe what people do. They do not give access or permission to sign."
+msgstr "Le etichette descrivono le attività delle persone. Non concedono l’accesso né l’autorizzazione a firmare."
+
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/NewOrganisationModal.tsx
@@ -2214,6 +2218,7 @@ msgstr "Organizzazione"
 msgid "Organisation name"
 msgstr "Nome dell'organizzazione"
 
+#: src/features/accounts/customer/room/Tags.tsx
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
 msgstr "Altro"
@@ -3790,6 +3795,10 @@ msgstr "Cosa cambia"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "What someone does changed"
 msgstr "Quello che fa qualcuno è cambiato"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "What they do"
+msgstr "Di cosa si occupa"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."

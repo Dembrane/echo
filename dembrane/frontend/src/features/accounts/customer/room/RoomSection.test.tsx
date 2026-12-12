@@ -43,6 +43,8 @@ vi.mock("../../api/client", async (importOriginal) => ({
 			);
 			return people.find((p) => p.email === ROBIN);
 		}
+		if (name === "addRoomPerson")
+			return { email_sent: false, status: "updated" };
 		throw new Error(`unexpected call ${name}`);
 	}),
 }));
@@ -72,25 +74,57 @@ beforeAll(() => {
 	} as unknown as typeof ResizeObserver;
 	Element.prototype.scrollIntoView ??= () => {};
 });
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	people = fx.roomPage.people;
+	calls.length = 0;
+});
+
+function showRoom() {
+	render(
+		<I18nProvider i18n={i18n}>
+			<MantineProvider env="test">
+				<QueryClientProvider
+					client={
+						new QueryClient({ defaultOptions: { queries: { retry: false } } })
+					}
+				>
+					<MemoryRouter>
+						<RoomSection orgId={fx.accountPage.organisation.id} />
+					</MemoryRouter>
+				</QueryClientProvider>
+			</MantineProvider>
+		</I18nProvider>,
+	);
+}
+
+it("saves a manager's label edit against the selected row with no signing controls", async () => {
+	showRoom();
+	const sam = people.find((p) => p.email === "sam@example-town.example");
+	if (!sam) throw new Error("Missing Sam");
+	const row = (await screen.findAllByTestId("room-person")).find(
+		(r) => r.getAttribute("data-email") === sam.email,
+	);
+	if (!row) throw new Error("Missing Sam’s row");
+	fireEvent.click(within(row).getByTestId("person-menu"));
+	fireEvent.click(await screen.findByTestId("person-change"));
+	const dialog = await screen.findByRole("dialog");
+	expect(within(dialog).queryByRole("group", { name: "Signing" })).toBeNull();
+	const labels = within(dialog).getByRole("group", { name: "What they do" });
+	fireEvent.click(within(labels).getByTestId("label-it_security"));
+	fireEvent.click(within(dialog).getByTestId("person-next"));
+	await waitFor(() =>
+		expect(calls.find((c) => c.name === "addRoomPerson")?.body).toMatchObject({
+			email: sam.email,
+			labels_only: { app_user_id: sam.app_user_id, person_id: sam.id },
+		}),
+	);
+	expect(calls.some((c) => c.name === "nameSigner")).toBe(false);
+});
 
 describe("changing what you do yourself", () => {
 	it("opens the change flow on your own row, asks what you do, and saves your own answer", async () => {
-		render(
-			<I18nProvider i18n={i18n}>
-				<MantineProvider env="test">
-					<QueryClientProvider
-						client={
-							new QueryClient({ defaultOptions: { queries: { retry: false } } })
-						}
-					>
-						<MemoryRouter>
-							<RoomSection orgId={fx.accountPage.organisation.id} />
-						</MemoryRouter>
-					</QueryClientProvider>
-				</MantineProvider>
-			</I18nProvider>,
-		);
+		showRoom();
 		const robinRow = async () =>
 			(await screen.findAllByTestId("room-person")).find(
 				(r) => r.getAttribute("data-email") === ROBIN,

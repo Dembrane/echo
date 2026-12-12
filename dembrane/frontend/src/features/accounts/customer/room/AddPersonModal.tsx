@@ -2,7 +2,11 @@ import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useAccountPage, useAccountsMutation, useRoom } from "../../api/hooks";
-import type { AccountPageT, RoomPageT } from "../../contract/contract.gen";
+import type {
+	AccountPageT,
+	RoomPageT,
+	RoomPersonT,
+} from "../../contract/contract.gen";
 import { StepsModal } from "../StepsModal";
 import { AddPersonSteps, type Signing } from "./AddPersonSteps";
 import { firstName, mayNameSigner, type SignKind } from "./model";
@@ -21,7 +25,7 @@ export function AddPersonModal({
 	onClose,
 	preset,
 	title,
-	change = false,
+	change = null,
 }: {
 	orgId: string;
 	opened: boolean;
@@ -30,7 +34,7 @@ export function AddPersonModal({
 	/** The dialog's title; "Add someone" by default. */
 	title?: string;
 	/** Change what someone already in does (preset.person). */
-	change?: boolean;
+	change?: RoomPersonT | null;
 }) {
 	const { data: room } = useRoom(orgId, opened);
 	const { data: page } = useAccountPage(opened ? orgId : undefined);
@@ -42,12 +46,12 @@ export function AddPersonModal({
 	const roomMe = room?.me ?? null;
 	const who = preset?.person;
 	// Your own row: what you do, in your own words; who signs is "Tell us who signs".
-	const self =
-		change &&
-		roomMe !== null &&
-		room?.people.find((p) => p.email === who?.email)?.app_user_id ===
-			roomMe.app_user_id;
-	const docs = room && page && !self ? signable(room, page) : {};
+	// An edit is tied to the row as it was when the menu opened. A refetch must
+	// never turn a stale edit into an invitation or a signer assignment.
+	const self = Boolean(
+		change && roomMe && change.app_user_id === roomMe.app_user_id,
+	);
+	const docs = room && page && !change ? signable(room, page) : {};
 	const signing: Signing | undefined =
 		roomMe && Object.keys(docs).length
 			? {
@@ -79,10 +83,21 @@ export function AddPersonModal({
 					people={room.people}
 					preset={preset}
 					signing={signing}
-					change={change}
+					change={Boolean(change)}
 					self={self}
 					onSubmit={async (body) => {
-						if (!self) return add.mutateAsync({ body });
+						if (!self)
+							return add.mutateAsync({
+								body: change
+									? {
+											...body,
+											labels_only: {
+												app_user_id: change.app_user_id,
+												person_id: change.id,
+											},
+										}
+									: body,
+							});
 						await answer.mutateAsync({
 							body: { labels: body.labels, other: body.other },
 						});

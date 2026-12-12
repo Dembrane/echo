@@ -1646,6 +1646,10 @@ msgstr "Номер KvK"
 msgid "Label"
 msgstr "Мітка"
 
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "Labels describe what people do. They do not give access or permission to sign."
+msgstr "Мітки описують обов’язки людей. Вони не надають доступу чи права підпису."
+
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
 #: src/features/accounts/staff/NewOrganisationModal.tsx
@@ -2214,6 +2218,7 @@ msgstr "Організація"
 msgid "Organisation name"
 msgstr "Назва організації"
 
+#: src/features/accounts/customer/room/Tags.tsx
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
 msgstr "Інше"
@@ -3790,6 +3795,10 @@ msgstr "Що змінює"
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "What someone does changed"
 msgstr "Змінено, що хтось робить"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "What they do"
+msgstr "Чим займається ця людина"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."

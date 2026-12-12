@@ -299,6 +299,25 @@ describe("the fixture backend's room", () => {
 				params: { orgId, personId: id },
 			});
 
+		it("never sends another invitation for an edit of a removed row", async () => {
+			const email = "noor@example-town.example";
+			const id = personId(email);
+			await remove(id);
+			await expect(
+				client.call("addRoomPerson", {
+					body: {
+						email,
+						labels: ["rollout"],
+						labels_only: { app_user_id: null, person_id: id },
+						name: "Noor Example",
+						other: null,
+					},
+					params: { orgId },
+				}),
+			).rejects.toMatchObject(refused(404, "room.person_not_found"));
+			expect((await room()).people.some((p) => p.email === email)).toBe(false);
+		});
+
 		it("withdraws the invitation of someone not yet joined", async () => {
 			const res = await remove(personId("noor@example-town.example"));
 			expect(res).toEqual({ membership: "withdrawn", status: "removed" });

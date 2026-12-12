@@ -430,6 +430,7 @@ export function addRoomPerson(
 		name: string;
 		labels: RoomLabelT[];
 		other: string | null;
+		labels_only?: { person_id: string | null; app_user_id: string | null };
 	},
 ) {
 	requireRoom(r);
@@ -451,6 +452,14 @@ export function addRoomPerson(
 	});
 	const inByRole = member && runsAccount(member.role);
 	const inRoomAlready = row?.access_granted_at && (member || pending);
+	const edit = body.labels_only;
+	if (
+		edit &&
+		(!(inByRole || inRoomAlready) ||
+			edit.person_id !== (row?.id ?? null) ||
+			edit.app_user_id !== (member?.app_user_id ?? null))
+	)
+		throw refuse(404, "room.person_not_found");
 	if (inByRole || inRoomAlready) {
 		if (!manages(r, row)) throw refuse(403, "room.manage_forbidden");
 		if (row) Object.assign(row, { labels, other: body.other });

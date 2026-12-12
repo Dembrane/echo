@@ -123,6 +123,9 @@ export function AddPersonSteps({
 	const [step, setStep] = useState<Step>(startKnown ? "what" : "who");
 	const [email, setEmail] = useState(startKnown?.email ?? "");
 	const [name, setName] = useState(startKnown?.name ?? "");
+	const [selected, setSelected] = useState(() =>
+		findPerson(people, startKnown?.email ?? ""),
+	);
 	const [nameFilled, setNameFilled] = useState(false);
 	const [what, setWhat] = useState<LabelValue>(() =>
 		initialWhat(preset, findPerson(people, startKnown?.email ?? "")),
@@ -146,7 +149,9 @@ export function AddPersonSteps({
 	const own = known?.signs ?? [];
 	// The documents in `signing` are those the server lets this person name a signer on
 	// (may_name_signer); for a room member there are none.
-	const kinds = SIGN_ORDER.filter((k) => signing?.docs[k] !== undefined);
+	const kinds = change
+		? []
+		: SIGN_ORDER.filter((k) => signing?.docs[k] !== undefined);
 	const newSigns = signs.filter((k) => kinds.includes(k) && !own.includes(k));
 	const replaced: Replaced[] = newSigns.flatMap((kind) => {
 		const now = signing?.docs[kind]?.signer;
@@ -186,6 +191,7 @@ export function AddPersonSteps({
 	const toWhat = () => {
 		if (!looksLikeEmail(address)) return setEmpty("email");
 		if (!theirName) return setEmpty("name");
+		setSelected(known);
 		if (known && !preset?.labels?.length)
 			setWhat({ labels: known.labels, other: known.other });
 		setStep("what");
@@ -218,7 +224,13 @@ export function AddPersonSteps({
 				newSigns.length === 0 ||
 				me.may_invite_new ||
 				(known !== null && known.org_role !== null);
-			const answer = invite ? await onSubmit(body()) : null;
+			const request = body();
+			if (selected && selected.room !== "none")
+				request.labels_only = {
+					app_user_id: selected.app_user_id,
+					person_id: selected.id,
+				};
+			const answer = invite ? await onSubmit(request) : null;
 			setResult({ answer, signed: newSigns });
 			if (change) onDone();
 			else setStep("sent");

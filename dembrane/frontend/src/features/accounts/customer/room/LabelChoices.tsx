@@ -58,8 +58,19 @@ export function LabelChoices({
 						<Trans>Optional. With nothing chosen, you are kept informed.</Trans>
 					</Text>
 				)}
+				<Text size="xs" c="dimmed">
+					<Trans>
+						Labels describe what people do. They do not give access or
+						permission to sign.
+					</Trans>
+				</Text>
 			</Stack>
-			<Group gap="xs" role="group" data-testid="label-picker">
+			<Group
+				gap="xs"
+				role="group"
+				aria-label={t`What they do`}
+				data-testid="label-picker"
+			>
 				{ROOM_LABELS.map((l) => (
 					<Choice
 						key={l}
@@ -117,6 +128,7 @@ export function Choice({
 }) {
 	return (
 		<UnstyledButton
+			type="button"
 			className={`app-do app-choice ${classes.choice}`}
 			data-density="compact"
 			aria-pressed={pressed}

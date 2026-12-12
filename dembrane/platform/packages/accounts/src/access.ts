@@ -79,7 +79,7 @@ export async function verifiedEmail(d: AccountsDeps, who: Signed): Promise<strin
 async function roomRowOf(d: AccountsDeps, who: Signed, orgId: string, email?: string | null) {
   if (!who.appUserId) return null;
   const address = email === undefined ? await verifiedEmail(d, who) : email;
-  return store.roomPersonOf(d.db, orgId, who.appUserId, address);
+  return address ? store.roomPersonOf(d.db, orgId, who.appUserId, address) : null;
 }
 
 /** The caller's room row when it grants access; whether they are a member is the caller's check. */

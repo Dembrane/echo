@@ -74,7 +74,7 @@ export function RoomSection({ orgId }: { orgId: string }) {
 			<AddPersonModal
 				orgId={orgId}
 				opened={changeOpen}
-				change
+				change={changing}
 				preset={
 					changing
 						? {
