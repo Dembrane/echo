@@ -76,6 +76,21 @@ run("accounts sign-in", () => {
     expect(sent.at(-1)).toEqual({ email: "member@example.test", purpose: "email-verification" });
   });
 
+  test("a prospect address must pass the same domain checks as registration", async () => {
+    for (const email of ["person@.example.com", "person@example..com", "person@example.com."]) {
+      await expect(
+        createAccount(w.deps, null, {
+          organisation_name: "Example town",
+          contact_email: email,
+          contact_name: null,
+          pricing_configuration_reference: null,
+          stage: "prospect",
+          language: "en",
+        }),
+      ).rejects.toMatchObject({ code: "demo.contact_email_invalid" });
+    }
+  });
+
   test("a contact the accounts package created, still unverified, signs in with a code", async () => {
     const email = "contact@proefstad.example";
     const account = await createAccount(w.deps, null, {

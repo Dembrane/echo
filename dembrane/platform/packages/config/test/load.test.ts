@@ -24,6 +24,29 @@ group("load", () => {
     expect(resolved.find((r) => r.path === "http.publicUrl")?.source).toBe("environment-file");
   });
 
+  test("inherited settings cannot override defaults or become public", () => {
+    const http = Object.create({ port: 4321 });
+    http.publicUrl = "https://file.example";
+    const processEnv = Object.assign(
+      Object.create({ PORT: "7000", PUBLIC_URL: "https://inherited.example" }),
+      env,
+    );
+    const loaded = load(schema, { http }, processEnv);
+    expect(loaded.values.http.port).toBe(8080);
+    expect(publicValues(loaded)).toEqual({ http: { publicUrl: "https://file.example" } });
+  });
+
+  test("reserved property names are rejected at every configuration depth", () => {
+    const setting = key("LABEL", z.string().default("test"), {
+      description: "label",
+      public: true,
+    });
+    for (const name of ["__proto__", "constructor", "prototype"]) {
+      expect(() => load({ [name]: setting }, {}, {})).toThrow(ConfigError);
+      expect(() => load({ http: { [name]: { label: setting } } }, {}, {})).toThrow(ConfigError);
+    }
+  });
+
   test("reports every problem at once", () => {
     try {
       load(schema, {}, { PORT: "not-a-number" });

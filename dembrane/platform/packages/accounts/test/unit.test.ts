@@ -696,6 +696,35 @@ describe("the offer", () => {
     expect(r.fields.every((f) => f.page === 3)).toBe(true);
   });
 
+  test("legal text preserves heading and clause text and splits only an attached website", () => {
+    const body = [
+      "#    Agreement",
+      "###\t Scope of services",
+      "1.20     Terms apply.",
+      "Provider",
+      "Website",
+      "Purpose",
+      "Provider (EU)https://portal.example/policy",
+      "Records.",
+      "Portal https://other.example",
+      "https://portal.example",
+      "Support.",
+    ].join("\n");
+    expect(legalBlocks(body)).toEqual([
+      { kind: "heading", level: 1, text: "Agreement" },
+      { kind: "heading", level: 2, text: "Scope of services" },
+      { kind: "clause", number: "1.20", text: "Terms apply." },
+      {
+        kind: "table",
+        header: ["Provider", "Website", "Purpose"],
+        rows: [
+          ["Provider (EU)", "https://portal.example/policy", "Records."],
+          ["Portal https://other.example", "https://portal.example", "Support."],
+        ],
+      },
+    ]);
+  });
+
   test("a legal text gets back its headings, clauses, lists and tables", () => {
     const body = [
       "Article 2. Processing",

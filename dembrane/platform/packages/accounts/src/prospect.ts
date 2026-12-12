@@ -1,4 +1,5 @@
 import { HELD_FOR_DEMO, heldForDemo } from "@dembrane/access";
+import { EMAIL_RE, normaliseEmail } from "@dembrane/account";
 import { NotFoundError, newId, ValidationError, withoutTrailingSlashes } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
@@ -56,9 +57,8 @@ export async function createAccount(
    */
   opts: { password?: string; hold?: boolean } = {},
 ): Promise<CreateAccountResult> {
-  const email = input.contact_email.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
-    throw new ValidationError("demo.contact_email_invalid");
+  const email = normaliseEmail(input.contact_email);
+  if (!EMAIL_RE.test(email)) throw new ValidationError("demo.contact_email_invalid");
   const now = d.now();
   const nowIso = now.toISOString();
   const pricing = input.pricing_configuration_reference

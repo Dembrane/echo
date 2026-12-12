@@ -50,7 +50,7 @@ export function load<T extends Section>(
 
   for (const [path, k] of walk(schema)) {
     const fromFile = get(environmentFile, path);
-    const fromEnv = processEnv[k.meta.env];
+    const fromEnv = Object.hasOwn(processEnv, k.meta.env) ? processEnv[k.meta.env] : undefined;
     if (k.meta.secret && fromFile !== undefined) {
       problems.push(
         `${path} (${k.meta.env}) is a secret and must not be set in an environment file`,
@@ -126,7 +126,7 @@ export function publicValues(loaded: Loaded<Section>): Record<string, unknown> {
 function get(obj: unknown, path: string): unknown {
   let cur = obj;
   for (const part of path.split(".")) {
-    if (cur === null || typeof cur !== "object") return undefined;
+    if (cur === null || typeof cur !== "object" || !Object.hasOwn(cur, part)) return undefined;
     cur = (cur as Record<string, unknown>)[part];
   }
   return cur;
@@ -135,11 +135,17 @@ function get(obj: unknown, path: string): unknown {
 function set(obj: Record<string, unknown>, path: string, value: unknown): void {
   const parts = path.split(".");
   let cur = obj;
-  for (const part of parts.slice(0, -1)) {
-    cur[part] ??= {};
+  for (const [i, part] of parts.entries()) {
+    if (part === "__proto__" || part === "prototype" || part === "constructor") {
+      throw new ConfigError([`Reserved configuration path: ${path}`]);
+    }
+    if (i === parts.length - 1) {
+      cur[part] = value;
+      return;
+    }
+    if (!Object.hasOwn(cur, part)) cur[part] = {};
     cur = cur[part] as Record<string, unknown>;
   }
-  cur[parts.at(-1) as string] = value;
 }
 
 function deepFreeze<T>(obj: T): T {
