@@ -673,7 +673,7 @@ async function emailSigner(
       // The catalog's subject, as the email itself words it (subjectOf).
       subject: subjectOf({ template: "account_signer_invite", data }, language) ?? "",
       template: "account_signer_invite",
-      invitation: {
+      delivery: {
         kind: "signer",
         orgId: doc.orgId,
         subjectId: doc.id,

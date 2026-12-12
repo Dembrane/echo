@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Mailer } from "@dembrane/mail";
 import type { Logger } from "@dembrane/observability";
 import { defineJob } from "@dembrane/queue";
@@ -11,7 +12,17 @@ const invitation = z.object({
   subjectId: z.string(),
   issuedAt: z.string(),
 });
-export type AccountInvitation = z.infer<typeof invitation>;
+const delivery = z.union([
+  invitation,
+  z.object({
+    kind: z.literal("signed_copy"),
+    orgId: z.string(),
+    subjectId: z.string(),
+    // null means the customer signer. An admin copy is bound to the person as well as the address.
+    adminId: z.string().nullable(),
+  }),
+]);
+export type AccountDelivery = z.infer<typeof delivery>;
 
 /**
  * One transactional email. Rendered in the worker so the request that caused it returns
@@ -23,7 +34,7 @@ export const sendEmail = defineJob(
     to: z.string(),
     subject: z.string(),
     template: z.string(),
-    invitation: invitation.optional(),
+    delivery: delivery.optional(),
     data: z.record(z.string(), z.string()),
     /** What the email was for, in the logs of a failed attempt. */
     context: z.string(),
@@ -53,17 +64,17 @@ export function emailHandler(
   mailer: Mailer,
   logger: Logger,
   loadFile?: LoadFile,
-  isCurrent?: (grant: AccountInvitation, to: string) => Promise<boolean>,
+  isCurrent?: (grant: AccountDelivery, to: string) => Promise<boolean>,
 ) {
   return async (p: z.output<typeof sendEmail.schema>) => {
     try {
-      if (p.invitation) {
-        if (!isCurrent) throw new Error("Invitation check unavailable");
-        if (
-          p.template !== `account_${p.invitation.kind}_invite` ||
-          !(await isCurrent(p.invitation, p.to))
-        )
-          return;
+      if (p.delivery) {
+        if (!isCurrent) throw new Error("Delivery check unavailable");
+        const expected =
+          p.delivery.kind === "signed_copy"
+            ? "account_signed_copy"
+            : `account_${p.delivery.kind}_invite`;
+        if (p.template !== expected || !(await isCurrent(p.delivery, p.to))) return;
       }
       const template = { template: p.template, data: p.data } as EmailTemplate;
       const { html, text } = render(template, p.language);
@@ -72,6 +83,11 @@ export function emailHandler(
         (p.attachments ?? []).map(async (a) => {
           const content = loadFile ? await loadFile(a.key) : null;
           if (!content) throw new Error(`attachment ${a.key} is not available`);
+          if (
+            p.template === "account_signed_copy" &&
+            createHash("sha256").update(content).digest("hex") !== p.data.sha256
+          )
+            throw new Error("Signed PDF checksum mismatch");
           return { filename: a.filename, contentType: a.content_type, content };
         }),
       );
@@ -86,7 +102,11 @@ export function emailHandler(
       });
     } catch (err) {
       // Neither logs nor the queue's error history should contain a recipient, token or body.
-      if (p.invitation || p.template.endsWith("_invite")) {
+      if (p.template === "account_signed_copy") {
+        logger.error({ template: p.template }, "signed copy delivery failed, will retry");
+        throw new Error("Signed copy delivery failed");
+      }
+      if (p.delivery || p.template.endsWith("_invite")) {
         logger.error({ template: p.template }, "invitation delivery failed, will retry");
         throw new Error("Invitation delivery failed");
       }

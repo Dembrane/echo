@@ -10,7 +10,12 @@ import {
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
 import { emailHandler, sendEmail } from "@dembrane/account";
-import { accountsRoutes, currentInvitation, ensureUser, contract as K } from "@dembrane/accounts";
+import {
+  accountsRoutes,
+  canDeliverAccountMail,
+  ensureUser,
+  contract as K,
+} from "@dembrane/accounts";
 import type { Billing } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
@@ -371,7 +376,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
     if (!join || !sign) throw new Error("Missing test invitations");
     const mailer = new MemoryMailer();
     const deliver = emailHandler(mailer, w.deps.logger, undefined, (grant, to) =>
-      currentInvitation(w.db, grant, to, w.clock.now),
+      canDeliverAccountMail(w.db, grant, to, w.clock.now),
     );
     const sendMember = () =>
       deliverTenancyEmail({ db: w.db, mailer, now: () => w.clock.now }, members);
@@ -428,7 +433,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
       },
     };
     const deliver = emailHandler(mailer, logger, undefined, (grant, to) =>
-      currentInvitation(w.db, grant, to, w.clock.now),
+      canDeliverAccountMail(w.db, grant, to, w.clock.now),
     );
     await expect(deliver(join)).rejects.toThrow("Invitation delivery failed");
     await expect(

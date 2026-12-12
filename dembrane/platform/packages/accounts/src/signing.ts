@@ -501,9 +501,12 @@ export async function allSigned(
   // Read again: signing an offer makes a prospect a customer.
   const signedFor = (await store.org(tx, org.id)) as OrgRow;
   // The signer and the people who run the account hold the signed copy and its details.
-  const copySentTo = await emailSignedCopy(d, tx, signedFor, doc, {
+  const copyQueuedTo = await emailSignedCopy(d, tx, signedFor, doc, {
     signerName: s.signerName,
     signerEmail: s.signerEmail,
+    customerEmails: all
+      .filter((x) => x.signerUserId && (x.slot === "customer" || x.slot === "second"))
+      .map((x) => x.email),
     signedAt: s.signedAt,
     pdfKey: s.pdf.key,
     pdfSha256: s.pdf.sha256,
@@ -519,7 +522,7 @@ export async function allSigned(
     actor: s.actor,
     type: "document.signed",
     subject: { type: "document", id: doc.id },
-    detail: { title: doc.title, ...s.detail, copy_sent_to: copySentTo },
+    detail: { title: doc.title, ...s.detail, copy_queued_to: copyQueuedTo },
     webhook: {
       event: "account.document.signed",
       org: orgPayload(signedFor),

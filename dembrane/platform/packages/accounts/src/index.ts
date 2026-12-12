@@ -1,5 +1,6 @@
 export { customerOrg, documentFor } from "./access";
 export * as contract from "./contract";
+export { canDeliverAccountMail } from "./delivery";
 export { demoBuildAccess } from "./demo/access";
 export { buildDemo, type DemoBuildDeps } from "./demo/build";
 export { httpGet as demoHttpGet } from "./demo/fetch";
@@ -8,7 +9,6 @@ export { demoDeckHook, demoProspectHook } from "./demo-hook";
 export { type AccountsDeps, type AccountsSettings, type Company, httpFetchText } from "./deps";
 export { ACCOUNT_EVENTS, type AccountEvent } from "./events";
 export * as fixtures from "./fixtures";
-export { currentInvitation } from "./invite";
 export {
   accountPageUrl,
   accountsApiJobs,

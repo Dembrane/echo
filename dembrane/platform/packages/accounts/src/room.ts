@@ -389,7 +389,7 @@ async function emailInvite(
       to,
       subject: subjectOf({ template: "account_room_invite", data }, language) ?? "",
       template: "account_room_invite",
-      invitation: {
+      delivery: {
         kind: "room",
         orgId: org.id,
         subjectId: row.id,

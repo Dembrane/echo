@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { sendEmail } from "@dembrane/account";
 import { schema } from "@dembrane/db";
 import { deliverSamMessage } from "@dembrane/webhooks";
 import { eq } from "drizzle-orm";
 import { PDFDocument } from "pdf-lib";
 import * as K from "../src/contract";
+import { canDeliverAccountMail } from "../src/delivery";
 import type { AccountsDeps } from "../src/deps";
 import { accountsRoutes } from "../src/routes";
 import { store } from "../src/storage";
@@ -202,6 +204,15 @@ run("annexes and a second signature", () => {
       ["customer", "Anna de Vries"],
       ["second", "Bram Jansen"],
     ]);
+    const copies = w.jobs
+      .of("account.send-email")
+      .map((m) => sendEmail.schema.parse(m))
+      .filter((m) => m.data.document_id === doc.id);
+    expect(copies.map((m) => m.to).sort()).toEqual(["admin@example.test", "billing@example.test"]);
+    for (const m of copies) {
+      if (!m.delivery) throw new Error("Missing signed copy check");
+      expect(await canDeliverAccountMail(w.db, m.delivery, m.to)).toBe(true);
+    }
     // sam hears of the signature once, with both, and the invoice request follows the DPA.
     const signed = inbox("echo_account_document_signed_v1").filter(
       (m) => (m.document as { id: string }).id === doc.id,
