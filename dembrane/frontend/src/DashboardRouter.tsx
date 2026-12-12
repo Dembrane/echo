@@ -1234,7 +1234,7 @@ export const mainRouter = createBrowserRouter([
 			{
 				// Staff-only: billing rollup, at-risk watch, partners, upgrades.
 				// Client-side guard lives inside AdminSettingsRoute (reads
-				// meV2.is_staff); backend /v2/admin/* also gates on is_admin.
+				// the current grants). The API authorises each request separately.
 				children: [
 					{ element: <Navigate to="overview" replace />, index: true },
 					{ element: <AdminSettingsRoute />, path: ":tab" },

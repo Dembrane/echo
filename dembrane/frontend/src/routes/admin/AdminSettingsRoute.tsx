@@ -50,7 +50,6 @@ import {
 	Suspense,
 	useEffect,
 	useMemo,
-	useRef,
 	useState,
 } from "react";
 import {
@@ -93,6 +92,7 @@ import {
 	StaffDataView,
 } from "@/features/staff/views";
 import type { AiBudgetOverride } from "@/hooks/useAiCosts";
+import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { useV2Me } from "@/hooks/useV2Me";
 import { ApiRequestError } from "@/lib/errors/read";
 import { type BillingPeriod, TIER_ORDER, type Tier } from "@/lib/tiers";
@@ -4251,24 +4251,8 @@ export const AdminSettingsRoute = () => {
 		data: me,
 		isLoading: meLoading,
 		isError: meError,
-	} = useV2Me({ staffPage: true });
-	const qc = useQueryClient();
-	const access =
-		me?.is_staff && !meError
-			? JSON.stringify([
-					me.directus_user_id,
-					me.staff_policies,
-					me.staff_read_only,
-				])
-			: null;
-	const previous = useRef(access);
-	useEffect(() => {
-		if (previous.current !== access && previous.current !== null) {
-			qc.removeQueries({ queryKey: ["v2", "admin"] });
-			qc.removeQueries({ queryKey: ["support", "staff"] });
-		}
-		previous.current = access;
-	}, [qc, access]);
+		access,
+	} = useStaffViewer();
 	const {
 		language,
 		tab,

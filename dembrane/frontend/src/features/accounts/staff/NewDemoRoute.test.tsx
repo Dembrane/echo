@@ -78,7 +78,14 @@ vi.mock("../i18n", () => ({
 	useAccountsCatalog: () => true,
 }));
 vi.mock("@/hooks/useV2Me", () => ({
-	useV2Me: () => ({ data: { email: "staff@dembrane.com", is_staff: true } }),
+	useV2Me: () => ({
+		data: {
+			directus_user_id: "staff",
+			email: "staff@dembrane.com",
+			is_staff: true,
+			staff_policies: ["staff:accounts"],
+		},
+	}),
 }));
 vi.mock("@/hooks/useI18nNavigate", () => ({ useI18nNavigate: () => navigate }));
 

@@ -8,6 +8,7 @@ import { createMemoryRouter, RouterProvider, useParams } from "react-router";
 import { Toaster } from "@/components/common/Toaster";
 import { I18nProvider } from "@/components/layout/I18nProvider";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { API_BASE_URL } from "@/config";
 import {
 	ACTORS,
 	fixtureActor,
@@ -75,11 +76,20 @@ if (path.split("/")[1]?.startsWith("en"))
 storeLanguage(path.split("/")[1] ?? "en-US");
 // The staff card asks who is looking; the harness answers "staff".
 if (path.includes("/staff/") || path.includes("/admin/")) {
-	queryClient.setQueryData(["v2", "me"], {
+	const viewer = {
+		directus_user_id: "staff",
 		display_name: "Staff",
 		email: "staff@dembrane.com",
 		is_staff: true,
-	});
+		staff_policies: ["staff:accounts"],
+	};
+	queryClient.setQueryData(["v2", "me"], viewer);
+	// Staff pages recheck the session on entry and when the tab regains focus.
+	const realFetch = window.fetch.bind(window);
+	window.fetch = (url, init) =>
+		String(url) === `${API_BASE_URL}/v2/me`
+			? Promise.resolve(Response.json(viewer))
+			: realFetch(url, init);
 } else if (!path.includes("/account/join") && !path.includes("?invite=")) {
 	queryClient.setQueryData(["v2", "me"], {
 		email: ACTORS[fixtureActor()].email,

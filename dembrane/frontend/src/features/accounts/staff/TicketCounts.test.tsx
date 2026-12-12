@@ -32,7 +32,14 @@ vi.mock("../i18n", () => ({
 	useAccountsCatalog: () => true,
 }));
 vi.mock("@/hooks/useV2Me", () => ({
-	useV2Me: () => ({ data: { is_staff: true }, isLoading: false }),
+	useV2Me: () => ({
+		data: {
+			directus_user_id: "staff",
+			is_staff: true,
+			staff_policies: ["staff:accounts"],
+		},
+		isLoading: false,
+	}),
 }));
 vi.mock("@/hooks/useI18nNavigate", () => ({ useI18nNavigate: () => vi.fn() }));
 vi.mock("@posthog/react", () => ({ usePostHog: () => undefined }));

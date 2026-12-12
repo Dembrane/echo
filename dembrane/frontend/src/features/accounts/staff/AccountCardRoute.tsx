@@ -37,7 +37,7 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
-import { useV2Me } from "@/hooks/useV2Me";
+import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { apiJson } from "@/lib/apiJson";
 import { isComingSoon, TIER_ORDER } from "@/lib/tiers";
 import { useBillingRollup } from "../../staff/billing/api";
@@ -103,9 +103,13 @@ export const AccountCardRoute = () => (
 );
 
 export function StaffOnly({ children }: { children: React.ReactNode }) {
-	const { data: me, isLoading } = useV2Me();
+	const { data: me, isLoading, isError } = useStaffViewer();
 	if (isLoading) return null;
-	if (me?.is_staff !== true) {
+	if (
+		isError ||
+		me?.is_staff !== true ||
+		!me.staff_policies?.includes("staff:accounts")
+	) {
 		return (
 			<Container size="sm" py="xl">
 				<Text c="dimmed" ta="center">
