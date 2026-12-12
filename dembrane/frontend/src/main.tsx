@@ -18,6 +18,10 @@ import {
 import { recoverFromChunkFailure } from "./lib/appVersion";
 import { holdDraftsAtStart } from "./lib/authCacheBoundary";
 import { errorFilter } from "./lib/errorFilter";
+import {
+	invitationPrivacy,
+	stripInvitationLinks,
+} from "./lib/invitationPrivacy";
 import { pruneTrailAtStart } from "./lib/trail";
 import { loadMainRouter, participantRouter } from "./Router";
 
@@ -28,7 +32,8 @@ if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW)
 		api_host: POSTHOG_HOST,
 		// Drops known browser noise and caps repeated exceptions; the portal and
 		// the dashboard share this one init.
-		before_send: errorFilter,
+		...invitationPrivacy(window.location.href),
+		before_send: [stripInvitationLinks, errorFilter],
 		// Error tracking: autocapture unhandled errors and promise rejections.
 		// React render errors are reported separately via ErrorBoundary.
 		capture_exceptions: {

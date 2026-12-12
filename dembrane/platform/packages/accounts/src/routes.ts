@@ -237,6 +237,7 @@ export function accountsRoutes(d: AccountsDeps) {
     c.json(await recordTutorialOpened(d, requireUser(c), p(c, "orgId"))),
   );
   app.get(R.signerInvite.path, async (c) => {
+    c.header("cache-control", "private, no-store");
     const q = parse(K.SignerInviteQuery, { invite: c.req.query("invite") });
     return c.json(await signerInvite(d, p(c, "orgId"), p(c, "docId"), q.invite));
   });
@@ -268,6 +269,7 @@ export function accountsRoutes(d: AccountsDeps) {
     return c.json(await dismissRoomHint(d, who, p(c, "orgId"), label));
   });
   app.get(R.roomInvite.path, async (c) => {
+    c.header("cache-control", "private, no-store");
     const q = parse(K.RoomInviteQuery, { invite: c.req.query("invite") });
     return c.json(await roomInvite(d, p(c, "orgId"), q.invite));
   });
