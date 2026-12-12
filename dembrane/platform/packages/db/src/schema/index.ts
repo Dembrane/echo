@@ -2379,9 +2379,17 @@ export const org_invite = pgTable(
     id: uuid().primaryKey().notNull(),
     invited_by: uuid(),
     org_id: uuid().notNull(),
+    /** Room grants and signer holds must never be redeemed as ordinary Members invites. */
+    purpose: varchar({ length: 16, enum: ["membership", "room", "signer"] })
+      .default("membership")
+      .notNull(),
     role: varchar({ length: 255 }).default("member").notNull(),
   },
   (table): PgTableExtraConfigValue[] => [
+    check(
+      "org_invite_purpose_check",
+      sql`${table.purpose} = 'membership' or (${table.purpose} = 'room' and ${table.role} = 'member') or (${table.purpose} = 'signer' and ${table.role} = 'billing')`,
+    ),
     index().using("btree", table.accepted_at.asc().nullsLast()),
     index().using("btree", table.deleted_at.asc().nullsLast()),
     index().using("btree", table.email.asc().nullsLast()),
