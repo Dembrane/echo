@@ -9,7 +9,16 @@ import {
 import { ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { type AccountsDeps, type Conn, isUuid } from "./deps";
-import { type DocumentRow, type OrgRow, type RoomPersonRow, store } from "./storage";
+import type { OfferContent } from "./offer";
+import { secondSignerBlock } from "./signers";
+import {
+  type DocumentRow,
+  type FirstSignature,
+  type OrgRow,
+  type RoomPersonRow,
+  type SigningFacts,
+  store,
+} from "./storage";
 
 /**
  * Every access decision of the accounts routes, in one place, on top of @dembrane/access:
@@ -205,7 +214,7 @@ export async function documentFor(
 }
 
 /** An offer stays open through its valid-until date (UTC). DPAs have no offer deadline. */
-export function offerExpired(doc: DocumentRow, now: Date) {
+export function offerExpired(doc: Pick<DocumentRow, "kind" | "validUntil">, now: Date) {
   return (
     doc.kind === "offer" &&
     doc.validUntil !== null &&
@@ -213,10 +222,34 @@ export function offerExpired(doc: DocumentRow, now: Date) {
   );
 }
 
-export function waitingToSign(doc: DocumentRow, now: Date) {
+export function waitingToSign(doc: SigningFacts, now: Date) {
   return (
     doc.requiresSignature && ["sent", "viewed"].includes(doc.status) && !offerExpired(doc, now)
   );
+}
+
+/** The primary assignee is no longer the next signer after their signature is in. */
+export function signingState(
+  doc: SigningFacts,
+  first: FirstSignature | null,
+  now: Date,
+  viewer: { userId: string; email: string; role: string | null },
+) {
+  if (!doc.requiresSignature || !["sent", "viewed"].includes(doc.status)) return undefined;
+  const content = doc.kind === "offer" ? (doc.content as OfferContent | null) : null;
+  if (first && (first.outsideVia || content?.second_signer?.kind !== "customer"))
+    return "waiting" as const;
+  if (offerExpired(doc, now)) return "expired" as const;
+  const account = orgRoleHas(viewer.role, "account:sign");
+  if (first)
+    return account && !secondSignerBlock(first, content, viewer.userId, viewer.email)
+      ? ("ready" as const)
+      : ("waiting" as const);
+  if (doc.signerEmail)
+    return doc.signerEmail.toLowerCase() === viewer.email
+      ? ("ready" as const)
+      : ("assigned" as const);
+  return account ? ("ready" as const) : ("read_only" as const);
 }
 
 export function assertInTime(doc: DocumentRow, now: Date) {

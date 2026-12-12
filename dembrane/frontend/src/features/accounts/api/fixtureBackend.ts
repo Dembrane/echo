@@ -22,6 +22,7 @@ import type {
 } from "../contract/contract.gen";
 import { ROUTES } from "../contract/contract.gen";
 import * as fx from "../contract/fixtures.gen";
+import { planAccount } from "../customer/plan";
 import { AccountsApiError, type Params, type RequestOf } from "./client";
 import { pageCountOf, renderSigned, renderUnsigned } from "./fixturePdf";
 import * as room from "./fixtureRoom";
@@ -1663,30 +1664,27 @@ export async function handle(
 				} | null;
 				const summarise = (id: string, name: string, x: Store) => {
 					const live = x.tasks.filter((t) => t.status !== "withdrawn");
+					const { toDo } = planAccount(
+						live,
+						x.docs.map((d) => asActor(d, x)),
+						new Date().toISOString().slice(0, 10),
+					);
+					const next = live.find((t) => toDo.includes(t));
 					return {
 						access: "account" as const,
 						account_stage: x.stage,
 						logo_url: null,
 						name,
-						...(() => {
-							const next = live.find(
-								(t) => t.status === "open" || t.status === "changes_requested",
-							);
-							return {
-								next_task_code: next?.code ?? null,
-								next_task_document_id: next?.document_id ?? null,
-								next_task_document_kind:
-									x.docs.find((d) => d.id === next?.document_id)?.kind ?? null,
-								next_task_params: next?.params ?? null,
-								next_task_title: next && !next.code ? next.title : null,
-							};
-						})(),
+						next_task_code: next?.code ?? null,
+						next_task_document_id: next?.document_id ?? null,
+						next_task_document_kind:
+							x.docs.find((d) => d.id === next?.document_id)?.kind ?? null,
+						next_task_params: next?.params ?? null,
+						next_task_title: next && !next.code ? next.title : null,
 						org_id: id,
 						tasks_done: live.filter((t) => t.status === "done").length,
 						tasks_total: live.length,
-						tasks_waiting: live.filter(
-							(t) => t.status === "open" || t.status === "changes_requested",
-						).length,
+						tasks_waiting: toDo.length,
 					};
 				};
 				// As the server does, for each organisation: those who run the account see it

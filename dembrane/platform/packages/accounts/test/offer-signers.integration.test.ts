@@ -277,6 +277,12 @@ run("annexes and a second signature", () => {
   });
 
   test("a second signatory of the customer: the offer is accepted, and invoiced, once both have signed", async () => {
+    const count = async (as: keyof World["people"]) =>
+      K.TasksSummary.parse((await call(w, "GET", "/api/v2/account/tasks-summary", as)).data).find(
+        (o) => o.org_id === w.orgId,
+      )?.tasks_waiting ?? 0;
+    // Earlier offers in this organisation can still have outstanding signatures.
+    const previousDifference = (await count("billing")) - (await count("admin"));
     const doc = await draft({ second_signer: { kind: "customer", name: null, email: null } });
     expect(doc.body).toContain("### Second signature");
     expect(doc.fields.filter((f) => f.signer_role === "second").map((f) => f.kind)).toEqual([
@@ -313,6 +319,12 @@ run("annexes and a second signature", () => {
       )?.signing_state;
     expect(await state("admin")).toBe("waiting");
     expect(await state("billing")).toBe("ready");
+    const question = (await store.tasks(w.db, w.orgId)).find(
+      (t) => t.documentId === doc.id && t.code === "who_signs",
+    );
+    expect(question?.status).toBe("done");
+    expect(question?.nextReminderAt).toBeNull();
+    expect((await count("billing")) - (await count("admin"))).toBe(previousDifference + 1);
     // The same person cannot sign twice.
     const again = await sign(doc.id, "admin", "Anna de Vries");
     expect(again.res.status).toBe(403);

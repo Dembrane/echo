@@ -67,6 +67,38 @@ export type EventRow = typeof event.$inferSelect;
 export type LegalRow = typeof legal_text.$inferSelect;
 export type RoomPersonRow = typeof roomPerson.$inferSelect;
 
+/** The dashboard prompt needs the assignment and first signature, never the PDF or field values. */
+export type SigningFacts = Pick<
+  DocumentRow,
+  "kind" | "status" | "requiresSignature" | "signerEmail" | "validUntil" | "content"
+>;
+export type FirstSignature = Pick<SignatureRow, "email" | "signerUserId" | "outsideVia">;
+export type OpenTask = Pick<TaskRow, "id" | "title" | "code" | "kind" | "params" | "documentId"> & {
+  doc: SigningFacts | null;
+  first: FirstSignature | null;
+  dpaTextId: string | null;
+};
+
+/** One row per task. The slot constraint prevents double counting multi-party offers. */
+const openTaskFacts = sql<OpenTask[]>`coalesce(json_agg(json_build_object(
+    'id', ${task.id}, 'title', ${task.title}, 'kind', ${task.kind}, 'code', ${task.code},
+    'params', ${task.params}, 'documentId', ${task.documentId},
+    'dpaTextId', case when coalesce(${doc.content}->>'processing_terms','') = '' then ${doc.dpaTextId} end,
+    'doc', case when ${doc.id} is not null then json_build_object(
+      'kind', ${doc.kind}, 'status', ${doc.status}, 'signerEmail', ${doc.signerEmail},
+      'validUntil', ${doc.validUntil}, 'requiresSignature', ${doc.requiresSignature},
+      'content', json_build_object('second_signer', ${doc.content}->'second_signer')) end,
+    'first', case when ${signature.id} is not null then json_build_object(
+      'signerUserId', ${signature.signerUserId}, 'email', ${signature.email}, 'outsideVia', ${signature.outsideVia}) end
+  ) order by ${task.createdAt}, ${task.id})
+  filter (where ${task.status} in ('open', 'changes_requested')), '[]'::json)`;
+const taskDocument = and(eq(doc.id, task.documentId), eq(doc.orgId, task.orgId));
+const taskSignature = and(
+  eq(signature.documentId, doc.id),
+  eq(signature.orgId, doc.orgId),
+  eq(signature.slot, "customer"),
+);
+
 // A verified member cannot inherit an old pending, withdrawn or expired room grant
 // just by joining the organisation through a different route.
 const acceptedRoom = sql`${roomPerson.appUserId} is not null and (
@@ -987,8 +1019,8 @@ export const store = {
   /**
    * One query, on the org_membership user and account_task org and status indexes: every
    * organisation with account content where the person holds one of `roles`, with task
-   * counts (withdrawn tasks left out, locked ones in, and how many wait on them now) and
-   * the oldest task waiting on them.
+   * totals and the open tasks in creation order. The viewer's signing rights determine
+   * which of them can be acted on now.
    */
   async tasksSummary(c: Conn, appUserId: string, roles: readonly string[]) {
     return (
@@ -1000,23 +1032,14 @@ export const store = {
           account_stage: org.account_stage,
           tasks_done: sql<number>`count(${task.id}) filter (where ${task.status} = 'done')::int`,
           tasks_total: sql<number>`count(${task.id}) filter (where ${task.status} <> 'withdrawn')::int`,
-          tasks_waiting: sql<number>`count(${task.id}) filter (where ${task.status} in ('open', 'changes_requested'))::int`,
-          // The oldest task waiting on the person: its title, or its code and params.
-          next_task: sql<{
-            title: string | null;
-            code: string | null;
-            params: unknown;
-            document_id: string | null;
-            document_kind: string | null;
-          } | null>`(select json_build_object('title', t2.title, 'code', t2.code, 'params', t2.params,
-            'document_id', t2.document_id,
-            'document_kind', (select d2.kind from account_document d2 where d2.id = t2.document_id)) from account_task t2
-          where t2.org_id = ${org.id} and t2.status in ('open', 'changes_requested')
-          order by t2.created_at, t2.id limit 1)`,
+          role: org_membership.role,
+          open: openTaskFacts,
         })
         .from(org_membership)
         .innerJoin(org, eq(org.id, org_membership.org_id))
         .leftJoin(task, eq(task.orgId, org.id))
+        .leftJoin(doc, taskDocument)
+        .leftJoin(signature, taskSignature)
         .where(
           and(
             eq(org_membership.user_id, appUserId),
@@ -1025,7 +1048,7 @@ export const store = {
             isNull(org.deleted_at),
           ),
         )
-        .groupBy(org.id)
+        .groupBy(org.id, org_membership.role)
         // Only organisations with account content: a stage, a task, or a document that was sent.
         .having(
           sql`${org.account_stage} is not null or count(${task.id}) > 0 or exists (select 1 from account_document d where d.org_id = ${org.id} and d.status <> 'draft')`,

@@ -31,10 +31,10 @@ import {
   documentFor,
   inRoom,
   lockSigningDocument,
-  offerExpired,
   roomOrg,
   sameAssignment,
   signingActor,
+  signingState,
   verifiedEmail,
   waitingToSign,
 } from "./access";
@@ -51,17 +51,10 @@ import type { OfferContent } from "./offer";
 import { completeOnboarding, isOnboardingCode } from "./onboarding";
 import { lookupPeppol, type TaxIds } from "./peppol";
 import { continueUrl } from "./prospect";
-import {
-  awaitingSlots,
-  customerSlot,
-  fieldsOf,
-  type Slot,
-  secondSignerBlock,
-  slotsOf,
-} from "./signers";
-import { type BillingRow, type DocumentRow, type SignatureRow, store } from "./storage";
+import { awaitingSlots, customerSlot, fieldsOf, type Slot, slotsOf } from "./signers";
+import { type BillingRow, type DocumentRow, store } from "./storage";
 import { isTaskCode } from "./task-text";
-import { settleTask } from "./tasks";
+import { actionableTasks, settleTask } from "./tasks";
 import {
   billingView,
   confirmationText,
@@ -75,30 +68,6 @@ import {
   taskView,
   ticketView,
 } from "./views";
-
-/** The primary assignee is no longer the next signer after their signature is in. */
-function signingState(
-  doc: DocumentRow,
-  first: SignatureRow | null,
-  now: Date,
-  viewer: { userId: string; email: string; role: string | null },
-) {
-  if (!doc.requiresSignature || !["sent", "viewed"].includes(doc.status)) return undefined;
-  const content = doc.kind === "offer" ? (doc.content as OfferContent | null) : null;
-  if (first && (first.outsideVia || content?.second_signer?.kind !== "customer"))
-    return "waiting" as const;
-  if (offerExpired(doc, now)) return "expired" as const;
-  const account = orgRoleHas(viewer.role, "account:sign");
-  if (first)
-    return account && !secondSignerBlock(first, content, viewer.userId, viewer.email)
-      ? ("ready" as const)
-      : ("waiting" as const);
-  if (doc.signerEmail)
-    return doc.signerEmail.toLowerCase() === viewer.email
-      ? ("ready" as const)
-      : ("assigned" as const);
-  return account ? ("ready" as const) : ("read_only" as const);
-}
 
 /**
  * The customer's account, as one page reads it: tasks, documents, billing, questions. A
@@ -138,7 +107,16 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
     tasks: tasks
       .filter((t) => t.status !== "withdrawn")
       .sort((a, b) => taskOrder(a.status) - taskOrder(b.status))
-      .map((t) => taskView(t, docs)),
+      .map((t) => {
+        // Older partially signed offers could leave this question open until the last signature.
+        if (
+          t.code === "who_signs" &&
+          ["open", "changes_requested"].includes(t.status) &&
+          sigs.some((s) => s.documentId === t.documentId)
+        )
+          return taskView({ ...t, status: "done", nextReminderAt: null }, docs);
+        return taskView(t, docs);
+      }),
     documents: docs
       .filter((x) => x.status !== "draft" && x.status !== "void")
       .map((x) => {
@@ -1365,17 +1343,24 @@ export async function tasksSummary(d: AccountsDeps, who: Signed) {
     next_task_document_id: null,
     next_task_document_kind: null,
   }));
-  const account = rows.map(({ next_task, ...r }) => ({
-    ...r,
-    access: "account" as const,
-    account_stage: r.account_stage as "prospect" | "customer" | "churned" | null,
-    next_task_title: next_task?.code ? null : (next_task?.title ?? null),
-    next_task_code: isTaskCode(next_task?.code) ? next_task.code : null,
-    next_task_params: next_task?.code ? ((next_task.params ?? {}) as Record<string, string>) : null,
-    next_task_document_id: next_task?.document_id ?? null,
-    next_task_document_kind: isDocumentKind(next_task?.document_kind)
-      ? next_task.document_kind
-      : null,
-  }));
+  const now = d.now();
+  const account = rows.map(({ open, role, ...r }) => {
+    const waiting = actionableTasks(open, { role, email, userId: who.directusUserId }, now);
+    const next_task = waiting[0];
+    const kind = next_task?.doc?.kind;
+    return {
+      tasks_waiting: waiting.length,
+      ...r,
+      access: "account" as const,
+      account_stage: r.account_stage as "prospect" | "customer" | "churned" | null,
+      next_task_title: next_task?.code ? null : (next_task?.title ?? null),
+      next_task_code: isTaskCode(next_task?.code) ? next_task.code : null,
+      next_task_params: next_task?.code
+        ? ((next_task.params ?? {}) as Record<string, string>)
+        : null,
+      next_task_document_id: next_task?.documentId ?? null,
+      next_task_document_kind: isDocumentKind(kind) ? kind : null,
+    };
+  });
   return [...account, ...room].sort((a, b) => a.name.localeCompare(b.name));
 }

@@ -444,7 +444,8 @@ type Actor = { readonly kind: "customer" | "staff"; readonly userId: string | nu
 
 /**
  * One signature of several is in: the timeline and Slack say whose, and which are still to
- * come. Nothing else moves until the last one: the document stays sent.
+ * come. The first customer signature answers who signs. The document and sign task
+ * wait for every required signature before billing or a new stage can start.
  */
 export async function signatureAdded(
   d: AccountsDeps,
@@ -460,6 +461,15 @@ export async function signatureAdded(
     awaiting: readonly Slot[];
   },
 ) {
+  if (s.slot === "customer") {
+    for (const t of await store.tasks(tx, org.id))
+      if (
+        t.documentId === doc.id &&
+        t.code === "who_signs" &&
+        !["done", "withdrawn"].includes(t.status)
+      )
+        await settleTask(d, tx, t.id, "done");
+  }
   await emit(d, tx, {
     orgId: org.id,
     actor: s.actor,

@@ -597,6 +597,21 @@ describe("the fixture backend's room", () => {
 			}
 		};
 
+		it("does not prompt for an expired offer", async () => {
+			vi.useFakeTimers({ toFake: ["Date"] });
+			try {
+				const before = (await summary())[0];
+				expect(before?.next_task_code).toBe("who_signs");
+				vi.setSystemTime(new Date("2150-01-01T00:00:00Z"));
+				const expired = (await summary())[0];
+				expect(expired?.tasks_total).toBe(before?.tasks_total);
+				expect(expired?.next_task_document_id).not.toBe(fx.offerDetail.id);
+				expect(expired?.next_task_code).not.toBe("who_signs");
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+
 		it("lists each organisation by the caller's access to it, the second one too", async () => {
 			sessionStorage.setItem("echo.accounts.fixtures.orgs", "2");
 			try {

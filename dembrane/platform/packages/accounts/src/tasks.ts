@@ -1,7 +1,8 @@
 import { newId } from "@dembrane/core";
+import { signingState, waitingToSign } from "./access";
 import { identified } from "./billing-rules";
 import type { AccountsDeps, Conn } from "./deps";
-import { type BillingRow, store, type TaskRow } from "./storage";
+import { type BillingRow, type OpenTask, store, type TaskRow } from "./storage";
 import type { TaskCode } from "./task-text";
 
 const DAY_MS = 86_400_000;
@@ -11,6 +12,30 @@ export type TaskKind = (typeof TASK_KINDS)[number];
 
 /** Statuses in which a task waits on the customer, and so has the account's owner check in. */
 export const WAITING_ON_CUSTOMER = ["open", "changes_requested"] as const;
+
+/** Keep the same signing gates as the document and Tasks screens. Once the offer
+ * expires it stops blocking its DPA, which has an independent signing period. */
+export function actionableTasks(
+  open: readonly OpenTask[],
+  viewer: { userId: string; email: string; role: string },
+  now: Date,
+) {
+  const whoSigns = open.filter(
+    (t) => t.code === "who_signs" && t.doc && !t.first && waitingToSign(t.doc, now),
+  );
+  return open.filter((task) => {
+    if (task.code === "who_signs") return whoSigns.includes(task);
+    if (task.documentId && !task.doc) return false;
+    if (task.kind !== "sign") return true;
+    const { doc, first } = task;
+    if (!doc || signingState(doc, first, now, viewer) !== "ready") return false;
+    return !whoSigns.some(
+      (q) =>
+        q.documentId === task.documentId ||
+        (doc.kind === "dpa" && !!task.dpaTextId && q.dpaTextId === task.dpaTextId),
+    );
+  });
+}
 
 export interface NewTask {
   /** A fixed id (demo seeds); otherwise a new one. */
