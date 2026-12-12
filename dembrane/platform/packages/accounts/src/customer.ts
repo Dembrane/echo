@@ -291,16 +291,22 @@ export async function markViewed(d: AccountsDeps, who: Signed, orgId: string, do
   const a = await documentFor(d, who, orgId, docId, "account:read");
   if (a.doc.status !== "sent") return { status: a.doc.status };
   const now = d.now();
-  await d.db.transaction(async (tx) => {
-    await store.updateDocument(tx, a.doc.id, { status: "viewed", viewedAt: now, updatedAt: now });
+  const opened = await d.db.transaction(async (tx) => {
+    // Organisation before document, the order every status change takes them in.
+    await store.lockOrg(tx, a.org.id);
+    const patch = { status: "viewed" as const, viewedAt: now, updatedAt: now };
+    if (!(await store.moveDocument(tx, a.doc.id, ["sent"], patch))) return false;
     await emit(d, tx, {
       orgId: a.org.id,
       actor: { kind: "customer", userId: who.directusUserId },
       type: "document.viewed",
       subject: { type: "document", id: a.doc.id },
     });
+    return true;
   });
-  return { status: "viewed" };
+  if (opened) return { status: "viewed" };
+  const doc = await store.document(d.db, a.org.id, a.doc.id);
+  return { status: doc?.status ?? a.doc.status };
 }
 
 export async function declineDocument(
@@ -319,12 +325,14 @@ export async function declineDocument(
     });
   const now = d.now();
   await d.db.transaction(async (tx) => {
-    await store.updateDocument(tx, a.doc.id, {
+    await store.lockOrg(tx, a.org.id);
+    const declined = await store.moveDocument(tx, a.doc.id, ["sent", "viewed"], {
       status: "declined",
       declinedAt: now,
       declineReason: reason,
       updatedAt: now,
     });
+    if (!declined) throw new ConflictError("document.not_declinable");
     for (const t of await store.tasks(tx, a.org.id))
       if (
         (t.kind === "sign" || t.code === "who_signs") &&
@@ -1057,7 +1065,12 @@ export async function openTicket(
   d: AccountsDeps,
   who: Signed,
   orgId: string,
-  input: { subject: string; body: string; id?: string | undefined },
+  input: {
+    subject: string;
+    body: string;
+    id?: string | undefined;
+    ai_provider?: string | undefined;
+  },
 ) {
   const org = await customerOrg(d, who, orgId, "account:support");
   const me = await store.identity(d.db, who.directusUserId);
@@ -1077,7 +1090,12 @@ async function insertQuestion(
   org: Awaited<ReturnType<typeof customerOrg>>,
   who: Signed,
   email: string | null,
-  input: { subject: string; body: string; id?: string | undefined },
+  input: {
+    subject: string;
+    body: string;
+    id?: string | undefined;
+    ai_provider?: string | undefined;
+  },
 ): Promise<Ticket> {
   const content = d.settings.ticketContent;
   const link = staffAccountUrl(d.settings.dashboardUrl, org.id);
@@ -1093,6 +1111,7 @@ async function insertQuestion(
     by: "requester",
     requesterUserId: who.directusUserId,
     now: d.now().toISOString(),
+    notices: supportEmail(d),
     // A replayed question is told to nobody again.
     onWritten: (w, ticket) =>
       emit(d, w, {
@@ -1100,6 +1119,7 @@ async function insertQuestion(
         actor: { kind: "customer", userId: who.directusUserId },
         type: "ticket.opened",
         subject: { type: "ticket", id: ticket.id },
+        ...(input.ai_provider && { detail: { ai_provider: input.ai_provider } }),
         webhook: {
           event: "account.ticket.opened",
           org: orgPayload(org),

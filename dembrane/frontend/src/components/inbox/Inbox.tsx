@@ -24,6 +24,7 @@ import { formatRelative } from "date-fns";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
+import { roles } from "@/colors";
 import { AnnouncementItem } from "@/components/announcement/AnnouncementItem";
 import {
 	useMarkAsReadMutation as useAnnouncementMarkAsReadMutation,
@@ -36,6 +37,7 @@ import { useProcessedAnnouncements } from "@/components/announcement/hooks/usePr
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
+	isUrgentSupport,
 	type NotificationRow,
 	resolveNotificationHref,
 	useMarkAllNotificationsRead,
@@ -364,6 +366,7 @@ function NotificationRowItem({
 		: "";
 	const isDestructive = row.severity === "destructive";
 	const isActionRequired = row.severity === "action_required" && !row.read;
+	const important = isUrgentSupport(row);
 	// A message longer than its two lines gets the Announcements tab's Show more. Measured
 	// whenever the clamped text is laid out: the drawer opens after the row mounts.
 	const [showMore, setShowMore] = useState(false);
@@ -389,6 +392,8 @@ function NotificationRowItem({
 		<UnstyledButton
 			onClick={onClick}
 			style={{
+				// An unread support notice: the whole row takes the peach tint until it is read.
+				...(important && { background: roles.warningTint }),
 				borderBottom: "1px solid var(--app-rule-color)",
 				cursor: "pointer",
 				display: "block",
@@ -453,10 +458,22 @@ function NotificationRowItem({
 								aria-label={t`Unread`}
 							/>
 						)}
-						{isActionRequired && (
-							<Badge size="xs" color="yellow" variant="light">
-								<Trans>Action needed</Trans>
+						{important ? (
+							<Badge
+								size="xs"
+								style={{
+									background: "var(--app-surface)",
+									color: roles.warning,
+								}}
+							>
+								<Trans>Important</Trans>
 							</Badge>
+						) : (
+							isActionRequired && (
+								<Badge size="xs" color="yellow" variant="light">
+									<Trans>Action needed</Trans>
+								</Badge>
+							)
 						)}
 					</Group>
 					{row.scope && (

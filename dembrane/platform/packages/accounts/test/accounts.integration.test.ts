@@ -1375,6 +1375,21 @@ run("accounts routes against Postgres", () => {
       ticket: { id: ticket.id, subject: "Kwartaalfacturen?", message: "Kan dat?" },
     });
     expect(w.jobs.of("accounts.notify-slack")[0]?.text).toContain("Kwartaalfacturen?");
+    // A question from the AI models page says which provider it is about, for that page.
+    const about = K.Ticket.parse(
+      (
+        await call(w, "POST", `${C()}/tickets`, "admin", {
+          subject: "Google Cloud",
+          body: "We would like to use it.",
+          ai_provider: "google",
+        })
+      ).data,
+    );
+    const [event] = await w.db
+      .select({ detail: schema.account_event.detail })
+      .from(schema.account_event)
+      .where(eq(schema.account_event.subjectId, about.id));
+    expect(event?.detail).toEqual({ ai_provider: "google" });
     const answered = K.Ticket.parse(
       (await call(w, "POST", `${S()}/tickets/${ticket.id}/messages`, "staff", { body: "Ja." }))
         .data,
@@ -1556,32 +1571,22 @@ run("accounts routes against Postgres", () => {
     expect(timeline.map((e) => e.type).sort()).toEqual(["ticket.closed", "ticket.opened"]);
   });
 
-  test("a reply on a question nobody took emails the team address; staff closing it tells the asker once", async () => {
-    const settings = w.deps.settings as { supportTeamEmail?: string | null };
-    settings.supportTeamEmail = "team@dembrane.test";
-    try {
-      const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
-        subject: "Factuur?",
-        body: "Waar?",
-      });
-      const ticket = K.Ticket.parse(opened.data);
-      w.jobs.jobs.length = 0;
-      await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", {
-        body: "Nog iets",
-      });
-      for (let i = 0; i < 2; i++)
-        await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff");
-      expect(
-        w.jobs
-          .of(sendEmail.name)
-          .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
-      ).toEqual([
-        ["support_unassigned_reply", "team@dembrane.test"],
-        ["support_resolved", w.people.admin.email],
-      ]);
-    } finally {
-      settings.supportTeamEmail = null;
-    }
+  test("a reply on a question nobody took emails nobody; staff closing it tells the asker once", async () => {
+    const opened = await call(w, "POST", `${C()}/tickets`, "admin", {
+      subject: "Factuur?",
+      body: "Waar?",
+    });
+    const ticket = K.Ticket.parse(opened.data);
+    w.jobs.jobs.length = 0;
+    await call(w, "POST", `${C()}/tickets/${ticket.id}/messages`, "billing", {
+      body: "Nog iets",
+    });
+    for (let i = 0; i < 2; i++) await call(w, "POST", `${S()}/tickets/${ticket.id}/close`, "staff");
+    expect(
+      w.jobs
+        .of(sendEmail.name)
+        .map((m) => [(m as { template: string }).template, (m as { to: string }).to]),
+    ).toEqual([["support_resolved", w.people.admin.email]]);
   });
 
   test("staff account routes reach account questions only, not the org's support tickets", async () => {
@@ -1956,6 +1961,31 @@ run("accounts routes against Postgres", () => {
     expect(nameOf(rows.staff)).toBe("staff");
     expect(nameOf(rows.gone)).toBeNull();
     expect(nameOf(rows.customer)).toBeNull();
+  });
+
+  test("the staff card gives a project's change the project's name", async () => {
+    const projectId = newId();
+    await w.db
+      .insert(schema.project)
+      .values({ id: projectId, name: "Example town", is_conversation_allowed: true });
+    const eventId = newId();
+    await store.insertEvent(w.db, {
+      id: eventId,
+      orgId: w.orgId,
+      type: "project.ai_provider.changed",
+      actorKind: "customer",
+      subjectType: "project",
+      subjectId: projectId,
+      detail: { job: "analysis", before: null, after: "google" },
+      createdAt: w.clock.now,
+    });
+    const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
+    expect(card.timeline.find((e) => e.id === eventId)?.detail).toEqual({
+      job: "analysis",
+      before: null,
+      after: "google",
+      project_name: "Example town",
+    });
   });
 
   test("reminding the named signer sends the same link again and keeps the wait", async () => {

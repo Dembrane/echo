@@ -6,10 +6,12 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
-import { errorCode } from "@/lib/errors/read";
+import { ApiRequestError, errorCode } from "@/lib/errors/read";
 import type { Trail } from "@/lib/trail";
+import type { OwnSubject } from "./similar";
 
 export type { Trail };
 
@@ -132,6 +134,8 @@ export interface RaiseRequest {
 	about_path: string | null;
 	/** Chosen in the picker, not kept as suggested. */
 	about_picked: boolean;
+	/** Lets dembrane support join the workspace for 24 hours. */
+	offer_access: boolean;
 }
 
 export type PlaceKind =
@@ -174,6 +178,7 @@ const TICKETS = "/v2/support/tickets";
 const listKey = ["support", "tickets"] as const;
 const ticketKey = (id: string) => ["support", "tickets", id] as const;
 const summaryKey = ["support", "summary"] as const;
+const subjectsKey = ["support", "subjects"] as const;
 
 /** A page of tickets, newest first; `next` asks for the page after it, null at the end. */
 export interface MyTickets {
@@ -216,14 +221,51 @@ export const useMyTickets = () =>
 		select: allTickets,
 	});
 
+/** Polls every `ms` until the answer is a 4xx: a missing or forbidden ticket stays so. Busy (408, 429) still polls. */
+export const pollUntilRefused =
+	(ms: number) =>
+	(q: { state: { error: unknown } }): number | false => {
+		const e = q.state.error;
+		const refused =
+			e instanceof ApiRequestError &&
+			e.status >= 400 &&
+			e.status < 500 &&
+			e.status !== 408 &&
+			e.status !== 429;
+		return refused ? false : ms;
+	};
+
 /** How many of the person's tickets hold a reply they have not opened; polled, and asked again on focus. */
-export const useUnreadReplies = () =>
-	useQuery({
+export const useUnreadReplies = () => {
+	const qc = useQueryClient();
+	const q = useQuery({
 		queryFn: ({ signal }) =>
 			apiJson<{ unread?: number }>("/v2/support/summary", { signal }),
 		queryKey: summaryKey,
 		refetchInterval: 3 * 60_000,
 		select: (d) => d.unread ?? 0,
+	});
+	const seen = useRef(q.data);
+	useEffect(() => {
+		const before = seen.current;
+		seen.current = q.data;
+		// A new reply: the open list shows it too. Several badges ask once.
+		if (before !== undefined && q.data !== undefined && q.data > before)
+			qc.invalidateQueries(
+				{ exact: true, queryKey: listKey },
+				{ cancelRefetch: false },
+			);
+	}, [q.data, qc]);
+	return q;
+};
+
+/** The person's own tickets, newest first, for the new-ticket form to find similar ones. */
+export const useOwnSubjects = () =>
+	useQuery({
+		queryFn: ({ signal }) =>
+			apiJson<{ tickets: OwnSubject[] }>("/v2/support/subjects", { signal }),
+		queryKey: subjectsKey,
+		select: (d) => d.tickets,
 	});
 
 /** Refetch the person's tickets after one was raised elsewhere (accounts, Give feedback). */
@@ -257,7 +299,7 @@ export const useMyTicket = (id: string) => {
 			return t;
 		},
 		queryKey: ticketKey(id),
-		refetchInterval: 30_000,
+		refetchInterval: pollUntilRefused(30_000),
 	});
 };
 
@@ -275,6 +317,7 @@ function useTicketChange<V>(
 		onError: (e) => {
 			if (!sentBefore(e)) return;
 			qc.invalidateQueries({ exact: true, queryKey: listKey });
+			qc.invalidateQueries({ exact: true, queryKey: subjectsKey });
 			if (ticketId)
 				qc.invalidateQueries({ exact: true, queryKey: ticketKey(ticketId) });
 		},
@@ -285,6 +328,7 @@ function useTicketChange<V>(
 			onSent?.(v);
 			qc.invalidateQueries({ exact: true, queryKey: listKey });
 			qc.invalidateQueries({ exact: true, queryKey: summaryKey });
+			qc.invalidateQueries({ exact: true, queryKey: subjectsKey });
 		},
 		scope: ticketId ? { id: `support-ticket-${ticketId}` } : undefined,
 	});

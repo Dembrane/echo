@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	Anchor,
 	Button,
+	CloseButton,
 	Loader,
 	Tabs,
 	Text,
@@ -26,8 +27,6 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { stripLanguagePrefix } from "@/lib/language";
 import { AskBox } from "./AskBox";
 import { type CustomerTicket, useMyTickets, useUnreadReplies } from "./api";
-import { SideCard } from "./cards";
-import { statusLabel } from "./labels";
 import type { Compose, SupportState } from "./origin";
 import { TicketColumns, TicketRow } from "./parts";
 import { SupportTicketRoute } from "./SupportTicketRoute";
@@ -148,7 +147,6 @@ export const SupportRoute = () => {
 			key={ask.key}
 			draft={ask.draft}
 			cancelTo={asking ? "/support" : undefined}
-			aside={asking ? <OpenTickets tickets={tickets ?? []} /> : undefined}
 			onSent={sent}
 		/>
 	);
@@ -250,40 +248,6 @@ export const SupportRoute = () => {
 		</div>
 	);
 };
-
-/** The person's open tickets, so they can follow one up instead of asking twice. */
-function OpenTickets({ tickets }: { tickets: CustomerTicket[] }) {
-	const open = tickets.filter((x) => x.mine && x.status !== "resolved");
-	if (!open.length) return null;
-	return (
-		<SideCard
-			title={<Trans>Already asked? Your open tickets</Trans>}
-			testId="support-open-tickets"
-		>
-			{open.slice(0, 5).map((x) => (
-				<I18nLink
-					key={x.id}
-					to={`/support/${x.id}`}
-					className={classes.sideTicket}
-				>
-					<span className={classes.truncate}>
-						#{x.number} {x.subject}
-					</span>
-					<span
-						className={classes.sideTicketState}
-						style={
-							x.status === "waiting_on_customer"
-								? { color: "var(--app-success)" }
-								: undefined
-						}
-					>
-						{statusLabel(x.status)}
-					</span>
-				</I18nLink>
-			))}
-		</SideCard>
-	);
-}
 
 function Desk({
 	tickets,
@@ -451,10 +415,19 @@ function Desk({
 					aria-label={t`Search tickets`}
 					placeholder={t`Search tickets`}
 					leftSection={<MagnifyingGlassIcon size={16} />}
+					rightSectionPointerEvents="auto"
+					rightSection={
+						query ? (
+							<CloseButton
+								size="sm"
+								aria-label={t`Clear search`}
+								onClick={() => onQuery("")}
+							/>
+						) : undefined
+					}
 					value={query}
 					onChange={(e) => onQuery(e.currentTarget.value)}
 					className={classes.search}
-					type="search"
 				/>
 			</div>
 			{shownTabs.map((k) => (

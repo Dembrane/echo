@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createAuth, DEVICE_ID_HEADER, type Overlap } from "@dembrane/auth";
 import { newId } from "@dembrane/core";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import { createLogger } from "@dembrane/observability";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -33,12 +33,7 @@ run("two browsers per account", () => {
   const codes = new Map<string, string>();
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 2 });
     auth = createAuth({
       db: database.db,
@@ -128,8 +123,28 @@ run("two browsers per account", () => {
     const selected = sessionId ?? (await others(headers)).devices[0]?.id;
     return (await (
       await post("/other-sessions/replace-device", { sessionId: selected }, headers)
-    ).json()) as { replaced: number };
+    ).json()) as { replaced: number; alsoSignedOut: number };
   };
+
+  test("a sign-in that calls itself a staff key is refused, however it is spelled", async () => {
+    const id = await person("label@example.com");
+    for (const ua of [
+      "staff-api-key:x|scope=staff:grant",
+      "  Staff-API-Key:x|scope=staff:workspaces",
+    ]) {
+      const res = await post(
+        "/sign-in/email",
+        { email: "label@example.com", password: PASSWORD },
+        { "user-agent": ua },
+      );
+      expect(res.status).toBe(403);
+    }
+    const rows = await database.db
+      .select({ id: schema.auth_session.id })
+      .from(schema.auth_session)
+      .where(eq(schema.auth_session.userId, id));
+    expect(rows).toHaveLength(0);
+  });
 
   test("the first browser signs in straight away", async () => {
     await person("first@example.com");
@@ -146,7 +161,7 @@ run("two browsers per account", () => {
     expect(await others(phone)).toEqual({ held: false, since: null, devices: [] });
     expect(await signedIn(phone)).toBe(true);
     expect(await signedIn(laptop)).toBe(true);
-    expect(await replace(phone)).toEqual({ replaced: 0 });
+    expect(await replace(phone)).toEqual({ replaced: 0, alsoSignedOut: 0 });
     expect(
       await database.db
         .select()
@@ -206,7 +221,7 @@ run("two browsers per account", () => {
     );
     expect(choices.every((device) => !Number.isNaN(Date.parse(device.lastActiveAt)))).toBe(true);
     const laptopId = choices.find((device) => device.platform === "Windows")?.id;
-    expect(await replace(tablet, laptopId)).toEqual({ replaced: 1 });
+    expect(await replace(tablet, laptopId)).toEqual({ replaced: 1, alsoSignedOut: 0 });
     expect(await signedIn(tablet)).toBe(true);
     expect(await signedIn(phone)).toBe(true);
     expect(await signedIn(laptop)).toBe(false);
@@ -227,7 +242,7 @@ run("two browsers per account", () => {
     expect(row?.replacedAt).toBeInstanceOf(Date);
     expect(overlaps.at(-1)).toMatchObject({ userId, outcome: "replaced", otherSessions: 2 });
     // A second call has nothing left to replace.
-    expect(await replace(tablet)).toEqual({ replaced: 0 });
+    expect(await replace(tablet)).toEqual({ replaced: 0, alsoSignedOut: 0 });
   });
 
   test("the same browser signing in again is not held", async () => {
@@ -305,7 +320,7 @@ run("two browsers per account", () => {
     const choices = (await others(tablet)).devices;
     expect(choices).toHaveLength(2);
     const id = choices.find((device) => device.platform === "Windows")?.id;
-    expect(await replace(tablet, id)).toEqual({ replaced: 2 });
+    expect(await replace(tablet, id)).toEqual({ replaced: 2, alsoSignedOut: 0 });
     expect(await signedIn(laptop)).toBe(false);
     expect(await signedIn(anotherLaptop)).toBe(false);
     expect(await signedIn(phone)).toBe(true);
@@ -370,7 +385,7 @@ run("two browsers per account", () => {
       (device) => device.platform === "Windows",
     )?.id;
     await post("/sign-out", {}, laptop);
-    expect(await replace(tablet, selected)).toEqual({ replaced: 0 });
+    expect(await replace(tablet, selected)).toEqual({ replaced: 0, alsoSignedOut: 0 });
     expect(await signedIn(phone)).toBe(true);
     expect(await signedIn(tablet)).toBe(true);
   });
@@ -406,6 +421,73 @@ run("two browsers per account", () => {
     const active = await Promise.all([tablet, fourth].map(signedIn));
     expect(active.filter(Boolean)).toHaveLength(1);
   });
+
+  // Accounts can hold more devices than the limit: signed in before it existed, or several
+  // sessions without a device id that count as one. One choice must still get the person in.
+  for (const count of [3, 4, 5])
+    test(`with ${count} other devices, one choice signs in and leaves one other device`, async () => {
+      const email = `crowded-${count}@example.com`;
+      const userId = await person(email);
+      const hour = 3_600_000;
+      const devices = Array.from({ length: count }, (_, i) =>
+        // The oldest of five has no device id, as sessions from before device ids did.
+        count === 5 && i === count - 1 ? null : `browser-old-${count}-${i}000`,
+      );
+      for (const [i, deviceId] of devices.entries())
+        await database.db.insert(schema.auth_session).values({
+          id: newId(),
+          userId,
+          token: `old-${newId()}`,
+          expiresAt: new Date(Date.now() + 86_400_000),
+          deviceId,
+          userAgent: LAPTOP_UA,
+          // Device 0 was active most recently, the last one longest ago.
+          lastSeenAt: new Date(Date.now() - (i + 1) * hour),
+        });
+      if (count === 5)
+        await database.db.insert(schema.auth_session).values({
+          id: newId(),
+          userId,
+          token: `old-${newId()}`,
+          expiresAt: new Date(Date.now() + 86_400_000),
+          userAgent: PHONE_UA,
+          lastSeenAt: new Date(Date.now() - 10 * hour),
+        });
+      await database.db.insert(schema.auth_session).values({
+        id: newId(),
+        userId,
+        token: `key-${newId()}`,
+        expiresAt: new Date(Date.now() + 86_400_000),
+        userAgent: "staff-api-key:sam|until=4102444800|scope=staff:accounts",
+      });
+      const fresh = await signIn(email, TABLET);
+      const choices = (await others(fresh)).devices;
+      expect(choices).toHaveLength(count);
+      // The person signs out the most recently active one: the next most recent stays.
+      const res = await post(
+        "/other-sessions/replace-device",
+        { sessionId: choices[0]?.id },
+        fresh,
+      );
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({
+        replaced: count === 5 ? count : count - 1,
+        alsoSignedOut: count - 2,
+      });
+      expect(await signedIn(fresh)).toBe(true);
+      expect((await others(fresh)).held).toBe(false);
+      const left = await database.db
+        .select({
+          deviceId: schema.auth_session.deviceId,
+          userAgent: schema.auth_session.userAgent,
+        })
+        .from(schema.auth_session)
+        .where(eq(schema.auth_session.userId, userId));
+      expect(left.map((row) => row.deviceId).sort()).toEqual(
+        [TABLET, devices[1] as string, null].sort(),
+      );
+      expect(left.find((row) => row.deviceId === null)?.userAgent).toStartWith("staff-api-key:");
+    });
 
   test("without a session there is nothing to ask or replace", async () => {
     const res = await auth.handler(new Request(`${API}/other-sessions`));

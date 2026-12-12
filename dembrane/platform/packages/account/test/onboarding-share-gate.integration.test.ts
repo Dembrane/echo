@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId, PlatformError } from "@dembrane/core";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { Notifier } from "@dembrane/notifications";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
@@ -20,12 +20,7 @@ run("onboarding share gate arming for default vs explicit organisation names", (
   let app: Hono<Env>;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     sql = connect(url, { max: 2, onnotice: () => {} });
 
@@ -92,7 +87,7 @@ run("onboarding share gate arming for default vs explicit organisation names", (
     return directusId;
   }
 
-  test("posting prefilled 'Jane's Organisation' through onboarding leaves name_confirmed_at null and holds the first consent project", async () => {
+  test("posting prefilled 'Jane's Organisation' through onboarding leaves name_confirmed_at null and never holds the first project", async () => {
     const directusId = await seedNewUser("jane@example.org", "Jane");
 
     const onboardRes = await app.request("/api/v2/onboarding/complete", {
@@ -130,7 +125,8 @@ run("onboarding share gate arming for default vs explicit organisation names", (
     const [projRow] = await sql`select is_share_gate_pending from project where id = ${created.id}`;
     expect(projRow?.is_share_gate_pending).toBe(false);
 
-    // Choosing consent, the card that names the host, holds it until the name is confirmed.
+    // Consent names the host, which would hold the link while SHARE_GATE_ON in @dembrane/projects
+    // is true. It is off, so the project shares at once; this expects true when it is back on.
     const consentRes = await app.request(`/api/v2/workspaces/${onboarded.workspace_id}/settings`, {
       method: "PATCH",
       headers: {
@@ -145,7 +141,7 @@ run("onboarding share gate arming for default vs explicit organisation names", (
     });
     expect(consentRes.status).toBe(200);
     const [heldRow] = await sql`select is_share_gate_pending from project where id = ${created.id}`;
-    expect(heldRow?.is_share_gate_pending).toBe(true);
+    expect(heldRow?.is_share_gate_pending).toBe(false);
   });
 
   test("posting a custom organisation name through onboarding stamps name_confirmed_at and leaves first project unlocked", async () => {

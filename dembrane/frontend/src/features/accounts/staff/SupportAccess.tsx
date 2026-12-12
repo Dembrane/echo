@@ -247,12 +247,12 @@ export function VisitRow({ ws }: { ws: OrgWorkspace }) {
 	const join: Step = {
 		label: <Trans>Join read-only</Trans>,
 		loading: actions.join.isPending,
-		onClick: () => actions.join.mutate(),
+		onClick: () => actions.join.mutate(undefined),
 		testId: "staff-support-join",
 	};
 	const extend: Step = {
 		label: <Trans>Extend visit by 24 hours</Trans>,
-		onClick: () => actions.join.mutate(),
+		onClick: () => actions.join.mutate(undefined),
 		testId: "staff-support-extend",
 	};
 	const leave: Step = {

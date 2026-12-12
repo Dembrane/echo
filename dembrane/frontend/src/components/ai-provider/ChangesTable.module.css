@@ -1,0 +1,78 @@
+.table th,
+.table td {
+	padding-inline: 0 var(--mantine-spacing-md);
+	text-align: left;
+	vertical-align: top;
+}
+
+.by {
+	white-space: nowrap;
+}
+
+.when {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* A reason and the basis under it. */
+.why {
+	white-space: pre-line;
+}
+
+.narrow {
+	display: none;
+}
+
+/* The change itself gets the room: it names a tier, two providers and two models. */
+@media (min-width: 62em) {
+	.table td.what {
+		min-width: 19rem;
+	}
+
+	.table td.why {
+		min-width: 16rem;
+	}
+}
+
+/* On a phone each change reads top to bottom. */
+@media (max-width: 48em) {
+	.table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.table,
+	.table tbody,
+	.table tr,
+	.table td {
+		display: block;
+	}
+
+	.table tr {
+		padding-block: var(--mantine-spacing-xs);
+	}
+
+	.table td {
+		padding-block: 2px;
+		border: 0;
+	}
+
+	.table td:empty {
+		display: none;
+	}
+
+	.wide {
+		display: none;
+	}
+
+	.narrow {
+		display: inline;
+	}
+
+	.table .when {
+		color: var(--app-muted);
+	}
+}

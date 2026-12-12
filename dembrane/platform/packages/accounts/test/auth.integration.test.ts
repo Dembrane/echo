@@ -4,7 +4,7 @@ import { schema } from "@dembrane/db";
 import { eq } from "drizzle-orm";
 import { codeSignInGate, createAccount } from "../src/prospect";
 import { accountsRoutes } from "../src/routes";
-import { mintStaffKey, revokeStaffKeys } from "../src/staff-key";
+import { KEY_DEFAULT_SCOPE, mintStaffKey, revokeStaffKeys, staffKeyClaims } from "../src/staff-key";
 import { admin, call, dropDatabase, type World, world } from "./helpers";
 
 // Sign-in for accounts: codes go only to people with an account or an invitation, and
@@ -122,5 +122,34 @@ run("accounts sign-in", () => {
       headers: new Headers({ authorization: `Bearer ${minted.key}` }),
     });
     expect(gone).toBeNull();
+  });
+
+  test("the default key scope never opens support; a key minted with staff:support_open carries it", async () => {
+    expect(KEY_DEFAULT_SCOPE).not.toContain("staff:support_open");
+    expect(KEY_DEFAULT_SCOPE).not.toContain("staff:support");
+    const minted = await mintStaffKey(w.db, "staff@example.test", "sam-open", {
+      scope: ["staff:accounts", "staff:support_open"],
+    });
+    const [row] = await w.db
+      .select({ ua: schema.auth_session.userAgent, at: schema.auth_session.createdAt })
+      .from(schema.auth_session)
+      .where(eq(schema.auth_session.token, minted.key));
+    expect(staffKeyClaims(row?.ua, row?.at ?? new Date())?.scope).toEqual([
+      "staff:accounts",
+      "staff:support_open",
+    ]);
+    expect(await revokeStaffKeys(w.db, "sam-open")).toBe(1);
+  });
+
+  test("a key never grants staff or joins a customer workspace, minted or written into its label", async () => {
+    for (const p of ["staff:grant", "staff:support_join"] as const)
+      await expect(
+        mintStaffKey(w.db, "staff@example.test", "sam-x", { scope: ["staff:accounts", p] }),
+      ).rejects.toThrow(/never carries/);
+    const claims = staffKeyClaims(
+      "staff-api-key:x|until=4102444800|scope=staff:grant,staff:support_join,staff:accounts",
+      new Date(),
+    );
+    expect(claims?.scope).toEqual(["staff:accounts"]);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "id": "2e9bd25f-d5b5-43dd-b3ec-54c94e39f693",
+  "id": "4b7321bc-fb8f-4826-b98f-7edda254724c",
   "prevId": "d7530e39-7bbb-4e9d-a833-213ae0b023bd",
   "version": "7",
   "dialect": "postgresql",
@@ -4801,12 +4801,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "receipt": {
-          "name": "receipt",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
         "topic_label": {
           "name": "topic_label",
           "type": "varchar(255)",
@@ -4827,24 +4821,7 @@
           "notNull": false
         }
       },
-      "indexes": {
-        "conversation_artifact_receipt_key": {
-          "name": "conversation_artifact_receipt_key",
-          "columns": [
-            {
-              "expression": "conversation_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "((key)::text = 'receipt'::text)",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "conversation_artifact_conversation_id_foreign": {
           "name": "conversation_artifact_conversation_id_foreign",
@@ -10952,12 +10929,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
-        },
-        "receipt_template": {
-          "name": "receipt_template",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
@@ -17800,6 +17771,12 @@
         },
         "requester_seen_at": {
           "name": "requester_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "support_access_until": {
+          "name": "support_access_until",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

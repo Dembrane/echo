@@ -4,7 +4,7 @@ import { Writable } from "node:stream";
 import { DrizzleStaffAudit } from "@dembrane/access";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
-import { connect, createDb, migrate, schema } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { MemoryMailer } from "@dembrane/mail";
 import { createLogger } from "@dembrane/observability";
@@ -43,12 +43,7 @@ run("staff support access on the account page", () => {
   let app: Hono<Env>;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 3 });
     sql = connect(url, { max: 2, onnotice: () => {} });
     const mailer = new MemoryMailer();
@@ -203,6 +198,91 @@ run("staff support access on the account page", () => {
     await sql`insert into org (id, name) values (${org}, 'New')`;
     const res = await call("staff", `/api/v2/admin/orgs/${org}/workspaces`);
     expect(await res.json()).toEqual({ workspaces: [] });
+  });
+
+  const send = (as: string, method: string, path: string, body?: unknown) =>
+    app.request(path, {
+      method,
+      headers: { "x-as": as, ...(body !== undefined && { "content-type": "application/json" }) },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+  const join = (ws: string) => `/api/v2/admin/workspaces/${ws}/join-support`;
+  // A ticket Alice raised on the workspace, offering access until `until`.
+  async function offered(org: string, ws: string, until: Date) {
+    await sql`insert into directus_users (id, email) values (${ALICE.directusUserId}, 'alice@example.test')
+      on conflict do nothing`;
+    await sql`insert into app_user (id, directus_user_id) values (${ALICE.appUserId}, ${ALICE.directusUserId})
+      on conflict do nothing`;
+    const id = randomUUID();
+    const [t] = await sql`insert into support_ticket (id, scope, org_id, workspace_id, subject,
+        requester_user_id, source, support_access_until)
+      values (${id}, 'workspace', ${org}, ${ws}, 'Export fails', ${ALICE.directusUserId}, 'app',
+        ${until.toISOString()})
+      returning number`;
+    return { id, number: t?.number as number };
+  }
+
+  test("join-support with a live offer joins with the switch off as an approved visit", async () => {
+    const org = randomUUID();
+    await sql`insert into org (id, name) values (${org}, 'Offer Co')`;
+    const ws = await workspace(org, "Offered");
+    const t = await offered(org, ws, new Date(Date.now() + 3_600_000));
+    const res = await send("staff", "POST", join(ws), { ticket_id: t.id });
+    expect(res.status).toBe(200);
+    const joined = (await res.json()) as { status: string; membership_id: string };
+    expect(joined.status).toBe("joined");
+    const visit = await (await send("staff", "GET", join(ws))).json();
+    expect(visit).toMatchObject({
+      active: true,
+      membership_id: joined.membership_id,
+      can_change: true,
+    });
+    expect([
+      ...(await sql`select status, requested_by, resolved_by, membership_id, message
+        from support_access_request where workspace_id = ${ws}`),
+    ]).toEqual([
+      {
+        status: "approved",
+        requested_by: STAFF.appUserId,
+        resolved_by: ALICE.appUserId,
+        membership_id: joined.membership_id,
+        message: `Offered on support ticket #${t.number}`,
+      },
+    ]);
+    const events = await sql`select event_code, params from support_access_event
+      where workspace_id = ${ws}`;
+    expect([...events]).toEqual([
+      {
+        event_code: "staff_joined",
+        params: expect.objectContaining({ ticket_id: t.id, membership_id: joined.membership_id }),
+      },
+    ]);
+  });
+
+  test("an expired offer, or one for another workspace, keeps the 403 staff.support_access_disabled", async () => {
+    const org = randomUUID();
+    await sql`insert into org (id, name) values (${org}, 'Closed Co')`;
+    const ws = await workspace(org, "Closed");
+    const other = await workspace(org, "Other");
+    const expired = await offered(org, ws, new Date(Date.now() - 60_000));
+    const elsewhere = await offered(org, other, new Date(Date.now() + 3_600_000));
+    for (const body of [
+      { ticket_id: expired.id },
+      { ticket_id: elsewhere.id },
+      { ticket_id: "x" },
+      {},
+    ]) {
+      const r = await send("staff", "POST", join(ws), body);
+      expect([r.status, ((await r.json()) as { code?: string }).code]).toEqual([
+        403,
+        "staff.support_access_disabled",
+      ]);
+    }
+    const r = await send("staff", "POST", join(ws));
+    expect(r.status).toBe(403);
+    const [members] =
+      await sql`select count(*)::int as n from workspace_membership where workspace_id = ${ws}`;
+    expect(members?.n).toBe(0);
   });
 
   test("only staff read it, and only for an organisation that exists", async () => {

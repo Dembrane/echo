@@ -1143,6 +1143,58 @@ msgid "email.support_resolved.subject_pointer"
 msgstr "Je ticket #{number} is opgelost"
 
 #. js-lingui-explicit-id
+msgid "email.support_received.subject"
+msgstr "We hebben je ticket #{number} ontvangen: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.subject_pointer"
+msgstr "We hebben je ticket #{number} ontvangen"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.you_wrote"
+msgstr "Je schreef:"
+
+#. js-lingui-explicit-id
+msgid "email.support_received.pointer"
+msgstr "We hebben je ticket #{number} ontvangen. We reageren op dembrane."
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject"
+msgstr "Ticket #{number} heropend: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.subject_pointer"
+msgstr "Ticket #{number} heropend"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.heading"
+msgstr "De klant heeft ticket #{number} heropend"
+
+#. js-lingui-explicit-id
+msgid "email.support_reopened.pointer"
+msgstr "De klant heeft gereageerd op het opgeloste ticket #{number}, dus het is weer geopend. Het is aan jou toegewezen."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject"
+msgstr "Ticket #{number} is aan jou toegewezen: {subject}"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.subject_pointer"
+msgstr "Ticket #{number} is aan jou toegewezen"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.body"
+msgstr "Een collega heeft ticket #{number} aan jou toegewezen."
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.cta"
+msgstr "Open het ticket"
+
+#. js-lingui-explicit-id
+msgid "email.support_assigned.text_cta"
+msgstr "Open het ticket:"
+
+#. js-lingui-explicit-id
 msgid "email.support_requester_replied.pointer_unassigned"
 msgstr "Er is een nieuwe reactie van de klant op ticket #{number}. Het is nog aan niemand toegewezen."
 

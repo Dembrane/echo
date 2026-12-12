@@ -494,6 +494,8 @@ export function typedTitleLines(
 export interface TitleDeps extends MapDeps {
   readonly cache: TitleCache;
   readonly modelIdentity: string;
+  /** The identity for the project's own model, where it depends on the account's choice; absent: `modelIdentity`. */
+  readonly identityOf?: () => Promise<string>;
   readonly generate: (
     lines: string[],
     projectName: string,
@@ -502,6 +504,12 @@ export interface TitleDeps extends MapDeps {
 }
 
 export const TITLE_PROMPT = "map-title-v2";
+
+/** The model a title is made by, as the project that pays for it resolves it: a title made by another model is another title. */
+const titleModel = (d: TitleDeps, projectId: string): Promise<string> =>
+  d.identityOf
+    ? withPayer({ ref: "project", id: projectId }, d.identityOf)
+    : Promise.resolve(d.modelIdentity);
 
 // A cached or in-flight title answers first; the budget is read only before a model call.
 async function titleOnce(
@@ -541,7 +549,7 @@ export async function selectionTitle(
   const verdictState = sortedStrings(Object.keys(verdicts))
     .map((k) => `${k}=${verdicts[k] || "unverified"}`)
     .join(",");
-  const config = `${TITLE_PROMPT}|${d.modelIdentity}|${verdictState}`;
+  const config = `${TITLE_PROMPT}|${await titleModel(d, String(row.project_id))}|${verdictState}`;
   const key = `map:title:${titleSelectionKey(String(row.id), ordered, config)}`;
   return titleOnce(d, key, String(row.project_id), () => d.generate(lines, project[0], project[1]));
 }
@@ -598,7 +606,7 @@ export async function snapshotSelectionTitle(
 ): Promise<Json> {
   const snapshot = target.snapshot;
   const { ordered, lines, config: pinned } = await snapshotTitleLines(d, snapshot, revisionIds);
-  const config = `${TITLE_PROMPT}|${d.modelIdentity}|${pinned}`;
+  const config = `${TITLE_PROMPT}|${await titleModel(d, snapshot.projectId)}|${pinned}`;
   const key = `map:title:v2:${titleSelectionKey(snapshot.id, ordered, config)}`;
   return titleOnce(d, key, snapshot.projectId, () => d.generate(lines, project[0], project[1]));
 }

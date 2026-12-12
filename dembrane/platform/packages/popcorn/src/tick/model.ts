@@ -9,7 +9,7 @@ import {
   withoutClosingFence,
 } from "@dembrane/llm";
 import { type Json, pyJson } from "../py";
-import { KIND_SCHEMA, QUESTION_SCHEMA, VALIDATE_SCHEMA } from "./enrichment";
+import { KIND_BATCH_SCHEMA, QUESTION_BATCH_SCHEMA, VALIDATE_BATCH_SCHEMA } from "./enrichment";
 import { POPCORN_SCHEMA, STAKEHOLDERS_SCHEMA } from "./shapes";
 import { AnswerError, PROMPT_NAMES as TENSION_PROMPTS } from "./tensions";
 import { withTimeout } from "./util";
@@ -17,14 +17,16 @@ import { withTimeout } from "./util";
 /**
  * Model calls for popcorn (popcorn model.py). The prompt files under packages/popcorn/
  * prompts are the versions in use; a prompt iteration is a new file and a new version
- * constant, never an edit in place. Every call goes through the fast multimodal group,
- * temperature 0, a JSON schema, and a timeout per kind of call.
+ * constant, never an edit in place. Every call goes through the fast text group,
+ * temperature 0, a JSON schema, thinking off, and a timeout per kind of call. With thinking on,
+ * the evidence and tension calls on the fast model were slower and dearer, and one batched
+ * call spent its whole limit thinking.
  */
 
 export const POPCORN_PROMPT = "popcorn-v1.10";
-export const VALIDATE_PROMPT = "popcorn-validate";
-const KIND_PROMPT = "popcorn-kind";
-const QUESTION_PROMPT = "popcorn-question";
+export const VALIDATE_PROMPT = "popcorn-validate-batch";
+const KIND_PROMPT = "popcorn-kind-batch";
+const QUESTION_PROMPT = "popcorn-question-batch";
 const STAKEHOLDERS_PROMPT = "stakeholders-v0.9";
 const TRANSLATE_PROMPT = "popcorn-translate";
 
@@ -41,9 +43,11 @@ export const POPCORN_TICK_ASSETS: readonly string[] = [
 
 // Gemini counts thinking against maxOutputTokens; 65,536 is the model's own ceiling.
 const ANALYSIS_MAX_TOKENS = 65536;
+// A batch of phrases answers at ten to twelve times a phrase's length; evidence quotes as well.
+const EVIDENCE_MAX_TOKENS = 16_000;
 const ENRICH_MAX_TOKENS = 8000;
 const EXTRACT_TIMEOUT_MS = 60_000;
-const ENRICH_TIMEOUT_MS = 120_000;
+const ENRICH_TIMEOUT_MS = 300_000;
 const ANALYSIS_TIMEOUT_MS = 300_000;
 const TRANSLATE_TIMEOUT_MS = 120_000;
 /** Texts per translation call, and calls at once. */
@@ -88,21 +92,30 @@ export interface Structured {
   readonly timeoutMs: number;
 }
 
+/** An answer the model cut off at its limit: all of it went to thinking, or the list ran on. */
+const cutOff = (c: Completion) => /^(length|max_tokens)$/i.test(c.finishReason ?? "");
+
 export async function structured(completer: Completer, s: Structured): Promise<Json> {
-  const response = await withTimeout(
-    (signal) =>
-      completer.complete({
-        group: "multi_modal_fast",
-        system: s.system,
-        user: s.user,
-        temperature: 0,
-        maxTokens: s.maxTokens,
-        jsonSchema: s.schema,
-        ...(s.fast && { thinkingBudget: 0 }),
-        signal,
-      }),
-    s.timeoutMs,
-  );
+  const ask = (thinkingOff: boolean) =>
+    withTimeout(
+      (signal) =>
+        completer.complete({
+          group: "text_fast",
+          system: s.system,
+          user: s.user,
+          temperature: 0,
+          maxTokens: s.maxTokens,
+          jsonSchema: s.schema,
+          ...(thinkingOff && { thinkingBudget: 0 }),
+          signal,
+        }),
+      s.timeoutMs,
+    );
+  let response = await ask(s.fast);
+  // A fast model that thought through the whole limit has no answer to read: the same request
+  // without thinking is one more call, and an answer, where asking again with thinking would
+  // run out the same way.
+  if (!s.fast && cutOff(response) && !response.text.trim()) response = await ask(true);
   try {
     return jsonFromText(response.text);
   } catch (exc) {
@@ -115,13 +128,22 @@ export async function structured(completer: Completer, s: Structured): Promise<J
 
 export const { transcriptMessage } = popcornShared;
 
-const phraseMessage = (tid: string, transcript: string, phrase: string, label: string) =>
-  `TRANSCRIPT id: ${tid}\n${transcript}\nEND TRANSCRIPT\n\n${label}:\n${phrase}`;
+/**
+ * The transcript first, then the phrases: what stays the same between the calls about one
+ * conversation leads, so a provider that caches the start of a prompt reads it once.
+ */
+const phrasesMessage = (
+  tid: string,
+  transcript: string,
+  phrases: readonly string[],
+  label: string,
+) =>
+  `TRANSCRIPT id: ${tid}\n${transcript}\nEND TRANSCRIPT\n\n${label}:\n${phrases.map((p, i) => `[${i + 1}] ${p}`).join("\n")}`;
 
-export interface PhraseArgs {
+export interface PhrasesArgs {
   readonly transcriptId: string;
   readonly transcript: string;
-  readonly phrase: string;
+  readonly phrases: readonly string[];
 }
 
 export class PopcornModel {
@@ -139,30 +161,44 @@ export class PopcornModel {
     });
   }
 
-  private phrase(prompt: string, schema: Json, label: string, o: PhraseArgs) {
+  private phrases(prompt: string, schema: Json, label: string, maxTokens: number, o: PhrasesArgs) {
     return structured(this.completer, {
       system: promptText(prompt),
-      user: phraseMessage(o.transcriptId, o.transcript, o.phrase, label),
+      user: phrasesMessage(o.transcriptId, o.transcript, o.phrases, label),
       schema,
-      maxTokens: ENRICH_MAX_TOKENS,
-      fast: false,
+      maxTokens,
+      fast: true,
       timeoutMs: ENRICH_TIMEOUT_MS,
     });
   }
 
-  validate = (o: PhraseArgs) => this.phrase(VALIDATE_PROMPT, VALIDATE_SCHEMA, "POPCORN PHRASE", o);
-  classify = (o: PhraseArgs) => this.phrase(KIND_PROMPT, KIND_SCHEMA, "PHRASE", o);
-  rewrite = (o: PhraseArgs) =>
-    this.phrase(QUESTION_PROMPT, QUESTION_SCHEMA, "POPCORN PHRASE (written as a statement)", o);
+  /** Evidence for each phrase: a phrase without a verbatim quote leaves the deck. */
+  validate = (o: PhrasesArgs) =>
+    this.phrases(VALIDATE_PROMPT, VALIDATE_BATCH_SCHEMA, "POPCORN PHRASES", EVIDENCE_MAX_TOKENS, o);
+  /** What each phrase was doing in the conversation. */
+  classify = (o: PhrasesArgs) =>
+    this.phrases(KIND_PROMPT, KIND_BATCH_SCHEMA, "PHRASES", ENRICH_MAX_TOKENS, o);
+  /** Each statement-form question as the question that was asked. */
+  rewrite = (o: PhrasesArgs) =>
+    this.phrases(
+      QUESTION_PROMPT,
+      QUESTION_BATCH_SCHEMA,
+      "POPCORN PHRASES (written as statements)",
+      ENRICH_MAX_TOKENS,
+      o,
+    );
 
-  /** One judgement of the analysis kind: the caller's prompt and schema. */
+  /**
+   * One judgement of the analysis kind: the caller's prompt and schema. The tension stages
+   * still say whether they would think; popcorn answers them all without.
+   */
   analysis = (o: { system: string; user: string; schema: Json; thinking: boolean }) =>
     structured(this.completer, {
       system: o.system,
       user: o.user,
       schema: o.schema,
       maxTokens: ANALYSIS_MAX_TOKENS,
-      fast: !o.thinking,
+      fast: true,
       timeoutMs: ANALYSIS_TIMEOUT_MS,
     });
 
@@ -178,7 +214,7 @@ export class PopcornModel {
       user: transcriptMessage("session", corpus),
       schema: STAKEHOLDERS_SCHEMA,
       maxTokens: ANALYSIS_MAX_TOKENS,
-      fast: false,
+      fast: true,
       timeoutMs: ANALYSIS_TIMEOUT_MS,
     });
   }
@@ -202,6 +238,7 @@ export class PopcornModel {
       parallel: TRANSLATE_PARALLEL,
       maxTokens: TRANSLATE_MAX_TOKENS,
       timeoutMs: TRANSLATE_TIMEOUT_MS,
+      group: "text_fast",
       // One failed batch leaves its texts in the original until the next tick.
       warn: (message) => warn(`popcorn translation batch failed: ${message}`),
       ...(onBatch && { onBatch }),

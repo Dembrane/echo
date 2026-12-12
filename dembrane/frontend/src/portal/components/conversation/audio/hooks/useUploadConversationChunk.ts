@@ -11,15 +11,15 @@ import {
 	recordingStopOf,
 } from "@/lib/freeTier";
 
-type ConfirmVariables = Parameters<typeof confirmConversationChunkUpload>[0];
-
 type RecordingStopOptions = {
+	onResult?: (
+		piece: { conversationId: string; timestamp: string },
+		accepted: boolean,
+		stop: RecordingRefusal | null,
+	) => void;
 	/** accepted: the chunk that carried the stop was kept (false when it was refused). */
 	onRecordingStop?: (r: RecordingRefusal, accepted: boolean) => void;
-	/** The server kept the chunk. `variables.timestamp` is the chunk's ISO timestamp. */
-	onChunkAccepted?: (variables: ConfirmVariables) => void;
-	/** The confirm failed for good, after its retries, or was refused. */
-	onChunkFailed?: (variables: ConfirmVariables) => void;
+	onChunkAccepted?: () => void;
 };
 
 // A 402 is a limit; retrying it can only repeat the refusal.
@@ -36,7 +36,7 @@ const uploadFailureStage = (
 export const useConfirmConversationChunkUpload = ({
 	onRecordingStop,
 	onChunkAccepted,
-	onChunkFailed,
+	onResult,
 }: RecordingStopOptions = {}) => {
 	const queryClient = useQueryClient();
 
@@ -45,7 +45,7 @@ export const useConfirmConversationChunkUpload = ({
 		onError: (error, variables) => {
 			const refusal = portalRecordingRefusal(error);
 			if (refusal) onRecordingStop?.(refusal, false);
-			onChunkFailed?.(variables);
+			onResult?.(variables, false, refusal ?? null);
 			console.error(
 				`[Confirm Upload] Failed to confirm chunk ${variables.chunk_id}:`,
 				error,
@@ -61,9 +61,10 @@ export const useConfirmConversationChunkUpload = ({
 			console.log(
 				`[Confirm Upload] Successfully confirmed chunk ${variables.chunk_id}`,
 			);
-			onChunkAccepted?.(variables);
+			onChunkAccepted?.();
 			const stop = recordingStopOf(data);
 			if (stop) onRecordingStop?.(stop, true);
+			onResult?.(variables, true, stop ?? null);
 			// Invalidate queries after successful confirmation
 			queryClient.invalidateQueries({
 				queryKey: ["conversations", variables.conversationId],
@@ -93,13 +94,13 @@ export const useConfirmConversationChunkUpload = ({
 export const useUploadConversationChunk = ({
 	onRecordingStop,
 	onChunkAccepted,
-	onChunkFailed,
+	onResult,
 }: RecordingStopOptions = {}) => {
 	const queryClient = useQueryClient();
 	const confirmUpload = useConfirmConversationChunkUpload({
 		onChunkAccepted,
-		onChunkFailed,
 		onRecordingStop,
+		onResult,
 	});
 
 	return useMutation({
@@ -108,6 +109,14 @@ export const useUploadConversationChunk = ({
 		// use the context returned from onMutate to roll back
 		onError: (err, variables, context) => {
 			const refusal = portalRecordingRefusal(err);
+			onResult?.(
+				{
+					conversationId: variables.conversationId,
+					timestamp: variables.timestamp.toISOString(),
+				},
+				false,
+				refusal ?? null,
+			);
 			if (refusal) onRecordingStop?.(refusal, false);
 			queryClient.setQueryData(
 				["conversations", variables.conversationId, "chunks"],
@@ -206,10 +215,13 @@ export const useUploadConversationChunk = ({
 			console.log(
 				`[Upload] S3 upload successful, triggering confirmation for chunk ${data.chunk_id}`,
 			);
-			confirmUpload.mutate({
-				...data,
-				onProgress: variables.onProgress,
-			});
+			// Keep the direct upload pending through confirmation as well.
+			return confirmUpload
+				.mutateAsync({
+					...data,
+					onProgress: variables.onProgress,
+				})
+				.catch(() => {});
 		},
 		retry: (failureCount, error: Error) => {
 			const status = (error as AxiosError)?.response?.status;

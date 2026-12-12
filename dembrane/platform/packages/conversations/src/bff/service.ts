@@ -7,6 +7,7 @@ import { directusRow, pythonIso } from "@dembrane/legacy-shape";
 import { projectsStorage, sameMoveContext } from "@dembrane/projects";
 import { conversationForBff } from "../access";
 import type { ConversationsDeps } from "../deps";
+import { improvesOf } from "../speech";
 import { type Row, UPLOAD_SOURCE } from "../storage";
 import { NO_TRANSCRIPT_SUMMARY } from "../v1/summary";
 import { conversationLock, enrich, overCapActive, scrubChunk } from "./lock";
@@ -23,7 +24,7 @@ import {
 } from "./storage";
 
 type Deps = Pick<ConversationsDeps, "db" | "access" | "now">;
-type AudioDeps = Deps & Pick<ConversationsDeps, "audio" | "audioUrls" | "settings">;
+type AudioDeps = Deps & Pick<ConversationsDeps, "audio" | "audioUrls" | "settings" | "speech">;
 
 const csv = (v: string | null | undefined) =>
   (v ?? "")
@@ -210,6 +211,24 @@ export async function countRemaining(
 const onlyText = (f: { total: number; nonText: number } | undefined) =>
   (f?.total ?? 0) > 0 && (f?.nonText ?? 0) === 0;
 
+/**
+ * Why retranscribe cannot run on this conversation, or null when it can. The dashboard
+ * disables the action with a reason per value, so a new value needs its copy there too.
+ */
+export type RetranscribeBlock = "no_audio" | "typed" | "over_free_limit";
+
+export function retranscribeBlock(f: {
+  total: number;
+  typed: number;
+  audible: number;
+  overLimit: number;
+}): RetranscribeBlock | null {
+  if (f.audible > 0) return null;
+  if (f.overLimit > 0) return "over_free_limit";
+  if (f.total > 0 && f.typed === f.total) return "typed";
+  return "no_audio";
+}
+
 export async function getConversation(
   d: Deps,
   who: Signed,
@@ -223,6 +242,7 @@ export async function getConversation(
   conv.has_only_text_chunks = onlyText(
     (await store.chunkFacts([conversationId])).get(conversationId),
   );
+  conv.retranscribe_blocked = retranscribeBlock(await store.audioFacts(conversationId));
   if (q.include_chunks) {
     const chunks = await store.allChunks(conversationId);
     if (conv.locked) for (const ch of chunks) scrubChunk(ch);
@@ -387,6 +407,18 @@ export async function replaceTags(
   return (await store.tagRows([conversationId])).map((t) => tagRow(t, true));
 }
 
+/**
+ * What a final pass would improve for this conversation. A deployment with one provider
+ * answers with its profile, as it always has; with several, the conversation's own provider
+ * is asked, since the pass that runs is the one the conversation's start record and its
+ * project's setting resolve to, and a provider that improves nothing never queues one.
+ */
+async function improvesFor(d: AudioDeps, conversationId: string) {
+  if (d.speech && Object.keys(d.speech.kits).length > 1)
+    return (await improvesOf(d.speech, conversationId)) ?? d.settings.improves;
+  return d.settings.improves;
+}
+
 // A signed link outlives an hour of listening to the transcript.
 const PLAYER_URL_S = 3 * 3600;
 
@@ -406,18 +438,15 @@ export async function finalTranscript(d: AudioDeps, who: Signed, conversationId:
   );
   const record = await store.recordTranscript(conversationId);
   if (!record) {
-    // Is a final transcript on its way? The profile improves this kind of conversation, it has
-    // audio, and it is not so old that the job has long since given up (a conversation it
-    // failed on must not say "draft" forever).
+    // Is a final transcript on its way? The conversation's provider improves this kind of
+    // conversation, it has audio, and it is not so old that the job has long since given up (a
+    // conversation it failed on must not say "draft" forever).
     const fresh =
       !a.conversation.is_finished ||
       d.now().getTime() - new Date(a.conversation.created_at ?? 0).getTime() < 24 * 3600_000;
+    const improves = await improvesFor(d, conversationId);
     const expected =
-      Boolean(
-        a.conversation.source === UPLOAD_SOURCE
-          ? d.settings.improves?.uploads
-          : d.settings.improves?.recordings,
-      ) &&
+      Boolean(a.conversation.source === UPLOAD_SOURCE ? improves?.uploads : improves?.recordings) &&
       fresh &&
       (await store.hasAudio(conversationId)) &&
       !(await store.finalGaveUp(conversationId));

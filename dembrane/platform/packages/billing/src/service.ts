@@ -1,5 +1,5 @@
 import { madeForDemo, ORG_ROLES, staffGuestTakesNoSeat } from "@dembrane/access";
-import { withoutTrailingSlashes } from "@dembrane/core";
+import { LockUnavailableError, withoutTrailingSlashes } from "@dembrane/core";
 import { directusTime, parseTime, pyRound } from "@dembrane/legacy-shape";
 import type { Mailer } from "@dembrane/mail";
 import type { Logger } from "@dembrane/observability";
@@ -8,6 +8,7 @@ import { SEAT_ROLES } from "./members";
 import {
   amountOf,
   checkoutUrl,
+  idempotencyKey,
   type Mollie,
   MollieError,
   type MollieObject,
@@ -15,8 +16,8 @@ import {
   str,
 } from "./mollie";
 import { applyDiscount, money2 } from "./money";
-import { billingAccountAdmins, type Notifier, recipientsOf } from "./notify";
-import type { AccountPatch, AccountRow, BillingStore } from "./store";
+import { billingAccountAdmins, Notifier, recipientsOf } from "./notify";
+import type { AccountPatch, AccountRow, BillingStore, Expected } from "./store";
 import {
   BillingError,
   computeMonthlyBillingPrice,
@@ -79,8 +80,8 @@ export interface BillingDeps {
   readonly repriceMemo: RepriceMemo;
   /**
    * Runs fn while holding a per-key lock, or returns undefined without running it when
-   * another caller holds it. Serialises activation across the webhook, the return sync
-   * and the reconcile schedule so only one of them creates the subscription. fn reads and
+   * another caller holds it. Serialises everything that creates a subscription (the webhook,
+   * the return sync, the reconcile schedule, resume) so only one of them does. fn reads and
    * writes through the store it is handed, on the lock's connection: the pool may be empty.
    */
   readonly tryLock: <T>(
@@ -94,6 +95,13 @@ export { BillingError };
 
 class ReconcileChargeError extends Error {
   override name = "ReconcileChargeError";
+  /** The account was already flagged for this reason and nothing new was tried. */
+  constructor(
+    message: string,
+    readonly repeated = false,
+  ) {
+    super(message);
+  }
 }
 
 /** Mollie refused a re-price with a 4xx; `repeated` marks a rerun that skipped the call. */
@@ -124,6 +132,9 @@ export const BILLING_DETAIL_FIELDS = [
 ] as const;
 export type BillingDetailField = (typeof BILLING_DETAIL_FIELDS)[number];
 
+const PAYING_MODES: ReadonlySet<string> = new Set(["mollie", "offline"]);
+const PAYING_STATUSES: ReadonlySet<string> = new Set(["active", "past_due"]);
+
 /** Managed ("managed by dembrane") means offline payment: no Mollie auto-debit behaviour at all. */
 export function isManaged(account: Pick<AccountRow, "payment_mode"> | null): boolean {
   return Boolean(account) && account?.payment_mode === "offline";
@@ -150,8 +161,15 @@ export class BillingService {
   private now() {
     return this.d.clock();
   }
-  private update(id: string, patch: AccountPatch) {
-    return this.store.updateAccount(id, patch, this.now());
+  private update(id: string, patch: AccountPatch, expected?: Expected) {
+    return this.store.updateAccount(id, patch, this.now(), expected);
+  }
+
+  /** Runs fn under the key on a service whose reads and writes all use the lock's connection. */
+  private locked<T>(key: string, fn: (service: BillingService) => Promise<T>) {
+    return this.d.tryLock(key, (store) =>
+      fn(new BillingService({ ...this.d, store, notifier: new Notifier(store, this.d.logger) })),
+    );
   }
 
   // ── Seats ────────────────────────────────────────────────────────────
@@ -211,6 +229,22 @@ export class BillingService {
     for (const ws of await this.store.accountWorkspaceIds(accountId))
       for (const u of await this.workspaceSeatUserIds(ws)) ids.add(u);
     return ids.size;
+  }
+
+  /**
+   * What the account pays a month in EUR: its tier's list price for its seats, less its
+   * discount. No price is stored per account, so null whenever nothing on the account
+   * says it pays.
+   */
+  async monthlyPriceEur(accountId: string): Promise<number | null> {
+    const a = await this.store.account(accountId);
+    if (!a || !PAYING_MODES.has(a.payment_mode ?? "") || !PAYING_STATUSES.has(a.status ?? ""))
+      return null;
+    const price = getCapacity(a.tier)?.priceEurMonthly;
+    if (!price || a.type_discount === "trial") return null;
+    const perSeat = a.billing_period === "monthly" ? computeMonthlyBillingPrice(price) : price;
+    const seats = Math.max(await this.countAccountSeats(accountId), 1);
+    return applyDiscount(perSeat * seats, a.percent_discount) || null;
   }
 
   /** Pending paid invites across the account (observers are free and not counted). */
@@ -500,8 +534,12 @@ export class BillingService {
     const customerId = await this.ensureCustomer(account);
 
     // Reuse an in-flight consent payment: two paid consents would be a double charge.
+    // Two checkouts at once see the same newest payment, so they share a key.
+    let newest: string = crypto.randomUUID();
     try {
-      for (const existing of await this.mollie.listCustomerPayments(customerId)) {
+      const payments = await this.mollie.listCustomerPayments(customerId);
+      newest = payments[0]?.id ?? "none";
+      for (const existing of payments) {
         const m = meta(existing);
         if (
           existing.sequenceType === "first" &&
@@ -519,6 +557,16 @@ export class BillingService {
     }
 
     const payment = await this.mollie.createFirstPayment({
+      idempotencyKey: idempotencyKey(
+        "checkout",
+        accountId,
+        p.tier,
+        p.billingPeriod,
+        amount,
+        seats,
+        p.redirectUrl,
+        newest,
+      ),
       customerId,
       amountEur: amount,
       description: planDescription(p.tier, seats, p.billingPeriod),
@@ -553,6 +601,8 @@ export class BillingService {
         "billing.no_payment_profile",
       );
     const payment = await this.mollie.createFirstPayment({
+      // No money moves, and a repeat must give a live checkout, not an abandoned one.
+      idempotencyKey: crypto.randomUUID(),
       customerId: account.mollie_customer_id,
       amountEur: 0,
       description: "Update payment method. No charge.",
@@ -596,20 +646,19 @@ export class BillingService {
   // ── Activation and sync ──────────────────────────────────────────────
 
   /** First payment cleared: create the subscription and activate. Idempotent under a lock. */
-  async activateFromFirstPayment(
-    accountId: string,
-    m: Record<string, unknown>,
-    customerId: string,
-  ) {
+  async activateFromFirstPayment(accountId: string, consent: MollieObject, customerId: string) {
+    const m = meta(consent);
     const ran = await this.d.tryLock(`billing:activation:${accountId}`, async (store) => {
       const account = await store.account(accountId);
-      if (!account || account.mollie_subscription_id) return null;
+      // A canceled plan comes back through resume or a new checkout, which marks it pending.
+      if (!account || account.mollie_subscription_id || account.status === "canceled") return null;
       const tier = str(m.tier) || account.tier;
       const interval = str(m.interval) || "12 months";
       const amount = Number(m.amount_eur || 0);
       const seats = Math.trunc(Number(m.seats || 1));
       const billingPeriod = str(m.billing_period) || "annual";
       const sub = await this.mollie.createSubscription({
+        idempotencyKey: idempotencyKey("activate", accountId, consent.id),
         customerId,
         amountEur: amount,
         interval,
@@ -665,9 +714,10 @@ export class BillingService {
     if (payments.some((p) => ours(p) && meta(p).intent === "update_payment_method"))
       await this.revokeSupersededMandates(customerId);
     if (account.mollie_subscription_id) return account.status || "active";
-    const firstPaid = payments.find((p) => ours(p) && meta(p).intent !== "update_payment_method");
-    if (firstPaid) {
-      await this.activateFromFirstPayment(accountId, meta(firstPaid), customerId);
+    if (account.status === "canceled") return account.status;
+    const latest = latestConsent(payments, accountId);
+    if (latest?.status === "paid") {
+      await this.activateFromFirstPayment(accountId, latest, customerId);
       return "active";
     }
     return account.status || "pending";
@@ -735,43 +785,47 @@ export class BillingService {
     return amount;
   }
 
-  private async periodFractionRemaining(account: AccountRow): Promise<number> {
+  /** The share of the running period still ahead, and the date it ends; null once it has. */
+  private async periodRemaining(
+    account: AccountRow,
+  ): Promise<{ fraction: number; end: string } | null> {
     const customerId = account.mollie_customer_id;
     const subId = account.mollie_subscription_id;
     const periodDays = PERIOD_DAYS[account.billing_period || "annual"] ?? 365;
-    if (!customerId || !subId) return 0;
+    if (!customerId || !subId) return null;
     let sub: MollieObject;
     try {
       sub = await this.mollie.getSubscription({ customerId, subscriptionId: subId });
     } catch (e) {
-      if (e instanceof MollieError) return 0;
+      if (e instanceof MollieError) return null;
       throw e;
     }
     const next = str(sub.nextPaymentDate);
-    if (!next) return 0;
+    if (!next) return null;
     const nextDay = utcDayNumber(next);
-    if (nextDay === null) return 0;
+    if (nextDay === null) return null;
     const days = nextDay - Math.floor(this.now().getTime() / 86_400_000);
-    if (days <= 0) return 0;
-    return Math.min(days / periodDays, 1);
+    if (days <= 0) return null;
+    return { fraction: Math.min(days / periodDays, 1), end: next };
   }
 
   /**
-   * One-off prorated charge for seats added mid-period, against the stored mandate.
-   * Null when nothing is owed; throws ReconcileChargeError when a charge was owed but
-   * could not be placed, so reconcile flags the account instead of staying silent.
+   * One-off prorated charge for seats added mid-period, against the stored mandate. Returns
+   * the seat count now charged for, or null when nothing is owed; throws ReconcileChargeError
+   * when a charge was owed but could not be placed, so reconcile flags the account.
    */
   private async chargeSeatProration(
     account: AccountRow,
-    added: number,
-    provisionedBefore: number | null,
+    current: number,
+    provisionedBefore: number,
   ): Promise<number | null> {
+    const added = current - provisionedBefore;
     if (added < 1) return null;
     const tier = account.tier;
     const customerId = account.mollie_customer_id as string;
     const billingPeriod = account.billing_period || "annual";
-    const fraction = await this.periodFractionRemaining(account);
-    if (fraction <= 0) return null;
+    const period = await this.periodRemaining(account);
+    if (!period) return null;
     let full: number;
     try {
       full = perIntervalAmount(tier, added, billingPeriod).amount;
@@ -780,18 +834,33 @@ export class BillingService {
       throw e;
     }
     full = applyDiscount(full, account.percent_discount);
-    const prorated = pyRound(full * fraction, 2);
+    const prorated = pyRound(full * period.fraction, 2);
     if (prorated < 0.01) return null;
 
     let mandates: MollieObject[];
+    let payments: MollieObject[];
     try {
       mandates = await this.mollie.listMandates(customerId);
+      payments = await this.mollie.listCustomerPayments(customerId);
     } catch (e) {
       if (!(e instanceof MollieError)) throw e;
       throw new ReconcileChargeError(
-        `Could not read mandates for account ${account.id}: ${e.message}`,
+        `Could not read Mollie for account ${account.id}: ${e.message}`,
       );
     }
+    // Mollie's own record of this period's charge from the same watermark, newest first.
+    const earlier = payments.filter((p) => {
+      const m = meta(p);
+      return (
+        m.intent === "seat_proration" &&
+        m.billing_account_id === account.id &&
+        m.period_end === period.end &&
+        Number(m.provisioned_before) === provisionedBefore
+      );
+    });
+    // Already charged and only the watermark was not stored: record it, charge nothing.
+    const placed = earlier.find((p) => !FAILED_STATUSES.has(p.status ?? ""));
+    if (placed) return Number(meta(placed).provisioned_after);
     const valid = mandates.find((m) => m.status === "valid");
     if (!valid) {
       await this.notifyPaymentFailed(account);
@@ -799,8 +868,24 @@ export class BillingService {
         `No valid mandate on account ${account.id}; proration charge owed but unpayable`,
       );
     }
+    // A bank that refused this charge refuses it again: wait for a new payment method.
+    const refused = earlier[0];
+    if (refused && Date.parse(String(valid.createdAt)) <= Date.parse(String(refused.createdAt)))
+      throw new ReconcileChargeError(
+        `Proration for account ${account.id} was refused; waiting for a new payment method`,
+        true,
+      );
     try {
       await this.mollie.createRecurringPayment({
+        idempotencyKey: idempotencyKey(
+          "seats",
+          account.id,
+          period.end,
+          provisionedBefore,
+          current,
+          prorated,
+          valid.id,
+        ),
         customerId,
         amountEur: prorated,
         description: `${added} seat(s) added, prorated for the rest of this period`,
@@ -811,6 +896,8 @@ export class BillingService {
           intent: "seat_proration",
           added_seats: String(added),
           provisioned_before: provisionedBefore,
+          provisioned_after: current,
+          period_end: period.end,
         },
       });
     } catch (e) {
@@ -822,7 +909,7 @@ export class BillingService {
       );
     }
     this.d.logger.info({ accountId: account.id, prorated, added }, "charged seat proration");
-    return prorated;
+    return current;
   }
 
   /** Flips reconcile_failed_at only on a real transition, keeping the first failure time. */
@@ -837,7 +924,8 @@ export class BillingService {
    * Brings billing in line with live seats for one account. Re-prices the renewal both
    * ways; charges a prorated one-off for seats above the period's high-watermark; never
    * refunds mid-period. A Mollie failure flags the account and never blocks the seat
-   * change. Managed accounts only record the count.
+   * change. Managed accounts only record the count. One run per account charges at a
+   * time; a run that finds another one leaves the change to the next schedule.
    */
   async reconcileAccountSeats(accountId: string): Promise<void> {
     const account = await this.store.account(accountId);
@@ -853,7 +941,14 @@ export class BillingService {
       );
       return;
     }
-    if (!account.mollie_subscription_id) return;
+    await this.locked(`billing:reconcile:${accountId}`, (s) => s.reconcileSubscribed(accountId));
+  }
+
+  private async reconcileSubscribed(accountId: string): Promise<void> {
+    const account = await this.store.account(accountId);
+    if (account?.status !== "active" || !account.mollie_subscription_id || isManaged(account))
+      return;
+    if (!account.tier || account.tier === "free") return;
     try {
       if (this.d.config.forceReconcileFailure && this.mollie.testMode)
         throw new ReconcileChargeError(
@@ -868,12 +963,12 @@ export class BillingService {
         return;
       }
       if (current > provisioned) {
-        const charged = await this.chargeSeatProration(account, current - provisioned, provisioned);
-        if (charged !== null) await this.update(accountId, { provisioned_seats: current });
+        const charged = await this.chargeSeatProration(account, current, provisioned);
+        if (charged !== null) await this.update(accountId, { provisioned_seats: charged });
       }
     } catch (e) {
       if (!(e instanceof ReconcileChargeError) && !(e instanceof MollieError)) throw e;
-      if (e instanceof RepriceRejectedError && e.repeated)
+      if ((e instanceof RepriceRejectedError || e instanceof ReconcileChargeError) && e.repeated)
         this.d.logger.info({ accountId, err: e.message }, "seat reconcile still blocked");
       else this.d.logger.error({ accountId, err: e.message }, "seat reconcile failed");
       await this.setReconcileFailed(account, true);
@@ -918,7 +1013,7 @@ export class BillingService {
       if (e instanceof BillingError) return result;
       throw e;
     }
-    const fraction = await this.periodFractionRemaining(account);
+    const fraction = (await this.periodRemaining(account))?.fraction ?? 0;
     result.active = true;
     result.recurring_delta_eur = pyRound(applyDiscount(full, account.percent_discount), 2);
     if (chargeable > 0) {
@@ -968,6 +1063,12 @@ export class BillingService {
   async resumeSubscription(accountId: string): Promise<{ resumed: boolean; status: string }> {
     if (!this.mollie.enabled)
       throw new BillingError("Mollie is not configured", "billing.payments_unavailable");
+    const ran = await this.locked(`billing:activation:${accountId}`, (s) => s.resume(accountId));
+    if (!ran) throw new LockUnavailableError("internal.busy");
+    return ran;
+  }
+
+  private async resume(accountId: string): Promise<{ resumed: boolean; status: string }> {
     const account = await this.store.account(accountId);
     if (!account) throw new BillingError("billing account not found", "billing.account_not_found");
     const status = account.status;
@@ -1000,6 +1101,15 @@ export class BillingService {
     // Starts at the existing period end: no charge now, no paid days lost.
     const startDate = (expiry as Date).toISOString().slice(0, 10);
     const sub = await this.mollie.createSubscription({
+      // updated_at moves with every cancel, so a later resume is a new subscription.
+      idempotencyKey: idempotencyKey(
+        "resume",
+        accountId,
+        account.updated_at,
+        amount,
+        interval,
+        startDate,
+      ),
       customerId,
       amountEur: amount,
       interval,
@@ -1012,6 +1122,9 @@ export class BillingService {
       status: "active",
       payment_mode: "mollie",
       mollie_subscription_id: str(sub.id),
+      // The subscription renews on that date now: nothing is left to expire.
+      tier_expires_at: null,
+      pre_warning_sent: false,
       provisioned_seats: seats,
       payment_failed_notified: false,
       reconcile_failed_at: null,
@@ -1074,24 +1187,23 @@ export class BillingService {
     }
   }
 
-  private async markPastDue(accountId: string) {
+  private async markPastDue(accountId: string, expected: Expected) {
     const account = await this.store.account(accountId);
     if (!account) return;
-    await this.update(accountId, { status: "past_due" });
+    if (!(await this.update(accountId, { status: "past_due" }, expected))) return;
     await this.notifyPaymentFailed(account);
   }
 
-  private async markRecovered(accountId: string) {
+  private async markRecovered(accountId: string, expected: Expected) {
     const account = await this.store.account(accountId);
     const patch: AccountPatch = { status: "active" };
     if (account?.payment_failed_notified) patch.payment_failed_notified = false;
-    await this.update(accountId, patch);
+    await this.update(accountId, patch, expected);
   }
 
   /**
    * Retries the outstanding charge against the newest valid mandate. Only a settled
-   * "paid" recovers; a pending charge waits for its webhook. Charges the undiscounted
-   * plan amount, exactly as the old service did.
+   * "paid" recovers; a pending charge waits for its webhook.
    */
   async retryCharge(accountId: string): Promise<string> {
     const account = await this.store.account(accountId);
@@ -1118,9 +1230,20 @@ export class BillingService {
       if (e instanceof BillingError) return "past_due";
       throw e;
     }
+    amount = applyDiscount(amount, account.percent_discount);
     let payment: MollieObject;
     try {
+      // Two retries at once see the same newest payment, so they share a key.
+      const newest = await this.mollie.listCustomerPayments(customerId, { limit: 1 });
       payment = await this.mollie.createRecurringPayment({
+        idempotencyKey: idempotencyKey(
+          "retry",
+          accountId,
+          amount,
+          seats,
+          valid.id,
+          newest[0]?.id ?? "none",
+        ),
         customerId,
         amountEur: amount,
         description: planDescription(tier, seats, billingPeriod),
@@ -1133,7 +1256,7 @@ export class BillingService {
       return "past_due";
     }
     if (payment.status !== "paid") return "past_due";
-    await this.markRecovered(accountId);
+    await this.markRecovered(accountId, { status: ["past_due"] });
     return "active";
   }
 
@@ -1155,18 +1278,27 @@ export class BillingService {
     const customerId = str(payment.customerId);
     const intent = m.intent;
 
+    // Updates can arrive late or twice: each write names the state it belongs to.
     if (intent === "offline_invoice") {
-      if (status === "paid")
-        await this.update(accountId, {
-          status: "active",
-          payment_mode: "offline",
-          tier_expires_at: null,
-        });
+      if (status !== "paid") return;
+      const applied = await this.update(
+        accountId,
+        { status: "active", payment_mode: "offline", tier_expires_at: null },
+        { mollie_subscription_id: null },
+      );
+      // Money arrived that changes nothing here: someone has to look at it.
+      if (!applied)
+        this.d.logger.warn(
+          { accountId, paymentId },
+          "invoice paid on an account with a subscription; left as it is",
+        );
       return;
     }
     if (intent === "retry_charge") {
-      if (status === "paid") await this.markRecovered(accountId);
-      else if (status && FAILED_STATUSES.has(status)) await this.markPastDue(accountId);
+      if (status === "paid")
+        await this.markRecovered(accountId, { status: ["past_due", "active"] });
+      else if (status && FAILED_STATUSES.has(status))
+        await this.markPastDue(accountId, { status: ["past_due"] });
       return;
     }
     if (intent === "seat_proration") {
@@ -1189,23 +1321,33 @@ export class BillingService {
     }
     if (payment.sequenceType === "first") {
       if (status === "paid") {
-        if (customerId) await this.activateFromFirstPayment(accountId, m, customerId);
+        if (customerId) await this.activateFromFirstPayment(accountId, payment, customerId);
         return;
       }
       if (status && FAILED_STATUSES.has(status)) {
-        const account = await this.store.account(accountId);
-        if (account?.status === "pending") await this.update(accountId, { status: "none" });
+        const latest = customerId
+          ? latestConsent(await this.mollie.listCustomerPayments(customerId), accountId)
+          : null;
+        // A newer checkout is what the account is waiting on now.
+        if (latest && latest.id !== payment.id) return;
+        await this.update(accountId, { status: "none" }, { status: ["pending"] });
       }
       return;
     }
     if (payment.subscriptionId) {
+      const current: Expected = {
+        status: ["active", "past_due"],
+        mollie_subscription_id: str(payment.subscriptionId),
+      };
       if (status === "paid") {
-        await this.markRecovered(accountId);
+        await this.markRecovered(accountId, current);
         // A renewal opens a new period: the seat high-watermark restarts at the live count.
-        await this.update(accountId, {
-          provisioned_seats: Math.max(await this.countAccountSeats(accountId), 1),
-        });
-      } else if (status && FAILED_STATUSES.has(status)) await this.markPastDue(accountId);
+        await this.update(
+          accountId,
+          { provisioned_seats: Math.max(await this.countAccountSeats(accountId), 1) },
+          current,
+        );
+      } else if (status && FAILED_STATUSES.has(status)) await this.markPastDue(accountId, current);
       return;
     }
     this.d.logger.info(
@@ -1229,13 +1371,17 @@ export class BillingService {
     if (amount === null || amount < 0.01)
       throw new BillingError("no invoice amount for this account", "billing.no_invoice_amount");
     const tier = account.tier || "managed";
-    const link = await this.mollie.createPaymentLink({
+    const request = {
       amountEur: amount,
       description:
         p.description || planDescription(tier, seats, account.billing_period || "annual"),
       webhookUrl: this.d.config.webhookUrl || null,
       redirectUrl: p.redirectUrl,
       metadata: { billing_account_id: accountId, intent: "offline_invoice", tier, seats },
+    };
+    const link = await this.mollie.createPaymentLink({
+      ...request,
+      idempotencyKey: idempotencyKey("link", request),
     });
     const url = linkUrl(link);
     if (!url)
@@ -1266,7 +1412,7 @@ export class BillingService {
       throw new BillingError("no invoice amount for this account", "billing.no_invoice_amount");
     const tier = account.tier || "managed";
     const status = p.markPaid ? "paid" : "issued";
-    const invoice = await this.mollie.createSalesInvoice({
+    const request = {
       status,
       recipient: invoiceRecipient(account),
       lines: [
@@ -1280,6 +1426,10 @@ export class BillingService {
       paymentDetails: p.markPaid ? (p.paymentDetails ?? null) : null,
       isEInvoice: p.isEInvoice,
       metadata: { billing_account_id: accountId, tier, seats },
+    };
+    const invoice = await this.mollie.createSalesInvoice({
+      ...request,
+      idempotencyKey: idempotencyKey("invoice", request),
     });
     return { invoice_id: invoice.id ?? null, status: str(invoice.status) || status };
   }
@@ -1295,6 +1445,18 @@ export class BillingService {
     const links = (inv._links ?? {}) as Record<string, { href?: string } | undefined>;
     return links.pdfLink?.href ?? null;
   }
+}
+
+/** The account's most recent checkout, paid or not; Mollie lists newest first. */
+function latestConsent(payments: readonly MollieObject[], accountId: string): MollieObject | null {
+  return (
+    payments.find(
+      (p) =>
+        p.sequenceType === "first" &&
+        meta(p).billing_account_id === accountId &&
+        meta(p).intent !== "update_payment_method",
+    ) ?? null
+  );
 }
 
 function linkUrl(link: MollieObject): string | null {

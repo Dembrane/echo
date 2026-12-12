@@ -53,6 +53,7 @@ run("turn workflow on a fake model", () => {
     },
     now: () => new Date(),
     budgetLeft: async () => true,
+    startNext: async () => true,
     cancelPollMs: 50,
     ...over,
   });

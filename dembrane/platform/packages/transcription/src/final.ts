@@ -117,8 +117,14 @@ export class WhisperFinal implements FinalTranscriber {
       undefined,
       input.pauses,
     );
+    // Whisper decodes in 30 second windows padded with silence and can keep writing into the
+    // padding: a segment that starts at or after the end of the piece was never spoken, and
+    // tidy() would pull it back onto the piece's last instant. A real word Whisper times that
+    // late is lost with it, which is rarer than the invented ones.
+    const heard =
+      input.seconds > 0 ? out.segments.filter((s) => s.start < input.seconds) : out.segments;
     return {
-      sentences: splitLong(tidy(out.segments, input.seconds)),
+      sentences: splitLong(tidy(heard, input.seconds)),
       usage: { seconds: out.seconds ?? input.seconds, inputTokens: null, outputTokens: null },
       model: this.model,
       ...(this.retry && input.cutSpan && { retry: stats }),

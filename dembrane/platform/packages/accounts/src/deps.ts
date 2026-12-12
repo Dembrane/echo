@@ -53,8 +53,8 @@ export interface AccountsSettings {
    */
   readonly offerMessages: boolean;
   readonly ticketContent: TicketContent;
-  /** SUPPORT_TEAM_EMAIL: told of a customer reply on a question nobody is assigned to. */
-  readonly supportTeamEmail?: string | null;
+  /** SUPPORT_DEFAULT_ASSIGNEE_EMAIL: new questions go to this active staff member. */
+  readonly supportDefaultAssigneeEmail?: string | null;
   readonly reminderIntervalDays: number;
   /** Signs invite links like every other invite (account.inviteHashSecret). */
   readonly inviteSecret: string;
@@ -106,5 +106,5 @@ export const supportEmail = (d: AccountsDeps): ReplyEmail => ({
   jobs: d.jobs,
   dashboardUrl: d.settings.dashboardUrl,
   content: d.settings.ticketContent,
-  teamEmail: d.settings.supportTeamEmail ?? null,
+  defaultAssigneeEmail: d.settings.supportDefaultAssigneeEmail ?? null,
 });

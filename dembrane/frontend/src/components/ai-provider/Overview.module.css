@@ -1,0 +1,124 @@
+/* Rows between hairlines, no cards. */
+.list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: var(--app-stroke) solid var(--app-quiet);
+}
+
+.group,
+.provider {
+	border-bottom: var(--app-stroke) solid var(--app-quiet);
+}
+
+.line,
+.provider {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+	padding-block: var(--mantine-spacing-sm);
+}
+
+/* The fast and smart model sit under Analysis, their names lined up with its provider's name. */
+.tiers {
+	margin: 0;
+	padding: 0 0 var(--mantine-spacing-sm) var(--mantine-spacing-md);
+	list-style: none;
+}
+
+.tier {
+	display: flex;
+	gap: var(--mantine-spacing-md);
+	padding-block: 4px;
+}
+
+.tierName {
+	flex: 0 0 calc(9rem - var(--mantine-spacing-md));
+}
+
+.model {
+	flex: 1;
+	min-width: 0;
+	padding-left: calc(32px + var(--mantine-spacing-sm));
+}
+
+.provider {
+	align-items: flex-start;
+	flex-wrap: nowrap;
+	gap: var(--mantine-spacing-sm);
+}
+
+.job {
+	flex: 0 0 9rem;
+}
+
+.value {
+	flex: 1 1 14rem;
+	min-width: 0;
+}
+
+.change {
+	margin-left: auto;
+}
+
+.facts {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.status {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	text-align: right;
+}
+
+@media (max-width: 48em) {
+	/* The job and its link on one line, what it runs on under them. */
+	.job {
+		flex: 1;
+	}
+
+	.change {
+		order: 2;
+	}
+
+	.tier {
+		gap: var(--mantine-spacing-sm);
+	}
+
+	.tierName {
+		flex-basis: 6rem;
+	}
+
+	.model {
+		padding-left: 0;
+	}
+
+	.value {
+		order: 3;
+		flex-basis: 100%;
+	}
+
+	.provider {
+		flex-wrap: wrap;
+	}
+
+	.status {
+		flex-basis: 100%;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--mantine-spacing-sm);
+		padding-left: calc(32px + var(--mantine-spacing-sm));
+		text-align: left;
+	}
+
+	.status > span {
+		white-space: nowrap;
+	}
+}

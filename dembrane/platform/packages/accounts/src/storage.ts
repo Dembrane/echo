@@ -616,6 +616,21 @@ export const store = {
     await c.update(doc).set(patch).where(eq(doc.id, id));
   },
 
+  /** Changes a document only while it is in one of the given statuses; false when it is not. */
+  async moveDocument(
+    c: Conn,
+    id: string,
+    from: readonly DocumentRow["status"][],
+    patch: Partial<typeof doc.$inferInsert>,
+  ): Promise<boolean> {
+    const rows = await c
+      .update(doc)
+      .set(patch)
+      .where(and(eq(doc.id, id), inArray(doc.status, [...from])))
+      .returning({ id: doc.id });
+    return rows.length > 0;
+  },
+
   async fields(c: Conn, documentId: string): Promise<FieldRow[]> {
     return c
       .select()

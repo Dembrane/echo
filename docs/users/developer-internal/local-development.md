@@ -67,7 +67,7 @@ A fifth process, `migrate`, does not start on its own. Select it and press `s` a
 - Cookies are not marked secure, because local runs on plain `http`.
 - Webhooks may target private addresses, so you can point one at a server on your machine.
 
-Language model features (transcription, summaries, chat, reports) call Google Vertex AI with Google application default credentials. `LLM_VERTEX_PROJECT` names the Google Cloud project that is billed. See [configuration and language model providers](../developer-external/configuration-and-llm-providers.md).
+Language model features (transcription, summaries, chat, reports) call Google Vertex AI with Google application default credentials. `LLM_VERTEX_PROJECT` names the Google Cloud project that is billed. It has no default: set it in `.env.local`, or the API and worker do not start. See [configuration and language model providers](../developer-external/configuration-and-llm-providers.md).
 
 ## Commands you will use
 

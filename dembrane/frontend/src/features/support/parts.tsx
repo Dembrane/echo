@@ -14,6 +14,16 @@ import { authorLabel, statusLabel, ticketPlace } from "./labels";
 import type { SupportState } from "./origin";
 import classes from "./support.module.css";
 
+/** A send held while the browser is offline: React Query sends it once it is back. */
+export function OfflineNote({ waiting }: { waiting: boolean }) {
+	if (!waiting) return null;
+	return (
+		<Text size="xs" c="dimmed" role="status" data-testid="support-offline">
+			<Trans>You are offline. This sends once you are back online.</Trans>
+		</Text>
+	);
+}
+
 /** An earlier send of this draft did land; the edit can still go as a new one. */
 export const SentBefore = ({ children }: { children: ReactNode }) => (
 	<Alert color="gray" icon={<InfoIcon size={20} />}>
@@ -65,7 +75,11 @@ const STATUS_DOT = {
 } as const;
 
 /** A ticket's state: a small square and the word for it, a check once resolved. */
-export const StatusMark = ({ ticket }: { ticket: CustomerTicket }) => (
+export const StatusMark = ({
+	ticket,
+}: {
+	ticket: Pick<CustomerTicket, "status">;
+}) => (
 	<span
 		className={classes.statusMark}
 		data-resolved={ticket.status === "resolved" || undefined}

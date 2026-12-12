@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+
+import { onlineManager, QueryClient } from "@tanstack/react-query";
 import {
 	act,
 	cleanup,
@@ -10,6 +12,7 @@ import {
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "@/config";
+import type { Crumb } from "../api";
 import {
 	type Call,
 	fakeApi,
@@ -27,6 +30,8 @@ import type { InboxListRow, StaffTicket } from "./api";
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ i18n: { locale: "en-US" }, language: "en-US" }),
 }));
+const toasted = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
+vi.mock("@/components/common/Toaster", () => ({ toast: toasted }));
 
 const { InboxPanel } = await import("./InboxPanel");
 
@@ -380,7 +385,7 @@ it("sets the category and shows the customer's suggestion while it differs", asy
 	const category = (await screen.findByRole("textbox", {
 		name: "Category",
 	})) as HTMLInputElement;
-	expect(category.placeholder).toBe("Suggested: Something's wrong");
+	expect(category.placeholder).toBe("Suggested: Something seems wrong");
 	fireEvent.click(category);
 	fireEvent.click(screen.getByRole("option", { name: "Billing" }));
 	expect(await sent(calls, "PATCH")).toMatchObject({
@@ -454,8 +459,34 @@ it.each([
 	},
 );
 
-it("resolves an open ticket from the drawer header and links to its account", async () => {
-	const calls = show(staffTicket());
+it("a resolved ticket keeps Reply but not Reply and resolve", async () => {
+	show(
+		staffTicket({
+			resolved_at: "2026-11-24T12:00:00.000Z",
+			status: "resolved",
+		}),
+	);
+	const reply = await screen.findByRole("button", { name: "Reply" });
+	expect(reply.hasAttribute("disabled")).toBe(false);
+	expect(
+		screen
+			.getByRole("button", { name: "Reply and resolve" })
+			.hasAttribute("disabled"),
+	).toBe(true);
+});
+
+it("names the list and the number at the top, and keeps the number out of the line under the subject", async () => {
+	show(staffTicket());
+	const head = await screen.findByRole("region", { name: "Details" });
+	expect(
+		screen.getByTestId("support-queue-name").parentElement?.textContent,
+	).toMatch(/\/#12$/);
+	expect(within(head).queryByText(/^#12 · /)).toBeNull();
+	expect(within(head).getByText(/^Ada Lovelace · /)).toBeTruthy();
+});
+
+it("links to the account from the drawer, and keeps Resolve out of its head", async () => {
+	show(staffTicket());
 	const details = await screen.findByRole("region", { name: "Details" });
 	expect(
 		within(details).queryByRole("textbox", { name: "Place in workspace" }),
@@ -466,12 +497,8 @@ it("resolves an open ticket from the drawer header and links to its account", as
 			await screen.findByRole("link", { name: "Open staff account card" })
 		).getAttribute("href"),
 	).toBe(`/en-US/admin/accounts/${staffTicket().org_id}`);
-	fireEvent.click(within(details).getByRole("button", { name: "Resolve" }));
-	expect(await sent(calls, "POST")).toEqual({
-		body: { version: 1 },
-		method: "POST",
-		path: path("/resolve"),
-	});
+	// Resolving is Reply and resolve under the conversation; the head has no button for it.
+	expect(within(details).queryByRole("button", { name: "Resolve" })).toBeNull();
 });
 
 const orgRow = (over: Partial<InboxListRow> = {}): InboxListRow => {
@@ -497,8 +524,10 @@ it("triages in the drawer head and keeps the conversation, the customer and the 
 		["Customer", "false"],
 		["Context", "false"],
 	]);
-	for (const name of ["Assignee", "Category", "Workspace"])
+	for (const name of ["Assignee", "Category"])
 		expect(within(details).getByText(new RegExp(`^${name}`))).toBeTruthy();
+	// The workspace is in the line under the subject, so it has no field of its own.
+	expect(within(details).queryByText(/^Workspace/)).toBeNull();
 	expect(screen.getByRole("region", { name: "Conversation" })).toBeTruthy();
 	expect(screen.queryByRole("region", { name: "Customer" })).toBeNull();
 	await openCustomer();
@@ -643,7 +672,7 @@ it("names where the ticket started and opens the page the customer came from", a
 	);
 	expect(
 		await screen.findByText(
-			/^#12 · Ada Lovelace · Testdorp · Gemeente Testdorp · Support page · Opened /,
+			/^Ada Lovelace · Testdorp · Gemeente Testdorp · Support page · Opened /,
 		),
 	).toBeTruthy();
 	await openContext();
@@ -766,13 +795,13 @@ it("heads an idea from an outside agent with MCP and an Idea badge, an unplaced 
 			workspace_name: null,
 		}),
 	);
-	expect((await screen.findByText(/^#12 · /)).textContent).toMatch(
-		/^#12 · Ada Lovelace · Testdorp \(unplaced\) · MCP · Opened /,
+	expect((await screen.findByText(/^Ada Lovelace · /)).textContent).toMatch(
+		/^Ada Lovelace · Testdorp \(unplaced\) · MCP · Opened /,
 	);
 	expect(screen.getByText("Idea")).toBeTruthy();
 	cleanup();
 	show(staffTicket());
-	expect((await screen.findByText(/^#12 · /)).textContent).toContain(
+	expect((await screen.findByText(/^Ada Lovelace · /)).textContent).toContain(
 		"Support page",
 	);
 	expect(screen.queryByText("Idea")).toBeNull();
@@ -892,6 +921,105 @@ it("shows places this staff member cannot open as locked names, not links, and o
 	expect(screen.queryByTestId("support-context-locked")).toBeNull();
 });
 
+it("an offered ticket shows until when and Join posts its ticket id", async () => {
+	const joinPath = `/v2/admin/workspaces/${staffTicket().workspace_id}/join-support`;
+	const answer = (c: Call) => {
+		if (c.path === joinPath)
+			return c.method === "POST"
+				? { expires_at: null, status: "joined" }
+				: {
+						active: false,
+						can_change: false,
+						change_until: null,
+						expires_at: null,
+					};
+		if (c.path.endsWith("/support-access/request"))
+			return { request: null, support_access_enabled: false };
+	};
+	const until = new Date(Date.now() + 3 * 3_600_000).toISOString();
+	const calls = show(staffTicket({ support_access_until: until }), { answer });
+	await openContext();
+	expect(
+		(await screen.findByTestId("support-offered-until")).textContent,
+	).toMatch(/^The customer let dembrane support in until .+\.$/);
+	fireEvent.click(
+		await screen.findByRole("button", { name: "Join for support (24h)" }),
+	);
+	await waitFor(() =>
+		expect(
+			calls.filter((c) => c.method === "POST" && c.path === joinPath),
+		).toEqual([
+			{ body: { ticket_id: staffTicket().id }, method: "POST", path: joinPath },
+		]),
+	);
+	expect(screen.queryByRole("button", { name: "Request access" })).toBeNull();
+	cleanup();
+	// Past its window the switch decides again, and asking is back.
+	const past = new Date(Date.now() - 60_000).toISOString();
+	show(
+		staffTicket({
+			came_from: HEAD.map((c) => ({ ...c, open: false })),
+			support_access_until: past,
+		}),
+		{ answer },
+	);
+	await openContext();
+	expect(
+		await screen.findByRole("button", { name: "Request access" }),
+	).toBeTruthy();
+	expect(screen.queryByTestId("support-offered-until")).toBeNull();
+	expect(
+		screen.queryByRole("button", { name: "Join for support (24h)" }),
+	).toBeNull();
+});
+
+it("a Join refused because the offer was withdrawn says so and drops the stale offer", async () => {
+	const joinPath = `/v2/admin/workspaces/${staffTicket().workspace_id}/join-support`;
+	const until = new Date(Date.now() + 3 * 3_600_000).toISOString();
+	let ticketNow = staffTicket({ support_access_until: until });
+	const answer = (c: Call) => {
+		if (c.path === joinPath && c.method === "POST") {
+			// The customer turned access off meanwhile: the offer is gone.
+			ticketNow = staffTicket({ support_access_until: null });
+			return refusal("staff.support_access_disabled", 403);
+		}
+		if (c.path === joinPath)
+			return {
+				active: false,
+				can_change: false,
+				change_until: null,
+				expires_at: null,
+			};
+		if (c.path.endsWith("/support-access/request"))
+			return { request: null, support_access_enabled: false };
+	};
+	const asked = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+	show(() => ticketNow, { answer });
+	await openContext();
+	const join = await screen.findByRole("button", {
+		name: "Join for support (24h)",
+	});
+	await waitFor(() => expect(join).toHaveProperty("disabled", false));
+	fireEvent.click(join);
+	await waitFor(() =>
+		expect(toasted.error).toHaveBeenCalledWith(
+			"The customer has not allowed support access, or has withdrawn it. Ask them to turn it on.",
+			expect.anything(),
+		),
+	);
+	await waitFor(() =>
+		expect(screen.queryByTestId("support-offered-until")).toBeNull(),
+	);
+	expect(
+		screen.queryByRole("button", { name: "Join for support (24h)" }),
+	).toBeNull();
+	// Only this ticket reads again, not every staff ticket open in the cache.
+	const keys = asked.mock.calls.map(([f]) => f?.queryKey);
+	expect(keys).toContainEqual(["support", "staff", "ticket", ticketNow.id]);
+	expect(keys).not.toContainEqual(["support", "staff", "ticket"]);
+	asked.mockRestore();
+});
+
 it("puts what the customer said it is about first, as linked places they chose", async () => {
 	show(
 		staffTicket({
@@ -1001,6 +1129,102 @@ it("shows the trail oldest first, each page named, the time of each visit, error
 			.getAttribute("href"),
 	).toBe("/en-US/settings/account");
 	vi.useRealTimers();
+});
+
+// Portal settings reached by six addresses that differ only in their query.
+const PORTAL = [
+	...HEAD,
+	{
+		kind: "page" as const,
+		name: "Portal settings",
+		path: `${TP}/portal-editor`,
+	},
+];
+const visit = (
+	minute: number,
+	crumbs: Crumb[] = PORTAL,
+	path = `${TP}/portal-editor`,
+) => ({
+	at: `2026-11-24T10:${String(minute).padStart(2, "0")}:00.000Z`,
+	crumbs,
+	path,
+});
+const trailLines = async () =>
+	within(await screen.findByTestId("support-trail"))
+		.getAllByRole("listitem")
+		.map((li) => li.textContent);
+const at = (minute: number) =>
+	new Date(
+		`2026-11-24T10:${String(minute).padStart(2, "0")}:00.000Z`,
+	).toLocaleTimeString("en-US", { timeStyle: "short" });
+const UNDER = "Anna Co › Anna Research › Council survey";
+
+it("six visits to one page with different URLs show as one line ×6 at the first time", async () => {
+	show(
+		staffTicket({
+			created_at: "2026-11-24T10:20:00.000Z",
+			trail: {
+				errors: [],
+				pages: [1, 2, 3, 4, 5, 6].map((m) =>
+					visit(m, PORTAL, `${TP}/portal-editor?tab=${m}`),
+				),
+			},
+		}),
+	);
+	await openContext();
+	expect(await trailLines()).toEqual([
+		`Portal settings ×6${at(1)}${UNDER}`,
+		`Raised this ticket${at(20)}`,
+	]);
+});
+
+it("A, B, A stays three lines", async () => {
+	const talk = [...HEAD, TALK_CRUMB];
+	show(
+		staffTicket({
+			created_at: "2026-11-24T10:20:00.000Z",
+			trail: {
+				errors: [],
+				pages: [
+					visit(1),
+					visit(2),
+					visit(3, talk, `${TP}/conversations/c1`),
+					visit(4),
+				],
+			},
+		}),
+	);
+	await openContext();
+	expect(await trailLines()).toEqual([
+		`Portal settings ×2${at(1)}${UNDER}`,
+		`Conversation: Wijkavond Noord${at(3)}${UNDER}`,
+		`Portal settings${at(4)}${UNDER}`,
+		`Raised this ticket${at(20)}`,
+	]);
+});
+
+it("an error on a collapsed visit stays under its line", async () => {
+	show(
+		staffTicket({
+			created_at: "2026-11-24T10:20:00.000Z",
+			trail: {
+				errors: [
+					{
+						at: "2026-11-24T10:03:30.000Z",
+						code: "portal.save_failed",
+						path: `${TP}/portal-editor`,
+					},
+				],
+				pages: [visit(1), visit(2), visit(3), visit(4)],
+			},
+		}),
+	);
+	await openContext();
+	const lines = await trailLines();
+	expect(lines).toEqual([
+		`Portal settings ×4${at(1)}${UNDER}portal.save_failed at ${new Date("2026-11-24T10:03:30.000Z").toLocaleTimeString("en-US", { timeStyle: "short" })}`,
+		`Raised this ticket${at(20)}`,
+	]);
 });
 
 it("keeps Came from for a ticket without a trail", async () => {
@@ -1186,13 +1410,8 @@ it("shows the whole composer from the start, at the same height for a reply and 
 	expect(
 		screen.getByText("Ctrl+Enter sends · K next · J previous · Esc list"),
 	).toBeTruthy();
-	const choice = screen.getByRole("checkbox", {
-		name: "Then open the next ticket",
-	});
-	// A note keeps every piece in its place: the open-next choice is hidden, not removed.
 	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
 	expect(screen.getByText("Only the team sees a note.")).toBeTruthy();
-	expect(choice.isConnected).toBe(true);
 	expect(screen.getByRole("button", { name: "Add images" })).toBeTruthy();
 });
 
@@ -1500,6 +1719,45 @@ it("forgets Write the note first once the note is sent", async () => {
 	expect(screen.queryByTestId("support-staff-empty")).toBeNull();
 });
 
+it("offline, Reply says it goes once back online, then sends it", async () => {
+	const calls = show(staffTicket());
+	fireEvent.change(await screen.findByLabelText("Message"), {
+		target: { value: "Looking now." },
+	});
+	onlineManager.setOnline(false);
+	try {
+		fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+		expect((await screen.findByTestId("support-offline")).textContent).toBe(
+			"You are offline. This sends once you are back online.",
+		);
+		expect(calls.some((c) => c.method === "POST")).toBe(false);
+	} finally {
+		onlineManager.setOnline(true);
+	}
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	await waitFor(() =>
+		expect(screen.queryByTestId("support-offline")).toBeNull(),
+	);
+});
+
+it("an assign refused as stale says the ticket changed and to pick again, not to send", async () => {
+	const show409 = show(staffTicket(), {
+		answer: (c) =>
+			c.method === "PATCH" ? refusal("support.ticket_changed", 409) : undefined,
+	});
+	await pickAssignee("Sam Staff");
+	const details = screen.getByRole("region", { name: "Details" });
+	const alert = await within(details).findByRole("alert");
+	expect(alert.getAttribute("data-error-code")).toBe("support.ticket_changed");
+	expect(alert.textContent).toBe(
+		"Someone changed this ticket just now. Check the latest, then choose again.",
+	);
+	expect(within(alert).queryByRole("button")).toBeNull();
+	expect(show409.filter((c) => c.method === "PATCH")).toHaveLength(1);
+});
+
 it("sets the category after an assign on the version the assign returned, refusing nothing", async () => {
 	let current = staffTicket();
 	const assigned = later<void>();
@@ -1743,21 +2001,6 @@ it("a failed reply offers Try again, never Contact support, and resends the same
 	);
 	expect(again).toMatchObject({ body: "Fixed now.", resolve: true });
 	expect(again?.id).toBe(first?.id);
-});
-
-it("a failed Resolve offers Try again, never Contact support", async () => {
-	const calls = show(staffTicket(), {
-		answer: failOnce((c) => c.path.endsWith("/resolve")),
-	});
-	const head = await screen.findByRole("region", { name: "Details" });
-	fireEvent.click(await within(head).findByRole("button", { name: "Resolve" }));
-	await tryAgain(head);
-	await waitFor(() =>
-		expect(posts(calls).map((c) => c.path)).toEqual([
-			path("/resolve"),
-			path("/resolve"),
-		]),
-	);
 });
 
 it("a failed category change offers Try again, never Contact support", async () => {
@@ -2042,7 +2285,7 @@ it("tags the customer's suggested category in the list after staff pick another"
 		within(o).queryByTestId("support-suggested"),
 	);
 	expect(tagged.map((o) => o.textContent)).toEqual([
-		"Something's wrongSuggested",
+		"Something seems wrongSuggested",
 	]);
 });
 
@@ -2074,4 +2317,52 @@ it("keeps a send in flight reporting while staff look at another tab", async () 
 	expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe(
 		"Looking.",
 	);
+});
+
+it("Copy context copies the ticket alone, with no other tickets, and says Copied", async () => {
+	const writeText = vi.fn(async (_: string) => {});
+	Object.defineProperty(navigator, "clipboard", {
+		configurable: true,
+		value: { writeText },
+	});
+	const calls = show(staffTicket({ org_name: "Acme" }), {
+		orgTickets: [
+			orgRow({ id: staffTicket().id }),
+			orgRow({ id: "o1", number: 9, status: "resolved", subject: "Old" }),
+		],
+	});
+	fireEvent.click(await screen.findByRole("button", { name: "Copy context" }));
+	await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+	expect(calls.map((c) => c.path)).not.toContain(
+		`/v2/admin/support/tickets?org=${staffTicket().org_id}&queue=all`,
+	);
+	const text = writeText.mock.calls[0]?.[0] ?? "";
+	expect(text.split("\n")[0]).toBe("# Ticket #12: Upload stuck");
+	expect(text).not.toContain("## Other tickets");
+	expect(text).not.toContain("#9 Old");
+	expect(text).toContain(
+		`- Link: ${window.location.origin}/en-US/admin/support/${staffTicket().id}`,
+	);
+	expect(toasted.success).toHaveBeenCalledWith("Copied");
+});
+
+it("a second click on Assignee closes its list, as Category's does", async () => {
+	show(staffTicket());
+	const field = await screen.findByRole("textbox", { name: "Assignee" });
+	fireEvent.mouseDown(field);
+	fireEvent.focus(field);
+	fireEvent.click(field);
+	expect(
+		await screen.findByRole("option", { name: "Unassigned" }),
+	).toBeTruthy();
+	fireEvent.mouseDown(field);
+	fireEvent.click(field);
+	await waitFor(() =>
+		expect(screen.queryByRole("option", { name: "Unassigned" })).toBeNull(),
+	);
+	fireEvent.mouseDown(field);
+	fireEvent.click(field);
+	expect(
+		await screen.findByRole("option", { name: "Unassigned" }),
+	).toBeTruthy();
 });

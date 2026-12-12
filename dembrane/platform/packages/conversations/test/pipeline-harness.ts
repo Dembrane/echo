@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
 import { LocalMedia, type Media } from "@dembrane/audio";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { fakeModels as sharedFakeModels } from "@dembrane/llm";
 import { createLogger, initTracing, type Logger } from "@dembrane/observability";
 import { installQueueSchema, Queue } from "@dembrane/queue";
@@ -18,6 +18,7 @@ import { AudioUrls } from "../src/audio-urls";
 import type { PipelineDeps } from "../src/pipeline/steps";
 import { conversationWorker } from "../src/pipeline/worker";
 import type { RetryPolicy } from "../src/pipeline/workflows";
+import type { SpeechRouter } from "../src/speech";
 
 export const admin = process.env.TEST_DATABASE_ADMIN_URL;
 
@@ -36,14 +37,10 @@ export const FAST: RetryPolicy = {
 };
 
 export async function freshDatabase(name: string): Promise<string> {
-  const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${name} with (force)`);
-  await a.unsafe(`create database ${name}`);
-  await a.end();
-  const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-  await migrate(url, { appEnv: "test" });
-  await installQueueSchema(url);
-  return url;
+  return createTestDatabase(admin as string, name, {
+    templateSuffix: "queue",
+    prepare: installQueueSchema,
+  });
 }
 
 export const PROJECT = "f7000000-0000-4000-8000-000000000001";
@@ -118,6 +115,10 @@ export async function startWorker(
     /** Lowers the request limits so small files are cut. */
     requestLimits?: { maxBytes?: number; maxSeconds?: number };
     final?: PipelineDeps["final"];
+    /** Reads two live pieces per call, waiting this long for a partner. */
+    pairWaitMs?: number;
+    /** One speech kit per AI provider; the conversation's provider picks which one runs. */
+    speech?: SpeechRouter;
     executorId?: string;
     bucketRoot?: string;
   } = {},
@@ -145,6 +146,8 @@ export async function startWorker(
       requestLimits: { ...requestLimits("whisper"), ...opts.requestLimits },
     }),
     ...(opts.final && { final: opts.final }),
+    ...(opts.pairWaitMs && { pairLivePieces: true, partnerWaitMs: opts.pairWaitMs }),
+    ...(opts.speech && { speech: opts.speech }),
   };
   const worker = conversationWorker(deps, { retry: FAST });
   await queue.start(worker.jobs);

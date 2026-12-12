@@ -160,8 +160,13 @@ export class Publisher {
     }));
     const executor = this.d.executor;
     const producers = executor.services[PRODUCERS_KEY] as ProducerServices;
-    // The tick has already read the transcripts; the recipe reads the same text.
-    const services = { ...producers, transcripts: async () => [...pinned] };
+    // The tick has already read the transcripts; the recipe reads the same text. Popcorn's
+    // calls run without thinking, this one too; the project's own analysis keeps its setting.
+    const services: ProducerServices = {
+      ...producers,
+      transcripts: async () => [...pinned],
+      complete: (request) => producers.complete({ ...request, thinkingBudget: 0 }),
+    };
     const outcome = await executeInline(
       { projectId: this.projectId, recipeId: STAKEHOLDERS_RECIPE_ID, scopeKey: PROJECT_SCOPE },
       { ...executor, services: { ...executor.services, [PRODUCERS_KEY]: services } },

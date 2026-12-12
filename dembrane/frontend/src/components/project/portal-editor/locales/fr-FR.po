@@ -15,890 +15,912 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx:347
-#~ msgid "dashboard.dembrane.verify.beta"
-#~ msgstr "Bêta"
-
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/explore.tsx:39
-#~ msgid "dashboard.dembrane.concrete.beta"
-#~ msgstr "Bêta"
-
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx:194
+#: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "dashboard.dembrane.feature.verify.topic.select"
 #~ msgstr "Sélectionnez les sujets que les participants peuvent utiliser pour \"Vérifier\"."
 
-#: src/components/project/portal-editor/sections/verify.tsx:363
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "{0, plural, one {# card} other {# cards}}"
+#~ msgstr "{0, plural, one {# carte} other {# cartes}}"
+
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "A field needs a name."
 msgstr "Un champ doit avoir un nom."
 
-#: src/components/project/portal-editor/sectionLabels.ts:31
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "A question from dembrane, when a group asks for one, to go deeper."
 msgstr "Une question de dembrane pour aller plus loin, quand un groupe en demande une."
 
-#: src/components/project/portal-editor/sectionLabels.ts:33
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "A short draft participants check and approve before they finish."
 msgstr "Un court brouillon que les participants vérifient et approuvent avant de terminer."
 
-#: src/components/project/portal-editor/sections/verify.tsx:642
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "A short title for the conversation. Once participants approve it, dembrane does not replace it."
 msgstr "Un titre court pour la conversation. Une fois approuvé par les participants, dembrane ne le remplace pas."
 
-#: src/components/project/portal-editor/sectionLabels.ts:11
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "About"
 msgstr "À propos"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:132
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "About the preview"
 msgstr "À propos de l'aperçu"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:78
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "About Try it"
 msgstr "À propos d'Essayer"
 
-#: src/components/project/portal-editor/sections/verify.tsx:387
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Add at least one field to show this card."
 msgstr "Ajoutez au moins un champ pour afficher cette carte."
 
-#: src/components/project/portal-editor/sections/verify.tsx:414
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Add card"
+#~ msgstr "Ajouter une carte"
+
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Add field"
 msgstr "Ajouter un champ"
 
-#: src/components/project/portal-editor/sections/verify.tsx:535
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Add topic"
 msgstr "Ajouter un sujet"
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:63
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Advanced"
 msgstr "Avancé"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:44
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Advanced (tips and best practices)"
 msgstr "Avancé (astuces et bonnes pratiques)"
 
-#: src/components/project/portal-editor/sections/AnonymiseExample.tsx:29
+#: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "After"
 msgstr "Après"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:95
+#: src/components/project/portal-editor/sections/explore.tsx
+#~ msgid "After participants move through your own cards, dembrane generates tailored follow-up questions from what they just said. A short cooldown applies between generated questions."
+#~ msgstr "Une fois que les participants ont parcouru vos cartes, dembrane génère des questions de relance personnalisées à partir de ce qu'ils viennent de dire. Un court délai s'applique entre chaque question générée."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Always shown on Card 1"
+#~ msgstr "Toujours affiché sur la carte 1"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Always shown under the page content"
 msgstr "Toujours affiché sous le contenu de la page"
 
-#: src/components/project/portal-editor/sections/privacy.tsx:97
+#: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
 msgstr "Anonymiser les transcriptions"
 
-#: src/components/project/portal-editor/sections/verify.tsx:466
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Are you sure you want to delete this custom topic? This cannot be undone."
 msgstr "Êtes-vous sûr de vouloir supprimer ce sujet personnalisé ? Cette action ne peut pas être annulée."
 
-#: src/components/project/portal-editor/sections/about.tsx:86
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Ask for a conversation label"
 msgstr "Demander une étiquette de conversation"
 
-#: src/components/project/portal-editor/sections/about.tsx:47
-#: src/components/project/portal-editor/sections/about.tsx:73
+#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Ask for email?"
 msgstr "Demander l'e-mail ?"
 
-#: src/components/project/portal-editor/sections/about.tsx:90
-#: src/components/project/portal-editor/sections/about.tsx:114
+#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Ask for name?"
 #~ msgstr "Demander le nom ?"
 
-#: src/components/project/portal-editor/sections/verify.tsx:687
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Ask who took part, in fields you name. Participants check the answers like any other card."
 msgstr "Demandez qui a participé, dans des champs personnalisés. Les participants vérifient les réponses comme pour toute autre carte."
 
-#: src/components/project/portal-editor/sections/about.tsx:70
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Asked"
 msgstr "Demandé"
 
-#: src/components/project/portal-editor/sections/verify.tsx:238
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "At least one topic must be selected to enable Verify"
 msgstr "Sélectionne au moins un sujet pour activer la vérification"
 
-#: src/components/project/portal-editor/sections/about.tsx:135
-#: src/components/project/portal-editor/sections/about.tsx:149
+#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Auto-generate titles"
 #~ msgstr "Générer automatiquement les titres"
 
-#: src/components/project/portal-editor/sections/about.tsx:121
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Automatically generate a short topic-based title for each conversation after summarization. The title describes what was discussed, not who participated. The participant's original name is preserved separately, if they provided one."
 #~ msgstr "Générer automatiquement un titre court basé sur le sujet pour chaque conversation après la synthèse. Le titre décrit ce qui a été discuté, pas qui a participé. Le nom original du participant est conservé séparément, s'il a fourni un nom."
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:66
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Automation, early features, and moving or deleting this project."
 msgstr "Automatisation, fonctions en avant-première, et déplacer ou supprimer ce projet."
 
-#: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx:208
+#: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx
 msgid "Back"
 msgstr "Retour"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:43
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Basic (essential tutorial slides)"
 msgstr "Basique (diapositives essentielles du tutoriel)"
 
-#: src/components/project/portal-editor/sections/AnonymiseExample.tsx:18
+#: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "Before"
 msgstr "Avant"
 
-#: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx:170
+#: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx
 msgid "Beta"
 msgstr "Bêta"
 
-#: src/components/project/portal-editor/sections/explore.tsx:19
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Brainstorm ideas"
 msgstr "Brainstorming d'idées"
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:58
-#~ msgid "Brief"
-#~ msgstr "Brief"
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Card {n}"
+#~ msgstr "Carte {n}"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:31
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording."
+#~ msgstr "La carte 1 explique toujours comment enregistrer, notamment comment garder l'écran allumé pour que le téléphone n'interrompe pas l'enregistrement."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next."
+#~ msgstr "La carte 1 présente toujours votre message de bienvenue et les instructions d'enregistrement. Ajoutez ensuite les questions ou sujets dont vous souhaitez que les groupes discutent."
+
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Cards to check"
 msgstr "Cartes à vérifier"
 
-#: src/components/project/portal-editor/sections/verify.tsx:404
-#~ msgid "Change the key terms in Brief"
-#~ msgstr "Modifier les termes clés dans le Briefing"
-
-#: src/components/project/portal-editor/sections/verify.tsx:614
+#: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "Change the key terms in the project brief"
 #~ msgstr "Modifier les termes clés dans le brief du projet"
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:74
+#: src/components/project/brief/ProjectBriefRoute.tsx
 msgid "Change the privacy settings in the portal editor"
 msgstr "Modifier les paramètres de confidentialité dans l'éditeur du portail"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:56
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Choose a topic first."
 msgstr "Choisissez d'abord un sujet."
 
-#: src/components/project/portal-editor/sections/about.tsx:147
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Conversation cards"
+#~ msgstr "Cartes de conversation"
+
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Conversation label"
 msgstr "Étiquette de la conversation"
 
-#: src/components/project/portal-editor/sections/explore.tsx:136
-#: src/components/project/portal-editor/sections/explore.tsx:156
+#: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Cross-pollination"
 msgstr "Pollinisation croisée"
 
-#: src/components/project/portal-editor/sections/explore.tsx:21
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Custom"
 msgstr "Personnalisé"
 
-#: src/components/project/portal-editor/sections/about.tsx:206
-#: src/components/project/portal-editor/sections/about.tsx:227
+#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Custom title prompt"
 #~ msgstr "Prompt de titre personnalisé"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:33
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Czech (only ECHO features, transcription and summaries)"
 msgstr "Tchèque (fonctionnalités ECHO uniquement, transcription et résumés)"
 
-#: src/components/project/portal-editor/sections/verify.tsx:92
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Decision"
 msgstr "Décision"
 
-#: src/components/project/portal-editor/sections/finish.tsx:190
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Default"
 msgstr "Par défaut"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:40
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Default - no tutorial (only privacy statements)"
 msgstr "Par défaut - pas de tutoriel (uniquement les déclarations de confidentialité)"
 
-#: src/components/project/portal-editor/sections/verify.tsx:467
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Delete"
 msgstr "Supprimer"
 
-#: src/components/project/portal-editor/sections/verify.tsx:465
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Delete card {n}"
+#~ msgstr "Supprimer la carte {n}"
+
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Delete custom topic"
 msgstr "Supprimer le sujet personnalisé"
 
-#: src/components/project/portal-editor/sections/verify.tsx:515
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Delete topic"
 msgstr "Supprimer le sujet"
 
-#: src/components/project/portal-editor/sections/finish.tsx:61
-#: src/components/project/portal-editor/sections/finish.tsx:114
+#: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "dembrane event invitation"
 msgstr "invitation événement dembrane"
 
-#: src/components/project/portal-editor/sections/verify.tsx:93
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Distinction"
 msgstr "Distinction"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:33
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 #~ msgid "Draft to approve"
 #~ msgstr "Brouillon à approuver"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:20
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Dutch"
 msgstr "Néerlandais"
 
-#: src/components/project/portal-editor/sections/about.tsx:217
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
 #~ msgstr "par exemple : \"Utiliser des phrases adjectivales courtes comme 'Espaces verts urbains' ou 'Emploi des jeunes'. Éviter les titres génériques.\""
 
-#: src/components/project/portal-editor/sections/verify.tsx:228
-#~ msgid "Each topic you select gets a summary card on the receipt."
-#~ msgstr "Chaque sujet sélectionné génère une carte de résumé sur le récapitulatif."
-
-#: src/components/project/portal-editor/sections/verify.tsx:501
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Edit topic"
 msgstr "Modifier le sujet"
 
-#: src/components/project/portal-editor/sections/explore.tsx:52
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Enable Explore"
 msgstr "Activer Explorer"
 
-#: src/components/project/portal-editor/sections/finish.tsx:130
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Enable report notifications"
 msgstr "Activer les notifications de rapports"
 
-#: src/components/project/portal-editor/sections/explore.tsx:37
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Enable this feature to allow participants to request AI-powered responses during their conversation. Participants can click \"Explore\" after recording their thoughts to receive contextual feedback, encouraging deeper reflection and engagement. A cooldown period applies between requests."
 msgstr "Activez cette fonctionnalité pour permettre aux participants de demander des réponses alimentées par l'IA pendant leur conversation. Les participants peuvent cliquer sur \"Explorer\" après avoir enregistré leurs pensées pour recevoir un retour contextuel, encourageant une réflexion plus profonde et un engagement accru. Une période de récupération s'applique entre les demandes."
 
 #. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx:551
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "dashboard.dembrane.feature.verify.description"
 msgstr "Activez cette fonctionnalité pour permettre aux participants de vérifier et d'approuver les \"résultats\" de leurs contributions. Cela aide à cristalliser les idées clés, les préoccupations ou les résumés. Après la conversation, vous pouvez filtrer les discussions avec des résultats vérifiés et les examiner dans l'aperçu."
 
-#: src/components/project/portal-editor/sections/privacy.tsx:77
+#: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Enable transcript anonymization"
 msgstr "Activer l'anonymisation des transcriptions"
 
-#: src/components/project/portal-editor/sections/verify.tsx:566
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Enable Verify"
 msgstr "Activer la vérification"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:19
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "English"
 msgstr "Anglais"
 
-#: src/components/project/portal-editor/PortalEditorRoute.tsx:59
-#: src/components/project/brief/ProjectBriefRoute.tsx:83
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:74
+#: src/components/project/portal-editor/PortalEditorRoute.tsx
+#: src/components/project/brief/ProjectBriefRoute.tsx
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Error loading project"
 msgstr "Erreur lors du chargement du projet"
 
-#: src/components/project/portal-editor/sections/AnonymiseExample.tsx:14
+#: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "Example"
 msgstr "Exemple"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:146
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Example: a made-up conversation, to show the shape. Real replies are built from what participants say."
 msgstr "Exemple : une conversation inventée, pour montrer la forme. Les vraies réponses viennent de ce que disent les participants."
 
-#: src/components/project/portal-editor/sectionLabels.ts:13
-#: src/components/project/portal-editor/sections/explore.tsx:66
+#: src/components/project/portal-editor/sectionLabels.ts
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Explore"
 msgstr "Explorer"
 
-#: src/components/project/portal-editor/sections/explore.tsx:147
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Explore may bring in what other groups in this project said. Off: it only looks at this conversation."
 msgstr "Explorer peut tenir compte de ce que d'autres groupes de ce projet ont dit. Désactivé : il ne regarde que cette conversation."
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:29
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Explore reply"
 msgstr "Réponse d'Explorer"
 
-#: src/components/project/portal-editor/sections/verify.tsx:360
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Field name"
 msgstr "Nom du champ"
 
-#: src/components/project/portal-editor/sectionLabels.ts:17
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "Finish"
 msgstr "Fin"
 
-#: src/components/project/portal-editor/sections/verify.tsx:395
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "For example: Age group"
 msgstr "Par exemple : Tranche d'âge"
 
-#: src/components/project/portal-editor/sections/verify.tsx:656
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "For example: name the street or the place discussed."
 msgstr "Par exemple : nommer la rue ou le lieu abordé."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:23
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "French"
 msgstr "Français"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:21
+#: src/components/project/portal-editor/sectionLabels.ts
+#~ msgid "Generated follow-up questions that appear after your own cards, shaped by what the group just said."
+#~ msgstr "Questions de relance générées qui apparaissent après vos propres cartes, adaptées à ce que le groupe vient de dire."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "German"
 msgstr "Allemand"
 
-#: src/components/project/portal-editor/sections/about.tsx:212
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Guide how titles are generated. Titles describe the topic of the conversation, not the participant."
 #~ msgstr "Guide pour comprendre comment les titres sont générés. Les titres décrivent le sujet de la conversation, pas le participant."
 
-#: src/components/project/portal-editor/sections/finish.tsx:112
+#: src/components/project/portal-editor/sections/explore.tsx
+#~ msgid "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
+#~ msgstr "Oriente la façon dont dembrane formule chaque question de relance générée. Personnalisez-le pour encourager la profondeur ou l'angle souhaité."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Masqué"
 
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:411
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
 msgid "Hide preview"
 msgstr "Masquer l'aperçu"
 
-#: src/components/project/portal-editor/sections/AnonymiseExample.tsx:38
+#: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "Hosts read the after. The recording itself cannot be played or downloaded."
 msgstr "Les hôtes lisent la version après. L'enregistrement lui-même ne peut pas être écouté ni téléchargé."
 
-#: src/components/project/portal-editor/sections/verify.tsx:655
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "How to write the title (optional)"
 msgstr "Comment rédiger le titre (facultatif)"
 
-#: src/components/project/portal-editor/sections/AnonymiseExample.tsx:32
+#: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "I'm [name] from [address]. Call me on [phone] about the square."
 msgstr "Je suis [nom], du [adresse]. Appelez-moi au [téléphone] pour la place."
 
-#: src/components/project/portal-editor/sections/AnonymiseExample.tsx:21
+#: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "I'm Maria Jansen from Lindenstraat 12. Call me on 06 1234 5678 about the square."
 msgstr "Je suis Maria Jansen, du 12 rue des Tilleuls. Appelez-moi au 06 12 34 56 78 pour la place."
 
-#: src/components/project/portal-editor/sections/verify.tsx:94
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Idea"
 msgstr "Idée"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:96
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Consignes"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:25
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Italien (fonctionnalités ECHO uniquement, transcription et résumés)"
 
-#: src/components/project/portal-editor/sections/verify.tsx:302
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Keep at least one card on the receipt."
 msgstr "Conservez au moins une carte sur le récapitulatif."
 
-#: src/components/project/portal-editor/sections/verify.tsx:438
-#~ msgid "Keep at least one kind of moment."
-#~ msgstr "Conservez au moins un type de moment."
-
-#: src/components/project/portal-editor/sections/verify.tsx:429
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Keep at least one kind of popcorn."
 msgstr "Gardez au moins un type de Popcorn."
 
-#: src/components/project/portal-editor/sections/about.tsx:131
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "{NAME_LABEL_MAX} caractères au maximum."
 
-#: src/components/project/brief/ProjectKeyTermsSection.tsx:81
+#: src/components/project/brief/ProjectKeyTermsSection.tsx
 msgid "Key terms"
 msgstr "Termes clés"
 
-#: src/components/project/portal-editor/sections/verify.tsx:433
-#~ msgid "Kinds of moments"
-#~ msgstr "Types de moments"
-
-#: src/components/project/portal-editor/sections/verify.tsx:424
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Kinds of popcorns"
 msgstr "Types de Popcorns"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:107
-#: src/components/project/portal-editor/sections/welcome.tsx:122
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Language"
 msgstr "Langue"
 
-#: src/components/project/portal-editor/sections/privacy.tsx:102
+#: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Legal basis"
 msgstr "Base juridique"
 
-#: src/components/project/portal-editor/sections/verify.tsx:225
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Loading verify topics…"
 msgstr "Chargement des sujets de vérification…"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:158
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Made by dembrane from a sample conversation, with your settings."
 msgstr "Fait par dembrane à partir d'une conversation d'exemple, avec vos réglages."
 
-#: src/components/project/portal-editor/sections/explore.tsx:76
-#: src/components/project/portal-editor/sections/explore.tsx:125
+#: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Mode"
 msgstr "Mode"
 
-#: src/components/project/portal-editor/sections/verify.tsx:632
-#: src/components/project/portal-editor/sections/verify.tsx:648
-#~ msgid "Moments"
-#~ msgstr "Moments"
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Move card {n} down"
+#~ msgstr "Déplacer la carte {n} vers le bas"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:25
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Move card {n} up"
+#~ msgstr "Déplacer la carte {n} vers le haut"
+
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Name and tags"
 msgstr "Nom et étiquettes"
 
-#: src/components/project/portal-editor/sections/verify.tsx:95
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Need"
 msgstr "Besoin"
 
-#: src/components/project/portal-editor/sections/verify.tsx:394
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "New field"
 msgstr "Nouveau champ"
 
-#: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx:223
+#: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx
 msgid "Next"
 msgstr "Suivant"
 
 #. placeholder {0}: sectionTitle(after)
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:371
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
 msgid "Next: {0}"
 msgstr "Suivant : {0}"
 
-#: src/components/project/portal-editor/sections/verify.tsx:702
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "No cards yet"
+#~ msgstr "Aucune carte pour l'instant"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "No cards yet."
+#~ msgstr "Aucune carte pour l'instant."
+
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "No fields yet"
 msgstr "Aucun champ pour l'instant"
 
-#: src/components/project/portal-editor/sections/verify.tsx:605
-#: src/components/project/portal-editor/sections/verify.tsx:619
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "No key terms yet."
 #~ msgstr "Pas encore de termes clés."
 
-#: src/components/project/portal-editor/sections/verify.tsx:481
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "No topics of your own yet. Add one to ask participants to check something the built-in topics do not cover."
 msgstr "Pas encore de sujets à vous. Ajoutez-en un pour faire vérifier aux participants ce que les sujets intégrés ne couvrent pas."
 
-#: src/components/project/portal-editor/sections/verify.tsx:229
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "No verify topics available."
 msgstr "Aucun sujet de vérification disponible."
 
-#: src/components/project/portal-editor/sections/verify.tsx:543
-#: src/components/project/portal-editor/sections/verify.tsx:679
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "None"
 msgstr "Aucun"
 
-#: src/components/project/portal-editor/sections/about.tsx:71
-#: src/components/project/portal-editor/sections/about.tsx:146
+#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Not asked"
 msgstr "Non demandé"
 
-#: src/components/project/portal-editor/sections/explore.tsx:189
-#: src/components/project/portal-editor/sections/about.tsx:35
+#: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Nothing yet"
 msgstr "Rien pour l'instant"
 
-#: src/components/project/portal-editor/sections/finish.tsx:120
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Notify participants when a report is published."
 msgstr "Notifier les participants lorsqu'un rapport est publié."
 
-#: src/components/project/portal-editor/sections/verify.tsx:96
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Objection"
 msgstr "Objection"
 
-#: src/components/project/portal-editor/sections/verify.tsx:97
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Observation"
 msgstr "Observation"
 
-#: src/components/project/portal-editor/sections/verify.tsx:579
-#: src/components/project/portal-editor/sections/verify.tsx:608
-#: src/components/project/portal-editor/sections/verify.tsx:635
-#: src/components/project/portal-editor/sections/verify.tsx:661
-#: src/components/project/portal-editor/sections/verify.tsx:680
-#: src/components/project/portal-editor/sections/verify.tsx:703
-#: src/components/project/portal-editor/sections/privacy.tsx:96
-#: src/components/project/portal-editor/sections/finish.tsx:156
-#: src/components/project/portal-editor/sections/explore.tsx:65
-#: src/components/project/portal-editor/sections/explore.tsx:155
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/privacy.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Off"
 msgstr "Désactivé"
 
-#: src/components/project/portal-editor/sections/verify.tsx:579
-#: src/components/project/portal-editor/sections/verify.tsx:635
-#: src/components/project/portal-editor/sections/verify.tsx:661
-#: src/components/project/portal-editor/sections/privacy.tsx:96
-#: src/components/project/portal-editor/sections/finish.tsx:156
-#: src/components/project/portal-editor/sections/explore.tsx:65
-#: src/components/project/portal-editor/sections/explore.tsx:155
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/privacy.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "On"
 msgstr "Activé"
 
 #. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/explore.tsx:22
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "dashboard.explore.mode.question"
 msgstr "Une question"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:97
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "One sample cannot show what Explore takes from other conversations."
 msgstr "Un seul exemple ne peut pas montrer ce qu'Explorer reprend d'autres conversations."
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:86
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Only workspace admins can manage project automation."
 msgstr "Seuls les administrateurs de l'espace de travail peuvent gérer l'automatisation du projet."
 
-#: src/components/project/portal-editor/sections/about.tsx:101
+#: src/components/project/brief/ReceiptOriginLink.tsx
+#~ msgid "Open the receipt"
+#~ msgstr "Ouvrir le reçu"
+
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Optional field on the start page"
 #~ msgstr "Champ optionnel sur la page de démarrage"
 
-#: src/components/project/portal-editor/sections/about.tsx:59
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Optional field on the thank you page"
 msgstr "Champ optionnel sur la page de remerciements"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:62
-#: src/components/project/portal-editor/sections/welcome.tsx:87
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Page content"
 msgstr "Contenu de la page"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:133
-#: src/components/project/portal-editor/sections/welcome.tsx:147
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Page title"
 msgstr "Titre de la page"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:92
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Participants always see how to record under the page content, including that they keep their screen on: a locked phone stops the recording."
 msgstr "Les participants voient toujours comment enregistrer sous le contenu de la page, y compris la consigne de garder leur écran allumé : un téléphone verrouillé interrompt l'enregistrement."
 
-#: src/components/project/portal-editor/sections/about.tsx:99
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants label their conversation on the start page, for example Table 3 or Room B."
 msgstr "Les participants étiquettent leur conversation sur la page de démarrage, par exemple Table 3 ou Salle B."
 
-#: src/components/project/portal-editor/sections/about.tsx:125
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants read this above the box, for example \"Table name or number\". Leave it empty for the default."
 msgstr "Les participants lisent ceci au-dessus du champ, par exemple « Nom ou numéro de la table ». Laisse vide pour le texte par défaut."
 
-#: src/components/project/portal-editor/sections/verify.tsx:218
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Pick what the summary should pay attention to. Everything you pick shapes one summary."
 msgstr "Choisissez les éléments clés pour le résumé. Chaque choix contribue à former un seul résumé."
 
-#: src/components/project/portal-editor/sections/verify.tsx:593
-#: src/components/project/portal-editor/sections/verify.tsx:609
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Popcorns"
 msgstr "Popcorns"
 
 #. placeholder {0}: screenLabel(message.screen)
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:199
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Portal preview: {0}"
 msgstr "Aperçu du portail : {0}"
 
-#: src/components/project/portal-editor/sections/verify.tsx:98
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Practice"
 msgstr "Pratique"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:130
-#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx:413
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
+#: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
 msgid "Preview"
 msgstr "Aperçu"
 
-#: src/components/project/portal-editor/sectionLabels.ts:9
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "Privacy"
 msgstr "Confidentialité"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:23
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Privacy card"
 msgstr "Carte de confidentialité"
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:60
+#: src/components/project/brief/ProjectBriefRoute.tsx
 msgid "Project brief"
 msgstr "Brief du projet"
 
-#: src/components/project/portal-editor/sections/verify.tsx:99
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Question"
 msgstr "Question"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:35
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Receipt"
 msgstr "Reçu"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:86
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Recording guidance"
 msgstr "Conseils pour l'enregistrement"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:27
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Recording screen"
 msgstr "Écran d'enregistrement"
 
-#: src/components/project/portal-editor/sections/verify.tsx:636
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Remind at finish"
 msgstr "Rappel à la fin"
 
-#: src/components/project/portal-editor/sections/verify.tsx:620
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Remind users to verify before finishing"
 msgstr "Rappeler aux utilisateurs de vérifier avant de finir"
 
-#: src/components/project/portal-editor/sections/verify.tsx:377
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Remove field"
 msgstr "Supprimer le champ"
 
-#: src/components/project/portal-editor/sections/explore.tsx:167
-#: src/components/project/portal-editor/sections/explore.tsx:190
+#: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Reply prompt"
 msgstr "Prompt de réponse"
 
-#: src/components/project/portal-editor/sections/finish.tsx:158
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Report notifications"
 msgstr "Notifications de rapports"
 
-#: src/components/project/portal-editor/sections/finish.tsx:150
-#: src/components/project/portal-editor/sections/finish.tsx:157
+#: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Requires \"Ask for email?\" to be enabled"
 msgstr "Nécessite que « Demander l'e-mail ? » soit activé"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:50
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Running your settings on a sample conversation…"
 msgstr "Vos réglages s'appliquent à une conversation d'exemple…"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:169
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Screen"
 msgstr "Écran"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:89
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "See the draft your settings give, on a short sample conversation."
 msgstr "Voyez le brouillon que donnent vos réglages, sur une courte conversation d'exemple."
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:84
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "See the question your settings give, on a short sample conversation."
 msgstr "Voyez la question que donnent vos réglages, sur une courte conversation d'exemple."
 
-#: src/components/project/portal-editor/sections/verify.tsx:508
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Select at least one other topic before deleting this one"
 msgstr "Sélectionner au moins un autre sujet avant de supprimer celui-ci"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:168
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Select the instructions that will be shown to participants when they start a conversation"
 msgstr "Sélectionnez les instructions qui seront affichées aux participants lorsqu'ils commencent une conversation"
 
-#: src/components/project/portal-editor/sections/explore.tsx:81
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "Select the type of feedback or engagement you want to encourage."
 msgstr "Sélectionnez le type de retour ou de participation que vous souhaitez encourager."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:158
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Select tutorial"
 msgstr "Sélectionner le tutoriel"
 
-#: src/components/project/portal-editor/sections/about.tsx:126
-#: src/components/project/portal-editor/sections/about.tsx:145
+#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Session name"
 msgstr "Nom de la séance"
 
-#: src/components/project/portal-editor/sections/verify.tsx:625
-#~ msgid "Short moments from the conversation, each with a quote: needs, ideas, questions and more."
-#~ msgstr "De courts moments de la conversation, chacun avec une citation : besoins, idées, questions et plus encore."
-
-#: src/components/project/portal-editor/sections/verify.tsx:586
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
 msgstr "Courtes phrases tirées de la conversation, accompagnées d'une citation : besoins, idées, questions, et plus encore."
 
-#: src/components/project/portal-editor/sections/finish.tsx:81
-#: src/components/project/portal-editor/sections/finish.tsx:99
+#: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Afficher l'invitation"
 
-#: src/components/project/portal-editor/sections/finish.tsx:111
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Affichée"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:138
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Shown at the top of the recording screen. Leave it empty to show \"Welcome\"."
 msgstr "Affiché en haut de l'écran d'enregistrement. Laissez vide pour afficher « Bienvenue »."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:22
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Espagnol"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:19
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"
 msgstr "Écran d'accueil"
 
-#: src/components/project/portal-editor/sections/verify.tsx:669
-#: src/components/project/portal-editor/sections/verify.tsx:681
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Summary"
 msgstr "Résumé"
 
-#: src/components/project/portal-editor/sections/verify.tsx:223
-#: src/components/project/portal-editor/sections/verify.tsx:708
-#: src/components/project/portal-editor/sections/verify.tsx:720
-#~ msgid "Summary cards"
-#~ msgstr "Cartes de résumé"
-
-#: src/components/project/portal-editor/sections/verify.tsx:213
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Summary focus"
 msgstr "Priorités du résumé"
 
-#: src/components/project/portal-editor/sections/finish.tsx:82
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Switching it off comes with a paid plan."
 msgstr "La désactiver fait partie d'un forfait payant."
 
-#: src/components/project/portal-editor/sections/about.tsx:153
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Tags"
 msgstr "Étiquettes"
 
-#: src/components/project/portal-editor/sections/verify.tsx:640
-#~ msgid "Tell dembrane which moments matter most to you."
-#~ msgstr "Indiquez à dembrane quels moments comptent le plus pour vous."
-
-#: src/components/project/portal-editor/sections/verify.tsx:601
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Tell dembrane which popcorns matter most to you."
 msgstr "Indiquez à dembrane quels Popcorns comptent le plus pour vous."
 
-#~ msgid "Thank you for participating!"
-#~ msgstr "Merci pour votre participation !"
-
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:33
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"
 msgstr "Page de remerciement"
 
-#: src/components/project/portal-editor/sections/finish.tsx:164
-#: src/components/project/portal-editor/sections/finish.tsx:191
+#: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Contenu de la page de remerciement"
 
-#: src/components/project/portal-editor/sections/verify.tsx:596
+#: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "The drafts participants check spell names and terms the way your key terms do."
 #~ msgstr "Les brouillons que vérifient les participants écrivent les noms et les termes comme vos termes clés."
 
-#: src/components/project/portal-editor/sectionLabels.ts:25
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "The portal's language, what participants read first and the tutorial cards."
 msgstr "La langue du portail, ce que les participants lisent d'abord et les cartes du tutoriel."
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:82
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "The preview shows the result for your settings."
 msgstr "L'aperçu montre le résultat de vos réglages."
 
-#: src/components/project/portal-editor/sections/finish.tsx:66
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "The thank you page ends on a card inviting participants to run their own event with dembrane."
 msgstr "La page de remerciement se termine par une carte invitant les participants à organiser leur propre événement avec dembrane."
 
-#: src/components/project/portal-editor/sectionLabels.ts:35
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "The thank you page participants see at the end."
 msgstr "La page de remerciement que les participants voient à la fin."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:112
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "This language will be used for the participant portal."
 msgstr "Cette langue sera utilisée pour le portail participant."
 
-#: src/components/project/portal-editor/sections/finish.tsx:169
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "This page is shown after the participant has completed the conversation."
 msgstr "Cette page est affichée après que le participant ait terminé la conversation."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:67
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "Cette page est affichée aux participants lorsqu'ils commencent une conversation après avoir réussi à suivre le tutoriel."
 
-#: src/components/project/portal-editor/sections/explore.tsx:174
+#: src/components/project/brief/ReceiptOriginLink.tsx
+#~ msgid "This project started from a receipt."
+#~ msgstr "Ce projet a commencé à partir d'un reçu."
+
+#: src/components/project/portal-editor/sections/explore.tsx
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
 msgstr "Cette prompt guide comment l'IA répond aux participants. Personnalisez-la pour former le type de feedback ou d'engagement que vous souhaitez encourager."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:128
+#: src/components/project/portal-editor/sections/welcome.tsx
 #~ msgid "This title is shown to participants when they start a conversation"
 #~ msgstr "Ce titre est affiché aux participants lorsqu'ils commencent une conversation"
 
-#: src/components/project/portal-editor/sections/verify.tsx:649
-#: src/components/project/portal-editor/sections/verify.tsx:662
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Tip: ending with an open question helps the table talk together."
+#~ msgstr "Conseil : terminer par une question ouverte aide la table à échanger ensemble."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Title"
 msgstr "Titre"
 
-#: src/components/project/portal-editor/sections/verify.tsx:100
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "To do"
 msgstr "À faire"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:76
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Try again"
 msgstr "Réessayer"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:76
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Try it"
 msgstr "Essayer"
 
 #. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/privacy.tsx:41
+#: src/components/project/portal-editor/sections/privacy.tsx
 msgid "portal.anonymization.disable.confirm"
 msgstr "Désactiver"
 
-#: src/components/project/portal-editor/sections/privacy.tsx:32
+#: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Turn off anonymization?"
 msgstr "Désactiver l'anonymisation ?"
 
 #. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/privacy.tsx:34
+#: src/components/project/portal-editor/sections/privacy.tsx
 msgid "portal.anonymization.disable.warning"
 msgstr "La désactivation de l'anonymisation pendant les enregistrements en cours peut avoir des conséquences inattendues. Les conversations actives seront également affectées en cours d'enregistrement. Veuillez utiliser cette option avec prudence."
 
-#: src/components/project/portal-editor/sections/welcome.tsx:180
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:21
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Tutorial cards"
 msgstr "Cartes du tutoriel"
 
-#: src/components/project/portal-editor/sections/welcome.tsx:29
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Ukrainian (only ECHO features, transcription and summaries)"
 msgstr "Ukrainien (fonctionnalités ECHO uniquement, transcription et résumés)"
 
 #. js-lingui-explicit-id
-#: src/components/project/portal-editor/sectionLabels.ts:15
-#: src/components/project/portal-editor/sections/verify.tsx:580
+#: src/components/project/portal-editor/sectionLabels.ts
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "dashboard.dembrane.verify.title"
 msgstr "Vérifier"
 
-#: src/components/project/portal-editor/sections/verify.tsx:189
-#: src/components/project/portal-editor/sections/verify.tsx:441
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:31
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 #~ msgid "Verify topics"
 #~ msgstr "Vérifier les sujets"
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:98
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Webhooks"
 msgstr "Webhooks"
 
-#: src/components/project/advanced/ProjectAdvancedRoute.tsx:81
+#: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Webhooks are not enabled for this environment."
 msgstr "Les webhooks ne sont pas activés pour cet environnement."
 
-#: src/components/project/portal-editor/sectionLabels.ts:7
-#: src/components/project/portal-editor/sections/welcome.tsx:139
-#: src/components/project/portal-editor/sections/welcome.tsx:146
+#: src/components/project/portal-editor/sectionLabels.ts
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Welcome"
 msgstr "Bienvenue"
 
-#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx:135
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "What participants see, with your changes, before they are saved."
 msgstr "Ce que voient les participants, avec vos changements, avant même qu'ils soient enregistrés."
 
-#: src/components/project/portal-editor/sections/about.tsx:118
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "What the box asks for"
 msgstr "Ce que demande le champ"
 
-#: src/components/project/portal-editor/sections/about.tsx:160
-#: src/components/project/portal-editor/sections/about.tsx:189
+#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "What the name box asks for"
 #~ msgstr "Ce que demande le champ du nom"
 
-#: src/components/project/portal-editor/sectionLabels.ts:29
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "What the start screen asks, and how conversations get their titles."
 msgstr "Ce que demande l'écran d'accueil, et comment les conversations reçoivent leur titre."
 
-#: src/components/project/brief/ProjectBriefRoute.tsx:63
+#: src/components/project/brief/ProjectBriefRoute.tsx
 msgid "What this project is about. dembrane reads it for transcripts, summaries, chats and reports."
 msgstr "De quoi parle ce projet. dembrane le lit pour les transcriptions, les résumés, les chats et les rapports."
 
-#: src/components/project/portal-editor/sections/verify.tsx:600
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "What to look for (optional)"
 msgstr "Ce qu'il faut rechercher (facultatif)"
 
-#: src/components/project/portal-editor/sections/privacy.tsx:61
+#: src/components/project/portal-editor/sections/privacy.tsx
 msgid "When enabled, all new transcripts will have personal information (names, emails, phone numbers, addresses) replaced with placeholders. Anonymized conversations also disable audio playback, audio download, and retranscription to protect participant privacy. This cannot be undone for already-processed conversations."
 msgstr "Lorsqu'il est activé, tous les nouveaux transcriptions auront des informations personnelles (noms, emails, numéros de téléphone, adresses) remplacées par des placeholders. Les conversations anonymisées désactivent également la lecture de l'audio, le téléchargement de l'audio et la rétranscrire pour protéger la confidentialité des participants. Cela ne peut pas être annulé pour les conversations déjà traitées."
 
-#: src/components/project/portal-editor/sections/verify.tsx:627
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "When finishing the conversation, participants who haven't verified yet will be prompted to verify or skip"
 msgstr "Lorsque vous terminez la conversation, les participants qui n'ont pas encore vérifié seront invités à vérifier ou à sauter"
 
-#: src/components/project/portal-editor/sectionLabels.ts:27
+#: src/components/project/portal-editor/sectionLabels.ts
 msgid "Who is responsible for the data, and whether transcripts are anonymised."
 msgstr "Qui est responsable des données, et si les transcriptions sont anonymisées."
 
-#: src/components/project/portal-editor/sections/verify.tsx:694
-#: src/components/project/portal-editor/sections/verify.tsx:704
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Who took part"
 msgstr "Qui a participé"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:53
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "You have used every try for this hour. Try again later."
 msgstr "Vous avez utilisé tous les essais de cette heure. Réessayez plus tard."
 
-#: src/components/project/portal-editor/sections/verify.tsx:544
+#: src/components/project/portal-editor/sections/verify.tsx
 msgid "Your own topics"
 msgstr "Vos propres sujets"
 
-#: src/components/project/portal-editor/try-it/TryItAction.tsx:59
+#: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Your settings changed. The preview shows the result of the earlier ones."
 msgstr "Vos réglages ont changé. L'aperçu montre le résultat des précédents."

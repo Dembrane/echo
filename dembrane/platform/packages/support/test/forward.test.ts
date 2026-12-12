@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { Writable } from "node:stream";
 import { createLogger } from "@dembrane/observability";
 import {
+  forwardsToSam,
   runForwardTickets,
   SUPPORT_INBOX_CODES,
   supportInboxMessage,
@@ -27,6 +28,7 @@ const row = (id: string, extra: Partial<TicketRow> = {}): TicketRow => ({
   orgId: null,
   requesterUserId: null,
   requesterEmail: null,
+  assigneeEmail: null,
   pageUrl: null,
   projectId: null,
   chatId: null,
@@ -129,6 +131,7 @@ test("full payload: subject, sender, opening message, read link and page, as sam
   });
   expect(ticketPayload(placed, "production", "https://dashboard.dembrane.com/", "full")).toEqual({
     id: "t1",
+    number: 42,
     environment: "production",
     message:
       "Ticket #42: Export fails\nFrom: host@example.org\n\nIt spins forever\n\nRead it here: https://dashboard.dembrane.com/en-US/admin/support/t1",
@@ -138,19 +141,46 @@ test("full payload: subject, sender, opening message, read link and page, as sam
     org_id: "o1",
     directus_user_id: "d1",
     read_link: "https://dashboard.dembrane.com/en-US/admin/support/t1",
+    subject: "Export fails",
     email: "host@example.org",
     page_context: "https://dashboard.dembrane.com/en-US/w/w1/projects",
   });
   const unplaced = row("t2");
   expect(ticketPayload(unplaced, "production", "https://dashboard.dembrane.com", "full")).toEqual({
     id: "t2",
+    number: 42,
     environment: "production",
     message:
       "Ticket #42: Export fails\n\nIt spins forever\n\nRead it here: https://dashboard.dembrane.com/en-US/admin/support/t2",
     source: "dashboard",
     created_at: "2026-11-24T10:00:00.000Z",
     read_link: "https://dashboard.dembrane.com/en-US/admin/support/t2",
+    subject: "Export fails",
   });
+});
+
+test("full payload carries number, subject and assignee_email; pointer carries number and assignee_email, no subject", () => {
+  const t = row("t5", { number: 7, assigneeEmail: "anne@dembrane.com" });
+  const full = ticketPayload(t, "production", "https://d.test", "full");
+  expect(full).toMatchObject({
+    number: 7,
+    subject: "Export fails",
+    assignee_email: "anne@dembrane.com",
+  });
+  const pointer = ticketPayload(t, "production", "https://d.test", "pointer");
+  expect(pointer).toMatchObject({ number: 7, assignee_email: "anne@dembrane.com" });
+  expect(pointer.subject).toBeUndefined();
+  expect(ticketPayload(row("t6"), "production", "https://d.test", "full").assignee_email).toBe(
+    undefined,
+  );
+});
+
+test("forwardsToSam: every customer and staff source but scope account", () => {
+  for (const source of ["app", "feedback", "assistant", "mcp", "staff"] as const)
+    expect(forwardsToSam({ source, scope: "workspace" })).toBe(true);
+  expect(forwardsToSam({ source: "staff", scope: "internal" })).toBe(true);
+  expect(forwardsToSam({ source: "staff", scope: "account" })).toBe(false);
+  expect(forwardsToSam({ source: "accounts", scope: "account" })).toBe(false);
 });
 
 test("each source goes to sam under the name its inbox code is chosen by", () => {
@@ -160,6 +190,7 @@ test("each source goes to sam under the name its inbox code is chosen by", () =>
   expect(sourceOf("feedback")).toBe("dashboard");
   expect(sourceOf("assistant")).toBe("assistant");
   expect(sourceOf("mcp")).toBe("agent_mcp");
+  expect(sourceOf("staff")).toBe("staff");
   expect(sourceOf("accounts")).toBeUndefined();
 });
 
@@ -168,6 +199,7 @@ test("each forwarded source has its own sam inbox code, the ticket id as message
     dashboard: "echo_support_manual_escalated_v1",
     assistant: "echo_support_chat_escalated_v1",
     agent_mcp: "echo_support_mcp_issue_reported_v1",
+    staff: "echo_support_manual_escalated_v1",
   });
   const codeOf = (source: TicketRow["source"]) => {
     const payload = ticketPayload(row("t", { source }), "production", "https://d.test", "full");
@@ -180,6 +212,7 @@ test("each forwarded source has its own sam inbox code, the ticket id as message
   expect(codeOf("feedback")).toBe("echo_support_manual_escalated_v1");
   expect(codeOf("assistant")).toBe("echo_support_chat_escalated_v1");
   expect(codeOf("mcp")).toBe("echo_support_mcp_issue_reported_v1");
+  expect(codeOf("staff")).toBe("echo_support_manual_escalated_v1");
   expect(supportInboxMessage({ id: "x", source: "agentic_chat" })).toBeNull();
   expect(supportInboxMessage({ id: "x" })).toBeNull();
 });
@@ -225,6 +258,7 @@ test("pointer mode: sam gets ids and a read link, never the subject, message, em
   expect(json).not.toContain("page_context");
   expect(payload).toEqual({
     id: "t9",
+    number: 42,
     environment: "echo-next",
     message:
       "Support ticket #42 in echo-next. Its text stays in that environment; read it here: https://dashboard.echo-next.dembrane.com/en-US/admin/support/t9",

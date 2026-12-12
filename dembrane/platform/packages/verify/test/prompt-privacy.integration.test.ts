@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { AudioUrls, ParticipantTokens } from "@dembrane/conversations";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { fakeModels } from "@dembrane/llm";
 import { createLogger, withPayer } from "@dembrane/observability";
 import { DEFAULT_RECEIPT_TEMPLATE } from "@dembrane/projects";
@@ -57,12 +57,7 @@ run("verify prompt privacy", () => {
   let failing: ReturnType<typeof verifyRoutes>;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 2 });
     await seedDefaultTopics(database.db);
     sql = postgres(url, { max: 1, onnotice: () => {} });

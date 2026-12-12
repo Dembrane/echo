@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /** jsdom has no MediaRecorder and no Audio playback. The hook module reads
  * MediaRecorder at import time, so both fakes have to exist before the import
  * below runs. */
-const { getUserMedia, recorderFailure } = vi.hoisted(() => {
+const { getUserMedia, recorderFailure, recorders } = vi.hoisted(() => {
 	// lets a test simulate an unsupported-mimeType constructor throw (Safari)
 	// or a start() that throws after the ref was already assigned
 	// chunkBytes: what each stopped recorder hands over (0: nothing, a suspicious chunk)
@@ -15,9 +15,12 @@ const { getUserMedia, recorderFailure } = vi.hoisted(() => {
 		failNextStart: false,
 	};
 
+	const recorders: FakeMediaRecorder[] = [];
+
 	class FakeMediaRecorder {
 		static isTypeSupported = () => true;
 		state: "inactive" | "recording" | "paused" = "inactive";
+		timeslice: number | undefined;
 		ondataavailable: ((event: { data: Blob }) => void) | null = null;
 		onstop: (() => void) | null = null;
 		constructor(
@@ -28,12 +31,14 @@ const { getUserMedia, recorderFailure } = vi.hoisted(() => {
 				recorderFailure.failNextConstruct = false;
 				throw new Error("mimeType not supported");
 			}
+			recorders.push(this);
 		}
-		start() {
+		start(timeslice?: number) {
 			if (recorderFailure.failNextStart) {
 				recorderFailure.failNextStart = false;
 				throw new Error("start failed");
 			}
+			this.timeslice = timeslice;
 			this.state = "recording";
 		}
 		stop() {
@@ -71,13 +76,41 @@ const { getUserMedia, recorderFailure } = vi.hoisted(() => {
 		value: { getUserMedia },
 	});
 
-	return { getUserMedia, recorderFailure };
+	return { getUserMedia, recorderFailure, recorders };
 });
 
-import useChunkedAudioRecorder from "./useChunkedAudioRecorder";
+import useChunkedAudioRecorder, {
+	type ChunkSink,
+} from "./useChunkedAudioRecorder";
 
 const track = { stop: vi.fn() };
 const fakeStream = { getTracks: () => [track] } as unknown as MediaStream;
+
+/** A sink that logs what the recorder writes to it, in order. */
+const loggingSink = () => {
+	const log: string[] = [];
+	const sink: ChunkSink = {
+		begin: () => {
+			log.push("begin");
+			return {
+				append: (slice) => {
+					log.push(`append ${slice.size}`);
+				},
+				discard: async () => {
+					log.push("discard");
+				},
+				seal: async () => {
+					log.push("seal");
+				},
+			};
+		},
+	};
+	return { log, sink };
+};
+
+const { sink } = loggingSink();
+
+const slice = (bytes: number) => ({ data: new Blob([new Uint8Array(bytes)]) });
 
 const makeStream = () => {
 	const streamTrack = { stop: vi.fn() };
@@ -91,6 +124,7 @@ beforeEach(() => {
 	getUserMedia.mockReset();
 	recorderFailure.failNextConstruct = false;
 	recorderFailure.failNextStart = false;
+	recorders.length = 0;
 	recorderFailure.chunkBytes = 0;
 });
 
@@ -107,9 +141,7 @@ it("ignores a second startRecording while the mic prompt is pending", async () =
 			}),
 	);
 
-	const { result } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn() }),
-	);
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
 
 	act(() => {
 		result.current.startRecording();
@@ -142,9 +174,7 @@ it("bails when stopRecording lands while the mic prompt is pending", async () =>
 	);
 	track.stop.mockClear();
 
-	const { result } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn() }),
-	);
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
 
 	act(() => {
 		result.current.startRecording();
@@ -168,9 +198,7 @@ it("bails when stopRecording lands while the mic prompt is pending", async () =>
 it("ignores startRecording while already recording", async () => {
 	getUserMedia.mockResolvedValue(fakeStream);
 
-	const { result } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn() }),
-	);
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
 
 	await act(async () => {
 		result.current.startRecording();
@@ -208,9 +236,7 @@ it("reads the voice band of the spectrum into one reused buffer, and null once s
 	}
 	vi.stubGlobal("AudioContext", FakeAudioContext);
 	getUserMedia.mockResolvedValue(fakeStream);
-	const { result } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn() }),
-	);
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
 	expect(result.current.getFrequencyData()).toBeNull();
 
 	await act(async () => {
@@ -237,9 +263,7 @@ it("clears the latch when the mic is denied so a retry works", async () => {
 	getUserMedia.mockResolvedValueOnce(fakeStream);
 	const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
-	const { result } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn() }),
-	);
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
 
 	await act(async () => {
 		result.current.startRecording();
@@ -267,9 +291,7 @@ it("recovers when MediaRecorder construction fails after the mic is granted", as
 	recorderFailure.failNextConstruct = true;
 	const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
-	const { result } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn() }),
-	);
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
 
 	let started: boolean | undefined;
 	await act(async () => {
@@ -303,9 +325,7 @@ it("recovers when recorder.start() fails after the ref was assigned", async () =
 	recorderFailure.failNextStart = true;
 	const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
-	const { result } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn() }),
-	);
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
 
 	let started: boolean | undefined;
 	await act(async () => {
@@ -336,7 +356,7 @@ it("reports an interruption when a chunk restart fails", async () => {
 	const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
 	const { result, rerender } = renderHook(() =>
-		useChunkedAudioRecorder({ onChunk: vi.fn(), onRecordingInterrupted }),
+		useChunkedAudioRecorder({ onRecordingInterrupted, sink }),
 	);
 
 	await act(async () => {
@@ -366,6 +386,91 @@ it("reports an interruption when a chunk restart fails", async () => {
 	consoleError.mockRestore();
 });
 
+it("writes each slice to the sink as it's recorded, and seals the chunk on stop", async () => {
+	getUserMedia.mockResolvedValue(fakeStream);
+	const { log, sink } = loggingSink();
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
+	await act(async () => {
+		await result.current.startRecording();
+	});
+
+	const recorder = recorders.at(-1);
+	expect(recorder?.timeslice).toBe(1000);
+	act(() => {
+		recorder?.ondataavailable?.(slice(600));
+		recorder?.ondataavailable?.(slice(700));
+		recorder?.ondataavailable?.(slice(800));
+	});
+	// Already written, so a crash now loses none of it.
+	expect(log).toEqual(["begin", "append 600", "append 700", "append 800"]);
+
+	await act(() => result.current.stopRecording());
+
+	expect(log).toEqual([
+		"begin",
+		"append 600",
+		"append 700",
+		"append 800",
+		"seal",
+	]);
+});
+
+it("seals each good chunk at the chunk mark, and discards one too small to hold audio", async () => {
+	vi.useFakeTimers();
+	getUserMedia.mockResolvedValue(fakeStream);
+	const { log, sink } = loggingSink();
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
+	await act(async () => {
+		await result.current.startRecording();
+	});
+
+	act(() => recorders.at(-1)?.ondataavailable?.(slice(2048)));
+	await act(async () => {
+		vi.advanceTimersByTime(30000);
+		await Promise.resolve();
+	});
+	act(() => recorders.at(-1)?.ondataavailable?.(slice(600)));
+	await act(async () => {
+		vi.advanceTimersByTime(30000);
+		await Promise.resolve();
+	});
+
+	expect(log).toEqual([
+		"begin",
+		"append 2048",
+		"seal",
+		"begin",
+		"append 600",
+		"discard",
+		"begin",
+	]);
+	act(() => {
+		result.current.stopRecording();
+	});
+	vi.useRealTimers();
+});
+
+it("resolves stopRecording once the last chunk is handed over", async () => {
+	getUserMedia.mockResolvedValue(fakeStream);
+	const { log, sink } = loggingSink();
+	const { result } = renderHook(() => useChunkedAudioRecorder({ sink }));
+	await act(async () => {
+		await result.current.startRecording();
+	});
+	act(() => recorders.at(-1)?.ondataavailable?.(slice(2048)));
+
+	await act(async () => {
+		const stopped = result.current.stopRecording();
+		// A second stop, before onstop has run, waits on the same chunk.
+		await Promise.all([
+			stopped.then(() => log.push("stopped")),
+			result.current.stopRecording(),
+		]);
+	});
+
+	expect(log).toEqual(["begin", "append 2048", "seal", "stopped"]);
+});
+
 describe("flushChunk", () => {
 	// Recording with fake timers, every chunk 2 KB so none reads as an interruption.
 	const startRecorder = async () => {
@@ -373,7 +478,13 @@ describe("flushChunk", () => {
 		recorderFailure.chunkBytes = 2048;
 		getUserMedia.mockResolvedValue(fakeStream);
 		const onChunk = vi.fn();
-		const hook = renderHook(() => useChunkedAudioRecorder({ onChunk }));
+		const hook = renderHook(() =>
+			useChunkedAudioRecorder({
+				sink: {
+					begin: (mimeType) => ({ ...sink.begin(mimeType), seal: onChunk }),
+				},
+			}),
+		);
 		await act(async () => {
 			await hook.result.current.startRecording();
 		});
@@ -408,9 +519,24 @@ describe("flushChunk", () => {
 		await advance(1_000);
 		expect(onChunk).toHaveBeenCalledTimes(2);
 
-		act(() => result.current.stopRecording());
+		await act(() => result.current.stopRecording());
 	});
 
+	it("hands a flush already in progress to the queue before Finish proceeds", async () => {
+		const { onChunk, result } = await startRecorder();
+		await advance(5000);
+		const order: string[] = [];
+		onChunk.mockImplementation(() => order.push("sealed"));
+		await act(async () => {
+			const flushing = result.current.flushChunk();
+			const done = result.current
+				.stopRecording()
+				.then(() => order.push("finished"));
+			expect(await flushing).toBe(true);
+			await done;
+		});
+		expect(order).toEqual(["sealed", "finished"]);
+	});
 	it("waits until a chunk is 2 s old before cutting it", async () => {
 		const { onChunk, result } = await startRecorder();
 		await advance(30_000);
@@ -431,7 +557,7 @@ describe("flushChunk", () => {
 		expect(onChunk).toHaveBeenCalledTimes(2);
 		expect(settled).toBe(true);
 
-		act(() => result.current.stopRecording());
+		await act(() => result.current.stopRecording());
 	});
 
 	it("makes one cut for two flushes in a row, and both resolve true", async () => {
@@ -449,12 +575,18 @@ describe("flushChunk", () => {
 		expect(await second).toBe(true);
 		expect(onChunk).toHaveBeenCalledTimes(1);
 
-		act(() => result.current.stopRecording());
+		await act(() => result.current.stopRecording());
 	});
 
 	it("resolves false and emits nothing while not recording", async () => {
 		const onChunk = vi.fn();
-		const { result } = renderHook(() => useChunkedAudioRecorder({ onChunk }));
+		const { result } = renderHook(() =>
+			useChunkedAudioRecorder({
+				sink: {
+					begin: (mimeType) => ({ ...sink.begin(mimeType), seal: onChunk }),
+				},
+			}),
+		);
 
 		await expect(result.current.flushChunk()).resolves.toBe(false);
 		expect(onChunk).not.toHaveBeenCalled();

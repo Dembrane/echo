@@ -4,20 +4,27 @@ import { useDisclosure } from "@mantine/hooks";
 import { I18nLink } from "@/components/common/i18nLink";
 import { SupportRequestNoteModal } from "@/components/workspace/SupportRequestNoteModal";
 import { useSupportVisit } from "@/components/workspace/supportVisit";
+import { useSupportDates } from "@/features/support/dates";
 import { useWorkspace } from "@/hooks/useWorkspace";
 
 /**
  * Staff self-join a workspace for support (ECHO-863). Only works when the
  * customer has enabled allow_support_access (else the endpoint 403s with a
  * clear message). Access is granted as admin and auto-revokes after 24h.
- * A request, approved by the customer, lets the visit make changes.
+ * A request, approved by the customer, lets the visit make changes; so does
+ * joining from a ticket whose offer is still live, whatever the switch says.
  */
 export function JoinSupportControl({
 	workspaceId,
 	workspaceName,
+	ticketId,
+	offeredUntil,
 }: {
 	workspaceId: string;
 	workspaceName: string;
+	ticketId?: string;
+	/** A live offer on the ticket: joining needs no switch and no request. */
+	offeredUntil?: string | null;
 }) {
 	const { setWorkspace } = useWorkspace();
 	const visit = useSupportVisit(workspaceId);
@@ -37,17 +44,11 @@ export function JoinSupportControl({
 		leave: leaveMutation,
 		cancelRequest: cancelRequestMutation,
 	} = visit;
-	const endsAt = ((iso: string | null | undefined): string => {
-		if (!iso) return "";
-		const d = new Date(iso);
-		if (Number.isNaN(d.getTime())) return "";
-		return d.toLocaleString(undefined, {
-			day: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-			month: "short",
-		});
-	})(visit.expiresAt);
+	const dates = useSupportDates();
+	const when = (iso: string | null | undefined) => (iso ? dates.full(iso) : "");
+	const endsAt = when(visit.expiresAt);
+	const offeredAt = when(offeredUntil);
+	const offered = !!offeredAt;
 
 	return (
 		<Paper withBorder p="sm">
@@ -62,6 +63,13 @@ export function JoinSupportControl({
 							on {endsAt}.
 						</Trans>
 					</Text>
+				) : offered ? (
+					<Text size="xs">
+						<Trans>
+							Join this workspace as an admin to help with support. Your access
+							ends automatically after 24 hours.
+						</Trans>
+					</Text>
 				) : (
 					<Text size="xs">
 						<Trans>
@@ -71,13 +79,22 @@ export function JoinSupportControl({
 						</Trans>
 					</Text>
 				)}
+				{offered && (
+					<Text size="xs" data-testid="support-offered-until">
+						<Trans>
+							The customer let dembrane support in until {offeredAt}.
+						</Trans>
+					</Text>
+				)}
 				<Group justify="flex-start" gap="sm">
-					{supportEnabled && (
+					{(supportEnabled || offered) && (
 						<Button
 							size="xs"
 							loading={joinMutation.isPending}
 							disabled={busy || visit.visitLoading}
-							onClick={() => joinMutation.mutate()}
+							onClick={() =>
+								joinMutation.mutate(offered ? ticketId : undefined)
+							}
 						>
 							{active ? (
 								<Trans>Extend 24h</Trans>
@@ -125,7 +142,7 @@ export function JoinSupportControl({
 							</Button>
 						</>
 					)}
-					{!loading && !canChange && !pendingRequest && (
+					{!loading && !canChange && !pendingRequest && !offered && (
 						<Button size="xs" disabled={busy} onClick={openRequestModal}>
 							<Trans>Request access</Trans>
 						</Button>

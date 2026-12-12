@@ -10,9 +10,8 @@ import type {
   StaffTicket,
   TicketCategory,
   When,
-  WorkspaceChoice,
 } from "./model";
-import type { ReplyEmail } from "./reply-email";
+import { queueAssignedNotices, type ReplyEmail } from "./reply-email";
 import { changeTicket, openTicket, postMessage, resolveTicket } from "./service";
 import {
   activeStaff,
@@ -20,7 +19,9 @@ import {
   type InboxSearch,
   inboxRows,
   liveWorkspace,
+  peopleMatching,
   staffTicketById,
+  ticketById,
   userIdByEmail,
   writeQuietFields,
 } from "./storage";
@@ -135,19 +136,26 @@ export async function assign(
   return staffTicket(c, t.id);
 }
 
-/** "me" is the caller; anyone else must be active staff. */
+/** "me" is the caller; anyone else must be active staff, and hears that a colleague assigned them. */
 export async function assignStaff(
   c: Conn,
   who: Principal,
   id: string,
   assignee: "me" | string | null,
-  version?: number,
+  version: number | undefined,
+  notices: ReplyEmail,
 ): Promise<StaffTicket> {
   const userId = assignee === "me" ? who.directusUserId : assignee;
   const t = await staffTicket(c, id);
   if (userId !== null && userId !== who.directusUserId && !(await activeStaff(c, [userId])).length)
     throw new ValidationError("support.assignee_not_staff");
-  return assign(c, t.id, userId, version);
+  await changeTicket(c, t.id, version, async (tx, locked) => {
+    await writeQuietFields(tx, t.id, { assigneeUserId: userId });
+    if (!userId || userId === who.directusUserId || userId === locked.assigneeUserId) return;
+    const after = await ticketById(tx, t.id);
+    if (after) await queueAssignedNotices(tx, notices, after, userId, who.directusUserId);
+  });
+  return staffTicket(c, t.id);
 }
 
 export async function setCategory(
@@ -225,10 +233,26 @@ export async function placeTicket(
   return staffTicket(c, t.id);
 }
 
-export async function personByEmail(
-  c: Conn,
-  email: string,
-): Promise<{ userId: string; workspaces: WorkspaceChoice[] } | null> {
-  const userId = await userIdByEmail(c, email);
-  return userId ? { userId, workspaces: await workspacesOf(c, userId) } : null;
+export const PEOPLE_LIMIT = 10;
+
+type OrgWorkspaces = { id: string; name: string; workspaces: { id: string; name: string }[] };
+
+/** Matching people, each with the workspaces they reach grouped by org. */
+export async function searchPeople(c: Conn, q: string) {
+  const { people, more } = await peopleMatching(c, q, PEOPLE_LIMIT);
+  const named = q.trim().toLowerCase();
+  const found = await Promise.all(
+    people.map(async ({ throughOrgOnly, ...p }) => {
+      const reached = await workspacesOf(c, p.userId);
+      if (throughOrgOnly && !reached.some((w) => w.name.toLowerCase().includes(named))) return null;
+      const orgs = new Map<string, OrgWorkspaces>();
+      for (const w of reached) {
+        const o = orgs.get(w.orgId) ?? { id: w.orgId, name: w.orgName, workspaces: [] };
+        o.workspaces.push({ id: w.id, name: w.name });
+        orgs.set(w.orgId, o);
+      }
+      return { ...p, orgs: [...orgs.values()] };
+    }),
+  );
+  return { people: found.filter((p) => p !== null), more };
 }

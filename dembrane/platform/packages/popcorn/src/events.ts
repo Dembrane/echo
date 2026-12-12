@@ -86,6 +86,12 @@ export function updateStream(
         const every = opts.recheckMs ?? RECHECK_MS;
         let lastCheck = Date.now();
         while (!closed) {
+          // A due check comes first, so a busy stream reaches it too.
+          if (opts.stillAllowed && Date.now() - lastCheck >= every) {
+            if (!(await opts.stillAllowed().catch(() => false))) break;
+            lastCheck = Date.now();
+            if (closed) break;
+          }
           if (pending > 0) {
             pending--;
             await s.write(frame("update"));
@@ -96,11 +102,6 @@ export function updateStream(
             if (opts.stillAllowed) setTimeout(r, Math.max(0, every - (Date.now() - lastCheck)));
           });
           wake = null;
-          if (closed || pending > 0) continue;
-          if (opts.stillAllowed && Date.now() - lastCheck >= every) {
-            if (!(await opts.stillAllowed().catch(() => false))) break;
-            lastCheck = Date.now();
-          }
         }
       } finally {
         unsubscribe();

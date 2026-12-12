@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { connect, createDb, type Db, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, type Db } from "@dembrane/db";
 import type { ModelCall } from "@dembrane/llm";
 import { type Payer, payerKey, withPayer } from "@dembrane/observability";
 import type postgres from "postgres";
@@ -71,12 +71,7 @@ run("model call recorder against the database", () => {
   let recorder: ModelCallRecorder;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 2, onnotice: () => {} });
     const made = createDb({ url, poolMax: 2 });
     db = made.db;

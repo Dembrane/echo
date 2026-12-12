@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { connect, createDb, migrate } from "@dembrane/db";
+import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import { type LlmSettings, PROFILES } from "@dembrane/llm";
 import type postgres from "postgres";
 import { configuredModels, loadOverrides, priceBook } from "../src";
@@ -15,12 +15,7 @@ run("price book", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    const a = connect(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     sql = connect(url, { max: 1, onnotice: () => {} });
     db = createDb({ url, poolMax: 2 });
   });
@@ -129,5 +124,34 @@ describe("configuredModels", () => {
       "openai-compatible/whisper-large-v3",
     ]);
     expect(models.filter((m) => !loadOverrides().models[m])).toEqual([]);
+  });
+
+  test("every model an account can choose is priced, on both providers", () => {
+    const withCatalog: LlmSettings = {
+      ...settings,
+      googleTranscriptionModels: ["gemini-3.8-flash", "gemini-4-neon"],
+      googleFastModels: ["gemini-3.8-flash", "gemini-4-hydrogen"],
+      googleSmartModels: ["gemini-3.8-flash", "gemini-4-carbon"],
+      scalewayTranscriptionModels: ["whisper-large-v3"],
+      scalewayFastModels: ["deepseek-v4.1-flash-1017", "glm-5.3"],
+      scalewaySmartModels: ["glm-5.3", "qwen3.5-397b-a17b"],
+    };
+    const google = configuredModels(withCatalog, PROFILES["dembrane-26-10-gemini"]);
+    expect(google).toEqual(
+      expect.arrayContaining([
+        "vertex/gemini-4-neon",
+        "vertex/gemini-4-hydrogen",
+        "vertex/gemini-4-carbon",
+      ]),
+    );
+    const eu = { ...withCatalog, provider: "openai-compatible" as const };
+    const scaleway = configuredModels(eu, PROFILES["dembrane-26-10-whisper-eu"]);
+    expect(scaleway).toEqual(
+      expect.arrayContaining([
+        "openai-compatible/deepseek-v4.1-flash-1017",
+        "openai-compatible/qwen3.5-397b-a17b",
+      ]),
+    );
+    expect([...google, ...scaleway].filter((m) => !loadOverrides().models[m])).toEqual([]);
   });
 });

@@ -16,7 +16,7 @@ import {
   invalidateFreeLimits,
   requireAiBudget,
 } from "@dembrane/allowance";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import { FakeCompleter } from "@dembrane/llm";
 import { createLogger, withPayer } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
@@ -57,7 +57,6 @@ run("canvas and the AI budget", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "canvas_ai_budget_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 4 });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await seed(raw);
