@@ -1308,7 +1308,7 @@ export async function tasksSummary(d: AccountsDeps, who: Signed) {
   if (!email) return [];
   const [rows, roomRows] = await Promise.all([
     store.tasksSummary(d.db, who.appUserId, ACCOUNT_ROLES),
-    store.roomTasksSummary(d.db, who.appUserId, email, ACCOUNT_ROLES),
+    store.roomTasksSummary(d.db, who.appUserId, ACCOUNT_ROLES),
   ]);
   const room = roomRows.map((r) => ({
     ...r,

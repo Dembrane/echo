@@ -73,15 +73,11 @@ export async function verifiedEmail(d: AccountsDeps, who: Signed): Promise<strin
   return identity?.verified ? identity.email.toLowerCase() : null;
 }
 
-/**
- * The caller's room row: by their app user, or by their verified address while the row has
- * none (an invitation taken up from the dashboard's own invitation list). Pass the
- * address when it is known already.
- */
+// A verified account is required even for a room row bound to its stable id.
 async function roomRowOf(d: AccountsDeps, who: Signed, orgId: string, email?: string | null) {
   if (!who.appUserId) return null;
   const address = email === undefined ? await verifiedEmail(d, who) : email;
-  return address ? store.roomPersonOf(d.db, orgId, who.appUserId, address) : null;
+  return address ? store.roomPersonOf(d.db, orgId, who.appUserId) : null;
 }
 
 /** The caller's room row when it grants access; whether they are a member is the caller's check. */

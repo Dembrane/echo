@@ -250,10 +250,10 @@ run("the room, as reviewed", () => {
     expect((await call(w, "GET", `${C()}/documents/${dpaId}/signed.pdf`, asKees)).status).toBe(200);
   });
 
-  test("a previously accepted room invitation without a user id is matched by verified address", async () => {
+  test("only the bound account can open an old accepted room, including after an address change", async () => {
     expect((await add("admin", "listed@example.test")).status).toBe(200);
-    // As the account package's acceptOrgInvite does: a membership, the invitation taken
-    // up, and nothing written to the room's row.
+    // An old acceptance from Members has no user on the room row until the migration
+    // can prove who accepted it. A later account with that email cannot claim it.
     const u = await person("listed", "listed@example.test");
     await w.db
       .update(schema.auth_user)
@@ -272,6 +272,15 @@ run("the room, as reviewed", () => {
     await w.db
       .update(schema.auth_user)
       .set({ emailVerified: true })
+      .where(eq(schema.auth_user.id, u.userId));
+    expect((await read()).status).toBe(403);
+    await w.db
+      .update(schema.account_room_person)
+      .set({ appUserId: u.appUserId })
+      .where(eq(schema.account_room_person.email, "listed@example.test"));
+    await w.db
+      .update(schema.auth_user)
+      .set({ email: "renamed@example.test" })
       .where(eq(schema.auth_user.id, u.userId));
     const ok = await read();
     expect(ok.status).toBe(200);

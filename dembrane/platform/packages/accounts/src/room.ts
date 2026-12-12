@@ -95,7 +95,7 @@ async function roomWriter(tx: Tx, who: Signed, orgId: string) {
     throw new NotFoundError("organisation.not_found");
   const me = await store.identity(tx, who.directusUserId);
   if (!me?.verified || !me.email) throw new NotFoundError("room.person_not_found");
-  const row = await store.roomPersonOf(tx, orgId, who.appUserId, me.email);
+  const row = await store.roomPersonOf(tx, orgId, who.appUserId);
   const byRole = runsAccount(actor.role);
   if (!byRole && !row?.accessGrantedAt) throw new NotFoundError("room.person_not_found");
   const access: RoomAccess = byRole
@@ -438,7 +438,7 @@ export async function addRoomPerson(
     const member = members.find((m) => m.verified && m.email?.toLowerCase() === email);
     if (me.email.toLowerCase() === email || member?.appUserId === who.appUserId)
       throw new BadRequestError("invite.self");
-    const accepted = member ? await store.roomPersonOf(tx, orgId, member.appUserId, email) : null;
+    const accepted = member ? await store.roomPersonOf(tx, orgId, member.appUserId) : null;
     const row = accepted ?? (await store.roomPersonByEmail(tx, orgId, email));
     if (row?.appUserId && row.appUserId !== member?.appUserId)
       throw new NotFoundError("room.person_not_found");
@@ -758,7 +758,7 @@ export async function roomInvite(
   const viewer = who && { for_viewer: (await verifiedEmail(d, who)) === row.email };
   if (grant.accepted_at) {
     const member = memberOf(await store.members(d.db, org.id), row);
-    if (!member) return { status: "closed" as const };
+    if (!row.appUserId || !member) return { status: "closed" as const };
     return {
       status: "accepted" as const,
       ...(who && { for_viewer: viewer?.for_viewer === true && member.appUserId === who.appUserId }),
@@ -802,7 +802,8 @@ export async function acceptRoomInvite(
     if (grant.accepted_at) {
       const account = await store.appUserByDirectusId(tx, who.directusUserId);
       const member = memberOf(await store.members(tx, orgId), row);
-      if (!member || member.appUserId !== account?.id) throw new NotFoundError("invite.not_found");
+      if (!row.appUserId || !member || member.appUserId !== account?.id)
+        throw new NotFoundError("invite.not_found");
       return null;
     }
     const now = d.now();

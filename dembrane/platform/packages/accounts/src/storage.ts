@@ -69,8 +69,8 @@ export type RoomPersonRow = typeof roomPerson.$inferSelect;
 
 // A verified member cannot inherit an old pending, withdrawn or expired room grant
 // just by joining the organisation through a different route.
-const acceptedRoom = sql`(
-  (${roomPerson.orgInviteId} is null and ${roomPerson.appUserId} is not null)
+const acceptedRoom = sql`${roomPerson.appUserId} is not null and (
+  ${roomPerson.orgInviteId} is null
   or exists (select 1 from org_invite i where i.id = ${roomPerson.orgInviteId}
     and i.org_id = ${roomPerson.orgId} and i.email = ${roomPerson.email}
     and i.purpose = 'room' and i.accepted_at is not null and i.deleted_at is null)
@@ -879,28 +879,12 @@ export const store = {
     return row ?? null;
   },
 
-  /** A person's room row: by their app user, or by address on a row that has none yet. */
-  async roomPersonOf(
-    c: Conn,
-    orgId: string,
-    appUserId: string,
-    email: string | null,
-  ): Promise<RoomPersonRow | null> {
+  /** Only a bound account can use an accepted invitation, even if an address changes hands. */
+  async roomPersonOf(c: Conn, orgId: string, appUserId: string): Promise<RoomPersonRow | null> {
     const [row] = await c
       .select()
       .from(roomPerson)
-      .where(
-        and(
-          eq(roomPerson.orgId, orgId),
-          acceptedRoom,
-          or(
-            eq(roomPerson.appUserId, appUserId),
-            email
-              ? and(isNull(roomPerson.appUserId), eq(roomPerson.email, email.toLowerCase()))
-              : undefined,
-          ),
-        ),
-      )
+      .where(and(eq(roomPerson.orgId, orgId), acceptedRoom, eq(roomPerson.appUserId, appUserId)))
       .limit(1);
     return row ?? null;
   },
@@ -1050,24 +1034,8 @@ export const store = {
     );
   },
 
-  /**
-   * Every organisation where the person is a member (holding none of `roles`) brought into
-   * the data room, by their app user or by their verified address on a row that has none
-   * yet, with the counts of the tasks a room member reads: those on the offer and the DPA,
-   * never a draft, billing details left out (withdrawn tasks out of the total). One row per
-   * organisation; tasks are counted distinct, as a person can match two room rows (one by
-   * app user, one by address). No index of its own and no migration: it can start from the
-   * person's memberships (org_membership_user_id_index), and account_room_person is then
-   * read per organisation on its (organisation, app user) index and (organisation,
-   * address) unique key.
-   */
-  async roomTasksSummary(
-    c: Conn,
-    appUserId: string,
-    email: string | null,
-    roles: readonly string[],
-  ) {
-    if (!email) return [];
+  /** Room members see task counts only for their own accepted grants and shared documents. */
+  async roomTasksSummary(c: Conn, appUserId: string, roles: readonly string[]) {
     return c
       .select({
         org_id: org.id,
@@ -1102,12 +1070,7 @@ export const store = {
           isNotNull(roomPerson.accessGrantedAt),
           acceptedRoom,
           isNull(org.deleted_at),
-          or(
-            eq(roomPerson.appUserId, appUserId),
-            email
-              ? and(isNull(roomPerson.appUserId), eq(roomPerson.email, email.toLowerCase()))
-              : undefined,
-          ),
+          eq(roomPerson.appUserId, appUserId),
         ),
       )
       .groupBy(org.id)
