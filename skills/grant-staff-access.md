@@ -1,37 +1,27 @@
 ---
 name: grant-staff-access
-description: Give a dembrane team member staff access (the Staff console and every /api/v2/admin route), take it away, or list who has it.
+description: List staff eligibility, grant or revoke the staff role, and verify named permissions in echo.
 ---
 
-# Grant staff access
+# Grant and revoke staff access
 
-## What it grants
+Confirm the scope with Sameer before adding staff. Choose the intended environment and set `DATABASE_URL` using its database credentials. Run these commands from `dembrane/platform`. The person named by `--by` must be an active administrator with write access to `staff:grant`.
 
-Staff are the users whose role is Administrator. That role holds every named staff permission (`dembrane/platform/packages/access/src/staff.ts`): billing, tiers, workspaces, support access, training, feedback, customer accounts, announcements, privacy (export and erase any person) and minting staff API keys. Every use is recorded in `staff_audit_event`. It is broad: confirm with Sameer before granting anyone new.
+## Add a staff member
 
-No route can make someone staff. It needs the database login of the environment.
+1. Confirm the account is active and uses an `@dembrane.com` address.
+2. Run `bun run staff:access grant <email> --by <your-staff-email>`. This makes the person eligible. An administrator with no live grants has no staff permissions.
+3. In the Access workflow, assign only the required policies. Choose read or write, record a reason and set an expiry where appropriate. Confirm the change with your authenticator.
+4. Have the person sign in with two factors. Verify they can open the intended records and cannot access an unrelated workflow.
 
-## Commands
+## Remove access
 
-From `dembrane/platform`, with `DATABASE_URL` for the target environment:
+Run `bun run staff:access revoke <email> --by <your-staff-email>`. This removes the role, direct administrator policies and staff grants, ends current sessions and revokes staff keys. Check the audit trail and verify that the former session no longer works. Review independently assigned workspace memberships separately. Returning staff need new grants.
 
-```sh
-bun run staff:access list
-bun run staff:access grant <email> --by <your-staff-email>
-bun run staff:access revoke <email> --by <your-staff-email>
-```
+You cannot revoke yourself or remove the last permanent holder of `staff:grant` write access.
 
-- Only `@dembrane.com` addresses can be granted, and only an active account.
-- `--by` must already be staff; the change is audited under them (`permission = 'staff:grant'`).
-- Revoke puts the user back on the public signup role and detaches any admin policy attached to them directly (older Directus-era grants). Nobody can revoke themselves.
-- `list` also shows `policy-only` users: a direct admin policy from the Directus era that no longer makes them staff. Revoke them to clean up.
+## Check eligibility
 
-## After
+`bun run staff:access list` shows role holders and legacy `policy-only` accounts. Check the access matrix for effective grants. A legacy direct policy alone gives no staff access.
 
-It holds from their next request; no new sign-in needed. Check with their session or key:
-
-```sh
-curl -sf -H "Authorization: Bearer $KEY" https://api.dembrane.com/api/v2/me | jq .is_staff
-```
-
-A revoked user's staff API keys stop passing staff checks at once. Delete them too: `DATABASE_URL=... bun run accounts:staff-key revoke <label>`.
+Only on a new installation with no grant history, run `bun run staff:access bootstrap <existing-admin-email>` to appoint the first grant administrator. This gives only `staff:grant` write access.
