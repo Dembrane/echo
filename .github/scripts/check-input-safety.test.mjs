@@ -87,6 +87,26 @@ test("reject hand-written HTML removal and partial Markdown escaping", () => {
   assert.ok(rules("const row = `| ${name} | ${other} |`").includes("markdown-row"));
 });
 
+test("check URL allowlists in application code and test helpers without rejecting sample URLs", () => {
+  for (const tests of [false, true]) {
+    const check = (code) => checkSource(code, "example.ts", { tests }).errors.map((e) => e.rule);
+    for (const source of [
+      'value.trim().toLowerCase().startsWith("javascript:")',
+      'const scheme = "VBScript:"; const blocked = address.indexOf(scheme) === 0;',
+      'if (url.protocol !== "javascript:") openLink(url)',
+      "const blocked = /^(javascript:|vbscript:)/i; blocked.test(link);",
+      "const unsafe = link.match(/^javascript:/i);",
+    ])
+      assert.deepEqual(check(source), ["url-scheme"], source);
+    for (const source of [
+      'URL.parse(value, base)?.protocol === "https:"',
+      'expect(parseLink("javascript:example")).toBeNull()',
+      'const js = html.includes("<script");',
+    ])
+      assert.deepEqual(check(source), [], source);
+  }
+});
+
 test("reject suffix arithmetic that treats a missing string as a match", () => {
   assert.deepEqual(rules('if (name.lastIndexOf("_posthog") !== name.length - 8) returnValue();'), [
     "suffix-check",

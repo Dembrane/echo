@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { assetPath } from "@dembrane/core";
-import { attribute, elements, readPage } from "@dembrane/html";
+import { attribute, elements, readPage, referenceKind } from "@dembrane/html";
 import { LOCALES } from "@dembrane/i18n";
 import { PDFDocument } from "pdf-lib";
 import { walkOrder } from "../src/documents";
@@ -829,26 +829,59 @@ describe("the offer", () => {
 });
 
 describe("legal pages", () => {
-  test("captured pages contain legal text and metadata without executable site scripts", async () => {
-    for (const kind of ["terms", "sla", "dpa"] as const) {
-      const active: string[] = [];
-      for (const element of elements(readPage(await fixtureHtml(kind)))) {
+  // Captures are copies of HTTPS pages. Resolve references as a browser would
+  // after the HTML parser has decoded character references in the attributes.
+  function activeContent(html: string): string[] {
+    const active: string[] = [];
+    for (const element of elements(readPage(html))) {
+      const tag = element.tagName;
+      if (
+        tag === "script" &&
+        (attribute(element, "type") !== "application/ld+json" || attribute(element, "src") != null)
+      )
+        active.push(tag);
+      if (["iframe", "object", "embed", "base", "template"].includes(tag)) active.push(tag);
+      for (const { name, value } of element.attrs) {
+        const kind = referenceKind(name);
         if (
-          element.tagName === "script" &&
-          (attribute(element, "type") !== "application/ld+json" ||
-            attribute(element, "src") != null)
+          name.startsWith("on") ||
+          name === "srcdoc" ||
+          name === "http-equiv" ||
+          kind === "list" ||
+          (kind === "url" && URL.parse(value, "https://www.dembrane.com/")?.protocol !== "https:")
         )
-          active.push("script");
-        for (const attr of element.attrs) {
-          if (
-            attr.name.startsWith("on") ||
-            attr.value.trim().toLowerCase().startsWith("javascript:")
-          )
-            active.push(element.tagName + "." + attr.name);
-        }
+          active.push(tag + "." + name);
       }
-      expect(active).toEqual([]);
     }
+    return active;
+  }
+
+  test("captured pages contain legal text and metadata without executable site scripts", async () => {
+    for (const kind of ["terms", "sla", "dpa"] as const)
+      expect(activeContent(await fixtureHtml(kind))).toEqual([]);
+  });
+
+  test("legal captures accept HTTPS links, paths and fragments only", () => {
+    expect(
+      activeContent(
+        '<a href="/terms"><img src="logo.png"></a><a href="#fees">Fees</a><a href="https://example.test/">Site</a>',
+      ),
+    ).toEqual([]);
+    for (const href of [
+      "http://example.test/",
+      "https://[",
+      "data:text/html,test",
+      "custom:example",
+      "java&#9;script:example",
+      "VBScript:example",
+    ])
+      expect(activeContent(`<a href="${href}">link</a>`)).toEqual(["a.href"]);
+    expect(activeContent('<svg><use xlink:href="data:,test"></use></svg>')).toEqual(["use.href"]);
+    expect(
+      activeContent(
+        '<script src="/app.js"></script><img onerror="test"><iframe srcdoc="test"></iframe>',
+      ),
+    ).toEqual(["script", "img.onerror", "iframe", "iframe.srcdoc"]);
   });
 
   test("captured legal pages preserve the exact text and table layout used in offers", async () => {

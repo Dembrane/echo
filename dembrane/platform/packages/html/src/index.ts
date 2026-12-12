@@ -36,6 +36,25 @@ export const readPage = (source: string, locations = false): Tree.Document =>
 export const readFragment = (source: string): Tree.DocumentFragment =>
   parseFragment(source, options());
 
+// parse5 exposes the local attribute name for namespaced references such as xlink:href.
+const URL_ATTRIBUTES = new Set([
+  "src",
+  "href",
+  "poster",
+  "action",
+  "formaction",
+  "background",
+  "data",
+  "cite",
+]);
+const LIST_ATTRIBUTES = new Set(["srcset", "imagesrcset", "ping"]);
+
+export function referenceKind(name: string) {
+  if (URL_ATTRIBUTES.has(name)) return "url";
+  if (LIST_ATTRIBUTES.has(name)) return "list";
+  return undefined;
+}
+
 /** Decode a plain text capture once. HTML parsed above is already decoded. */
 export const decodeEntities = (text: string) => decodeHTMLStrict(text).replaceAll("\u00a0", " ");
 

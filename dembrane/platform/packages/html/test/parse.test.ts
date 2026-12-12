@@ -56,6 +56,43 @@ describe("canvas fragments", () => {
     expect(out.html).toContain(script);
   });
 
+  test("canvas references stay local after URL and HTML decoding", () => {
+    for (const address of [
+      "custom:target",
+      "file:///example",
+      "blob:https://canvas.invalid/example",
+      "https://canvas.invalid/a",
+      "//canvas.invalid/a",
+      "\\\\cdn.example/path",
+      "&#1;https://cdn.example/",
+      "java&#9;script:example",
+      "vbscript:example",
+      "data:text/html,test",
+      "data:image/svg+xml,test",
+      "https://[",
+    ]) {
+      const out = sanitizeCanvasHtml(`<a href="${address}">link</a>`);
+      expect(out).toEqual({ html: '<a href="#">link</a>', strippedReferences: 1 });
+    }
+    const local = '<a href="#chart">Chart</a><img src="../chart.png"><a href="?page=2">More</a>';
+    expect(sanitizeCanvasHtml(local)).toEqual({ html: local, strippedReferences: 0 });
+  });
+
+  test("inline assets are limited to image references and CSS images or fonts", () => {
+    const source =
+      '<img src="data:image/png;base64,AA=="><svg><image href="data:image/svg+xml,ok"></image></svg>' +
+      "<style>@font-face{src:url(data:font/woff2;base64,AA==)}p{background:url(data:image/png;base64,AA==)}</style>" +
+      '<img src="data:text/html,bad"><img src="data:font/woff2,bad"><object data="data:image/svg+xml,bad"></object>' +
+      "<style>p{background:url(custom:bad)}</style>";
+    const out = sanitizeCanvasHtml(source);
+    expect(out.strippedReferences).toBe(4);
+    expect(out.html).not.toContain("bad");
+    expect(out.html).toContain("data:font/woff2;base64,AA==");
+    expect(out.html).toContain("data:image/svg+xml,ok");
+    expect(out.html).toContain("data:image/png;base64,AA==");
+    expect(sanitizeCanvasHtml(out.html)).toEqual({ html: out.html, strippedReferences: 0 });
+  });
+
   test("styles in fragments are kept and CSS tokens are checked after decoding", () => {
     const input =
       '<style>@import /*theme*/ "//cdn.example/a"; p{background:url(https://cdn.example/img)}</style>' +

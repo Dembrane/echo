@@ -1,7 +1,7 @@
 // Run from the package being checked. Server and frontend jobs install independently.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(resolve("package.json"));
@@ -285,8 +285,32 @@ function inheritedWalk(loop) {
   return read;
 }
 
+// A dangerous scheme is a useful test input. Flag code that tries to filter
+// URLs by blocking script schemes, including helpers inside tests.
+function schemeBlocklist(node, constants, patterns) {
+  const script = (value) => /^(?:java|vb)script:/i.test(literal(value, constants) ?? "");
+  if (node.type === "BinaryExpression" && ["==", "===", "!=", "!=="].includes(node.operator)) {
+    return (
+      (node.left.property?.name === "protocol" && script(node.right)) ||
+      (node.right.property?.name === "protocol" && script(node.left))
+    );
+  }
+  if (node.type !== "CallExpression" && node.type !== "OptionalCallExpression") return false;
+  const method = node.callee.property?.name;
+  if (method === "startsWith" || method === "indexOf") return script(node.arguments[0]);
+  const pattern =
+    method === "test"
+      ? node.callee.object
+      : ["search", "match"].includes(method)
+        ? node.arguments[0]
+        : null;
+  if (!pattern) return false;
+  const re = regex(pattern, constants) ?? patterns.get(pattern.name);
+  return /(?:java|vb)script:/i.test(re?.source ?? "");
+}
+
 // Only executable syntax counts. Comments, documentation and example strings are inert.
-export function checkSource(code, file) {
+export function checkSource(code, file, { tests = false } = {}) {
   const tree = parse(code, {
     sourceFilename: file,
     sourceType: "unambiguous",
@@ -300,13 +324,21 @@ export function checkSource(code, file) {
   const writes = new WeakSet();
   let checked = 0;
   for (const n of nodes(tree.program)) {
-    if (n.type === "BlockStatement" || n.type === "Program") findKeyCopies(n.body, writes);
+    if (!tests && (n.type === "BlockStatement" || n.type === "Program"))
+      findKeyCopies(n.body, writes);
     if (n.type === "VariableDeclarator" && n.id.type === "Identifier" && n.init) {
       const pattern = regex(n.init, constants);
       if (pattern) patterns.set(n.id.name, pattern);
     }
   }
   for (const n of nodes(tree.program)) {
+    if (schemeBlocklist(n, constants, patterns))
+      report(
+        n,
+        "url-scheme",
+        "Parse the URL and allow only the protocols supported by this destination.",
+      );
+    if (tests) continue;
     const re = regex(n, constants);
     if (re) {
       checked++;
@@ -414,11 +446,7 @@ function* sources(directory) {
   for (const item of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, item.name);
     if (item.isDirectory()) yield* sources(path);
-    else if (
-      /\.[cm]?[jt]sx?$/.test(item.name) &&
-      !/\.(?:test|spec|d)\.[cm]?[jt]sx?$/.test(item.name)
-    )
-      yield path;
+    else if (/\.[cm]?[jt]sx?$/.test(item.name) && !/\.d\.[cm]?ts$/.test(item.name)) yield path;
   }
 }
 
@@ -428,16 +456,21 @@ function run(side) {
       ? ["apps", "packages"].flatMap((base) =>
           readdirSync(base, { withFileTypes: true })
             .filter((d) => d.isDirectory())
-            .map((d) => join(base, d.name, "src")),
+            .flatMap((d) => ["src", "test"].map((name) => join(base, d.name, name))),
         )
-      : ["src"];
+      : ["src", "e2e"];
   let files = 0;
+  let tests = 0;
   let checked = 0;
   let failures = 0;
   for (const root of roots) {
+    const testRoot = root === "e2e" || basename(root) === "test";
+    if (testRoot && !existsSync(root)) continue;
     for (const file of sources(root)) {
-      const result = checkSource(readFileSync(file, "utf8"), file);
-      files++;
+      const isTest = testRoot || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file);
+      const result = checkSource(readFileSync(file, "utf8"), file, { tests: isTest });
+      if (isTest) tests++;
+      else files++;
       checked += result.checked;
       for (const { line, rule, message } of result.errors) {
         console.error(`${file}:${line} [${rule}] ${message}`);
@@ -446,9 +479,9 @@ function run(side) {
     }
   }
   console.log(
-    `Checked ${files} source files and ${checked} regular expressions. Found ${failures} input safety problems.`,
+    `Checked ${files} source files and ${checked} regular expressions, plus URL checks in ${tests} test files. Found ${failures} input safety problems.`,
   );
-  if (!files || !checked || failures) process.exitCode = 1;
+  if (!files || !tests || !checked || failures) process.exitCode = 1;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -7,6 +7,7 @@ import {
   type HtmlParent,
   readFragment,
   readPage,
+  referenceKind,
 } from "./index";
 
 export const MAX_CANVAS_HTML_BYTES = 240_000;
@@ -40,17 +41,6 @@ export function extractBodyFragment(html: string): string {
   return serialize(canvasBody(html)).trim();
 }
 
-const URL_ATTRIBUTES = new Set([
-  "src",
-  "href",
-  "poster",
-  "action",
-  "formaction",
-  "background",
-  "data",
-  "cite",
-]);
-const LIST_ATTRIBUTES = new Set(["srcset", "imagesrcset", "ping"]);
 const CSS_ATTRIBUTES = new Set([
   "style",
   "clip-path",
@@ -66,12 +56,23 @@ const CSS_ATTRIBUTES = new Set([
 ]);
 const CSS_IMAGES = new Set(["image-set", "-webkit-image-set", "image", "src", "url"]);
 
-function remote(value: string): boolean {
+// Resolve with a reserved origin so the URL parser handles leading controls and
+// embedded tabs just as a browser does. Only relative references and inline assets
+// used by the canvas kit are allowed. A link can never point to a data document.
+const LOCAL_ORIGIN = "https://canvas.invalid";
+function localReference(value: string, inline?: "image" | "css"): boolean {
   const address = value
-    .trim()
+    .trimStart()
     .replace(/[\n\r\t]/g, "")
     .replaceAll("\\", "/");
-  return /^(?:\/\/|https?:|ftp:|javascript:|vbscript:)/i.test(address);
+  if (address.charCodeAt(0) < 32 || address.startsWith("//")) return false;
+  const url = URL.parse(address, LOCAL_ORIGIN);
+  if (!url) return false;
+  if (url.protocol === "data:") {
+    if (!inline) return false;
+    return /^image\//i.test(url.pathname) || (inline === "css" && /^font\//i.test(url.pathname));
+  }
+  return url.protocol === "https:" && url.origin === LOCAL_ORIGIN && !URL.canParse(address);
 }
 
 /** Canvas code still runs in the sandboxed iframe with its CSP. Only clean static references here. */
@@ -94,7 +95,7 @@ export function sanitizeCanvasHtml(html: unknown, maxBytes = MAX_CANVAS_HTML_BYT
       const type = token[0];
       if (
         (type === TokenType.URL || (type === TokenType.String && (imported || functions.at(-1)))) &&
-        remote(token[4].value)
+        !localReference(token[4].value, "css")
       ) {
         strippedReferences++;
         out.push(type === TokenType.URL ? "url('')" : "''");
@@ -126,10 +127,16 @@ export function sanitizeCanvasHtml(html: unknown, maxBytes = MAX_CANVAS_HTML_BYT
           return false;
         }
         if (CSS_ATTRIBUTES.has(attr.name)) attr.value = cleanCss(attr.value);
-        else if (
-          (URL_ATTRIBUTES.has(attr.name) && remote(attr.value)) ||
-          (LIST_ATTRIBUTES.has(attr.name) && attr.value.split(/[\s,]+/).some(remote))
-        ) {
+        const kind = referenceKind(attr.name);
+        if (!kind) return true;
+        const image =
+          (node.tagName === "img" && (attr.name === "src" || attr.name === "srcset")) ||
+          (node.tagName === "image" && attr.name === "href") ||
+          attr.name === "poster" ||
+          attr.name === "background" ||
+          attr.name === "imagesrcset";
+        const values = kind === "list" ? attr.value.split(/[\s,]+/) : [attr.value];
+        if (values.some((value) => !localReference(value, image ? "image" : undefined))) {
           strippedReferences++;
           attr.value = "#";
         }
