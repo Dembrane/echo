@@ -365,6 +365,44 @@ run("a Members invitation of someone a naming or the room invited", () => {
     return u.appUserId;
   };
 
+  test("a scoped staff key cannot inspect, decline or claim the holder's personal invitations", async () => {
+    const a = fresh("key");
+    await register(a);
+    const sent = await apiAs("admin", "POST", `orgs/${w.orgId}/invites`, {
+      email: a,
+      role: "admin",
+    });
+    expect(sent.status).toBe(200);
+    const grant = await one(a);
+    const hash = new URL(
+      ((await sent.json()) as { invite_url: string }).invite_url,
+    ).searchParams.get("h");
+    expect(
+      await (await apiAs("joiner", "GET", `me/invites/by-hash?h=${hash}`)).json(),
+    ).toMatchObject({ status: "pending", role: "admin" });
+    const actors = w.people as Record<string, unknown>;
+    const joiner = actors.joiner;
+    actors.joiner = { ...(joiner as object), staffPolicies: ["staff:accounts"] };
+    try {
+      const listing = await apiAs("joiner", "GET", "me/invites");
+      expect(await listing.json()).toEqual([]);
+      expect((await apiAs("joiner", "GET", `me/invites/by-hash?h=${hash}`)).status).toBe(403);
+      expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/decline`)).status).toBe(403);
+      expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(403);
+      expect((await apiAs("joiner", "POST", "me/invites/accept-by-hash", { hash })).status).toBe(
+        403,
+      );
+      expect((await apiAs("joiner", "POST", "onboarding/complete", {})).status).toBe(403);
+      expect(await joinedAs(a)).toBeUndefined();
+      expect(await one(a)).toEqual(grant);
+    } finally {
+      actors.joiner = joiner;
+    }
+    expect(await (await apiAs("joiner", "GET", "me/invites")).json()).toMatchObject([
+      { id: grant.id },
+    ]);
+  });
+
   test("the worker drops withdrawn, expired and superseded messages on a delayed attempt", async () => {
     const a = fresh("delay");
     const room = await addToRoom(a);

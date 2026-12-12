@@ -1,4 +1,4 @@
-import { NotFoundError } from "@dembrane/core";
+import { ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
 import {
@@ -17,8 +17,8 @@ const ONBOARDING_LIMIT = { name: "onboarding", capacity: 5, windowSeconds: 3600 
 const ANSWERS_LIMIT = { name: "onboarding_answers", capacity: 10, windowSeconds: 3600 };
 
 /**
- * One-time onboarding, safe to repeat. Creates the app_user row, accepts every pending
- * invite for the user's verified email, and creates a personal org with a default
+ * One-time onboarding, safe to repeat. Creates the app_user row, accepts eligible workspace and Members
+ * invitations for the user's verified email, and creates a personal org with a default
  * workspace only when the user has legacy projects to move or no invite of any kind (an
  * invited user belongs to the inviter's org, not a stray one of their own, on a repeat too).
  */
@@ -27,6 +27,7 @@ export async function completeOnboarding(
   who: Signed,
   body: { org_name?: string | null },
 ) {
+  if (who.staffPolicies) throw new ForbiddenError("access.forbidden");
   const { store, now, deps } = ctx;
   await deps.limiter.check(ONBOARDING_LIMIT, who.directusUserId);
 
