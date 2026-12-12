@@ -1196,6 +1196,48 @@ export const conversation = pgTable(
   ],
 );
 
+/** An abridged transcript stores only passage numbers. The source fingerprint invalidates
+ * the selection as soon as the transcript changes. Each generation has a new feedback id. */
+export const conversation_abridgement = pgTable(
+  "conversation_abridgement",
+  {
+    id: uuid().primaryKey().notNull(),
+    conversation_id: uuid().notNull(),
+    source_key: text().notNull(),
+    passages: integer().array().notNull(),
+    created_at: timestamp({ withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  },
+  (t): PgTableExtraConfigValue[] => [
+    uniqueIndex("conversation_abridgement_conversation_key").on(t.conversation_id),
+    foreignKey({
+      columns: [t.conversation_id],
+      foreignColumns: [conversation.id],
+      name: "conversation_abridgement_conversation_fk",
+    }).onDelete("cascade"),
+  ],
+);
+
+/** Participant activity, private to the conversation. A retried client event keeps its id. */
+export const conversation_flow_event = pgTable(
+  "conversation_flow_event",
+  {
+    seq: bigserial({ mode: "number" }).primaryKey(),
+    event_id: uuid().notNull(),
+    conversation_id: uuid().notNull(),
+    occurred_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+    payload: jsonb().notNull(),
+  },
+  (t): PgTableExtraConfigValue[] => [
+    uniqueIndex("conversation_flow_event_once").on(t.conversation_id, t.event_id),
+    index("conversation_flow_event_order").on(t.conversation_id, t.occurred_at, t.seq),
+    foreignKey({
+      columns: [t.conversation_id],
+      foreignColumns: [conversation.id],
+      name: "conversation_flow_event_conversation_fk",
+    }).onDelete("cascade"),
+  ],
+);
+
 export const conversation_artifact = pgTable(
   "conversation_artifact",
   {

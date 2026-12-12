@@ -1,6 +1,12 @@
 /// <reference path="../text-modules.d.ts" />
 import { dataBlock, jsonFromText } from "@dembrane/analysis";
-import { type Completer, type Completion, isRetryable, type ModelGroup } from "@dembrane/llm";
+import {
+  type Completer,
+  type Completion,
+  isRetryable,
+  type ModelGroup,
+  modelErrorShape,
+} from "@dembrane/llm";
 import type { Logger } from "@dembrane/observability";
 import { z } from "zod";
 import {
@@ -304,6 +310,7 @@ export async function callModel<T>(
     readonly temperature: number;
     readonly timeoutMs: number;
     readonly thinkingBudget?: number;
+    readonly maxTokens?: number;
   },
 ): Promise<ExploreResult<T>> {
   let completion: Completion;
@@ -315,6 +322,7 @@ export async function callModel<T>(
       temperature: opts.temperature,
       jsonSchema: opts.jsonSchema,
       timeoutMs: opts.timeoutMs,
+      ...(opts.maxTokens !== undefined && { maxTokens: opts.maxTokens }),
       ...(opts.thinkingBudget !== undefined && { thinkingBudget: opts.thinkingBudget }),
     });
   } catch (err) {
@@ -322,7 +330,7 @@ export async function callModel<T>(
     const log = isRetryable(err) ? ctx.logger.warn : ctx.logger.error;
     log.call(
       ctx.logger,
-      { err, reportId: ctx.reportId, step: opts.step },
+      { error: modelErrorShape(err), reportId: ctx.reportId, step: opts.step },
       "report v2 explore call failed",
     );
     return { answer: null, usage: { calls: 0, tokens: 0 } };
@@ -334,7 +342,7 @@ export async function callModel<T>(
     raw = jsonFromText(completion.text);
   } catch (err) {
     ctx.logger.warn(
-      { err, reportId: ctx.reportId, step: opts.step },
+      { error: modelErrorShape(err), reportId: ctx.reportId, step: opts.step },
       "report v2 explore answer was not valid json",
     );
     return { answer: null, usage };
@@ -346,7 +354,7 @@ export async function callModel<T>(
       {
         reportId: ctx.reportId,
         step: opts.step,
-        issues: parsed.error.issues.slice(0, 5),
+        issues: parsed.error.issues.slice(0, 5).map((issue) => issue.code),
       },
       "report v2 explore answer did not match schema",
     );
