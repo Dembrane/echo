@@ -326,9 +326,12 @@ export function normalizeTriageResponse(raw: unknown): TriageListData {
 			source: asOptionalString(row.source ?? meta.source),
 			state,
 			subtitle,
-			summary: asOptionalString(
-				row.summary ?? row.description ?? row.body ?? row.preview,
-			),
+			summary:
+				itemKind === "support"
+					? null
+					: asOptionalString(
+							row.summary ?? row.description ?? row.body ?? row.preview,
+						),
 			ticketId: asOptionalString(
 				row.ticket_id ??
 					row.ticketId ??

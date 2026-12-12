@@ -10427,10 +10427,9 @@ msgstr "Notiz"
 msgid "Note from {name}"
 msgstr "Notiz von {name}"
 
-#. placeholder {0}: row.last_message.body
 #: src/features/support/staff/InboxPanel.tsx
-msgid "Note: {0}"
-msgstr "Notiz: {0}"
+#~ msgid "Note: {0}"
+#~ msgstr "Notiz: {0}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/training/StaffTrainingPanel.tsx

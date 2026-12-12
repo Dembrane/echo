@@ -579,7 +579,16 @@ export async function inboxRows(
     withPeopleNames(c, page),
     lastMessages(
       c,
-      page.map((r) => r.row.id),
+      // Only in-product requests get a public preview. Staff intake and
+      // external channels stay inside the individual ticket.
+      page
+        .filter(
+          ({ row }) =>
+            row.kind !== "internal" &&
+            row.scope !== "internal" &&
+            ["app", "feedback", "assistant", "mcp", "accounts"].includes(row.source),
+        )
+        .map((r) => r.row.id),
     ),
   ]);
   const end = page.at(-1);

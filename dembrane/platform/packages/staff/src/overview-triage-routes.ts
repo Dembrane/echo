@@ -195,7 +195,9 @@ export function createStaffOverviewTriageRoutes(deps: StaffOverviewTriageRouteDe
     const training = allowedKindSet.has("training") ? triage.counts.training : 0;
     const task = allowedKindSet.has("task") ? triage.counts.task : 0;
     return c.json({
-      items: triage.items.filter((item) => allowedKindSet.has(item.item_kind)),
+      items: triage.items
+        .filter((item) => allowedKindSet.has(item.item_kind))
+        .map((item) => (item.item_kind === "ticket" ? { ...item, summary: null } : item)),
       counts: {
         total_open: proposal + ticket + signal + feedback + training + task,
         proposal,

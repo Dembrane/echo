@@ -10427,10 +10427,9 @@ msgstr "Нотатка"
 msgid "Note from {name}"
 msgstr "Примітка від {name}"
 
-#. placeholder {0}: row.last_message.body
 #: src/features/support/staff/InboxPanel.tsx
-msgid "Note: {0}"
-msgstr "Нотатка: {0}"
+#~ msgid "Note: {0}"
+#~ msgstr "Нотатка: {0}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/training/StaffTrainingPanel.tsx

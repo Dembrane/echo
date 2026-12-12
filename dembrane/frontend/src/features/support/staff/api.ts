@@ -63,7 +63,7 @@ export interface InboxRow {
 	waiting_since: string | null;
 }
 
-/** A list row: the ticket and a preview of its newest message, notes included. */
+/** A ticket and a short preview of the newest public message. */
 export interface InboxListRow extends InboxRow {
 	last_message: { body: string; visibility: StaffMessage["visibility"] } | null;
 }
@@ -227,7 +227,21 @@ export const inboxQuery = ({ queue, q, org, category }: InboxFilter) =>
 					...(pageParam && { before: pageParam }),
 				})}`,
 				{ signal },
-			),
+			).then((page) => ({
+				...page,
+				// Strip older servers' private previews before caching a list.
+				tickets: page.tickets.map((ticket) =>
+					ticket.last_message &&
+					(ticket.last_message.visibility !== "public" ||
+						ticket.scope === "internal" ||
+						ticket.kind === "internal" ||
+						!["app", "feedback", "assistant", "mcp", "accounts"].includes(
+							ticket.source,
+						))
+						? { ...ticket, last_message: null }
+						: ticket,
+				),
+			})),
 		queryKey: [...inboxKey, queue, q, org, category],
 	});
 

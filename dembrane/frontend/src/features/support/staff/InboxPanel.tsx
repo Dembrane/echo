@@ -747,9 +747,9 @@ function TicketList({
 						wrap="nowrap"
 						miw={0}
 						title={
-							row.last_message?.visibility === "internal_note"
-								? t`Note: ${row.last_message.body}`
-								: row.last_message?.body
+							row.last_message?.visibility === "public"
+								? row.last_message.body
+								: undefined
 						}
 						data-testid="support-inbox-row"
 					>

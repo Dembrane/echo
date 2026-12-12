@@ -156,14 +156,14 @@ describe("TriagePanel", () => {
 
 		// Press J to advance to Support ticket #42
 		fireEvent.keyDown(window, { key: "j" });
-		await waitFor(() => {
-			expect(
-				screen.getByText("Cannot upload M4A recording from iPad."),
-			).toBeTruthy();
+		const openTicketLink = await screen.findByRole("link", {
+			name: "Open ticket",
 		});
+		expect(
+			screen.queryByText("Cannot upload M4A recording from iPad."),
+		).toBeNull();
 
 		// Deep link points to /admin/support/ticket-42
-		const openTicketLink = screen.getByRole("link", { name: "Open ticket" });
 		expect(openTicketLink.getAttribute("href")).toBe(
 			"/en-US/staff/support/ticket-42",
 		);

@@ -558,7 +558,6 @@ export function staffOverviewTriageStorage(db: Db): StaffOverviewTriageStorage {
             org_id: string | null;
             org_name: string | null;
             actor_email: string | null;
-            snippet: string | null;
             created_at: Date | string;
             ts_state: string | null;
             ts_snoozed_until: Date | string | null;
@@ -581,7 +580,6 @@ export function staffOverviewTriageStorage(db: Db): StaffOverviewTriageStorage {
                 st.org_id,
                 o.name AS org_name,
                 du.email AS actor_email,
-                msg.snippet,
                 st.created_at,
                 ts.state AS ts_state,
                 ts.snoozed_until AS ts_snoozed_until,
@@ -591,13 +589,6 @@ export function staffOverviewTriageStorage(db: Db): StaffOverviewTriageStorage {
               FROM support_ticket st
               LEFT JOIN org o ON o.id = st.org_id AND o.deleted_at IS NULL
               LEFT JOIN directus_users du ON du.id = COALESCE(st.requester_user_id, st.opened_by)
-              LEFT JOIN LATERAL (
-                SELECT left(m.body, 240) AS snippet
-                FROM support_ticket_message m
-                WHERE m.ticket_id = st.id AND m.visibility = 'public'
-                ORDER BY m.created_at DESC
-                LIMIT 1
-              ) msg ON true
               LEFT JOIN staff_triage_state ts
                 ON ts.item_kind = 'ticket' AND ts.item_id = st.id::text
               WHERE ${
@@ -903,7 +894,7 @@ export function staffOverviewTriageStorage(db: Db): StaffOverviewTriageStorage {
         item_id: r.id,
         title: r.number != null ? `#${r.number} ${r.subject}` : r.subject,
         subtitle: r.org_name ?? r.category ?? r.scope,
-        summary: r.snippet ?? null,
+        summary: null,
         priority: slaOverdue ? "urgent" : normalizePriority(r.priority, "normal"),
         created_at: toIso(r.created_at, nowIso),
         org_id: r.org_id ?? null,

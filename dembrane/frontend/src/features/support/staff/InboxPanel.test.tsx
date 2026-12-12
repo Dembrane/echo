@@ -462,7 +462,7 @@ it("renders Insights, and an organisation there opens all its tickets in the inb
 
 const KIM = "0199a1bd-0000-7000-8000-0000000000e2";
 
-it("labels each ticket for staff", async () => {
+it("labels each ticket without revealing notes or internal bodies from older servers", async () => {
 	show([
 		row({
 			assignee_avatar: "0199a1bd-0000-7000-8000-00000000f0e1",
@@ -547,7 +547,7 @@ it("labels each ticket for staff", async () => {
 			"ada@testdorp.example",
 			"Unplaced",
 			"Cannot log in",
-			"Note: Same bug as #9.",
+			null,
 			"Waiting on dembrane",
 			"Kim Staff",
 		],
@@ -559,14 +559,7 @@ it("labels each ticket for staff", async () => {
 			"Waiting on dembrane",
 			"(Unassigned)",
 		],
-		[
-			"Team only",
-			null,
-			"Check the invoices",
-			"The upload stops at 80%.",
-			"Internal",
-			"(Unassigned)",
-		],
+		["Team only", null, "Check the invoices", null, "Internal", "(Unassigned)"],
 	]);
 	// Its number heads the row, the category has a column of its own.
 	expect(rows.map((r) => within(r).getByText(/^#\d+$/).textContent)).toEqual([

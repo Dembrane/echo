@@ -812,6 +812,10 @@ describe("triage list, actions, feedback sync, and proposals lifecycle", () => {
       items: StaffTriageItem[];
       counts: Record<string, number>;
     };
+    expect(openTriage.items.find((i) => i.item_kind === "ticket")?.summary).toBeNull();
+    expect(openTriage.items.find((i) => i.item_kind === "proposal")?.summary).toEqual(
+      proposal.summary,
+    );
     expect(openTriage.counts).toEqual({
       total_open: 6,
       proposal: 1,
@@ -1261,11 +1265,13 @@ describe("staffOverviewTriageStorage SQL adapter unit coverage", () => {
     expect(
       executedSql.some((s) => s.includes("st.status IN ('waiting_on_dembrane', 'open')")),
     ).toBe(true);
+    expect(executedSql.some((s) => s.includes("support_ticket_message"))).toBe(false);
     // Overdue SLA ticket with priority='normal' still escalates to urgent -> sorted first!
     expect(triage.items[0]).toMatchObject({
       item_kind: "ticket",
       item_id: TICKET_1,
       priority: "urgent",
+      summary: null,
       href: `/admin/support/${TICKET_1}`,
     });
     // Non-UUID org_id on pricing_configuration falls back to null and /admin/quotes

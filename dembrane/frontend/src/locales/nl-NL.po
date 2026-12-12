@@ -10424,10 +10424,9 @@ msgstr "Notitie"
 msgid "Note from {name}"
 msgstr "Notitie van {name}"
 
-#. placeholder {0}: row.last_message.body
 #: src/features/support/staff/InboxPanel.tsx
-msgid "Note: {0}"
-msgstr "Notitie: {0}"
+#~ msgid "Note: {0}"
+#~ msgstr "Notitie: {0}"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 #: src/components/training/StaffTrainingPanel.tsx

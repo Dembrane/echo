@@ -1896,6 +1896,12 @@ run("support routes", () => {
     });
     const t = K.StaffTicket.parse(r.data);
     expect([r.status, t.kind, t.requester_user_id]).toEqual([201, "internal", null]);
+    const inbox = await call(staff, "GET", `${S}/tickets?q=%23${t.number}`);
+    expect(K.InboxList.parse(inbox.data).tickets[0]).toMatchObject({
+      id: t.id,
+      last_message: null,
+    });
+    expect(JSON.stringify(inbox.data)).not.toContain("Bounces are up");
     expect((await call(requester, "GET", `${T}/${t.id}`)).status).toBe(404);
   });
 
