@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { Check, Plus } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
+import { useStaffTableAccess } from "@/features/staff/shell/useStaffGrant";
 import {
 	useCustomFields,
 	useCustomFieldValues,
@@ -270,14 +271,15 @@ export function CustomFieldsSection({
 	allowSeedLegacy = true,
 }: CustomFieldsSectionProps) {
 	const entityIds = useMemo(() => [entityId], [entityId]);
+	const access = useStaffTableAccess(objectKey);
 
 	const fieldsQuery = useCustomFields(objectKey, {
-		enabled: externalFields === undefined,
+		enabled: access.read && externalFields === undefined,
 	});
 	const valuesQuery = useCustomFieldValues(
 		objectKey,
 		entityIds,
-		externalValues === undefined,
+		access.read && externalValues === undefined,
 	);
 	const upsertMutation = useUpsertCustomFieldValue(objectKey);
 	const seedMutation = useSeedLegacyFields(objectKey);
@@ -299,7 +301,10 @@ export function CustomFieldsSection({
 		return map;
 	}, [externalValues, valuesQuery.data, entityId]);
 
+	if (!access.read && !externalFields) return null;
+	const canChange = access.write || Boolean(onSaveValue);
 	const handleCommit = (fieldId: string, nextValue: unknown) => {
+		if (!canChange) return;
 		if (onSaveValue) {
 			void onSaveValue(fieldId, nextValue);
 			return;
@@ -327,16 +332,19 @@ export function CustomFieldsSection({
 					<Text size="sm">
 						<b>{title}</b>
 					</Text>
-					{allowSeedLegacy && activeFields.length === 0 && (
-						<Button
-							loading={seedMutation.isPending}
-							size="xs"
-							leftSection={<Plus size={16} weight="light" />}
-							onClick={() => seedMutation.mutate({ object_key: objectKey })}
-						>
-							Seed legacy fields
-						</Button>
-					)}
+					{allowSeedLegacy &&
+						access.canSeed &&
+						canChange &&
+						activeFields.length === 0 && (
+							<Button
+								loading={seedMutation.isPending}
+								size="xs"
+								leftSection={<Plus size={16} weight="light" />}
+								onClick={() => seedMutation.mutate({ object_key: objectKey })}
+							>
+								Seed legacy fields
+							</Button>
+						)}
 				</Group>
 
 				{activeFields.length === 0 ? (
@@ -350,7 +358,7 @@ export function CustomFieldsSection({
 								key={field.id}
 								field={field}
 								valueRow={valueByFieldId.get(field.id)}
-								isSaving={upsertMutation.isPending}
+								isSaving={!canChange || upsertMutation.isPending}
 								onCommit={handleCommit}
 							/>
 						))}

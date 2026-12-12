@@ -1,6 +1,7 @@
 import {
 	getStaffNavLabel,
 	getVisibleStaffNavItems,
+	STAFF_NAV_BY_ID,
 	type StaffAccessSubject,
 	type StaffNavId,
 	type StaffNavItem,
@@ -11,6 +12,54 @@ type WorkflowId = Extract<
 	`workflow-${string}` | "communications" | "support"
 >;
 type TableId = Exclude<StaffNavId, WorkflowId | "overview" | "triage">;
+
+// A table can contain several record types, for example training courses and
+// their sessions. Each type belongs to exactly one table and inherits its grants.
+export const STAFF_TABLE_KEYS = {
+	"audit-log": ["audit_event"],
+	"automation-runs": ["automation_run"],
+	automations: ["automation"],
+	campaigns: ["campaign"],
+	"canned-replies": ["support_macro"],
+	compliance: ["compliance"],
+	deals: ["deal"],
+	"email-consent": ["email_consent"],
+	"email-suppressions": ["email_suppression"],
+	"in-app-banners": ["in_app_banner"],
+	invoices: ["invoice"],
+	organisations: ["organisation"],
+	partners: ["partner", "commission"],
+	people: ["person"],
+	plans: ["plan"],
+	policies: ["staff_policy"],
+	"policy-grants": ["staff_policy_grant"],
+	quotes: ["quote"],
+	resources: ["resource"],
+	"response-feedback": ["feedback"],
+	"shared-workspaces": ["shared_workspace"],
+	"staff-api-keys": ["staff_api_key"],
+	"staff-members": ["staff_member"],
+	subscriptions: ["subscription"],
+	"support-sessions": ["support_session"],
+	"system-access": ["company_system_access"],
+	systems: ["company_system"],
+	tickets: ["ticket"],
+	training: [
+		"training",
+		"training_session",
+		"practitioner",
+		"training_offering",
+	],
+} satisfies Record<TableId, string[]>;
+
+const tableByKey = new Map(
+	Object.entries(STAFF_TABLE_KEYS).flatMap(([id, keys]) =>
+		keys.map((key) => [key, STAFF_NAV_BY_ID[id as TableId]] as const),
+	),
+);
+export function tableForRecord(key: string) {
+	return tableByKey.get(key);
+}
 
 // Membership adds a shortcut only. The table route, permissions, saved views
 // and record IDs are shared across every workflow that uses it.
@@ -80,12 +129,12 @@ const TOOLS: readonly TableId[] = ["automations", "automation-runs"];
 export const STAFF_JUNCTIONS = {
 	"policy-grants": {
 		from: "staff-members",
-		key: "staff_policy_grant",
+		key: STAFF_TABLE_KEYS["policy-grants"][0],
 		to: "policies",
 	},
 	"system-access": {
 		from: "staff-members",
-		key: "company_system_access",
+		key: STAFF_TABLE_KEYS["system-access"][0],
 		to: "systems",
 	},
 } as const satisfies Partial<

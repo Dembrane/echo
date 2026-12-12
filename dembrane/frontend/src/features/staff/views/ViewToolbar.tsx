@@ -135,7 +135,8 @@ export function ViewToolbar<T>({
 	const updateView = useUpdateSavedView(objectKey);
 	const deleteView = useDeleteSavedView(objectKey);
 
-	const savedViews = externalSavedViews ?? viewsQuery.data ?? [];
+	const savedViews =
+		externalSavedViews ?? (enableRemoteViews ? (viewsQuery.data ?? []) : []);
 
 	const defaultPresetId = presets[0]?.id ?? null;
 	const activeId = state.activeViewId ?? defaultPresetId;
@@ -481,8 +482,10 @@ export function ViewToolbar<T>({
 
 							{savedViews.map((saved) => {
 								const isActive = activeId === saved.id;
-								const menuOpen = tabMenuViewId === saved.id;
-								const renaming = renamingViewId === saved.id;
+								const menuOpen =
+									enableRemoteViews && tabMenuViewId === saved.id;
+								const renaming =
+									enableRemoteViews && renamingViewId === saved.id;
 
 								return (
 									<Popover
@@ -508,6 +511,7 @@ export function ViewToolbar<T>({
 													data-dirty={isActive && isDirty ? true : undefined}
 													onClick={() => onSelectSavedView(saved)}
 													onContextMenu={(event) => {
+														if (!enableRemoteViews) return;
 														event.preventDefault();
 														setTabMenuViewId(saved.id);
 													}}
@@ -530,56 +534,60 @@ export function ViewToolbar<T>({
 													)}
 												</button>
 
-												<Menu
-													opened={menuOpen}
-													onChange={(open) =>
-														setTabMenuViewId(open ? saved.id : null)
-													}
-													position="bottom-start"
-													withinPortal
-												>
-													<Menu.Target>
-														<button
-															type="button"
-															className={styles.tabMenuTrigger}
-															data-open={menuOpen || undefined}
-															aria-label={`View actions for ${saved.name}`}
-															onClick={(event) => {
-																event.stopPropagation();
-																setTabMenuViewId(menuOpen ? null : saved.id);
-															}}
-														>
-															<DotsThree size={16} weight="light" />
-														</button>
-													</Menu.Target>
-													<Menu.Dropdown>
-														<Menu.Item
-															leftSection={
-																<PencilSimple size={16} weight="light" />
-															}
-															onClick={() => handleStartRename(saved)}
-														>
-															Rename
-														</Menu.Item>
-														<Menu.Item
-															leftSection={<Copy size={16} weight="light" />}
-															disabled={createView.isPending}
-															onClick={() =>
-																void handleDuplicateSavedView(saved)
-															}
-														>
-															Duplicate
-														</Menu.Item>
-														<Menu.Item
-															color="red"
-															leftSection={<Trash size={16} weight="light" />}
-															disabled={deleteView.isPending}
-															onClick={() => void handleDeleteSavedView(saved)}
-														>
-															Delete
-														</Menu.Item>
-													</Menu.Dropdown>
-												</Menu>
+												{enableRemoteViews && (
+													<Menu
+														opened={menuOpen}
+														onChange={(open) =>
+															setTabMenuViewId(open ? saved.id : null)
+														}
+														position="bottom-start"
+														withinPortal
+													>
+														<Menu.Target>
+															<button
+																type="button"
+																className={styles.tabMenuTrigger}
+																data-open={menuOpen || undefined}
+																aria-label={`View actions for ${saved.name}`}
+																onClick={(event) => {
+																	event.stopPropagation();
+																	setTabMenuViewId(menuOpen ? null : saved.id);
+																}}
+															>
+																<DotsThree size={16} weight="light" />
+															</button>
+														</Menu.Target>
+														<Menu.Dropdown>
+															<Menu.Item
+																leftSection={
+																	<PencilSimple size={16} weight="light" />
+																}
+																onClick={() => handleStartRename(saved)}
+															>
+																Rename
+															</Menu.Item>
+															<Menu.Item
+																leftSection={<Copy size={16} weight="light" />}
+																disabled={createView.isPending}
+																onClick={() =>
+																	void handleDuplicateSavedView(saved)
+																}
+															>
+																Duplicate
+															</Menu.Item>
+															<Menu.Item
+																color="red"
+																leftSection={<Trash size={16} weight="light" />}
+																disabled={deleteView.isPending}
+																onClick={() =>
+																	void handleDeleteSavedView(saved)
+																}
+															>
+																Delete
+															</Menu.Item>
+														</Menu.Dropdown>
+													</Menu>
+												)}
 											</div>
 										</Popover.Target>
 										<Popover.Dropdown p="sm">
@@ -641,104 +649,106 @@ export function ViewToolbar<T>({
 						</Box>
 					</div>
 
-					<Popover
-						opened={newViewOpen}
-						onChange={(open) => {
-							setNewViewOpen(open);
-							if (!open) setNewViewError(null);
-						}}
-						position="bottom-start"
-						width={272}
-						withinPortal
-					>
-						<Popover.Target>
-							<button
-								type="button"
-								className={styles.newViewBtn}
-								onClick={() => {
-									setNewViewError(null);
-									setNewViewOpen((o) => !o);
-								}}
-							>
-								<Plus size={16} weight="light" />
-								<span>New view</span>
-							</button>
-						</Popover.Target>
-						<Popover.Dropdown p="sm">
-							<Stack gap="sm">
-								<TextInput
-									autoFocus
-									label="New view name"
-									placeholder="For example: Renewals this quarter"
-									size="xs"
-									value={newViewName}
-									onChange={(e) => setNewViewName(e.currentTarget.value)}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && newViewName.trim()) {
-											void handleCreateFromState(
-												newViewName,
-												newViewShared,
-												() => {
-													setNewViewName("");
-													setNewViewShared(false);
-													setNewViewError(null);
-													setNewViewOpen(false);
-												},
-												setNewViewError,
-											);
-										}
+					{enableRemoteViews && (
+						<Popover
+							opened={newViewOpen}
+							onChange={(open) => {
+								setNewViewOpen(open);
+								if (!open) setNewViewError(null);
+							}}
+							position="bottom-start"
+							width={272}
+							withinPortal
+						>
+							<Popover.Target>
+								<button
+									type="button"
+									className={styles.newViewBtn}
+									onClick={() => {
+										setNewViewError(null);
+										setNewViewOpen((o) => !o);
 									}}
-								/>
-								<Checkbox
-									checked={newViewShared}
-									label="Share with all staff"
-									size="xs"
-									onChange={(e) => setNewViewShared(e.currentTarget.checked)}
-								/>
-								{newViewError && (
-									<span className={styles.mutationErrorInline}>
-										{newViewError}
-									</span>
-								)}
-								<Group gap="sm">
-									<Button
-										disabled={
-											newViewName.trim().length === 0 || createView.isPending
-										}
-										loading={createView.isPending}
+								>
+									<Plus size={16} weight="light" />
+									<span>New view</span>
+								</button>
+							</Popover.Target>
+							<Popover.Dropdown p="sm">
+								<Stack gap="sm">
+									<TextInput
+										autoFocus
+										label="New view name"
+										placeholder="For example: Renewals this quarter"
 										size="xs"
-										variant="filled"
-										onClick={() =>
-											void handleCreateFromState(
-												newViewName,
-												newViewShared,
-												() => {
-													setNewViewName("");
-													setNewViewShared(false);
-													setNewViewError(null);
-													setNewViewOpen(false);
-												},
-												setNewViewError,
-											)
-										}
-									>
-										Create view
-									</Button>
-									<Button
-										color="gray"
-										size="xs"
-										variant="subtle"
-										onClick={() => {
-											setNewViewOpen(false);
-											setNewViewError(null);
+										value={newViewName}
+										onChange={(e) => setNewViewName(e.currentTarget.value)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" && newViewName.trim()) {
+												void handleCreateFromState(
+													newViewName,
+													newViewShared,
+													() => {
+														setNewViewName("");
+														setNewViewShared(false);
+														setNewViewError(null);
+														setNewViewOpen(false);
+													},
+													setNewViewError,
+												);
+											}
 										}}
-									>
-										Cancel
-									</Button>
-								</Group>
-							</Stack>
-						</Popover.Dropdown>
-					</Popover>
+									/>
+									<Checkbox
+										checked={newViewShared}
+										label="Share with staff who can access this table"
+										size="xs"
+										onChange={(e) => setNewViewShared(e.currentTarget.checked)}
+									/>
+									{newViewError && (
+										<span className={styles.mutationErrorInline}>
+											{newViewError}
+										</span>
+									)}
+									<Group gap="sm">
+										<Button
+											disabled={
+												newViewName.trim().length === 0 || createView.isPending
+											}
+											loading={createView.isPending}
+											size="xs"
+											variant="filled"
+											onClick={() =>
+												void handleCreateFromState(
+													newViewName,
+													newViewShared,
+													() => {
+														setNewViewName("");
+														setNewViewShared(false);
+														setNewViewError(null);
+														setNewViewOpen(false);
+													},
+													setNewViewError,
+												)
+											}
+										>
+											Create view
+										</Button>
+										<Button
+											color="gray"
+											size="xs"
+											variant="subtle"
+											onClick={() => {
+												setNewViewOpen(false);
+												setNewViewError(null);
+											}}
+										>
+											Cancel
+										</Button>
+									</Group>
+								</Stack>
+							</Popover.Dropdown>
+						</Popover>
+					)}
 				</div>
 
 				{/* Right action zone */}
@@ -1112,6 +1122,7 @@ export function ViewToolbar<T>({
 						)}
 
 						{isDirty &&
+							enableRemoteViews &&
 							(activeSavedView ? (
 								<button
 									type="button"
@@ -1173,7 +1184,7 @@ export function ViewToolbar<T>({
 											/>
 											<Checkbox
 												checked={saveAsNewShared}
-												label="Share with all staff"
+												label="Share with staff who can access this table"
 												size="xs"
 												onChange={(e) =>
 													setSaveAsNewShared(e.currentTarget.checked)

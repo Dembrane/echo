@@ -29,7 +29,7 @@
 //                                        markup
 //
 // Usage:
-//   node scripts/check-staff-architecture.mjs           run all 8 rules (exit 0 pass / 1 fail)
+//   node scripts/check-staff-architecture.mjs           run all 9 rules (exit 0 pass / 1 fail)
 //   node scripts/check-staff-architecture.mjs --json    machine-readable JSON output
 //   node scripts/check-staff-architecture.mjs --rule id run only rules starting with id
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -324,7 +324,12 @@ function parseNavConfig() {
 						if (!ts.isPropertyAssignment(prop)) continue;
 						const key = propKeyName(prop.name);
 						if (key === "id") item.id = staticStringValue(prop.initializer);
-						else if (key === "section") {
+						else if (
+							key === "requiredPolicies" &&
+							ts.isArrayLiteralExpression(prop.initializer)
+						) {
+							item.policies = prop.initializer.elements.map(staticStringValue);
+						} else if (key === "section") {
 							item.section = staticStringValue(prop.initializer);
 							item.sectionLine = lineOf(sf, prop);
 						} else if (key === "to") {
@@ -1684,10 +1689,96 @@ function runStaffZeroBespokeTables() {
 // Runner & output
 // ---------------------------------------------------------------------------
 
+// Compare the sidebar to the actual storage rules without loading server code.
+function readStringArrays(file, constant) {
+	const sf = readSourceFile(path.resolve(frontendRoot, file));
+	const result = new Map();
+	if (!sf) return result;
+	for (const statement of sf.statements) {
+		if (!ts.isVariableStatement(statement)) continue;
+		for (const decl of statement.declarationList.declarations) {
+			if (!ts.isIdentifier(decl.name) || decl.name.text !== constant) continue;
+			const obj = unwrapExpr(decl.initializer);
+			if (!obj || !ts.isObjectLiteralExpression(obj)) continue;
+			for (const prop of obj.properties) {
+				if (
+					!ts.isPropertyAssignment(prop) ||
+					!ts.isArrayLiteralExpression(prop.initializer)
+				)
+					continue;
+				result.set(
+					propKeyName(prop.name),
+					prop.initializer.elements.map(staticStringValue),
+				);
+			}
+		}
+	}
+	return result;
+}
+
+function checkTablePolicies(nav) {
+	const rule = "staff-table-policies";
+	const violations = [];
+	const keys = readStringArrays(
+		"src/features/staff/shell/workflowTables.ts",
+		"STAFF_TABLE_KEYS",
+	);
+	const file = "../platform/packages/staff/src/table-permissions.ts";
+	const byKey = readStringArrays(file, "tablePolicies");
+	const seen = new Set();
+	const tables = nav.items.filter((item) => item.section === "objects");
+	let passed = 0;
+	for (const table of tables) {
+		const records = keys.get(table.id) ?? [];
+		// The privacy and audit tabs on Compliance have separate API routes.
+		const expected =
+			table.id === "compliance" ? ["staff:accounts"] : table.policies;
+		const before = violations.length;
+		if (!records.length || !expected?.length)
+			violations.push({
+				file: NAV_CONFIG_REL,
+				line: table.line,
+				message: `Missing table keys or permissions for ${table.id}.`,
+				rule,
+			});
+		for (const key of records) {
+			const allowed = byKey.get(key);
+			if (
+				seen.has(key) ||
+				!allowed?.length ||
+				allowed.slice().sort().join() !== expected?.slice().sort().join()
+			) {
+				violations.push({
+					file: NAV_CONFIG_REL,
+					line: table.line,
+					message: `Check the mapping and server permissions for ${table.id} (${key}).`,
+					rule,
+				});
+			}
+			seen.add(key);
+		}
+		if (before === violations.length) passed++;
+	}
+	for (const key of byKey.keys())
+		if (!seen.has(key))
+			violations.push({
+				file,
+				line: 1,
+				message: `Unmapped table key ${key}.`,
+				rule,
+			});
+	return { checked: tables.length, passed, rule, violations };
+}
+
 const started = Date.now();
 const nav = parseNavConfig();
 
 const ALL_RULES = [
+	{
+		id: "staff-table-policies",
+		run: () => checkTablePolicies(nav),
+		unit: "table permission mappings",
+	},
 	{
 		id: "objects-use-staff-data-view",
 		run: () => runObjectsUseStaffDataView(nav),

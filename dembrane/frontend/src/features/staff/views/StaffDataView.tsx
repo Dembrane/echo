@@ -1,5 +1,6 @@
 import { Box, Button, Group, Loader, Stack, Text } from "@mantine/core";
 import { type ReactNode, useCallback, useEffect, useMemo } from "react";
+import { useStaffTableAccess } from "@/features/staff/shell/useStaffGrant";
 import {
 	filterUuidEntityIds,
 	useCustomFields,
@@ -100,8 +101,8 @@ export function StaffDataView<T>({
 	getRowId,
 	presets = DEFAULT_PRESETS,
 	savedViews: externalSavedViews,
-	enableRemoteViews = true,
-	enableCustomFields = false,
+	enableRemoteViews: requestSavedViews = true,
+	enableCustomFields: requestFields = false,
 	customFields: externalCustomFields,
 	customFieldValues: externalCustomFieldValues,
 	defaultState,
@@ -126,6 +127,12 @@ export function StaffDataView<T>({
 	emptyTitle = "No records yet",
 	emptyDescription = "Records will appear here once created.",
 }: StaffDataViewProps<T>) {
+	const { read: canRead, write: canChange } = useStaffTableAccess(
+		objectKey,
+		requestSavedViews || requestFields,
+	);
+	const enableRemoteViews = requestSavedViews && canRead;
+	const enableCustomFields = requestFields && canRead;
 	const defaultHiddenColumns = useMemo(
 		() => columns.filter((col) => col.defaultHidden).map((col) => col.id),
 		[columns],
@@ -373,8 +380,8 @@ export function StaffDataView<T>({
 				objectKey={objectKey}
 				presets={presets}
 				savedViews={resolvedSavedViews}
-				enableRemoteViews={enableRemoteViews}
-				enableCustomFields={enableCustomFields}
+				enableRemoteViews={enableRemoteViews && canChange}
+				enableCustomFields={enableCustomFields && canChange}
 				columns={allColumns}
 				state={state}
 				onChange={setViewState}

@@ -12,6 +12,7 @@ const attempts = { name: "staff.confirm", capacity: 5, windowSeconds: 300 };
 const records = { name: "staff.ticket", capacity: 120, windowSeconds: 900 };
 const lists = { name: "staff.lists", capacity: 60, windowSeconds: 900 };
 const contacts = { name: "staff.contacts", capacity: 30, windowSeconds: 900 };
+const searches = { name: "staff.search", capacity: 120, windowSeconds: 900 };
 const bulk = { name: "staff.exports", capacity: 3, windowSeconds: 3600 };
 
 /** Charge the same account across tabs, sessions and keys. Include alternate
@@ -26,6 +27,10 @@ function budget(entry: StaffAuditEntry): Limit | null {
     case "gtm.org.signals":
     case "gtm.domains.review":
       return contacts;
+    case "staff.search":
+      return searches;
+    case "staff.crm.people.read":
+      return records;
     case "support.ticket.list":
     case "support.person.find":
     case "staff.triage.list":

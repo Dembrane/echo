@@ -12,6 +12,7 @@ import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { z } from "zod";
+import { tablePermission } from "./table-permissions";
 import {
   LEGACY_MOULD_FIELDS,
   STAFF_FIELD_TYPES,
@@ -436,8 +437,8 @@ const FieldValuesQuerySchema = z.object({
 });
 
 const SearchQuerySchema = z.object({
-  q: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string().max(160).optional(),
+  limit: z.coerce.number().int().min(1).max(20).default(20),
 });
 
 /**
@@ -454,9 +455,13 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
     action: string,
     target?: [string, string],
     detail?: Record<string, unknown>,
-    permission: StaffPolicy = "staff:accounts",
   ) {
     const who = requireUser(c);
+    const permission: StaffPolicy | undefined =
+      typeof detail?.object_key === "string"
+        ? tablePermission(staffPoliciesOf(who), detail.object_key)
+        : "staff:accounts";
+    if (!permission) throw new ForbiddenError("access.staff_only");
     await requireStaff(deps.staffAudit, who, {
       permission,
       action,
@@ -465,6 +470,36 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
       requestId: c.get("requestId"),
     });
     return who;
+  }
+
+  // ID-based mutations derive the object from the stored record. The caller
+  // cannot substitute a less privileged table name in the request body.
+  const requireTableUser = (c: Ctx) => {
+    const who = requireUser(c);
+    if (!staffPoliciesOf(who).size) throw new ForbiddenError("access.staff_only");
+  };
+  async function viewForChange(c: Ctx, id: string, action: string) {
+    requireTableUser(c);
+    const view = isUuid(id) ? await storage?.getSavedView(id) : null;
+    if (!view)
+      throw new NotFoundError("request.route_not_found", { message: "Saved view not found" });
+    const who = await staff(c, action, ["staff_saved_view", id], { object_key: view.object_key });
+    if (!view.is_shared && view.owner_staff_user_id !== who.directusUserId)
+      throw new ForbiddenError("access.forbidden", {
+        message: "Only the owner can change a personal view",
+      });
+    return who;
+  }
+  async function fieldForChange(c: Ctx, id: string, action: string, entityId?: string) {
+    requireTableUser(c);
+    const field = isUuid(id) ? await storage?.getFieldDef(id) : null;
+    if (!field)
+      throw new NotFoundError("request.route_not_found", { message: "Field definition not found" });
+    const who = await staff(c, action, ["staff_field_def", id], {
+      object_key: field.object_key,
+      ...(entityId ? { entity_id: entityId } : {}),
+    });
+    return { field, who };
   }
 
   const app = new Hono<Env>();
@@ -477,7 +512,8 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
       object_key: query.object_key ?? null,
     });
     const views = await storage.listSavedViews(who.directusUserId, query.object_key);
-    return c.json({ views });
+    const held = staffPoliciesOf(who);
+    return c.json({ views: views.filter((view) => tablePermission(held, view.object_key)) });
   });
 
   // ── 2. POST /views ───────────────────────────────────────────────────
@@ -507,10 +543,7 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
   app.patch(`${A}/views/:view_id`, async (c) => {
     const viewId = c.req.param("view_id");
     const data = await body(c, PatchViewBody);
-    const who = await staff(c, "staff.views.update", ["staff_saved_view", viewId]);
-    if (!isUuid(viewId)) {
-      throw new NotFoundError("request.route_not_found", { message: "Saved view not found" });
-    }
+    const who = await viewForChange(c, viewId, "staff.views.update");
 
     const patch: UpdateSavedViewPatch = {
       ...(data.name !== undefined && { name: data.name }),
@@ -524,17 +557,12 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
       throw new BadRequestError("request.nothing_to_update", { message: "Nothing to update" });
     }
 
-    const existing = await storage.getSavedView(viewId);
-    if (!existing) {
-      throw new NotFoundError("request.route_not_found", { message: "Saved view not found" });
-    }
-    if (!existing.is_shared && existing.owner_staff_user_id !== who.directusUserId) {
-      throw new ForbiddenError("access.forbidden", {
-        message: "Only the owner can edit a personal view",
-      });
-    }
-
-    const updated = await storage.updateSavedView(viewId, patch, clock().toISOString());
+    const updated = await storage.updateSavedView(
+      viewId,
+      patch,
+      clock().toISOString(),
+      who.directusUserId,
+    );
     if (!updated) {
       throw new NotFoundError("request.route_not_found", { message: "Saved view not found" });
     }
@@ -544,22 +572,8 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
   // ── 4. DELETE /views/:view_id ────────────────────────────────────────
   app.delete(`${A}/views/:view_id`, async (c) => {
     const viewId = c.req.param("view_id");
-    const who = await staff(c, "staff.views.delete", ["staff_saved_view", viewId]);
-    if (!isUuid(viewId)) {
-      throw new NotFoundError("request.route_not_found", { message: "Saved view not found" });
-    }
-
-    const existing = await storage.getSavedView(viewId);
-    if (!existing) {
-      throw new NotFoundError("request.route_not_found", { message: "Saved view not found" });
-    }
-    if (!existing.is_shared && existing.owner_staff_user_id !== who.directusUserId) {
-      throw new ForbiddenError("access.forbidden", {
-        message: "Only the owner can delete a personal view",
-      });
-    }
-
-    const deleted = await storage.deleteSavedView(viewId);
+    const who = await viewForChange(c, viewId, "staff.views.delete");
+    const deleted = await storage.deleteSavedView(viewId, who.directusUserId);
     if (!deleted) {
       throw new NotFoundError("request.route_not_found", { message: "Saved view not found" });
     }
@@ -577,7 +591,7 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
       "query",
     );
     const includeArchived = parseBoolQuery(query.include_archived);
-    await staff(c, "staff.fields.list", undefined, {
+    const who = await staff(c, "staff.fields.list", undefined, {
       object_key: query.object_key ?? null,
       include_archived: includeArchived,
     });
@@ -585,7 +599,8 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
       ...(query.object_key !== undefined && { objectKey: query.object_key }),
       includeArchived,
     });
-    return c.json({ fields });
+    const held = staffPoliciesOf(who);
+    return c.json({ fields: fields.filter((field) => tablePermission(held, field.object_key)) });
   });
 
   // ── 6. POST /fields ──────────────────────────────────────────────────
@@ -621,11 +636,13 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
 
   // ── 8. POST /fields/seed-legacy ──────────────────────────────────────
   app.post(`${A}/fields/seed-legacy`, async (c) => {
+    const held = staffPoliciesOf(requireUser(c));
+    const permitted = LEGACY_MOULD_FIELDS.filter((spec) => tablePermission(held, spec.object_key));
     await staff(c, "staff.fields.seed_legacy", undefined, {
-      count: LEGACY_MOULD_FIELDS.length,
+      count: permitted.length,
     });
     const { fields, seededCount } = await storage.upsertLegacyFieldDefs(
-      LEGACY_MOULD_FIELDS,
+      permitted,
       clock().toISOString(),
     );
     return c.json({
@@ -735,13 +752,7 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
   app.patch(`${A}/fields/:field_id`, async (c) => {
     const fieldId = c.req.param("field_id");
     const data = await body(c, PatchFieldBody);
-    await staff(c, "staff.fields.update", ["staff_field_def", fieldId]);
-    if (!isUuid(fieldId)) {
-      throw new NotFoundError("request.route_not_found", {
-        message: "Field definition not found",
-      });
-    }
-
+    await fieldForChange(c, fieldId, "staff.fields.update");
     const patch: UpdateFieldDefPatch = {
       ...(data.label !== undefined && { label: data.label }),
       ...(data.options !== undefined && { options: data.options }),
@@ -813,23 +824,9 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
     const fieldId = c.req.param("field_id");
     const entityId = c.req.param("entity_id").trim();
     const data = await body(c, PutFieldValueBody);
-    const who = await staff(c, "staff.field_values.upsert", ["staff_field_def", fieldId], {
-      entity_id: entityId,
-    });
-    if (!isUuid(fieldId)) {
-      throw new NotFoundError("request.route_not_found", {
-        message: "Field definition not found",
-      });
-    }
+    const { who, field } = await fieldForChange(c, fieldId, "staff.field_values.upsert", entityId);
     if (!entityId) {
       throw new BadRequestError("request.invalid", { message: "entity_id is required" });
-    }
-
-    const field = await storage.getFieldDef(fieldId);
-    if (!field) {
-      throw new NotFoundError("request.route_not_found", {
-        message: "Field definition not found",
-      });
     }
 
     const value = coerceAndValidateFieldValue(field, data.value);
@@ -864,7 +861,7 @@ export function createStaffViewsRoutes(deps: StaffViewsRouteDeps) {
       q_length: term.length,
       limit: query.limit,
     });
-    if (!term) return c.json({ items: [] });
+    if (term.length < 2) return c.json({ items: [] });
 
     // staff:accounts opens the search; tickets, feedback, training, billing accounts and
     // partners are each found only by a caller who holds that permission too.

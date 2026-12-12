@@ -153,8 +153,9 @@ export interface StaffViewsStorage {
     viewId: string,
     patch: UpdateSavedViewPatch,
     nowIso: string,
+    actorId: string,
   ): Promise<StaffSavedView | null>;
-  deleteSavedView(viewId: string): Promise<boolean>;
+  deleteSavedView(viewId: string, actorId: string): Promise<boolean>;
 
   listFieldDefs(opts: { objectKey?: string; includeArchived?: boolean }): Promise<StaffFieldDef[]>;
   getFieldDef(fieldId: string): Promise<StaffFieldDef | null>;
@@ -598,7 +599,7 @@ export function staffViewsStorage(db: Db): StaffViewsStorage {
       return mapSavedView(row);
     },
 
-    async updateSavedView(viewId, patch, nowIso) {
+    async updateSavedView(viewId, patch, nowIso, actorId) {
       const sets = [sql`updated_at = ${nowIso}::timestamptz`];
       if (patch.name !== undefined) sets.push(sql`name = ${patch.name}`);
       if (patch.is_shared !== undefined) sets.push(sql`is_shared = ${patch.is_shared}`);
@@ -610,17 +611,17 @@ export function staffViewsStorage(db: Db): StaffViewsStorage {
       const [row] = await db.execute<RawSavedViewRow>(sql`
         UPDATE staff_saved_view
         SET ${sql.join(sets, sql`, `)}
-        WHERE id = ${viewId}::uuid
+        WHERE id = ${viewId}::uuid AND (owner_staff_user_id=${actorId}::uuid OR is_shared)
         RETURNING id, object_key, name, owner_staff_user_id, is_shared, is_default,
                   position, layout, state, created_at, updated_at
       `);
       return row ? mapSavedView(row) : null;
     },
 
-    async deleteSavedView(viewId) {
+    async deleteSavedView(viewId, actorId) {
       const rows = await db.execute<{ id: string }>(sql`
         DELETE FROM staff_saved_view
-        WHERE id = ${viewId}::uuid
+        WHERE id = ${viewId}::uuid AND (owner_staff_user_id=${actorId}::uuid OR is_shared)
         RETURNING id
       `);
       return rows.length > 0;

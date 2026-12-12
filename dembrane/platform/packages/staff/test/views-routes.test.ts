@@ -292,13 +292,17 @@ function makeHarness(seedSearch: StaffSearchItem[] = []) {
     c.set("requestId", "req-views-1");
     c.set(
       "principal",
-      who === "staffA"
-        ? STAFF_A
-        : who === "staffB"
-          ? STAFF_B
-          : who === "customer"
-            ? CUSTOMER
-            : null,
+      who === "accounts"
+        ? { ...STAFF_A, staffPolicies: ["staff:accounts"] }
+        : who === "support"
+          ? { ...STAFF_B, staffPolicies: ["staff:support"] }
+          : who === "staffA"
+            ? STAFF_A
+            : who === "staffB"
+              ? STAFF_B
+              : who === "customer"
+                ? CUSTOMER
+                : null,
     );
     await next();
   });
@@ -337,6 +341,81 @@ describe("helpers", () => {
 });
 
 describe("auth and auditing", () => {
+  test("views and custom fields follow the table's permission even if the viewer knows a row ID", async () => {
+    const { call, staffAudit } = makeHarness();
+    const A = "/api/v2/admin";
+    const view = await call("support", "POST", A + "/views", {
+      object_key: "ticket",
+      name: "Restricted filter",
+      state: { q: "Private search" },
+      is_shared: true,
+    });
+    const field = await call("support", "POST", A + "/fields", {
+      object_key: "ticket",
+      label: "Restricted label",
+      field_type: "text",
+    });
+    expect([view.status, field.status]).toEqual([201, 201]);
+    const v = ((await view.json()) as StaffSavedView).id;
+    const f = ((await field.json()) as StaffFieldDef).id;
+    const entity = newId();
+    expect(
+      (
+        await call("support", "PUT", A + "/field-values/" + f + "/" + entity, {
+          value: "Only for Support",
+        })
+      ).status,
+    ).toBe(200);
+    expect(staffAudit.entries.every((e) => e.permission === "staff:support")).toBe(true);
+    for (const result of [
+      await call("accounts", "GET", A + "/views?object_key=ticket"),
+      await call("accounts", "GET", A + "/fields?object_key=ticket"),
+      await call("accounts", "GET", A + "/field-values?object_key=ticket&entity_ids=" + entity),
+      await call("accounts", "PATCH", A + "/views/" + v, { name: "edit", object_key: "deal" }),
+      await call("accounts", "DELETE", A + "/views/" + v),
+      await call("accounts", "PATCH", A + "/fields/" + f, { label: "edit", object_key: "deal" }),
+      await call("accounts", "PUT", A + "/field-values/" + f + "/" + entity, {
+        value: "edit",
+        object_key: "deal",
+      }),
+      await call("accounts", "POST", A + "/fields/import", {
+        object_key: "ticket",
+        source: "attio",
+        rows: [],
+      }),
+      await call("support", "GET", A + "/views?object_key=organisation"),
+      await call("staffA", "GET", A + "/views?object_key=unregistered"),
+      await call("staffA", "GET", A + "/fields?object_key=constructor"),
+    ])
+      expect(result.status).toBe(403);
+    const all = await call("accounts", "GET", A + "/views");
+    expect(await all.json()).toEqual({ views: [] });
+    expect(await (await call("accounts", "GET", A + "/fields")).json()).toEqual({ fields: [] });
+    const kept = await call(
+      "support",
+      "GET",
+      A + "/field-values?object_key=ticket&entity_ids=" + entity,
+    );
+    expect(await kept.text()).toContain("Only for Support");
+    const legacy = await call("accounts", "POST", A + "/fields/seed-legacy");
+    expect(legacy.status).toBe(200);
+    expect(
+      ((await legacy.json()) as { fields: StaffFieldDef[] }).fields.some(
+        (field) => field.object_key === "partner",
+      ),
+    ).toBe(false);
+  });
+  test("search needs at least two characters and returns at most a page", async () => {
+    const { call } = makeHarness([
+      { kind: "person", id: "person", title: "A", subtitle: null, href: "/staff/people/person" },
+    ]);
+    expect(await (await call("staffA", "GET", "/api/v2/admin/search?q=a")).json()).toEqual({
+      items: [],
+    });
+    expect((await call("staffA", "GET", "/api/v2/admin/search?q=person&limit=21")).status).toBe(
+      422,
+    );
+  });
   test("rejects unauthenticated (401) and non-staff (403) callers, audits staff calls", async () => {
     const { call, staffAudit } = makeHarness();
 

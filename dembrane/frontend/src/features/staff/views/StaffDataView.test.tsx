@@ -171,12 +171,21 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-function renderWithProviders(ui: ReactNode, initialEntry = "/staff/deals") {
+function renderWithProviders(
+	ui: ReactNode,
+	initialEntry = "/staff/deals",
+	readOnly = false,
+) {
 	const qc = new QueryClient({
 		defaultOptions: {
 			mutations: { retry: false },
 			queries: { retry: false },
 		},
+	});
+	qc.setQueryData(["v2", "me"], {
+		is_staff: true,
+		staff_policies: ["staff:accounts"],
+		staff_read_only: readOnly ? ["staff:accounts"] : [],
 	});
 	return render(
 		<I18nProvider i18n={i18n}>
@@ -256,6 +265,62 @@ describe("evaluateFiltersAndSort, rollups, and CSV export", () => {
 });
 
 describe("StaffDataView, KanbanBoard, and CustomFieldsSection", () => {
+	it("reads saved filters without write controls for a read-only grant", async () => {
+		vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+			Response.json({
+				views: [
+					{
+						id: "saved",
+						is_shared: true,
+						layout: "table",
+						name: "Shared pipeline",
+						object_key: "deal",
+						state: {},
+					},
+				],
+			}),
+		);
+		renderWithProviders(
+			<StaffDataView
+				objectKey="deal"
+				rows={SAMPLE_DEALS}
+				columns={DEAL_COLUMNS}
+				getRowId={(row) => row.id}
+				presets={PRESETS}
+			/>,
+			"/staff/deals",
+			true,
+		);
+		expect(await screen.findByText("Shared pipeline")).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "New view" })).toBeNull();
+		fireEvent.contextMenu(screen.getByText("Shared pipeline"));
+		expect(screen.queryByText("Rename")).toBeNull();
+	});
+	it("does not fetch or offer to create saved filters for restricted or local tables", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockImplementation(async () => Response.json({ views: [] }));
+		renderWithProviders(
+			<>
+				<StaffDataView
+					objectKey="ticket"
+					rows={[]}
+					columns={DEAL_COLUMNS}
+					getRowId={(row) => row.id}
+					enableCustomFields
+				/>
+				<StaffDataView
+					objectKey="deal"
+					rows={[]}
+					columns={DEAL_COLUMNS}
+					getRowId={(row) => row.id}
+					enableRemoteViews={false}
+				/>
+			</>,
+		);
+		expect(screen.queryByRole("button", { name: "New view" })).toBeNull();
+		expect(fetch).not.toHaveBeenCalled();
+	});
 	it("switches presets, filters, sorts, navigates rows with J/K/Enter, and switches to Board layout", async () => {
 		const onRowClick = vi.fn();
 		const onMoveStage = vi.fn();
@@ -817,7 +882,7 @@ describe("parseNotionAttioCsv, search shortcut, duplicate view, and CSV import m
 				getRowId={(r) => r.id}
 				presets={PRESETS}
 				savedViews={[teamView]}
-				enableRemoteViews={false}
+				enableRemoteViews
 				enableCustomFields
 				customFields={[]}
 				customFieldValues={[]}

@@ -32,6 +32,7 @@ const OBJECT_VIEW_FILES: Partial<Record<StaffNavId, string>> = {
 	people: "src/features/staff/people/PeopleDirectory.tsx",
 	plans: "src/routes/admin/AdminSettingsRoute.tsx",
 	policies: "src/features/staff/objects/PoliciesObjectPage.tsx",
+	"policy-grants": "src/features/staff/objects/PolicyGrantsObjectPage.tsx",
 	quotes: "src/features/staff/sales-crm/QuotesPanel.tsx",
 	resources: "src/features/staff/resources/ResourcesPage.tsx",
 	"response-feedback": "src/components/feedback/AdminResponseFeedbackPanel.tsx",
@@ -70,7 +71,7 @@ describe("Mandatory Objects table rule (StaffDataView)", () => {
 	);
 
 	it("registers every section='objects' nav item in OBJECT_VIEW_FILES", () => {
-		expect(objectNavItems.length).toBeGreaterThanOrEqual(28);
+		expect(objectNavItems.length).toBeGreaterThanOrEqual(29);
 		const missing = objectNavItems
 			.filter((item) => !OBJECT_VIEW_FILES[item.id])
 			.map((item) => item.id);

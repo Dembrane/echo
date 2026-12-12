@@ -78,10 +78,18 @@ run("staff views against Postgres", () => {
     expect(created.name).toBe("Pilots");
     expect((await storage.listSavedViews(STAFF.directusUserId, "organisation")).length).toBe(1);
     expect((await storage.getSavedView(id))?.id).toBe(id);
-    expect((await storage.updateSavedView(id, { name: "Pilots 2026" }, now))?.name).toBe(
-      "Pilots 2026",
-    );
-    expect(await storage.deleteSavedView(id)).toBe(true);
+    // A stale request for a previously shared view cannot modify or delete it after it becomes private.
+    expect(
+      (await storage.updateSavedView(id, { is_shared: false }, now, STAFF.directusUserId))
+        ?.is_shared,
+    ).toBe(false);
+    const another = newId();
+    expect(await storage.updateSavedView(id, { name: "not the owner" }, now, another)).toBeNull();
+    expect(await storage.deleteSavedView(id, another)).toBe(false);
+    expect(
+      (await storage.updateSavedView(id, { name: "Pilots 2026" }, now, STAFF.directusUserId))?.name,
+    ).toBe("Pilots 2026");
+    expect(await storage.deleteSavedView(id, STAFF.directusUserId)).toBe(true);
     expect(await storage.getSavedView(id)).toBeNull();
   });
 

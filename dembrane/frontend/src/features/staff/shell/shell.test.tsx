@@ -36,8 +36,10 @@ import {
 import { STAFF_POLICIES } from "./navConfig";
 import {
 	matchesTable,
+	STAFF_TABLE_KEYS,
 	STAFF_WORKFLOW_TABLES,
 	staffNavigation,
+	tableForRecord,
 } from "./workflowTables";
 
 const LocationDisplay = () => {
@@ -131,6 +133,14 @@ describe("navConfig", () => {
 			"workflow-access",
 		]);
 		expect(sectionIds("objects")).toHaveLength(29);
+		expect(Object.keys(STAFF_TABLE_KEYS).sort()).toEqual(
+			sectionIds("objects")?.sort(),
+		);
+		const keys = Object.values(STAFF_TABLE_KEYS).flat();
+		expect(new Set(keys).size).toBe(keys.length);
+		for (const [id, records] of Object.entries(STAFF_TABLE_KEYS))
+			for (const key of records) expect(tableForRecord(key)?.id).toBe(id);
+		expect(tableForRecord("constructor")).toBeUndefined();
 		expect(Object.keys(STAFF_WORKFLOW_TABLES).sort()).toEqual(
 			sectionIds("workflows")?.sort(),
 		);
