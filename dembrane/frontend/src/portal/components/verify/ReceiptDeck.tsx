@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
-	ActionIcon,
 	Box,
 	Button,
 	Group,
@@ -12,9 +11,8 @@ import {
 } from "@mantine/core";
 import { useLocalStorage, useReducedMotion } from "@mantine/hooks";
 import {
-	ArrowCounterClockwiseIcon,
 	ArrowLeftIcon,
-	ArrowUpIcon,
+	MicrophoneIcon,
 	SealCheckIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -40,6 +38,8 @@ import { errorCode, readApiError } from "@/lib/errors/read";
 import { testId } from "@/lib/testUtils";
 import { AiUnavailableText, isAiUnavailableError } from "../AiUnavailable";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
+import { dealOff } from "../frame/DeckCard";
+import { DeckRail } from "../frame/DeckRail";
 import { StageScroll } from "../frame/PortalFrame";
 import {
 	receiptQueryKey,
@@ -60,7 +60,8 @@ import {
 	reviseChangedNothing,
 } from "./ReceiptCard";
 import {
-	CompassDock,
+	CardActions,
+	DecideDock,
 	EditDock,
 	ExplainerDock,
 	FinishDock,
@@ -72,7 +73,6 @@ import {
 	canUndo,
 	deckReducer,
 	initialDeck,
-	type PipState,
 	railOf,
 	reviseAllowed,
 	rewritingIds,
@@ -84,7 +84,6 @@ import {
 import type { ReceiptItemNote } from "./receiptItemTypes";
 import { planEntryLabel, receiptItemLabel } from "./receiptLabels";
 import { finishUnlocked, newerView } from "./receiptRules";
-import { useStageFits } from "./useCardGestures";
 import { VerifyArtefactError } from "./VerifyArtefactError";
 
 /** How long entering waits for the last seconds of audio to reach the server. */
@@ -137,15 +136,6 @@ const sessionFlag = {
 			sessionStorage.setItem(key, "1");
 		} catch {}
 	},
-};
-
-const PIP_CLASS: Record<PipState, string> = {
-	approved: "bg-[var(--app-success)]",
-	current: "bg-[var(--app-action)]",
-	dropped: "bg-[var(--app-muted)]",
-	pending: "bg-[var(--app-rule-color)]",
-	rewriting: "bg-[var(--app-action-tint)]",
-	skipped: "bg-[var(--app-muted)] opacity-40",
 };
 
 /** One screen at a time, faded in; no motion when the participant asks for less. */
@@ -233,7 +223,7 @@ export const ReceiptDeck = () => {
 	const finishingNow = useRef(false);
 	const [seenTick, setSeenTick] = useState(0);
 	const [draft, setDraft] = useState<{ id: string; value: Draft } | null>(null);
-	/** Items whose Revise note is gone: Edit or a decision came after it. */
+	/** Items whose Rewrite this note is gone: Edit or a decision came after it. */
 	const [quiet, setQuiet] = useState<string[]>([]);
 	const hush = (id: string) =>
 		setQuiet((ids) => (ids.includes(id) ? ids : [...ids, id]));
@@ -273,8 +263,6 @@ export const ReceiptDeck = () => {
 	const rewrites = useRef(new Set<Promise<void>>());
 	/** One queue of decide and edit calls per item: a later call never overtakes. */
 	const writes = useRef(new Map<string, Promise<unknown>>());
-	const [stageBody, setStageBody] = useState<HTMLDivElement | null>(null);
-	const stageFits = useStageFits(stageBody);
 
 	const outletRef = useRef(outlet);
 	outletRef.current = outlet;
@@ -460,10 +448,26 @@ export const ReceiptDeck = () => {
 
 	const screen = view && deck.phase === "deck" ? screenOf(deck, view) : null;
 	const cardId = screen?.kind === "card" ? screen.item.id : null;
+	const cardRef = useRef<HTMLDivElement>(null);
+	// Set by Back and by a check that was not sent: the card that returns, and from which side.
+	const returning = useRef<{ id: string; from: "left" | "right" } | null>(null);
+	// The card on screen. The same card again (its wording changed) does not come in twice.
+	// Set when the card mounts, not when the deck renders it: the stage can mount it a
+	// frame later, and its entrance must be read before then.
+	const shownId = useRef<string | null>(null);
+	const onShown = (id: string) => {
+		if (shownId.current !== id) returning.current = null;
+		shownId.current = id;
+	};
+	useEffect(() => {
+		if (!cardId) shownId.current = null;
+	}, [cardId]);
 
 	// The demo plays on the first card shown after "Start checking".
 	useEffect(() => {
 		if (demoCard === null && cardId) setDemoCard(cardId);
+		// Another card is open: the demo has been shown.
+		else if (demoCard && cardId && cardId !== demoCard) setDemoCard(undefined);
 	}, [demoCard, cardId]);
 
 	const backToRecording = () =>
@@ -471,10 +475,12 @@ export const ReceiptDeck = () => {
 			replace: true,
 		});
 
-	const restore = (id: string) => {
+	const restore = (id: string, from: "left" | "right") => {
 		toast.error(t`Your check was not sent. The card is back.`);
 		const m = moment();
-		if (m) dispatch({ id, type: "restore", ...m });
+		if (!m) return;
+		returning.current = { from, id };
+		dispatch({ id, type: "restore", ...m });
 	};
 
 	const onDecide = (item: ReceiptItemView, kind: "approved" | "dropped") => {
@@ -485,7 +491,7 @@ export const ReceiptDeck = () => {
 		dispatch({ id: item.id, kind, type: "decided", ...m });
 		enqueue(item.id, () =>
 			decide.mutateAsync({ itemId: item.id, rev: rev(), status: kind }),
-		).catch(() => restore(item.id));
+		).catch(() => restore(item.id, kind === "approved" ? "right" : "left"));
 	};
 
 	const onSkip = (item: ReceiptItemView) => {
@@ -501,6 +507,7 @@ export const ReceiptDeck = () => {
 		const change = draft.value;
 		const rev = revFor(item);
 		setDraft(null);
+		dealOff(cardRef.current, "right");
 		dispatch({ id: item.id, kind: "approved", type: "decided", ...m });
 		enqueue(item.id, () =>
 			edit.mutateAsync({
@@ -509,13 +516,18 @@ export const ReceiptDeck = () => {
 				rev: rev(),
 				...change,
 			}),
-		).catch(() => restore(item.id));
+		).catch(() => restore(item.id, "right"));
 	};
 
 	const onUndo = () => {
 		const m = moment();
 		const target = m && undoTarget(deck, m.view);
 		if (!m || !target) return;
+		dealOff(cardRef.current, "under");
+		returning.current = {
+			from: target.kind === "approved" ? "right" : "left",
+			id: target.id,
+		};
 		setDraft(null);
 		dispatch({ type: "undo", ...m });
 		// A skip was never sent. Otherwise reset the decision, not the wording, with the
@@ -661,6 +673,8 @@ export const ReceiptDeck = () => {
 	const label = explainerItem ? receiptItemLabel(explainerItem) : "";
 	const rail = view && deck.phase === "deck" ? railOf(deck, view) : null;
 	const undoable = !!view && canUndo(deck, view);
+	/** Back undoes the last step: the last decision, or else coming to Verify. */
+	const back = undoable ? onUndo : outlet.toTalk;
 
 	/** The explainer goes on the tap only, so a rewrite landing never moves the Dock. */
 	const dismissExplainer = () => {
@@ -687,13 +701,13 @@ export const ReceiptDeck = () => {
 				<Stack gap="md" {...testId("portal-receipt-revise-explainer")}>
 					{/* Named like the button that brought it here. */}
 					<Text size="md" className="inline-flex items-center gap-2">
-						<ArrowUpIcon
+						<MicrophoneIcon
 							size={20}
 							weight="light"
 							aria-hidden
 							className="flex-none"
 						/>
-						<Trans id="participant.receipt.action.revise">Revise</Trans>
+						<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
 					</Text>
 					<Text size="xl">
 						<Trans id="participant.receipt.explainer.heading">
@@ -726,26 +740,50 @@ export const ReceiptDeck = () => {
 		const item = screen.item;
 		const popcorn = item.block === "popcorn";
 		const editing = draft?.id === item.id ? draft.value : null;
+		const onEdit = () => {
+			hush(item.id);
+			setDraft({ id: item.id, value: draftOf(item) });
+		};
 		const moves = {
-			onDown: () => {
-				hush(item.id);
-				setDraft({ id: item.id, value: draftOf(item) });
+			onLeft: () => {
+				dealOff(cardRef.current, "left");
+				if (popcorn) onDecide(item, "dropped");
+				else onSkip(item);
 			},
-			onLeft: () => (popcorn ? onDecide(item, "dropped") : onSkip(item)),
-			onRight: () => onDecide(item, "approved"),
-			onUp: () => onRevise(item),
+			onRight: () => {
+				dealOff(cardRef.current, "right");
+				onDecide(item, "approved");
+			},
 		};
 		body = (
-			<CardStage key={`card-${item.id}-${item.rev}`}>
+			<CardStage key="card">
 				<ReceiptCard
+					key={`${item.id}-${item.rev}`}
+					cardRef={cardRef}
+					onShown={() => onShown(item.id)}
 					item={item}
 					note={quiet.includes(item.id) ? null : screen.note}
 					draft={editing}
 					onDraft={(value) => setDraft({ id: item.id, value })}
 					canRevise={outlet.isRecording}
 					reviseHint={hintFor === item.id}
-					canVertical={stageFits}
 					demo={demoCard === item.id}
+					enter={
+						shownId.current === item.id
+							? undefined
+							: returning.current?.id === item.id
+								? returning.current.from
+								: "next"
+					}
+					footer={
+						<CardActions
+							popcorn={popcorn}
+							canRevise={outlet.isRecording}
+							onLeft={moves.onLeft}
+							onRevise={() => onRevise(item)}
+							onEdit={onEdit}
+						/>
+					}
 					moves={moves}
 				/>
 			</CardStage>
@@ -757,14 +795,7 @@ export const ReceiptDeck = () => {
 				onSave={() => onSave(item)}
 			/>
 		) : (
-			<CompassDock
-				popcorn={popcorn}
-				canRevise={outlet.isRecording}
-				onLeft={moves.onLeft}
-				onRevise={moves.onUp}
-				onEdit={moves.onDown}
-				onRight={moves.onRight}
-			/>
+			<DecideDock popcorn={popcorn} onRight={moves.onRight} onBack={back} />
 		);
 	} else if (screen?.kind === "done" && view && rail) {
 		const n = skippedCount(deck, view);
@@ -814,8 +845,8 @@ export const ReceiptDeck = () => {
 					</Text>
 					{n > 0 && (
 						<Text size="md" c="dimmed">
-							<Trans id="participant.receipt.done.skipped">
-								{n} skipped. Tap Undo to go back to the last one.
+							<Trans id="participant.receipt.done.skipped_back">
+								{n} skipped. Tap Back to see the last one again.
 							</Trans>
 						</Text>
 					)}
@@ -823,7 +854,9 @@ export const ReceiptDeck = () => {
 				</Stack>
 			</CardStage>
 		);
-		dock = <FinishDock loading={isFinishing} onFinish={onFinish} />;
+		dock = (
+			<FinishDock loading={isFinishing} onFinish={onFinish} onBack={back} />
+		);
 	} else {
 		const unsettled =
 			!view || view.plan.some((p) => !deck.settled.includes(p.id));
@@ -846,8 +879,8 @@ export const ReceiptDeck = () => {
 								Rewriting {receiptItemLabel(rewriting)}
 							</Trans>
 						) : (
-							<Trans id="participant.receipt.wait.writing">
-								Writing the next one
+							<Trans id="participant.receipt.getting_next">
+								Getting your next card ready...
 							</Trans>
 						)}
 					</Waiting>
@@ -862,51 +895,25 @@ export const ReceiptDeck = () => {
 	return (
 		<>
 			{rail && (
-				<Box
-					px="md"
-					py="xs"
-					className="grid flex-none grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b"
-					style={{ borderColor: "var(--app-rule-color)" }}
-					{...testId("portal-receipt-rail")}
-				>
-					<ActionIcon
-						variant="default"
-						aria-label={t({
-							id: "participant.receipt.action.undo",
-							message: "Undo",
-						})}
-						disabled={!undoable}
-						onClick={onUndo}
-						{...testId("portal-receipt-undo-button")}
-					>
-						<ArrowCounterClockwiseIcon size={20} weight="light" />
-					</ActionIcon>
-					<Group gap={4} wrap="nowrap" aria-hidden>
-						{rail.pips.map((pip) => (
-							<Box
-								key={pip.id}
-								className={`h-1 flex-1 ${PIP_CLASS[pip.state]}`}
-								data-state={pip.state}
-							/>
-						))}
-					</Group>
-					<Text
-						size="sm"
-						c="dimmed"
-						className="whitespace-nowrap"
-						{...testId("portal-receipt-count")}
-					>
+				<DeckRail
+					pips={rail.pips}
+					count={
 						<Trans id="participant.receipt.rail.count">
 							{rail.checked} of {rail.total} checked
 						</Trans>
-					</Text>
+					}
+					name={{
+						count: "portal-receipt-count",
+						rail: "portal-receipt-rail",
+					}}
+				>
 					{/* A second line only while there is something to say or Finish to offer. */}
 					<Group
 						gap="sm"
 						justify="space-between"
 						wrap="nowrap"
 						align="center"
-						className={`col-span-2 col-start-2 ${rail.status || finishLink ? "mt-1" : ""}`}
+						className={rail.status || finishLink ? "mt-1" : undefined}
 					>
 						<Text
 							size="sm"
@@ -935,11 +942,10 @@ export const ReceiptDeck = () => {
 							</Button>
 						)}
 					</Group>
-				</Box>
+				</DeckRail>
 			)}
 			<StageScroll>
 				<Box
-					ref={setStageBody}
 					className="flex min-h-full flex-col"
 					{...testId("portal-receipt-deck")}
 				>

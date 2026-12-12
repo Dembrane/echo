@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Box, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import {
+	ArrowLeftIcon,
 	ArrowRightIcon,
 	DownloadSimpleIcon,
 	type Icon,
@@ -9,6 +10,13 @@ import {
 	PopcornIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import {
+	type ComponentProps,
+	type ComponentType,
+	lazy,
+	type ReactNode,
+	Suspense,
+} from "react";
 import { useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
@@ -19,6 +27,7 @@ import {
 	type SharedReceiptItem,
 } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
+import { mapPath } from "@/portal/components/map/paths";
 import { KIND_ICON, kindLabel } from "@/portal/components/verify/receiptLabels";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 
@@ -140,6 +149,87 @@ const Item = ({ item }: { item: SharedReceiptItem }) => {
 	}
 };
 
+// Map code and strings stay out of the portal's first load: every piece is a lazy chunk.
+
+/**
+ * A chunk that fails to load leaves the bar as it was before the map: the button shows
+ * its `fallback` (today's pill), the quiet link shows nothing.
+ */
+const Fallback = ({ fallback }: { fallback?: ReactNode }) => <>{fallback}</>;
+const LazyMapEntryButton = lazy(() =>
+	import("@/portal/components/map/MapEntry")
+		.then((m) => ({ default: m.MapEntryButton }))
+		.catch(() => ({ default: Fallback })),
+);
+const LazyStartProjectLink = lazy(() =>
+	import("@/portal/components/map/MapEntry")
+		.then((m) => ({ default: m.StartProjectLink }))
+		.catch(() => ({ default: () => null })),
+);
+
+/** "See the map", mounted lazily; nothing shows while its chunk loads. */
+export const MapEntryButton = (
+	props: ComponentProps<typeof LazyMapEntryButton>,
+) => (
+	<Suspense fallback={null}>
+		<LazyMapEntryButton {...props} />
+	</Suspense>
+);
+
+/** The quiet "Start a dembrane project from ..." link, mounted lazily. */
+export const StartProjectLink = (
+	props: ComponentProps<typeof LazyStartProjectLink>,
+) => (
+	<Suspense fallback={null}>
+		<LazyStartProjectLink {...props} />
+	</Suspense>
+);
+
+/** In place of a map whose chunk failed to load: the page's own message and a way back. */
+const MapUnavailable = () => {
+	const [, setParams] = useSearchParams();
+	return (
+		<Stack gap="md" className="px-4 py-8" {...testId("portal-map-unavailable")}>
+			<Text size="lg">
+				<Trans id="participant.receipt.shared.unavailable">
+					This receipt is not available.
+				</Trans>
+			</Text>
+			<Button
+				variant="subtle"
+				color="gray"
+				size="md"
+				className="app-flush self-start"
+				leftSection={<ArrowLeftIcon size={16} weight="light" />}
+				onClick={() =>
+					setParams((prev) => {
+						const next = new URLSearchParams(prev);
+						next.delete("view");
+						return next;
+					})
+				}
+			>
+				<Trans id="participant.finish.back">Back</Trans>
+			</Button>
+		</Stack>
+	);
+};
+
+// A chunk that fails to load must not throw to the route's error page: on a poor network
+// the receipt would be replaced by "something went wrong".
+const PopcornMap = lazy<ComponentType<{ projectId: string; token: string }>>(
+	() =>
+		import("@/portal/components/map/PopcornMap")
+			.then((m) => ({ default: m.PopcornMap }))
+			.catch(() => ({ default: MapUnavailable })),
+);
+
+const pageLoader = (
+	<Stack align="center" className="px-4 py-8">
+		<Loader size="sm" />
+	</Stack>
+);
+
 /**
  * The read-only receipt behind a share link (`/:projectId/receipt?k=<share token>`). It
  * changes nothing: no decision, edit or rewrite control, and no "Who took part".
@@ -149,8 +239,10 @@ export const ParticipantSharedReceipt = () => {
 	const [params] = useSearchParams();
 	const token = params.get("k") ?? "";
 	const project = useParticipantProjectById(projectId ?? "");
+	// The map is a view of this route (?view=map), drawn with the same share token.
+	const onMap = params.get("view") === "map" && token !== "" && !!projectId;
 	const receipt = useQuery({
-		enabled: token !== "" && !!projectId,
+		enabled: token !== "" && !!projectId && !onMap,
 		queryFn: () => getSharedReceipt(token, projectId ?? ""),
 		queryKey: ["verify", "receipt-shared", projectId, token],
 		// A room opening one link at once must not spend the read limit on tab focus.
@@ -159,12 +251,14 @@ export const ParticipantSharedReceipt = () => {
 		staleTime: 60_000,
 	});
 
-	if (token !== "" && receipt.isLoading)
+	if (onMap)
 		return (
-			<Stack align="center" className="px-4 py-8">
-				<Loader size="sm" />
-			</Stack>
+			<Suspense fallback={pageLoader}>
+				<PopcornMap projectId={projectId} token={token} />
+			</Suspense>
 		);
+
+	if (token !== "" && receipt.isLoading) return pageLoader;
 
 	const view = receipt.data;
 	if (!view || view.items.length === 0)
@@ -183,6 +277,21 @@ export const ParticipantSharedReceipt = () => {
 	const title = view.items.find((i) => i.block === "title");
 	const popcorns = view.items.filter((i) => i.block === "popcorn");
 	const record = project.data?.is_conversation_allowed;
+	const recordOwn = (variant: "filled" | "subtle") => (
+		<Button
+			component={I18nLink}
+			to={`/${projectId}/start`}
+			variant={variant}
+			color={variant === "subtle" ? "gray" : undefined}
+			size="md"
+			rightSection={
+				variant === "filled" && <ArrowRightIcon size={16} weight="light" />
+			}
+			{...testId("portal-receipt-shared-record-button")}
+		>
+			<Trans id="participant.receipt.shared.record_own">Record your own</Trans>
+		</Button>
+	);
 	const save = (
 		<Button
 			variant="subtle"
@@ -227,25 +336,28 @@ export const ParticipantSharedReceipt = () => {
 				className="sticky bottom-0 border-t px-4 py-2"
 				style={{ borderColor: "var(--app-rule-color)" }}
 			>
-				{record ? (
+				{popcorns.length > 0 ? (
+					<Group data-steps gap="sm">
+						{save}
+						{record && recordOwn("subtle")}
+						<MapEntryButton
+							to={mapPath(projectId ?? "", token)}
+							fallback={record && recordOwn("filled")}
+						/>
+					</Group>
+				) : record ? (
 					<Group data-steps wrap="nowrap" gap="sm">
 						{save}
-						<Button
-							component={I18nLink}
-							to={`/${projectId}/start`}
-							variant="filled"
-							size="md"
-							rightSection={<ArrowRightIcon size={16} weight="light" />}
-							{...testId("portal-receipt-shared-record-button")}
-						>
-							<Trans id="participant.receipt.shared.record_own">
-								Record your own
-							</Trans>
-						</Button>
+						{recordOwn("filled")}
 					</Group>
 				) : (
 					<Group wrap="nowrap" gap="sm">
 						{save}
+					</Group>
+				)}
+				{popcorns.length === 0 && (
+					<Group justify="center" mt="xs" className="empty:hidden">
+						<StartProjectLink projectId={projectId ?? ""} token={token} />
 					</Group>
 				)}
 			</Box>

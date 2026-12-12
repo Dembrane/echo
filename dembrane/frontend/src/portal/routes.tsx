@@ -1,7 +1,10 @@
 import { Navigate, type RouteObject } from "react-router";
 import { createLazyNamedRoute } from "@/components/common/LazyRoute";
 import { ParticipantConversationAudio } from "./components/conversation/audio/ParticipantConversationAudio";
-import { ParticipantConversationAudioContent } from "./components/conversation/audio/ParticipantConversationAudioContent";
+import {
+	ExploreToTalk,
+	ParticipantConversationAudioContent,
+} from "./components/conversation/audio/ParticipantConversationAudioContent";
 import { ParticipantConversationText } from "./components/conversation/text/ParticipantConversationText";
 import { openLaterScreen } from "./laterScreens";
 import { ParticipantErrorPage } from "./layout/ParticipantErrorPage";
@@ -56,13 +59,14 @@ export const participantRoutes: RouteObject[] = [
 			{
 				children: [
 					{
-						// Pathless: stays mounted across Listen and Explore, so a reply keeps streaming
-						// while the lens changes.
-						children: [
-							{ element: null, index: true },
-							{ element: null, path: "explore" },
-						],
+						// Talk: the card deck, with the AI's follow-ups when Explore is on.
 						element: <ParticipantConversationAudioContent />,
+						index: true,
+					},
+					{
+						// The retired Explore lens's address, now part of Talk.
+						element: <ExploreToTalk />,
+						path: "explore",
 					},
 					{
 						// The retired refine screen's address, from portal bundles and bookmarks.

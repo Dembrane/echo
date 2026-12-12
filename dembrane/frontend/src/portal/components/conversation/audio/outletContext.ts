@@ -16,6 +16,10 @@ export interface AudioOutletContext {
 	finishRecording: () => Promise<void>;
 	/** Chunks the server accepted since this page loaded. Verify waits on it for its first audio. */
 	chunksLanded: number;
+	/** Stop: pauses and opens the Now paused menu. Back on Talk's Card 1. */
+	pause?: () => void;
+	/** Back to the Talk lens. Back in Verify when there is nothing to undo. */
+	toTalk?: () => void;
 	/** The deck opens on its first card, past "Start checking" (the host's preview). */
 	skipInstructions?: boolean;
 }

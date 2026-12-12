@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { MantineProvider } from "@mantine/core";
 import {
 	act,
 	cleanup,
@@ -14,6 +16,7 @@ import { portalDefaults } from "@/components/project/portal-editor/portalForm";
 import { buildPreviewMessage } from "@/components/project/portal-editor/preview/buildPreviewMessage";
 import { ADMIN_BASE_URL } from "@/config";
 import { originOf, PREVIEW_READY } from "@/lib/portalPreview/protocol";
+import { DEFAULT_RECEIPT_TEMPLATE } from "@/lib/receiptTemplate";
 import { lockDown } from "./lockDown";
 import { PortalPreviewApp } from "./PortalPreviewApp";
 
@@ -42,20 +45,65 @@ vi.mock("../components/verify/ReceiptDeck", async () => {
 		},
 	};
 });
+// The map is slice B's; here, what the preview's cache holds for it.
+vi.mock("@/portal/components/map/PopcornMap", async () => {
+	const { useQuery } = await import("@tanstack/react-query");
+	return {
+		PopcornMap: ({
+			projectId,
+			token,
+		}: {
+			projectId: string;
+			token: string;
+		}) => {
+			const { data } = useQuery<{ nodes: { mine: boolean }[] }>({
+				enabled: false,
+				queryKey: ["verify", "receipt-map", projectId, token],
+			});
+			return (
+				<div
+					data-testid="popcorn-map"
+					data-nodes={data?.nodes.length}
+					data-mine={data?.nodes.filter((n) => n.mine).length}
+				/>
+			);
+		},
+	};
+});
 vi.mock("./PreviewScreens", async () => {
 	const { createContext, useEffect } = await import("react");
+	const { useNavigate, useParams } = await import("react-router");
 	const screen = (name: string) => () => {
 		useEffect(() => {
 			mounts.count++;
 		}, []);
 		return <div data-testid={`screen-${name}`} />;
 	};
+	const screens = { finish: screen("finish") };
 	return {
 		ExploreReplyContext: createContext(null),
-		FinishScreen: screen("finish"),
+		// With the way the real receipt screen's "See the map" leaves it: its share link.
+		FinishScreen: () => {
+			const Finish = screens.finish;
+			const navigate = useNavigate();
+			const { language, projectId } = useParams();
+			return (
+				<>
+					<Finish />
+					<button
+						type="button"
+						data-testid="to-shared-receipt"
+						onClick={() =>
+							navigate(`/${language}/${projectId}/receipt?k=preview`)
+						}
+					/>
+				</>
+			);
+		},
 		OnboardingScreen: ({ card }: { card: string }) => (
 			<div data-testid={`screen-onboarding-${card}`} />
 		),
+		OpenOnWelcomeContext: createContext(false),
 		RecordingScreen: screen("recording"),
 		VerifyDeckContext: createContext({ key: "", open: false }),
 		VerifyDeckScreen: () => <Outlet />,
@@ -154,6 +202,54 @@ describe("PortalPreviewApp", () => {
 		send({ ...message, reset: 3 }, dashboard);
 		expect(mounts.count).toBe(first + 1);
 		expect(screen.getByTestId("screen-finish")).toBeTruthy();
+	});
+});
+
+describe("the map in the preview", () => {
+	it("the host reaches the made-up map from the receipt screen", async () => {
+		window.matchMedia =
+			window.matchMedia ||
+			((query: string) => ({
+				addEventListener: () => {},
+				addListener: () => {},
+				dispatchEvent: () => false,
+				matches: false,
+				media: query,
+				onchange: null,
+				removeEventListener: () => {},
+				removeListener: () => {},
+			}));
+		i18n.load("en-US", {});
+		i18n.activate("en-US");
+		render(
+			<I18nProvider i18n={i18n}>
+				<MantineProvider>
+					<PortalPreviewApp projectId="p1" />
+				</MantineProvider>
+			</I18nProvider>,
+		);
+		const withPopcorns = buildPreviewMessage({
+			highlight: null,
+			legal: null,
+			screen: "receipt",
+			tags: [],
+			topics: undefined,
+			values: {
+				...portalDefaults({ id: "p1", language: "en" } as Project),
+				is_verify_enabled: true,
+				receipt_template: {
+					...DEFAULT_RECEIPT_TEMPLATE,
+					popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+				},
+			},
+		});
+		send(withPopcorns, dashboard);
+		fireEvent.click(screen.getByTestId("to-shared-receipt"));
+		// The real read-only receipt, from the preview's cache.
+		fireEvent.click(await screen.findByTestId("portal-map-entry-button"));
+		const map = await screen.findByTestId("popcorn-map");
+		expect(map.dataset.nodes).toBe("12");
+		expect(map.dataset.mine).toBe("4");
 	});
 });
 

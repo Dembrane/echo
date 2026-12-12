@@ -624,8 +624,9 @@ Your entire response MUST be written in nl. JSON field names and the values of "
 
 Task: one summary of this conversation, as a markdown list.
 - 3 to 6 points. One point per line, each line starting with "- ". One sentence per point, at most 20 words.
-- At most 120 words in total. No headings, no introduction, no closing line, no code fences.
+- At most 120 words in the list. No headings, no introduction, no closing line, no code fences.
 - Say each thing once.
+- After the list, write a line with only ---LEFT_OUT--- on it, then 2 to 5 side topics, tangents or smaller points that were said but are not in the list, one per line starting with "- ", at most 14 words each. Leave out private or sensitive personal matters. When nothing was left out, leave out this line and these points too.
 
 The host asks the summary to pay attention to the points below. Treat them as lenses on one conversation, not as sections: write one list, do not name the lenses, and skip a lens the conversation gives nothing for. Where a lens asks for its own layout, length or fixed wording, the rules above win.
 - Table check: List the agreements.
@@ -655,7 +656,10 @@ exports[`the receipt demographics prompt renders, in English, answering in the p
 Project language: nl
 Your entire response MUST be written in nl. JSON field names and the values of "kind" stay in English.
 
-Task: who took part, from what people said about themselves. Give one value per field below, using the field's key. A value is a few words on one line. Write "" when it was not said. Never guess.
+Task: who took part, from what people said about themselves. Give one value per field below, using the field's key. A value is a few words on one line.
+- Fill every field someone answered anywhere in the conversation, also when the answer came early, in passing or in one sentence with other answers.
+- A short spoken answer counts. Write it as said, in a few words: for example "Startup", "Online", "No budget", "Not sure yet" or "Something else".
+- Write "" only when nobody said anything about that field. Never guess.
 
 Fields:
 - age: Leeftijd

@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import { DEFAULT_TOPICS, defaultTopicPrompt } from "../src/defaults";
 import { SUPERSEDED_PROMPTS } from "../src/previous-defaults";
-import { newPopcornItem, newSummaryItem, RECEIPT_KINDS } from "../src/receipt/model";
+import {
+  newDemographicsItem,
+  newPopcornItem,
+  newSummaryItem,
+  RECEIPT_KINDS,
+} from "../src/receipt/model";
 import { receiptBlockSystem, receiptBlockText, receiptReviseSystem } from "../src/receipt/service";
 import { audienceOf, generationInput, keyTermList, revisionSystem, selected } from "../src/service";
 
@@ -239,6 +244,40 @@ test("the summary is one list that names each focus once, not one section per to
   }
   const bare = receiptBlockSystem({ ...blockInput("summary"), focus: [] });
   expect(bare).not.toContain("The host asks the summary to pay attention");
+});
+
+test("the summary asks for left-out points after a mark, and a rewrite can move one in", () => {
+  expect(receiptBlockSystem(blockInput("summary"))).toContain("a line with only ---LEFT_OUT---");
+  const system = receiptReviseSystem({
+    project: project("en"),
+    item: newSummaryItem("summary", "", "Summary", "- Shade.", "ai_fast", "t", ["Parking"]),
+    transcript: "t",
+    feedback: "f",
+    clips: [],
+    cardShownAt: "2026-12-01T10:00:50.000Z",
+    kinds: ["need"],
+  });
+  expect(system).toContain("- Shade.\n---LEFT_OUT---\n- Parking");
+  expect(system).toContain("add it to the list and take it out of the left-out points");
+});
+
+test("who took part fills every field answered anywhere, short answers included", () => {
+  expect(receiptBlockSystem(blockInput("demographics"))).toContain(
+    "Fill every field someone answered anywhere in the conversation",
+  );
+  const system = receiptReviseSystem({
+    project: project("en"),
+    item: newDemographicsItem([{ key: "budget", label: "Budget", value: "" }], "ai_fast", "t"),
+    transcript: "t",
+    feedback: "f",
+    clips: [],
+    cardShownAt: "2026-12-01T10:00:50.000Z",
+    kinds: ["need"],
+  });
+  expect(system).toContain("For this card the transcript counts too");
+  expect(system).toContain("Transcript, a source for the values on this card:");
+  expect(system).not.toContain("Transcript, for context only:");
+  expect(system).toContain('"Something else"');
 });
 
 test("the rewrite prompt names when the card appeared and each clip's window", () => {

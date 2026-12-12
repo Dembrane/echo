@@ -1,11 +1,9 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Box, Button, Group, Loader } from "@mantine/core";
+import { Button, Group, Loader } from "@mantine/core";
 import {
-	ArrowDownIcon,
-	ArrowLeftIcon,
 	ArrowRightIcon,
-	ArrowUpIcon,
+	MicrophoneIcon,
 	PencilSimpleIcon,
 } from "@phosphor-icons/react";
 import { testId } from "@/lib/testUtils";
@@ -13,16 +11,15 @@ import { Dock } from "../frame/PortalFrame";
 import classes from "./ReceiptDock.module.css";
 
 /**
- * The compass row: the buttons sit where the card's gestures point. Left is Leave out (a
- * popcorn) or Skip, the middle is Revise (push up) and Edit (pull down), right is the pill.
+ * A card's own buttons, in its footer, every one with its word: Rewrite this (from what was
+ * said out loud), Edit (type it), and Skip or Leave out (swipe left).
  */
-export const CompassDock = ({
+export const CardActions = ({
 	popcorn,
 	canRevise,
 	onLeft,
 	onRevise,
 	onEdit,
-	onRight,
 }: {
 	popcorn: boolean;
 	/** False while the recording is paused; Edit still works. */
@@ -30,69 +27,67 @@ export const CompassDock = ({
 	onLeft: () => void;
 	onRevise: () => void;
 	onEdit: () => void;
+}) => (
+	<Group wrap="wrap" gap="xs" className={classes.row}>
+		<Button
+			variant="outline"
+			size="md"
+			className={classes.grow}
+			leftSection={<MicrophoneIcon size={20} weight="light" aria-hidden />}
+			onClick={onRevise}
+			disabled={!canRevise}
+			{...testId("portal-receipt-revise-button")}
+		>
+			<Trans id="participant.receipt.action.rewrite">Rewrite this</Trans>
+		</Button>
+		<Button
+			variant="outline"
+			size="md"
+			className={classes.grow}
+			leftSection={<PencilSimpleIcon size={20} weight="light" aria-hidden />}
+			onClick={onEdit}
+			{...testId("portal-receipt-edit-button")}
+		>
+			{t`Edit`}
+		</Button>
+		<Button
+			variant="outline"
+			size="md"
+			className={classes.grow}
+			onClick={onLeft}
+			{...testId(
+				popcorn
+					? "portal-receipt-leave-out-button"
+					: "portal-receipt-skip-button",
+			)}
+		>
+			{popcorn ? (
+				<Trans id="participant.receipt.action.leave_out">Leave out</Trans>
+			) : (
+				<Trans id="participant.receipt.action.skip">Skip</Trans>
+			)}
+		</Button>
+	</Group>
+);
+
+/** A card's Dock: Back to the last card on the left, Looks right or Keep (swipe right) on the right. */
+export const DecideDock = ({
+	popcorn,
+	onRight,
+	onBack,
+}: {
+	popcorn: boolean;
 	onRight: () => void;
+	/** Undoes the last step: the last decision, or else coming to Verify. */
+	onBack?: () => void;
 }) => (
 	<Dock>
 		<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
-			<Button
-				variant="subtle"
-				color="gray"
-				size="md"
-				onClick={onLeft}
-				{...testId(
-					popcorn
-						? "portal-receipt-leave-out-button"
-						: "portal-receipt-skip-button",
-				)}
-			>
-				{/* On a phone, Skip (which Undo brings back) is its arrow; Leave out keeps its
-				    word, so a bare arrow never reads as Back. */}
-				<Box component="span" className={classes.direction}>
-					<ArrowLeftIcon size={16} weight="light" aria-hidden />
-					<Box
-						component="span"
-						className={popcorn ? undefined : "max-sm:sr-only"}
-					>
-						{popcorn ? (
-							<Trans id="participant.receipt.action.leave_out">Leave out</Trans>
-						) : (
-							<Trans id="participant.receipt.action.skip">Skip</Trans>
-						)}
-					</Box>
-				</Box>
-			</Button>
-			<Button.Group>
-				<Button
-					size="md"
-					onClick={onRevise}
-					disabled={!canRevise}
-					{...testId("portal-receipt-revise-button")}
-				>
-					<Box component="span" className={classes.direction}>
-						<ArrowUpIcon size={16} weight="light" aria-hidden />
-						<span>
-							<Trans id="participant.receipt.action.revise">Revise</Trans>
-						</span>
-					</Box>
-				</Button>
-				<Button
-					size="md"
-					aria-label={t`Edit`}
-					onClick={onEdit}
-					{...testId("portal-receipt-edit-button")}
-				>
-					<Box component="span" className={classes.direction}>
-						<ArrowDownIcon size={16} weight="light" aria-hidden />
-						<PencilSimpleIcon size={20} weight="light" aria-hidden />
-					</Box>
-				</Button>
-			</Button.Group>
+			<BackButton onBack={onBack} />
 			<Button
 				variant="filled"
 				size="md"
 				rightSection={<ArrowRightIcon size={16} weight="light" />}
-				// Keep's longer words (Behalten, Behouden) need the room on a phone.
-				classNames={popcorn ? { section: "max-sm:hidden" } : undefined}
 				onClick={onRight}
 				{...testId("portal-receipt-approve-button")}
 			>
@@ -104,6 +99,20 @@ export const CompassDock = ({
 			</Button>
 		</Group>
 	</Dock>
+);
+
+/** Back in the Dock: undoes the last step. */
+const BackButton = ({ onBack }: { onBack?: () => void }) => (
+	<Button
+		variant="subtle"
+		color="gray"
+		size="md"
+		onClick={onBack}
+		disabled={!onBack}
+		{...testId("portal-receipt-undo-button")}
+	>
+		<Trans id="participant.button.back">Back</Trans>
+	</Button>
 );
 
 /** While a card is edited: Cancel on the left, Save on the right. */
@@ -156,7 +165,7 @@ export const StartDock = ({ onStart }: { onStart: () => void }) => (
 	</Dock>
 );
 
-/** The Revise explainer card's one button: back to the deck. */
+/** The Rewrite this explainer card's one button: back to the deck. */
 export const ExplainerDock = ({ onDismiss }: { onDismiss: () => void }) => (
 	<Dock>
 		<Button
@@ -175,39 +184,43 @@ export const ExplainerDock = ({ onDismiss }: { onDismiss: () => void }) => (
 );
 
 /**
- * The done card's one button. While the recording finishes it says so, with a loader in
- * place of the arrow; a second tap does nothing.
+ * The done card's buttons: Back to the last card, and Finish recording. While the recording
+ * finishes the pill says so, with a loader in place of the arrow; a second tap does nothing.
  */
 export const FinishDock = ({
 	loading,
 	onFinish,
+	onBack,
 }: {
 	loading: boolean;
 	onFinish: () => void;
+	onBack?: () => void;
 }) => (
 	<Dock>
-		<Button
-			variant="filled"
-			size="md"
-			fullWidth
-			aria-busy={loading}
-			rightSection={
-				loading ? (
-					<Loader size="xs" color="currentColor" />
+		<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
+			<BackButton onBack={loading ? undefined : onBack} />
+			<Button
+				variant="filled"
+				size="md"
+				aria-busy={loading}
+				rightSection={
+					loading ? (
+						<Loader size="xs" color="currentColor" />
+					) : (
+						<ArrowRightIcon size={16} weight="light" />
+					)
+				}
+				onClick={loading ? undefined : onFinish}
+				{...testId("portal-receipt-finish-button")}
+			>
+				{loading ? (
+					<Trans id="participant.receipt.finishing">
+						Wrapping up your receipt
+					</Trans>
 				) : (
-					<ArrowRightIcon size={16} weight="light" />
-				)
-			}
-			onClick={loading ? undefined : onFinish}
-			{...testId("portal-receipt-finish-button")}
-		>
-			{loading ? (
-				<Trans id="participant.receipt.finishing">
-					Wrapping up your receipt
-				</Trans>
-			) : (
-				<Trans id="participant.receipt.finish">Finish recording</Trans>
-			)}
-		</Button>
+					<Trans id="participant.receipt.finish">Finish recording</Trans>
+				)}
+			</Button>
+		</Group>
 	</Dock>
 );

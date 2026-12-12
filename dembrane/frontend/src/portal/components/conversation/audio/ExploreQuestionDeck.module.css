@@ -1,0 +1,30 @@
+/* The Talk deck: who a card comes from. DeckCard.module.css draws the card and
+ * its drag. Tokens only. */
+
+/* The host's card reads as plain graphite text. */
+.host {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-xs);
+	color: var(--mantine-color-text);
+}
+
+/* A generated follow-up: the same line in muted text. */
+.suggested {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-xs);
+	min-width: 0;
+	color: var(--app-muted);
+}
+
+/* The transparency mark in the card's top corner, quiet and outlined. */
+.generated {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	padding: 2px var(--mantine-spacing-xs);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	color: var(--app-muted);
+}

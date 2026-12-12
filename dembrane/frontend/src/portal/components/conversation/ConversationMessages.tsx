@@ -46,8 +46,13 @@ export const ConversationMessages = ({
 	const chunksQuery = useConversationChunksQuery(projectId, conversationId);
 	const repliesQuery = useConversationRepliesQuery(projectId, conversationId);
 	const isOnline = useOnlineStatus();
-	const description =
-		projectQuery.data?.default_conversation_description?.trim() ?? "";
+	// A single Talk card ends on `---` (talkCards.ts): no rule under it here.
+	const description = (
+		projectQuery.data?.default_conversation_description ?? ""
+	)
+		.trim()
+		.replace(/\n[ \t]*---$/, "")
+		.trim();
 
 	const combinedMessages = useMemo(() => {
 		const userChunks = (chunksQuery.data ?? []).map((chunk) => ({

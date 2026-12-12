@@ -1,8 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// ECHO-1052: the portal's recording frame, Verify deck and finish reminder at phone width,
-// and the portal editor's Verify and Explore sections at desktop width, in English and
-// Dutch. E2E_SHOTS=<dir> also saves screenshots.
+// ECHO-1052: the portal's recording frame (Talk › Verify), Verify deck and Now paused menu
+// at phone width, and the portal editor's Verify and Explore sections at desktop width, in English and Dutch. E2E_SHOTS=<dir> also saves screenshots.
 const shots = process.env.E2E_SHOTS;
 
 async function answerApi(page: Page) {
@@ -38,12 +37,11 @@ for (const lang of ["en-US", "nl-NL"]) {
 				});
 		};
 
-		// The Lens rail holds Listen, then Explore and Verify as the project has them on;
-		// with neither on there is no rail.
+		// The Lens rail holds Talk › Verify; without Verify there is one lens, so no rail.
 		for (const [modes, lenses] of [
-			["both", ["listen", "explore", "verify"]],
-			["verify", ["listen", "verify"]],
-			["explore", ["listen", "explore"]],
+			["both", ["talk", "verify"]],
+			["verify", ["talk", "verify"]],
+			["explore", []],
 			["none", []],
 		] as const) {
 			await open(page, `frame&modes=${modes}`, lang);
@@ -57,6 +55,58 @@ for (const lang of ["en-US", "nl-NL"]) {
 			expect(await noSideScroll(page)).toBe(true);
 		}
 
+		// Talk: the deck opens on the host's first card; rating moves on, back reaches
+		// Card 1 (how to record), and Check receipt opens the Verify deck.
+		await open(page, "frame&modes=both", lang);
+		const question = page.getByTestId("portal-talk-question");
+		await expect(question).toHaveText(
+			nl
+				? "Wat gaat er goed in Lindenwijk?"
+				: "What works well in Lindenwijk today?",
+		);
+		await page.getByTestId("portal-talk-good-button").click();
+		await expect(question).toHaveText(
+			nl
+				? "Wat zou je morgen veranderen aan het Kastanjeplein?"
+				: "What would you change on Kastanjeplein tomorrow?",
+		);
+		await page.getByTestId("portal-talk-previous-button").click();
+		await page.getByTestId("portal-talk-previous-button").click();
+		await expect(page.getByTestId("portal-talk-instructions")).toBeVisible();
+		// The rail is progress only; the Dock holds Back and the pill, Next question.
+		await expect(
+			page.getByTestId("portal-talk-rail").getByRole("button"),
+		).toHaveCount(0);
+		await expect(page.getByTestId("portal-talk-previous-button")).toBeVisible();
+		await expect(page.getByTestId("portal-talk-next-button")).toBeVisible();
+		await shot("talk-card-1");
+		await page.getByTestId("portal-lens-verify").click();
+		await expect(page.getByTestId("portal-lens-verify")).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
+		await expect(page.getByTestId("portal-receipt-card-title")).toBeVisible();
+		await page.getByTestId("portal-lens-talk").click();
+		await expect(page.getByTestId("portal-talk-question")).toBeVisible();
+
+		// The host's three cards come first (Cards 2 to 4), then an AI follow-up (Card 5).
+		await open(page, "frame&modes=both", lang);
+		const kicker = page.getByTestId("portal-talk-kicker");
+		for (const card of [2, 3, 4]) {
+			await expect(page.getByTestId("portal-talk-count")).toContainText(
+				String(card),
+			);
+			await expect(kicker).toHaveAttribute("data-source", "starter");
+			if (!nl) await expect(kicker).toHaveText("From your host");
+			await page.getByTestId("portal-talk-next-button").click();
+		}
+		await expect(kicker).toHaveAttribute("data-source", "ai");
+		await expect(
+			page.getByTestId("portal-conversation-description"),
+		).toHaveAttribute("data-source", "ai");
+		if (!nl) await expect(kicker).toContainText("Generated");
+		await shot("talk-ai-follow-up");
+
 		// Verify: the deck in the frame, one card at a time, opened on the summary.
 		await open(page, "deck", lang);
 		const summary = page.getByTestId("portal-receipt-card-summary");
@@ -66,12 +116,35 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await shot("deck");
 		expect(await noSideScroll(page)).toBe(true);
 
-		// Before you finish: the step that leads back to the receipt.
+		// Stop opens the Now paused menu at once, with the way back to the receipt first.
+		await open(page, "frame&modes=both", lang);
+		await page.getByTestId("portal-audio-stop-button").click();
+		const review = page.getByTestId("portal-audio-verify-button");
+		await expect(review).toBeVisible();
+		await page.waitForTimeout(300);
+		await shot("stop-verify");
+		await page.getByTestId("portal-audio-stop-resume-button").click();
+		await expect(review).toBeHidden();
+		// Without Verify: Keep talking, then Finish and see results.
+		await open(page, "frame&modes=explore", lang);
+		await page.getByTestId("portal-audio-stop-button").click();
+		await expect(
+			page.getByTestId("portal-audio-stop-finish-button"),
+		).toBeVisible();
+		await expect(page.getByTestId("portal-audio-verify-button")).toHaveCount(0);
+		await page.waitForTimeout(300);
+		await shot("stop-no-verify");
+
 		await open(page, "reminder", lang);
-		await page.getByTestId("portal-audio-stop-finish-button").click();
 		const check = page.getByTestId("portal-audio-verify-button");
 		await expect(check).toBeVisible();
-		if (!nl) await expect(check).toHaveText("Check receipt");
+		await expect(
+			page.getByTestId("portal-audio-verify-skip-button"),
+		).toBeVisible();
+		await expect(
+			page.getByTestId("portal-audio-stop-resume-button"),
+		).toBeVisible();
+		if (!nl) await expect(check).toHaveText("Review what you shared");
 		await page.waitForTimeout(300);
 		await shot("reminder");
 
@@ -84,33 +157,82 @@ for (const lang of ["en-US", "nl-NL"]) {
 		const errors: string[] = [];
 		page.on("pageerror", (e) => errors.push(e.message));
 		await page.setViewportSize({ height: 900, width: 1280 });
+		// The bare address opens the Verify page.
 		await open(page, "editor", lang);
-		const cross = page.getByTestId("portal-editor-cross-pollination-switch");
-		await expect(cross).toBeAttached();
+		await expect(page.getByTestId("portal-editor-page-verify")).toBeVisible();
+		// The stepper shows one option at a time, so each check opens its own.
+		await open(page, "editor&section=explore&option=enabled", lang);
+		const explore = page.getByTestId("portal-editor-go-deeper-switch");
+		await expect(explore).toBeAttached();
+		await open(page, "editor&section=explore&option=other-conversations", lang);
+		await expect(
+			page.getByTestId("portal-editor-cross-pollination-switch"),
+		).toBeAttached();
+		// The phone opens the Talk deck on the generated follow-up card.
+		const phone = page.frameLocator("iframe");
+		const generated = phone.locator(
+			'[data-testid="portal-conversation-description"][data-source="ai"]',
+		);
+		await expect(generated).toBeVisible();
+		await expect(
+			generated.getByText(nl ? "Gegenereerd" : "Generated"),
+		).toBeVisible();
+		await open(page, "editor&section=verify&option=topics", lang);
 		await expect(
 			page.getByTestId("portal-editor-verify-topic-heard"),
 		).toBeAttached();
 		await expect(
 			page.getByTestId("portal-editor-ask-email-checkbox"),
 		).toHaveCount(0);
-		const explore = page.getByTestId("portal-editor-go-deeper-switch");
-		await explore.scrollIntoViewIfNeeded();
 		if (shots) {
 			const section = page.locator("form").first();
 			await section.screenshot({ path: `${shots}/editor-${lang}-full.png` });
-			await page
-				.getByTestId("portal-editor-go-deeper-switch")
-				.locator(
-					"xpath=ancestor::div[contains(@class,'mantine-Stack-root')][2]",
-				)
-				.screenshot({ path: `${shots}/editor-${lang}-explore-verify.png` });
 		}
+		expect(errors).toEqual([]);
+	});
+
+	test(`portal editor Talk cards at 1280px, ${lang}`, async ({ page }) => {
+		const errors: string[] = [];
+		page.on("pageerror", (e) => errors.push(e.message));
+		await page.setViewportSize({ height: 900, width: 1280 });
+		await open(page, "editor&section=welcome&option=description", lang);
+		const input = (i: number) =>
+			page.getByTestId(`portal-editor-talk-card-input-${i}`);
+		const question = page
+			.frameLocator("iframe")
+			.getByTestId("portal-talk-question");
+		await expect(input(2)).toBeVisible();
+		// The phone shows the host's first card, Card 2, and follows each edit.
+		await expect(question).toHaveText(await input(0).inputValue());
+		await input(0).fill("Think of a place you love");
+		await expect(
+			page.getByTestId("portal-editor-talk-card-tip-0"),
+		).toBeVisible();
+		await expect(question).toHaveText("Think of a place you love");
+		await input(0).fill("Which place do you love?");
+		await expect(page.getByTestId("portal-editor-talk-card-tip-0")).toHaveCount(
+			0,
+		);
+		// Move it down: the next card is now first on the phone.
+		const second = await input(1).inputValue();
+		await page.getByTestId("portal-editor-talk-card-down-0").click();
+		await expect(input(0)).toHaveValue(second);
+		await expect(question).toHaveText(second);
+		await page.getByTestId("portal-editor-talk-card-up-1").click();
+		await expect(question).toHaveText("Which place do you love?");
+		// Add a card, then remove it again.
+		await page.getByTestId("portal-editor-talk-card-add").click();
+		await expect(input(3)).toBeVisible();
+		await page.getByTestId("portal-editor-talk-card-remove-3").click();
+		await expect(input(3)).toHaveCount(0);
 		expect(errors).toEqual([]);
 	});
 }
 
-// The deck's compass row (Skip or Leave out, Revise and Edit, Looks right or Keep) stays on
-// one line, with no label cut off, on a phone in the languages with the longest words.
+// A card's buttons: Rewrite this, Edit and Skip or Leave out in the card's footer, above the
+// Dock's rule; Back and Looks right or Keep in the Dock. Rewrite this and Edit share a line, as do
+// Back and the pill, with no label cut off, on a phone in the languages with the longest
+// words.
 for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 	for (const width of [360, 390, 430]) {
 		test(`compass row on one line at ${width}px, ${lang}`, async ({ page }) => {
@@ -120,25 +242,44 @@ for (const lang of ["en-US", "nl-NL", "de-DE"]) {
 				page.getByTestId("portal-receipt-card-summary"),
 			).toBeVisible();
 			const row = async (left: string, card: string) => {
-				const tops: number[] = [];
-				for (const id of [
-					left,
-					"portal-receipt-revise-button",
-					"portal-receipt-edit-button",
-					"portal-receipt-approve-button",
+				// Measure once the card has come in: its entrance moves every button.
+				await page.evaluate(() =>
+					Promise.allSettled(
+						document
+							.getAnimations()
+							.filter(
+								(a) =>
+									a.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY,
+							)
+							.map((a) => a.finished),
+					),
+				);
+				for (const ids of [
+					["portal-receipt-revise-button", "portal-receipt-edit-button"],
+					["portal-receipt-undo-button", "portal-receipt-approve-button"],
+					[left],
 				]) {
-					const button = page.getByTestId(id);
-					await expect(button).toBeVisible();
-					tops.push((await button.boundingBox())?.y ?? -1);
-					const clipped = await button.evaluate((b) =>
-						[b, ...b.querySelectorAll("*")].some(
-							// A visually hidden label is a 1px box on purpose.
-							(el) => el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1,
-						),
-					);
-					expect(clipped, `${id} is cut off`).toBe(false);
+					const tops: number[] = [];
+					for (const id of ids) {
+						const button = page.getByTestId(id);
+						await expect(button).toBeVisible();
+						tops.push((await button.boundingBox())?.y ?? -1);
+						const clipped = await button.evaluate((b) =>
+							[b, ...b.querySelectorAll("*")].some(
+								// A visually hidden label is a 1px box on purpose.
+								(el) =>
+									el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1,
+							),
+						);
+						expect(clipped, `${id} is cut off`).toBe(false);
+					}
+					expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
 				}
-				expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
+				const stage = await page.locator("[data-card-footer]").boundingBox();
+				const dock = await page.locator("[data-portal-dock]").boundingBox();
+				expect((stage?.y ?? 0) + (stage?.height ?? 0)).toBeLessThanOrEqual(
+					dock?.y ?? 0,
+				);
 				expect(await noSideScroll(page)).toBe(true);
 				if (shots)
 					await page.screenshot({

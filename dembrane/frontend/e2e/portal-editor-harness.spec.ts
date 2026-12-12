@@ -524,26 +524,24 @@ for (const size of sizes)
 					.fill(nl ? "Tafel 3" : "Table 3");
 				await phoneShot("form");
 				await phoneFrame.getByTestId("portal-initiate-next-button").click();
-				// The recording screen in its frame: Listen, and the lenses the project has on,
+				// The recording screen in its frame: Talk, and the lenses the project has on,
 				// which do nothing in the preview.
-				await expect(phoneFrame.getByTestId("portal-lens-listen")).toBeVisible({
+				await expect(phoneFrame.getByTestId("portal-lens-talk")).toBeVisible({
 					timeout: 15_000,
 				});
 				await expect(
-					phoneFrame.getByTestId("portal-lens-listen"),
+					phoneFrame.getByTestId("portal-lens-talk"),
 				).toHaveAttribute("aria-selected", "true");
 				await phoneFrame.getByTestId("portal-lens-verify").click();
 				await expect(
-					phoneFrame.getByTestId("portal-lens-listen"),
+					phoneFrame.getByTestId("portal-lens-talk"),
 				).toHaveAttribute("aria-selected", "true");
 				await phoneShot("recording");
 
 				// Opening another option brings the phone back to that option's screen, the
 				// start cards, even though the host had clicked on to the recording screen.
 				await page.getByTestId("portal-option-title-row").click();
-				await expect(
-					phoneFrame.getByTestId("portal-lens-listen"),
-				).toBeVisible();
+				await expect(phoneFrame.getByTestId("portal-lens-talk")).toBeVisible();
 				await page.getByTestId("portal-option-tutorial-row").click();
 				await expect(
 					phoneFrame.getByTestId("portal-onboarding-slide-0"),

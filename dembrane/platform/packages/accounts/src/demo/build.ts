@@ -1,7 +1,8 @@
 import { HELD_FOR_DEMO, MADE_FOR_DEMO } from "@dembrane/access";
 import { newId, ValidationError } from "@dembrane/core";
-import { schema } from "@dembrane/db";
+import { type Db, schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
+import { translator } from "@dembrane/i18n";
 import type { Completer } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { defaultSettings, demoIdentity, freshState, type Json, seedDemo } from "@dembrane/popcorn";
@@ -321,6 +322,7 @@ export async function buildDemo(
         // see it and retry instead of sending it.
         if (status !== "ok") throw new Error(`The popcorn read ended with status ${status}`);
         statuses.push(status);
+        await putOnMap(d.db, p.project_id, p.loop_id, p.language, d.now());
       }
       // Read again: staff may have released the contact while the read ran.
       const seeded = (await load(d, r.id)).seed as SeedOutput;
@@ -330,6 +332,164 @@ export async function buildDemo(
     row = await load(d, demoId);
     if (row.status === "running") await save(d, demoId, { status: "draft" }, mine);
   }
+}
+
+const RECEIPT_KINDS = [
+  "need",
+  "observation",
+  "distinction",
+  "practice",
+  "idea",
+  "objection",
+  "question",
+  "decision",
+  "todo",
+] as const;
+/** verify's POPCORN_MAX. */
+const RECEIPT_POPCORN_MAX = 40;
+
+/** The receipt template a demo project gets: title, summary and every Popcorn kind on. */
+export const DEMO_RECEIPT_TEMPLATE = {
+  v: 1,
+  title: { on: true, prompt: null },
+  summary: { on: true },
+  demographics: { on: false, fields: [] },
+  popcorns: { on: true, prompt: null, kinds: [...RECEIPT_KINDS] },
+};
+
+/**
+ * Approved receipts (verify's conversation_artifact rows with key "receipt") made from a
+ * finished popcorn read: per conversation, its label as the title and its phrases, with their
+ * kind and quote, as approved Popcorns, so the project's Popcorn map shows them. Mirrors
+ * verify's receipt/model.ts, which accounts does not import. A conversation without a phrase
+ * of a receipt kind gets no receipt.
+ */
+export function demoReceipts(
+  state: Json,
+  labels: ReadonlyMap<string, string>,
+  language: string,
+  now: Date,
+) {
+  const t = translator(language);
+  const at = now.toISOString();
+  const quotes = new Map(
+    (Array.isArray(state.quotes) ? state.quotes : []).map((q) => {
+      const r = q as { id?: unknown; text?: unknown };
+      return [String(r.id), typeof r.text === "string" ? r.text : null] as const;
+    }),
+  );
+  const conversations = (state.conversations ?? {}) as Record<string, { items?: unknown }>;
+  return [...labels].flatMap(([conversationId, label]) => {
+    // verify's TITLE_MAX, in code points.
+    const title = [...label].slice(0, 60).join("").trim();
+    const items = conversations[conversationId]?.items;
+    const phrases = (Array.isArray(items) ? (items as Json[]) : [])
+      .filter(
+        (i) =>
+          typeof i.phrase === "string" &&
+          i.phrase.trim() &&
+          (RECEIPT_KINDS as readonly unknown[]).includes(i.kind),
+      )
+      .slice(0, RECEIPT_POPCORN_MAX)
+      .map((i) => ({
+        phrase: String(i.phrase),
+        kind: String(i.kind),
+        quote: quotes.get(String(i.quoteId)) ?? null,
+      }));
+    if (!phrases.length) return [];
+    const item = (id: string, snapshot: object, extra: object) => ({
+      id,
+      ...extra,
+      ...snapshot,
+      status: "approved",
+      decided_at: at,
+      shown_at: at,
+      revising_at: null,
+      rev: 1,
+      history: [{ rev: 1, at, source: "ai_fast", snapshot }],
+    });
+    const receipt = {
+      v: 1,
+      seq: 1,
+      started_at: at,
+      plan: [
+        { id: "title", block: "title" },
+        { id: "popcorns", block: "popcorns" },
+      ],
+      blocks: { title: { at, last_chunk_at: at }, popcorns: { at, last_chunk_at: at } },
+      upgrade: { state: "done", last_chunk_at: at, started_at: at, finished_at: at, attempts: 1 },
+      next_popcorn: phrases.length + 1,
+      unlocked_at: at,
+      items: [
+        item("title", { text: title }, { block: "title" }),
+        ...phrases.map((p, i) =>
+          item(`p${i + 1}`, p, { block: "popcorn", importance_rank: i + 1 }),
+        ),
+      ],
+    };
+    const lines = phrases.map((p) => `- **${t(`verify.receipt.kind.${p.kind}`)}:** ${p.phrase}`);
+    return [
+      {
+        conversation_id: conversationId,
+        receipt,
+        content: `# ${title}\n\n## ${t("verify.receipt.popcorns")}\n\n${lines.join("\n")}`,
+        approved_at: at,
+      },
+    ];
+  });
+}
+
+/**
+ * After the popcorn read: Verify and the shared map on for the demo project, and an approved
+ * receipt per read conversation, replacing any earlier one, so the demo shows its Popcorn map.
+ */
+async function putOnMap(db: Db, projectId: string, loopId: string, language: string, now: Date) {
+  const [loop] = await db
+    .select({ state: schema.agent_loop.popcorn_state })
+    .from(schema.agent_loop)
+    .where(eq(schema.agent_loop.id, loopId))
+    .limit(1);
+  const convs = await db
+    .select({ id: schema.conversation.id, title: schema.conversation.title })
+    .from(schema.conversation)
+    .where(
+      and(eq(schema.conversation.project_id, projectId), isNull(schema.conversation.deleted_at)),
+    );
+  const rows = demoReceipts(
+    (loop?.state ?? {}) as Json,
+    new Map(convs.map((c) => [c.id, c.title ?? ""])),
+    language,
+    now,
+  );
+  await db.transaction(async (tx) => {
+    await tx
+      .update(schema.project)
+      .set({
+        is_verify_enabled: true,
+        is_get_reply_cross_pollination_enabled: true,
+        receipt_template: DEMO_RECEIPT_TEMPLATE,
+      })
+      .where(eq(schema.project.id, projectId));
+    if (!rows.length) return;
+    await tx.delete(schema.conversation_artifact).where(
+      and(
+        inArray(
+          schema.conversation_artifact.conversation_id,
+          rows.map((r) => r.conversation_id),
+        ),
+        eq(schema.conversation_artifact.key, "receipt"),
+      ),
+    );
+    await tx.insert(schema.conversation_artifact).values(
+      rows.map((r) => ({
+        id: newId(),
+        key: "receipt",
+        date_created: now.toISOString(),
+        last_updated_at: now.toISOString(),
+        ...r,
+      })),
+    );
+  });
 }
 
 /**

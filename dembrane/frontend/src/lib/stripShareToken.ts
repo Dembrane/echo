@@ -17,12 +17,20 @@ export function stripFromUrl(value: unknown): unknown {
 	}
 }
 
-/** Strips every string in the event, however deep (web vitals nest their own URL). */
+/**
+ * Strips every string in the event, however deep (web vitals nest their own URL), keys
+ * included: heatmap events key their `$heatmap_data` by the page URL.
+ */
 const strip = (value: unknown): unknown => {
 	if (Array.isArray(value)) return value.map(strip);
 	if (!value || typeof value !== "object") return stripFromUrl(value);
 	const record = value as Record<string, unknown>;
-	for (const key of Object.keys(record)) record[key] = strip(record[key]);
+	for (const key of Object.keys(record)) {
+		const clean = stripFromUrl(key) as string;
+		const inner = strip(record[key]);
+		if (clean !== key) delete record[key];
+		record[clean] = inner;
+	}
 	return record;
 };
 

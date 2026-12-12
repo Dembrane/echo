@@ -56,7 +56,7 @@ export type KeyTermsSurface =
 export type SetupSuggestionSurface = "wizard" | "portal_editor";
 /** Where the digest's drop zone sits: the template picker or the name step. */
 export type DigestSurface = "picker" | "name_step";
-export type ProjectStartedFrom = "digest" | "picker";
+export type ProjectStartedFrom = "digest" | "picker" | "receipt";
 export type PortalShareMethod = "qr" | "copy" | "download";
 export type OnboardingWalkthroughStep = string;
 /** Why a sign-in failed; components/auth/utils/errorUtils.ts decides it from the answer. */

@@ -6,7 +6,9 @@ import {
   decideItem,
   editItem,
   generateBlock,
+  getPopcornMap,
   getReceipt,
+  getSharedPopcornMap,
   getSharedReceipt,
   markSeen,
   reviseItem,
@@ -197,6 +199,15 @@ export function verifyRoutes(d: VerifyDeps) {
   );
 
   app.get(receipt, async (c) => c.json(await getReceipt(ctx, cid(c), token(c))));
+
+  // Before `${receipt}/map`, which would take "shared" as a conversation id.
+  app.get("/api/verify/receipt/shared/map", async (c) =>
+    c.json(
+      await getSharedPopcornMap(ctx, c.req.header(RECEIPT_SHARE_HEADER), c.req.query("project_id")),
+    ),
+  );
+
+  app.get(`${receipt}/map`, async (c) => c.json(await getPopcornMap(ctx, cid(c), token(c))));
 
   app.post(`${receipt}/blocks/:block_id/generate`, async (c) =>
     c.json(await generateBlock(ctx, cid(c), c.req.param("block_id"), token(c))),

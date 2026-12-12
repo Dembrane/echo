@@ -13,7 +13,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { reviseReceiptItem } from "@/lib/api";
+import { generateReceiptBlock, reviseReceiptItem } from "@/lib/api";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { PortalFrame } from "../frame/PortalFrame";
 import { reviseChangedNothing } from "./ReceiptCard";
@@ -347,7 +347,7 @@ it("holds Revise back when it is tapped as soon as the card appears", async () =
 	fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
 	expect(
 		await screen.findByText(
-			"Say out loud what should change, then tap Revise.",
+			"Say out loud what should change, then tap Rewrite this.",
 		),
 	).toBeTruthy();
 	// Only the flush on entering: the tap cut nothing.
@@ -403,11 +403,13 @@ it("tells the room what to do with the title, and not while Revise is held back"
 	renderDeck(outlet(), true);
 	await startChecking();
 	await screen.findByText("Market day");
-	expect(screen.getByTestId("portal-receipt-card-guide").textContent).toMatch(
-		/^Read this aloud together\./,
+	expect(screen.getByTestId("portal-receipt-card-guide").textContent).toBe(
+		"Read this aloud together. If something should change, say it and tap Rewrite this. If it looks right, swipe right.",
 	);
 	fireEvent.click(screen.getByTestId("portal-receipt-revise-button"));
-	await screen.findByText("Say out loud what should change, then tap Revise.");
+	await screen.findByText(
+		"Say out loud what should change, then tap Rewrite this.",
+	);
 	expect(screen.queryByTestId("portal-receipt-card-guide")).toBeNull();
 });
 
@@ -447,7 +449,16 @@ it("redirects the old approve address to the deck", async () => {
 
 it("shows the onboarding card once per device", async () => {
 	renderDeck(outlet(), true);
-	expect(await screen.findByTestId("portal-receipt-instructions")).toBeTruthy();
+	const how = await screen.findByTestId("portal-receipt-instructions");
+	// Two swipes and the Rewrite this button; nothing about pushing up or pulling down.
+	expect(how.textContent).toContain(
+		"Swipe right if it looks right (or tap Looks right or Keep).",
+	);
+	expect(how.textContent).toContain("Swipe left to skip or leave it out.");
+	expect(how.textContent).toContain(
+		"Want something changed? Say it out loud and tap Rewrite this.",
+	);
+	expect(how.textContent).not.toMatch(/push up|pull down|four/i);
 	await startChecking();
 	await screen.findByText("Market day");
 	expect(localStorage.getItem("portal_verify_onboarded")).toBe("true");
@@ -474,12 +485,19 @@ it("waits for the first audio, then shows card 1 without a tap", async () => {
 	expect(ctx.flushAudio).toHaveBeenCalledTimes(1);
 });
 
+/** How the open card came in: DeckCard's stack holds it. */
+const entered = (block: string) =>
+	screen.getByTestId(`portal-receipt-card-${block}`).parentElement?.dataset
+		.enter;
+/** The first card shows the two swipes once. */
+const hinted = (block: string) =>
+	screen.getByTestId(`portal-receipt-card-${block}`).parentElement?.dataset
+		.hint !== undefined;
+
 it("skips a card without telling the server, and Undo brings it back", async () => {
 	renderDeck(outlet(), true);
 	await startChecking();
 	await screen.findByText("Market day");
-	const undo = screen.getByTestId("portal-receipt-undo-button");
-	expect((undo as HTMLButtonElement).disabled).toBe(true);
 
 	fireEvent.click(screen.getByTestId("portal-receipt-skip-button"));
 	await screen.findByText("We spoke about the market.");
@@ -491,17 +509,36 @@ it("skips a card without telling the server, and Undo brings it back", async () 
 
 	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
 	expect(await screen.findByText("Market day")).toBeTruthy();
+	// It comes back from the left, the side a skip sends it to.
+	expect(entered("title")).toBe("left");
 	expect(server.s.calls.filter((c) => c.startsWith("decide"))).toEqual([]);
+});
+
+it("goes back to Talk with Back while there is nothing to undo", async () => {
+	const ctx = { ...outlet(), toTalk: vi.fn() };
+	renderDeck(ctx, true);
+	await startChecking();
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	expect(ctx.toTalk).toHaveBeenCalledTimes(1);
+	expect(screen.getByText("Market day")).toBeTruthy();
 });
 
 it("undoes an approval: the card is back and pending is sent after the approval", async () => {
 	renderDeck(outlet(), true);
 	await startChecking();
 	await screen.findByText("Market day");
+	expect(entered("title")).toBe("next");
+	expect(hinted("title")).toBe(true);
 	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
 	await screen.findByText("We spoke about the market.");
+	expect(entered("summary")).toBe("next");
 
 	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	// It comes back from the right, the side Looks right sends it to.
+	expect(entered("title")).toBe("right");
+	// The first card does not show the swipes again.
+	expect(hinted("title")).toBe(false);
 	expect(await screen.findByText("Market day")).toBeTruthy();
 	await waitFor(() =>
 		expect(server.s.calls.filter((c) => c.startsWith("decide"))).toEqual([
@@ -512,6 +549,46 @@ it("undoes an approval: the card is back and pending is sent after the approval"
 	// The card it displaced comes next.
 	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
 	expect(await screen.findByText("We spoke about the market.")).toBeTruthy();
+});
+
+/** Every word on the card's buttons, by test id. */
+const dockWords = () =>
+	Object.fromEntries(
+		[
+			"portal-receipt-revise-button",
+			"portal-receipt-edit-button",
+			"portal-receipt-skip-button",
+			"portal-receipt-leave-out-button",
+			"portal-receipt-approve-button",
+		].map((id) => [
+			id.replace(/^portal-receipt-|-button$/g, ""),
+			screen.queryByTestId(id)?.textContent?.trim() ?? null,
+		]),
+	);
+
+it("names every button: Rewrite this, Edit, Skip and Looks right, or Leave out and Keep", async () => {
+	server.s.unlockAfter = 99;
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	expect(dockWords()).toEqual({
+		approve: "Looks right",
+		edit: "Edit",
+		"leave-out": null,
+		revise: "Rewrite this",
+		skip: "Skip",
+	});
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("More benches");
+	expect(dockWords()).toEqual({
+		approve: "Keep",
+		edit: "Edit",
+		"leave-out": "Leave out",
+		revise: "Rewrite this",
+		skip: null,
+	});
 });
 
 it("leaves out a popcorn with the left button", async () => {
@@ -527,6 +604,10 @@ it("leaves out a popcorn with the left button", async () => {
 	fireEvent.click(screen.getByTestId("portal-receipt-leave-out-button"));
 	expect(await screen.findByTestId("portal-receipt-done")).toBeTruthy();
 	await waitFor(() => expect(server.s.calls).toContain("decide p1 dropped"));
+	// Undo from the summary brings it back from the left, where Leave out sent it.
+	fireEvent.click(screen.getByTestId("portal-receipt-undo-button"));
+	expect(await screen.findByText("More benches")).toBeTruthy();
+	expect(entered("popcorn")).toBe("left");
 });
 
 it("explains a voice rewrite once, on a card of its own, until Got it", async () => {
@@ -656,7 +737,7 @@ it("shows a voice rewrite: the Updated tag, what changed, and who took part", as
 	expect(screen.getByText("Not said yet")).toBeTruthy();
 	expect(
 		screen.getByText(
-			"Tell us out loud if you want to add or change any of these, then tap Revise.",
+			"Tell us out loud if you want to add or change any of these, then tap Rewrite this.",
 		),
 	).toBeTruthy();
 });
@@ -692,7 +773,7 @@ it("says no change was heard when a Revise brings back the same wording", async 
 		});
 		await waitFor(() =>
 			expect(card.textContent).toContain(
-				"No change heard yet. Say what should change, then tap Revise.",
+				"No change heard yet. Say what should change, then tap Rewrite this.",
 			),
 		);
 		expect(screen.queryByText("Updated")).toBeNull();
@@ -711,7 +792,7 @@ it("says so on the card when a Revise fails", async () => {
 		});
 		await waitFor(() =>
 			expect(card.textContent).toContain(
-				"Could not update this card just now. Try Revise again, or tap Edit.",
+				"Could not update this card just now. Tap Rewrite this again, or tap Edit.",
 			),
 		);
 		expect(screen.queryByText("Updated")).toBeNull();
@@ -740,4 +821,72 @@ it("counts a Revise that changed only a popcorn's kind or quote as a change", ()
 	expect(
 		reviseChangedNothing({ ...popcorn, quote: "We need benches" } as never),
 	).toBe(false);
+});
+
+it("lists what the Summary left out under it, and not while editing", async () => {
+	localStorage.setItem("portal_verify_onboarded", "true");
+	const stamp = "2026-12-03T10:00:00.000Z";
+	server.s.exists = true;
+	server.s.blocks = ["title", "summary", "popcorns"];
+	server.s.items = [
+		{ ...server.write.title[0], shown_at: stamp, status: "approved" },
+		{
+			...server.write.summary[0],
+			left_out: ["Parking near the square", "The bus timetable"],
+			shown_at: stamp,
+		},
+	];
+	server.s.seq = 5;
+	renderDeck(outlet(), false);
+
+	const card = await screen.findByTestId("portal-receipt-card-summary");
+	const leftOut = screen.getByTestId("portal-receipt-left-out");
+	expect(card.contains(leftOut)).toBe(true);
+	expect(leftOut.textContent).toContain("Also heard, not in the summary");
+	expect(
+		[...leftOut.querySelectorAll("li")].map((li) => li.textContent),
+	).toEqual(["Parking near the square", "The bus timetable"]);
+	expect(leftOut.textContent).toContain(
+		"Want any of these kept? Say it out loud and tap Rewrite this.",
+	);
+
+	fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
+	expect(screen.queryByTestId("portal-receipt-left-out")).toBeNull();
+	fireEvent.click(screen.getByTestId("portal-receipt-cancel-button"));
+	expect(await screen.findByTestId("portal-receipt-left-out")).toBeTruthy();
+});
+
+it("shows no left-out list on a Summary that left nothing out", async () => {
+	server.s.unlockAfter = 99;
+	renderDeck(outlet(), true);
+	await startChecking();
+	await screen.findByText("Market day");
+	fireEvent.click(screen.getByTestId("portal-receipt-approve-button"));
+	await screen.findByText("We spoke about the market.");
+	expect(screen.queryByTestId("portal-receipt-left-out")).toBeNull();
+});
+
+it("says the next card is being made ready while the next block is written", async () => {
+	const generate = vi.mocked(generateReceiptBlock);
+	const real = generate.getMockImplementation();
+	generate.mockImplementation(() => new Promise(() => {}));
+	try {
+		localStorage.setItem("portal_verify_onboarded", "true");
+		server.s.exists = true;
+		server.s.blocks = ["title"];
+		server.s.items = [
+			{
+				...server.write.title[0],
+				shown_at: "2026-12-03T10:00:00.000Z",
+				status: "approved",
+			},
+		];
+		server.s.seq = 4;
+		renderDeck(outlet(), false);
+		const wait = await screen.findByTestId("portal-receipt-wait");
+		expect(wait.textContent).toContain("Getting your next card ready...");
+		expect(wait.textContent).not.toContain("Writing the next one");
+	} finally {
+		if (real) generate.mockImplementation(real);
+	}
 });
