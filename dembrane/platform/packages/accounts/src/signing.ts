@@ -366,7 +366,8 @@ export async function signDocument(
           tx,
           org.id,
           { directusUserId: who.directusUserId, email: access.email as string },
-          now,
+          d.now(),
+          "signer",
         );
       const awaiting = awaitingSlots(content, await store.signaturesOf(tx, doc.id));
       if (awaiting.length) {

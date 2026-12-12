@@ -261,3 +261,8 @@ export async function managedOrgTiers(db: Conn, appUserId: string): Promise<Mana
 export async function lockOrgCreate(tx: Conn, appUserId: string) {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`org-create:${appUserId}`}))`);
 }
+
+/** Same first lock as the accounts package. Serialize membership and invite changes. */
+export async function lockOrg(tx: Conn, orgId: string) {
+  await tx.select({ id: org.id }).from(org).where(eq(org.id, orgId)).for("update");
+}

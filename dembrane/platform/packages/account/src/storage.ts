@@ -76,6 +76,7 @@ export function accountStorage(db: Db) {
         .where(
           and(
             eq(org_invite.email, email),
+            eq(org_invite.purpose, "membership"),
             isNull(org_invite.accepted_at),
             isNull(org_invite.deleted_at),
             gt(org_invite.expires_at, iso),

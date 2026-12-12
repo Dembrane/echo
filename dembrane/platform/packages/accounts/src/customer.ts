@@ -446,12 +446,12 @@ export async function setSigner(
       signerInvitedAt: now,
       updatedAt: now,
     });
-    // Kept on the event, so taking them off later withdraws only what this naming made.
+    // The event records which conditional grant, if any, this naming made.
     const inviteId = await store.inviteToOrg(tx, {
       id: newId(),
       orgId: org.id,
       email,
-      role: "billing",
+      purpose: "signer",
       invitedBy: who.appUserId ?? null,
       now,
     });
@@ -470,7 +470,11 @@ export async function setSigner(
     });
   };
   if (how.tx) await write(how.tx);
-  else await d.db.transaction(write);
+  else
+    await d.db.transaction(async (tx) => {
+      await store.lockOrg(tx, org.id);
+      await write(tx);
+    });
   const was = kept as DocumentRow | null;
   return {
     signer: {
@@ -483,16 +487,7 @@ export async function setSigner(
   };
 }
 
-/**
- * Someone no longer named to sign, or taken out of the room: the invitations their namings
- * made (each naming keeps its invitation's id on its event) are withdrawn, unless a document
- * of the organisation still waits on them or the room still gives them access. Invitations
- * made another way (the Members page, the room) were never on a naming's event, so they
- * stay, and one already taken up stays a membership. Returns the ids withdrawn, for the
- * event that records the change. The one place that decides it: setSigner, unsetSigner and
- * removeRoomPerson call it. invitationHeld says which invitations it and the room may
- * withdraw, so the Members page can replace them with its own.
- */
+/** Only a document that still needs this signer can keep the conditional Billing grant. */
 export async function releaseSignerInvite(
   tx: Conn,
   orgId: string,
@@ -500,28 +495,7 @@ export async function releaseSignerInvite(
   now: Date,
 ): Promise<string[]> {
   if ((await store.waitingForSigner(tx, email)).some((x) => x.orgId === orgId)) return [];
-  if ((await store.roomPersonByEmail(tx, orgId, email))?.accessGrantedAt) return [];
-  const withdrawn: string[] = [];
-  for (const id of await store.signerInviteIds(tx, orgId, email))
-    if (await store.withdrawOrgInvite(tx, id, now)) withdrawn.push(id);
-  return withdrawn;
-}
-
-/**
- * Whether a pending invitation is one this package made and may withdraw later: a naming's
- * (releaseSignerInvite reads the same ids) or the room's (removeRoomPerson withdraws the
- * row's). The Members page asks it before answering "already invited": an owner or admin
- * inviting such an address replaces the invitation with one of their own, which neither a
- * change of signer nor a removal from the room withdraws.
- */
-export async function invitationHeld(
-  c: Conn,
-  orgId: string,
-  email: string,
-  inviteId: string,
-): Promise<boolean> {
-  if ((await store.signerInviteIds(c, orgId, email)).includes(inviteId)) return true;
-  return (await store.roomPersonByEmail(c, orgId, email))?.orgInviteId === inviteId;
+  return store.withdrawGrants(tx, orgId, email, "signer", now);
 }
 
 /**
@@ -562,7 +536,11 @@ export async function unsetSigner(
     });
   };
   if (how.tx) await write(how.tx);
-  else await d.db.transaction(write);
+  else
+    await d.db.transaction(async (tx) => {
+      await store.lockOrg(tx, org.id);
+      await write(tx);
+    });
 }
 
 /** Whether `email` is the person named to sign `doc`. */

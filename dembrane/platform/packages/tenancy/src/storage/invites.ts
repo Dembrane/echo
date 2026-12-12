@@ -1,3 +1,4 @@
+import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Conn } from "../db";
@@ -61,6 +62,7 @@ export async function pendingOrgInvites(db: Conn, orgId: string, nowIso: string,
     .where(
       and(
         eq(org_invite.org_id, orgId),
+        eq(org_invite.purpose, "membership"),
         isNull(org_invite.accepted_at),
         isNull(org_invite.deleted_at),
         gt(org_invite.expires_at, nowIso),
@@ -74,20 +76,95 @@ export async function insertOrgInvite(db: Conn, row: typeof org_invite.$inferIns
   await db.insert(org_invite).values(row);
 }
 
-/**
- * Withdraws a pending org invitation (soft delete); one taken up or withdrawn stays as it is.
- * True when this withdrew it. The same query as store.withdrawOrgInvite in
- * packages/accounts/src/storage.ts: change both together.
- */
-export async function withdrawOrgInvite(db: Conn, id: string, nowIso: string) {
-  const rows = await db
+/** An explicit Members role replaces the conditional Billing hold, never a room grant. */
+export async function withdrawSignerHold(db: Conn, orgId: string, email: string, nowIso: string) {
+  await db
     .update(org_invite)
     .set({ deleted_at: nowIso })
     .where(
-      and(eq(org_invite.id, id), isNull(org_invite.accepted_at), isNull(org_invite.deleted_at)),
+      and(
+        eq(org_invite.org_id, orgId),
+        eq(org_invite.email, email),
+        eq(org_invite.purpose, "signer"),
+        isNull(org_invite.accepted_at),
+        isNull(org_invite.deleted_at),
+      ),
+    );
+}
+
+/** A direct role change supersedes any pending role offer to this address. */
+export async function revokeRoleOffers(db: Conn, orgId: string, appUserId: string, nowIso: string) {
+  const emails = db
+    .select({ email: sql<string>`lower(${auth_user.email})` })
+    .from(app_user)
+    .innerJoin(auth_user, eq(auth_user.id, app_user.directus_user_id))
+    .where(eq(app_user.id, appUserId));
+  await db
+    .update(org_invite)
+    .set({ deleted_at: nowIso })
+    .where(
+      and(
+        eq(org_invite.org_id, orgId),
+        eq(org_invite.purpose, "membership"),
+        inArray(sql`lower(${org_invite.email})`, emails),
+        isNull(org_invite.accepted_at),
+        isNull(org_invite.deleted_at),
+      ),
+    );
+  await db
+    .update(notification)
+    .set({ read_at: nowIso, updated_at: nowIso })
+    .where(
+      and(
+        eq(notification.audience_user_id, appUserId),
+        eq(notification.event_code, "INVITE_RECEIVED"),
+        eq(notification.ref_org_id, orgId),
+        isNull(notification.ref_workspace_id),
+        isNull(notification.read_at),
+      ),
+    );
+}
+
+/**
+ * A later invitation to the organisation must not silently restore this room relationship.
+ * Leave independent document signatures and assignments alone.
+ */
+export async function removeRoomAccess(
+  db: Conn,
+  orgId: string,
+  appUserId: string,
+  actor: string,
+  now: Date,
+) {
+  const r = schema.account_room_person;
+  const addresses = db
+    .select({ email: sql<string>`lower(${auth_user.email})` })
+    .from(app_user)
+    .innerJoin(auth_user, eq(auth_user.id, app_user.directus_user_id))
+    .where(eq(app_user.id, appUserId));
+  const rows = await db
+    .delete(r)
+    .where(
+      and(
+        eq(r.orgId, orgId),
+        or(eq(r.appUserId, appUserId), and(isNull(r.appUserId), inArray(r.email, addresses))),
+      ),
     )
-    .returning({ id: org_invite.id });
-  return rows.length > 0;
+    .returning({ id: r.id, access: r.accessGrantedAt });
+  for (const row of rows) {
+    if (!row.access) continue;
+    await db.insert(schema.account_event).values({
+      id: newId(),
+      orgId,
+      actorKind: "customer",
+      actorUserId: actor,
+      type: "room.person_removed",
+      subjectType: "room_person",
+      subjectId: row.id,
+      createdAt: now,
+      detail: { reason: "membership_ended" },
+    });
+  }
 }
 
 /**

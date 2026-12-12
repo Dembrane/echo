@@ -6,7 +6,7 @@ import { type InviteCtx, onboardedUser } from "./accept";
 import { hasPolicy } from "./context";
 import { inviteHash, resendAcceptUrl } from "./hash";
 import { recipientLocale } from "./locale";
-import type { InviteStorage, OrgInvite, WorkspaceInvite } from "./storage";
+import { type InviteStorage, type OrgInvite, type WorkspaceInvite, withOrgInvite } from "./storage";
 
 /** Resends are an amplification vector, so tighter than invite creation. */
 const RESEND_LIMIT = { name: "invite_resend", capacity: 10, windowSeconds: 3600 };
@@ -154,7 +154,16 @@ export async function revokeInvite(ctx: InviteCtx, who: Signed, inviteId: string
   if (!(inviter || orgAdmin || wsAdmin)) throw new ForbiddenError("invite.revoke_forbidden");
   if (l.invite.deleted_at) return { status: "already_revoked", type: l.type };
   const patch = { deleted_at: now.toISOString() };
-  if (l.type === "org") await store.updateOrgInvite(inviteId, patch);
-  else await store.updateWorkspaceInvite(inviteId, patch);
+  if (l.type === "org")
+    return withOrgInvite(deps.db, l.invite, async (locked, current, at) => {
+      const permission = await inviterOrOrgAdmin(locked, orgId, current.invited_by, me.id);
+      if (!(permission.orgAdmin || permission.inviter))
+        throw new ForbiddenError("invite.revoke_forbidden");
+      if (current.accepted_at) throw new BadRequestError("invite.already_accepted");
+      if (current.deleted_at) return { status: "already_revoked", type: "org" };
+      await locked.updateOrgInvite(inviteId, { deleted_at: at.toISOString() });
+      return { status: "success", type: "org" };
+    });
+  await store.updateWorkspaceInvite(inviteId, patch);
   return { status: "success", type: l.type };
 }

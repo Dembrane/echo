@@ -450,7 +450,7 @@ run("who does what in the data room", () => {
     expect((await edit()).status).toBe(404);
     expect(mailTo(email)).toHaveLength(1);
     expect(await store.roomPersonByEmail(w.db, w.orgId, email)).toBeNull();
-    expect(await store.pendingOrgInvite(w.db, w.orgId, email, w.clock.now)).toBeNull();
+    expect(await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, email)).toHaveLength(0);
   });
 
   test("simultaneous first answers record one answer, and a failed capture cannot undo it", async () => {
@@ -611,6 +611,21 @@ run("who does what in the data room", () => {
     expect([self.status, codeOf(self)]).toEqual([400, "invite.self"]);
     expect(await invites()).toBe(count);
     expect(w.jobs.jobs).toEqual([]);
+  });
+
+  test("concurrent withdrawals remove one room grant and record one event", async () => {
+    const email = "withdraw-once@example.test";
+    const person = K.AddRoomPersonResponse.parse((await add("admin", email)).data).person;
+    const remove = () => call(w, "POST", `${C()}/room/people/${person.id}/remove`, "admin", {});
+    expect((await Promise.all([remove(), remove()])).map((r) => r.status).sort()).toEqual([
+      200, 404,
+    ]);
+    expect(
+      (await store.events(w.db, w.orgId)).filter(
+        (e) => e.subjectId === person.id && e.type === "room.person_removed",
+      ),
+    ).toHaveLength(1);
+    expect((await orgInvites(email))[0]?.deleted_at).toBeTruthy();
   });
 
   test("taken out before accepting: the invitation and its link are withdrawn", async () => {
@@ -804,12 +819,18 @@ run("who does what in the data room", () => {
         .where(sql`lower(${schema.workspace_invite.email}) = ${p.email}`);
       expect([p.email, wsInvites]).toEqual([p.email, []]);
     }
-    // A plain member's invitation: the room never makes a Billing one.
-    for (const invite of await w.db
+    // A room invitation can never carry Billing. The independent signer hold belongs
+    // only to the person explicitly named for the offer in the preceding test.
+    const invitations = await w.db
       .select()
       .from(schema.org_invite)
-      .where(eq(schema.org_invite.org_id, w.orgId)))
-      expect([invite.email, invite.role]).toEqual([invite.email, "member"]);
+      .where(eq(schema.org_invite.org_id, w.orgId));
+    expect(invitations.filter((i) => i.purpose === "room").every((i) => i.role === "member")).toBe(
+      true,
+    );
+    expect(
+      invitations.filter((i) => i.role === "billing").map((i) => [i.email, i.purpose]),
+    ).toEqual([["dubbel@example.test", "signer"]]);
   });
 
   test("each person says whether the one looking may take them out or change what they do", async () => {

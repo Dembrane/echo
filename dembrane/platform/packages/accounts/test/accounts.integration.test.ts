@@ -599,7 +599,7 @@ run("accounts routes against Postgres", () => {
         id: crypto.randomUUID(),
         orgId: w.orgId,
         email: "Admin@Example.test",
-        role: "billing",
+        purpose: "signer",
         invitedBy: null,
         now: w.clock.now,
       }),

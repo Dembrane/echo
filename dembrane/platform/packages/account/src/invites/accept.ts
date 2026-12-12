@@ -16,7 +16,13 @@ import {
   rank,
   reconcileOutsider,
 } from "./membership";
-import type { AppUser, InviteStorage, OrgInvite, WorkspaceInvite } from "./storage";
+import {
+  type AppUser,
+  type InviteStorage,
+  type OrgInvite,
+  type WorkspaceInvite,
+  withOrgInvite,
+} from "./storage";
 
 /** 60 accepts an hour per user; counted after the seat gates so blocked retries are free. */
 export const ACCEPT_LIMIT = { name: "invite_accept", capacity: 60, windowSeconds: 3600 };
@@ -38,7 +44,7 @@ export async function onboardedUser(store: InviteStorage, who: Signed): Promise<
 }
 
 const expired = (expiresAt: string | null, now: Date) =>
-  expiresAt !== null && new Date(expiresAt).getTime() < now.getTime();
+  expiresAt !== null && new Date(expiresAt).getTime() <= now.getTime();
 
 // ── list ──
 
@@ -196,30 +202,58 @@ export async function acceptMyInvite(ctx: InviteCtx, who: Signed, inviteId: stri
   };
 }
 
-/** The id is the proof here; the email match proves ownership. */
+/** The verified identity, grant, membership and notice are checked and committed together.
+ * A new member of the room may still explicitly take up a separate, higher Members role.
+ * Signing, onboarding again and accepting a different invitation never do that for them. */
+export async function applyOrgInvite(
+  ctx: InviteCtx,
+  userId: string,
+  inv: OrgInvite,
+  explicit: boolean,
+) {
+  return withOrgInvite(ctx.deps.db, inv, async (store, current, now) => {
+    const me = await store.appUser(userId);
+    const email = me?.directus_user_id ? await store.verifiedEmail(me.directus_user_id) : "";
+    if (!email || current.email.toLowerCase() !== email)
+      throw new ForbiddenError("invite.not_for_you");
+    if (current.deleted_at) throw new NotFoundError("invite.not_found");
+    if (current.accepted_at) throw new BadRequestError("invite.already_accepted");
+    if (expired(current.expires_at, now)) throw new BadRequestError("invite.expired");
+    const org = await store.org(current.org_id);
+    if (!org || org.deleted_at) throw new NotFoundError("organisation.deleted");
+    const role = current.role || "member";
+    const [active] = await store.orgMemberships(org.id, userId, { activeOnly: true });
+    const upgrade = active && rank(role) > rank(active.role);
+    if (upgrade && !explicit) return null;
+    if (
+      (role === "admin" || role === "owner") &&
+      (await store.workspaceRolesInOrg(org.id, userId)).includes("external")
+    )
+      throw new BadRequestError("organisation.external_cannot_manage");
+    if (upgrade) await store.updateMembership("org", active.id, { role }, now);
+    else await ensureActiveOrgMembership(store, org.id, userId, role, now);
+    await store.updateOrgInvite(current.id, { accepted_at: now.toISOString() });
+    return {
+      status: active && !upgrade ? "already_member" : "success",
+      type: "org",
+      org_id: org.id,
+      org_name: org.name ?? "",
+    };
+  });
+}
+
 async function acceptOrgInvite(ctx: InviteCtx, me: AppUser, email: string, inv: OrgInvite) {
-  const { store, now } = ctx;
   if (inv.email.toLowerCase() !== email) throw new ForbiddenError("invite.not_for_you");
-  if (inv.accepted_at) throw new BadRequestError("invite.already_accepted");
-  if (expired(inv.expires_at, now)) throw new BadRequestError("invite.expired");
-  const role = inv.role || "member";
-  const org = await store.org(inv.org_id);
-  if (!org || org.deleted_at) throw new NotFoundError("organisation.deleted");
   await ctx.deps.limiter.check(ACCEPT_LIMIT, me.id);
-  const status = await ensureActiveOrgMembership(store, inv.org_id, me.id, role, now);
-  await store.updateOrgInvite(inv.id, { accepted_at: now.toISOString() });
+  const result = await applyOrgInvite(ctx, me.id, inv, true);
+  if (!result) throw new NotFoundError("invite.not_found");
   await consumePendingInOrg(ctx, {
     email,
     orgId: inv.org_id,
     userId: me.id,
     excludeOrgInviteId: inv.id,
   });
-  return {
-    status: status === "already_active" ? "already_member" : "success",
-    type: "org",
-    org_id: inv.org_id,
-    org_name: org.name ?? "",
-  };
+  return result;
 }
 
 // ── decline ──
@@ -237,6 +271,16 @@ export async function declineMyInvite(ctx: InviteCtx, who: Signed, inviteId: str
   if (invite.accepted_at) throw new BadRequestError("invite.already_accepted");
   if (invite.deleted_at) throw new NotFoundError("invite.not_found");
 
+  if (orgInv) {
+    await withOrgInvite(ctx.deps.db, orgInv, async (locked, current, at) => {
+      if (current.deleted_at) throw new NotFoundError("invite.not_found");
+      if (current.accepted_at) throw new BadRequestError("invite.already_accepted");
+      if (expired(current.expires_at, at)) throw new BadRequestError("invite.expired");
+      if ((await locked.verifiedEmail(who.directusUserId)) !== current.email.toLowerCase())
+        throw new ForbiddenError("invite.not_for_you");
+      await locked.updateOrgInvite(current.id, { deleted_at: at.toISOString() });
+    });
+  }
   if (invite.invited_by && wsInv) {
     const ws = await store.workspace(wsInv.workspace_id);
     await ctx.deps.notifier.emit({
@@ -262,7 +306,6 @@ export async function declineMyInvite(ctx: InviteCtx, who: Signed, inviteId: str
   }
   const patch = { deleted_at: now.toISOString() };
   if (wsInv) await store.updateWorkspaceInvite(inviteId, patch);
-  else await store.updateOrgInvite(inviteId, patch);
   return { status: "success" };
 }
 
@@ -382,26 +425,10 @@ export async function acceptByHash(
     if (orgTarget) {
       const role = orgTarget.role || "member";
       if (body.claimed_role && rank(body.claimed_role, -1) > rank(role)) {
-        ctx.deps.logger?.warn({ email, claimed: body.claimed_role, role }, "invite honeypot (org)");
+        ctx.deps.logger?.warn({ claimed: body.claimed_role, role }, "invite honeypot (org)");
         throw new TamperedRequestError("request.tampered", { message: HONEYPOT });
       }
-      const org = await store.org(orgTarget.org_id);
-      if (!org || org.deleted_at) throw new NotFoundError("organisation.deleted");
-      await ctx.deps.limiter.check(ACCEPT_LIMIT, me.id);
-      const status = await ensureActiveOrgMembership(store, orgTarget.org_id, me.id, role, now);
-      await store.updateOrgInvite(orgTarget.id, { accepted_at: now.toISOString() });
-      await consumePendingInOrg(ctx, {
-        email,
-        orgId: orgTarget.org_id,
-        userId: me.id,
-        excludeOrgInviteId: orgTarget.id,
-      });
-      return {
-        status: status === "already_active" ? "already_member" : "success",
-        type: "org",
-        org_id: orgTarget.org_id,
-        org_name: org.name ?? "",
-      };
+      return acceptOrgInvite(ctx, me, email, orgTarget);
     }
     return healByHash(ctx, me, email, body.hash);
   }
@@ -409,7 +436,7 @@ export async function acceptByHash(
   const role = target.role || "member";
   const outsider = isOutsider(role);
   if (body.claimed_role && rank(body.claimed_role, -1) > rank(role)) {
-    ctx.deps.logger?.warn({ email, claimed: body.claimed_role, role }, "invite honeypot");
+    ctx.deps.logger?.warn({ claimed: body.claimed_role, role }, "invite honeypot");
     throw new TamperedRequestError("request.tampered", { message: HONEYPOT });
   }
   const ws = await store.workspace(target.workspace_id);
@@ -526,27 +553,12 @@ async function healByHash(ctx: InviteCtx, me: AppUser, email: string, hash: stri
   if (orgInv) {
     const org = await store.org(orgInv.org_id);
     if (!org || org.deleted_at) throw new NotFoundError("organisation.deleted");
-    const rows = await store.orgMemberships(orgInv.org_id, me.id, { activeOnly: false });
-    if (rows.length && !rows.some((r) => r.deleted_at === null)) throw inviteGone();
-    ctx.deps.logger?.warn(
-      { inviteId: orgInv.id, orgId: orgInv.org_id },
-      "accept-by-hash healed a missing org membership",
-    );
-    const status = await ensureActiveOrgMembership(
-      store,
-      orgInv.org_id,
-      me.id,
-      orgInv.role || "member",
-      now,
-    );
-    await consumePendingInOrg(ctx, {
-      email,
-      orgId: orgInv.org_id,
-      userId: me.id,
-      excludeOrgInviteId: orgInv.id,
-    });
+    // A replay of an accepted link is a receipt, never authority to rejoin, change
+    // role, or accept a subsequent invitation sent to the same address.
+    const rows = await store.orgMemberships(orgInv.org_id, me.id, { activeOnly: true });
+    if (!rows.length) throw inviteGone();
     return {
-      status: status === "already_active" ? "already_member" : "healed",
+      status: "already_member",
       type: "org",
       org_id: orgInv.org_id,
       org_name: org.name ?? "",
@@ -691,18 +703,9 @@ export async function consumePendingInOrg(
   }
 
   const orgInvites = await store.pendingOrgInvitesFor(p.email, p.orgId, now, p.excludeOrgInviteId);
-  if (!orgInvites.length) return;
-  const [active] = await store.orgMemberships(p.orgId, p.userId, { activeOnly: true });
-  let currentRole = active?.role || "member";
   for (const inv of orgInvites) {
     try {
-      const role = inv.role || "member";
-      // An invite for a higher role promotes the existing membership.
-      if (active && rank(role) > rank(currentRole)) {
-        await store.updateMembership("org", active.id, { role }, now);
-        currentRole = role;
-      }
-      await store.updateOrgInvite(inv.id, { accepted_at: iso });
+      await applyOrgInvite(ctx, p.userId, inv, false);
     } catch (err) {
       ctx.deps.logger?.error(
         { err, inviteId: inv.id },

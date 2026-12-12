@@ -1,8 +1,29 @@
 import { schema } from "@dembrane/db";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { type Conn, isUuid } from "../db";
 
-const { app_user, directus_users } = schema;
+const { app_user, directus_users, auth_user } = schema;
+
+/** Invitation decisions and private notices use the verified identity, never a profile copy. */
+export async function verifiedMember(
+  db: Conn,
+  target: string | { appUserId: string; directusUserId: string },
+) {
+  const [user] = await db
+    .select({ id: app_user.id, email: auth_user.email, display_name: app_user.display_name })
+    .from(app_user)
+    .innerJoin(auth_user, eq(app_user.directus_user_id, auth_user.id))
+    .where(
+      and(
+        eq(auth_user.emailVerified, true),
+        typeof target === "string"
+          ? sql`lower(${auth_user.email}) = ${target}`
+          : and(eq(app_user.id, target.appUserId), eq(auth_user.id, target.directusUserId)),
+      ),
+    )
+    .limit(1);
+  return user ?? null;
+}
 
 export interface AppUserRow {
   id: string;

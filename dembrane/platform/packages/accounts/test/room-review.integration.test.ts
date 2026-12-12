@@ -250,7 +250,7 @@ run("the room, as reviewed", () => {
     expect((await call(w, "GET", `${C()}/documents/${dpaId}/signed.pdf`, asKees)).status).toBe(200);
   });
 
-  test("accepted through the dashboard's own invitation list, they are matched by verified address", async () => {
+  test("a previously accepted room invitation without a user id is matched by verified address", async () => {
     expect((await add("admin", "listed@example.test")).status).toBe(200);
     // As the account package's acceptOrgInvite does: a membership, the invitation taken
     // up, and nothing written to the room's row.
@@ -280,16 +280,18 @@ run("the room, as reviewed", () => {
     expect((await call(w, "GET", `${C()}/documents/${offerId}`, "member")).status).toBe(403);
   });
 
-  test("taken out before accepting while named to sign: the Billing invitation comes back", async () => {
+  test("removing a pending room invite cannot reissue or extend a signer hold", async () => {
     const r = await add("admin", "named@example.test", ["go_ahead"]);
     const target = K.AddRoomPersonResponse.parse(r.data).person;
     expect((await nameSigner(offerId, "Named Person", "named@example.test")).status).toBe(200);
-    // Naming made none: the room's invitation was waiting already.
-    expect((await orgInvites("named@example.test")).map((i) => i.role)).toEqual(["member"]);
+    const grants = await orgInvites("named@example.test");
+    expect(grants.map((i) => i.purpose).sort()).toEqual(["room", "signer"]);
+    const hold = grants.find((i) => i.purpose === "signer");
+    if (!hold) throw new Error("Missing signer hold");
     const out = await call(w, "POST", `${C()}/room/people/${target.id}/remove`, "admin", {});
     expect(K.RemoveRoomPersonResponse.parse(out.data).membership).toBe("withdrawn");
     const live = (await orgInvites("named@example.test")).filter((i) => !i.deleted_at);
-    expect(live.map((i) => i.role)).toEqual(["billing"]);
+    expect(live).toEqual([hold]);
   });
 
   test("a room member changes what their own invitee does", async () => {

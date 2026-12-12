@@ -9,7 +9,7 @@ import {
 } from "bun:test";
 import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore, MemoryStaffAudit } from "@dembrane/access";
-import { accountsRoutes, ensureUser, invitationHeld, contract as K } from "@dembrane/accounts";
+import { accountsRoutes, ensureUser, contract as K } from "@dembrane/accounts";
 import type { Billing } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
@@ -29,14 +29,8 @@ import {
 import { buildApp } from "../src/app";
 import type { Deps } from "../src/deps";
 
-// An owner or admin invites someone from the Members page whose only pending invitation
-// was made by naming them to sign, or by bringing them into the data room. That invitation
-// is withdrawn when the naming or the room ends, so the Members page replaces it with one
-// of its own: the role the admin chose, never shorter-lived than the one it replaces, and
-// withdrawn by nothing a signer or the room does. Both orders, for a naming and for the
-// room, with the real Members route and the real accounts routes wired as apps/api wires
-// them; one test goes through buildApp itself, so the wiring in apps/api/src/app.ts is
-// checked too. Needs a scratch Postgres (TEST_DATABASE_ADMIN_URL).
+// The real Members and accounts routes share a database and have separate queues.
+// An invitation's purpose, deadline and revocation must survive either order of actions.
 const run = admin ? describe : describe.skip;
 const DB = `api_members_invite_held_${process.pid}`;
 
@@ -86,10 +80,10 @@ run("a Members invitation of someone a naming or the room invited", () => {
   const membersInvite = async (email: string, role: string) => {
     const r = await call(w, "POST", `/api/v2/orgs/${w.orgId}/invites`, "admin", { email, role });
     expect(r.status).toBe(200);
-    return r.data as { status: string; email_sent: boolean };
+    return r.data as { status: string; email_sent: boolean; invite_url: string };
   };
 
-  /** Every invitation of the address still waiting: exactly one is the rule. */
+  /** Pending records including expired ones, so silent extensions are visible. */
   const waiting = (email: string) =>
     w.db
       .select()
@@ -102,16 +96,14 @@ run("a Members invitation of someone a naming or the room invited", () => {
           isNull(schema.org_invite.deleted_at),
         ),
       );
-  const one = async (email: string) => {
-    const rows = await waiting(email);
+  const one = async (email: string, purpose?: "membership" | "room" | "signer") => {
+    const rows = (await waiting(email)).filter((i) => !purpose || i.purpose === purpose);
     expect(rows).toHaveLength(1);
     return rows[0] as (typeof rows)[number];
   };
   /** The Members page's invitation emails to the address. */
   const membersEmails = (email: string) =>
     tenancyJobs.jobs.filter((j) => (j.payload as { to?: string }).to === email);
-  /** Runs between the Members invite reading the pending invitation and replacing it. */
-  let meanwhile: ((inviteId: string) => Promise<void>) | null = null;
   /** The Members invite through the whole API, as buildApp wires it. */
   let api: ReturnType<typeof buildApp>;
   const apiQueued: { name: string; payload: unknown }[] = [];
@@ -131,11 +123,6 @@ run("a Members invitation of someone a naming or the room invited", () => {
         dashboardUrl: "https://dash.test",
         inviteSecret: "x".repeat(32),
         now: () => w.clock.now,
-        invitationHeld: async (orgId, email, id) => {
-          const held = await invitationHeld(w.db, orgId, email, id);
-          await meanwhile?.(id);
-          return held;
-        },
       }),
     );
     // The whole API, as main.ts builds it, on the same database; the session is the x-as
@@ -201,7 +188,6 @@ run("a Members invitation of someone a naming or the room invited", () => {
   // An hour on each time, so the namings per hour never run out.
   beforeEach(() => {
     w.clock.now = new Date(w.clock.now.getTime() + 3_700_000);
-    meanwhile = null;
   });
   afterAll(async () => {
     await w?.close();
@@ -220,8 +206,8 @@ run("a Members invitation of someone a naming or the room invited", () => {
     const members = await one(a);
     expect(members.id).not.toBe(naming.id);
     expect(members.role).toBe("member");
-    // Never shorter-lived than the naming's: the signing window still holds.
-    expect(Date.parse(members.expires_at)).toBeGreaterThanOrEqual(Date.parse(naming.expires_at));
+    expect(Date.parse(members.expires_at) - w.clock.now.getTime()).toBe(7 * 86_400_000);
+    expect(members.purpose).toBe("membership");
     expect(membersEmails(a)).toHaveLength(1);
 
     // Asked again from Members: the same invitation, nothing sent.
@@ -241,9 +227,6 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(accountsEmails(a)).toHaveLength(1);
   });
 
-  // This order and "invited from Members, then brought into the room and taken out" worked
-  // before invitationHeld: accounts reuses a pending invitation it did not make and never
-  // withdraws it. They guard that order.
   test("invited from Members, then named and replaced (an order that already worked): the Members invitation stays the only one", async () => {
     const [a, b] = [fresh("a"), fresh("b")];
     await membersInvite(a, "billing");
@@ -262,7 +245,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
     const row = await addToRoom(a);
     const room = await one(a);
     expect(await membersInvite(a, "admin")).toMatchObject({ status: "invited" });
-    const members = await one(a);
+    const members = await one(a, "membership");
     expect([members.id === room.id, members.role]).toEqual([false, "admin"]);
     await takeOutOfRoom(row);
     expect((await one(a)).id).toBe(members.id);
@@ -270,12 +253,12 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(accountsEmails(a)).toHaveLength(1);
   });
 
-  test("brought into the room, then invited from Members as Billing: the room's link still works and they join as Billing", async () => {
-    const a = fresh("a");
-    await addToRoom(a);
-    await membersInvite(a, "billing");
+  const roomToken = (a: string) => {
     const mail = accountsEmails(a).at(-1) as { data: { room_url: string } };
-    const token = new URL(mail.data.room_url).searchParams.get("invite") as string;
+    return new URL(mail.data.room_url).searchParams.get("invite") as string;
+  };
+
+  async function recipient(a: string) {
     const id = newId();
     await w.db.insert(schema.auth_user).values({
       id,
@@ -292,19 +275,222 @@ run("a Members invitation of someone a naming or the room invited", () => {
       isStaff: false,
       email: a,
     };
-    const taken = await call(w, "POST", `${C()}/room/invite/accept`, "joiner" as "admin", {
+    return id;
+  }
+  const acceptRoom = (token: string) =>
+    call(w, "POST", `${C()}/room/invite/accept`, "joiner" as "admin", {
       invite: token,
       first_name: "Kamer",
       last_name: "Lid",
     });
-    expect(taken.status).toBe(200);
-    expect(await waiting(a)).toHaveLength(0);
+  const joinedAs = async (a: string) => {
     const [joined] = await w.db
       .select({ role: schema.org_membership.role })
       .from(schema.org_membership)
       .innerJoin(schema.app_user, eq(schema.app_user.id, schema.org_membership.user_id))
       .where(and(eq(schema.org_membership.org_id, w.orgId), eq(schema.app_user.email, a)));
-    expect(joined?.role).toBe("billing");
+    return joined?.role;
+  };
+
+  for (const first of ["room", "members"]) {
+    test(`${first} first: the room link grants only member, and the admin link expires on day seven`, async () => {
+      const a = fresh("a");
+      if (first === "room") await addToRoom(a);
+      await membersInvite(a, "admin");
+      if (first === "members") await addToRoom(a);
+      const token = roomToken(a);
+      const sent = w.clock.now.getTime();
+      const grants = await waiting(a);
+      expect(
+        grants.map((i) => [i.purpose, i.role, Date.parse(i.expires_at) - sent]).sort(),
+      ).toEqual([
+        ["membership", "admin", 7 * 86_400_000],
+        ["room", "member", 30 * 86_400_000],
+      ]);
+      await recipient(a);
+      w.clock.now = new Date(sent + 8 * 86_400_000);
+      expect((await acceptRoom(token)).status).toBe(200);
+      expect(await joinedAs(a)).toBe("member");
+      expect((await one(a)).purpose).toBe("membership");
+      expect((await acceptRoom(token)).status).toBe(200);
+    });
+  }
+
+  test("a live Members role is never taken up through a room link", async () => {
+    const a = fresh("a");
+    await addToRoom(a);
+    await membersInvite(a, "billing");
+    await recipient(a);
+    expect((await acceptRoom(roomToken(a))).status).toBe(200);
+    expect(await joinedAs(a)).toBe("member");
+    expect((await one(a)).role).toBe("billing");
+  });
+
+  const apiAs = (as: string, method: string, path: string, body?: unknown) =>
+    api.request(`/api/v2/${path}`, {
+      method,
+      headers: { "x-as": as, "content-type": "application/json" },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  const register = async (email: string) => {
+    const id = await recipient(email);
+    const u = await w.db.transaction((tx) =>
+      ensureUser(tx, {
+        email,
+        name: "Recipient",
+        passwordHash: null,
+        nowIso: new Date().toISOString(),
+      }),
+    );
+    expect(u.userId).toBe(id);
+    (w.people as Record<string, unknown>).joiner = {
+      appUserId: u.appUserId,
+      directusUserId: id,
+      isStaff: false,
+      email,
+    };
+    return u.appUserId;
+  };
+
+  test("a separate valid Members link can be accepted explicitly after joining the room", async () => {
+    const a = fresh("explicit");
+    w.clock.now = new Date();
+    await addToRoom(a);
+    await register(a);
+    await membersInvite(a, "admin");
+    const grant = await one(a, "membership");
+    expect((await acceptRoom(roomToken(a))).status).toBe(200);
+    expect(await joinedAs(a)).toBe("member");
+    expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(200);
+    expect(await joinedAs(a)).toBe("admin");
+    expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(400);
+  });
+
+  test("onboarding and ordinary invite endpoints cannot consume or resend a room grant or signer hold", async () => {
+    const a = fresh("conditional");
+    w.clock.now = new Date();
+    const doc = await pushed();
+    await register(a);
+    await names(doc.id, a);
+    await addToRoom(a);
+    const grants = await waiting(a);
+    expect(grants).toHaveLength(2);
+    expect(await (await apiAs("joiner", "GET", "me/invites")).json()).toEqual([]);
+    for (const grant of grants) {
+      expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(404);
+      expect((await apiAs("admin", "POST", `invites/${grant.id}/resend`)).status).toBe(404);
+    }
+    expect((await apiAs("joiner", "POST", "onboarding/complete", {})).status).toBe(200);
+    expect(await joinedAs(a)).toBeUndefined();
+    expect(await waiting(a)).toHaveLength(2);
+  });
+
+  test("an invitation cannot be both accepted and revoked in a race", async () => {
+    const a = fresh("race");
+    w.clock.now = new Date();
+    await register(a);
+    await membersInvite(a, "member");
+    const grant = await one(a);
+    const [accept, revoke] = await Promise.all([
+      apiAs("joiner", "POST", `me/invites/${grant.id}/accept`),
+      apiAs("admin", "DELETE", `invites/${grant.id}`),
+    ]);
+    const [final] = await w.db
+      .select()
+      .from(schema.org_invite)
+      .where(eq(schema.org_invite.id, grant.id));
+    expect([accept, revoke].filter((r) => r.ok)).toHaveLength(1);
+    expect(Boolean(final?.accepted_at)).toBe(accept.ok);
+    expect(Boolean(final?.deleted_at)).toBe(revoke.ok);
+    expect(Boolean(await joinedAs(a))).toBe(accept.ok);
+  });
+
+  test("regaining plain membership does not bring back removed room access", async () => {
+    const a = fresh("rejoin");
+    w.clock.now = new Date();
+    const user = await register(a);
+    await addToRoom(a);
+    const token = roomToken(a);
+    expect((await acceptRoom(token)).status).toBe(200);
+    expect((await apiAs("admin", "DELETE", `orgs/${w.orgId}/members/${user}`)).status).toBe(200);
+    await membersInvite(a, "member");
+    const grant = await one(a);
+    expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(200);
+    expect((await apiAs("joiner", "GET", `orgs/${w.orgId}/account/room`)).status).toBe(403);
+    expect((await acceptRoom(token)).status).toBe(404);
+  });
+
+  test("a later role change closes the old invitation and its notification", async () => {
+    const a = fresh("role");
+    w.clock.now = new Date();
+    const user = await register(a);
+    await addToRoom(a);
+    await membersInvite(a, "admin");
+    const grant = await one(a, "membership");
+    expect((await acceptRoom(roomToken(a))).status).toBe(200);
+    expect(
+      (await apiAs("admin", "PATCH", `orgs/${w.orgId}/members/${user}`, { role: "billing" }))
+        .status,
+    ).toBe(200);
+    expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(404);
+    expect(await joinedAs(a)).toBe("billing");
+    const notices = await w.db
+      .select()
+      .from(schema.notification)
+      .where(
+        and(
+          eq(schema.notification.audience_user_id, user),
+          eq(schema.notification.event_code, "INVITE_RECEIVED"),
+        ),
+      );
+    expect(notices).toHaveLength(1);
+    expect(notices[0]?.read_at).toBeTruthy();
+  });
+
+  test("an admin with an unverified identity can neither issue nor promote", async () => {
+    const id = w.people.admin.directusUserId;
+    const verified = async (emailVerified: boolean) =>
+      w.db.update(schema.auth_user).set({ emailVerified }).where(eq(schema.auth_user.id, id));
+    await verified(false);
+    try {
+      const a = fresh("unverified");
+      expect(
+        (await apiAs("admin", "POST", `orgs/${w.orgId}/invites`, { email: a, role: "admin" }))
+          .status,
+      ).toBe(403);
+      expect(
+        (
+          await apiAs("admin", "PATCH", `orgs/${w.orgId}/members/${w.people.member.appUserId}`, {
+            role: "admin",
+          })
+        ).status,
+      ).toBe(403);
+      expect(await waiting(a)).toHaveLength(0);
+    } finally {
+      await verified(true);
+    }
+  });
+
+  test("a fresh Members invitation never revives a lapsed room link", async () => {
+    const a = fresh("a");
+    await addToRoom(a);
+    const token = roomToken(a);
+    w.clock.now = new Date(w.clock.now.getTime() + 30 * 86_400_000);
+    await membersInvite(a, "admin");
+    await recipient(a);
+    expect((await acceptRoom(token)).status).toBe(404);
+    expect(await joinedAs(a)).toBeUndefined();
+  });
+
+  test("parallel Members sends create one ordinary invitation, with the same role on every link", async () => {
+    const a = fresh("a");
+    await addToRoom(a);
+    const responses = await Promise.all([membersInvite(a, "member"), membersInvite(a, "admin")]);
+    expect(responses.map((r) => r.status).sort()).toEqual(["already_invited", "invited"]);
+    expect(membersEmails(a)).toHaveLength(1);
+    const granted = await one(a, "membership");
+    for (const response of responses)
+      expect(new URL(response.invite_url).searchParams.get("role")).toBe(granted.role);
   });
 
   test("invited from Members, then brought into the room and taken out (an order that already worked): the Members invitation stays", async () => {
@@ -312,7 +498,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
     await membersInvite(a, "member");
     const members = await one(a);
     const row = await addToRoom(a);
-    expect((await one(a)).id).toBe(members.id);
+    expect((await one(a, "membership")).id).toBe(members.id);
     await takeOutOfRoom(row);
     expect((await one(a)).id).toBe(members.id);
     expect(membersEmails(a)).toHaveLength(1);
@@ -324,7 +510,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
     await names(doc.id, a);
     const row = await addToRoom(a);
     await membersInvite(a, "member");
-    const members = await one(a);
+    const members = await one(a, "membership");
     await takeOutOfRoom(row);
     await names(doc.id, b);
     expect((await one(a)).id).toBe(members.id);
@@ -348,27 +534,23 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(apiQueued.filter((j) => (j.payload as { to?: string }).to === a)).toHaveLength(1);
   });
 
-  test("named, and the naming's invitation taken up while the Members invite runs: already a member, nothing sent", async () => {
+  test("named, and the naming's invitation taken up before the Members invite runs: already a member, nothing sent", async () => {
     const a = fresh("a");
     const doc = await pushed();
     await names(doc.id, a);
     const naming = await one(a);
-    meanwhile = async (id) => {
-      const nowIso = w.clock.now.toISOString();
-      const u = await w.db.transaction((tx) =>
-        ensureUser(tx, { email: a, name: "Joined", passwordHash: null, nowIso }),
-      );
-      await w.db.insert(schema.org_membership).values({
-        id: newId(),
-        org_id: w.orgId,
-        user_id: u.appUserId,
-        role: naming.role,
-      });
-      await w.db
-        .update(schema.org_invite)
-        .set({ accepted_at: nowIso })
-        .where(eq(schema.org_invite.id, id));
-    };
+    const nowIso = w.clock.now.toISOString();
+    const user = await register(a);
+    await w.db.insert(schema.org_membership).values({
+      id: newId(),
+      org_id: w.orgId,
+      user_id: user,
+      role: naming.role,
+    });
+    await w.db
+      .update(schema.org_invite)
+      .set({ accepted_at: nowIso })
+      .where(eq(schema.org_invite.id, naming.id));
     expect(await membersInvite(a, "member")).toMatchObject({
       status: "already_member",
       email_sent: false,
@@ -381,26 +563,13 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(membersEmails(a)).toHaveLength(0);
   });
 
-  test("named, and the naming's invitation withdrawn while the Members invite runs: already invited, nothing made or sent", async () => {
+  test("replacement racing with a Members invitation cannot lose the new invitation", async () => {
     const a = fresh("a");
     const doc = await pushed();
     await names(doc.id, a);
-    const naming = await one(a);
-    meanwhile = async (id) => {
-      await w.db
-        .update(schema.org_invite)
-        .set({ deleted_at: w.clock.now.toISOString() })
-        .where(eq(schema.org_invite.id, id));
-    };
-    expect(await membersInvite(a, "member")).toMatchObject({
-      status: "already_invited",
-      email_sent: false,
-    });
-    const rows = await w.db
-      .select()
-      .from(schema.org_invite)
-      .where(and(eq(schema.org_invite.org_id, w.orgId), eq(schema.org_invite.email, a)));
-    expect(rows.map((r) => r.id)).toEqual([naming.id]);
-    expect(membersEmails(a)).toHaveLength(0);
+    const [answer] = await Promise.all([membersInvite(a, "member"), names(doc.id, fresh("b"))]);
+    expect(answer).toMatchObject({ status: "invited", email_sent: true });
+    expect(await one(a)).toMatchObject({ role: "member", purpose: "membership" });
+    expect(membersEmails(a)).toHaveLength(1);
   });
 });

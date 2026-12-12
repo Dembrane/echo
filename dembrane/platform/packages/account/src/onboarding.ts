@@ -1,7 +1,12 @@
 import { NotFoundError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
-import { type InviteCtx, notifyWorkspaceJoin, onboardedUser } from "./invites/accept";
+import {
+  applyOrgInvite,
+  type InviteCtx,
+  notifyWorkspaceJoin,
+  onboardedUser,
+} from "./invites/accept";
 import { grantInviteProjectShare, isOutsider } from "./invites/membership";
 import { withOrgCreateLock } from "./invites/storage";
 import { sendEmail } from "./jobs";
@@ -110,17 +115,8 @@ export async function completeOnboarding(
   }
 
   for (const inv of email ? await store.pendingOrgInvites(email, now, "id") : []) {
-    const org = await store.org(inv.org_id);
-    if (!org || org.deleted_at) continue;
     try {
-      const rows = await store.orgMemberships(inv.org_id, userId, { activeOnly: true });
-      if (!rows.length)
-        await store.createMembership(
-          "org",
-          { orgId: inv.org_id, userId, role: inv.role || "member" },
-          now,
-        );
-      await store.updateOrgInvite(inv.id, { accepted_at: iso });
+      if (!(await applyOrgInvite(ctx, userId, inv, false))) continue;
       hadPendingInvite = true;
       joinedAnOrg = true;
     } catch (err) {

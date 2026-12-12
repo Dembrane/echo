@@ -336,7 +336,7 @@ run("staff name the customer's signer", () => {
 
   test("a signer taken off loses the invitation their naming made, unless they have another reason to come in", async () => {
     const pending = async (email: string) =>
-      Boolean(await store.pendingOrgInvite(w.db, w.orgId, email, w.clock.now));
+      (await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, email)).length > 0;
     const rename = (docId: string, email: string) =>
       call(w, "POST", signerPath(docId), "staff", { name: email, email, role: null });
     const signer = (email: string) => ({ customer_signer: { name: email, email, role: null } });
@@ -356,13 +356,13 @@ run("staff name the customer's signer", () => {
     expect(await pending("dubbel@testdorp.example")).toBe(true);
 
     // Invited by an admin before the naming: not the naming's to take back.
-    await store.inviteToOrg(w.db, {
+    await w.db.insert(schema.org_invite).values({
       id: crypto.randomUUID(),
-      orgId: w.orgId,
+      org_id: w.orgId,
       email: "eigen@testdorp.example",
       role: "billing",
-      invitedBy: null,
-      now: w.clock.now,
+      invited_by: null,
+      expires_at: new Date(w.clock.now.getTime() + 7 * 86_400_000).toISOString(),
     });
     const own = await pushed(signer("eigen@testdorp.example"));
     expect((await rename(own.id, "nog-een@testdorp.example")).status).toBe(200);
@@ -405,7 +405,7 @@ run("staff name the customer's signer", () => {
       .update(schema.org_invite)
       .set({ deleted_at: w.clock.now.toISOString() })
       .where(and(eq(schema.org_invite.org_id, w.orgId), eq(schema.org_invite.email, email)));
-    expect(await store.pendingOrgInvite(w.db, w.orgId, email, w.clock.now)).toBeNull();
+    expect(await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, email)).toHaveLength(0);
     expect(
       (await call(w, "POST", signerPath(doc.id), "staff", { name: "Zonder", email, role: null }))
         .status,
@@ -418,7 +418,7 @@ run("staff name the customer's signer", () => {
 
   test("someone taken out of the room while named keeps signing; replaced later, that invitation goes too", async () => {
     const pending = async (email: string) =>
-      Boolean(await store.pendingOrgInvite(w.db, w.orgId, email, w.clock.now));
+      (await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, email)).length > 0;
     const email = "kamer-weg@testdorp.example";
     const added = await call(w, "POST", `${C()}/room/people`, "admin", {
       email,

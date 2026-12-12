@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { type AccountsDeps, type Conn, isUuid } from "./deps";
 import { accountPageUrl } from "./jobs";
 import { ensureUser } from "./prospect";
@@ -129,7 +129,7 @@ export async function acceptSignerInvite(
   const email = (doc.signerEmail as string).toLowerCase();
   if (!me?.verified || me.email.toLowerCase() !== email)
     throw new ForbiddenError("document.signer_only", { params: { signer_email: email } });
-  await nameNewcomer(d, who, body);
+  await d.db.transaction((tx) => nameNewcomer(tx, who, body, d.now()));
   return { org_id: doc.orgId, document_id: doc.id };
 }
 
@@ -138,52 +138,68 @@ export async function acceptSignerInvite(
  * page; an existing account (one with an app user) keeps its own.
  */
 export async function nameNewcomer(
-  d: AccountsDeps,
+  tx: Conn,
   who: Signed,
   name: { first_name: string; last_name: string | null },
+  now: Date,
 ): Promise<void> {
-  if (await store.appUserByDirectusId(d.db, who.directusUserId)) return;
+  if (await store.appUserByDirectusId(tx, who.directusUserId)) return;
   const first = name.first_name.trim();
   const last = name.last_name?.trim() || null;
-  await d.db.transaction(async (tx) => {
-    await tx
-      .update(schema.directus_users)
-      .set({ first_name: first, last_name: last })
-      .where(eq(schema.directus_users.id, who.directusUserId));
-    await tx
-      .update(schema.auth_user)
-      .set({ name: [first, last].filter(Boolean).join(" "), updatedAt: d.now() })
-      .where(eq(schema.auth_user.id, who.directusUserId));
-  });
+  await tx
+    .update(schema.directus_users)
+    .set({ first_name: first, last_name: last })
+    .where(eq(schema.directus_users.id, who.directusUserId));
+  await tx
+    .update(schema.auth_user)
+    .set({ name: [first, last].filter(Boolean).join(" "), updatedAt: now })
+    .where(eq(schema.auth_user.id, who.directusUserId));
 }
 
 /**
- * Takes up the pending invitation to the organisation for this person, in the caller's
- * transaction, with the app user a code sign-in does not make: on signing (the invitation
- * naming them made, role billing) and on accepting a room invitation (role member). Seats
- * are not billed per person, so nothing else changes. Without such an invitation (it was
- * revoked, or they were already a member) nothing happens and null is returned; else
- * their app user id.
+ * Consume exactly one scoped grant in the caller's locked transaction. A room
+ * acceptance grants member. An actual signature can consume only its conditional
+ * Billing hold. Neither may accept or promote through a separate Members link.
  */
 export async function joinByInvite(
   tx: Conn,
   orgId: string,
   person: { directusUserId: string; email: string },
   now: Date,
+  grant: { roomId: string } | "signer",
 ): Promise<string | null> {
   const email = person.email.toLowerCase();
   const nowIso = now.toISOString();
-  const invite = await store.pendingOrgInvite(tx, orgId, email, now);
+  const i = schema.org_invite;
+  const [invite] = await tx
+    .update(i)
+    .set({ accepted_at: nowIso })
+    .where(
+      and(
+        eq(i.org_id, orgId),
+        eq(i.email, email),
+        grant === "signer"
+          ? eq(i.purpose, "signer")
+          : and(eq(i.purpose, "room"), eq(i.id, grant.roomId)),
+        gt(i.expires_at, nowIso),
+        isNull(i.accepted_at),
+        isNull(i.deleted_at),
+      ),
+    )
+    .returning({ role: i.role });
   if (!invite) return null;
   const identity = await store.identity(tx, person.directusUserId);
-  const { appUserId } = await ensureUser(tx, {
+  if (!identity?.verified || identity.email.toLowerCase() !== email)
+    throw new ForbiddenError("invite.not_for_you");
+  const { appUserId, userId } = await ensureUser(tx, {
     email,
-    name: identity?.name || null,
+    name: identity.name || null,
     passwordHash: null,
     nowIso,
   });
+  if (userId !== person.directusUserId) throw new ForbiddenError("invite.not_for_you");
   const membership = await store.orgMembership(tx, orgId, appUserId);
-  const role = invite.role || "billing";
+  const role = invite.role;
   if (!membership)
     await tx.insert(schema.org_membership).values({
       id: newId(),
@@ -196,11 +212,8 @@ export async function joinByInvite(
   else if (membership.deleted_at)
     await tx
       .update(schema.org_membership)
-      .set({ deleted_at: null, role, updated_at: nowIso })
+      .set({ deleted_at: null, role, custom_policies: [], updated_at: nowIso })
       .where(eq(schema.org_membership.id, membership.id));
-  await tx
-    .update(schema.org_invite)
-    .set({ accepted_at: nowIso })
-    .where(eq(schema.org_invite.id, invite.id));
+  if (grant !== "signer") await store.withdrawGrants(tx, orgId, email, "signer", now);
   return appUserId;
 }

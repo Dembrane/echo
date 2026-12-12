@@ -85,7 +85,8 @@ run("a replaced signer's invitation", () => {
     expect(r.status).toBeLessThan(300);
   };
 
-  const pending = (email: string) => store.pendingOrgInvite(w.db, w.orgId, email, w.clock.now);
+  const pending = async (email: string) =>
+    (await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, email))[0] ?? null;
   const mayGetCode = (email: string) => store.mayReceiveCode(w.db, email, w.clock.now);
   /** The invitation token in the newest signing email to `email`. */
   const lastToken = (email: string) => {
@@ -276,15 +277,23 @@ run("a replaced signer's invitation", () => {
     expect((await store.document(w.db, w.orgId, other.id))?.signerEmail).toBeNull();
   });
 
-  test("named, then in the room, then replaced: the room keeps them in; taken out of the room, the naming's invitation goes too", async () => {
+  test("replacing a signer ends only the signer hold, and removal ends only the room grant", async () => {
     const [a, b] = [fresh("a"), fresh("b")];
     const doc = await pushed({ customer_signer: person(a) });
     const token = lastToken(a) as string;
     const naming = (await pending(a))?.id as string;
-    // The room keeps the invitation the naming made (one per address).
     const roomRow = await addToRoom(a);
+    const roomId = (await store.roomPerson(w.db, w.orgId, roomRow))?.orgInviteId;
+    expect(roomId).toBeTruthy();
+    expect(roomId).not.toBe(naming);
     await staffNames(doc.id, b);
-    expect(await pending(a)).not.toBeNull();
+    expect(await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, a)).toMatchObject([
+      { id: roomId, role: "member", purpose: "room" },
+    ]);
+    const replaced = (await signerEvents(doc.id)).find(
+      (e) => e.type === "document.signer_replaced",
+    );
+    expect(replaced?.detail).toMatchObject({ withdrawn_invite_ids: [naming] });
     expect(await mayGetCode(a)).toBe(true);
     // Out of the room and no longer named: nothing brings them in.
     await takeOutOfRoom(roomRow);
@@ -293,7 +302,7 @@ run("a replaced signer's invitation", () => {
     const removed = (await store.events(w.db, w.orgId)).find(
       (e) => e.type === "room.person_removed" && e.subjectId === roomRow,
     );
-    expect(removed?.detail).toMatchObject({ withdrawn_invite_ids: [naming] });
+    expect(removed?.detail).toMatchObject({ withdrawn_invite_ids: [roomId] });
   });
 
   test("taken out of the room while still named: they keep signing; replaced afterwards, that invitation goes", async () => {
