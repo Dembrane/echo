@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
 import { ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 const BASE = "/v2/admin";
 
@@ -13,7 +14,7 @@ async function adminRequestJson<T>(
 	if (method === "GET" || method === "POST" || method === "PATCH") {
 		return apiJson<T>(path, { body, method });
 	}
-	const res = await fetch(`${API_BASE_URL}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
 		body: body !== undefined ? JSON.stringify(body) : undefined,
 		credentials: "include",
 		headers:

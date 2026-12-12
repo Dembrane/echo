@@ -670,12 +670,14 @@ run("email communications against Postgres", () => {
     appUserId: STAFF_A.app,
     directusUserId: STAFF_A.id,
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: STAFF_POLICIES,
   };
   const staffB: Signed = {
     appUserId: STAFF_B.app,
     directusUserId: STAFF_B.id,
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: STAFF_POLICIES,
   };
   const ctx = (): engine.CommunicationsContext => ({

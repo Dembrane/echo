@@ -210,9 +210,10 @@ export interface InboxFilter {
 	category: CategoryFilter | "";
 }
 
-/** One inbox list, page by page; also fetched outside a component (Copy context). */
+/** Fetch one inbox page at a time. */
 export const inboxQuery = ({ queue, q, org, category }: InboxFilter) =>
 	infiniteQueryOptions({
+		gcTime: 0,
 		// An older API sends no `next`: the list then ends at its first page.
 		getNextPageParam: (last: InboxList) => last.next ?? null,
 		initialPageParam: "",
@@ -235,7 +236,14 @@ export const useInbox = (filter: InboxFilter, enabled = true) =>
 	useInfiniteQuery({
 		...inboxQuery(filter),
 		enabled,
-		refetchInterval: LIVE,
+		// Replaying every page while someone reads an old case would consume their
+		// account limit in the background. Only the current queue needs live updates.
+		refetchInterval: (query) =>
+			filter.q ||
+			filter.queue === "resolved" ||
+			(query.state.data?.pages.length ?? 0) > 1
+				? false
+				: pollUntilRefused(LIVE)(query),
 		// A ticket that moved up while paging is on two pages: it shows once, where it is now.
 		select: ({ pages }) => {
 			const seen = new Set<string>();
@@ -259,6 +267,7 @@ export const useSupportMetrics = (months = 6) =>
 export const useStaffTicket = (id: string, enabled = true) =>
 	useQuery({
 		enabled,
+		gcTime: 0,
 		queryFn: ({ signal }) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, { signal }),
 		queryKey: ticketKey(id),

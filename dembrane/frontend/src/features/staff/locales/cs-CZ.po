@@ -2153,6 +2153,7 @@ msgstr ""
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
+#: src/features/staff/shell/ConfirmStaffAction.tsx
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
@@ -2463,6 +2464,10 @@ msgstr "Kanál: <0>{0}</0>"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Check eligibility"
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Check the code or wait for the next one."
+msgstr "Zkontrolujte kód nebo počkejte na další."
 
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "Check your connection and permissions, then try loading the metrics again."
@@ -3047,6 +3052,10 @@ msgstr ""
 msgid "Configured"
 msgstr ""
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Confirm and continue"
+msgstr "Potvrdit a pokračovat"
+
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Confirm emergency usage reset for {workspaceName}. Audio hours and cycle counters before this timestamp will no longer count toward the current cap."
 msgstr ""
@@ -3070,6 +3079,10 @@ msgstr ""
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Confirm whether admin scope is still required after migration."
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Confirm your identity"
+msgstr "Ověřte svou totožnost"
 
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 #: src/features/staff/staff-members/StaffMembersPage.tsx
@@ -3249,6 +3262,11 @@ msgstr "Dokument se nepodařilo připojit."
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Could not compute audience eligibility."
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Could not confirm your identity. Please try again."
+msgstr "Totožnost se nepodařilo ověřit. Zkuste to znovu."
 
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Could not copy client room link. Try again."
@@ -12524,6 +12542,10 @@ msgstr "Úkoly k podpisu a účtu"
 msgid "Site preview"
 msgstr ""
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Six-digit code"
+msgstr "Šestimístný kód"
+
 #: src/features/staff/charts/GtmNetworkMap.tsx
 #~ msgid "Size: number of links. Dark ring: customer."
 #~ msgstr ""
@@ -13615,6 +13637,10 @@ msgstr "Zítra"
 msgid "Tomorrow 09:00"
 msgstr "Zítra 09:00"
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Too many attempts. Wait five minutes and try again."
+msgstr "Příliš mnoho pokusů. Počkejte pět minut a zkuste to znovu."
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Top clusters by won peers"
 msgstr ""
@@ -14164,6 +14190,10 @@ msgstr ""
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "Use lowercase letters, digits and hyphens"
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Use your authenticator app to continue. Sensitive actions stay unlocked for ten minutes in this browser."
+msgstr "Pokračujte pomocí ověřovací aplikace. Citlivé operace budou v tomto prohlížeči dostupné deset minut."
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Users from this partner organisation who hold a training licence appear here."

@@ -50,6 +50,7 @@ import {
 	Suspense,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import {
@@ -4238,7 +4239,28 @@ function StaffPanel({ id, recordId }: { id: StaffNavId; recordId?: string }) {
 }
 
 export const AdminSettingsRoute = () => {
-	const { data: me, isLoading: meLoading } = useV2Me();
+	const {
+		data: me,
+		isLoading: meLoading,
+		isError: meError,
+	} = useV2Me({ staffPage: true });
+	const qc = useQueryClient();
+	const access =
+		me?.is_staff && !meError
+			? JSON.stringify([
+					me.directus_user_id,
+					me.staff_policies,
+					me.staff_read_only,
+				])
+			: null;
+	const previous = useRef(access);
+	useEffect(() => {
+		if (previous.current !== access && previous.current !== null) {
+			qc.removeQueries({ queryKey: ["v2", "admin"] });
+			qc.removeQueries({ queryKey: ["support", "staff"] });
+		}
+		previous.current = access;
+	}, [qc, access]);
 	const {
 		language,
 		tab,
@@ -4284,7 +4306,7 @@ export const AdminSettingsRoute = () => {
 			</Center>
 		);
 	}
-	if (me?.is_staff !== true) return <StaffOnlyNotice />;
+	if (meError || me?.is_staff !== true) return <StaffOnlyNotice />;
 	const subject = staffSubjectFromMe(me);
 	if (!canViewStaffNavItem(subject, item)) {
 		return (
@@ -4322,7 +4344,11 @@ export const AdminSettingsRoute = () => {
 			<StaffI18n>
 				<Stack gap="md">
 					{!bare && !selfHeader && <StaffHeader id={item.id} />}
-					<StaffPanel key={item.id} id={item.id} recordId={recordId} />
+					<StaffPanel
+						key={`${access}-${item.id}`}
+						id={item.id}
+						recordId={recordId}
+					/>
 				</Stack>
 			</StaffI18n>
 		</Container>

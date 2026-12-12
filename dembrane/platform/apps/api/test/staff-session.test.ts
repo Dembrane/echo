@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { STAFF_POLICIES } from "@dembrane/access";
 import { SECOND_FACTOR_PATHS } from "@dembrane/auth";
-import { STAFF_SESSION_MS, staffSession } from "../src/middleware/session";
+import { STAFF_CONFIRM_MS, STAFF_SESSION_MS, staffSession } from "../src/middleware/session";
 
 const now = new Date("2026-12-11T12:00:00Z");
 const admin = {
@@ -16,7 +16,19 @@ const ago = (ms: number) => new Date(now.getTime() - ms);
 test("a staff sign-in with the second factor, under a day old, keeps its policies", () => {
   expect(
     staffSession(admin, { createdAt: ago(STAFF_SESSION_MS - 1000), secondFactor: true }, now),
-  ).toBe(admin);
+  ).toEqual({ ...admin, staffConfirmed: false });
+});
+
+test("sensitive actions require this session's second factor within ten minutes", () => {
+  const confirm = (age: number, staffConfirmedAt?: Date | string) =>
+    staffSession(admin, { createdAt: ago(age), secondFactor: true, staffConfirmedAt }, now)
+      ?.staffConfirmed;
+  expect(confirm(STAFF_CONFIRM_MS - 1)).toBe(true);
+  expect(confirm(STAFF_CONFIRM_MS)).toBe(false);
+  expect(confirm(STAFF_SESSION_MS - 1, ago(1))).toBe(true);
+  expect(confirm(STAFF_SESSION_MS, ago(1))).toBeUndefined();
+  for (const invalid of [ago(STAFF_CONFIRM_MS), ago(-1), "invalid", ago(2000)])
+    expect(confirm(1000, invalid)).toBe(false);
 });
 
 test("a staff sign-in over a day old is nobody, however recently it was used", () => {

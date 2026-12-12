@@ -35,13 +35,21 @@ export interface Signed extends Principal {
    * as themselves, without staff standing, until they sign in with their authenticator code.
    */
   readonly staffNeedsSecondFactor?: boolean;
+  /** True only during the short window after this browser verified its second factor. */
+  readonly staffConfirmed?: boolean;
   /** Set when the caller presented a staff API key instead of signing in. */
   readonly apiKey?: { readonly id: string; readonly kind: "staff_api_key" | "legacy" };
 }
 
 /** Per-request values every route can read; set by the API's middleware. */
 export type Env = {
-  Variables: { requestId: string; logger: Logger; principal: Signed | null; clientIp: string };
+  Variables: {
+    requestId: string;
+    logger: Logger;
+    principal: Signed | null;
+    clientIp: string;
+    staffSessionId?: string;
+  };
 };
 
 export type Ctx = Context<Env>;

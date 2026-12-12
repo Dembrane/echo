@@ -105,6 +105,7 @@ run("data subject export and erasure against Postgres", () => {
     appUserId: STAFF.app,
     directusUserId: STAFF.id,
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: STAFF_POLICIES,
   };
   const db = () => database.db;
@@ -175,6 +176,7 @@ run("data subject export and erasure against Postgres", () => {
       appUserId: STAFF.app,
       directusUserId: STAFF.id,
       isStaff: true,
+      staffConfirmed: true,
       staffPolicies: STAFF_POLICIES,
     };
     expect((await call("/api/v2/admin/people/export", { email: "no@one.test" })).status).toBe(404);

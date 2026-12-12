@@ -21,6 +21,7 @@ import {
 	stateFromSavedView,
 	useViewUrlState,
 } from "./evaluate";
+import { canDownloadRows } from "./exportPolicy";
 import { KanbanBoard } from "./KanbanBoard";
 import { buildCustomFieldColumns, RecordTable } from "./RecordTable";
 import type {
@@ -383,7 +384,11 @@ export function StaffDataView<T>({
 				isDirty={isDirty}
 				onReset={handleReset}
 				quickFilters={quickFilters}
-				onExportCsv={enableCsvExport ? handleExportCsv : undefined}
+				onExportCsv={
+					enableCsvExport && canDownloadRows(objectKey)
+						? handleExportCsv
+						: undefined
+				}
 				primaryAction={primaryAction}
 				searchPlaceholder={searchPlaceholder}
 				hasBoard={Boolean(board)}

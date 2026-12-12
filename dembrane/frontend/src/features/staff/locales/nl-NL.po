@@ -2153,6 +2153,7 @@ msgstr ""
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
+#: src/features/staff/shell/ConfirmStaffAction.tsx
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
@@ -2463,6 +2464,10 @@ msgstr "Kanaal: <0>{0}</0>"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Check eligibility"
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Check the code or wait for the next one."
+msgstr "Controleer de code of wacht op de volgende."
 
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "Check your connection and permissions, then try loading the metrics again."
@@ -3047,6 +3052,10 @@ msgstr ""
 msgid "Configured"
 msgstr ""
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Confirm and continue"
+msgstr "Bevestigen en doorgaan"
+
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Confirm emergency usage reset for {workspaceName}. Audio hours and cycle counters before this timestamp will no longer count toward the current cap."
 msgstr ""
@@ -3070,6 +3079,10 @@ msgstr ""
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Confirm whether admin scope is still required after migration."
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Confirm your identity"
+msgstr "Bevestig je identiteit"
 
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 #: src/features/staff/staff-members/StaffMembersPage.tsx
@@ -3249,6 +3262,11 @@ msgstr "Kon document niet bijvoegen."
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Could not compute audience eligibility."
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Could not confirm your identity. Please try again."
+msgstr "Je identiteit kon niet worden bevestigd. Probeer het opnieuw."
 
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Could not copy client room link. Try again."
@@ -12524,6 +12542,10 @@ msgstr "Onderteken- & accounttaken"
 msgid "Site preview"
 msgstr ""
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Six-digit code"
+msgstr "Zescijferige code"
+
 #: src/features/staff/charts/GtmNetworkMap.tsx
 #~ msgid "Size: number of links. Dark ring: customer."
 #~ msgstr ""
@@ -13615,6 +13637,10 @@ msgstr "Morgen"
 msgid "Tomorrow 09:00"
 msgstr "Morgen 09:00"
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Too many attempts. Wait five minutes and try again."
+msgstr "Te veel pogingen. Wacht vijf minuten en probeer het opnieuw."
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Top clusters by won peers"
 msgstr ""
@@ -14164,6 +14190,10 @@ msgstr ""
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "Use lowercase letters, digits and hyphens"
 msgstr ""
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Use your authenticator app to continue. Sensitive actions stay unlocked for ten minutes in this browser."
+msgstr "Gebruik je authenticatie-app om door te gaan. Gevoelige acties blijven in deze browser tien minuten beschikbaar."
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Users from this partner organisation who hold a training licence appear here."

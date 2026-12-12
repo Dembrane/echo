@@ -1530,7 +1530,7 @@ run("support routes", () => {
     expect(audit?.action).toBe("support.staff.list");
   });
 
-  test("an inbox row names its requester and previews the last message, notes marked", async () => {
+  test("an inbox row names its requester and previews only the latest public message", async () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
     const row = async () =>
@@ -1545,8 +1545,7 @@ run("support routes", () => {
       note: true,
     });
     const noted = await row();
-    expect(noted?.last_message?.visibility).toBe("internal_note");
-    expect(noted?.last_message?.body).toBe("x".repeat(200));
+    expect(noted?.last_message).toEqual({ body: "It spins forever", visibility: "public" });
   });
 
   const find = async (q: string) =>
@@ -1726,8 +1725,16 @@ run("support routes", () => {
         note: false,
         resolve: true,
       }),
+      await call(sam, "POST", `${S}/tickets/${t.id}/messages`, {
+        body: "Keep open",
+        note: true,
+        resolve: true,
+      }),
     ];
-    expect(tries.map(refused)).toEqual(Array(7).fill([403, "access.staff_only"]));
+    expect(tries.map(refused)).toEqual([
+      ...Array(7).fill([403, "access.staff_only"]),
+      [422, "validation.invalid_input"],
+    ]);
     const after = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
     expect(after.messages).toHaveLength(1);
     expect(after.status).toBe("waiting_on_dembrane");

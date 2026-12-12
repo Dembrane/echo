@@ -26,6 +26,7 @@ import {
 	Warning,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { notifyError } from "@/components/error/notifyError";
 import {
 	EmptyCell,
 	type SavedViewPreset,
@@ -35,6 +36,7 @@ import {
 	type StaffColumnDef,
 	StaffDataView,
 } from "@/features/staff/views";
+import { downloadStaffFile } from "@/lib/staffFetch";
 import {
 	type AccessMatrixGrant,
 	type AccessMatrixPolicy,
@@ -329,8 +331,20 @@ export function StaffPolicyMatrixTab() {
 		return [...baseColumns, ...staffColumns];
 	}, [principals]);
 
-	const csvUrl = getAccessMatrixExportUrl("csv");
-	const mdUrl = getAccessMatrixExportUrl("md");
+	const [downloading, setDownloading] = useState(false);
+	async function download(format: "csv" | "md") {
+		setDownloading(true);
+		try {
+			await downloadStaffFile(
+				getAccessMatrixExportUrl(format),
+				`dembrane-access-matrix-${new Date().toISOString().slice(0, 10)}.${format}`,
+			);
+		} catch (e) {
+			void notifyError(e);
+		} finally {
+			setDownloading(false);
+		}
+	}
 
 	return (
 		<Stack gap="md" data-testid="staff-policy-matrix-tab">
@@ -401,9 +415,8 @@ export function StaffPolicyMatrixTab() {
 							<Trans>Apply staff type</Trans>
 						</Button>
 						<Button
-							component="a"
-							href={csvUrl}
-							download
+							onClick={() => void download("csv")}
+							disabled={downloading}
 							size="xs"
 							variant="default"
 							leftSection={<DownloadSimple size={16} weight="light" />}
@@ -412,9 +425,8 @@ export function StaffPolicyMatrixTab() {
 							<Trans>Export CSV</Trans>
 						</Button>
 						<Button
-							component="a"
-							href={mdUrl}
-							download
+							onClick={() => void download("md")}
+							disabled={downloading}
 							size="xs"
 							variant="default"
 							leftSection={<FileText size={16} weight="light" />}

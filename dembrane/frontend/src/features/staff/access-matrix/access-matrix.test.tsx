@@ -300,12 +300,11 @@ describe("Authorisation Matrix frontend module", () => {
 			"Last review: 2026-Q4 by ciso@dembrane.com",
 		);
 		expect(reviewBadgeText).not.toContain("abcdef1234");
-		expect(
-			screen.getByTestId("export-matrix-csv-btn").getAttribute("href"),
-		).toContain("/v2/admin/access/matrix/export?format=csv");
-		expect(
-			screen.getByTestId("export-matrix-md-btn").getAttribute("href"),
-		).toContain("/v2/admin/access/matrix/export?format=md");
+		for (const format of ["csv", "md"]) {
+			const button = screen.getByTestId(`export-matrix-${format}-btn`);
+			expect(button.tagName).toBe("BUTTON");
+			expect(button.hasAttribute("href")).toBe(false);
+		}
 
 		// Grant flow on Noor x staff:billing
 		fireEvent.click(screen.getByTestId("matrix-cell-user-noor-staff:billing"));

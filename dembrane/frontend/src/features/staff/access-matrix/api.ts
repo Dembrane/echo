@@ -3,6 +3,7 @@ import { API_BASE_URL } from "@/config";
 import { governanceKeys } from "@/features/staff/governance/api";
 import { apiJson } from "@/lib/apiJson";
 import { ApiRequestError, ensureOk, readApiError } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 const ACCESS_BASE = "/v2/admin/access";
 
@@ -460,7 +461,7 @@ export function describeAccessMutationError(
 }
 
 async function deleteJson<T>(path: string): Promise<T> {
-	const res = await fetch(`${API_BASE_URL}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
 		credentials: "include",
 		method: "DELETE",
 	});

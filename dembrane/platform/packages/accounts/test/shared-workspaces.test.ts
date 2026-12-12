@@ -38,6 +38,7 @@ const STAFF_USER: Signed = {
   appUserId: "10000000-0000-4000-8000-000000000001",
   directusUserId: "20000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffConfirmed: true,
   staffPolicies: STAFF_POLICIES,
 };
 
@@ -45,6 +46,7 @@ const STAFF_ACCOUNTS: Signed = {
   appUserId: "10000000-0000-4000-8000-000000000002",
   directusUserId: "20000000-0000-4000-8000-000000000002",
   isStaff: true,
+  staffConfirmed: true,
   staffPolicies: ["staff:accounts"],
 };
 
@@ -52,6 +54,7 @@ const STAFF_SUPPORT_ONLY: Signed = {
   appUserId: "10000000-0000-4000-8000-000000000003",
   directusUserId: "20000000-0000-4000-8000-000000000003",
   isStaff: true,
+  staffConfirmed: true,
   staffPolicies: ["staff:support"],
 };
 

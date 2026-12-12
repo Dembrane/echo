@@ -58,11 +58,24 @@ export async function fetchV2Me(): Promise<V2MeData | null> {
 	return res.json();
 }
 
-export const useV2Me = ({ enabled = true }: { enabled?: boolean } = {}) =>
+export const useV2Me = ({
+	enabled = true,
+	staffPage = false,
+}: {
+	enabled?: boolean;
+	staffPage?: boolean;
+} = {}) =>
 	useQuery({
 		enabled,
 		queryFn: fetchV2Me,
 		queryKey: V2_ME_KEY,
 		retry: false,
+		...(staffPage
+			? {
+					refetchInterval: 60_000,
+					refetchOnMount: "always" as const,
+					refetchOnWindowFocus: "always" as const,
+				}
+			: {}),
 		staleTime: 60_000,
 	});

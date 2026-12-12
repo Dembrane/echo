@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Bestätige, dass du berechtigt bist, der Datenverarbeitung für deine Organisation zuzustimmen."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Bestätige deine Identität mit deiner Authentifizierungs-App, um fortzufahren."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Gespräche können nur in Arbeitsbereiche mit demselben Rechnungs- und Dateneigentümer verschoben werden. Wähle ein Projekt in einem anderen Arbeitsbereich."

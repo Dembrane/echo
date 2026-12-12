@@ -86,6 +86,7 @@ run("the authorisation matrix", () => {
         appUserId: (user?.app_user_id as string | null) ?? null,
         directusUserId: directusId(who),
         isStaff,
+        staffConfirmed: isStaff,
         authKind: "session" as const,
         ...held,
       },
@@ -257,6 +258,7 @@ run("the authorisation matrix", () => {
     // These actions require a person.
     expect(m.policies.filter((p) => !p.can_grant_via_api_key).map((p) => p.policy)).toEqual([
       "staff:support_join",
+      "staff:support",
       "staff:communications_send",
       "staff:privacy",
       "staff:gtm_match",

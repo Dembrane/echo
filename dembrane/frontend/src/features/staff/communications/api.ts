@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 // Native announcement emails, automated flows, consent ledger, suppressions,
 // and deliverability health (Phase 2 Email Contract, section 5).
@@ -523,7 +524,7 @@ async function commFetch<T>(
 		signal?: AbortSignal;
 	} = {},
 ): Promise<T> {
-	const res = await fetch(`${API_BASE_URL}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
 		body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
 		credentials: "include",
 		headers:

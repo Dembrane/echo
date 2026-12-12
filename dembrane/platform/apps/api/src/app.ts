@@ -96,6 +96,7 @@ import { correlation } from "./middleware/correlation";
 import { notFound, onError } from "./middleware/errors";
 import { payerMiddleware } from "./middleware/payer";
 import { session } from "./middleware/session";
+import { installStaffGuard, limitedStaffAudit } from "./middleware/staff-guard";
 import { systemRoutes } from "./routes/system";
 
 const EMAIL_CODE_LIMIT = { name: "email_code", capacity: 1, windowSeconds: 60 };
@@ -111,7 +112,8 @@ export const projectSetupWebSearch = (config: Deps["config"], routed = false): b
   config.projects.setupWebSearch &&
   (routed ? config.llm.searchGrounding : searchGroundingOn(config.llm));
 
-export function buildApp(deps: Deps) {
+export function buildApp(options: Deps) {
+  const deps: Deps = { ...options, staffAudit: limitedStaffAudit(options) };
   const app = new Hono<Env>();
   app.use(correlation(deps));
   app.use(payerMiddleware());
@@ -157,6 +159,7 @@ export function buildApp(deps: Deps) {
     return deps.auth.handler(new Request(c.req.raw, { headers }));
   });
   app.use("/api/*", session(deps));
+  installStaffGuard(app, deps);
   // Account events, project webhooks and MCP tool requests take sam's inbox only when it is
   // set and SAM_INBOX_SCOPE is all; support requests go there from the worker either way.
   const inboxAll = Boolean(deps.config.samInbox.url) && deps.config.samInbox.scope === "all";

@@ -183,6 +183,7 @@ export function createAuth(opts: AuthOptions) {
         lastSeenAt: { type: "date", required: false, input: false },
         // Whether the sign-in passed the second factor; the API's staff standing needs it.
         secondFactor: { type: "boolean", required: false, defaultValue: false, input: false },
+        staffConfirmedAt: { type: "date", required: false, input: false },
       },
     },
     advanced: {

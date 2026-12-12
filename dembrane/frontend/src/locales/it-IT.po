@@ -7752,7 +7752,6 @@ msgstr "Instructions for generating the verification outcome"
 msgid "Internal"
 msgstr "Interno"
 
-#: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Internal note"

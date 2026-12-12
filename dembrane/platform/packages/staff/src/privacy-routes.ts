@@ -1,4 +1,9 @@
-import { hasStaffPolicy, requireStaff, type StaffAudit } from "@dembrane/access";
+import {
+  hasStaffPolicy,
+  requireStaff,
+  requireStaffConfirmation,
+  type StaffAudit,
+} from "@dembrane/access";
 import { BadRequestError, ForbiddenError, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
@@ -40,6 +45,7 @@ export function privacyRoutes(deps: PrivacyRouteDeps) {
   const gate = (c: Ctx) => {
     const who = requireUser(c);
     if (!hasStaffPolicy(who, "staff:privacy")) throw new ForbiddenError("access.staff_only");
+    requireStaffConfirmation(who);
     return who;
   };
   const audit = (c: Ctx, action: string, userId: string, detail: Record<string, unknown>) =>

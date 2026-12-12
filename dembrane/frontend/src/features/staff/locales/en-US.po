@@ -2153,6 +2153,7 @@ msgstr "Can change"
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
+#: src/features/staff/shell/ConfirmStaffAction.tsx
 #: src/features/staff/shared-workspaces/SharedWorkspacesPanel.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
@@ -2463,6 +2464,10 @@ msgstr "Channel: <0>{0}</0>"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Check eligibility"
 msgstr "Check eligibility"
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Check the code or wait for the next one."
+msgstr "Check the code or wait for the next one."
 
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "Check your connection and permissions, then try loading the metrics again."
@@ -3047,6 +3052,10 @@ msgstr "Confidence"
 msgid "Configured"
 msgstr "Configured"
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Confirm and continue"
+msgstr "Confirm and continue"
+
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Confirm emergency usage reset for {workspaceName}. Audio hours and cycle counters before this timestamp will no longer count toward the current cap."
 msgstr "Confirm emergency usage reset for {workspaceName}. Audio hours and cycle counters before this timestamp will no longer count toward the current cap."
@@ -3070,6 +3079,10 @@ msgstr "Confirm usage reset"
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Confirm whether admin scope is still required after migration."
 msgstr "Confirm whether admin scope is still required after migration."
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Confirm your identity"
+msgstr "Confirm your identity"
 
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 #: src/features/staff/staff-members/StaffMembersPage.tsx
@@ -3249,6 +3262,11 @@ msgstr "Could not attach document."
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Could not compute audience eligibility."
 msgstr "Could not compute audience eligibility."
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Could not confirm your identity. Please try again."
+msgstr "Could not confirm your identity. Please try again."
 
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Could not copy client room link. Try again."
@@ -12524,6 +12542,10 @@ msgstr "Signing & account tasks"
 msgid "Site preview"
 msgstr "Site preview"
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Six-digit code"
+msgstr "Six-digit code"
+
 #: src/features/staff/charts/GtmNetworkMap.tsx
 #~ msgid "Size: number of links. Dark ring: customer."
 #~ msgstr "Size: number of links. Dark ring: customer."
@@ -13615,6 +13637,10 @@ msgstr "Tomorrow"
 msgid "Tomorrow 09:00"
 msgstr "Tomorrow 09:00"
 
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Too many attempts. Wait five minutes and try again."
+msgstr "Too many attempts. Wait five minutes and try again."
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Top clusters by won peers"
 msgstr "Top clusters by won peers"
@@ -14164,6 +14190,10 @@ msgstr "Usage reviews"
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "Use lowercase letters, digits and hyphens"
 msgstr "Use lowercase letters, digits and hyphens"
+
+#: src/features/staff/shell/ConfirmStaffAction.tsx
+msgid "Use your authenticator app to continue. Sensitive actions stay unlocked for ten minutes in this browser."
+msgstr "Use your authenticator app to continue. Sensitive actions stay unlocked for ten minutes in this browser."
 
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Users from this partner organisation who hold a training licence appear here."

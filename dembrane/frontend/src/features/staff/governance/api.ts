@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { apiJson } from "@/lib/apiJson";
 import { ensureOk } from "@/lib/errors/read";
+import { downloadStaffFile, staffFetch } from "@/lib/staffFetch";
 import type { CustomFieldDef } from "../views/types";
 
 const ADMIN_BASE = "/v2/admin";
@@ -181,7 +182,7 @@ export interface ImportLegacyRowsResult {
 }
 
 async function adminPutJson<T>(path: string, body: unknown): Promise<T> {
-	const res = await fetch(`${API_BASE_URL}${path}`, {
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
 		body: JSON.stringify(body),
 		credentials: "include",
 		headers: { "Content-Type": "application/json" },
@@ -219,25 +220,7 @@ export function getAuditEventsCsvUrl(
 export async function downloadAuditEventsCsv(
 	params: AuditEventsQueryParams = {},
 ): Promise<void> {
-	const url = getAuditEventsCsvUrl(params);
-	const res = await fetch(url, {
-		credentials: "include",
-		method: "GET",
-	});
-	await ensureOk(res);
-	const csvText = await res.text();
-	const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
-	const objectUrl = URL.createObjectURL(blob);
-	try {
-		const anchor = document.createElement("a");
-		anchor.href = objectUrl;
-		anchor.download = "staff-audit-log.csv";
-		document.body.appendChild(anchor);
-		anchor.click();
-		document.body.removeChild(anchor);
-	} finally {
-		URL.revokeObjectURL(objectUrl);
-	}
+	await downloadStaffFile(getAuditEventsCsvUrl(params), "staff-audit-log.csv");
 }
 
 export const governanceKeys = {

@@ -49,18 +49,21 @@ const USERS: Record<string, Signed | null> = {
     directusUserId: STAFF_ADMIN_ID,
     appUserId: "a1111111-1111-4111-8111-111111111111",
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: STAFF_POLICIES,
   },
   auditorOnly: {
     directusUserId: STAFF_AUDITOR_ID,
     appUserId: "a2222222-2222-4222-8222-222222222222",
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: ["staff:audit"],
   },
   supportJoinOnly: {
     directusUserId: STAFF_SUPPORT_ID,
     appUserId: "a3333333-3333-4333-8333-333333333333",
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: ["staff:support_join"],
   },
   // Another support colleague: may visit workspaces, but the seeded visit is not theirs.
@@ -68,12 +71,14 @@ const USERS: Record<string, Signed | null> = {
     directusUserId: OTHER_SUPPORT_ID,
     appUserId: "a6666666-6666-4666-8666-666666666666",
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: ["staff:support_join", "staff:support"],
   },
   accountsKeyOnly: {
     directusUserId: LIMITED_KEY_USER_ID,
     appUserId: null,
     isStaff: true,
+    staffConfirmed: true,
     staffPolicies: ["staff:accounts"],
   },
   customer: {

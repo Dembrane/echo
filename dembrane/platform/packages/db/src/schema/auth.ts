@@ -35,6 +35,8 @@ export const auth_session = pgTable(
     // True when this session was made by the second-factor step (a TOTP or backup code).
     // Staff standing needs it.
     secondFactor: boolean("second_factor").notNull().default(false),
+    // A successful staff confirmation only refreshes this session's sensitive actions.
+    staffConfirmedAt: timestamp("staff_confirmed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

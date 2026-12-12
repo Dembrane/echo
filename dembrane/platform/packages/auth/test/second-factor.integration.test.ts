@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { createHmac } from "node:crypto";
 import { createDb, createTestDatabase } from "@dembrane/db";
 import postgres from "postgres";
-import { createAuth } from "../src";
+import { createAuth, identityAccount } from "../src";
 
 // A scratch database per run: TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
@@ -117,6 +117,31 @@ run("staff standing needs a session made by the authenticator code", () => {
       headers: new Headers({ cookie: pending }),
       returnHeaders: true,
     });
-    expect((await session(cookiesOf(second.headers)))?.secondFactor).toBe(true);
+    const headers = new Headers({ cookie: cookiesOf(second.headers) });
+    const read = () => auth.api.getSession({ headers });
+    const current = await read();
+    if (!current) throw new Error("Missing session");
+    expect(current.session.secondFactor).toBe(true);
+    expect(current.user.twoFactorEnabled).toBe(true);
+    const id = current.session.id;
+    const user = current.user.id;
+    const identity = identityAccount(auth, database.db);
+    const at = new Date();
+    expect(await identity.confirmStaffSession(user, id, "bad", at)).toBe(false);
+    expect(await identity.confirmStaffSession(user, crypto.randomUUID(), totp(secret), at)).toBe(
+      false,
+    );
+    expect((await read())?.session.staffConfirmedAt).toBeFalsy();
+    const code = totp(secret);
+    const attempts = await Promise.all(
+      [0, 1].map(() => identity.confirmStaffSession(user, id, code, at)),
+    );
+    expect(attempts.sort()).toEqual([false, true]);
+    expect((await read())?.session.staffConfirmedAt).toEqual(at);
+    expect((await read())?.session.createdAt).toEqual(current.session.createdAt);
+    expect(await identity.disableTotp(user, totp(secret))).toBe("ok");
+    expect((await read())?.session.secondFactor).toBe(false);
+    expect((await read())?.session.staffConfirmedAt).toBeFalsy();
+    expect(await identity.confirmStaffSession(user, id, totp(secret), at)).toBe(false);
   });
 });

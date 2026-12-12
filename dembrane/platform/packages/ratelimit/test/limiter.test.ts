@@ -2,6 +2,21 @@ import { expect, test } from "bun:test";
 import { ERROR_CATALOG, RateLimitedError } from "@dembrane/core";
 import { MemoryRateCounter, RateLimiter, TOO_MANY } from "../src";
 
+test("a sensitive action needs an identified user and a working counter", async () => {
+  const limiter = new RateLimiter({
+    async hit() {
+      throw new Error("offline");
+    },
+  });
+  const guard = { name: "secure", capacity: 3, windowSeconds: 60 };
+  await expect(limiter.checkSensitive(guard, "")).rejects.toMatchObject({ status: 403 });
+  await expect(limiter.checkSensitive(guard, "u")).rejects.toMatchObject({
+    status: 503,
+    code: "internal.unavailable",
+  });
+  expect(await limiter.allow(guard, "u")).toBe(true);
+});
+
 test("the hit after capacity is refused until the window passes", async () => {
   let now = new Date("2026-09-27T00:00:00Z");
   const limiter = new RateLimiter(new MemoryRateCounter(), () => now);

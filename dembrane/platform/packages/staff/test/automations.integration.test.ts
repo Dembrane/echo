@@ -360,8 +360,8 @@ const person = (i: number, o: Partial<Signed> = {}): Signed => ({
 /** Who calls, by the `x-as` header. */
 const PEOPLE = {
   // A signed-in staff member: every permission.
-  admin: person(1, { isStaff: true, staffPolicies: STAFF_POLICIES }),
-  second: person(2, { isStaff: true, staffPolicies: STAFF_POLICIES }),
+  admin: person(1, { isStaff: true, staffConfirmed: true, staffPolicies: STAFF_POLICIES }),
+  second: person(2, { isStaff: true, staffConfirmed: true, staffPolicies: STAFF_POLICIES }),
   // Reads, switches, dry-runs and proposes; may not start a live run.
   operator: person(3, { staffPolicies: ["staff:automations"] }),
   // Starts live runs and retries, and reads runs; may not change or dry-run.
@@ -370,7 +370,11 @@ const PEOPLE = {
   accounts: person(5, { staffPolicies: ["staff:accounts"] }),
   customer: person(6),
   // Staff with a narrow set of permissions of their own.
-  narrow: person(7, { isStaff: true, staffPolicies: ["staff:grant", "staff:automations"] }),
+  narrow: person(7, {
+    isStaff: true,
+    staffConfirmed: true,
+    staffPolicies: ["staff:grant", "staff:automations"],
+  }),
   // A key that somehow came to carry staff:grant.
   key: person(8, {
     staffPolicies: ["staff:grant", "staff:automations"],
@@ -2630,6 +2634,7 @@ run("automations on a database", () => {
         "staff:privacy",
         "staff:communications_send",
         "staff:gtm_match",
+        "staff:support",
       ]);
     });
   });

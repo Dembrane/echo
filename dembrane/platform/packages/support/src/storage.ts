@@ -459,7 +459,7 @@ export async function avatars(
 
 const PREVIEW_LENGTH = 200;
 
-/** Each ticket's newest message, notes included, cut to a preview. */
+/** A short preview of the newest public message. Notes stay inside the case. */
 async function lastMessages(c: Conn, ids: string[]): Promise<Map<string, MessagePreview>> {
   if (!ids.length) return new Map();
   const rows = await c
@@ -469,7 +469,7 @@ async function lastMessages(c: Conn, ids: string[]): Promise<Map<string, Message
       visibility: message.visibility,
     })
     .from(message)
-    .where(inArray(message.ticketId, ids))
+    .where(and(inArray(message.ticketId, ids), eq(message.visibility, "public")))
     .orderBy(message.ticketId, desc(message.createdAt), desc(message.id));
   return new Map(
     rows.map((r) => [

@@ -55,6 +55,7 @@ export const FORBIDDEN_API_KEY_SCOPES: ReadonlySet<string> = new Set([
 	"staff:privacy",
 	"staff:communications_send",
 	"staff:gtm_match",
+	"staff:support",
 ]);
 
 export const staffApiKeysQueryKey = [

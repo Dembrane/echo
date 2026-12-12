@@ -119,7 +119,7 @@ run("staff automations and API keys through buildApp", () => {
           const id = headers.get("x-test-user");
           if (!id) return null;
           return {
-            user: { id },
+            user: { id, twoFactorEnabled: true },
             session: {
               id: `s-${id}`,
               held: false,

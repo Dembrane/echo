@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "@/config";
 import { ApiRequestError, ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 /**
  * A JSON call to the API outside the bff (`${API_BASE_URL}${path}`), with the session
@@ -16,14 +17,17 @@ export async function apiJson<T>(
 ): Promise<T> {
 	const form = init.body instanceof FormData ? init.body : undefined;
 	const json = form ? undefined : init.body;
-	const res = await fetch(`${API_BASE_URL}${path}`, {
-		body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
-		credentials: "include",
-		headers:
-			json === undefined ? undefined : { "Content-Type": "application/json" },
-		method: init.method ?? "GET",
-		signal: init.signal,
-	});
+	const res = await (path.startsWith("/v2/admin/") ? staffFetch : fetch)(
+		`${API_BASE_URL}${path}`,
+		{
+			body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
+			credentials: "include",
+			headers:
+				json === undefined ? undefined : { "Content-Type": "application/json" },
+			method: init.method ?? "GET",
+			signal: init.signal,
+		},
+	);
 	await ensureOk(res);
 	return (await res.json()) as T;
 }

@@ -58,7 +58,8 @@ export const STAFF_POLICIES = [
 
 /**
  * Permissions no API key may hold, whoever mints it: a key never grants staff or mints
- * keys, enters a customer workspace, handles a privacy request or approves a broadcast.
+ * keys, enters a customer workspace, reads support cases, handles a privacy request,
+ * matches prospective organisations or approves a broadcast.
  */
 export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
   "staff:grant",
@@ -66,6 +67,7 @@ export const NEVER_API_KEY_POLICIES: readonly StaffPolicy[] = [
   "staff:privacy",
   "staff:communications_send",
   "staff:gtm_match",
+  "staff:support",
 ];
 
 /** Older CLI keys with no explicit scopes keep the minimum operational defaults. */
@@ -219,6 +221,7 @@ export interface StaffSubject {
   readonly staffReadOnly?: readonly StaffPolicy[];
   /** An Administrator whose sign-in did not pass the second factor, so holds no staff standing. */
   readonly staffNeedsSecondFactor?: boolean;
+  readonly staffConfirmed?: boolean;
 }
 
 /**
@@ -339,11 +342,28 @@ export class MemoryStaffAudit implements StaffAudit {
   }
 }
 
-/**
- * Checks a staff permission and records its use before the action runs, so an action
- * that fails half way is still on the trail. Denial answers 403 with the detail the
- * old route sent ("Staff-only" on the admin surface).
- */
+/** Approval is short-lived even on an already signed-in laptop. Emergency
+ * cancellations, revoking keys and leaving a support visit remain available. */
+const sensitiveActions = new Set([
+  "access.policy.grant",
+  "access.policy.revoke",
+  "access.role.apply",
+  "access.matrix.export",
+  "governance.staff_key.mint",
+  "governance.audit_events.export",
+  "workspace.support.join",
+  "staff.shared_workspaces.provision",
+  "staff.shared_workspaces.join_staff",
+  "communications.campaign.approve",
+  "communications.campaign.send",
+  "communications.campaign.resume",
+]);
+export function requireStaffConfirmation(who: StaffSubject) {
+  if (!who.isStaff) throw new ForbiddenError("access.staff_only");
+  if (who.staffConfirmed !== true) throw new ForbiddenError("staff.confirmation_required");
+}
+
+/** Record authorised use before the action runs, including attempts that fail part way. */
 export async function requireStaff(
   audit: StaffAudit,
   who: StaffSubject | null,
@@ -352,5 +372,13 @@ export async function requireStaff(
 ): Promise<void> {
   if (!who || !hasStaffPolicy(who, entry.permission))
     throw new ForbiddenError("access.staff_only", { message: denied });
+  if (
+    entry.permission === "staff:privacy" ||
+    sensitiveActions.has(entry.action) ||
+    (entry.permission === "staff:communications_send" &&
+      entry.action === "communications.flow.update" &&
+      entry.detail?.active !== false)
+  )
+    requireStaffConfirmation(who);
   await audit.record(who, entry);
 }

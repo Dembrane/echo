@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Conferma di essere autorizzato ad accettare il trattamento dei dati per la tua organizzazione."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Conferma la tua identità con l’app di autenticazione per continuare."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Le conversazioni possono essere spostate solo in spazi di lavoro con lo stesso intestatario di fatturazione e dati. Scegli un progetto in un altro spazio di lavoro."

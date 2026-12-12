@@ -153,6 +153,7 @@ run("accounts sign-in", () => {
       "staff:privacy",
       "staff:communications_send",
       "staff:gtm_match",
+      "staff:support",
     ] as const) {
       await expect(
         mintStaffKey(w.db, "staff@example.test", "too-much", {

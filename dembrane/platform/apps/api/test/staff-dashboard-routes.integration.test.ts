@@ -154,7 +154,7 @@ run("staff dashboard routes through buildApp", () => {
           if (!id) return null;
           const userAgent = headers.get("x-test-agent");
           return {
-            user: { id },
+            user: { id, twoFactorEnabled: true },
             session: {
               id: `s-${id}`,
               held: false,

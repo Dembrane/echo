@@ -594,7 +594,7 @@ export function staffOverviewTriageStorage(db: Db): StaffOverviewTriageStorage {
               LEFT JOIN LATERAL (
                 SELECT left(m.body, 240) AS snippet
                 FROM support_ticket_message m
-                WHERE m.ticket_id = st.id
+                WHERE m.ticket_id = st.id AND m.visibility = 'public'
                 ORDER BY m.created_at DESC
                 LIMIT 1
               ) msg ON true

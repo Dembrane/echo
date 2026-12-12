@@ -50,6 +50,7 @@ run("staff policies are enforced per person through buildApp", () => {
   /** Each person's auth user id (their Directus user id) and their app user id. */
   const users = {} as Record<Name, { id: string; app: string }>;
   let role: string;
+  const confirmed = new Map<string, Date>();
 
   type Who = {
     as?: Name;
@@ -58,6 +59,7 @@ run("staff policies are enforced per person through buildApp", () => {
     /** The session was not made with the authenticator code. */
     noSecondFactor?: boolean;
     signedInAt?: Date;
+    factorOff?: boolean;
   };
   const call = async (method: string, path: string, who: Who = {}, body?: unknown) => {
     const res = await app.request(path, {
@@ -65,6 +67,7 @@ run("staff policies are enforced per person through buildApp", () => {
       headers: {
         ...(who.as && { "x-test-user": users[who.as].id }),
         ...(who.agent && { "x-test-agent": who.agent }),
+        ...(who.factorOff && { "x-test-factor-off": "1" }),
         ...(who.noSecondFactor && { "x-test-second-factor": "0" }),
         ...(who.signedInAt && { "x-test-signed-in-at": who.signedInAt.toISOString() }),
         ...(who.bearer && { authorization: `Bearer ${who.bearer}` }),
@@ -159,10 +162,11 @@ run("staff policies are enforced per person through buildApp", () => {
           const id = headers.get("x-test-user");
           if (!id) return null;
           return {
-            user: { id },
+            user: { id, twoFactorEnabled: !headers.has("x-test-factor-off") },
             session: {
               id: `s-${id}`,
               held: false,
+              staffConfirmedAt: confirmed.get(id),
               userAgent: headers.get("x-test-agent"),
               // A staff sign-in that passed the authenticator code, unless a test says otherwise.
               secondFactor: headers.get("x-test-second-factor") !== "0",
@@ -192,7 +196,13 @@ run("staff policies are enforced per person through buildApp", () => {
       }),
       queue,
       deliverWebhook: async () => ({ status: 200, text: "" }),
-      identity: {} as Deps["identity"],
+      identity: {
+        confirmStaffSession: async (user: string, id: string, code: string, now: Date) => {
+          if (code !== "240187" || id !== `s-${user}`) return false;
+          confirmed.set(user, now);
+          return true;
+        },
+      } as Deps["identity"],
       notifier: new Notifier(db, logger),
       limiter: new RateLimiter(new MemoryRateCounter()),
       jobs: queue as unknown as Deps["jobs"],
@@ -231,7 +241,54 @@ run("staff policies are enforced per person through buildApp", () => {
     await close?.();
   });
 
-  test("staff without named grants hold every policy, and /me says which the caller holds", async () => {
+  test("a signed-in laptop can read its own grants but cannot change them, export or mint until confirmed", async () => {
+    const laptop = { as: "ciso" as const, signedInAt: new Date(Date.now() - 11 * 60_000) };
+    const open = await call("GET", `${X}/matrix`, laptop);
+    expect(open.status).toBe(200);
+    expect(open.headers.get("cache-control")).toContain("no-store");
+    expect((await call("GET", "/api/v2/me", laptop)).headers.get("cache-control")).toContain(
+      "no-store",
+    );
+    const exportPath = `${X}/matrix/export?format=csv`;
+    for (const blocked of [
+      await revoke(laptop, "noor", "staff:billing"),
+      await call("POST", K, laptop, { label: "One more", scopes: ["staff:audit"] }),
+      await call("POST", "/api/v2/admin/people/export", laptop, { email: "unknown@example.test" }),
+      await call("GET", exportPath, laptop),
+    ]) {
+      expect([blocked.status, blocked.data.code]).toEqual([403, "staff.confirmation_required"]);
+    }
+    expect(await status(BILLING, { as: "noor" })).toBe(200);
+    const confirm = (who: Who, code: string) => call("POST", `${X}/confirm`, who, { code });
+    const rejected = await confirm(laptop, "012345");
+    expect(rejected.status).toBe(403);
+    expect(rejected.text).not.toContain("012345");
+    expect((await confirm({ ...laptop, noSecondFactor: true }, "240187")).status).toBe(403);
+    expect((await confirm({ ...laptop, factorOff: true }, "240187")).status).toBe(403);
+    expect(
+      (await confirm({ ...laptop, agent: "staff-api-key:cli|scope=staff:audit" }, "240187")).status,
+    ).toBe(403);
+    expect((await confirm(laptop, "240187")).status).toBe(200);
+    expect(await status(exportPath, laptop)).toBe(200);
+    expect(await status(exportPath, { ...laptop, as: "noor" })).toBe(403);
+    confirmed.clear();
+    for (let i = 0; i < 5; i++)
+      expect((await confirm({ ...laptop, as: "noor" }, "000000")).status).toBe(403);
+    expect((await confirm({ ...laptop, as: "noor" }, "240187")).status).toBe(429);
+  });
+
+  test("the account limit covers alternate ticket views and different requests", async () => {
+    const random = newId();
+    const path = `/api/v2/admin/support/tickets/${random}`;
+    for (let i = 0; i < 120; i++) {
+      const current = await call("GET", path, { as: "ciso" });
+      expect(current.status).toBe(404);
+    }
+    expect(await status(`${path}/messages/${newId()}/attachments/0`, { as: "ciso" })).toBe(429);
+    expect(await status(path, { as: "noor" })).toBe(404);
+  });
+
+  test("the migrated staff grants match the policies reported by /me", async () => {
     const noor = await me({ as: "noor" });
     expect(noor.is_staff).toBe(true);
     expect(noor.staff_policies).toEqual([...HISTORICAL].sort());

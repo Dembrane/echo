@@ -79,9 +79,10 @@ it("starts with the ticket line and keeps the four sections in order", () => {
 	expect(text).toContain("- Email: ada@testdorp.example");
 });
 
-it("marks notes, links images and lists no other tickets", () => {
+it("keeps notes private, links public images and lists no other tickets", () => {
 	const lines = doc().split("\n");
-	expect(lines).toContain("[Internal note] Their SSO is off.");
+	expect(lines.join("\n")).not.toContain("Their SSO is off.");
+	expect(lines.join("\n")).not.toContain("Support QA");
 	expect(lines).toContain("Export fails");
 	expect(lines).toContain(
 		"[name.png](https://dash.test/api/v2/support/attachments/1)",

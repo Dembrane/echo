@@ -47,7 +47,15 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
           ? asKey(principal, key.scope, { id: found.session.id, kind: "legacy" })
           : null;
     else if (principal && found) {
-      principal = staffSession(principal, found.session, new Date());
+      principal = staffSession(
+        principal,
+        {
+          ...found.session,
+          secondFactor: found.user.twoFactorEnabled === true && found.session.secondFactor === true,
+        },
+        new Date(),
+      );
+      if (principal?.isStaff) c.set("staffSessionId", found.session.id);
       // A staff sign-in past its day is signed out here, so the dashboard's next session
       // check finds none and shows the sign-in page.
       if (!principal)
@@ -107,6 +115,7 @@ function asKey(
 
 /** How long a staff member's sign-in lasts, however recently it was used. */
 export const STAFF_SESSION_MS = 24 * 3600_000;
+export const STAFF_CONFIRM_MS = 10 * 60_000;
 
 /**
  * An Administrator's sign-in as the API lets it act. Over a day old, it is nobody: they sign in
@@ -119,13 +128,18 @@ export function staffSession(
   session: {
     readonly createdAt: Date | string;
     readonly secondFactor?: boolean | null | undefined;
+    readonly staffConfirmedAt?: Date | string | null | undefined;
   },
   now: Date,
 ): Signed | null {
   if (!who.isStaff) return who;
   const age = now.getTime() - new Date(session.createdAt).getTime();
   if (!Number.isFinite(age) || age < 0 || age >= STAFF_SESSION_MS) return null;
-  if (session.secondFactor === true) return who;
+  if (session.secondFactor === true) {
+    // The sign-in itself just proved the second factor. Reconfirming never moves createdAt.
+    const since = now.getTime() - new Date(session.staffConfirmedAt ?? session.createdAt).getTime();
+    return { ...who, staffConfirmed: since >= 0 && since <= age && since < STAFF_CONFIRM_MS };
+  }
   return {
     ...who,
     isStaff: false,

@@ -437,7 +437,7 @@ export function TicketView({
 	);
 }
 
-/** Copies the whole ticket as markdown. */
+/** Copies the ticket without internal notes. */
 function CopyContext({ ticket }: { ticket: StaffTicket }) {
 	const { language } = useLanguage();
 	const dates = useSupportDates();

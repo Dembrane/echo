@@ -44,6 +44,7 @@ export {
   matchStaffRoleBundle,
   NEVER_API_KEY_POLICIES,
   requireStaff,
+  requireStaffConfirmation,
   STAFF_POLICIES,
   STAFF_ROLE_BUNDLES,
   type StaffAccess,

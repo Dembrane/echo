@@ -652,6 +652,13 @@
       "when": 1797038632578,
       "tag": "0092_expand_deal_wins_and_recurring_revenue",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1797038997723,
+      "tag": "0093_expand_staff_confirmation",
+      "breakpoints": true
     }
   ]
 }
