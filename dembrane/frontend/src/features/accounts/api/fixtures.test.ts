@@ -452,6 +452,49 @@ describe("the fixture backend, through the client", () => {
 		expect(billing?.locked_until_title).toBe(fx.offerDetail.title);
 	});
 
+	it("cannot send a different signer the offer from a stale draft confirmation", async () => {
+		const body = {
+			...fx.pushOfferRequest,
+			date: new Date().toISOString().slice(0, 10),
+			send: false,
+		};
+		const { document: draft } = await client.call("pushOffer", {
+			body,
+			params: { orgId: org },
+		});
+		const params = { docId: draft.id, orgId: org };
+		const expected_draft = draft.draft_review_id;
+		const next = await client.call("updateOffer", {
+			body: {
+				...body,
+				customer_signer: {
+					email: "dana@outside.example",
+					name: "Dana",
+					role: null,
+				},
+				expected_draft,
+			},
+			params,
+		});
+		await expect(
+			client.call("sendDocument", { body: { expected_draft }, params }),
+		).rejects.toMatchObject({ status: 409 });
+		await expect(
+			client.call("updateOffer", {
+				body: { ...body, customer_signer: null, expected_draft },
+				params,
+			}),
+		).rejects.toMatchObject({ status: 409 });
+		expect(
+			(
+				await client.call("sendDocument", {
+					body: { expected_draft: next.draft_review_id },
+					params,
+				})
+			).signer?.email,
+		).toBe("dana@outside.example");
+	});
+
 	it("keeps a draft offer without a task until it is sent", async () => {
 		const res = await client.call("pushOffer", {
 			body: {

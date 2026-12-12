@@ -437,7 +437,9 @@ export function accountsRoutes(d: AccountsDeps) {
   app.post(R.sendDocument.path, async (c) => {
     const who = await staff(c, "accounts.document.send");
     const b = await body(c, K.SendDocumentRequest);
-    return c.json(await sendDocument(d, who, p(c, "orgId"), p(c, "docId"), b.task, b.notify));
+    return c.json(
+      await sendDocument(d, who, p(c, "orgId"), p(c, "docId"), b.task, b.notify, b.expected_draft),
+    );
   });
   app.post(R.staffNameSigner.path, async (c) => {
     const who = await staff(c, "accounts.document.signer.set");

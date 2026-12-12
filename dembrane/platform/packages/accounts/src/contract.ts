@@ -509,7 +509,11 @@ export const Signature = z.object({
     .nullable(),
 });
 
+const DraftReviewId = z.string().regex(/^[a-f0-9]{64}$/);
+
 export const DocumentDetail = DocumentSummary.extend({
+  /** Staff only. Identifies the draft and the customer signer they reviewed. */
+  draft_review_id: DraftReviewId.optional(),
   /** Only the verified outside signer sees their live optional Billing invitation. */
   billing_invitation: z.object({ id: Uuid, expires_at: IsoTime }).optional(),
   /** The text of the document, for screen readers and search; the PDF is what is signed. */
@@ -1254,7 +1258,7 @@ export const PushOfferResponse = z.object({ document: DocumentDetail, task: Task
 export const UpdateOfferRequest = PushOfferRequest.omit({
   send: true,
   supersedes_id: true,
-}).extend({ currency: Currency.optional() });
+}).extend({ currency: Currency.optional(), expected_draft: DraftReviewId.optional() });
 
 export const PushDocumentRequest = z.object({
   kind: z.enum(["dpa", "other"]),
@@ -1375,12 +1379,12 @@ export const DocumentFields = z.object({
 export const SetFieldsRequest = z.object({ fields: z.array(DocumentFieldInput).max(100) });
 /**
  * Sends a draft; `task` also creates its task (a signing task when it needs a signature).
- * A sent offer appears in the customer's account and no email leaves: the answer's
- * `customer_links` are what the deal owner sends themselves. `notify` also emails the
- * people who run the account; only a signed-in person may ask for it, a staff key that
- * does answers 403 `staff.key_cannot_email`.
+ * A named signer is emailed. The deal owner can send `customer_links` themselves.
+ * `notify` also emails the people who run the account. A staff key cannot cause email.
  */
 export const SendDocumentRequest = z.object({
+  /** The offer draft shown at confirmation. Older clients omit it. */
+  expected_draft: DraftReviewId.optional(),
   task: nullish(z.object({ title: text(255), body: optText(4000) })),
   notify: z.boolean().default(false),
 });

@@ -643,6 +643,80 @@ run("a replaced signer's invitation", () => {
     await standing(b, doc.id);
   });
 
+  test("approval of a draft cannot send or replace a signer added after the review", async () => {
+    const next = fresh("draft");
+    const draft = await pushed({ send: false });
+    const path = `${S()}/documents/${draft.id}/send`;
+    const change = (signer: string | null) =>
+      call(w, "PUT", `${S()}/offers/${draft.id}`, "staff", {
+        ...offer(),
+        reference: draft.reference,
+        customer_signer: signer ? person(signer) : null,
+        expected_draft: draft.draft_review_id,
+      });
+    const updated = await change(next);
+    expect(updated.status).toBe(200);
+    const review = K.DocumentDetail.parse(updated.data).draft_review_id;
+    const approve = (expected_draft: string | undefined) =>
+      call(w, "POST", path, "staff", { expected_draft });
+    expect((await approve(draft.draft_review_id)).status).toBe(409);
+    expect((await change(null)).status).toBe(409);
+    expect(await pending(next)).toBeNull();
+    expect((await store.document(w.db, w.orgId, draft.id))?.status).toBe("draft");
+    expect(draft.draft_review_id).toMatch(/^[a-f0-9]{64}$/);
+    expect(review).not.toBe(draft.draft_review_id);
+    expect((await approve(review)).status).toBe(200);
+    await standing(next, draft.id);
+  });
+
+  for (const change of ["concurrent signer", "mail failure"] as const) {
+    test(`refreshing a draft preserves the reviewed PDF and grants on a ${change}`, async () => {
+      const first = fresh("before");
+      const next = fresh("after");
+      const draft = await pushed({ send: false, customer_signer: person(first) });
+      const original = await store.document(w.db, w.orgId, draft.id);
+      const put = w.files.put;
+      const enqueue = w.jobs.enqueue;
+      const now = w.clock.now;
+      const written: string[] = [];
+      w.clock.now = new Date(now.getTime() + 86_400_000);
+      try {
+        w.files.put = async (key, body, contentType) => {
+          await put.call(w.files, key, body, contentType);
+          if (!key.includes(draft.id)) return;
+          written.push(key);
+          if (change === "concurrent signer")
+            await store.updateDocument(w.db, draft.id, { signerEmail: next });
+        };
+        w.jobs.enqueue = async (def, payload, opts) => {
+          if (change === "mail failure" && def.name === "account.send-email")
+            throw new Error("Queue unavailable");
+          return enqueue.call(w.jobs, def, payload, opts);
+        };
+        const res = await call(w, "POST", `${S()}/documents/${draft.id}/send`, "staff", {
+          expected_draft: draft.draft_review_id,
+        });
+        expect(res.status).toBe(change === "concurrent signer" ? 409 : 500);
+      } finally {
+        w.files.put = put;
+        w.jobs.enqueue = enqueue;
+        w.clock.now = now;
+      }
+      expect(await store.document(w.db, w.orgId, draft.id)).toMatchObject({
+        status: "draft",
+        sha256: original?.sha256,
+        fileKey: original?.fileKey,
+        signerEmail: change === "concurrent signer" ? next : first,
+      });
+      expect(written).toHaveLength(1);
+      expect(await w.files.get(written[0] as string)).toBeNull();
+      expect((await call(w, "GET", `${S()}/documents/${draft.id}/file`, "staff")).status).toBe(200);
+      expect(await pending(first)).toBeNull();
+      expect(await pending(next)).toBeNull();
+      expect(await signerEvents(draft.id)).toHaveLength(0);
+    });
+  }
+
   test("a draft's signer changed or cleared before it is sent: nobody was invited, so nothing is left", async () => {
     const [a, b, c] = [fresh("a"), fresh("b"), fresh("c")];
     const draft = await pushed({ send: false, customer_signer: person(a) });

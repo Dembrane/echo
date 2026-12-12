@@ -796,6 +796,10 @@ msgstr "Перегляньте демо, яке ми підготували дл
 msgid "check privacy and AI rules"
 msgstr "перевіряти приватність і правила щодо ШІ"
 
+#: src/features/accounts/staff/DocumentRoute.tsx
+msgid "Check the recipient and who can sign before sharing these links by email."
+msgstr "Перш ніж надсилати ці посилання електронною поштою, перевірте адресу одержувача й хто може підписати документ."
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Check this. It should look like {example}."
 msgstr "Перевірте це поле. Воно має виглядати так: {example}."
@@ -1053,8 +1057,8 @@ msgid "Declined"
 msgstr "Відхилено"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
-msgstr "dembrane надіслав {signerName} посилання для підпису. Більше клієнту нічого не надходило: надішліть ці посилання у власному листі."
+#~ msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
+#~ msgstr "dembrane надіслав {signerName} посилання для підпису. Більше клієнту нічого не надходило: надішліть ці посилання у власному листі."
 
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "dembrane emails {signerName} a link to sign. Any other email, you send yourself."
@@ -1975,8 +1979,8 @@ msgid "No documents yet."
 msgstr "Документів ще немає."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "No email went to the customer. Send them these links in your own email."
-msgstr "Клієнту не надіслано жодного листа. Надішліть ці посилання у власному листі."
+#~ msgid "No email went to the customer. Send them these links in your own email."
+#~ msgstr "Клієнту не надіслано жодного листа. Надішліть ці посилання у власному листі."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -2143,14 +2147,15 @@ msgid "Offer sent"
 msgstr "Пропозицію надіслано"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
-msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; {signerName} отримав лист із посиланням для підпису."
+#~ msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
+#~ msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; {signerName} отримав лист із посиланням для підпису."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; no email went out."
-msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; лист не надсилався."
+#~ msgid "Offer sent. It is in the customer's account; no email went out."
+#~ msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; лист не надсилався."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
+#: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Offer sent. The customer sees it the next time they log in."
 msgstr "Пропозицію надіслано. Клієнт побачить її під час наступного входу."
 

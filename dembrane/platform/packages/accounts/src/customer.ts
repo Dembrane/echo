@@ -42,7 +42,7 @@ import {
 import { checkBilling, countryCodeOf, countryName, type Delivery } from "./billing-rules";
 import { customerEmailFor } from "./customer-email";
 import { type AccountsDeps, type Conn, isUuid, supportEmail, type Tx } from "./deps";
-import { verifiedPdf } from "./documents";
+import { draftReviewId, verifiedPdf } from "./documents";
 import { type Actor, billingPayload, emit, orgPayload, taskPayload } from "./events";
 import { releaseSignerInvite, signerInviteUrl } from "./invite";
 import { customerSignUrl, requestInvoices, staffAccountUrl, staffDocumentUrl } from "./invoice";
@@ -243,6 +243,9 @@ export async function documentDetail(
       reader,
       bringsInNewPeople(customer?.role) && waitingToSign(doc, now) && !sig,
     ),
+    ...(via === "staff" &&
+      doc.kind === "offer" &&
+      doc.status === "draft" && { draft_review_id: draftReviewId(doc) }),
     ...(expired && { signing_state: "expired" as const }),
     ...(customer?.email &&
       viewer && {

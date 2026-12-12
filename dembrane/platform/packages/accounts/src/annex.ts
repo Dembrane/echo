@@ -4,7 +4,7 @@ import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { staffOrg } from "./access";
 import { documentDetail } from "./customer";
 import { type AccountsDeps, isUuid } from "./deps";
-import { sha256Hex, storeRendered, writeFields } from "./documents";
+import { changeDraft, sha256Hex } from "./documents";
 import { emit } from "./events";
 import { annexLabel, type OfferAnnex, type OfferContent, offerText } from "./offer";
 import { offerPdf } from "./offer-pdf";
@@ -95,17 +95,12 @@ async function redraw(
   const { annexes: _old, ...rest } = before;
   const content: OfferContent = { ...rest, ...(annexes.length && { annexes }) };
   const rendered = await renderOffer(d, content);
-  await d.db.transaction(async (tx) => {
-    const locked = await store.documentForUpdate(tx, doc.orgId, doc.id);
-    if (locked?.status !== "draft") throw new ConflictError("document.already_sent");
-    const file = await storeRendered(d, doc.orgId, doc.id, rendered);
+  await changeDraft(d, doc, rendered, async (tx) => {
     await store.updateDocument(tx, doc.id, {
       content,
       body: offerText(content),
-      ...file,
       updatedAt: d.now(),
     });
-    await writeFields(tx, doc.id, rendered.fields);
     await emit(d, tx, {
       orgId: doc.orgId,
       actor: { kind: "staff", userId: who.directusUserId },

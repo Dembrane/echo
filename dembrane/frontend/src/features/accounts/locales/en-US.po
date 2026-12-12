@@ -796,6 +796,10 @@ msgstr "Check out the demo we made for you"
 msgid "check privacy and AI rules"
 msgstr "check privacy and AI rules"
 
+#: src/features/accounts/staff/DocumentRoute.tsx
+msgid "Check the recipient and who can sign before sharing these links by email."
+msgstr "Check the recipient and who can sign before sharing these links by email."
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Check this. It should look like {example}."
 msgstr "Check this. It should look like {example}."
@@ -1053,8 +1057,8 @@ msgid "Declined"
 msgstr "Declined"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
-msgstr "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
+#~ msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
+#~ msgstr "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
 
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "dembrane emails {signerName} a link to sign. Any other email, you send yourself."
@@ -1975,8 +1979,8 @@ msgid "No documents yet."
 msgstr "No documents yet."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "No email went to the customer. Send them these links in your own email."
-msgstr "No email went to the customer. Send them these links in your own email."
+#~ msgid "No email went to the customer. Send them these links in your own email."
+#~ msgstr "No email went to the customer. Send them these links in your own email."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -2143,14 +2147,15 @@ msgid "Offer sent"
 msgstr "Offer sent"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
-msgstr "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
+#~ msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
+#~ msgstr "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; no email went out."
-msgstr "Offer sent. It is in the customer's account; no email went out."
+#~ msgid "Offer sent. It is in the customer's account; no email went out."
+#~ msgstr "Offer sent. It is in the customer's account; no email went out."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
+#: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Offer sent. The customer sees it the next time they log in."
 msgstr "Offer sent. The customer sees it the next time they log in."
 

@@ -11,12 +11,13 @@ import {
 	Text,
 } from "@mantine/core";
 import type { DocumentDetailT } from "../contract/contract.gen";
+import { outsideSignerNotice } from "../customer/room/copy";
 
 type CustomerEmail = NonNullable<DocumentDetailT["customer_email"]>;
 
 /**
- * Staff: the one question before an offer is placed. dembrane sends no email; the deal
- * owner does, from the window that opens after (CustomerEmailModal).
+ * Staff confirm the recipient of any automatic signing request. The deal owner can
+ * send their own message from the window that opens afterwards (CustomerEmailModal).
  */
 export function SendOfferConfirmModal({
 	opened,
@@ -64,6 +65,7 @@ export function SendOfferConfirmModal({
 							</Trans>
 						)}
 					</Text>
+					{signerName && <Text size="sm">{outsideSignerNotice()}</Text>}
 				</Stack>
 				<Group gap="xs">
 					<Button

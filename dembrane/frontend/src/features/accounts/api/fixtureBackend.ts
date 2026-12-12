@@ -592,6 +592,10 @@ function withUrls(
 		...doc,
 		access,
 		...(access === "staff" &&
+			doc.kind === "offer" &&
+			doc.status === "draft" &&
+			doc.sha256 && { draft_review_id: doc.sha256 }),
+		...(access === "staff" &&
 			!doc.signature &&
 			["sent", "viewed"].includes(doc.status) &&
 			expiredOffer(doc) && { signing_state: "expired" as const }),
@@ -2372,6 +2376,11 @@ export async function handle(
 				if (d.kind !== "offer" || !d.content) throw notFound();
 				if (d.status !== "draft")
 					throw new AccountsApiError(409, "Only a draft can be changed.");
+				if (body.expected_draft && body.expected_draft !== d.sha256)
+					throw new AccountsApiError(
+						409,
+						"The offer changed. Review it again.",
+					);
 				const language = body.language as "en" | "nl";
 				const { items, lines, subtotal, vat } = priced(body.items);
 				const date = (body.date as string | null) ?? d.content.date;
@@ -2665,6 +2674,11 @@ export async function handle(
 				const d = doc();
 				if (d.status !== "draft")
 					throw new AccountsApiError(409, "Only a draft can be sent.");
+				if (body.expected_draft && body.expected_draft !== d.sha256)
+					throw new AccountsApiError(
+						409,
+						"The offer changed. Review it again.",
+					);
 				if (
 					d.requires_signature &&
 					!(
@@ -2679,7 +2693,11 @@ export async function handle(
 				}
 				d.status = "sent";
 				d.sent_at = now();
-				if (d.kind === "offer") billingStepFor(s, d);
+				if (d.kind === "offer") {
+					separateDpaFor(s, d, now());
+					whoSignsFor(s, d);
+					billingStepFor(s, d);
+				}
 				// An offer keeps the confirmation its template gave it; other documents get
 				// theirs from the fields they were sent with.
 				if (d.requires_signature && d.kind !== "offer") seal(s, d);
@@ -2700,7 +2718,9 @@ export async function handle(
 					s.pendingTasks[d.id] ??
 					offerTask;
 				delete s.pendingTasks[d.id];
-				if (!s.tasks.some((t) => t.document_id === d.id)) {
+				if (
+					!s.tasks.some((t) => t.document_id === d.id && t.code !== "who_signs")
+				) {
 					if (d.requires_signature) {
 						signTaskFor(
 							s,

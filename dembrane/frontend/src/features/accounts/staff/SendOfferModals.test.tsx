@@ -83,15 +83,18 @@ it("with a named signer the confirm window says dembrane emails them", async () 
 		<SendOfferConfirmModal
 			opened
 			orgName="Gemeente Proefstad"
-			signerName="Antoine Burgers"
+			signerName="Antoine Burgers (antoine@example.org)"
 			loading={false}
 			onApprove={() => {}}
 			onCancel={() => {}}
 		/>,
 	);
 	expect((await screen.findByTestId("send-offer-email-note")).textContent).toBe(
-		"dembrane emails Antoine Burgers a link to sign. Any other email, you send yourself.",
+		"dembrane emails Antoine Burgers (antoine@example.org) a link to sign. Any other email, you send yourself.",
 	);
+	expect(
+		screen.getByText(/An outside signer may also accept the Billing role/),
+	).toBeTruthy();
 	expect(
 		screen.queryByText("dembrane sends no email. You send the email yourself."),
 	).toBeNull();

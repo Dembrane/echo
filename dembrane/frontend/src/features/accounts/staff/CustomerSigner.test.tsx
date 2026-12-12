@@ -270,6 +270,7 @@ describe("the customer's signer, for staff", () => {
 
 	it("changing a draft starts from its signer, and emptying the fields drops them", async () => {
 		const draft = offer({
+			draft_review_id: "f".repeat(64),
 			signer: { ...ROBIN, named_at: null },
 			status: "draft",
 		});
@@ -290,5 +291,6 @@ describe("the customer's signer, for staff", () => {
 		fireEvent.click(screen.getByTestId("offer-save-draft"));
 		await waitFor(() => expect(sent("updateOffer")).toBeTruthy());
 		expect(sent("updateOffer").body.customer_signer).toBeNull();
+		expect(sent("updateOffer").body.expected_draft).toBe(draft.draft_review_id);
 	});
 });

@@ -32,7 +32,15 @@ import {
 } from "./customer";
 import { type DealStage, dealMilestones, dealStage } from "./deal-stage";
 import { type AccountsDeps, type Conn, isStaffEmail, isUuid, supportEmail } from "./deps";
-import { fieldProblems, sha256Hex, storePdf, storeRendered, writeFields } from "./documents";
+import {
+  changeDraft,
+  draftReviewId,
+  fieldProblems,
+  sha256Hex,
+  storePdf,
+  storeRendered,
+  writeFields,
+} from "./documents";
 import { accountManagerPayload, documentPayload, emit, orgPayload } from "./events";
 import { releaseSignerInvite } from "./invite";
 import { customerSignUrl, invoiceWaits, staffDocumentUrl, uninvoicedOffers } from "./invoice";
@@ -762,6 +770,7 @@ const draftSigner = (s: Person | null | undefined) => ({
 const namesOnSend = (doc: DocumentRow) => Boolean(doc.signerEmail && !doc.signerInvitedAt);
 
 export type UpdateOfferInput = Omit<PushOfferInput, "supersedes_id" | "send" | "currency"> & {
+  readonly expected_draft?: string | undefined;
   /** Absent keeps the draft's. */
   readonly currency?: string | undefined;
 };
@@ -788,6 +797,8 @@ export async function updateOffer(
   const doc = await staffDocument(d, orgId, docId);
   if (doc.kind !== "offer") throw new NotFoundError("document.not_found");
   if (doc.status !== "draft") throw new ConflictError("document.already_sent");
+  if (input.expected_draft && input.expected_draft !== draftReviewId(doc))
+    throw new ConflictError("document.changed");
   const before = doc.content as OfferContent;
   const pinned = await legalForPush({
     db: d.db,
@@ -828,20 +839,14 @@ export async function updateOffer(
   );
   // The draft's PDF shows dembrane's block as the customer will see it, dated today.
   const rendered = await renderOffer(d, await signedForRender(d, d.now(), content));
-  await d.db.transaction(async (tx) => {
-    // Held while the PDF is replaced, so a send at the same moment cannot freeze half of it.
-    const locked = await store.documentForUpdate(tx, doc.orgId, doc.id);
-    if (locked?.status !== "draft") throw new ConflictError("document.already_sent");
-    const file = await storeRendered(d, doc.orgId, doc.id, rendered);
+  await changeDraft(d, doc, rendered, async (tx) => {
     await store.updateDocument(tx, doc.id, {
       title: input.title ?? keptTitle(doc.title, before, content),
       ...offerColumns(content, pinned),
-      ...file,
       externalRef: input.external_ref ?? doc.externalRef,
       ...(input.customer_signer !== undefined && draftSigner(input.customer_signer)),
       updatedAt: d.now(),
     });
-    await writeFields(tx, doc.id, rendered.fields);
     await emit(d, tx, {
       orgId: doc.orgId,
       actor: actorOf(who),
@@ -1057,7 +1062,7 @@ async function sentPayload(d: AccountsDeps, tx: Conn, who: Signed, orgId: string
  * the future stays. When dembrane signs the offer, it is rendered again with dembrane's
  * signature, applied now, so the sent copy carries the send date and its hash covers it.
  */
-async function freshenDraftOffer(d: AccountsDeps, doc: DocumentRow): Promise<void> {
+async function freshenDraftOffer(d: AccountsDeps, doc: DocumentRow) {
   const pinned = await legalForPush({
     db: d.db,
     fetchText: d.fetchText,
@@ -1088,16 +1093,7 @@ async function freshenDraftOffer(d: AccountsDeps, doc: DocumentRow): Promise<voi
     // A draft from before the DPA was its own document is sent as one that names it so.
     dpa_separate: true,
   };
-  const rendered = await renderOffer(d, content);
-  const file = await storeRendered(d, doc.orgId, doc.id, rendered);
-  await d.db.transaction(async (tx) => {
-    await store.updateDocument(tx, doc.id, {
-      ...offerColumns(content, pinned),
-      ...file,
-      updatedAt: d.now(),
-    });
-    await writeFields(tx, doc.id, rendered.fields);
-  });
+  return { rendered: await renderOffer(d, content), columns: offerColumns(content, pinned) };
 }
 
 export interface PushDocumentInput {
@@ -1296,16 +1292,18 @@ export async function sendDocument(
   docId: string,
   task: { title: string; body: string | null } | null,
   notify = false,
+  expectedDraft?: string,
 ) {
-  let doc = await staffDocument(d, orgId, docId);
+  const doc = await staffDocument(d, orgId, docId);
   if (doc.status !== "draft") throw new ConflictError("document.already_sent");
   if (doc.kind === "offer") {
     // Before the draft is drawn again: a refused send changes nothing.
     if (notify || namesOnSend(doc)) assertPersonSends(who);
-    await freshenDraftOffer(d, doc);
-    doc = await staffDocument(d, orgId, docId);
-    await d.db.transaction(async (tx) => {
-      await store.lockOrg(tx, doc.orgId);
+    if (expectedDraft && expectedDraft !== draftReviewId(doc))
+      throw new ConflictError("document.changed");
+    const fresh = await freshenDraftOffer(d, doc);
+    await changeDraft(d, doc, fresh?.rendered, async (tx) => {
+      if (fresh) await store.updateDocument(tx, doc.id, { ...fresh.columns, updatedAt: d.now() });
       await sendOfferIn(d, tx, who, doc.orgId, doc.id, notify);
     });
     return documentDetail(
