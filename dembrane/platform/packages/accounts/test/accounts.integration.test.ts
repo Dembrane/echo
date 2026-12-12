@@ -1780,6 +1780,72 @@ run("accounts routes against Postgres", () => {
   });
 
   // ── invoices ────────────────────────────────────────────────────────
+  test("a failed invoice upload leaves no file, status change or payment URL behind", async () => {
+    const invoice = {
+      number: "2026-0423",
+      issued_on: "2026-09-28",
+      due_on: "2026-10-28",
+      subtotal_cents: 10000,
+      vat_cents: 2100,
+      total_cents: 12100,
+      status: "open",
+    };
+    const path = `${S()}/invoices/EX-RETRY`;
+    const initial = await call(w, "PUT", path, "key", invoice);
+    expect(initial.status).toBe(200);
+    const original = w.files.put;
+    const staged: string[] = [];
+    w.files.put = async (key, bytes, type) => {
+      staged.push(key);
+      await original.call(w.files, key, bytes, type);
+      throw new Error("test storage could not confirm upload");
+    };
+    const next = {
+      ...invoice,
+      status: "paid",
+      payment_url: "https://www.mollie.com/checkout/test",
+      pdf_base64: Buffer.from("%PDF-test").toString("base64"),
+    };
+    try {
+      expect((await call(w, "PUT", path, "key", next)).status).toBe(500);
+    } finally {
+      w.files.put = original;
+    }
+    expect(staged).toHaveLength(1);
+    expect(await w.files.exists(staged[0]!)).toBe(false);
+    expect(await store.documentByExactId(w.db, "EX-RETRY")).toMatchObject({
+      invoiceStatus: "open",
+      paymentUrl: null,
+      fileKey: null,
+    });
+    expect((await call(w, "PUT", path, "key", next)).status).toBe(200);
+  });
+
+  test("concurrent first uploads keep exactly one invoice PDF and retries preserve it", async () => {
+    const invoice = {
+      number: "2026-0422",
+      issued_on: "2026-09-28",
+      due_on: "2026-10-28",
+      subtotal_cents: 10000,
+      vat_cents: 2100,
+      total_cents: 12100,
+      status: "open",
+    };
+    const path = `${S()}/invoices/EX-CONCURRENT`;
+    const upload = async (data: string) =>
+      call(w, "PUT", path, "key", { ...invoice, pdf_base64: Buffer.from(data).toString("base64") });
+    const pdfs = ["%PDF-file-A", "%PDF-file-B"];
+    const results = await Promise.all(pdfs.map(upload));
+    expect(results.map((x) => x.status).sort()).toEqual([200, 409]);
+    const winner = results.findIndex((r) => r.status === 200);
+    const doc = K.DocumentDetail.parse(results[winner]?.data);
+    const stored = await call(w, "GET", `${C()}/documents/${doc.id}/file`, "billing");
+    expect(Buffer.from(stored.data as Uint8Array).toString()).toBe(pdfs[winner]!);
+    const repeat = await upload(pdfs[winner]!);
+    expect(repeat.status).toBe(200);
+    expect(K.DocumentDetail.parse(repeat.data).id).toBe(doc.id);
+  });
+
   test("invoice mirrors: sam upserts on the Exact id; bank details always, Mollie only when present", async () => {
     const inv = {
       number: "2026-0421",
@@ -1823,12 +1889,30 @@ run("accounts routes against Postgres", () => {
       (
         await call(w, "PUT", path, "staff", {
           ...inv,
+          pdf_base64: Buffer.from("%PDF-wrong amount").toString("base64"),
           subtotal_cents: 100000,
           vat_cents: 21000,
           total_cents: 121000,
         })
       ).status,
     ).toBe(409);
+    const customerFile = async () =>
+      (await call(w, "GET", `${C()}/documents/${created.id}/file`, "billing")).data;
+    expect(await customerFile()).toEqual(new Uint8Array(pdf));
+    const replacement = await call(w, "PUT", path, "staff", {
+      ...inv,
+      pdf_base64: Buffer.from("%PDF-replacement").toString("base64"),
+    });
+    expect(replacement.status).toBe(409);
+    expect(replacement.data).toMatchObject({ code: "billing.invoice_immutable" });
+    expect(await customerFile()).toEqual(new Uint8Array(pdf));
+    const replay = await call(w, "PUT", path, "staff", {
+      ...inv,
+      status: "paid",
+      pdf_base64: pdf.toString("base64"),
+    });
+    expect(replay.status).toBe(200);
+    expect(await customerFile()).toEqual(new Uint8Array(pdf));
     expect(
       (await call(w, "PUT", `/api/v2/admin/accounts/${w.otherOrgId}/invoices/EX-1`, "staff", inv))
         .status,
