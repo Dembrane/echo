@@ -10520,7 +10520,7 @@ msgstr "Of liever direct chatten?"
 
 #: src/components/report/ReportFocusSelector.tsx
 msgid "Or write your own"
-msgstr "Of schrijf uw eigen"
+msgstr "Of schrijf je eigen"
 
 #: src/components/members/PendingInvitesSection.tsx
 msgid "Org only"

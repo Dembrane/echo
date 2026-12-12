@@ -84,11 +84,12 @@ const TOOLBAR_TOP = "1rem";
 
 /** Parse user_instructions into readable labels for the tooltip. */
 function formatGuidedTooltip(instructions: string, language: string): string {
+	const code = (language ?? "").split("-")[0]?.toLowerCase();
 	const presetLabels = focusOptionsData.options
 		.filter((opt) => instructions.includes(opt.instruction))
 		.map(
 			(opt) =>
-				(opt.labels as Record<string, string>)[language] ?? opt.labels.en,
+				(opt.labels as Record<string, string>)[code] ?? opt.labels.en,
 		);
 
 	let custom = instructions;
@@ -1108,7 +1109,7 @@ export const ProjectReportRoute = () => {
 													<Tooltip
 														label={formatGuidedTooltip(
 															activeReportMeta.user_instructions,
-															language,
+															activeReportMeta.language ?? language,
 														)}
 														multiline
 														maw={300}

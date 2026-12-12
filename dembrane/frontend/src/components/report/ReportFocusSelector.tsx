@@ -13,7 +13,8 @@ interface ReportFocusSelectorProps {
 type LangKey = "en" | "nl" | "de" | "fr" | "it" | "es";
 
 function getLabel(labels: Record<string, string>, language: string): string {
-	return labels[language as LangKey] ?? labels.en ?? "";
+	const code = (language ?? "").split("-")[0]?.toLowerCase() as LangKey;
+	return labels[code] ?? labels.en ?? "";
 }
 
 /** Parse a combined instruction string back into selected option IDs. */

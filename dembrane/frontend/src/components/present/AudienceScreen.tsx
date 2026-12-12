@@ -536,13 +536,20 @@ export const AudienceScreen = ({
 		const session = audience?.bundle.files?.["session.json"] as
 			| { language?: unknown; ui_language?: unknown }
 			| undefined;
-		const language =
+		const rawLanguage =
 			typeof session?.ui_language === "string"
 				? session.ui_language
 				: typeof session?.language === "string"
 					? session.language
 					: "en";
-		return { copy: AUDIENCE_COPY[language] ?? AUDIENCE_COPY.en, language };
+		const code = rawLanguage.split("-")[0]?.toLowerCase() ?? "en";
+		return {
+			copy:
+				AUDIENCE_COPY[code] ??
+				AUDIENCE_COPY[rawLanguage] ??
+				AUDIENCE_COPY.en,
+			language: rawLanguage,
+		};
 	}, [audience]);
 	const audienceLanguage = audience ? audienceCopyAndLanguage.language : null;
 	useEffect(() => {
