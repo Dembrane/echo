@@ -147,6 +147,8 @@ const MAP_CSS = `
 const esc = (s: string) => (typeof CSS === "undefined" ? s : CSS.escape(s));
 
 type CardProps = {
+	tabStop: boolean;
+	selected: boolean;
 	node: GtmNetworkNode;
 	x: number;
 	y: number;
@@ -160,6 +162,8 @@ type CardProps = {
 
 /** One organisation's card; redrawn only when one of its own props changes. */
 const MapCard = memo(function MapCard({
+	tabStop,
+	selected,
 	node,
 	x,
 	y,
@@ -196,7 +200,8 @@ const MapCard = memo(function MapCard({
 			data-key={node.key}
 			transform={`translate(${x - size / 2},${y - size / 2})`}
 			role="button"
-			tabIndex={0}
+			tabIndex={tabStop ? 0 : -1}
+			aria-pressed={selected}
 			aria-label={node.name}
 		>
 			<title>{node.name}</title>
@@ -285,7 +290,8 @@ const MapLink = memo(function MapLink({
 export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 	const [colorBy, setColorBy] = useState<ColorBy>("community");
 	const [showSingles, setShowSingles] = useState(false);
-	const [selected, setSelected] = useState<string | null>(null);
+	const [selection, setSelected] = useState<string | null>(null);
+	const [tabKey, setTabKey] = useState<string | null>(null);
 	/** The zoom level, updated when a zoom gesture ends; it picks what the cards show. */
 	const [zoomK, setZoomK] = useState(1);
 	const [density, setDensity] = useState(1);
@@ -316,6 +322,8 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		return first.filter((n) => linked.has(n.key));
 	}, [data.nodes, data.edges, showSingles]);
 	const keys = useMemo(() => new Set(nodes.map((n) => n.key)), [nodes]);
+	const selected = selection && keys.has(selection) ? selection : null;
+	const tabStop = tabKey && keys.has(tabKey) ? tabKey : nodes[0]?.key;
 	const edges = useMemo(
 		() => data.edges.filter((e) => keys.has(e.a) && keys.has(e.b)),
 		[data.edges, keys],
@@ -491,10 +499,16 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 		[neighbours],
 	);
 	const hovered = useRef<string | null>(null);
-	// Redrawn cards keep their attributes, but a new set of cards or a new selection needs them again.
+	const endPreview = () => {
+		hovered.current = null;
+		light(selected);
+	};
+	// Removing a card does not reliably fire a blur or pointer-leave event.
 	useEffect(() => {
+		if (selection && !selected) setSelected(null);
+		if (hovered.current && !keys.has(hovered.current)) hovered.current = null;
 		if (positions) light(hovered.current ?? selected);
-	}, [light, selected, positions]);
+	}, [keys, light, selected, selection, positions]);
 
 	// Pan and zoom, fitted to the whole map whenever the layout changes.
 	useEffect(() => {
@@ -638,11 +652,13 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 			</Group>
 
 			<div style={{ position: "relative" }}>
+				{/* biome-ignore lint/a11y/useSemanticElements: interactive SVG cards require a group inside the graphic. */}
 				<svg
 					ref={svgRef}
 					width="100%"
 					height={HEIGHT}
-					role="img"
+					role="group"
+					aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End"
 					aria-label={t`Map of organisations and their links`}
 					style={{
 						background: "var(--mantine-color-body)",
@@ -687,20 +703,57 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 						onPointerUp={onPointerUp}
 						onPointerCancel={onPointerUp}
 						onPointerOver={onPointerOver}
-						onPointerLeave={() => {
-							hovered.current = null;
-							light(selected);
+						onPointerLeave={endPreview}
+						onBlur={(ev) => {
+							if (
+								ev.relatedTarget instanceof Node &&
+								ev.currentTarget.contains(ev.relatedTarget)
+							)
+								return;
+							endPreview();
 						}}
 						onFocus={(ev) => {
 							hovered.current =
 								cardOf(ev.target)?.getAttribute("data-key") ?? null;
+							setTabKey(hovered.current);
 							light(hovered.current ?? selected);
 						}}
 						onKeyDown={(ev) => {
-							const key = cardOf(ev.target)?.getAttribute("data-key");
-							if (!key || (ev.key !== "Enter" && ev.key !== " ")) return;
+							const card = cardOf(ev.target);
+							const key = card?.getAttribute("data-key");
+							if (!card || !key || ev.altKey || ev.metaKey || ev.ctrlKey)
+								return;
+							if (ev.key === "Enter" || ev.key === " ") {
+								ev.preventDefault();
+								setSelected((s) => (s === key ? null : key));
+								return;
+							}
+							// Tab exits the graph. Arrow keys move between visible cards in document order.
+							if (
+								![
+									"ArrowLeft",
+									"ArrowRight",
+									"ArrowUp",
+									"ArrowDown",
+									"Home",
+									"End",
+								].includes(ev.key)
+							)
+								return;
 							ev.preventDefault();
-							setSelected((s) => (s === key ? null : key));
+							const cards = Array.from(
+								ev.currentTarget.querySelectorAll<SVGGElement>("[data-card]"),
+							);
+							const step =
+								ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 1;
+							const next =
+								ev.key === "Home"
+									? 0
+									: ev.key === "End"
+										? cards.length - 1
+										: (cards.indexOf(card) + step + cards.length) %
+											cards.length;
+							cards[next]?.focus();
 						}}
 					>
 						{positions &&
@@ -731,6 +784,8 @@ export function GtmNetworkMap({ data }: { data: GtmNetworkResponse }) {
 								return (
 									<MapCard
 										key={n.key}
+										selected={n.key === selected}
+										tabStop={n.key === tabStop}
 										node={n}
 										x={p.x}
 										y={p.y}
