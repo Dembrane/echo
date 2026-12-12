@@ -508,8 +508,13 @@ msgstr "Esiste già un'organizzazione chiamata {name}."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
-msgstr "Chi firma dall’esterno può anche scegliere il ruolo Fatturazione al momento della firma. Il ruolo dà accesso a fatture, spazi di lavoro condivisi e altri documenti."
+msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
+msgstr "Un firmatario esterno può anche accettare il ruolo Fatturazione. Potrà gestire la fatturazione, leggere le fatture, rispondere alle attività e firmare documenti senza un firmatario designato."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
+#~ msgstr "Chi firma dall’esterno può anche scegliere il ruolo Fatturazione al momento della firma. Il ruolo dà accesso a fatture, spazi di lavoro condivisi e altri documenti."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "An owner or admin can change a signer until they sign. Contact us to change the DPIA request."
@@ -1538,8 +1543,12 @@ msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Se no, il DPA diventa un documento a parte per chi può firmarlo."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
-msgstr "Se non fai ancora parte dell’organizzazione, entrando nella sala ne diventi membro e puoi accedere agli spazi di lavoro condivisi."
+#~ msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+#~ msgstr "Se non fai ancora parte dell’organizzazione, entrando nella sala ne diventi membro e puoi accedere agli spazi di lavoro condivisi."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member. This can give you access to shared workspaces."
+msgstr "Se non fai ancora parte di questa organizzazione, ne diventi membro entrando nella sala. Potresti così accedere agli spazi di lavoro condivisi."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
@@ -2285,8 +2294,12 @@ msgid "Optional"
 msgstr "Facoltativo"
 
 #: src/features/accounts/signing/SignRoute.tsx
-msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
-msgstr "Facoltativo fino al {deadline}. Puoi gestire la fatturazione, leggere le fatture, accedere agli spazi di lavoro condivisi e firmare documenti senza un firmatario designato. Lascia la casella vuota per firmare solo questo documento."
+msgid "Optional until {deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Facoltativo fino a {deadline}. L’accesso alla fatturazione continua dopo la firma. Puoi gestire la fatturazione, leggere le fatture, rispondere alle attività e firmare documenti senza un firmatario designato. Lascia la casella vuota per firmare solo questo documento."
+
+#: src/features/accounts/signing/SignRoute.tsx
+#~ msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+#~ msgstr "Facoltativo fino al {deadline}. Puoi gestire la fatturazione, leggere le fatture, accedere agli spazi di lavoro condivisi e firmare documenti senza un firmatario designato. Lascia la casella vuota per firmare solo questo documento."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"
@@ -3564,6 +3577,10 @@ msgstr "Impossibile caricare questo account."
 msgid "This area is for dembrane staff."
 msgstr "Quest'area è riservata allo staff di dembrane."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This can include projects and transcripts shared there."
+msgstr "Questo può includere i progetti e le trascrizioni condivisi in quegli spazi."
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document could not be loaded."
@@ -3606,8 +3623,8 @@ msgid "This does not cancel separate signing requests."
 msgstr "Le richieste di firma separate restano valide."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "This includes access to projects and transcripts in those workspaces."
-msgstr "Questo comprende l’accesso ai progetti e alle trascrizioni in quegli spazi di lavoro."
+#~ msgid "This includes access to projects and transcripts in those workspaces."
+#~ msgstr "Questo comprende l’accesso ai progetti e alle trascrizioni in quegli spazi di lavoro."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation could not be loaded"

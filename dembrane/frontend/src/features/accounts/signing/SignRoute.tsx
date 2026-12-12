@@ -1481,7 +1481,7 @@ export function FinishStep({
 			{invite && (
 				<Checkbox
 					label={t`Also join the organisation with the Billing role`}
-					description={t`Optional until ${deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document.`}
+					description={t`Optional until ${deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document.`}
 					checked={consent === invitation}
 					onChange={(event) =>
 						setConsent(event.currentTarget.checked ? invitation : null)

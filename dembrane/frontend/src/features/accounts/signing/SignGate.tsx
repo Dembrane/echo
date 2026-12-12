@@ -686,7 +686,7 @@ function RoomScope({ expires }: { expires?: string | undefined }) {
 			<Text>
 				<Trans>
 					If you are new to this organisation, joining the room also makes you a
-					member and gives you access to its shared workspaces.
+					member. This can give you access to shared workspaces.
 				</Trans>
 			</Text>
 			<Text size="sm">

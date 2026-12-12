@@ -1000,19 +1000,19 @@ msgstr "SHA-256 підписаного PDF"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.subject"
-msgstr "{inviter_name} запрошує вас переглянути пропозицію для {org_name}"
+msgstr "Запрошення до кімнати даних"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.preview"
-msgstr "Перегляньте пропозицію та DPA разом із колегами."
+msgstr "Дізнайтеся, що можна прочитати в кімнаті даних."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.heading"
-msgstr "Перегляньте пропозицію для {org_name} разом із колегами"
+msgstr "Кімната даних організації {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.body"
-msgstr "{inviter_name} запрошує вас прочитати пропозицію та угоду про обробку даних (DPA) від dembrane для {org_name} і побачити, хто що робить у цьому рішенні."
+msgstr "{inviter_name} запрошує вас до кімнати даних організації {org_name}. Ви побачите учасників, усі спільні пропозиції й угоди про обробку даних (DPA), підписані копії та відповіді на завдання."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
@@ -1020,11 +1020,11 @@ msgstr "Доступ до кімнати даних не змінює вашу �
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
-msgstr "Переглянути пропозицію"
+msgstr "Відкрити кімнату даних"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.text_cta"
-msgstr "Переглянути пропозицію:"
+msgstr "Відкрити кімнату даних"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
@@ -1204,8 +1204,8 @@ msgstr "Пропозицію можна підписати до {date} вклю�
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "До {deadline} UTC під час підписання можна також приєднатися до організації з роллю «Рахунки». Можна підписати й без вступу."
+msgstr "Можна підписати документ, не вступаючи до організації. Якщо запрошення на роль «Оплата» ще дійсне, ви можете прийняти його під час підписання до {deadline} UTC. Роль збережеться після підписання. Ви зможете керувати оплатою, переглядати рахунки, відповідати на завдання й підписувати документи без призначеного підписанта."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
-msgstr "Після прийняття запрошення ви отримаєте доступ до кімнати даних. Якщо ви ще не в організації, ви також станете її учасником і зможете відкривати спільні робочі простори. Запрошення не дає права підписувати документи чи переглядати рахунки."
+msgstr "Якщо ви ще не належите до організації, прийнявши запрошення, ви станете її учасником. Ви можете отримати доступ до робочих просторів, відкритих для всіх учасників. Запрошення не дає права підписувати документи або переглядати рахунки."

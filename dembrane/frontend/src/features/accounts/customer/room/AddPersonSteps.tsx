@@ -530,9 +530,9 @@ export function AddPersonSteps({
 						{(assignment || newSigns.length > 0) && !known?.org_role && (
 							<Text size="sm">
 								<Trans>
-									An outside signer may also choose the Billing role when
-									signing. This gives access to invoices, shared workspaces and
-									other documents.
+									An outside signer may also accept the Billing role. It lets
+									them manage billing, read invoices, answer tasks and sign
+									documents without a named signer.
 								</Trans>
 							</Text>
 						)}
@@ -615,9 +615,7 @@ function WorkspaceReach({ first, reach }: { first: string; reach: number }) {
 				one: `${first} will also be a member of # workspace that is open to everyone in your organisation.`,
 				other: `${first} will also be a member of # workspaces that are open to everyone in your organisation.`,
 			})}{" "}
-			<Trans>
-				This includes access to projects and transcripts in those workspaces.
-			</Trans>
+			<Trans>This can include projects and transcripts shared there.</Trans>
 		</Text>
 	);
 }

@@ -508,8 +508,13 @@ msgstr "Eine Organisation namens {name} gibt es schon."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
-msgstr "Externe können beim Unterschreiben auch die Rolle Abrechnung wählen. Damit haben sie Zugriff auf Rechnungen, geteilte Arbeitsbereiche und weitere Dokumente."
+msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
+msgstr "Externe Unterzeichnende können auch die Rolle Abrechnung annehmen. Damit können sie die Abrechnung verwalten, Rechnungen lesen, Aufgaben beantworten und Dokumente ohne zugewiesene unterzeichnende Person unterschreiben."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
+#~ msgstr "Externe können beim Unterschreiben auch die Rolle Abrechnung wählen. Damit haben sie Zugriff auf Rechnungen, geteilte Arbeitsbereiche und weitere Dokumente."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "An owner or admin can change a signer until they sign. Contact us to change the DPIA request."
@@ -1538,8 +1543,12 @@ msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Wenn nicht, wird die DPA ein eigenes Dokument für jemanden, der es darf."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
-msgstr "Wenn du noch kein Mitglied dieser Organisation bist, wirst du beim Beitritt zum Datenraum auch Mitglied und erhältst Zugriff auf gemeinsame Arbeitsbereiche."
+#~ msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+#~ msgstr "Wenn du noch kein Mitglied dieser Organisation bist, wirst du beim Beitritt zum Datenraum auch Mitglied und erhältst Zugriff auf gemeinsame Arbeitsbereiche."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member. This can give you access to shared workspaces."
+msgstr "Wenn du der Organisation noch nicht angehörst, wirst du beim Beitritt zum Datenraum Mitglied. Dadurch kannst du Zugriff auf geteilte Arbeitsbereiche erhalten."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
@@ -2285,8 +2294,12 @@ msgid "Optional"
 msgstr "Optional"
 
 #: src/features/accounts/signing/SignRoute.tsx
-msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
-msgstr "Optional bis {deadline}. Du kannst die Abrechnung verwalten, Rechnungen lesen, auf geteilte Arbeitsbereiche zugreifen und Dokumente ohne benannte Person unterschreiben. Lass das Feld frei, um nur dieses Dokument zu unterschreiben."
+msgid "Optional until {deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Optional bis {deadline}. Der Zugriff auf die Abrechnung bleibt nach der Unterschrift bestehen. Du kannst die Abrechnung verwalten, Rechnungen lesen, Aufgaben beantworten und Dokumente ohne zugewiesene unterzeichnende Person unterschreiben. Lass das Kästchen leer, wenn du nur dieses Dokument unterschreiben möchtest."
+
+#: src/features/accounts/signing/SignRoute.tsx
+#~ msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+#~ msgstr "Optional bis {deadline}. Du kannst die Abrechnung verwalten, Rechnungen lesen, auf geteilte Arbeitsbereiche zugreifen und Dokumente ohne benannte Person unterschreiben. Lass das Feld frei, um nur dieses Dokument zu unterschreiben."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"
@@ -3564,6 +3577,10 @@ msgstr "Dieses Konto konnte nicht geladen werden."
 msgid "This area is for dembrane staff."
 msgstr "Dieser Bereich ist für das Team von dembrane."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This can include projects and transcripts shared there."
+msgstr "Das kann dort geteilte Projekte und Transkripte einschließen."
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document could not be loaded."
@@ -3606,8 +3623,8 @@ msgid "This does not cancel separate signing requests."
 msgstr "Separate Unterschriftsanfragen bleiben bestehen."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "This includes access to projects and transcripts in those workspaces."
-msgstr "Dazu gehört der Zugriff auf Projekte und Transkripte in diesen Arbeitsbereichen."
+#~ msgid "This includes access to projects and transcripts in those workspaces."
+#~ msgstr "Dazu gehört der Zugriff auf Projekte und Transkripte in diesen Arbeitsbereichen."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation could not be loaded"

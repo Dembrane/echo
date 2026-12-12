@@ -527,6 +527,9 @@ describe("signing, in the same flow", () => {
 		expect(screen.getByTestId("person-review").textContent).toContain(
 			"Billing",
 		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"sign documents without a named signer",
+		);
 		next();
 		await screen.findByTestId("person-sent");
 		expect(onSubmit).toHaveBeenCalledTimes(1);

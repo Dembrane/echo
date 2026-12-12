@@ -1000,19 +1000,19 @@ msgstr "SHA-256 del PDF firmato"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.subject"
-msgstr "{inviter_name} ti ha invitato all'offerta per {org_name}"
+msgstr "Invito alla sala dati"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.preview"
-msgstr "Leggi l'offerta e il DPA insieme ai tuoi colleghi."
+msgstr "Scopri cosa puoi leggere nella sala dati."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.heading"
-msgstr "Guarda l'offerta per {org_name} con i tuoi colleghi"
+msgstr "Sala dati di {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.body"
-msgstr "{inviter_name} ti ha invitato a leggere l'offerta e l'accordo sul trattamento dei dati (DPA) di dembrane per {org_name}, e a vedere chi fa cosa nella decisione."
+msgstr "{inviter_name} ti ha invitato nella sala dati di {org_name}. Puoi vedere i partecipanti, tutte le offerte e gli accordi sul trattamento dei dati (DPA) condivisi, le copie firmate e le risposte alle attività."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
@@ -1020,11 +1020,11 @@ msgstr "L’accesso alla sala dati non modifica il tuo ruolo nell’organizzazio
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
-msgstr "Leggi l'offerta"
+msgstr "Apri la sala dati"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.text_cta"
-msgstr "Leggi l'offerta:"
+msgstr "Apri la sala dati"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
@@ -1204,8 +1204,8 @@ msgstr "Puoi firmare l’offerta fino al {date} incluso (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Fino al {deadline} UTC, al momento della firma puoi anche entrare nell’organizzazione con il ruolo Fatturazione. Puoi firmare senza entrare a farne parte."
+msgstr "Puoi firmare senza entrare nell’organizzazione. Se l’invito per il ruolo Fatturazione è ancora valido, puoi accettarlo al momento della firma prima del {deadline} UTC. Manterrai il ruolo dopo la firma. Potrai gestire la fatturazione, leggere le fatture, rispondere alle attività e firmare documenti senza un firmatario designato."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
-msgstr "Accettando potrai accedere alla sala dati. Se non fai ancora parte dell’organizzazione, ne diventi membro e puoi aprire gli spazi di lavoro condivisi. L’invito non ti permette di firmare o vedere le fatture."
+msgstr "Se non fai ancora parte dell’organizzazione, ne diventi membro accettando l’invito. Potresti così accedere agli spazi di lavoro aperti a tutti i membri. L’invito non consente di firmare né di vedere le fatture."

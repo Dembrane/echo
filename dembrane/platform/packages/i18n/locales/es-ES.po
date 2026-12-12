@@ -1000,19 +1000,19 @@ msgstr "SHA-256 del PDF firmado"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.subject"
-msgstr "{inviter_name} te ha invitado a la oferta para {org_name}"
+msgstr "Invitación a la sala de datos"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.preview"
-msgstr "Lee la oferta y el DPA con tus compañeros."
+msgstr "Consulta qué puedes leer en la sala de datos."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.heading"
-msgstr "Revisa la oferta para {org_name} con tus compañeros"
+msgstr "Sala de datos de {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.body"
-msgstr "{inviter_name} te ha invitado a leer la oferta y el acuerdo de tratamiento de datos (DPA) de dembrane para {org_name}, y a ver quién hace qué en la decisión."
+msgstr "{inviter_name} te ha invitado a la sala de datos de {org_name}. Podrás ver a los participantes, todas las ofertas y los acuerdos de tratamiento de datos (DPA) compartidos, las copias firmadas y las respuestas a las tareas."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
@@ -1020,11 +1020,11 @@ msgstr "El acceso a la sala de datos no cambia tu rol en la organización ni qui
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
-msgstr "Leer la oferta"
+msgstr "Abrir la sala de datos"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.text_cta"
-msgstr "Leer la oferta:"
+msgstr "Abrir la sala de datos"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
@@ -1204,8 +1204,8 @@ msgstr "Puedes firmar la oferta hasta el {date} inclusive (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Hasta el {deadline} UTC, al firmar también puedes unirte a la organización con el rol de Facturación. Puedes firmar sin unirte."
+msgstr "Puedes firmar sin unirte a la organización. Si la invitación al rol de Facturación sigue abierta, podrás aceptarla al firmar antes de {deadline} UTC. Conservarás el rol después de firmar. Podrás gestionar la facturación, leer facturas, responder a tareas y firmar documentos sin firmante asignado."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
-msgstr "Al aceptar, accedes a la sala de datos. Si aún no perteneces a la organización, te unes como miembro y puedes abrir sus espacios compartidos. Esta invitación no permite firmar ni ver facturas."
+msgstr "Si aún no perteneces a la organización, te harás miembro al aceptar. Esto puede darte acceso a espacios de trabajo abiertos a todos los miembros. La invitación no permite firmar ni ver facturas."

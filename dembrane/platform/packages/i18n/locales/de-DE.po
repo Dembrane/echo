@@ -1000,19 +1000,19 @@ msgstr "SHA-256 des unterzeichneten PDFs"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.subject"
-msgstr "{inviter_name} hat dich zum Angebot für {org_name} eingeladen"
+msgstr "Einladung zum Datenraum"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.preview"
-msgstr "Lies das Angebot und die DPA zusammen mit deinem Team."
+msgstr "Sieh dir an, was du im Datenraum lesen kannst."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.heading"
-msgstr "Schau dir das Angebot für {org_name} mit an"
+msgstr "Datenraum von {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.body"
-msgstr "{inviter_name} hat dich eingeladen, das Angebot und den Auftragsverarbeitungsvertrag (DPA) von dembrane für {org_name} zu lesen und zu sehen, wer bei der Entscheidung was übernimmt."
+msgstr "{inviter_name} hat dich in den Datenraum von {org_name} eingeladen. Dort siehst du alle Teilnehmenden, alle geteilten Angebote und Auftragsverarbeitungsverträge (DPA), unterschriebene Kopien und Antworten auf Aufgaben."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
@@ -1020,11 +1020,11 @@ msgstr "Der Zugang zum Datenraum ändert weder deine Rolle in der Organisation n
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
-msgstr "Angebot lesen"
+msgstr "Datenraum öffnen"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.text_cta"
-msgstr "Angebot lesen:"
+msgstr "Datenraum öffnen"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
@@ -1204,8 +1204,8 @@ msgstr "Du kannst das Angebot bis einschließlich {date} (UTC) unterzeichnen."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Bis {deadline} UTC kannst du der Organisation beim Unterschreiben auch mit der Rolle Abrechnung beitreten. Du kannst auch ohne Beitritt unterschreiben."
+msgstr "Du kannst auch ohne Mitgliedschaft in der Organisation unterschreiben. Wenn die Einladung zur Rolle Abrechnung noch offen ist, kannst du sie beim Unterschreiben vor {deadline} UTC annehmen. Du behältst die Rolle nach der Unterschrift. Damit kannst du die Abrechnung verwalten, Rechnungen lesen, Aufgaben beantworten und Dokumente ohne zugewiesene unterzeichnende Person unterschreiben."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
-msgstr "Wenn du annimmst, erhältst du Zugang zum Datenraum. Falls du noch kein Mitglied der Organisation bist, trittst du ihr bei und kannst gemeinsame Arbeitsbereiche öffnen. Diese Einladung gibt dir keine Rechte zum Unterzeichnen oder Einsehen von Rechnungen."
+msgstr "Wenn du der Organisation noch nicht angehörst, wirst du mit der Annahme Mitglied. So kannst du Zugriff auf Arbeitsbereiche erhalten, die allen Mitgliedern offenstehen. Die Einladung berechtigt dich weder zum Unterschreiben noch zum Einsehen von Rechnungen."

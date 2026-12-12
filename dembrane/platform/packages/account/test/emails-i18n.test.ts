@@ -165,11 +165,16 @@ test("the signer invite says who asked, for which organisation, and what to do i
       template: "account_room_invite",
       data: { inviter_name: "Bram", org_name: "Acme", room_url: "https://d/room" },
     } as const;
+    expect(subjectOf(invitation, locale)).not.toMatch(/Bram|Acme/);
     const join = render({ ...invitation, data: { ...invitation.data, expires_at: until } }, locale);
     for (const body of [sign.html, sign.text]) {
       expect(body).toContain("12:15 UTC");
       expect(body).toContain("2026-10-15");
       expect(body).toContain(locale === "en-US" ? "Billing" : "Facturering");
+      expect(body).toContain(locale === "en-US" ? "invoices" : "facturen");
+      expect(body).toContain(
+        locale === "en-US" ? "without a named signer" : "zonder aangewezen ondertekenaar",
+      );
       expect(body).toContain(
         locale === "en-US" ? "sign without joining" : "ondertekenen zonder lid te worden",
       );
@@ -177,6 +182,8 @@ test("the signer invite says who asked, for which organisation, and what to do i
     for (const body of [join.html, join.text]) {
       expect(body).toContain("12:15 UTC");
       expect(body).toContain(locale === "en-US" ? "workspaces" : "werkruimtes");
+      expect(body).toContain(locale === "en-US" ? "signed copies" : "ondertekende exemplaren");
+      expect(body).toContain(locale === "en-US" ? "task replies" : "antwoorden op taken");
     }
     expect(render(invitation, locale).text).not.toContain("UTC");
   }

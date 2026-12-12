@@ -1005,19 +1005,19 @@ msgstr "SHA-256 of the signed PDF"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.subject"
-msgstr "{inviter_name} invited you to the offer for {org_name}"
+msgstr "Data room invitation"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.preview"
-msgstr "Read the offer and the DPA with your colleagues."
+msgstr "See what people in the data room can read."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.heading"
-msgstr "Join your colleagues on the offer for {org_name}"
+msgstr "Data room for {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.body"
-msgstr "{inviter_name} invited you to read the offer and the data processing agreement (DPA) from dembrane for {org_name}, and to see who does what in the decision."
+msgstr "{inviter_name} invited you to the data room for {org_name}. You can see everyone in the room, all shared offers and data processing agreements (DPAs), signed copies and task replies."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
@@ -1025,11 +1025,11 @@ msgstr "Room access does not change your organisation role or who can sign."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
-msgstr "Read the offer"
+msgstr "Open the data room"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.text_cta"
-msgstr "Read the offer:"
+msgstr "Open the data room"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
@@ -1209,8 +1209,8 @@ msgstr "You can sign the offer through {date} (UTC)."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "You can sign without joining the organisation. If the Billing invitation is still open, you can accept it when you sign before {deadline} UTC. The role continues after that date."
+msgstr "You can sign without joining the organisation. If the Billing invitation is still open, you can accept it when you sign before {deadline} UTC. You keep the role after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
-msgstr "Accepting gives you room access. If you are new to the organisation, you also join as a member and can open its shared workspaces. This invitation does not let you sign or view invoices."
+msgstr "If you are new to the organisation, accepting also makes you a member. This can give you access to workspaces open to all members. This invitation does not let you sign documents or view invoices."

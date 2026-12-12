@@ -1000,19 +1000,19 @@ msgstr "SHA-256 van de ondertekende pdf"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.subject"
-msgstr "{inviter_name} heeft je uitgenodigd voor de offerte van {org_name}"
+msgstr "Uitnodiging voor de dataroom"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.preview"
-msgstr "Lees de offerte en de DPA samen met je collega's."
+msgstr "Bekijk wat je in de dataroom kunt lezen."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.heading"
-msgstr "Kijk mee naar de offerte voor {org_name}"
+msgstr "Dataroom van {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.body"
-msgstr "{inviter_name} heeft je uitgenodigd om de offerte en de verwerkersovereenkomst (DPA) van dembrane voor {org_name} te lezen, en te zien wie wat doet in het besluit."
+msgstr "{inviter_name} heeft je uitgenodigd voor de dataroom van {org_name}. Je ziet wie er in de dataroom zit, alle gedeelde offertes en verwerkersovereenkomsten (DPA’s), ondertekende exemplaren en antwoorden op taken."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
@@ -1020,11 +1020,11 @@ msgstr "Toegang tot de dataroom verandert je rol in de organisatie niet. Ook bli
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
-msgstr "Offerte lezen"
+msgstr "Dataroom openen"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.text_cta"
-msgstr "Offerte lezen:"
+msgstr "Dataroom openen"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
@@ -1204,8 +1204,8 @@ msgstr "Je kunt de offerte tot en met {date} (UTC) ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.billing"
-msgstr "Je kunt ondertekenen zonder lid te worden van de organisatie. Als de uitnodiging voor de rol Facturering nog openstaat, kun je die bij het ondertekenen vóór {deadline} UTC accepteren. Je houdt de rol ook na die datum."
+msgstr "Je kunt ondertekenen zonder lid te worden van de organisatie. Als de uitnodiging voor de rol Facturering nog openstaat, kun je die bij het ondertekenen vóór {deadline} UTC accepteren. Je houdt de rol daarna. Je kunt de facturering beheren, facturen lezen, taken beantwoorden en documenten zonder aangewezen ondertekenaar ondertekenen."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.join"
-msgstr "Als je de uitnodiging accepteert, krijg je toegang tot de dataroom. Ben je nog geen lid van de organisatie? Dan word je lid en krijg je ook toegang tot gedeelde werkruimtes. Deze uitnodiging geeft je geen recht om te tekenen of facturen te bekijken."
+msgstr "Ben je nog geen lid van de organisatie? Dan word je lid als je de uitnodiging accepteert. Je krijgt dan ook toegang tot eventuele werkruimtes die voor alle leden openstaan. Deze uitnodiging geeft je geen recht om te tekenen of facturen te bekijken."

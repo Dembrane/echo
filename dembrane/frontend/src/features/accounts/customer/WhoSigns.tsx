@@ -503,9 +503,9 @@ export function WhoSigns({
 								{mayName && (offerOther || dpaOther) && (
 									<Text size="sm" mt="xs">
 										<Trans>
-											An outside signer may also choose the Billing role when
-											signing. This gives access to invoices, shared workspaces
-											and other documents.
+											An outside signer may also accept the Billing role. It
+											lets them manage billing, read invoices, answer tasks and
+											sign documents without a named signer.
 										</Trans>
 									</Text>
 								)}

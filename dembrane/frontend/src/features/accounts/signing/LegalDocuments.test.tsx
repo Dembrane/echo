@@ -118,7 +118,12 @@ describe("optional Billing invitation at signing", () => {
 			name: /also join the organisation with the billing role/i,
 		}) as HTMLInputElement;
 		expect(checkbox.checked).toBe(false);
-		expect(screen.getByText(/optional until.*2035/i)).toBeTruthy();
+		const disclosure = screen.getByText(/optional until.*2035/i);
+		expect(disclosure.textContent).toContain("continues after signing");
+		expect(disclosure.textContent).toContain(
+			"sign documents without a named signer",
+		);
+		expect(disclosure.textContent).not.toContain("shared workspaces");
 		fireEvent.click(screen.getByTestId("sign-submit"));
 		expect(sign).toHaveBeenLastCalledWith(undefined);
 		fireEvent.click(checkbox);

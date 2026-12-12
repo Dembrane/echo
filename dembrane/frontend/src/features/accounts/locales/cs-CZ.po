@@ -508,8 +508,13 @@ msgstr "Organizace s názvem {name} už existuje."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
-msgstr "Externí podepisující může při podpisu zvolit také roli Fakturace. Získá tím přístup k fakturám, sdíleným pracovním prostorům a dalším dokumentům."
+msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
+msgstr "Externí podepisující může přijmout také roli Fakturace. Může pak spravovat fakturaci, číst faktury, odpovídat na úkoly a podepisovat dokumenty bez určeného podepisujícího."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
+#~ msgstr "Externí podepisující může při podpisu zvolit také roli Fakturace. Získá tím přístup k fakturám, sdíleným pracovním prostorům a dalším dokumentům."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "An owner or admin can change a signer until they sign. Contact us to change the DPIA request."
@@ -1538,8 +1543,12 @@ msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Pokud ne, DPA se stane samostatným dokumentem pro někoho, kdo ho podepsat smí."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
-msgstr "Pokud nejste členem této organizace, vstupem do datové místnosti se jím stanete a získáte přístup ke sdíleným pracovním prostorům."
+#~ msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+#~ msgstr "Pokud nejste členem této organizace, vstupem do datové místnosti se jím stanete a získáte přístup ke sdíleným pracovním prostorům."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member. This can give you access to shared workspaces."
+msgstr "Pokud nejste členem této organizace, vstupem do místnosti se jím stanete. Můžete tak získat přístup ke sdíleným pracovním prostorům."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
@@ -2285,8 +2294,12 @@ msgid "Optional"
 msgstr "Nepovinné"
 
 #: src/features/accounts/signing/SignRoute.tsx
-msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
-msgstr "Nepovinné do {deadline}. Můžete spravovat fakturaci, číst faktury, používat sdílené pracovní prostory a podepisovat dokumenty bez určeného podepisujícího. Pokud chcete podepsat jen tento dokument, ponechte pole nezaškrtnuté."
+msgid "Optional until {deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Volitelné do {deadline}. Přístup k fakturaci zůstane i po podpisu. Můžete spravovat fakturaci, číst faktury, odpovídat na úkoly a podepisovat dokumenty bez určeného podepisujícího. Pokud chcete podepsat jen tento dokument, políčko nezaškrtávejte."
+
+#: src/features/accounts/signing/SignRoute.tsx
+#~ msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+#~ msgstr "Nepovinné do {deadline}. Můžete spravovat fakturaci, číst faktury, používat sdílené pracovní prostory a podepisovat dokumenty bez určeného podepisujícího. Pokud chcete podepsat jen tento dokument, ponechte pole nezaškrtnuté."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"
@@ -3564,6 +3577,10 @@ msgstr "Tento účet se nepodařilo načíst."
 msgid "This area is for dembrane staff."
 msgstr "Tato část je určena pro tým dembrane."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This can include projects and transcripts shared there."
+msgstr "Může jít i o projekty a přepisy sdílené v těchto prostorech."
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document could not be loaded."
@@ -3606,8 +3623,8 @@ msgid "This does not cancel separate signing requests."
 msgstr "Samostatné žádosti o podpis zůstávají platné."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "This includes access to projects and transcripts in those workspaces."
-msgstr "To zahrnuje i přístup k projektům a přepisům v těchto pracovních prostorech."
+#~ msgid "This includes access to projects and transcripts in those workspaces."
+#~ msgstr "To zahrnuje i přístup k projektům a přepisům v těchto pracovních prostorech."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation could not be loaded"
