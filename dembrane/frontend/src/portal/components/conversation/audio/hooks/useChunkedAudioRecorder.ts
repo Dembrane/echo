@@ -5,6 +5,12 @@ import audioAlertSound from "@/assets/audio-alert.mp3";
 const MIN_CHUNK_SIZE_BYTES = 1024; // 1KB
 /** The recorder hands over audio this often, so a crash loses at most this much. */
 const SLICE_MS = 1000;
+/** A flush never cuts a chunk younger than this: two slivers in a row read as an interruption. */
+export const MIN_FLUSH_AGE_MS = 2000;
+/** RMS above which a meter sample counts towards speechMs. */
+export const SPEECH_RMS = 0.02;
+/** Meter cadence: matches the 55 ms LiveSpline scroll so every tick gets a fresh reading. */
+const SAMPLE_MS = 50;
 
 type ChunkInfo = {
 	size: number;
@@ -18,6 +24,8 @@ export type ChunkSink = {
 };
 
 export type ChunkWriter = {
+	/** The server identifies each piece by the instant the recorder opened it. */
+	recordedAt?: string;
 	/** Each slice, in the order recorded. */
 	append: (slice: Blob) => void;
 	/** The chunk is good: its slices become one chunk to send. */
@@ -66,6 +74,17 @@ type UseAudioRecorderResult = {
 	/** The most recent sampled RMS in [0, 1], without resetting anything.
 	 * Safe for any number of readers: the waveform uses this. */
 	peekAudioLevel: () => number;
+	/** The live spectrum of the voice band (about 80 Hz to 4 kHz), one byte per FFT bin,
+	 * 0 to 255 on a decibel scale. Read into one reused buffer, so the caller must not keep
+	 * it across frames. Null when not actively recording or when the meter is unavailable. */
+	getFrequencyData: () => Uint8Array | null;
+	/** Cuts the running chunk now, through the ordinary stop-and-restart path. True once the
+	 * cut chunk was handed to the outbox; false when nothing was cut (not recording, paused,
+	 * or a chunk under 1 KB). Two calls during one cut share it. */
+	flushChunk: () => Promise<boolean>;
+	/** Milliseconds of sound above SPEECH_RMS since the recorder started. Only goes up.
+	 * Null when there is no meter. */
+	speechMs: () => number | null;
 };
 
 const preferredMimeTypes = ["audio/webm", "audio/wav", "video/mp4"];
@@ -119,10 +138,20 @@ const useChunkedAudioRecorder = ({
 	const meterSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
 	const analyserRef = useRef<AnalyserNode | null>(null);
 	const meterBufferRef = useRef<Uint8Array | null>(null);
+	// The analyser's spectrum, and a view on its voice band that getFrequencyData returns.
+	const frequencyBufferRef = useRef<Uint8Array | null>(null);
+	const voiceBandRef = useRef<Uint8Array | null>(null);
 	const peakLevelRef = useRef(0);
 	// The same sample, kept un-reset so drawing the meter cannot starve the
 	// beacon of the peak it is about to read.
 	const instantLevelRef = useRef(0);
+	const speechMsRef = useRef(0);
+
+	// Flush: when the running chunk started, who waits for the next cut, and a cut put off
+	// until the chunk is MIN_FLUSH_AGE_MS old.
+	const chunkStartedAtRef = useRef(0);
+	const flushWaitersRef = useRef<((cut: boolean) => void)[]>([]);
+	const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	// We create and "unlock" the Audio element during user gesture (startRecording),
 	// then reuse it for playback later when interruption is detected.
@@ -136,7 +165,7 @@ const useChunkedAudioRecorder = ({
 	const chunkHistoryRef = useRef<ChunkInfo[]>([]);
 	const hasCalledInterruptionCallbackRef = useRef(false);
 
-	const log = (...args: any[]) => {
+	const log = (...args: unknown[]) => {
 		if (debug) {
 			console.log(...args);
 		}
@@ -152,7 +181,6 @@ const useChunkedAudioRecorder = ({
 	// Sample the mic RMS frequently and accumulate the window max; the beacon
 	// reads and resets it via getAudioLevel. Gated on recording state.
 	useEffect(() => {
-		const SAMPLE_MS = 100;
 		const id = setInterval(() => {
 			const analyser = analyserRef.current;
 			const buffer = meterBufferRef.current;
@@ -176,6 +204,7 @@ const useChunkedAudioRecorder = ({
 				const instant = Math.sqrt(sumSquares / buffer.length);
 				peakLevelRef.current = Math.max(instant, peakLevelRef.current);
 				instantLevelRef.current = instant;
+				if (instant > SPEECH_RMS) speechMsRef.current += SAMPLE_MS;
 			} catch {
 				peakLevelRef.current = 0;
 				instantLevelRef.current = 0;
@@ -203,6 +232,8 @@ const useChunkedAudioRecorder = ({
 			meterCtxRef.current = null;
 			analyserRef.current = null;
 			meterBufferRef.current = null;
+			frequencyBufferRef.current = null;
+			voiceBandRef.current = null;
 			// Clean up audio alert element
 			if (audioAlertRef.current) {
 				audioAlertRef.current.pause();
@@ -218,6 +249,31 @@ const useChunkedAudioRecorder = ({
 	const chunkBufferRef = useRef<Blob[]>([]);
 	// The recorder hands over its last chunk in onstop, a moment after stop().
 	const handedOverRef = useRef<Promise<void>>(Promise.resolve());
+
+	/** Settles every flush waiting on this cut. Any cut serves them, a timer's too. */
+	const settleFlush = (cut: boolean) => {
+		if (flushTimerRef.current) {
+			clearTimeout(flushTimerRef.current);
+			flushTimerRef.current = null;
+		}
+		const waiters = flushWaitersRef.current;
+		flushWaitersRef.current = [];
+		for (const resolve of waiters) resolve(cut);
+	};
+
+	// The timer that ends a chunk every `timeslice`. The recorder's onstop starts the next
+	// one. A flush restarts it, so the timer does not cut a sliver right after.
+	const startChunkInterval = () => {
+		if (startRecordingIntervalRef.current)
+			clearInterval(startRecordingIntervalRef.current);
+		startRecordingIntervalRef.current = setInterval(() => {
+			log("Checking if MediaRecorder should be stopped");
+			if (mediaRecorderRef.current?.state === "recording") {
+				log("attempting to Stop recording chunk");
+				mediaRecorderRef.current.stop();
+			}
+		}, timeslice);
+	};
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: needs to be looked at
 	const startRecordingChunk = useCallback(() => {
@@ -250,6 +306,7 @@ const useChunkedAudioRecorder = ({
 		mediaRecorderRef.current = recorder;
 		// Each chunk is still one recorder's file, written a slice at a time.
 		recorder.start(SLICE_MS);
+		chunkStartedAtRef.current = Date.now();
 		const writer = sink.begin(mimeType);
 
 		recorder.ondataavailable = (event) => {
@@ -274,6 +331,7 @@ const useChunkedAudioRecorder = ({
 			}
 
 			chunkBufferRef.current = [];
+			settleFlush(false);
 			onRecordingInterrupted?.();
 		};
 
@@ -293,7 +351,7 @@ const useChunkedAudioRecorder = ({
 			}
 		};
 
-		recorder.onstop = () => {
+		const onStop = () => {
 			log("MediaRecorder stopped");
 			const chunkSize = chunkBufferRef.current.reduce(
 				(bytes, slice) => bytes + slice.size,
@@ -323,6 +381,7 @@ const useChunkedAudioRecorder = ({
 
 				// First suspicious chunk - don't upload it, but continue recording
 				chunkBufferRef.current = [];
+				settleFlush(false);
 				restartChunk();
 				return;
 			}
@@ -330,11 +389,23 @@ const useChunkedAudioRecorder = ({
 			// Good chunk - reset suspicious counter and upload
 			suspiciousChunkCountRef.current = 0;
 			void writer.seal();
+			settleFlush(true);
 
 			// flush the buffer and restart
 			chunkBufferRef.current = [];
 			restartChunk();
 		};
+		// A flush or timer may already have stopped this recorder. Finish must still
+		// wait for its asynchronous final slice to reach the outbox.
+		handedOverRef.current = new Promise((resolve) => {
+			recorder.onstop = () => {
+				try {
+					onStop();
+				} finally {
+					resolve();
+				}
+			};
+		});
 	}, [isRecording]);
 
 	const startRecording = async (initialTime = 0): Promise<boolean> => {
@@ -424,6 +495,13 @@ const useChunkedAudioRecorder = ({
 					meterSourceRef.current = source;
 					analyserRef.current = analyser;
 					meterBufferRef.current = new Uint8Array(analyser.frequencyBinCount);
+					const spectrum = new Uint8Array(analyser.frequencyBinCount);
+					const binHz = meterCtx.sampleRate / analyser.fftSize;
+					frequencyBufferRef.current = spectrum;
+					voiceBandRef.current = spectrum.subarray(
+						Math.max(1, Math.floor(80 / binHz)),
+						Math.min(spectrum.length, Math.ceil(4000 / binHz) + 1),
+					);
 				}
 			} catch (error) {
 				log("VU meter setup failed (non-fatal)", error);
@@ -445,24 +523,7 @@ const useChunkedAudioRecorder = ({
 			setRecordingTime(initialTime);
 			startRecordingChunk();
 
-			// allow to restart recording chunk
-			startRecordingIntervalRef.current = setInterval(() => {
-				log("Checking if MediaRecorder should be stopped");
-				if (mediaRecorderRef.current?.state === "recording") {
-					log("attempting to Stop recording chunk");
-					mediaRecorderRef.current.stop();
-
-					log("attempt to Restart recording chunk", {
-						isRecording,
-						mediaRecorderRefState: mediaRecorderRef.current?.state,
-					});
-
-					if (isRecording) {
-						log("Restarting recording chunk");
-						startRecordingChunk();
-					}
-				}
-			}, timeslice);
+			startChunkInterval();
 
 			if (intervalRef.current) {
 				clearInterval(intervalRef.current);
@@ -513,19 +574,7 @@ const useChunkedAudioRecorder = ({
 		startTokenRef.current += 1;
 		isRecordingRef.current = false;
 		const recorder = mediaRecorderRef.current;
-		if (recorder && recorder.state === "recording") {
-			handedOverRef.current = new Promise((resolve) => {
-				const onstop = recorder.onstop;
-				recorder.onstop = (event) => {
-					try {
-						onstop?.call(recorder, event);
-					} finally {
-						resolve();
-					}
-				};
-			});
-			recorder.stop();
-		}
+		if (recorder && recorder.state !== "inactive") recorder.stop();
 		setIsRecording(false);
 		setIsPaused(false);
 		setUserPaused(false);
@@ -612,10 +661,72 @@ const useChunkedAudioRecorder = ({
 		return instantLevelRef.current;
 	}, []);
 
+	const getFrequencyData = useCallback((): Uint8Array | null => {
+		const analyser = analyserRef.current;
+		const spectrum = frequencyBufferRef.current;
+		if (
+			!analyser ||
+			!spectrum ||
+			!isRecordingRef.current ||
+			isPausedRef.current
+		)
+			return null;
+		try {
+			analyser.getByteFrequencyData(spectrum);
+		} catch {
+			return null;
+		}
+		return voiceBandRef.current;
+	}, []);
+
+	const speechMs = useCallback(
+		(): number | null => (analyserRef.current ? speechMsRef.current : null),
+		[],
+	);
+
+	// The cut a flush asked for: the timer's own path, stop() then onstop hands the chunk
+	// over and starts the next one.
+	const cutForFlush = () => {
+		flushTimerRef.current = null;
+		const recorder = mediaRecorderRef.current;
+		// A cut already under way (a timer's, or stopRecording's) settles the waiters.
+		if (recorder?.state === "inactive" && isRecordingRef.current) return;
+		if (!isRecordingRef.current || recorder?.state !== "recording") {
+			settleFlush(false);
+			return;
+		}
+		startChunkInterval();
+		recorder.stop();
+	};
+
+	const flushChunk = (): Promise<boolean> => {
+		const recorder = mediaRecorderRef.current;
+		if (
+			!isRecordingRef.current ||
+			isPausedRef.current ||
+			!recorder ||
+			recorder.state === "paused"
+		) {
+			return Promise.resolve(false);
+		}
+		return new Promise<boolean>((resolve) => {
+			const joining =
+				flushWaitersRef.current.length > 0 || recorder.state === "inactive";
+			flushWaitersRef.current.push(resolve);
+			if (joining) return;
+			const age = Date.now() - chunkStartedAtRef.current;
+			if (age >= MIN_FLUSH_AGE_MS) cutForFlush();
+			else
+				flushTimerRef.current = setTimeout(cutForFlush, MIN_FLUSH_AGE_MS - age);
+		});
+	};
+
 	return {
 		errored: false,
+		flushChunk,
 		getAudioLevel,
 		getChunkHistory: () => chunkHistoryRef.current,
+		getFrequencyData,
 		hadInterruption: hadConsecutiveSuspiciousChunksRef.current,
 		isPaused,
 		isRecording,
@@ -626,6 +737,7 @@ const useChunkedAudioRecorder = ({
 		permissionError,
 		recordingTime,
 		resumeRecording: userResumeRecording,
+		speechMs,
 		startRecording,
 		stopRecording,
 	};

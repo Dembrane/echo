@@ -154,6 +154,11 @@ msgid "error.canvas.feature_off"
 msgstr "Plátna nejsou pro tento projekt zapnutá."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.receipt_template_invalid"
+msgstr "Zkontrolujte nastavení přehledu. Zapněte alespoň jednu část, přidejte pole do Kdo se zúčastnil a vyberte druh momentu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Zkontrolujte toto pole a zkuste to znovu."
@@ -839,6 +844,11 @@ msgid "error.canvas.just_refreshed"
 msgstr "Toto plátno bylo právě obnoveno. Chvíli počkejte, než ho obnovíte znovu."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_changed"
+msgstr "Tato karta se mezitím změnila. Zkontrolujte ji znovu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.mode_already_set"
 msgstr "Tento chat už má nastavený režim. Chcete-li použít jiný, začněte nový chat."
@@ -1434,6 +1444,11 @@ msgid "error.canvas.not_found"
 msgstr "Toto plátno se nepodařilo najít. Možná bylo smazáno."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_not_found"
+msgstr "Tuto kartu se nepodařilo najít. Možná byla odstraněna."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.run_not_found"
 msgstr "Tento běh chatu se nepodařilo najít. Obnovte stránku a zkuste to znovu."
@@ -1599,6 +1614,11 @@ msgid "error.verify.artifact_not_found"
 msgstr "Toto se nám nepodařilo najít. Možná to bylo odstraněno."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_not_found"
+msgstr "Nepodařilo se najít, co jste kontrolovali. Vraťte se a zkuste to znovu."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts
 msgid "error.map.group_not_started"
 msgstr "Tento shluk se nepodařilo uložit. Zkuste to za chvíli znovu."
@@ -1682,6 +1702,11 @@ msgstr "Cenu za uživatele se právě nepodařilo zjistit. Zkuste to za chvíli 
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.generation_failed"
 msgstr "Toto se právě nepodařilo sepsat. Zkuste to znovu."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_block_unknown"
+msgstr "Tuto část se nepodařilo zapsat. Zkuste to znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts

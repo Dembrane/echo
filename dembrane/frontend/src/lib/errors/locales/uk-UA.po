@@ -154,6 +154,11 @@ msgid "error.canvas.feature_off"
 msgstr "Полотна не ввімкнено для цього проєкту."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.receipt_template_invalid"
+msgstr "Перевірте налаштування підсумку. Увімкніть хоча б одну частину, додайте поле до «Хто брав участь» і виберіть тип моменту."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Перевірте це поле та спробуйте знову."
@@ -839,6 +844,11 @@ msgid "error.canvas.just_refreshed"
 msgstr "Це полотно щойно оновилося. Зачекайте хвилинку, перш ніж оновлювати його знову."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_changed"
+msgstr "Ця картка тим часом змінилася. Перевірте її ще раз."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.mode_already_set"
 msgstr "У цього чату вже є режим. Почніть новий чат, щоб обрати інший."
@@ -1434,6 +1444,11 @@ msgid "error.canvas.not_found"
 msgstr "Не вдалося знайти це полотно. Можливо, його було видалено."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_not_found"
+msgstr "Не вдалося знайти цю картку. Можливо, її вже видалено."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.run_not_found"
 msgstr "Не вдалося знайти цей запуск чату. Оновіть сторінку та спробуйте ще раз."
@@ -1599,6 +1614,11 @@ msgid "error.verify.artifact_not_found"
 msgstr "Не вдалося знайти цей елемент. Можливо, його було видалено."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_not_found"
+msgstr "Не вдалося знайти те, що ви перевіряли. Поверніться назад і спробуйте ще раз."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts
 msgid "error.map.group_not_started"
 msgstr "Не вдалося зберегти цей кластер. Спробуйте ще раз за мить."
@@ -1682,6 +1702,11 @@ msgstr "Не вдалося визначити вартість місця. Сп
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.generation_failed"
 msgstr "Не вдалося згенерувати це просто зараз. Спробуйте ще раз."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_block_unknown"
+msgstr "Не вдалося записати цю частину. Спробуйте ще раз."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts

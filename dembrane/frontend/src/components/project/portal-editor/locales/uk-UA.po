@@ -14,6 +14,19 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
+#. js-lingui-explicit-id
+#: src/components/project/portal-editor/sections/verify.tsx
+#~ msgid "dashboard.dembrane.feature.verify.topic.select"
+#~ msgstr "Select which topics participants can use for \"Verify\"."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "{0, plural, one {# card} other {# cards}}"
+#~ msgstr "{0, plural, one {# картка} few {# картки} many {# карток} other {# картки}}"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "A field needs a name."
+msgstr "Поле повинно мати назву."
+
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "A question from dembrane, when a group asks for one, to go deeper."
 msgstr "Запитання від dembrane, щоб піти глибше, коли група про нього просить."
@@ -21,6 +34,10 @@ msgstr "Запитання від dembrane, щоб піти глибше, кол
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "A short draft participants check and approve before they finish."
 msgstr "Коротка чернетка, яку учасники перевіряють і схвалюють перед завершенням."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "A short title for the conversation. Once participants approve it, dembrane does not replace it."
+msgstr "Коротка назва розмови. Коли учасники її затвердять, dembrane більше не змінюватиме її."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "About"
@@ -33,6 +50,18 @@ msgstr "Про попередній перегляд"
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "About Try it"
 msgstr "Про Спробувати"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Add at least one field to show this card."
+msgstr "Додайте щонайменше одне поле, щоб показати цю картку."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Add card"
+#~ msgstr "Додати картку"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Add field"
+msgstr "Додати поле"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Add topic"
@@ -50,6 +79,18 @@ msgstr "Розширений (поради та найкращі практик�
 msgid "After"
 msgstr "Після"
 
+#: src/components/project/portal-editor/sections/explore.tsx
+#~ msgid "After participants move through your own cards, dembrane generates tailored follow-up questions from what they just said. A short cooldown applies between generated questions."
+#~ msgstr "Коли учасники пройдуть ваші картки, dembrane створить підібрані додаткові запитання на основі щойно сказаного. Між згенерованими запитаннями діє коротка пауза."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Always shown on Card 1"
+#~ msgstr "Завжди показується на картці 1"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+msgid "Always shown under the page content"
+msgstr "Завжди відображається під вмістом сторінки"
+
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "Anonymize transcripts"
 msgstr "Анонімізувати транскрипти"
@@ -59,16 +100,23 @@ msgid "Are you sure you want to delete this custom topic? This cannot be undone.
 msgstr "Are you sure you want to delete this custom topic? This cannot be undone."
 
 #: src/components/project/portal-editor/sections/about.tsx
+msgid "Ask for a conversation label"
+msgstr "Запитувати мітку розмови"
+
+#: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Ask for email?"
 msgstr "Запитувати електронну пошту?"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "Ask for name?"
-msgstr "Запитувати ім'я?"
+#~ msgid "Ask for name?"
+#~ msgstr "Запитувати ім'я?"
 
-#: src/components/project/portal-editor/sections/about.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Ask who took part, in fields you name. Participants check the answers like any other card."
+msgstr "Запитуйте, хто брав участь, у створених вами полях. Учасники перевіряють відповіді, як і будь-яку іншу картку."
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Asked"
 msgstr "Запитується"
@@ -79,12 +127,12 @@ msgstr "At least one topic must be selected to enable Verify"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "Auto-generate titles"
-msgstr "Auto-generate titles"
+#~ msgid "Auto-generate titles"
+#~ msgstr "Auto-generate titles"
 
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "Automatically generate a short topic-based title for each conversation after summarization. The title describes what was discussed, not who participated. The participant's original name is preserved separately, if they provided one."
-msgstr "Automatically generate a short topic-based title for each conversation after summarization. The title describes what was discussed, not who participated. The participant's original name is preserved separately, if they provided one."
+#~ msgid "Automatically generate a short topic-based title for each conversation after summarization. The title describes what was discussed, not who participated. The participant's original name is preserved separately, if they provided one."
+#~ msgstr "Automatically generate a short topic-based title for each conversation after summarization. The title describes what was discussed, not who participated. The participant's original name is preserved separately, if they provided one."
 
 #: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Automation, early features, and moving or deleting this project."
@@ -110,9 +158,26 @@ msgstr "Beta"
 msgid "Brainstorm ideas"
 msgstr "Генерувати ідеї"
 
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Card {n}"
+#~ msgstr "Картка {n}"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording."
+#~ msgstr "Картка 1 завжди пояснює, як записувати, зокрема тримати екран увімкненим, щоб телефон не призупиняв запис."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next."
+#~ msgstr "Картка 1 завжди містить привітання та інструкції щодо запису. Додайте запитання чи підказки, які групи мають обговорити далі."
+
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
+msgid "Cards to check"
+msgstr "Картки для перевірки"
+
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "Change the key terms in the project brief"
-msgstr "Змінити ключові терміни в короткому описі проєкту"
+#~ msgid "Change the key terms in the project brief"
+#~ msgstr "Змінити ключові терміни в короткому описі проєкту"
 
 #: src/components/project/brief/ProjectBriefRoute.tsx
 msgid "Change the privacy settings in the portal editor"
@@ -121,6 +186,15 @@ msgstr "Змінити налаштування конфіденційності
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Choose a topic first."
 msgstr "Спершу виберіть тему."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Conversation cards"
+#~ msgstr "Картки для розмови"
+
+#: src/components/project/portal-editor/sections/about.tsx
+msgid "Conversation label"
+msgstr "Мітка розмови"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
@@ -133,15 +207,18 @@ msgstr "Custom"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "Custom title prompt"
-msgstr "Custom title prompt"
+#~ msgid "Custom title prompt"
+#~ msgstr "Custom title prompt"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Czech (only ECHO features, transcription and summaries)"
 msgstr "Чеська (лише функції ECHO, транскрипція та підсумки)"
 
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Decision"
+msgstr "Рішення"
+
 #: src/components/project/portal-editor/sections/finish.tsx
-#: src/components/project/portal-editor/sections/about.tsx
 msgid "Default"
 msgstr "Default"
 
@@ -152,6 +229,10 @@ msgstr "За замовчуванням – без інструкції (лиш�
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Delete"
 msgstr "Delete"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Delete card {n}"
+#~ msgstr "Видалити картку {n}"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Delete custom topic"
@@ -166,17 +247,21 @@ msgstr "Видалити тему"
 msgid "dembrane event invitation"
 msgstr "запрошення на подію dembrane"
 
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Distinction"
+msgstr "Відмінність"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
-msgid "Draft to approve"
-msgstr "Чернетка для схвалення"
+#~ msgid "Draft to approve"
+#~ msgstr "Чернетка для схвалення"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Dutch"
 msgstr "Dutch"
 
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
-msgstr "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
+#~ msgid "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
+#~ msgstr "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Edit topic"
@@ -238,21 +323,41 @@ msgstr "Explore може враховувати, що сказали інші г
 msgid "Explore reply"
 msgstr "Відповідь Explore"
 
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Field name"
+msgstr "Назва поля"
+
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "Finish"
 msgstr "Завершення"
 
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "For example: Age group"
+msgstr "Наприклад: Вікова група"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "For example: name the street or the place discussed."
+msgstr "Наприклад: назвіть вулицю або місце, про яке йдеться."
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "French"
 msgstr "French"
+
+#: src/components/project/portal-editor/sectionLabels.ts
+#~ msgid "Generated follow-up questions that appear after your own cards, shaped by what the group just said."
+#~ msgstr "Згенеровані додаткові запитання, які з'являються після ваших карток на основі того, що група щойно сказала."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "German"
 msgstr "German"
 
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "Guide how titles are generated. Titles describe the topic of the conversation, not the participant."
-msgstr "Guide how titles are generated. Titles describe the topic of the conversation, not the participant."
+#~ msgid "Guide how titles are generated. Titles describe the topic of the conversation, not the participant."
+#~ msgstr "Guide how titles are generated. Titles describe the topic of the conversation, not the participant."
+
+#: src/components/project/portal-editor/sections/explore.tsx
+#~ msgid "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
+#~ msgstr "Визначає, як dembrane формулює кожне згенероване додаткове запитання. Налаштуйте, щоб задати бажану глибину або ракурс."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
@@ -266,6 +371,10 @@ msgstr "Сховати попередній перегляд"
 msgid "Hosts read the after. The recording itself cannot be played or downloaded."
 msgstr "Організатори читають версію «після». Сам запис не можна прослухати чи завантажити."
 
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "How to write the title (optional)"
+msgstr "Як скласти назву (необов’язково)"
+
 #: src/components/project/portal-editor/sections/AnonymiseExample.tsx
 msgid "I'm [name] from [address]. Call me on [phone] about the square."
 msgstr "Я [ім'я] з [адреса]. Телефонуйте мені на [телефон] щодо площі."
@@ -274,18 +383,37 @@ msgstr "Я [ім'я] з [адреса]. Телефонуйте мені на [т
 msgid "I'm Maria Jansen from Lindenstraat 12. Call me on 06 1234 5678 about the square."
 msgstr "Я Марія Янсен з вулиці Липової, 12. Телефонуйте мені на 067 123 45 67 щодо площі."
 
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Idea"
+msgstr "Ідея"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+msgid "Instructions"
+msgstr "Інструкції"
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
 msgstr "Італійська (лише функції ECHO, транскрипція та підсумки)"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Keep at least one card on the receipt."
+msgstr "Залиште щонайменше одну картку в підсумку."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Keep at least one kind of popcorn."
+msgstr "Залиште принаймні один тип Popcorn."
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "Не більше {NAME_LABEL_MAX} символів."
 
-#: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/brief/ProjectKeyTermsSection.tsx
 msgid "Key terms"
 msgstr "Ключові терміни"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Kinds of popcorns"
+msgstr "Типи Popcorns"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
@@ -309,9 +437,25 @@ msgstr "Зроблено dembrane з прикладу розмови, з ваш�
 msgid "Mode"
 msgstr "Mode"
 
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Move card {n} down"
+#~ msgstr "Перемістити картку {n} вниз"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Move card {n} up"
+#~ msgstr "Перемістити картку {n} вгору"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Name and tags"
 msgstr "Ім'я та теги"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Need"
+msgstr "Потреба"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "New field"
+msgstr "Нове поле"
 
 #: src/components/project/portal-editor/OptionStepper/OptionStepper.tsx
 msgid "Next"
@@ -322,10 +466,22 @@ msgstr "Next"
 msgid "Next: {0}"
 msgstr "Далі: {0}"
 
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "No cards yet"
+#~ msgstr "Карток ще немає"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "No cards yet."
+#~ msgstr "Карток ще немає."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "No fields yet"
+msgstr "Полів ще немає"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "No key terms yet."
-msgstr "Ключових термінів ще немає."
+#~ msgid "No key terms yet."
+#~ msgstr "Ключових термінів ще немає."
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "No topics of your own yet. Add one to ask participants to check something the built-in topics do not cover."
@@ -345,7 +501,6 @@ msgstr "Немає"
 msgid "Not asked"
 msgstr "Не запитується"
 
-#: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Nothing yet"
@@ -356,22 +511,33 @@ msgid "Notify participants when a report is published."
 msgstr "Notify participants when a report is published."
 
 #: src/components/project/portal-editor/sections/verify.tsx
+msgid "Objection"
+msgstr "Заперечення"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Observation"
+msgstr "Спостереження"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/privacy.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
-#: src/components/project/portal-editor/sections/about.tsx
 msgid "Off"
 msgstr "Вимкнено"
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/privacy.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
-#: src/components/project/portal-editor/sections/about.tsx
 msgid "On"
 msgstr "Увімкнено"
 
@@ -388,9 +554,13 @@ msgstr "Один приклад не може показати, що Explore б�
 msgid "Only workspace admins can manage project automation."
 msgstr "Лише адміністратори робочого простору можуть керувати автоматизацією проєктів."
 
+#: src/components/project/brief/ReceiptOriginLink.tsx
+#~ msgid "Open the receipt"
+#~ msgstr "Відкрити квитанцію"
+
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "Optional field on the start page"
-msgstr "Optional field on the start page"
+#~ msgid "Optional field on the start page"
+#~ msgstr "Optional field on the start page"
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Optional field on the thank you page"
@@ -406,14 +576,35 @@ msgstr "Вміст сторінки"
 msgid "Page title"
 msgstr "Заголовок сторінки"
 
+#: src/components/project/portal-editor/sections/welcome.tsx
+msgid "Participants always see how to record under the page content, including that they keep their screen on: a locked phone stops the recording."
+msgstr "Учасники завжди бачать під вмістом сторінки, як записувати, зокрема те, що екран має бути ввімкненим: заблокований телефон зупиняє запис."
+
+#: src/components/project/portal-editor/sections/about.tsx
+msgid "Participants label their conversation on the start page, for example Table 3 or Room B."
+msgstr "Учасники позначають свою розмову на початковій сторінці, наприклад: Стіл 3 чи Кімната B."
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants read this above the box, for example \"Table name or number\". Leave it empty for the default."
 msgstr "Учасники бачать це над полем, наприклад «Назва або номер столу». Залиш порожнім для типового тексту."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Pick what the summary should pay attention to. Everything you pick shapes one summary."
+msgstr "Виберіть, на що звернути увагу в підсумку. Усе вибране формує єдиний підсумок."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Popcorns"
+msgstr "Popcorns"
 
 #. placeholder {0}: screenLabel(message.screen)
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Portal preview: {0}"
 msgstr "Попередній перегляд порталу: {0}"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Practice"
+msgstr "Практика"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 #: src/components/project/portal-editor/PortalSectionEditor/PortalSectionEditor.tsx
@@ -432,6 +623,18 @@ msgstr "Картка конфіденційності"
 msgid "Project brief"
 msgstr "Короткий опис проєкту"
 
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Question"
+msgstr "Запитання"
+
+#: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
+msgid "Receipt"
+msgstr "Квитанція"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+msgid "Recording guidance"
+msgstr "Підказки щодо запису"
+
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Recording screen"
 msgstr "Екран запису"
@@ -443,6 +646,10 @@ msgstr "Нагадати наприкінці"
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Remind users to verify before finishing"
 msgstr "Remind users to verify before finishing"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Remove field"
+msgstr "Видалити поле"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
@@ -490,15 +697,14 @@ msgstr "Select the type of feedback or engagement you want to encourage."
 msgid "Select tutorial"
 msgstr "Select tutorial"
 
-#. js-lingui-explicit-id
-#: src/components/project/portal-editor/sections/verify.tsx
-msgid "dashboard.dembrane.feature.verify.topic.select"
-msgstr "Select which topics participants can use for \"Verify\"."
-
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Session name"
 msgstr "Назва сесії"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
+msgstr "Короткі фрази з розмови з цитатами: потреби, ідеї, запитання тощо."
 
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
@@ -510,12 +716,25 @@ msgid "Shown"
 msgstr "Показано"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
+msgid "Shown at the top of the recording screen. Leave it empty to show \"Welcome\"."
+msgstr "Відображається вгорі екрана запису. Залиште порожнім, щоб показувати «Ласкаво просимо»."
+
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanish"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"
 msgstr "Стартовий екран"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Summary"
+msgstr "Підсумок"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Summary focus"
+msgstr "Фокус підсумку"
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Switching it off comes with a paid plan."
@@ -524,6 +743,10 @@ msgstr "Вимкнення доступне в платному плані."
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Tags"
 msgstr "Tags"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Tell dembrane which popcorns matter most to you."
+msgstr "Вкажіть dembrane, які Popcorns для вас найважливіші."
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"
@@ -535,8 +758,8 @@ msgid "Thank you page content"
 msgstr "Вміст сторінки подяки"
 
 #: src/components/project/portal-editor/sections/verify.tsx
-msgid "The drafts participants check spell names and terms the way your key terms do."
-msgstr "Чернетки, які перевіряють учасники, пишуть імена й терміни так, як ваші ключові терміни."
+#~ msgid "The drafts participants check spell names and terms the way your key terms do."
+#~ msgstr "Чернетки, які перевіряють учасники, пишуть імена й терміни так, як ваші ключові терміни."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "The portal's language, what participants read first and the tutorial cards."
@@ -566,13 +789,30 @@ msgstr "This page is shown after the participant has completed the conversation.
 msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 msgstr "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
 
+#: src/components/project/brief/ReceiptOriginLink.tsx
+#~ msgid "This project started from a receipt."
+#~ msgstr "Цей проєкт розпочато з квитанції."
+
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
 msgstr "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-msgid "This title is shown to participants when they start a conversation"
-msgstr "This title is shown to participants when they start a conversation"
+#~ msgid "This title is shown to participants when they start a conversation"
+#~ msgstr "This title is shown to participants when they start a conversation"
+
+#: src/components/project/portal-editor/sections/welcome.tsx
+#~ msgid "Tip: ending with an open question helps the table talk together."
+#~ msgstr "Порада: відкрите запитання наприкінці допомагає групі розговоритися."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Title"
+msgstr "Назва"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "To do"
+msgstr "Завдання"
 
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Try again"
@@ -614,8 +854,8 @@ msgstr "Verify"
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
-msgid "Verify topics"
-msgstr "Перевірити теми"
+#~ msgid "Verify topics"
+#~ msgstr "Перевірити теми"
 
 #: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Webhooks"
@@ -626,6 +866,8 @@ msgid "Webhooks are not enabled for this environment."
 msgstr "Вебхуки не ввімкнено для цього середовища."
 
 #: src/components/project/portal-editor/sectionLabels.ts
+#: src/components/project/portal-editor/sections/welcome.tsx
+#: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Welcome"
 msgstr "Welcome"
 
@@ -634,9 +876,13 @@ msgid "What participants see, with your changes, before they are saved."
 msgstr "Що бачать учасники, з вашими змінами, ще до збереження."
 
 #: src/components/project/portal-editor/sections/about.tsx
+msgid "What the box asks for"
+msgstr "Що запитується в полі"
+
 #: src/components/project/portal-editor/sections/about.tsx
-msgid "What the name box asks for"
-msgstr "Що запитує поле імені"
+#: src/components/project/portal-editor/sections/about.tsx
+#~ msgid "What the name box asks for"
+#~ msgstr "Що запитує поле імені"
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "What the start screen asks, and how conversations get their titles."
@@ -645,6 +891,10 @@ msgstr "Що запитує стартовий екран і як розмови
 #: src/components/project/brief/ProjectBriefRoute.tsx
 msgid "What this project is about. dembrane reads it for transcripts, summaries, chats and reports."
 msgstr "Про що цей проєкт. dembrane читає це для транскриптів, підсумків, чатів і звітів."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "What to look for (optional)"
+msgstr "На що звернути увагу (необов’язково)"
 
 #: src/components/project/portal-editor/sections/privacy.tsx
 msgid "When enabled, all new transcripts will have personal information (names, emails, phone numbers, addresses) replaced with placeholders. Anonymized conversations also disable audio playback, audio download, and retranscription to protect participant privacy. This cannot be undone for already-processed conversations."
@@ -657,6 +907,11 @@ msgstr "When finishing the conversation, participants who haven't verified yet w
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "Who is responsible for the data, and whether transcripts are anonymised."
 msgstr "Хто відповідає за дані та чи анонімізуються транскрипти."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Who took part"
+msgstr "Хто брав участь"
 
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "You have used every try for this hour. Try again later."

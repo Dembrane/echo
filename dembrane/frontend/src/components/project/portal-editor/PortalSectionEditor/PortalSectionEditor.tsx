@@ -25,7 +25,10 @@ import { ENABLE_PARTICIPANT_EMAIL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { track } from "@/lib/analytics/events";
 import type { VerificationTopicsResponse } from "@/lib/api";
-import type { PreviewScreen } from "@/lib/portalPreview/protocol";
+import type {
+	PreviewHighlight,
+	PreviewScreen,
+} from "@/lib/portalPreview/protocol";
 import { testId } from "@/lib/testUtils";
 import { OptionStepper, type StepVia } from "../OptionStepper/OptionStepper";
 import type { SectionKey } from "../portalForm";
@@ -168,11 +171,18 @@ export const PortalSectionEditor = ({
 	// to that screen, even after clicking onward inside it (ECHO-1062): "reset" counts those
 	// moments, and the portal starts the screen again on a new one.
 	const [pickedScreen, setPickedScreen] = useState<PreviewScreen | null>(null);
+	// A part a tried result points at, in place of the open option's.
+	const [pickedHighlight, setPickedHighlight] =
+		useState<PreviewHighlight | null>(null);
 	const [reset, setReset] = useState(0);
-	const showScreen = useCallback((s: PreviewScreen | null) => {
-		setPickedScreen(s);
-		setReset((v) => v + 1);
-	}, []);
+	const showScreen = useCallback(
+		(s: PreviewScreen | null, highlight: PreviewHighlight | null = null) => {
+			setPickedScreen(s);
+			setPickedHighlight(highlight);
+			setReset((v) => v + 1);
+		},
+		[],
+	);
 	// An edit is a change in what the page holds: a save that keeps the values is not one.
 	const edited = useMemo(
 		() => JSON.stringify([page.values, tags]),
@@ -228,14 +238,17 @@ export const PortalSectionEditor = ({
 	// A new result is shown on the screen it belongs to.
 	useEffect(() => {
 		if (tried)
-			showScreen(tried.kind === "explore" ? "explore" : "verify-summary");
+			if (tried.kind === "explore") showScreen("explore");
+			else showScreen("verify-deck", "verify-summary");
 	}, [tried, showScreen]);
 
 	const legal = useProjectLegalQuery(project.id);
 	const message = useMemo(
 		() =>
 			buildPreviewMessage({
-				highlight: open?.screen === screen ? (open?.highlight ?? null) : null,
+				highlight:
+					pickedHighlight ??
+					(open?.screen === screen ? (open?.highlight ?? null) : null),
 				legal: legal.data?._legal
 					? {
 							legal_basis: legal.data._legal.effective?.legal_basis,
@@ -269,6 +282,7 @@ export const PortalSectionEditor = ({
 			legal.data,
 			screen,
 			open,
+			pickedHighlight,
 			tags,
 			verificationTopics,
 			tried,

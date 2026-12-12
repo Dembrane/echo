@@ -9,8 +9,7 @@ import type { PreviewResult } from "@/lib/portalPreview/protocol";
  * Verify topic and per Explore mode, about one made-up conversation (a group of neighbours
  * on the new square), written to the current prompts in platform/packages/verify/src/
  * defaults.ts and packages/prompts/templates (generate_artifact, get_reply_summarize,
- * get_reply_brainstorm): B1 language, the Verify draft opening with "Draft to correct
- * together." and closing with "Is this right? What is missing or too strong?".
+ * get_reply_brainstorm): B1 language, the Verify summary as plain points.
  *
  * The preview chrome labels them as examples; the participant screen shows them as it
  * would show a real result. English and Dutch are written by hand; the other languages
@@ -23,28 +22,6 @@ import type { PreviewResult } from "@/lib/portalPreview/protocol";
 export type ExampleLanguage = ProjectLanguageCode;
 
 type Texts = Record<ExampleLanguage, string>;
-
-const FIRST: Texts = {
-	cs: "Koncept k společné opravě.",
-	de: "Entwurf zum gemeinsamen Korrigieren.",
-	en: "Draft to correct together.",
-	es: "Borrador para corregir juntos.",
-	fr: "Brouillon à corriger ensemble.",
-	it: "Bozza da correggere insieme.",
-	nl: "Concept om samen te verbeteren.",
-	uk: "Чернетка, щоб разом виправити.",
-};
-
-const LAST: Texts = {
-	cs: "Je to správně? Co chybí nebo je příliš silné?",
-	de: "Stimmt das? Was fehlt oder ist zu stark?",
-	en: "Is this right? What is missing or too strong?",
-	es: "¿Es correcto? ¿Qué falta o es demasiado fuerte?",
-	fr: "Est-ce juste ? Qu'est-ce qui manque ou est trop fort ?",
-	it: "È giusto? Cosa manca o è troppo forte?",
-	nl: "Klopt dit? Wat ontbreekt of is te stellig?",
-	uk: "Чи це правильно? Чого бракує або що занадто сильно?",
-};
 
 const lines = (...points: string[]) => points.map((p) => `- ${p}`).join("\n");
 
@@ -368,10 +345,9 @@ export function exampleResult(
 		const texts = EXPLORE[key] ?? EXPLORE.summarize;
 		return { key, source: "example", text: texts[l] };
 	}
-	const body = (VERIFY_BODY[key] ?? VERIFY_BODY.heard)[l];
 	return {
 		key,
 		source: "example",
-		text: `${FIRST[l]}\n\n${body}\n\n${LAST[l]}`,
+		text: (VERIFY_BODY[key] ?? VERIFY_BODY.heard)[l],
 	};
 }

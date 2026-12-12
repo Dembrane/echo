@@ -14,6 +14,12 @@ import {
 	TUTORIAL_SLUGS,
 	webUrl,
 } from "@/lib/portalPreview/protocol";
+import {
+	DEFAULT_RECEIPT_TEMPLATE,
+	RECEIPT_FIELD_LABEL_MAX,
+	RECEIPT_FIELDS_MAX,
+	RECEIPT_PROMPT_MAX,
+} from "@/lib/receiptTemplate";
 import type { PortalFormValues } from "../portalForm";
 import { exampleResult } from "./examples";
 
@@ -72,6 +78,7 @@ export function buildPreviewMessage({
 		? (legal?.legal_basis as PreviewProject["legal_basis"])
 		: "client-managed";
 	const policy = legal?.privacy_policy_url ?? null;
+	const receipt = values.receipt_template ?? DEFAULT_RECEIPT_TEMPLATE;
 	const project: PreviewProject = {
 		anonymize_transcripts: values.anonymize_transcripts,
 		conversation_ask_for_participant_name_label: cut(
@@ -107,6 +114,31 @@ export function buildPreviewMessage({
 			? cut(legal.organiser_name, LIMITS.title)
 			: null,
 		privacy_policy_url: webUrl(policy),
+		receipt_template: {
+			demographics: {
+				fields: receipt.demographics.fields
+					.slice(0, RECEIPT_FIELDS_MAX)
+					.map((f) => ({
+						key: cut(f.key, LIMITS.label),
+						label: cut(f.label, RECEIPT_FIELD_LABEL_MAX),
+					})),
+				on: receipt.demographics.on,
+			},
+			popcorns: {
+				...receipt.popcorns,
+				prompt: receipt.popcorns.prompt
+					? cut(receipt.popcorns.prompt, RECEIPT_PROMPT_MAX)
+					: null,
+			},
+			summary: receipt.summary,
+			title: {
+				...receipt.title,
+				prompt: receipt.title.prompt
+					? cut(receipt.title.prompt, RECEIPT_PROMPT_MAX)
+					: null,
+			},
+			v: 1,
+		},
 		tags: tags.slice(0, LIMITS.tags).map((tag) => ({
 			id: cut(tag.id, LIMITS.tagText),
 			text: cut(tag.text, LIMITS.tagText),

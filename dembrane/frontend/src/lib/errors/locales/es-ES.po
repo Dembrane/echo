@@ -154,6 +154,11 @@ msgid "error.canvas.feature_off"
 msgstr "Los lienzos no están activados para este proyecto."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.receipt_template_invalid"
+msgstr "Revisa la configuración del comprobante. Activa al menos una parte, añade un campo a Quién participó y elige un tipo de momento."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Revisa este campo e inténtalo de nuevo."
@@ -839,6 +844,11 @@ msgid "error.canvas.just_refreshed"
 msgstr "Este lienzo se acaba de actualizar. Espera un momento antes de actualizarlo de nuevo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_changed"
+msgstr "Esta tarjeta ha cambiado mientras tanto. Revísala de nuevo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.mode_already_set"
 msgstr "Este chat ya tiene un modo asignado. Inicia un nuevo chat para usar uno diferente."
@@ -1434,6 +1444,11 @@ msgid "error.canvas.not_found"
 msgstr "No pudimos encontrar este canvas. Puede que haya sido eliminado."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_not_found"
+msgstr "No hemos podido encontrar esta tarjeta. Puede que se haya eliminado."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.run_not_found"
 msgstr "No pudimos encontrar esta ejecución de chat. Recarga la página e inténtalo de nuevo."
@@ -1599,6 +1614,11 @@ msgid "error.verify.artifact_not_found"
 msgstr "No pudimos encontrar esto. Puede que se haya eliminado."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_not_found"
+msgstr "No hemos podido encontrar lo que comprobaste. Vuelve atrás e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts
 msgid "error.map.group_not_started"
 msgstr "No pudimos guardar este grupo. Inténtalo de nuevo en unos instantes."
@@ -1682,6 +1702,11 @@ msgstr "No pudimos calcular el precio por plaza en este momento. Inténtalo de n
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.generation_failed"
 msgstr "No pudimos redactar esto en este momento. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_block_unknown"
+msgstr "No hemos podido escribir esta parte. Inténtalo de nuevo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts

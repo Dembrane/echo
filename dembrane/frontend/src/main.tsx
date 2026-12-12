@@ -18,6 +18,7 @@ import {
 import { recoverFromChunkFailure } from "./lib/appVersion";
 import { holdDraftsAtStart } from "./lib/authCacheBoundary";
 import { errorFilter } from "./lib/errorFilter";
+import { stripShareToken } from "./lib/stripShareToken";
 import { pruneTrailAtStart } from "./lib/trail";
 import { loadMainRouter, participantRouter } from "./Router";
 
@@ -26,9 +27,9 @@ import { loadMainRouter, participantRouter } from "./Router";
 if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW)
 	posthog.init(POSTHOG_TOKEN, {
 		api_host: POSTHOG_HOST,
-		// Drops known browser noise and caps repeated exceptions; the portal and
-		// the dashboard share this one init.
-		before_send: errorFilter,
+		// Strips the receipt share token from every URL, drops known browser noise and
+		// caps repeated exceptions; the portal and the dashboard share this one init.
+		before_send: [stripShareToken, errorFilter],
 		// Error tracking: autocapture unhandled errors and promise rejections.
 		// React render errors are reported separately via ErrorBoundary.
 		capture_exceptions: {

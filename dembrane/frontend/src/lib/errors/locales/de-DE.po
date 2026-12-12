@@ -154,6 +154,11 @@ msgid "error.canvas.feature_off"
 msgstr "Canvases sind für dieses Projekt nicht aktiviert."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.receipt_template_invalid"
+msgstr "Prüfen Sie die Belegeinstellungen. Aktivieren Sie mindestens einen Teil, fügen Sie ein Feld zu „Wer teilgenommen hat“ hinzu und wählen Sie eine Art von Moment aus."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Überprüfe dieses Feld und versuche es erneut."
@@ -839,6 +844,11 @@ msgid "error.canvas.just_refreshed"
 msgstr "Dieses Canvas wurde gerade aktualisiert. Warte einen Moment, bevor du es erneut aktualisierst."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_changed"
+msgstr "Diese Karte wurde in der Zwischenzeit geändert. Prüfen Sie sie erneut."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.mode_already_set"
 msgstr "Dieser Chat hat bereits einen Modus. Starte einen neuen Chat, um einen anderen zu verwenden."
@@ -1434,6 +1444,11 @@ msgid "error.canvas.not_found"
 msgstr "Dieses Canvas konnte nicht gefunden werden. Es wurde möglicherweise gelöscht."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_not_found"
+msgstr "Wir konnten diese Karte nicht finden. Sie wurde möglicherweise entfernt."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.run_not_found"
 msgstr "Dieser Chat-Lauf konnte nicht gefunden werden. Lade die Seite neu und versuche es erneut."
@@ -1599,6 +1614,11 @@ msgid "error.verify.artifact_not_found"
 msgstr "Wir konnten dies nicht finden. Es wurde möglicherweise entfernt."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_not_found"
+msgstr "Wir konnten das Geprüfte nicht finden. Gehen Sie zurück und versuchen Sie es erneut."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts
 msgid "error.map.group_not_started"
 msgstr "Wir konnten diesen Cluster nicht speichern. Versuche es gleich noch einmal."
@@ -1682,6 +1702,11 @@ msgstr "Wir konnten den Preis pro Sitzplatz gerade nicht ermitteln. Versuche es 
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.generation_failed"
 msgstr "Wir konnten dies gerade nicht verfassen. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_block_unknown"
+msgstr "Dieser Teil konnte nicht geschrieben werden. Versuchen Sie es erneut."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts

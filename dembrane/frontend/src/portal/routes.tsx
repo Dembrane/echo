@@ -8,18 +8,9 @@ import { ParticipantErrorPage } from "./layout/ParticipantErrorPage";
 import { ParticipantLayout } from "./layout/ParticipantLayout";
 import { ParticipantStartRoute } from "./routes/ParticipantStart";
 
-const RefineSelection = createLazyNamedRoute(
-	() => openLaterScreen("refine"),
-	"RefineSelection",
-);
-const Verify = createLazyNamedRoute(() => openLaterScreen("verify"), "Verify");
-const VerifySelection = createLazyNamedRoute(
-	() => openLaterScreen("verifySelection"),
-	"VerifySelection",
-);
-const VerifyArtefact = createLazyNamedRoute(
-	() => openLaterScreen("verifyArtefact"),
-	"VerifyArtefact",
+const ReceiptDeck = createLazyNamedRoute(
+	() => openLaterScreen("receiptDeck"),
+	"ReceiptDeck",
 );
 const ParticipantPostConversation = createLazyNamedRoute(
 	() => openLaterScreen("finish"),
@@ -28,6 +19,10 @@ const ParticipantPostConversation = createLazyNamedRoute(
 const ParticipantReport = createLazyNamedRoute(
 	() => import("./routes/ParticipantReport"),
 	"ParticipantReport",
+);
+const ParticipantSharedReceipt = createLazyNamedRoute(
+	() => import("./routes/ParticipantSharedReceipt"),
+	"ParticipantSharedReceipt",
 );
 const ProjectUnsubscribe = createLazyNamedRoute(
 	() => import("./routes/ProjectUnsubscribe"),
@@ -61,25 +56,31 @@ export const participantRoutes: RouteObject[] = [
 			{
 				children: [
 					{
+						// Pathless: stays mounted across Listen and Explore, so a reply keeps streaming
+						// while the lens changes.
+						children: [
+							{ element: null, index: true },
+							{ element: null, path: "explore" },
+						],
 						element: <ParticipantConversationAudioContent />,
-						index: true,
 					},
 					{
-						element: <RefineSelection />,
+						// The retired refine screen's address, from portal bundles and bookmarks.
+						element: <Navigate to=".." replace />,
 						path: "refine",
 					},
 					{
 						children: [
 							{
-								element: <VerifySelection />,
+								element: <ReceiptDeck />,
 								index: true,
 							},
 							{
-								element: <VerifyArtefact />,
+								// The old approve screen's address, from portal bundles still open.
+								element: <Navigate to=".." replace />,
 								path: "approve",
 							},
 						],
-						element: <Verify />,
 						path: "verify",
 					},
 				],
@@ -97,6 +98,11 @@ export const participantRoutes: RouteObject[] = [
 			{
 				element: <ParticipantReport />,
 				path: "report",
+			},
+			{
+				// A read-only receipt behind a share link; the token is in `?k=`, never the path.
+				element: <ParticipantSharedReceipt />,
+				path: "receipt",
 			},
 			{
 				element: <ProjectUnsubscribe />,

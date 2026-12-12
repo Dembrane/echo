@@ -1193,3 +1193,55 @@ msgstr "Open het ticket"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Open het ticket:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Er is een nieuwe reactie van de klant op ticket #{number}. Het is nog aan niemand toegewezen."
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.who_took_part"
+msgstr "Wie meededen"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.popcorns"
+msgstr "Popcorns"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.summary"
+msgstr "Samenvatting"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.need"
+msgstr "Behoefte"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.observation"
+msgstr "Observatie"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.distinction"
+msgstr "Onderscheid"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.practice"
+msgstr "Werkwijze"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.idea"
+msgstr "Idee"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.objection"
+msgstr "Bezwaar"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.question"
+msgstr "Vraag"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.decision"
+msgstr "Besluit"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.todo"
+msgstr "To-do"

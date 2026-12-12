@@ -154,6 +154,11 @@ msgid "error.canvas.feature_off"
 msgstr "I canvas non sono abilitati per questo progetto."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.receipt_template_invalid"
+msgstr "Controlla le impostazioni del riepilogo. Attiva almeno una parte, aggiungi un campo a Chi ha partecipato e scegli un tipo di momento."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Controlla questo campo e riprova."
@@ -839,6 +844,11 @@ msgid "error.canvas.just_refreshed"
 msgstr "Questo canvas è appena stato aggiornato. Attendi un momento prima di aggiornarlo di nuovo."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_changed"
+msgstr "Questa scheda è cambiata nel frattempo. Ricontrollala."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.mode_already_set"
 msgstr "Questa chat ha già una modalità. Avviane una nuova per usarne una diversa."
@@ -1434,6 +1444,11 @@ msgid "error.canvas.not_found"
 msgstr "Non siamo riusciti a trovare questo canvas. Potrebbe essere stato eliminato."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_not_found"
+msgstr "Non siamo riusciti a trovare questa scheda. Potrebbe essere stata rimossa."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.run_not_found"
 msgstr "Non siamo riusciti a trovare questa sessione di chat. Ricarica la pagina e riprova."
@@ -1599,6 +1614,11 @@ msgid "error.verify.artifact_not_found"
 msgstr "Non siamo riusciti a trovarlo. Potrebbe essere stato rimosso."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_not_found"
+msgstr "Non siamo riusciti a trovare quello che hai verificato. Torna indietro e riprova."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts
 msgid "error.map.group_not_started"
 msgstr "Non siamo riusciti a salvare questo gruppo. Riprova tra poco."
@@ -1682,6 +1702,11 @@ msgstr "Non siamo riusciti a calcolare il prezzo per utente in questo momento. R
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.generation_failed"
 msgstr "Non siamo riusciti a scrivere questo testo in questo momento. Riprova."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_block_unknown"
+msgstr "Non siamo riusciti a scrivere questa parte. Riprova."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts

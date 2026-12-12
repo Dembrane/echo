@@ -519,6 +519,13 @@
       "when": 1796827997049,
       "tag": "0073_expand_ai_fast_smart_model",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797068481219,
+      "tag": "0074_expand_conversation_artifact_receipt",
+      "breakpoints": true
     }
   ]
 }

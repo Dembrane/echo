@@ -1,21 +1,22 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { Box, Button, Group, Stack } from "@mantine/core";
-import { ArticleNyTimesIcon, MicrophoneIcon } from "@phosphor-icons/react";
-import { createContext, useContext, useEffect, useRef } from "react";
-import { useParams, useSearchParams } from "react-router";
+import {
+	createContext,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+} from "react";
+import { Outlet, useParams, useSearchParams } from "react-router";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
-import { testId } from "@/lib/testUtils";
+import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { ParticipantEchoMessages } from "../components/conversation/audio/ParticipantEchoMessages";
 import { ConversationMessages } from "../components/conversation/ConversationMessages";
-import { RefineButtonLabel } from "../components/refine/RefineButtonLabel";
-import { RefineSelection } from "../components/refine/RefineSelection";
-import { refineMode } from "../components/refine/refineMode";
-import { useRefineActions } from "../components/refine/useRefineActions";
+import { type Lens, LensRail } from "../components/frame/LensRail";
+import { PortalChannel } from "../components/frame/PortalChannel";
+import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
-import { VerifyArtefact } from "../components/verify/VerifyArtefact";
-import { VerifySelection } from "../components/verify/VerifySelection";
 import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
 import { PREVIEW_CONVERSATION_ID } from "./fixtures";
@@ -51,73 +52,108 @@ export const OnboardingScreen = ({
 	);
 };
 
+/** A fixed time on the Channel's clock. */
+const PREVIEW_SECONDS = 4 * 60 + 12;
 /**
- * The recording screen before the first press of Record: its real conversation column,
- * and the bar under it as it stands then. The bar is drawn here, not by the recorder,
- * which would ask for the microphone and start its liveness ping: Record records nothing.
- * Its Verify or Explore button goes where the live one goes (ECHO-1062), through the same
- * actions; with ?echo=1 the screen shows an Explore reply, as the live one does.
+ * A made-up voice for the live line, since nothing records in the preview: three waves at
+ * different speeds, so the line rises and falls unevenly, as speech does.
+ */
+const previewLevel = () => {
+	const s = Date.now() / 1000;
+	const wave =
+		Math.sin(s * 2.1) + 0.6 * Math.sin(s * 5.3) + 0.3 * Math.sin(s * 11.7);
+	return 0.01 + 0.12 * (Math.abs(wave) / 1.9);
+};
+
+/**
+ * The recording screen's frame as it stands while recording: the Channel with its time,
+ * live line and Stop, and the Lens rail on the lens shown. Nothing records: the lenses do
+ * nothing, and Stop goes to the thank-you page, as finishing does.
+ */
+const PreviewFrame = ({
+	lens,
+	children,
+}: {
+	lens: "listen" | "explore" | "verify";
+	children: ReactNode;
+}) => {
+	const { project, projectId } = useProject();
+	const { conversationId } = useParams();
+	const navigate = useI18nNavigate();
+	const lenses: Lens[] = [
+		{
+			id: "listen",
+			label: t({ id: "participant.lens.listen", message: "Listen" }),
+		},
+		...(project?.is_get_reply_enabled
+			? [
+					{
+						id: "explore",
+						label: t({ id: "participant.lens.explore", message: "Explore" }),
+					},
+				]
+			: []),
+		...(project?.is_verify_enabled
+			? [
+					{
+						chip:
+							lens === "verify"
+								? undefined
+								: t({ id: "participant.lens.ready", message: "Ready" }),
+						id: "verify",
+						label: t({ id: "participant.lens.verify", message: "Verify" }),
+					},
+				]
+			: []),
+	];
+	return (
+		<PortalFrame
+			channel={
+				<PortalChannel
+					state="live"
+					seconds={PREVIEW_SECONDS}
+					level={previewLevel}
+					tone="healthy"
+					onStop={() =>
+						navigate(`/${projectId}/conversation/${conversationId}/finish`)
+					}
+					onSettings={() => {}}
+				/>
+			}
+			lensRail={
+				lenses.length > 1 ? (
+					<LensRail items={lenses} active={lens} onSelect={() => {}} />
+				) : undefined
+			}
+		>
+			{children}
+		</PortalFrame>
+	);
+};
+
+/**
+ * The recording screen while recording: its real conversation column in the frame, on the
+ * Listen lens. With ?echo=1 it is on the Explore lens and shows an Explore reply, as the
+ * live one does. The frame is drawn here, not by the recorder, which would ask for the
+ * microphone and start its liveness ping.
  */
 export const RecordingScreen = () => {
 	const { project, projectId } = useProject();
-	const { conversationId } = useParams();
 	const [searchParams] = useSearchParams();
-	const refine = useRefineActions({
-		aiUnavailable: project?.is_ai_available === false,
-		conversationId,
-		projectId,
-	});
-	const navigate = useI18nNavigate();
 	if (!project || !projectId) return null;
-	const mode = refineMode(project);
-	const onRefine = () => {
-		if (mode === "verify" && refine.goVerify()) return;
-		if (mode === "explore" && refine.goExplore()) return;
-		navigate(`/${projectId}/conversation/${conversationId}/refine`);
-	};
+	const explore = searchParams.get("echo") === "1";
 	return (
-		<Box className="flex h-full flex-col">
-			<Box className="relative flex-grow p-4">
+		<PreviewFrame lens={explore ? "explore" : "listen"}>
+			<StageScroll>
 				<ConversationMessages
 					interleaveMessages={false}
 					projectId={projectId}
 					conversationId={PREVIEW_CONVERSATION_ID}
 					isAnonymized={project.anonymize_transcripts ?? false}
 				/>
-				{searchParams.get("echo") === "1" && <ExploreReply />}
-			</Box>
-			<Stack
-				bg="var(--app-background)"
-				gap="lg"
-				className="sticky bottom-0 z-10 w-full border-t p-4"
-				style={{ borderColor: "var(--app-rule-color)" }}
-				{...testId("portal-preview-recording-bar")}
-			>
-				<Group className="w-full" wrap="nowrap">
-					<Button
-						size="lg"
-						variant="filled"
-						leftSection={<MicrophoneIcon size={20} />}
-						className="flex-grow"
-					>
-						<Trans id="participant.button.record">Record</Trans>
-					</Button>
-					<Button size="lg" px="lg" aria-label={t`Switch to text`}>
-						<ArticleNyTimesIcon size={20} />
-					</Button>
-					{mode && (
-						<Button
-							size="lg"
-							data-mode={mode}
-							onClick={onRefine}
-							{...testId("portal-preview-refine-button")}
-						>
-							<RefineButtonLabel mode={mode} />
-						</Button>
-					)}
-				</Group>
-			</Stack>
-		</Box>
+				{explore && <ExploreReply />}
+			</StageScroll>
+		</PreviewFrame>
 	);
 };
 
@@ -147,23 +183,45 @@ const ExploreReply = () => {
 	);
 };
 
-/** The choice between Verify and Explore, when both are on. */
-export const RefineScreen = () => (
-	<Box className="h-full px-4">
-		<RefineSelection />
-	</Box>
-);
+/**
+ * Opens the deck on the card the open option changes, past "Start checking"; a key that
+ * changes with the cards (the option, or a card switched on or off) starts the deck again.
+ */
+export const VerifyDeckContext = createContext<{
+	key: string;
+	open: boolean;
+}>({ key: "", open: false });
 
-export const VerifyTopicsScreen = () => (
-	<Box className="h-full px-4">
-		<VerifySelection />
-	</Box>
-);
-
-export const VerifySummaryScreen = () => (
-	<Box className="h-full px-4">
-		<VerifyArtefact />
-	</Box>
-);
+/**
+ * Verify: the real deck (ReceiptDeck, the route's child) in the recording screen's frame,
+ * on the Verify lens, checking the made-up receipt seeded in the preview's fixtures. The
+ * receipt's first audio has landed; nothing records, so there is no audio to send and
+ * Revise stays off. Finish goes to the thank-you page.
+ */
+export const VerifyDeckScreen = () => {
+	const { projectId, conversationId } = useParams();
+	const navigate = useI18nNavigate();
+	const deck = useContext(VerifyDeckContext);
+	const context = useMemo<AudioOutletContext>(
+		() => ({
+			chunksLanded: 1,
+			connectionHealthy: true,
+			finishRecording: async () =>
+				navigate(`/${projectId}/conversation/${conversationId}/finish`),
+			flushAudio: async () => null,
+			isFinishing: false,
+			isRecording: false,
+			recordingTime: 0,
+			skipInstructions: deck.open,
+			speechMs: () => null,
+		}),
+		[navigate, projectId, conversationId, deck.open],
+	);
+	return (
+		<PreviewFrame lens="verify">
+			<Outlet key={deck.key} context={context} />
+		</PreviewFrame>
+	);
+};
 
 export const FinishScreen = () => <ParticipantPostConversation />;

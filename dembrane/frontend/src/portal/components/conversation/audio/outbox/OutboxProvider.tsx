@@ -201,23 +201,12 @@ export const OutboxProvider = ({
 			if (entry.conversationId === conversationId) entry.listener(notice);
 	}, []);
 
-	// Today's in-memory upload, for when the store can't be used. Its callbacks
-	// don't say which conversation, so notices go to the one it last sent for.
-	const directConversationRef = useRef("");
+	// The direct fallback can confirm pieces from different conversations out of order.
 	const { mutateAsync: uploadDirectly } = useUploadConversationChunk({
-		onChunkAccepted: () =>
+		onResult: ({ conversationId, timestamp }, accepted, stop) =>
 			notify({
-				conversationId: directConversationRef.current,
-				notice: {
-					accepted: true,
-					recordedAt: new Date().toISOString(),
-					stop: null,
-				},
-			}),
-		onRecordingStop: (stop, accepted) =>
-			notify({
-				conversationId: directConversationRef.current,
-				notice: { accepted, recordedAt: new Date().toISOString(), stop },
+				conversationId,
+				notice: { accepted, recordedAt: timestamp, stop },
 			}),
 	});
 
@@ -467,7 +456,6 @@ export const OutboxProvider = ({
 				}
 			}
 			// No store: today's in-memory upload, still counted until it's done.
-			directConversationRef.current = meta.conversationId;
 			void uploadDirectly({
 				chunk,
 				conversationId: meta.conversationId,
@@ -548,6 +536,7 @@ export const OutboxProvider = ({
 							.catch(() => {});
 						release();
 					},
+					recordedAt: timestamp.toISOString(),
 
 					seal: async () => {
 						hold(conversationId, 1);

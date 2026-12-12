@@ -399,7 +399,11 @@ export function grammarAudit(opts: AuditOptions): AuditResult {
 
 	// ---------- flow ----------
 	const filled = all('.mantine-Button-root[data-variant="filled"]');
-	const pagePrimaries = filled.filter((b) => !b.closest(MODALS));
+	// The portal Channel's Stop is the recording's own control, not a step of the page
+	// (rules.css).
+	const pagePrimaries = filled.filter(
+		(b) => !b.closest(MODALS) && !b.closest("[data-portal-channel]"),
+	);
 	if (pagePrimaries.length > 1)
 		fail(
 			"flow.one-primary",
@@ -465,10 +469,13 @@ export function grammarAudit(opts: AuditOptions): AuditResult {
 						btn,
 						"in a row of steps, Back and the filled button are not in the row's two corners",
 					);
-				// Back, and anything else beside the pill, is the tertiary button.
+				// Back, and anything else beside the pill, is the tertiary button. One
+				// Button.Group of default buttons may sit between them (rules.css).
+				const group = box.querySelector(".mantine-ButtonGroup-group");
 				for (const other of box.querySelectorAll(".mantine-Button-root"))
 					if (
 						other !== btn &&
+						!group?.contains(other) &&
 						!["filled", "subtle"].includes(
 							other.getAttribute("data-variant") ?? "",
 						)

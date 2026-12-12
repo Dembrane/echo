@@ -460,6 +460,15 @@ run("security holes (critical and high) against the whole API", () => {
     }
   });
 
+  test("receipt share: a shared receipt opens only with its share token, never by conversation id", async () => {
+    const shared = "/api/verify/receipt/shared";
+    expect((await h.req("anonymous", "GET", shared)).status).toBe(404);
+    for (const forged of ["p1.forged.sig", C.c1])
+      expect(
+        (await h.req("anonymous", "GET", shared, undefined, { "x-receipt-share": forged })).status,
+      ).toBe(404);
+  });
+
   test("H-12: a workspace admin cannot demote or remove an owner", async () => {
     const owner = await one<{ id: string }>(
       "select id from workspace_membership where workspace_id = $1 and user_id = $2",

@@ -1199,3 +1199,55 @@ msgstr "Open the ticket"
 msgid "email.support_assigned.text_cta"
 msgstr "Open the ticket:"
 
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "There is a new customer reply on ticket #{number}. Nobody is assigned to it yet."
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.who_took_part"
+msgstr "Who took part"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.popcorns"
+msgstr "Popcorns"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.summary"
+msgstr "Summary"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.need"
+msgstr "Need"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.observation"
+msgstr "Observation"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.distinction"
+msgstr "Distinction"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.practice"
+msgstr "Practice"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.idea"
+msgstr "Idea"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.objection"
+msgstr "Objection"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.question"
+msgstr "Question"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.decision"
+msgstr "Decision"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.todo"
+msgstr "To do"

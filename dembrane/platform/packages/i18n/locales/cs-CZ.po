@@ -1193,3 +1193,55 @@ msgstr "Otevřít požadavek"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Otevřít požadavek:"
+
+#. js-lingui-explicit-id
+msgid "email.support_requester_replied.pointer_unassigned"
+msgstr "Máte novou odpověď zákazníka k požadavku #{number}. Zatím není nikomu přidělen."
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.who_took_part"
+msgstr "Kdo se zúčastnil"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.popcorns"
+msgstr "Popcorns"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.summary"
+msgstr "Shrnutí"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.need"
+msgstr "Potřeba"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.observation"
+msgstr "Postřeh"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.distinction"
+msgstr "Rozlišení"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.practice"
+msgstr "Postup"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.idea"
+msgstr "Nápad"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.objection"
+msgstr "Námitka"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.question"
+msgstr "Otázka"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.decision"
+msgstr "Rozhodnutí"
+
+#. js-lingui-explicit-id
+msgid "verify.receipt.kind.todo"
+msgstr "K vyřešení"

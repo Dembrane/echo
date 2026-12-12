@@ -154,6 +154,11 @@ msgid "error.canvas.feature_off"
 msgstr "Canvases are not switched on for this project."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.receipt_template_invalid"
+msgstr "Check the receipt settings. Turn on at least one part, add a field to Who took part, and pick a kind of moment."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Check this field and try again."
@@ -839,6 +844,11 @@ msgid "error.canvas.just_refreshed"
 msgstr "This canvas was just refreshed. Wait a moment before refreshing it again."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_changed"
+msgstr "This card changed in the meantime. Check it again."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.mode_already_set"
 msgstr "This chat already has a mode. Start a new chat to use a different one."
@@ -1434,6 +1444,11 @@ msgid "error.canvas.not_found"
 msgstr "We could not find this canvas. It may have been deleted."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_not_found"
+msgstr "We could not find this card. It may have been removed."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.run_not_found"
 msgstr "We could not find this chat run. Reload the page and try again."
@@ -1599,6 +1614,11 @@ msgid "error.verify.artifact_not_found"
 msgstr "We could not find this. It may have been removed."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_not_found"
+msgstr "We could not find what you checked. Go back and try again."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts
 msgid "error.map.group_not_started"
 msgstr "We could not keep this cluster. Try again in a moment."
@@ -1682,6 +1702,11 @@ msgstr "We could not work out the seat price just now. Try again in a moment."
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.generation_failed"
 msgstr "We could not write this just now. Try again."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_block_unknown"
+msgstr "We could not write this part. Try again."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts

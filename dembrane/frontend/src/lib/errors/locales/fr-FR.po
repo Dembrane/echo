@@ -154,6 +154,11 @@ msgid "error.canvas.feature_off"
 msgstr "Les canevas ne sont pas activés pour ce projet."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/project.ts
+msgid "error.project.receipt_template_invalid"
+msgstr "Vérifiez les paramètres du récapitulatif. Activez au moins une section, ajoutez un champ à Qui a participé, et choisissez un type de moment."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/field.ts
 msgid "error.field.invalid"
 msgstr "Vérifiez ce champ et réessayez."
@@ -839,6 +844,11 @@ msgid "error.canvas.just_refreshed"
 msgstr "Ce canevas vient d'être actualisé. Attendez un instant avant de l'actualiser à nouveau."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_changed"
+msgstr "Cette fiche a été modifiée entre-temps. Vérifiez-la à nouveau."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts
 msgid "error.chat.mode_already_set"
 msgstr "Ce chat a déjà un mode. Démarrez un nouveau chat pour en utiliser un autre."
@@ -1434,6 +1444,11 @@ msgid "error.canvas.not_found"
 msgstr "Canvas introuvable. Il a peut-être été supprimé."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_item_not_found"
+msgstr "Impossible de trouver cette fiche. Elle a peut-être été supprimée."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/agent.ts
 msgid "error.agent.run_not_found"
 msgstr "Session de chat introuvable. Rechargez la page et réessayez."
@@ -1599,6 +1614,11 @@ msgid "error.verify.artifact_not_found"
 msgstr "Impossible de trouver cet élément. Il a peut-être été supprimé."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_not_found"
+msgstr "Impossible de trouver ce que vous avez vérifié. Revenez en arrière et réessayez."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/map.ts
 msgid "error.map.group_not_started"
 msgstr "Impossible de conserver ce groupe. Réessayez dans un instant."
@@ -1682,6 +1702,11 @@ msgstr "Impossible de calculer le prix par siège pour le moment. Réessayez dan
 #: src/lib/errors/messages/verify.ts
 msgid "error.verify.generation_failed"
 msgstr "Impossible de rédiger ceci pour le moment. Réessayez."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/verify.ts
+msgid "error.verify.receipt_block_unknown"
+msgstr "Impossible d'écrire cette partie. Réessayez."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/training.ts

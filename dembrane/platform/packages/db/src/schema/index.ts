@@ -1207,6 +1207,7 @@ export const conversation_artifact = pgTable(
     key: varchar({ length: 255 }).default(sql`NULL`),
     last_updated_at: timestamp({ mode: "string" }),
     read_aloud_stream_url: text(),
+    receipt: jsonb(),
     topic_label: varchar({ length: 255 }).default(sql`NULL`),
     user_created: uuid(),
     user_updated: uuid(),
@@ -1227,6 +1228,9 @@ export const conversation_artifact = pgTable(
       foreignColumns: [directus_users.id],
       name: "conversation_artifact_user_updated_foreign",
     }),
+    uniqueIndex("conversation_artifact_receipt_key")
+      .using("btree", table.conversation_id.asc().nullsLast())
+      .where(sql`((key)::text = 'receipt'::text)`),
   ],
 );
 
@@ -2864,6 +2868,8 @@ export const project = pgTable(
     /** The provider the project chose for each job among those its account has enabled; null follows the account's default. */
     ai_transcription_provider: varchar({ length: 32 }),
     ai_analysis_provider: varchar({ length: 32 }),
+    /** The receipt template (packages/projects receipt-template.ts); null means the default. */
+    receipt_template: jsonb(),
   },
   (table): PgTableExtraConfigValue[] => [
     check(

@@ -257,9 +257,17 @@ msgstr "Jeden rozhovor"
 msgid "One recording at a time"
 msgstr "Po jedné nahrávce"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Open the receipt"
+#~ msgstr "Otevřít stvrzenku"
+
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
 msgstr "Paralelní sekce"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Pick a template; the receipt goes into the project context."
+#~ msgstr "Vyberte šablonu; stvrzenka se vloží do kontextu projektu."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -313,6 +321,22 @@ msgstr "Název setkání"
 msgid "Start from a template"
 msgstr "Začni se šablonou"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Start without it"
+#~ msgstr "Začít bez ní"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Started from this receipt"
+#~ msgstr "Zahájeno z této stvrzenky"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Starting from your receipt: {title}."
+#~ msgstr "Zahajuje se z vaší stvrzenky: {title}."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Starting from your receipt."
+#~ msgstr "Zahajuje se z vaší stvrzenky."
+
 #: src/components/project/templates/projectTemplates.ts
 msgid "Strategy session"
 msgstr "Strategické setkání"
@@ -332,6 +356,14 @@ msgstr "Tags"
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "The essentials"
 msgstr "To podstatné"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "The receipt could not be loaded. You can still create the project."
+#~ msgstr "Stvrzenku se nepodařilo načíst. Projekt můžete přesto vytvořit."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "The receipt is in the project context."
+#~ msgstr "Stvrzenka je v kontextu projektu."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "The templates did not load. You can still use Quick start and set the project up yourself."

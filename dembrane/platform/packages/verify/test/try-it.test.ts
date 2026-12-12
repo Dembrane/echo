@@ -3,7 +3,7 @@ import { replyPrompt, sampleReply } from "@dembrane/conversations";
 import { LOCALES } from "@dembrane/i18n";
 import { fakeModels } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
-import { generationInput } from "../src/service";
+import { receiptBlockSystem, receiptBlockText } from "../src/receipt/service";
 import { SAMPLE_LANGUAGES, sampleConversation } from "../src/try-it/samples";
 import { boundResult, exploreProject, TRY_IT_MAX_CHARS } from "../src/try-it/service";
 
@@ -91,17 +91,23 @@ describe("Explore on the sample", () => {
 });
 
 describe("Verify on the sample", () => {
-  test("is the live draft's input, with no earlier drafts or audio", () => {
-    const { system, text } = generationInput({
-      project: { id: "p", name: "Park", language: "nl", ...saved },
-      conversationId: "sample",
-      topicPrompt: "List the agreements.",
-      artifacts: [],
-      transcript: sampleConversation("nl").transcript,
-      audio: [],
+  test("is the live summary card's input, with no audio", () => {
+    const project = { id: "p", name: "Park", language: "nl", ...saved };
+    const system = receiptBlockSystem({
+      project,
+      block: "summary",
+      tier: "fast",
+      prompt: "",
+      focus: [{ label: "Tafelcheck", prompt: "List the agreements." }],
+      kinds: [],
+      fields: [],
+      locked: [],
+      open: [],
     });
+    const text = receiptBlockText(sampleConversation("nl").transcript, []);
+    expect(system).toContain("Task: one summary of this conversation");
     expect(system).toContain("List the agreements.");
-    expect(text).toContain("Previous artifacts: None");
+    expect(system).toContain("Project language: nl");
     expect(text).toContain("Audio attachments: None.");
     expect(text).toContain("parkje naast de bibliotheek");
   });

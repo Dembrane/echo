@@ -201,9 +201,6 @@
 		"src/lib/tiers.ts": {
 			"words.title-case": 1
 		},
-		"src/portal/components/verify/VerifyArtefact.tsx": {
-			"words.denylist": 4
-		},
 		"src/portal/routes/ParticipantPostConversation.tsx": {
 			"words.denylist": 2
 		},

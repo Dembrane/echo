@@ -6,14 +6,8 @@ import { modelErrorShape } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { EXPLORE_MODES } from "@dembrane/projects";
 import type { Limit } from "@dembrane/ratelimit";
-import {
-  type Ctx,
-  projectOr404,
-  requireUpdate,
-  topicPromptOf,
-  topicsFor,
-  writeDraft,
-} from "../service";
+import { focusOf, writeSummaryCard } from "../receipt/service";
+import { type Ctx, projectOr404, requireUpdate, selected, topicsFor } from "../service";
 import { type SampleLanguage, sampleConversation } from "./samples";
 
 /**
@@ -22,10 +16,11 @@ import { type SampleLanguage, sampleConversation } from "./samples";
  * real model result in place of the hand-written example.
  *
  * The same prompt builders and model calls as the live features (replyPrompt and replyText
- * in conversations, generationInput and writeDraft here). Nothing is stored: no
- * conversation, transcript, reply or draft. Gates, in order: may edit the project
- * (observers may not), the per-person limit, then the project's AI budget. The spend is
- * filed under the project (payer) and the route (operation), as every host call is.
+ * in conversations; for Verify, the receipt's summary card, writeSummaryCard, steered by
+ * the topics in the editor). Nothing is stored: no conversation, transcript, reply or
+ * draft. Gates, in order: may edit the project (observers may not), the per-person limit,
+ * then the project's AI budget. The spend is filed under the project (payer) and the route
+ * (operation), as every host call is.
  *
  * Later: running on one of the project's own conversations, which is the only way to show
  * "look at other conversations". That is a second TrySource, read in transcriptOf; the
@@ -53,13 +48,15 @@ export interface TryItRequest {
   /** Explore: the draft mode and custom prompt. */
   readonly get_reply_mode: string | null;
   readonly get_reply_prompt: string | null;
-  /** Verify: the topic to draft, built-in or the host's own. */
+  /** Verify: one topic to steer the summary, built-in or the host's own (older dashboards). */
   readonly topic_key: string | null;
+  /** Verify: the topics in the editor now, which steer the summary; over `topic_key`. */
+  readonly topic_keys?: readonly string[] | null;
 }
 
 export interface TryItResponse {
   readonly kind: "explore" | "verify";
-  /** The Explore mode or Verify topic the text belongs to, as the preview's result names it. */
+  /** The Explore mode, or "summary" for Verify, as the preview's result names it. */
   readonly key: string;
   readonly text: string;
   readonly source: TrySource["kind"];
@@ -132,20 +129,28 @@ export async function tryPortalSettings(
         }),
       };
     }
-    const key = body.topic_key ?? "";
-    const topic = (await topicsFor(ctx, projectId)).find((t) => t.key === key);
-    if (!topic?.prompt)
-      throw new BadRequestError("verify.topic_unknown", { params: { topic: key } });
+    // The topics named in the editor, else the one topic, else the saved selection.
+    const topics = await topicsFor(ctx, projectId);
+    const named = body.topic_keys?.length
+      ? body.topic_keys
+      : body.topic_key
+        ? [body.topic_key]
+        : null;
     const language = sample.language;
+    const focus = focusOf(
+      topics,
+      named ?? selected(project.selected_verification_key_list, topics),
+      language,
+    );
+    // Named topics of which none exists: the editor is out of date, not an empty focus.
+    if (named && !focus.length)
+      throw new BadRequestError("verify.topic_unknown", { params: { topic: named.join(", ") } });
     return {
-      key,
-      text: await writeDraft(ctx, {
+      key: "summary",
+      text: await writeSummaryCard(ctx, {
         project: { ...project, language },
-        conversationId: "sample",
-        topicPrompt: topicPromptOf(topic, language),
-        artifacts: [],
+        focus,
         transcript: sample.transcript,
-        audio: [],
       }),
     };
   };

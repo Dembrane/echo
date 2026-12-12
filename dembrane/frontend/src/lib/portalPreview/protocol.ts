@@ -13,10 +13,17 @@ import {
 	PROJECT_LANGUAGE_CODES,
 	type ProjectLanguageCode,
 } from "@/components/project/projectLanguage";
+import {
+	RECEIPT_FIELD_LABEL_MAX,
+	RECEIPT_FIELDS_MAX,
+	RECEIPT_KINDS,
+	RECEIPT_PROMPT_MAX,
+	type ReceiptTemplate,
+} from "@/lib/receiptTemplate";
 
 export const PREVIEW_MESSAGE = "dembrane:portal-preview";
 export const PREVIEW_READY = "dembrane:portal-preview-ready";
-export const PREVIEW_VERSION = 2;
+export const PREVIEW_VERSION = 3;
 
 /** The participant screens the preview can show. */
 export const PREVIEW_SCREENS = [
@@ -26,9 +33,9 @@ export const PREVIEW_SCREENS = [
 	"form",
 	"recording",
 	"explore",
-	"verify-topics",
-	"verify-summary",
+	"verify-deck",
 	"finish",
+	"receipt",
 ] as const;
 export type PreviewScreen = (typeof PREVIEW_SCREENS)[number];
 
@@ -41,8 +48,10 @@ export const PREVIEW_HIGHLIGHTS = [
 	"name",
 	"tags",
 	"explore",
-	"verify-topics",
+	"verify-title",
 	"verify-summary",
+	"verify-who",
+	"verify-moments",
 	"finish-text",
 	"notifications",
 	"event-cta",
@@ -81,6 +90,8 @@ export interface PreviewProject {
 	privacy_policy_url: string | null;
 	organiser_name: string | null;
 	tags: { id: string; text: string }[];
+	/** The receipt's cards, as the host has them now: possibly mid-edit. */
+	receipt_template: ReceiptTemplate;
 }
 
 export interface PreviewTopic {
@@ -170,6 +181,56 @@ const BOOLEAN_FIELDS = [
 	"anonymize_transcripts",
 ] as const;
 
+/**
+ * The template's shape and caps only. A template the host is still completing ("Who took
+ * part" on before its first field) is shown as it is, so the phone follows the typing.
+ */
+function parseReceiptTemplate(v: unknown): ReceiptTemplate | null {
+	if (!isRecord(v) || v.v !== 1) return null;
+	const { title, summary, demographics, popcorns } = v;
+	if (
+		!isRecord(title) ||
+		!isRecord(summary) ||
+		!isRecord(demographics) ||
+		!isRecord(popcorns)
+	)
+		return null;
+	const prompt = (p: unknown) =>
+		p === null ? null : text(p, RECEIPT_PROMPT_MAX);
+	const titlePrompt = prompt(title.prompt);
+	const popcornPrompt = prompt(popcorns.prompt);
+	if (
+		typeof title.on !== "boolean" ||
+		typeof summary.on !== "boolean" ||
+		typeof demographics.on !== "boolean" ||
+		typeof popcorns.on !== "boolean" ||
+		(title.prompt !== null && titlePrompt === null) ||
+		(popcorns.prompt !== null && popcornPrompt === null) ||
+		!Array.isArray(demographics.fields) ||
+		demographics.fields.length > RECEIPT_FIELDS_MAX ||
+		!Array.isArray(popcorns.kinds)
+	)
+		return null;
+	const fields: ReceiptTemplate["demographics"]["fields"] = [];
+	for (const f of demographics.fields) {
+		if (!isRecord(f)) return null;
+		const key = text(f.key, LIMITS.label);
+		const label = text(f.label, RECEIPT_FIELD_LABEL_MAX);
+		if (key === null || label === null) return null;
+		fields.push({ key, label });
+	}
+	const kinds = RECEIPT_KINDS.filter((k) =>
+		(popcorns.kinds as unknown[]).includes(k),
+	);
+	return {
+		demographics: { fields, on: demographics.on },
+		popcorns: { kinds, on: popcorns.on, prompt: popcornPrompt },
+		summary: { on: summary.on },
+		title: { on: title.on, prompt: titlePrompt },
+		v: 1,
+	};
+}
+
 function parseProject(v: unknown): PreviewProject | null {
 	if (!isRecord(v)) return null;
 	const language = oneOf(v.language, PREVIEW_LANGUAGES);
@@ -204,6 +265,8 @@ function parseProject(v: unknown): PreviewProject | null {
 		if (typeof v[key] !== "boolean") return null;
 		booleans[key] = v[key] as boolean;
 	}
+	const receiptTemplate = parseReceiptTemplate(v.receipt_template);
+	if (!receiptTemplate) return null;
 	if (!Array.isArray(v.tags) || v.tags.length > LIMITS.tags) return null;
 	const tags: PreviewProject["tags"] = [];
 	for (const tag of v.tags) {
@@ -224,6 +287,7 @@ function parseProject(v: unknown): PreviewProject | null {
 		legal_basis: legal,
 		organiser_name: organiser,
 		privacy_policy_url: policy,
+		receipt_template: receiptTemplate,
 		tags,
 	};
 }

@@ -24,14 +24,18 @@
  * runs the way time does instead: Back in the left corner, the pill in the
  * right corner, all the row's free space between them (Jor, 30 Oct and
  * 26 Nov 2026). Back is the tertiary, text-only button (variant="subtle"):
- * the pill is the row's one weight (flow.steps-back-tertiary).
- * Such a row carries data-steps: the checks look for it, and it is what puts
+ * the pill is the row's one weight (flow.steps-back-tertiary). One
+ * Button.Group of default buttons may sit between them, for actions on the
+ * thing the row is about (Revise and Edit on a card, Share and Save on a
+ * receipt). Such a row carries data-steps: the checks look for it, and it is what puts
  * the two in their corners (below, "A pill with a Back beside it"). A Back
  * beside a pill in a row without it is flow.back-corner.
  * Beside means in one row of buttons. A Back link at the top of a form, and a
  * "Back to ..." link stacked under a full-width pill, are not that row. Where
  * the pill fills the row (the auth card, onboarding, the participant portal's
- * cards) it reaches the right corner by its width and Back keeps the left. */
+ * cards) it reaches the right corner by its width and Back keeps the left.
+ * The portal Channel's red Stop is the recording's own control, not a step of
+ * the page: it does not count as the page's one pill (flow.one-primary). */
 
 /* The colours, once, named after the roles in src/colors.ts. Every colour
  * below is one of these; a theme (dark) redefines them and nothing else.
@@ -46,7 +50,9 @@
   --app-action-tint: #e9f1ff;
   --app-danger: #c0434e;
   --app-danger-on-tint: #a8323c;
+  --app-danger-tint: #f9dbdb;
   --app-success: #0e6e47;
+  --app-success-tint: #c6f6df;
   --app-warning: #7a5200;
   /* Fills, split from the text roles so dark can draw a fill brighter or
 	 * darker than its text; in light each fill is its role. --app-on-fill is

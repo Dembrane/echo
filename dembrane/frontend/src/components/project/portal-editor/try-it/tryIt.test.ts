@@ -32,13 +32,24 @@ describe("tryRequest", () => {
 		).toBe(false);
 	});
 
-	it("tries Verify's first chosen topic, and nothing without one", () => {
+	it("tries Verify's summary with every chosen topic, and nothing without one", () => {
 		expect(tryRequest("verify", values)).toEqual({
 			kind: "verify",
 			language: "nl",
 			source: "sample",
 			topic_key: "actions",
+			topic_keys: ["actions", "agreements"],
 		});
+		// Another topic steers the one summary: an earlier result is no longer current.
+		expect(
+			sameSettings(
+				tryRequest("verify", values),
+				tryRequest("verify", {
+					...values,
+					verification_topics: ["actions", "heard"],
+				}),
+			),
+		).toBe(false);
 		expect(
 			tryRequest("verify", { ...values, verification_topics: [] }),
 		).toBeNull();
