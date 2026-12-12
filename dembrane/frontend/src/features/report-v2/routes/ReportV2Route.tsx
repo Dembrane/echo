@@ -321,7 +321,6 @@ function GeneratingView({
 }
 
 function ReportV2Dashboard() {
-	useReportV2Catalog();
 	const queryClient = useQueryClient();
 	const { projectId } = useParams<{ projectId: string }>();
 	const [searchParams] = useSearchParams();
@@ -965,8 +964,10 @@ function ReportV2Dashboard() {
 }
 
 export function ReportV2Route() {
+	const ready = useReportV2Catalog();
 	if (!ENABLE_REPORT_V2) {
 		return <ErrorPageContent />;
 	}
+	if (!ready) return <BeautifulLoading quiet className="min-h-dvh" />;
 	return <ReportV2Dashboard />;
 }

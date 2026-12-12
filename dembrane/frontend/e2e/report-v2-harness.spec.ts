@@ -37,6 +37,16 @@ async function closeMobileMenuIfOpen(page: Page, width: number) {
 	}
 }
 
+test("a cold report loads the translated menu on a phone", async ({ page }) => {
+	await page.setViewportSize({ height: 780, width: 375 });
+	await page.goto(
+		"/e2e/report-v2-harness.html?data=tiny&view=public&lang=de-DE",
+	);
+	const menu = page.getByTestId("report-v2-mobile-menu");
+	await expect(menu).toBeVisible();
+	await expect(menu).toHaveText("Menü");
+});
+
 for (const fixture of FIXTURES) {
 	for (const vp of VIEWPORTS) {
 		test(`report v2 ${fixture} at ${vp.width}px (${vp.name})`, async ({
@@ -55,6 +65,9 @@ for (const fixture of FIXTURES) {
 			await expect(page.getByTestId("report-v2-root")).toBeVisible();
 			await expect(page.locator("canvas")).toBeVisible();
 			await expect(page.getByTestId("report-v2-brand")).toBeVisible();
+			await expect(page.getByTestId("report-v2-mobile-menu")).toHaveText(
+				"Menu",
+			);
 
 			const shot = async (name: string) => {
 				if (!shots) return;

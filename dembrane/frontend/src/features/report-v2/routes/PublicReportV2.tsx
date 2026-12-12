@@ -19,7 +19,7 @@ export function PublicReportV2({
 	projectId,
 	reportId,
 }: PublicReportV2Props) {
-	useReportV2Catalog();
+	const ready = useReportV2Catalog();
 	const params = useParams<{ language?: string; projectId?: string }>();
 	const [searchParams] = useSearchParams();
 	const resolvedProjectId = projectId ?? params.projectId ?? "";
@@ -32,7 +32,7 @@ export function PublicReportV2({
 		reportId,
 	);
 
-	if (isLoading) {
+	if (isLoading || !ready) {
 		return <BeautifulLoading quiet className="min-h-dvh" />;
 	}
 

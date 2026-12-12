@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { ENTITY_MODES } from "../contract/contract.gen";
 import { useReportV2Catalog } from "../i18n";
 import { matchFilters } from "../model/filters";
@@ -89,7 +90,16 @@ function prefersReducedMotion(): boolean {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function ReportV2({
+// Mount the translated controls only after the lazy catalog is ready.
+// The compiler can otherwise memoize the message IDs on a cold first render.
+export function ReportV2(props: ReportV2Props) {
+	const ready = useReportV2Catalog();
+	const { i18n } = useLingui();
+	if (!ready) return <BeautifulLoading quiet className="min-h-dvh" />;
+	return <LoadedReport key={i18n.locale} {...props} />;
+}
+
+function LoadedReport({
 	artifact,
 	reportKey,
 	renderTranscript,
@@ -101,7 +111,6 @@ export function ReportV2({
 	initialNodeCode,
 	initialChapter,
 }: ReportV2Props) {
-	useReportV2Catalog();
 	const { i18n } = useLingui();
 
 	const index = useMemo(() => buildIndex(artifact), [artifact]);

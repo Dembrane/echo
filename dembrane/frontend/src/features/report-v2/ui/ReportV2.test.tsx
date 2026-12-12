@@ -18,6 +18,11 @@ import { tinyArtifact, tinyPublicArtifact } from "../contract/tiny.gen";
 import type { MapCanvasProps, MapEngine } from "../types";
 import { ReportV2 } from "./ReportV2";
 
+const catalog = vi.hoisted(() => ({ ready: true }));
+vi.mock("../i18n", () => ({
+	useReportV2Catalog: () => catalog.ready,
+}));
+
 const capturedProps: MapCanvasProps[] = [];
 
 const mockEngine: MapEngine = {
@@ -95,6 +100,21 @@ describe("ReportV2", () => {
 		capturedProps.length = 0;
 		vi.clearAllMocks();
 		window.history.replaceState(null, "", window.location.pathname);
+	});
+
+	it("does not render a map with untranslated labels while the language is loading", () => {
+		catalog.ready = false;
+		const report = () =>
+			wrap(<ReportV2 artifact={tinyArtifact} reportKey="cold-load" />);
+		try {
+			const { rerender } = render(report());
+			expect(screen.queryByTestId("report-v2-root")).toBeNull();
+			catalog.ready = true;
+			rerender(report());
+			expect(screen.getByTestId("report-v2-root")).toBeTruthy();
+		} finally {
+			catalog.ready = true;
+		}
 	});
 
 	it("isolates an actual group tree, keeps it while reading a card and returns to the previous map", () => {
