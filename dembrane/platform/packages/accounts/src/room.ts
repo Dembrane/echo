@@ -10,6 +10,7 @@ import {
 import type { Signed } from "@dembrane/http";
 import { localeOfEmail } from "@dembrane/i18n";
 import {
+  assertMayNameSigner,
   bringsInNewPeople,
   customerOrg,
   myRoomRow,
@@ -18,15 +19,17 @@ import {
   runsAccount,
   staffOrg,
   verifiedEmail,
+  waitingToSign,
 } from "./access";
 import {
+  type AddRoomPersonRequestT,
   HintLabel,
   RoomLabel,
   type RoomLabelT,
   type RoomPageT,
   type RoomPersonT,
 } from "./contract";
-import { dpaOf } from "./customer";
+import { dpaOf, SIGNER_LIMIT, setSigner } from "./customer";
 import { type AccountsDeps, type Conn, isUuid, type Tx } from "./deps";
 import { emit } from "./events";
 import { joinByInvite, nameNewcomer, roomInviteToken, sameToken, splitName } from "./invite";
@@ -167,23 +170,25 @@ function changeCounts({ detail }: ReturnType<typeof labelChange>) {
 
 type Signers = RoomPageT["signers"];
 
-/** The named signer, else whoever signed for the customer, else nobody yet. */
-function signerOf(doc: DocumentRow | null, sigs: readonly SignatureRow[]) {
-  if (!doc) return null;
-  if (doc.signerEmail)
+/** Room markers are remaining duties. The signed copy records who actually signed. */
+function roomSigners(
+  docs: readonly DocumentRow[],
+  sigs: readonly SignatureRow[],
+  now: Date,
+): Signers {
+  const waiting = ["sent", "viewed"];
+  const offer =
+    docs.find((doc) => doc.kind === "offer" && [...waiting, "signed"].includes(doc.status)) ?? null;
+  const signer = (doc: DocumentRow | null) => {
+    if (
+      !doc?.signerEmail ||
+      !waitingToSign(doc, now) ||
+      sigs.some((sig) => sig.documentId === doc.id && sig.slot === "customer")
+    )
+      return null;
     return { document_id: doc.id, email: doc.signerEmail.toLowerCase(), name: doc.signerName };
-  const sig = sigs.find((s) => s.documentId === doc.id && s.slot === "customer");
-  return sig ? { document_id: doc.id, email: sig.email.toLowerCase(), name: sig.typedName } : null;
-}
-
-/** The newest sent, viewed or signed offer and its DPA, as the signer model has them. */
-function roomSigners(docs: readonly DocumentRow[], sigs: readonly SignatureRow[]): Signers {
-  const live = ["sent", "viewed", "signed"];
-  const offer = docs.find((x) => x.kind === "offer" && live.includes(x.status)) ?? null;
-  return {
-    offer: signerOf(offer, sigs),
-    dpa: signerOf(offer ? dpaOf(docs, offer, live) : null, sigs),
   };
+  return { offer: signer(offer), dpa: signer(offer ? dpaOf(docs, offer, waiting) : null) };
 }
 
 // ── the people ──────────────────────────────────────────────────────────
@@ -287,7 +292,7 @@ async function roomPage(
     store.signatures(d.db, org.id),
     store.dismissedHints(d.db, org.id),
   ]);
-  const signers = roomSigners(docs, sigs);
+  const signers = roomSigners(docs, sigs, d.now());
   const all = await roomPeople(
     d,
     org.id,
@@ -307,6 +312,9 @@ async function roomPage(
           room: room ? "by_invite" : "by_role",
           may_dismiss_hints: !room,
           may_invite_new: bringsInNewPeople(myRole),
+          ...(bringsInNewPeople(myRole) && {
+            workspaces_reached: await newcomerReach(d.db, org.id),
+          }),
           labels_question: asksLabels(viewer.row, viewer.who.appUserId),
         }
       : null,
@@ -332,7 +340,7 @@ async function personOf(
   tx: Tx,
 ): Promise<RoomPersonT> {
   const [docs, sigs] = await Promise.all([store.documents(tx, orgId), store.signatures(tx, orgId)]);
-  const person = (await roomPeople(d, orgId, roomSigners(docs, sigs), viewer, tx)).find(
+  const person = (await roomPeople(d, orgId, roomSigners(docs, sigs, d.now()), viewer, tx)).find(
     (p) => p.email === email,
   );
   if (!person) throw new NotFoundError("room.person_not_found");
@@ -410,15 +418,14 @@ export async function addRoomPerson(
   d: AccountsDeps,
   who: Signed,
   orgId: string,
-  input: {
-    email: string;
-    name: string;
-    labels: readonly RoomLabelT[];
-    other: string | null;
-    labels_only?: { person_id: string | null; app_user_id: string | null } | undefined;
-  },
+  input: AddRoomPersonRequestT,
 ) {
-  await roomOrg(d, who, orgId);
+  const original = await roomOrg(d, who, orgId);
+  if (input.signing) {
+    assertMayNameSigner(original.role);
+    // The limiter uses its own connection. Never hold the org lock while waiting for it.
+    for (const _ of input.signing.documents) await d.limiter.check(SIGNER_LIMIT, orgId);
+  }
   const email = input.email.trim().toLowerCase();
   const labels = inOrder(input.labels);
   const { other, labels_only: edit } = input;
@@ -445,6 +452,27 @@ export async function addRoomPerson(
         edit.app_user_id !== (member?.appUserId ?? null))
     )
       throw new NotFoundError("room.person_not_found");
+    const expected = input.expected_person;
+    if (
+      expected &&
+      ((expected.person_id && !inRoom) ||
+        expected.person_id !== (row?.id ?? null) ||
+        expected.app_user_id !== (member?.appUserId ?? null))
+    )
+      throw new NotFoundError("room.person_not_found");
+    if (input.signing) {
+      assertMayNameSigner(access.role);
+      for (const doc of input.signing.documents) {
+        await setSigner(
+          d,
+          who,
+          org,
+          doc.document_id,
+          { email, name: input.name, role: input.signing.role, expected_named_at: doc.named_at },
+          { actor: { kind: "customer", userId: who.directusUserId }, tx, kind: doc.kind },
+        );
+      }
+    }
     const id = row?.id ?? newId();
     const person = () => personOf(d, orgId, email, { who, access }, tx);
     if (inRoom) {

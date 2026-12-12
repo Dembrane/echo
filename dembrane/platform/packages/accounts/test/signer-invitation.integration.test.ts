@@ -347,6 +347,116 @@ run("a replaced signer's invitation", () => {
     expect(task).toBeUndefined();
   });
 
+  test("one room invitation and two signer assignments commit together, including on retry", async () => {
+    const offer = await pushed();
+    const dpa = await waitingDpa();
+    const email = fresh("both");
+    const person = { email, name: "Two Documents", labels: ["privacy_ai"], other: null };
+    const documents = [
+      { kind: "offer", document_id: offer.id, named_at: null },
+      { kind: "dpa", document_id: dpa?.id, named_at: dpa?.signerInvitedAt?.toISOString() ?? null },
+    ];
+    const request = { ...person, signing: { role: "Manager", documents } };
+    const post = (body: unknown, as: keyof World["people"] = "admin") =>
+      call(w, "POST", `${C()}/room/people`, as, body);
+    expect((await post(request, "billing")).status).toBe(403);
+    expect(
+      (await post({ ...request, labels_only: { person_id: null, app_user_id: null } })).status,
+    ).toBe(422);
+    expect(
+      (await post({ ...request, signing: { role: null, documents: [documents[0], documents[0]] } }))
+        .status,
+    ).toBe(422);
+    expect(
+      (
+        await post({
+          ...request,
+          signing: { role: null, documents: [{ ...documents[0], kind: "dpa" }] },
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await post({
+          ...request,
+          signing: { role: null, documents: [{ ...documents[0], document_id: newId() }] },
+        })
+      ).status,
+    ).toBe(404);
+    expect(await store.roomPersonByEmail(w.db, w.orgId, email)).toBeNull();
+    const enqueue = w.jobs.enqueue;
+    let attempts = 0;
+    w.jobs.enqueue = async (def, payload, opts) => {
+      if (def.name === "account.send-email" && ++attempts === 3)
+        throw new Error("Queue unavailable");
+      return enqueue.call(w.jobs, def, payload, opts);
+    };
+    const previous = await store.document(w.db, w.orgId, dpa?.id as string);
+    try {
+      expect((await post(request)).status).toBe(500);
+    } finally {
+      w.jobs.enqueue = enqueue;
+    }
+    expect(attempts).toBe(3);
+    expect(await store.roomPersonByEmail(w.db, w.orgId, email)).toBeNull();
+    expect((await store.document(w.db, w.orgId, offer.id))?.signerEmail).toBeNull();
+    expect((await store.document(w.db, w.orgId, dpa?.id as string))?.signerEmail).toBe(
+      previous?.signerEmail,
+    );
+    expect(await pending(email)).toBeNull();
+    expect(await signerEvents(offer.id)).toHaveLength(0);
+    const before = w.jobs.of("account.send-email").length;
+    const added = await post(request);
+    expect(added.status).toBe(200);
+    expect(K.AddRoomPersonResponse.parse(added.data).person).toMatchObject({
+      email,
+      labels: ["privacy_ai"],
+      signs: ["offer", "dpa"],
+    });
+    expect(w.jobs.of("account.send-email").length - before).toBe(3);
+    expect(
+      (await store.pendingOrgInvites(w.db, w.orgId, w.clock.now, email))
+        .map((i) => i.purpose)
+        .sort(),
+    ).toEqual(["room", "signer"]);
+    expect((await post(request)).status).toBe(200);
+    expect(w.jobs.of("account.send-email").length - before).toBe(3);
+    expect(await signerEvents(offer.id)).toHaveLength(1);
+    expect((await store.document(w.db, w.orgId, offer.id))?.signerRole).toBe("Manager");
+  });
+
+  test("the signer and room must still match the manager's confirmation", async () => {
+    const offer = await pushed();
+    const newSigner = fresh("new");
+    const old = fresh("old");
+    await customerNames(offer.id, newSigner);
+    const signer = { email: old, name: "Old decision", role: null };
+    const r = await call(w, "POST", `${C()}/documents/${offer.id}/signer`, "admin", {
+      ...signer,
+      expected_named_at: null,
+    });
+    expect(r.status).toBe(409);
+    const body = {
+      ...signer,
+      labels: [],
+      other: null,
+      signing: {
+        role: null,
+        documents: [{ kind: "offer", document_id: offer.id, named_at: null }],
+      },
+    };
+    const send = (b: unknown) => call(w, "POST", `${C()}/room/people`, "admin", b);
+    expect((await send(body)).status).toBe(409);
+    expect(await store.roomPersonByEmail(w.db, w.orgId, old)).toBeNull();
+    const id = await addToRoom(old);
+    await takeOutOfRoom(id);
+    expect(
+      (await send({ ...body, expected_person: { person_id: id, app_user_id: null } })).status,
+    ).toBe(404);
+    expect((await store.document(w.db, w.orgId, offer.id))?.signerEmail).toBe(newSigner);
+    expect(await pending(old)).toBeNull();
+  });
+
   test("simultaneous answers select a single pair of signers and record one submission", async () => {
     const doc = await pushed();
     const dpa = await waitingDpa();

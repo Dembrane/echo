@@ -356,6 +356,9 @@ run("the room, as reviewed", () => {
     expect(d.access).toBe("signer");
     expect((await sign(offerId, asKees, "Kees Lid")).status).toBe(200);
     expect((await store.signatureOf(w.db, offerId))?.email).toBe("kees@example.test");
+    const after = await room("admin");
+    expect(after.signers.offer).toBeNull();
+    expect(after.people.find((p) => p.email === "kees@example.test")?.signs).not.toContain("offer");
   });
 
   test("an admin whose labels someone else set answers the question once", async () => {

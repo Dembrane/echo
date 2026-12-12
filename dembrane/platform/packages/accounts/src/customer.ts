@@ -399,7 +399,7 @@ export async function declineDocument(
 }
 
 /** Each naming sends an invitation, so ten an hour per organisation, like invite resends. */
-const SIGNER_LIMIT = { name: "account_signer", capacity: 10, windowSeconds: 3600 };
+export const SIGNER_LIMIT = { name: "account_signer", capacity: 10, windowSeconds: 3600 };
 /** A named signer is reminded at most once a day. */
 const REMIND_LIMIT = { name: "account_signer_remind", capacity: 1, windowSeconds: 86_400 };
 
@@ -445,7 +445,7 @@ export async function setSigner(
   org: { id: string; name: string },
   docId: string,
   signer: Person,
-  how: { actor: Actor; counted?: boolean; tx?: Conn },
+  how: { actor: Actor; counted?: boolean; tx?: Conn; kind?: "offer" | "dpa" },
 ) {
   const doc = await awaitingSigner(how.tx ?? d.db, org.id, docId, d.now());
   const email = signer.email.trim().toLowerCase();
@@ -460,6 +460,21 @@ export async function setSigner(
       assertMayNameSigner((await signingActor(tx, who, org.id)).role);
     const now = d.now();
     const current = await lockAwaiting(tx, org.id, doc.id, now);
+    if (how.kind && how.kind !== current.kind) throw new ConflictError("document.changed");
+    if (
+      signer.expected_named_at !== undefined &&
+      signer.expected_named_at !== (current.signerInvitedAt?.toISOString() ?? null)
+    ) {
+      // A retry after a lost response may confirm the exact existing assignment only.
+      if (
+        named(current) &&
+        current.signerInvitedAt &&
+        current.signerName === signer.name &&
+        current.signerRole === signer.role
+      )
+        return current.signerInvitedAt;
+      throw new ConflictError("document.changed");
+    }
     if (named(current) && current.signerInvitedAt) {
       if (current.signerName !== signer.name || current.signerRole !== signer.role)
         await store.updateDocument(tx, doc.id, {
@@ -672,7 +687,12 @@ async function emailSigner(
 }
 
 /** Someone named to sign, as staff and customers give them. */
-export type Person = { name: string; email: string; role: string | null };
+export type Person = {
+  name: string;
+  email: string;
+  role: string | null;
+  expected_named_at?: string | null | undefined;
+};
 
 /** The DPA an offer went out with: the one pinning the same DPA text, in one of `statuses`. */
 export function dpaOf(

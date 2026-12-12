@@ -797,6 +797,8 @@ export const DeclineResponse = z.object({ status: z.literal("declined") });
  * invited in with the Billing role.
  */
 export const NameSignerRequest = z.object({
+  /** Pass the naming shown at confirmation, or null if no one was named yet. */
+  expected_named_at: IsoTime.nullable().optional(),
   name: text(200),
   email: z.email().max(255),
   role: optText(200),
@@ -1648,14 +1650,45 @@ const RoomLabels = z
  * Members page); a member gets room access and an email; an owner, admin or Billing member is in
  * by their role, so only their labels change and nothing is sent.
  */
-export const AddRoomPersonRequest = z.object({
-  email: z.email().max(255),
-  name: text(200),
-  labels: RoomLabels,
-  other: optText(80),
-  /** An edit must still be about the same person. It never grants access or sends mail. */
-  labels_only: z.object({ person_id: Uuid.nullable(), app_user_id: Uuid.nullable() }).optional(),
-});
+const RoomTarget = z.object({ person_id: Uuid.nullable(), app_user_id: Uuid.nullable() });
+export const AddRoomPersonRequest = z
+  .object({
+    email: z.email().max(255),
+    name: text(200),
+    labels: RoomLabels,
+    other: optText(80),
+    /** An edit must still be about the same person. It never grants access or sends mail. */
+    labels_only: RoomTarget.optional(),
+    /** Protect a selected person against removal or address reassignment while confirming. */
+    expected_person: RoomTarget.optional(),
+    /** Explicit assignments in the same transaction. A label never denotes authority. */
+    signing: z
+      .object({
+        role: optText(200),
+        documents: z
+          .array(
+            z.object({
+              kind: z.enum(["offer", "dpa"]),
+              document_id: Uuid,
+              named_at: IsoTime.nullable(),
+            }),
+          )
+          .min(1)
+          .max(2)
+          .refine(
+            (docs) =>
+              new Set(docs.map((x) => x.kind)).size === docs.length &&
+              new Set(docs.map((x) => x.document_id)).size === docs.length,
+            "Each document once",
+          ),
+      })
+      .optional(),
+  })
+  .refine(
+    (input) => !input.labels_only || (!input.signing && !input.expected_person),
+    "A label change cannot include an invitation or assignment",
+  );
+export type AddRoomPersonRequestT = z.output<typeof AddRoomPersonRequest>;
 
 /**
  * One person the room knows. `id` is the room's own row, null for a member it knows
@@ -1691,7 +1724,7 @@ export const RoomPerson = z.object({
   may_relabel: z.boolean(),
 });
 
-/** Who signs a document, as the signer model has it: the named signer, else who signed. */
+/** A person who is still expected to sign a document. Completed signatures stay on the document. */
 export const RoomSigner = z.object({
   document_id: Uuid,
   email: z.string(),
@@ -1700,9 +1733,8 @@ export const RoomSigner = z.object({
 
 /**
  * GET .../room. Those who run the account see every member, to bring them in; a room
- * member sees the room's people only. `signers`: the newest sent, viewed or signed offer
- * and its DPA; null while nobody is named and nobody signed (then whoever runs the account
- * signs). `me` is null on the staff side. `labels_question`: someone else brought the
+ * member sees the room's people only. `signers`: outstanding assignments for the
+ * newest offer and its DPA. Completed signatures appear only on the documents. `me` is null on the staff side. `labels_question`: someone else brought the
  * caller in and they have not said yet whether the labels are right (asked once).
  */
 export const RoomPage = z.object({
@@ -1716,6 +1748,8 @@ export const RoomPage = z.object({
       may_dismiss_hints: z.boolean(),
       /** Owners and admins bring in someone who is not a member yet; others bring in members. */
       may_invite_new: z.boolean(),
+      /** Current number of shared workspaces reached by new members, visible to managers. */
+      workspaces_reached: z.number().int().nonnegative().optional(),
       labels_question: z.boolean(),
     })
     .nullable(),
