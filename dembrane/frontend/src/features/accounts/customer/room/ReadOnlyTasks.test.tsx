@@ -96,7 +96,7 @@ describe("the tasks, read only", () => {
 			.getAllByTestId("room-task")
 			.map((r) => r.querySelector("p")?.textContent);
 		expect(titles).toEqual([
-			"Who signs the offer and the DPA",
+			"Who signs the offer",
 			"Signing the offer",
 			"Signing the DPA",
 			// No code: the task's own title.
@@ -105,6 +105,13 @@ describe("the tasks, read only", () => {
 		const list = screen.getByTestId("room-tasks");
 		expect(list.textContent).not.toContain("Tell us who signs");
 		expect(list.textContent).not.toContain("Review and sign");
+	});
+
+	it("keeps the DPA in the description of an answer that covered both documents", async () => {
+		await show([
+			{ ...fx.whoSignsTask, params: { dpa_same: "true" }, status: "done" },
+		]);
+		expect(screen.getByText("Who signs the offer and the DPA")).toBeTruthy();
 	});
 
 	it("falls back to the task's own title for a code with no read-only form", () => {

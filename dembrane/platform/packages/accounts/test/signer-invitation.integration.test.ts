@@ -302,6 +302,51 @@ run("a replaced signer's invitation", () => {
     expect((await store.document(w.db, w.orgId, dpa?.id as string))?.signerEmail).toBe(b);
   });
 
+  for (const field of ["offer", "dpa"] as const) {
+    test(`a saved Who signs form cannot replace a newer ${field} assignment`, async () => {
+      const doc = await pushed();
+      const task = await whoSignsTask(doc.id);
+      const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
+      const offer = page.documents.find((x) => x.id === doc.id);
+      const dpa = page.documents.find(
+        (x) => x.kind === "dpa" && (x.status === "sent" || x.status === "viewed"),
+      );
+      expect(dpa).toBeDefined();
+      const expected = {
+        offer_named_at: offer?.signer?.named_at ?? null,
+        dpa: { document_id: dpa?.id, named_at: dpa?.signer?.named_at ?? null },
+      };
+      const target = field === "offer" ? doc.id : (dpa?.id as string);
+      const current = fresh("current");
+      await staffNames(target, current);
+      const stale = fresh("stale");
+      const r = await call(w, "POST", `${C()}/tasks/${task?.id}/who-signs`, "admin", {
+        offer_signer: person(stale),
+        dpa_same: true,
+        dpa_signer: null,
+        dpia: false,
+        expected,
+      });
+      expect(r.status).toBe(409);
+      expect(await pending(stale)).toBeNull();
+      expect((await store.document(w.db, w.orgId, target))?.signerEmail).toBe(current);
+      expect((await whoSignsTask(doc.id))?.status).toBe("open");
+      expect(offer?.pending_dpa_id).toBe(dpa?.id);
+    });
+  }
+
+  test("a customer with their own processing terms cannot assign a different open DPA by mistake", async () => {
+    const earlier = await pushed();
+    const dpa = await waitingDpa();
+    expect(dpa?.dpaTextId).toBeTruthy();
+    const doc = await pushed({ processing_terms: "Customer terms apply." });
+    expect(doc.id).not.toBe(earlier.id);
+    const task = await whoSignsTask(doc.id);
+    const page = K.AccountPage.parse((await call(w, "GET", C(), "admin")).data);
+    expect(page.documents.find((x) => x.id === doc.id)?.pending_dpa_id).toBeNull();
+    expect(task).toBeUndefined();
+  });
+
   test("simultaneous answers select a single pair of signers and record one submission", async () => {
     const doc = await pushed();
     const dpa = await waitingDpa();

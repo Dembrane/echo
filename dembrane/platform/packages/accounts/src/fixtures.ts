@@ -154,6 +154,7 @@ const offerSummary: Out<typeof DocumentSummary> = {
   declined_at: null,
   voided_at: null,
   signer: null,
+  pending_dpa_id: null,
   file_url: `${C}/documents/${OFFER}/file`,
   signed_pdf_url: null,
   accepted_outside: null,
@@ -270,7 +271,7 @@ const dpaSummary: Out<typeof DocumentSummary> = {
   signed_pdf_url: `${C}/documents/${DPA}/signed.pdf`,
   accepted_outside: null,
   may_download: true,
-  may_name_signer: true,
+  may_name_signer: false,
 };
 
 export const signedDpaDetail: Out<typeof DocumentDetail> = {
@@ -428,7 +429,7 @@ const invoiceSummary: Out<typeof DocumentSummary> = {
   signed_pdf_url: null,
   accepted_outside: null,
   may_download: true,
-  may_name_signer: true,
+  may_name_signer: false,
   invoice: {
     number: "2026-0421",
     exact_id: "DEMO-EXACT-0001",
@@ -669,7 +670,7 @@ const roomSam: Out<typeof RoomPerson> = {
   may_remove: true,
   may_relabel: true,
 };
-/** Someone new, invited and named to sign the offer, who has not accepted yet. */
+/** Someone new invited to the room, who has not accepted yet. */
 const roomNoor: Out<typeof RoomPerson> = {
   id: ROOM_NOOR,
   app_user_id: null,
@@ -683,7 +684,7 @@ const roomNoor: Out<typeof RoomPerson> = {
   labels_answered_at: null,
   invited_by: robinInvites,
   invited_at: "2026-09-28T10:05:00.000Z",
-  signs: ["offer"],
+  signs: [],
   may_remove: true,
   may_relabel: true,
 };
@@ -705,10 +706,7 @@ const roomOutside: Out<typeof RoomPerson> = {
   may_remove: false,
   may_relabel: false,
 };
-const roomSigners = {
-  offer: { document_id: OFFER, email: "noor@example-town.example", name: "Noor Example" },
-  dpa: { document_id: DPA, email: "privacy@example-town.example", name: "Alex Example" },
-};
+const roomSigners = { offer: null, dpa: null };
 
 /** GET .../room as the admin: every member, a hint waved away. */
 export const roomPage: Out<typeof RoomPage> = {

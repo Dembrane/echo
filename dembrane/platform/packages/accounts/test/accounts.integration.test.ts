@@ -472,7 +472,7 @@ run("accounts routes against Postgres", () => {
     const done = K.Task.parse(r.data);
     expect(done.status).toBe("done");
     expect(done.params).toMatchObject({ dpa_same: "true", dpia: "true" });
-    expect(done.response_text).toContain("Offer: signed by Data Officer (dpo@example.test, FG).");
+    expect(done.response_text).toContain("Offer signer: Data Officer (dpo@example.test, FG).");
     expect(done.response_text).toContain("own data protection impact assessment");
     expect(w.jobs.of("accounts.deliver-event").map((j) => j.payload)).toContainEqual(
       expect.objectContaining({ event: "account.task.submitted" }),

@@ -22,7 +22,7 @@ import type {
 } from "../contract/contract.gen";
 import { ROUTES } from "../contract/contract.gen";
 import * as fx from "../contract/fixtures.gen";
-import { AccountsApiError, type Params } from "./client";
+import { AccountsApiError, type Params, type RequestOf } from "./client";
 import { pageCountOf, renderSigned, renderUnsigned } from "./fixturePdf";
 import * as room from "./fixtureRoom";
 
@@ -79,7 +79,9 @@ const roomOf = (s: Store): room.RoomState => {
 
 /** What a room member reads of the account: the offer and the DPA, never a draft. */
 const inRoom = (d: Pick<DocumentDetailT, "kind" | "status">) =>
-	(d.kind === "offer" || d.kind === "dpa") && d.status !== "draft";
+	(d.kind === "offer" || d.kind === "dpa") &&
+	d.status !== "draft" &&
+	d.status !== "void";
 
 /** The customer routes a room member reaches; every other account route answers 403. */
 const ROOM_MEMBER_ROUTES = new Set<RouteName>([
@@ -642,9 +644,24 @@ function customerEmail(
 	};
 }
 
+const awaitingCustomer = (d: DocumentDetailT) =>
+	d.requires_signature &&
+	["sent", "viewed"].includes(d.status) &&
+	!d.signature &&
+	(d.kind !== "offer" || !d.valid_until || d.valid_until >= today());
+function pendingDpa(s: Store, offerId: string) {
+	const doc = dpaOf(s, offerId);
+	return doc && awaitingCustomer(doc) ? doc : null;
+}
+
 /** A document as the fixture actor reads it: naming a signer is for owners and admins. */
 function asActor(d: DocumentDetailT, s: Store): DocumentDetailT {
-	return { ...d, may_name_signer: room.mayNameSigner(roomOf(s)) };
+	const linked = d.kind === "offer" ? pendingDpa(s, d.id) : null;
+	return {
+		...d,
+		...(d.kind === "offer" && { pending_dpa_id: linked?.id ?? null }),
+		may_name_signer: room.mayNameSigner(roomOf(s)) && awaitingCustomer(d),
+	};
 }
 
 /** A document as a room member reads it: nothing to fill in or confirm, no billing details. */
@@ -1970,8 +1987,20 @@ export async function handle(
 					body.dpa_same === true
 						? offerSigner
 						: (body.dpa_signer as Named | null);
-				const found = dpaOf(s, offer.id);
-				const dpa = found && found.status !== "signed" ? found : null;
+				const dpa = pendingDpa(s, offer.id);
+				const expected = (rawBody as RequestOf<"answerWhoSigns">).expected;
+				if (
+					!awaitingCustomer(offer) ||
+					(expected &&
+						(expected.offer_named_at !== (offer.signer?.named_at ?? null) ||
+							expected.dpa?.document_id !== dpa?.id ||
+							(expected.dpa?.named_at ?? null) !==
+								(dpa?.signer?.named_at ?? null)))
+				)
+					throw new AccountsApiError(
+						409,
+						"The document changed. Reload the page and check who signs.",
+					);
 				// The answer is made true, as the server's answerWhoSigns does: someone else is
 				// named, or "I sign" takes someone else's naming off. Changing who signs is for
 				// owners and admins; keeping the person named is not a change.
@@ -1984,12 +2013,17 @@ export async function handle(
 					p === null && d !== null && d.signer !== null && !isNamed(d, me);
 				if (
 					(names(offer, offerSigner) ||
-						names(dpa, dpaSigner) ||
+						(dpa ? names(dpa, dpaSigner) : Boolean(body.dpa_signer)) ||
 						unnames(offer, offerSigner) ||
 						unnames(dpa, dpaSigner)) &&
 					!room.mayNameSigner(roomOf(s))
 				)
 					throw room.nameSignerRefused();
+				if (!dpa && body.dpa_signer)
+					throw new AccountsApiError(
+						409,
+						"This DPA no longer needs a signature.",
+					);
 				for (const [d, p] of [
 					[offer, offerSigner],
 					[dpa, dpaSigner],
@@ -2003,7 +2037,7 @@ export async function handle(
 				t.next_reminder_at = null;
 				t.params = {
 					...(t.params ?? {}),
-					dpa_same: String(body.dpa_same === true),
+					...(dpa && { dpa_same: String(body.dpa_same === true) }),
 					dpia: String(body.dpia === true),
 				};
 				event(s, "task.submitted", "customer", { id: t.id, type: "task" });

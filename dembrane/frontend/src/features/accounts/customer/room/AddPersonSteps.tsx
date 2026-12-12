@@ -67,9 +67,6 @@ const SIGN_ORDER: SignKind[] = ["offer", "dpa"];
 export interface DraftPerson {
 	email: string;
 	name: string;
-	labels: RoomLabelT[];
-	other: string | null;
-	signs: SignKind[];
 	role: string | null;
 }
 
@@ -246,12 +243,7 @@ export function AddPersonSteps({
 		if (step === "who") return toWhat();
 		if (step === "what") {
 			if (onDraft) {
-				onDraft({
-					...body(),
-					other: what.other?.trim() || null,
-					role: job.trim() || null,
-					signs: signs.filter((k) => kinds.includes(k)),
-				});
+				onDraft({ email: address, name: theirName, role: job.trim() || null });
 				return onDone();
 			}
 			if (change) {
@@ -389,7 +381,18 @@ export function AddPersonSteps({
 						/>
 					</Stack>
 				)}
-				{step === "what" && (
+				{step === "what" && onDraft && (
+					<TextInput
+						label={t`Job title`}
+						description={t`Optional. It goes on the signature.`}
+						autoComplete="off"
+						maxLength={200}
+						value={job}
+						onChange={(e) => setJob(e.currentTarget.value)}
+						data-testid="person-job"
+					/>
+				)}
+				{step === "what" && !onDraft && (
 					<>
 						<LabelChoices
 							value={what}

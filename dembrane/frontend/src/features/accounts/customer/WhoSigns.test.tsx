@@ -19,6 +19,22 @@ import { WhoSigns } from "./WhoSigns";
 // answerWhoSigns body the server expects.
 const calls: { name: string; options: unknown }[] = [];
 /** The account page the dialog reads; null: the fixture as it is. */
+const twoDocuments = {
+	...fx.accountPage,
+	documents: fx.accountPage.documents.map((d) => ({
+		...d,
+		...(d.kind === "offer" && {
+			pending_dpa_id: fx.signedDpaDetail.id,
+			signer: null,
+		}),
+		...(d.kind === "dpa" && {
+			may_name_signer: true,
+			signed_at: null,
+			signer: null,
+			status: "sent",
+		}),
+	})),
+};
 let page: unknown = null;
 vi.mock("../api/client", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("../api/client")>();
@@ -27,7 +43,7 @@ vi.mock("../api/client", async (importOriginal) => {
 		call: vi.fn(async (name: string, options: unknown) => {
 			calls.push({ name, options });
 			if (name === "roomPage") return fx.roomPage;
-			if (name === "accountPage") return page ?? fx.accountPage;
+			if (name === "accountPage") return page ?? twoDocuments;
 			return {};
 		}),
 	};
@@ -113,8 +129,9 @@ describe("who signs", () => {
 	it("sends 'I sign both' as before", async () => {
 		await show();
 		await pick("offer", /\(you\)/);
+		await pick("dpa", /\(you\)/);
 		const sent = await finish();
-		expect(sent.body).toEqual({
+		expect(sent.body).toMatchObject({
 			dpa_same: true,
 			dpa_signer: null,
 			dpia: false,
@@ -125,8 +142,12 @@ describe("who signs", () => {
 	it("names someone from the room to sign the offer, the DPA with it", async () => {
 		await show();
 		await pick("offer", /Sam Example/);
+		expect(screen.getByTestId("signer-row-dpa").textContent).toContain(
+			"Nobody yet",
+		);
+		await pick("dpa", /Sam Example/);
 		const sent = await finish();
-		expect(sent.body).toEqual({
+		expect(sent.body).toMatchObject({
 			dpa_same: true,
 			dpa_signer: null,
 			dpia: false,
@@ -143,7 +164,7 @@ describe("who signs", () => {
 		await pick("offer", /\(you\)/);
 		await pick("dpa", /Sam Example/);
 		const sent = await finish();
-		expect(sent.body).toEqual({
+		expect(sent.body).toMatchObject({
 			dpa_same: false,
 			dpa_signer: {
 				email: "sam@example-town.example",
@@ -153,6 +174,62 @@ describe("who signs", () => {
 			dpia: false,
 			offer_signer: null,
 		});
+	});
+
+	it("does not ask for a DPA decision if there is no linked DPA waiting", async () => {
+		page = {
+			...fx.accountPage,
+			documents: fx.accountPage.documents.map((d) => ({
+				...d,
+				pending_dpa_id: null,
+				signer: null,
+			})),
+		};
+		await show();
+		await pick("offer", /\(you\)/);
+		expect(screen.queryByTestId("signer-row-dpa")).toBeNull();
+		const sent = await finish();
+		expect(sent.body).toMatchObject({
+			dpa_same: false,
+			dpa_signer: null,
+			expected: { dpa: null, offer_named_at: null },
+		});
+	});
+
+	it("never adds a discarded candidate or a chosen signer to the room", async () => {
+		await show();
+		const enter = async (
+			kind: "dpa" | "offer",
+			name: string,
+			email: string,
+		) => {
+			fireEvent.click(screen.getByTestId(`signer-choose-${kind}`));
+			fireEvent.click(await screen.findByTestId("signer-new"));
+			fireEvent.change(await screen.findByTestId("person-email"), {
+				target: { value: email },
+			});
+			fireEvent.change(screen.getByTestId("person-name"), {
+				target: { value: name },
+			});
+			fireEvent.click(screen.getByTestId("person-next"));
+			fireEvent.click(screen.getByTestId("person-next"));
+			await screen.findByTestId("signer-row-offer");
+		};
+		await enter("offer", "Discarded", "former@elsewhere.example");
+		await enter("offer", "Chosen", "final@elsewhere.example");
+		await pick("dpa", /\(you\)/);
+		const sent = await finish();
+		await screen.findByTestId("who-signs-done");
+		expect(screen.getByTestId("who-signs-done").textContent).not.toContain(
+			"former@",
+		);
+		expect(sent.body).toMatchObject({
+			dpa_same: false,
+			dpa_signer: null,
+			offer_signer: { email: "final@elsewhere.example", name: "Chosen" },
+		});
+		expect(calls.filter((c) => c.name === "addRoomPerson")).toEqual([]);
+		expect(JSON.stringify(sent.body)).not.toContain("former@");
 	});
 
 	describe("with someone named already", () => {
@@ -165,7 +242,7 @@ describe("who signs", () => {
 		const named = (mayName = true) => {
 			page = {
 				...fx.accountPage,
-				documents: fx.accountPage.documents.map((d) => ({
+				documents: twoDocuments.documents.map((d) => ({
 					...d,
 					may_name_signer: mayName,
 					...(d.id === task?.document_id && {
@@ -192,11 +269,24 @@ describe("who signs", () => {
 			);
 			await pick("dpa", /\(you\)/);
 			const sent = await finish();
-			expect(sent.body).toEqual({
+			expect(sent.body).toMatchObject({
 				dpa_same: false,
 				dpa_signer: null,
 				dpia: false,
 				offer_signer: ANTOINE,
+			});
+		});
+
+		it("submits the exact assignments shown when the form opened", async () => {
+			named();
+			await show();
+			await pick("dpa", /\(you\)/);
+			const sent = await finish();
+			expect(sent.body).toMatchObject({
+				expected: {
+					dpa: { document_id: fx.signedDpaDetail.id, named_at: null },
+					offer_named_at: "2026-09-28T09:00:00.000Z",
+				},
 			});
 		});
 
@@ -212,8 +302,9 @@ describe("who signs", () => {
 			expect(screen.getByTestId("signer-replaces-offer").textContent).toBe(
 				"Antoine Burgers no longer signs the offer, and the link we sent them stops working.",
 			);
+			await pick("dpa", /\(you\)/);
 			const sent = await finish();
-			expect(sent.body).toEqual({
+			expect(sent.body).toMatchObject({
 				dpa_same: true,
 				dpa_signer: null,
 				dpia: false,
@@ -232,7 +323,7 @@ describe("who signs", () => {
 			expect(screen.queryByTestId("signer-choose-offer")).toBeNull();
 			await pick("dpa", /\(you\)/);
 			const sent = await finish();
-			expect(sent.body).toEqual({
+			expect(sent.body).toMatchObject({
 				dpa_same: false,
 				dpa_signer: null,
 				dpia: false,

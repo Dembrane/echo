@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Stack, Text } from "@mantine/core";
@@ -46,10 +47,16 @@ export function ReadOnlyTasks({
 				) : (
 					<Rows>
 						{tasks.map((task) => {
-							const { title, body } = taskText(task, "reads");
+							const { title: description, body } = taskText(task, "reads");
 							const answer = task.response_text;
 							const note = task.review_note;
 							const doc = documents.find((d) => d.id === task.document_id);
+							const title =
+								task.code === "who_signs" &&
+								doc?.pending_dpa_id === null &&
+								task.params?.dpa_same === undefined
+									? t`Who signs the offer`
+									: description;
 							const when = formatDate(
 								task.reviewed_at ?? task.submitted_at ?? task.due_on,
 								i18n.locale,
@@ -61,7 +68,11 @@ export function ReadOnlyTasks({
 									marker={<KindIcon kind={kindOf(task)} quiet />}
 									title={title}
 									fact={
-										<Stack gap={4} component="span">
+										<Stack
+											gap={4}
+											component="span"
+											style={{ minWidth: 0, overflowWrap: "anywhere" }}
+										>
 											<Text span display="block" size="sm" c="dimmed">
 												{[
 													taskStatusLabel(task.status),

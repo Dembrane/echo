@@ -55,7 +55,7 @@ export function NextSteps({
 	orgId: string;
 	plan: Pick<
 		AccountPlan,
-		"toPay" | "toDo" | "waiting" | "withUs" | "later" | "done" | "withDpa"
+		"toPay" | "toDo" | "waiting" | "withUs" | "later" | "done"
 	>;
 	documents: DocumentSummaryT[];
 	today: string;
@@ -67,7 +67,7 @@ export function NextSteps({
 	const [asking, setAsking] = useState<TaskT | null>(null);
 	const [paying, setPaying] = useState<DocumentSummaryT | null>(null);
 	const [showDone, setShowDone] = useState(false);
-	const { toDo, waiting, withUs, later, done, withDpa } = plan;
+	const { toDo, waiting, withUs, later, done } = plan;
 	const coming = [...withUs, ...later];
 	const ahead = waiting.length + coming.length;
 	const items = toDoInOrder(plan, documents);
@@ -81,7 +81,6 @@ export function NextSteps({
 			task={task}
 			primary={primary}
 			doc={docOf(task)}
-			withDpa={withDpa.has(task.id)}
 			orgId={orgId}
 			onBilling={onBilling}
 			onBookCall={onBookCall}
@@ -157,7 +156,6 @@ export function NextSteps({
 								key={task.id}
 								task={task}
 								doc={docOf(task)}
-								withDpa={withDpa.has(task.id)}
 								signer={signer}
 								orgId={orgId}
 								onSendTo={() => setSendingTo(task.document_id)}
@@ -167,8 +165,7 @@ export function NextSteps({
 							<QuietTask
 								key={task.id}
 								task={task}
-								withDpa={withDpa.has(task.id)}
-								afterWhoSigns={waitsOnWhoSigns(task, toDo)}
+								afterWhoSigns={waitsOnWhoSigns(task, toDo, documents)}
 							/>
 						))}
 						{(showDone || ahead === 0) &&
@@ -229,7 +226,6 @@ function OpenTask({
 	task,
 	primary,
 	doc,
-	withDpa,
 	orgId,
 	onBilling,
 	onBookCall,
@@ -241,7 +237,6 @@ function OpenTask({
 	/** The next task: the page's one blue pill. Every other action is a secondary. */
 	primary: boolean;
 	doc: DocumentSummaryT | null;
-	withDpa: boolean;
 	orgId: string;
 	onBilling: () => void;
 	onBookCall: () => void;
@@ -265,10 +260,7 @@ function OpenTask({
 				<Trans>We asked for a change: {task.review_note}</Trans>
 			</Text>
 		) : signing ? (
-			facts(
-				validUntil && <Trans>Valid until {validUntil}</Trans>,
-				withDpa && <Trans>Includes the DPA</Trans>,
-			)
+			facts(validUntil && <Trans>Valid until {validUntil}</Trans>)
 		) : task.code === "who_signs" ? (
 			// Someone named already (staff may name them when sending): the question is to
 			// confirm that, so the line says it instead of asking from nothing.
@@ -369,14 +361,12 @@ const daysSince = (iso: string | null) =>
 function WaitingTask({
 	task,
 	doc,
-	withDpa,
 	signer,
 	orgId,
 	onSendTo,
 }: {
 	task: TaskT;
 	doc: DocumentSummaryT | null;
-	withDpa: boolean;
 	signer: NonNullable<DocumentSummaryT["signer"]>;
 	orgId: string;
 	onSendTo: () => void;
@@ -401,12 +391,7 @@ function WaitingTask({
 			title={title}
 			fact={
 				<span data-testid="waiting-on">
-					{facts(
-						<Trans>Waiting on {assignee}</Trans>,
-						signer.email,
-						waited,
-						withDpa && <Trans>Includes the DPA</Trans>,
-					)}
+					{facts(<Trans>Waiting on {assignee}</Trans>, signer.email, waited)}
 				</span>
 			}
 			actions={
@@ -456,11 +441,9 @@ function WaitingTask({
 /** A task that is not the customer's move: with dembrane, waiting on a signature, or done. */
 function QuietTask({
 	task,
-	withDpa = false,
 	afterWhoSigns = false,
 }: {
 	task: TaskT;
-	withDpa?: boolean;
 	/** A signature that opens once the customer has said who signs. */
 	afterWhoSigns?: boolean;
 }) {
@@ -499,7 +482,7 @@ function QuietTask({
 					title
 				)
 			}
-			fact={facts(withDpa && <Trans>Includes the DPA</Trans>, note)}
+			fact={note}
 		/>
 	);
 }

@@ -9,12 +9,11 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useV2Me } from "@/hooks/useV2Me";
 import { AccountsApiError } from "../api/client";
 import { useAccountPage, useAccountsMutation, useRoom } from "../api/hooks";
-import type { TaskT } from "../contract/contract.gen";
+import type { AccountPageT, TaskT } from "../contract/contract.gen";
 import { FitLabel, fitting } from "../FitLabel";
 import { taskText } from "../format";
 import { Rows } from "./PageSection";
-import { signable } from "./room/AddPersonModal";
-import { AddPersonSteps, type DraftPerson } from "./room/AddPersonSteps";
+import { AddPersonSteps } from "./room/AddPersonSteps";
 import { signText } from "./room/copy";
 import { mayNameSigner, type SignKind } from "./room/model";
 import { StepsModal } from "./StepsModal";
@@ -23,14 +22,12 @@ import classes from "./WhoSigns.module.css";
 
 type Step = "signers" | "dpia" | "done";
 const ORDER: Step[] = ["signers", "dpia"];
-const KINDS: SignKind[] = ["offer", "dpa"];
 
 /** Someone who may sign: the person asking, someone in the room, or someone just added. */
 interface Candidate {
 	email: string;
 	name: string;
 	role: string | null;
-	draft?: DraftPerson;
 	/** A member who is not in the room yet. */
 	outside?: boolean;
 }
@@ -39,10 +36,8 @@ interface Candidate {
  * The first task on a new offer: who signs the offer, who signs the DPA sent with it, and
  * whether the customer needs a DPIA of their own. The signers are chosen one line per
  * document: the person asking, someone already in the room, or someone new through the
- * same person flow as everywhere else (AddPersonSteps, with that signing duty chosen).
- * The DPIA is about the organisation, so it stays its own question. Anyone named gets an
- * email with a link to sign when the task is confirmed; someone new is brought into the
- * room too. Naming someone else is for owners and admins (the document's may_name_signer);
+ * same contact fields. Only final choices are sent. A signing request does not
+ * add anyone to the data room. Naming someone else is for owners and admins.
  * Billing answers that they sign. Answers are final here; a change goes through a
  * question to dembrane.
  */
@@ -66,22 +61,28 @@ export function WhoSigns({
 	const [dpia, setDpia] = useState<"no" | "yes" | null>(null);
 	const [tried, setTried] = useState(false);
 	const [error, setError] = useState<unknown>(null);
-	// The answer went through, but bringing someone new into the room did not.
-	const [addError, setAddError] = useState<unknown>(null);
+	// A background refetch must not change the decision being confirmed.
+	const [page, setPage] = useState<AccountPageT>();
 	const [pending, setPending] = useState(false);
 	const { data: me } = useV2Me({ enabled: opened });
-	const { data: room } = useRoom(orgId, opened);
-	const { data: page } = useAccountPage(opened ? orgId : undefined);
+	const { data: room, error: roomError } = useRoom(orgId, opened);
+	const { data: latest, error: pageError } = useAccountPage(
+		opened ? orgId : undefined,
+	);
 	const answer = useAccountsMutation("answerWhoSigns", {
 		orgId,
 		taskId: task?.id ?? "",
 	});
-	const add = useAccountsMutation("addRoomPerson", { orgId });
+	useEffect(() => {
+		if (opened && latest && !page) setPage(latest);
+	}, [opened, latest, page]);
 
 	// Each opening starts over.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: reset on open only
 	useEffect(() => {
-		if (!opened) return;
+		if (!opened) {
+			setPage(undefined);
+			return;
+		}
 		setStep("signers");
 		setHolders({ dpa: null, offer: null });
 		setAdded([]);
@@ -89,7 +90,6 @@ export function WhoSigns({
 		setDpia(null);
 		setTried(false);
 		setError(null);
-		setAddError(null);
 	}, [opened]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts untried
@@ -104,10 +104,12 @@ export function WhoSigns({
 	// The DPA sent with the offer, while it waits; its signer may be named apart.
 	const dpaDoc = page?.documents.find(
 		(d) =>
+			d.id === offer?.pending_dpa_id &&
 			d.kind === "dpa" &&
 			d.requires_signature &&
 			(d.status === "sent" || d.status === "viewed"),
 	);
+	const kinds: SignKind[] = dpaDoc ? ["offer", "dpa"] : ["offer"];
 	const docOf = (kind: SignKind) => (kind === "offer" ? offer : dpaDoc);
 	// Who is named on each document now (staff may name the offer's signer when sending).
 	const named = (kind: SignKind) => {
@@ -124,7 +126,7 @@ export function WhoSigns({
 	// Everyone who may be chosen, by name; members not in the room yet are marked so.
 	const candidates: Candidate[] = [
 		{ email: myEmail, name: myName, role: null },
-		...KINDS.flatMap((k) => {
+		...kinds.flatMap((k) => {
 			const n = named(k);
 			return n && n.email !== myEmail ? [n] : [];
 		}),
@@ -160,18 +162,13 @@ export function WhoSigns({
 	}, [opened, offerNamed, dpaNamed]);
 
 	const choose = (kind: SignKind, email: string) =>
-		setHolders((h) => ({
-			...h,
-			[kind]: email,
-			// Whoever signs the offer signs the DPA too, unless said otherwise.
-			...(kind === "offer" && !h.dpa ? { dpa: email } : {}),
-		}));
+		setHolders((h) => ({ ...h, [kind]: email }));
 
 	/** What the step still needs, worded as the primary button; null when complete. */
 	const need = ((): string | null => {
 		if (step === "signers") {
 			if (!holders.offer) return t`Choose who signs the offer`;
-			if (!holders.dpa) return t`Choose who signs the DPA`;
+			if (dpaDoc && !holders.dpa) return t`Choose who signs the DPA`;
 			return null;
 		}
 		if (step === "dpia" && !dpia) return t`Choose an answer`;
@@ -180,32 +177,34 @@ export function WhoSigns({
 
 	const confirm = async () => {
 		const o = who(holders.offer);
-		const d = who(holders.dpa);
-		if (!o || !d) return;
+		const d = dpaDoc ? who(holders.dpa) : null;
+		if (!o || (dpaDoc && !d) || !offer || pending) return;
 		const asSigner = (c: Candidate) => ({
 			email: c.email,
 			name: c.name,
 			role: c.role,
 		});
-		const dpaSame = o.email === d.email;
+		const dpaSame = o.email === d?.email;
 		setPending(true);
 		setError(null);
 		try {
 			await answer.mutateAsync({
 				body: {
 					dpa_same: dpaSame,
-					dpa_signer: dpaSame || d.email === myEmail ? null : asSigner(d),
+					dpa_signer: !d || dpaSame || d.email === myEmail ? null : asSigner(d),
 					dpia: dpia === "yes",
+					expected: {
+						dpa: dpaDoc
+							? {
+									document_id: dpaDoc.id,
+									named_at: dpaDoc.signer?.named_at ?? null,
+								}
+							: null,
+						offer_named_at: offer.signer?.named_at ?? null,
+					},
 					offer_signer: o.email === myEmail ? null : asSigner(o),
 				},
 			});
-			// Someone new comes into the room with what they do, once named. The signing
-			// link has gone out by now, so a refusal here is said on the last step.
-			for (const c of added) {
-				if (!c.draft || !room?.me?.may_invite_new) continue;
-				const { signs: _s, role: _r, ...body } = c.draft;
-				await add.mutateAsync({ body }).catch(setAddError);
-			}
 			setStep("done");
 		} catch (e) {
 			setError(e);
@@ -230,7 +229,7 @@ export function WhoSigns({
 	};
 
 	// A choice that moves a signing duty away from the person named: said before it is sent.
-	const replacedNow = KINDS.flatMap((kind) => {
+	const replacedNow = kinds.flatMap((kind) => {
 		const n = named(kind);
 		const h = holders[kind];
 		return n && h && h !== n.email && n.email !== myEmail
@@ -241,7 +240,7 @@ export function WhoSigns({
 	const title = task ? taskText(task).title : "";
 	const count = ORDER.indexOf(step) + 1;
 	const o = who(holders.offer);
-	const d = who(holders.dpa);
+	const d = dpaDoc ? who(holders.dpa) : null;
 	const offerOther = o && o.email !== myEmail ? o : null;
 	const dpaOther = d && d.email !== myEmail && d.email !== o?.email ? d : null;
 	const bothToOther = offerOther !== null && d?.email === o?.email;
@@ -262,20 +261,12 @@ export function WhoSigns({
 					me={room.me}
 					myEmail={myEmail}
 					people={room.people}
-					preset={{ signs: [adding] }}
-					// With whoever is named now, so choosing someone new in their place says
-					// what happens to them first.
-					signing={{ docs: signable(room, page), onName: async () => null }}
-					onDraft={(p) => {
-						const c: Candidate = {
-							draft: p,
-							email: p.email,
-							name: p.name,
-							role: p.role,
-						};
-						setAdded((a) => [...a.filter((x) => x.email !== c.email), c]);
-						for (const k of p.signs.length ? p.signs : [adding])
-							choose(k, c.email);
+					onDraft={(candidate) => {
+						setAdded((a) => [
+							...a.filter((x) => x.email !== candidate.email),
+							candidate,
+						]);
+						choose(adding, candidate.email);
 					}}
 					onSubmit={async () => {
 						throw new Error("A draft sends nothing");
@@ -302,27 +293,26 @@ export function WhoSigns({
 							aria-hidden
 							className={classes.icon}
 						/>
-						<Stack gap="xs">
+						<Stack gap="xs" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
 							{offerOther &&
 								(bothToOther ? (
 									<Text>
 										<Trans>
-											We emailed {offerName} at {offerEmail} a link to sign the
-											offer and the DPA.
+											{offerName} ({offerEmail}) is named to sign the offer and
+											the DPA.
 										</Trans>
 									</Text>
 								) : (
 									<Text>
 										<Trans>
-											We emailed {offerName} at {offerEmail} a link to sign the
-											offer.
+											{offerName} ({offerEmail}) is named to sign the offer.
 										</Trans>
 									</Text>
 								))}
 							{dpaOther && (
 								<Text>
 									<Trans>
-										We emailed {dpaName} at {dpaEmail} a link to sign the DPA.
+										{dpaName} ({dpaEmail}) is named to sign the DPA.
 									</Trans>
 								</Text>
 							)}
@@ -338,7 +328,6 @@ export function WhoSigns({
 							)}
 						</Stack>
 					</Group>
-					{addError ? <ErrorNotice error={addError} /> : null}
 					<ActionRow>
 						{offerOther ? (
 							<span />
@@ -376,7 +365,7 @@ export function WhoSigns({
 						{step === "signers" && (
 							<Stack gap={0}>
 								<Rows>
-									{KINDS.map((kind) => {
+									{kinds.map((kind) => {
 										const holder = who(holders[kind]);
 										const holderName = holder?.name ?? "";
 										return (
@@ -406,6 +395,11 @@ export function WhoSigns({
 															<Menu.Target>
 																<Button
 																	{...secondary}
+																	aria-label={
+																		kind === "offer"
+																			? t`Choose who signs the offer`
+																			: t`Choose who signs the DPA`
+																	}
 																	data-testid={`signer-choose-${kind}`}
 																>
 																	{holder ? (
@@ -415,35 +409,47 @@ export function WhoSigns({
 																	)}
 																</Button>
 															</Menu.Target>
-															<Menu.Dropdown>
-																{candidates.map((c) => (
-																	<Menu.Item
-																		key={c.email}
-																		leftSection={
-																			<PersonAvatar person={c} size={28} />
-																		}
-																		onClick={() => choose(kind, c.email)}
-																		data-testid="signer-candidate"
-																	>
-																		{c.email === myEmail ? (
-																			<You name={c.name} />
-																		) : (
-																			c.name
-																		)}
-																		{c.outside && (
-																			<Text
-																				span
-																				size="xs"
-																				c="dimmed"
-																				ml="xs"
-																				data-testid="signer-candidate-outside"
-																			>
-																				<Trans>not added yet</Trans>
-																			</Text>
-																		)}
-																	</Menu.Item>
-																))}
-																{mayName && (
+															<Menu.Dropdown
+																style={{ maxWidth: "calc(100vw - 24px)" }}
+															>
+																{candidates
+																	.filter(
+																		(c) =>
+																			mayNameSigner(docOf(kind)) ||
+																			c.email === myEmail,
+																	)
+																	.map((c) => (
+																		<Menu.Item
+																			key={c.email}
+																			leftSection={
+																				<PersonAvatar person={c} size={28} />
+																			}
+																			onClick={() => choose(kind, c.email)}
+																			data-testid="signer-candidate"
+																		>
+																			{c.email === myEmail ? (
+																				<You name={c.name} />
+																			) : (
+																				<span
+																					style={{ overflowWrap: "anywhere" }}
+																				>
+																					{c.name} · {c.email}
+																				</span>
+																			)}
+																			{c.outside && (
+																				<Text
+																					span
+																					size="xs"
+																					c="dimmed"
+																					ml="xs"
+																					data-testid="signer-candidate-outside"
+																				>
+																					<Trans>outside the room</Trans>
+																				</Text>
+																			)}
+																		</Menu.Item>
+																	))}
+																{mayNameSigner(docOf(kind)) && room?.me && (
 																	<>
 																		<Menu.Divider />
 																		<Menu.Item
@@ -477,6 +483,33 @@ export function WhoSigns({
 											: t`${r.name} no longer signs the offer, and the link we sent them stops working.`}
 									</Text>
 								))}
+								{mayName && (
+									<Text size="sm" mt="xs">
+										<Trans>
+											Each new signer gets a separate link for each document.
+											This does not invite them to the room.
+										</Trans>
+									</Text>
+								)}
+								{mayName && (offerOther || dpaOther) && (
+									<Text size="sm" mt="xs">
+										<Trans>
+											An outside signer may also choose the Billing role when
+											signing. This gives access to invoices, shared workspaces
+											and other documents.
+										</Trans>
+									</Text>
+								)}
+								{kinds.some(
+									(k) => holders[k] === myEmail && named(k)?.email !== myEmail,
+								) && (
+									<Text size="sm" mt="xs">
+										<Trans>
+											Choosing yourself leaves the document open to any owner,
+											admin or Billing member who can sign.
+										</Trans>
+									</Text>
+								)}
 								{tried && need && (
 									<Text size="sm" c="var(--app-danger)" mt="xs">
 										{need}
@@ -486,6 +519,17 @@ export function WhoSigns({
 						)}
 						{step === "dpia" && (
 							<>
+								<Stack
+									gap={4}
+									style={{ overflowWrap: "anywhere" }}
+									data-testid="who-signs-review"
+								>
+									{kinds.map((k) => (
+										<Text key={k} size="sm">
+											{signText(k)} · {who(holders[k])?.name} ({holders[k]})
+										</Text>
+									))}
+								</Stack>
 								<Radio.Group
 									value={dpia}
 									onChange={(v) => setDpia(v as "no" | "yes")}
@@ -500,11 +544,15 @@ export function WhoSigns({
 								</Radio.Group>
 								<Text size="xs" c="dimmed">
 									<Trans>
-										To change these answers later, ask us a question.
+										An owner or admin can change a signer until they sign.
+										Contact us to change the DPIA request.
 									</Trans>
 								</Text>
 							</>
 						)}
+						{pageError || roomError ? (
+							<ErrorNotice error={pageError ?? roomError} />
+						) : null}
 						{error ? <ErrorNotice error={error} /> : null}
 						<ActionRow>
 							<Button
@@ -524,6 +572,7 @@ export function WhoSigns({
 								type="submit"
 								variant="filled"
 								loading={pending}
+								disabled={!offer || !myEmail}
 								data-testid="who-signs-next"
 							>
 								<FitLabel>

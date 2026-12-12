@@ -113,6 +113,10 @@ msgstr "{domain} is niet je eigen e-maildomein. Check of het adres klopt."
 msgid "{done} of {total} filled"
 msgstr "{done} van {total} ingevuld"
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{dpaName} ({dpaEmail}) is named to sign the DPA."
+msgstr "{dpaName} ({dpaEmail}) is aangewezen om de DPA te ondertekenen."
+
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "{email} already has the email with the link to the demo. Publishing sends no new email."
 msgstr "{email} heeft de e-mail met de link naar de demo al. Publiceren verstuurt geen nieuwe e-mail."
@@ -185,6 +189,14 @@ msgstr "{newName} krijgt een e-mail met een link om te ondertekenen."
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "{newName} stays the signer. Their link still works."
 msgstr "{newName} blijft ondertekenaar. De link werkt nog."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer and the DPA."
+msgstr "{offerName} ({offerEmail}) is aangewezen om de offerte en de DPA te ondertekenen."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer."
+msgstr "{offerName} ({offerEmail}) is aangewezen om de offerte te ondertekenen."
 
 #: src/features/accounts/customer/room/confirm.tsx
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
@@ -457,6 +469,14 @@ msgstr "Bedrag"
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "An organisation named {name} already exists."
 msgstr "Er is al een organisatie die {name} heet."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
+msgstr "Iemand van buiten de organisatie kan bij het ondertekenen ook de rol Facturering kiezen. Die geeft toegang tot facturen, gedeelde werkruimtes en andere documenten."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "An owner or admin can change a signer until they sign. Contact us to change the DPIA request."
+msgstr "Een eigenaar of beheerder kan de ondertekenaar wijzigen totdat die heeft ondertekend. Neem contact met ons op om je DPIA-verzoek te wijzigen."
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
@@ -809,12 +829,18 @@ msgid "Choose who signs"
 msgstr "Kies wie ondertekent"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the DPA"
 msgstr "Kies wie de DPA ondertekent"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the offer"
 msgstr "Kies wie de offerte ondertekent"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Choosing yourself leaves the document open to any owner, admin or Billing member who can sign."
+msgstr "Als je jezelf kiest, kan iedere eigenaar, beheerder of collega met de rol Facturering het document nog ondertekenen."
 
 #: src/features/accounts/format.ts
 msgid "Churned"
@@ -1190,6 +1216,10 @@ msgstr "Nederlandse btw"
 msgid "e.g. DPA annex signed 13 Dec"
 msgstr "bijv. DPA-bijlage ondertekend op 13 dec."
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Each new signer gets a separate link for each document. This does not invite them to the room."
+msgstr "Elke nieuwe ondertekenaar krijgt een aparte link per document. Hiermee nodig je niemand uit voor de dataroom."
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Bewerken"
@@ -1516,8 +1546,8 @@ msgstr "Inbegrepen"
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
-msgid "Includes the DPA"
-msgstr "Inclusief de DPA"
+#~ msgid "Includes the DPA"
+#~ msgstr "Inclusief de DPA"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Initials"
@@ -1633,6 +1663,7 @@ msgstr "Die wordt een prospect in Accounts, met {email} als beheerder."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Job title"
 msgstr "Functie"
 
@@ -1947,7 +1978,6 @@ msgstr "Nog niemand"
 msgid "None"
 msgstr "Geen"
 
-#: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "not added yet"
 msgstr "nog niet toegevoegd"
@@ -2218,6 +2248,7 @@ msgid "Optional. A past event or customer to model the demo on."
 msgstr "Optioneel. Een eerder evenement of een klant als voorbeeld voor de demo."
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Optional. It goes on the signature."
 msgstr "Optioneel. Komt bij de handtekening te staan."
 
@@ -2265,6 +2296,10 @@ msgstr "Andere leden"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Outside the EU"
 msgstr "Buiten de EU"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "outside the room"
+msgstr "buiten de dataroom"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/customer/Pay.tsx
@@ -3541,8 +3576,8 @@ msgid "To"
 msgstr "Aan"
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "To change these answers later, ask us a question."
-msgstr "Wil je deze antwoorden later wijzigen, stel ons dan een vraag."
+#~ msgid "To change these answers later, ask us a question."
+#~ msgstr "Wil je deze antwoorden later wijzigen, stel ons dan een vraag."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "To do"
@@ -3781,8 +3816,8 @@ msgid "We email {name} at {email} a link to read the offer and the DPA."
 msgstr "We mailen {name} op {email} een link om de offerte en de DPA te lezen."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
-msgstr "We hebben {dpaName} op {dpaEmail} een link gemaild om de DPA te ondertekenen."
+#~ msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
+#~ msgstr "We hebben {dpaName} op {dpaEmail} een link gemaild om de DPA te ondertekenen."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "We emailed {name} at {email}."
@@ -3793,12 +3828,12 @@ msgid "We emailed {name} the link again."
 msgstr "We hebben {name} de link opnieuw gemaild."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
-msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte en de DPA te ondertekenen."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
+#~ msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte en de DPA te ondertekenen."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
-msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte te ondertekenen."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
+#~ msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte te ondertekenen."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We found you in the Peppol directory ({id})."
@@ -3914,6 +3949,10 @@ msgstr "Wie ondertekent namens de klant?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Wie tekent de DPA?"
+
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "Who signs the offer"
+msgstr "Wie de offerte ondertekent"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA"

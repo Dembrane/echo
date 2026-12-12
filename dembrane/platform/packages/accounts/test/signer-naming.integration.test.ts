@@ -399,6 +399,10 @@ run("who may name a signer", () => {
       dpia: false,
     });
     expect(ok.status).toBe(200);
+    expect(K.Task.parse(ok.data).response_text).not.toContain("DPA");
+    expect(K.Task.parse(ok.data).params).not.toHaveProperty("dpa_same");
+    const page = K.AccountPage.parse((await call(w, "GET", C(), "billing")).data);
+    expect(page.documents.find((d) => d.id === next.offerId)?.pending_dpa_id).toBeNull();
   });
 
   test("naming and reminding a signer need no second connection, so a full pool cannot stall them", async () => {

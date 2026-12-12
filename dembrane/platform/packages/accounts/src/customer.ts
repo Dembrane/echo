@@ -107,17 +107,23 @@ export async function accountPage(d: AccountsDeps, who: Signed, orgId: string) {
       .map((t) => taskView(t, docs)),
     documents: docs
       .filter((x) => x.status !== "draft" && x.status !== "void")
-      .map((x) =>
-        documentSummary(
-          x,
-          sigs.find((s) => s.documentId === x.id) ?? null,
-          d.settings.company,
-          customerBase(org.id),
-          reminded.get(x.id) ?? null,
-          room,
-          mayNameSigner && waitingToSign(x, d.now()) && !sigs.some((s) => s.documentId === x.id),
-        ),
-      ),
+      .map((x) => {
+        const dpa = x.kind === "offer" ? dpaOf(docs, x, ["sent", "viewed"]) : null;
+        return {
+          ...(x.kind === "offer" && {
+            pending_dpa_id: dpa && !sigs.some((s) => s.documentId === dpa.id) ? dpa.id : null,
+          }),
+          ...documentSummary(
+            x,
+            sigs.find((s) => s.documentId === x.id) ?? null,
+            d.settings.company,
+            customerBase(org.id),
+            reminded.get(x.id) ?? null,
+            room,
+            mayNameSigner && waitingToSign(x, d.now()) && !sigs.some((s) => s.documentId === x.id),
+          ),
+        };
+      }),
     billing: billingView(billing),
     tickets: tickets.map((t) => ticketView(t, asCustomer(who, org.id))),
     needs_form_reference: pricing?.reference ?? null,
@@ -674,9 +680,15 @@ export function dpaOf(
   offer: DocumentRow,
   statuses: readonly string[],
 ): DocumentRow | null {
+  if (!offer.dpaTextId || (offer.content as OfferContent | null)?.processing_terms) return null;
   return (
     docs.find(
-      (x) => x.kind === "dpa" && x.dpaTextId === offer.dpaTextId && statuses.includes(x.status),
+      (x) =>
+        x.kind === "dpa" &&
+        x.requiresSignature &&
+        x.orgId === offer.orgId &&
+        x.dpaTextId === offer.dpaTextId &&
+        statuses.includes(x.status),
     ) ?? null
   );
 }
@@ -700,6 +712,12 @@ export async function answerWhoSigns(
   orgId: string,
   taskId: string,
   input: {
+    expected?:
+      | {
+          offer_named_at: string | null;
+          dpa: { document_id: string; named_at: string | null } | null;
+        }
+      | undefined;
     offer_signer: Person | null;
     dpa_same: boolean;
     dpa_signer: Person | null;
@@ -725,8 +743,16 @@ export async function answerWhoSigns(
     )
       throw new ConflictError("document.not_awaiting_signature");
     // The DPA the offer went out with, while it still waits on a signature.
-    const dpa = dpaOf(await store.documents(c, org.id), offer, ["sent", "viewed"]);
+    const linked = dpaOf(await store.documents(c, org.id), offer, ["sent", "viewed"]);
+    const dpa = linked && !(await store.signatureOf(c, linked.id)) ? linked : null;
     assertInTime(offer, d.now());
+    if (
+      input.expected &&
+      ((offer.signerInvitedAt?.toISOString() ?? null) !== input.expected.offer_named_at ||
+        dpa?.id !== input.expected.dpa?.document_id ||
+        (dpa?.signerInvitedAt?.toISOString() ?? null) !== (input.expected.dpa?.named_at ?? null))
+    )
+      throw new ConflictError("document.changed");
     // "I sign" while someone else is named takes their naming off.
     const unnames = (doc: DocumentRow | null, p: Person | null) =>
       !p && doc !== null && doc.signerEmail !== null && !isNamedSigner(doc, myEmail);
@@ -734,7 +760,7 @@ export async function answerWhoSigns(
     // person would only be named in the answer.
     if (
       names(offer, input.offer_signer) ||
-      names(dpa, dpaSigner) ||
+      (dpa ? names(dpa, dpaSigner) : Boolean(input.dpa_signer)) ||
       unnames(offer, input.offer_signer) ||
       unnames(dpa, dpaSigner)
     )
@@ -760,16 +786,17 @@ export async function answerWhoSigns(
       (dpa && initial.dpa && !sameAssignment(dpa, initial.dpa))
     )
       throw new ConflictError("document.changed");
-    const self = me?.name ? `${me.name} (${me.email})` : (me?.email ?? "the person answering");
-    const person = (p: Person | null) =>
-      p ? `${p.name} (${p.email}${p.role ? `, ${p.role}` : ""})` : self;
-    /** Whom the answer replaces on a document, for the stored answer. */
-    const replaces = (doc: DocumentRow | null, p: Person | null) =>
-      doc?.signerEmail && (names(doc, p) || unnames(doc, p))
-        ? `, in place of ${doc.signerName ? `${doc.signerName} (${doc.signerEmail})` : doc.signerEmail}`
-        : "";
-    const offerWas = replaces(offer, input.offer_signer);
-    const dpaWas = replaces(dpa, dpaSigner);
+    if (!dpa && input.dpa_signer) throw new ConflictError("document.changed");
+    // This is an assignment, not a signature. Previous names are in the staff audit only.
+    const person = (doc: DocumentRow, p: Person | null) => {
+      if (!p) return me.name ? `${me.name} (${me.email})` : me.email;
+      // Keeping an existing signer cannot alter their name or title in the answer.
+      const current = isNamedSigner(doc, p.email);
+      const email = current ? doc.signerEmail : p.email.trim().toLowerCase();
+      const name = current ? doc.signerName : p.name;
+      const title = current ? doc.signerRole : p.role;
+      return name ? `${name} (${email}${title ? `, ${title}` : ""})` : email;
+    };
 
     const actor = { kind: "customer" as const, userId: who.directusUserId };
     if (input.offer_signer && names(offer, input.offer_signer))
@@ -780,8 +807,8 @@ export async function answerWhoSigns(
     else if (dpa && unnames(dpa, dpaSigner)) await unsetSigner(d, tx, org.id, dpa.id, actor);
 
     const summary = [
-      `Offer: signed by ${person(input.offer_signer)}${offerWas}.`,
-      `DPA: signed by ${input.dpa_same ? "the same person" : person(input.dpa_signer)}${dpaWas}.`,
+      `Offer signer: ${person(offer, input.offer_signer)}.`,
+      ...(dpa ? [`DPA signer: ${person(dpa, dpaSigner)}.`] : []),
       input.dpia
         ? "They want their own data protection impact assessment (DPIA)."
         : "No DPIA of their own.",
@@ -789,7 +816,7 @@ export async function answerWhoSigns(
     await settleTask(d, tx, task.id, "done", {
       params: {
         ...((task.params ?? {}) as Record<string, string>),
-        dpa_same: input.dpa_same ? "true" : "false",
+        ...(dpa && { dpa_same: input.dpa_same ? "true" : "false" }),
         dpia: input.dpia ? "true" : "false",
       },
       responseText: summary,

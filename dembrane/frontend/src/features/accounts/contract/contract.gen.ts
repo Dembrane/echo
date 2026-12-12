@@ -169,6 +169,8 @@ export const DocumentSummary = z.object({
    * member, the named signer, and on the staff side.
    */
   may_name_signer: z.boolean(),
+  /** On the account page, only the matching separate DPA that still needs a signature. */
+  pending_dpa_id: Uuid.nullable().optional(),
   /** Invoices only. */
   invoice: InvoiceInfo.optional(),
 });
@@ -843,6 +845,13 @@ export const AcceptSignerInviteResponse = z.object({ org_id: Uuid, document_id: 
  * room.name_signer_admins_only) and nothing of it is applied.
  */
 export const WhoSignsRequest = z.object({
+  /** A stale form must not silently replace another manager's decision. */
+  expected: z
+    .object({
+      offer_named_at: IsoTime.nullable(),
+      dpa: z.object({ document_id: Uuid, named_at: IsoTime.nullable() }).nullable(),
+    })
+    .optional(),
   offer_signer: NameSignerRequest.nullable(),
   dpa_same: z.boolean(),
   dpa_signer: NameSignerRequest.nullable(),

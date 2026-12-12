@@ -562,9 +562,15 @@ describe("the fixture backend's room", () => {
 			const named = async () => [
 				(await client.call("readDocument", { params: { docId, orgId } }))
 					.may_name_signer,
-				(await page()).documents.every((d) => d.may_name_signer),
+				(await page()).documents.find((d) => d.id === docId)?.may_name_signer,
 			];
 			expect(await named()).toEqual([true, true]);
+			const docs = (await page()).documents;
+			expect(docs.filter((d) => d.may_name_signer).map((d) => d.id)).toEqual([
+				docId,
+			]);
+			expect(docs.find((d) => d.id === docId)?.pending_dpa_id).toBeNull();
+			expect(fx.roomPage.signers).toEqual({ dpa: null, offer: null });
 			as("billing");
 			expect(await named()).toEqual([false, false]);
 			as("colleague");

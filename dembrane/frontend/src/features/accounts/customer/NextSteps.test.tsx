@@ -43,7 +43,6 @@ const show = (documents: DocumentSummaryT[]) =>
 								toDo: [task],
 								toPay: [],
 								waiting: [],
-								withDpa: new Set(),
 								withUs: [],
 							}}
 							documents={documents}
