@@ -813,20 +813,79 @@ export function assertApproved(c: CampaignRow): void {
     });
 }
 
-/**
- * Writes one ledger row per eligible person and returns how many were new. The key is the
- * campaign and the hash of the address, so running it twice, or two requests at once,
- * never makes a second email for anyone, and the key holds no address once a person is erased.
+type CampaignIntent = "send" | "resume" | "due" | "recover";
+
+/** A paused schedule keeps its original time. A replay can only recover an
+ * already-started campaign and can never revive a paused or cancelled one. */
+export function deliveryTransition(
+  c: Pick<CampaignRow, "status" | "scheduledAt" | "startedAt">,
+  intent: CampaignIntent,
+  now: Date,
+  at?: Date | null,
+) {
+  switch (intent) {
+    case "send":
+      if (c.status !== "approved") return null;
+      return at && at > now ? "scheduled" : "sending";
+    case "resume":
+      if (c.status !== "paused" && c.status !== "sending") return null;
+      return !c.startedAt && c.scheduledAt && c.scheduledAt > now ? "scheduled" : "sending";
+    case "due":
+      return c.status === "scheduled" && c.scheduledAt && c.scheduledAt <= now ? "sending" : null;
+    case "recover":
+      return c.status === "sending" ? "sending" : null;
+  }
+}
+
+/** Commit the transition, all ledger entries, optional announcement and an
+ * audience checkpoint together. Delivery starts only after this transaction.
+ * A deliberately empty audience is distinguishable from an interrupted start.
  */
-export async function fanOutCampaign(
+export async function prepareCampaign(
   ctx: CommunicationsContext,
   campaignId: string,
-): Promise<number> {
-  const now = ctx.now();
+  intent: CampaignIntent,
+  at?: Date | null,
+  expectedHash?: string | null,
+) {
   return ctx.db.transaction(async (tx) => {
-    const c = await store.getCampaign(tx, campaignId);
-    if (!c) throw new NotFoundError("request.route_not_found", { message: "Campaign not found" });
-    if (c.status !== "sending") return 0;
+    const original = await store.lockCampaign(tx, campaignId);
+    if (!original) return null;
+    const now = ctx.now();
+    const next = deliveryTransition(original, intent, now, at);
+    if (!next || (expectedHash !== undefined && original.approvedContentHash !== expectedHash))
+      return null;
+    try {
+      assertApproved(original);
+    } catch (error) {
+      if (!(error instanceof ConflictError) || (intent !== "due" && intent !== "recover"))
+        throw error;
+      // A stale approval must not block delivery of unrelated campaigns.
+      await store.updateCampaign(
+        tx,
+        campaignId,
+        ["scheduled", "sending"],
+        { status: "paused", pausedReason: "approval_changed" },
+        now,
+      );
+      return null;
+    }
+    const c = await store.updateCampaign(
+      tx,
+      campaignId,
+      ["approved", "scheduled", "paused", "sending"],
+      {
+        status: next,
+        pausedReason: null,
+        scheduledAt:
+          intent === "send" ? (next === "scheduled" ? (at ?? null) : null) : original.scheduledAt,
+        startedAt: next === "sending" ? (original.startedAt ?? now) : null,
+      },
+      now,
+    );
+    if (!c) return null;
+    if (next === "scheduled" || c.audienceFrozenAt)
+      return { status: next, made: 0, scheduledAt: c.scheduledAt };
     const { eligible } = await resolveAudience(ctx, tx, specOf(c));
     const content = contentOf(c);
     const made = await store.insertSends(
@@ -878,9 +937,24 @@ export async function fanOutCampaign(
         now,
       );
     }
+    await store.updateCampaign(
+      tx,
+      c.id,
+      ["sending"],
+      {
+        audienceFrozenAt: now,
+        recipientCount: eligible.length,
+      },
+      now,
+    );
     await store.refreshCampaign(tx, c.id, now);
-    return made.length;
+    return { status: next, made: made.length, scheduledAt: c.scheduledAt };
   });
+}
+
+/** Recovery entry point for campaigns started by an earlier release. */
+export async function fanOutCampaign(ctx: CommunicationsContext, campaignId: string) {
+  return (await prepareCampaign(ctx, campaignId, "recover"))?.made ?? 0;
 }
 
 export type DispatchOutcome = "sent" | "suppressed" | "failed" | "deferred" | "skipped";
@@ -911,6 +985,12 @@ export async function dispatchSend(
   return ctx.db.transaction(async (tx) => {
     const row = await store.lockQueuedSend(tx, sendId);
     if (!row?.recipientEmail) return "skipped";
+    if (row.campaignId) {
+      // Check again under the lock so no new provider call starts after pause or cancellation.
+      const current = await store.lockCampaign(tx, row.campaignId, "share");
+      if (current?.status !== "sending" || !current.audienceFrozenAt) return "skipped";
+      assertApproved(current);
+    }
     const messageClass = row.messageClass as EmailMessageClass;
     const topic = row.topic as EmailTopic | null;
     if (messageClass !== "service" && !inSendingWindow(now, opts.window)) return "deferred";
@@ -1005,8 +1085,26 @@ export async function dispatchCampaign(
     deferred: 0,
     skipped: 0,
   };
-  const c = await store.getCampaign(ctx.db, campaignId);
+  let c = await store.getCampaign(ctx.db, campaignId);
   if (c?.status !== "sending") return tally;
+  if (!c.audienceFrozenAt) {
+    await fanOutCampaign(ctx, campaignId);
+    c = await store.getCampaign(ctx.db, campaignId);
+    if (c?.status !== "sending" || !c.audienceFrozenAt) return tally;
+  }
+  try {
+    assertApproved(c);
+  } catch (error) {
+    if (!(error instanceof ConflictError)) throw error;
+    await store.updateCampaign(
+      ctx.db,
+      campaignId,
+      ["sending"],
+      { status: "paused", pausedReason: "approval_changed" },
+      ctx.now(),
+    );
+    return tally;
+  }
   const content = contentOf(c);
   // The audience as it is now, read once: who each queued email is for, and their facts.
   const filter = audienceFilterOf(c.audienceFilter, c.messageClass as EmailMessageClass);
@@ -1402,16 +1500,9 @@ export async function runCommunicationsTick(ctx: CommunicationsContext) {
   const out = { campaignsStarted: 0, sent: 0, enrolled: 0, steps: 0 };
   for (const c of await store.campaignsDue(ctx.db, now.toISOString())) {
     if (c.status === "scheduled") {
-      const started = await store.updateCampaign(
-        ctx.db,
-        c.id,
-        ["scheduled"],
-        { status: "sending", startedAt: now },
-        now,
-      );
+      const started = await prepareCampaign(ctx, c.id, "due");
       if (!started) continue;
       out.campaignsStarted++;
-      await fanOutCampaign(ctx, c.id);
     }
     out.sent += (await dispatchCampaign(ctx, c.id)).sent;
   }

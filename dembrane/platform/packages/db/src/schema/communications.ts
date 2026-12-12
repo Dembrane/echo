@@ -199,6 +199,8 @@ export const email_campaign = pgTable(
     pausedReason: text("paused_reason"),
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     startedAt: timestamp("started_at", { withTimezone: true }),
+    /** Written atomically with the recipient ledger, including a deliberately empty audience. */
+    audienceFrozenAt: timestamp("audience_frozen_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     /** Directus user id of the staff member who drafted it. */
     createdBy: uuid("created_by").notNull(),

@@ -638,6 +638,13 @@
       "when": 1797037778227,
       "tag": "0090_expand_reviewed_gtm_prospects",
       "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797038420418,
+      "tag": "0091_expand_freeze_campaign_audience",
+      "breakpoints": true
     }
   ]
 }

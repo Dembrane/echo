@@ -631,6 +631,27 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
     return c.json({ campaign: campaignDto(row) });
   };
 
+  async function deliver(
+    c: Ctx,
+    row: CampaignRow,
+    intent: "send" | "resume",
+    at: Date | null = null,
+  ) {
+    const ctx = context();
+    const result = await engine.prepareCampaign(ctx, row.id, intent, at, row.approvedContentHash);
+    if (!result) throw conflict("The campaign changed. Reload it to see its current status.");
+    if (result.status === "scheduled" && result.scheduledAt) {
+      await deps.queue?.enqueue(
+        commsStartCampaign,
+        { campaignId: row.id },
+        { startAfter: result.scheduledAt, singletonKey: row.id },
+      );
+    } else {
+      await engine.dispatchCampaign(ctx, row.id);
+    }
+    return fresh(c, row.id);
+  }
+
   app.post(`${A}/campaigns/:id/send`, async (c) => {
     const input = await body(
       c,
@@ -641,40 +662,7 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
       "email_campaign",
       row.id,
     ]);
-    const ctx = context();
-    if (row.status !== "approved") throw conflict(`This campaign is ${row.status}, not approved.`);
-    engine.assertApproved(row);
-    const now = clock();
-    const at = input.scheduledAt ? new Date(input.scheduledAt) : null;
-    if (at && at > now) {
-      const scheduled = await store.updateCampaign(
-        deps.db,
-        row.id,
-        ["approved"],
-        { status: "scheduled", scheduledAt: at },
-        now,
-      );
-      if (!scheduled) throw conflict("This campaign is no longer approved.");
-      if (deps.queue) {
-        await deps.queue.enqueue(
-          commsStartCampaign,
-          { campaignId: row.id },
-          { startAfter: at, singletonKey: row.id },
-        );
-      }
-      return c.json({ campaign: campaignDto(scheduled) });
-    }
-    const started = await store.updateCampaign(
-      deps.db,
-      row.id,
-      ["approved"],
-      { status: "sending", startedAt: now },
-      now,
-    );
-    if (!started) throw conflict("This campaign is no longer approved.");
-    await engine.fanOutCampaign(ctx, row.id);
-    await engine.dispatchCampaign(ctx, row.id);
-    return fresh(c, row.id);
+    return deliver(c, row, "send", input.scheduledAt ? new Date(input.scheduledAt) : null);
   });
 
   app.post(`${A}/campaigns/:id/pause`, async (c) => {
@@ -701,24 +689,7 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
       "email_campaign",
       row.id,
     ]);
-    const ctx = context();
-    // A paused campaign goes on; one that is still sending (email waiting for the sending
-    // window, or more than one request could send) is carried on from where it stands.
-    if (row.status !== "paused" && row.status !== "sending")
-      throw conflict(`A campaign that is ${row.status} cannot be resumed.`);
-    engine.assertApproved(row);
-    const now = clock();
-    const resumed = await store.updateCampaign(
-      deps.db,
-      row.id,
-      ["paused", "sending"],
-      { status: "sending", pausedReason: null, startedAt: row.startedAt ?? now },
-      now,
-    );
-    if (!resumed) throw conflict("This campaign is no longer paused.");
-    await engine.fanOutCampaign(ctx, row.id);
-    await engine.dispatchCampaign(ctx, row.id);
-    return fresh(c, row.id);
+    return deliver(c, row, "resume");
   });
 
   // What is still queued stays queued and is never sent: only a sending campaign dispatches.

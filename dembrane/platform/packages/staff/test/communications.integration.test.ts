@@ -18,6 +18,7 @@ import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { createStaffCommunicationsRoutes, privacyStorage } from "../src";
 import * as engine from "../src/communications-engine";
+import { handleDeliverEmailsJob, handleStartCampaignJob } from "../src/communications-jobs";
 import { seedCommunicationsDemo } from "../src/communications-seed";
 import * as store from "../src/communications-storage";
 
@@ -1323,6 +1324,14 @@ run("email communications against Postgres", () => {
       scheduledAt: "2026-12-15T09:00:00.000Z",
     });
     expect(scheduled.json.campaign.status).toBe("scheduled");
+    expect((await call("POST", `${A}/campaigns/${later}/pause`, {})).status).toBe(200);
+    expect((await call("POST", `${A}/campaigns/${later}/resume`, {})).json.campaign).toMatchObject({
+      status: "scheduled",
+      scheduledAt: "2026-12-15T09:00:00.000Z",
+      startedAt: null,
+    });
+    expect(await handleStartCampaignJob(ctx(), later)).toEqual({ started: false, sent: 0 });
+    expect((await store.sendsSummary(db(), later)).queued).toBe(0);
     await engine.runCommunicationsTick(ctx());
     expect(memory.sent.length).toBe(mark + 4);
     now = new Date("2026-12-15T09:05:00.000Z");
@@ -1347,6 +1356,90 @@ run("email communications against Postgres", () => {
     await engine.runCommunicationsTick(ctx());
     expect(memory.sent.length).toBe(mark + 6);
     now = TUESDAY;
+  });
+
+  test("a crash before the recipient ledger never counts as sent and concurrent retries freeze one audience", async () => {
+    now = TUESDAY;
+    const mark = memory.sent.length;
+    const id = await approved("Recovery after interruption", { alsoPublishAnnouncement: true });
+    await db().execute(sql`update email_campaign set status='sending' where id=${id}::uuid`);
+    await store.refreshCampaign(db(), id, now);
+    expect(await store.getCampaign(db(), id)).toMatchObject({
+      status: "sending",
+      audienceFrozenAt: null,
+      completedAt: null,
+    });
+    await db()
+      .insert(schema.languages)
+      .values({ code: "en-US", name: "English" })
+      .onConflictDoNothing();
+    const beforeAnnouncements = await count("announcement");
+    const results = await Promise.all([
+      engine.fanOutCampaign(ctx(), id),
+      engine.fanOutCampaign(ctx(), id),
+    ]);
+    expect(results.sort()).toEqual([0, 2]);
+    expect(await count("announcement")).toBe(beforeAnnouncements + 1);
+    expect(await store.getCampaign(db(), id)).toMatchObject({
+      status: "sending",
+      audienceFrozenAt: TUESDAY,
+      recipientCount: 2,
+    });
+    const deliveries = await Promise.all([
+      handleDeliverEmailsJob(ctx(), id),
+      handleStartCampaignJob(ctx(), id),
+    ]);
+    expect(deliveries.reduce((sum, res) => sum + res.sent, 0)).toBe(2);
+    expect(memory.sent.length).toBe(mark + 2);
+    expect(await store.getCampaign(db(), id)).toMatchObject({ status: "sent", sentCount: 2 });
+    expect(await handleStartCampaignJob(ctx(), id)).toEqual({ started: false, sent: 0 });
+  });
+
+  test("scheduled approval changes pause only that campaign and the backstop repairs a valid interrupted one", async () => {
+    now = TUESDAY;
+    const paused = await approved("Edited after scheduling");
+    const live = await approved("Backstop recovery");
+    await db().execute(
+      sql`update email_campaign set status='scheduled',scheduled_at=${TUESDAY.toISOString()}::timestamptz,title='Stale' where id=${paused}::uuid`,
+    );
+    await db().execute(sql`update email_campaign set status='sending' where id=${live}::uuid`);
+    expect((await engine.runCommunicationsTick(ctx())).sent).toBe(2);
+    expect(await store.getCampaign(db(), paused)).toMatchObject({
+      status: "paused",
+      pausedReason: "approval_changed",
+      audienceFrozenAt: null,
+    });
+    expect(await store.getCampaign(db(), live)).toMatchObject({ status: "sent", sentCount: 2 });
+    expect((await call("POST", `${A}/campaigns/${paused}/resume`, {})).status).toBe(409);
+    expect((await call("POST", `${A}/campaigns/${paused}/cancel`, {})).status).toBe(200);
+  });
+
+  test("a failed ledger write rolls back the launch and a retry cannot add later audience members", async () => {
+    now = TUESDAY;
+    const id = await approved("Database interruption");
+    await db().execute(
+      sql`alter table email_send add constraint test_abort_launch check (campaign_id is null) not valid`,
+    );
+    try {
+      await expect(engine.prepareCampaign(ctx(), id, "send")).rejects.toThrow();
+      expect(await store.getCampaign(db(), id)).toMatchObject({
+        status: "approved",
+        startedAt: null,
+        audienceFrozenAt: null,
+      });
+      expect((await store.sendsSummary(db(), id)).queued).toBe(0);
+    } finally {
+      await db().execute(sql`alter table email_send drop constraint test_abort_launch`);
+    }
+    await engine.prepareCampaign(ctx(), id, "send");
+    const first = await store.queuedSends(db(), { campaignId: id }, 10);
+    expect(first).toHaveLength(2);
+    // Even if an old recipient is removed, a retry may not reconstruct the ledger.
+    await db().execute(sql`delete from email_send where id=${first[0]?.id}::uuid`);
+    expect(await engine.fanOutCampaign(ctx(), id)).toBe(0);
+    expect((await store.sendsSummary(db(), id)).queued).toBe(1);
+    expect((await call("POST", `${A}/campaigns/${id}/cancel`, {})).status).toBe(200);
+    expect((await handleDeliverEmailsJob(ctx(), id)).sent).toBe(0);
   });
 
   test("Safe Links: a GET of the unsubscribe link changes nothing, a POST opts out for good", async () => {

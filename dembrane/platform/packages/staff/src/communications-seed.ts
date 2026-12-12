@@ -703,6 +703,7 @@ export async function seedCommunicationsDemo(
     approvedBy: approver,
     approvedAt: ago(22),
     startedAt: sentAt,
+    audienceFrozenAt: sentAt,
     completedAt: new Date(sentAt.getTime() + 4 * 60_000),
     createdAt: ago(25),
     updatedAt: sentAt,

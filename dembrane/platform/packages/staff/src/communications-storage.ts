@@ -1292,6 +1292,12 @@ export async function getCampaign(conn: Conn, id: string): Promise<CampaignRow |
   return row ?? null;
 }
 
+/** Serialize an audience decision with concurrent delivery, pause and cancellation. */
+export async function lockCampaign(tx: Tx, id: string, mode: "update" | "share" = "update") {
+  const [row] = await tx.select().from(email_campaign).where(eq(email_campaign.id, id)).for(mode);
+  return row ?? null;
+}
+
 export async function insertCampaign(
   conn: Conn,
   values: typeof email_campaign.$inferInsert,
@@ -1599,8 +1605,8 @@ export async function refreshCampaign(conn: Conn, campaignId: string, now: Date)
   await conn.execute(sql`
     update email_campaign c set
       sent_count = s.sent, failed_count = s.failed, suppressed_count = s.suppressed,
-      status = case when c.status = 'sending' and s.queued = 0 then 'sent' else c.status end,
-      completed_at = case when c.status = 'sending' and s.queued = 0
+      status = case when c.status = 'sending' and c.audience_frozen_at is not null and s.queued = 0 then 'sent' else c.status end,
+      completed_at = case when c.status = 'sending' and c.audience_frozen_at is not null and s.queued = 0
         then ${nowIso}::timestamptz else c.completed_at end,
       updated_at = ${nowIso}::timestamptz
     from (
@@ -1609,7 +1615,7 @@ export async function refreshCampaign(conn: Conn, campaignId: string, now: Date)
         count(*) filter (where status = 'suppressed')::int as suppressed,
         count(*) filter (where status = 'queued')::int as queued
       from email_send where campaign_id = ${campaignId}::uuid) s
-    where c.id = ${campaignId}::uuid`);
+    where c.id = ${campaignId}::uuid and (c.audience_frozen_at is not null or c.status <> 'sending')`);
 }
 
 export async function campaignsDue(conn: Conn, nowIso: string): Promise<CampaignRow[]> {

@@ -4,7 +4,7 @@ import {
   type CommunicationsContext,
   dispatchCampaign,
   enrollFlow,
-  fanOutCampaign,
+  prepareCampaign,
   runCommunicationsTick,
   runEnrollmentStep,
 } from "./communications-engine";
@@ -80,15 +80,8 @@ export async function handleStartCampaignJob(
       }
       return { started: false, sent: 0 };
     }
-    const started = await store.updateCampaign(
-      ctx.db,
-      campaignId,
-      ["scheduled"],
-      { status: "sending", startedAt: now },
-      now,
-    );
+    const started = await prepareCampaign(ctx, campaignId, "due");
     if (!started) return { started: false, sent: 0 };
-    await fanOutCampaign(ctx, campaignId);
   } else if (campaign.status !== "sending") {
     return { started: false, sent: 0 };
   }
