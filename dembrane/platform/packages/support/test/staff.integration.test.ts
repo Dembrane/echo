@@ -1,19 +1,19 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore, type Principal } from "@dembrane/access";
 import { ConflictError, NotFoundError, newId, ValidationError } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import postgres from "postgres";
 import {
   assign,
   inbox,
   myTicket,
   myTickets,
-  personByEmail,
   placeTicket,
   type Queue,
   type ReplyEmail,
   raiseTicket,
   requesterReply,
+  searchPeople,
   setCategory,
   staffMessage,
   staffOpen,
@@ -29,6 +29,7 @@ const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const dbName = `support_staff_${process.pid}`;
 
+const STAFF_ROLE = newId();
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h)).toISOString();
 const wordToken = () => `q${newId().slice(-12)}`;
 
@@ -39,12 +40,7 @@ run("support, staff side", () => {
   let access: Access;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     database = createDb({ url, poolMax: 4 });
     db = database.db;
     sql = database.client;
@@ -63,6 +59,14 @@ run("support, staff side", () => {
     const p = { directusUserId: newId(), appUserId: newId(), email };
     await sql`insert into directus_users (id, email) values (${p.directusUserId}, ${email})`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    return p;
+  };
+  /** A person with the staff role, so tickets assigned to them count as assigned. */
+  const staffPerson = async () => {
+    const p = await person();
+    await sql`insert into directus_roles (id, name) values (${STAFF_ROLE}, 'Administrator')
+      on conflict do nothing`;
+    await sql`update directus_users set role = ${STAFF_ROLE} where id = ${p.directusUserId}`;
     return p;
   };
   const newOrg = async (name = "Org") => {
@@ -138,7 +142,7 @@ run("support, staff side", () => {
   };
 
   test("each queue holds exactly its tickets, newest updated first", async () => {
-    const [me, other, requester] = [await person(), await person(), await person()];
+    const [me, other, requester] = [await staffPerson(), await staffPerson(), await person()];
     const open = await raise(requester, null, { now: at(0) });
     const answered = await raise(requester, null, { now: at(1) });
     await assign(db, answered.id, me.directusUserId);
@@ -247,6 +251,7 @@ run("support, staff side", () => {
     const problem = await raise(requester, ws, { now: at(1) });
     await setCategory(db, problem.id, "problem");
     const unset = await raise(requester, ws, { now: at(2) });
+    await setCategory(db, unset.id, null);
     const doneBilling = await raise(requester, ws, { now: at(3) });
     await setCategory(db, doneBilling.id, "billing");
     await staffResolve(db, doneBilling.id, at(4));
@@ -296,7 +301,7 @@ run("support, staff side", () => {
       status: "waiting_on_dembrane",
       kind: "request",
       scope: "unplaced",
-      category: null,
+      category: "problem",
       suggestedCategory: "problem",
       source: "app",
       orgId: null,
@@ -391,7 +396,7 @@ run("support, staff side", () => {
   });
 
   test("assigning to me moves a ticket from Unassigned to Mine without changing status or order", async () => {
-    const [me, requester] = [await person(), await person()];
+    const [me, requester] = [await staffPerson(), await person()];
     const t = await raise(requester, null);
     const ids = async (q: Queue) =>
       (await inbox(db, me.directusUserId, q, null)).rows
@@ -670,7 +675,7 @@ run("support, staff side", () => {
     await sql`delete from support_ticket where subject = ${`Bulk ${tag}`}`;
   });
 
-  test("the place picker lists the workspaces a person reaches; an unknown email is null", async () => {
+  test("the place picker lists the workspaces a person reaches; search finds them by org", async () => {
     const orgId = await newOrg("Acme");
     const p = await person();
     await join(orgId, p, "member");
@@ -686,20 +691,48 @@ run("support, staff side", () => {
     await add(gone, p, "admin");
     await removeWorkspace(gone);
     const reached = [
-      { id: direct, name: "Direct", orgName: "Acme" },
-      { id: inherited, name: "Inherited", orgName: "Acme" },
+      { id: direct, name: "Direct", orgId, orgName: "Acme" },
+      { id: inherited, name: "Inherited", orgId, orgName: "Acme" },
     ];
     expect(await workspacesOf(db, p.directusUserId)).toEqual(reached);
-    expect(await personByEmail(db, p.email.toUpperCase())).toEqual({
-      userId: p.directusUserId,
-      workspaces: reached,
+    expect(await searchPeople(db, p.email.toUpperCase())).toEqual({
+      people: [
+        {
+          userId: p.directusUserId,
+          email: p.email,
+          name: null,
+          orgs: [
+            {
+              id: orgId,
+              name: "Acme",
+              workspaces: [
+                { id: direct, name: "Direct" },
+                { id: inherited, name: "Inherited" },
+              ],
+            },
+          ],
+        },
+      ],
+      more: false,
     });
-    expect(await personByEmail(db, "nobody@example.test")).toBeNull();
+    expect(await searchPeople(db, "nobody@example.test")).toEqual({ people: [], more: false });
     const notOnboarded = newId();
     await sql`insert into directus_users (id, email) values (${notOnboarded}, 'early@example.test')`;
-    expect(await personByEmail(db, "early@example.test")).toEqual({
-      userId: notOnboarded,
-      workspaces: [],
-    });
+    expect((await searchPeople(db, "early@example.test")).people).toEqual([
+      { userId: notOnboarded, email: "early@example.test", name: null, orgs: [] },
+    ]);
+  });
+
+  test("a workspace name finds only the people who reach that workspace", async () => {
+    const name = `Engine ${wordToken()}`;
+    const orgId = await newOrg("Acme");
+    const ws = await newWorkspace(orgId, name, "private");
+    const [inside, owner, outside] = [await person(), await person(), await person()];
+    await join(orgId, inside, "member");
+    await add(ws, inside, "member");
+    await join(orgId, owner, "owner");
+    await join(orgId, outside, "member");
+    const found = (await searchPeople(db, name.toLowerCase())).people.map((p) => p.email);
+    expect(found.sort()).toEqual([inside.email, owner.email].sort());
   });
 });

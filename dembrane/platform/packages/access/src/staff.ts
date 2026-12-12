@@ -23,6 +23,8 @@ export const STAFF_POLICIES = [
   "staff:feedback",
   /** Read and answer every support ticket, open tickets on a person's behalf, internal tickets. */
   "staff:support",
+  /** Open a ticket and add an internal note; reads nothing (sam's key). */
+  "staff:support_open",
   /** Customer accounts: documents, tasks, tickets, invoice mirrors, stage (sam's staff key). */
   "staff:accounts",
   /** Publish and end the in-app announcements every user sees. */

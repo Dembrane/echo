@@ -16,6 +16,17 @@ import type { ProjectDeps } from "./projects";
 export const TASK_GENERATE_REPORT = "generate_report";
 const MIN_LEAD_MS = 10 * 60_000;
 
+/**
+ * The statuses a host may set, each with the ones it can follow. Draft and error belong to
+ * the generator; only a finished report goes public, which is what emails its subscribers.
+ */
+const HOST_STATUS: Record<string, readonly string[]> = {
+  published: ["archived", "published"],
+  archived: ["published", "archived"],
+  cancelled: ["draft", "scheduled", "cancelled"],
+  scheduled: ["scheduled", "cancelled", "error"],
+};
+
 function reportId(raw: number): bigint {
   return BigInt(raw);
 }
@@ -61,20 +72,19 @@ export async function createReport(
   body: { language: string | null; user_instructions: string | null; scheduled_at: string | null },
 ) {
   const pa = await projectFor(d.access, who, projectId, "report:generate");
-  if (
-    pa.project.isSample &&
-    pa.tier === "free" &&
-    (await d.store.countProjectReports(projectId)) >= 1
-  )
-    throw freeLimitError("report");
   const language = body.language || "en";
   const now = d.now();
   const scheduled = body.scheduled_at ? parseSchedule(body.scheduled_at, now) : null;
-  if (!scheduled && (await d.store.hasDraftReport(projectId)))
-    throw new ConflictError("report.already_generating");
   await requireAiBudget(d.db, projectId, now, pa.tier);
 
   return d.store.transaction(async ({ store, sql }) => {
+    // One request per project at a time, so both limits count the report before them.
+    await sql`select pg_advisory_xact_lock(hashtext(${`report:start:${projectId}`}))`;
+    const oneOnly = pa.project.isSample && pa.tier === "free";
+    if (oneOnly && (await store.countProjectReports(projectId)) >= 1)
+      throw freeLimitError("report");
+    if (!scheduled && (await store.hasDraftReport(projectId)))
+      throw new ConflictError("report.already_generating");
     const created = await store.insertReport({
       project_id: projectId,
       language,
@@ -181,6 +191,8 @@ export async function updateReport(
   if (publishing) await projectFor(d.access, who, projectId, "report:publish");
   if (editing || !publishing) await projectFor(d.access, who, projectId, "project:update");
   await boundReport(d, projectId, rid);
+  const from = body.status === null ? null : HOST_STATUS[body.status];
+  if (from === undefined) throw new BadRequestError("request.invalid");
 
   const now = d.now();
   const payload: Record<string, unknown> = {};
@@ -196,14 +208,18 @@ export async function updateReport(
 
   return d.store.transaction(async ({ store, sql }) => {
     const stamp = now.toISOString();
-    // Locked, so of two publishes at once only the first emails the subscribers.
-    const [before] = await sql`select status from project_report where id = ${rid} for update`;
+    // Locked, so of two publishes at once only the first emails the subscribers, and a
+    // delete or a status change that lands first is the one that is judged.
+    const [before] =
+      await sql`select status, deleted_at from project_report where id = ${rid} for update`;
+    if (!before || before.deleted_at) throw new NotFoundError("report.not_found");
+    if (from && !from.includes(before.status)) throw new BadRequestError("request.invalid");
     if (payload.status === "published")
       for (const other of await store.otherPublishedReports(projectId, reportId(rid)))
         await store.updateReport(other, { status: "archived", date_updated: stamp });
     const updated = await store.updateReport(reportId(rid), { ...payload, date_updated: stamp });
     if (!updated) throw new NotFoundError("report.not_found");
-    if (updated.status === "published" && before?.status !== "published")
+    if (updated.status === "published" && before.status !== "published")
       await d.jobs.enqueue(notifyReportSubscribers, { projectId, reportId: rid }, { tx: sql });
     if (scheduled && updated.status === "scheduled") {
       await store.cancelScheduledTasks(TASK_GENERATE_REPORT, { report_id: rid }, pythonIso(now));

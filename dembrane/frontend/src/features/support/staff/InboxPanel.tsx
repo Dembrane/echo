@@ -41,6 +41,7 @@ import {
 	type InboxListRow,
 	type InboxQuery,
 	type Queue,
+	type StaffTicket,
 	type SupportMetrics,
 	useInbox,
 	useRefreshSupport,
@@ -96,6 +97,13 @@ const ticketPath = (id: string, search: string) =>
 	`/admin/support/${id}${listQuery(search)}`;
 
 type Write = (change: (p: URLSearchParams) => void) => void;
+
+/** The queue a ticket sits in for `me`: a link without one opens there, not in Unassigned. */
+const ownQueue = (ticket: StaffTicket, me: string | undefined): Queue => {
+	if (ticket.status === "resolved") return "resolved";
+	if (!ticket.assignee_user_id) return "unassigned";
+	return ticket.assignee_user_id === me ? "mine" : "all";
+};
 
 /** A queue alone: a search or an organisation spans every queue, so picking one leaves both. */
 const toQueue = (write: Write, v: Queue) =>
@@ -167,6 +175,23 @@ function Inbox() {
 		error,
 		refetch,
 	} = useStaffTicket(ticketId ?? "", !!ticketId);
+	const { data: me } = useV2Me();
+	// Bell and email links name no queue: the list and the crumb follow the ticket's own.
+	const linkQueue =
+		ticket && ticket.id === ticketId && me
+			? ownQueue(ticket, me.directus_user_id)
+			: null;
+	const named = ["queue", "q", "org"].some((k) => params.has(k));
+	useEffect(() => {
+		if (!linkQueue || named) return;
+		setParams(
+			(p) => {
+				p.set("queue", linkQueue);
+				return p;
+			},
+			{ replace: true },
+		);
+	}, [linkQueue, named, setParams]);
 	useDocumentTitle(
 		ticket && ticketId
 			? `#${ticket.number} ${ticket.subject} | dembrane`
@@ -193,8 +218,6 @@ function Inbox() {
 		const to = i < 0 ? undefined : side.find((x) => ids.includes(x));
 		return to ? ticketPath(to, params.toString()) : null;
 	};
-	// The one after, else the one before, else back to the list.
-	const openNext = () => navigate(near(1) ?? near(-1) ?? closeTo);
 	const refresh = useRefreshSupport();
 	useWindowEvent("focus", refresh);
 	// K steps to the next ticket, J to the previous, Esc closes it; text fields, menus and dialogs keep their keys.
@@ -253,7 +276,6 @@ function Inbox() {
 							closeTo={closeTo}
 							prevTo={near(-1)}
 							nextTo={near(1)}
-							onNext={openNext}
 							listName={listName(filterOf(params), list.data?.org?.name)}
 							onOrg={showOrg}
 							ticketPath={(id) => ticketPath(id, params.toString())}
@@ -430,6 +452,19 @@ function ListView({
 						aria-label={t`Search`}
 						placeholder={t`Number, subject, organisation, email`}
 						leftSection={<MagnifyingGlassIcon size={16} />}
+						rightSectionPointerEvents="auto"
+						rightSection={
+							search ? (
+								<CloseButton
+									size="sm"
+									aria-label={t`Clear search`}
+									onClick={() => {
+										setSearch("");
+										writeSearch("");
+									}}
+								/>
+							) : undefined
+						}
 						value={search}
 						onChange={(e) => {
 							setSearch(e.currentTarget.value);

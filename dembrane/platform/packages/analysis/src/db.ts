@@ -1,3 +1,4 @@
+import { jsonText } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import type postgres from "postgres";
 import { AnalysisStoreError, ReferenceViolation } from "./contracts";
@@ -37,10 +38,11 @@ export function translate(err: unknown): Error {
 
 /**
  * A JSON column value. The app's client (configured by Drizzle) passes json and jsonb
- * parameters through untouched, so they are serialised here, once.
+ * parameters through untouched, so they are serialised here, once, without U+0000: the
+ * guard triggers cast these columns to jsonb, and one such character makes every later
+ * update of the row fail.
  */
-export const J = (v: unknown): string | null =>
-  v === null || v === undefined ? null : JSON.stringify(v);
+export const J = (v: unknown): string | null => jsonText(v);
 
 export async function q<T extends Row = Row>(
   sql: Sql,

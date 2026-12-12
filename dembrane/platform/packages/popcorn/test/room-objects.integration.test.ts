@@ -7,7 +7,7 @@ import {
   readSnapshot,
 } from "@dembrane/analysis";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { FakeCompleter } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
@@ -66,7 +66,6 @@ run("the room and the host's results read the same objects", () => {
 
   beforeAll(async () => {
     const url = await freshDatabase(admin as string, "popcorn_room_objects_test");
-    await migrate(url, { appEnv: "test" });
     database = createDb({ url, poolMax: 2 });
     raw = postgres(url, { max: 2, onnotice: () => {} });
     await seed(raw);

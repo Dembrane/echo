@@ -5,9 +5,12 @@ import {
   finalTranscript,
   finishConversation,
   finishIdleConversations,
+  handOverConversation,
   processChunk,
   releaseStrandedChunkRuns,
+  releaseStuckConversationRuns,
   summarizeConversation,
+  transcribeAlone,
 } from "./defs";
 import {
   idleConversations,
@@ -15,6 +18,7 @@ import {
   releaseStrandedChunks,
   unsummarizedConversations,
 } from "./steps";
+import { releaseStuckConversations } from "./stuck";
 import { pipelineWorkflows, RETRIES, type RetryPolicy } from "./workflows";
 
 /**
@@ -38,11 +42,18 @@ export function conversationWorker(
       finishIdleConversations,
       catchUpSummaries,
       releaseStrandedChunkRuns,
+      handOverConversation,
+      releaseStuckConversationRuns,
+      transcribeAlone,
     ],
     async register(queue) {
       await queue.workflow(processChunk, { concurrency: conc("chunk", 20) }, (p) => wf.chunk(p));
+      await queue.workflow(transcribeAlone, { concurrency: conc("chunk", 20) }, (p) => wf.alone(p));
       await queue.workflow(finishConversation, { concurrency: conc("finish", 10) }, (p) =>
         wf.finish(p),
+      );
+      await queue.workflow(handOverConversation, { concurrency: conc("hand-over", 5) }, (p) =>
+        wf.handOver(p),
       );
       await queue.workflow(finalizeConversation, { concurrency: conc("finalize", 10) }, (p, job) =>
         wf.finalize(p, job.id),
@@ -77,6 +88,10 @@ export function conversationWorker(
         releaseStrandedChunks(d, queue),
       );
       await queue.schedule(releaseStrandedChunkRuns, "*/5 * * * *", {});
+      await queue.work(releaseStuckConversationRuns, { concurrency: 1 }, async () => {
+        await releaseStuckConversations(d);
+      });
+      await queue.schedule(releaseStuckConversationRuns, "*/10 * * * *", {});
     },
   };
 }

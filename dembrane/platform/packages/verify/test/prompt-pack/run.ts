@@ -231,8 +231,13 @@ if (run) {
     .split(",")
     .map((m) => m.trim())
     .filter(Boolean);
+  const project = env.LLM_VERTEX_PROJECT;
+  if (!project) {
+    process.stderr.write("--run needs LLM_VERTEX_PROJECT, the Google Cloud project to bill.\n");
+    process.exit(2);
+  }
   const models = createModels({
-    vertexProject: env.LLM_VERTEX_PROJECT ?? "dembrane-web-previews",
+    vertexProject: project,
     vertexLocation: env.LLM_VERTEX_LOCATION ?? "eu",
     groups: { text_fast: pro, multi_modal_fast: pro, multi_modal_pro: pro },
     embeddingModel: "text-embedding-005",

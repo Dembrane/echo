@@ -10,6 +10,7 @@ import writePrompt from "../prompts/tensions-write-v1.md" with { type: "text" };
 import { pyRepr, sortedStrings } from "../registry";
 import { casefold, normKey, pySplit } from "../text";
 import { dataBlock } from "./model";
+import { allocateChars, MAX_ANALYSIS_CHARS } from "./popcorn-shared";
 import {
   corpus,
   DEDUPE_SYSTEM,
@@ -58,6 +59,14 @@ export const MAX_POSITIONS = MAX_POSITIONS_TOTAL;
 export const FOCAL_BATCH = 10;
 export const MAX_CANDIDATES = 24;
 export const MAX_PAIRS_PER_POSITION = 4;
+/**
+ * Ceilings on a large project, past which positions, checks and transcript text are left
+ * out. Below them nothing changes. Every position is listed in every collisions call, so
+ * the calls and their size both grow with it.
+ */
+export const POSITIONS_CEILING = 240;
+export const CHECKED_PAIRS_CEILING = 80;
+export const TRANSCRIPT_CHARS_CEILING = 150_000;
 export const MAX_SUPPORTERS_PER_POLE = 3;
 export const MIN_SUPPORT_STRENGTH = 0.5;
 export const QUOTES_PER_POLE = 2;
@@ -480,6 +489,9 @@ function trim(positions: Json[], order: string[], cap: number): [Json[], string[
     if (!grouped.has(t)) grouped.set(t, []);
     grouped.get(t)?.push(p);
   }
+  // Each conversation keeps at least one position, so past the ceiling whole ones drop out.
+  const speaking = [...grouped].filter(([, items]) => items.length).map(([cid]) => cid);
+  for (const cid of speaking.slice(Math.max(cap, POSITIONS_CEILING))) grouped.delete(cid);
   const kept = trimPositions(grouped, cap);
   const keptSet = new Set([...kept.values()].flat());
   const trimmed = positions.filter((p) => !keptSet.has(p)).map((p) => String(p.revision_id));
@@ -487,6 +499,17 @@ function trim(positions: Json[], order: string[], cap: number): [Json[], string[
   for (const items of kept.values())
     for (const p of items) numbered.push({ id: `P${numbered.length + 1}`, ...p });
   return [numbered, trimmed];
+}
+
+/** The whole session's transcripts, shared out over one prompt's character budget. */
+function withinBudget(transcripts: readonly [string, string][]): Record<string, string> {
+  const share = allocateChars(
+    Object.fromEntries(transcripts.map(([cid, text]) => [cid, text.length])),
+    MAX_ANALYSIS_CHARS,
+  );
+  return Object.fromEntries(
+    transcripts.map(([cid, text]) => [cid, text.slice(0, share[cid] ?? text.length)]),
+  );
 }
 
 // ── 2. collisions ───────────────────────────────────────────────────────
@@ -621,6 +644,7 @@ export async function findCollisions(
       ...tablesOf(byId.get(String(c.a)) as Json),
       ...tablesOf(byId.get(String(c.b)) as Json),
     ];
+    if (chosen.length >= Math.max(maxCandidates, CHECKED_PAIRS_CEILING)) break;
     if (tids.some((t) => !seenTids.has(t)) && take(c)) for (const t of tids) seenTids.add(t);
   }
   for (const c of ranked) {
@@ -649,8 +673,11 @@ export async function verifyCandidates(
     const a = byId.get(String(c.a)) as Json;
     const b = byId.get(String(c.b)) as Json;
     const ts = sortedStrings(new Set([...tablesOf(a), ...tablesOf(b)]));
+    const read = Object.fromEntries(
+      ts.map((t) => [t, String(o.transcripts[t]).slice(0, TRANSCRIPT_CHARS_CEILING)]),
+    );
     const user =
-      `${corpus(o.transcripts, ts)}\n\nWHAT THE ROOMS WERE HANDED:\n${o.handedText}\n\n` +
+      `${corpus(read, ts)}\n\nWHAT THE ROOMS WERE HANDED:\n${o.handedText}\n\n` +
       `FLAGGED ON THE QUESTION: ${c.question || "(none named)"}\n` +
       `Flagged because: ${c.why}\n\n` +
       `THE PAIR:\nA (${pyStr(a.holder)}, ${pyStr(a.kind)}): ${a.position}\n${said(a)}\n` +
@@ -1010,9 +1037,7 @@ export async function runTensions(
       ? naming({ conversations: inPlay.filter((c) => full.has(c)) }, () =>
           findHanded(
             judge,
-            Object.fromEntries(
-              inPlay.filter((c) => full.has(c)).map((c) => [c, texts.get(c) as string]),
-            ),
+            withinBudget(inPlay.filter((c) => full.has(c)).map((c) => [c, texts.get(c) as string])),
             prompts.handed as string,
           ),
         )

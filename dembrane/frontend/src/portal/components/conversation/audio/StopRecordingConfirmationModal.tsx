@@ -1,20 +1,35 @@
-import { Trans } from "@lingui/react/macro";
-import { Button, Group, Loader, Modal, Stack, Text } from "@mantine/core";
+import { t } from "@lingui/core/macro";
+import { Plural, Trans } from "@lingui/react/macro";
+import {
+	Button,
+	Center,
+	Group,
+	Loader,
+	Modal,
+	Stack,
+	Text,
+} from "@mantine/core";
 import {
 	CheckCircleIcon,
 	FastForwardIcon,
 	KeyboardIcon,
 	MicrophoneIcon,
 	SealCheckIcon,
+	WifiSlashIcon,
 } from "@phosphor-icons/react";
+import { TipBanner } from "@/components/common/TipBanner";
 import { testId } from "@/lib/testUtils";
 
 type StopRecordingConfirmationModalProps = {
 	opened: boolean;
 	close: () => void;
+	/** Finishing: waiting for the audio and the finish to reach the server. */
 	isStopping: boolean;
-	isUploading?: boolean;
+	isOnline?: boolean;
+	/** This conversation's chunks since the page loaded: `sent` of `total`. */
+	uploadProgress?: { sent: number; total: number };
 	handleConfirmFinish: () => void;
+	/** Also calls off a finish still waiting on the audio. */
 	handleResume: () => void;
 	handleSwitchToText: () => void;
 	showVerifyOnFinish?: boolean;
@@ -31,7 +46,8 @@ export const StopRecordingConfirmationModal = ({
 	opened,
 	close,
 	isStopping,
-	isUploading = false,
+	isOnline = true,
+	uploadProgress = { sent: 0, total: 0 },
 	handleConfirmFinish,
 	handleResume,
 	handleSwitchToText,
@@ -39,7 +55,9 @@ export const StopRecordingConfirmationModal = ({
 	handleSkipVerification,
 	handleVerify,
 }: StopRecordingConfirmationModalProps) => {
-	const isFinishDisabled = isStopping || isUploading;
+	const { sent, total } = uploadProgress;
+	const isComplete = sent === total;
+	const isFinishDisabled = isStopping || !isOnline;
 	const verify = showVerifyOnFinish && !!handleVerify;
 
 	const handleKeepTalking = () => {
@@ -68,11 +86,48 @@ export const StopRecordingConfirmationModal = ({
 					</Trans>
 				</Text>
 
-				{isUploading && (
-					<Group gap="xs" justify="flex-start">
-						<Loader size="sm" />
+				{!isOnline && (
+					<TipBanner
+						icon={WifiSlashIcon}
+						message={t`Connection lost. Your audio will continue to be saved on device.`}
+						color="yellow"
+					/>
+				)}
+
+				{/* Stays once everything is sent, so it doesn't flash by. */}
+				{total > 0 && (
+					<Group
+						gap="xs"
+						justify="flex-start"
+						py="xs"
+						wrap="nowrap"
+						{...testId("portal-audio-upload-progress")}
+					>
+						{/* One box for both icons, so the text starts in the same place. */}
+						<Center w={20} h={20}>
+							{isComplete ? (
+								<CheckCircleIcon size={20} color="var(--app-success)" />
+							) : (
+								<Loader size={16} />
+							)}
+						</Center>
 						<Text size="sm" c="dimmed">
-							<Trans id="participant.modal.uploading">Uploading audio...</Trans>
+							{isComplete ? (
+								<Trans id="participant.modal.upload_complete">
+									Upload complete: {sent} of{" "}
+									<Plural value={total} one="# part" other="# parts" /> sent
+								</Trans>
+							) : isOnline ? (
+								<Trans id="participant.modal.upload_in_progress">
+									Uploading audio: {sent} of{" "}
+									<Plural value={total} one="# part" other="# parts" /> sent
+								</Trans>
+							) : (
+								<Trans id="participant.modal.upload_awaiting_connection">
+									Awaiting connection: {sent} of{" "}
+									<Plural value={total} one="# part" other="# parts" /> sent
+								</Trans>
+							)}
 						</Text>
 					</Group>
 				)}
@@ -83,7 +138,6 @@ export const StopRecordingConfirmationModal = ({
 						size="md"
 						fullWidth
 						onClick={handleKeepTalking}
-						disabled={isStopping}
 						leftSection={
 							<MicrophoneIcon size={20} weight="light" aria-hidden />
 						}

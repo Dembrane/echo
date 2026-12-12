@@ -115,7 +115,7 @@ export const SearchBlock = () => {
 					style={{ color: roles.text, width: "100%" }}
 					aria-label={t`Search`}
 				>
-					<MagnifyingGlassIcon size={16} />
+					<MagnifyingGlassIcon size={16} className="shrink-0" />
 					<span>
 						<Trans>Search</Trans>
 					</span>
@@ -200,7 +200,7 @@ export const SearchBlock = () => {
 											active ? classes.rowActive : ""
 										} flex w-full items-center gap-2 px-2 py-2 text-left text-sm`}
 									>
-										<Icon size={16} />
+										<Icon size={16} className="shrink-0" />
 										<span className="flex-1 truncate">{hit.label}</span>
 										{hit.subtitle && (
 											<span className={`${classes.subtitle} truncate text-xs`}>

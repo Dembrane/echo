@@ -48,6 +48,11 @@ import type { CanvasStore } from "./storage";
  */
 
 export const CANVAS_TRANSCRIPT_WINDOW_CHARS = 20_000;
+/**
+ * The most windows one tick reads: the whole read is one step, which a crash repeats, and it
+ * has to end inside the step's hour.
+ */
+export const CANVAS_MAX_WINDOWS = 120;
 export const STALE_TICK_SECONDS = 180;
 
 export interface TickDeps {
@@ -352,6 +357,23 @@ function errorText(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+/**
+ * At most `max` windows, in their original order: every conversation's first window before
+ * any conversation's second, so a long recording cannot crowd the others out.
+ */
+function withinLimit<T extends readonly [unknown, unknown, number | null, number]>(
+  bundles: readonly T[],
+  max: number,
+): T[] {
+  if (bundles.length <= max) return [...bundles];
+  const keep = new Set(
+    [...bundles.keys()]
+      .sort((a, b) => ((bundles[a] as T)[2] ?? 0) - ((bundles[b] as T)[2] ?? 0) || a - b)
+      .slice(0, max),
+  );
+  return bundles.filter((_, i) => keep.has(i));
+}
+
 /** Every bundle's extraction merged into the ledgers, then the Open questions refreshed. */
 export async function mergeExtractionForTick(
   completer: Completer,
@@ -393,7 +415,12 @@ export async function mergeExtractionForTick(
     else bundles.push([args.bundle, "recent", null, 1]);
   }
 
-  for (const [bundle, convId, windowIndex, windowCount] of bundles) {
+  const reading = withinLimit(bundles, CANVAS_MAX_WINDOWS);
+  if (reading.length < bundles.length)
+    combined.rejections.push(
+      `${bundles.length - reading.length} transcript windows over the limit of ${CANVAS_MAX_WINDOWS} were not read`,
+    );
+  for (const [bundle, convId, windowIndex, windowCount] of reading) {
     let label = args.backfill ? `backfill conv ${shortId(convId)}` : `conv ${shortId(convId)}`;
     if (windowIndex !== null && windowCount > 1) label += ` window ${windowIndex}`;
     let extraction: Json;

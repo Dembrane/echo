@@ -1,5 +1,7 @@
 import { createDb } from "./index";
 
+export { createTestDatabase, migrationSchemaHash, type TestDatabaseOptions } from "./test-database";
+
 export interface Statement {
   readonly q: string;
   readonly params: readonly unknown[];

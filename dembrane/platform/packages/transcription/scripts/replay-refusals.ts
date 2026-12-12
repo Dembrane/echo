@@ -10,7 +10,11 @@ import { GeminiTranscriber } from "@dembrane/transcription";
 const args = process.argv.slice(2);
 const runsAt = args.indexOf("--runs");
 const runs = runsAt >= 0 ? Number(args.splice(runsAt, 2)[1]) : 3;
-const project = process.env.LLM_VERTEX_PROJECT ?? "dembrane-web-previews";
+const project = process.env.LLM_VERTEX_PROJECT;
+if (!project) {
+  process.stderr.write("Set LLM_VERTEX_PROJECT to the Google Cloud project to bill.\n");
+  process.exit(2);
+}
 const location = process.env.LLM_VERTEX_LOCATION ?? "eu";
 const group = (
   process.env.LLM_MULTI_MODAL_PRO ?? "gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash"

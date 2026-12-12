@@ -56,6 +56,8 @@ export const support_ticket = pgTable(
     version: integer("version").notNull().default(0),
     // When the requester last opened it; a public staff message after this is unread to them.
     requesterSeenAt: timestamp("requester_seen_at", { withTimezone: true }),
+    // Until when the customer let any staff member join the ticket's workspace.
+    supportAccessUntil: timestamp("support_access_until", { withTimezone: true }),
     createdAt: created(),
     updatedAt: updated(),
   },

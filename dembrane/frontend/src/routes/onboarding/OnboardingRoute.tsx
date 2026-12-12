@@ -22,6 +22,11 @@ import { useCurrentUser } from "@/components/auth/hooks";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { InviteEmailList } from "@/components/organisation/InviteEmailList";
+import {
+	latestRelease,
+	rememberReleaseLocally,
+	saveSeenRelease,
+} from "@/components/release/releaseVideo";
 import { useVoiceTranscription } from "@/components/voice/useVoiceTranscription";
 import { VoiceInputError } from "@/components/voice/VoiceInputError";
 import { VoiceTextField } from "@/components/voice/VoiceTextField";
@@ -279,6 +284,12 @@ export const OnboardingRoute = () => {
 		},
 		onSuccess: (data) => {
 			track("onboarding_step_completed", { step: "org" });
+			// A new account starts with the current release as seen: What's new waits for the next one.
+			const version = latestRelease()?.version;
+			if (version && meV2?.directus_user_id) {
+				rememberReleaseLocally(meV2.directus_user_id, version);
+				saveSeenRelease(version).catch(() => {});
+			}
 			queryClient.invalidateQueries({ queryKey: ["v2", "me"] });
 			queryClient.invalidateQueries({ queryKey: ["v2", "workspaces-context"] });
 			// Onboarding's auto-accept loop can fire personal notifications

@@ -104,9 +104,9 @@ const send = async () => {
 	return calls.find((c) => c.method === "POST");
 };
 
-it("asks Something's wrong or An idea, Something's wrong first, and says who sees it", () => {
+it("asks Something seems wrong or An idea, Something seems wrong first, and says who sees it", () => {
 	open();
-	const problem = screen.getByRole("radio", { name: "Something's wrong" });
+	const problem = screen.getByRole("radio", { name: "Something seems wrong" });
 	const idea = screen.getByRole("radio", { name: "An idea" });
 	expect((problem as HTMLInputElement).checked).toBe(true);
 	expect((idea as HTMLInputElement).checked).toBe(false);

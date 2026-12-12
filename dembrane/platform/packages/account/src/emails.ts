@@ -68,6 +68,7 @@ export type EmailTemplate =
     }
   | { readonly template: SupportEmail; readonly data: SupportReplyData }
   | { readonly template: "support_resolved"; readonly data: SupportResolvedData }
+  | { readonly template: "support_assigned"; readonly data: SupportResolvedData }
   | { readonly template: "plain"; readonly data: { text: string } };
 
 /** A staff message to the ticket's requester, or a customer's to its assignee; "pointer" (EU) carries no ticket text. */
@@ -90,8 +91,17 @@ export type SupportResolvedData = {
   first_name?: string;
 } & ({ content: "full"; subject: string } | { content: "pointer" });
 
-/** The words that differ between a reply, a ticket staff opened for the customer, and a customer reply to its assignee or the team. */
+/** The words that differ between the support emails that carry a message. */
 const SUPPORT_WORDS = {
+  support_received: {
+    subject: "email.support_received.subject",
+    subjectPointer: "email.support_received.subject_pointer",
+    heading: "email.support_received.subject_pointer",
+    headingPointer: "email.support_received.subject_pointer",
+    sender: "email.support_received.you_wrote",
+    team: "email.support_received.you_wrote",
+    pointer: "email.support_received.pointer",
+  },
   support_reply: {
     subject: "email.support_reply.subject",
     subjectPointer: "email.support_reply.subject_pointer",
@@ -119,14 +129,14 @@ const SUPPORT_WORDS = {
     team: "email.support_requester_replied.someone_wrote",
     pointer: "email.support_requester_replied.pointer",
   },
-  support_unassigned_reply: {
-    subject: "email.support_requester_replied.subject",
-    subjectPointer: "email.support_requester_replied.subject_pointer",
-    heading: "email.support_requester_replied.heading",
-    headingPointer: "email.support_requester_replied.heading",
+  support_reopened: {
+    subject: "email.support_reopened.subject",
+    subjectPointer: "email.support_reopened.subject_pointer",
+    heading: "email.support_reopened.heading",
+    headingPointer: "email.support_reopened.heading",
     sender: "email.support_requester_replied.wrote",
     team: "email.support_requester_replied.someone_wrote",
-    pointer: "email.support_requester_replied.pointer_unassigned",
+    pointer: "email.support_reopened.pointer",
   },
 } as const;
 export type SupportEmail = keyof typeof SUPPORT_WORDS;
@@ -259,10 +269,18 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
             subject: clip(oneLine(t.data.subject), SUBJECT_CHARS).text,
           })
         : tr("email.support_resolved.subject_pointer", { number: t.data.ticket_number });
+    case "support_assigned":
+      return t.data.content === "full"
+        ? tr("email.support_assigned.subject", {
+            number: t.data.ticket_number,
+            subject: clip(oneLine(t.data.subject), SUBJECT_CHARS).text,
+          })
+        : tr("email.support_assigned.subject_pointer", { number: t.data.ticket_number });
+    case "support_received":
     case "support_reply":
     case "support_opened":
     case "support_requester_replied":
-    case "support_unassigned_reply": {
+    case "support_reopened": {
       const [d, w] = [t.data, SUPPORT_WORDS[t.template]];
       return d.content === "full"
         ? tr(w.subject, {
@@ -650,13 +668,16 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         ]),
       };
     }
+    case "support_received":
     case "support_reply":
     case "support_opened":
     case "support_requester_replied":
-    case "support_unassigned_reply":
+    case "support_reopened":
       return supportEmail(t, tr, c);
     case "support_resolved":
       return supportResolvedEmail(t, tr, c);
+    case "support_assigned":
+      return supportAssignedEmail(t, tr, c);
     case "plain":
       return {
         html: `<pre style="font-family:inherit; white-space:pre-wrap;">${esc(t.data.text)}</pre>`,
@@ -734,6 +755,41 @@ function managerMessage(
       `${action.text}\n${action.url}`,
       questions,
       manager ? `${manager}\ndembrane` : c.signoff.name,
+    ]),
+  };
+}
+
+/** A colleague made this staff member the ticket's assignee; "pointer" (EU) names only its number. */
+function supportAssignedEmail(
+  t: Extract<EmailTemplate, { template: "support_assigned" }>,
+  tr: Translate,
+  c: ReturnType<typeof common>,
+): { html: string; text: string } {
+  const [d, k] = [t.data, "email.support_reply"];
+  const first = d.first_name?.trim();
+  const greeting = (name: string | undefined) =>
+    name ? tr(`${k}.greeting`, { first_name: name }) : tr(`${k}.greeting_anonymous`);
+  const heading = tr("email.support_assigned.subject_pointer", { number: d.ticket_number });
+  const said = tr("email.support_assigned.body", { number: d.ticket_number });
+  const subject = d.content === "full" ? oneLine(d.subject) : null;
+  return {
+    html: emailFrame({
+      ...c,
+      title: subjectOf(t, c.lang) ?? "",
+      preview: said,
+      heading,
+      body: `${e.p(greeting(first && esc(first)))}${e.p(said)}${subject ? e.quote(subject) : ""}`,
+      action: { label: tr("email.support_assigned.cta"), url: d.ticket_url, fallback: c.fallback },
+      after: e.note(tr(`${k}.no_reply`)),
+    }),
+    text: emailText([
+      heading,
+      greeting(first),
+      said,
+      subject,
+      `${tr("email.support_assigned.text_cta")}\n${d.ticket_url}`,
+      tr(`${k}.no_reply`),
+      c.signoff.name,
     ]),
   };
 }

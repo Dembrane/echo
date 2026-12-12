@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
 	focusManager,
+	onlineManager,
 	type QueryClient,
 	useQueryClient,
 } from "@tanstack/react-query";
@@ -130,14 +131,14 @@ it("puts the image limit in Add images' tooltip, not beside it", async () => {
 	expect(await screen.findByText("Add images (Up to 4 images)")).toBeTruthy();
 });
 
-it("keeps the reply box on a resolved ticket, without Mark as solved", async () => {
+it("keeps the reply box on a resolved ticket, without Mark as resolved", async () => {
 	const calls = show(
 		ticket({ resolved_at: "2026-11-24T12:00:00.000Z", status: "resolved" }),
 	);
 	await thread();
-	expect(screen.queryByRole("button", { name: "Mark as solved" })).toBeNull();
+	expect(screen.queryByRole("button", { name: "Mark as resolved" })).toBeNull();
 	expect(screen.queryByText("Got your answer?")).toBeNull();
-	// An amber tag over the box says a reply opens it again; the card only says Solved.
+	// An amber tag over the box says a reply opens it again; the card only says Resolved.
 	expect(screen.getByTestId("support-reopens").textContent).toBe(
 		"Replying reopens it",
 	);
@@ -151,7 +152,10 @@ it("keeps the reply box on a resolved ticket, without Mark as solved", async () 
 	expect(
 		screen.queryByText("This ticket is resolved. A reply opens it again."),
 	).toBeNull();
-	expect(screen.getByTestId("support-resolved-mark")).toBeTruthy();
+	expect(screen.getByTestId("support-resolved-mark").textContent).toMatch(
+		/^Marked as resolved/,
+	);
+	expect(screen.queryByText(/\bsolved\b/i)).toBeNull();
 	fireEvent.change(screen.getByLabelText("Reply"), {
 		target: { value: "It is back." },
 	});
@@ -169,7 +173,7 @@ it("marks an open ticket as solved from the card beside the thread", async () =>
 	const calls = show(ticket());
 	expect(await screen.findByText("Got your answer?")).toBeTruthy();
 	fireEvent.click(
-		await screen.findByRole("button", { name: "Mark as solved" }),
+		await screen.findByRole("button", { name: "Mark as resolved" }),
 	);
 	await waitFor(() =>
 		expect(calls.at(-1)).toMatchObject({
@@ -183,7 +187,7 @@ it("lets a teammate reply on a ticket they did not raise, but not mark it solved
 	show(ticket({ mine: false, requester_name: "Ada Lovelace" }));
 	await thread();
 	expect(screen.getByLabelText("Reply")).toBeTruthy();
-	expect(screen.queryByRole("button", { name: "Mark as solved" })).toBeNull();
+	expect(screen.queryByRole("button", { name: "Mark as resolved" })).toBeNull();
 });
 
 it.each([
@@ -229,6 +233,30 @@ it("Send stays pressable; pressing it empty asks for a reply and sends nothing",
 	expect(screen.queryByTestId("support-reply-empty")).toBeNull();
 });
 
+it("offline, Send says the reply goes once back online, then sends it", async () => {
+	const t = ticket();
+	const calls = show(t);
+	fireEvent.change(await screen.findByLabelText("Reply"), {
+		target: { value: "Still stuck" },
+	});
+	onlineManager.setOnline(false);
+	try {
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+		expect((await screen.findByTestId("support-offline")).textContent).toBe(
+			"You are offline. This sends once you are back online.",
+		);
+		expect(calls.some((c) => c.method === "POST")).toBe(false);
+	} finally {
+		onlineManager.setOnline(true);
+	}
+	await waitFor(() =>
+		expect(calls.some((c) => c.method === "POST")).toBe(true),
+	);
+	await waitFor(() =>
+		expect(screen.queryByTestId("support-offline")).toBeNull(),
+	);
+});
+
 const facts = () => {
 	const card = screen.getByTestId("support-timeline");
 	const values = card.querySelectorAll("dd");
@@ -257,15 +285,23 @@ it("beside the thread: when it was received and answered, where it lives and who
 		"Received",
 		"First reply",
 		"Workspace",
-		"Who can see it",
 	]);
+	expect(screen.queryByText(/Who can see it/)).toBeNull();
 	expect(facts()[1]?.[1]).toMatch(/Nov 24/);
+	// Only the workspace: the customer knows their own org.
 	expect(screen.getByTestId("support-where").textContent).toBe(
-		"Testdorp › Gemeente Testdorp",
+		"Gemeente Testdorp",
 	);
 	expect(
 		screen.getByRole("complementary", { name: "About this ticket" }),
 	).toBeTruthy();
+});
+
+it("a ticket with no workspace names its organisation instead", async () => {
+	show(ticket({ scope: "account", workspace: null }));
+	await screen.findByTestId("support-timeline");
+	expect(facts()).toContainEqual(["Organisation", "Testdorp"]);
+	expect(facts().map(([name]) => name)).not.toContain("Workspace");
 });
 
 it("Details is a card title like every other, and each fact is one line of its own", async () => {
@@ -297,7 +333,7 @@ it("says a reply is not here yet, and names the day it was solved", async () => 
 	cleanup();
 	show(ticket({ resolved_at: "2026-11-24T12:00:00.000Z", status: "resolved" }));
 	await screen.findByTestId("support-timeline");
-	expect(facts().map(([name]) => name)).toContain("Solved");
+	expect(facts().map(([name]) => name)).toContain("Resolved");
 });
 
 it("our replies carry dembrane's mark", async () => {
@@ -310,7 +346,7 @@ it("our replies carry dembrane's mark", async () => {
 	expect(within(line as HTMLElement).getByAltText("dembrane")).toBeTruthy();
 });
 
-it("clears a failed reply's notice once Mark as solved succeeds", async () => {
+it("clears a failed reply's notice once Mark as resolved succeeds", async () => {
 	const open = ticket();
 	show(open, (c) =>
 		c.path.endsWith("/messages")
@@ -324,7 +360,7 @@ it("clears a failed reply's notice once Mark as solved succeeds", async () => {
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
 	expect(await screen.findByRole("alert")).toBeTruthy();
-	fireEvent.click(screen.getByRole("button", { name: "Mark as solved" }));
+	fireEvent.click(screen.getByRole("button", { name: "Mark as resolved" }));
 	await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
 });
 
@@ -491,37 +527,6 @@ it("reads as a transcript: who spoke beside what they said, dembrane's lines mar
 });
 
 // Short in the card, the whole of it on hover.
-it.each([
-	[
-		{ mine: true, scope: "workspace" },
-		"You, your admins, dembrane",
-		"You, the admins of Gemeente Testdorp and dembrane can see this ticket.",
-	],
-	[
-		{ mine: false, scope: "workspace" },
-		"The opener, your admins, dembrane",
-		"The person who opened it, the admins of Gemeente Testdorp and dembrane can see this ticket.",
-	],
-	[
-		{ scope: "account", workspace: null },
-		"Owners, admins, billing, dembrane",
-		"The owners, admins and billing members of Testdorp and dembrane can see this ticket.",
-	],
-	[
-		{ org: null, scope: "unplaced", workspace: null },
-		"Only you and dembrane",
-		"Only you and dembrane can see this ticket.",
-	],
-] as [Partial<CustomerTicket>, string, string][])(
-	"says who can see the ticket (%o)",
-	async (over, short, whole) => {
-		show(ticket(over));
-		const fact = await screen.findByTestId("support-who-can-see");
-		expect(fact.textContent).toBe(short);
-		fireEvent.mouseEnter(fact.firstElementChild as HTMLElement);
-		expect((await screen.findAllByText(whole)).length).toBeGreaterThan(0);
-	},
-);
 
 it("shows Back to the opener at every width", async () => {
 	show(ticket(), undefined, { back: "/en-US/o/x/overview" });
@@ -710,7 +715,7 @@ it("a reply that lands after leaving the ticket is gone on coming back, and the 
 	);
 });
 
-it("Mark as solved waits while a reply is on its way", async () => {
+it("Mark as resolved waits while a reply is on its way", async () => {
 	let land: (t: CustomerTicket) => void = () => {};
 	show(ticket(), (c) =>
 		c.method === "POST"
@@ -723,7 +728,7 @@ it("Mark as solved waits while a reply is on its way", async () => {
 		target: { value: "Any news?" },
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
-	const solve = screen.getByRole("button", { name: "Mark as solved" });
+	const solve = screen.getByRole("button", { name: "Mark as resolved" });
 	await waitFor(() => expect(solve.hasAttribute("disabled")).toBe(true));
 	await act(async () => {
 		land(
@@ -735,13 +740,13 @@ it("Mark as solved waits while a reply is on its way", async () => {
 	await waitFor(() =>
 		expect(
 			screen
-				.getByRole("button", { name: "Mark as solved" })
+				.getByRole("button", { name: "Mark as resolved" })
 				.hasAttribute("disabled"),
 		).toBe(false),
 	);
 });
 
-it("Send waits while Mark as solved is on its way, so a reply never reopens what was just solved", async () => {
+it("Send waits while Mark as resolved is on its way, so a reply never reopens what was just solved", async () => {
 	let solved: (t: CustomerTicket) => void = () => {};
 	const calls = show(ticket(), (c) =>
 		c.path.endsWith("/resolve")
@@ -751,7 +756,7 @@ it("Send waits while Mark as solved is on its way, so a reply never reopens what
 			: ticket(),
 	);
 	fireEvent.click(
-		await screen.findByRole("button", { name: "Mark as solved" }),
+		await screen.findByRole("button", { name: "Mark as resolved" }),
 	);
 	fireEvent.change(screen.getByLabelText("Reply"), {
 		target: { value: "One more thing" },

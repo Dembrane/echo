@@ -15,9 +15,14 @@ const state = vi.hoisted(() => ({
 	chunks: [] as unknown[],
 	isRecording: false,
 	navigate: vi.fn(),
-	onChunkAccepted: undefined as
-		| ((variables: { timestamp: string }) => void)
+	notice: undefined as
+		| ((n: {
+				accepted: boolean;
+				recordedAt: string;
+				stop: string | null;
+		  }) => void)
 		| undefined,
+	onChunkAccepted: undefined as (() => void) | undefined,
 	onRecordingInterrupted: undefined as (() => void) | undefined,
 	onRecordingStop: undefined as
 		| ((r: string, accepted: boolean) => void)
@@ -55,15 +60,30 @@ vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 		isLoading: false,
 	}),
 }));
-vi.mock("./hooks/useUploadConversationChunk", () => ({
-	useUploadConversationChunk: (options: {
-		onChunkAccepted?: (variables: { timestamp: string }) => void;
-		onRecordingStop?: (r: string, accepted: boolean) => void;
-	}) => {
-		state.onChunkAccepted = options.onChunkAccepted;
-		state.onRecordingStop = options.onRecordingStop;
-		return { mutateAsync: vi.fn() };
-	},
+// The outbox passes on what the server said about each chunk.
+vi.mock("./outbox/OutboxProvider", () => ({
+	useOutbox: () => ({
+		onRecordingNotice: (
+			_conversationId: string,
+			listener: (notice: {
+				accepted: boolean;
+				recordedAt: string;
+				stop: string | null;
+			}) => void,
+		) => {
+			const recordedAt = () => new Date().toISOString();
+			state.onChunkAccepted = () =>
+				listener({ accepted: true, recordedAt: recordedAt(), stop: null });
+			state.onRecordingStop = (stop, accepted) =>
+				listener({ accepted, recordedAt: recordedAt(), stop });
+			state.notice = listener;
+			return () => {};
+		},
+		openChunkSink: vi.fn(),
+		progress: () => ({ queued: 0, sent: 0, total: 0 }),
+		queuedCount: () => 0,
+		settled: async () => {},
+	}),
 }));
 vi.mock("./hooks/useChunkedAudioRecorder", () => ({
 	default: (options: { onRecordingInterrupted?: () => void }) => {
@@ -276,13 +296,37 @@ it.each([
 	},
 );
 
+// After a reload, the earlier page's backlog sends here. Its refusal can't
+// say nothing was saved: that page may have kept chunks this one never saw.
+it("wraps up, rather than not-taking, when the refused chunk was recorded before this screen loaded", async () => {
+	state.taking = true;
+	state.chunks = [{ id: "ch-1" }];
+	state.isRecording = true;
+	renderPage();
+
+	act(() =>
+		state.notice?.({
+			accepted: false,
+			recordedAt: new Date(Date.now() - 60_000).toISOString(),
+			stop: "ai_budget",
+		}),
+	);
+
+	expect(
+		await screen.findByText(
+			"Recording has stopped for now. Everything you recorded is saved.",
+		),
+	).toBeTruthy();
+	expect(screen.queryByTestId("portal-not-taking-recordings")).toBeNull();
+});
+
 it("keeps the wrap-up when a chunk was kept here before the refusal", async () => {
 	state.taking = true;
 	state.chunks = [{ id: "ch-1" }];
 	state.isRecording = true;
 	renderPage();
 
-	act(() => state.onChunkAccepted?.({ timestamp: "2026-12-03T10:00:00.000Z" }));
+	act(() => state.onChunkAccepted?.());
 	act(() => state.onRecordingStop?.("ai_budget", false));
 
 	expect(

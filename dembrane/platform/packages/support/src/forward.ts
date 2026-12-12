@@ -3,9 +3,17 @@ import { type Db, schema } from "@dembrane/db";
 import type { Logger } from "@dembrane/observability";
 import { defineJob, type Queue } from "@dembrane/queue";
 import { and, asc, eq, gte, isNull, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { ticketSubject } from "./customer";
-import { FORWARDED_AS, type StaffTicket, type TicketContent, type TicketSource } from "./model";
+import {
+  FORWARDED_AS,
+  type StaffTicket,
+  type Ticket,
+  type TicketContent,
+  type TicketSource,
+} from "./model";
+import type { ReplyEmail, SamNote } from "./reply-email";
 import { openTicket } from "./service";
 
 const {
@@ -41,6 +49,7 @@ export type TicketRow = Pick<
   | "requesterUserId"
   | "requesterEmail"
 > & {
+  readonly assigneeEmail: string | null;
   readonly body: string;
   readonly pageUrl: string | null;
   readonly projectId: string | null;
@@ -49,6 +58,9 @@ export type TicketRow = Pick<
   readonly note: string | null;
 };
 
+export const staffTicketLink = (dashboardUrl: string, id: string) =>
+  `${withoutTrailingSlashes(dashboardUrl)}/en-US/admin/support/${id}`;
+
 /** "pointer" content omits ticket text. */
 export function ticketPayload(
   row: TicketRow,
@@ -56,10 +68,11 @@ export function ticketPayload(
   dashboardUrl: string,
   content: TicketContent,
 ): Record<string, unknown> {
-  const link = `${withoutTrailingSlashes(dashboardUrl)}/en-US/admin/support/${row.id}`;
+  const link = staffTicketLink(dashboardUrl, row.id);
   const from = row.requesterEmail ? `\nFrom: ${row.requesterEmail}` : "";
   const p: Record<string, unknown> = {
     id: row.id,
+    number: row.number,
     environment,
     message:
       content === "full"
@@ -73,8 +86,10 @@ export function ticketPayload(
   if (row.requesterUserId) p.directus_user_id = row.requesterUserId;
   if (row.projectId) p.project_id = row.projectId;
   if (row.chatId) p.chat_id = row.chatId;
+  if (row.assigneeEmail) p.assignee_email = row.assigneeEmail;
   p.read_link = link;
   if (content === "full") {
+    p.subject = row.subject;
     if (row.requesterEmail) p.email = row.requesterEmail;
     const page = row.pageUrl ?? row.note;
     if (page) p.page_context = page;
@@ -88,7 +103,33 @@ export const SUPPORT_INBOX_CODES: Readonly<Record<string, string>> = {
   assistant: "echo_support_chat_escalated_v1",
   // request_tool goes to sam from agent-access, not this outbox.
   agent_mcp: "echo_support_mcp_issue_reported_v1",
+  staff: "echo_support_manual_escalated_v1",
 };
+
+export const SUPPORT_UNASSIGNED_REPLY_CODE = "echo_support_unassigned_reply_v1";
+
+/** A customer reply nobody is assigned to, for sam to post; one per message. */
+export function unassignedReplyMessage(
+  t: Pick<Ticket, "id" | "number" | "subject">,
+  messageId: string,
+  at: string,
+  d: Pick<ReplyEmail, "dashboardUrl" | "content">,
+): SamNote {
+  const full = d.content === "full";
+  return {
+    code: SUPPORT_UNASSIGNED_REPLY_CODE,
+    id: messageId,
+    json: {
+      id: messageId,
+      ticket_id: t.id,
+      number: t.number,
+      message: full ? `Ticket #${t.number}: ${t.subject}` : `Ticket #${t.number}`,
+      read_link: staffTicketLink(d.dashboardUrl, t.id),
+      created_at: at,
+      ...(full && { subject: t.subject }),
+    },
+  };
+}
 
 /** Inbox message for a ticket payload; null if the source has no code. */
 export function supportInboxMessage(
@@ -98,6 +139,7 @@ export function supportInboxMessage(
   return code ? { code, json: payload, id: String(payload.id) } : null;
 }
 
+const assignee = alias(directus_users, "assignee");
 const opening = sql<string | null>`(select ${message.body} from ${message}
   where ${message.ticketId} = ${ticket.id} order by ${message.createdAt}, ${message.id} limit 1)`;
 
@@ -116,6 +158,7 @@ export function ticketOutbox(db: Db) {
           orgId: ticket.orgId,
           requesterUserId: ticket.requesterUserId,
           requesterEmail: directus_users.email,
+          assigneeEmail: assignee.email,
           pageUrl: sql<string | null>`${ticket.context}->>'page_url'`,
           projectId: sql<string | null>`${ticket.context}->>'project_id'`,
           chatId: sql<string | null>`${ticket.context}->>'chat_id'`,
@@ -124,6 +167,7 @@ export function ticketOutbox(db: Db) {
         })
         .from(ticket)
         .leftJoin(directus_users, eq(directus_users.id, ticket.requesterUserId))
+        .leftJoin(assignee, eq(assignee.id, ticket.assigneeUserId))
         .where(isNull(ticket.forwardedAt))
         .orderBy(asc(ticket.createdAt), asc(ticket.id))
         .limit(limit);

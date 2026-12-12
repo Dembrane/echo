@@ -1,3 +1,4 @@
+import { type MailLog, withRecipientAllowlist } from "./allowlist";
 import type { Mailer } from "./mailer";
 import { ScalewayMailer } from "./scaleway";
 import { SendGridMailer } from "./sendgrid";
@@ -12,10 +13,21 @@ export interface MailSettings {
   readonly scalewayRegion: string;
   readonly fromEmail: string;
   readonly fromName: string;
+  /** Addresses or domains mail may go to; unset or empty sends to everyone. */
+  readonly allowedRecipients?: readonly string[] | undefined;
 }
 
 /** The configured sender, or null when its credentials are not set (local, preview). */
-export function mailerFromSettings(s: MailSettings, fetcher?: typeof fetch): Mailer | null {
+export function mailerFromSettings(
+  s: MailSettings,
+  fetcher?: typeof fetch,
+  log?: MailLog,
+): Mailer | null {
+  const base = providerMailer(s, fetcher);
+  return base && withRecipientAllowlist(base, s.allowedRecipients, log);
+}
+
+function providerMailer(s: MailSettings, fetcher?: typeof fetch): Mailer | null {
   if (s.provider === "scaleway") {
     if (!s.scalewaySecretKey || !s.scalewayProjectId) return null;
     return new ScalewayMailer({

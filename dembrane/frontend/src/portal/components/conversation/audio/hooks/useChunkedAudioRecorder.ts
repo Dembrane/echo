@@ -3,6 +3,8 @@ import audioAlertSound from "@/assets/audio-alert.mp3";
 
 // Minimum chunk size in bytes - chunks smaller than this are considered suspicious
 const MIN_CHUNK_SIZE_BYTES = 1024; // 1KB
+/** The recorder hands over audio this often, so a crash loses at most this much. */
+const SLICE_MS = 1000;
 /** A flush never cuts a chunk younger than this: two slivers in a row read as an interruption. */
 export const MIN_FLUSH_AGE_MS = 2000;
 /** RMS above which a meter sample counts towards speechMs. */
@@ -15,8 +17,25 @@ type ChunkInfo = {
 	timestamp: number;
 };
 
+/** Where the recorder writes each chunk's audio as it records. */
+export type ChunkSink = {
+	/** Opens one chunk: one MediaRecorder, so one playable file. */
+	begin: (mimeType: string) => ChunkWriter;
+};
+
+export type ChunkWriter = {
+	/** The server identifies each piece by the instant the recorder opened it. */
+	recordedAt?: string;
+	/** Each slice, in the order recorded. */
+	append: (slice: Blob) => void;
+	/** The chunk is good: its slices become one chunk to send. */
+	seal: () => Promise<void>;
+	/** The chunk holds no audio worth sending. */
+	discard: () => Promise<void>;
+};
+
 type UseAudioRecorderOptions = {
-	onChunk: (chunk: Blob) => void;
+	sink: ChunkSink;
 	onRecordingInterrupted?: () => void;
 	deviceId?: string;
 	mimeType?: string;
@@ -27,7 +46,8 @@ type UseAudioRecorderOptions = {
 type UseAudioRecorderResult = {
 	/** Resolves true only when recording actually started. */
 	startRecording: (initialTime?: number) => Promise<boolean>;
-	stopRecording: () => void;
+	/** Resolves once the recorder has handed over its last chunk. */
+	stopRecording: () => Promise<void>;
 	pauseRecording: () => void;
 	resumeRecording: () => void;
 	isRecording: boolean;
@@ -59,7 +79,7 @@ type UseAudioRecorderResult = {
 	 * it across frames. Null when not actively recording or when the meter is unavailable. */
 	getFrequencyData: () => Uint8Array | null;
 	/** Cuts the running chunk now, through the ordinary stop-and-restart path. True once the
-	 * cut chunk was handed to onChunk; false when nothing was cut (not recording, paused,
+	 * cut chunk was handed to the outbox; false when nothing was cut (not recording, paused,
 	 * or a chunk under 1 KB). Two calls during one cut share it. */
 	flushChunk: () => Promise<boolean>;
 	/** Milliseconds of sound above SPEECH_RMS since the recorder started. Only goes up.
@@ -80,7 +100,7 @@ export const getSupportedMimeType = () => {
 
 const defaultMimeType = getSupportedMimeType();
 const useChunkedAudioRecorder = ({
-	onChunk,
+	sink,
 	onRecordingInterrupted,
 	deviceId,
 	mimeType = defaultMimeType,
@@ -145,7 +165,7 @@ const useChunkedAudioRecorder = ({
 	const chunkHistoryRef = useRef<ChunkInfo[]>([]);
 	const hasCalledInterruptionCallbackRef = useRef(false);
 
-	const log = (...args: any[]) => {
+	const log = (...args: unknown[]) => {
 		if (debug) {
 			console.log(...args);
 		}
@@ -227,6 +247,8 @@ const useChunkedAudioRecorder = ({
 	}, []);
 
 	const chunkBufferRef = useRef<Blob[]>([]);
+	// The recorder hands over its last chunk in onstop, a moment after stop().
+	const handedOverRef = useRef<Promise<void>>(Promise.resolve());
 
 	/** Settles every flush waiting on this cut. Any cut serves them, a timer's too. */
 	const settleFlush = (cut: boolean) => {
@@ -282,11 +304,16 @@ const useChunkedAudioRecorder = ({
 				: "audio/webm",
 		});
 		mediaRecorderRef.current = recorder;
+		// Each chunk is still one recorder's file, written a slice at a time.
+		recorder.start(SLICE_MS);
+		chunkStartedAtRef.current = Date.now();
+		const writer = sink.begin(mimeType);
 
 		recorder.ondataavailable = (event) => {
 			log("ondataavailable", event.data.size, "bytes");
 			if (event.data.size > 0) {
 				chunkBufferRef.current.push(event.data);
+				writer.append(event.data);
 			}
 		};
 
@@ -324,10 +351,12 @@ const useChunkedAudioRecorder = ({
 			}
 		};
 
-		recorder.onstop = () => {
+		const onStop = () => {
 			log("MediaRecorder stopped");
-			const chunkBlob = new Blob(chunkBufferRef.current, { type: mimeType });
-			const chunkSize = chunkBlob.size;
+			const chunkSize = chunkBufferRef.current.reduce(
+				(bytes, slice) => bytes + slice.size,
+				0,
+			);
 
 			// Track chunk history for interruption reporting
 			chunkHistoryRef.current.push({
@@ -338,6 +367,7 @@ const useChunkedAudioRecorder = ({
 			// Check if this is a suspicious chunk (< 1KB)
 			if (chunkSize < MIN_CHUNK_SIZE_BYTES) {
 				suspiciousChunkCountRef.current++;
+				void writer.discard();
 
 				// If 2 consecutive suspicious chunks, recording has failed
 				if (
@@ -358,17 +388,24 @@ const useChunkedAudioRecorder = ({
 
 			// Good chunk - reset suspicious counter and upload
 			suspiciousChunkCountRef.current = 0;
-			onChunk(chunkBlob);
+			void writer.seal();
 			settleFlush(true);
 
 			// flush the buffer and restart
 			chunkBufferRef.current = [];
 			restartChunk();
 		};
-
-		// allow for some room to restart so all is just one chunk as per mediarec
-		recorder.start(timeslice * 2);
-		chunkStartedAtRef.current = Date.now();
+		// A flush or timer may already have stopped this recorder. Finish must still
+		// wait for its asynchronous final slice to reach the outbox.
+		handedOverRef.current = new Promise((resolve) => {
+			recorder.onstop = () => {
+				try {
+					onStop();
+				} finally {
+					resolve();
+				}
+			};
+		});
 	}, [isRecording]);
 
 	const startRecording = async (initialTime = 0): Promise<boolean> => {
@@ -536,12 +573,8 @@ const useChunkedAudioRecorder = ({
 	const stopRecording = () => {
 		startTokenRef.current += 1;
 		isRecordingRef.current = false;
-		if (
-			mediaRecorderRef.current &&
-			mediaRecorderRef.current.state === "recording"
-		) {
-			mediaRecorderRef.current.stop();
-		}
+		const recorder = mediaRecorderRef.current;
+		if (recorder && recorder.state !== "inactive") recorder.stop();
 		setIsRecording(false);
 		setIsPaused(false);
 		setUserPaused(false);
@@ -570,6 +603,8 @@ const useChunkedAudioRecorder = ({
 			track.stop();
 		});
 		streamRef.current = null;
+		// A second stop while the first is still handing over waits on the same chunk.
+		return handedOverRef.current;
 	};
 
 	const pauseRecording = () => {

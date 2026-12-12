@@ -6,6 +6,8 @@ audience: developer-internal
 
 # Releasing support ticketing
 
+> EU prod already runs this release (`d9d6061`). DO prod is the only rollout left: it runs v3.7.0, which has none of support ticketing.
+
 Support ticketing ships in two releases. The first only adds: new columns, indexes and views. The previous release keeps working against the same database the whole time. The release after it removes what the previous release needed. This page is the checklist for both.
 
 ## What the first release carries
@@ -16,25 +18,29 @@ Support ticketing ships in two releases. The first only adds: new columns, index
 | `0061_expand_support_ticket_forwarded_at` | Adds `forwarded_at`. Existing tickets count as forwarded |
 | `0062_expand_support_ticket_version` | Adds `version` and the list indexes |
 | `0063_expand_support_ticket_requester_seen_at` | Adds `requester_seen_at`, which marks when the requester last opened a ticket. Existing tickets count as seen when it runs, so no earlier answer shows as unread |
+| `0067_expand_support_access_offer` | Adds `support_access_until`: until when a ticket's offer lets staff join its workspace. Existing tickets offer nothing |
 
-All four are expand-only. None drops a table or a column, so none needs an archive before it runs.
+The same `migrate` also runs `0064` to `0066` (conversation landscape, conversation consent and share gates), from other work merged since v3.7.0. All three are expand-only too.
+
+All five support migrations are expand-only. None drops a table or a column, so none needs an archive before it runs.
 
 0062 creates its indexes without `CONCURRENTLY`. At that point `support_ticket` holds only the former account questions, thousands of rows at most, so each index builds fast and blocks writes to the table only briefly.
 
 0063 stamps every existing ticket in one `UPDATE`. At that size it also holds its row locks only briefly. Run again, it changes nothing.
 
-Nothing is imported. `support_request` is where the previous release kept reports from Give feedback, the assistant and the MCP report tool. The requests it already holds stay there and are answered where they are today. Only the requests that old pods write during the rollout become tickets, through the drain in [While old pods still run](#while-old-pods-still-run).
+Nothing is imported. `support_request` is where the previous release kept reports from Give feedback, the assistant and the MCP report tool. The requests it already holds stay there and are answered where they are today. A request that the old worker already forwarded to sam has `forwarded_at` set, so it never becomes a ticket, during the rollout or after. It stays in `support_request` only. Only the requests that old pods write during the rollout become tickets, through the drain in [While old pods still run](#while-old-pods-still-run).
 
 ## Config to set before the tag
 
-`SUPPORT_TEAM_EMAIL` is new. It is the shared team address that gets an email when a customer replies on a ticket nobody is assigned to. A ticket with an assignee emails only the assignee. With `SUPPORT_FORWARD_CONTENT=pointer`, the email carries no ticket text, like the other support emails.
+`SUPPORT_DEFAULT_ASSIGNEE_EMAIL` is new. Every new ticket goes to the active staff member with that email, who gets a bell for it but no email; unset, or not active staff, new tickets stay unassigned. echo-gitops sets it for the API and the worker in `prod-v3` (`helm/dembrane-web/values-prod.yaml` and `values-eu-prod.yaml`).
 
-Unset, a customer reply on an unassigned ticket emails nobody. The reply still shows in the staff inbox.
+A customer reply on a ticket nobody is assigned to goes to sam as `echo_support_unassigned_reply_v1`, which posts it in Slack. Deploy sam's handler for that code first; otherwise sam refuses it and echo quarantines the message.
 
-The API reads it. In production the address is `support@dembrane.com`:
+Sam posts ticket notices in #team-customer_support, so invite the sam bot to that channel first. It can only post where it is a member.
 
-- Production and EU production. echo-gitops sets it for the API in `prod-v3` (`helm/dembrane-web/values-prod.yaml` and `values-eu-prod.yaml`, PR Dembrane/echo-gitops#104). Merge that before you tag. Images from before this release ignore it. Without it, nobody hears about replies on unassigned tickets after the deploy, and the API logs a warning at every start with the `signal` field `support.team_email_unset`.
-- Staging. `packages/config/environments/staging.ts` sets it to `usama+support@dembrane.com`, so test replies stay out of the real support inbox.
+Sam's ticket command (open a ticket, add an internal note) calls the staff API with sam's staff key, which needs `staff:support_open` in its scope. A key's scope is fixed when it is minted, so re-mint sam's key for each environment: `DATABASE_URL=... bun run accounts:staff-key mint <sam staff email> <label> 365 staff:accounts,staff:support_open`. EU needs its own key, `DEMBRANE_STAFF_KEY_EU`, added to sam's secrets once it exists. Until then the command answers 403 and stops; notices still post.
+
+- Staging. `packages/config/environments/staging.ts` sets it to `anne@dembrane.com`.
 
 No new alert is needed. Forwarding to sam is only a heads-up: every ticket is in the staff inbox either way. When forwarding fails, the worker logs an error line whose `signal` field says why, and it shows in the daily error report like any backend error:
 
@@ -44,7 +50,7 @@ No new alert is needed. Forwarding to sam is only a heads-up: every ticket is in
 ## Deploy order
 
 1. Merge to `main`. Staging deploys it. Run the [staging checks](#on-staging-before-the-tag).
-2. Tag the release. As in every deploy, `migrate` runs 0060 to 0063 before the new version takes traffic. See [deployment and releases](./deployment-and-releases.md).
+2. Tag the release. As in every deploy, `migrate` runs 0060 to 0067 before the new version takes traffic. See [deployment and releases](./deployment-and-releases.md).
 3. The new pods roll out. For a while old and new pods run side by side.
 
 ## While old pods still run
@@ -68,6 +74,13 @@ Leave the migrations in place. They only added, and the previous release works o
    The previous release has `closed` in its list of statuses and no `resolved`. Without this step, it fails to read every account question that this release resolved. This release reads `closed` as resolved, so the step is safe while new pods still serve. If you ran it earlier, run it again here: new pods resolve questions until they stop.
 2. Roll back the web image and the API image together. Do not leave a new web build on old API pods, or an old web build on new API pods, for longer than the switch takes.
 3. When the last new pod has stopped, run the SQL from step 1 once more. It catches questions that a new pod resolved during the switch.
+4. Delete the `support.forward-tickets` schedule. DBOS stores schedules in the database, and v3.7.0 never retires this one, so it keeps firing a job no v3.7.0 worker knows and logs an error every 2 minutes. Delete it, or accept the noise until you roll forward:
+
+   ```sql
+   DELETE FROM dbos.workflow_schedules WHERE schedule_name = 'support.forward-tickets';
+   ```
+
+   Rolling forward registers it again.
 
 Tickets the new release raised outside accounts stay in `support_ticket`. The old release does not show them. They are there again when you roll forward.
 
@@ -98,8 +111,12 @@ The questions that the rollback step set to `closed` stay `closed`. This release
 ## Right after the deploy
 
 - `/health` reports the new release.
-- The `migrate` log shows 0060 to 0063 applied.
-- The API start log carries no `support.team_email_unset` warning.
+- The `migrate` log shows 0060 to 0067 applied, and `support_ticket` has `support_access_until`:
+
+  ```sql
+  select column_name from information_schema.columns
+  where table_name = 'support_ticket' and column_name = 'support_access_until';
+  ```
 - When no old pod runs any more, run the backfill at the end of `0060_expand_support_ticket` once more. It is the SQL under [Rolling back](#rolling-back) that starts with `UPDATE "support_ticket" t SET requester_user_id`. Account questions that old pods opened during the rollout then get their requester. Each statement only fills what is still empty, so this is safe to run.
 - After a few minutes, no request waits unforwarded, whatever its age:
 
@@ -124,8 +141,8 @@ The questions that the rollback step set to `closed` stay `closed`. This release
 - Sam forward, with the real inbox. Raise a ticket from Support. Within 2 minutes its `forwarded_at` is set and sam receives `echo_support_manual_escalated_v1`.
 - Reply email delivery. Raise a ticket as a person with a real mailbox. Reply as staff: the email arrives and its link opens the ticket.
 - Resolve email. As staff, press **Resolve** on that ticket without a reply: one email says that the ticket is resolved. **Reply and resolve** sends one email, with the reply. When the person marks a ticket as solved, nobody gets an email.
-- Team address. With `SUPPORT_TEAM_EMAIL` set, reply as the customer on an unassigned ticket: the team address gets one email. Assign the ticket and reply again: only the assignee gets the email.
-- Round trip, end to end. Every pull request runs this spec already: `22-e2e-support` calls `.github/scripts/e2e-support.sh`, which brings up a stack of its own (a throwaway database, the migrations, two seeded logins, the bun API and the built dashboard), runs the spec against it and tears everything down. The same script, run from the repository root, does the same locally. Staging is worth one more run, because only staging has the real sign-in, email and forwarding. From `dembrane/frontend`, with a customer login and a staff login:
+- Unassigned reply. Reply as the customer on an unassigned ticket: sam posts one line in Slack. Assign the ticket and reply again: only the assignee gets the email.
+- Round trip, end to end. Every push to main and every night run this spec already (`.github/workflows/e2e-support.yml`, which tells #alerts-ci when it fails): `22-e2e-support` calls `.github/scripts/e2e-support.sh`, which brings up a stack of its own (a throwaway database, the migrations, two seeded logins, the bun API and the built dashboard), runs the spec against it and tears everything down. The same script, run from the repository root, does the same locally. Staging is worth one more run, because only staging has the real sign-in, email and forwarding. From `dembrane/frontend`, with a customer login and a staff login:
 
   ```bash
   E2E_BASE_URL=https://<staging dashboard> \
@@ -147,6 +164,8 @@ A migration with `_contract_` in its name, so an archive is recorded before it r
 In the same release, remove the drain (`adoptRequests`) from `support.forward-tickets`. No pod writes `support_request` any more.
 
 Later, once every old request in `support_request` is resolved, archive and drop the table in its own contract migration, with the code that still reads it.
+
+> **Remove `adoptRequests` before dropping `support_request`.** The drain reads that table on every run of `support.forward-tickets`. Drop the table while the drain is still in the code and the job fails every 2 minutes with `relation "support_request" does not exist`. Local QA hit exactly this.
 
 ## Related
 

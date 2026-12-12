@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate, schema } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import postgres from "postgres";
 import chat from "../fixtures/best-practices/chat.json";
 import conversations from "../fixtures/best-practices/conversations.json";
@@ -24,12 +24,7 @@ run("the obs views and a sample project", () => {
   const at = new Date().toISOString();
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${name} with (force)`);
-    await a.unsafe(`create database ${name}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${name}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, name);
     database = createDb({ url, poolMax: 2 });
     sql = postgres(url, { max: 1, onnotice: () => {} });
     const email = "owner@example.test";

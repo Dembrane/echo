@@ -419,6 +419,54 @@ it("a voice error shows under the box, above Skip and Done", async () => {
 	expect(follows(screen.getByText(QUESTION), box)).toBe(true);
 });
 
+it("finishing the organisation step records the newest release as seen, so What's new waits for the next one", async () => {
+	const { latestRelease, RELEASE_VIDEO_SEEN_KEY } = await import(
+		"@/components/release/releaseVideo"
+	);
+	const patches: unknown[] = [];
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+			const url = String(input);
+			if (url.endsWith("/v2/me") && init?.method === "PATCH") {
+				patches.push(JSON.parse(String(init.body)));
+				return json(200, {});
+			}
+			if (url.endsWith("/v2/me"))
+				return json(200, {
+					directus_user_id: "new-user",
+					has_legacy_projects: false,
+					has_pending_invites: false,
+					onboarding_answer_json: null,
+					onboarding_completed: false,
+					settings: {},
+				});
+			if (url.endsWith("/user-settings/me"))
+				return json(200, { first_name: "Nina" });
+			if (url.endsWith("/v2/onboarding/complete"))
+				return json(200, { workspace_id: "ws-new" });
+			return json(404, {});
+		}),
+	);
+	renderRoute();
+	const name = await screen.findByLabelText(
+		"Organisation name",
+		{},
+		{ timeout: 3000 },
+	);
+	fireEvent.change(name, { target: { value: "Nina's Organisation" } });
+	fireEvent.submit(name.closest("form") as HTMLFormElement);
+	const version = latestRelease()?.version;
+	await waitFor(() =>
+		expect(patches).toContainEqual({
+			settings: { [RELEASE_VIDEO_SEEN_KEY]: version },
+		}),
+	);
+	expect(localStorage.getItem(`${RELEASE_VIDEO_SEEN_KEY}:new-user`)).toBe(
+		version,
+	);
+});
+
 // A receipt handed over from the portal ends a new host's onboarding at the organisation step.
 describe("onboarding with a receipt waiting", () => {
 	const PROJECT = "0b6f2c1e-6d3a-4c8e-9a1b-2f4d5e6a7b8c";

@@ -7,13 +7,13 @@ import {
   profileGaps,
   profileOf,
 } from "../src/profiles";
-import { modelsConfigOf } from "../src/settings";
+import { modelsConfigOf, providerModelsOf, routingPolicyOf } from "../src/settings";
 
 const eu = PROFILES["dembrane-26-10-whisper-eu"];
 const gcp = PROFILES["dembrane-26-10-gemini"];
 
 test("a stack without a named profile gets its own: Gemini on Vertex, the EU profile on a compatible provider", () => {
-  expect(profileOf({ provider: "vertex" }).name).toBe(gcp.name);
+  expect(profileOf({ provider: "vertex" }).name).toBe("dembrane-26-12-gemini");
   expect(profileOf({ provider: "openai-compatible" }).name).toBe(eu.name);
   expect(profileOf({ provider: "vertex", transcriptionProfile: eu.name }).name).toBe(eu.name);
   expect(() => profileOf({ provider: "vertex", transcriptionProfile: "nope" })).toThrow(
@@ -91,4 +91,94 @@ test("Whisper's model and language come from the profile", () => {
   const c = modelsConfigOf(base).openaiCompatible;
   expect(c?.transcriptionModel).toBe("whisper-large-v3");
   expect(c?.transcriptionLanguage).toBe("auto");
+});
+
+test("only the Gemini profile of December reads two live pieces per call", () => {
+  expect(
+    Object.values(PROFILES)
+      .filter((p) => p.live.pairPieces)
+      .map((p) => p.name),
+  ).toEqual(["dembrane-26-12-gemini"]);
+  expect(profileOf({ provider: "vertex", transcriptionProfile: gcp.name })).toBe(gcp);
+});
+
+const settings = {
+  provider: "openai-compatible",
+  searchGrounding: false,
+  textFast: ["gemini-3.8-flash"],
+  multiModalFast: ["gemini-3.8-flash"],
+  multiModalPro: ["gemini-3.8-flash"],
+  compatTextFast: ["glm-5.3"],
+  compatMultiModalFast: ["glm-5.3"],
+  compatMultiModalPro: ["glm-5.3"],
+  vertexProject: "p",
+  vertexLocation: "eu",
+  embeddingModel: "text-embedding-004",
+  compatEmbeddingModel: "qwen3-embedding-8b",
+  embeddingLocation: "europe-west4",
+  embeddingDimensions: 768,
+} as const;
+
+test("each provider offers one model per slot: its live speech model, its lead text_fast model and its lead pro model", () => {
+  expect(providerModelsOf(settings, "scaleway")).toEqual({
+    transcription: ["whisper-large-v3"],
+    fast: ["glm-5.3"],
+    smart: ["glm-5.3"],
+  });
+  expect(
+    providerModelsOf(
+      { ...settings, compatTextFast: ["deepseek-x", "glm-5.3"], compatMultiModalPro: ["glm-5.3"] },
+      "scaleway",
+    ),
+  ).toEqual({ transcription: ["whisper-large-v3"], fast: ["deepseek-x"], smart: ["glm-5.3"] });
+  expect(providerModelsOf({ ...settings, textFast: ["gemini-3.8-flash"] }, "google")).toEqual({
+    transcription: ["gemini-3.8-flash"],
+    fast: ["gemini-3.8-flash"],
+    smart: ["gemini-3.8-flash"],
+  });
+});
+
+test("a deployment's catalog lists each tier on its own, the first being the tier's default", () => {
+  expect(
+    providerModelsOf(
+      {
+        ...settings,
+        scalewayFastModels: ["deepseek-v4.1-flash-1017", "glm-5.3"],
+        scalewaySmartModels: ["glm-5.3", "deepseek-v4.1-flash-1017"],
+      },
+      "scaleway",
+    ),
+  ).toMatchObject({
+    fast: ["deepseek-v4.1-flash-1017", "glm-5.3"],
+    smart: ["glm-5.3", "deepseek-v4.1-flash-1017"],
+  });
+});
+
+test("the models follow the deployment's config when it runs Vertex by default", () => {
+  expect(providerModelsOf({ ...settings, provider: "vertex" }, "scaleway")).toEqual({
+    transcription: ["whisper-large-v3"],
+    fast: ["glm-5.3"],
+    smart: ["glm-5.3"],
+  });
+});
+
+test("a Scaleway default offers Google beside it only where the deployment holds a Google key", () => {
+  const key = "/var/run/secrets/dembrane/gcp-sa.json";
+  // Production on Scaleway: its chart mounts the Google key, so no provider list is set.
+  expect(routingPolicyOf({ provider: "openai-compatible", googleKeyFile: key }).providers).toEqual([
+    "scaleway",
+    "google",
+  ]);
+  // The EU deployment mounts no key and stays on Scaleway alone.
+  expect(routingPolicyOf({ provider: "openai-compatible" }).providers).toEqual(["scaleway"]);
+  // Production on Google needs no Scaleway key for the key it holds.
+  expect(routingPolicyOf({ provider: "vertex", googleKeyFile: key }).providers).toEqual(["google"]);
+  // A list that is set still decides.
+  expect(
+    routingPolicyOf({ provider: "openai-compatible", providers: [], googleKeyFile: key }).providers,
+  ).toEqual(["scaleway"]);
+  // Every account starts on the default.
+  expect(routingPolicyOf({ provider: "openai-compatible", googleKeyFile: key }).default).toBe(
+    "scaleway",
+  );
 });

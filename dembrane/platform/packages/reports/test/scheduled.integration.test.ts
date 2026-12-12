@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import postgres from "postgres";
 import { backfillScheduled, runScheduledReports } from "../src/jobs";
 import { reportsStorage } from "../src/storage";
@@ -15,11 +15,7 @@ run("the scheduled report runner", () => {
   let sql: postgres.Sql;
   let database: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe("drop database if exists reports_scheduled_test with (force)");
-    await a.unsafe("create database reports_scheduled_test");
-    await a.end();
-    await migrate(url, { appEnv: "test" });
+    await createTestDatabase(admin as string, "reports_scheduled_test");
     sql = postgres(url, { max: 1, onnotice: () => {} });
     database = createDb({ url, poolMax: 2 });
     await sql`insert into project (id, name, language, is_conversation_allowed, created_at, updated_at)

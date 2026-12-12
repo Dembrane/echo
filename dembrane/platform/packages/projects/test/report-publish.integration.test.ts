@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import postgres from "postgres";
 import type { ProjectDeps } from "../src/projects";
@@ -24,12 +24,7 @@ run("report publish", () => {
   const edit = { status: null, show_portal_link: null, content: null, scheduled_at: null };
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${DB} with (force)`);
-    await a.unsafe(`create database ${DB}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${DB}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, DB);
     database = createDb({ url, poolMax: 3 });
     sql = postgres(url, { max: 1, onnotice: () => {} });
     const [org, ws, billing] = [newId(), newId(), newId()];

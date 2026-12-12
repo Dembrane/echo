@@ -37,7 +37,8 @@ class TracingStore extends MapStore {
 const database = createDb({ url, poolMax: 4 });
 const queue = new Queue(url, logger, tracer, {
   executorId: who,
-  recovery: { beatMs: 500, deadAfterS: 2 },
+  recovery: { beatMs: 200, deadAfterS: 1 },
+  pollingIntervalMs: 50,
 });
 await queue.start([mapFactCheck]);
 const rt = analysisRuntime({

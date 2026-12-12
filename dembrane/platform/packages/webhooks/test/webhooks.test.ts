@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
 import type { TLSSocket } from "node:tls";
+import type { Access } from "@dembrane/access";
+import type { Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
 import {
   fetchChecked,
@@ -17,7 +19,7 @@ import {
   signature,
   type WebhooksStorage,
 } from "../src";
-import { enqueueConversationEvent } from "../src/service";
+import { enqueueConversationEvent, enqueueReportEvent, testWebhook } from "../src/service";
 
 // Computed with the Python service: json.dumps(p, separators=(",", ":"), sort_keys=True) under HMAC-SHA256.
 const payload = {
@@ -96,7 +98,7 @@ describe("private targets", () => {
       "not-an-ip",
     ])
       expect([ip, isPrivateAddress(ip)]).toEqual([ip, true]);
-    const deliver = httpDeliver({ allowPrivate: false });
+    const deliver = httpDeliver({ enabled: true, allowPrivate: false });
     for (const url of [
       "http://[::ffff:127.0.0.1]:9/x",
       "http://[::ffff:169.254.169.254]/",
@@ -108,7 +110,7 @@ describe("private targets", () => {
   });
 
   test("delivery refuses internal targets unless allowed", async () => {
-    const deliver = httpDeliver({ allowPrivate: false });
+    const deliver = httpDeliver({ enabled: true, allowPrivate: false });
     await expect(
       deliver({ id: "w", name: "n", url: "http://127.0.0.1:9/x", secret: null }, {}),
     ).rejects.toThrow("private or internal address");
@@ -135,7 +137,7 @@ describe("delivery", () => {
   afterAll(() => server.stop(true));
 
   test("posts the Python body with event and signature headers", async () => {
-    const deliver = httpDeliver({ allowPrivate: true });
+    const deliver = httpDeliver({ enabled: true, allowPrivate: true });
     const res = await deliver(
       { id: "w", name: "n", url: `http://127.0.0.1:${server.port}/in`, secret: "k3y" },
       payload,
@@ -156,6 +158,7 @@ describe("delivery", () => {
   test("a hostname is resolved once and the request goes to that address under its own name", async () => {
     const asked: string[] = [];
     const deliver = httpDeliver({
+      enabled: true,
       allowPrivate: true,
       resolve: async (host) => {
         asked.push(host);
@@ -177,7 +180,11 @@ describe("delivery", () => {
   });
 
   test("an address that does not answer gives way to the next one, and the request arrives once", async () => {
-    const deliver = httpDeliver({ allowPrivate: true, resolve: async () => ["::1", "127.0.0.1"] });
+    const deliver = httpDeliver({
+      enabled: true,
+      allowPrivate: true,
+      resolve: async () => ["::1", "127.0.0.1"],
+    });
     const before = seen.length;
     const res = await deliver(
       { id: "w", name: "n", url: `http://hooks.example:${server.port}/in`, secret: null },
@@ -190,6 +197,7 @@ describe("delivery", () => {
   test("a hostname with one internal address among its answers is refused and nothing is sent", async () => {
     let asked = 0;
     const deliver = httpDeliver({
+      enabled: true,
       allowPrivate: false,
       resolve: async () => {
         asked++;
@@ -228,7 +236,11 @@ describe("delivery", () => {
       status: "published",
     };
     const store = { get: async () => hook } as unknown as WebhooksStorage;
-    const deps = { store, deliver: httpDeliver({ allowPrivate: true }), logger: quiet };
+    const deps = {
+      store,
+      deliver: httpDeliver({ enabled: true, allowPrivate: true }),
+      logger: quiet,
+    };
     status = 204;
     await runDispatch(deps, { webhookId: "w", payload: { event: "x" } });
     status = 410;
@@ -240,6 +252,80 @@ describe("delivery", () => {
     const before = seen.length;
     hook.status = "draft";
     await runDispatch(deps, { webhookId: "w", payload: { event: "x" } });
+    expect(seen.length).toBe(before);
+  });
+
+  test("dispatch: a deleted webhook is skipped", async () => {
+    // As a delete leaves the row: still published, with the time it was deleted.
+    const hook = {
+      id: "w",
+      name: "n",
+      url: `http://127.0.0.1:${server.port}/in`,
+      secret: null,
+      status: "published",
+      deleted_at: "2026-12-08T10:00:00.000Z",
+    };
+    const store = { get: async () => hook } as unknown as WebhooksStorage;
+    const before = seen.length;
+    await runDispatch(
+      { store, deliver: httpDeliver({ enabled: true, allowPrivate: true }), logger: quiet },
+      { webhookId: "w", payload: { event: "x" } },
+    );
+    expect(seen.length).toBe(before);
+  });
+
+  test("switched off: a generated report and the test button send nothing", async () => {
+    const hook = {
+      id: "w",
+      project_id: "p",
+      name: "n",
+      url: `http://127.0.0.1:${server.port}/in`,
+      secret: null,
+      events: '["report.generated"]',
+      status: "published",
+      deleted_at: null,
+    };
+    const store = {
+      get: async () => hook,
+      inProject: async () => hook,
+      publishedForProject: async () => [hook],
+      report: async () => ({ id: 7, status: "published", language: "nl", date_created: null }),
+      project: async () => ({ id: "p", name: "Stad", language: "nl" }),
+    } as unknown as WebhooksStorage;
+    // Queued while the switch was still on, or by a caller that skipped the check.
+    const queued: { webhookId: string; payload: Record<string, unknown> }[] = [];
+    const jobs = {
+      enqueue: async (_def: unknown, p: unknown) => {
+        queued.push(p as (typeof queued)[number]);
+        return "job";
+      },
+    };
+    await enqueueReportEvent(
+      { store, jobs, now: () => new Date(), enabled: true, dashboardUrl: "x" },
+      "p",
+      7,
+      "report.generated",
+    );
+    expect(queued.length).toBe(1);
+    const off = httpDeliver({ enabled: false, allowPrivate: true });
+    const before = seen.length;
+    for (const job of queued) await runDispatch({ store, deliver: off, logger: quiet }, job);
+    const pressed = await testWebhook(
+      {
+        store,
+        access: { project: async () => ({}) } as unknown as Access,
+        jobs,
+        deliver: off,
+        now: () => new Date(),
+        enabled: false,
+        allowPrivateTargets: true,
+        dashboardUrl: "x",
+      },
+      { directusUserId: "d", appUserId: "a", isStaff: true, email: "x@dembrane.com" } as Signed,
+      "a0000000-0000-4000-8000-000000000001",
+      "w",
+    );
+    expect(pressed).toMatchObject({ success: false, message: "Webhooks are turned off" });
     expect(seen.length).toBe(before);
   });
 });

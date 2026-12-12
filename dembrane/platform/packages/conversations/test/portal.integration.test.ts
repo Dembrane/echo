@@ -290,6 +290,43 @@ run("portal uploads and audio routes", () => {
     ).toBe(200);
   });
 
+  test("a repeated confirm of one upload returns the same chunk and stores it once", async () => {
+    const cid = newId();
+    await seed(sql, cid);
+    const issued = (await (
+      await post(`/api/participant/conversations/${cid}/get-upload-url`, {
+        filename: "rec.webm",
+        content_type: "audio/webm",
+        conversation_id: cid,
+      })
+    ).json()) as {
+      chunk_id: string;
+      upload_url: string;
+      fields: Record<string, string>;
+      file_url: string;
+    };
+    const form = new FormData();
+    for (const [k, v] of Object.entries(issued.fields)) form.append(k, v);
+    form.append("file", new Blob([new Uint8Array(5000)], { type: "audio/webm" }), "rec.webm");
+    await fetch(issued.upload_url, { method: "POST", body: form });
+    const confirm = () =>
+      post(`/api/participant/conversations/${cid}/confirm-upload`, {
+        chunk_id: issued.chunk_id,
+        file_url: issued.file_url,
+        timestamp: new Date().toISOString(),
+      });
+    const first = await confirm();
+    const again = await confirm();
+    expect([first.status, again.status]).toEqual([200, 200]);
+    const ids = [
+      ((await first.json()) as { id: string }).id,
+      ((await again.json()) as { id: string }).id,
+    ];
+    expect(ids).toEqual([issued.chunk_id, issued.chunk_id]);
+    const rows = await sql`select id from conversation_chunk where conversation_id = ${cid}`;
+    expect(rows.map((r) => r.id)).toEqual([issued.chunk_id]);
+  });
+
   test("no file name or browser breaks an upload: long names, dots, over-long name and user agent", async () => {
     // A dashboard upload: the conversation is named after the file, then the file is posted.
     const long =
@@ -396,7 +433,10 @@ run("portal uploads and audio routes", () => {
       await sql`select key, content, receipt from conversation_artifact where conversation_id = ${body.new_conversation_id}`;
     expect(copied).toMatchObject({ key: "receipt", content: "# Buses", receipt });
 
-    // An anonymised clone of a conversation that was not takes neither the title nor the receipt.
+    // Older approved text and its audio are unredacted too. Even a direct API
+    // request to attach them must not bypass the redaction chosen for the copy.
+    await sql`insert into conversation_artifact (id, conversation_id, key, topic_label, content, approved_at, read_aloud_stream_url)
+      values (${newId()}, ${cid}, 'legacy', 'Next steps', 'Ask Alex at the station', now(), 'legacy-audio')`;
     const anon = await post(`/api/conversations/${cid}/retranscribe`, {
       new_conversation_name: "Again, anonymised",
       use_pii_redaction: true,
@@ -410,6 +450,9 @@ run("portal uploads and audio routes", () => {
     const anonCopied =
       await sql`select key from conversation_artifact where conversation_id = ${anonBody.new_conversation_id}`;
     expect(anonCopied).toHaveLength(0);
+    const originalArtifacts =
+      await sql`select key from conversation_artifact where conversation_id = ${cid} order by key`;
+    expect(originalArtifacts.map((row) => row.key)).toEqual(["legacy", "receipt"]);
   });
 
   test("a chunk the free limit refused serves no audio", async () => {

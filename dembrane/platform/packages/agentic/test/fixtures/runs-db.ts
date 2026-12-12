@@ -1,6 +1,6 @@
 // Scratch databases for the run tests: the full schema from the migrations plus the few
 // rows a turn reads (a user, a project, a chat, a run with one user turn).
-import { migrate } from "@dembrane/db";
+import { createTestDatabase } from "@dembrane/db";
 import { installQueueSchema } from "@dembrane/queue";
 import postgres from "postgres";
 
@@ -17,14 +17,11 @@ export function scratchUrl(admin: string, name: string) {
 }
 
 export async function prepareDb(admin: string, name: string, opts: { queue?: boolean } = {}) {
-  const a = postgres(admin, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${name} with (force)`);
-  await a.unsafe(`create database ${name}`);
-  await a.end();
-  const url = scratchUrl(admin, name);
-  await migrate(url, { appEnv: "test" });
-  if (opts.queue) await installQueueSchema(url);
-  return url;
+  return createTestDatabase(
+    admin,
+    name,
+    opts.queue ? { templateSuffix: "queue", prepare: installQueueSchema } : {},
+  );
 }
 
 /** One user turn queued on a fresh run, as POST /api/agentic/runs leaves it. */

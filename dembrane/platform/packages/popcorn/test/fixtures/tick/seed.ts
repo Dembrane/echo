@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import postgres from "postgres";
+import { createTestDatabase } from "@dembrane/db";
+import type postgres from "postgres";
 import type { Json } from "../../../src/py";
 
 // The rows the Python tick read when it recorded full.json (gen/tick_full.py), for the
@@ -39,11 +40,7 @@ export const ids = {
 const chunkId = (n: string) => `c1200000-0000-4000-8000-00000000000${n.slice(2)}`;
 
 export async function freshDatabase(url: string, name: string): Promise<string> {
-  const a = postgres(url, { max: 1, onnotice: () => {} });
-  await a.unsafe(`drop database if exists ${name} with (force)`);
-  await a.unsafe(`create database ${name}`);
-  await a.end();
-  return `${url.slice(0, url.lastIndexOf("/"))}/${name}`;
+  return createTestDatabase(url, name);
 }
 
 export async function seed(sql: postgres.Sql) {

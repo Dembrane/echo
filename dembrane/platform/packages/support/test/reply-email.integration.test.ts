@@ -3,11 +3,12 @@ import { Writable } from "node:stream";
 import { Access, DrizzleAccessStore } from "@dembrane/access";
 import { render, sendEmail } from "@dembrane/account";
 import { newId } from "@dembrane/core";
-import { createDb, migrate } from "@dembrane/db";
+import { createDb, createTestDatabase } from "@dembrane/db";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { installQueueSchema, Queue } from "@dembrane/queue";
 import postgres from "postgres";
 import {
+  inbox,
   openTicket,
   postMessage,
   type ReplyEmail,
@@ -15,10 +16,12 @@ import {
   raiseTicket,
   requesterReply,
   requesterResolve,
+  type SamNote,
   type StaffTicket,
   staffMessage,
   staffOpen,
   staffResolve,
+  supportMetrics,
   viewerFacts,
 } from "../src";
 
@@ -27,6 +30,7 @@ setDefaultTimeout(60_000);
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const dbName = `support_reply_email_${process.pid}`;
+const STAFF_ROLE = newId();
 const at = (h: number) => new Date(Date.UTC(2026, 10, 1, 9 + h)).toISOString();
 
 type Queued = { name: string; payload: Record<string, unknown>; workflowId: string };
@@ -54,12 +58,7 @@ run("reply emails to the requester", () => {
   let queue: Queue;
 
   beforeAll(async () => {
-    const a = postgres(admin as string, { max: 1, onnotice: () => {} });
-    await a.unsafe(`drop database if exists ${dbName} with (force)`);
-    await a.unsafe(`create database ${dbName}`);
-    await a.end();
-    const url = `${(admin as string).slice(0, (admin as string).lastIndexOf("/"))}/${dbName}`;
-    await migrate(url, { appEnv: "test" });
+    const url = await createTestDatabase(admin as string, dbName);
     await installQueueSchema(url);
     database = createDb({ url, poolMax: 4 });
     db = database.db;
@@ -378,8 +377,12 @@ run("reply emails to the requester", () => {
         expect(part).not.toContain(word);
   });
 
+  /** Assigns the ticket to `assignee`, made active staff. */
   const assigned = async (assignee: Person, requester: Person) => {
     const t = await raise(requester, "Secret subject", "Secret question");
+    await sql`insert into directus_roles (id, name) values (${STAFF_ROLE}, 'Administrator')
+      on conflict do nothing`;
+    await sql`update directus_users set role = ${STAFF_ROLE} where id = ${assignee.directusUserId}`;
     await sql`update support_ticket set assignee_user_id = ${assignee.directusUserId} where id = ${t.id}`;
     return t;
   };
@@ -562,63 +565,146 @@ run("reply emails to the requester", () => {
         expect(part).not.toContain(secret);
   });
 
-  const toTeam = (content: "full" | "pointer" = "full") => {
+  const toSam = (content: "full" | "pointer" = "full") => {
     const m = mailer(content);
-    return { ...m, email: { ...m.email, teamEmail: "support@dembrane.test" } };
+    const notes: SamNote[] = [];
+    const email: ReplyEmail = { ...m.email, toSam: async (_tx, n) => void notes.push(n) };
+    return { ...m, email, notes };
   };
+  const reply = (email: ReplyEmail, who: Person, ticketId: string, id: string, now = at(2)) =>
+    postMessage(db, {
+      ticketId,
+      authorUserId: who.directusUserId,
+      fromStaff: false,
+      body: "Secret answer",
+      now,
+      id,
+      replyEmail: email,
+    });
 
-  test("a customer reply on an unassigned ticket emails the team address, once", async () => {
-    const requester = await person({ first: "Ada", language: "nl" });
+  test("a customer reply on an unassigned ticket queues echo_support_unassigned_reply_v1 once; subject in full only", async () => {
+    const requester = await person({ first: "Ada" });
     const t = await raise(requester, "Secret subject", "Secret question");
-    const { jobs, email } = toTeam();
-    const replied = await customerSays(email, requester, t.id, "Still broken");
-    const messageId = replied.messages.at(-1)?.id;
-    expect(jobs.queued).toEqual([
+    const { jobs, email, notes } = toSam();
+    const id = newId();
+    await reply(email, requester, t.id, id);
+    await reply(email, requester, t.id, id);
+    expect(jobs.queued).toEqual([]);
+    const link = `https://dash.test/en-US/admin/support/${t.id}`;
+    expect(notes).toEqual([
       {
-        name: "account.send-email",
-        workflowId: `support.requester_replied:${messageId}`,
-        payload: {
-          to: "support@dembrane.test",
-          subject: `Customer reply on ticket #${t.number}: Secret subject`,
-          template: "support_unassigned_reply",
-          language: "en-US",
-          context: `support requester replied ${messageId}`,
-          data: {
-            content: "full",
-            ticket_number: String(t.number),
-            ticket_url: `https://dash.test/en-US/admin/support/${t.id}`,
-            resolved: "no",
-            subject: "Secret subject",
-            message: "Still broken",
-            author_name: "Ada",
-          },
+        code: "echo_support_unassigned_reply_v1",
+        id,
+        json: {
+          id,
+          ticket_id: t.id,
+          number: t.number,
+          message: `Ticket #${t.number}: Secret subject`,
+          read_link: link,
+          created_at: at(2),
+          subject: "Secret subject",
         },
+      },
+    ]);
+    const pointer = toSam("pointer");
+    const second = newId();
+    await reply(pointer.email, requester, t.id, second, at(3));
+    expect(pointer.notes.map((n) => n.json)).toEqual([
+      {
+        id: second,
+        ticket_id: t.id,
+        number: t.number,
+        message: `Ticket #${t.number}`,
+        read_link: link,
+        created_at: at(3),
       },
     ]);
   });
 
-  test("with a team address, an assigned ticket still emails only its assignee; pointer mode keeps text out", async () => {
+  test("no Slack note for an assigned ticket, a staff reply, a note, an internal or an account-card ticket", async () => {
     const [requester, kim] = [await person({ first: "Ada" }), await person({ first: "Kim" })];
-    const { jobs, email } = toTeam("pointer");
-    const t = await assigned(kim, requester);
-    await customerSays(email, requester, t.id, "Secret answer");
-    const loose = await raise(requester, "Secret subject", "Secret question");
-    await customerSays(email, requester, loose.id, "Secret answer");
-    expect(jobs.queued.map((j) => [j.payload.template, j.payload.to])).toEqual([
-      ["support_requester_replied", kim.email],
-      ["support_unassigned_reply", "support@dembrane.test"],
-    ]);
-    const p = jobs.queued[1]?.payload as { subject: string; data: Record<string, string> };
-    expect(p.data).toEqual({
-      content: "pointer",
-      ticket_number: String(loose.number),
-      ticket_url: `https://dash.test/en-US/admin/support/${loose.id}`,
-      resolved: "no",
+    const { email, notes } = toSam();
+    await reply(email, requester, (await assigned(kim, requester)).id, newId());
+    const loose = await raise(requester);
+    await say(email, kim, loose.id, "Staff reply");
+    await say(email, kim, loose.id, "A note", { note: true });
+    const internal = await staffOpen(
+      db,
+      kim,
+      {
+        requesterEmail: null,
+        workspaceId: null,
+        internal: true,
+        subject: "Ops",
+        body: "Keys",
+        now: at(0),
+      },
+      email,
+    );
+    await reply(email, kim, internal.id, newId());
+    const org = newId();
+    await sql`insert into org (id, name) values (${org}, 'Card Co')`;
+    const card = await openTicket(db, {
+      orgId: org,
+      scope: "account",
+      kind: "request",
+      source: "accounts",
+      subject: "Invoice",
+      body: "Where is it?",
+      openedBy: requester.directusUserId,
+      by: "requester",
+      requesterUserId: requester.directusUserId,
+      now: at(0),
     });
-    const { html, text } = render({ template: "support_unassigned_reply", data: p.data as never });
-    for (const part of [html, text, p.subject])
-      for (const secret of ["Secret subject", "Secret question", "Secret answer", "Ada"])
-        expect(part).not.toContain(secret);
+    await reply(email, requester, card.id, newId());
+    expect(notes).toEqual([]);
+  });
+
+  test("an assignee who is no longer active staff counts as none: sam hears the reply, the ticket is Unassigned", async () => {
+    const [requester, kim, lou, max] = [
+      await person({ first: "Ada" }),
+      await person({ first: "Kim" }),
+      await person({ first: "Lou" }),
+      await person({ first: "Max" }),
+    ];
+    const gone = [
+      await assigned(kim, requester),
+      await assigned(lou, requester),
+      await assigned(max, requester),
+    ];
+    await sql`update directus_users set status = 'suspended' where id = ${kim.directusUserId}`;
+    await sql`update directus_users set status = 'archived' where id = ${lou.directusUserId}`;
+    await sql`update directus_users set role = null where id = ${max.directusUserId}`;
+    const { jobs, email, notes } = toSam();
+    const ids = [newId(), newId(), newId()];
+    for (const [i, t] of gone.entries()) await reply(email, requester, t.id, ids[i] as string);
+    expect(notes.map((n) => [n.code, n.id])).toEqual(
+      ids.map((id) => ["echo_support_unassigned_reply_v1", id]),
+    );
+    expect(jobs.queued).toEqual([]);
+    const bells =
+      await sql`select n.id from notification n join app_user u on u.id = n.audience_user_id
+      where u.directus_user_id in ${sql([kim.directusUserId, lou.directusUserId, max.directusUserId])}`;
+    expect([...bells]).toEqual([]);
+    const unassigned = (await inbox(db, newId(), "unassigned", null)).rows.map((r) => r.id);
+    for (const t of gone) expect(unassigned).toContain(t.id);
+    const listed = (await inbox(db, newId(), "unassigned", null)).rows.find(
+      (r) => r.id === gone[0]?.id,
+    );
+    expect([listed?.assigneeUserId, listed?.assigneeName]).toEqual([null, null]);
+    const counts = await supportMetrics(db, { now: at(3), months: 1, staffUserId: newId() });
+    expect(counts.open.unassigned).toBe(unassigned.length);
+  });
+
+  test("a reply that reopens an unassigned ticket queues it too", async () => {
+    const [requester, staff] = [await person({ first: "Ada" }), await person({ first: "Sam" })];
+    const t = await raise(requester);
+    const { email, notes } = toSam();
+    await resolve(email, staff, t.id, 1);
+    const id = newId();
+    const reopened = await reply(email, requester, t.id, id);
+    expect(reopened.status).toBe("waiting_on_dembrane");
+    expect(notes.map((n) => [n.code, n.id])).toEqual([["echo_support_unassigned_reply_v1", id]]);
   });
 
   describe("on the real queue", () => {

@@ -443,15 +443,15 @@ export async function writeSummaryCard(
 
 /** writeSummaryCard with the points the model left out of the summary. */
 async function writeSummaryParts(
-  ctx: { readonly d: Pick<VerifyDeps, "models" | "logger" | "audio" | "audioUrls"> },
+  ctx: { readonly d: Pick<VerifyDeps, "models" | "logger" | "audio" | "audioUrls" | "speech"> },
   i: {
     project: VerifyProject;
     focus: readonly SummaryFocus[];
     transcript: string;
-    audio?: Chunk[];
+    live?: { conversationId: string; audio: Chunk[] };
   },
 ): Promise<{ text: string; leftOut: string[] }> {
-  const audio = i.audio ?? [];
+  const audio = i.live?.audio ?? [];
   const parts = parseSummaryOutput(
     await complete(ctx, {
       system: receiptBlockSystem({
@@ -467,7 +467,7 @@ async function writeSummaryParts(
       }),
       content: [
         { type: "text", text: receiptBlockText(i.transcript, audio) },
-        ...(await audioParts(ctx, audio)),
+        ...(i.live ? await audioParts(ctx, i.live.conversationId, i.project, audio) : []),
       ],
       failure: "Failed to generate verification artifact",
       language: i.project.language || "en",
@@ -742,6 +742,7 @@ function mergeSingle(receipt: Receipt, fresh: ReceiptItem, now: Date): Receipt {
 /** The model call of one fast pass; answers how to merge its result. */
 async function writeBlock(
   ctx: ReceiptCtx,
+  conversationId: string,
   project: Project,
   entry: PlanEntry,
   receipt: Receipt,
@@ -770,7 +771,7 @@ async function writeBlock(
       system: receiptBlockSystem({ ...base, ...extra, block, prompt }),
       content: [
         { type: "text", text: receiptBlockText(transcript, audio) },
-        ...(await audioParts(ctx, audio)),
+        ...(await audioParts(ctx, conversationId, project, audio)),
       ] as (TextPart | FilePart)[],
       failure: "Failed to generate verification artifact",
       language,
@@ -793,7 +794,7 @@ async function writeBlock(
         project,
         focus: await summaryFocus(ctx, project, key || undefined),
         transcript,
-        audio: newestAudio(chunks),
+        live: { conversationId, audio: newestAudio(chunks) },
       });
       const label = entry.label || translator(project.language)("verify.receipt.summary");
       return (r, now) =>
@@ -878,7 +879,7 @@ export async function generateBlock(
   let merge: Merge;
   try {
     merge = await withPayer(payer(conversationId), () =>
-      writeBlock(ctx, project, entry, receipt, chunks),
+      writeBlock(ctx, conversationId, project, entry, receipt, chunks),
     );
   } catch (err) {
     if (first) throw err;
@@ -1078,7 +1079,7 @@ async function upgradeCall(
     }),
     content: [
       { type: "text", text: receiptBlockText(transcript, audio) },
-      ...(await audioParts(ctx, audio)),
+      ...(await audioParts(ctx, conversationId, project, audio)),
     ],
     failure: "Failed to generate verification artifact",
     language: project.language || "en",
@@ -1276,6 +1277,7 @@ export function feedbackOf(chunks: Chunk[], from: Date, until: Date) {
 /** The model call of a rewrite: the item's new wording in its own shape. */
 async function rewrite(
   ctx: ReceiptCtx,
+  conversationId: string,
   project: Project,
   item: ReceiptItem,
   chunks: Chunk[],
@@ -1306,7 +1308,7 @@ async function rewrite(
         type: "text" as const,
         text: "Rewrite the card using the feedback. Audio clips with feedback are attached in order.",
       },
-      ...(await audioParts(ctx, clips)),
+      ...(await audioParts(ctx, conversationId, project, clips)),
     ],
     failure: "Failed to revise verification artifact",
     language: project.language || "en",
@@ -1384,7 +1386,7 @@ export async function reviseItem(
   try {
     const chunks = await ctx.store.chunks(conversationId);
     snapshot = await withPayer(payer(conversationId), () =>
-      rewrite(ctx, project, lockedItem, chunks, body),
+      rewrite(ctx, conversationId, project, lockedItem, chunks, body),
     );
   } catch (err) {
     await release();

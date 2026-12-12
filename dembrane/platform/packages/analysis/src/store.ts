@@ -945,7 +945,7 @@ export class AnalysisStore {
         lease,
         w.reusedStepId ?? null,
         J(w.checkpoint ?? null),
-        w.output === undefined || w.output === null ? null : JSON.stringify(w.output),
+        J(w.output),
         J([...(w.validation ?? [])]),
         J(w.usage ?? {}),
         w.error ? w.error.slice(0, 4000) : null,

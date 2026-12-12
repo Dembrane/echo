@@ -7,6 +7,7 @@ export type SidebarViewId =
 	| "user-settings"
 	| "org-home"
 	| "org-settings"
+	| "org-ai-models"
 	| "workspace-home"
 	| "workspace-settings"
 	| "project-home"
