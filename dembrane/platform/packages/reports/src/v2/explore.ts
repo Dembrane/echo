@@ -8,6 +8,7 @@ import {
   modelErrorShape,
 } from "@dembrane/llm";
 import type { Logger } from "@dembrane/observability";
+import { POPCORN_RUBRIC } from "@dembrane/projects";
 import { z } from "zod";
 import {
   type Chapter,
@@ -18,12 +19,16 @@ import {
   type ReceiptKind,
   type ReportV2Spec,
   type StoryFrom,
+  type ThemePosition,
   type ViewSpec,
 } from "./contract";
 import { sourceConversationNodeId, sourcePopcornNodeId } from "./keys";
+import { themePosition, withoutHeadcounts } from "./positions";
+import evidencePrompt from "./prompts/evidence.md" with { type: "text" };
 import planPrompt from "./prompts/plan.md" with { type: "text" };
 import proposePrompt from "./prompts/propose.md" with { type: "text" };
 import scorePrompt from "./prompts/score.md" with { type: "text" };
+import sourcesPrompt from "./prompts/sources.md" with { type: "text" };
 import writeChapterPrompt from "./prompts/write-chapter.md" with { type: "text" };
 import writeKindPrompt from "./prompts/write-kind.md" with { type: "text" };
 import writeThemePrompt from "./prompts/write-theme.md" with { type: "text" };
@@ -122,6 +127,7 @@ export const PlanAnswerSchema = z.object({
 });
 
 export const ThemeProseSchema = z.object({
+  position: z.object({ support: z.array(z.string()), oppose: z.array(z.string()) }).optional(),
   title: z.string().min(1).max(160),
   lead: z.string().min(1).max(500),
   synthesis: z.string().min(1).max(3200),
@@ -138,6 +144,7 @@ export const ChapterProseSchema = z.object({
 });
 
 export interface ThemeProseAnswer {
+  readonly position?: ThemePosition;
   readonly title: string;
   readonly lead: string;
   readonly synthesis: string;
@@ -233,7 +240,7 @@ function cleanScopedProse(
   allowedRefs: ReadonlySet<string>,
   maxLength: number,
 ): string {
-  let out = text.replace(/[ \t]*[\u2014\u2013][ \t]*/g, ", ");
+  let out = withoutHeadcounts(text).replace(/[ \t]*[\u2014\u2013][ \t]*/g, ", ");
   out = out.replace(/\bdembrane\b/gi, "dembrane");
   out = out.replace(REF_PATTERN, (full, ref: string, label: string) =>
     allowedRefs.has(ref) ? full : label,
@@ -401,7 +408,7 @@ export function buildProposeUserPrompt(
       const sp = specPopcornById.get(pid);
       const src = byPopcornId.get(pid);
       if (!sp || !src) continue;
-      lines.push(`- ${sp.code} [${src.kind}]: ${src.phrase}`);
+      lines.push(`- ${sp.code} [${src.kind}${src.verified ? "" : ", unchecked"}]: ${src.phrase}`);
     }
     return lines.join("\n");
   });
@@ -410,7 +417,8 @@ export function buildProposeUserPrompt(
     const lines = [`None of the above (${unthemed.length} Popcorns):`];
     for (const sp of unthemed) {
       const src = byPopcornId.get(sp.id);
-      if (src) lines.push(`- ${sp.code} [${src.kind}]: ${src.phrase}`);
+      if (src)
+        lines.push(`- ${sp.code} [${src.kind}${src.verified ? "" : ", unchecked"}]: ${src.phrase}`);
     }
     themeBlocks.push(lines.join("\n"));
   }
@@ -623,6 +631,7 @@ function buildScopeBlocks(
   spec: ReportV2Spec,
   source: SourceSnapshot,
   scope: Scope,
+  storyFrom: StoryFrom,
 ): {
   readonly popcornBlock: string;
   readonly conversationBlock: string;
@@ -643,33 +652,52 @@ function buildScopeBlocks(
   for (const pid of scope.popcornIds) {
     const sp = specPopcornById.get(pid);
     const src = byPopcornId.get(pid);
-    if (!sp || !src) continue;
+    if (!sp || !src || (storyFrom === "verified" && !src.verified)) continue;
     popcornLines.push(
       `- ${sp.code} [${src.kind}${src.verified ? "" : ", unchecked"}]: ${src.phrase}`,
     );
   }
 
   const convLines: string[] = [];
-  for (const cid of scope.conversationIds) {
+  const included = new Set(scope.conversationIds);
+  const shortened = new Set(
+    storyFrom === "verified"
+      ? []
+      : (scope.abridgedIds ?? []).filter((cid) => included.has(cid) && byConvId.get(cid)?.abridged),
+  );
+  // Split a fixed text allowance across contributing conversations. Never
+  // double-send the summary with an abridgement. Retain the closing words,
+  // where decisions and reversals often appear.
+  const perConversation = Math.floor(
+    24_000 / Math.max(1, scope.withSummaries ? included.size : shortened.size),
+  );
+  const excerpt = (text: string) => {
+    if (text.length <= perConversation) return text;
+    const half = Math.floor((perConversation - 3) / 2);
+    const head = text.slice(0, half).replace(/\S+$/u, "");
+    const tail = text.slice(-half).replace(/^\S+/u, "");
+    return `${head.trimEnd()} … ${tail.trimStart()}`;
+  };
+  for (const cid of included) {
     const sc = specConvById.get(cid);
     const src = byConvId.get(cid);
-    if (!sc || !src) continue;
+    if (!sc || !src || (storyFrom === "verified" && src.provenance !== "verified")) continue;
     const when = where(sc, src.recordedAt.slice(0, 10));
-    if (scope.withSummaries && src.summary) {
-      convLines.push(`- ${sc.code} (${when}): ${src.title} | Summary: ${src.summary}`);
+    if (scope.withSummaries && src.summary && !shortened.has(cid)) {
+      convLines.push(`- ${sc.code} (${when}): ${src.title} | Summary: ${excerpt(src.summary)}`);
     } else {
       convLines.push(`- ${sc.code} (${when}): ${src.title}`);
     }
   }
 
   // Oldest first, so the writer reads the conversations in the order they happened.
-  const abridgedLines = (scope.abridgedIds ?? [])
+  const abridgedLines = [...shortened]
     .map((cid) => ({ sc: specConvById.get(cid), src: byConvId.get(cid) }))
     .filter((x) => x.sc && x.src?.abridged)
     .sort((a, b) => (a.src?.recordedAt ?? "").localeCompare(b.src?.recordedAt ?? ""))
     .map((x) =>
       x.sc && x.src
-        ? `- ${x.sc.code} (${where(x.sc, x.src.recordedAt.slice(0, 10))}): ${x.src.abridged}`
+        ? `- ${x.sc.code} (${where(x.sc, x.src.recordedAt.slice(0, 10))}): ${excerpt(x.src.abridged ?? "")}`
         : "",
     );
 
@@ -693,7 +721,12 @@ export function buildWriteThemeUserPrompt(
   userInstructions: string,
   storyFrom: StoryFrom = "all",
 ): string {
-  const { popcornBlock, conversationBlock, abridgedBlock } = buildScopeBlocks(spec, source, scope);
+  const { popcornBlock, conversationBlock, abridgedBlock } = buildScopeBlocks(
+    spec,
+    source,
+    scope,
+    storyFrom,
+  );
   const sections: string[] = [
     dataBlock("REPORT_LANGUAGE", language),
     dataBlock("THEME_ID", themeId),
@@ -725,8 +758,17 @@ export function buildWriteKindUserPrompt(
   userInstructions: string,
   storyFrom: StoryFrom = "all",
 ): string {
-  const { popcornBlock } = buildScopeBlocks(spec, source, { ...scope, conversationIds: [] });
-  const sections: string[] = [dataBlock("REPORT_LANGUAGE", language), dataBlock("KIND", kind)];
+  const { popcornBlock } = buildScopeBlocks(
+    spec,
+    source,
+    { ...scope, conversationIds: [], abridgedIds: [] },
+    storyFrom,
+  );
+  const sections: string[] = [
+    dataBlock("REPORT_LANGUAGE", language),
+    dataBlock("KIND", kind),
+    dataBlock("KIND_TEST", POPCORN_RUBRIC[kind]),
+  ];
   if (userInstructions.trim()) {
     sections.push(dataBlock("HOST_INSTRUCTIONS", userInstructions.trim()));
   }
@@ -749,7 +791,12 @@ export function buildWriteChapterUserPrompt(
   userInstructions: string,
   storyFrom: StoryFrom = "all",
 ): string {
-  const { popcornBlock, conversationBlock, abridgedBlock } = buildScopeBlocks(spec, source, scope);
+  const { popcornBlock, conversationBlock, abridgedBlock } = buildScopeBlocks(
+    spec,
+    source,
+    scope,
+    storyFrom,
+  );
   const view = spec.views.find((v) => v.id === chapter.viewId);
   const measureById = new Map(spec.measures.map((m) => [m.id, m]));
   const specPopcornById = new Map(spec.popcorns.map((p) => [p.id, p]));
@@ -760,6 +807,7 @@ export function buildWriteChapterUserPrompt(
   }
   if (storyFrom !== "all") sections.push(dataBlock("STORY_FROM", storyFrom));
 
+  const visible = new Set(scope.popcornIds);
   const chapterMeta = [
     `id: ${chapter.id}`,
     `template: ${chapter.template}`,
@@ -772,12 +820,14 @@ export function buildWriteChapterUserPrompt(
   }
   if (chapter.stage.spotlightIds.length > 0) {
     const codes = chapter.stage.spotlightIds
+      .filter((id) => visible.has(id))
       .map((id) => specPopcornById.get(id)?.code)
       .filter((c): c is string => Boolean(c));
     if (codes.length > 0) chapterMeta.push(`spotlightCodes: ${codes.join(", ")}`);
   }
   if (chapter.stage.highlightEdges.length > 0) {
     const edges = chapter.stage.highlightEdges
+      .filter(({ a, b }) => visible.has(a) && visible.has(b))
       .map((e) => {
         const ca = specPopcornById.get(e.a)?.code;
         const cb = specPopcornById.get(e.b)?.code;
@@ -849,6 +899,8 @@ export async function proposeViews(
     jsonSchema: PROPOSE_JSON_SCHEMA,
     temperature: 0.25,
     timeoutMs: PROPOSE_TIMEOUT_MS,
+    thinkingBudget: 1024,
+    maxTokens: 6144,
   });
 }
 
@@ -906,6 +958,7 @@ export async function scoreBatch(
     jsonSchema: toResponseSchema(schema),
     temperature: 0.1,
     timeoutMs: SCORE_TIMEOUT_MS,
+    maxTokens: 4096,
     thinkingBudget: 0,
   });
 
@@ -955,6 +1008,8 @@ export async function planStory(
     jsonSchema: PLAN_JSON_SCHEMA,
     temperature: 0.25,
     timeoutMs: PLAN_TIMEOUT_MS,
+    thinkingBudget: 1024,
+    maxTokens: 4096,
   });
 }
 
@@ -978,12 +1033,14 @@ export async function writeTheme(
   const res = await callModel(ctx, {
     step: `write:theme:${themeId}`,
     group: "multi_modal_pro",
-    system: writeThemePrompt,
+    system: [writeThemePrompt, evidencePrompt, sourcesPrompt].join("\n"),
     user,
     schema: ThemeProseSchema,
     jsonSchema: THEME_PROSE_JSON_SCHEMA,
     temperature: 0.35,
     timeoutMs: WRITE_TIMEOUT_MS,
+    thinkingBudget: 512,
+    maxTokens: 2048,
   });
 
   if (!res.answer) return { answer: null, usage: res.usage };
@@ -992,7 +1049,18 @@ export async function writeTheme(
   const lead = cleanScopedProse(res.answer.lead, allowedRefs, 300);
   const synthesis = cleanScopedProse(res.answer.synthesis, allowedRefs, 2400);
   if (!title) return { answer: null, usage: res.usage };
-  return { answer: { title, lead, synthesis }, usage: res.usage };
+  const position =
+    ctx.storyFrom === "unchecked"
+      ? undefined
+      : themePosition(
+          spec,
+          themeId,
+          scope,
+          popcornLookup(source),
+          res.answer.position,
+          source.capped,
+        );
+  return { answer: { title, lead, synthesis, ...(position && { position }) }, usage: res.usage };
 }
 
 /**
@@ -1018,12 +1086,14 @@ export async function writeKind(
   const res = await callModel(ctx, {
     step: `write:kind:${kind}`,
     group: "multi_modal_pro",
-    system: writeKindPrompt,
+    system: [writeKindPrompt, evidencePrompt].join("\n"),
     user,
     schema: KindProseSchema,
     jsonSchema: KIND_PROSE_JSON_SCHEMA,
     temperature: 0.35,
     timeoutMs: WRITE_TIMEOUT_MS,
+    thinkingBudget: 512,
+    maxTokens: 2048,
   });
 
   if (!res.answer) return { answer: null, usage: res.usage };
@@ -1061,12 +1131,14 @@ export async function writeChapter(
   const res = await callModel(ctx, {
     step: `write:chapter:${chapter.id}`,
     group: "multi_modal_pro",
-    system: writeChapterPrompt,
+    system: [writeChapterPrompt, evidencePrompt, sourcesPrompt].join("\n"),
     user,
     schema: ChapterProseSchema,
     jsonSchema: CHAPTER_PROSE_JSON_SCHEMA,
     temperature: 0.35,
     timeoutMs: WRITE_TIMEOUT_MS,
+    thinkingBudget: 512,
+    maxTokens: 2048,
   });
 
   if (!res.answer) return { answer: null, usage: res.usage };

@@ -341,6 +341,13 @@ export const toPublicArtifact: ToPublicArtifact = (artifact) => {
     ),
     themes: artifact.themes.map(
       (t): Theme => ({
+        ...(t.position && {
+          position: {
+            support: [...t.position.support],
+            oppose: [...t.position.oppose],
+            complete: t.position.complete,
+          },
+        }),
         id: t.id,
         title: t.title,
         lead: t.lead,
