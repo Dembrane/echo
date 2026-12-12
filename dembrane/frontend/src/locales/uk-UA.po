@@ -2766,6 +2766,10 @@ msgstr "Схвалено"
 msgid "Approved outcomes · {approved} of {total}"
 msgstr "Підтверджені результати · {approved} з {total}"
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
+msgstr "Схвалені результати можуть містити імена. Якщо ви знеособите копію, вони залишаться в оригінальній розмові."
+
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
 msgstr "В архіві"

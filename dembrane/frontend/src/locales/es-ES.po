@@ -2766,6 +2766,10 @@ msgstr "Aprobado"
 msgid "Approved outcomes · {approved} of {total}"
 msgstr "Resultados aprobados · {approved} de {total}"
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
+msgstr "Los resultados aprobados pueden contener nombres. Si anonimizas la copia, se quedan en la conversación original."
+
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
 msgstr "Archivado"

@@ -564,6 +564,7 @@ export const ProjectConversationRoute = () => {
 							isAnonymized={isAnonymized}
 							isFinished={isFinished}
 							onFinalReady={history ? refreshFlow : undefined}
+							hasVerifiedArtifacts={!!history?.artifacts.length}
 							isLocked={isLocked}
 							participantName={conversation?.participant_name ?? ""}
 							retranscribeBlocked={conversation?.retranscribe_blocked}

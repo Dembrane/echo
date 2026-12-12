@@ -2766,6 +2766,10 @@ msgstr "Schváleno"
 msgid "Approved outcomes · {approved} of {total}"
 msgstr "Schválené výstupy · {approved} z {total}"
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
+msgstr "Schválené výstupy mohou obsahovat jména. Při anonymizaci kopie zůstanou v původním rozhovoru."
+
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
 msgstr "Archivováno"

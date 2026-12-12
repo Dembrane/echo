@@ -25,7 +25,6 @@ const { retranscribe, toastError, toastSuccess, workspaceRole } = vi.hoisted(
 
 vi.mock("@/lib/api", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/api")>()),
-	getVerificationArtefacts: vi.fn(async () => []),
 	retranscribeConversation: retranscribe,
 }));
 vi.mock("@/components/common/Toaster", () => ({
@@ -189,6 +188,47 @@ it("retranscribes a conversation with audio and points to the new one", async ()
 	await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
 	expect(retranscribe).toHaveBeenCalledWith("c-1", "Interview", false, false);
 	expect(toastError).not.toHaveBeenCalled();
+});
+
+it("can copy the approved outcomes already loaded by the host", async () => {
+	retranscribe.mockResolvedValueOnce({
+		new_conversation_id: "c-2",
+		status: "success",
+	});
+	renderIcon({ hasVerifiedArtifacts: true });
+	await retranscribeNow();
+	await waitFor(() =>
+		expect(retranscribe).toHaveBeenCalledWith("c-1", "Interview", false, true),
+	);
+});
+
+it("leaves all approved text on the original when anonymizing a copy", async () => {
+	retranscribe.mockResolvedValueOnce({
+		new_conversation_id: "c-2",
+		status: "success",
+	});
+	renderIcon({ hasVerifiedArtifacts: true });
+	fireEvent.click(screen.getByTestId("transcript-retranscribe-button"));
+	const attach = (await screen.findByTestId(
+		"transcript-retranscribe-attach-artifacts-toggle",
+	)) as HTMLInputElement;
+	expect(attach.checked).toBe(true);
+	const redact = screen.getByTestId("transcript-retranscribe-pii-toggle");
+	fireEvent.click(redact);
+	expect(attach.disabled).toBe(true);
+	expect(attach.checked).toBe(false);
+	expect(screen.getByText(/Approved outcomes can contain names/)).toBeTruthy();
+	fireEvent.click(redact);
+	expect(attach.checked).toBe(true);
+	fireEvent.click(redact);
+	await act(async () => {
+		fireEvent.click(
+			screen.getByTestId("transcript-retranscribe-confirm-button"),
+		);
+	});
+	await waitFor(() =>
+		expect(retranscribe).toHaveBeenCalledWith("c-1", "Interview", true, false),
+	);
 });
 
 it("shows an error when the server answers with an error body", async () => {

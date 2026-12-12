@@ -45,6 +45,7 @@ type ConversationTranscriptSectionProps = {
 	isAnonymized: boolean;
 	isFinished: boolean;
 	onFinalReady?: () => void;
+	hasVerifiedArtifacts?: boolean;
 	isLocked: boolean;
 	participantName: string;
 	retranscribeBlocked?: Conversation["retranscribe_blocked"];
@@ -182,6 +183,7 @@ export const ConversationTranscriptSection = ({
 	isAnonymized,
 	isFinished,
 	onFinalReady,
+	hasVerifiedArtifacts,
 	isLocked,
 	participantName,
 	retranscribeBlocked,
@@ -342,6 +344,7 @@ export const ConversationTranscriptSection = ({
 							<RetranscribeConversationModalActionIcon
 								conversationId={conversationId}
 								conversationName={participantName}
+								hasVerifiedArtifacts={hasVerifiedArtifacts}
 								isAnonymized={isAnonymized}
 								blocked={retranscribeBlocked}
 							/>

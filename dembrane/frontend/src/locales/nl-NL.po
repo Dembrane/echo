@@ -2763,6 +2763,10 @@ msgstr "Goedgekeurd"
 msgid "Approved outcomes · {approved} of {total}"
 msgstr "Goedgekeurde resultaten · {approved} van {total}"
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
+msgstr "Goedgekeurde uitkomsten kunnen namen bevatten. Als je de kopie anonimiseert, blijven ze bij het oorspronkelijke gesprek."
+
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
 msgstr "Gearchiveerd"
