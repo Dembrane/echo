@@ -165,9 +165,6 @@ async function retranscribe(
     if (!chunks.length) throw new NotFoundError("conversation.not_found");
     const { path: merged, duration } = await mergeNow(d, conversationId);
 
-    // An anonymised clone of a conversation that was not: its title and receipt hold
-    // unredacted words, so neither is copied and the summariser writes a redacted title.
-    const unredacted = pii === true && !original.is_anonymized;
     const newConversationId = newId();
     const chunkId = newId();
     const now = d.now().toISOString();
@@ -197,7 +194,9 @@ async function retranscribe(
         link_type: "CLONE",
         date_created: now,
       });
-      if (body.attach_verified_artifacts) {
+      // The new transcript is redacted by its own job. No such pass covers
+      // existing titles, legacy approved text, receipt edits or their audio.
+      if (body.attach_verified_artifacts && !pii) {
         const artifacts = await tx.db
           .select()
           .from(conversation_artifact)
@@ -208,7 +207,6 @@ async function retranscribe(
             ),
           );
         for (const a of artifacts) {
-          if (unredacted && a.key === "receipt") continue;
           await tx.db.insert(conversation_artifact).values({
             id: newId(),
             conversation_id: newConversationId,
@@ -223,10 +221,7 @@ async function retranscribe(
         }
         // A copied receipt with an approved title keeps the AI title off the clone (the
         // summariser's guard), so the clone carries that title itself.
-        if (
-          !unredacted &&
-          artifacts.some((a) => a.key === "receipt" && hasApprovedTitle(a.receipt))
-        )
+        if (artifacts.some((a) => a.key === "receipt" && hasApprovedTitle(a.receipt)))
           await tx.db
             .update(conversation)
             .set({ title: original.title })

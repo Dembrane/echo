@@ -433,7 +433,10 @@ run("portal uploads and audio routes", () => {
       await sql`select key, content, receipt from conversation_artifact where conversation_id = ${body.new_conversation_id}`;
     expect(copied).toMatchObject({ key: "receipt", content: "# Buses", receipt });
 
-    // An anonymised clone of a conversation that was not takes neither the title nor the receipt.
+    // Older approved text and its audio are unredacted too. Even a direct API
+    // request to attach them must not bypass the redaction chosen for the copy.
+    await sql`insert into conversation_artifact (id, conversation_id, key, topic_label, content, approved_at, read_aloud_stream_url)
+      values (${newId()}, ${cid}, 'legacy', 'Next steps', 'Ask Alex at the station', now(), 'legacy-audio')`;
     const anon = await post(`/api/conversations/${cid}/retranscribe`, {
       new_conversation_name: "Again, anonymised",
       use_pii_redaction: true,
@@ -447,6 +450,9 @@ run("portal uploads and audio routes", () => {
     const anonCopied =
       await sql`select key from conversation_artifact where conversation_id = ${anonBody.new_conversation_id}`;
     expect(anonCopied).toHaveLength(0);
+    const originalArtifacts =
+      await sql`select key from conversation_artifact where conversation_id = ${cid} order by key`;
+    expect(originalArtifacts.map((row) => row.key)).toEqual(["legacy", "receipt"]);
   });
 
   test("a chunk the free limit refused serves no audio", async () => {
