@@ -15,7 +15,8 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { inviteToOrg, inviteToWorkspace } from "@/components/invite/api";
 import { API_BASE_URL } from "@/config";
-import { accountFetch, type InvitationBatch } from "@/lib/accountFetch";
+import { accountFetch, confirmAccess } from "@/lib/accountFetch";
+import { apiJson } from "@/lib/apiJson";
 
 const org = "5f1a2b3c-0d4e-4f60-8a71-92b3c4d5e6f7";
 const doc = "0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b";
@@ -171,30 +172,27 @@ it("can use a code already sent despite the resend limit, but stops on an accoun
 });
 
 it("binds concurrent invitations from one submission to one verification and excludes other forms", async () => {
-	const batch: InvitationBatch = {};
 	const send = vi
 		.spyOn(globalThis, "fetch")
 		.mockImplementation(async (url, init) => {
 			if (url === verify) return approved();
 			if (new Headers(init?.headers).get("x-confirmation-session") === session)
-				return Response.json({ status: "invited" });
+				return String(url).endsWith("/check")
+					? Response.json({ session })
+					: Response.json({ status: "invited" });
 			return refused("totp");
 		});
-	const pending = Promise.all([
-		inviteToOrg(org, "first@example.test", "admin", batch),
-		inviteToWorkspace(doc, "second@example.test", "admin", { batch }),
-	]);
+	const pending = confirmAccess();
 	await screen.findByLabelText("Six-digit code");
 	expect((await accountFetch(target, request)).status).toBe(403);
 	await enter("Confirm and grant access");
 	await act(async () => {
-		expect((await pending).map((r) => r.status)).toEqual([
-			"invited",
-			"invited",
+		const confirmation = await pending;
+		const sent = await Promise.all([
+			inviteToOrg(org, "first@example.test", "admin", confirmation),
+			inviteToWorkspace(doc, "second@example.test", "admin", { confirmation }),
 		]);
-		expect(
-			(await inviteToOrg(org, "third@example.test", "admin", batch)).status,
-		).toBe("invited");
+		expect(sent.map((r) => r.status)).toEqual(["invited", "invited"]);
 	});
 	expect(send.mock.calls.filter(([url]) => url === verify)).toHaveLength(1);
 	expect(send.mock.calls.filter(([url]) => url === target)).toHaveLength(1);
@@ -203,6 +201,39 @@ it("binds concurrent invitations from one submission to one verification and exc
 			new Headers(init?.headers).has("x-confirmation-session"),
 		),
 	).toHaveLength(3);
+});
+
+it("checks support access before sending the ticket and its screenshots exactly once", async () => {
+	const send = vi
+		.spyOn(globalThis, "fetch")
+		.mockResolvedValueOnce(refused("totp"))
+		.mockResolvedValueOnce(approved())
+		.mockResolvedValueOnce(Response.json({ session }))
+		.mockResolvedValueOnce(Response.json({ id: "ticket" }));
+	const ticket = new FormData();
+	ticket.set("offer_access", "true");
+	ticket.set("attachments", new File(["example"], "screenshot.png"));
+	const posting = confirmAccess().then((confirmation) =>
+		apiJson("/v2/support/tickets", {
+			body: ticket,
+			confirmation,
+			method: "POST",
+		}),
+	);
+	await screen.findByLabelText("Six-digit code");
+	expect(send).toHaveBeenCalledTimes(1);
+	await enter("Confirm and grant access");
+	await act(async () => {
+		expect(await posting).toEqual({ id: "ticket" });
+	});
+	expect(
+		send.mock.calls.filter(([, init]) => init?.body === ticket),
+	).toHaveLength(1);
+	const upload = send.mock.calls.at(-1)?.[1];
+	expect(new Headers(upload?.headers).get("x-confirmation-session")).toBe(
+		session,
+	);
+	expect(new Headers(upload?.headers).has("content-type")).toBe(false);
 });
 
 it("aborting the original action closes the prompt and cancels verification", async () => {

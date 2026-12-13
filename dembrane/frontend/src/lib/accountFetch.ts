@@ -1,19 +1,12 @@
 import { API_BASE_URL } from "@/config";
+import { ApiRequestError, ensureOk } from "@/lib/errors/read";
 
 export type AccountChallenge = {
 	method: "email" | "totp";
 	session: string;
 };
 
-type Confirmation = {
-	session: string;
-	page: string;
-	accepted: Promise<boolean>;
-};
-
-// Only the invitations submitted together in one form share the same answer.
-// Other open forms can never queue an action behind this person's confirmation.
-export type InvitationBatch = { confirmation?: Confirmation };
+export type ConfirmedAccess = { session: string; page: string };
 let prompting = false;
 
 function action(url: string, method: string | undefined) {
@@ -28,6 +21,7 @@ function action(url: string, method: string | undefined) {
 			: null;
 	}
 	if (method !== "POST") return null;
+	if (route === "me/confirmation/check") return "access";
 	if (
 		/^orgs\/[a-f0-9-]{36}\/account\/documents\/[a-f0-9-]{36}\/sign$/i.test(
 			route,
@@ -61,13 +55,57 @@ function isChallenge(value: unknown): value is AccountChallenge {
 	);
 }
 
-/** Retry once, only on the explicit refusal before any write. The browser
- * binding is checked by the server, including on later invitations in a batch. */
+/** Once verified, never prompt again for this action. Each write checks the
+ * browser binding as well as current permissions and the ten-minute deadline. */
+export function confirmedFetch(
+	url: string,
+	init: RequestInit,
+	proof: ConfirmedAccess,
+) {
+	if (
+		window.location.href !== proof.page ||
+		!url.startsWith(`${API_BASE_URL}/v2/`) ||
+		init.signal?.aborted
+	)
+		throw new ApiRequestError(409, { code: "auth.confirmation_changed" });
+	const headers = new Headers(init.headers);
+	headers.set("x-confirmation-session", proof.session);
+	return fetch(url, { ...init, headers, redirect: "error" });
+}
+
+/** Check before the first invitation in a batch or a ticket upload. Neither
+ * the attachments nor the list of recipients should be sent twice. */
+export async function confirmAccess(): Promise<ConfirmedAccess> {
+	const page = window.location.href;
+	const result = await accountFetch(
+		`${API_BASE_URL}/v2/me/confirmation/check`,
+		{
+			body: "{}",
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			method: "POST",
+			redirect: "error",
+		},
+	);
+	await ensureOk(result);
+	const value = await result.json().catch(() => null);
+	if (
+		page !== window.location.href ||
+		typeof value?.session !== "string" ||
+		!/^[a-f0-9]{64}$/.test(value.session)
+	)
+		throw new ApiRequestError(409, { code: "auth.confirmation_changed" });
+	return { page, session: value.session };
+}
+
+/** Retry once, only on the explicit refusal before any write. Never replay a
+ * stream or queue another action behind an unrelated confirmation. */
 export async function accountFetch(
 	url: string,
 	init: RequestInit,
-	batch?: InvitationBatch,
+	proof?: ConfirmedAccess,
 ) {
+	if (proof) return confirmedFetch(url, init, proof);
 	const kind = action(url, init.method);
 	if (
 		!kind ||
@@ -77,20 +115,8 @@ export async function accountFetch(
 		return fetch(url, init);
 	const page = window.location.href;
 	const active = () => !init.signal?.aborted && page === window.location.href;
-	const confirmed = async (check: Confirmation) => {
-		if (!(await check.accepted) || !active() || check.page !== page)
-			return Response.json(
-				{ code: "auth.confirmation_required" },
-				{ status: 403 },
-			);
-		const headers = new Headers(init.headers);
-		headers.set("x-confirmation-session", check.session);
-		return fetch(url, { ...init, headers, redirect: "error" });
-	};
-	if (batch?.confirmation) return confirmed(batch.confirmation);
-
 	const response = await fetch(url, init);
-	if (response.status !== 403 || response.redirected || !active())
+	if (response.status !== 403 || response.redirected || !active() || prompting)
 		return response;
 	const error = await response
 		.clone()
@@ -99,27 +125,29 @@ export async function accountFetch(
 	if (
 		error?.code !== "auth.confirmation_required" ||
 		!isChallenge(error.detail) ||
-		!active()
+		!active() ||
+		prompting
 	)
 		return response;
-	const challenge = error.detail;
-	// Another worker in this submission may have received its refusal first.
-	const pending = batch?.confirmation as Confirmation | undefined;
-	if (pending)
-		return pending.session === challenge.session
-			? confirmed(pending)
-			: response;
-	if (prompting) return response;
 	prompting = true;
-	const accepted = import("@/components/auth/ConfirmAccountAction")
-		.then(
-			({ confirmAccountAction }) =>
-				active() && confirmAccountAction(challenge, kind, init.signal),
+	try {
+		const { confirmAccountAction } = await import(
+			"@/components/auth/ConfirmAccountAction"
+		);
+		if (
+			!active() ||
+			!(await confirmAccountAction(error.detail, kind, init.signal)) ||
+			!active()
 		)
-		.finally(() => {
-			prompting = false;
+			return Response.json(
+				{ code: "auth.confirmation_required" },
+				{ status: 403 },
+			);
+		return await confirmedFetch(url, init, {
+			page,
+			session: error.detail.session,
 		});
-	const check = { accepted, page, session: challenge.session };
-	if (batch) batch.confirmation = check;
-	return confirmed(check);
+	} finally {
+		prompting = false;
+	}
 }

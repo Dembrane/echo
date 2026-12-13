@@ -1,6 +1,6 @@
 import type { InviteRole } from "@/components/invite/RoleSelect";
 import { API_BASE_URL } from "@/config";
-import { accountFetch, type InvitationBatch } from "@/lib/accountFetch";
+import { accountFetch, type ConfirmedAccess } from "@/lib/accountFetch";
 
 // Error from an invite/sharing endpoint. `code` is set when the server sends a
 // structured `detail` ({ code, message }) the UI branches on; `body` is the whole
@@ -62,7 +62,7 @@ export async function inviteToOrg(
 	orgId: string,
 	email: string,
 	role: InviteRole,
-	batch?: InvitationBatch,
+	confirmation?: ConfirmedAccess,
 ): Promise<OrgInvitePayload> {
 	const res = await accountFetch(
 		`${API_BASE_URL}/v2/orgs/${orgId}/invites`,
@@ -72,7 +72,7 @@ export async function inviteToOrg(
 			headers: { "Content-Type": "application/json" },
 			method: "POST",
 		},
-		batch,
+		confirmation,
 	);
 	const data = await res.json().catch(() => ({}));
 	if (!res.ok) {
@@ -87,7 +87,7 @@ export async function inviteToWorkspace(
 	workspaceId: string,
 	email: string,
 	role: InviteRole,
-	opts: { projectId?: string; batch?: InvitationBatch } = {},
+	opts: { projectId?: string; confirmation?: ConfirmedAccess } = {},
 ): Promise<WorkspaceInvitePayload> {
 	const res = await accountFetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/invite`,
@@ -101,7 +101,7 @@ export async function inviteToWorkspace(
 			headers: { "Content-Type": "application/json" },
 			method: "POST",
 		},
-		opts.batch,
+		opts.confirmation,
 	);
 	const data = await res.json().catch(() => ({}));
 	if (!res.ok) {

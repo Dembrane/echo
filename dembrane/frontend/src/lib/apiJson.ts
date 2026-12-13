@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/config";
+import { type ConfirmedAccess, confirmedFetch } from "@/lib/accountFetch";
 import { ApiRequestError, ensureOk } from "@/lib/errors/read";
 import { staffFetch } from "@/lib/staffFetch";
 
@@ -13,18 +14,23 @@ export async function apiJson<T>(
 		method?: "GET" | "POST" | "PATCH";
 		body?: unknown;
 		signal?: AbortSignal;
+		confirmation?: ConfirmedAccess;
 	} = {},
 ): Promise<T> {
 	const form = init.body instanceof FormData ? init.body : undefined;
 	const json = form ? undefined : init.body;
-	const res = await staffFetch(`${API_BASE_URL}${path}`, {
+	const url = `${API_BASE_URL}${path}`;
+	const request: RequestInit = {
 		body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
 		credentials: "include",
 		headers:
 			json === undefined ? undefined : { "Content-Type": "application/json" },
 		method: init.method ?? "GET",
 		signal: init.signal,
-	});
+	};
+	const res = init.confirmation
+		? await confirmedFetch(url, request, init.confirmation)
+		: await staffFetch(url, request);
 	await ensureOk(res);
 	return (await res.json()) as T;
 }

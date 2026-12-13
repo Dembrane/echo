@@ -70,6 +70,7 @@ run("support routes", () => {
       directusUserId: newId(),
       appUserId: newId(),
       isStaff: o.staff ?? false,
+      accountConfirmedUntil: Date.now() + 600_000,
       staffPolicies: (o.staff ?? false) ? STAFF_POLICIES : [],
       email: `${wordToken()}@example.test`,
     };
@@ -1815,6 +1816,22 @@ run("support routes", () => {
     (await sql`select count(*)::int as n from support_ticket where workspace_id = ${ws}`)[0]?.n;
   const staffTicket = async (id: unknown) =>
     K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${id}`)).data);
+
+  test("a stale admin can ask for help but cannot offer support access, including with attachments", async () => {
+    const { ws, wsAdmin } = await team();
+    const before = await ticketsIn(ws);
+    people.set(wsAdmin.directusUserId, { ...wsAdmin, accountConfirmedUntil: 0 });
+    expect(refused(await raise(wsAdmin, ws, { offer_access: true }))).toEqual([
+      403,
+      "auth.confirmation_required",
+    ]);
+    expect(
+      refused(await raiseWith(wsAdmin, ws, [png("screenshot.png")], { offer_access: true })),
+    ).toEqual([403, "auth.confirmation_required"]);
+    expect(await ticketsIn(ws)).toBe(before);
+    expect(await offerEvents(ws)).toHaveLength(0);
+    expect((await raise(wsAdmin, ws, { offer_access: false })).status).toBe(201);
+  });
 
   test("an admin's offer sets support_access_until to opened plus 24h and writes ticket_access_offered", async () => {
     const { ws, wsAdmin } = await team();

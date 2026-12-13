@@ -94,7 +94,11 @@ beforeEach(() => {
 	ws.refetch.mockReset();
 	toastError.mockReset();
 	sentTickets.length = 0;
-	calls = fakeApi(() => ticket());
+	calls = fakeApi((call) =>
+		call.path === "/v2/me/confirmation/check"
+			? { session: "c".repeat(64) }
+			: ticket(),
+	);
 	Object.defineProperty(document, "referrer", {
 		configurable: true,
 		value: "",
@@ -250,6 +254,10 @@ it("the box shows only with a workspace and starts off; an admin turns it on to 
 	expect(offerBox()?.checked).toBe(true);
 	const sent = await raise("Something seems wrong");
 	expect(sent?.body).toMatchObject({ offer_access: true, workspace_id: B.id });
+	expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual([
+		"/v2/me/confirmation/check",
+		"/v2/support/tickets",
+	]);
 });
 
 it("an admin who leaves it off sends offer_access: false", async () => {

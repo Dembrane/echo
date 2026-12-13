@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { API_BASE_URL } from "@/config";
+import { confirmAccess } from "@/lib/accountFetch";
 import { apiJson } from "@/lib/apiJson";
 import { ApiRequestError, errorCode } from "@/lib/errors/read";
 import type { Trail } from "@/lib/trail";
@@ -339,9 +340,11 @@ type Reply = { id: string; body: string; files: readonly File[] };
 
 export const useRaiseTicket = (onSent?: (sent: Raise) => void) =>
 	useTicketChange(
-		({ files, ...r }: Raise) =>
+		async ({ files, ...r }: Raise) =>
 			apiJson<CustomerTicket>(TICKETS, {
 				body: withImages({ ...r }, files),
+				confirmation:
+					r.offer_access && r.workspace_id ? await confirmAccess() : undefined,
 				method: "POST",
 			}),
 		undefined,

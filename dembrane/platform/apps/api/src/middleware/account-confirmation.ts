@@ -1,6 +1,6 @@
 import { render, subjectOf } from "@dembrane/account";
 import { BadRequestError, ConflictError, ForbiddenError } from "@dembrane/core";
-import { type Ctx, requireUser } from "@dembrane/http";
+import { type Ctx, requireAccountConfirmation, requireUser } from "@dembrane/http";
 import { localeOfEmail } from "@dembrane/i18n";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -30,6 +30,20 @@ export function installAccountConfirmation(app: Hono<Env>, deps: Deps) {
       throw new ConflictError("auth.confirmation_changed");
     return { userId: who.directusUserId, sessionId, binding };
   }
+
+  // Check before uploading a support ticket or sending an invitation batch.
+  // This id detects a change of browser. The write still checks its own permission.
+  app.post("/api/v2/me/confirmation/check", bodyLimit({ maxSize: 128 }), async (c) => {
+    c.header("cache-control", "private, no-store");
+    if (!z.strictObject({}).safeParse(await c.req.json().catch(() => null)).success)
+      throw new BadRequestError("request.invalid");
+    const who = requireUser(c);
+    if (!who.accountChallenge) throw new ForbiddenError("access.forbidden");
+    const { session } = who.accountChallenge;
+    target(c, session);
+    requireAccountConfirmation(who);
+    return c.json({ session });
+  });
 
   app.post("/api/v2/me/confirmation/code", bodyLimit({ maxSize: 1024 }), async (c) => {
     c.header("cache-control", "private, no-store");

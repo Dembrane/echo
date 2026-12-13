@@ -91,7 +91,9 @@ export function requireUser(c: Ctx): Signed {
 }
 
 /** Check after the caller's ordinary permissions. This never grants a role. */
-export function requireAccountConfirmation(who: Signed): void {
+export function requireAccountConfirmation(
+  who: Pick<Signed, "authKind" | "apiKey" | "accountConfirmedUntil" | "accountChallenge">,
+): void {
   if (who.apiKey || who.authKind === "staff_api_key") throw new ForbiddenError("access.forbidden");
   const until = who.accountConfirmedUntil;
   if (until === undefined || !Number.isFinite(until) || until <= Date.now())

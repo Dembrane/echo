@@ -437,6 +437,8 @@ run("a Members invitation of someone a naming or the room invited", () => {
     const { session } = data.detail;
     expect(session).toBeTruthy();
     expect(await waiting(grant.email)).toHaveLength(0);
+    const check = "v2/me/confirmation/check";
+    expect((await post(check, {}, laptop)).status).toBe(403);
     const ask = "v2/me/confirmation/code";
     const verify = "v2/me/confirmation/verify";
     const evil = await api.request(`/api/${ask}`, {
@@ -491,6 +493,11 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(attempts.map((r) => r.status).sort()).toEqual([200, 400]);
     expect((await post(target, grant, phone)).status).toBe(403);
     expect(await waiting(grant.email)).toHaveLength(0);
+    const ready = await post(check, {}, laptop, session);
+    expect(ready.status).toBe(200);
+    expect(ready.headers.get("cache-control")).toContain("no-store");
+    expect(await ready.json()).toEqual({ session });
+    expect((await post(check, {}, phone, session)).status).toBe(409);
     expect((await post(target, grant, laptop, session)).status).toBe(200);
     expect((await one(grant.email)).role).toBe("admin");
     const rows = await w.db.select().from(sessions).where(eq(sessions.userId, user));

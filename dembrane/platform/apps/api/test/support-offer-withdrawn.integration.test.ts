@@ -88,6 +88,7 @@ run("a ticket's access offer ends when the customer withdraws consent", () => {
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
         staffConfirmed: Boolean(directusRoleId),
+        accountConfirmedUntil: Date.now() + 600_000,
         staffPolicies: directusRoleId ? STAFF_POLICIES : [],
       };
       byId.set(p.directusUserId, p);
