@@ -1509,7 +1509,7 @@ msgstr "Ein ruhiger Park ist kein leerer Park"
 msgid "A reason to challenge a proposal or assumption."
 msgstr "Ein Grund, einen Vorschlag oder eine Annahme infrage zu stellen."
 
-#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "A recording clip may start before this card appeared."
 msgstr "Ein Ausschnitt kann schon vor dem Erscheinen dieser Karte beginnen."
 
@@ -2249,8 +2249,8 @@ msgid "AI models"
 msgstr "KI-Modelle"
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "AI question"
-msgstr "KI-Frage"
+#~ msgid "AI question"
+#~ msgstr "KI-Frage"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "AI review"
@@ -5790,6 +5790,10 @@ msgstr "Nächste Aktionen erstellen und nach Priorität organisieren"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Notiz an das dembrane-Team wird verfasst"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Drafts prepared by dembrane"
+msgstr "Entwürfe von dembrane"
+
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Drag audio files here or click to select files"
 msgstr "Ziehe Audio-Dateien hier oder klicke, um Dateien auszuwählen"
@@ -7335,6 +7339,10 @@ msgstr "Gruppe 1, Tisch 3 usw."
 msgid "Group by"
 msgstr "Gruppieren nach"
 
+#: src/components/conversation/ConversationTurn.tsx
+msgid "Group discussion"
+msgstr "Gruppendiskussion"
+
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
 msgstr "Steuere die Berichterstellung mit eigenen Anweisungen."
@@ -7484,6 +7492,7 @@ msgid "Home"
 msgstr "Startseite"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Host"
 msgstr "Host"
 
@@ -7503,8 +7512,8 @@ msgid "Host guides are saved with the project and print with a white background.
 msgstr "Host-Leitfäden werden beim Projekt gespeichert und mit weißem Hintergrund gedruckt."
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "Host question"
-msgstr "Frage der Gesprächsleitung"
+#~ msgid "Host question"
+#~ msgstr "Frage der Gesprächsleitung"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
@@ -10258,6 +10267,7 @@ msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "Noch kein Transkript für dieses Gespräch vorhanden. Bitte später erneut prüfen."
 
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "No transcript for this part of the recording."
 msgstr "Für diesen Teil der Aufnahme liegt kein Transkript vor."
 
@@ -11253,6 +11263,8 @@ msgstr "Sonstiges, nämlich"
 msgid "Our first major release"
 msgstr "Unsere erste Hauptversion"
 
+#: src/components/conversation/ConversationTurn.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Outcome"
 msgstr "Ergebnis"
@@ -12520,6 +12532,7 @@ msgid "Read less"
 msgstr "Weniger anzeigen"
 
 #: src/routes/auth/Register.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Read more"
 msgstr "Mehr lesen"
 
@@ -14728,6 +14741,7 @@ msgstr "IP-Adressen anzeigen"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
+#: src/components/conversation/ConversationTurn.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show less"
@@ -14883,6 +14897,10 @@ msgstr "Wird oben auf dem Bildschirm angezeigt. Jederzeit änderbar."
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Wird in der Kopfzeile der Organisation und in E-Mail-Betreffzeilen angezeigt."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Shown to the group"
+msgstr "Der Gruppe gezeigt"
 
 #: src/components/map/panels/MapToolbar.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -16175,6 +16193,10 @@ msgstr "Der kostenlose Tarif enthält jetzt ein monatliches KI-Kontingent für C
 #: src/components/goal/ProjectGoalSection.tsx
 msgid "The goal guides reports, canvases, and assistant suggestions for this project."
 msgstr "Das Ziel steuert Berichte, Canvases und Vorschläge des Assistenten für dieses Projekt."
+
+#: src/components/conversation/ConversationTurn.tsx
+msgid "The group"
+msgstr "Die Gruppe"
 
 #: src/components/results/ResultItem.tsx
 msgid "The history could not be loaded."
@@ -18435,6 +18457,8 @@ msgstr "Version"
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Version {rev}"
 msgstr "Version {rev}"
 
@@ -18476,6 +18500,7 @@ msgstr "Zusammenfassung ansehen"
 msgid "View your responses"
 msgstr "Deine Antworten anzeigen"
 
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Viewed"
 msgstr "Angesehen"

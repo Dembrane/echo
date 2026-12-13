@@ -1509,7 +1509,7 @@ msgstr "Een rustig park is geen leeg park"
 msgid "A reason to challenge a proposal or assumption."
 msgstr "Een reden om een voorstel of aanname in twijfel te trekken."
 
-#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "A recording clip may start before this card appeared."
 msgstr "Een opnamefragment kan beginnen voordat deze kaart verscheen."
 
@@ -2249,8 +2249,8 @@ msgid "AI models"
 msgstr "AI-modellen"
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "AI question"
-msgstr "AI-vraag"
+#~ msgid "AI question"
+#~ msgstr "AI-vraag"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "AI review"
@@ -5787,6 +5787,10 @@ msgstr "Ontwerp volgende acties en organiseer ze op basis van prioriteit"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Een notitie opstellen die je naar het dembrane-team kunt sturen"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Drafts prepared by dembrane"
+msgstr "Voorstellen van dembrane"
+
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Drag audio files here or click to select files"
 msgstr "Sleep audio bestanden hierheen of klik om bestanden te selecteren"
@@ -7332,6 +7336,10 @@ msgstr "Groep 1, Tafel 3, enz."
 msgid "Group by"
 msgstr "Groeperen op"
 
+#: src/components/conversation/ConversationTurn.tsx
+msgid "Group discussion"
+msgstr "Groepsgesprek"
+
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
 msgstr "Stuur het schrijven van rapporten met je eigen instructies."
@@ -7481,6 +7489,7 @@ msgid "Home"
 msgstr "Home"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Host"
 msgstr "Host"
 
@@ -7500,8 +7509,8 @@ msgid "Host guides are saved with the project and print with a white background.
 msgstr "Hostgidsen worden bij het project opgeslagen en met een witte achtergrond afgedrukt."
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "Host question"
-msgstr "Vraag van de gespreksleider"
+#~ msgid "Host question"
+#~ msgstr "Vraag van de gespreksleider"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
@@ -10255,6 +10264,7 @@ msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "Er is nog geen transcript beschikbaar voor dit gesprek. Controleer later opnieuw."
 
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "No transcript for this part of the recording."
 msgstr "Van dit deel van de opname is geen transcript beschikbaar."
 
@@ -11250,6 +11260,8 @@ msgstr "Anders, namelijk"
 msgid "Our first major release"
 msgstr "Onze eerste grote release"
 
+#: src/components/conversation/ConversationTurn.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Outcome"
 msgstr "Resultaat"
@@ -12517,6 +12529,7 @@ msgid "Read less"
 msgstr "Minder lezen"
 
 #: src/routes/auth/Register.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Read more"
 msgstr "Meer lezen"
 
@@ -14725,6 +14738,7 @@ msgstr "IP-adressen tonen"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
+#: src/components/conversation/ConversationTurn.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show less"
@@ -14880,6 +14894,10 @@ msgstr "Bovenaan het scherm te zien. Je kunt dit altijd wijzigen."
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Wordt getoond in de organisatiekop en in onderwerpregels van e-mails."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Shown to the group"
+msgstr "Aan de groep getoond"
 
 #: src/components/map/panels/MapToolbar.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -16172,6 +16190,10 @@ msgstr "Het gratis abonnement bevat nu een maandelijks AI-budget voor chat, rapp
 #: src/components/goal/ProjectGoalSection.tsx
 msgid "The goal guides reports, canvases, and assistant suggestions for this project."
 msgstr "Het doel stuurt de rapporten, canvassen en suggesties van de assistent in dit project."
+
+#: src/components/conversation/ConversationTurn.tsx
+msgid "The group"
+msgstr "De groep"
 
 #: src/components/results/ResultItem.tsx
 msgid "The history could not be loaded."
@@ -18432,6 +18454,8 @@ msgstr "Versie"
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Version {rev}"
 msgstr "Versie {rev}"
 
@@ -18473,6 +18497,7 @@ msgstr "Bekijk je overzicht"
 msgid "View your responses"
 msgstr "Bekijk je reacties"
 
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Viewed"
 msgstr "Bekeken"

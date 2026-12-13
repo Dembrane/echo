@@ -28,7 +28,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { CopyIconButton } from "@/components/common/CopyIconButton";
 import { Markdown } from "@/components/common/Markdown";
@@ -156,6 +156,20 @@ export const ProjectConversationRoute = () => {
 		isLocked,
 	]);
 	const history = !isLocked && !gone && conversation ? flow.data : undefined;
+	const { hash } = useLocation();
+	const sectionsReady = !!history;
+	// On a direct link the browser looks for the section before the flow arrives.
+	useEffect(() => {
+		if (
+			!sectionsReady ||
+			!["#activity", "#overview", "#transcript"].includes(hash)
+		)
+			return;
+		const frame = requestAnimationFrame(() => {
+			document.getElementById(hash.slice(1))?.scrollIntoView();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [hash, sectionsReady]);
 	const showSummary = !!(
 		conversation?.summary ||
 		conversationChunksQuery.data?.length ||
@@ -320,7 +334,7 @@ export const ProjectConversationRoute = () => {
 	}
 
 	return (
-		<Stack gap="xl" className="relative px-8 py-4">
+		<Stack gap="xl" className="relative px-2 py-4 sm:px-8">
 			<LoadingOverlay visible={conversationQuery.isLoading} />
 
 			{/* Header: name, title, when it was recorded, tags. Duration lives on the list page only. */}

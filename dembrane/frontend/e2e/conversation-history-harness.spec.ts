@@ -171,9 +171,31 @@ for (const width of [375, 1280]) {
 		for (const passage of abridged.split(" … "))
 			await expect(fullTranscript).toContainText(passage);
 		const activity = page.locator("#activity");
-		await expect(activity.getByRole("listitem")).toHaveCount(
-			flow.events.length,
+		const timeline = activity.getByRole("list");
+		await expect(timeline.getByRole("listitem")).toHaveCount(6);
+		const prompt = timeline.getByText("Who might have trouble getting there?");
+		const discussion = timeline.getByText(answer);
+		await expect(prompt).toBeVisible();
+		await expect(discussion).toBeVisible();
+		const questionBox = await prompt.boundingBox();
+		const responseBox = await discussion.boundingBox();
+		if (!questionBox || !responseBox) throw new Error("Missing exchange");
+		expect(responseBox.x).toBeGreaterThan(questionBox.x);
+		expect(responseBox.y).toBeGreaterThan(questionBox.y);
+		// The same clip is both the card discussion and explicit voice feedback.
+		// Show it once, between the original draft and the new wording.
+		await expect(timeline.getByText(correction)).toHaveCount(1);
+		await expect(timeline.getByText(correction)).toBeVisible();
+		await expect(
+			timeline.getByText("Close Market Street to cars."),
+		).toHaveCount(1);
+		await expect(timeline.getByText(revision)).toHaveCount(1);
+		const story = await timeline.innerText();
+		expect(story.indexOf("Close Market Street to cars.")).toBeLessThan(
+			story.indexOf(correction),
 		);
+		expect(story.indexOf(correction)).toBeLessThan(story.indexOf(revision));
+		expect(story.indexOf(revision)).toBeLessThan(story.indexOf("Approved"));
 		await expect(
 			page.getByRole("button", { name: "Scroll to bottom" }),
 		).toHaveCount(0);
@@ -205,7 +227,6 @@ for (const width of [375, 1280]) {
 		await expect(activity.getByRole("listitem").nth(1)).toContainText(
 			"Who might have trouble",
 		);
-		await activity.getByText("What was said while this card was open").click();
 		await expect(activity.getByText(answer)).toBeVisible();
 		await activity.getByText("Outcomes", { exact: true }).click();
 		await activity.locator("summary").first().click();

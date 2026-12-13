@@ -1509,7 +1509,7 @@ msgstr "Tichý park neznamená prázdný park"
 msgid "A reason to challenge a proposal or assumption."
 msgstr "Důvod ke zpochybnění návrhu nebo předpokladu."
 
-#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "A recording clip may start before this card appeared."
 msgstr "Úsek nahrávky může začínat před zobrazením této karty."
 
@@ -2249,8 +2249,8 @@ msgid "AI models"
 msgstr "Modely AI"
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "AI question"
-msgstr "Otázka od AI"
+#~ msgid "AI question"
+#~ msgstr "Otázka od AI"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "AI review"
@@ -5790,6 +5790,10 @@ msgstr "Draft next actions and organize them by priority"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Připravuje se zpráva, kterou můžete poslat týmu dembrane"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Drafts prepared by dembrane"
+msgstr "Návrhy od dembrane"
+
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
@@ -7335,6 +7339,10 @@ msgstr "Skupina 1, Stůl 3 atd."
 msgid "Group by"
 msgstr "Seskupit podle"
 
+#: src/components/conversation/ConversationTurn.tsx
+msgid "Group discussion"
+msgstr "Skupinová diskuse"
+
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
 msgstr "Usnadněte si psaní zpráv vlastními pokyny."
@@ -7484,6 +7492,7 @@ msgid "Home"
 msgstr "Home"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Host"
 msgstr "Hostitel"
 
@@ -7503,8 +7512,8 @@ msgid "Host guides are saved with the project and print with a white background.
 msgstr "Průvodci pro hostitele se ukládají k projektu a tisknou se na bílém pozadí."
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "Host question"
-msgstr "Otázka moderátora"
+#~ msgid "Host question"
+#~ msgstr "Otázka moderátora"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
@@ -10258,6 +10267,7 @@ msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "No transcript exists for this conversation yet. Please check back later."
 
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "No transcript for this part of the recording."
 msgstr "Pro tuto část nahrávky není k dispozici přepis."
 
@@ -11253,6 +11263,8 @@ msgstr "Jiné, a to"
 msgid "Our first major release"
 msgstr "Naše první hlavní vydání"
 
+#: src/components/conversation/ConversationTurn.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Outcome"
 msgstr "Výsledek"
@@ -12520,6 +12532,7 @@ msgid "Read less"
 msgstr "Read less"
 
 #: src/routes/auth/Register.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Read more"
 msgstr "Číst dál"
 
@@ -14728,6 +14741,7 @@ msgstr "Show IP addresses"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
+#: src/components/conversation/ConversationTurn.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show less"
@@ -14883,6 +14897,10 @@ msgstr "Zobrazuje se v horní části obrazovky. Kdykoli to můžete změnit."
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Shown in the organisation header and in email subject lines."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Shown to the group"
+msgstr "Zobrazeno skupině"
 
 #: src/components/map/panels/MapToolbar.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -16175,6 +16193,10 @@ msgstr "Bezplatný tarif teď zahrnuje měsíční příděl AI pro chat, report
 #: src/components/goal/ProjectGoalSection.tsx
 msgid "The goal guides reports, canvases, and assistant suggestions for this project."
 msgstr "Cíl určuje podobu zpráv, pláten a návrhů asistenta pro tento projekt."
+
+#: src/components/conversation/ConversationTurn.tsx
+msgid "The group"
+msgstr "Skupina"
 
 #: src/components/results/ResultItem.tsx
 msgid "The history could not be loaded."
@@ -18437,6 +18459,8 @@ msgstr "Verze"
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Version {rev}"
 msgstr "Verze {rev}"
 
@@ -18478,6 +18502,7 @@ msgstr "Zobrazit váš přehled"
 msgid "View your responses"
 msgstr "View your responses"
 
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Viewed"
 msgstr "Zobrazeno"

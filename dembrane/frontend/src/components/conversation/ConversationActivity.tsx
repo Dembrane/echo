@@ -12,6 +12,13 @@ import { useState } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
 import { kindLabel } from "@/lib/receiptKind";
 import styles from "./ConversationFlow.module.css";
+import {
+	type Clock,
+	SpokenText,
+	TimeNote,
+	Timestamp,
+	Turn,
+} from "./ConversationTurn";
 import type {
 	ConversationFlow,
 	FlowEvent,
@@ -19,10 +26,16 @@ import type {
 	Snapshot,
 	Version,
 } from "./flow";
+import {
+	type ItemEvent,
+	isSpokenFeedback,
+	type Review,
+	type TimelineEntry,
+	timelineEntries,
+	versionOf,
+} from "./timeline";
 
 const pageSize = 20;
-type ItemEvent = Extract<FlowEvent, { item_id: string }>;
-type Clock = (at: string) => string;
 const statusLabel = (value: Outcome["status"]) => {
 	switch (value) {
 		case "approved":
@@ -128,13 +141,6 @@ function Wording({ snapshot }: { snapshot: Snapshot }) {
 	);
 }
 
-function TimeNote() {
-	return (
-		<Text size="xs" c="dimmed">
-			<Trans>A recording clip may start before this card appeared.</Trans>
-		</Text>
-	);
-}
 function Discussion({ event, clock }: { event: FlowEvent; clock: Clock }) {
 	const part = event.discussion;
 	if (!part) return null;
@@ -155,6 +161,7 @@ function Discussion({ event, clock }: { event: FlowEvent; clock: Clock }) {
 		</details>
 	);
 }
+const feedbackLabel = (rev: number) => t`Spoken feedback on version ${rev}`;
 function Speech({
 	feedback,
 	clock,
@@ -162,13 +169,10 @@ function Speech({
 	feedback: NonNullable<Version["feedback"]>;
 	clock: Clock;
 }) {
-	const rev = feedback.about_rev;
 	return (
 		<div className={styles.speech}>
 			<Text size="sm">
-				<strong>
-					<Trans>Spoken feedback on version {rev}</Trans>
-				</strong>
+				<strong>{feedbackLabel(feedback.about_rev)}</strong>
 			</Text>
 			<Text size="xs" c="dimmed">
 				{clock(feedback.from)} – {clock(feedback.until)}
@@ -180,100 +184,265 @@ function Speech({
 		</div>
 	);
 }
-function Timestamp({ at, clock }: { at: string; clock: Clock }) {
+function Question({
+	event,
+	clock,
+}: {
+	event: Extract<FlowEvent, { type: "explore" }>;
+	clock: Clock;
+}) {
 	return (
-		<time
-			className={styles.time}
-			dateTime={at}
-			title={new Date(at).toLocaleString()}
-		>
-			{clock(at)}
-		</time>
+		<>
+			<Turn
+				speaker={event.source === "host" ? "host" : "dembrane"}
+				at={event.at}
+				clock={clock}
+				detail={
+					event.rating &&
+					(event.rating === "good" ? t`Rated helpful` : t`Rated unhelpful`)
+				}
+			>
+				<Text dir="auto" className={styles.words}>
+					{event.text || t`Question no longer available`}
+				</Text>
+			</Turn>
+			{event.discussion && (
+				<Turn
+					speaker="discussion"
+					at={event.at}
+					until={event.discussion.until}
+					clock={clock}
+				>
+					<SpokenText {...event.discussion} />
+				</Turn>
+			)}
+		</>
 	);
 }
-function TimelineRow({
+
+function CardDetails({
 	event,
 	item,
 	clock,
 }: {
-	event: FlowEvent;
-	item: Outcome | undefined;
+	event: ItemEvent;
+	item?: Outcome;
 	clock: Clock;
 }) {
-	if (event.type === "format_feedback")
-		return (
-			<Text size="sm">
-				<strong>
-					<Trans>Abridged transcript</Trans>
-				</strong>{" "}
-				·{" "}
-				{event.rating === null
-					? t`Rating removed`
-					: event.rating === "up"
-						? t`Liked the format`
-						: t`Didn’t like the format`}
-			</Text>
-		);
-	if (event.type === "verify_started")
-		return (
-			<Text>
-				<strong>
-					<Trans>Verification started</Trans>
-				</strong>
-			</Text>
-		);
-	if (event.type === "explore")
-		return (
-			<Stack gap={4}>
-				<Group gap="sm">
-					<Text size="sm">
-						<strong>
-							{event.source === "host" ? t`Host question` : t`AI question`}
-						</strong>
-					</Text>
-					{event.rating && (
-						<Text size="xs" c="dimmed">
-							{event.rating === "good" ? t`Rated helpful` : t`Rated unhelpful`}
-						</Text>
-					)}
-				</Group>
-				<Text dir="auto" className={styles.words}>
-					{event.text || t`Question no longer available`}
-				</Text>
-				<Discussion event={event} clock={clock} />
-			</Stack>
-		);
-	const { rev } = event;
-	const version = item?.versions.find((v) => v.rev === rev);
+	const version = versionOf(item, event);
 	const snapshot =
 		version?.snapshot ??
-		(item?.current?.rev === rev ? item.current.snapshot : undefined);
+		(item?.current?.rev === event.rev ? item.current.snapshot : undefined);
 	const name = item ? label(item, snapshot) : t`Outcome`;
-	const title = (
+	const rev = event.rev;
+	const heading = (
 		<>
 			<strong>{name}</strong> · {actionName(event, version)} ·{" "}
 			{t`Version ${rev}`}
 		</>
 	);
-	if (!snapshot) return <Text size="sm">{title}</Text>;
+	if (!snapshot)
+		return (
+			<div>
+				{heading} <Timestamp clock={clock} at={event.at} />
+			</div>
+		);
 	return (
 		<details className={styles.entry}>
 			<summary>
-				<span>{title}</span>
+				<span>
+					{heading} <Timestamp clock={clock} at={event.at} />
+				</span>
 				<span className={styles.preview} dir="auto">
 					{excerpt(snapshot)}
 				</span>
 			</summary>
-			<Stack gap="sm" mt="xs">
-				{event.type === "version" && version?.feedback && (
-					<Speech feedback={version.feedback} clock={clock} />
-				)}
-				<Wording snapshot={snapshot} />
-				<Discussion event={event} clock={clock} />
-			</Stack>
+			<Wording snapshot={snapshot} />
 		</details>
 	);
 }
+
+function ReviewTurn({
+	row,
+	item,
+	clock,
+}: {
+	row: Review;
+	item?: Outcome;
+	clock: Clock;
+}) {
+	const { first, shown, response } = row;
+	const { rev } = first;
+	const version = versionOf(item, first);
+	const snapshot =
+		version?.snapshot ??
+		(item?.current?.rev === rev ? item.current.snapshot : undefined);
+	const kind = item ? label(item, snapshot) : t`Outcome`;
+	const seen = shown ?? (first.type === "shown" ? first : undefined);
+	const feedback = first.type === "version" ? version?.feedback : undefined;
+	const nextSpeech = item?.versions.find(
+		(v) => v.feedback?.about_rev === rev,
+	)?.feedback;
+	const discussion =
+		seen && !isSpokenFeedback(seen, nextSpeech) ? seen.discussion : undefined;
+
+	// A decision may survive without a matching visit. Keep that action as
+	// recorded, without inventing a prompt or marking an earlier draft as seen.
+	if (first.type === "decision" || first.type === "skipped") {
+		return (
+			<Turn
+				speaker="group"
+				at={first.at}
+				clock={clock}
+				detail={actionName(first)}
+				approved={first.type === "decision" && first.status === "approved"}
+			>
+				<Text size="sm">
+					<strong>{kind}</strong> · {t`Version ${rev}`}
+				</Text>
+				{snapshot && <Wording snapshot={snapshot} />}
+			</Turn>
+		);
+	}
+	return (
+		<>
+			{feedback && (
+				<Turn
+					speaker="group"
+					detail={feedbackLabel(feedback.about_rev)}
+					at={feedback.from}
+					until={feedback.until}
+					clock={clock}
+				>
+					{feedback.text ? (
+						<SpokenText
+							text={feedback.text}
+							approximate={feedback.approximate}
+						/>
+					) : (
+						<Text size="sm">
+							<Trans>No transcript for this part of the recording.</Trans>
+						</Text>
+					)}
+				</Turn>
+			)}
+			<Turn
+				speaker={
+					!version
+						? "record"
+						: version.source === "manual_edit"
+							? "group"
+							: "dembrane"
+				}
+				at={first.at}
+				clock={clock}
+				detail={
+					first.type === "shown"
+						? t`Shown to the group`
+						: actionName(first, version)
+				}
+			>
+				<Text size="sm" className={styles.cardLabel}>
+					<strong>{kind}</strong> · {t`Version ${rev}`}
+				</Text>
+				{snapshot && <Wording snapshot={snapshot} />}
+				{shown && (
+					<Text size="xs" c="dimmed">
+						<Trans>Viewed</Trans> <Timestamp at={shown.at} clock={clock} />
+					</Text>
+				)}
+			</Turn>
+			{discussion && seen && (
+				<Turn
+					speaker="discussion"
+					at={seen.at}
+					until={discussion.until}
+					clock={clock}
+				>
+					<SpokenText {...discussion} />
+				</Turn>
+			)}
+			{response && (
+				<Turn
+					speaker="group"
+					at={response.at}
+					clock={clock}
+					detail={actionName(response)}
+					approved={
+						response.type === "decision" && response.status === "approved"
+					}
+				/>
+			)}
+		</>
+	);
+}
+
+function TimelineRow({
+	row,
+	items,
+	clock,
+}: {
+	row: TimelineEntry;
+	items: Map<string, Outcome>;
+	clock: Clock;
+}) {
+	switch (row.type) {
+		case "explore":
+			return <Question event={row} clock={clock} />;
+		case "verify_started":
+			return (
+				<div className={styles.phase}>
+					<strong>
+						<Trans>Verification started</Trans>
+					</strong>
+					<Timestamp at={row.at} clock={clock} />
+				</div>
+			);
+		case "format_feedback":
+			return (
+				<Turn
+					speaker="group"
+					at={row.at}
+					clock={clock}
+					detail={
+						<>
+							<Trans>Abridged transcript</Trans> ·{" "}
+							{row.rating === null
+								? t`Rating removed`
+								: row.rating === "up"
+									? t`Liked the format`
+									: t`Didn’t like the format`}
+						</>
+					}
+				/>
+			);
+		case "drafts":
+			return (
+				<details className={styles.drafts}>
+					<summary>
+						<Trans>Drafts prepared by dembrane</Trans> ({row.drafts.length})
+					</summary>
+					{row.drafts.map((event) => (
+						<CardDetails
+							key={`${event.item_id}/${event.rev}`}
+							item={items.get(event.item_id)}
+							event={event}
+							clock={clock}
+						/>
+					))}
+				</details>
+			);
+		case "review":
+			return (
+				<ReviewTurn
+					row={row}
+					item={items.get(row.first.item_id)}
+					clock={clock}
+				/>
+			);
+	}
+}
+
 function OutcomeRow({
 	outcome,
 	events,
@@ -330,7 +499,7 @@ function OutcomeRow({
 											<Timestamp at={e.at} clock={clock} />
 											<Text size="sm">{actionName(e)}</Text>
 										</Group>
-										{e.discussion?.text !== speech?.text && (
+										{!isSpokenFeedback(e, speech) && (
 											<Discussion event={e} clock={clock} />
 										)}
 									</div>
@@ -367,14 +536,19 @@ export function ConversationActivity({ events, outcomes }: Props) {
 					(selected === "outcomes" && !outcomes.length)
 				? "all"
 				: selected;
-	const entries = mode === "questions" ? questions : events;
+	const entries =
+		mode === "questions"
+			? questions
+			: mode === "outcomes"
+				? []
+				: timelineEntries(events, items);
 	const reviewed = outcomes.filter((o) => o.status !== null);
 	const approved = reviewed.filter((o) => o.status === "approved").length;
 	const total = reviewed.length;
 	const count = mode === "outcomes" ? outcomes.length : entries.length;
 	const empty = !events.length && !outcomes.length;
 	return (
-		<Stack gap="md" className="ph-no-capture">
+		<Stack gap="md" className={`ph-no-capture ${styles.activity}`}>
 			<Group justify="space-between" gap="sm">
 				<Title order={4}>
 					<Trans>Conversation activity</Trans>
@@ -415,12 +589,14 @@ export function ConversationActivity({ events, outcomes }: Props) {
 							</strong>
 						</Text>
 					)}
-					<Text c="dimmed" size="sm">
-						<Trans>
-							Open an item to see its wording and feedback. Older recordings may
-							have gaps.
-						</Trans>
-					</Text>
+					{mode === "outcomes" && (
+						<Text c="dimmed" size="sm">
+							<Trans>
+								Open an item to see its wording and feedback. Older recordings
+								may have gaps.
+							</Trans>
+						</Text>
+					)}
 					{mode === "outcomes" ? (
 						<div className={styles.outcomes}>
 							{outcomes.slice(0, limit).map((o) => (
@@ -434,25 +610,22 @@ export function ConversationActivity({ events, outcomes }: Props) {
 						</div>
 					) : (
 						<ol className={styles.timeline} key={mode}>
-							{entries.slice(0, limit).map((event, i) => (
-								<li
-									key={`${event.at}/${event.type}/${i}`}
-									data-event={event.type}
-								>
-									<Timestamp at={event.at} clock={clock} />
-									<div>
-										<TimelineRow
-											event={event}
-											clock={clock}
-											item={
-												"item_id" in event
-													? items.get(event.item_id)
-													: undefined
-											}
-										/>
-									</div>
-								</li>
-							))}
+							{entries.slice(0, limit).map((row, i) => {
+								const start =
+									row.type === "review"
+										? row.first
+										: row.type === "drafts"
+											? row.drafts[0]
+											: row;
+								return (
+									<li
+										key={`${start.at}/${row.type}/${i}`}
+										data-event={row.type}
+									>
+										<TimelineRow row={row} items={items} clock={clock} />
+									</li>
+								);
+							})}
 						</ol>
 					)}
 					{count > limit && (

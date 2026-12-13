@@ -1509,7 +1509,7 @@ msgstr "Тихий парк не означає порожній парк"
 msgid "A reason to challenge a proposal or assumption."
 msgstr "Причина поставити під сумнів пропозицію або припущення."
 
-#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "A recording clip may start before this card appeared."
 msgstr "Фрагмент запису може починатися до появи цієї картки."
 
@@ -2249,8 +2249,8 @@ msgid "AI models"
 msgstr "Моделі ШІ"
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "AI question"
-msgstr "Запитання від ШІ"
+#~ msgid "AI question"
+#~ msgstr "Запитання від ШІ"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "AI review"
@@ -5790,6 +5790,10 @@ msgstr "Draft next actions and organize them by priority"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Створюємо чернетку нотатки для команди dembrane"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Drafts prepared by dembrane"
+msgstr "Чернетки від dembrane"
+
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
@@ -7335,6 +7339,10 @@ msgstr "Група 1, Стіл 3 тощо"
 msgid "Group by"
 msgstr "Групувати за"
 
+#: src/components/conversation/ConversationTurn.tsx
+msgid "Group discussion"
+msgstr "Обговорення в групі"
+
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
 msgstr "Спрямовуйте написання звіту власними інструкціями."
@@ -7484,6 +7492,7 @@ msgid "Home"
 msgstr "Home"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Host"
 msgstr "Організатор"
 
@@ -7503,8 +7512,8 @@ msgid "Host guides are saved with the project and print with a white background.
 msgstr "Посібники ведучого зберігаються разом із проєктом і друкуються на білому тлі."
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "Host question"
-msgstr "Запитання від ведучого"
+#~ msgid "Host question"
+#~ msgstr "Запитання від ведучого"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
@@ -10258,6 +10267,7 @@ msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "No transcript exists for this conversation yet. Please check back later."
 
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "No transcript for this part of the recording."
 msgstr "Для цієї частини запису немає транскрипції."
 
@@ -11253,6 +11263,8 @@ msgstr "Інше, а саме"
 msgid "Our first major release"
 msgstr "Наш перший великий випуск"
 
+#: src/components/conversation/ConversationTurn.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Outcome"
 msgstr "Результат"
@@ -12520,6 +12532,7 @@ msgid "Read less"
 msgstr "Згорнути"
 
 #: src/routes/auth/Register.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Read more"
 msgstr "Докладніше"
 
@@ -14728,6 +14741,7 @@ msgstr "Show IP addresses"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
+#: src/components/conversation/ConversationTurn.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show less"
@@ -14883,6 +14897,10 @@ msgstr "Відображається вгорі екрана. Змінюйте �
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Відображається в заголовку організації та в темах листів."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Shown to the group"
+msgstr "Показано групі"
 
 #: src/components/map/panels/MapToolbar.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -16175,6 +16193,10 @@ msgstr "Безкоштовний тариф тепер включає щоміс
 #: src/components/goal/ProjectGoalSection.tsx
 msgid "The goal guides reports, canvases, and assistant suggestions for this project."
 msgstr "Мета визначає звіти, полотна та підказки асистента для цього проєкту."
+
+#: src/components/conversation/ConversationTurn.tsx
+msgid "The group"
+msgstr "Група"
 
 #: src/components/results/ResultItem.tsx
 msgid "The history could not be loaded."
@@ -18437,6 +18459,8 @@ msgstr "Версія"
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Version {rev}"
 msgstr "Версія {rev}"
 
@@ -18478,6 +18502,7 @@ msgstr "Переглянути свій підсумок"
 msgid "View your responses"
 msgstr "View your responses"
 
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Viewed"
 msgstr "Переглянуто"

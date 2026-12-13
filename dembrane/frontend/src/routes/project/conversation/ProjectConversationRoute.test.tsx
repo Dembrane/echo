@@ -398,8 +398,10 @@ describe("Explore and Verify on the conversation page", () => {
 			"What should change?",
 		]);
 		expect(screen.getByText("Rated helpful")).toBeTruthy();
-		fireEvent.click(screen.getByText("What was said while this card was open"));
-		expect(screen.getByText("The budget is limited.")).toBeTruthy();
+		expect(screen.getByText("Group discussion")).toBeTruthy();
+		expect(
+			screen.getByText("The budget is limited.").closest("details"),
+		).toBeNull();
 		expect(
 			screen.getByText("A recording clip may start before this card appeared."),
 		).toBeTruthy();
@@ -423,6 +425,68 @@ describe("Explore and Verify on the conversation page", () => {
 		expect(screen.getByText("Approved outcomes · 1 of 1")).toBeTruthy();
 		expect(screen.getByText("This might work.")).toBeTruthy();
 	});
+	it("shows only recorded discussion and lets the reader expand a long passage in place", async () => {
+		const text = `${"Most riders use the bus. ".repeat(20)}One rider needs a lift.`;
+		vi.mocked(api.get).mockResolvedValueOnce({
+			...flow,
+			events: [
+				{
+					at,
+					discussion: { approximate: false, text, until: then },
+					rating: null,
+					source: "host",
+					text: "How do you travel?",
+					type: "explore",
+				},
+				{ at: then, rating: null, source: "ai", text: null, type: "explore" },
+			],
+			outcomes: [],
+		} satisfies ConversationFlow);
+		renderConversation();
+		const more = await screen.findByRole("button", { name: "Read more" });
+		expect(more.getAttribute("aria-expanded")).toBe("false");
+		expect(screen.queryByText(/One rider needs a lift/)).toBeNull();
+		fireEvent.click(more);
+		expect(screen.getByText(text)).toBeTruthy();
+		expect(screen.getByText("Question no longer available")).toBeTruthy();
+		expect(screen.getAllByText("Group discussion")).toHaveLength(1);
+		fireEvent.click(screen.getByRole("button", { name: "Show less" }));
+		expect(screen.queryByText(/One rider needs a lift/)).toBeNull();
+	});
+
+	it("never attributes newer wording to an earlier decision", async () => {
+		vi.mocked(api.get).mockResolvedValueOnce({
+			...flow,
+			events: [
+				{ at, item_id: "old", rev: 1, type: "shown" },
+				{
+					at: then,
+					item_id: "old",
+					rev: 1,
+					status: "dropped",
+					type: "decision",
+				},
+			],
+			outcomes: [
+				{
+					block: "title",
+					current: { rev: 2, snapshot: { text: "A later title" } },
+					id: "old",
+					label: null,
+					status: "pending",
+					versions: [],
+				},
+			],
+		} satisfies ConversationFlow);
+		renderConversation();
+		expect(await screen.findByText("Left out")).toBeTruthy();
+		expect(screen.queryByText("A later title")).toBeNull();
+		fireEvent.click(screen.getByText("Outcomes"));
+		expect(
+			screen.getByText("A later title", { selector: "summary span" }),
+		).toBeTruthy();
+	});
+
 	it("shows imported wording even when there are no events to put on a timeline", async () => {
 		vi.mocked(api.get).mockResolvedValueOnce({
 			...flow,

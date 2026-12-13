@@ -1509,7 +1509,7 @@ msgstr "Un parco tranquillo non è un parco vuoto"
 msgid "A reason to challenge a proposal or assumption."
 msgstr "Un motivo per mettere in discussione una proposta o un presupposto."
 
-#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "A recording clip may start before this card appeared."
 msgstr "Un estratto della registrazione può iniziare prima della comparsa di questa scheda."
 
@@ -2249,8 +2249,8 @@ msgid "AI models"
 msgstr "Modelli di IA"
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "AI question"
-msgstr "Domanda dell’IA"
+#~ msgid "AI question"
+#~ msgstr "Domanda dell’IA"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "AI review"
@@ -5790,6 +5790,10 @@ msgstr "Draft next actions and organize them by priority"
 msgid "Drafting a note you can send to the dembrane team"
 msgstr "Preparazione di una nota da inviare al team di dembrane"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Drafts prepared by dembrane"
+msgstr "Bozze preparate da dembrane"
+
 #: src/components/dropzone/UploadConversationDropzone.tsx
 msgid "Drag audio files here or click to select files"
 msgstr "Drag audio files here or click to select files"
@@ -7335,6 +7339,10 @@ msgstr "Gruppo 1, Tavolo 3, ecc."
 msgid "Group by"
 msgstr "Raggruppa per"
 
+#: src/components/conversation/ConversationTurn.tsx
+msgid "Group discussion"
+msgstr "Discussione del gruppo"
+
 #: src/components/release/releaseHistory.ts
 msgid "Guide report writing with your own instructions."
 msgstr "Guida la stesura del report con le tue istruzioni."
@@ -7484,6 +7492,7 @@ msgid "Home"
 msgstr "Home"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Host"
 msgstr "Organizzatore"
 
@@ -7503,8 +7512,8 @@ msgid "Host guides are saved with the project and print with a white background.
 msgstr "Le guide per l'host vengono salvate con il progetto e stampate con sfondo bianco."
 
 #: src/components/conversation/ConversationActivity.tsx
-msgid "Host question"
-msgstr "Domanda del moderatore"
+#~ msgid "Host question"
+#~ msgstr "Domanda del moderatore"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
@@ -10258,6 +10267,7 @@ msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "No transcript exists for this conversation yet. Please check back later."
 
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "No transcript for this part of the recording."
 msgstr "Nessuna trascrizione per questa parte della registrazione."
 
@@ -11253,6 +11263,8 @@ msgstr "Altro, ovvero"
 msgid "Our first major release"
 msgstr "La nostra prima versione principale"
 
+#: src/components/conversation/ConversationTurn.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Outcome"
 msgstr "Risultato"
@@ -12520,6 +12532,7 @@ msgid "Read less"
 msgstr "Mostra meno"
 
 #: src/routes/auth/Register.tsx
+#: src/components/conversation/ConversationTurn.tsx
 msgid "Read more"
 msgstr "Leggi di più"
 
@@ -14728,6 +14741,7 @@ msgstr "Show IP addresses"
 
 #: src/features/sidebar/views/InboxView.tsx
 #: src/components/inbox/Inbox.tsx
+#: src/components/conversation/ConversationTurn.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show less"
@@ -14883,6 +14897,10 @@ msgstr "Visibile in alto sullo schermo. Puoi modificarlo in qualsiasi momento."
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Shown in the organisation header and in email subject lines."
 msgstr "Visibile nell'intestazione dell'organizzazione e nell'oggetto delle email."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Shown to the group"
+msgstr "Mostrato al gruppo"
 
 #: src/components/map/panels/MapToolbar.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -16175,6 +16193,10 @@ msgstr "Il piano gratuito ora include una quota mensile di IA per chat, report e
 #: src/components/goal/ProjectGoalSection.tsx
 msgid "The goal guides reports, canvases, and assistant suggestions for this project."
 msgstr "L'obiettivo guida i report, i canvas e i suggerimenti dell'assistente per questo progetto."
+
+#: src/components/conversation/ConversationTurn.tsx
+msgid "The group"
+msgstr "Il gruppo"
 
 #: src/components/results/ResultItem.tsx
 msgid "The history could not be loaded."
@@ -18437,6 +18459,8 @@ msgstr "Versione"
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Version {rev}"
 msgstr "Versione {rev}"
 
@@ -18478,6 +18502,7 @@ msgstr "Vedi la tua ricevuta"
 msgid "View your responses"
 msgstr "Visualizza le tue risposte"
 
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Viewed"
 msgstr "Visualizzato"
