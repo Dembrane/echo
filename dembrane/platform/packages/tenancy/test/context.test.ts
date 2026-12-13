@@ -56,7 +56,14 @@ test("a staff support grant never makes the customer's decisions", async () => {
     source: "staff_support",
     expiresAt: new Date("2026-09-28T00:00:00Z"),
   });
-  const ctx = await workspaceContext(store, ada, W, now);
+  await expect(workspaceContext(store, ada, W, now)).rejects.toBeInstanceOf(ForbiddenError);
+  const visitor: Signed = {
+    ...ada,
+    isStaff: true,
+    authKind: "session",
+    staffPolicies: ["staff:support_join"],
+  };
+  const ctx = await workspaceContext(store, visitor, W, now);
   expect(ctx.isSupportSession).toBe(true);
   expect(() => ctx.requireCustomer()).toThrow(ForbiddenError);
 });

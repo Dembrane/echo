@@ -107,7 +107,7 @@ export function configWithBooking(
     if (carried && Object.keys(carried).length) merged.booking = carried;
     return merged;
   }
-  const entry: Record<string, unknown> = {};
+  const entry: Record<string, unknown> = Object.create(null);
   if (carried && carried.uid === booking.uid) Object.assign(entry, carried);
   for (const [k, v] of Object.entries(booking)) if (v !== null) entry[k] = v;
   merged.booking = entry;

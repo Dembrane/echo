@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { FakeCompleter } from "@dembrane/llm";
 import type postgres from "postgres";
 import type { Json } from "../src/contracts";
-import { type ExecutorDeps, execute, requestRun } from "../src/executor";
+import { type ExecutorDeps, requestRun } from "../src/executor";
 import { contentHash } from "../src/hashing";
 import { POPCORN_SOURCES_KEY, sessionSources } from "../src/recipes";
 import { STAKEHOLDERS_PROMPT_TEXT } from "../src/recipes/stakeholders";
@@ -13,6 +13,7 @@ import {
   appClient,
   C1,
   dropDatabase,
+  executeRun,
   executorDeps,
   freshDatabase,
   hasTemplate,
@@ -52,7 +53,7 @@ run("stakeholders and popcorn against the seed", () => {
       { projectId: P1, recipeId: "stakeholders", scopeKey: "project" },
       deps,
     );
-    expect(await execute(deps, outcome.run.id, "lease-sh")).toBe("ready");
+    expect(await executeRun(deps, outcome.run.id, "lease-sh")).toBe("ready");
     expect(fake.calls.length).toBe(2);
     expect(sha256Hex(String(fake.calls[0]?.system))).toBe(String(S.systemSha));
     expect(fake.calls[0]?.user).toBe(String(S.userText));
@@ -113,7 +114,7 @@ run("stakeholders and popcorn against the seed", () => {
       deps,
     );
     expect(outcome.run.inputManifest?.phrases).toEqual(P.records as Json[]);
-    expect(await execute(deps, outcome.run.id, "lease-pc")).toBe("ready");
+    expect(await executeRun(deps, outcome.run.id, "lease-pc")).toBe("ready");
     const ready = await deps.store.getRun(outcome.run.id);
     const objects = (ready?.outputManifest?.objects as Json[]) ?? [];
     const revisions = await deps.store.getRevisions(

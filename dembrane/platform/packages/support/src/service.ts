@@ -184,7 +184,12 @@ export async function openTicket(
           category: i.suggestedCategory ?? null,
           suggestedCategory: i.suggestedCategory ?? null,
           context: i.context ?? {},
-          ...next(null, { type: "opened", by: i.by }, now, requesterHasWritten([first])),
+          ...next(
+            null,
+            { type: "opened", by: i.by, internal: i.kind === "internal" || i.scope === "internal" },
+            now,
+            requesterHasWritten([first]),
+          ),
           forwardedAt: forwardsToSam(i) ? null : now,
           supportAccessUntil:
             i.offerAccess && i.workspaceId

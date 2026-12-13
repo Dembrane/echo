@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { Writable } from "node:stream";
-import { DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { createBilling, FakeMollie } from "@dembrane/billing";
 import { PlatformError } from "@dembrane/core";
 import { createDb, schema } from "@dembrane/db";
@@ -27,6 +27,8 @@ const STAFF: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000001",
   directusUserId: "d0000000-0000-4000-8000-000000000001",
   isStaff: true,
+  staffConfirmed: true,
+  staffPolicies: STAFF_POLICIES,
 };
 const ALICE: Signed = {
   appUserId: "a0000000-0000-4000-8000-000000000002",
@@ -338,5 +340,51 @@ run("staff console against Postgres", () => {
     const b = body.accounts.find((x) => x.tier === "free");
     expect(b).toMatchObject({ is_comped: false, total_forecast_eur: 0 });
     expect(body.mrr_eur).toBe(309.6);
+    const overviewPath = "/api/v2/admin/billing-overview";
+    expect((await call("alice", "GET", overviewPath)).status).toBe(403);
+    const compact = await call("staff", "GET", overviewPath);
+    expect(compact.status).toBe(200);
+    expect(await compact.json()).toEqual({ mrr_eur: body.mrr_eur, rows: [] });
+
+    const [ws] = await db().select().from(schema.workspace).where(eq(schema.workspace.id, WS));
+    if (!ws) throw new Error("Missing seeded workspace");
+    const path = `/api/v2/admin/orgs/${ws.org_id}/billing-summary`;
+    expect((await call("alice", "GET", path)).status).toBe(403);
+    const summary = await call("staff", "GET", path);
+    expect(summary.status).toBe(200);
+    const data = (await summary.json()) as { accounts: Record<string, unknown>[] };
+    expect(Object.keys(data)).toEqual(["accounts"]);
+    expect(data.accounts).toHaveLength(1);
+    expect(data.accounts[0]).toMatchObject({
+      billing_account_id: ACC,
+      org_id: ws.org_id,
+      tier: "changemaker",
+      total_forecast_eur: 309.6,
+      percent_discount: 10,
+    });
+    expect([WS, WS2]).toContain(data.accounts[0]?.primary_workspace_id as string);
+    expect(Object.keys(data.accounts[0] ?? {}).sort()).toEqual([
+      "active_workspace_count",
+      "billing_account_id",
+      "external_count",
+      "org_id",
+      "payment_mode",
+      "percent_discount",
+      "primary_workspace_id",
+      "seat_count",
+      "tier",
+      "tier_expires_at",
+      "total_forecast_eur",
+      "type_discount",
+    ]);
+    const audit = await db()
+      .select()
+      .from(schema.staff_audit_event)
+      .where(eq(schema.staff_audit_event.action, "admin.org_billing.read"));
+    expect(audit).toMatchObject([{ permission: "staff:billing", targetId: ws.org_id }]);
+    expect(
+      (await call("staff", "GET", `/api/v2/admin/orgs/${crypto.randomUUID()}/billing-summary`))
+        .status,
+    ).toBe(404);
   });
 });

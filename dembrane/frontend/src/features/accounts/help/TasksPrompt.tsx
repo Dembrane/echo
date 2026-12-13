@@ -45,5 +45,9 @@ export default function SignPromptBannerConnected() {
 }
 
 /** On the organisation's overview, Tasks or account page, where the banner would only repeat it. */
-const onOrgPage = (pathname: string, orgId: string) =>
-	new RegExp(`/o/${orgId}/(overview|tasks|account)/?$`).test(pathname);
+const onOrgPage = (pathname: string, orgId: string) => {
+	const path = pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+	return ["overview", "tasks", "account"].some((page) =>
+		path.endsWith(`/o/${orgId}/${page}`),
+	);
+};

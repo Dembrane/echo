@@ -428,6 +428,8 @@ export async function completeTraining(
       status: "active",
       granted_by: staffAppUserId,
       created_at: pyIsoformat(d.clock()),
+      certificate_code: null,
+      revoked_reason: null,
     });
     ids.push(id);
     await d.notifier.emit(

@@ -1,4 +1,15 @@
 import { createHash } from "node:crypto";
+import { trimEdges } from "@dembrane/core";
+import {
+  attribute,
+  decodeEntities,
+  elements,
+  type HtmlElement,
+  type HtmlParent,
+  readFragment,
+  readPage,
+  textOf,
+} from "@dembrane/html";
 
 /**
  * Reading dembrane.com/legal pages into legal_text rows. A page states its version and
@@ -31,72 +42,48 @@ export function legalSha256(body: string): string {
   return createHash("sha256").update(body.replace(/\s+/g, ""), "utf8").digest("hex");
 }
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-};
+export { decodeEntities };
 
-export function decodeEntities(s: string): string {
-  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
-    if (e[0] === "#") {
-      const code =
-        e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
-      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
-    }
-    return ENTITIES[e.toLowerCase()] ?? m;
-  });
-}
-
-/** The inner HTML of the first `<div class="prose"...>`, nesting counted. */
-function proseBlock(html: string): string | null {
-  const start = html.search(/<div class="prose"/);
-  if (start < 0) return null;
-  const open = html.indexOf(">", start) + 1;
-  const tag = /<\/?div\b[^>]*>/g;
-  tag.lastIndex = open;
-  let depth = 1;
-  for (let m = tag.exec(html); m; m = tag.exec(html)) {
-    depth += m[0].startsWith("</") ? -1 : 1;
-    if (depth === 0) return html.slice(open, m.index);
-  }
-  return null;
-}
-
-const BLOCK = /<\/?(p|h[1-6]|li|ul|ol|tr|table|thead|tbody|div|section|blockquote|br)\b[^>]*>/gi;
-
-/**
- * HTML to readable text: one line per block and per list item, cells tab-separated. No
- * bullet characters are added, so the text's fingerprint matches a plain text capture.
- */
-export function htmlToText(html: string): string {
-  const text = html
-    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "")
-    .replace(/<\/t[dh]>\s*<t[dh]\b[^>]*>/gi, "\t")
-    .replace(BLOCK, "\n")
-    .replace(/<[^>]+>/g, "");
-  return decodeEntities(text)
+/** Block boundaries and tab-separated table cells are part of the readable legal copy. */
+function legalBody(root: HtmlParent): string {
+  return textOf(root, "prose")
     .split("\n")
-    .map((l) => l.replace(/[ \t]+$/g, "").replace(/^[ ]+/g, ""))
+    .map((line) => trimEdges(line, " \t", "end").replace(/^ +/, ""))
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
+export function htmlToText(html: string): string {
+  return legalBody(readFragment(html));
+}
+
 /** A live legal page. Throws when the page lacks what an offer must name. */
 export function parseLegalPage(html: string): ParsedLegal {
-  const title = decodeEntities(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] ?? "")
-    .replace(/<[^>]+>/g, "")
-    .trim();
-  const version = /aria-label="Version"[^>]*>\s*([^<\s][^<]*?)\s*</i.exec(html)?.[1];
-  const effectiveOn = /<time\b[^>]*datetime="(\d{4}-\d{2}-\d{2})"/i.exec(html)?.[1] ?? null;
-  const prose = proseBlock(html);
-  if (!title || !version || prose === null)
+  const page = readPage(html, true);
+  let title = "";
+  let version = "";
+  let effectiveOn: string | null = null;
+  let prose: HtmlElement | undefined;
+  for (const element of elements(page)) {
+    if (element.tagName === "h1" && !title) title = textOf(element).trim();
+    if (!version && attribute(element, "aria-label")?.toLowerCase() === "version")
+      version = textOf(element).trim();
+    if (element.tagName === "time" && !effectiveOn) {
+      const date = attribute(element, "datetime");
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) effectiveOn = date;
+    }
+    if (
+      !prose &&
+      element.tagName === "div" &&
+      attribute(element, "class")?.split(/\s+/).includes("prose")
+    )
+      prose = element;
+  }
+  // An implied closing tag can mean a truncated download. Never sign a partial capture.
+  if (!title || !version || !prose?.sourceCodeLocation?.endTag)
     throw new Error("legal page is missing its title, version or text");
-  const body = htmlToText(prose);
+  const body = legalBody(prose);
   if (body.length < 200) throw new Error("legal page text is implausibly short");
   return { title, version, effectiveOn, body, sha256: legalSha256(body) };
 }

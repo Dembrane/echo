@@ -44,7 +44,7 @@ export function AssigneeMark({ row }: { row: InboxRow }) {
 	const name = row.assignee_name;
 	return (
 		<Group gap={8} wrap="nowrap" miw={0}>
-			<PersonAvatar person={{ name, avatar: row.assignee_avatar }} size={24} />
+			<PersonAvatar person={{ avatar: row.assignee_avatar, name }} size={24} />
 			<Text size="xs" truncate data-testid="support-assignee">
 				{name ?? <Trans>Former user</Trans>}
 			</Text>

@@ -48,6 +48,8 @@ export interface AccessStore {
     appUserId: string,
     now: Date,
   ): Promise<MembershipRow | null>;
+  /** A staff visit is separate from the user's own direct memberships. */
+  hasSharedVisit?(workspaceId: string, appUserId: string, now: Date): Promise<boolean>;
   orgRole(orgId: string, appUserId: string): Promise<string | null>;
   project(id: string): Promise<ProjectRow | null>;
   hasProjectShare(projectId: string, appUserId: string): Promise<boolean>;

@@ -196,7 +196,7 @@ export async function editMethodology(
       "Not allowed",
     );
   }
-  const updates: Record<string, string> = {};
+  const updates: Record<string, string> = Object.create(null);
   for (const f of ["name", "description", "framing"] as const) {
     if (!fieldsSet.has(f)) continue;
     const v = trimOptional(body[f], f);

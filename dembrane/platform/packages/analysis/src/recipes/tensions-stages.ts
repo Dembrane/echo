@@ -1,3 +1,4 @@
+import { W, WB_END, WB_START } from "@dembrane/core/patterns";
 import type { Json } from "../contracts";
 import { pyRepr } from "../registry";
 import { pySplit } from "../text";
@@ -17,11 +18,7 @@ export const MAX_POSITIONS_TOTAL = 80;
 export const MIN_ZERO_SUM = 0.2;
 export const MAX_QUOTES_PER_TENSION = 4;
 
-// Python's \w (Unicode letters, numbers, underscore) and \b around it; JavaScript's own
-// \w and \b are ASCII-only, which would change what the gates flag in other languages.
-export const W = "[\\p{L}\\p{N}_]";
-export const WB_START = `(?<!${W})`;
-export const WB_END = `(?!${W})`;
+export { W, WB_END, WB_START } from "@dembrane/core/patterns";
 
 export const DEDUPE_SCHEMA: Json = {
   type: "object",

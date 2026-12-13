@@ -21,7 +21,7 @@ import { routerPaths } from "./routes";
 //   EMAIL, PASSWORD, WORKSPACE_ID, PROJECT_ID   the owner and the demo (required)
 //   ORG_ID           the demo's organisation (organisation and signing pages)
 //   OWN_WORKSPACE_ID a workspace of the login's own for the empty project
-//   STAFF_EMAIL, STAFF_PASSWORD   a dembrane admin, for /admin
+//   STAFF_EMAIL, STAFF_PASSWORD   a dembrane admin, for /staff
 //   MEMBER_EMAIL, MEMBER_PASSWORD a plain member of the demo workspace
 //   ONLY=a,b         only the flows whose path contains one of these
 //   REPORT_ONLY=1    write the report without failing any page
@@ -88,8 +88,8 @@ const FIXTURES: Record<
 		link: new RegExp(`/conversations/(${UUID})`),
 	},
 	$demo: {
-		from: "/admin/accounts",
-		link: new RegExp(`/admin/accounts/demos/(${UUID})`),
+		from: "/staff/organisations",
+		link: new RegExp(`/staff/accounts/demos/(${UUID})`),
 	},
 	$doc: {
 		env: "DOC_ID",

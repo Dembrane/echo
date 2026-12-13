@@ -1,3 +1,4 @@
+import { supportAssignees } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { type Db, schema } from "@dembrane/db";
 import {
@@ -16,9 +17,8 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 import { storedAttachments } from "./attachments";
-import { contextPath, type Place, type PlaceRef, type Places } from "./came-from";
+import { contextPath, type Place, type PlaceRef, type Places, safeSupportPage } from "./came-from";
 import { About, ClientContext, Trail } from "./contract";
 import {
   type CategoryFilter,
@@ -49,7 +49,6 @@ const {
   org,
   workspace,
   directus_users,
-  directus_roles,
   project,
   conversation,
   project_chat: chat,
@@ -67,10 +66,23 @@ export type Conn = Db | Tx;
 type NewTicket = Omit<Ticket, "number" | "messages" | "version" | "requesterSeenAt"> & {
   context: Record<string, unknown>;
   forwardedAt: string | null;
+  slaDueAt?: string | null;
 };
+
+const DEFAULT_SLA_MS = 24 * 60 * 60 * 1000;
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 const date = (s: string | null) => (s === null ? null : new Date(s));
+
+export function defaultTicketSlaDueAt(
+  t: Pick<NewTicket, "scope" | "status" | "createdAt" | "slaDueAt">,
+): Date | null {
+  if (t.slaDueAt !== undefined) return date(t.slaDueAt);
+  if (t.scope !== "internal" && t.status === "waiting_on_dembrane") {
+    return new Date(new Date(t.createdAt).getTime() + DEFAULT_SLA_MS);
+  }
+  return null;
+}
 
 function oneOf<T extends string>(allowed: readonly T[], stored: string): T {
   const hit = allowed.find((a) => a === stored);
@@ -79,13 +91,15 @@ function oneOf<T extends string>(allowed: readonly T[], stored: string): T {
 }
 
 export async function insertTicket(c: Conn, t: NewTicket): Promise<void> {
+  const createdAt = new Date(t.createdAt);
   await c.insert(ticket).values({
     ...t,
     firstResponseAt: date(t.firstResponseAt),
     resolvedAt: date(t.resolvedAt),
     forwardedAt: date(t.forwardedAt),
     supportAccessUntil: date(t.supportAccessUntil),
-    createdAt: new Date(t.createdAt),
+    slaDueAt: defaultTicketSlaDueAt(t),
+    createdAt,
     updatedAt: new Date(t.updatedAt),
   });
 }
@@ -124,6 +138,8 @@ export async function writeQuietFields(c: Conn, id: string, f: QuietFields): Pro
 }
 
 export async function writeClock(c: Conn, id: string, k: Clock, now: string): Promise<void> {
+  const waitingOnDembrane = k.status === "waiting_on_dembrane";
+  const clearsSla = k.status === "waiting_on_customer" || k.status === "resolved";
   await c
     .update(ticket)
     .set({
@@ -131,6 +147,16 @@ export async function writeClock(c: Conn, id: string, k: Clock, now: string): Pr
       firstResponseAt: date(k.firstResponseAt),
       resolvedAt: date(k.resolvedAt),
       updatedAt: new Date(now),
+      ...(clearsSla && { slaDueAt: null }),
+      ...(waitingOnDembrane && {
+        snoozedUntil: null,
+        slaDueAt: sql`coalesce(${ticket.slaDueAt}, case ${ticket.priority}
+          when 'urgent' then ${now}::timestamptz + interval '2 hours'
+          when 'high' then ${now}::timestamptz + interval '4 hours'
+          when 'low' then ${now}::timestamptz + interval '72 hours'
+          else ${now}::timestamptz + interval '24 hours'
+        end)`,
+      }),
       // A resolved ticket no longer offers access; reopening does not offer it again.
       ...(k.status === "resolved" && { supportAccessUntil: null }),
       ...bumped,
@@ -214,20 +240,9 @@ export async function ticketsOfOrg(c: Conn, orgId: string, scope?: TicketScope):
 const resolved = inArray(ticket.status, storedAs("resolved"));
 const unresolved = notInArray(ticket.status, storedAs("resolved"));
 
-// As apps/api's principal lookup: staff hold this role and are neither suspended nor archived.
-const STAFF_ROLE = "Administrator";
-const INACTIVE = ["suspended", "archived"];
-type StaffTables = { u: { status: AnyColumn }; r: { name: AnyColumn } };
-const activeStaffOf = ({ u, r }: StaffTables) =>
-  and(eq(r.name, STAFF_ROLE), or(isNull(u.status), notInArray(u.status, INACTIVE)));
-const isActiveStaff = activeStaffOf({ u: directus_users, r: directus_roles });
-const au = alias(directus_users, "au");
-const ar = alias(directus_roles, "ar");
-
-/** Whether `k`'s assignee is active staff; a ticket whose assignee is not counts as unassigned. */
-export const activelyAssignedOf = (k: string) =>
-  sql`exists (select 1 from ${directus_users} ${au} join ${directus_roles} ${ar} on ${ar.id} = ${au.role}
-    where ${au.id} = ${sql.raw(`${k}.assignee_user_id`)} and ${activeStaffOf({ u: au, r: ar })})`;
+/** An absent, expired or no longer permitted assignee puts the case back in the queue. */
+export const activelyAssigned = (c: Conn, id: SQL | AnyColumn) =>
+  sql`coalesce(${inArray(sql`${id}`, supportAssignees(c))}, false)`;
 
 // To the microsecond, as stored, so a page never ends between two rows a Date rounds together.
 const exact = (x: SQL | AnyColumn) =>
@@ -367,7 +382,6 @@ export const waitingSinceOf = (k: string) => {
 };
 
 const waitingSince = waitingSinceOf("support_ticket");
-const activelyAssigned = activelyAssignedOf("support_ticket");
 const isoOf = (exactTime: string | null) => exactTime && new Date(exactTime).toISOString();
 
 const labelled = (c: Conn) =>
@@ -432,7 +446,7 @@ export async function avatars(
 
 const PREVIEW_LENGTH = 200;
 
-/** Each ticket's newest message, notes included, cut to a preview. */
+/** A short preview of the newest public message. Notes stay inside the case. */
 async function lastMessages(c: Conn, ids: string[]): Promise<Map<string, MessagePreview>> {
   if (!ids.length) return new Map();
   const rows = await c
@@ -442,7 +456,7 @@ async function lastMessages(c: Conn, ids: string[]): Promise<Map<string, Message
       visibility: message.visibility,
     })
     .from(message)
-    .where(inArray(message.ticketId, ids))
+    .where(and(inArray(message.ticketId, ids), eq(message.visibility, "public")))
     .orderBy(message.ticketId, desc(message.createdAt), desc(message.id));
   return new Map(
     rows.map((r) => [
@@ -464,7 +478,7 @@ export async function staffTicketById(c: Conn, id: string): Promise<StaffTicket 
         ...t,
         ...labels,
         waitingSince: isoOf(waitedAt),
-        pageUrl: str(context.page_url),
+        pageUrl: safeSupportPage(str(context.page_url)),
         client: ClientContext.nullable()
           .catch(null)
           .parse(context.client ?? null),
@@ -486,9 +500,10 @@ export type InboxSearch =
   | { number: null; text: string }
   | null;
 
-const QUEUES: Record<Queue, (me: string) => SQL | undefined> = {
-  unassigned: () => and(unresolved, sql`not ${activelyAssigned}`),
-  mine: (me) => and(unresolved, eq(ticket.assigneeUserId, me)),
+const QUEUES: Record<Queue, (me: string, c: Conn) => SQL | undefined> = {
+  unassigned: (_, c) => and(unresolved, sql`not ${activelyAssigned(c, ticket.assigneeUserId)}`),
+  mine: (me, c) =>
+    and(unresolved, eq(ticket.assigneeUserId, me), activelyAssigned(c, ticket.assigneeUserId)),
   waiting_on_dembrane: () => inArray(ticket.status, storedAs("waiting_on_dembrane")),
   answered: () =>
     and(inArray(ticket.status, storedAs("waiting_on_customer")), ne(ticket.scope, "internal")),
@@ -541,7 +556,7 @@ export async function inboxRows(
           : q.category === "none"
             ? isNull(ticket.category)
             : eq(ticket.category, q.category),
-        everywhere ? undefined : QUEUES[q.queue](q.staffUserId),
+        everywhere ? undefined : QUEUES[q.queue](q.staffUserId, c),
         q.before ? after(q.before) : undefined,
       ),
     )
@@ -552,7 +567,16 @@ export async function inboxRows(
     withPeopleNames(c, page),
     lastMessages(
       c,
-      page.map((r) => r.row.id),
+      // Only in-product requests get a public preview. Staff intake and
+      // external channels stay inside the individual ticket.
+      page
+        .filter(
+          ({ row }) =>
+            row.kind !== "internal" &&
+            row.scope !== "internal" &&
+            ["app", "feedback", "assistant", "mcp", "accounts"].includes(row.source),
+        )
+        .map((r) => r.row.id),
     ),
   ]);
   const end = page.at(-1);
@@ -691,8 +715,12 @@ export async function activeStaffIdByEmail(c: Conn, email: string): Promise<stri
   const [u] = await c
     .select({ id: directus_users.id })
     .from(directus_users)
-    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(and(sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`, isActiveStaff))
+    .where(
+      and(
+        sql`lower(${directus_users.email}) = ${email.trim().toLowerCase()}`,
+        inArray(directus_users.id, supportAssignees(c)),
+      ),
+    )
     .orderBy(asc(directus_users.id))
     .limit(1);
   return u?.id ?? null;
@@ -708,8 +736,7 @@ export async function activeStaffIds(
   const rows = await c
     .select({ id: directus_users.id })
     .from(directus_users)
-    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(and(isActiveStaff, inArray(directus_users.id, want)));
+    .where(and(inArray(directus_users.id, supportAssignees(c)), inArray(directus_users.id, want)));
   return new Set(rows.map((u) => u.id));
 }
 
@@ -725,8 +752,12 @@ export async function activeStaff(c: Conn, only?: readonly string[]): Promise<St
       avatar: directus_users.avatar,
     })
     .from(directus_users)
-    .innerJoin(directus_roles, eq(directus_roles.id, directus_users.role))
-    .where(and(isActiveStaff, only ? inArray(directus_users.id, [...only]) : undefined));
+    .where(
+      and(
+        inArray(directus_users.id, supportAssignees(c)),
+        only ? inArray(directus_users.id, [...only]) : undefined,
+      ),
+    );
   return rows
     .flatMap((u) => {
       const name = nameOf(u);

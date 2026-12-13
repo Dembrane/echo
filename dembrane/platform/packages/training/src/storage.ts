@@ -1,6 +1,6 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import type { TrainingStore } from "./store";
 
 const { training, training_license, app_user, org, org_membership } = schema;
@@ -122,15 +122,15 @@ export function trainingStorage(db: Db): TrainingStore {
         .where(eq(training_license.app_user_id, appUserId))
         .orderBy(desc(training_license.expires_at), asc(training_license.id));
     },
-    async licensesOfOrgUsers(orgId, userIds) {
+    async licensesOfOrgUsers(_orgId, userIds) {
       if (!userIds.length) return [];
       return db
         .select()
         .from(training_license)
         .where(
           and(
-            eq(training_license.org_id, orgId),
             inArray(training_license.app_user_id, [...userIds]),
+            or(isNull(training_license.status), eq(training_license.status, "active")),
           ),
         )
         .orderBy(desc(training_license.expires_at), asc(training_license.id));
@@ -152,6 +152,7 @@ export function trainingStorage(db: Db): TrainingStore {
           and(
             inArray(training_license.training_id, [...ids]),
             eq(training_license.status, "active"),
+            gt(training_license.expires_at, new Date().toISOString()),
           ),
         )
         .groupBy(training_license.training_id);

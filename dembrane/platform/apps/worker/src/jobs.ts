@@ -161,6 +161,11 @@ export function registrations(deps: {
   const inboxAll = Boolean(inboxTarget) && config.samInbox.scope === "all";
   const toSamAll = (toMessage: (payload: Record<string, unknown>) => SamMessage | null) =>
     inboxAll ? toSam(toMessage) : teamWebhook;
+  // Only an explicitly configured internal host may deliver sales transcripts.
+  const salesStore = webhooksStorage(
+    db,
+    config.webhooks.enabled && inboxAll ? config.accounts.staffOrgId : undefined,
+  );
   const analysisDeps = {
     db,
     logger,
@@ -232,7 +237,7 @@ export function registrations(deps: {
     {
       jobs: [dispatchWebhook],
       async register(queue) {
-        const store = webhooksStorage(db);
+        const store = salesStore;
         const deliver = httpDeliver({
           enabled: config.webhooks.enabled,
           allowPrivate: config.webhooks.allowPrivateTargets,
@@ -245,6 +250,7 @@ export function registrations(deps: {
       },
     },
     samInboxRegistration({
+      salesStore,
       post: inboxTarget ? httpSamInbox(inboxTarget, inboxOpts) : null,
       logger,
     }),

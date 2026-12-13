@@ -489,6 +489,47 @@ run("two browsers per account", () => {
       expect(left.find((row) => row.deviceId === null)?.userAgent).toStartWith("staff-api-key:");
     });
 
+  test("a sign-in whose user agent claims to be a staff API key is refused, by password or by code", async () => {
+    const email = "forger@example.com";
+    const userId = await person(email);
+    const sessions = () =>
+      database.db
+        .select({ userAgent: schema.auth_session.userAgent })
+        .from(schema.auth_session)
+        .where(eq(schema.auth_session.userId, userId));
+    const forge = (agent: string, device?: string, code?: string) =>
+      post(
+        code ? "/sign-in/email-otp" : "/sign-in/email",
+        code ? { email, otp: code } : { email, password: PASSWORD },
+        { "user-agent": agent, ...(device && { [DEVICE_ID_HEADER]: device }) },
+      );
+    // As the CLI writes a key's session, and as near to it as a header can be written.
+    for (const agent of [
+      "staff-api-key:forged|until=4102444800|scope=staff:accounts",
+      "staff-api-key:forged",
+      "Staff-API-Key:forged|scope=staff:grant",
+      "  staff-api-key:forged",
+    ]) {
+      const res = await forge(agent);
+      expect([agent, res.status]).toEqual([agent, 403]);
+      expect(res.headers.getSetCookie().join(";")).not.toContain("session_token");
+    }
+    await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+    expect((await forge("staff-api-key:forged", undefined, codes.get(email))).status).toBe(403);
+    // Nothing was written: there is no session to be a key, or to sit outside the count.
+    expect(await sessions()).toEqual([]);
+
+    // The same person in a browser signs in as ever, and the third browser is still held.
+    await signIn(email, LAPTOP);
+    await signIn(email, PHONE);
+    const tablet = await signIn(email, TABLET);
+    expect((await others(tablet)).held).toBe(true);
+    expect((await forge("staff-api-key:forged", "browser-fourth-0004")).status).toBe(403);
+    const now = await sessions();
+    expect(now).toHaveLength(3);
+    expect(now.some((s) => s.userAgent?.toLowerCase().includes("staff-api-key"))).toBe(false);
+  });
+
   test("without a session there is nothing to ask or replace", async () => {
     const res = await auth.handler(new Request(`${API}/other-sessions`));
     expect(res.status).toBe(401);

@@ -76,6 +76,13 @@ const switches = [
     prod: false,
     staging: true,
   },
+  {
+    path: "mail.sendingEnabled",
+    env: "EMAIL_SENDING_ENABLED",
+    default: true,
+    prod: true,
+    staging: true,
+  },
 ] as const;
 
 const secrets = Object.fromEntries(

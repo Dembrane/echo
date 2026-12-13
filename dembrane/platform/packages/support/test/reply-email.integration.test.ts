@@ -24,6 +24,7 @@ import {
   supportMetrics,
   viewerFacts,
 } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -383,6 +384,7 @@ run("reply emails to the requester", () => {
     await sql`insert into directus_roles (id, name) values (${STAFF_ROLE}, 'Administrator')
       on conflict do nothing`;
     await sql`update directus_users set role = ${STAFF_ROLE} where id = ${assignee.directusUserId}`;
+    await grantSupport(sql, assignee.directusUserId);
     await sql`update support_ticket set assignee_user_id = ${assignee.directusUserId} where id = ${t.id}`;
     return t;
   };
@@ -396,7 +398,7 @@ run("reply emails to the requester", () => {
       replyEmail: email,
     });
 
-  test("a customer reply emails the assignee in their language, linking the staff thread", async () => {
+  test("even in full mode assignees receive a localised link without customer content", async () => {
     const [requester, kim] = [
       await person({ first: "Ada" }),
       await person({ first: "Kim", language: "nl" }),
@@ -411,19 +413,16 @@ run("reply emails to the requester", () => {
         workflowId: `support.requester_replied:${messageId}`,
         payload: {
           to: kim.email,
-          subject: `Reactie van de klant op ticket #${t.number}: Secret subject`,
+          subject: `Reactie van de klant op ticket #${t.number}`,
           template: "support_requester_replied",
           language: "nl-NL",
           context: `support requester replied ${messageId}`,
           data: {
-            content: "full",
+            content: "pointer",
             ticket_number: String(t.number),
             ticket_url: `https://dash.test/nl-NL/admin/support/${t.id}`,
             resolved: "no",
-            subject: "Secret subject",
-            message: "Still broken",
             first_name: "Kim",
-            author_name: "Ada",
           },
         },
       },
@@ -661,22 +660,26 @@ run("reply emails to the requester", () => {
   });
 
   test("an assignee who is no longer active staff counts as none: sam hears the reply, the ticket is Unassigned", async () => {
-    const [requester, kim, lou, max] = [
-      await person({ first: "Ada" }),
+    const requester = await person({ first: "Ada" });
+    const agents = [
       await person({ first: "Kim" }),
       await person({ first: "Lou" }),
       await person({ first: "Max" }),
-    ];
-    const gone = [
-      await assigned(kim, requester),
-      await assigned(lou, requester),
-      await assigned(max, requester),
-    ];
+      await person({ first: "Lee" }),
+      await person({ first: "Jo" }),
+      await person({ first: "Jay" }),
+    ] as const;
+    const [kim, lou, max, lee, jo, jay] = agents;
+    const gone = await Promise.all(agents.map((agent) => assigned(agent, requester)));
     await sql`update directus_users set status = 'suspended' where id = ${kim.directusUserId}`;
     await sql`update directus_users set status = 'archived' where id = ${lou.directusUserId}`;
     await sql`update directus_users set role = null where id = ${max.directusUserId}`;
+    await sql`update staff_policy_grant set revoked_at=now(),revoked_reason='changed teams'
+      where app_user_id in ${sql([lee.appUserId, jo.appUserId, jay.appUserId])}`;
+    await grantSupport(sql, jo.directusUserId, "read");
+    await grantSupport(sql, jay.directusUserId, "write", "2021-01-01");
     const { jobs, email, notes } = toSam();
-    const ids = [newId(), newId(), newId()];
+    const ids = gone.map(() => newId());
     for (const [i, t] of gone.entries()) await reply(email, requester, t.id, ids[i] as string);
     expect(notes.map((n) => [n.code, n.id])).toEqual(
       ids.map((id) => ["echo_support_unassigned_reply_v1", id]),
@@ -684,7 +687,7 @@ run("reply emails to the requester", () => {
     expect(jobs.queued).toEqual([]);
     const bells =
       await sql`select n.id from notification n join app_user u on u.id = n.audience_user_id
-      where u.directus_user_id in ${sql([kim.directusUserId, lou.directusUserId, max.directusUserId])}`;
+      where u.directus_user_id in ${sql(agents.map((a) => a.directusUserId))}`;
     expect([...bells]).toEqual([]);
     const unassigned = (await inbox(db, newId(), "unassigned", null)).rows.map((r) => r.id);
     for (const t of gone) expect(unassigned).toContain(t.id);

@@ -19,6 +19,7 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { call } from "../api/client";
 import { useAccountList } from "../api/hooks";
@@ -65,6 +66,7 @@ const Step = ({ at }: { at: string | null }) => {
 };
 
 function AccountsTable() {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const { i18n } = useLingui();
 	const [stage, setStage] = useState<string | null>(null);
 	const [search, setSearch] = useState("");
@@ -97,28 +99,30 @@ function AccountsTable() {
 						data-testid="accounts-stage"
 					/>
 				</Group>
-				<Group gap="xs">
-					<Button
-						size="xs"
-						variant="default"
-						onClick={() => setNewOrgOpen(true)}
-						data-testid="new-organisation"
-					>
-						<Trans>New organisation</Trans>
-					</Button>
-					<Button
-						size="xs"
-						onClick={() => navigate("/admin/accounts/new-demo")}
-						data-testid="new-demo"
-					>
-						<Trans>New demo</Trans>
-					</Button>
-				</Group>
+				{canEdit && (
+					<Group gap="xs">
+						<Button
+							size="xs"
+							variant="default"
+							onClick={() => setNewOrgOpen(true)}
+							data-testid="new-organisation"
+						>
+							<Trans>New organisation</Trans>
+						</Button>
+						<Button
+							size="xs"
+							onClick={() => navigate("/staff/accounts/new-demo")}
+							data-testid="new-demo"
+						>
+							<Trans>New demo</Trans>
+						</Button>
+					</Group>
+				)}
 			</Group>
 			<NewOrganisationModal
 				opened={newOrgOpen}
 				onClose={() => setNewOrgOpen(false)}
-				onCreated={(orgId) => navigate(`/admin/accounts/${orgId}`)}
+				onCreated={(orgId) => navigate(`/staff/accounts/${orgId}`)}
 			/>
 			<OpenDemos />
 			{isLoading && <Loader size="sm" />}
@@ -176,13 +180,13 @@ function AccountsTable() {
 								<Table.Tr
 									key={a.id}
 									style={{ cursor: "pointer" }}
-									onClick={() => navigate(`/admin/accounts/${a.id}`)}
+									onClick={() => navigate(`/staff/accounts/${a.id}`)}
 									data-testid="account-row"
 								>
 									<Table.Td>
 										<Anchor
 											component={I18nLink}
-											to={`/admin/accounts/${a.id}`}
+											to={`/staff/accounts/${a.id}`}
 											size="sm"
 											onClick={(e) => e.stopPropagation()}
 										>
@@ -256,7 +260,7 @@ function OpenDemos() {
 				<Anchor
 					key={d.id}
 					component={I18nLink}
-					to={`/admin/accounts/demos/${d.id}`}
+					to={`/staff/accounts/demos/${d.id}`}
 					size="xs"
 				>
 					<Badge

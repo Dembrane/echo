@@ -2,6 +2,7 @@ import { type EmailTemplate, sendEmail } from "@dembrane/account";
 import {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   newId,
   ValidationError,
@@ -11,14 +12,13 @@ import type { Signed } from "@dembrane/http";
 import {
   customerAuthorNames,
   openTicket,
-  orgTickets,
   postMessage,
   resolveTicket,
   STAFF_VIEWER,
   type Ticket,
   type ViewerFacts,
 } from "@dembrane/support";
-import { and, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { assertPersonSends, staffOrg } from "./access";
 import { renderOffer } from "./annex";
 import { type BillToInput, checkBillTo } from "./bill-to";
@@ -78,6 +78,7 @@ import {
   fieldView,
   staffBase,
   taskView,
+  ticketHeader,
   ticketView,
 } from "./views";
 
@@ -140,7 +141,7 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
       store.documents(d.db, org.id),
       store.signatures(d.db, org.id),
       store.tasks(d.db, org.id),
-      orgTickets(d.db, org.id, STAFF_VIEWER(who.directusUserId), "account"),
+      who.isStaff && who.authKind !== "staff_api_key" ? store.accountQuestions(d.db, org.id) : [],
       store.ticketCounts(d.db, org.id),
       store.billing(d.db, org.id),
       store.members(d.db, org.id),
@@ -169,7 +170,6 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
         gt(schema.org_invite.expires_at, d.now().toISOString()),
       ),
     );
-  const authors = await customerAuthorNames(d.db, tickets);
   const demo = events.find((e) => e.type === "demo.seeded");
   const staffNames = await store.userNames(
     d.db,
@@ -241,7 +241,11 @@ export async function accountCard(d: AccountsDeps, who: Signed, orgId: string) {
         })
       : [],
     tasks: tasks.map((t) => taskView(t, docs)),
-    tickets: tickets.map((t) => ticketView(t, asCard(who), authors)),
+    tickets: tickets.map((t) => ({
+      ...ticketHeader(t),
+      summary_only: true as const,
+      messages: [],
+    })),
     open_tickets: ticketCounts.open,
     total_tickets: ticketCounts.total,
     timeline: events.map((e) => {
@@ -1396,10 +1400,13 @@ export async function staffFile(
   d: AccountsDeps,
   orgId: string,
   docId: string,
-  which: "file" | "signed",
+  which: "file" | { checkEvidence: () => Promise<unknown> },
 ) {
   const doc = await staffDocument(d, orgId, docId);
-  return { doc, bytes: which === "file" ? await fileBytes(d, doc) : await signedBytes(d, doc) };
+  return {
+    doc,
+    bytes: which === "file" ? await fileBytes(d, doc) : await signedBytes(d, doc, which),
+  };
 }
 
 // ── invoices (sam) ──────────────────────────────────────────────────────
@@ -1421,7 +1428,7 @@ export interface InvoiceInput {
 }
 
 /**
- * sam's mirror of an Exact invoice, keyed on Exact's id. Number and amounts are fixed once
+ * sam's mirror of an Exact invoice, keyed on Exact's id. Number, amounts and the uploaded PDF are fixed once
  * written (Exact never changes a numbered invoice); status, payment link and reference
  * follow Exact. Bank transfer details are always shown with it.
  */
@@ -1435,72 +1442,107 @@ export async function upsertInvoice(
   const org = await staffOrg(d, orgId);
   if (input.subtotal_cents + input.vat_cents !== input.total_cents)
     throw new ValidationError("billing.invoice_total_mismatch");
-  const existing = await store.documentByExactId(d.db, exactId);
-  if (existing && existing.orgId !== org.id)
-    throw new ConflictError("billing.invoice_other_organisation");
-  const now = d.now();
   const body = [
     `Invoice ${input.number}`,
     `Issued ${input.issued_on}, due ${input.due_on}`,
     `Subtotal ${input.subtotal_cents} cents, VAT ${input.vat_cents} cents, total ${input.total_cents} cents ${input.currency}`,
   ].join("\n");
-  const id = existing?.id ?? newId();
-  let fileKey = existing?.fileKey ?? null;
-  if (input.pdf) {
-    fileKey = `accounts/${org.id}/invoices/${id}.pdf`;
-    await d.files.put(fileKey, input.pdf, "application/pdf");
-  }
-  const payment = {
-    invoiceStatus: input.status,
-    paidAt: input.paid_at ? new Date(input.paid_at) : input.status === "paid" ? now : null,
-    paymentUrl: input.payment_url,
-    paymentReference: input.payment_reference,
-    dueOn: input.due_on,
-    fileKey,
-    updatedAt: now,
-  };
-  await d.db.transaction(async (tx) => {
-    if (existing) {
-      if (existing.body !== body) throw new ConflictError("billing.invoice_immutable");
-      await store.updateDocument(tx, existing.id, payment);
-    } else {
-      const offer =
-        input.offer_id && isUuid(input.offer_id)
-          ? await store.document(tx, org.id, input.offer_id)
-          : null;
-      await store.insertDocument(tx, {
-        id,
+  // A retry or a simultaneous first upload must never replace a file a customer can open.
+  // Lock the Exact id even before the first row exists. Never overwrite an existing key.
+  let uploaded: string | null = null;
+  let id: string;
+  try {
+    id = await d.db.transaction(async (tx) => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${"accounts.invoice:" + exactId},0))`,
+      );
+      const existing = await store.documentByExactId(tx, exactId);
+      if (existing && existing.orgId !== org.id)
+        throw new ConflictError("billing.invoice_other_organisation");
+      if (existing && (existing.kind !== "invoice" || existing.body !== body))
+        throw new ConflictError("billing.invoice_immutable");
+      const now = d.now();
+      const id = existing?.id ?? newId();
+      let fileKey = existing?.fileKey ?? null;
+      if (input.pdf && existing?.fileKey) {
+        const original = await fileBytes(d, existing);
+        if (sha256Hex(original) !== sha256Hex(input.pdf))
+          throw new ConflictError("billing.invoice_immutable");
+      } else if (input.pdf) {
+        // The invoice row already binds the original terms. Bind the attachment's
+        // digest in its own unique object key, even if it arrives after issue.
+        fileKey = `accounts/${org.id}/invoices/${id}/${newId()}/${sha256Hex(input.pdf)}.pdf`;
+      }
+      const payment = {
+        invoiceStatus: input.status,
+        paidAt: input.paid_at ? new Date(input.paid_at) : input.status === "paid" ? now : null,
+        paymentUrl: input.payment_url,
+        paymentReference: input.payment_reference,
+        dueOn: input.due_on,
+        fileKey,
+        updatedAt: now,
+      };
+      if (existing) {
+        await store.updateDocument(tx, existing.id, payment);
+      } else {
+        const offer =
+          input.offer_id && isUuid(input.offer_id)
+            ? await store.document(tx, org.id, input.offer_id)
+            : null;
+        await store.insertDocument(tx, {
+          id,
+          orgId: org.id,
+          kind: "invoice",
+          title: `Invoice ${input.number}`,
+          language: offer?.language ?? "en",
+          reference: input.number,
+          body,
+          sha256: sha256Hex(body),
+          requiresSignature: false,
+          status: "sent",
+          subtotalCents: input.subtotal_cents,
+          vatCents: input.vat_cents,
+          totalCents: input.total_cents,
+          currency: input.currency,
+          exactId,
+          issuedOn: input.issued_on,
+          externalRef: offer?.externalRef ?? null,
+          supersedesId: null,
+          sentAt: now,
+          createdBy: who.directusUserId,
+          createdAt: now,
+          ...payment,
+        });
+      }
+      await emit(d, tx, {
         orgId: org.id,
-        kind: "invoice",
-        title: `Invoice ${input.number}`,
-        language: offer?.language ?? "en",
-        reference: input.number,
-        body,
-        sha256: sha256Hex(body),
-        requiresSignature: false,
-        status: "sent",
-        subtotalCents: input.subtotal_cents,
-        vatCents: input.vat_cents,
-        totalCents: input.total_cents,
-        currency: input.currency,
-        exactId,
-        issuedOn: input.issued_on,
-        externalRef: offer?.externalRef ?? null,
-        supersedesId: null,
-        sentAt: now,
-        createdBy: who.directusUserId,
-        createdAt: now,
-        ...payment,
+        actor: actorOf(who),
+        type: existing ? "invoice.updated" : "invoice.created",
+        subject: { type: "document", id },
+        detail: { number: input.number, status: input.status, total_cents: input.total_cents },
       });
-    }
-    await emit(d, tx, {
-      orgId: org.id,
-      actor: actorOf(who),
-      type: existing ? "invoice.updated" : "invoice.created",
-      subject: { type: "document", id },
-      detail: { number: input.number, status: input.status, total_cents: input.total_cents },
+      if (input.pdf && fileKey && !existing?.fileKey) {
+        uploaded = fileKey;
+        await d.files.put(fileKey, input.pdf, "application/pdf");
+      }
+      return id;
     });
-  });
+  } catch (error) {
+    // A lost connection can leave the outcome of COMMIT unknown. Verify the reference
+    // before removing this attempt's new object, never the existing customer's file.
+    if (uploaded) {
+      try {
+        const saved = await store.documentByExactId(d.db, exactId);
+        if (saved?.fileKey !== uploaded) await d.files.delete(uploaded);
+      } catch {
+        d.logger.warn(
+          { signal: "accounts.invoice_cleanup_failed", org_id: org.id },
+          "check invoice object after a failed upload",
+        );
+      }
+    }
+    throw error;
+  }
   return documentDetail(d, (await store.document(d.db, org.id, id)) as DocumentRow, "staff", who);
 }
 
@@ -1636,7 +1678,7 @@ export async function reviewTask(
 
 // ── questions ───────────────────────────────────────────────────────────
 
-// The card's contract has no visibility field yet, so it shows only what the customer sees.
+// Account staff see the public conversation. Internal notes stay in the support inbox.
 const asCard = (who: Signed): ViewerFacts => ({
   ...STAFF_VIEWER(who.directusUserId),
   staff: false,
@@ -1650,6 +1692,7 @@ export async function staffOpenTicket(
   orgId: string,
   input: { subject: string; body: string },
 ) {
+  assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   return cardTicket(
     d,
@@ -1681,9 +1724,24 @@ export async function staffOpenTicket(
 
 /** The account card answers account questions; support tickets are the inbox's. */
 async function accountQuestion(d: AccountsDeps, orgId: string, ticketId: string, who: Signed) {
-  const ticket = await visibleTicket(d, orgId, ticketId, STAFF_VIEWER(who.directusUserId));
+  const ticket = await visibleTicket(d, orgId, ticketId, {
+    ...asCard(who),
+    accountOrgIds: new Set([orgId]),
+  });
   if (ticket.scope !== "account") throw new NotFoundError("question.not_found");
   return ticket;
+}
+
+export async function staffReadTicket(
+  d: AccountsDeps,
+  who: Signed,
+  orgId: string,
+  ticketId: string,
+) {
+  if (!who.isStaff || who.authKind === "staff_api_key")
+    throw new ForbiddenError("access.staff_only");
+  const org = await staffOrg(d, orgId);
+  return cardTicket(d, who, await accountQuestion(d, org.id, ticketId, who));
 }
 
 export async function staffReply(
@@ -1693,6 +1751,7 @@ export async function staffReply(
   ticketId: string,
   input: { body: string; close: boolean; id?: string | undefined },
 ) {
+  assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   const ticket = await accountQuestion(d, org.id, ticketId, who);
   const replied = await postMessage(d.db, {
@@ -1717,6 +1776,7 @@ export async function staffReply(
 }
 
 export async function closeTicket(d: AccountsDeps, who: Signed, orgId: string, ticketId: string) {
+  assertPersonSends(who);
   const org = await staffOrg(d, orgId);
   const ticket = await accountQuestion(d, org.id, ticketId, who);
   return cardTicket(

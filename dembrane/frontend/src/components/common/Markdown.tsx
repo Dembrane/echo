@@ -7,6 +7,7 @@ import {
 	REDACTED_CODE_PREFIX,
 	RedactedBadge,
 } from "@/components/common/RedactedText";
+import { loadTallyEmbeds } from "@/lib/tally";
 import { cn } from "@/lib/utils";
 
 export const Markdown = ({
@@ -32,20 +33,9 @@ export const Markdown = ({
 	 * resolves a superscript to the first message that defined it. */
 	footnoteIdPrefix?: string;
 }) => {
-	// FIXME: workaround to load Tally embeds
 	useEffect(() => {
-		try {
-			// biome-ignore lint/suspicious/noExplicitAny: needs to be fixed
-			if ((window as any).Tally) {
-				setTimeout(() => {
-					// biome-ignore lint/suspicious/noExplicitAny: needs to be fixed
-					(window as any).Tally.loadEmbeds();
-				}, 500);
-			}
-		} catch (e) {
-			console.error(e);
-		}
-	}, []);
+		if (content.includes("tally-")) loadTallyEmbeds();
+	}, [content]);
 
 	const processedContent = useMemo(
 		() => escapeRedactedTokens(content),

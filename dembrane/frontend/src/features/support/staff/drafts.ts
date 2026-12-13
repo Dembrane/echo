@@ -3,12 +3,16 @@ import { draftId } from "../api";
 export type Mode = "reply" | "note";
 
 /** What staff are writing on one ticket; `id` goes with the message so a retry posts it once. */
-export interface Draft {
+interface MessageDraft {
 	id: string;
 	body: string;
 	mode: Mode;
 	/** How many images go with it: a reload keeps the count, not the images. */
 	images?: number;
+}
+
+export interface Draft extends MessageDraft {
+	other?: MessageDraft;
 }
 
 // Text and mode outlive a reload in this tab; images only in-app navigation.
@@ -21,13 +25,26 @@ export const draftKey = (user: string, ticketId: string) =>
 	`${user}:${ticketId}`;
 const writer = (key: string) => key.slice(0, key.indexOf(":"));
 
-export const freshDraft = (): Draft => ({
+export const freshDraft = (mode: Mode = "reply"): Draft => ({
 	body: "",
 	id: draftId(),
-	mode: "reply",
+	mode,
 });
 
-const isDraft = (v: unknown): v is Draft => {
+/** A change of audience swaps the whole draft, including its retry ID.
+ * A public macro and an ordinary tab change follow the same transition. */
+export function selectDraft(draft: Draft, mode: Mode): Draft {
+	if (draft.mode === mode) return draft;
+	const { other, ...previous } = draft;
+	return {
+		...(other?.mode === mode ? other : freshDraft(mode)),
+		other: previous,
+	};
+}
+
+export const imageKey = (key: string, mode: Mode) => `${key}:${mode}`;
+
+const isMessage = (v: unknown): v is MessageDraft => {
 	const d = v as Partial<Draft> | null;
 	return (
 		typeof d?.id === "string" &&
@@ -37,6 +54,18 @@ const isDraft = (v: unknown): v is Draft => {
 			(Number.isInteger(d.images) && d.images >= 0 && d.images <= 10))
 	);
 };
+
+function isDraft(value: unknown): value is Draft {
+	if (!isMessage(value)) return false;
+	const other = (value as Draft).other;
+	return (
+		other === undefined ||
+		(isMessage(other) &&
+			other.mode !== value.mode &&
+			other.id !== value.id &&
+			!("other" in other))
+	);
+}
 
 function stored(): [string, Draft][] {
 	try {
@@ -66,7 +95,8 @@ export const draftOf = (key: string): Draft =>
 /** Remembers a ticket's draft, newest last; an untouched one is forgotten. */
 export function keepDraft(key: string, draft: Draft) {
 	const others = stored().filter(([k]) => k !== key);
-	const untouched = !draft.body && draft.mode === "reply" && !draft.images;
+	const untouched =
+		!draft.body && draft.mode === "reply" && !draft.images && !draft.other;
 	store(untouched ? others : [...others, [key, draft]]);
 }
 
@@ -84,18 +114,29 @@ export function keepImages(key: string, files: readonly File[]) {
 /** A draft once `sentBody` went: words typed meanwhile stay under a new id; a note keeps note mode. */
 export const afterSend = (d: Draft, sentBody: string): Draft =>
 	d.body === sentBody
-		? { ...freshDraft(), mode: d.mode }
+		? { ...freshDraft(d.mode), other: d.other }
 		: { ...d, id: draftId() };
 
 /** After a send, even with the composer gone: forgets what went, keeps what was added meanwhile. */
 export function settleDraft(
 	key: string,
-	sent: { body: string; files: readonly File[] },
+	sent: { id: string; note: boolean; body: string; files: readonly File[] },
 ) {
-	keepDraft(key, afterSend(draftOf(key), sent.body));
-	keepImages(
+	const current = stored().find(([k]) => k === key)?.[1];
+	const mode = sent.note ? "note" : "reply";
+	const sentDraft = current && selectDraft(current, mode);
+	if (sentDraft && sentDraft.id !== sent.id) return;
+	const fileKey = imageKey(key, mode);
+	const remaining = imagesOf(fileKey).filter((f) => !sent.files.includes(f));
+	keepImages(fileKey, remaining);
+	// Files can still be in memory when the browser refuses session storage.
+	if (!current || !sentDraft) return;
+	keepDraft(
 		key,
-		imagesOf(key).filter((f) => !sent.files.includes(f)),
+		selectDraft(
+			{ ...afterSend(sentDraft, sent.body), images: remaining.length },
+			current.mode,
+		),
 	);
 }
 

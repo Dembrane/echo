@@ -1,4 +1,4 @@
-import { type Access, hasStaffPolicy, type StaffAudit } from "@dembrane/access";
+import { type Access, hasStaffPolicy, requireStaff, type StaffAudit } from "@dembrane/access";
 import {
   BadRequestError,
   ForbiddenError,
@@ -44,7 +44,7 @@ export function billingRoutes(deps: BillingRouteDeps) {
     targetId: string,
   ) {
     if (!hasStaffPolicy(who, "staff:billing")) return false;
-    await deps.staffAudit.record(who, {
+    await requireStaff(deps.staffAudit, who, {
       permission: "staff:billing",
       action,
       targetType,

@@ -20,7 +20,7 @@ type Input = {
 const fact = (label: string, value: string | null | undefined) =>
 	value ? [`- ${label}: ${value}`] : [];
 
-/** The whole ticket as one markdown document for an assistant: facts only, no instruction. */
+/** Copy one case. Internal notes and their attachments stay inside the ticket. */
 export function ticketContext({
 	ticket,
 	link,
@@ -55,12 +55,12 @@ export function ticketContext({
 		`## ${t`Conversation`}`,
 	];
 	for (const m of ticket.messages) {
-		const note = m.visibility === "internal_note";
+		if (m.visibility !== "public") continue;
 		out.push(
 			"",
 			`### ${staffAuthorLabel(m)}, ${when(m.created_at)}`,
 			"",
-			note ? `[${t`Internal note`}] ${m.body}` : m.body,
+			m.body,
 			...m.attachments.map((a) => `[${a.filename}](${attachment(a.url)})`),
 		);
 	}

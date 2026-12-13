@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createAuth } from "@dembrane/auth";
+import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
-import { eq } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { codeSignInGate, createAccount } from "../src/prospect";
 import { accountsRoutes } from "../src/routes";
 import { KEY_DEFAULT_SCOPE, mintStaffKey, revokeStaffKeys, staffKeyClaims } from "../src/staff-key";
@@ -21,6 +22,14 @@ run("accounts sign-in", () => {
 
   beforeAll(async () => {
     w = await world(DB, accountsRoutes);
+    await w.db.insert(schema.staff_policy_grant).values(
+      [...KEY_DEFAULT_SCOPE, "staff:support_open"].map((policy) => ({
+        id: newId(),
+        appUserId: w.people.staff.appUserId as string,
+        policy,
+        reason: "Synthetic key holder",
+      })),
+    );
     auth = createAuth({
       db: w.db,
       secret: "s".repeat(48),
@@ -67,6 +76,21 @@ run("accounts sign-in", () => {
     expect(sent.at(-1)).toEqual({ email: "member@example.test", purpose: "email-verification" });
   });
 
+  test("a prospect address must pass the same domain checks as registration", async () => {
+    for (const email of ["person@.example.com", "person@example..com", "person@example.com."]) {
+      await expect(
+        createAccount(w.deps, null, {
+          organisation_name: "Example town",
+          contact_email: email,
+          contact_name: null,
+          pricing_configuration_reference: null,
+          stage: "prospect",
+          language: "en",
+        }),
+      ).rejects.toMatchObject({ code: "demo.contact_email_invalid" });
+    }
+  });
+
   test("a contact the accounts package created, still unverified, signs in with a code", async () => {
     const email = "contact@proefstad.example";
     const account = await createAccount(w.deps, null, {
@@ -108,16 +132,37 @@ run("accounts sign-in", () => {
     expect(after[0]?.verified).toBe(true);
   });
 
+  test("issuance rolls back if any permission is missing and enforces the key lifetime", async () => {
+    const email = "staff@example.test";
+    await expect(
+      mintStaffKey(w.db, email, "partial", { scope: ["staff:accounts", "staff:billing"] }),
+    ).rejects.toThrow("must currently hold every requested permission");
+    for (const days of [0, -1, 0.5, 366, Number.NaN]) {
+      await expect(mintStaffKey(w.db, email, "partial", { days })).rejects.toThrow("1 to 365");
+    }
+    expect(await revokeStaffKeys(w.db, "partial")).toBe(0);
+  });
+
   test("a staff key is a bearer session of a staff user; others cannot hold one; revoking ends it", async () => {
     const minted = await mintStaffKey(w.db, "staff@example.test", "sam");
     const session = await auth.api.getSession({
       headers: new Headers({ authorization: `Bearer ${minted.key}` }),
     });
     expect(session?.user.id).toBe(w.people.staff.directusUserId);
+    expect(await revokeStaffKeys(w.db, "s%")).toBe(0);
+    const sessionId = session?.session.id;
+    if (!sessionId) throw new Error("Missing session for test key");
+    const bindings = () =>
+      w.db
+        .select({ id: schema.staff_key_grant.id })
+        .from(schema.staff_key_grant)
+        .where(eq(schema.staff_key_grant.sessionId, sessionId));
+    expect(await bindings()).toHaveLength(KEY_DEFAULT_SCOPE.length);
     expect(minted.expiresAt.getTime() - Date.now()).toBeGreaterThan(300 * 86_400_000);
     await expect(mintStaffKey(w.db, "admin@example.test", "sam")).rejects.toThrow(/not staff/);
     await expect(mintStaffKey(w.db, "nobody@example.test", "sam")).rejects.toThrow(/no user/);
     expect(await revokeStaffKeys(w.db, "sam")).toBe(1);
+    expect(await bindings()).toEqual([]);
     const gone = await auth.api.getSession({
       headers: new Headers({ authorization: `Bearer ${minted.key}` }),
     });
@@ -141,15 +186,45 @@ run("accounts sign-in", () => {
     expect(await revokeStaffKeys(w.db, "sam-open")).toBe(1);
   });
 
-  test("a key never grants staff or joins a customer workspace, minted or written into its label", async () => {
-    for (const p of ["staff:grant", "staff:support_join"] as const)
+  test("no key is minted with a policy no key may hold, and no session's claim to one is read", async () => {
+    await expect(
+      mintStaffKey(w.db, "staff@example.test", "reader", {
+        scope: ["staff:gtm_ingest"],
+      }),
+    ).rejects.toThrow("dedicated hashed service key");
+    for (const never of [
+      "staff:grant",
+      "staff:support_join",
+      "staff:privacy",
+      "staff:webhooks",
+      "staff:communications_send",
+      "staff:gtm_signals",
+      "staff:gtm_match",
+      "staff:support",
+      "staff:resources_publish",
+    ] as const) {
       await expect(
-        mintStaffKey(w.db, "staff@example.test", "sam-x", { scope: ["staff:accounts", p] }),
-      ).rejects.toThrow(/never carries/);
-    const claims = staffKeyClaims(
-      "staff-api-key:x|until=4102444800|scope=staff:grant,staff:support_join,staff:accounts",
-      new Date(),
-    );
-    expect(claims?.scope).toEqual(["staff:accounts"]);
+        mintStaffKey(w.db, "staff@example.test", "too-much", {
+          scope: ["staff:accounts", never],
+        }),
+      ).rejects.toThrow(`scope: a key never holds ${never}`);
+      expect(
+        staffKeyClaims(`staff-api-key:cli|scope=staff:accounts,${never}`, new Date())?.scope,
+      ).toEqual(["staff:accounts"]);
+    }
+    expect(
+      staffKeyClaims(
+        "staff-api-key:x|until=4102444800|scope=staff:grant,staff:support_join,staff:accounts",
+        new Date(),
+      )?.scope,
+    ).toEqual(["staff:accounts"]);
+    expect(
+      staffKeyClaims("staff-api-key:cli|scope=staff:grant,staff:support_join", new Date())?.scope,
+    ).toEqual([]);
+    const rows = await w.db
+      .select({ id: schema.auth_session.id })
+      .from(schema.auth_session)
+      .where(like(schema.auth_session.userAgent, "staff-api-key:too-much%"));
+    expect(rows).toEqual([]);
   });
 });

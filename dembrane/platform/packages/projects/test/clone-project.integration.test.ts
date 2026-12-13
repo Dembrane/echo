@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { Access, DrizzleAccessStore } from "@dembrane/access";
+import { Access, DrizzleAccessStore, STAFF_POLICIES } from "@dembrane/access";
 import { invalidateFreeLimits, setFreeLimit } from "@dembrane/allowance";
 import { newId } from "@dembrane/core";
 import { createDb, createTestDatabase } from "@dembrane/db";
@@ -114,7 +114,7 @@ run("clone project", () => {
   test("on the free plan the clone shows the event invitation again", async () => {
     await sql`update billing_account set tier = 'free' where id = ${billing}`;
     // Staff skip the free project cap, which the earlier clones already fill.
-    const staff = { ...owner, isStaff: true };
+    const staff = { ...owner, isStaff: true, staffPolicies: STAFF_POLICIES };
     const id = await cloneProject(d, staff, src, { name: null, language: null }).finally(
       () => sql`update billing_account set tier = 'changemaker' where id = ${billing}`,
     );

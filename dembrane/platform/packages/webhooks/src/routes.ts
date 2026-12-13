@@ -18,6 +18,7 @@ export interface WebhookRoutesDeps {
   readonly staffAudit: StaffAudit;
   /** SAM_INBOX_* is set: staff may aim a webhook at sam's inbox. */
   readonly samInbox: boolean;
+  readonly staffOrgId?: string | null | undefined;
   readonly now?: () => Date;
 }
 
@@ -26,7 +27,7 @@ const { model, optional, required, nullable, str, list } = p;
 /** /api/projects/{id}/webhooks: a project's outbound webhook settings and the test button. */
 export function webhookRoutes(deps: WebhookRoutesDeps) {
   const d: svc.WebhookDeps = {
-    store: webhooksStorage(deps.db),
+    store: webhooksStorage(deps.db, deps.staffOrgId),
     access: deps.access,
     jobs: deps.queue,
     deliver: deps.deliver,

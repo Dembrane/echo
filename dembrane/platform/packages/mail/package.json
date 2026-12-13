@@ -11,5 +11,8 @@
   },
   "scripts": {
     "test": "bun test"
+  },
+  "dependencies": {
+    "@dembrane/core": "workspace:*"
   }
 }

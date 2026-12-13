@@ -18,12 +18,19 @@ import {
 import { recoverFromChunkFailure } from "./lib/appVersion";
 import { holdDraftsAtStart } from "./lib/authCacheBoundary";
 import { errorFilter } from "./lib/errorFilter";
+import { mayCaptureUrl } from "./lib/privatePaths";
 import { pruneTrailAtStart } from "./lib/trail";
 import { loadMainRouter, participantRouter } from "./Router";
 
-// With analytics switched off PostHog is never initialised: no request, script or cookie.
-// The portal preview (ECHO-1060) never counts as a visit, so it never starts it either.
-if (ANALYTICS_ENABLED && !IS_PORTAL_PREVIEW)
+// With analytics switched off (or in local Vite dev) PostHog is never initialised:
+// no request, script or cookie. The portal preview (ECHO-1060) never starts it either.
+if (
+	ANALYTICS_ENABLED &&
+	!IS_PORTAL_PREVIEW &&
+	!import.meta.env.DEV &&
+	mayCaptureUrl(window.location.href) &&
+	mayCaptureUrl(document.referrer)
+)
 	posthog.init(POSTHOG_TOKEN, {
 		api_host: POSTHOG_HOST,
 		// Drops known browser noise and caps repeated exceptions; the portal and

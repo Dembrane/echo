@@ -26,6 +26,21 @@ const post = (qs: string, body: unknown) =>
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
+test("validation only considers own fields and preserves explicitly supplied keys", () => {
+  const request = v.validateRaw(
+    { query: Object.create({ name: "inherited" }), body: '{"__proto__":"provided"}' },
+    {
+      query: { name: v.withDefault(v.str(), "default") },
+      body: { ["__proto__"]: v.str(), constructor: v.withDefault(v.str(), "default") },
+    },
+  );
+  expect(request.query.name).toBe("default");
+  expect(Object.getPrototypeOf(request.body)).toBe(Object.prototype);
+  expect(Object.hasOwn(request.body, "__proto__")).toBe(true);
+  expect(request.body).toEqual(JSON.parse('{"__proto__":"provided","constructor":"default"}'));
+  expect([...request.bodySet]).toEqual(["__proto__"]);
+});
+
 test("valid input gets defaults and pydantic's email normalisation", async () => {
   const res = await post("?on=yes", { email: "A@Example.COM" });
   expect(await res.json()).toEqual({

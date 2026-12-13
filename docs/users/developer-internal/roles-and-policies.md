@@ -110,18 +110,39 @@ Guards worth knowing when you touch membership code:
 
 ## Staff
 
-Staff permissions are named, and every use is written to `staff_audit_event` before the action runs. `requireStaff` in `staff.ts` does both.
+The Directus `Administrator` role makes an active person eligible for staff access. Every action requires a live grant. The API checks the role, the session and the grants on each request. Someone with no grants has no staff permissions.
 
-- The permissions are `staff:billing`, `staff:set_tier`, `staff:workspaces`, `staff:support_join`, `staff:training`, `staff:feedback`, `staff:accounts`, `staff:announcements`, `staff:privacy`, `staff:webhooks` and `staff:grant`.
-- A person with the `Administrator` role holds all of them. Nobody else holds any.
-- A staff API key is a staff session with a fixed list of these permissions, made from the command line with `bun run accounts:staff-key`. A key never causes an email to a customer: sending an offer with `notify`, sending a message or publishing a demo with the sign-in invitation answers 403 `staff.key_cannot_email` for a key and changes nothing. An offer sent without `notify` emails nobody, so a key may send it; the answer carries `customer_links` for the deal owner's own email. A signed-in person sends from the staff pages. `assertPersonSends` in the accounts package is the one place that decides it.
-- No route can make someone staff. It is done from the command line with database access: `bun run staff:access list`, `grant <email> --by <staff-email>` or `revoke <email> --by <staff-email>`.
-- Staff permissions never read customer project data. Staff reach it only through a support session, which is a workspace membership resolved like any other. A session the customer opened with the standing switch is read-only (`SUPPORT_READ_ONLY`). One approved through a request may act as an admin, but never on members, settings or deletion (`SUPPORT_APPROVED`). The approval lasts 24 hours and ends with the session: every path that ends a support membership calls `endSupportApprovals`, because a returning staff member gets the same row back and must start read-only.
-- A demo staff built is not customer project data. With `staff:accounts`, staff open its deck by the demo's id while it is a draft or published (`demoDeck` in the accounts package). The route takes no project or session id and serves only the session the demo build seeded.
+### Policies and grants
 
-[Staff support access](../../features/staff-support-access.md) describes this from the customer's side.
+- `staff_policy` lists policy names. `STAFF_POLICIES` in `packages/access/src/staff.ts` defines the names the server recognises.
+- `staff_policy_grant` links an app user to a policy and records the access level, reason, expiry and revocation. An expired or revoked row grants nothing. Read access covers safe methods. Only write access allows changes. A role bundle is a shortcut for issuing individual grants.
+- `requireStaff` checks the named permission and records the authorised attempt in `staff_audit_event` before the action runs. An audit event does not prove that the action succeeded.
+- A staff sign-in requires a second factor and ends after 24 hours. Staff access locks after ten minutes without staff activity. Background requests do not count. A new authenticator code restores only live grants. Sensitive actions such as changing grants, minting keys, sharing a room and exporting personal data require verification within the previous ten minutes, even during active use. Neither activity nor confirmation extends the one-day limit.
+- Each scope on a key requires an original, live grant held by the key's owner. `staff_key_grant` records this link. Revoking or replacing a grant retires that permission on the key, even if the holder receives it again. Other scopes stay in force. Check issued and active scopes in the Access workflow. `NEVER_API_KEY_POLICIES` excludes human-only work. Keys cannot use customer routes or act as the holder's personal login. For support intake, `staff:support_open` permits creating a ticket and adding an internal note. It cannot read a conversation or reply to a customer.
 
-## Add a policy
+### Join or leave staff
+
+Run the following commands from `dembrane/platform` with the intended database selected. The actor named by `--by` must hold write access to `staff:grant`.
+
+```sh
+bun run staff:access list
+bun run staff:access grant <email> --by <staff-email>
+bun run staff:access revoke <email> --by <staff-email>
+```
+
+Adding an eligible person does not assign policies. Set those in the access matrix. A role change closes previous assignments, signs the person out, revokes their keys and ends staff visits. Rejoining starts with no grants. Independently assigned customer memberships keep their own rules.
+
+On a new installation with no grant history, `bun run staff:access bootstrap <existing-admin-email>` assigns only `staff:grant` to an active administrator. The grant state machine protects the last permanent write holder. Bootstrap cannot recover a database that already has grant history.
+
+### Customer workspaces and activity
+
+A support visit requires a current `staff:support_join` write grant. Standing access is read-only. An approved request temporarily allows the actions in `SUPPORT_APPROVED`. A shared room visit uses the specific `staff:accounts` write grant that opened it and ends within 24 hours or when that grant ends, whichever comes first. Neither kind of visit confers a permanent host role.
+
+A staff account card lists question headers. Opening one question reads that account's public conversation. Support staff open a case separately to read its internal notes. The GTM network requires `staff:gtm_signals`. Reviewing new domains requires `staff:gtm_match`. Neither permission comes with account access.
+
+See [Staff support access](../../features/staff-support-access.md) for the customer's view and [Staff dashboard operations](../../../dembrane/platform/packages/staff/README.md) for upgrade checks and access limits.
+
+## Add a workspace policy
 
 1. Add the name to `POLICIES` in `policies.ts`. `owner` holds it at once, because the owner preset is every policy.
 2. Add it to the group or the role presets that should hold it.

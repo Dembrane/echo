@@ -38,6 +38,14 @@ export {
 } from "./onboarding";
 export { offerPdf, signedPdf, textPdf } from "./pdf";
 export { codeSignInGate, continueUrl, createAccount, ensureUser } from "./prospect";
+export {
+  getGitHistoryForSlug,
+  getGitMirrorInfo,
+  mirrorPublicResourceToGit,
+} from "./resources-git-mirror";
+export { createResourcesRoutes } from "./resources-routes";
+export { computeLineDiff, computeResourceSha256, renderMarkdown } from "./resources-storage";
+export { purgeRoomActivity } from "./room-activity";
 export { accountsRoutes } from "./routes";
 export { administratorRole, DEMO_IDS, ORG_NAME, seedAccountsDemo } from "./seed";
 export { seedAccountsDemoFromEnv } from "./seed-env";

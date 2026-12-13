@@ -1,17 +1,10 @@
 import { createHash } from "node:crypto";
-import { popcornShared } from "@dembrane/analysis";
 import { PyFloat } from "../py";
 
 /**
  * Small Python behaviours the tick's output depends on: repr() in the gate texts the
- * model reads back, Unicode word boundaries (JS \b is ASCII only), float-ness for the
- * saved-run JSON, and the bounded concurrency asyncio gave the Python tick.
+ * model reads back, floats in saved JSON, and bounded concurrency for each tick.
  */
-
-/** A Python \w character, and Python's \b before and after one. */
-export const { W, WB_START, WB_END } = popcornShared;
-
-export const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** repr() of a str, as the f-string `{x!r}` prints it. */
 export function pyRepr(v: unknown): string {

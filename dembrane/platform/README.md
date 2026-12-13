@@ -116,6 +116,19 @@ The diagram draws the main arrows between namespaces; the full list of allowed o
 
 A new package needs `description` and `dembrane.layer` in its `package.json`; then run `bun run packages write` to refresh [PACKAGES.md](PACKAGES.md).
 
+## Handling external input
+
+Run `.github/scripts/ci-local.sh --fast --all` from the repository root. The [input checks](../../.github/scripts/check-input-safety.mjs) scan production JavaScript and TypeScript under `platform/{apps,packages}/*/src` and `frontend/src`. The URL rule also checks test helpers in those trees, server `test` directories and `frontend/e2e`. GitHub runs the same checks alongside CodeQL.
+
+- Use `trimEdges`, `withoutTrailingSlashes`, `asciiSlug` and `singleLine` from `@dembrane/core` for repeated delimiters and whitespace. Browser helpers live in `frontend/src/lib/text.ts`.
+- Use regex literals for fixed patterns. Keep alternatives in an unbounded repeat distinct from their first character. Quote literal search text with `escapeRegExp` outside character classes. For document search, `safePattern` from `@dembrane/core/search` limits the query to 200 characters and each line to 2,000. It searches unsupported expressions as literal text.
+- Parse URLs and allow the protocols the destination needs. Use `safeHttpUrl` for web links. Captured legal pages allow only references that resolve to HTTPS. Static canvas references may use relative paths, embedded images and CSS fonts.
+- Parse HTML with `@dembrane/html` and Office XML with the document extractor. Escape text at its final output. Canvas HTML can still contain scripts and must stay in the sandboxed iframe with its content security policy.
+- Build tables with `markdownHeader` and `markdownRow`. Pass raw cell values. The writer owns separators, emphasis and line breaks.
+- Use `Map` or a dictionary with a null prototype for imported keys. Use `ownPath` for dotted lookups, or check own properties at every step. When a database column needs an ordinary JSON object, use `Object.fromEntries` or spread the finished dictionary.
+
+The checks recognise common syntax and do not follow data across function calls. Keep tests at the point where a value is rendered, stored or retrieved. Include malformed input and keys such as `constructor` and `__proto__`. When a new pattern slips through, add the failing example and a safe counterpart to the [checker tests](../../.github/scripts/check-input-safety.test.mjs).
+
 ## Packages
 
 Every app and package with its one-line description, what uses it and the imports allowed between namespaces: [PACKAGES.md](PACKAGES.md).

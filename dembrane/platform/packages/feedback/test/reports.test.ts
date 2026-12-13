@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MemoryStaffAudit } from "@dembrane/access";
+import { MemoryStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
 import type { Env, Signed } from "@dembrane/http";
 import { FilesystemStorage } from "@dembrane/storage";
@@ -13,7 +13,12 @@ const root = join(tmpdir(), `feedback-test-${process.pid}`);
 afterAll(() => rm(root, { recursive: true, force: true }));
 
 const alice: Signed = { appUserId: "a1", directusUserId: "d1", isStaff: false };
-const staff: Signed = { appUserId: "a9", directusUserId: "d9", isStaff: true };
+const staff: Signed = {
+  appUserId: "a9",
+  directusUserId: "d9",
+  isStaff: true,
+  staffPolicies: STAFF_POLICIES,
+};
 
 function app(who: Signed | null) {
   const audit = new MemoryStaffAudit();

@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Confirma que tienes autorización para aceptar el tratamiento de datos en nombre de tu organización."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Confirma tu identidad con tu aplicación de autenticación para continuar."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Las conversaciones solo pueden moverse a espacios de trabajo con el mismo titular de datos y facturación. Elige un proyecto de otro espacio de trabajo."
@@ -1667,6 +1672,11 @@ msgstr "No pudimos iniciar la subida. Inténtalo de nuevo."
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.transcription_failed"
 msgstr "No pudimos transcribir este audio a texto. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "No hemos podido verificar este archivo. Ponte en contacto con el equipo de soporte."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts

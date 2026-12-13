@@ -219,7 +219,7 @@ const AudienceMap = ({
 	// the capability to start or refresh a factual check.
 	const factCheckStates = useMemo(() => {
 		const assessments = (payload as AudienceMapResponse).fact_checks ?? {};
-		const states: FactCheckStates = {};
+		const states: FactCheckStates = Object.create(null);
 		for (const node of graph.placedNodes) {
 			const assessment = readAssessment(assessments[node.id]);
 			if (assessment) states[node.id] = assessment;

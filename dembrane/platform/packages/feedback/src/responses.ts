@@ -12,6 +12,7 @@ import { directusTime } from "@dembrane/legacy-shape";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import { Hono } from "hono";
 import { type AdminFilter, type FeedbackRowDb, feedbackStorage } from "./storage";
+import { createFeedbackTriageRoutes } from "./triage-routes";
 
 /**
  * Thumbs up or down on language model output (feedback_responses.py). Generic over
@@ -91,6 +92,7 @@ export function responseRoutes(deps: ResponseDeps) {
   }
 
   return new Hono<Env>()
+    .route("/", createFeedbackTriageRoutes({ db: deps.db, staffAudit: deps.staffAudit }))
     .put("/api/v2/feedback/responses", async (c) => {
       const raw = await v.rawRequest(c.req);
       const who = requireUser(c);

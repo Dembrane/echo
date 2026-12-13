@@ -1,9 +1,10 @@
 /// <reference types="vitest/config" />
 import { execSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { lingui } from "@lingui/vite-plugin";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type PluginOption } from "vite";
+import { defineConfig, type PluginOption, transformWithEsbuild } from "vite";
 import { configDefaults } from "vitest/config";
 
 // Babel plugin: inject __source into the props object of _jsx/_jsxs calls so
@@ -180,6 +181,62 @@ const phosphorLightOnly = (): PluginOption => ({
 	},
 });
 
+// Firefox Enhanced Tracking Protection and EasyPrivacy block unbundled dev URLs
+// containing "/analytics/" or "/events.ts", breaking lazy route imports in dev.
+// Serve those three modules via neutral virtual IDs (/@id/__x00__dembrane-m/*).
+const DEV_OPAQUE_ANALYTICS: Record<string, string> = {
+	"\0dembrane-m/e": path.resolve(__dirname, "./src/lib/analytics/events.ts"),
+	"\0dembrane-m/h": path.resolve(
+		__dirname,
+		"./src/lib/analytics/HostIdentitySync.tsx",
+	),
+	"\0dembrane-m/i": path.resolve(__dirname, "./src/lib/analytics/identity.ts"),
+};
+const DEV_REAL_TO_OPAQUE = new Map<string, string>(
+	Object.entries(DEV_OPAQUE_ANALYTICS).map(([virtualId, realPath]) => [
+		realPath,
+		virtualId,
+	]),
+);
+const devOpaqueAnalyticsPaths = (): PluginOption => ({
+	apply: "serve",
+	enforce: "pre",
+	async load(id) {
+		const cleanId = id.split("?")[0];
+		const realPath = DEV_OPAQUE_ANALYTICS[cleanId];
+		if (!realPath) return null;
+		this.addWatchFile(realPath);
+		const raw = fs.readFileSync(realPath, "utf8");
+		return transformWithEsbuild(raw, realPath, {
+			loader: realPath.endsWith(".tsx") ? "tsx" : "ts",
+			sourcemap: true,
+		});
+	},
+	name: "dembrane-dev-opaque-analytics",
+	async resolveId(source, importer, options) {
+		const cleanSource = source.split("?")[0];
+		if (cleanSource in DEV_OPAQUE_ANALYTICS) return cleanSource;
+		const cleanImporter = importer?.split("?")[0];
+		const realImporter =
+			cleanImporter && cleanImporter in DEV_OPAQUE_ANALYTICS
+				? DEV_OPAQUE_ANALYTICS[cleanImporter]
+				: importer;
+		if (
+			!source.includes("analytics") &&
+			!(cleanImporter && cleanImporter in DEV_OPAQUE_ANALYTICS)
+		) {
+			return null;
+		}
+		const resolved = await this.resolve(source, realImporter, {
+			...options,
+			skipSelf: true,
+		});
+		if (!resolved) return null;
+		const cleanResolved = resolved.id.split("?")[0];
+		return DEV_REAL_TO_OPAQUE.get(cleanResolved) ?? resolved;
+	},
+});
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
 	const isDev = mode === "development";
@@ -231,6 +288,7 @@ export default defineConfig(({ mode }) => {
 			__APP_BUILD_ID__: JSON.stringify(buildId),
 		},
 		plugins: [
+			devOpaqueAnalyticsPaths(),
 			react({
 				babel: {
 					plugins: babelPlugins,

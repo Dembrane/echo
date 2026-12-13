@@ -200,11 +200,16 @@ run("security holes (critical and high) against the whole API", () => {
       { "x-participant-token": "p1.forged.sig" },
     );
     expect(forged.status).toBe(403);
-    // The surface: no other route reads or writes conversation_reply rows.
+    // A staff reply translation is a support operation, never a project reply.
+    expect(
+      (await h.req("bob", "POST", `/api/v2/admin/support/tickets/${C.c1}/translate-reply`, {}))
+        .status,
+    ).toBe(403);
     const replyRoutes = routes(h).filter((r) => /repl(y|ies)/i.test(r));
     expect(replyRoutes).toEqual([
       "GET /api/participant/projects/:project_id/conversations/:conversation_id/replies",
       "POST /api/conversations/:conversation_id/get-reply",
+      "POST /api/v2/admin/support/tickets/:ticket_id/translate-reply",
     ]);
   });
 
@@ -235,12 +240,18 @@ run("security holes (critical and high) against the whole API", () => {
       conversation_id: C.c1,
     });
     expect(sub.status).toBe(404);
-    // The surface: nothing else touches subscribers.
+    // Campaign unsubscribe pages do not expose project subscribers.
+    for (const method of ["GET", "POST"] as const) {
+      const res = await h.req("anonymous", method, "/api/v2/public/email/unsubscribe/invalid");
+      expect(await res.text()).not.toContain("subscriber.c7");
+    }
     expect(routes(h).filter((r) => /subscri|emails/.test(r))).toEqual([
       "GET /api/conversations/:conversation_id/emails",
       "GET /api/participant/report/unsubscribe/eligibility",
+      "GET /api/v2/public/email/unsubscribe/:token",
       "POST /api/participant/:project_id/report/unsubscribe",
       "POST /api/participant/report/subscribe",
+      "POST /api/v2/public/email/unsubscribe/:token",
     ]);
   });
 
@@ -600,12 +611,12 @@ run("security: new holes and medium and low fixes against the whole API", () => 
 
   test("N-1: a staff API key acts only within its scope, never as blanket staff", async () => {
     const { key, scope } = await mintStaffKey(h.deps.db, U.admin.email, "suite");
-    expect(scope).toEqual([
-      "staff:accounts",
-      "staff:privacy",
-      "staff:workspaces",
-      "staff:announcements",
-    ]);
+    expect(scope).toEqual(["staff:accounts", "staff:workspaces", "staff:announcements"]);
+    expect(
+      (await bearer(key, "POST", "/api/v2/admin/people/export", { email: U.alice.email })).status,
+    ).toBe(403);
+    expect((await bearer(key, "GET", "/api/v2/admin/support/tickets")).status).toBe(403);
+    expect((await bearer(key, "GET", "/api/v2/me/invites")).status).toBe(401);
     // In scope: staff:workspaces.
     expect(
       (await bearer(key, "GET", `/api/v2/admin/workspaces/${WS.bDefault}/members`)).status,
@@ -645,6 +656,12 @@ run("security: new holes and medium and low fixes against the whole API", () => 
     expect(
       (await bearer(key, "GET", `/api/v2/admin/workspaces/${WS.bDefault}/members`)).status,
     ).toBe(200);
+    // A user-agent string is insufficient, even when it names a current permission.
+    await h.sql`DELETE FROM staff_key_grant WHERE session_id IN (SELECT id FROM auth_session WHERE token=${key})`;
+    expect((await bearer(key, "GET", "/api/v2/me")).status).toBe(401);
+    expect(
+      (await bearer(key, "GET", `/api/v2/admin/workspaces/${WS.bDefault}/members`)).status,
+    ).toBe(401);
     expect(await revokeStaffKeys(h.deps.db, "slide")).toBe(1);
   });
 

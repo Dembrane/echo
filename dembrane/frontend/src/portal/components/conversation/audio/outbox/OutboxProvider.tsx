@@ -235,12 +235,12 @@ export const OutboxProvider = ({
 	// a render; the version only makes readers of queuedCount re-render.
 	const counts = useRef({
 		/** Direct uploads that landed: the session total keeps them. */
-		directSent: {} as Record<string, number>,
+		directSent: Object.create(null) as Record<string, number>,
 		/** Handed over but not (or never to be) in the store: enqueuing, or direct uploads. */
-		inMemory: {} as Record<string, number>,
+		inMemory: Object.create(null) as Record<string, number>,
 		/** Every stored item seen since the page loaded, by seq: the session total. */
-		seen: {} as Record<string, Set<number>>,
-		stored: {} as Record<string, number>,
+		seen: Object.create(null) as Record<string, Set<number>>,
+		stored: Object.create(null) as Record<string, number>,
 	});
 	const [version, setVersion] = useState(0);
 	const waiters = useRef(
@@ -291,7 +291,7 @@ export const OutboxProvider = ({
 			if (!store || cancelled) return;
 			const items = await store.list();
 			if (cancelled) return;
-			const next: Record<string, number> = {};
+			const next: Record<string, number> = Object.create(null);
 			const { seen } = counts.current;
 			for (const item of items) {
 				// Parked audio waits on a limit or a token, not the network: nothing waits on

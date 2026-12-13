@@ -7,7 +7,12 @@
     "layer": "capability"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./patterns": "./src/patterns.ts",
+    "./search": "./src/search.ts"
+  },
+  "dependencies": {
+    "re2js": "2.11.0"
   },
   "scripts": {
     "test": "bun test"

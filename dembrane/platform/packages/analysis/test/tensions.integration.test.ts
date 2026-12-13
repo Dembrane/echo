@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { FakeCompleter } from "@dembrane/llm";
 import type postgres from "postgres";
 import type { Json } from "../src/contracts";
-import { type ExecutorDeps, execute, requestRun } from "../src/executor";
+import { type ExecutorDeps, requestRun } from "../src/executor";
 import {
   COLLISIONS_SCHEMA,
   SUPPORT_SCHEMA,
@@ -13,6 +13,7 @@ import { DEDUPE_SCHEMA, HANDED_SCHEMA } from "../src/recipes/tensions-stages";
 import {
   appClient,
   dropDatabase,
+  executeRun,
   executorDeps,
   freshDatabase,
   hasTemplate,
@@ -117,11 +118,11 @@ run("tensions from arguments against the seed", () => {
     ]);
 
     const dependency = outcome.dependencies[0];
-    expect(await execute(deps, String(dependency?.id), "lease-args")).toBe("ready");
+    expect(await executeRun(deps, String(dependency?.id), "lease-args")).toBe("ready");
     const woken = await deps.store.wakeWaitingRuns(P1);
     expect(woken.woken.map((r) => r.id)).toEqual([outcome.run.id]);
 
-    expect(await execute(deps, outcome.run.id, "lease-tensions")).toBe("ready");
+    expect(await executeRun(deps, outcome.run.id, "lease-tensions")).toBe("ready");
     const done = await deps.store.getRun(outcome.run.id);
     const objects = (done?.outputManifest?.objects as Json[]) ?? [];
     const relations = (done?.outputManifest?.relations as Json[]) ?? [];

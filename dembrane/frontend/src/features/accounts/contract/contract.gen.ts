@@ -32,6 +32,15 @@ export const IsoTime = z.iso.datetime({ offset: true });
 const Cents = z.number().int().refine(Number.isSafeInteger, "Too large");
 const Currency = z.string().regex(/^[A-Z]{3}$/, "Use an ISO 4217 code like EUR");
 const Uuid = z.uuid();
+/**
+ * A link a person follows: http or https only, so never `javascript:` or `data:`. The same
+ * rule as safeHttpUrl in @dembrane/core, written here because this file is copied into the
+ * frontend and may import nothing but zod.
+ */
+const HttpUrl = z
+  .url({ protocol: /^https?$/, error: "Use a link that starts with http:// or https://" })
+  .max(2000)
+  .refine((u) => !/[<>|\s]/.test(u), "Use a link that starts with http:// or https://");
 
 export const AccountStage = z.enum(["prospect", "customer", "churned"]);
 /**
@@ -1014,7 +1023,9 @@ export const AccountCard = z.object({
   /** Signed offers whose invoice is not asked for yet, and what each still waits for. */
   invoice_waits: z.array(z.object({ document_id: Uuid, waits_for: z.array(InvoiceWait) })),
   tasks: z.array(Task),
-  tickets: z.array(Ticket),
+  /** A staff card lists account questions. Open one to read its public messages.
+   * Older servers sent the whole thread without the summary flag. */
+  tickets: z.array(Ticket.extend({ summary_only: z.literal(true).optional() })),
   /** Support tickets of the organisation in every scope, internal ones left out; a previous-release API pod sends neither. */
   open_tickets: z.number().int().default(0),
   total_tickets: z.number().int().default(0),
@@ -1371,7 +1382,7 @@ export const InvoiceUpsertRequest = z.object({
   currency: Currency.default("EUR"),
   status: InvoiceStatus,
   paid_at: nullish(IsoTime),
-  payment_url: nullish(z.url().max(2000)),
+  payment_url: nullish(HttpUrl),
   payment_reference: optText(128),
   /** The offer it invoices, if any. */
   offer_id: nullish(Uuid),
@@ -2177,6 +2188,12 @@ export const ROUTES = {
     permission: "staff:accounts",
     request: ReviewTaskRequest,
     response: Task,
+  },
+  staffReadTicket: {
+    method: "GET",
+    path: `${S}/:orgId/tickets/:ticketId`,
+    permission: "staff:accounts",
+    response: Ticket,
   },
   staffOpenTicket: {
     method: "POST",

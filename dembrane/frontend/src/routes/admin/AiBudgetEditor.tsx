@@ -26,6 +26,7 @@ import {
 	numberFromInput,
 } from "@/hooks/useAiCosts";
 import { ensureOk } from "@/lib/errors/read";
+import { staffFetch } from "@/lib/staffFetch";
 
 // The stored end is the start of the day after the last covered day.
 const untilToDate = (until: string | null): Date | null => {
@@ -88,7 +89,7 @@ export function AiBudgetEditor({
 	const save = useMutation({
 		mutationFn: async (body: AiBudgetOverride) =>
 			ensureOk(
-				await fetch(path, {
+				await staffFetch(path, {
 					body: JSON.stringify(body),
 					credentials: "include",
 					headers: { "Content-Type": "application/json" },
@@ -102,7 +103,9 @@ export function AiBudgetEditor({
 	});
 	const clear = useMutation({
 		mutationFn: async () =>
-			ensureOk(await fetch(path, { credentials: "include", method: "DELETE" })),
+			ensureOk(
+				await staffFetch(path, { credentials: "include", method: "DELETE" }),
+			),
 		onSuccess: () => {
 			toast.success(t`AI budget cleared`);
 			invalidate();

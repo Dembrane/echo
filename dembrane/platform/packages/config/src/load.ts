@@ -23,26 +23,34 @@ export interface Loaded<T extends Section> {
   readonly resolved: readonly Resolved[];
 }
 
+/** A check across keys: the paths it reads, and what is wrong with their values, if anything. */
+export interface Rule {
+  readonly paths: readonly string[];
+  readonly problem: (value: (path: string) => unknown) => string | null;
+}
+
 /**
  * Resolves every key from, in rising precedence: the schema default, the environment
  * file, the process environment. Collects every problem before failing so one boot
  * shows the whole list, and refuses secrets that arrive from a checked-in file.
- * `together` lists groups of key paths that are all set or all unset; a group whose
- * keys are not all in `schema` (a process that loads only some sections) is not checked.
+ * `together` lists groups of key paths that are all set or all unset, and `rules` what must
+ * hold between keys; a group or a rule whose keys are not all in `schema` (a process that
+ * loads only some sections) is not checked.
  */
 export function load<T extends Section>(
   schema: T,
   environmentFile: unknown,
   processEnv: Record<string, string | undefined>,
   together: readonly (readonly string[])[] = [],
+  rules: readonly Rule[] = [],
 ): Loaded<T> {
   const problems: string[] = [];
   const resolved: Resolved[] = [];
-  const values: Record<string, unknown> = {};
+  const values: Record<string, unknown> = Object.create(null);
 
   for (const [path, k] of walk(schema)) {
     const fromFile = get(environmentFile, path);
-    const fromEnv = processEnv[k.meta.env];
+    const fromEnv = Object.hasOwn(processEnv, k.meta.env) ? processEnv[k.meta.env] : undefined;
     if (k.meta.secret && fromFile !== undefined) {
       problems.push(
         `${path} (${k.meta.env}) is a secret and must not be set in an environment file`,
@@ -83,6 +91,11 @@ export function load<T extends Section>(
         `${group.map((p) => declared.get(p)).join(", ")} are set together or not at all; missing ${unset.map((p) => declared.get(p)).join(", ")}`,
       );
   }
+  for (const rule of rules) {
+    if (!rule.paths.every((p) => byPath.has(p))) continue;
+    const problem = rule.problem((p) => byPath.get(p)?.value);
+    if (problem) problems.push(problem);
+  }
 
   if (problems.length) throw new ConfigError(problems);
   return { values: deepFreeze(values) as Values<T>, resolved };
@@ -105,7 +118,7 @@ export function describe(
 
 /** The subset browsers may read, served by the API so one frontend build runs in every environment. */
 export function publicValues(loaded: Loaded<Section>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   for (const r of loaded.resolved) if (r.public) set(out, r.path, r.value);
   return out;
 }
@@ -113,7 +126,7 @@ export function publicValues(loaded: Loaded<Section>): Record<string, unknown> {
 function get(obj: unknown, path: string): unknown {
   let cur = obj;
   for (const part of path.split(".")) {
-    if (cur === null || typeof cur !== "object") return undefined;
+    if (cur === null || typeof cur !== "object" || !Object.hasOwn(cur, part)) return undefined;
     cur = (cur as Record<string, unknown>)[part];
   }
   return cur;
@@ -122,11 +135,17 @@ function get(obj: unknown, path: string): unknown {
 function set(obj: Record<string, unknown>, path: string, value: unknown): void {
   const parts = path.split(".");
   let cur = obj;
-  for (const part of parts.slice(0, -1)) {
-    cur[part] ??= {};
+  for (const [i, part] of parts.entries()) {
+    if (part === "__proto__" || part === "prototype" || part === "constructor") {
+      throw new ConfigError([`Reserved configuration path: ${path}`]);
+    }
+    if (i === parts.length - 1) {
+      cur[part] = value;
+      return;
+    }
+    if (!Object.hasOwn(cur, part)) cur[part] = Object.create(null);
     cur = cur[part] as Record<string, unknown>;
   }
-  cur[parts.at(-1) as string] = value;
 }
 
 function deepFreeze<T>(obj: T): T {

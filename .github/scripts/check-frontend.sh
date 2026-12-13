@@ -12,6 +12,13 @@ echo "--- frontend: path case"
 echo "--- frontend: lint"
 (cd "$frontend" && pnpm lint)
 
+echo "--- frontend: input safety"
+(
+  cd "$frontend"
+  node --test ../../.github/scripts/check-input-safety.test.mjs
+  node ../../.github/scripts/check-input-safety.mjs frontend
+)
+
 echo "--- frontend: type check"
 (cd "$frontend" && pnpm exec tsc)
 

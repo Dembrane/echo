@@ -39,7 +39,7 @@ async function workspaceRoles(c: Conn, me: string, now: Date) {
     .where(and(inArray(workspace.org_id, [...roleIn.keys()]), isNull(workspace.deleted_at)));
   const roles = [
     ...direct
-      .filter((d) => !isStaffSupport(d))
+      .filter((d) => !isStaffSupport(d) && d.source !== "staff_demo")
       .map((d) => ({ id: d.id, role: normaliseRole(d.role) })),
     ...ofOrgs
       .filter((w) => !directIn.has(w.id))

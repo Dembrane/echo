@@ -5,6 +5,7 @@ import {
 	Alert,
 	Anchor,
 	Button,
+	Checkbox,
 	FileButton,
 	Group,
 	Input,
@@ -18,9 +19,10 @@ import {
 	Tooltip,
 	UnstyledButton,
 } from "@mantine/core";
-import { getHotkeyHandler, useOs } from "@mantine/hooks";
+import { getHotkeyHandler, useMediaQuery, useOs } from "@mantine/hooks";
 import {
 	ArrowCounterClockwiseIcon,
+	ArrowLeftIcon,
 	ArrowSquareOutIcon,
 	CaretLeftIcon,
 	CaretRightIcon,
@@ -28,8 +30,9 @@ import {
 	InfoIcon,
 	LockSimpleIcon,
 	PaperclipIcon,
+	SidebarSimpleIcon,
+	TranslateIcon,
 	WarningCircleIcon,
-	XIcon,
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
@@ -45,6 +48,21 @@ import { toast } from "@/components/common/Toaster";
 import { PersonAvatar } from "@/components/common/UserAvatar";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useSupportVisit } from "@/components/workspace/supportVisit";
+import { StaffI18n } from "@/features/staff/i18n";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
+import {
+	type ActiveThreadTranslation,
+	type AppliedMacro,
+	ComposerAutoTranslateToggle,
+	ComposerTranslationPreviewCard,
+	Customer360ContextRail,
+	MacroSlashBar,
+	normalizePriority,
+	TicketTranslationBar,
+	TicketTriageToolbar,
+	useComposerAutoTranslate,
+	usePatchTicketTriage,
+} from "@/features/staff/support-enhancements";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useV2Me } from "@/hooks/useV2Me";
 import { errorCode } from "@/lib/errors/read";
@@ -76,10 +94,12 @@ import {
 	afterSend,
 	draftKey,
 	draftOf,
+	imageKey,
 	imagesOf,
 	keepDraft,
 	keepImages,
 	type Mode,
+	selectDraft,
 	settleDraft,
 } from "./drafts";
 import classes from "./inbox.module.css";
@@ -99,14 +119,37 @@ import {
 	trailRuns,
 } from "./trail";
 
-type Tab = "conversation" | "customer" | "context";
+const OPEN_NEXT_KEY = "dembrane.support.staff.open-next";
 
-/** The open ticket in the drawer: its head and triage, then one of its three tabs. */
+/** "Then open the next ticket": on unless this browser turned it off. */
+function useOpenNext(): [boolean, (on: boolean) => void] {
+	const [on, setOn] = useState(() => {
+		try {
+			return localStorage.getItem(OPEN_NEXT_KEY) !== "off";
+		} catch {
+			return true;
+		}
+	});
+	const remember = (v: boolean) => {
+		setOn(v);
+		try {
+			localStorage.setItem(OPEN_NEXT_KEY, v ? "on" : "off");
+		} catch {
+			// Kept for this visit only.
+		}
+	};
+	return [on, remember];
+}
+
+type InspectorTab = "details" | "customer" | "context";
+
+/** Full-page ticket workspace: compact top bar, spacious conversation column, and collapsible right Details rail. */
 export function TicketView({
 	ticket,
 	closeTo,
 	prevTo,
 	nextTo,
+	onNext,
 	listName,
 	onOrg,
 	ticketPath,
@@ -117,7 +160,9 @@ export function TicketView({
 	/** The tickets around this one in the list as shown; null at either end. */
 	prevTo: string | null;
 	nextTo: string | null;
-	/** What the list behind the drawer is showing, for the crumb. */
+	/** Opens the next ticket in the list, or the list when none is left. */
+	onNext: () => void;
+	/** What the inbox list is showing, for the top bar context. */
 	listName: string;
 	/** Lists all tickets of the ticket's organisation. */
 	onOrg: (orgId: string) => void;
@@ -126,133 +171,300 @@ export function TicketView({
 }) {
 	const dates = useSupportDates();
 	const now = useNow();
-	const [tab, setTab] = useState<Tab>("conversation");
-	const step = (to: string | null, label: string, icon: ReactNode) =>
+	const { write: canReply, viewerId } = useStaffGrant("staff:support");
+	const canVisit = useStaffGrant("staff:support_join").write;
+	const [openNext, setOpenNext] = useOpenNext();
+	const [tab, setTab] = useState<InspectorTab>("details");
+	const narrowViewport = useMediaQuery("(max-width: 1099px)", false, {
+		getInitialValueInEffect: false,
+	});
+	const [detailsOverride, setDetailsOverride] = useState<boolean | null>(null);
+	const detailsOpen = detailsOverride ?? !narrowViewport;
+	const [translationState, setTranslationState] = useState<{
+		ticketId: string;
+		translation: ActiveThreadTranslation | null;
+	} | null>(null);
+	const activeTranslation =
+		translationState?.ticketId === ticket.id
+			? translationState.translation
+			: null;
+	const customerMessageIds = ticket.messages
+		.filter((m) => m.from !== "dembrane" && m.visibility !== "internal_note")
+		.map((m) => m.id);
+	const done = () => {
+		if (openNext) onNext();
+	};
+	const step = (
+		to: string | null,
+		label: string,
+		shortcut: string,
+		icon: ReactNode,
+	) =>
 		to ? (
-			<ActionIcon
-				component={I18nLink}
-				to={to}
-				variant="subtle"
-				color="gray"
-				aria-label={label}
-			>
-				{icon}
-			</ActionIcon>
+			<Tooltip label={`${label} (${shortcut})`}>
+				<ActionIcon
+					component={I18nLink}
+					to={to}
+					variant="subtle"
+					color="gray"
+					size="sm"
+					aria-label={label}
+				>
+					{icon}
+				</ActionIcon>
+			</Tooltip>
 		) : (
-			<ActionIcon variant="subtle" color="gray" aria-label={label} disabled>
-				{icon}
-			</ActionIcon>
+			<Tooltip label={`${label} (${shortcut})`}>
+				<ActionIcon
+					variant="subtle"
+					color="gray"
+					size="sm"
+					aria-label={label}
+					disabled
+				>
+					{icon}
+				</ActionIcon>
+			</Tooltip>
 		);
 	// The customer hit something: the Context tab says so before it is opened.
 	const lastError = !!(
 		ticket.trail?.errors.length || ticket.client?.last_error
 	);
 	const requester = ticket.scope === "internal" ? null : requesterLabel(ticket);
-	const tabs: { value: Tab; label: string; mark?: boolean }[] = [
-		{ label: t`Conversation`, value: "conversation" },
-		{ label: t`Customer`, value: "customer" },
+	const displayedSubject =
+		activeTranslation &&
+		activeTranslation.viewMode === "english" &&
+		activeTranslation.subjectEn.trim()
+			? activeTranslation.subjectEn.trim()
+			: ticket.subject;
+	const inspectorTabs: {
+		value: InspectorTab;
+		label: string;
+		mark?: boolean;
+	}[] = [
+		{ label: t`Details`, value: "details" },
+		{ label: t`Customer 360`, value: "customer" },
 		{ label: t`Context`, mark: lastError, value: "context" },
 	];
+	const offeredUntil = liveOffer(ticket);
 	return (
-		<>
-			<section className={classes.drawerHead} aria-label={t`Details`}>
-				{/* Which list this ticket sits in and its number, beside previous, next and Close. */}
-				<div className={classes.crumbRow}>
-					<span className={classes.crumb}>
-						<span className={classes.truncate} data-testid="support-queue-name">
-							{listName}
+		<div className={classes.workspace}>
+			<header className={classes.workspaceTopBar}>
+				<div className={classes.topBarLeft}>
+					<I18nLink
+						to={closeTo}
+						className={classes.backLink}
+						data-testid="support-staff-close"
+					>
+						<ArrowLeftIcon size={16} aria-hidden="true" />
+						<span>
+							<Trans>Back to inbox</Trans>
 						</span>
-						<span aria-hidden="true">/</span>
-						<span>#{ticket.number}</span>
-					</span>
-					<Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-						<CopyContext ticket={ticket} />
-						{step(prevTo, t`Previous ticket`, <CaretLeftIcon size={20} />)}
-						{step(nextTo, t`Next ticket`, <CaretRightIcon size={20} />)}
-						<ActionIcon
-							component={I18nLink}
-							to={closeTo}
-							variant="subtle"
-							color="gray"
-							aria-label={t`Close`}
-							data-testid="support-staff-close"
+					</I18nLink>
+					{listName && (
+						<Text
+							size="xs"
+							c="dimmed"
+							className={`${classes.truncate} ${classes.queueCrumb}`}
+							data-testid="support-queue-name"
 						>
-							<XIcon size={20} />
-						</ActionIcon>
-					</Group>
-				</div>
-				<Subject text={ticket.subject} />
-				<div className={classes.meta}>
+							{listName}
+						</Text>
+					)}
+					<Text size="xs" data-testid="support-ticket-number">
+						<b>#{ticket.number}</b>
+					</Text>
 					<StaffStatusMark row={ticket} />
 					<IdeaBadge kind={ticket.kind} />
 					{ticket.waiting_since && (
 						<WaitClock since={ticket.waiting_since} now={now} />
 					)}
-					<Text size="xs" c="dimmed" miw={0}>
-						{[
-							requester,
-							placeLabel(ticket),
-							ticket.workspace_name,
-							staffSourceLabel(ticket.source),
-							t`Opened ${dates.full(ticket.created_at)}`,
-						]
-							.filter(Boolean)
-							.join(" · ")}
-					</Text>
 				</div>
-				<Triage ticket={ticket} />
-				<div role="tablist" aria-label={t`Ticket`} className={classes.tabs}>
-					{tabs.map((x) => (
-						<button
-							key={x.value}
-							type="button"
-							role="tab"
-							aria-selected={tab === x.value}
-							className={classes.tab}
-							onClick={() => setTab(x.value)}
-						>
-							{x.label}
-							{x.mark && (
-								<span
-									aria-hidden="true"
-									className={classes.errorMark}
-									title={t`The customer saw an error`}
-									data-testid="support-context-error"
-								/>
-							)}
-						</button>
-					))}
+				<div className={classes.topBarRight}>
+					<Group gap={4} wrap="nowrap">
+						{step(prevTo, t`Previous ticket`, "J", <CaretLeftIcon size={16} />)}
+						{step(nextTo, t`Next ticket`, "K", <CaretRightIcon size={16} />)}
+					</Group>
+					<CopyContext ticket={ticket} />
+					<Button
+						size="xs"
+						variant={detailsOpen ? "light" : "default"}
+						leftSection={<SidebarSimpleIcon size={16} aria-hidden="true" />}
+						aria-expanded={detailsOpen}
+						aria-controls="support-details-rail"
+						data-testid="support-details-toggle"
+						onClick={() => setDetailsOverride(!detailsOpen)}
+					>
+						<Trans>Details</Trans>
+						{lastError && !detailsOpen && (
+							<span
+								aria-hidden="true"
+								className={classes.errorMark}
+								title={t`The customer saw an error`}
+							/>
+						)}
+					</Button>
 				</div>
-			</section>
-			{/* Kept mounted behind the other tabs: a send in flight still reports, and the thread keeps its place. */}
-			<section
-				className={classes.panel}
-				aria-label={t`Conversation`}
-				hidden={tab !== "conversation"}
+			</header>
+
+			<div
+				className={classes.workspaceBody}
+				data-details-open={detailsOpen ? "true" : "false"}
 			>
-				<Thread ticket={ticket} />
-				<Composer key={ticket.id} ticket={ticket} />
-			</section>
-			{tab === "customer" && (
-				<section className={classes.panel} aria-label={t`Customer`}>
-					<div className={`${classes.scroll} ${classes.pane}`}>
-						<Customer ticket={ticket} />
-						<AlsoFrom ticket={ticket} onOrg={onOrg} ticketPath={ticketPath} />
+				<section className={classes.workspaceMain} aria-label={t`Conversation`}>
+					<div className={classes.subjectHeader}>
+						<div className={classes.subjectRow}>
+							<Subject text={displayedSubject} />
+							{canReply && ticket.scope !== "internal" && (
+								<StaffI18n fallback={null}>
+									<TicketTranslationBar
+										key={ticket.id}
+										clientLocale={ticket.client?.locale ?? null}
+										messageIds={customerMessageIds}
+										onTranslationChange={(translation) =>
+											setTranslationState({ ticketId: ticket.id, translation })
+										}
+										subject={ticket.subject}
+										ticketId={ticket.id}
+									/>
+								</StaffI18n>
+							)}
+						</div>
+						<Text size="xs" c="dimmed" miw={0}>
+							{[
+								requester,
+								placeLabel(ticket),
+								ticket.workspace_name,
+								staffSourceLabel(ticket.source),
+								t`Opened ${dates.full(ticket.created_at)}`,
+							]
+								.filter(Boolean)
+								.join(" · ")}
+						</Text>
 					</div>
+
+					<Thread ticket={ticket} translation={activeTranslation} />
+					{canReply && viewerId && (
+						<Composer
+							key={draftKey(viewerId, ticket.id)}
+							writerId={viewerId}
+							detectedLanguageCode={
+								activeTranslation?.detectedLanguageCode ?? null
+							}
+							ticket={ticket}
+							openNext={openNext}
+							onOpenNext={setOpenNext}
+							onSent={done}
+						/>
+					)}
 				</section>
-			)}
-			{tab === "context" && (
-				<section className={classes.panel} aria-label={t`Context`}>
-					<div className={`${classes.scroll} ${classes.pane}`}>
-						<Context ticket={ticket} />
-					</div>
-				</section>
-			)}
-		</>
+
+				{detailsOpen && (
+					<section
+						id="support-details-rail"
+						className={classes.detailsRail}
+						aria-label={t`Details`}
+					>
+						<div
+							role="tablist"
+							aria-label={t`Ticket`}
+							className={`${classes.tabs} ${classes.railTabs}`}
+						>
+							{inspectorTabs.map((x) => (
+								<button
+									key={x.value}
+									type="button"
+									role="tab"
+									aria-selected={tab === x.value}
+									className={classes.tab}
+									onClick={() => setTab(x.value)}
+								>
+									{x.label}
+									{x.mark && (
+										<span
+											aria-hidden="true"
+											className={classes.errorMark}
+											title={t`The customer saw an error`}
+											data-testid="support-context-error"
+										/>
+									)}
+								</button>
+							))}
+						</div>
+
+						<div className={`${classes.scroll} ${classes.railPane}`}>
+							{tab === "details" && (
+								<Stack gap="md" py="sm">
+									{canReply ? (
+										<>
+											<Triage ticket={ticket} />
+											<StaffI18n fallback={null}>
+												<TicketTriageToolbar
+													ticketId={ticket.id}
+													status={ticket.status}
+												/>
+											</StaffI18n>
+										</>
+									) : (
+										<Stack gap="xs">
+											<Text size="sm">
+												<Trans>Assignee</Trans> ·{" "}
+												{ticket.assignee_name ?? t`Unassigned`}
+											</Text>
+											<Text size="sm">
+												<Trans>Category</Trans> ·{" "}
+												{ticket.category
+													? categoryLabel(ticket.category)
+													: t`Uncategorised`}
+											</Text>
+										</Stack>
+									)}
+									{canVisit &&
+										ticket.workspace_id &&
+										ticket.scope !== "internal" && (
+											<Stack
+												gap="xs"
+												className={classes.section}
+												data-testid="support-details-access"
+											>
+												<Heading>
+													<Trans>Support access</Trans>
+												</Heading>
+												<JoinToOpen
+													workspaceId={ticket.workspace_id}
+													workspaceName={ticket.workspace_name ?? ""}
+													ticketId={ticket.id}
+													offeredUntil={offeredUntil}
+												/>
+											</Stack>
+										)}
+								</Stack>
+							)}
+							{tab === "customer" && (
+								<>
+									<Customer ticket={ticket} />
+									{ticket.scope !== "internal" && (
+										<StaffI18n fallback={null}>
+											<Customer360ContextRail ticketId={ticket.id} />
+										</StaffI18n>
+									)}
+									<AlsoFrom
+										ticket={ticket}
+										onOrg={onOrg}
+										ticketPath={ticketPath}
+									/>
+								</>
+							)}
+							{tab === "context" && <Context ticket={ticket} />}
+						</div>
+					</section>
+				)}
+			</div>
+		</div>
 	);
 }
 
-/** Copies the whole ticket as markdown. */
+/** Copies the ticket without internal notes. */
 function CopyContext({ ticket }: { ticket: StaffTicket }) {
 	const { language } = useLanguage();
 	const dates = useSupportDates();
@@ -264,7 +476,7 @@ function CopyContext({ ticket }: { ticket: StaffTicket }) {
 			await navigator.clipboard.writeText(
 				ticketContext({
 					attachment: (url) => new URL(attachmentHref(url), origin).href,
-					link: new URL(`/${language}/admin/support/${ticket.id}`, origin).href,
+					link: new URL(`/${language}/staff/support/${ticket.id}`, origin).href,
 					ticket,
 					when: dates.full,
 				}),
@@ -335,12 +547,34 @@ function Author({ message, name }: { message: StaffMessage; name: string }) {
 	);
 }
 
-function Thread({ ticket }: { ticket: StaffTicket }) {
+function Thread({
+	ticket,
+	translation,
+}: {
+	ticket: StaffTicket;
+	translation?: ActiveThreadTranslation | null;
+}) {
 	const dates = useSupportDates();
 	const scroller = useRef<HTMLDivElement>(null);
 	const atEnd = useRef(true);
 	const count = ticket.messages.length;
 	const ownLast = ticket.messages.at(-1)?.mine ?? false;
+	const toggleScopeKey = `${ticket.id}:${translation?.viewMode ?? "english"}`;
+	const [perMessageToggle, setPerMessageToggle] = useState<{
+		ids: string[];
+		scopeKey: string;
+	}>({ ids: [], scopeKey: toggleScopeKey });
+	const flippedIds =
+		perMessageToggle.scopeKey === toggleScopeKey ? perMessageToggle.ids : [];
+	const toggleMessage = (messageId: string) => {
+		setPerMessageToggle((prev) => {
+			const current = prev.scopeKey === toggleScopeKey ? prev.ids : [];
+			const next = current.includes(messageId)
+				? current.filter((id) => id !== messageId)
+				: [...current, messageId];
+			return { ids: next, scopeKey: toggleScopeKey };
+		});
+	};
 	// Opens at the newest message; follows a new one only from the end, or when it is their own.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll on a new message or ticket
 	useEffect(() => {
@@ -374,6 +608,23 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 					const ours = m.from === "dembrane";
 					const note = m.visibility === "internal_note";
 					const author = staffAuthorLabel(m);
+					const hasTranslation =
+						!ours &&
+						!note &&
+						translation != null &&
+						translation.detectedLanguageCode.toLowerCase() !== "en" &&
+						typeof translation.messagesEn[m.id] === "string";
+					const baseOriginal = translation?.viewMode === "original";
+					const showingOriginal = flippedIds.includes(m.id)
+						? !baseOriginal
+						: baseOriginal;
+					const displayedBody =
+						hasTranslation && !showingOriginal
+							? translation.messagesEn[m.id]
+							: m.body;
+					const toggleLabel = showingOriginal
+						? t`Show English translation`
+						: t`Show original ${translation?.detectedLanguageName ?? ""}`;
 					return (
 						<li key={m.id} className={classes.message}>
 							<Author message={m} name={author} />
@@ -395,6 +646,21 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 								<Text size="xs" c="dimmed" span>
 									{dates.full(m.created_at)}
 								</Text>
+								{hasTranslation && (
+									<Tooltip label={toggleLabel}>
+										<ActionIcon
+											size="xs"
+											variant={showingOriginal ? "light" : "subtle"}
+											color={showingOriginal ? "primary" : "gray"}
+											aria-label={toggleLabel}
+											aria-pressed={showingOriginal}
+											data-testid={`toggle-message-translation-${m.id}`}
+											onClick={() => toggleMessage(m.id)}
+										>
+											<TranslateIcon size={16} />
+										</ActionIcon>
+									</Tooltip>
+								)}
 							</div>
 							<div
 								className={classes.body}
@@ -405,7 +671,7 @@ function Thread({ ticket }: { ticket: StaffTicket }) {
 									style={{ whiteSpace: "pre-wrap" }}
 									data-testid="support-body"
 								>
-									<Linkified text={m.body} />
+									<Linkified text={displayedBody} />
 								</Text>
 								<MessageImages images={m.attachments} />
 							</div>
@@ -479,61 +745,156 @@ function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
 	);
 }
 
-function Composer({ ticket }: { ticket: StaffTicket }) {
+function Composer({
+	writerId,
+	detectedLanguageCode,
+	ticket,
+	openNext,
+	onOpenNext,
+	onSent,
+}: {
+	writerId: string;
+	detectedLanguageCode?: string | null;
+	ticket: StaffTicket;
+	openNext: boolean;
+	onOpenNext: (on: boolean) => void;
+	/** After a reply; a note stays on the ticket. */
+	onSent: () => void;
+}) {
 	// The draft outlives the composer: metrics, another ticket or a reload keep it, for its writer only.
-	const { data: me } = useV2Me();
-	const key = draftKey(me?.directus_user_id ?? "", ticket.id);
+	const key = draftKey(writerId, ticket.id);
 	const [draft, setDraft] = useState(() => draftOf(key));
 	useEffect(() => keepDraft(key, draft), [key, draft]);
 	const { body, mode } = draft;
 	const note = mode === "note";
-	const write = (change: Partial<typeof draft>) =>
+	const write = (change: Partial<Pick<typeof draft, "body" | "id">>) =>
 		setDraft((d) => ({ ...d, ...change }));
-	const images = useImageDrafts();
-	const restored = useRef(false);
-	// Images a reload took: said on this visit until new ones are added; the count is forgotten at once.
-	const [lost, setLost] = useState(() =>
-		imagesOf(key).length ? 0 : (draft.images ?? 0),
+	// Keep one file list per audience. Only the active one can be submitted.
+	const replyKey = imageKey(key, "reply");
+	const noteKey = imageKey(key, "note");
+	const replyImages = useImageDrafts(imagesOf(replyKey), (files) =>
+		keepImages(replyKey, files),
 	);
-	// Its images come back once, then follow every change.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: follows the images alone
+	const noteImages = useImageDrafts(imagesOf(noteKey), (files) =>
+		keepImages(noteKey, files),
+	);
+	const images = note ? noteImages : replyImages;
+	const [missing, setMissing] = useState(() => ({
+		note: noteImages.files.length
+			? 0
+			: ((note ? draft : draft.other)?.images ?? 0),
+		reply: replyImages.files.length
+			? 0
+			: ((note ? draft.other : draft)?.images ?? 0),
+	}));
+	const lost = missing[mode];
+	const count = images.files.length;
 	useEffect(() => {
-		const kept = imagesOf(key);
-		if (!restored.current && kept.length) images.add([...kept]);
-		else {
-			keepImages(key, images.files);
-			write({ images: images.files.length });
-			if (images.files.length) setLost(0);
-		}
-		restored.current = true;
-	}, [images.files]);
-	const send = useStaffMessage(ticket.id, (sent) => settleDraft(key, sent));
-	// Buttons stay pressable; the last press with nothing written says so.
+		setDraft((d) =>
+			d.mode !== mode || (d.images ?? 0) === count
+				? d
+				: { ...d, images: count },
+		);
+		if (count) setMissing((previous) => ({ ...previous, [mode]: 0 }));
+	}, [mode, count]);
+	// A translated reply settles its original draft even after navigating away.
+	const original = useRef<string | null>(null);
+	const send = useStaffMessage(ticket.id, (sent) =>
+		settleDraft(key, { ...sent, body: original.current ?? sent.body }),
+	);
+	const categorise = useStaffUpdate(ticket.id);
+	const triage = usePatchTicketTriage(ticket.id);
+	const textareaRef = useRef<HTMLTextAreaElement>(null);
+	const autoTranslateState = useComposerAutoTranslate({
+		body: note ? "" : body,
+		clientLocale: ticket.client?.locale ?? null,
+		detectedLanguageCode,
+		ticketId: ticket.id,
+	});
+	const useAutoTranslate =
+		!note &&
+		ticket.scope !== "internal" &&
+		autoTranslateState.targetLanguage !== null &&
+		autoTranslateState.autoTranslate;
+	// A canned response that resolves makes Reply and resolve the main button, and what mod+Enter sends.
+	const [resolveNext, setResolveNext] = useState(false);
+	const resolveFirst = resolveNext && ticket.status !== "resolved";
+	// The text goes into the box to be read before sending. Category is a versioned write, so it
+	// goes first; priority is not. Status goes with the send.
 	const [empty, setEmpty] = useState(false);
-	const post = (resolve: boolean) => {
-		if (send.isPending) return;
-		setEmpty(!body.trim());
-		if (!body.trim()) return;
+	const disabled = send.isPending || autoTranslateState.isTranslating;
+	const chooseAudience = (next: Mode, macro?: AppliedMacro) => {
+		if (disabled) return;
+		setEmpty(false);
+		send.reset();
+		autoTranslateState.clearPreview();
+		setResolveNext(next === "reply" && macro?.set_status === "resolved");
+		setDraft((previous) => {
+			const target = selectDraft(previous, next);
+			if (!macro) return target;
+			return {
+				...target,
+				body: target.body.trim()
+					? `${target.body.trimEnd()}\n\n${macro.body}`
+					: macro.body,
+			};
+		});
+	};
+	const applyMacro = (m: AppliedMacro) => {
+		if (disabled) return;
+		chooseAudience(m.visibility === "internal_note" ? "note" : "reply", m);
+		const prioritise = () => {
+			if (m.set_priority)
+				triage.mutate({ priority: normalizePriority(m.set_priority) });
+		};
+		const category = CATEGORY_ORDER.find((c) => c === m.set_category);
+		if (category && category !== ticket.category)
+			categorise.mutate({ category }, { onSettled: prioritise });
+		else prioritise();
+	};
+	// Buttons stay pressable; the last press with nothing written says so.
+	const sendPayload = (bodyToSend: string, resolve: boolean) => {
+		original.current = body;
 		send.mutate(
-			{ body, files: images.files, id: draft.id, note, resolve },
+			{ body: bodyToSend, files: images.files, id: draft.id, note, resolve },
 			{
 				// Sent before under this id, then edited: the edit goes as a new message.
 				onError: (e) => {
 					if (errorCode(e) === "support.duplicate_id") write({ id: draftId() });
 				},
 				onSuccess: () => {
+					setResolveNext(false);
+					autoTranslateState.clearPreview();
 					setDraft((d) => afterSend(d, body));
-					// The images settleDraft left: those added meanwhile.
+					const remaining = imagesOf(imageKey(key, mode));
 					images.clear();
-					images.add([...imagesOf(key)]);
+					images.add([...remaining]);
+					setMissing((previous) => ({ ...previous, [mode]: 0 }));
+					if (!note) onSent();
 				},
 			},
 		);
 	};
+	const post = (resolve: boolean) => {
+		if (send.isPending || autoTranslateState.isTranslating) return;
+		setEmpty(!body.trim());
+		if (!body.trim()) return;
+		if (useAutoTranslate) {
+			if (autoTranslateState.preview) {
+				sendPayload(autoTranslateState.preview.translatedBody, resolve);
+			} else {
+				void autoTranslateState.requestPreview({ resolve });
+			}
+			return;
+		}
+		sendPayload(body, resolve);
+	};
 	const mod = useOs() === "macos" ? "⌘" : "Ctrl";
 	const busy = (resolve: boolean) =>
 		send.isPending && send.variables?.resolve === resolve;
-	const disabled = send.isPending;
+	const activePreview = useAutoTranslate ? autoTranslateState.preview : null;
+	const primaryResolve =
+		resolveFirst || Boolean(activePreview?.resolveAfterSend);
 	return (
 		<Stack gap="xs" className={classes.composer}>
 			<div className={classes.modeRow}>
@@ -541,15 +902,15 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 					value={mode}
 					classNames={{ list: classes.modeList, tab: classes.modeTab }}
 					onChange={(v) => {
-						if (!v) return;
-						write({ mode: v as Mode });
+						if ((v === "reply" || v === "note") && v !== mode)
+							chooseAudience(v);
 					}}
 				>
 					<Tabs.List>
-						<Tabs.Tab value="reply">
+						<Tabs.Tab value="reply" disabled={disabled}>
 							<Trans>Reply</Trans>
 						</Tabs.Tab>
-						<Tabs.Tab value="note">
+						<Tabs.Tab value="note" disabled={disabled}>
 							<Trans>Internal note</Trans>
 						</Tabs.Tab>
 					</Tabs.List>
@@ -575,25 +936,79 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 				)}
 			</div>
 			<Textarea
+				ref={textareaRef}
 				aria-label={t`Message`}
 				placeholder={note ? t`Only the team sees this` : t`Write a reply`}
 				styles={
 					note ? { input: { background: "var(--app-tag-lime)" } } : undefined
 				}
 				autosize
-				minRows={4}
-				maxRows={10}
+				minRows={3}
+				maxRows={8}
 				maxLength={8000}
 				value={body}
 				onChange={(e) => write({ body: e.currentTarget.value })}
-				onKeyDown={getHotkeyHandler([["mod+Enter", () => post(false)]])}
+				onKeyDown={getHotkeyHandler([
+					[
+						"mod+Enter",
+						() =>
+							post(
+								!note &&
+									(activePreview
+										? activePreview.resolveAfterSend || resolveFirst
+										: resolveFirst),
+							),
+					],
+				])}
 				onPaste={images.onPaste}
 			/>
 			<ImageDraftList drafts={images} />
 			<LostImages count={lost} />
+			{useAutoTranslate && (
+				<StaffI18n fallback={null}>
+					<ComposerTranslationPreviewCard
+						disabled={disabled}
+						error={autoTranslateState.error}
+						onEditEnglish={() => {
+							autoTranslateState.clearPreview();
+							textareaRef.current?.focus();
+						}}
+						preview={activePreview}
+					/>
+				</StaffI18n>
+			)}
 			<div className={classes.composerBar}>
 				<div className={classes.composerFoot}>
 					<AddImages drafts={images} />
+					<StaffI18n fallback={null}>
+						<MacroSlashBar
+							requesterName={ticket.requester_name}
+							orgName={ticket.org_name}
+							workspaceName={ticket.workspace_name}
+							onApplyMacro={applyMacro}
+						/>
+					</StaffI18n>
+					{!note &&
+						ticket.scope !== "internal" &&
+						autoTranslateState.targetLanguage && (
+							<StaffI18n fallback={null}>
+								<ComposerAutoTranslateToggle
+									checked={autoTranslateState.autoTranslate}
+									disabled={disabled}
+									languageName={autoTranslateState.targetLanguage.name}
+									onChange={autoTranslateState.setAutoTranslate}
+								/>
+							</StaffI18n>
+						)}
+					{/* A note stays on the ticket; the choice keeps its place so nothing shifts. */}
+					<Checkbox
+						size="xs"
+						label={t`Then open the next ticket`}
+						checked={openNext}
+						onChange={(e) => onOpenNext(e.currentTarget.checked)}
+						style={note ? { visibility: "hidden" } : undefined}
+						aria-hidden={note || undefined}
+					/>
 				</div>
 				<div className={classes.sendButtons}>
 					{note ? (
@@ -605,10 +1020,54 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 						>
 							<Trans>Add internal note</Trans>
 						</Button>
+					) : useAutoTranslate ? (
+						activePreview ? (
+							<>
+								<Button
+									variant={primaryResolve ? "filled" : "default"}
+									disabled={disabled || ticket.status === "resolved"}
+									loading={busy(true)}
+									onClick={() => post(true)}
+								>
+									<Trans>
+										Send in {activePreview.targetLanguageName} and resolve
+									</Trans>
+								</Button>
+								<Button
+									variant={primaryResolve ? "default" : "filled"}
+									disabled={disabled}
+									loading={busy(false)}
+									data-testid="send-translated-button"
+									onClick={() => post(false)}
+								>
+									<Trans>Send in {activePreview.targetLanguageName}</Trans>
+								</Button>
+							</>
+						) : (
+							<>
+								<Button
+									variant={resolveFirst ? "filled" : "default"}
+									disabled={disabled || ticket.status === "resolved"}
+									loading={autoTranslateState.isTranslating}
+									onClick={() => post(true)}
+								>
+									<Trans>Reply and resolve</Trans>
+								</Button>
+								<Button
+									variant={resolveFirst ? "default" : "filled"}
+									disabled={disabled}
+									loading={autoTranslateState.isTranslating}
+									data-testid="preview-translation-button"
+									onClick={() => post(false)}
+								>
+									<Trans>Preview translation</Trans>
+								</Button>
+							</>
+						)
 					) : (
 						<>
 							<Button
-								variant="default"
+								variant={resolveFirst ? "filled" : "default"}
 								// A resolved ticket is already resolved; a reply alone reopens it.
 								disabled={disabled || ticket.status === "resolved"}
 								loading={busy(true)}
@@ -617,7 +1076,7 @@ function Composer({ ticket }: { ticket: StaffTicket }) {
 								<Trans>Reply and resolve</Trans>
 							</Button>
 							<Button
-								variant="filled"
+								variant={resolveFirst ? "default" : "filled"}
 								disabled={disabled}
 								loading={busy(false)}
 								onClick={() => post(false)}
@@ -849,7 +1308,8 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 	} = usePersonWorkspaces(ticket.requester_user_id);
 	const place = usePlaceTicket(ticket.id);
 	const [picked, setPicked] = useState<string | null>(null);
-	if (ticket.requester_user_id !== null && !workspaces && error)
+	const current = workspaces?.some((w) => w.id === picked) ? picked : null;
+	if (ticket.requester_user_id !== null && error)
 		return (
 			<Input.Wrapper label={t`Workspace`} size="xs">
 				<QuietError onRetry={() => refetch()}>
@@ -861,7 +1321,11 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 		return (
 			<Input.Wrapper label={t`Workspace`} size="xs">
 				<Text size="xs" c="dimmed">
-					<Trans>The requester is not in any workspace</Trans>
+					{ticket.requester_user_id === null ? (
+						<Trans>No customer account is linked to this ticket.</Trans>
+					) : (
+						<Trans>The requester is not in any workspace</Trans>
+					)}
 				</Text>
 			</Input.Wrapper>
 		);
@@ -872,22 +1336,26 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 				size="xs"
 				placeholder={t`Pick a workspace`}
 				data={(workspaces ?? []).map(workspaceOption)}
-				value={picked}
+				value={current}
 				onChange={setPicked}
 			/>
 			<Button
 				size="xs"
 				variant="default"
-				disabled={!picked}
+				disabled={!current}
 				loading={place.isPending}
-				onClick={() => picked && place.mutate({ workspace_id: picked })}
+				onClick={() => current && place.mutate({ workspace_id: current })}
 				style={{ alignSelf: "flex-start" }}
 			>
 				<Trans>Place</Trans>
 			</Button>
 			<ErrorNotice
 				error={place.error}
-				onRetry={() => place.variables && place.mutate(place.variables)}
+				onRetry={
+					current && place.variables?.workspace_id === current
+						? () => place.mutate({ workspace_id: current })
+						: undefined
+				}
 				inSupport
 			/>
 		</Stack>
@@ -927,7 +1395,7 @@ function Customer({ ticket }: { ticket: StaffTicket }) {
 			{ticket.org_id && (
 				<Anchor
 					component={I18nLink}
-					to={`/admin/accounts/${ticket.org_id}`}
+					to={`/staff/accounts/${ticket.org_id}`}
 					size="sm"
 				>
 					<Group gap={4} wrap="nowrap">
@@ -1029,7 +1497,8 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 		(c) => c.open === false && c.kind !== "org",
 	);
 	const offeredUntil = liveOffer(ticket);
-	const join = (shut || offeredUntil) && ticket.workspace_id && (
+	const canVisit = useStaffGrant("staff:support_join").write;
+	const join = canVisit && (shut || offeredUntil) && ticket.workspace_id && (
 		<Stack gap="xs" data-testid="support-context-locked">
 			{shut && (
 				<Text size="xs" c="dimmed" className={classes.lockLine}>
@@ -1395,7 +1864,7 @@ function ClientLine({ client }: { client: StaffTicket["client"] }) {
 	);
 }
 
-/** While a ticket loads or fails, in the drawer, with a way back to the list. */
+/** While a ticket loads or fails, in the full-page workspace, with a way back to the inbox. */
 export function TicketState({
 	isLoading,
 	error,
@@ -1408,23 +1877,22 @@ export function TicketState({
 	closeTo: string;
 }) {
 	return (
-		<>
-			<div className={`${classes.drawerHead} ${classes.plainHead}`}>
-				<div className={classes.crumbRow}>
-					<span className={classes.crumb} />
-					<ActionIcon
-						component={I18nLink}
+		<div className={classes.workspace}>
+			<header className={classes.workspaceTopBar}>
+				<div className={classes.topBarLeft}>
+					<I18nLink
 						to={closeTo}
-						variant="subtle"
-						color="gray"
-						aria-label={t`Close`}
+						className={classes.backLink}
 						data-testid="support-staff-close"
 					>
-						<XIcon size={20} />
-					</ActionIcon>
+						<ArrowLeftIcon size={16} aria-hidden="true" />
+						<span>
+							<Trans>Back to inbox</Trans>
+						</span>
+					</I18nLink>
 				</div>
-			</div>
-			<section className={classes.panel} aria-label={t`Conversation`}>
+			</header>
+			<section className={classes.workspaceMain} aria-label={t`Conversation`}>
 				<Stack p="lg">
 					{isLoading && <Loader size="sm" />}
 					{error ? (
@@ -1432,6 +1900,6 @@ export function TicketState({
 					) : null}
 				</Stack>
 			</section>
-		</>
+		</div>
 	);
 }

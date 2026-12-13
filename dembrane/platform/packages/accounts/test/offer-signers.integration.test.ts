@@ -191,6 +191,15 @@ run("annexes and a second signature", () => {
     // The same person cannot sign twice.
     const again = await sign(doc.id, "admin", "Anna de Vries");
     expect(again.res.status).toBe(403);
+    // Never start over from the original if the first signer's file is missing.
+    const firstKey = (await store.signaturesOf(w.db, doc.id))[0]!.signedPdfKey;
+    const saved = await w.files.get(firstKey);
+    await w.files.delete(firstKey);
+    const missing = await sign(doc.id, "billing", "Bram Jansen");
+    expect(missing.res.status).toBe(409);
+    expect(await store.signaturesOf(w.db, doc.id)).toHaveLength(1);
+    expect(requested(doc.id)).toEqual([]);
+    await w.files.put(firstKey, saved!, "application/pdf");
     // Someone else who may sign: their own fields, then the offer is signed.
     const second = await sign(doc.id, "billing", "Bram Jansen");
     expect(second.detail.fields.every((f) => f.signer_role === "second")).toBe(true);
@@ -268,7 +277,17 @@ run("annexes and a second signature", () => {
     expect(revision.status).toBe(409);
     const card = K.AccountCard.parse((await call(w, "GET", S(), "staff")).data);
     expect(card.documents.find((x) => x.id === doc.id)?.signed_pdf_url).toBeNull();
-    const signedNow = K.DocumentDetail.parse((await call(w, "POST", path, "staff", body)).data);
+    // A valid but different PDF cannot be countersigned as the signed copy.
+    const firstKey = (await store.signaturesOf(w.db, doc.id))[0]!.signedPdfKey;
+    const signed = await w.files.get(firstKey);
+    const unsignedKey = (await store.document(w.db, w.orgId, doc.id))!.fileKey!;
+    await w.files.put(firstKey, (await w.files.get(unsignedKey))!, "application/pdf");
+    expect((await call(w, "POST", path, "staff", body)).status).toBe(409);
+    expect(await store.signaturesOf(w.db, doc.id)).toHaveLength(1);
+    await w.files.put(firstKey, signed!, "application/pdf");
+    // The staff member named signs as themselves. Holding stored grants instead of every
+    // policy does not make them a key.
+    const signedNow = K.DocumentDetail.parse((await call(w, "POST", path, "scoped", body)).data);
     expect(signedNow.status).toBe("signed");
     expect(signedNow.signatures.map((s) => [s.slot, s.name])).toEqual([
       ["customer", "Anna de Vries"],

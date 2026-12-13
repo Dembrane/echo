@@ -1,4 +1,9 @@
-import { hasStaffPolicy, requireStaff, type StaffAudit } from "@dembrane/access";
+import {
+  hasStaffPolicy,
+  requireStaff,
+  requireStaffConfirmation,
+  type StaffAudit,
+} from "@dembrane/access";
 import { BadRequestError, ForbiddenError, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser, v } from "@dembrane/http";
@@ -16,6 +21,9 @@ export interface PrivacyRouteDeps {
   readonly audioKeyOf: (path: string) => string;
   readonly logger: Logger;
   readonly now?: () => Date;
+  /** The key email addresses are hashed with; an erasure leaves the hash on the suppression list. */
+  readonly emailHmacKey?: string | null;
+  readonly gtmSignalSecret?: string | undefined;
 }
 
 /**
@@ -25,7 +33,10 @@ export interface PrivacyRouteDeps {
  * erasure without keeping what was erased.
  */
 export function privacyRoutes(deps: PrivacyRouteDeps) {
-  const store = privacyStorage(deps.db);
+  const store = privacyStorage(deps.db, {
+    emailHmacKey: deps.emailHmacKey ?? null,
+    gtmSignalSecret: deps.gtmSignalSecret,
+  });
   const now = deps.now ?? (() => new Date());
   const app = new Hono<Env>();
   const A = "/api/v2/admin/people";
@@ -34,6 +45,7 @@ export function privacyRoutes(deps: PrivacyRouteDeps) {
   const gate = (c: Ctx) => {
     const who = requireUser(c);
     if (!hasStaffPolicy(who, "staff:privacy")) throw new ForbiddenError("access.staff_only");
+    requireStaffConfirmation(who);
     return who;
   };
   const audit = (c: Ctx, action: string, userId: string, detail: Record<string, unknown>) =>

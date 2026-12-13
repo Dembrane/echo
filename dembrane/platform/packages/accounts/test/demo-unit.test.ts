@@ -21,6 +21,37 @@ describe("reading a website", () => {
     expect(text).toBe("Een zin .");
   });
 
+  test("only anchor hrefs supply links, with entities and quoted attributes decoded by the parser", () => {
+    const html = [
+      '<!-- <a href="/hidden"> -->',
+      "<script>const text = '<a href=\"/script\">'</script>",
+      '<a data-href="/data" title="a > b">fake</a>',
+      '<a title="a > b" href="/about&#45;us">real</a>',
+    ].join("");
+    expect(siteLinks(html, "https://site.example/")).toEqual(["https://site.example/about-us"]);
+  });
+
+  test("a short page counts its title once and still needs visible body text", async () => {
+    const site = "https://site.example/";
+    const load = (body: string) =>
+      fetchSite(
+        site,
+        async (url) => ({ status: 200, url, contentType: "text/html", body }),
+        () => new Date(0),
+      );
+    const title = "<title>Harbourtown</title>";
+    const text = "The town plans a new waterfront.";
+    for (const head of [title, "<head>" + title + "</head>"]) {
+      const pages = await load(head + "<body><p>" + text + "</p></body>");
+      expect(pages).toHaveLength(1);
+      expect(pages[0]).toMatchObject({ title: "Harbourtown", text });
+    }
+    await expect(
+      load("<title>" + "x".repeat(90) + "</title><script>hidden</script>"),
+    ).rejects.toThrow("no readable text");
+    await expect(load(title + "<p>Brief</p>")).rejects.toThrow("no readable text");
+  });
+
   test("same-site links, telling ones first, no files", () => {
     const links = siteLinks(
       '<a href="/contact">c</a><a href="/over-ons#x">o</a><a href="https://other.example/">x</a><a href="/a.pdf">p</a><a href="mailto:a@b">m</a>',

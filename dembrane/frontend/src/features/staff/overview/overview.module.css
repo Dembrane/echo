@@ -1,0 +1,50 @@
+.analyticsGrid {
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	display: grid;
+	gap: 0;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.analyticsCell {
+	min-width: 0;
+	padding: 24px;
+}
+
+.analyticsCell:nth-child(even) {
+	border-inline-start: 1px solid var(--mantine-color-default-border);
+}
+
+.analyticsCell:nth-child(n + 3) {
+	border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.quickActionsBar {
+	align-items: center;
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: space-between;
+	padding-bottom: 16px;
+}
+
+.errorBox {
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	border-top: 1px solid var(--mantine-color-default-border);
+	padding: 24px;
+}
+
+@media (max-width: 900px) {
+	.analyticsGrid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.analyticsCell:nth-child(even) {
+		border-inline-start: 0;
+	}
+
+	.analyticsCell:nth-child(n + 2) {
+		border-top: 1px solid var(--mantine-color-default-border);
+	}
+}

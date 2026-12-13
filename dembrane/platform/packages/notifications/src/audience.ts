@@ -1,4 +1,10 @@
-import { heldForDemo, isWorkspaceRole, roleHas } from "@dembrane/access";
+import {
+  heldForDemo,
+  isWorkspaceRole,
+  roleHas,
+  type StaffNotice,
+  staffNoticeRecipients,
+} from "@dembrane/access";
 import type { Db } from "@dembrane/db";
 import { notificationStorage } from "./storage";
 
@@ -75,7 +81,7 @@ export function audiences(db: Db) {
     async organisationAdmins(orgId: string) {
       return (await store.orgMembers(orgId, ["admin", "owner"])).map((r) => r.userId);
     },
-    staff: () => store.staffIds(),
+    staff: (event: StaffNotice) => staffNoticeRecipients(db, event),
   };
 }
 

@@ -35,7 +35,7 @@ export async function customerEmailFor(
   const tr = translator(doc.language);
 
   let sender = "";
-  if (viewer && !viewer.staffPolicies)
+  if (viewer && viewer.authKind !== "staff_api_key")
     sender = firstWord((await store.identity(d.db, viewer.directusUserId))?.name);
   if (!sender) sender = firstWord((await accountManagerPayload(d.db, doc.orgId))?.name);
 

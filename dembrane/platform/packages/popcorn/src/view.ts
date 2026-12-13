@@ -22,7 +22,7 @@ function pageTemplate(): string {
     /<link rel="stylesheet" href="assets\/styles\.css[^"]*">/,
     () => `<style>\n${css}\n</style>`,
   );
-  html = html.replace(/<script src="(assets\/[^"?]+)[^"]*"><\/script>/g, (_m, src: string) => {
+  html = html.replace(/<script src="(assets\/[^"]+)"><\/script>/g, (_m, src: string) => {
     const name = (src.split("?")[0] ?? src).replace(/^assets\//, "");
     return `<script>\n${read(name)}\n</script>`;
   });

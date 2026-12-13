@@ -5,6 +5,7 @@ import {
 	MAX_REPEATS_PER_MESSAGE,
 	NOISE_RULES,
 } from "./errorFilter";
+import { mayCaptureUrl } from "./privatePaths";
 
 const frame = {
 	filename: "https://portal.dembrane.com/assets/index.js",
@@ -112,6 +113,37 @@ describe("errorFilter", () => {
 		expect(filter(null)).toBeNull();
 	});
 
+	it.each([
+		"/staff/workflows/gtm",
+		"/nl-NL/admin/support/11",
+		"/en-US/r/secret",
+		"/unsubscribe/secret",
+		"/verify/code",
+		"/present/public/secret",
+		"/en-US/verify-email?token=secret",
+		"/nl-NL/%73taff/people",
+	])(
+		"keeps analytics off private page %s and drops references to it after navigation",
+		(path) => {
+			const filter = createErrorFilter();
+			const url = `https://dash.test${path}`;
+			expect(mayCaptureUrl(url)).toBe(false);
+			for (const properties of [
+				{ $current_url: url },
+				{ $pathname: path },
+				{ $referrer: url },
+				{ $set_once: { $initial_current_url: url } },
+			]) {
+				for (const event of ["$pageview", "$exception", "$autocapture"]) {
+					expect(filter({ event, properties, uuid: "id" })).toBeNull();
+				}
+			}
+		},
+	);
+	it("keeps normal dashboard paths and the absence of a referrer", () => {
+		expect(mayCaptureUrl("")).toBe(true);
+		expect(mayCaptureUrl("/en-US/w/a/projects/b/home")).toBe(true);
+	});
 	it("documents every rule", () => {
 		for (const rule of NOISE_RULES)
 			expect(rule.reason.length).toBeGreaterThan(0);

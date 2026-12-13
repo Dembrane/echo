@@ -40,6 +40,9 @@ export interface SamInboxOptions {
   readonly timeoutMs?: number;
 }
 
+/** Only internal sales conversations can produce this message. */
+export const SALES_TRANSCRIPT_CODE = "echo_sales_call_transcript_v1";
+
 const CODE = /^[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
 const TIMEOUT_MS = 30_000;
 /** sam refuses larger bodies with 413; refusing here keeps an oversized event out of the queue. */

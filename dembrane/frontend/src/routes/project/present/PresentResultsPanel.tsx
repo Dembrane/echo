@@ -96,7 +96,7 @@ export function PresentResultsPanel({
 	// two agree, and an entry that agrees is dropped.
 	const [decided, setDecided] = useState<Record<string, boolean>>({});
 	const pending = useMemo(() => {
-		const kept: Record<string, boolean> = {};
+		const kept: Record<string, boolean> = Object.create(null);
 		for (const [objectId, held] of Object.entries(decided))
 			if (hidden.includes(objectId) !== held) kept[objectId] = held;
 		return kept;

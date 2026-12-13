@@ -110,29 +110,18 @@ function decodeEntities(s: string): string {
       const n = e[1]?.toLowerCase() === "x" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
       return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : " ";
     }
-    return ENTITIES[e.toLowerCase()] ?? whole;
+    const name = e.toLowerCase();
+    return Object.hasOwn(ENTITIES, name) ? (ENTITIES[name] as string) : whole;
   });
 }
 
-// Markup is removed by forward scans with indexOf, never by lazy or unbounded regular
-// expressions: those are quadratic on a hostile body (a megabyte of "<!--" or "<script"
-// with nothing to close it), and the scan is synchronous, so the read's timeout cannot stop it.
-
-const HIDDEN = ["script", "style", "noscript", "svg", "template", "iframe", "object", "head"];
-const UNCLOSED = ["script", "style"];
+// Keep scans moving forward. Searching to the end of the page at every opening
+// marker can take quadratic time on truncated input. The read timeout cannot stop
+// a synchronous scan.
 
 /** ASCII-only lower case: keeps every index of `s`, as `toLowerCase` does not for all text. */
 function asciiLower(s: string): string {
   return s.replace(/[A-Z]+/g, (m) => m.toLowerCase());
-}
-
-function isWordChar(c: string | undefined): boolean {
-  return c !== undefined && /\w/.test(c);
-}
-
-/** Whether `lower` opens `<name` at `at`, with the name ending there (as `\b` would). */
-function opensAt(lower: string, at: number, name: string): boolean {
-  return lower.startsWith(name, at + 1) && !isWordChar(lower[at + 1 + name.length]);
 }
 
 /** Every `<!-- ... -->` replaced by a space; an unclosed one is left for the tag pass. */
@@ -152,50 +141,46 @@ function stripComments(s: string): string {
 
 /** Where `</name\s*>` ends at or after `from`, or -1. */
 function closingEnd(lower: string, name: string, from: number): number {
-  for (
-    let at = lower.indexOf(`</${name}`, from);
-    at >= 0;
-    at = lower.indexOf(`</${name}`, at + 1)
-  ) {
-    let i = at + 2 + name.length;
-    while (i < lower.length && /\s/.test(lower[i] as string)) i++;
-    if (lower[i] === ">") return i + 1;
+  const close = /<\/([a-z]+)\s*>/g;
+  close.lastIndex = from;
+  for (let match = close.exec(lower); match; match = close.exec(lower)) {
+    if (match[1] === name) return close.lastIndex;
   }
   return -1;
 }
 
 /**
  * Every hidden element with its content replaced by a space, closed by the first matching
- * end tag; one with no end tag is left. Once a name has no end tag after some point it has
- * none after any later point either, so each name is searched to the end at most once.
+ * end tag. An unclosed script or style hides the rest of the page. Other unclosed elements
+ * keep their text. Each missing closing tag is searched for only once.
  */
 function stripHidden(s: string): string {
+  // A truncated page without a single '>' cannot contain any complete element.
+  // Only an open script or style changes how much text is visible.
+  if (!s.includes(">")) {
+    const raw = /<(?:script|style)\b/i.exec(s);
+    return raw ? s.slice(0, raw.index) : s;
+  }
   const lower = asciiLower(s);
   const unclosed = new Set<string>();
   let out = "";
   let from = 0;
-  for (let lt = lower.indexOf("<"); lt >= 0; lt = lower.indexOf("<", lt + 1)) {
-    if (lt < from) continue;
-    const name = HIDDEN.find((n) => !unclosed.has(n) && opensAt(lower, lt, n));
-    if (!name) continue;
-    const end = closingEnd(lower, name, lt + 1 + name.length);
+  // Match a bounded opening name. A run of '<' has no candidates to walk in JS.
+  const opening = /<(script|style|noscript|svg|template|iframe|object|head)\b/g;
+  for (let match = opening.exec(lower); match; match = opening.exec(lower)) {
+    const name = match[1] as string;
+    if (unclosed.has(name)) continue;
+    const end = closingEnd(lower, name, opening.lastIndex);
     if (end < 0) {
+      if (name === "script" || name === "style") return `${out}${s.slice(from, match.index)} `;
       unclosed.add(name);
       continue;
     }
-    out += `${s.slice(from, lt)} `;
+    out += `${s.slice(from, match.index)} `;
     from = end;
-    lt = end - 1;
+    opening.lastIndex = end;
   }
   return out + s.slice(from);
-}
-
-/** The page up to the first script or style left open, which runs to the end. */
-function cutUnclosed(s: string): string {
-  const lower = asciiLower(s);
-  for (let lt = lower.indexOf("<"); lt >= 0; lt = lower.indexOf("<", lt + 1))
-    if (UNCLOSED.some((n) => opensAt(lower, lt, n))) return `${s.slice(0, lt)} `;
-  return s;
 }
 
 /** Every remaining `<...>` replaced by a space; a `<` with no `>` after it is kept as text. */
@@ -219,7 +204,7 @@ export function visibleText(body: string, contentType: string): string {
   const text = html
     ? decodeEntities(
         stripTags(
-          cutUnclosed(stripHidden(stripComments(body)))
+          stripHidden(stripComments(body))
             .replace(/<\/(p|div|li|h[1-6]|section|article|tr|td|th|dd|dt|header|footer)>/gi, "\n")
             .replace(/<br\s*\/?>/gi, "\n"),
         ),
@@ -227,7 +212,7 @@ export function visibleText(body: string, contentType: string): string {
     : body;
   return text
     .split("\n")
-    .map((l) => l.replace(/[\s ]+/g, " ").trim())
+    .map((line) => (/[^\S ]| {2}/.test(line) ? line.replace(/\s+/g, " ") : line).trim())
     .filter(Boolean)
     .join("\n");
 }

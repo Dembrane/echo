@@ -72,7 +72,7 @@ function DemoDraft() {
 				</Text>
 				<Anchor
 					component={I18nLink}
-					to={`/admin/accounts/demos/${demoId}`}
+					to={`/staff/accounts/demos/${demoId}`}
 					size="sm"
 					style={{ whiteSpace: "nowrap" }}
 				>

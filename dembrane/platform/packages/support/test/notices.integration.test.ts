@@ -14,6 +14,7 @@ import {
   staffOpen,
   staffResolve,
 } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -59,6 +60,7 @@ run("ticket notices: bell rows and emails", () => {
     await sql`insert into directus_users (id, email, first_name, role, status)
       values (${p.directusUserId}, ${p.email}, ${first}, ${role?.id ?? null}, 'active')`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    if (staff) await grantSupport(sql, p.directusUserId);
     return p;
   };
   const notices = (o: Partial<ReplyEmail> = {}) => {

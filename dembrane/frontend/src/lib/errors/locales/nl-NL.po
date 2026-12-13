@@ -179,6 +179,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Bevestig dat je bevoegd bent om namens je organisatie akkoord te gaan met gegevensverwerking."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/staff.ts
+msgid "error.staff.confirmation_required"
+msgstr "Bevestig je identiteit met je authenticatie-app om door te gaan."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/conversation.ts
 msgid "error.conversation.move_context_mismatch"
 msgstr "Gesprekken kunnen alleen worden verplaatst naar werkruimtes met dezelfde eigenaar voor facturering en gegevens. Kies een project in een andere werkruimte."
@@ -1667,6 +1672,11 @@ msgstr "We konden de upload niet starten. Probeer het opnieuw."
 #: src/lib/errors/messages/upload.ts
 msgid "error.upload.transcription_failed"
 msgstr "We konden deze audio niet omzetten naar tekst. Probeer het opnieuw."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/document.ts
+msgid "error.document.file_integrity"
+msgstr "We konden dit bestand niet verifiëren. Neem contact op met de ondersteuning."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/chat.ts

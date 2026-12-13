@@ -1,4 +1,4 @@
-import { cutAtBoundary } from "@dembrane/core";
+import { cutAtBoundary, trimEdges } from "@dembrane/core";
 import { BUILT_IN_TOPICS, NAME_LABEL_MAX, type ProjectTemplate } from "../project-templates";
 import {
   type DigestAnswer,
@@ -6,7 +6,15 @@ import {
   PROVENANCE_FIELDS,
   type ProvenanceField,
 } from "./digest-model";
-import { checkTermIn, collapse, keepTerms, type NamedSource, oneLine, termKey } from "./rules";
+import {
+  checkTermIn,
+  collapse,
+  keepTerms,
+  type NamedSource,
+  noDashes,
+  oneLine,
+  termKey,
+} from "./rules";
 
 /**
  * The rules a digest answer passes in code (ECHO-1055), after the model, so the prompt is
@@ -76,13 +84,11 @@ const comparable = (s: string) =>
     .toLocaleLowerCase();
 
 /** Dashes a model writes into prose (the house style has none), made commas. */
-const noDashes = (s: string) => s.replace(/\s*[—–]\s*/g, ", ");
-
 /** One line of plain text, at most `max` characters, cut at a sentence end or a word (cutAtBoundary). */
 export function capLine(text: string, max: number): string {
   const line = collapse(noDashes(text));
   if (line.length <= max) return line;
-  return cutAtBoundary(line, max).replace(/[\s,;:]+$/, "");
+  return trimEdges(cutAtBoundary(line, max), /[\s,;:]/, "end");
 }
 
 /** Text with its lines kept, at most `max` characters, cut at a paragraph, line or sentence (cutAtBoundary). */
@@ -99,7 +105,7 @@ export function capText(text: string, max: number): string {
 
 // ── Personal data in the context ─────────────────────────────────────
 
-const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}/u;
+const EMAIL = /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}/u;
 /** A run that starts like a phone number: a + country code, 00, or a leading 0. */
 const PHONE_CANDIDATE = /(?<![\p{L}\p{N}])(?:\+|00|0)\(?\d[\d\s().\-/]{6,}\d(?![\p{L}\p{N}])/gu;
 /** Dates and times look like numbers too: 12-11-2026, 06.11.2026, 19.30-21.00. */
@@ -131,10 +137,8 @@ const NAME_WORD = /^(?:\p{Lu}[\p{Ll}'’-]+(?:-\p{Lu}[\p{Ll}'’]+)?|\p{Lu}\.)$/
  * A role after a comma or in brackets is allowed and ignored ("Anna de Vries (chair)").
  */
 export function looksLikePersonName(item: string): boolean {
-  const core = item
-    .replace(/^[\s*•·\-–\d.)]+/, "")
-    .replace(/\s*[(,–:].*$/, "")
-    .trim();
+  const name = item.replace(/^[\s*•·\-–\d.)]+/, "");
+  const core = (name.split(/[(,–:]/, 1)[0] ?? "").trim();
   const words = core.split(/\s+/).filter(Boolean);
   if (words.length < 2 || words.length > 5) return false;
   const first = words[0] as string;
@@ -192,8 +196,8 @@ export function scrubPersonalData(text: string): Scrubbed {
   // Inline lists of names.
   const inline = out.map((line) => {
     const items = line
-      .split(/\s*[,;:]\s*|\s+(?:and|en|und|et|y|e|a|і|и)\s+/u)
-      .map((item) => item.replace(/[.!?]+$/, ""));
+      .split(/[,;:]|\s(?:and|en|und|et|y|e|a|і|и)\s/u)
+      .map((item) => trimEdges(item.trim(), ".!?", "end"));
     let best = 0;
     let streak = 0;
     for (const item of items) {
@@ -251,7 +255,7 @@ export function cleanProvenance(
     if (out[field]) continue;
     const source = sources.find((s) => s.name === p.source);
     if (!source) continue;
-    const snippet = snippetOf(p.snippet.replace(/^[\s"'“”…]+|[\s"'“”…]+$/g, ""));
+    const snippet = snippetOf(trimEdges(p.snippet, /[\s"'“”…]/));
     if (!occursIn(snippet, source.text)) continue;
     out[field] = { source: source.name, snippet };
   }

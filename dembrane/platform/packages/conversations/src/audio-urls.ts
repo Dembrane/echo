@@ -1,4 +1,4 @@
-import { withoutTrailingSlashes } from "@dembrane/core";
+import { trimEdges, withoutTrailingSlashes } from "@dembrane/core";
 /**
  * How audio objects are named in rows. The Python API stored chunk and merged audio as
  * "<endpoint>/<bucket>/<key>" and parsed the key back out when reading; both APIs share
@@ -59,9 +59,6 @@ export function uploadKeyName(filename: string): string {
   const dot = base.lastIndexOf(".");
   const ext = dot >= 0 ? sanitizeFilenameComponent(base.slice(dot + 1)).toLowerCase() : "";
   const safe = (dot >= 0 ? base.slice(0, dot) : base).replace(/[^\p{L}\p{N}_]+/gu, "-");
-  const stem = [...safe]
-    .slice(0, KEY_NAME_MAX)
-    .join("")
-    .replace(/^-+|-+$/g, "");
+  const stem = trimEdges([...safe].slice(0, KEY_NAME_MAX).join(""), "-");
   return `${stem || "audio"}${ext ? `.${ext.slice(0, 10)}` : ""}`;
 }

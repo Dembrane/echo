@@ -1,3 +1,4 @@
+import { trimTrailing } from "@/lib/text";
 /**
  * Plain text and Markdown files: decoded as UTF-8 (UTF-16 when the file starts with its
  * byte order mark), and as Windows-1252 when the bytes are not valid UTF-8, which is what
@@ -24,7 +25,7 @@ export function tidyText(text: string): string {
 		.split(String.fromCharCode(0))
 		.join("")
 		.split("\n")
-		.map((l) => l.replace(/[ \t ]+$/g, ""))
+		.map((l) => trimTrailing(l, " \t\u00a0"))
 		.join("\n")
 		.replace(/\n{3,}/g, "\n\n")
 		.trim();

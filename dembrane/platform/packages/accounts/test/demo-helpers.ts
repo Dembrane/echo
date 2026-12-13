@@ -83,6 +83,40 @@ export function fakeDemoBuild(w: World): { deps: DemoBuildDeps; extracted: strin
 
 export type Person = World["people"]["admin"];
 
+/** A demo maker needs an active role and a grant that predates the seed. */
+export async function demoMaker(w: World, email = "maker@dembrane.com", name = "Demo Maker") {
+  const [role] = await w.db
+    .select({ id: schema.directus_roles.id })
+    .from(schema.directus_roles)
+    .where(eq(schema.directus_roles.name, "Administrator"));
+  if (!role) throw new Error("Missing staff role in the account fixture");
+  const user = await w.db.transaction((tx) =>
+    ensureUser(tx, {
+      email,
+      name,
+      directusRoleId: role.id,
+      passwordHash: null,
+      nowIso: w.clock.now.toISOString(),
+    }),
+  );
+  await w.db.insert(schema.staff_policy_grant).values({
+    id: newId(),
+    appUserId: user.appUserId,
+    policy: "staff:accounts",
+    access: "write",
+    reason: "Prepare demos",
+    createdAt: w.clock.now,
+  });
+  return {
+    appUserId: user.appUserId,
+    directusUserId: user.userId,
+    email,
+    isStaff: true,
+    staffPolicies: ["staff:accounts"] as const,
+  };
+}
+export const MAKER_PLACE = { role: "admin", source: "staff_demo", deleted_at: null };
+
 /**
  * Someone with a dembrane account, signed in before, known to the world's routes under `key`
  * (call(w, ..., key as never) acts as them). `language` is the language saved on their profile.

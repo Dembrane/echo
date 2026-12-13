@@ -1,14 +1,17 @@
-import type { Mailer, MailMessage } from "./mailer";
+import type { Mailer, MailMessage, SendResult } from "./mailer";
 
 /** The part of a logger the allowlist needs, so this package stays free of the logging one. */
 export interface MailLog {
   info(obj: Record<string, unknown>, msg: string): void;
 }
 
+// Each recipient is a single mailbox. Never pass a list or display name to a provider here.
+const singleAddress = /^[^@\s,;<>]+@[^@\s,;<>]+$/u;
+
 /** "jo***@example.com" would leak two letters; one is enough to recognise your own address. */
 export function maskAddress(address: string): string {
   const at = address.lastIndexOf("@");
-  if (at < 1) return "***";
+  if (at < 1 || !singleAddress.test(address)) return "***";
   return `${address[0]}***${address.slice(at)}`;
 }
 
@@ -28,8 +31,8 @@ export function recipientMatcher(entries: readonly string[]): (address: string) 
   }
   return (address) => {
     const a = address.trim().toLowerCase();
-    const at = a.lastIndexOf("@");
-    return addresses.has(a) || (at >= 0 && domains.has(a.slice(at + 1)));
+    if (!singleAddress.test(a)) return false;
+    return addresses.has(a) || domains.has(a.slice(a.indexOf("@") + 1));
   };
 }
 
@@ -47,18 +50,19 @@ export function withRecipientAllowlist(
   if (!entries?.some((e) => e.trim())) return inner;
   const allowed = recipientMatcher(entries);
   return {
-    async send(msg: MailMessage): Promise<void> {
+    async send(msg: MailMessage): Promise<SendResult> {
       const all = typeof msg.to === "string" ? [msg.to] : msg.to;
       const kept = all.filter(allowed);
       const dropped = all.filter((a) => !allowed(a));
       if (dropped.length) {
         log?.info(
-          { subject: msg.subject, tags: msg.tags, dropped: dropped.map(maskAddress) },
+          { tags: msg.tags, dropped: dropped.map(maskAddress) },
           `mail: dropped ${dropped.length} recipient(s) outside MAIL_ALLOWED_RECIPIENTS${kept.length ? "" : ", nothing sent"}`,
         );
       }
-      if (!kept.length) return;
-      await inner.send(dropped.length ? { ...msg, to: kept } : msg);
+      if (!kept.length)
+        return { provider: "allowlist", messageId: null, suppressed: "recipientNotAllowed" };
+      return inner.send(dropped.length ? { ...msg, to: kept } : msg);
     },
   };
 }

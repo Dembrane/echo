@@ -75,6 +75,18 @@ test("a JSON null sent as text replaces the value, as the SDK pre-parsed it", ()
   expect(argError({ a: "x", n: "null" })).toContain("input_value=None, input_type=NoneType");
 });
 
+test("only explicit parameters can satisfy a tool schema, including reserved names", () => {
+  const params = [
+    { name: "__proto__", kind: "str" },
+    { name: "constructor", kind: "str" },
+  ] as const;
+  const supplied = JSON.parse('{"__proto__":"input","constructor":"label"}');
+  expect(validateArgs("X", params, supplied)).toEqual(supplied);
+  expect(() => validateArgs("X", params, Object.create(supplied))).toThrow(ArgumentError);
+  const schema = inputSchema("X", params);
+  expect(Object.keys(schema.properties as object)).toEqual(["__proto__", "constructor"]);
+});
+
 test("input schema matches the Python server's", () => {
   expect(inputSchema("dembrane_get_project", [{ name: "project_id", kind: "str" }])).toEqual({
     properties: { project_id: { title: "Project Id", type: "string" } },

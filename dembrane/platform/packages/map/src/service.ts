@@ -542,7 +542,7 @@ export async function selectionTitle(
   const selected = ordered.map((id) => byId.get(id) as Json);
   const claimKeys = selected.filter((a) => a.claim_key).map((a) => String(a.claim_key));
   const checks = await d.store.factChecksFor(String(row.project_id), claimKeys);
-  const verdicts: Record<string, string | null> = {};
+  const verdicts: Record<string, string | null> = Object.create(null);
   for (const [key, check] of checks)
     if (check.status === "done") verdicts[key] = (check.verdict as string | null) ?? null;
   const lines = titleLines(selected, verdicts);
@@ -585,7 +585,7 @@ export async function snapshotTitleLines(
   const assessments = pinned.size
     ? await d.rt.store.getRevisions(snapshot.projectId, sortedStrings(new Set(pinned.values())))
     : new Map<string, ObjectRevision>();
-  const verdicts: Record<string, string | null> = {};
+  const verdicts: Record<string, string | null> = Object.create(null);
   for (const [target_, aid] of pinned) {
     const a = assessments.get(aid);
     if (a) verdicts[target_] = (a.payload.verdict as string | null) ?? null;

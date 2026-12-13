@@ -13,8 +13,8 @@ import {
   reportPayload,
   type WebhookEvent,
 } from "./payloads";
-import { INBOX_SCHEME, inboxCodeOf } from "./sam-inbox";
-import type { WebhookRow, WebhooksStorage } from "./storage";
+import { INBOX_SCHEME, inboxCodeOf, SALES_TRANSCRIPT_CODE } from "./sam-inbox";
+import { parseEvents, type WebhookRow, type WebhooksStorage } from "./storage";
 
 export interface WebhookDeps {
   readonly store: WebhooksStorage;
@@ -40,7 +40,7 @@ export interface WebhookDeps {
  * The codes a project webhook may deliver to sam's inbox under. Each is a payload sam has
  * a handler for; the conversation payload of dembrane's own sales calls is the only one.
  */
-export const SAM_INBOX_WEBHOOK_CODES = ["echo_sales_call_transcript_v1"] as const;
+export const SAM_INBOX_WEBHOOK_CODES = [SALES_TRANSCRIPT_CODE] as const;
 
 /** Webhook settings need workspace:webhooks: admins and owners on changemaker or above. */
 async function requireWebhooks(d: WebhookDeps, who: Signed, projectId: string) {
@@ -48,18 +48,6 @@ async function requireWebhooks(d: WebhookDeps, who: Signed, projectId: string) {
   const project = await d.store.project(projectId);
   if (!project) throw new NotFoundError("project.not_found");
   return project;
-}
-
-function parseEvents(raw: unknown): string[] {
-  if (typeof raw === "string") {
-    try {
-      const v = JSON.parse(raw);
-      return Array.isArray(v) ? v : [];
-    } catch {
-      return [];
-    }
-  }
-  return Array.isArray(raw) ? raw : [];
 }
 
 function view(w: WebhookRow) {
@@ -220,7 +208,8 @@ export async function setWebhookTarget(
     action: "project_webhook.target.update",
     targetType: "project_webhook",
     targetId: webhookId,
-    detail: { project_id: projectId, target: body.target, code: body.code, url: body.url },
+    // A destination can embed credentials. Record the operation without the URL.
+    detail: { project_id: projectId, target: body.target === "url" ? "url" : "sam_inbox" },
     ...(requestId && { requestId }),
   });
   const codes: readonly string[] = SAM_INBOX_WEBHOOK_CODES;
@@ -229,15 +218,16 @@ export async function setWebhookTarget(
   if (!toInbox && !toUrl)
     throw new BadRequestError("webhook.invalid_target", { params: { codes: codes.join(", ") } });
   if (toInbox && !d.samInbox) throw new BadRequestError("webhook.sam_inbox_unavailable");
+  const access = await projectFor(d.access, who, projectId, "workspace:webhooks");
+  const workspaceId = access.project.workspaceId;
+  if (!workspaceId || access.limitedTo) throw new NotFoundError("project.not_found");
   if (toUrl) await checkUrl(d, body.url as string);
-  const existing = await d.store.inProject(webhookId, projectId);
-  if (!existing || existing.deleted_at) throw new NotFoundError("webhook.not_found");
-  const updated = await d.store.update(webhookId, {
+  const row = await d.store.updateStaffTarget(webhookId, projectId, workspaceId, {
     url: toInbox ? `${INBOX_SCHEME}${body.code}` : body.url,
     user_updated: who.directusUserId,
     date_updated: d.now().toISOString(),
   });
-  const row = updated ?? existing;
+  if (!row) throw new NotFoundError("webhook.not_found");
   const code = inboxCodeOf(row.url);
   return { ...view(row), target: code ? "sam_inbox" : "url", inbox_code: code };
 }

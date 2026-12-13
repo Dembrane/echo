@@ -230,8 +230,9 @@ export async function staffCan(
  * anything.
  */
 export function assertPersonSends(who: Signed): void {
-  // Only a staff API key carries its own list of staff permissions (apps/api session).
-  if (who.staffPolicies) throw new ForbiddenError("staff.key_cannot_email");
+  // A staff member with stored grants carries a list of staff permissions too, so the list
+  // does not tell a key from a person: how the caller signed in does (apps/api session).
+  if (who.authKind === "staff_api_key") throw new ForbiddenError("staff.key_cannot_email");
 }
 
 /** An organisation staff may manage: any live one. */

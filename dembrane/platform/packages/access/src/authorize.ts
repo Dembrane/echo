@@ -38,7 +38,10 @@ export class Access {
    * for workspaces. A member whose role lacks the policy: 403.
    */
   async org(who: Principal, orgId: string, policy: OrgPolicy): Promise<{ role: string }> {
-    const role = who.appUserId ? await this.store.orgRole(orgId, who.appUserId) : null;
+    const role =
+      who.appUserId && who.authKind !== "staff_api_key"
+        ? await this.store.orgRole(orgId, who.appUserId)
+        : null;
     if (!role) throw new NotFoundError("organisation.not_found");
     if (!orgRoleHas(role, policy))
       throw new ForbiddenError("access.forbidden", { message: NO_PERMISSION });

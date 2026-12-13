@@ -117,7 +117,7 @@ export const USE_PARTICIPANT_ROUTER = RUNTIME
 /**
  * The name of the dashboard's portal preview frame (ECHO-1062). The portal starts its
  * preview mode for any page loaded under this name inside a frame, so a page the frame were
- * sent to stays locked down. index.html names it too, to skip Tally's embed there.
+ * sent to stays locked down. The survey loader also checks it before loading Tally.
  */
 export const PREVIEW_FRAME_NAME = "dembrane-portal-preview";
 

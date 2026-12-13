@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { DrizzleStaffAudit } from "@dembrane/access";
+import { DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { PlatformError } from "@dembrane/core";
 import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -17,6 +17,8 @@ const STAFF: Signed = {
   appUserId: null,
   directusUserId: "d0000000-0000-4000-8000-00000000aa01",
   isStaff: true,
+  staffConfirmed: true,
+  staffPolicies: STAFF_POLICIES,
 };
 const USER: Signed = {
   appUserId: null,

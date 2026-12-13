@@ -1,4 +1,4 @@
-import { queueJobs } from "@dembrane/accounts";
+import { purgeRoomActivity, queueJobs } from "@dembrane/accounts";
 import { HttpMedia, LocalMedia, mediaAuth } from "@dembrane/audio";
 import { createBilling, HttpMollie, UnconfiguredMollie } from "@dembrane/billing";
 import { describe, FIXED_CONNECTIONS, loadSections } from "@dembrane/config";
@@ -6,7 +6,13 @@ import { AudioUrls, buildSpeechKit, type SpeechRouter, speechKits } from "@dembr
 import { bootAssets } from "@dembrane/core";
 import { createDb, describeDbFailure, withDatabase } from "@dembrane/db";
 import { bootGaps, checkProfileModels, decide, settingsFor } from "@dembrane/llm";
-import { type Mailer, mailerFromSettings, missingMailKey } from "@dembrane/mail";
+import {
+  broadcastMailerFromSettings,
+  type Mailer,
+  mailerFromSettings,
+  missingMailKey,
+  StreamRouterMailer,
+} from "@dembrane/mail";
 import {
   aiRouting,
   type CostAlertSink,
@@ -19,11 +25,18 @@ import {
 } from "@dembrane/metering";
 import { createLogger, initTracing } from "@dembrane/observability";
 import { Queue } from "@dembrane/queue";
+import {
+  automationsTick,
+  communicationsRegistration,
+  communicationsSecrets,
+  purgeGtmSignals,
+} from "@dembrane/staff";
 import { FilesystemStorage, requireBucket, S3Storage } from "@dembrane/storage";
 import { queueSink } from "@dembrane/tenancy";
 import { samInboxAll } from "@dembrane/webhooks";
 import { WORKER_ASSETS } from "./assets";
 import { registrations } from "./jobs";
+import { ticker } from "./ticker";
 
 // Before anything else, and before the configuration that needs secrets: an image that
 // lacks a file the worker reads exits here instead of failing jobs. `--check-assets` stops
@@ -81,13 +94,15 @@ const queue = new Queue(databaseUrl, logger, tracing.tracer, {
 const database = createDb({ url: databaseUrl, poolMax: config.database.poolMax });
 // Without a sender configured (local, preview) mail is logged, never sent.
 const mailer: Mailer = mailerFromSettings(config.mail, undefined, logger) ?? {
-  send: async (msg) =>
+  send: async (msg) => {
     logger.warn(
-      { subject: msg.subject, tags: msg.tags },
+      { tags: msg.tags },
       config.mail.provider === "scaleway"
         ? `mail not sent: no ${missingMailKey(config.mail)}`
         : "mail not sent: no SendGrid key",
-    ),
+    );
+    return { provider: "log", messageId: null };
+  },
 };
 const billing = createBilling({
   db: database.db,
@@ -277,9 +292,39 @@ try {
       configuredModels(settingsFor(config.llm, id), ai.profileOf(id)),
     ),
   );
-  await queue.start(regs.flatMap((r) => r.jobs));
+  // Email campaigns and automated flows run on `@dembrane/queue` (delayed `startAfter` jobs
+  // when scheduled/activated plus an hourly reconciliation backstop), replacing the old
+  // 60-second polling tick. Product and marketing mail leaves on the broadcast sender only,
+  // never on the transactional sender.
+  const emailSecrets = communicationsSecrets(config.app.env, {
+    suppressionHmacKey: config.mail.suppressionHmacKey,
+    unsubscribeSecret: config.mail.unsubscribeSecret,
+    webhookSecret: config.mail.webhookSecret,
+  });
+  const broadcastMailer = broadcastMailerFromSettings(config.mail, undefined, logger);
+  if (config.mail.broadcastProvider !== "none" && !broadcastMailer)
+    logger.warn(
+      "broadcast mail not sent: BROADCAST_EMAIL_FROM or a SendGrid key for it is missing",
+    );
+  const emailContext = emailSecrets && {
+    db: database.db,
+    mailer: new StreamRouterMailer({
+      transactional: mailer,
+      broadcast: broadcastMailer,
+      allowDevFallback: local,
+    }),
+    secrets: emailSecrets,
+    apiPublicUrl: config.http.publicUrl,
+    dashboardUrl: config.http.dashboardUrl,
+    now: () => new Date(),
+    sendingEnabled: config.mail.sendingEnabled,
+    logger,
+  };
+  const allRegs = [...regs, communicationsRegistration(emailContext)];
+
+  await queue.start(allRegs.flatMap((r) => r.jobs));
   markQueueStarted();
-  for (const r of regs) await r.register(queue);
+  for (const r of allRegs) await r.register(queue);
   queue.retireSchedules(RETIRED_SCHEDULES);
   await queue.run();
 } catch (err) {
@@ -308,12 +353,56 @@ const signals = setInterval(async () => {
   }
 }, 60_000);
 
+// Staff automations follow their schedules on a one-minute claim loop: the ones switched on
+// and due are claimed under a row lock and run on record.
+const emailSecretsForAutomations = communicationsSecrets(config.app.env, {
+  suppressionHmacKey: config.mail.suppressionHmacKey,
+  unsubscribeSecret: config.mail.unsubscribeSecret,
+  webhookSecret: config.mail.webhookSecret,
+});
+const broadcastMailerForAutomations = broadcastMailerFromSettings(config.mail, undefined, logger);
+const automationsEmailContext = emailSecretsForAutomations && {
+  db: database.db,
+  mailer: new StreamRouterMailer({
+    transactional: mailer,
+    broadcast: broadcastMailerForAutomations,
+    allowDevFallback: local,
+  }),
+  secrets: emailSecretsForAutomations,
+  apiPublicUrl: config.http.publicUrl,
+  dashboardUrl: config.http.dashboardUrl,
+  now: () => new Date(),
+  sendingEnabled: config.mail.sendingEnabled,
+  logger,
+};
+const automations = ticker(
+  automationsTick({
+    db: database.db,
+    services: { communications: automationsEmailContext },
+    logger,
+  }),
+  60_000,
+  (err) => logger.warn({ err }, "automations tick failed"),
+);
+
+const retention = ticker(
+  async () => {
+    const now = new Date();
+    await Promise.all([purgeGtmSignals(database.db, now), purgeRoomActivity(database.db, now)]);
+  },
+  3_600_000,
+  (err) => logger.warn({ err }, "staff retention failed"),
+);
+
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, "worker stopping");
   clearInterval(signals);
+  // No new pass once the worker stops; one in flight fails into its own log line.
+  automations.stop();
+  retention.stop();
   // The queue hands this worker's running jobs to the others only after everything here is
   // closed, and the exit follows at once: a step still in flight ends with the process.
   await queue.stop(async () => {

@@ -99,6 +99,36 @@ it.each([
 	},
 );
 
+it("keeps progress and errors for filenames shared with Object properties", async () => {
+	const names = ["constructor", "__proto__"];
+	vi.mocked(initiateAndUploadConversationChunk).mockRejectedValueOnce(
+		new UploadFailedError(
+			names.map((name) => ({ error: new Error("network down"), name })),
+			0,
+		),
+	);
+	const qc = new QueryClient();
+	const wrapper = ({ children }: { children: ReactNode }) => (
+		<QueryClientProvider client={qc}>{children}</QueryClientProvider>
+	);
+	const { result } = renderHook(() => useConversationUploader(), { wrapper });
+	act(() =>
+		result.current.uploadFiles({
+			...payload,
+			chunks: names.map(
+				(name) => new File(["x"], name, { type: "audio/mpeg" }),
+			),
+		}),
+	);
+	await waitFor(() =>
+		expect(Object.keys(result.current.uploadErrors)).toEqual(names),
+	);
+	for (const name of names) {
+		expect(result.current.uploadProgress[name]).toBe(0);
+		expect(typeof result.current.uploadErrors[name]).toBe("string");
+	}
+});
+
 it("a file refused for a free limit shows the refusal in its error", async () => {
 	const refusal = Object.assign(new Error("HTTP 402"), {
 		response: {

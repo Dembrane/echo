@@ -45,12 +45,18 @@ export type OrgWorkspace = {
  * Each row says what access the staff member has there and offers the likely next step,
  * the rest under its menu, as Documents does. The whole list is one read.
  */
-export function SupportAccess({ orgId }: { orgId: string }) {
+export function SupportAccess({
+	orgId,
+	canManage,
+}: {
+	orgId: string;
+	canManage: boolean;
+}) {
 	const { data, isLoading, isError } = useQuery({
-		queryFn: async () => {
+		queryFn: async ({ signal }) => {
 			const res = await fetch(
 				`${API_BASE_URL}/v2/admin/orgs/${orgId}/workspaces`,
-				{ credentials: "include" },
+				{ credentials: "include", signal },
 			);
 			if (!res.ok) throw new Error(`Failed (${res.status})`);
 			return res.json() as Promise<{ workspaces: OrgWorkspace[] }>;
@@ -99,7 +105,7 @@ export function SupportAccess({ orgId }: { orgId: string }) {
 					</Table.Thead>
 					<Table.Tbody>
 						{workspaces.map((ws) => (
-							<VisitRow key={ws.workspace_id} ws={ws} />
+							<VisitRow key={ws.workspace_id} ws={ws} canManage={canManage} />
 						))}
 					</Table.Tbody>
 				</Table>
@@ -236,7 +242,13 @@ function Row({
 }
 
 /** One workspace's row, from the list's own data; the steps change it through the actions. */
-export function VisitRow({ ws }: { ws: OrgWorkspace }) {
+export function VisitRow({
+	ws,
+	canManage,
+}: {
+	ws: OrgWorkspace;
+	canManage: boolean;
+}) {
 	const { i18n } = useLingui();
 	const { setWorkspace } = useWorkspace();
 	const actions = useSupportVisitActions(ws.workspace_id);
@@ -349,6 +361,15 @@ export function VisitRow({ ws }: { ws: OrgWorkspace }) {
 		};
 	})();
 
+	if (!canManage)
+		return (
+			<Row
+				name={ws.name}
+				state={row.state}
+				status={row.status}
+				detail={row.detail}
+			/>
+		);
 	return (
 		<>
 			<Row name={ws.name} disabled={actions.busy} {...row} />

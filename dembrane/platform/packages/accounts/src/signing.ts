@@ -2,7 +2,7 @@ import { ConflictError, ForbiddenError, newId, ValidationError } from "@dembrane
 import type { Signed } from "@dembrane/http";
 import { assertMaySign, documentFor } from "./access";
 import type { AccountsDeps, Conn } from "./deps";
-import { sha256Hex, storeRendered, writeFields } from "./documents";
+import { sha256Hex, storeRendered, verifiedDocumentBytes, writeFields } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
 import { joinByInvite } from "./invite";
 import { requestInvoices } from "./invoice";
@@ -299,8 +299,15 @@ export async function signDocument(
   };
   // A second signature stamps the copy the first one made, so the signed PDF carries both.
   const last = before.at(-1);
-  const lastFile = last ? await d.files.get(last.signedPdfKey) : null;
-  const base = lastFile ? new Uint8Array(await lastFile.arrayBuffer()) : unsigned;
+  const base = last
+    ? await verifiedDocumentBytes(
+        d,
+        doc.id,
+        "signed",
+        await d.files.get(last.signedPdfKey),
+        last.signedPdfSha256,
+      )
+    : unsigned;
   let pdf: Uint8Array;
   try {
     pdf = await signedPdf(

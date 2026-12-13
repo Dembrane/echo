@@ -1,3 +1,5 @@
+import { ownPath, templateTags } from "@dembrane/core";
+
 /**
  * The small part of Jinja the report and summary prompts use, rendered the way Jinja 2
  * renders them with the Python API's settings (no autoescape for .jinja, no block
@@ -13,8 +15,6 @@ type Node =
   | { kind: "if"; cond: string; yes: Node[]; no: Node[] }
   | { kind: "for"; name: string; iter: string; body: Node[] };
 
-const TAG = /\{%\s*([\s\S]*?)\s*%\}|\{\{\s*([\s\S]*?)\s*\}\}/g;
-
 function parse(source: string): Node[] {
   const root: Node[] = [];
   const stack: { nodes: Node[]; node?: Node & { kind: "if" | "for" }; inElse?: boolean }[] = [
@@ -28,16 +28,16 @@ function parse(source: string): Node[] {
     else t.nodes.push(n);
   };
   let last = 0;
-  for (const m of source.matchAll(TAG)) {
-    if (m.index > last) push({ kind: "text", text: source.slice(last, m.index) });
-    last = m.index + m[0].length;
-    if (m[2] !== undefined) {
-      push({ kind: "out", expr: m[2] });
+  for (const token of templateTags(source)) {
+    if (token.start > last) push({ kind: "text", text: source.slice(last, token.start) });
+    last = token.end;
+    if (token.output) {
+      push({ kind: "out", expr: token.value });
       continue;
     }
-    const stmt = (m[1] ?? "").trim();
-    const ifm = /^if\s+(.+)$/.exec(stmt);
-    const form = /^for\s+(\w+)\s+in\s+(.+)$/.exec(stmt);
+    const stmt = token.value;
+    const ifm = /^if\s+(\S.*)$/.exec(stmt);
+    const form = /^for\s+(\w+)\s+in\s+(\S.*)$/.exec(stmt);
     if (ifm) {
       const node: Node & { kind: "if" } = {
         kind: "if",
@@ -66,15 +66,6 @@ function parse(source: string): Node[] {
 
 type Scope = Record<string, unknown>;
 
-function lookup(path: string, scope: Scope): unknown {
-  let v: unknown = scope;
-  for (const part of path.split(".")) {
-    if (v === null || typeof v !== "object") return undefined;
-    v = (v as Record<string, unknown>)[part];
-  }
-  return v;
-}
-
 function literal(s: string): string {
   const m = /^"((?:[^"\\]|\\.)*)"$|^'((?:[^'\\]|\\.)*)'$/.exec(s.trim());
   if (!m) throw new Error(`unsupported literal: ${s}`);
@@ -82,18 +73,23 @@ function literal(s: string): string {
 }
 
 function evaluate(expr: string, scope: Scope): unknown {
-  const cmp = /^(.+?)\s*==\s*(\d+)$/.exec(expr);
-  if (cmp) return evaluate(cmp[1] as string, scope) === Number(cmp[2]);
+  const equals = expr.lastIndexOf("==");
+  if (equals >= 0) {
+    const right = expr.slice(equals + 2).trim();
+    if (/^\d+$/.test(right))
+      return evaluate(expr.slice(0, equals).trimEnd(), scope) === Number(right);
+  }
   const [head, ...filters] = expr.split("|").map((s) => s.trim());
-  let v = lookup(head as string, scope);
+  let v = ownPath(scope, head as string);
   for (const f of filters) {
     if (f === "length") v = Array.isArray(v) || typeof v === "string" ? v.length : 0;
     else {
-      const rm = /^replace\((.+?),\s*(.+)\)$/.exec(f);
-      if (!rm) throw new Error(`unsupported filter: ${f}`);
+      const comma = f.indexOf(",");
+      if (!f.startsWith("replace(") || !f.endsWith(")") || comma < 0)
+        throw new Error(`unsupported filter: ${f}`);
       v = pyStr(v)
-        .split(literal(rm[1] as string))
-        .join(literal(rm[2] as string));
+        .split(literal(f.slice(8, comma)))
+        .join(literal(f.slice(comma + 1, -1)));
     }
   }
   return v;

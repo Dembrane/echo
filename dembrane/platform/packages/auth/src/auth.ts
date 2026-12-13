@@ -6,12 +6,12 @@ import { APIError } from "better-auth/api";
 import { bearer, emailOTP, twoFactor } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
 import {
+  claimsStaffKey,
   DEVICE_ID_HEADER,
   holdFor,
   type OnOverlap,
   oneBrowser,
   recordHeld,
-  STAFF_KEY_PREFIX,
 } from "./overlap";
 
 export interface AuthOptions {
@@ -69,6 +69,12 @@ export const AUTH_CLIENT_IP_HEADER = "x-client-ip";
  * Identity: who someone is, never what they may do (that is the access package).
  * Passwords keep the argon2id hashes Directus wrote, so nobody resets at cutover.
  */
+/** The sign-in steps that create a session only after a TOTP or backup code checks out. */
+export const SECOND_FACTOR_PATHS: ReadonlySet<string> = new Set([
+  "/two-factor/verify-totp",
+  "/two-factor/verify-backup-code",
+]);
+
 export function createAuth(opts: AuthOptions) {
   const auth = betterAuth({
     appName: "dembrane",
@@ -175,6 +181,10 @@ export function createAuth(opts: AuthOptions) {
         deviceId: { type: "string", required: false, input: false },
         held: { type: "boolean", required: false, defaultValue: false, input: false },
         lastSeenAt: { type: "date", required: false, input: false },
+        // Whether the sign-in passed the second factor; the API's staff standing needs it.
+        secondFactor: { type: "boolean", required: false, defaultValue: false, input: false },
+        staffConfirmedAt: { type: "date", required: false, input: false },
+        staffActiveAt: { type: "date", required: false, input: false },
       },
     },
     advanced: {
@@ -237,7 +247,7 @@ export function createAuth(opts: AuthOptions) {
           // is created held: it signs nobody in until the person signs out a selected device.
           // The staff key label is minted only by the database CLI, never by a sign-in.
           before: async (session, ctx) => {
-            if (isStaffKeyAgent(session.userAgent))
+            if (claimsStaffKey(session.userAgent))
               throw new APIError("FORBIDDEN", { message: "Sign-in is not available" });
             const [row] = await opts.db
               .select({ status: schema.directus_users.status })
@@ -251,7 +261,10 @@ export function createAuth(opts: AuthOptions) {
               session.userId,
               ctx?.headers ?? ctx?.request?.headers,
             );
-            return { data: { ...session, ...hold, lastSeenAt: new Date() } };
+            // The two-factor plugin creates the session on these two paths only after the
+            // code checks out. Staff standing needs a session made there.
+            const secondFactor = SECOND_FACTOR_PATHS.has(ctx?.path ?? "");
+            return { data: { ...session, ...hold, lastSeenAt: new Date(), secondFactor } };
           },
           after: async (session) => {
             if (typeof session.deviceId !== "string") return;
@@ -296,7 +309,7 @@ export function createAuth(opts: AuthOptions) {
         headers: request.headers,
         query: { disableRefresh: true },
       });
-      if (isStaffKeyAgent(found?.session.userAgent))
+      if (claimsStaffKey(found?.session.userAgent))
         return Response.json(
           { code: "FORBIDDEN", message: "API keys cannot use sign-in routes" },
           { status: 403 },
@@ -383,8 +396,3 @@ async function publicRegistrationRole(db: Db): Promise<string | null> {
 }
 
 export type Auth = ReturnType<typeof createAuth>;
-
-/** Trimmed and case-insensitive, so no spelling of the staff key label passes sign-in. */
-export function isStaffKeyAgent(userAgent: string | null | undefined): boolean {
-  return (userAgent ?? "").trim().toLowerCase().startsWith(STAFF_KEY_PREFIX);
-}

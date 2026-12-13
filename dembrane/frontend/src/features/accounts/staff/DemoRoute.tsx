@@ -28,6 +28,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { call } from "../api/client";
 import { accountKeys } from "../api/hooks";
 import type { DemoStatusT } from "../contract/contract.gen";
@@ -65,9 +66,10 @@ export const demoKey = (id: string) => ["accounts", "demo", id] as const;
 
 /** The dashboard page that shows a demo's deck to staff before it is public. */
 export const demoDraftPath = (demoId: string, language: string) =>
-	`/admin/accounts/demos/${demoId}/draft/${language}`;
+	`/staff/accounts/demos/${demoId}/draft/${language}`;
 
 function Demo() {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const { demoId } = useParams<{ demoId: string }>();
 	const queryClient = useQueryClient();
 	const { i18n } = useLingui();
@@ -122,7 +124,7 @@ function Demo() {
 				<Stack gap={4}>
 					<Anchor
 						component={I18nLink}
-						to="/admin/accounts"
+						to="/staff/accounts"
 						size="sm"
 						c="dimmed"
 					>
@@ -140,6 +142,10 @@ function Demo() {
 							<Trans>
 								Published {formatDateTime(demo.published_at, i18n.locale)}.
 							</Trans>
+						) : !canEdit && demo.status === "draft" ? (
+							<Trans>Draft</Trans>
+						) : !canEdit && demo.status === "failed" ? (
+							<Trans>Failed</Trans>
 						) : demo.status === "draft" ? (
 							<Trans>The draft is ready. Check it, then publish.</Trans>
 						) : demo.status === "failed" ? (
@@ -157,7 +163,7 @@ function Demo() {
 								key={step.name}
 								step={step}
 								busy={busy === "retry"}
-								onRetry={() => act("retry")}
+								onRetry={canEdit ? () => act("retry") : undefined}
 							/>
 						))}
 					</Stack>
@@ -165,6 +171,7 @@ function Demo() {
 
 				{(demo.status === "draft" || demo.status === "published") && (
 					<Draft
+						canEdit={canEdit}
 						demo={demo}
 						busy={busy === "retry" ? null : busy}
 						onPublish={(signIn) => act("publish", signIn)}
@@ -199,7 +206,7 @@ function StepRow({
 }: {
 	step: Step;
 	busy: boolean;
-	onRetry: () => void;
+	onRetry: (() => void) | undefined;
 }) {
 	return (
 		<Stack
@@ -232,7 +239,7 @@ function StepRow({
 				>
 					{stepLabel(step.name)}
 				</Text>
-				{step.status === "failed" && (
+				{onRetry && step.status === "failed" && (
 					<Button
 						size="compact-xs"
 						variant="light"
@@ -255,11 +262,13 @@ function StepRow({
 }
 
 function Draft({
+	canEdit,
 	demo,
 	busy,
 	onPublish,
 	onUnpublish,
 }: {
+	canEdit: boolean;
 	demo: DemoStatusT;
 	busy: "publish" | "unpublish" | null;
 	onPublish: (signIn: boolean) => void;
@@ -322,7 +331,7 @@ function Draft({
 				{demo.org_id && (
 					<Anchor
 						component={I18nLink}
-						to={`/admin/accounts/${demo.org_id}`}
+						to={`/staff/accounts/${demo.org_id}`}
 						size="sm"
 					>
 						<Trans>The account</Trans>
@@ -369,78 +378,84 @@ function Draft({
 							</Trans>
 						)}
 					</Alert>
-					<Group gap="xs">
-						<Button
-							variant="subtle"
-							size="compact-sm"
-							onClick={onUnpublish}
-							loading={busy === "unpublish"}
-							data-testid="demo-unpublish"
-						>
-							<Trans>Unpublish</Trans>
-						</Button>
-						<Text size="xs" c="dimmed">
-							<Trans>Takes the public link down until you publish again.</Trans>
-						</Text>
-					</Group>
+					{canEdit && (
+						<Group gap="xs">
+							<Button
+								variant="subtle"
+								size="compact-sm"
+								onClick={onUnpublish}
+								loading={busy === "unpublish"}
+								data-testid="demo-unpublish"
+							>
+								<Trans>Unpublish</Trans>
+							</Button>
+							<Text size="xs" c="dimmed">
+								<Trans>
+									Takes the public link down until you publish again.
+								</Trans>
+							</Text>
+						</Group>
+					)}
 				</Stack>
 			) : (
-				<Stack gap="sm">
-					{demo.invited_at && inOrganisation ? (
-						<Text size="sm" data-testid="demo-already-invited">
-							<Trans>
-								{email} already has the email with the link to the demo.
-								Publishing sends no new email.
-							</Trans>
-						</Text>
-					) : demo.invited_at ? (
-						<Text size="sm" data-testid="demo-already-invited">
-							<Trans>
-								{demo.contact_email} already has the sign-in invitation.
-								Publishing sends no new email.
-							</Trans>
-						</Text>
-					) : inOrganisation ? (
-						<Switch
-							checked={signIn}
-							onChange={(e) => setSignIn(e.currentTarget.checked)}
-							label={t`Email them the demo`}
-							description={
-								signIn ? (
-									<Trans>
-										Publishing adds {email} to the workspace and emails them the
-										link.
-									</Trans>
-								) : (
-									t`Publishing makes the demo live. No email goes out and they are not added.`
-								)
-							}
-							data-testid="demo-publish-sign-in"
-						/>
-					) : (
-						<Switch
-							checked={signIn}
-							onChange={(e) => setSignIn(e.currentTarget.checked)}
-							label={t`Send the sign-in invitation`}
-							description={
-								signIn
-									? t`Publishing emails ${demo.contact_email} a sign-in code.`
-									: t`Publishing makes the demo live. No email goes out.`
-							}
-							data-testid="demo-publish-sign-in"
-						/>
-					)}
-					<Group>
-						<Button
-							size="md"
-							onClick={() => onPublish(signIn)}
-							loading={busy === "publish"}
-							data-testid="demo-publish"
-						>
-							<Trans>Publish</Trans>
-						</Button>
-					</Group>
-				</Stack>
+				canEdit && (
+					<Stack gap="sm">
+						{demo.invited_at && inOrganisation ? (
+							<Text size="sm" data-testid="demo-already-invited">
+								<Trans>
+									{email} already has the email with the link to the demo.
+									Publishing sends no new email.
+								</Trans>
+							</Text>
+						) : demo.invited_at ? (
+							<Text size="sm" data-testid="demo-already-invited">
+								<Trans>
+									{demo.contact_email} already has the sign-in invitation.
+									Publishing sends no new email.
+								</Trans>
+							</Text>
+						) : inOrganisation ? (
+							<Switch
+								checked={signIn}
+								onChange={(e) => setSignIn(e.currentTarget.checked)}
+								label={t`Email them the demo`}
+								description={
+									signIn ? (
+										<Trans>
+											Publishing adds {email} to the workspace and emails them
+											the link.
+										</Trans>
+									) : (
+										t`Publishing makes the demo live. No email goes out and they are not added.`
+									)
+								}
+								data-testid="demo-publish-sign-in"
+							/>
+						) : (
+							<Switch
+								checked={signIn}
+								onChange={(e) => setSignIn(e.currentTarget.checked)}
+								label={t`Send the sign-in invitation`}
+								description={
+									signIn
+										? t`Publishing emails ${demo.contact_email} a sign-in code.`
+										: t`Publishing makes the demo live. No email goes out.`
+								}
+								data-testid="demo-publish-sign-in"
+							/>
+						)}
+						<Group>
+							<Button
+								size="md"
+								onClick={() => onPublish(signIn)}
+								loading={busy === "publish"}
+								data-testid="demo-publish"
+							>
+								<Trans>Publish</Trans>
+							</Button>
+						</Group>
+					</Stack>
+				)
 			)}
 		</Stack>
 	);

@@ -221,7 +221,7 @@ describe("outboxes to sam", () => {
     expect(q.of(quarantineSamMessage.name)).toHaveLength(0);
   });
 
-  test("a staff ticket queues echo_support_manual_escalated_v1", async () => {
+  test("a staff ticket queues a link without case text or an assignee address", async () => {
     const q = new MemorySamQueue();
     const row = { ...ticketRow("st1", "staff"), assigneeEmail: "anne@dembrane.com" };
     const o = ticketOutbox([row]);
@@ -240,9 +240,10 @@ describe("outboxes to sam", () => {
     ]);
     expect(JSON.parse(queued[0]?.body as string).json).toMatchObject({
       number: 1,
-      subject: "help st1",
-      assignee_email: "anne@dembrane.com",
+      read_link: "https://dashboard.echo-next.dembrane.com/en-US/admin/support/st1",
     });
+    expect(queued[0]?.body).not.toContain("help st1");
+    expect(queued[0]?.body).not.toContain("anne@dembrane.com");
   });
 
   test("assistant and MCP tickets reach sam's inbox under the chat and MCP report codes", async () => {

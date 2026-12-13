@@ -1,3 +1,5 @@
+import { trimEdges } from "@dembrane/core";
+import { PY_WS } from "@dembrane/core/patterns";
 import { sha256Hex } from "./hashing";
 
 /**
@@ -5,11 +7,8 @@ import { sha256Hex } from "./hashing";
  * stored hashes (claim keys, input hashes, lineage keys) shared with the Python stack.
  */
 
-/** The characters Python's str.split() treats as whitespace (not the same set as /\s/). */
-const PY_WS =
-  "\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 const WS_RUN = new RegExp(`[${PY_WS}]+`, "u");
-const EDGE = new RegExp(`^[${PY_WS}]+|[${PY_WS}]+$`, "gu");
+const PY_SPACE = new RegExp(`[${PY_WS}]`, "u");
 
 /** str.split() with no argument. */
 export function pySplit(text: string): string[] {
@@ -18,7 +17,7 @@ export function pySplit(text: string): string[] {
 
 /** str.strip() with no argument. */
 export function pyStrip(text: string): string {
-  return text.replace(EDGE, "");
+  return trimEdges(text, PY_SPACE);
 }
 
 /** str.strip(chars). */

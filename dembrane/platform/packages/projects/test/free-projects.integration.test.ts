@@ -72,7 +72,12 @@ run("free projects", () => {
   });
 
   async function person(isStaff = false): Promise<Person> {
-    const p = { appUserId: newId(), directusUserId: newId(), isStaff };
+    const p: Person = {
+      appUserId: newId(),
+      directusUserId: newId(),
+      isStaff,
+      staffPolicies: isStaff ? ["staff:workspaces"] : [],
+    };
     await sql`insert into directus_users (id) values (${p.directusUserId})`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
     return p;
@@ -275,7 +280,17 @@ run("free projects", () => {
       expect(await liveCount(f.ws)).toBe(3);
     });
 
-    test("staff are exempt", async () => {
+    test("an unrelated grant does not bypass the project allowance for moves or clones", async () => {
+      const f = await space("free");
+      const source = await project(f.ws);
+      const incoming = await project(null, { owner: f.owner });
+      const who: Person = { ...f.owner, isStaff: true, staffPolicies: ["staff:gtm_signals"] };
+      await refused(moveProject(d, who, incoming, f.ws), "projects");
+      await refused(cloneProject(d, who, source, { name: null, language: null }), "projects");
+      expect(await workspaceOf(incoming)).toBeNull();
+      expect(await liveCount(f.ws)).toBe(1);
+    });
+    test("workspace operators are exempt", async () => {
       const staff = await person(true);
       const f = await space("free", [[staff, "owner"]]);
       await project(f.ws);

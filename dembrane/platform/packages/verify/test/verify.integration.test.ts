@@ -8,12 +8,13 @@ import { AudioUrls, ParticipantTokens } from "@dembrane/conversations";
 import { PlatformError } from "@dembrane/core";
 import { createDb } from "@dembrane/db";
 import { fakeModels } from "@dembrane/llm";
-import { createLogger } from "@dembrane/observability";
+import { createLogger, withPayer } from "@dembrane/observability";
 import { MemoryRateCounter, RateLimiter } from "@dembrane/ratelimit";
 import { FilesystemStorage } from "@dembrane/storage";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { verifyRoutes } from "../src";
+import { DEFAULT_TOPICS } from "../src/defaults";
 
 /**
  * Generation and revision against a copy of the parity seed with a fake model: the
@@ -101,6 +102,9 @@ run("verify generation against the seed", () => {
   test("generate writes an artifact from the transcript and attaches untranscribed audio", async () => {
     await sql`insert into conversation_chunk (id, conversation_id, timestamp, path, source)
       values (${id("c2", 9)}, ${c1}, '2026-09-01T09:40:00Z', ${`http://s3.test/bucket/conversation/${c1}/chunks/late.mp3`}, 'PORTAL_AUDIO')`;
+    // The title in a model response can differ from the current English topic label.
+    const gems = DEFAULT_TOPICS.find((topic) => topic.key === "gems");
+    if (!gems) throw new Error("Missing default topic for the English project");
     answers.push("# Hidden gems\n\nCharging matters.");
     const res = await post("/api/verify/generate", { topic_list: ["gems"], conversation_id: c1 });
     expect(res.status).toBe(200);
@@ -108,7 +112,7 @@ run("verify generation against the seed", () => {
     expect(body.artifact_list).toHaveLength(1);
     expect(body.artifact_list[0]).toMatchObject({
       key: "gems",
-      topic_label: "Hidden gems",
+      topic_label: gems.labels["en-US"],
       content: "# Hidden gems\n\nCharging matters.",
       conversation_id: c1,
       approved_at: null,
@@ -185,10 +189,13 @@ run("verify generation against the seed", () => {
       },
     });
     answers.push("Revised outcome");
-    const res = await post(path, {
-      useConversation: { conversationId: c1, timestamp: "2026-09-01T09:21:00Z" },
-      approvedAt: "2026-09-27T12:00:00Z",
-    });
+    // Direct test requests omit the API middleware that resolves the artifact's payer.
+    const res = await withPayer({ ref: "conversation", id: c1 }, () =>
+      post(path, {
+        useConversation: { conversationId: c1, timestamp: "2026-09-01T09:21:00Z" },
+        approvedAt: "2026-09-27T12:00:00Z",
+      }),
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       content: "Revised outcome",

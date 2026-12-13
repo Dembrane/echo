@@ -519,6 +519,181 @@
       "when": 1796827997049,
       "tag": "0073_expand_ai_fast_smart_model",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796830000000,
+      "tag": "0074_expand_staff_dashboard_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796840000000,
+      "tag": "0075_expand_resources_ssot_and_dataroom",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796850000000,
+      "tag": "0076_expand_email_communications",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796860000000,
+      "tag": "0077_expand_email_consent_wording_usage_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796870000000,
+      "tag": "0078_expand_staff_member_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796880000000,
+      "tag": "0079_expand_automations_and_staff_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796890000000,
+      "tag": "0080_expand_authorisation_matrix",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796900000000,
+      "tag": "0081_expand_project_conversation_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796910000000,
+      "tag": "0082_expand_gtm_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796920000000,
+      "tag": "0083_expand_gtm_touch",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796930000000,
+      "tag": "0084_expand_staff_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797035829996,
+      "tag": "0085_expand_staff_policy_catalogue",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797036364582,
+      "tag": "0086_expand_staff_workspace_visits",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797036597241,
+      "tag": "0087_expand_shared_recording_boundary",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797036924513,
+      "tag": "0088_expand_daily_gtm_signals",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797036952804,
+      "tag": "0089_contract_retire_gtm_touch",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1797037778227,
+      "tag": "0090_expand_reviewed_gtm_prospects",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797038420418,
+      "tag": "0091_expand_freeze_campaign_audience",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1797038632578,
+      "tag": "0092_expand_deal_wins_and_recurring_revenue",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1797038997723,
+      "tag": "0093_expand_staff_confirmation",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1797040104693,
+      "tag": "0094_expand_room_target_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797045774499,
+      "tag": "0095_expand_gtm_read_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1797047856181,
+      "tag": "0096_expand_demo_workspace_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797050782732,
+      "tag": "0097_expand_staff_session_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797051310440,
+      "tag": "0098_expand_staff_key_grants",
+      "breakpoints": true
     }
   ]
 }

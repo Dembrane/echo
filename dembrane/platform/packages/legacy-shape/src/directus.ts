@@ -25,7 +25,7 @@ function value(v: unknown): unknown {
 
 /** Converts every column of a row; nested JSON values are left as stored. */
 export function directusRow<T extends Record<string, unknown>>(row: T): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   for (const [k, v] of Object.entries(row)) out[k] = value(v);
   return out;
 }

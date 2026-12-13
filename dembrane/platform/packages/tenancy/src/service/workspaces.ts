@@ -1,4 +1,10 @@
-import { DrizzleStaffAudit, requireStaff } from "@dembrane/access";
+import {
+  DrizzleStaffAudit,
+  hasHumanStaffWrite,
+  mayUseStaffVisit,
+  requireStaff,
+  sharedWorkspaceVisits,
+} from "@dembrane/access";
 import { allowanceSnapshot, isFreeTier } from "@dembrane/allowance";
 import {
   BadRequestError,
@@ -51,6 +57,7 @@ import {
   type WorkspaceRowFull,
   workspaceById,
   workspaceMembers,
+  workspaceOwnerForCreation,
   workspacesByIds,
 } from "../storage/tenancy";
 import {
@@ -190,8 +197,24 @@ export function workspaceService(deps: TenancyDeps) {
       const me = await appUser(db, uid);
       const meEmail = (me?.email ?? "").trim().toLowerCase();
 
-      // Expired support rows are listed as before (spec L-9); only deleted rows drop out.
-      const memberships = await membershipsOfUser(db, uid);
+      const direct = (await membershipsOfUser(db, uid)).filter((m) =>
+        m.source === "staff_demo"
+          ? mayUseStaffVisit(who, "staff:accounts")
+          : m.source !== "staff_support" ||
+            (mayUseStaffVisit(who, "staff:support_join") &&
+              m.expires_at &&
+              new Date(m.expires_at) > now),
+      );
+      const visits = mayUseStaffVisit(who, "staff:accounts")
+        ? await sharedWorkspaceVisits(db, uid, now)
+        : [];
+      const own = new Set(direct.map((m) => m.workspace_id));
+      const memberships = [
+        ...direct,
+        ...visits
+          .filter((v) => !own.has(v.workspace_id))
+          .map((v) => ({ ...v, role: "member", source: "staff_shared" })),
+      ];
       const orgMemberships = await orgMembershipsOfUser(db, uid);
       const internalOrgIds = new Set(orgMemberships.map((m) => m.org_id));
       if (!memberships.length && !orgMemberships.length)
@@ -233,7 +256,9 @@ export function workspaceService(deps: TenancyDeps) {
           const role =
             m.role === "observer"
               ? "observer"
-              : m.role === "external" || (m.source === "direct" && !internalOrgIds.has(ws.org_id))
+              : m.role === "external" ||
+                  ((m.source === "direct" || m.source === "staff_demo") &&
+                    !internalOrgIds.has(ws.org_id))
                 ? "external"
                 : m.role;
           const tier = billing?.tier ?? "";
@@ -343,6 +368,9 @@ export function workspaceService(deps: TenancyDeps) {
       const member = requireOnboarded(who);
       const now = clock(deps);
       let orgId = body.org_id;
+      const exempt = hasHumanStaffWrite(who, "staff:workspaces");
+      let onBehalf = false;
+      const wsId = newId();
       if (!orgId) {
         const first = await firstManagedOrg(db, member.appUserId);
         if (!first)
@@ -351,6 +379,7 @@ export function workspaceService(deps: TenancyDeps) {
           });
         orgId = first;
       } else if (!(await adminsOrg(orgId, member.appUserId))) {
+        onBehalf = true;
         // Staff creating inside a customer's organisation is a named, audited staff action
         // (spec H-14); everyone else gets the old refusal.
         await requireStaff(
@@ -359,6 +388,7 @@ export function workspaceService(deps: TenancyDeps) {
           {
             permission: "staff:workspaces",
             action: "workspace.create",
+            detail: { workspace_id: wsId },
             targetType: "org",
             targetId: orgId,
           },
@@ -370,6 +400,8 @@ export function workspaceService(deps: TenancyDeps) {
       const dataOwnerOrgName = (body.data_owner_org_name ?? "").trim() || null;
       const separate = Boolean(dataOwnerEmail);
       if (separate) {
+        // Staff provisioning never accepts a partner agreement for the customer.
+        if (onBehalf) throw new ForbiddenError("workspace.data_ownership_admin_only");
         if (!dataOwnerOrgName) throw new BadRequestError("workspace.data_owner_org_required");
         if (!body.partner_agreement_accepted)
           throw new BadRequestError("workspace.partner_agreement_required", {
@@ -384,6 +416,8 @@ export function workspaceService(deps: TenancyDeps) {
       }
 
       const created = await db.transaction(async (tx) => {
+        const owner = await workspaceOwnerForCreation(tx, orgId, member.appUserId, onBehalf);
+        if (!owner) throw new ForbiddenError("organisation.admin_only");
         let accountId: string;
         if (separate) {
           accountId = await createWorkspaceAccount(tx, now, {
@@ -396,7 +430,7 @@ export function workspaceService(deps: TenancyDeps) {
           const blocked = blocksNewWorkspace(account);
           if (blocked) throw new PaymentRequiredError(blocked);
           if (
-            !who.isStaff &&
+            !exempt &&
             account?.tier === "free" &&
             (await countOrgWorkspaces(tx, orgId, accountId)) >= FREE_TIER_MAX_WORKSPACES
           )
@@ -406,13 +440,12 @@ export function workspaceService(deps: TenancyDeps) {
               details: freeTierLimit("workspaces"),
             });
         }
-        if (body.visibility !== "open_to_organisation" && !who.isStaff) {
+        if (body.visibility !== "open_to_organisation" && !exempt) {
           const acct = await billingAccountById(tx, accountId);
           const tier = acct?.tier || "free";
           if (!["innovator", "changemaker", "guardian"].includes(tier))
             throw new PaymentRequiredError("workspace.visibility_requires_tier");
         }
-        const wsId = newId();
         await insertWorkspace(tx, {
           id: wsId,
           org_id: orgId,
@@ -434,7 +467,7 @@ export function workspaceService(deps: TenancyDeps) {
         await insertMembership(tx, {
           id: newId(),
           workspace_id: wsId,
-          user_id: member.appUserId,
+          user_id: owner,
           role: "owner",
           source: "direct",
           created_at: iso(now),
