@@ -1,17 +1,17 @@
 import { ConflictError, ForbiddenError, newId, ValidationError } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
-import { assertMaySign, documentFor } from "./access";
+import { requireAccountConfirmation, type Signed } from "@dembrane/http";
+import { assertInTime, assertMaySign, documentFor, lockSigningDocument } from "./access";
 import type { AccountsDeps, Conn } from "./deps";
 import { sha256Hex, storeRendered, verifiedDocumentBytes, writeFields } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
-import { joinByInvite } from "./invite";
+import { joinByInvite, releaseSignerInvite } from "./invite";
 import { requestInvoices } from "./invoice";
 import type { FieldKind, OfferContent } from "./offer";
 import { chosenOptions, optionsOf, signedTotals } from "./options";
 import { type AuditRecord, signedPdf, textPdf } from "./pdf";
 import { dembraneSignature, isPresigned, recordDembraneSignature, signedBy } from "./presign";
 import { emailSignedCopy } from "./signed-copy";
-import { awaitingSlots, customerSlot, fieldsOf, type Slot } from "./signers";
+import { awaitingSlots, customerSlot, fieldsOf, type Slot, secondSignerBlock } from "./signers";
 import { type DocumentRow, type FieldRow, type OrgRow, type SignatureRow, store } from "./storage";
 import { createTask, settleTask, unlockTask } from "./tasks";
 import { confirmationText, sameText, staffBase } from "./views";
@@ -24,6 +24,7 @@ export interface SignatureImageInput {
 }
 
 export interface SignInput {
+  readonly accept_billing_invite?: string | undefined;
   /** The sha256 of the unsigned PDF, as the signer's page received it. */
   readonly sha256: string;
   readonly values: Readonly<Record<string, string | boolean>>;
@@ -174,6 +175,46 @@ export function checkValues(
   }
 }
 
+/** Each signature builds on the exact bytes recorded by the preceding signature. */
+export async function signingBase(d: AccountsDeps, doc: DocumentRow, previous?: SignatureRow) {
+  const original = await verifiedDocumentBytes(
+    d,
+    doc.id,
+    "original",
+    doc.fileKey ? await d.files.get(doc.fileKey) : null,
+    doc.sha256,
+  );
+  if (!previous) return original;
+  if (
+    previous.documentId !== doc.id ||
+    previous.documentVersion !== doc.version ||
+    previous.orgId !== doc.orgId ||
+    previous.sha256 !== doc.sha256
+  )
+    throw new ConflictError("document.changed");
+  return verifiedDocumentBytes(
+    d,
+    doc.id,
+    "signed",
+    await d.files.get(previous.signedPdfKey),
+    previous.signedPdfSha256,
+  );
+}
+
+export async function cleanupSignatureFiles(
+  d: AccountsDeps,
+  doc: DocumentRow,
+  signatureId: string,
+  keys: string[],
+) {
+  const deleted = await Promise.allSettled(keys.map((key) => d.files.delete(key)));
+  if (deleted.some((x) => x.status === "rejected"))
+    d.logger.warn(
+      { document_id: doc.id, signature_id: signatureId },
+      "signature cleanup incomplete",
+    );
+}
+
 /**
  * Signs a sent document. The stored PDF must still hash to the sha256 recorded at send
  * time and to the one the signer's page presents; every required field must be filled;
@@ -198,32 +239,28 @@ export async function signDocument(
   const before = await store.signaturesOf(d.db, doc.id);
   const slot = customerSlot(awaitingSlots(content, before));
   if (slot === "customer") assertMaySign(access);
+  if (input.accept_billing_invite && (access.via !== "signer" || slot !== "customer"))
+    throw new ConflictError("document.changed");
   if (!doc.requiresSignature) throw new ConflictError("document.no_signature_needed");
   if (doc.status === "signed") throw new ConflictError("document.already_signed");
   if (doc.status === "declined") throw new ConflictError("document.declined");
   if (doc.status === "void") throw new ConflictError("document.withdrawn");
   if (!slot) throw new ConflictError("document.signed_awaiting");
   if (slot === "second") {
-    const first = before.find((x) => x.slot === "customer");
-    const named = content?.second_signer?.kind === "customer" ? content.second_signer.email : null;
-    if (first?.email.toLowerCase() === access.email)
-      throw new ForbiddenError("document.second_signer_same");
-    if (named && named.toLowerCase() !== access.email)
-      throw new ForbiddenError("document.second_signer_only", { params: { email: named } });
+    const blocked = secondSignerBlock(
+      before.find((x) => x.slot === "customer"),
+      content,
+      who.directusUserId,
+      access.email,
+    );
+    if (blocked?.code === "document.second_signer_same") throw new ForbiddenError(blocked.code);
+    if (blocked) throw new ForbiddenError(blocked.code, { params: blocked.params });
   }
   const now = d.now();
-  if (doc.kind === "offer" && doc.validUntil && doc.validUntil < now.toISOString().slice(0, 10))
-    throw new ConflictError("document.offer_expired", { params: { valid_until: doc.validUntil } });
+  assertInTime(doc, now);
   if (input.sha256 !== doc.sha256) throw new ConflictError("document.changed");
-  const file = doc.fileKey ? await d.files.get(doc.fileKey) : null;
-  const unsigned = file ? new Uint8Array(await file.arrayBuffer()) : null;
-  if (!unsigned || sha256Hex(unsigned) !== doc.sha256) {
-    d.logger.error(
-      { document_id: doc.id, signal: "accounts.document_hash_mismatch" },
-      "stored document PDF is missing or no longer matches its sha256",
-    );
-    throw new ConflictError("document.signing_unavailable");
-  }
+  requireAccountConfirmation(who);
+  const base = await signingBase(d, doc, before.at(-1));
   if (doc.kind === "dpa" && !input.dpa_authorised)
     throw new ValidationError("document.dpa_not_authorised");
   // An offer whose DPA is its own document asks nothing about data processing: its signer
@@ -297,17 +334,6 @@ export async function signDocument(
     trail: await auditTrail(d, doc, access.email, signedAt),
     ...(choice && { choices: choice.record }),
   };
-  // A second signature stamps the copy the first one made, so the signed PDF carries both.
-  const last = before.at(-1);
-  const base = last
-    ? await verifiedDocumentBytes(
-        d,
-        doc.id,
-        "signed",
-        await d.files.get(last.signedPdfKey),
-        last.signedPdfSha256,
-      )
-    : unsigned;
   let pdf: Uint8Array;
   try {
     pdf = await signedPdf(
@@ -327,16 +353,17 @@ export async function signDocument(
   const imageKey = `${folder}/signature-${signatureId}.png`;
   const initialsKey = initialsPng ? `${folder}/initials-${signatureId}.png` : null;
   const pdfKey = `${folder}/signed-${signatureId}.pdf`;
-  await d.files.put(imageKey, signaturePng, "image/png");
-  if (initialsKey && initialsPng) await d.files.put(initialsKey, initialsPng, "image/png");
-  await d.files.put(pdfKey, pdf, "application/pdf");
-
+  // Unique keys belong to this attempt only. Never delete on an ambiguous commit error.
+  let readyToCommit = false;
   try {
+    await d.files.put(imageKey, signaturePng, "image/png");
+    if (initialsKey && initialsPng) await d.files.put(initialsKey, initialsPng, "image/png");
+    await d.files.put(pdfKey, pdf, "application/pdf");
+
     await d.db.transaction(async (tx) => {
       await store.lockOrg(tx, org.id);
-      const locked = await store.documentForUpdate(tx, org.id, doc.id);
-      if (!locked || !["sent", "viewed"].includes(locked.status))
-        throw new ConflictError("document.already_signed");
+      await lockSigningDocument(tx, who, access, d.now());
+      requireAccountConfirmation(who);
       // Another signature made meanwhile changes whose this one is: sign again.
       const now2 = await store.signaturesOf(tx, doc.id);
       if (now2.length !== before.length) throw new ConflictError("document.changed");
@@ -368,13 +395,18 @@ export async function signDocument(
         signedPdfSha256: sha256Hex(pdf),
         language,
       });
-      if (access.via === "signer")
-        await joinByInvite(
+      if (input.accept_billing_invite) {
+        const joined = await joinByInvite(
           tx,
           org.id,
           { directusUserId: who.directusUserId, email: access.email as string },
-          now,
+          d.now(),
+          { signerId: input.accept_billing_invite },
         );
+        if (!joined) throw new ConflictError("document.changed");
+      }
+      if (slot === "customer" && doc.signerEmail)
+        await releaseSignerInvite(tx, org.id, doc.signerEmail, d.now());
       const awaiting = awaitingSlots(content, await store.signaturesOf(tx, doc.id));
       if (awaiting.length) {
         await signatureAdded(d, tx, org, doc, {
@@ -382,8 +414,10 @@ export async function signDocument(
           slot,
           name,
           email: access.email as string,
+          acceptedBillingInviteId: input.accept_billing_invite,
           awaiting,
         });
+        readyToCommit = true;
         return;
       }
       await allSigned(d, tx, org, doc, {
@@ -392,12 +426,23 @@ export async function signDocument(
         signerEmail: access.email as string,
         signedAt,
         pdf: { key: pdfKey, sha256: sha256Hex(pdf), bytes: pdf.byteLength },
-        detail: { signer: access.email, via: access.via },
+        detail: {
+          signer: access.email,
+          via: access.via,
+          ...(input.accept_billing_invite && {
+            accepted_billing_invite_id: input.accept_billing_invite,
+          }),
+        },
         slack: (total) =>
           `:black_nib: ${name} (${access.email}) signed "${doc.title}" for ${org.name}${total}.`,
       });
+      readyToCommit = true;
     });
   } catch (err) {
+    if (!readyToCommit) {
+      const keys = [imageKey, pdfKey, ...(initialsKey ? [initialsKey] : [])];
+      await cleanupSignatureFiles(d, doc, signatureId, keys);
+    }
     // Two signatures racing: the unique document id lets exactly one row in.
     if ((err as { code?: string }).code === "23505")
       throw new ConflictError("document.already_signed");
@@ -411,21 +456,44 @@ type Actor = { readonly kind: "customer" | "staff"; readonly userId: string | nu
 
 /**
  * One signature of several is in: the timeline and Slack say whose, and which are still to
- * come. Nothing else moves until the last one: the document stays sent.
+ * come. The first customer signature answers who signs. The document and sign task
+ * wait for every required signature before billing or a new stage can start.
  */
 export async function signatureAdded(
   d: AccountsDeps,
   tx: Conn,
   org: OrgRow,
   doc: DocumentRow,
-  s: { actor: Actor; slot: Slot; name: string; email: string; awaiting: readonly Slot[] },
+  s: {
+    actor: Actor;
+    slot: Slot;
+    name: string;
+    email: string;
+    acceptedBillingInviteId?: string | undefined;
+    awaiting: readonly Slot[];
+  },
 ) {
+  if (s.slot === "customer") {
+    for (const t of await store.tasks(tx, org.id))
+      if (
+        t.documentId === doc.id &&
+        t.code === "who_signs" &&
+        !["done", "withdrawn"].includes(t.status)
+      )
+        await settleTask(d, tx, t.id, "done");
+  }
   await emit(d, tx, {
     orgId: org.id,
     actor: s.actor,
     type: "document.signature_added",
     subject: { type: "document", id: doc.id },
-    detail: { title: doc.title, slot: s.slot, signer: s.email, awaiting: s.awaiting },
+    detail: {
+      title: doc.title,
+      slot: s.slot,
+      signer: s.email,
+      awaiting: s.awaiting,
+      ...(s.acceptedBillingInviteId && { accepted_billing_invite_id: s.acceptedBillingInviteId }),
+    },
     slack: `:black_nib: ${s.name} (${s.email}) signed "${doc.title}" for ${org.name}; waiting for ${s.awaiting.map((x) => (x === "dembrane" ? "dembrane's counter-signature" : "the second signatory")).join(" and ")}.`,
   });
 }
@@ -470,9 +538,12 @@ export async function allSigned(
   // Read again: signing an offer makes a prospect a customer.
   const signedFor = (await store.org(tx, org.id)) as OrgRow;
   // The signer and the people who run the account hold the signed copy and its details.
-  const copySentTo = await emailSignedCopy(d, tx, signedFor, doc, {
+  const copyQueuedTo = await emailSignedCopy(d, tx, signedFor, doc, {
     signerName: s.signerName,
     signerEmail: s.signerEmail,
+    customerEmails: all
+      .filter((x) => x.signerUserId && (x.slot === "customer" || x.slot === "second"))
+      .map((x) => x.email),
     signedAt: s.signedAt,
     pdfKey: s.pdf.key,
     pdfSha256: s.pdf.sha256,
@@ -488,7 +559,7 @@ export async function allSigned(
     actor: s.actor,
     type: "document.signed",
     subject: { type: "document", id: doc.id },
-    detail: { title: doc.title, ...s.detail, copy_sent_to: copySentTo },
+    detail: { title: doc.title, ...s.detail, copy_queued_to: copyQueuedTo },
     webhook: {
       event: "account.document.signed",
       org: orgPayload(signedFor),

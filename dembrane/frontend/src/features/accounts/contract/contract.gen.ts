@@ -178,6 +178,11 @@ export const DocumentSummary = z.object({
    * member, the named signer, and on the staff side.
    */
   may_name_signer: z.boolean(),
+  /** Next customer action on a sent document, for this verified viewer only.
+   * Staff, receipts and older servers omit it. The write checks the live assignment again. */
+  signing_state: z.enum(["ready", "assigned", "read_only", "waiting", "expired"]).optional(),
+  /** On the account page, only the matching separate DPA that still needs a signature. */
+  pending_dpa_id: Uuid.nullable().optional(),
   /** Invoices only. */
   invoice: InvoiceInfo.optional(),
 });
@@ -515,7 +520,13 @@ export const Signature = z.object({
     .nullable(),
 });
 
+const DraftReviewId = z.string().regex(/^[a-f0-9]{64}$/);
+
 export const DocumentDetail = DocumentSummary.extend({
+  /** Staff only. Identifies the draft and the customer signer they reviewed. */
+  draft_review_id: DraftReviewId.optional(),
+  /** Only the verified outside signer sees their live optional Billing invitation. */
+  billing_invitation: z.object({ id: Uuid, expires_at: IsoTime }).optional(),
   /** The text of the document, for screen readers and search; the PDF is what is signed. */
   body: z.string().nullable(),
   content: OfferContent.nullable(),
@@ -774,6 +785,8 @@ export const SignatureImage = z.object({
 });
 
 export const SignRequest = z.object({
+  /** Omission signs only. Acceptance names the exact live grant shown on this document. */
+  accept_billing_invite: Uuid.optional(),
   /** The sha256 of the unsigned PDF as the page received it (DocumentDetail.sha256). */
   sha256: z.string().regex(/^[0-9a-f]{64}$/, "sha256 must be 64 lowercase hex characters"),
   /** Every field's value by field id: text for text, name, role and date; true/false for checkboxes. */
@@ -800,6 +813,8 @@ export const DeclineResponse = z.object({ status: z.literal("declined") });
  * invited in with the Billing role.
  */
 export const NameSignerRequest = z.object({
+  /** Pass the naming shown at confirmation, or null if no one was named yet. */
+  expected_named_at: IsoTime.nullable().optional(),
   name: text(200),
   email: z.email().max(255),
   role: optText(200),
@@ -814,19 +829,23 @@ export const SignerInviteQuery = z.object({ invite: InviteToken });
  * split into the names the page fills in. `has_account`: the address already has a dembrane
  * account, so the page asks only for the code. `status`: `open` while it waits for them.
  */
-export const SignerInvite = z.object({
-  organisation: z.object({ name: z.string() }),
-  inviter: z.object({ name: z.string() }).nullable(),
-  document: z.object({ title: z.string(), kind: DocumentKind, reference: z.string().nullable() }),
-  signer: z.object({
-    email: z.string(),
-    first_name: z.string(),
-    last_name: z.string(),
-    role: z.string().nullable(),
+export const SignerInvite = z.union([
+  z.object({ status: z.enum(["closed", "signed", "expired"]) }),
+  z.object({
+    organisation: z.object({ name: z.string() }),
+    inviter: z.object({ name: z.string() }).nullable(),
+    document: z.object({ title: z.string(), kind: DocumentKind, reference: z.string().nullable() }),
+    signer: z.object({
+      email: z.string(),
+      first_name: z.string(),
+      last_name: z.string(),
+      role: z.string().nullable(),
+    }),
+    status: z.literal("open"),
+    has_account: z.boolean(),
+    for_viewer: z.boolean().optional(),
   }),
-  status: z.enum(["open", "signed", "closed"]),
-  has_account: z.boolean(),
-});
+]);
 /** After the code sign-in: the names someone new confirmed; an existing account keeps its own. */
 export const AcceptSignerInviteRequest = z.object({
   invite: InviteToken,
@@ -844,6 +863,13 @@ export const AcceptSignerInviteResponse = z.object({ org_id: Uuid, document_id: 
  * room.name_signer_admins_only) and nothing of it is applied.
  */
 export const WhoSignsRequest = z.object({
+  /** A stale form must not silently replace another manager's decision. */
+  expected: z
+    .object({
+      offer_named_at: IsoTime.nullable(),
+      dpa: z.object({ document_id: Uuid, named_at: IsoTime.nullable() }).nullable(),
+    })
+    .optional(),
   offer_signer: NameSignerRequest.nullable(),
   dpa_same: z.boolean(),
   dpa_signer: NameSignerRequest.nullable(),
@@ -1245,7 +1271,7 @@ export const PushOfferResponse = z.object({ document: DocumentDetail, task: Task
 export const UpdateOfferRequest = PushOfferRequest.omit({
   send: true,
   supersedes_id: true,
-}).extend({ currency: Currency.optional() });
+}).extend({ currency: Currency.optional(), expected_draft: DraftReviewId.optional() });
 
 export const PushDocumentRequest = z.object({
   kind: z.enum(["dpa", "other"]),
@@ -1326,6 +1352,11 @@ export const MessageKind = z.enum(["document_withdrawn", "task_reminder"]);
 export const SendMessageRequest = z
   .object({
     kind: MessageKind,
+    /** Compare against the staff preview before queueing. Older clients omit it. */
+    preview_id: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
     /** The withdrawn document. */
     document_id: nullish(Uuid),
     /** The task to check in on. */
@@ -1344,7 +1375,9 @@ export const RenderedMessage = z.object({
   text: z.string(),
 });
 export const SendMessageResponse = z.object({
-  /** How many emails were queued; 0 on a dry run. */
+  /** A changed preview queues nothing. Review the current recipients and message again. */
+  preview_id: z.string().optional(),
+  /** How many emails were queued. Zero on a dry run or a stale preview. */
   queued: z.number().int(),
   messages: z.array(RenderedMessage),
 });
@@ -1359,12 +1392,12 @@ export const DocumentFields = z.object({
 export const SetFieldsRequest = z.object({ fields: z.array(DocumentFieldInput).max(100) });
 /**
  * Sends a draft; `task` also creates its task (a signing task when it needs a signature).
- * A sent offer appears in the customer's account and no email leaves: the answer's
- * `customer_links` are what the deal owner sends themselves. `notify` also emails the
- * people who run the account; only a signed-in person may ask for it, a staff key that
- * does answers 403 `staff.key_cannot_email`.
+ * A named signer is emailed. The deal owner can send `customer_links` themselves.
+ * `notify` also emails the people who run the account. A staff key cannot cause email.
  */
 export const SendDocumentRequest = z.object({
+  /** The offer draft shown at confirmation. Older clients omit it. */
+  expected_draft: DraftReviewId.optional(),
   task: nullish(z.object({ title: text(255), body: optText(4000) })),
   notify: z.boolean().default(false),
 });
@@ -1616,8 +1649,8 @@ export const EventName = z.enum([
 
 /**
  * What someone does in the decision, as their colleagues say: gives the go-ahead, rolls it
- * out, checks IT and security, checks privacy and AI rules, handles contract and
- * purchasing, represents staff or stakeholders. No label is "kept informed"; `other` is
+ * out, checks IT and security, checks privacy and AI rules, handles the contract,
+ * represents staff or stakeholders. No label is "kept informed"; `other` is
  * anything else, in their own words.
  */
 export const RoomLabel = z.enum([
@@ -1642,12 +1675,45 @@ const RoomLabels = z
  * Members page); a member gets room access and an email; an owner, admin or Billing member is in
  * by their role, so only their labels change and nothing is sent.
  */
-export const AddRoomPersonRequest = z.object({
-  email: z.email().max(255),
-  name: text(200),
-  labels: RoomLabels,
-  other: optText(80),
-});
+const RoomTarget = z.object({ person_id: Uuid.nullable(), app_user_id: Uuid.nullable() });
+export const AddRoomPersonRequest = z
+  .object({
+    email: z.email().max(255),
+    name: text(200),
+    labels: RoomLabels,
+    other: optText(80),
+    /** An edit must still be about the same person. It never grants access or sends mail. */
+    labels_only: RoomTarget.optional(),
+    /** Protect a selected person against removal or address reassignment while confirming. */
+    expected_person: RoomTarget.optional(),
+    /** Explicit assignments in the same transaction. A label never denotes authority. */
+    signing: z
+      .object({
+        role: optText(200),
+        documents: z
+          .array(
+            z.object({
+              kind: z.enum(["offer", "dpa"]),
+              document_id: Uuid,
+              named_at: IsoTime.nullable(),
+            }),
+          )
+          .min(1)
+          .max(2)
+          .refine(
+            (docs) =>
+              new Set(docs.map((x) => x.kind)).size === docs.length &&
+              new Set(docs.map((x) => x.document_id)).size === docs.length,
+            "Each document once",
+          ),
+      })
+      .optional(),
+  })
+  .refine(
+    (input) => !input.labels_only || (!input.signing && !input.expected_person),
+    "A label change cannot include an invitation or assignment",
+  );
+export type AddRoomPersonRequestT = z.output<typeof AddRoomPersonRequest>;
 
 /**
  * One person the room knows. `id` is the room's own row, null for a member it knows
@@ -1671,17 +1737,19 @@ export const RoomPerson = z.object({
   signs: z.array(z.enum(["offer", "dpa"])),
   /**
    * Whether the caller may take them out: someone in by invitation, for those who run the
-   * account or whoever invited them. False for anyone in by role, and on the staff side.
+   * account or whoever invited them. False for anyone in by role, for the caller themselves,
+   * and on the staff side.
    */
   may_remove: z.boolean(),
   /**
-   * Whether the caller may change what they do: anyone in the room but the caller, for those
-   * who run the account or whoever invited them. False on the staff side.
+   * Whether the caller may change what they do: anyone in the room, for those who run the
+   * account or whoever invited them, and the caller's own row (POST .../room/me/labels).
+   * False on the staff side.
    */
   may_relabel: z.boolean(),
 });
 
-/** Who signs a document, as the signer model has it: the named signer, else who signed. */
+/** A person who is still expected to sign a document. Completed signatures stay on the document. */
 export const RoomSigner = z.object({
   document_id: Uuid,
   email: z.string(),
@@ -1690,9 +1758,8 @@ export const RoomSigner = z.object({
 
 /**
  * GET .../room. Those who run the account see every member, to bring them in; a room
- * member sees the room's people only. `signers`: the newest sent, viewed or signed offer
- * and its DPA; null while nobody is named and nobody signed (then whoever runs the account
- * signs). `me` is null on the staff side. `labels_question`: someone else brought the
+ * member sees the room's people only. `signers`: outstanding assignments for the
+ * newest offer and its DPA. Completed signatures appear only on the documents. `me` is null on the staff side. `labels_question`: someone else brought the
  * caller in and they have not said yet whether the labels are right (asked once).
  */
 export const RoomPage = z.object({
@@ -1706,6 +1773,8 @@ export const RoomPage = z.object({
       may_dismiss_hints: z.boolean(),
       /** Owners and admins bring in someone who is not a member yet; others bring in members. */
       may_invite_new: z.boolean(),
+      /** Current number of shared workspaces reached by new members, visible to managers. */
+      workspaces_reached: z.number().int().nonnegative().optional(),
       labels_question: z.boolean(),
     })
     .nullable(),
@@ -1732,7 +1801,10 @@ export const RemoveRoomPersonResponse = z.object({
   membership: z.enum(["withdrawn", "kept"]),
 });
 
-/** POST .../room/me/labels: the once-asked answer about one's own labels. */
+/**
+ * POST .../room/me/labels: what the caller does, in their own words. The answer to the
+ * once-asked question (`labels_question`), or a change at any time after.
+ */
 export const AnswerRoomLabelsRequest = z.object({ labels: RoomLabels, other: optText(80) });
 
 export const DismissHintResponse = z.object({ dismissed_hints: z.array(HintLabel) });
@@ -1740,19 +1812,22 @@ export const DismissHintResponse = z.object({ dismissed_hints: z.array(HintLabel
 /** The token from the room invitation link (`?invite=`). */
 export const RoomInviteQuery = SignerInviteQuery;
 /**
- * The room invitation page, before sign-in: who asked, the person as typed (split into the
- * names the page fills in), the labels they were given. `status`: `open` while the
- * invitation waits, `accepted` once taken up, `closed` when it expired.
+ * A link shows no labels. Once accepted or closed, it also stops showing names,
+ * email and account status. Only a verified session can be the intended viewer.
  */
-export const RoomInvite = z.object({
-  organisation: z.object({ name: z.string() }),
-  inviter: z.object({ name: z.string() }).nullable(),
-  person: z.object({ email: z.string(), first_name: z.string(), last_name: z.string() }),
-  labels: z.array(RoomLabel),
-  other: z.string().nullable(),
-  status: z.enum(["open", "accepted", "closed"]),
-  has_account: z.boolean(),
-});
+export const RoomInvite = z.union([
+  z.object({ status: z.enum(["closed", "expired"]) }),
+  z.object({ status: z.literal("accepted"), for_viewer: z.boolean().optional() }),
+  z.object({
+    organisation: z.object({ name: z.string() }),
+    inviter: z.object({ name: z.string() }).nullable(),
+    person: z.object({ email: z.string(), first_name: z.string(), last_name: z.string() }),
+    status: z.literal("open"),
+    has_account: z.boolean(),
+    for_viewer: z.boolean().optional(),
+    expires_at: z.string().optional(),
+  }),
+]);
 /** After the code sign-in, as for a signer: someone new confirms their name. */
 export const AcceptRoomInviteRequest = AcceptSignerInviteRequest;
 export const AcceptRoomInviteResponse = z.object({ org_id: Uuid });

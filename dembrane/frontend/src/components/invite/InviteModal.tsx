@@ -41,6 +41,7 @@ import {
 import { API_BASE_URL } from "@/config";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { confirmAccess } from "@/lib/accountFetch";
 import { loadErrorMessages, presentErrorNow } from "@/lib/errors/present";
 import { errorCode } from "@/lib/errors/read";
 import {
@@ -335,13 +336,18 @@ export function InviteModal({
 				run: () => Promise<WorkspaceInvitePayload | { status: string }>;
 			};
 			const calls: Call[] = [];
+			// Do this once, before the workers start. Cancel leaves this form open.
+			const confirmation =
+				role === "admin" || role === "billing"
+					? await confirmAccess()
+					: undefined;
 
 			if (workspaceIds.length === 0) {
 				// Zero-workspace path: one call per email to the org-only endpoint.
 				for (const email of emails) {
 					calls.push({
 						email,
-						run: () => inviteToOrg(orgId, email, role),
+						run: () => inviteToOrg(orgId, email, role, confirmation),
 						workspaceId: null,
 						workspaceName: null,
 					});
@@ -351,7 +357,7 @@ export function InviteModal({
 					for (const wsId of workspaceIds) {
 						calls.push({
 							email,
-							run: () => inviteToWorkspace(wsId, email, role),
+							run: () => inviteToWorkspace(wsId, email, role, { confirmation }),
 							workspaceId: wsId,
 							workspaceName: workspaceMap.get(wsId) ?? null,
 						});

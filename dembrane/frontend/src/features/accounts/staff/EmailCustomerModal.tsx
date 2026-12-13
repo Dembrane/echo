@@ -13,7 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
-import type { ResponseOf } from "../api/client";
+import type { RequestOf, ResponseOf } from "../api/client";
 import { useAccountsMutation } from "../api/hooks";
 
 /** What the manager emails the customer about: a withdrawn document or a waiting task. */
@@ -36,32 +36,56 @@ export function EmailCustomerModal({
 	orgId: string;
 }) {
 	const [note, setNote] = useState("");
+	const [changed, setChanged] = useState(false);
+	const [failed, setFailed] = useState(false);
+	const [retry, setRetry] = useState(0);
 	const [preview, setPreview] = useState<ResponseOf<"sendMessage"> | null>(
 		null,
 	);
 	const render = useAccountsMutation("sendMessage", { orgId });
 	const send = useAccountsMutation("sendMessage", { orgId });
-	const { label: _, ...target } = subject ?? { label: "" };
-	const body = (dry_run: boolean) =>
-		({ ...target, dry_run, note: note.trim() || null }) as never;
+	const body = (dry_run: boolean): RequestOf<"sendMessage"> | undefined => {
+		if (!subject) return;
+		const { label: _, ...target } = subject;
+		return {
+			...target,
+			dry_run,
+			note: note.trim() || null,
+			...(!dry_run && { preview_id: preview?.preview_id }),
+		};
+	};
 
 	// Draw the preview on open, and again when the manager stops typing their line.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-render on subject and note only
 	useEffect(() => {
-		if (!subject) {
-			setPreview(null);
-			return;
-		}
+		let current = true;
+		setChanged(false);
+		setFailed(false);
+		setPreview(null);
+		if (!subject) return;
 		const id = setTimeout(
 			() =>
 				render.mutate(
 					{ body: body(true) },
-					{ onError: (e) => void notifyError(e), onSuccess: setPreview },
+					{
+						onError: (e) => {
+							if (current) {
+								setFailed(true);
+								void notifyError(e);
+							}
+						},
+						onSuccess: (result) => {
+							if (current) setPreview(result);
+						},
+					},
 				),
 			note ? 400 : 0,
 		);
-		return () => clearTimeout(id);
-	}, [subject, note]);
+		return () => {
+			current = false;
+			clearTimeout(id);
+		};
+	}, [subject, note, orgId, retry]);
 
 	const close = () => {
 		setNote("");
@@ -84,14 +108,28 @@ export function EmailCustomerModal({
 					autosize
 					minRows={2}
 					maxLength={1000}
+					disabled={send.isPending}
 					value={note}
 					onChange={(e) => setNote(e.currentTarget.value)}
 				/>
-				{!preview ? (
+				{changed && (
+					<Text role="alert" size="sm">
+						<Trans>
+							Nothing was queued. Check the updated preview before sending.
+						</Trans>
+					</Text>
+				)}
+				{failed ? (
+					<Button onClick={() => setRetry((n) => n + 1)}>
+						<Trans>Try again</Trans>
+					</Button>
+				) : !preview ? (
 					<Loader size="sm" />
 				) : !first ? (
 					<Text size="sm" c="dimmed">
-						<Trans>Nobody on this account has an email address yet.</Trans>
+						<Trans>
+							No verified account contact can receive this message right now.
+						</Trans>
 					</Text>
 				) : (
 					<>
@@ -108,7 +146,7 @@ export function EmailCustomerModal({
 				)}
 				<Group>
 					<Button
-						disabled={!first}
+						disabled={!subject || !first}
 						loading={send.isPending}
 						data-testid="email-send"
 						onClick={() =>
@@ -117,10 +155,15 @@ export function EmailCustomerModal({
 								{
 									onError: (e) => void notifyError(e),
 									onSuccess: (r) => {
+										if (!r.queued) {
+											setPreview(r);
+											setChanged(true);
+											return;
+										}
 										toast.success(
 											r.queued === 1
-												? t`Email sent`
-												: t`${r.queued} emails sent`,
+												? t`Email queued`
+												: t`${r.queued} emails queued`,
 										);
 										close();
 									},

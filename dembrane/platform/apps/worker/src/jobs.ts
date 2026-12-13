@@ -3,6 +3,7 @@ import { emailHandler, sendEmail } from "@dembrane/account";
 import {
   type AccountsJobs,
   accountsWorker,
+  canDeliverAccountMail,
   DEMO_IDS,
   demoBuildAccess,
   demoHttpGet,
@@ -264,7 +265,9 @@ export function registrations(deps: {
         await queue.work(
           sendEmail,
           { concurrency: 10 },
-          emailHandler(deps.mailer, logger, loadFile),
+          emailHandler(deps.mailer, logger, loadFile, (grant, to) =>
+            canDeliverAccountMail(db, grant, to),
+          ),
         );
       },
     },

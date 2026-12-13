@@ -36,8 +36,12 @@ msgstr "{0} heeft de uitnodiging om in te loggen al. Publiceren verstuurt geen n
 
 #. placeholder {0}: r.queued
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "{0} emails sent"
-msgstr "{0} e-mails verstuurd"
+msgid "{0} emails queued"
+msgstr "{0} e-mails in de wachtrij"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "{0} emails sent"
+#~ msgstr "{0} e-mails verstuurd"
 
 #. placeholder {0}: formatMoney(net, currency, i18n.locale)
 #. placeholder {1}: formatMoney(net + vat, currency, i18n.locale)
@@ -50,10 +54,9 @@ msgstr "{0} excl. btw, {1} incl."
 msgid "{0} incl. VAT"
 msgstr "{0} incl. btw"
 
-#. placeholder {0}: invite.data.document.title
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{0} is signed"
-msgstr "{0} is ondertekend"
+#~ msgid "{0} is signed"
+#~ msgstr "{0} is ondertekend"
 
 #. placeholder {0}: r.read_minutes
 #: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
@@ -139,29 +142,53 @@ msgstr "{done} van {0} stappen voltooid"
 msgid "{done} of {total} filled"
 msgstr "{done} van {total} ingevuld"
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{dpaName} ({dpaEmail}) is named to sign the DPA."
+msgstr "{dpaName} ({dpaEmail}) is aangewezen om de DPA te ondertekenen."
+
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "{email} already has the email with the link to the demo. Publishing sends no new email."
 msgstr "{email} heeft de e-mail met de link naar de demo al. Publiceren verstuurt geen nieuwe e-mail."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
-msgstr "{first} blijft lid van je organisatie, maar kan de offerte en de DPA hier niet meer lezen."
+msgid "{first} can still read and sign the DPA."
+msgstr "{first} kan de DPA nog steeds lezen en ondertekenen."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the DPA. Choose someone else to sign it after this."
-msgstr "{first} ondertekent de DPA nog steeds. Kies daarna iemand anders om hem te ondertekenen."
+msgid "{first} can still read and sign the offer and the DPA."
+msgstr "{first} kan de offerte en de DPA nog steeds lezen en ondertekenen."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the offer and the DPA. Choose someone else to sign them after this."
-msgstr "{first} ondertekent de offerte en de DPA nog steeds. Kies daarna iemand anders om ze te ondertekenen."
+msgid "{first} can still read and sign the offer."
+msgstr "{first} kan de offerte nog steeds lezen en ondertekenen."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the offer. Choose someone else to sign it after this."
-msgstr "{first} ondertekent de offerte nog steeds. Kies daarna iemand anders om hem te ondertekenen."
+msgid "{first} loses room access and labels. Organisation membership and workspace access stay in place."
+msgstr "{first} verliest de toegang tot de dataroom en de labels. Het lidmaatschap van de organisatie en de toegang tot werkruimtes blijven behouden."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first}'s invitation is withdrawn and the link we sent stops working."
-msgstr "De uitnodiging van {first} wordt ingetrokken en de link die we stuurden werkt niet meer."
+#~ msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
+#~ msgstr "{first} blijft lid van je organisatie, maar kan de offerte en de DPA hier niet meer lezen."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the DPA. Choose someone else to sign it after this."
+#~ msgstr "{first} ondertekent de DPA nog steeds. Kies daarna iemand anders om hem te ondertekenen."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the offer and the DPA. Choose someone else to sign them after this."
+#~ msgstr "{first} ondertekent de offerte en de DPA nog steeds. Kies daarna iemand anders om ze te ondertekenen."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the offer. Choose someone else to sign it after this."
+#~ msgstr "{first} ondertekent de offerte nog steeds. Kies daarna iemand anders om hem te ondertekenen."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first}'s invitation is withdrawn and the link we sent stops working."
+#~ msgstr "De uitnodiging van {first} wordt ingetrokken en de link die we stuurden werkt niet meer."
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "{first}’s room link stops working. Separate Members invitations and existing membership stay in place."
+msgstr "De link van {first} naar de dataroom werkt niet meer. Aparte uitnodigingen via Leden en een bestaand lidmaatschap blijven geldig."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "{inviter} from {org} invited you to sign"
@@ -188,6 +215,14 @@ msgstr "nog {more}"
 msgid "{name} · invited, not joined yet"
 msgstr "{name} · uitgenodigd, nog niet binnen"
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
+#~ msgstr "{name} ({email}) is al lid en krijgt direct toegang tot de offerte, de DPA en de antwoorden bij de bijbehorende taken."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} ({email}) is already a member. They get room access immediately."
+msgstr "{name} ({email}) is al lid en krijgt meteen toegang tot de dataroom."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{name} (you)"
 msgstr "{name} (jij)"
@@ -200,25 +235,37 @@ msgstr "{name} is er al."
 msgid "{name} is already here. Only what they do changes."
 msgstr "{name} is er al. Alleen wat diegene doet, verandert."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} now has access to the room."
+msgstr "{name} heeft nu toegang tot de dataroom."
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "{name} signed on {when}."
 msgstr "{name} ondertekende op {when}."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{newName} gets an email with a link to sign."
-msgstr "{newName} krijgt een e-mail met een link om te ondertekenen."
+#~ msgid "{newName} gets an email with a link to sign."
+#~ msgstr "{newName} krijgt een e-mail met een link om te ondertekenen."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "{newName} stays the signer. Their link still works."
 msgstr "{newName} blijft ondertekenaar. De link werkt nog."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer and the DPA."
+msgstr "{offerName} ({offerEmail}) is aangewezen om de offerte en de DPA te ondertekenen."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer."
+msgstr "{offerName} ({offerEmail}) is aangewezen om de offerte te ondertekenen."
 
 #: src/features/accounts/customer/room/confirm.tsx
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 msgstr "{oldName} ondertekent het dan niet meer en de link die we {oldFirst} stuurden vervalt. {newName} krijgt een nieuwe link."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{org} invited you to sign"
-msgstr "{org} vraagt je om te ondertekenen"
+#~ msgid "{org} invited you to sign"
+#~ msgstr "{org} vraagt je om te ondertekenen"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
@@ -236,6 +283,10 @@ msgstr "{signerName} is aangewezen om de offerte te ondertekenen."
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "{stepsDone} of {0} steps"
 msgstr "{stepsDone} van {0} stappen"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{theirName} ({address}) gets a link to sign this document. This does not invite them to the room."
+msgstr "{theirName} ({address}) krijgt een link om dit document te ondertekenen. Hiermee nodig je die persoon niet uit voor de dataroom."
 
 #. placeholder {0}: compliance.length
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
@@ -321,8 +372,8 @@ msgid "A new organisation"
 msgstr "Een nieuwe organisatie"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
-msgstr "Misschien is er een nieuwere uitnodiging verstuurd. Vraag degene die je uitnodigde om hem opnieuw te sturen."
+#~ msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
+#~ msgstr "Misschien is er een nieuwere uitnodiging verstuurd. Vraag degene die je uitnodigde om hem opnieuw te sturen."
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "A photo or scan of your signature, PNG or JPEG."
@@ -540,6 +591,10 @@ msgstr "Alle tickets ({openCount} open)"
 msgid "All types"
 msgstr "Alle typen"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Also join the organisation with the Billing role"
+msgstr "Ook lid worden van de organisatie met de rol Facturering"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -553,6 +608,19 @@ msgstr "Je kunt een offerte met een totaal van {0} niet factureren. Vul bij een 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "An organisation named {name} already exists."
 msgstr "Er is al een organisatie die {name} heet."
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
+msgstr "Een externe ondertekenaar kan ook de rol Facturering accepteren. Daarmee kan diegene de facturering beheren, facturen lezen, taken beantwoorden en documenten zonder aangewezen ondertekenaar ondertekenen."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
+#~ msgstr "Iemand van buiten de organisatie kan bij het ondertekenen ook de rol Facturering kiezen. Die geeft toegang tot facturen, gedeelde werkruimtes en andere documenten."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "An owner or admin can change a signer until they sign. Contact us to change the DPIA request."
+msgstr "Een eigenaar of beheerder kan de ondertekenaar wijzigen totdat die heeft ondertekend. Neem contact met ons op om je DPIA-verzoek te wijzigen."
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
@@ -630,6 +698,10 @@ msgid "Ask a workspace's admins to let you in. If they approve your request, you
 msgstr "Vraag de beheerders van een werkruimte om je toe te laten. Keuren ze je verzoek goed, dan kun je 24 uur lang bewerken. Hebben ze supporttoegang zelf aangezet, dan kun je meelezen en alsnog vragen om te bewerken."
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "Ask the person who invited you for the current document."
+msgstr "Vraag degene die je heeft uitgenodigd om de actuele versie van het document."
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Ask the person who invited you to send a new one."
 msgstr "Vraag wie je heeft uitgenodigd om een nieuwe te sturen."
 
@@ -660,6 +732,10 @@ msgstr "In één keer"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "At signing, they tick"
 msgstr "Bij ondertekening kruisen ze aan"
+
+#: src/features/accounts/format.ts
+msgid "Awaiting signature"
+msgstr "Wachten op ondertekening"
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignatureCapture.tsx
@@ -829,6 +905,10 @@ msgstr "Concept wijzigen"
 msgid "Change what {first} does"
 msgstr "Aanpassen wat {first} doet"
 
+#: src/features/accounts/customer/room/PersonRow.tsx
+msgid "Change what I do"
+msgstr "Aanpassen wat ik doe"
+
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
 msgstr "Ondertekenaar wijzigen"
@@ -853,6 +933,10 @@ msgstr "Wijzigingen in onze voorwaarden"
 msgid "Charged"
 msgstr "Berekend"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Check invitation again"
+msgstr "Uitnodiging opnieuw controleren"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "check IT and security"
 msgstr "IT en beveiliging te checken"
@@ -864,6 +948,10 @@ msgstr "Bekijk de demo die we voor je hebben gemaakt"
 #: src/features/accounts/customer/room/copy.ts
 msgid "check privacy and AI rules"
 msgstr "privacy en AI-regels te checken"
+
+#: src/features/accounts/staff/DocumentRoute.tsx
+msgid "Check the recipient and who can sign before sharing these links by email."
+msgstr "Controleer het e-mailadres van de ontvanger en wie er mag tekenen voordat je deze links mailt."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Check this. It should look like {example}."
@@ -952,12 +1040,18 @@ msgid "Choose who signs"
 msgstr "Kies wie ondertekent"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the DPA"
 msgstr "Kies wie de DPA ondertekent"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the offer"
 msgstr "Kies wie de offerte ondertekent"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Choosing yourself leaves the document open to any owner, admin or Billing member who can sign."
+msgstr "Als je jezelf kiest, kan iedere eigenaar, beheerder of collega met de rol Facturering het document nog ondertekenen."
 
 #: src/features/accounts/format.ts
 msgid "Churned"
@@ -1126,8 +1220,12 @@ msgid "Customer"
 msgstr "Klant"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Customer emailed"
-msgstr "Klant gemaild"
+msgid "Customer email queued"
+msgstr "E-mail aan klant in de wachtrij"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#~ msgid "Customer emailed"
+#~ msgstr "Klant gemaild"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Customer name in the title"
@@ -1178,8 +1276,8 @@ msgid "Declined"
 msgstr "Geweigerd"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
-msgstr "dembrane heeft {signerName} een link om te ondertekenen gemaild. Verder ging er niets naar de klant: stuur deze links in je eigen e-mail."
+#~ msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
+#~ msgstr "dembrane heeft {signerName} een link om te ondertekenen gemaild. Verder ging er niets naar de klant: stuur deze links in je eigen e-mail."
 
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "dembrane emails {signerName} a link to sign. Any other email, you send yourself."
@@ -1434,6 +1532,10 @@ msgstr "Nederlandse btw"
 msgid "e.g. DPA annex signed 13 Dec"
 msgstr "bijv. DPA-bijlage ondertekend op 13 dec."
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Each new signer gets a separate link for each document. This does not invite them to the room."
+msgstr "Elke nieuwe ondertekenaar krijgt een aparte link per document. Hiermee nodig je niemand uit voor de dataroom."
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Bewerken"
@@ -1472,8 +1574,12 @@ msgid "Email me a code"
 msgstr "Mail me een code"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Email sent"
-msgstr "E-mail verstuurd"
+msgid "Email queued"
+msgstr "E-mail in de wachtrij"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "Email sent"
+#~ msgstr "E-mail verstuurd"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -1530,8 +1636,16 @@ msgid "Event or customer example"
 msgstr "Voorbeeld van een evenement of klant"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
-msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
-msgstr "Iedereen die hier is toegevoegd, kan de offerte en de DPA lezen. Facturen en factuurgegevens blijven bij eigenaren, beheerders en Facturering."
+#~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
+#~ msgstr "Iedereen die hier is toegevoegd, kan de offerte en de DPA lezen. Facturen en factuurgegevens blijven bij eigenaren, beheerders en Facturering."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Iedereen in de dataroom kan een exemplaar downloaden."
+
+#: src/features/accounts/customer/room/PeopleList.tsx
+msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
+msgstr "Iedereen in de dataroom kan offertes, DPA’s, ondertekende documenten en antwoorden op taken lezen. Alleen eigenaren, beheerders en mensen met de rol Facturatie kunnen facturen en facturatie-instellingen openen."
 
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "Everything your team needs to review privacy, security and contract terms together, in one place."
@@ -1544,6 +1658,10 @@ msgstr "Bewijs"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Exactly one"
 msgstr "Precies één"
+
+#: src/features/accounts/format.ts
+msgid "Expired"
+msgstr "Verlopen"
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Expires {date}"
@@ -1642,6 +1760,10 @@ msgstr "Zoek iemand"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "First name"
 msgstr "Voornaam"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "First-visit question answered"
+msgstr "Vraag bij eerste bezoek beantwoord"
 
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
@@ -1751,6 +1873,14 @@ msgstr "Zo factureren we"
 msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Zo niet, dan wordt de DPA een apart document voor iemand die dat mag."
 
+#: src/features/accounts/signing/SignGate.tsx
+#~ msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+#~ msgstr "Ben je nog geen lid van deze organisatie? Als je deelneemt aan de dataroom, word je ook lid en krijg je toegang tot de gedeelde werkruimtes."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member. This can give you access to shared workspaces."
+msgstr "Ben je nog geen lid van deze organisatie? Dan word je lid als je deelneemt aan de dataroom. Daarmee kun je ook toegang krijgen tot gedeelde werkruimtes."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
 msgstr "Zo ja, dan nemen we contact op om die samen met jullie te maken."
@@ -1809,8 +1939,8 @@ msgstr "Inbegrepen"
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
-msgid "Includes the DPA"
-msgstr "Inclusief de DPA"
+#~ msgid "Includes the DPA"
+#~ msgstr "Inclusief de DPA"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Initials"
@@ -1935,12 +2065,18 @@ msgstr "Die wordt een prospect in Accounts, met {email} als beheerder."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Job title"
 msgstr "Functie"
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Join read-only"
 msgstr "Meelezen"
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Join the room"
+msgstr "Deelnemen aan de dataroom"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
@@ -1966,6 +2102,10 @@ msgstr "KvK-nummer"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Label"
 msgstr "Label"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "Labels describe what people do. They do not give access or permission to sign."
+msgstr "Labels beschrijven wat iemand doet. Ze geven geen toegang of tekenbevoegdheid."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
@@ -2039,14 +2179,12 @@ msgid "Locked"
 msgstr "Vergrendeld"
 
 #: src/features/accounts/signing/signInLink.tsx
-#: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "Log in"
 msgstr "Inloggen"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "Log in to download the signed copy."
-msgstr "Log in om het ondertekende exemplaar te downloaden."
+#~ msgid "Log in to download the signed copy."
+#~ msgstr "Log in om het ondertekende exemplaar te downloaden."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Log in to read the offer and the DPA."
@@ -2088,6 +2226,10 @@ msgstr "Handmatige facturatie"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Mag je ook verwerkingsafspraken maken voor je organisatie?"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Member involved in procurement"
+msgstr "Lid betrokken bij inkoop"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -2239,8 +2381,8 @@ msgid "No documents yet."
 msgstr "Nog geen documenten."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "No email went to the customer. Send them these links in your own email."
-msgstr "Er is geen e-mail naar de klant gegaan. Stuur deze links in je eigen e-mail."
+#~ msgid "No email went to the customer. Send them these links in your own email."
+#~ msgstr "Er is geen e-mail naar de klant gegaan. Stuur deze links in je eigen e-mail."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -2271,6 +2413,10 @@ msgstr "Nog geen vragen."
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "No tasks."
 msgstr "Geen taken."
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "No verified account contact can receive this message right now."
+msgstr "Op dit moment kan geen enkele geverifieerde contactpersoon van dit account dit bericht ontvangen."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "No workspace found for this organisation."
@@ -2313,8 +2459,8 @@ msgid "nobody named yet. Anyone who runs the account may sign."
 msgstr "nog niemand aangewezen. Iedereen die het account beheert, mag ondertekenen."
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Nobody on this account has an email address yet."
-msgstr "Niemand op dit account heeft nog een e-mailadres."
+#~ msgid "Nobody on this account has an email address yet."
+#~ msgstr "Niemand op dit account heeft nog een e-mailadres."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Nobody yet"
@@ -2330,7 +2476,6 @@ msgstr "Non-profitorganisatie"
 msgid "None"
 msgstr "Geen"
 
-#: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "not added yet"
 msgstr "nog niet toegevoegd"
@@ -2362,6 +2507,10 @@ msgstr "Geen spiegelkopie"
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Not needed"
 msgstr "Niet nodig"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Not now"
+msgstr "Nu niet"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Not sent"
@@ -2396,6 +2545,10 @@ msgstr "Hier staat nog niets."
 msgid "Nothing to do right now."
 msgstr "Er is nu niets te doen."
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "Nothing was queued. Check the updated preview before sending."
+msgstr "Er staat geen e-mail klaar voor verzending. Controleer het bijgewerkte voorbeeld voordat je verstuurt."
+
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 msgid "Number of months"
 msgstr "Aantal maanden"
@@ -2427,14 +2580,15 @@ msgid "Offer sent"
 msgstr "Offerte verzonden"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
-msgstr "Offerte verzonden. Ze staat in het account van de klant; {signerName} kreeg een e-mail met een link om te ondertekenen."
+#~ msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
+#~ msgstr "Offerte verzonden. Ze staat in het account van de klant; {signerName} kreeg een e-mail met een link om te ondertekenen."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; no email went out."
-msgstr "Offerte verzonden. Ze staat in het account van de klant; er is geen e-mail verstuurd."
+#~ msgid "Offer sent. It is in the customer's account; no email went out."
+#~ msgstr "Offerte verzonden. Ze staat in het account van de klant; er is geen e-mail verstuurd."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
+#: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Offer sent. The customer sees it the next time they log in."
 msgstr "Offerte verstuurd. De klant ziet hem bij de volgende keer inloggen."
 
@@ -2467,8 +2621,8 @@ msgid "One per line"
 msgstr "Een per regel"
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
-msgid "One person signs each document."
-msgstr "Per document ondertekent één persoon."
+#~ msgid "One person signs each document."
+#~ msgstr "Per document ondertekent één persoon."
 
 #: src/features/accounts/customer/Pay.tsx
 msgid "Online"
@@ -2535,6 +2689,7 @@ msgid "Open the demo"
 msgstr "Open de demo"
 
 #: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Open the document"
 msgstr "Open het document"
 
@@ -2559,9 +2714,17 @@ msgstr "Open de pdf"
 msgid "Open the record"
 msgstr "Dossier openen"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Open the room"
+msgstr "Dataroom openen"
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Open the signed PDF"
 msgstr "Open de ondertekende pdf"
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Open the signed PDF below and save a copy."
+msgstr "Open de ondertekende pdf hieronder en bewaar een kopie."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the tutorial"
@@ -2614,6 +2777,14 @@ msgstr "optioneel"
 msgid "Optional"
 msgstr "Optioneel"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Optional until {deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Je kunt hiervoor kiezen tot {deadline}. Je behoudt de rol Facturering na het ondertekenen. Je kunt de facturering beheren, facturen lezen, taken beantwoorden en documenten zonder aangewezen ondertekenaar ondertekenen. Laat dit vakje leeg als je alleen dit document wilt ondertekenen."
+
+#: src/features/accounts/signing/SignRoute.tsx
+#~ msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+#~ msgstr "Optioneel tot {deadline}. Je kunt de facturering beheren, facturen bekijken, gedeelde werkruimtes openen en documenten ondertekenen waarvoor niemand is aangewezen. Laat dit vakje leeg als je alleen dit document wilt ondertekenen."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"
 msgstr "Optioneel, vervangt onze DPA"
@@ -2623,6 +2794,7 @@ msgid "Optional. A past event or customer to model the demo on."
 msgstr "Optioneel. Een eerder evenement of een klant als voorbeeld voor de demo."
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Optional. It goes on the signature."
 msgstr "Optioneel. Komt bij de handtekening te staan."
 
@@ -2662,6 +2834,7 @@ msgstr "Naam organisatie"
 msgid "Organisation owners, admins, billing staff and invited members have access to this room."
 msgstr "Eigenaren van de organisatie, beheerders, facturatiemedewerkers en uitgenodigde leden hebben toegang."
 
+#: src/features/accounts/customer/room/Tags.tsx
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
 msgstr "Anders"
@@ -2677,6 +2850,10 @@ msgstr "Andere documenten in deze ruimte"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Outside the EU"
 msgstr "Buiten de EU"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "outside the room"
+msgstr "buiten de dataroom"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/customer/Pay.tsx
@@ -2822,6 +2999,14 @@ msgstr "Privacy en AI"
 #: src/features/accounts/customer/dataroom/personas.ts
 msgid "Privacy & AI (DPO)"
 msgstr "Privacy en AI (FG)"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement hint dismissed"
+msgstr "Tip over inkoop weggeklikt"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement invitation accepted"
+msgstr "Uitnodiging voor inkoop aangenomen"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
@@ -3042,8 +3227,12 @@ msgid "Remove {first}"
 msgstr "{first} verwijderen"
 
 #: src/features/accounts/customer/room/confirm.tsx
-msgid "Remove {name}?"
-msgstr "{name} verwijderen?"
+msgid "Remove {name} from the room?"
+msgstr "{name} uit de dataroom verwijderen?"
+
+#: src/features/accounts/customer/room/confirm.tsx
+#~ msgid "Remove {name}?"
+#~ msgstr "{name} verwijderen?"
 
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Remove annex"
@@ -3177,6 +3366,10 @@ msgstr "Functie"
 msgid "Room activity is retained for {0} months so your team can see who has reviewed each document."
 msgstr "Activiteit in deze ruimte blijft {0} maanden bewaard, zodat je team kan zien wie welk document heeft bekeken."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Room invitation queued for {name} ({email})."
+msgstr "De uitnodiging voor de dataroom staat klaar voor verzending naar {name} ({email})."
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "run the rollout"
 msgstr "de invoering te leiden"
@@ -3202,6 +3395,7 @@ msgid "Save draft"
 msgstr "Concept opslaan"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -3253,6 +3447,10 @@ msgstr "Bekeken door"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
 msgstr "Kies een veld om soort, label en verplicht in te stellen. Sleep om te verplaatsen, trek aan de hoek om de maat te wijzigen."
+
+#: src/features/accounts/customer/room/SigningChoice.tsx
+msgid "Select each document this person should sign."
+msgstr "Kies welke documenten deze persoon moet ondertekenen."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Select plan tier"
@@ -3329,7 +3527,6 @@ msgstr "Versturen vervangt de verstuurde versie."
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Sent"
 msgstr "Verstuurd"
 
@@ -3393,8 +3590,18 @@ msgstr "Link delen"
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
-msgid "Share with a colleague"
-msgstr "Delen met een collega"
+msgid "Share the data room"
+msgstr "Dataroom delen"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/AccountRoute.tsx
+#~ msgid "Share with a colleague"
+#~ msgstr "Delen met een collega"
 
 #. placeholder {0}: data.shared_by_email
 #: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
@@ -3504,6 +3711,11 @@ msgstr "Ondertekend op {0}"
 msgid "Signed by"
 msgstr "Ondertekend door"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Ondertekende exemplaren kunnen adressen, btw-nummers, e-mailadressen, IP-adressen en browsergegevens bevatten."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Getekend namens dembrane door"
@@ -3552,6 +3764,22 @@ msgstr "Ondertekenaar weggehaald"
 msgid "Signing"
 msgstr "Ondertekenen"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Signing is complete for this link"
+msgstr "Je hoeft via deze link niets meer te ondertekenen"
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "Signing request saved for {name} ({email})."
+msgstr "Ondertekenverzoek voor {name} ({email}) opgeslagen."
+
+#: src/features/accounts/format.ts
+msgid "Signing the DPA"
+msgstr "Ondertekening van de DPA"
+
+#: src/features/accounts/format.ts
+msgid "Signing the offer"
+msgstr "Ondertekening van de offerte"
+
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -3570,6 +3798,10 @@ msgstr "Ondertekent de offerte"
 msgid "Since {0}"
 msgstr "Sinds {0}"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Six-digit code"
+msgstr "Zescijferige code"
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "So the signature record can read it"
 msgstr "Zodat het ondertekenverslag het kan lezen"
@@ -3586,6 +3818,10 @@ msgstr "Iemand anders van uw organisatie ondertekent hierna."
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Someone new"
 msgstr "Iemand anders uitnodigen"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Someone new involved in procurement"
+msgstr "Iemand nieuw betrokken bij inkoop"
 
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
@@ -3688,6 +3924,10 @@ msgstr "Systeem"
 #: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
 msgid "Tailored for {0}"
 msgstr "Afgestemd op {0}"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Taken out of procurement"
+msgstr "Niet meer betrokken bij inkoop"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -3864,16 +4104,16 @@ msgid "The email address is empty."
 msgstr "Het e-mailadres is leeg."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the DPA."
-msgstr "In de e-mail staat ook een link om de DPA te ondertekenen."
+#~ msgid "The email also has a link to sign the DPA."
+#~ msgstr "In de e-mail staat ook een link om de DPA te ondertekenen."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the offer and the DPA."
-msgstr "In de e-mail staat ook een link om de offerte en de DPA te ondertekenen."
+#~ msgid "The email also has a link to sign the offer and the DPA."
+#~ msgstr "In de e-mail staat ook een link om de offerte en de DPA te ondertekenen."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the offer."
-msgstr "In de e-mail staat ook een link om de offerte te ondertekenen."
+#~ msgid "The email also has a link to sign the offer."
+#~ msgstr "In de e-mail staat ook een link om de offerte te ondertekenen."
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The file for this document is missing on our side, so it cannot be signed yet. Tell us with a question on your account page and we will send it again."
@@ -3914,6 +4154,16 @@ msgstr "De herinnering is niet verstuurd. Probeer het zo opnieuw."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Het ondertekende exemplaar staat bij je documenten."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "De ondertekende pdf bevat je antwoorden, handtekening en e-mailadres. Ook je IP-adres en browsergegevens worden vastgelegd als die beschikbaar zijn."
+
+#. placeholder {0}: named.name
+#. placeholder {1}: named.email
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "The signing link for {0} ({1}) stops working."
+msgstr "De ondertekenlink van {0} ({1}) werkt dan niet meer."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "The term"
@@ -3970,9 +4220,17 @@ msgstr "Er is al een demo over {name}, voor {email}."
 msgid "There is already a demo for {email}: {name}."
 msgstr "Er is al een demo voor {email}: {name}."
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "These tasks are read-only. If you are a named signer, open the document to sign it."
+msgstr "Je kunt deze taken alleen lezen. Ben je aangewezen als ondertekenaar? Open dan het document om het te ondertekenen."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "These win over our standard terms"
 msgstr "Deze gaan voor onze standaardvoorwaarden"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "They can see everyone in the room, all offers and DPAs, signed copies and replies to shared tasks."
+msgstr "Deze persoon ziet wie er in de dataroom zit, alle offertes en DPA's, ondertekende exemplaren en antwoorden op gedeelde taken."
 
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "They can sign the offer"
@@ -4004,6 +4262,10 @@ msgstr "Dit account kon niet worden geladen."
 msgid "This area is for dembrane staff."
 msgstr "Dit deel is voor medewerkers van dembrane."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This can include projects and transcripts shared there."
+msgstr "Dat kan ook toegang geven tot projecten en transcripties die daar zijn gedeeld."
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document could not be loaded."
@@ -4018,11 +4280,19 @@ msgstr "Het document kon niet worden geladen. Probeer het zo nog eens."
 msgid "This document has no PDF."
 msgstr "Dit document heeft geen pdf."
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "This document is no longer available."
+msgstr "Dit document is niet meer beschikbaar."
+
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
 msgstr "Dit document kan niet meer ondertekend worden"
 
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+#: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "This document is no longer open for signing."
 msgstr "Dit document staat niet meer open voor ondertekening."
 
@@ -4038,13 +4308,37 @@ msgstr "Dit document is geweigerd. Stel ons een vraag op je accountpagina als da
 msgid "This document was sent. Its fields are fixed; send a new version to change them."
 msgstr "Dit document is verstuurd. De velden liggen vast; stuur een nieuwe versie om ze te wijzigen."
 
+#: src/features/accounts/customer/room/confirm.tsx
+msgid "This does not cancel separate signing requests."
+msgstr "Aparte ondertekenverzoeken blijven geldig."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "This includes access to projects and transcripts in those workspaces."
+#~ msgstr "Dit omvat ook toegang tot de projecten en transcripties in die werkruimtes."
+
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation could not be loaded"
 msgstr "Deze uitnodiging kon niet worden geladen"
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation does not give you signing rights or access to invoices."
+msgstr "Deze uitnodiging geeft je geen recht om te ondertekenen of facturen te bekijken."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "Deze uitnodiging verloopt op {deadline} UTC."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has already been accepted"
+msgstr "Deze uitnodiging is al geaccepteerd"
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation has closed"
 msgstr "Deze uitnodiging werkt niet meer"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has expired"
+msgstr "Deze uitnodiging is verlopen"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation is for {invitee}"
@@ -4059,9 +4353,18 @@ msgid "This link has expired or was revoked. Ask the person who shared it for a 
 msgstr "Deze link is verlopen of ingetrokken. Vraag degene die de link heeft gedeeld om een nieuwe."
 
 #: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "This link no longer works"
 msgstr "Deze link werkt niet meer"
+
+#: src/features/accounts/staff/CustomerSigner.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This offer has expired"
+msgstr "Deze offerte is verlopen"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "This offer has expired. Ask dembrane for a new one."
+msgstr "Deze offerte is verlopen. Vraag dembrane om een nieuwe offerte."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "This organisation does not have an active workspace or billing account yet. Create a workspace first, or inspect all accounts on the subscriptions ledger."
@@ -4070,6 +4373,10 @@ msgstr "Deze organisatie heeft nog geen actieve werkruimte of facturatieaccount.
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Deze pagina kon niet worden geladen. Probeer het zo opnieuw."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This person is already named. Use Remind to send the same link again."
+msgstr "Deze persoon is al aangewezen. Kies Herinneren om dezelfde link opnieuw te sturen."
 
 #: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
 msgid "This room could not be loaded. Try again in a moment."
@@ -4116,8 +4423,8 @@ msgid "To"
 msgstr "Aan"
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "To change these answers later, ask us a question."
-msgstr "Wil je deze antwoorden later wijzigen, stel ons dan een vraag."
+#~ msgid "To change these answers later, ask us a question."
+#~ msgstr "Wil je deze antwoorden later wijzigen, stel ons dan een vraag."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "To do"
@@ -4126,6 +4433,10 @@ msgstr "Te doen"
 #: src/features/accounts/format.ts
 msgid "To pay"
 msgstr "Te betalen"
+
+#: src/features/accounts/customer/room/confirm.tsx
+msgid "To revoke a signing link, an owner or admin can choose “Send to someone else” on that document."
+msgstr "Om de ondertekenlink in te trekken, kan een eigenaar of beheerder bij het document ‘Naar iemand anders sturen’ kiezen."
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "To send, add a name field and a signature field."
@@ -4170,7 +4481,9 @@ msgstr "Proefperiode toegekend"
 msgid "Trial tier"
 msgstr "Proefabonnement"
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
 msgid "Try again"
 msgstr "Opnieuw proberen"
@@ -4252,6 +4565,10 @@ msgstr "Uploaden en versturen"
 msgid "Upload PDF"
 msgstr "Pdf uploaden"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Use the address that received this invitation"
+msgstr "Gebruik het e-mailadres waarop je deze uitnodiging hebt ontvangen"
+
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Use these initials"
 msgstr "Deze initialen gebruiken"
@@ -4332,6 +4649,10 @@ msgstr "Details bekijken"
 msgid "View document"
 msgstr "Bekijk document"
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "View documents"
+msgstr "Documenten bekijken"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "View invoices"
 msgstr "Facturen bekijken"
@@ -4357,6 +4678,13 @@ msgstr "Deze acceptatie ongeldig maken"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Waiting for {waitingFor}"
 msgstr "Wacht op {waitingFor}"
+
+#: src/features/accounts/format.ts
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "Waiting for another signature"
+msgstr "Wachten op een volgende handtekening"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -4398,33 +4726,37 @@ msgstr "We konden dit document niet vinden voor {email}. Misschien is het naar e
 msgid "We could not find this document for the address you use. It may have been sent to another address."
 msgstr "We konden dit document niet vinden voor het adres waarmee je bent ingelogd. Misschien is het naar een ander adres gestuurd."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
-msgstr "We mailen {name} op {email} een link om lid te worden van je organisatie en de offerte en de DPA te lezen."
+#: src/features/accounts/signing/SignGate.tsx
+msgid "We could not sign you out. Try again."
+msgstr "Uitloggen is niet gelukt. Probeer het opnieuw."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We email {name} at {email} a link to read the offer and the DPA."
-msgstr "We mailen {name} op {email} een link om de offerte en de DPA te lezen."
+#~ msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
+#~ msgstr "We mailen {name} op {email} een link om lid te worden van je organisatie en de offerte en de DPA te lezen."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "We email {name} at {email} a link to read the offer and the DPA."
+#~ msgstr "We mailen {name} op {email} een link om de offerte en de DPA te lezen."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
-msgstr "We hebben {dpaName} op {dpaEmail} een link gemaild om de DPA te ondertekenen."
+#~ msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
+#~ msgstr "We hebben {dpaName} op {dpaEmail} een link gemaild om de DPA te ondertekenen."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We emailed {name} at {email}."
-msgstr "We hebben {name} op {email} gemaild."
+#~ msgid "We emailed {name} at {email}."
+#~ msgstr "We hebben {name} op {email} gemaild."
 
 #: src/features/accounts/customer/RemindSigner.tsx
 msgid "We emailed {name} the link again."
 msgstr "We hebben {name} de link opnieuw gemaild."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
-msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte en de DPA te ondertekenen."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
+#~ msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte en de DPA te ondertekenen."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
-msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte te ondertekenen."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
+#~ msgstr "We hebben {offerName} op {offerEmail} een link gemaild om de offerte te ondertekenen."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We found you in the Peppol directory ({id})."
@@ -4438,6 +4770,18 @@ msgstr "We hebben je eerdere versie van deze vraag ontvangen. Verstuur opnieuw o
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We have no VAT number"
 msgstr "We hebben geen btw-nummer"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
+#~ msgstr "We nodigen {name} ({email}) uit om lid te worden van je organisatie en de offerte, de DPA en de bijbehorende taakantwoorden te lezen. De link is 30 dagen geldig."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We invite {name} ({email}) to join your organisation as a member. The room invitation expires in 30 days."
+msgstr "We nodigen {name} ({email}) uit om lid te worden van je organisatie. De uitnodiging voor de dataroom is 30 dagen geldig."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We queue a separate signing email for each selected document."
+msgstr "Voor elk gekozen document zetten we een aparte e-mail met een ondertekenlink klaar."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "We sent a new code to {email}."
@@ -4472,6 +4816,10 @@ msgstr "Wat {first} doet, is opgeslagen."
 msgid "What do you do in this decision?"
 msgstr "Wat doe je bij dit besluit?"
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "What do you do?"
+msgstr "Wat doe jij?"
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -4484,6 +4832,14 @@ msgstr "Wat elk van je organisaties nog moet doen voor dembrane."
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "Wat het wijzigt"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "What someone does changed"
+msgstr "Wat iemand doet aangepast"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "What they do"
+msgstr "Wat diegene doet"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -4532,6 +4888,14 @@ msgstr "Wie ondertekent namens de klant?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Wie tekent de DPA?"
+
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "Who signs the offer"
+msgstr "Wie de offerte ondertekent"
+
+#: src/features/accounts/format.ts
+msgid "Who signs the offer and the DPA"
+msgstr "Wie de offerte en de DPA ondertekent"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
@@ -4599,8 +4963,8 @@ msgid "you"
 msgstr "jij"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "You accepted this invitation"
-msgstr "Je hebt deze uitnodiging aangenomen"
+#~ msgid "You accepted this invitation"
+#~ msgstr "Je hebt deze uitnodiging aangenomen"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
@@ -4610,6 +4974,7 @@ msgstr "Je hebt al een dembrane-account met {email}. We mailen je een code om in
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "Je hebt al een dembrane-account met {email}. We mailen je een code om het document te openen."
 
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You are invited to {org}"
 msgstr "Je bent uitgenodigd voor {org}"
@@ -4638,6 +5003,10 @@ msgstr "Je kunt de offerte nu bekijken en ondertekenen."
 msgid "You chose {names}. Total {total} incl. VAT."
 msgstr "U koos {names}. Totaal {total} incl. btw."
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You have been asked to sign for {org}"
+msgstr "Je bent gevraagd om namens {org} te ondertekenen"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "You were invited as “{own}”."
 msgstr "Je bent uitgenodigd als „{own}”."
@@ -4665,6 +5034,11 @@ msgstr "Jij: {text}"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Je ondertekent elektronisch. Je elektronische handtekening is net zo bindend als een handgeschreven handtekening."
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You're signed in as {email}."
+msgstr "Je bent ingelogd als {email}."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
@@ -4744,8 +5118,8 @@ msgid "Your signature completes the agreement."
 msgstr "Met je handtekening is de overeenkomst compleet."
 
 #: src/features/accounts/signing/SignRoute.tsx
-msgid "Your signature is in"
-msgstr "Uw handtekening staat erop"
+#~ msgid "Your signature is in"
+#~ msgstr "Uw handtekening staat erop"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your VAT number is empty."

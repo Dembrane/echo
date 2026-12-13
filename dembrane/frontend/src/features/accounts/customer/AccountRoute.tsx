@@ -133,7 +133,7 @@ export const AccountDocumentsRoute = () => (
 
 function DocumentsBody({ orgId, data }: { orgId: string; data: AccountPageT }) {
 	const { data: room } = useRoom(orgId);
-	const [sharing, setSharing] = useState(false);
+	const [sharing, setSharing] = useState<string>();
 	return (
 		<>
 			<DocumentsTable
@@ -142,13 +142,14 @@ function DocumentsBody({ orgId, data }: { orgId: string; data: AccountPageT }) {
 				title={null}
 				access={data.access}
 				signing={mySigning(room)}
-				onShare={() => setSharing(true)}
+				onShare={(doc) => setSharing(doc.id)}
 			/>
 			<AddPersonModal
 				orgId={orgId}
-				opened={sharing}
-				onClose={() => setSharing(false)}
-				title={t`Share with a colleague`}
+				opened={Boolean(sharing)}
+				shareDocumentId={sharing}
+				onClose={() => setSharing(undefined)}
+				title={t`Share the data room`}
 			/>
 		</>
 	);
@@ -183,7 +184,9 @@ function AccountTasks({ orgId, data }: { orgId: string; data: AccountPageT }) {
 	}, [hash]);
 
 	const nothing =
-		plan.toPay.length +
+		plan.expired.length +
+			plan.waiting.length +
+			plan.toPay.length +
 			plan.toDo.length +
 			plan.withUs.length +
 			plan.later.length +

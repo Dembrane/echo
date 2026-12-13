@@ -4,6 +4,16 @@ import type { Codes } from "./types.gen";
 
 /** Who the caller is: sessions, tokens and sign-in. */
 export const auth = {
+  "auth.confirmation_required": {
+    action: "retry",
+    detail: "Confirm your identity to continue.",
+    description: "A signature, signer change or access grant needs a recent check on this browser.",
+  },
+  "auth.confirmation_changed": {
+    action: "retry",
+    detail: "Your sign-in has changed. Check your account and try again.",
+    description: "The sign-in changed between requesting confirmation and completing the action.",
+  },
   "auth.session_expired": {
     action: "sign_in",
     detail: "Invalid session",

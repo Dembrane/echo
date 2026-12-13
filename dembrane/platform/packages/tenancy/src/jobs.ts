@@ -4,8 +4,11 @@ import { defineJob, type JobDefinition, type Payload, type Queue } from "@dembra
 import type postgres from "postgres";
 import { z } from "zod";
 import type { Conn } from "./db";
-import type { TenancyDeps } from "./deps";
+import { clock, type TenancyDeps } from "./deps";
+import { orgInviteEmail } from "./emails";
 import { expireOverdueSupportMemberships, runDueScheduledTasks } from "./scheduled";
+import { pendingOrgInvites } from "./storage/invites";
+import { orgById } from "./storage/tenancy";
 
 /** One rendered email. Retried by the queue until SendGrid accepts it. */
 export const emailJob = defineJob(
@@ -16,9 +19,66 @@ export const emailJob = defineJob(
     html: z.string(),
     text: z.string(),
     tags: z.array(z.string()).optional(),
+    membership: z
+      .object({ id: z.string(), orgId: z.string(), role: z.string(), expiresAt: z.string() })
+      .optional(),
   }),
   { retryLimit: 3, retryDelaySeconds: 15 },
 );
+
+/** The first message and every resend describe the same grant and deadline. */
+export function membershipMail(
+  grant: { id: string; orgId: string; role: string; expiresAt: string },
+  recipient: { email: string; inviterName: string; orgName: string; inviteUrl: string },
+  language?: string | null,
+) {
+  const { email, ...details } = recipient;
+  return {
+    to: email,
+    ...orgInviteEmail({ ...details, role: grant.role, expiresAt: grant.expiresAt }, language),
+    tags: ["org_invite"],
+    membership: grant,
+  };
+}
+
+/** Retries may run after an invitation was withdrawn, accepted or replaced. */
+export async function deliverTenancyEmail(
+  deps: Pick<TenancyWorkerDeps, "db" | "mailer" | "now">,
+  msg: Payload<typeof emailJob>,
+) {
+  const { membership: grant, tags, ...message } = msg;
+  const mail = { ...message, ...(tags && { tags }) };
+  if (!grant) {
+    // Older queued invitations carry a rendered link only. Fail visibly so
+    // an operator can check the grant and resend from Members if still due.
+    if (tags?.includes("org_invite")) throw new Error("Missing membership email delivery evidence");
+    await deps.mailer.send(mail);
+    return;
+  }
+  try {
+    if (typeof msg.to !== "string" || (await orgById(deps.db, grant.orgId))?.deleted_at !== null)
+      return;
+    const pending = await pendingOrgInvites(
+      deps.db,
+      grant.orgId,
+      clock(deps).toISOString(),
+      msg.to,
+    );
+    if (
+      !pending.some(
+        (i) =>
+          i.id === grant.id &&
+          i.role === grant.role &&
+          Date.parse(i.expires_at) === Date.parse(grant.expiresAt),
+      )
+    )
+      return;
+    await deps.mailer.send(mail);
+  } catch {
+    // The provider may echo the invitation URL or recipient in its exception.
+    throw new Error("Membership invitation delivery failed");
+  }
+}
 
 /** Every minute: run the due one-shot rows of scheduled_task this namespace owns. */
 export const scheduledTasksJob = defineJob("tenancy.scheduled-tasks", z.object({}), {
@@ -86,15 +146,7 @@ export function tenancyWorker(deps: TenancyWorkerDeps) {
   return {
     jobs,
     async register(queue: Queue) {
-      await queue.work(emailJob, { concurrency: 5 }, async (msg) => {
-        await deps.mailer.send({
-          to: msg.to,
-          subject: msg.subject,
-          html: msg.html,
-          text: msg.text,
-          ...(msg.tags && { tags: msg.tags }),
-        });
-      });
+      await queue.work(emailJob, { concurrency: 5 }, (msg) => deliverTenancyEmail(deps, msg));
       await queue.work(scheduledTasksJob, { concurrency: 1 }, async () => {
         const done = await runDueScheduledTasks(deps);
         if (done) deps.logger.info({ tasks: done }, "scheduled tasks processed");

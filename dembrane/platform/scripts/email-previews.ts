@@ -31,6 +31,13 @@ const offer = {
   sign_url: `${D}/o/1/account/documents/2/sign`,
 };
 
+const signer = {
+  ...offer,
+  sign_url: `${offer.sign_url}?invite=example`,
+  valid_until: "2027-01-15",
+  billing_until: "2027-01-31T12:15:00Z",
+};
+
 type Preview = (locale: string) => { subject: string; html: string; text: string };
 const catalog =
   (t: EmailTemplate): Preview =>
@@ -57,16 +64,20 @@ const previews: Record<string, Preview> = {
     template: "account_offer_sent",
     data: {
       ...offer,
-      reference: "OFF-2026-014",
+      reference: "OFF-2027-014",
       total_cents: "1210000",
       currency: "EUR",
-      valid_until: "2026-12-01",
+      valid_until: signer.valid_until,
       manager_name: "Anna de Vries",
     },
   }),
   account_signer_invite: catalog({
     template: "account_signer_invite",
-    data: { ...offer, inviter_name: "Bram Jansen" },
+    data: { ...signer, inviter_name: "Bram Jansen" },
+  }),
+  account_signer_reminder: catalog({
+    template: "account_signer_invite",
+    data: { ...signer, inviter_name: "Sanne Bakker", reminder: "yes" },
   }),
   account_room_invite: catalog({
     template: "account_room_invite",
@@ -74,6 +85,31 @@ const previews: Record<string, Preview> = {
       org_name: offer.org_name,
       inviter_name: "Bram Jansen",
       room_url: `${D}/o/1/account/join?invite=abc`,
+      expires_at: "2027-01-31T12:15:00Z",
+    },
+  }),
+  account_room_added: catalog({
+    template: "account_room_invite",
+    data: {
+      org_name: offer.org_name,
+      inviter_name: "Bram Jansen",
+      room_url: `${D}/o/1/account`,
+      added: "yes",
+    },
+  }),
+  account_signed_copy: catalog({
+    template: "account_signed_copy",
+    data: {
+      org_name: offer.org_name,
+      document_title: offer.document_title,
+      document_url: offer.sign_url,
+      reference: "OFF-2027-014",
+      signer_name: "Alex de Vries",
+      signer_email: "alex@example.test",
+      signed_at: "2027-01-07T10:00:00Z",
+      document_id: "00000000-0000-4000-8000-000000000002",
+      sha256: "abcdef01".repeat(8),
+      attached: "yes",
     },
   }),
   account_document_withdrawn: catalog({
@@ -96,6 +132,10 @@ const previews: Record<string, Preview> = {
         "Who we invoice: legal name, address, VAT or KvK number, billing email and, if you use one, your PO number.",
       manager_name: "Anna de Vries",
     },
+  }),
+  account_confirmation_code: catalog({
+    template: "account_confirmation_code",
+    data: { code: "482913" },
   }),
   sign_in_code: catalog({ template: "sign_in_code", data: { code: "482913" } }),
   payment_failed: (l) => paymentFailedEmail(`${D}/o/1/settings/billing`, l),
@@ -144,7 +184,13 @@ const previews: Record<string, Preview> = {
     ),
   org_invite: (l) =>
     orgInviteEmail(
-      { inviterName: "Bram Jansen", orgName: "Gemeente Utrecht", role: "admin", inviteUrl: D },
+      {
+        inviterName: "Bram Jansen",
+        orgName: "Gemeente Utrecht",
+        role: "admin",
+        inviteUrl: D,
+        expiresAt: "2027-01-31T12:15:00Z",
+      },
       l,
     ),
   workspace_invite: (l) =>

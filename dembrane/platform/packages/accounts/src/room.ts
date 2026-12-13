@@ -1,6 +1,5 @@
 import { deriveWorkspaceRole, workspaceReach } from "@dembrane/access";
 import { sendEmail, subjectOf } from "@dembrane/account";
-import { hostDistinctId } from "@dembrane/analytics";
 import {
   BadRequestError,
   ConflictError,
@@ -8,9 +7,10 @@ import {
   NotFoundError,
   newId,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireAccountConfirmation, type Signed } from "@dembrane/http";
 import { localeOfEmail } from "@dembrane/i18n";
 import {
+  assertMayNameSigner,
   bringsInNewPeople,
   customerOrg,
   myRoomRow,
@@ -18,16 +18,19 @@ import {
   roomOrg,
   runsAccount,
   staffOrg,
+  verifiedEmail,
+  waitingToSign,
 } from "./access";
 import {
+  type AddRoomPersonRequestT,
   HintLabel,
   RoomLabel,
   type RoomLabelT,
   type RoomPageT,
   type RoomPersonT,
 } from "./contract";
-import { dpaOf, releaseSignerInvite } from "./customer";
-import { type AccountsDeps, isUuid, type Tx } from "./deps";
+import { dpaOf, SIGNER_LIMIT, setSigner } from "./customer";
+import { type AccountsDeps, type Conn, isUuid, type Tx } from "./deps";
 import { emit } from "./events";
 import { joinByInvite, nameNewcomer, roomInviteToken, sameToken, splitName } from "./invite";
 import { accountPageUrl } from "./jobs";
@@ -36,6 +39,7 @@ import {
   type DocumentRow,
   type OrgRow,
   type RoomPersonRow,
+  roleLabels,
   type SignatureRow,
   store,
 } from "./storage";
@@ -45,8 +49,8 @@ import { iso } from "./views";
  * The data room: the colleagues an organisation brings in to decide on an offer with it.
  * Who runs the account (owner, admin, Billing) is in by their role; a member brought in
  * reads the offer and the DPA (access.ts); someone new is invited as a plain member, by an
- * owner or admin only. Each
- * person carries labels saying what they do in the decision. Nobody takes a seat: seats
+ * owner or admin only. Each person carries labels saying what they do in the decision,
+ * which they may change themselves. Nobody takes a seat: seats
  * come from direct workspace rows, and the room makes none.
  */
 
@@ -68,7 +72,7 @@ function memberOf(members: readonly Member[], row: RoomPersonRow): Member | null
     members.find(
       (m) =>
         (row.appUserId && m.appUserId === row.appUserId) ||
-        (!row.appUserId && m.email?.toLowerCase() === row.email),
+        (!row.appUserId && m.verified && m.email?.toLowerCase() === row.email),
     ) ?? null
   );
 }
@@ -80,37 +84,114 @@ function memberOf(members: readonly Member[], row: RoomPersonRow): Member | null
 const managesPerson = (access: RoomAccess, row: RoomPersonRow | null, who: Signed) =>
   access.via === "account" || (row?.invitedBy != null && row.invitedBy === who.appUserId);
 
-/** PostHog, after the commit: under the person acting, never with anyone else's address. */
+/** Recheck access after taking the same organisation lock as grants and removals. */
+async function roomWriter(d: AccountsDeps, tx: Tx, who: Signed, orgId: string) {
+  await store.lockOrg(tx, orgId);
+  const org = await store.org(tx, orgId);
+  const members = await store.members(tx, orgId);
+  const actor = members.find(
+    (m) => m.appUserId === who.appUserId && m.directusUserId === who.directusUserId,
+  );
+  if (!org || org.deleted_at || !actor || !who.appUserId || who.authKind === "staff_api_key")
+    throw new NotFoundError("organisation.not_found");
+  const me = await store.identity(tx, who.directusUserId);
+  if (!me?.verified || !me.email) throw new NotFoundError("room.person_not_found");
+  const byRole = runsAccount(actor.role);
+  const row = byRole
+    ? await store.labelsForRole(tx, orgId, who.appUserId, me.email.toLowerCase(), d.now())
+    : await store.roomPersonOf(tx, orgId, who.appUserId);
+  if (!byRole && !row?.accessGrantedAt) throw new NotFoundError("room.person_not_found");
+  const access: RoomAccess = byRole
+    ? { org, via: "account", row: null, role: actor.role, email: me.email.toLowerCase() }
+    : { org, via: "room", row, role: null, email: me.email.toLowerCase() };
+  return { access, members, me, row };
+}
+
+/** Analytics failures after commit must not turn a successful write into a failed request. */
 async function track(
   d: AccountsDeps,
-  actor: { email: string | null | undefined; directusUserId: string },
+  who: Signed,
   event: string,
   properties: Record<string, unknown>,
 ) {
-  await d.capture?.(hostDistinctId(actor.email, actor.directusUserId), event, properties);
+  try {
+    await d.capture?.(who.directusUserId, event, properties);
+  } catch {
+    d.logger.warn({ event }, "room analytics unavailable");
+  }
+}
+
+/** What a change of labels adds and removes, and whether the own words changed. */
+function labelChange(
+  before: { labels: readonly string[]; other: string | null } | null,
+  labels: RoomLabelT[],
+  other: string | null,
+) {
+  const was = inOrder(before?.labels ?? []);
+  const added = labels.filter((l) => !was.includes(l));
+  const removed = was.filter((l) => !labels.includes(l));
+  const otherChanged = (before?.other ?? null) !== other;
+  return {
+    detail: { labels, added, removed, other_changed: otherChanged },
+    changed: added.length > 0 || removed.length > 0 || otherChanged,
+  };
+}
+
+/**
+ * A change of what someone in the room does, after the first-visit answer: on the timeline
+ * (room.labels_changed) in the caller's transaction, and in PostHog once it commits, as
+ * `server_room_labels_changed`. `own`: they changed their own.
+ */
+async function emitLabelsChanged(
+  d: AccountsDeps,
+  tx: Tx,
+  orgId: string,
+  who: Signed,
+  personId: string,
+  change: ReturnType<typeof labelChange>,
+  own: boolean,
+) {
+  await emit(d, tx, {
+    orgId,
+    actor: { kind: "customer", userId: who.directusUserId },
+    type: "room.labels_changed",
+    subject: { type: "room_person", id: personId },
+    detail: { ...change.detail, own },
+  });
+}
+
+/** Only counts leave the service. The actual changes are on the staff timeline. */
+function changeCounts({ detail }: ReturnType<typeof labelChange>) {
+  return {
+    added_count: detail.added.length,
+    removed_count: detail.removed.length,
+    other_changed: detail.other_changed,
+  };
 }
 
 // ── who signs ───────────────────────────────────────────────────────────
 
 type Signers = RoomPageT["signers"];
 
-/** The named signer, else whoever signed for the customer, else nobody yet. */
-function signerOf(doc: DocumentRow | null, sigs: readonly SignatureRow[]) {
-  if (!doc) return null;
-  if (doc.signerEmail)
+/** Room markers are remaining duties. The signed copy records who actually signed. */
+function roomSigners(
+  docs: readonly DocumentRow[],
+  sigs: readonly SignatureRow[],
+  now: Date,
+): Signers {
+  const waiting = ["sent", "viewed"];
+  const offer =
+    docs.find((doc) => doc.kind === "offer" && [...waiting, "signed"].includes(doc.status)) ?? null;
+  const signer = (doc: DocumentRow | null) => {
+    if (
+      !doc?.signerEmail ||
+      !waitingToSign(doc, now) ||
+      sigs.some((sig) => sig.documentId === doc.id && sig.slot === "customer")
+    )
+      return null;
     return { document_id: doc.id, email: doc.signerEmail.toLowerCase(), name: doc.signerName };
-  const sig = sigs.find((s) => s.documentId === doc.id && s.slot === "customer");
-  return sig ? { document_id: doc.id, email: sig.email.toLowerCase(), name: sig.typedName } : null;
-}
-
-/** The newest sent, viewed or signed offer and its DPA, as the signer model has them. */
-function roomSigners(docs: readonly DocumentRow[], sigs: readonly SignatureRow[]): Signers {
-  const live = ["sent", "viewed", "signed"];
-  const offer = docs.find((x) => x.kind === "offer" && live.includes(x.status)) ?? null;
-  return {
-    offer: signerOf(offer, sigs),
-    dpa: signerOf(offer ? dpaOf(docs, offer, live) : null, sigs),
   };
+  return { offer: signer(offer), dpa: signer(offer ? dpaOf(docs, offer, waiting) : null) };
 }
 
 // ── the people ──────────────────────────────────────────────────────────
@@ -122,22 +203,19 @@ type Viewer = { who: Signed; access: RoomAccess } | null;
  * Everyone the room knows, as those who run the account see them: every member (by role,
  * by invitation or not in the room) and everyone invited who has not accepted yet. A row
  * whose person left the organisation, or whose invitation lapsed, shows nobody. Each says
- * whether the viewer may take them out (only someone in by invitation: removeRoomPerson)
- * or change what they do (anyone in the room but the viewer: addRoomPerson), by
- * managesPerson; both false on the staff side.
+ * whether the viewer may take them out (only someone in by invitation, never themselves:
+ * removeRoomPerson) or change what they do (anyone in the room: addRoomPerson, by
+ * managesPerson; their own labels, answerRoomLabels); both false on the staff side.
  */
 async function roomPeople(
   d: AccountsDeps,
   orgId: string,
   signers: Signers,
   viewer: Viewer,
+  c: Conn = d.db,
 ): Promise<RoomPersonT[]> {
   const now = d.now();
-  const [members, rows, pending] = await Promise.all([
-    store.members(d.db, orgId),
-    store.roomPeople(d.db, orgId),
-    store.pendingOrgInvites(d.db, orgId, now),
-  ]);
+  const [members, rows] = await Promise.all([store.members(c, orgId), store.roomPeople(c, orgId)]);
   const view = (
     r: RoomRow | null,
     who: {
@@ -157,7 +235,7 @@ async function roomPeople(
       email: who.email,
       org_role: who.role,
       room: who.room,
-      status: who.role ? "member" : "invited",
+      status: who.role && (who.room !== "by_invite" || r?.accepted) ? "member" : "invited",
       labels: inOrder(r?.row.labels ?? []),
       other: r?.row.other ?? null,
       labels_answered_at: iso(r?.row.labelsAnsweredAt),
@@ -166,23 +244,32 @@ async function roomPeople(
         : null,
       invited_at: iso(r?.row.accessGrantedAt),
       signs: (["offer", "dpa"] as const).filter((k) => signers[k]?.email === who.email),
-      may_remove: manages && who.room === "by_invite",
-      may_relabel: manages && who.room !== "none" && !self,
+      may_remove: manages && who.room === "by_invite" && !self,
+      may_relabel: who.room !== "none" && (manages || self),
     };
   };
   const people: RoomPersonT[] = [];
+  const invited = (r: RoomRow) => r.unclaimedUntil && Date.parse(r.unclaimedUntil) > now.getTime();
   const seen = new Set<string>();
   for (const m of members) {
-    const email = (m.email ?? "").toLowerCase();
-    const r = rows.find((x) => memberOf([m], x.row) !== null) ?? null;
+    if (!m.verified || !m.email) continue;
+    const email = m.email.toLowerCase();
+    const r =
+      rows.find(
+        (x) =>
+          (x.accepted || invited(x) || (x.unclaimedUntil && runsAccount(m.role))) &&
+          memberOf([m], x.row) !== null,
+      ) ?? null;
     if (r) seen.add(r.row.id);
     const role = m.role as NonNullable<RoomPersonT["org_role"]>;
     const room = runsAccount(role) ? "by_role" : r?.row.accessGrantedAt ? "by_invite" : "none";
-    people.push(view(r, { appUserId: m.appUserId, name: m.name || email, email, role, room }));
+    const profile = r && room === "by_role" ? { ...r, row: roleLabels(r, now) } : r;
+    people.push(
+      view(profile, { appUserId: m.appUserId, name: m.name || email, email, role, room }),
+    );
   }
-  const waiting = new Set(pending.map((i) => i.email.toLowerCase()));
   for (const r of rows)
-    if (!seen.has(r.row.id) && r.row.accessGrantedAt && waiting.has(r.row.email))
+    if (!seen.has(r.row.id) && r.row.accessGrantedAt && invited(r))
       people.push(
         view(r, {
           // Until they accept, nothing says whether the address has an account, or whose:
@@ -211,7 +298,7 @@ async function roomPage(
     store.signatures(d.db, org.id),
     store.dismissedHints(d.db, org.id),
   ]);
-  const signers = roomSigners(docs, sigs);
+  const signers = roomSigners(docs, sigs, d.now());
   const all = await roomPeople(
     d,
     org.id,
@@ -231,6 +318,9 @@ async function roomPage(
           room: room ? "by_invite" : "by_role",
           may_dismiss_hints: !room,
           may_invite_new: bringsInNewPeople(myRole),
+          ...(bringsInNewPeople(myRole) && {
+            workspaces_reached: await newcomerReach(d.db, org.id),
+          }),
           labels_question: asksLabels(viewer.row, viewer.who.appUserId),
         }
       : null,
@@ -253,12 +343,10 @@ async function personOf(
   orgId: string,
   email: string,
   viewer: Viewer,
+  tx: Tx,
 ): Promise<RoomPersonT> {
-  const [docs, sigs] = await Promise.all([
-    store.documents(d.db, orgId),
-    store.signatures(d.db, orgId),
-  ]);
-  const person = (await roomPeople(d, orgId, roomSigners(docs, sigs), viewer)).find(
+  const [docs, sigs] = await Promise.all([store.documents(tx, orgId), store.signatures(tx, orgId)]);
+  const person = (await roomPeople(d, orgId, roomSigners(docs, sigs, d.now()), viewer, tx)).find(
     (p) => p.email === email,
   );
   if (!person) throw new NotFoundError("room.person_not_found");
@@ -273,8 +361,8 @@ async function personOf(
  * answer says so to the owner or admin inviting. Counted for a new member whoever the
  * address belongs to, so the answer never tells an address with an account from one without.
  */
-async function newcomerReach(d: AccountsDeps, orgId: string): Promise<number> {
-  return (await store.orgWorkspaces(d.db, orgId)).filter(
+async function newcomerReach(tx: Conn, orgId: string): Promise<number> {
+  return (await store.orgWorkspaces(tx, orgId)).filter(
     (ws) => deriveWorkspaceRole(workspaceReach(ws), "member", "") !== null,
   ).length;
 }
@@ -284,14 +372,18 @@ async function emailInvite(
   d: AccountsDeps,
   tx: Tx,
   org: OrgRow,
-  inviter: { name: string | null; email: string } | null,
-  to: string,
+  inviter: { name: string | null } | null,
+  row: RoomPersonRow,
   roomUrl: string,
 ) {
+  if (!row.accessGrantedAt) throw new NotFoundError("room.person_not_found");
+  const to = row.email;
+  const grant = await store.roomGrant(tx, row);
   const language =
     (await localeOfEmail(tx, to).catch(() => null)) ?? (await orgLanguage(tx, org.id));
   const data = {
-    inviter_name: inviter?.name || inviter?.email || org.name,
+    inviter_name: inviter?.name || org.name,
+    ...(grant ? { expires_at: grant.expires_at } : { added: "yes" }),
     org_name: org.name,
     room_url: roomUrl,
   };
@@ -302,6 +394,12 @@ async function emailInvite(
       to,
       subject: subjectOf({ template: "account_room_invite", data }, language) ?? "",
       template: "account_room_invite",
+      delivery: {
+        kind: "room",
+        orgId: org.id,
+        subjectId: row.id,
+        issuedAt: row.accessGrantedAt.toISOString(),
+      },
       data,
       context: `account room invite ${org.id}`,
     },
@@ -326,225 +424,247 @@ export async function addRoomPerson(
   d: AccountsDeps,
   who: Signed,
   orgId: string,
-  input: { email: string; name: string; labels: readonly RoomLabelT[]; other: string | null },
+  input: AddRoomPersonRequestT,
 ) {
-  const access = await roomOrg(d, who, orgId);
-  const { org } = access;
-  const email = input.email.trim().toLowerCase();
-  const me = await store.identity(d.db, who.directusUserId);
-  if (me?.email.toLowerCase() === email) throw new BadRequestError("invite.self");
-  await d.limiter.check(ROOM_LIMIT, org.id);
-  const labels = inOrder(input.labels);
-  const other = input.other;
-  const now = d.now();
-  const members = await store.members(d.db, org.id);
-  const member = members.find((m) => m.email?.toLowerCase() === email);
-  const row = member
-    ? await store.roomPersonOf(d.db, org.id, member.appUserId, email)
-    : await store.roomPersonByEmail(d.db, org.id, email);
-  const pending = member ? null : await store.pendingOrgInvite(d.db, org.id, email, now);
-  const done = async (
-    status: "invited" | "added" | "updated",
-    sent: boolean,
-    workspaces: number | null = null,
-  ) => ({
-    status,
-    person: await personOf(d, org.id, email, { who, access }),
-    email_sent: sent,
-    workspaces_reached: workspaces,
-  });
-
-  const inByRole = member && runsAccount(member.role);
-  const inRoomAlready = row?.accessGrantedAt && (member || pending);
-  if (inByRole || inRoomAlready) {
-    if (!managesPerson(access, row, who)) throw new ForbiddenError("room.manage_forbidden");
-    if (row) await store.updateRoomPerson(d.db, row.id, { labels, other, updatedAt: now });
-    else
-      await store.insertRoomPerson(d.db, {
-        id: newId(),
-        orgId: org.id,
-        email,
-        appUserId: member?.appUserId ?? null,
-        name: input.name,
-        labels,
-        other,
-        invitedBy: who.appUserId ?? null,
-        createdAt: now,
-        updatedAt: now,
-      });
-    return done("updated", false);
+  const original = await roomOrg(d, who, orgId);
+  if (input.signing) assertMayNameSigner(original.role);
+  if (!input.labels_only || input.signing) requireAccountConfirmation(who);
+  if (input.signing) {
+    // The limiter uses its own connection. Never hold the org lock while waiting for it.
+    for (const _ of input.signing.documents) await d.limiter.check(SIGNER_LIMIT, orgId);
   }
-
-  const appUser = member ? null : await store.appUserByEmail(d.db, email);
-  if (!member && !bringsInNewPeople(members.find((m) => m.appUserId === who.appUserId)?.role))
-    throw new ForbiddenError("room.new_person_admins_only");
-  const workspaces = member ? null : await newcomerReach(d, org.id);
-  const id = row?.id ?? newId();
-  const granted = {
-    appUserId: member?.appUserId ?? appUser?.id ?? null,
-    name: input.name,
-    labels,
-    other,
-    accessGrantedAt: now,
-    invitedBy: who.appUserId ?? null,
-    labelsAnsweredAt: null,
-    updatedAt: now,
-  };
-  const lost = await d.db.transaction(async (tx) => {
-    // The row first: of two adds of one address at once, the second waits on the unique
-    // (organisation, address), then finds it taken and makes nothing.
+  const email = input.email.trim().toLowerCase();
+  const labels = inOrder(input.labels);
+  const { other, labels_only: edit } = input;
+  if (!edit) await d.limiter.check(ROOM_LIMIT, orgId);
+  const result = await d.db.transaction(async (tx) => {
+    const { access, members, me } = await roomWriter(d, tx, who, orgId);
+    if (!edit || input.signing) requireAccountConfirmation(who);
+    const { org } = access;
+    const now = d.now();
+    const member = members.find((m) => m.verified && m.email?.toLowerCase() === email);
+    if (me.email.toLowerCase() === email || member?.appUserId === who.appUserId)
+      throw new BadRequestError("invite.self");
+    const profile =
+      member && runsAccount(member.role)
+        ? await store.labelsForRole(tx, orgId, member.appUserId, email, now)
+        : member
+          ? await store.roomPersonOf(tx, orgId, member.appUserId)
+          : null;
+    const row = profile ?? (await store.roomPersonByEmail(tx, orgId, email));
+    if (row?.appUserId && row.appUserId !== member?.appUserId)
+      throw new NotFoundError("room.person_not_found");
+    if (member && runsAccount(member.role) && row && !profile)
+      throw new NotFoundError("room.person_not_found");
+    const grant = row && !profile ? await store.roomGrant(tx, row) : null;
+    const pending = grant && !grant.accepted_at && Date.parse(grant.expires_at) > now.getTime();
+    const inRoom =
+      (member && runsAccount(member.role)) || (row?.accessGrantedAt && (profile || pending));
     if (
-      !row &&
-      !(await store.insertRoomPerson(tx, { id, orgId: org.id, email, createdAt: now, ...granted }))
+      edit &&
+      (!inRoom ||
+        edit.person_id !== (row?.id ?? null) ||
+        edit.app_user_id !== (member?.appUserId ?? null))
     )
-      return true;
-    // Inviting again someone whose row exists: of two at once, the second waits on the row,
-    // then finds the first has invited them and makes nothing.
-    if (row) {
-      const held = await store.holdRoomPerson(tx, row.id);
-      if (
-        !held ||
-        held.orgInviteId !== row.orgInviteId ||
-        held.accessGrantedAt?.getTime() !== row.accessGrantedAt?.getTime() ||
-        held.updatedAt.getTime() !== row.updatedAt.getTime()
-      )
-        return true;
+      throw new NotFoundError("room.person_not_found");
+    const expected = input.expected_person;
+    if (
+      expected &&
+      ((expected.person_id && !inRoom) ||
+        expected.person_id !== (row?.id ?? null) ||
+        expected.app_user_id !== (member?.appUserId ?? null))
+    )
+      throw new NotFoundError("room.person_not_found");
+    if (input.signing) {
+      assertMayNameSigner(access.role);
+      for (const doc of input.signing.documents) {
+        await setSigner(
+          d,
+          who,
+          org,
+          doc.document_id,
+          { email, name: input.name, role: input.signing.role, expected_named_at: doc.named_at },
+          { actor: { kind: "customer", userId: who.directusUserId }, tx, kind: doc.kind },
+        );
+      }
     }
-    // Someone with an invitation waiting (named to sign, say) keeps that one: one per address.
+    const id = row?.id ?? newId();
+    const person = () => personOf(d, orgId, email, { who, access }, tx);
+    if (inRoom) {
+      if (!managesPerson(access, row, who)) throw new ForbiddenError("room.manage_forbidden");
+      const change = labelChange(row, labels, other);
+      if (row) {
+        if (change.changed)
+          await store.updateRoomPerson(tx, id, {
+            labels,
+            other,
+            updatedAt: now,
+            ...(member && runsAccount(member.role) && { appUserId: member.appUserId }),
+          });
+      } else if (
+        !(await store.insertRoomPerson(tx, {
+          id,
+          orgId,
+          email,
+          appUserId: member?.appUserId ?? null,
+          name: input.name,
+          labels,
+          other,
+          invitedBy: who.appUserId ?? null,
+          createdAt: now,
+          updatedAt: now,
+        }))
+      )
+        throw new NotFoundError("room.person_not_found");
+      if (change.changed) await emitLabelsChanged(d, tx, orgId, who, id, change, false);
+      return {
+        response: {
+          status: "updated" as const,
+          person: await person(),
+          email_sent: false,
+          workspaces_reached: null,
+        },
+        change,
+      };
+    }
+
+    if (!member && !bringsInNewPeople(access.role))
+      throw new ForbiddenError("room.new_person_admins_only");
+    const workspaces = member ? null : await newcomerReach(tx, orgId);
+    const granted = {
+      // Only bind an account once the address has been verified on acceptance.
+      appUserId: member?.appUserId ?? null,
+      name: input.name,
+      labels,
+      other,
+      accessGrantedAt: now,
+      invitedBy: who.appUserId ?? null,
+      labelsAnsweredAt: null,
+      updatedAt: now,
+    };
     const made = member
       ? null
       : await store.inviteToOrg(tx, {
           id: newId(),
-          orgId: org.id,
+          orgId,
           email,
-          role: "member",
+          purpose: "room",
           invitedBy: who.appUserId ?? null,
           now,
         });
-    await store.updateRoomPerson(tx, id, { ...granted, orgInviteId: made });
-    const fresh = (await store.roomPerson(tx, org.id, id)) as RoomPersonRow;
+    if (!member && !made) throw new NotFoundError("room.person_not_found");
+    if (row) await store.updateRoomPerson(tx, id, { ...granted, orgInviteId: made });
+    else if (
+      !(await store.insertRoomPerson(tx, {
+        id,
+        orgId,
+        email,
+        createdAt: now,
+        ...granted,
+        orgInviteId: made,
+      }))
+    )
+      throw new NotFoundError("room.person_not_found");
+    const fresh = (await store.roomPerson(tx, orgId, id)) as RoomPersonRow;
     const token = roomInviteToken(d.settings.inviteSecret, fresh) as string;
     await emailInvite(
       d,
       tx,
       org,
       me,
-      email,
+      fresh,
       member
-        ? accountPageUrl(d.settings.dashboardUrl, org.id)
-        : roomJoinUrl(d.settings.dashboardUrl, org.id, token),
+        ? accountPageUrl(d.settings.dashboardUrl, orgId)
+        : roomJoinUrl(d.settings.dashboardUrl, orgId, token),
     );
     await emit(d, tx, {
-      orgId: org.id,
+      orgId,
       actor: { kind: "customer", userId: who.directusUserId },
       type: member ? "room.person_added" : "room.person_invited",
       subject: { type: "room_person", id },
       detail: { labels, has_other: other !== null },
     });
-    return false;
+    return {
+      response: {
+        status: member ? ("added" as const) : ("invited" as const),
+        person: await person(),
+        email_sent: true,
+        workspaces_reached: workspaces,
+      },
+      change: null,
+    };
   });
-  // The other add got there first: as for a second add, nothing is sent.
-  if (lost) return done("updated", false);
-  await track(
-    d,
-    { email: me?.email, directusUserId: who.directusUserId },
-    "server_room_person_invited",
-    {
-      org_id: org.id,
-      person_id: id,
-      labels,
+  const { response, change } = result;
+  const ids = { org_id: orgId, person_id: response.person.id };
+  if (change?.changed)
+    await track(d, who, "server_room_labels_changed", {
+      ...ids,
+      ...changeCounts(change),
+      own: false,
+    });
+  if (!change)
+    await track(d, who, "server_room_person_invited", {
+      ...ids,
+      label_count: labels.length,
       has_other: other !== null,
-      existing_member: Boolean(member),
-    },
-  );
-  return done(member ? "added" : "invited", true, workspaces);
+      existing_member: response.status === "added",
+    });
+  return response;
 }
 
 // ── taking someone out ──────────────────────────────────────────────────
 
-/**
- * Before they accepted: the row goes and the invitation it made is withdrawn, so the link
- * and the code sign-in stop; someone meanwhile named to sign gets the Billing invitation
- * naming would have made. After: room access and labels go and the membership stays. Once
- * accepted it is an ordinary membership that may carry workspaces and projects, and ending
- * memberships is for organisation admins; a room member removes only the people they
- * invited, so removal reaches no further than the room.
- */
+/** End only the room relationship. A removal must never create a new Billing grant. */
 export async function removeRoomPerson(
   d: AccountsDeps,
   who: Signed,
   orgId: string,
   personId: string,
 ) {
-  const access = await roomOrg(d, who, orgId);
-  const { org } = access;
-  const row = isUuid(personId) ? await store.roomPerson(d.db, org.id, personId) : null;
-  if (!row) throw new NotFoundError("room.person_not_found");
-  const members = await store.members(d.db, org.id);
-  const member = memberOf(members, row);
-  if (member && runsAccount(member.role)) throw new ConflictError("room.in_by_role");
-  if (!row.accessGrantedAt) throw new NotFoundError("room.person_not_found");
-  if (!managesPerson(access, row, who)) throw new ForbiddenError("room.remove_forbidden");
-  const now = d.now();
-  await d.db.transaction(async (tx) => {
+  await roomOrg(d, who, orgId);
+  const result = await d.db.transaction(async (tx) => {
+    const { access, members } = await roomWriter(d, tx, who, orgId);
+    const row = isUuid(personId) ? await store.roomPerson(tx, orgId, personId) : null;
+    if (!row) throw new NotFoundError("room.person_not_found");
+    const member = memberOf(members, row);
+    if (member && runsAccount(member.role)) throw new ConflictError("room.in_by_role");
+    if (!row.accessGrantedAt) throw new NotFoundError("room.person_not_found");
+    if (member?.appUserId === who.appUserId || !managesPerson(access, row, who))
+      throw new ForbiddenError("room.remove_forbidden");
+    const now = d.now();
+    const withdrawn = row.orgInviteId
+      ? await store.withdrawGrants(tx, orgId, row.email, { roomId: row.orgInviteId }, now)
+      : [];
     await store.deleteRoomPerson(tx, row.id);
-    let signerInvite: string | null = null;
-    const withdrawn: string[] = [];
-    if (!member) {
-      if (row.orgInviteId && (await store.withdrawOrgInvite(tx, row.orgInviteId, now)))
-        withdrawn.push(row.orgInviteId);
-      // Named before they came into the room, and no longer: the room kept the naming's
-      // invitation standing, and now nothing does. Still named, this leaves it.
-      withdrawn.push(...(await releaseSignerInvite(tx, org.id, row.email, now)));
-      // Named to sign meanwhile: the Billing invitation that naming makes stands again. It
-      // restores what an owner or admin already did by naming them, so no role check here.
-      if ((await store.waitingForSigner(tx, row.email)).some((x) => x.orgId === org.id))
-        signerInvite = await store.inviteToOrg(tx, {
-          id: newId(),
-          orgId: org.id,
-          email: row.email,
-          role: "billing",
-          invitedBy: who.appUserId ?? null,
-          now,
-        });
-    }
     await emit(d, tx, {
-      orgId: org.id,
+      orgId,
       actor: { kind: "customer", userId: who.directusUserId },
       type: "room.person_removed",
       subject: { type: "room_person", id: row.id },
-      // Recorded like a naming's, so taking them off as signer withdraws it (signerInviteIds).
-      detail: {
-        accepted: Boolean(member),
-        ...(signerInvite ? { email: row.email, invite_id: signerInvite } : {}),
-        withdrawn_invite_ids: withdrawn,
-      },
+      detail: { accepted: Boolean(member), withdrawn_invite_ids: withdrawn },
     });
+    return { by: access.role ?? "inviter", accepted: Boolean(member) };
   });
-  const me = await store.identity(d.db, who.directusUserId);
-  const myRole = members.find((m) => m.appUserId === who.appUserId)?.role;
-  await track(
-    d,
-    { email: me?.email, directusUserId: who.directusUserId },
-    "server_room_person_removed",
-    {
-      org_id: org.id,
-      person_id: row.id,
-      by: access.via === "account" ? myRole : "inviter",
-      accepted: Boolean(member),
-    },
-  );
+  await track(d, who, "server_room_person_removed", {
+    org_id: orgId,
+    person_id: personId,
+    ...result,
+  });
   return {
     status: "removed" as const,
-    membership: member ? ("kept" as const) : ("withdrawn" as const),
+    membership: result.accepted ? ("kept" as const) : ("withdrawn" as const),
   };
 }
 
 // ── their own labels ────────────────────────────────────────────────────
 
 /**
- * The person's own answer to "is this what you do?", asked once of someone brought in by
- * someone else. Confirming the labels as they are is an answer and no correction.
+ * Anyone in the room says what they do themselves, at any time: the answer to "is this
+ * what you do?", asked once of someone brought in by someone else (room.labels_answered;
+ * confirming the labels as they are is an answer and no correction), or a change later,
+ * recorded as any change of labels (room.labels_changed). Either answers the question.
+ * Someone in by their role with no labels yet gets their row here. Taking yourself out is
+ * not done here: that is for whoever runs the account or invited you.
  */
 export async function answerRoomLabels(
   d: AccountsDeps,
@@ -552,51 +672,57 @@ export async function answerRoomLabels(
   orgId: string,
   input: { labels: readonly RoomLabelT[]; other: string | null },
 ) {
-  const access = await roomOrg(d, who, orgId);
-  const { org } = access;
-  const row = await myRoomRow(d, who, access);
-  if (!row || !asksLabels(row, who.appUserId)) {
-    if (row?.labelsAnsweredAt) throw new ConflictError("room.labels_already_answered");
-    throw new ConflictError("room.no_labels_question");
-  }
+  await roomOrg(d, who, orgId);
   const labels = inOrder(input.labels);
-  const before = inOrder(row.labels);
-  const added = labels.filter((l) => !before.includes(l));
-  const removed = before.filter((l) => !labels.includes(l));
-  const otherChanged = (row.other ?? null) !== input.other;
-  const now = d.now();
-  await d.db.transaction(async (tx) => {
-    await store.updateRoomPerson(tx, row.id, {
+  const { asked, change, person } = await d.db.transaction(async (tx) => {
+    const { access, row, me } = await roomWriter(d, tx, who, orgId);
+    const email = me.email.toLowerCase();
+    const asked = asksLabels(row, who.appUserId);
+    const change = labelChange(row, labels, input.other);
+    const now = d.now();
+    const id = row?.id ?? newId();
+    const patch = {
       labels,
       other: input.other,
-      labelsAnsweredAt: now,
+      appUserId: who.appUserId,
+      labelsAnsweredAt: row?.labelsAnsweredAt ?? now,
       updatedAt: now,
-    });
-    await emit(d, tx, {
-      orgId: org.id,
-      actor: { kind: "customer", userId: who.directusUserId },
-      type: "room.labels_answered",
-      subject: { type: "room_person", id: row.id },
-      detail: { labels, added, removed, other_changed: otherChanged },
-    });
+    };
+    if (row) {
+      if (change.changed || !row.labelsAnsweredAt) await store.updateRoomPerson(tx, id, patch);
+    } else if (
+      !(await store.insertRoomPerson(tx, {
+        id,
+        orgId,
+        email,
+        name: me.name || email,
+        ...patch,
+        invitedBy: null,
+        createdAt: now,
+      }))
+    ) {
+      // An address can have been reassigned. Never adopt another account's bound row.
+      throw new NotFoundError("room.person_not_found");
+    }
+    if (asked)
+      await emit(d, tx, {
+        orgId,
+        actor: { kind: "customer", userId: who.directusUserId },
+        type: "room.labels_answered",
+        subject: { type: "room_person", id },
+        detail: change.detail,
+      });
+    else if (change.changed) await emitLabelsChanged(d, tx, orgId, who, id, change, true);
+    return { asked, change, person: await personOf(d, orgId, email, { who, access }, tx) };
   });
-  if (added.length || removed.length || otherChanged) {
-    const me = await store.identity(d.db, who.directusUserId);
-    await track(
-      d,
-      { email: me?.email, directusUserId: who.directusUserId },
-      "server_room_labels_corrected",
-      {
-        org_id: org.id,
-        person_id: row.id,
-        labels,
-        added,
-        removed,
-        other_changed: otherChanged,
-      },
-    );
-  }
-  return personOf(d, org.id, row.email, { who, access });
+  if (change.changed)
+    await track(d, who, asked ? "server_room_labels_corrected" : "server_room_labels_changed", {
+      org_id: orgId,
+      person_id: person.id,
+      ...changeCounts(change),
+      own: true,
+    });
+  return person;
 }
 
 // ── hints ───────────────────────────────────────────────────────────────
@@ -605,6 +731,8 @@ export async function answerRoomLabels(
 export async function dismissRoomHint(d: AccountsDeps, who: Signed, orgId: string, label: string) {
   const org = await customerOrg(d, who, orgId, "account:read");
   await d.db.transaction(async (tx) => {
+    const { access } = await roomWriter(d, tx, who, orgId);
+    if (access.via !== "account") throw new ForbiddenError("organisation.no_access");
     const made = await store.dismissHint(tx, {
       orgId: org.id,
       label,
@@ -625,42 +753,56 @@ export async function dismissRoomHint(d: AccountsDeps, who: Signed, orgId: strin
 // ── the invitation ──────────────────────────────────────────────────────
 
 /** The room row a valid token names; anything else reads as not found. */
-async function invitedRow(d: AccountsDeps, orgId: string, token: string) {
-  const org = isUuid(orgId) ? await store.org(d.db, orgId) : null;
+async function invitedRow(d: AccountsDeps, c: Conn, orgId: string, token: string) {
+  const org = isUuid(orgId) ? await store.org(c, orgId) : null;
   if (!org || org.deleted_at) throw new NotFoundError("invite.not_found");
-  const hit = (await store.roomPeople(d.db, org.id)).find((r) => {
+  const hit = (await store.roomPeople(c, org.id)).find((r) => {
     const expected = roomInviteToken(d.settings.inviteSecret, r.row);
     return expected !== null && sameToken(expected, token);
   });
-  if (!hit) throw new NotFoundError("invite.not_found");
+  if (!hit?.row.orgInviteId || !(await store.roomRecipientMatches(c, hit.row)))
+    throw new NotFoundError("invite.not_found");
   return { org, hit };
 }
 
 /** What the invitation page shows before anyone signs in. */
-export async function roomInvite(d: AccountsDeps, orgId: string, token: string) {
-  const { org, hit } = await invitedRow(d, orgId, token);
+export async function roomInvite(
+  d: AccountsDeps,
+  orgId: string,
+  token: string,
+  who: Signed | null = null,
+) {
+  const { org, hit } = await invitedRow(d, d.db, orgId, token);
   const { row } = hit;
-  const member = memberOf(await store.members(d.db, org.id), row);
-  const status = member
-    ? ("accepted" as const)
-    : (await store.pendingOrgInvite(d.db, org.id, row.email, d.now()))
-      ? ("open" as const)
-      : ("closed" as const);
+  const grant = await store.roomGrant(d.db, row);
+  if (!grant) return { status: "closed" as const };
+  const viewer = who && { for_viewer: (await verifiedEmail(d, who)) === row.email };
+  if (grant.accepted_at) {
+    const member = memberOf(await store.members(d.db, org.id), row);
+    if (!row.appUserId || !member) return { status: "closed" as const };
+    return {
+      status: "accepted" as const,
+      ...(who && { for_viewer: viewer?.for_viewer === true && member.appUserId === who.appUserId }),
+    };
+  }
+  if (Date.parse(grant.expires_at) <= d.now().getTime()) return { status: "expired" as const };
   return {
     organisation: { name: org.name },
     inviter: hit.inviterName ? { name: hit.inviterName } : null,
     person: { email: row.email, ...splitName(row.name) },
-    labels: inOrder(row.labels),
-    other: row.other,
-    status,
+    // Older dashboards still require these keys. Never send anyone's actual labels.
+    labels: [],
+    other: null,
+    status: "open" as const,
+    expires_at: new Date(grant.expires_at).toISOString(),
+    ...viewer,
     has_account: (await store.appUserByEmail(d.db, row.email)) !== null,
   };
 }
 
 /**
  * After the code sign-in: the verified address must be the one invited. Someone new keeps
- * the name they confirmed; the pending invitation is taken up as signing takes it up. An
- * invitation taken up from the dashboard's own invitation list works too, without this.
+ * the name they confirmed. Only the exact room grant can create membership here.
  */
 export async function acceptRoomInvite(
   d: AccountsDeps,
@@ -668,41 +810,48 @@ export async function acceptRoomInvite(
   orgId: string,
   body: { invite: string; first_name: string; last_name: string | null },
 ) {
-  const { org, hit } = await invitedRow(d, orgId, body.invite);
-  const { row } = hit;
-  const me = await store.identity(d.db, who.directusUserId);
-  if (!me?.verified || me.email.toLowerCase() !== row.email)
-    throw new ForbiddenError("invite.not_for_you");
-  if (memberOf(await store.members(d.db, org.id), row)) return { org_id: org.id };
-  const now = d.now();
-  if (!(await store.pendingOrgInvite(d.db, org.id, row.email, now)))
-    throw new NotFoundError("invite.not_found");
-  await nameNewcomer(d, who, body);
-  await d.db.transaction(async (tx) => {
+  if (!isUuid(orgId)) throw new NotFoundError("invite.not_found");
+  const joined = await d.db.transaction(async (tx) => {
+    await store.lockOrg(tx, orgId);
+    const { hit } = await invitedRow(d, tx, orgId, body.invite);
+    const { row } = hit;
+    const me = await store.identity(tx, who.directusUserId);
+    if (who.authKind === "staff_api_key" || !me?.verified || me.email.toLowerCase() !== row.email)
+      throw new ForbiddenError("invite.not_for_you");
+    const grant = await store.roomGrant(tx, row);
+    if (!grant) throw new NotFoundError("invite.not_found");
+    if (grant.accepted_at) {
+      const account = await store.appUserByDirectusId(tx, who.directusUserId);
+      const member = memberOf(await store.members(tx, orgId), row);
+      if (!row.appUserId || !member || member.appUserId !== account?.id)
+        throw new NotFoundError("invite.not_found");
+      return null;
+    }
+    const now = d.now();
+    if (Date.parse(grant.expires_at) <= now.getTime()) throw new NotFoundError("invite.not_found");
+    await nameNewcomer(tx, who, body, now);
     const appUserId = await joinByInvite(
       tx,
-      org.id,
+      orgId,
       { directusUserId: who.directusUserId, email: row.email },
       now,
+      { roomId: grant.id },
     );
-    // Withdrawn or lapsed since the check above: nothing was taken up.
-    if (!appUserId) throw new NotFoundError("invite.not_found");
+    if (!appUserId || (row.appUserId && row.appUserId !== appUserId))
+      throw new NotFoundError("invite.not_found");
     await store.updateRoomPerson(tx, row.id, { appUserId, updatedAt: now });
     await emit(d, tx, {
-      orgId: org.id,
+      orgId,
       actor: { kind: "customer", userId: who.directusUserId },
       type: "room.invite_accepted",
       subject: { type: "room_person", id: row.id },
     });
+    return row.id;
   });
-  await track(
-    d,
-    { email: me.email, directusUserId: who.directusUserId },
-    "server_room_invite_accepted",
-    {
-      org_id: org.id,
-      person_id: row.id,
-    },
-  );
-  return { org_id: org.id };
+  if (joined)
+    await track(d, who, "server_room_invite_accepted", {
+      org_id: orgId,
+      person_id: joined,
+    });
+  return { org_id: orgId };
 }

@@ -23,10 +23,15 @@ import {
 	type RequestOf,
 	type ResponseOf,
 } from "../../api/client";
-import type { RoomLabelT, RoomPersonT } from "../../contract/contract.gen";
+import type {
+	DocumentSummaryT,
+	RoomLabelT,
+	RoomPersonT,
+} from "../../contract/contract.gen";
 import { FitLabel, fitting } from "../../FitLabel";
 import classes from "./AddPersonSteps.module.css";
 import { NewSignerNotice, type Replaced, signerQuestion } from "./confirm";
+import { outsideSignerNotice, signingRequestSaved } from "./copy";
 import { LabelChoices, type LabelValue } from "./LabelChoices";
 import {
 	firstName,
@@ -49,16 +54,21 @@ export interface Signing {
 			SignKind,
 			{
 				documentId: string;
-				signer: { email: string; name: string | null } | null;
+				title: string;
+				signer: {
+					email: string;
+					name: string | null;
+					named_at: string | null;
+				} | null;
 			}
 		>
 	>;
-	/** Names the signer on one document (nameSigner); its own email goes out. */
-	onName: (
-		kind: SignKind,
-		documentId: string,
-		body: { email: string; name: string; role: string | null },
-	) => Promise<unknown>;
+}
+
+/** Delegating one specific document never creates or edits a room entry. */
+interface Assignment {
+	document: DocumentSummaryT;
+	onSubmit: (body: RequestOf<"nameSigner">) => Promise<unknown>;
 }
 
 const SIGN_ORDER: SignKind[] = ["offer", "dpa"];
@@ -67,9 +77,6 @@ const SIGN_ORDER: SignKind[] = ["offer", "dpa"];
 export interface DraftPerson {
 	email: string;
 	name: string;
-	labels: RoomLabelT[];
-	other: string | null;
-	signs: SignKind[];
 	role: string | null;
 }
 
@@ -83,7 +90,8 @@ export interface DraftPerson {
  * to change the address. The last step says what happened.
  *
  * `change` is the same "what" step on its own, for someone already in: it saves. The
- * dialog's title asks the question there, so the step does not repeat it.
+ * dialog's title asks the question there, so the step does not repeat it. `self`: the
+ * person is the one asking, so the line under the question is about them.
  * `onDraft` collects the person without sending anything (who signs sends them itself).
  */
 export function AddPersonSteps({
@@ -91,8 +99,10 @@ export function AddPersonSteps({
 	myEmail,
 	people,
 	preset,
-	signing,
+	signing: initialSigning,
+	assignment: initialAssignment,
 	change = false,
+	self = false,
 	onDraft,
 	onSubmit,
 	onCancel,
@@ -105,20 +115,30 @@ export function AddPersonSteps({
 	preset?: AddPreset;
 	/** Who signs, when there is a document to sign; shown only to those who may name. */
 	signing?: Signing;
+	assignment?: Assignment;
 	change?: boolean;
+	self?: boolean;
 	onDraft?: (person: DraftPerson) => void;
+	/** Saves; null when the answer is not the add's (your own labels). */
 	onSubmit: (
 		body: RequestOf<"addRoomPerson">,
-	) => Promise<ResponseOf<"addRoomPerson">>;
+	) => Promise<ResponseOf<"addRoomPerson"> | null>;
 	onCancel: () => void;
 	onDone: () => void;
 	/** The dialog's title for the current step, or null for the dialog's own. */
 	onTitle?: (title: string | null) => void;
 }) {
+	// Keep the documents, naming times and action from when the dialog opened.
+	const [signing] = useState(initialSigning);
+	const [assignment] = useState(initialAssignment);
 	const startKnown = preset?.person ?? null;
 	const [step, setStep] = useState<Step>(startKnown ? "what" : "who");
 	const [email, setEmail] = useState(startKnown?.email ?? "");
 	const [name, setName] = useState(startKnown?.name ?? "");
+	const [selected, setSelected] = useState(() =>
+		findPerson(people, startKnown?.email ?? ""),
+	);
+	const selectedAddress = useRef(startKnown?.email ?? "");
 	const [nameFilled, setNameFilled] = useState(false);
 	const [what, setWhat] = useState<LabelValue>(() =>
 		initialWhat(preset, findPerson(people, startKnown?.email ?? "")),
@@ -135,15 +155,28 @@ export function AddPersonSteps({
 	const field = useRef<HTMLInputElement>(null);
 
 	const address = email.trim().toLowerCase();
-	const known = findPerson(people, address);
+	const known = step === "who" ? findPerson(people, address) : selected;
+	const named = assignment?.document.signer;
+	const alreadyNamed = named?.email.toLowerCase() === address;
 	const theirName = name.trim() || known?.name || "";
 	const first = firstName({ email: address, name: theirName });
 	const outside = outsideDomain(myEmail, address);
-	const own = known?.signs ?? [];
+	const own = SIGN_ORDER.filter((k) =>
+		signing?.docs[k]
+			? signing.docs[k]?.signer?.email.toLowerCase() === address
+			: known?.signs.includes(k),
+	);
 	// The documents in `signing` are those the server lets this person name a signer on
 	// (may_name_signer); for a room member there are none.
-	const kinds = SIGN_ORDER.filter((k) => signing?.docs[k] !== undefined);
-	const newSigns = signs.filter((k) => kinds.includes(k) && !own.includes(k));
+	const kinds =
+		change || assignment
+			? []
+			: SIGN_ORDER.filter((k) => signing?.docs[k] !== undefined);
+	const newSigns = signs.filter(
+		(k) =>
+			kinds.includes(k) &&
+			signing?.docs[k]?.signer?.email.toLowerCase() !== address,
+	);
 	const replaced: Replaced[] = newSigns.flatMap((kind) => {
 		const now = signing?.docs[kind]?.signer;
 		if (!now || now.email.toLowerCase() === address) return [];
@@ -172,7 +205,7 @@ export function AddPersonSteps({
 			step === "confirm"
 				? signerQuestion(replaced)
 				: step === "sent"
-					? t`Sent`
+					? t`Saved`
 					: null,
 		);
 		setEmpty(null);
@@ -182,8 +215,14 @@ export function AddPersonSteps({
 	const toWhat = () => {
 		if (!looksLikeEmail(address)) return setEmpty("email");
 		if (!theirName) return setEmpty("name");
-		if (known && !preset?.labels?.length)
-			setWhat({ labels: known.labels, other: known.other });
+		if (alreadyNamed) return;
+		setSelected(known);
+		if (selectedAddress.current !== address) {
+			selectedAddress.current = address;
+			setWhat(initialWhat(preset, known));
+			setSigns(preset?.signs ?? []);
+			setJob("");
+		}
 		setStep("what");
 	};
 
@@ -195,27 +234,48 @@ export function AddPersonSteps({
 	});
 
 	const submit = async () => {
+		if (pending) return;
 		setPending(true);
 		setError(null);
 		try {
-			for (const kind of newSigns) {
-				const doc = signing?.docs[kind];
-				if (!doc || !signing) continue;
-				await signing.onName(kind, doc.documentId, {
+			if (assignment) {
+				await assignment.onSubmit({
 					email: address,
+					expected_named_at: named?.named_at ?? null,
 					name: theirName,
 					role: job.trim() || null,
 				});
+				setResult({ answer: null, signed: [] });
+			} else {
+				const request = body();
+				if (selected) {
+					const target = {
+						app_user_id: selected.app_user_id,
+						person_id: selected.id,
+					};
+					if (selected.room !== "none" && !newSigns.length)
+						request.labels_only = target;
+					else request.expected_person = target;
+				}
+				if (newSigns.length && signing)
+					request.signing = {
+						documents: newSigns.map((kind) => {
+							const doc = signing.docs[kind];
+							if (!doc)
+								throw new Error(
+									t`This document is no longer open for signing.`,
+								);
+							return {
+								document_id: doc.documentId,
+								kind,
+								named_at: doc.signer?.named_at ?? null,
+							};
+						}),
+						role: job.trim() || null,
+					};
+				const answer = await onSubmit(request);
+				setResult({ answer, signed: newSigns });
 			}
-			// Someone named to sign gets the signing link. Into the room only when the
-			// person asking may invite someone new, or they are a member already (else the
-			// server refuses, and the signing link is the one that counts).
-			const invite =
-				newSigns.length === 0 ||
-				me.may_invite_new ||
-				(known !== null && known.org_role !== null);
-			const answer = invite ? await onSubmit(body()) : null;
-			setResult({ answer, signed: newSigns });
 			if (change) onDone();
 			else setStep("sent");
 		} catch (e) {
@@ -230,12 +290,7 @@ export function AddPersonSteps({
 		if (step === "who") return toWhat();
 		if (step === "what") {
 			if (onDraft) {
-				onDraft({
-					...body(),
-					other: what.other?.trim() || null,
-					role: job.trim() || null,
-					signs: signs.filter((k) => kinds.includes(k)),
-				});
+				onDraft({ email: address, name: theirName, role: job.trim() || null });
 				return onDone();
 			}
 			if (change) {
@@ -265,6 +320,7 @@ export function AddPersonSteps({
 				name={theirName}
 				email={address}
 				answer={result.answer}
+				signing={Boolean(assignment || result.signed.length)}
 				onDone={onDone}
 			/>
 		);
@@ -283,7 +339,7 @@ export function AddPersonSteps({
 			)
 		) : step === "confirm" ? (
 			<Trans>Have {first} sign</Trans>
-		) : inRoom && newSigns.length === 0 ? (
+		) : !assignment && inRoom && newSigns.length === 0 ? (
 			<Trans>Save</Trans>
 		) : (
 			<Trans>Send</Trans>
@@ -371,16 +427,37 @@ export function AddPersonSteps({
 							error={empty === "name" ? t`The name is empty.` : undefined}
 							data-testid="person-name"
 						/>
+						{alreadyNamed && (
+							<Text size="sm" role="status">
+								<Trans>
+									This person is already named. Use Remind to send the same link
+									again.
+								</Trans>
+							</Text>
+						)}
 					</Stack>
 				)}
-				{step === "what" && (
+				{step === "what" && (onDraft || assignment) && (
+					<TextInput
+						label={t`Job title`}
+						description={t`Optional. It goes on the signature.`}
+						autoComplete="off"
+						maxLength={200}
+						value={job}
+						onChange={(e) => setJob(e.currentTarget.value)}
+						data-testid="person-job"
+					/>
+				)}
+				{step === "what" && !onDraft && !assignment && (
 					<>
 						<LabelChoices
 							value={what}
 							onChange={setWhat}
 							question={change ? null : t`What does ${first} do?`}
+							hint={self ? "you" : "them"}
 						/>
 						<SigningChoice
+							docs={signing?.docs}
 							kinds={kinds}
 							chosen={signs}
 							own={own}
@@ -397,15 +474,67 @@ export function AddPersonSteps({
 				)}
 				{/* Refused, it would not happen: only the refusal is said. */}
 				{step === "send" && !refusedNew && (
-					<Stack gap="sm" data-testid="person-review">
-						<Text size="sm">
-							{whatHappens(theirName, address, known, newSigns)}
-						</Text>
-						<PersonTags
-							labels={what.labels}
-							other={what.other}
-							signs={[...own, ...newSigns]}
-						/>
+					<Stack
+						gap="sm"
+						data-testid="person-review"
+						style={{ overflowWrap: "anywhere" }}
+					>
+						{assignment ? (
+							<>
+								<Text size="sm">{assignment.document.title}</Text>
+								<Text size="sm">
+									<Trans>
+										{theirName} ({address}) gets a link to sign this document.
+										This does not invite them to the room.
+									</Trans>
+								</Text>
+								{named && (
+									<Text size="sm">
+										<Trans>
+											The signing link for {named.name} ({named.email}) stops
+											working.
+										</Trans>
+									</Text>
+								)}
+							</>
+						) : (
+							<>
+								<Text size="sm">
+									{whatHappens(theirName, address, known, newSigns)}
+								</Text>
+								{(!known || known.room === "none") && (
+									<Text size="sm">
+										<Trans>
+											They can see everyone in the room, all offers and DPAs,
+											signed copies and replies to shared tasks.
+										</Trans>{" "}
+										<Trans>
+											Signed copies can include addresses, VAT numbers, email
+											addresses, IP addresses and browser details.
+										</Trans>
+									</Text>
+								)}
+								{newSigns.map((kind) => (
+									<Text key={kind} size="sm">
+										{signing?.docs[kind]?.title}
+									</Text>
+								))}
+								<PersonTags
+									labels={what.labels}
+									other={what.other}
+									signs={[...own, ...newSigns]}
+								/>
+								{!known && me.may_invite_new && (
+									<WorkspaceReach
+										first={first}
+										reach={me.workspaces_reached ?? 0}
+									/>
+								)}
+							</>
+						)}
+						{(assignment || newSigns.length > 0) && !known?.org_role && (
+							<Text size="sm">{outsideSignerNotice()}</Text>
+						)}
 						{outside && (
 							<Text size="xs" c="dimmed">
 								<OutsideDomain domain={outside} />
@@ -432,6 +561,7 @@ export function AddPersonSteps({
 							type="submit"
 							variant="filled"
 							loading={pending}
+							disabled={step === "who" && alreadyNamed}
 							data-testid="person-next"
 							{...fitting}
 						>
@@ -470,15 +600,24 @@ function OutsideDomain({ domain }: { domain: string }) {
 	);
 }
 
-/** The signing link that goes out with it, as a sentence; empty for none. */
-const alsoSigns = (signs: SignKind[]): string =>
-	signs.length === 2
-		? t`The email also has a link to sign the offer and the DPA.`
-		: signs[0] === "offer"
-			? t`The email also has a link to sign the offer.`
-			: signs[0] === "dpa"
-				? t`The email also has a link to sign the DPA.`
-				: "";
+/** These are independent messages. A reminder for one does not resend the others. */
+const alsoSigns = (signs: SignKind[]) =>
+	signs.length
+		? t`We queue a separate signing email for each selected document.`
+		: "";
+
+function WorkspaceReach({ first, reach }: { first: string; reach: number }) {
+	if (reach <= 0) return null;
+	return (
+		<Text size="sm" data-testid="person-workspaces">
+			{plural(reach, {
+				one: `${first} will also be a member of # workspace that is open to everyone in your organisation.`,
+				other: `${first} will also be a member of # workspaces that are open to everyone in your organisation.`,
+			})}{" "}
+			<Trans>This can include projects and transcripts shared there.</Trans>
+		</Text>
+	);
+}
 
 /** What sending does, before it is sent: the person named once. */
 function whatHappens(
@@ -489,9 +628,9 @@ function whatHappens(
 ): string {
 	const sign = alsoSigns(signs);
 	const base = !known
-		? t`We email ${name} at ${email} a link to join your organisation and read the offer and the DPA.`
+		? t`We invite ${name} (${email}) to join your organisation as a member. The room invitation expires in 30 days.`
 		: known.room === "none"
-			? t`We email ${name} at ${email} a link to read the offer and the DPA.`
+			? t`${name} (${email}) is already a member. They get room access immediately.`
 			: signs.length
 				? t`${name} is already here.`
 				: t`${name} is already here. Only what they do changes.`;
@@ -503,10 +642,12 @@ function Sent({
 	name,
 	email,
 	answer,
+	signing,
 	onDone,
 }: {
 	name: string;
 	email: string;
+	signing: boolean;
 	answer: ResponseOf<"addRoomPerson"> | null;
 	onDone: () => void;
 }) {
@@ -522,20 +663,18 @@ function Sent({
 					aria-hidden
 					className={classes.done}
 				/>
-				<Stack gap="xs">
+				<Stack gap="xs" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
 					<Text size="sm">
-						{status === "updated"
-							? t`What ${first} does is saved.`
-							: t`We emailed ${name} at ${email}.`}
+						{status === "invited"
+							? t`Room invitation queued for ${name} (${email}).`
+							: status === "added"
+								? t`${name} now has access to the room.`
+								: status === "updated" && !signing
+									? t`What ${first} does is saved.`
+									: null}
+						{signing && <> {signingRequestSaved(name, email)}</>}
 					</Text>
-					{reach > 0 && (
-						<Text size="xs" c="dimmed" data-testid="person-workspaces">
-							{plural(reach, {
-								one: `${first} will also be a member of # workspace that is open to everyone in your organisation.`,
-								other: `${first} will also be a member of # workspaces that are open to everyone in your organisation.`,
-							})}
-						</Text>
-					)}
+					<WorkspaceReach first={first} reach={reach} />
 				</Stack>
 			</Group>
 			<Group data-steps justify="flex-end">

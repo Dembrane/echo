@@ -31,7 +31,10 @@ import { draftKey } from "./signingDraft";
 const capture = vi.hoisted(() => vi.fn());
 // Which document the API answers with; a test that needs a fresh page life for its
 // events takes its own id.
-const served = vi.hoisted(() => ({ id: "" }));
+const served = vi.hoisted(() => ({
+	id: "",
+	override: {} as Record<string, unknown>,
+}));
 const me = vi.hoisted(() => ({
 	data: {
 		directus_user_id: "user-1",
@@ -52,7 +55,12 @@ vi.mock("../api/client", async (importOriginal) => {
 		...real,
 		call: async (name: string) =>
 			name === "readDocument"
-				? { ...offerDetail, id: served.id || offerDetail.id, status: "viewed" }
+				? {
+						...offerDetail,
+						id: served.id || offerDetail.id,
+						status: "viewed",
+						...served.override,
+					}
 				: {},
 		fetchPdf: () => new Promise(() => {}),
 	};
@@ -85,6 +93,7 @@ beforeAll(() => {
 	Element.prototype.scrollIntoView = () => {};
 });
 beforeEach(() => {
+	served.override = {};
 	sessionStorage.clear();
 	capture.mockReset();
 });
@@ -117,6 +126,57 @@ const open = (wrap: (n: React.ReactNode) => React.ReactNode = (n) => n) =>
 const input = () => screen.getByTestId("sign-field-input") as HTMLInputElement;
 const events = (name: string) =>
 	capture.mock.calls.filter(([event]) => event === name).map(([, p]) => p);
+
+describe("who signs next", () => {
+	const signer = {
+		email: "someone@example.test",
+		name: "Someone",
+		named_at: null,
+		reminded_at: null,
+		role: null,
+	};
+	it("keeps an expired offer readable without inviting a signature or reminder", async () => {
+		served.override = {
+			may_name_signer: false,
+			signer,
+			signing_state: "expired",
+		};
+		open();
+		expect((await screen.findByTestId("sign-reading")).textContent).toContain(
+			"expired",
+		);
+		expect(screen.queryByTestId("sign-start")).toBeNull();
+		expect(screen.queryByTestId("sign-waiting")).toBeNull();
+	});
+	it("opens the designated second signer's walk after the primary signer finished", async () => {
+		served.override = {
+			awaiting_signatures: ["second"],
+			signatures: [
+				{ ...signer, signed_at: "2026-09-30T12:00:00Z", slot: "customer" },
+			],
+			signer,
+			signing_state: "ready",
+		};
+		open();
+		expect(await screen.findByTestId("sign-start")).toBeTruthy();
+		expect(screen.queryByTestId("sign-waiting")).toBeNull();
+	});
+	it("does not claim the viewer signed when another person signed and a countersignature is due", async () => {
+		served.override = {
+			awaiting_signatures: ["dembrane"],
+			fields: [],
+			signatures: [
+				{ ...signer, signed_at: "2026-09-30T12:00:00Z", slot: "customer" },
+			],
+			signing_state: "waiting",
+		};
+		open();
+		expect(
+			(await screen.findByTestId("sign-partly")).textContent,
+		).not.toContain("Your signature is in");
+		expect(screen.queryByTestId("sign-start")).toBeNull();
+	});
+});
 
 describe("signing survives a reload", () => {
 	it("comes back at the same field with what was typed, and sends only ids and steps", async () => {

@@ -1,7 +1,7 @@
-import { newId } from "@dembrane/core";
+import { NotFoundError, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { lockOrgCreate } from "@dembrane/tenancy";
+import { lockOrg, lockOrgCreate } from "@dembrane/tenancy";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 
 const {
@@ -144,7 +144,11 @@ export function inviteStorage(db: Conn) {
         .select()
         .from(org_invite)
         .where(
-          and(eq(org_invite.id, id), opts.liveOnly ? isNull(org_invite.deleted_at) : undefined),
+          and(
+            eq(org_invite.id, id),
+            eq(org_invite.purpose, "membership"),
+            opts.liveOnly ? isNull(org_invite.deleted_at) : undefined,
+          ),
         )
         .limit(1);
       return row ?? null;
@@ -167,7 +171,7 @@ export function inviteStorage(db: Conn) {
       return db
         .select()
         .from(org_invite)
-        .where(pendingFilter(org_invite, email, now))
+        .where(and(pendingFilter(org_invite, email, now), eq(org_invite.purpose, "membership")))
         .orderBy(
           ...(order === "newest"
             ? [desc(org_invite.created_at), asc(org_invite.id)]
@@ -188,7 +192,13 @@ export function inviteStorage(db: Conn) {
       return db
         .select()
         .from(org_invite)
-        .where(and(eq(org_invite.email, email), isNull(org_invite.deleted_at)))
+        .where(
+          and(
+            eq(org_invite.email, email),
+            eq(org_invite.purpose, "membership"),
+            isNull(org_invite.deleted_at),
+          ),
+        )
         .orderBy(asc(org_invite.id));
     },
 
@@ -220,6 +230,7 @@ export function inviteStorage(db: Conn) {
         .where(
           and(
             pendingFilter(org_invite, email, now),
+            eq(org_invite.purpose, "membership"),
             eq(org_invite.org_id, orgId),
             excludeId ? ne(org_invite.id, excludeId) : undefined,
           ),
@@ -280,7 +291,14 @@ export function inviteStorage(db: Conn) {
       const rows = await db
         .update(org_invite)
         .set(patch)
-        .where(eq(org_invite.id, id))
+        .where(
+          and(
+            eq(org_invite.id, id),
+            eq(org_invite.purpose, "membership"),
+            isNull(org_invite.deleted_at),
+            isNull(org_invite.accepted_at),
+          ),
+        )
         .returning({ email: org_invite.email, orgId: org_invite.org_id });
       const at = settledAt(patch);
       for (const r of rows) {
@@ -339,13 +357,22 @@ export function inviteStorage(db: Conn) {
       return row ?? null;
     },
 
-    async liveOrgNames(ids: readonly string[]) {
-      if (!ids.length) return new Map<string, string>();
+    /** Show the current role on the verified recipient's own invitation only. */
+    async invitedOrgs(ids: readonly string[], userId: string | null) {
+      if (!ids.length) return new Map<string, { name: string; role: string | null }>();
       const rows = await db
-        .select({ id: org.id, name: org.name })
+        .select({ id: org.id, name: org.name, role: org_membership.role })
         .from(org)
+        .leftJoin(
+          org_membership,
+          and(
+            eq(org.id, org_membership.org_id),
+            isNull(org_membership.deleted_at),
+            userId ? eq(org_membership.user_id, userId) : sql`false`,
+          ),
+        )
         .where(and(inArray(org.id, [...ids]), isNull(org.deleted_at)));
-      return new Map(rows.map((r) => [r.id, r.name ?? ""]));
+      return new Map(rows.map((r) => [r.id, { name: r.name ?? "", role: r.role }]));
     },
 
     // ── memberships ──
@@ -654,6 +681,33 @@ export function inviteStorage(db: Conn) {
 }
 
 export type InviteStorage = ReturnType<typeof inviteStorage>;
+
+/** All changes to a Members invitation serialize with room, signing and role changes.
+ * Re-read after the lock, so a request that waited cannot act on a stale invitation. */
+export async function withOrgInvite<T>(
+  db: Db,
+  original: OrgInvite,
+  fn: (
+    store: InviteStorage,
+    current: OrgInvite,
+    now: Date,
+    tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
+  ) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await lockOrg(tx, original.org_id);
+    const store = inviteStorage(tx);
+    const current = await store.orgInvite(original.id, { liveOnly: false });
+    if (
+      !current ||
+      current.org_id !== original.org_id ||
+      current.email !== original.email ||
+      current.role !== original.role
+    )
+      throw new NotFoundError("invite.not_found");
+    return fn(store, current, new Date(), tx);
+  });
+}
 
 /** Runs `fn` in one transaction under tenancy's per-user org-create lock. */
 export function withOrgCreateLock<T>(

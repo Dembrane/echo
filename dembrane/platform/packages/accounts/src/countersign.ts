@@ -1,9 +1,9 @@
 import { ConflictError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
-import { staffOrg } from "./access";
+import { signingActor, staffOrg } from "./access";
 import { documentDetail } from "./customer";
 import { type AccountsDeps, isUuid } from "./deps";
-import { sha256Hex, verifiedDocumentBytes } from "./documents";
+import { sha256Hex } from "./documents";
 import { amsterdamDay } from "./invoice-plan";
 import type { FieldKind, OfferContent } from "./offer";
 import { type AuditRecord, signedPdf } from "./pdf";
@@ -11,10 +11,12 @@ import { awaitingSlots, fieldsOf } from "./signers";
 import {
   allSigned,
   auditTrail,
+  cleanupSignatureFiles,
   pngBytes,
   type RequestMeta,
   type SignatureImageInput,
   signatureAdded,
+  signingBase,
 } from "./signing";
 import { type DocumentRow, store } from "./storage";
 
@@ -48,17 +50,13 @@ export async function countersign(
     throw new ConflictError("document.countersign_not_asked");
   const identity = await store.identity(d.db, who.directusUserId);
   const email = identity?.email?.toLowerCase() ?? null;
-  if (who.authKind === "staff_api_key" || email !== second.email.toLowerCase())
+  if (
+    who.authKind === "staff_api_key" ||
+    !identity?.verified ||
+    email !== second.email.toLowerCase()
+  )
     throw new ForbiddenError("document.countersign_not_you", { params: { email: second.email } });
-  const file = doc.fileKey ? await d.files.get(doc.fileKey) : null;
-  const unsigned = file ? new Uint8Array(await file.arrayBuffer()) : null;
-  if (!unsigned || sha256Hex(unsigned) !== doc.sha256) {
-    d.logger.error(
-      { document_id: doc.id, signal: "accounts.document_hash_mismatch" },
-      "stored document PDF is missing or no longer matches its sha256",
-    );
-    throw new ConflictError("document.signing_unavailable");
-  }
+  const base = await signingBase(d, doc, before.at(-1));
   const now = d.now();
   const signedAt = now.toISOString();
   const day = amsterdamDay(now);
@@ -82,7 +80,7 @@ export async function countersign(
     sha256: doc.sha256 as string,
     signerName: second.name,
     signerRole: second.role,
-    email: identity?.email as string,
+    email: identity.email,
     organisation: company,
     address: null,
     vatNumber: null,
@@ -99,22 +97,11 @@ export async function countersign(
     trail: await auditTrail(
       d,
       doc,
-      identity?.email as string,
+      identity.email,
       signedAt,
       `Counter-signed by ${second.name}, ${company}`,
     ),
   };
-  // Stamped on the copy the signatures before it made, so the signed PDF carries all.
-  const last = before.at(-1);
-  const base = last
-    ? await verifiedDocumentBytes(
-        d,
-        doc.id,
-        "signed",
-        await d.files.get(last.signedPdfKey),
-        last.signedPdfSha256,
-      )
-    : unsigned;
   const pdf = await signedPdf(
     base,
     fields.map((f) => ({ ...f, kind: f.kind as FieldKind })),
@@ -125,16 +112,26 @@ export async function countersign(
   const folder = `accounts/${org.id}/documents/${doc.id}`;
   const imageKey = `${folder}/signature-${signatureId}.png`;
   const pdfKey = `${folder}/signed-${signatureId}.pdf`;
-  await d.files.put(imageKey, png, "image/png");
-  await d.files.put(pdfKey, pdf, "application/pdf");
-
+  let readyToCommit = false;
   try {
+    await d.files.put(imageKey, png, "image/png");
+    await d.files.put(pdfKey, pdf, "application/pdf");
     await d.db.transaction(async (tx) => {
       await store.lockOrg(tx, org.id);
+      const { me } = await signingActor(tx, who, org.id, true);
+      if (me.email.toLowerCase() !== email)
+        throw new ForbiddenError("document.countersign_not_you", {
+          params: { email: second.email },
+        });
       const locked = await store.documentForUpdate(tx, org.id, doc.id);
       if (!locked || !["sent", "viewed"].includes(locked.status))
         throw new ConflictError("document.countersign_not_asked");
-      if ((await store.signaturesOf(tx, doc.id)).length !== before.length)
+      if (
+        locked.sha256 !== doc.sha256 ||
+        locked.version !== doc.version ||
+        (locked.content as OfferContent | null)?.second_signer?.email?.toLowerCase() !== email ||
+        (await store.signaturesOf(tx, doc.id)).length !== before.length
+      )
         throw new ConflictError("document.changed");
       await store.insertSignature(tx, {
         id: signatureId,
@@ -145,7 +142,7 @@ export async function countersign(
         signerUserId: who.directusUserId,
         typedName: second.name,
         typedRole: second.role,
-        email: identity?.email as string,
+        email: identity.email,
         organisation: company,
         address: null,
         vatNumber: null,
@@ -171,9 +168,10 @@ export async function countersign(
           actor,
           slot: "dembrane",
           name: second.name,
-          email: identity?.email as string,
+          email: identity.email,
           awaiting,
         });
+        readyToCommit = true;
         return;
       }
       // The customer signed first: their copy of the signed offer goes to them.
@@ -181,15 +179,17 @@ export async function countersign(
       await allSigned(d, tx, org, doc, {
         actor,
         signerName: customer?.typedName ?? second.name,
-        signerEmail: customer?.email ?? (identity?.email as string),
+        signerEmail: customer?.email ?? identity.email,
         signedAt,
         pdf: { key: pdfKey, sha256: sha256Hex(pdf), bytes: pdf.byteLength },
-        detail: { signer: identity?.email, via: "countersign" },
+        detail: { signer: identity.email, via: "countersign" },
         slack: (total) =>
           `:black_nib: ${second.name} counter-signed "${doc.title}" for ${company}; ${org.name} signed it before${total}.`,
       });
+      readyToCommit = true;
     });
   } catch (err) {
+    if (!readyToCommit) await cleanupSignatureFiles(d, doc, signatureId, [imageKey, pdfKey]);
     if ((err as { code?: string }).code === "23505")
       throw new ConflictError("document.countersign_not_asked");
     throw err;

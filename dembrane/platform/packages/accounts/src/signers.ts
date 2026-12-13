@@ -56,3 +56,18 @@ export function customerSlot(awaiting: readonly Slot[]): "customer" | "second" |
   if (awaiting.includes("second")) return "second";
   return null;
 }
+
+/** The first customer's account and address cannot fill a second customer's slot. */
+export function secondSignerBlock(
+  first: Pick<SignatureRow, "signerUserId" | "email"> | undefined,
+  content: OfferContent | null,
+  userId: string,
+  email: string,
+) {
+  if (first?.signerUserId === userId || first?.email.toLowerCase() === email)
+    return { code: "document.second_signer_same" as const };
+  const named = content?.second_signer?.kind === "customer" ? content.second_signer.email : null;
+  if (named && named.toLowerCase() !== email)
+    return { code: "document.second_signer_only" as const, params: { email: named } };
+  return null;
+}

@@ -80,11 +80,11 @@ msgstr "Abre el espacio de trabajo:"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.subject"
-msgstr "{inviter_name} te ha invitado a {org_name} en dembrane"
+msgstr "Invitación para unirte a una organización en dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.preview"
-msgstr "{inviter_name} te ha invitado a unirte a {org_name} en dembrane."
+msgstr "Revisa tu rol y la fecha límite antes de unirte."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.heading"
@@ -92,15 +92,15 @@ msgstr "Te han invitado a {org_name}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body"
-msgstr "{inviter_name} te ha invitado a unirte a {org_name} en dembrane. La invitación caduca en 7 días."
+msgstr "{inviter_name} te ha invitado a unirte a {org_name} en dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.body_role"
-msgstr "{inviter_name} te ha invitado a unirte a {org_name} en dembrane como {role}. La invitación caduca en 7 días."
+msgstr "{inviter_name} te ha invitado a unirte a {org_name} en dembrane como {role}."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.next"
-msgstr "Una vez aceptes, podrás descubrir y solicitar acceso a los espacios de trabajo que usa tu equipo."
+msgstr "Al unirte, también puedes obtener acceso a los espacios de trabajo compartidos de tu organización."
 
 #. js-lingui-explicit-id
 msgid "email.org_invite.cta"
@@ -243,6 +243,14 @@ msgid "email.reset_password.ignore"
 msgstr "Si no lo pediste, puedes ignorar este correo tranquilamente. Tu contraseña no cambia."
 
 #. js-lingui-explicit-id
+msgid "email.account_confirmation.subject"
+msgstr "Confirma tu identidad"
+
+#. js-lingui-explicit-id
+msgid "email.account_confirmation.lead"
+msgstr "Introduce este código solo en el navegador en el que solicitaste confirmar una acción. No compartas el código con nadie."
+
+#. js-lingui-explicit-id
 msgid "email.sign_in_code.subject"
 msgstr "Tu código de acceso a dembrane"
 
@@ -264,11 +272,11 @@ msgstr "Si no intentaste iniciar sesión, puedes ignorar este correo tranquilame
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.subject"
-msgstr "{inviter_name} te pide que firmes {document_title}"
+msgstr "Solicitud de firma de un documento"
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.preview"
-msgstr "{org_name} te ha elegido para firmar este documento. Léelo y fírmalo en línea."
+msgstr "Consulta quién te ha pedido la firma y revisa el documento."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.heading"
@@ -320,15 +328,15 @@ msgstr "Tu oferta está lista para firmar"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.body"
-msgstr "Hemos preparado una oferta para {org_name}. Léela con calma y fírmala en línea cuando quieras."
+msgstr "Hemos preparado una oferta para {org_name}. Ábrela para ver quién puede firmar."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.cta"
-msgstr "Leer y firmar la oferta"
+msgstr "Abrir la oferta"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.text_cta"
-msgstr "Leer y firmar la oferta:"
+msgstr "Abrir la oferta"
 
 #. js-lingui-explicit-id
 msgid "email.report_published.subject"
@@ -800,23 +808,23 @@ msgstr "Total con IVA"
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.preview"
-msgstr "{document_title}: léela y fírmala en línea."
+msgstr "Abre la oferta para ver quién puede firmarla."
 
 #. js-lingui-explicit-id
 msgid "email.account_offer_sent.signer"
-msgstr "¿Firma otra persona por {org_name}? Abre la oferta e indícala allí; recibirá su propio enlace."
+msgstr "Solo puede firmar la persona designada. Si no se ha designado a nadie, puede firmar cualquier propietario, administrador o miembro con el rol de Facturación de {org_name}. Los propietarios y administradores pueden cambiar de firmante."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.how"
-msgstr "El botón te da acceso con un código de un solo uso enviado a esta dirección, así que no necesitas contraseña. Solo verás este documento."
+msgstr "Este enlace es para un solo documento. Si necesitas iniciar sesión, solicita un código de un solo uso en este correo."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.wrong_person"
-msgstr "¿No eres la persona adecuada para firmar? Avísale a {inviter_name} para que designe a otra persona."
+msgstr "¿Debe firmar otra persona? Avisa a {inviter_name} para que se pueda cambiar la persona firmante."
 
 #. js-lingui-explicit-id
 msgid "email.account_signer_invite.footer"
-msgstr "Recibes este correo porque {inviter_name} introdujo esta dirección en la cuenta de {org_name} en dembrane."
+msgstr "Recibes este mensaje porque se indicó esta dirección para firmar un documento en nombre de {org_name} en dembrane."
 
 #. js-lingui-explicit-id
 msgid "email.account_invite.how"
@@ -888,7 +896,7 @@ msgstr "Abrir tu página de cuenta:"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.subject"
-msgstr "{document_title} se ha retirado"
+msgstr "Se ha retirado un documento"
 
 #. js-lingui-explicit-id
 msgid "email.account_document_withdrawn.heading"
@@ -900,7 +908,7 @@ msgstr "Hemos retirado {document_title} para {org_name}, así que ya no se puede
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.subject"
-msgstr "Pendiente para {org_name}: {task_title}"
+msgstr "Tienes una tarea pendiente en dembrane"
 
 #. js-lingui-explicit-id
 msgid "email.account_task_reminder.heading"
@@ -944,11 +952,11 @@ msgstr "Un saludo,"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.subject"
-msgstr "{document_title} está firmado"
+msgstr "Tu documento está firmado"
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.preview"
-msgstr "{signer_name} firmó {document_title} en nombre de {org_name}. Los detalles de la firma están en este correo."
+msgstr "Guarda el PDF firmado y los datos de la firma."
 
 #. js-lingui-explicit-id
 msgid "email.account_signed_copy.heading"
@@ -1000,31 +1008,31 @@ msgstr "SHA-256 del PDF firmado"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.subject"
-msgstr "{inviter_name} te ha invitado a la oferta para {org_name}"
+msgstr "Invitación a la sala de datos"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.preview"
-msgstr "Lee la oferta y el DPA con tus compañeros."
+msgstr "Consulta qué puedes leer en la sala de datos."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.heading"
-msgstr "Revisa la oferta para {org_name} con tus compañeros"
+msgstr "Sala de datos de {org_name}"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.body"
-msgstr "{inviter_name} te ha invitado a leer la oferta y el acuerdo de tratamiento de datos (DPA) de dembrane para {org_name}, y a ver quién hace qué en la decisión."
+msgstr "{inviter_name} te ha invitado a la sala de datos de {org_name}. Podrás ver a los participantes, todas las ofertas y los acuerdos de tratamiento de datos (DPA) compartidos, las copias firmadas y las respuestas a las tareas."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.how"
-msgstr "Si no has iniciado sesión, el botón te da acceso con un código de un solo uso enviado a esta dirección, así que no necesitas contraseña. Puedes leer la oferta y el DPA; las facturas y los datos de facturación quedan en manos de tus administradores."
+msgstr "El acceso a la sala de datos no cambia tu rol en la organización ni quién puede firmar."
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.cta"
-msgstr "Leer la oferta"
+msgstr "Abrir la sala de datos"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.text_cta"
-msgstr "Leer la oferta:"
+msgstr "Abrir la sala de datos"
 
 #. js-lingui-explicit-id
 msgid "email.account_room_invite.footer"
@@ -1193,3 +1201,51 @@ msgstr "Abrir el ticket"
 #. js-lingui-explicit-id
 msgid "email.support_assigned.text_cta"
 msgstr "Abrir el ticket:"
+
+#. js-lingui-explicit-id
+msgid "email.invite.deadline"
+msgstr "Esta invitación caduca el {deadline} UTC."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.until"
+msgstr "Puedes firmar la oferta hasta el {date} inclusive (UTC)."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.billing"
+msgstr "Puedes firmar sin unirte a la organización. Si la invitación al rol de Facturación sigue abierta, podrás aceptarla al firmar antes de {deadline} UTC. Esto no cambia el plazo para firmar. Conservarás el rol después de firmar. Podrás gestionar la facturación, leer facturas, responder a tareas y firmar documentos sin firmante asignado."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.join"
+msgstr "Si aún no perteneces a la organización, te harás miembro al aceptar. Esto puede darte acceso a espacios de trabajo abiertos a todos los miembros. La invitación no permite firmar ni ver facturas."
+
+#. js-lingui-explicit-id
+msgid "email.account_document_withdrawn.preview"
+msgstr "Ya no se puede firmar este documento."
+
+#. js-lingui-explicit-id
+msgid "email.account_task_reminder.preview"
+msgstr "Abre tu cuenta para ver el siguiente paso."
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder_subject"
+msgstr "Recordatorio para firmar un documento"
+
+#. js-lingui-explicit-id
+msgid "email.account_signer_invite.reminder"
+msgstr "{inviter_name} te recuerda que firmes {document_title} en nombre de {org_name}."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added_subject"
+msgstr "Tienes acceso a la sala de datos"
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.added"
+msgstr "{inviter_name} te ha añadido a la sala de datos de {org_name}. Ya puedes ver a todos los participantes, las ofertas y los acuerdos de tratamiento de datos (DPA) compartidos, las copias firmadas y las respuestas a las tareas."
+
+#. js-lingui-explicit-id
+msgid "email.account_room_invite.removal"
+msgstr "¿Te han añadido por error? Pide a quien te añadió o a un administrador que te quite de la sala."
+
+#. js-lingui-explicit-id
+msgid "email.account_signed_copy.footer"
+msgstr "Recibes este mensaje porque has firmado el documento o gestionas la cuenta de la organización."

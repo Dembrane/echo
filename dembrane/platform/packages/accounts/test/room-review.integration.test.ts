@@ -250,10 +250,10 @@ run("the room, as reviewed", () => {
     expect((await call(w, "GET", `${C()}/documents/${dpaId}/signed.pdf`, asKees)).status).toBe(200);
   });
 
-  test("accepted through the dashboard's own invitation list, they are matched by verified address", async () => {
+  test("only the bound account can open an old accepted room, including after an address change", async () => {
     expect((await add("admin", "listed@example.test")).status).toBe(200);
-    // As the account package's acceptOrgInvite does: a membership, the invitation taken
-    // up, and nothing written to the room's row.
+    // An old acceptance from Members has no user on the room row until the migration
+    // can prove who accepted it. A later account with that email cannot claim it.
     const u = await person("listed", "listed@example.test");
     await w.db
       .update(schema.auth_user)
@@ -273,6 +273,15 @@ run("the room, as reviewed", () => {
       .update(schema.auth_user)
       .set({ emailVerified: true })
       .where(eq(schema.auth_user.id, u.userId));
+    expect((await read()).status).toBe(403);
+    await w.db
+      .update(schema.account_room_person)
+      .set({ appUserId: u.appUserId })
+      .where(eq(schema.account_room_person.email, "listed@example.test"));
+    await w.db
+      .update(schema.auth_user)
+      .set({ email: "renamed@example.test" })
+      .where(eq(schema.auth_user.id, u.userId));
     const ok = await read();
     expect(ok.status).toBe(200);
     expect(K.DocumentDetail.parse(ok.data).access).toBe("room");
@@ -280,16 +289,18 @@ run("the room, as reviewed", () => {
     expect((await call(w, "GET", `${C()}/documents/${offerId}`, "member")).status).toBe(403);
   });
 
-  test("taken out before accepting while named to sign: the Billing invitation comes back", async () => {
+  test("removing a pending room invite cannot reissue or extend a signer hold", async () => {
     const r = await add("admin", "named@example.test", ["go_ahead"]);
     const target = K.AddRoomPersonResponse.parse(r.data).person;
     expect((await nameSigner(offerId, "Named Person", "named@example.test")).status).toBe(200);
-    // Naming made none: the room's invitation was waiting already.
-    expect((await orgInvites("named@example.test")).map((i) => i.role)).toEqual(["member"]);
+    const grants = await orgInvites("named@example.test");
+    expect(grants.map((i) => i.purpose).sort()).toEqual(["room", "signer"]);
+    const hold = grants.find((i) => i.purpose === "signer");
+    if (!hold) throw new Error("Missing signer hold");
     const out = await call(w, "POST", `${C()}/room/people/${target.id}/remove`, "admin", {});
     expect(K.RemoveRoomPersonResponse.parse(out.data).membership).toBe("withdrawn");
     const live = (await orgInvites("named@example.test")).filter((i) => !i.deleted_at);
-    expect(live.map((i) => i.role)).toEqual(["billing"]);
+    expect(live).toEqual([hold]);
   });
 
   test("a room member changes what their own invitee does", async () => {
@@ -354,6 +365,9 @@ run("the room, as reviewed", () => {
     expect(d.access).toBe("signer");
     expect((await sign(offerId, asKees, "Kees Lid")).status).toBe(200);
     expect((await store.signatureOf(w.db, offerId))?.email).toBe("kees@example.test");
+    const after = await room("admin");
+    expect(after.signers.offer).toBeNull();
+    expect(after.people.find((p) => p.email === "kees@example.test")?.signs).not.toContain("offer");
   });
 
   test("an admin whose labels someone else set answers the question once", async () => {

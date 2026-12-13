@@ -26,6 +26,50 @@ const invoice = (
 });
 
 describe("planAccount", () => {
+	it("leaves an independent DPA open after the linked offer expires", () => {
+		const offer = {
+			...(accountPage.documents.find(
+				(d) => d.kind === "offer",
+			) as DocumentSummaryT),
+			pending_dpa_id: "dpa",
+			signing_state: "expired" as const,
+		};
+		const tasks = [
+			task("who", {
+				code: "who_signs",
+				document_id: offer.id,
+				kind: "generic",
+			}),
+			task("sign", { document_id: offer.id, kind: "sign" }),
+			task("dpa", { code: "sign_dpa", document_id: "dpa", kind: "sign" }),
+		];
+		const plan = planAccount(tasks, [offer], "2026-10-12");
+		expect(plan.toDo.map((t) => t.id)).toEqual(["dpa"]);
+		expect(plan.expired).toEqual([offer]);
+		expect(plan.waiting).toEqual([]);
+	});
+
+	it("uses the current slot, even if the primary signer is still on the document", () => {
+		const offer = {
+			...(accountPage.documents.find(
+				(d) => d.kind === "offer",
+			) as DocumentSummaryT),
+			signer: {
+				email: "primary@example.test",
+				name: "Anna",
+				named_at: null,
+				reminded_at: null,
+				role: null,
+			},
+		};
+		const step = task("sign", { document_id: offer.id, kind: "sign" });
+		const plan = (state: "waiting" | "ready") =>
+			planAccount([step], [{ ...offer, signing_state: state }], "2026-10-12");
+		expect(plan("ready").toDo).toEqual([step]);
+		expect(plan("waiting").later).toEqual([step]);
+		expect(plan("waiting").waiting).toEqual([]);
+	});
+
 	it("puts a sent-back task, then a signature, before other open tasks", () => {
 		const plan = planAccount(
 			[
@@ -57,12 +101,11 @@ describe("planAccount", () => {
 					status: "open",
 				}),
 			],
-			[],
+			[{ ...invoiceDoc, id: "o", kind: "offer", pending_dpa_id: "p" }],
 			"2026-10-12",
 		);
 		expect(plan.toDo.map((t) => t.id)).toEqual(["who", "a"]);
-		expect(plan.later.map((t) => t.id)).toEqual(["offer"]);
-		expect(plan.withDpa).toEqual(new Set(["offer"]));
+		expect(plan.later.map((t) => t.id)).toEqual(["offer", "dpa"]);
 		// Answered: both open.
 		const answered = planAccount(
 			[
@@ -144,7 +187,37 @@ describe("planAccount", () => {
 		expect(theirs.waiting).toEqual([]);
 	});
 
-	it("lists the DPA with the offer while one person signs both, and apart once the form names two", () => {
+	it("leaves an unrelated DPA open while another offer waits for its signers", () => {
+		const tasks = [
+			task("who", {
+				code: "who_signs",
+				document_id: "o",
+				kind: "generic",
+				status: "open",
+			}),
+			task("old", {
+				code: "sign_dpa",
+				document_id: "old",
+				kind: "sign",
+				status: "open",
+			}),
+			task("linked", {
+				code: "sign_dpa",
+				document_id: "linked",
+				kind: "sign",
+				status: "open",
+			}),
+		];
+		const plan = planAccount(
+			tasks,
+			[{ ...invoiceDoc, id: "o", kind: "offer", pending_dpa_id: "linked" }],
+			"2026-10-12",
+		);
+		expect(plan.later.map((t) => t.id)).toEqual(["linked"]);
+		expect(plan.toDo.map((t) => t.id)).toEqual(["who", "old"]);
+	});
+
+	it("keeps separate signatures actionable even when one person signs both documents", () => {
 		const doc = (id: string, email: string | null): DocumentSummaryT => ({
 			...invoiceDoc,
 			id,
@@ -168,16 +241,14 @@ describe("planAccount", () => {
 			[doc("o", null), doc("p", null)],
 			"2026-10-12",
 		);
-		expect(one.toDo.map((t) => t.id)).toEqual(["offer"]);
-		expect(one.withDpa.has("offer")).toBe(true);
+		expect(one.toDo.map((t) => t.id)).toEqual(["offer", "dpa"]);
 		const same = planAccount(
 			tasks,
 			[doc("o", "taylor@x.example"), doc("p", "Taylor@x.example")],
 			"2026-10-12",
 			"me@x.example",
 		);
-		expect(same.waiting.map((w) => w.task.id)).toEqual(["offer"]);
-		expect(same.withDpa.has("offer")).toBe(true);
+		expect(same.waiting.map((w) => w.task.id)).toEqual(["offer", "dpa"]);
 		const two = planAccount(
 			tasks,
 			[doc("o", "taylor@x.example"), doc("p", "dpo@x.example")],
@@ -185,7 +256,6 @@ describe("planAccount", () => {
 			"me@x.example",
 		);
 		expect(two.waiting.map((w) => w.task.id)).toEqual(["offer", "dpa"]);
-		expect(two.withDpa.size).toBe(0);
 	});
 
 	it("puts the next task first: most overdue, else the nearest deadline, sent-back on a tie", () => {

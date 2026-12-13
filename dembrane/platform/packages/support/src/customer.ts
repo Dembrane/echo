@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Access, Policy, Principal, WorkspaceAccess } from "@dembrane/access";
 import { ForbiddenError, isUuid, NotFoundError } from "@dembrane/core";
+import { requireAccountConfirmation } from "@dembrane/http";
 import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import type { Attach } from "./attachments";
@@ -207,6 +208,7 @@ export async function raiseTicket(
   const offeredIn = ws && i.offerAccess ? ws.id : null;
   if (offeredIn && !(await mayOfferAccess(c, who, offeredIn)))
     throw new ForbiddenError("access.forbidden");
+  if (offeredIn) requireAccountConfirmation(who);
   const about = await aboutFor(c, access, who, i.aboutPath ?? null, i.aboutPicked ?? false).catch(
     (err) => {
       i.log?.warn({ err, signal: "support.about_dropped" }, "about lookup failed");

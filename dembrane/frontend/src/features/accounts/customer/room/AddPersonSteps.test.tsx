@@ -290,11 +290,24 @@ describe("send", () => {
 		).toBeNull();
 	}, 30_000);
 
-	it("after inviting someone new, says how many workspaces they will also be in", async () => {
+	it("before and after inviting someone new, says how many workspaces they will also be in", async () => {
 		await show({
+			me: { ...admin, workspaces_reached: 2 },
 			onSubmit: vi.fn<Submit>(async () => answer({ workspaces_reached: 2 })),
 		});
 		walk("anna@example-town.example", "Anna Bakker");
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"2 workspaces",
+		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"signed copies",
+		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"IP addresses",
+		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"transcripts",
+		);
 		next();
 		const line = await screen.findByTestId("person-workspaces");
 		expect(line.textContent).toMatch(/\b2 workspaces\b/);
@@ -325,25 +338,22 @@ describe("send", () => {
 // Correction B: signing is set in the same flow, under the labels, as the signing markers,
 // for those who may name a signer; a change of signer is confirmed inside the dialog.
 describe("signing, in the same flow", () => {
-	type OnName = (
-		kind: "offer" | "dpa",
-		documentId: string,
-		body: { email: string; name: string; role: string | null },
-	) => Promise<unknown>;
 	const OFFER = "0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b";
 	const DPA = "0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a3c";
 	const showSigning = async ({
 		me = admin,
 		offerSigner = null,
+		only = false,
 		preset,
 	}: {
 		me?: Me;
 		offerSigner?: { email: string; name: string } | null;
+		only?: boolean;
 		preset?: { signs?: ("offer" | "dpa")[] };
 	} = {}) => {
 		const AddPersonSteps = await load();
 		const onSubmit = vi.fn<Submit>(async () => answer());
-		const onName = vi.fn<OnName>(async () => ({}));
+		const onName = vi.fn(async (_body: RequestOf<"nameSigner">) => ({}));
 		render(
 			<I18nProvider i18n={i18n}>
 				<MantineProvider env="test">
@@ -353,13 +363,48 @@ describe("signing, in the same flow", () => {
 							myEmail="robin@example-town.example"
 							people={[kim]}
 							preset={preset}
-							signing={{
-								docs: {
-									dpa: { documentId: DPA, signer: null },
-									offer: { documentId: OFFER, signer: offerSigner },
-								},
-								onName,
-							}}
+							assignment={
+								only
+									? {
+											document: {
+												...fx.offerDetail,
+												id: OFFER,
+												signer: offerSigner
+													? {
+															...offerSigner,
+															named_at: "2026-09-10T12:15:00.000Z",
+															reminded_at: null,
+															role: null,
+														}
+													: null,
+											},
+											onSubmit: onName,
+										}
+									: undefined
+							}
+							signing={
+								only
+									? undefined
+									: {
+											docs: {
+												dpa: {
+													documentId: DPA,
+													signer: null,
+													title: "DPA Testdorp",
+												},
+												offer: {
+													documentId: OFFER,
+													signer: offerSigner
+														? {
+																...offerSigner,
+																named_at: "2026-09-10T12:15:00.000Z",
+															}
+														: null,
+													title: "Testdorp 2026",
+												},
+											},
+										}
+							}
 							onSubmit={onSubmit}
 							onCancel={vi.fn()}
 							onDone={vi.fn()}
@@ -396,6 +441,26 @@ describe("signing, in the same flow", () => {
 		);
 	});
 
+	it("keeps the selection on Back but clears it for a different recipient", async () => {
+		await showSigning();
+		toWhat();
+		fireEvent.click(screen.getByTestId("sign-offer"));
+		type("person-job", "Wethouder");
+		const back = () => fireEvent.click(screen.getByTestId("person-back"));
+		back();
+		next();
+		expect((screen.getByTestId("person-job") as HTMLInputElement).value).toBe(
+			"Wethouder",
+		);
+		back();
+		type("person-email", "someone-else@example.test");
+		next();
+		expect(screen.queryByTestId("person-job")).toBeNull();
+		expect(screen.getByTestId("sign-offer").hasAttribute("data-selected")).toBe(
+			false,
+		);
+	});
+
 	it("asks the optional job title only once a signing duty is chosen", async () => {
 		await showSigning();
 		toWhat();
@@ -407,17 +472,23 @@ describe("signing, in the same flow", () => {
 		expect(screen.getByTestId("person-job")).toBeTruthy();
 	});
 
-	it("names the signer with the job title, then brings them in, never as a label", async () => {
+	it("requests the room and signer changes together, never as a label", async () => {
 		const { onName, onSubmit } = await showSigning();
 		toWhat();
 		fireEvent.click(screen.getByTestId("sign-offer"));
 		type("person-job", "Wethouder");
 		next();
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"Testdorp 2026",
+		);
+		expect(screen.getByTestId("person-review").textContent).not.toContain(
+			"DPA Testdorp",
+		);
 		next();
 		await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-		expect(onName).toHaveBeenCalledWith("offer", OFFER, {
-			email: "anna@example-town.example",
-			name: "Anna Bakker",
+		expect(onName).not.toHaveBeenCalled();
+		expect(onSubmit.mock.calls[0]?.[0].signing).toEqual({
+			documents: [{ document_id: OFFER, kind: "offer", named_at: null }],
 			role: "Wethouder",
 		});
 		expect(onSubmit.mock.calls[0]?.[0].labels).toEqual([]);
@@ -441,7 +512,59 @@ describe("signing, in the same flow", () => {
 		expect(onName).not.toHaveBeenCalled();
 		expect(onSubmit).not.toHaveBeenCalled();
 		next();
-		await vi.waitFor(() => expect(onName).toHaveBeenCalledTimes(1));
+		await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+		expect(onSubmit.mock.calls[0]?.[0].signing?.documents[0]?.named_at).toBe(
+			"2026-09-10T12:15:00.000Z",
+		);
+	});
+
+	it("confirms separate emails for two requested signatures", async () => {
+		const { onSubmit } = await showSigning();
+		toWhat();
+		fireEvent.click(screen.getByTestId("sign-offer"));
+		fireEvent.click(screen.getByTestId("sign-dpa"));
+		next();
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"separate signing email",
+		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"Billing",
+		);
+		expect(screen.getByTestId("person-review").textContent).toContain(
+			"sign documents without a named signer",
+		);
+		next();
+		await screen.findByTestId("person-sent");
+		expect(onSubmit).toHaveBeenCalledTimes(1);
+		expect(
+			onSubmit.mock.calls[0]?.[0].signing?.documents.map((d) => d.document_id),
+		).toEqual([OFFER, DPA]);
+	});
+
+	it("sends a single document without room access or labels, preserving the displayed assignment", async () => {
+		const { onSubmit, onName } = await showSigning({
+			offerSigner: { email: "noor@example-town.example", name: "Noor Example" },
+			only: true,
+		});
+		toWhat();
+		expect(screen.queryByTestId("label-picker")).toBeNull();
+		expect(screen.queryByTestId("sign-dpa")).toBeNull();
+		type("person-job", "Wethouder");
+		next();
+		const review = screen.getByTestId("person-review").textContent;
+		expect(review).toContain(fx.offerDetail.title);
+		expect(review).toContain("Noor Example");
+		expect(review).toContain("room");
+		expect(onName).not.toHaveBeenCalled();
+		next();
+		await screen.findByTestId("person-sent");
+		expect(onSubmit).not.toHaveBeenCalled();
+		expect(onName).toHaveBeenCalledWith({
+			email: "anna@example-town.example",
+			expected_named_at: "2026-09-10T12:15:00.000Z",
+			name: "Anna Bakker",
+			role: "Wethouder",
+		});
 	});
 
 	it("opens with the signing duty chosen when the flow starts from who signs", async () => {
@@ -453,6 +576,45 @@ describe("signing, in the same flow", () => {
 		expect(screen.getByTestId("person-job")).toBeTruthy();
 	});
 
+	it("never suggests an unrelated DPA when adding someone to the room", () => {
+		const offer = {
+			...fx.offerDetail,
+			may_name_signer: true,
+			pending_dpa_id: null,
+		};
+		const separate = {
+			...fx.signedDpaDetail,
+			may_name_signer: true,
+			requires_signature: true,
+			status: "sent" as const,
+		};
+		const page = { ...fx.accountPage, documents: [separate, offer] };
+		expect(signable(page).dpa).toBeUndefined();
+		const linked = {
+			...separate,
+			id: "linked",
+			title: "DPA Gemeente Testdorp",
+		};
+		const withLinked = {
+			...page,
+			documents: [separate, { ...offer, pending_dpa_id: linked.id }, linked],
+		};
+		expect(signable(withLinked).dpa).toMatchObject({
+			documentId: linked.id,
+			title: linked.title,
+		});
+	});
+
+	it("only offers the chosen document for signing from Share, even with multiple offers", () => {
+		const offer = { ...fx.offerDetail, may_name_signer: true };
+		const previous = { ...offer, id: "other", title: "Testdorp 2025" };
+		const page = { ...fx.accountPage, documents: [offer, previous] };
+		expect(signable(page, previous.id)).toMatchObject({
+			offer: { documentId: previous.id, title: previous.title },
+		});
+		expect(signable(page, "gone")).toEqual({});
+	});
+
 	it("offers no document to sign where the server says no signer may be named", async () => {
 		const open = {
 			...fx.accountPage,
@@ -462,11 +624,11 @@ describe("signing, in the same flow", () => {
 				status: "sent" as const,
 			})),
 		};
-		expect(Object.keys(signable(fx.roomPage, open)).length).toBeGreaterThan(0);
+		expect(Object.keys(signable(open)).length).toBeGreaterThan(0);
 		const refused = {
 			...open,
 			documents: open.documents.map((d) => ({ ...d, may_name_signer: false })),
 		};
-		expect(signable(fx.roomPage, refused)).toEqual({});
+		expect(signable(refused)).toEqual({});
 	});
 });

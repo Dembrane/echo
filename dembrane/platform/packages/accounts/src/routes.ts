@@ -150,6 +150,13 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   const app = new Hono<Env>();
   const R = K.ROUTES;
 
+  // Never reuse a previous viewer's account, document or invitation after a change of access.
+  for (const prefix of [R.accountPage.path, "/api/v2/account", "/api/v2/admin/accounts"])
+    app.use(`${prefix}/*`, async (c, next) => {
+      c.header("cache-control", "private, no-store");
+      await next();
+    });
+
   // ── customer ────────────────────────────────────────────────────────
   app.get(R.accountPage.path, async (c) =>
     c.json(await accountPage(d, requireUser(c), p(c, "orgId"))),
@@ -244,7 +251,9 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   );
   app.get(R.signerInvite.path, async (c) => {
     const q = parse(K.SignerInviteQuery, { invite: c.req.query("invite") });
-    return c.json(await signerInvite(d, p(c, "orgId"), p(c, "docId"), q.invite));
+    return c.json(
+      await signerInvite(d, p(c, "orgId"), p(c, "docId"), q.invite, c.get("principal")),
+    );
   });
   app.post(R.acceptSignerInvite.path, async (c) => {
     const who = requireUser(c);
@@ -275,7 +284,7 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   });
   app.get(R.roomInvite.path, async (c) => {
     const q = parse(K.RoomInviteQuery, { invite: c.req.query("invite") });
-    return c.json(await roomInvite(d, p(c, "orgId"), q.invite));
+    return c.json(await roomInvite(d, p(c, "orgId"), q.invite, c.get("principal")));
   });
   app.post(R.acceptRoomInvite.path, async (c) => {
     const who = requireUser(c);
@@ -443,7 +452,9 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   app.post(R.sendDocument.path, async (c) => {
     const who = await staff(c, "accounts.document.send");
     const b = await body(c, K.SendDocumentRequest);
-    return c.json(await sendDocument(d, who, p(c, "orgId"), p(c, "docId"), b.task, b.notify));
+    return c.json(
+      await sendDocument(d, who, p(c, "orgId"), p(c, "docId"), b.task, b.notify, b.expected_draft),
+    );
   });
   app.post(R.staffNameSigner.path, async (c) => {
     const who = await staff(c, "accounts.document.signer.set");

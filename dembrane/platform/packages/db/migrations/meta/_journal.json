@@ -694,6 +694,20 @@
       "when": 1797051310440,
       "tag": "0098_expand_staff_key_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1797170473423,
+      "tag": "0099_expand_org_invite_purpose",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797171515726,
+      "tag": "0100_expand_account_confirmation",
+      "breakpoints": true
     }
   ]
 }

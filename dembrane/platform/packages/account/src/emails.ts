@@ -7,6 +7,8 @@
 import { resolveLocale, type Translate, translator } from "@dembrane/i18n";
 import { email as e, emailFrame, emailText, escapeHtml as esc } from "@dembrane/mail";
 
+import { invitationTime } from "@dembrane/tenancy";
+
 export type { RenderedEmail } from "@dembrane/mail";
 
 export type EmailTemplate =
@@ -28,6 +30,7 @@ export type EmailTemplate =
     }
   | { readonly template: "verify_email"; readonly data: { verify_url: string } }
   | { readonly template: "reset_password"; readonly data: { reset_url: string } }
+  | { readonly template: "account_confirmation_code"; readonly data: { code: string } }
   | { readonly template: "sign_in_code"; readonly data: { code: string } }
   | {
       readonly template: "account_signer_invite";
@@ -36,11 +39,20 @@ export type EmailTemplate =
         org_name: string;
         document_title: string;
         sign_url: string;
+        reminder?: string;
+        billing_until?: string;
+        valid_until?: string;
       };
     }
   | {
       readonly template: "account_room_invite";
-      readonly data: { inviter_name: string; org_name: string; room_url: string };
+      readonly data: {
+        inviter_name: string;
+        org_name: string;
+        room_url: string;
+        added?: string;
+        expires_at?: string;
+      };
     }
   | {
       readonly template: "account_invite";
@@ -163,13 +175,13 @@ function clip(s: string, max: number): { text: string; cut: boolean } {
  */
 export interface OfferSentData {
   org_name: string;
-  document_title: string;
+  document_title?: string;
   sign_url: string;
   /** The offer's reference, e.g. "OFF-2026-014". */
   reference?: string;
-  /** The total including VAT, in cents, with its currency code. An offer always has one. */
-  total_cents: string;
-  currency: string;
+  /** The total including VAT, in cents, with its currency code. Omitted from a first sign-in notice. */
+  total_cents?: string;
+  currency?: string;
   /** ISO date the offer is valid until. */
   valid_until?: string;
   /** Who at dembrane owns the account: signs the email and gets the replies. */
@@ -230,36 +242,41 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
     case "workspace_added":
       return tr("email.workspace_added.subject", t.data);
     case "org_invite":
-      return tr("email.org_invite.subject", t.data);
+      return tr("email.org_invite.subject");
     case "registration_existing_account":
       return tr("email.registration_existing_account.subject");
     case "verify_email":
       return tr("email.verify_email.subject");
     case "reset_password":
       return tr("email.reset_password.subject");
+    case "account_confirmation_code":
+      return tr("email.account_confirmation.subject");
     case "sign_in_code":
       return tr("email.sign_in_code.subject");
     case "account_signer_invite":
-      return tr("email.account_signer_invite.subject", t.data);
+      return tr(
+        t.data.reminder === "yes"
+          ? "email.account_signer_invite.reminder_subject"
+          : "email.account_signer_invite.subject",
+      );
     case "account_room_invite":
-      return tr("email.account_room_invite.subject", t.data);
+      return tr(
+        t.data.added === "yes"
+          ? "email.account_room_invite.added_subject"
+          : "email.account_room_invite.subject",
+      );
     case "account_invite":
       return tr("email.account_invite.subject", t.data);
     case "account_demo_ready":
       return tr("email.account_demo_ready.subject", { demo_name: t.data.demo_name });
     case "account_offer_sent":
-      return tr("email.account_offer_sent.subject", { document_title: t.data.document_title });
+      return tr("email.account_offer_sent.subject");
     case "account_signed_copy":
-      return tr("email.account_signed_copy.subject", { document_title: t.data.document_title });
+      return tr("email.account_signed_copy.subject");
     case "account_document_withdrawn":
-      return tr("email.account_document_withdrawn.subject", {
-        document_title: t.data.document_title,
-      });
+      return tr("email.account_document_withdrawn.subject");
     case "account_task_reminder":
-      return tr("email.account_task_reminder.subject", {
-        org_name: t.data.org_name,
-        task_title: t.data.task_title,
-      });
+      return tr("email.account_task_reminder.subject");
     case "report_published":
       return tr("email.report_published.subject");
     case "support_resolved":
@@ -432,6 +449,22 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         ]),
       };
     }
+    case "account_confirmation_code": {
+      const title = tr("email.account_confirmation.subject");
+      const lead = tr("email.account_confirmation.lead");
+      const expires = tr("email.sign_in_code.expires");
+      return {
+        html: emailFrame({
+          ...c,
+          title,
+          preview: title,
+          heading: title,
+          body: `${e.p(lead)}${e.code(t.data.code)}${e.p(expires)}`,
+          after: ignore,
+        }),
+        text: emailText([lead, t.data.code, expires, ignoreText, signoff]),
+      };
+    }
     case "sign_in_code": {
       // Part of the offer flow too: a signer who has no account signs in with this code.
       const d = t.data;
@@ -453,24 +486,29 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // one-time code and opens only that document.
       const d = t.data;
       const k = "email.account_signer_invite";
+      const bodyKey = d.reminder === "yes" ? `${k}.reminder` : `${k}.body`;
+      const signing = d.valid_until && tr(`${k}.until`, { date: e.day(d.valid_until, lang) });
+      const billing =
+        d.billing_until && tr(`${k}.billing`, { deadline: invitationTime(d.billing_until, lang) });
       return {
         html: emailFrame({
           ...c,
-          title: tr(`${k}.subject`, d),
+          title: subjectOf(t, lang) ?? "",
           preview: tr(`${k}.preview`, d),
           heading: tr(`${k}.heading`, d),
-          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), document_title: e.em(d.document_title) }))}${e.p(tr(`${k}.how`))}`,
+          body: `${e.lead(tr(bodyKey, { ...escAll(d), document_title: e.em(d.document_title) }))}${e.p(tr(`${k}.how`))}${signing ? e.p(esc(signing)) : ""}${billing ? e.p(esc(billing)) : ""}`,
           action: act(tr(`${k}.cta`), d.sign_url),
-          after: `${e.note(tr(`${k}.wrong_person`, escAll(d)))}${ignore}`,
+          after: e.note(tr(`${k}.wrong_person`, escAll(d))),
           footer: tr(`${k}.footer`, escAll(d)),
         }),
         text: emailText([
           tr(`${k}.heading`, d),
-          tr(`${k}.body`, d),
+          tr(bodyKey, d),
           tr(`${k}.how`),
+          signing,
+          billing,
           `${tr(`${k}.text_cta`)}\n${d.sign_url}`,
           tr(`${k}.wrong_person`, d),
-          ignoreText,
           signoff,
         ]),
       };
@@ -480,23 +518,31 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // (someone new signs in with a code) or, for a member already, the account itself.
       const d = t.data;
       const k = "email.account_room_invite";
+      const added = d.added === "yes";
+      const bodyKey = added ? `${k}.added` : `${k}.body`;
+      const after = added ? tr(`${k}.removal`) : null;
+      const deadline =
+        d.expires_at &&
+        tr("email.invite.deadline", { deadline: invitationTime(d.expires_at, lang) });
+      const how = tr(d.expires_at ? `${k}.join` : `${k}.how`);
       return {
         html: emailFrame({
           ...c,
-          title: tr(`${k}.subject`, d),
+          title: subjectOf(t, lang) ?? "",
           preview: tr(`${k}.preview`, d),
           heading: tr(`${k}.heading`, d),
-          body: `${e.lead(tr(`${k}.body`, { ...escAll(d), org_name: e.em(d.org_name) }))}${e.p(tr(`${k}.how`))}`,
+          body: `${e.lead(tr(bodyKey, { ...escAll(d), org_name: e.em(d.org_name) }))}${e.p(how)}${deadline ? e.p(esc(deadline)) : ""}`,
           action: act(tr(`${k}.cta`), d.room_url),
-          after: ignore,
+          after: after ? e.note(esc(after)) : ignore,
           footer: tr(`${k}.footer`, escAll(d)),
         }),
         text: emailText([
           tr(`${k}.heading`, d),
-          tr(`${k}.body`, d),
-          tr(`${k}.how`),
+          tr(bodyKey, d),
+          how,
+          deadline,
           `${tr(`${k}.text_cta`)}\n${d.room_url}`,
-          ignoreText,
+          after ?? ignoreText,
           signoff,
         ]),
       };
@@ -555,11 +601,12 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
       // offer where it is read and signed; someone signed out signs in first. Signed by the
       // account's manager when it has one, and replies reach them (see the job's replyTo).
       const d = t.data;
-      const v = { org_name: d.org_name, document_title: d.document_title };
+      const v = { org_name: d.org_name, document_title: d.document_title ?? "" };
       const k = "email.account_offer_sent";
-      const total = e.money(Number(d.total_cents), d.currency, lang);
+      const total =
+        d.total_cents && d.currency ? e.money(Number(d.total_cents), d.currency, lang) : "";
       const facts = [
-        { label: tr("email.facts.offer"), value: d.document_title },
+        { label: tr("email.facts.offer"), value: d.document_title ?? "" },
         { label: tr("email.facts.reference"), value: d.reference ?? "" },
         {
           label: tr("email.facts.valid_until"),
@@ -573,9 +620,9 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         html: emailFrame({
           ...c,
           title: tr(`${k}.subject`, v),
-          preview: tr(`${k}.preview`, v),
+          preview: d.document_title ? tr(`${k}.preview`, v) : tr(`${k}.heading`),
           heading: tr(`${k}.heading`),
-          body: `${e.lead(tr(`${k}.body`, { org_name: esc(d.org_name) }))}${e.facts(facts)}${e.p(tr(`${k}.signer`, { org_name: esc(d.org_name) }))}`,
+          body: `${e.lead(tr(`${k}.body`, { org_name: esc(d.org_name) }))}${d.document_title ? e.facts(facts) : ""}${e.p(tr(`${k}.signer`, { org_name: esc(d.org_name) }))}`,
           action: act(tr(`${k}.cta`), d.sign_url),
           ...(questions && { after: e.note(esc(questions)) }),
           signoff: manager ? { name: manager, role: "dembrane" } : c.signoff,
@@ -614,11 +661,11 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
         html: emailFrame({
           ...c,
           title: tr(`${k}.subject`, v),
-          preview: tr(`${k}.preview`, { ...v, signer_name: d.signer_name }),
+          preview: tr(`${k}.preview`),
           heading: tr(`${k}.heading`, v),
           body: `${e.lead(tr(`${k}.body`, { ...escAll({ ...v, signer_name: d.signer_name }), document_title: e.em(d.document_title) }))}${e.facts(facts)}${e.p(esc(attached))}${e.note(esc(tr(`${k}.verify`)))}`,
           action: act(tr(`${k}.cta`), d.document_url),
-          footer: tr("email.common.footer_account", escAll(v)),
+          footer: tr(`${k}.footer`),
         }),
         text: emailText([
           tr(`${k}.heading`, v),
@@ -739,7 +786,7 @@ function managerMessage(
     html: emailFrame({
       ...c,
       title: subjectOf(t, lang) ?? heading,
-      preview: leadText,
+      preview: tr(`${k}.preview`),
       heading,
       body: `${e.lead(lead)}${note ? e.p(esc(note)) : ""}${block}`,
       action: { label: action.label, url: action.url, fallback: c.fallback },

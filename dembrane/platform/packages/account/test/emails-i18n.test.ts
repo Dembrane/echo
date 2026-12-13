@@ -29,14 +29,14 @@ test("a text the locale has not translated yet renders in English", () => {
   expect(render(invite, "nl-NL").html).toContain(`${expected}<br>`);
 });
 
-test("English is the default and matches the old subject lines", () => {
+test("English is the default for subject lines", () => {
   expect(subjectOf(invite)).toBe("Your dembrane account for Acme");
   expect(
     subjectOf({
       template: "org_invite",
       data: { inviter_name: "Ann", org_name: "Org", role: "admin", invite_url: "u" },
     }),
-  ).toBe("Ann invited you to Org on dembrane");
+  ).toBe("Invitation to join an organisation on dembrane");
   expect(subjectOf({ template: "plain", data: { text: "x" } })).toBeNull();
 });
 
@@ -91,12 +91,12 @@ test("the offer sent email names the organisation and the offer and links where 
   expect(subjectOf(sent)).toBe("Your offer from dembrane is ready to sign");
   const en = render(sent);
   expect(en.text).toBe(
-    "Your offer is ready to sign\n\nWe've prepared an offer for Acme & Co. Read it through, and sign it online when you're ready.\n\nOffer: Acme x dembrane\nTotal incl. VAT: €1,000.00\n\nSomeone else signs for Acme & Co? Open the offer and name them there; they get their own link.\n\nRead and sign the offer:\nhttps://d/o/1/account/documents/2/sign\n\nThe dembrane team\n",
+    "Your offer is ready to sign\n\nWe've prepared an offer for Acme & Co. Open it to see who can sign.\n\nOffer: Acme x dembrane\nTotal incl. VAT: €1,000.00\n\nOnly the named signer can sign. If no one is named, any owner, admin or Billing member of Acme & Co can sign. Owners and admins can change the signer.\n\nOpen the offer\nhttps://d/o/1/account/documents/2/sign\n\nThe dembrane team\n",
   );
   expect(en.html).toContain("We've prepared an offer for Acme &amp; Co.");
   expect(en.html).toContain(">Acme x dembrane</td>");
   expect(en.html).toContain('href="https://d/o/1/account/documents/2/sign"');
-  expect(en.html).toContain("Read and sign the offer");
+  expect(en.html).toContain("Open the offer");
   expect(en.html).toContain("Or open this link:<br>");
   // Without a manager, the team signs and nobody is offered as a reply address.
   expect(en.html).not.toContain("Reply to this email");
@@ -108,7 +108,8 @@ test("the offer sent email names the organisation and the offer and links where 
   );
   expect(nl.text).toEndWith("\n\nHet dembrane-team\n");
   expect(nl.html).toContain('href="https://d/o/1/account/documents/2/sign"');
-  expect(nl.html).toContain("Offerte lezen en ondertekenen");
+  expect(nl.html).toContain("Offerte openen");
+  expect(nl.text).toContain("Alleen de aangewezen ondertekenaar kan tekenen.");
 });
 
 test("the offer sent email shows the offer's facts in the reader's language and is signed by the manager", () => {
@@ -148,11 +149,114 @@ test("the signer invite says who asked, for which organisation, and what to do i
       sign_url: "https://d/sign",
     },
   } as const;
-  expect(subjectOf(ask)).toBe("Bram <B> asked you to sign Acme x dembrane");
+  expect(subjectOf(ask)).toBe("Request to sign a document");
+  expect(subjectOf(ask, "nl-NL")).toBe("Verzoek om een document te ondertekenen");
   const { html, text } = render(ask);
   expect(html).toContain("Bram &lt;B&gt; named you as the person who signs");
   expect(html).not.toContain("<B>");
   expect(text).toContain("Not the right person to sign? Let Bram <B> know");
+  expect(text).not.toContain("Billing");
+  const until = "2026-09-10T12:15:00Z";
+  for (const locale of ["en-US", "nl-NL"]) {
+    const sign = render(
+      { ...ask, data: { ...ask.data, billing_until: until, valid_until: "2026-10-15" } },
+      locale,
+    );
+    const invitation = {
+      template: "account_room_invite",
+      data: { inviter_name: "Bram", org_name: "Acme", room_url: "https://d/room" },
+    } as const;
+    expect(subjectOf(invitation, locale)).not.toMatch(/Bram|Acme/);
+    const join = render({ ...invitation, data: { ...invitation.data, expires_at: until } }, locale);
+    const reminder = render({ ...ask, data: { ...ask.data, reminder: "yes" } }, locale);
+    for (const body of [reminder.html, reminder.text]) {
+      expect(body).toContain(locale === "en-US" ? "sent you a reminder" : "herinnert je");
+      expect(body).not.toMatch(
+        /named you|heeft jou aangewezen|Nothing will happen|Er gebeurt niets/,
+      );
+    }
+    const direct = { ...invitation, data: { ...invitation.data, added: "yes" } } as const;
+    expect(subjectOf(direct, locale)).toBe(
+      locale === "en-US" ? "You have data room access" : "Je hebt toegang tot de dataroom",
+    );
+    const added = render(direct, locale);
+    for (const body of [added.html, added.text]) {
+      expect(body).toContain(locale === "en-US" ? "added you" : "heeft je toegevoegd");
+      expect(body).toContain(locale === "en-US" ? "remove you" : "je te verwijderen");
+      expect(body).not.toMatch(/Nothing will happen|Er gebeurt niets|UTC/);
+    }
+    for (const body of [sign.html, sign.text]) {
+      expect(body).toContain("12:15 UTC");
+      expect(body).toContain(locale === "en-US" ? "15 October 2026" : "15 oktober 2026");
+      expect(body).toContain(
+        locale === "en-US" ? "signing deadline" : "uiterste datum om te ondertekenen",
+      );
+      expect(body).not.toMatch(/Nothing will happen|Er gebeurt niets/);
+      expect(body).toContain(locale === "en-US" ? "Billing" : "Facturering");
+      expect(body).toContain(locale === "en-US" ? "invoices" : "facturen");
+      expect(body).toContain(
+        locale === "en-US" ? "without a named signer" : "zonder aangewezen ondertekenaar",
+      );
+      expect(body).toContain(
+        locale === "en-US" ? "sign without joining" : "ondertekenen zonder lid te worden",
+      );
+    }
+    for (const body of [join.html, join.text]) {
+      expect(body).toContain("12:15 UTC");
+      expect(body).toContain(locale === "en-US" ? "workspaces" : "werkruimtes");
+      expect(body).toContain(locale === "en-US" ? "signed copies" : "ondertekende exemplaren");
+      expect(body).toContain(locale === "en-US" ? "task replies" : "antwoorden op taken");
+    }
+    expect(render(invitation, locale).text).not.toContain("UTC");
+  }
+});
+
+// Inbox previews can appear on a locked phone. A mail filter may also log a dropped subject.
+test("room, membership and signing subjects and previews do not interpolate customer data", () => {
+  for (const locale of LOCALES) {
+    const words = catalogEntries(
+      readFileSync(assetPath("i18n", "locales", `${locale}.po`), "utf8"),
+    );
+    for (const id of [
+      "email.account_signer_invite.reminder_subject",
+      "email.account_room_invite.added_subject",
+    ]) {
+      expect(words.get(id), `${locale} ${id}`).toBeTruthy();
+      expect(words.get(id), `${locale} ${id}`).not.toContain("{");
+    }
+    for (const template of [
+      "org_invite",
+      "account_room_invite",
+      "account_signer_invite",
+      "account_offer_sent",
+      "account_signed_copy",
+      "account_task_reminder",
+      "account_document_withdrawn",
+    ]) {
+      for (const field of ["subject", "preview"]) {
+        const id = `email.${template}.${field}`;
+        const text = words.get(id);
+        expect(text, `${locale} ${id}`).toBeTruthy();
+        expect(text, `${locale} ${id}`).not.toContain("{");
+      }
+    }
+  }
+});
+
+test("customer verification keeps the single-use code out of the subject and preview", () => {
+  const mail = { template: "account_confirmation_code", data: { code: "527893" } } as const;
+  for (const locale of LOCALES) {
+    const { html, text } = render(mail, locale);
+    const subject = subjectOf(mail, locale);
+    expect(subject).toBeTruthy();
+    expect(subject).not.toContain("527893");
+    expect(html.match(/527893/g)).toHaveLength(1);
+    expect(html).toContain(">527893</p>");
+    expect(text.match(/527893/g)).toHaveLength(1);
+    expect(text).toContain("10");
+    expect(text).not.toContain("email.account_confirmation");
+    if (locale === "nl-NL") expect(text).toContain("Deel de code met niemand");
+  }
 });
 
 test("the sign-in code stands on its own line", () => {

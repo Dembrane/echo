@@ -1,7 +1,12 @@
-import { NotFoundError, singleLine } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, singleLine } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
-import { type InviteCtx, notifyWorkspaceJoin, onboardedUser } from "./invites/accept";
+import {
+  applyOrgInvite,
+  type InviteCtx,
+  notifyWorkspaceJoin,
+  onboardedUser,
+} from "./invites/accept";
 import { grantInviteProjectShare, isOutsider } from "./invites/membership";
 import { withOrgCreateLock } from "./invites/storage";
 import { sendEmail } from "./jobs";
@@ -12,8 +17,8 @@ const ONBOARDING_LIMIT = { name: "onboarding", capacity: 5, windowSeconds: 3600 
 const ANSWERS_LIMIT = { name: "onboarding_answers", capacity: 10, windowSeconds: 3600 };
 
 /**
- * One-time onboarding, safe to repeat. Creates the app_user row, accepts every pending
- * invite for the user's verified email, and creates a personal org with a default
+ * One-time onboarding, safe to repeat. Creates the app_user row, accepts eligible workspace and Members
+ * invitations for the user's verified email, and creates a personal org with a default
  * workspace only when the user has legacy projects to move or no invite of any kind (an
  * invited user belongs to the inviter's org, not a stray one of their own, on a repeat too).
  */
@@ -22,6 +27,7 @@ export async function completeOnboarding(
   who: Signed,
   body: { org_name?: string | null },
 ) {
+  if (who.authKind === "staff_api_key") throw new ForbiddenError("access.forbidden");
   const { store, now, deps } = ctx;
   await deps.limiter.check(ONBOARDING_LIMIT, who.directusUserId);
 
@@ -110,17 +116,8 @@ export async function completeOnboarding(
   }
 
   for (const inv of email ? await store.pendingOrgInvites(email, now, "id") : []) {
-    const org = await store.org(inv.org_id);
-    if (!org || org.deleted_at) continue;
     try {
-      const rows = await store.orgMemberships(inv.org_id, userId, { activeOnly: true });
-      if (!rows.length)
-        await store.createMembership(
-          "org",
-          { orgId: inv.org_id, userId, role: inv.role || "member" },
-          now,
-        );
-      await store.updateOrgInvite(inv.id, { accepted_at: iso });
+      if (!(await applyOrgInvite(ctx, userId, inv, false))) continue;
       hadPendingInvite = true;
       joinedAnOrg = true;
     } catch (err) {

@@ -67,6 +67,82 @@ export type EventRow = typeof event.$inferSelect;
 export type LegalRow = typeof legal_text.$inferSelect;
 export type RoomPersonRow = typeof roomPerson.$inferSelect;
 
+/** The dashboard prompt needs the assignment and first signature, never the PDF or field values. */
+export type SigningFacts = Pick<
+  DocumentRow,
+  "kind" | "status" | "requiresSignature" | "signerEmail" | "validUntil" | "content"
+>;
+export type FirstSignature = Pick<SignatureRow, "email" | "signerUserId" | "outsideVia">;
+export type OpenTask = Pick<TaskRow, "id" | "title" | "code" | "kind" | "params" | "documentId"> & {
+  doc: SigningFacts | null;
+  first: FirstSignature | null;
+  dpaTextId: string | null;
+};
+
+/** One row per task. The slot constraint prevents double counting multi-party offers. */
+const openTaskFacts = sql<OpenTask[]>`coalesce(json_agg(json_build_object(
+    'id', ${task.id}, 'title', ${task.title}, 'kind', ${task.kind}, 'code', ${task.code},
+    'params', ${task.params}, 'documentId', ${task.documentId},
+    'dpaTextId', case when coalesce(${doc.content}->>'processing_terms','') = '' then ${doc.dpaTextId} end,
+    'doc', case when ${doc.id} is not null then json_build_object(
+      'kind', ${doc.kind}, 'status', ${doc.status}, 'signerEmail', ${doc.signerEmail},
+      'validUntil', ${doc.validUntil}, 'requiresSignature', ${doc.requiresSignature},
+      'content', json_build_object('second_signer', ${doc.content}->'second_signer')) end,
+    'first', case when ${signature.id} is not null then json_build_object(
+      'signerUserId', ${signature.signerUserId}, 'email', ${signature.email}, 'outsideVia', ${signature.outsideVia}) end
+  ) order by ${task.createdAt}, ${task.id})
+  filter (where ${task.status} in ('open', 'changes_requested')), '[]'::json)`;
+const taskDocument = and(eq(doc.id, task.documentId), eq(doc.orgId, task.orgId));
+const taskSignature = and(
+  eq(signature.documentId, doc.id),
+  eq(signature.orgId, doc.orgId),
+  eq(signature.slot, "customer"),
+);
+
+// A verified member cannot inherit an old pending, withdrawn or expired room grant
+// just by joining the organisation through a different route.
+const acceptedRoom = sql`${roomPerson.appUserId} is not null and (
+  ${roomPerson.orgInviteId} is null
+  or exists (select 1 from org_invite i where i.id = ${roomPerson.orgInviteId}
+    and i.org_id = ${roomPerson.orgId} and i.email = ${roomPerson.email}
+    and i.purpose = 'room' and i.accepted_at is not null and i.deleted_at is null)
+)`;
+
+// An independent account role can carry labels while this invitation is waiting or
+// after it expires. Neither the labels nor a matching address count as acceptance.
+const unclaimedUntil = sql<
+  string | null
+>`(select i.expires_at from org_invite i where i.id = ${roomPerson.orgInviteId}
+  and i.org_id = ${roomPerson.orgId} and i.email = ${roomPerson.email}
+  and i.purpose = 'room' and i.accepted_at is null and i.deleted_at is null)`;
+
+/** Keep the row id for edits. An unclaimed, expired invitation supplies no profile data. */
+export function roleLabels(
+  profile: { row: RoomPersonRow; unclaimedUntil: string | null },
+  now: Date,
+): RoomPersonRow {
+  const { row, unclaimedUntil: until } = profile;
+  if (!until || Date.parse(until) > now.getTime()) return row;
+  return {
+    ...row,
+    invitedBy: null,
+    accessGrantedAt: null,
+    ...(!row.appUserId && { labels: [], other: null, labelsAnsweredAt: null }),
+  };
+}
+
+/** The first customer signature closes the naming, even if another party still signs. */
+function waitingForCustomer(email: string, now: Date) {
+  return and(
+    sql`lower(${doc.signerEmail}) = ${email.trim().toLowerCase()}`,
+    eq(doc.requiresSignature, true),
+    inArray(doc.status, ["sent", "viewed"]),
+    sql`(${doc.kind} <> 'offer' or ${doc.validUntil} is null or ${doc.validUntil} >= ${now.toISOString().slice(0, 10)})`,
+    sql`exists (select 1 from org o where o.id = ${doc.orgId} and o.deleted_at is null)`,
+    sql`not exists (select 1 from account_signature s where s.document_id = ${doc.id} and s.slot = 'customer')`,
+  );
+}
+
 /** Drizzle queries only; every method takes the organisation first where it has one. */
 export const store = {
   async org(c: Conn, id: string): Promise<OrgRow | null> {
@@ -182,7 +258,7 @@ export const store = {
       .select()
       .from(org_membership)
       .where(and(eq(org_membership.org_id, orgId), eq(org_membership.user_id, appUserId)))
-      .orderBy(asc(org_membership.created_at))
+      .orderBy(sql`${org_membership.deleted_at} is not null`, asc(org_membership.created_at))
       .limit(1);
     return row ?? null;
   },
@@ -258,7 +334,9 @@ export const store = {
     return c
       .select({
         appUserId: app_user.id,
-        email: sql<string | null>`coalesce(${auth_user.email}, ${app_user.email})`,
+        userId: auth_user.id,
+        email: auth_user.email,
+        verified: auth_user.emailVerified,
         name: app_user.display_name,
         role: org_membership.role,
         language: schema.directus_users.language,
@@ -281,7 +359,9 @@ export const store = {
     return c
       .select({
         appUserId: app_user.id,
-        email: sql<string | null>`coalesce(${auth_user.email}, ${app_user.email})`,
+        directusUserId: app_user.directus_user_id,
+        email: auth_user.email,
+        verified: auth_user.emailVerified,
         name: app_user.display_name,
         role: org_membership.role,
         since: org_membership.created_at,
@@ -293,31 +373,15 @@ export const store = {
       .orderBy(asc(org_membership.created_at));
   },
 
-  /**
-   * Someone named to sign shows among the organisation's members as invited, with the
-   * billing role (signing and paying is what it is for). Their invitation email is the
-   * signing email, so none goes out here. Nothing changes when they are a member already
-   * or have an invitation waiting; true when an invitation was made.
-   */
-  async inviteSigner(
-    c: Conn,
-    row: { id: string; orgId: string; email: string; invitedBy: string | null; now: Date },
-  ): Promise<boolean> {
-    return (await store.inviteToOrg(c, { ...row, role: "billing" })) !== null;
-  },
-
-  /**
-   * A pending invitation to the organisation, valid as long as an offer stays open to sign
-   * (30 days). One per address: nothing is made for a member or for an address with an
-   * invitation waiting. Returns the id of the invitation made, else null.
-   */
+  /** Called after locking the organisation. A room grant is independent of signing.
+   * An explicit Members invitation supersedes the conditional Billing hold in either order. */
   async inviteToOrg(
     c: Conn,
     row: {
       id: string;
       orgId: string;
       email: string;
-      role: "member" | "billing";
+      purpose: "room" | "signer";
       invitedBy: string | null;
       now: Date;
     },
@@ -332,17 +396,20 @@ export const store = {
         and(
           eq(org_membership.org_id, row.orgId),
           isNull(org_membership.deleted_at),
-          sql`lower(coalesce(${auth_user.email}, ${app_user.email})) = ${e}`,
+          sql`lower(${auth_user.email}) = ${e}`,
         ),
       )
       .limit(1);
     if (member) return null;
-    if (await store.pendingOrgInvite(c, row.orgId, e, row.now)) return null;
+    const pending = await store.pendingOrgInvites(c, row.orgId, row.now, e);
+    if (row.purpose === "signer" && pending.some((i) => i.purpose !== "room")) return null;
     await c.insert(org_invite).values({
       id: row.id,
       org_id: row.orgId,
       email: e,
-      role: row.role,
+      purpose: row.purpose,
+      role: row.purpose === "room" ? "member" : "billing",
+      created_at: row.now.toISOString(),
       invited_by: row.invitedBy,
       expires_at: new Date(row.now.getTime() + 30 * 86_400_000).toISOString(),
     });
@@ -355,7 +422,7 @@ export const store = {
    */
   async pendingOrgInvites(c: Conn, orgId: string, now: Date, email?: string) {
     return c
-      .select({ id: org_invite.id, role: org_invite.role, email: org_invite.email })
+      .select()
       .from(org_invite)
       .where(
         and(
@@ -368,46 +435,48 @@ export const store = {
       );
   },
 
-  async pendingOrgInvite(c: Conn, orgId: string, email: string, now: Date) {
-    const [row] = await store.pendingOrgInvites(c, orgId, now, email);
-    return row ?? null;
-  },
-
-  /**
-   * The invitations made because `email` was named to sign in the organisation: by a naming,
-   * or again when they were taken out of the room while still named.
-   */
-  async signerInviteIds(c: Conn, orgId: string, email: string): Promise<string[]> {
-    const rows = await c
-      .select({ id: sql<string | null>`${event.detail}->>'invite_id'` })
-      .from(event)
+  /** An id alone is insufficient. Verify the grant belongs to this organisation and address. */
+  async roomGrant(c: Conn, row: RoomPersonRow) {
+    if (!row.orgInviteId) return null;
+    const [grant] = await c
+      .select()
+      .from(org_invite)
       .where(
         and(
-          eq(event.orgId, orgId),
-          inArray(event.type, [
-            "document.signer_named",
-            "document.signer_replaced",
-            "room.person_removed",
-          ]),
-          sql`lower(${event.detail}->>'email') = ${email.trim().toLowerCase()}`,
+          eq(org_invite.id, row.orgInviteId),
+          eq(org_invite.org_id, row.orgId),
+          eq(org_invite.purpose, "room"),
+          eq(org_invite.email, row.email),
+          isNull(org_invite.deleted_at),
         ),
       );
-    return rows.flatMap((r) => (r.id ? [r.id] : []));
+    return grant ?? null;
   },
 
-  /**
-   * Withdraws an invitation (soft delete): its link and the code sign-in it allowed stop.
-   * One already taken up or withdrawn stays as it is. True when this withdrew it.
-   */
-  async withdrawOrgInvite(c: Conn, id: string, now: Date): Promise<boolean> {
+  /** Never withdraw a Members invitation, even if a stale row or historical event points at it. */
+  async withdrawGrants(
+    c: Conn,
+    orgId: string,
+    email: string,
+    grant: { roomId: string } | "signer",
+    now: Date,
+  ): Promise<string[]> {
     const rows = await c
       .update(org_invite)
       .set({ deleted_at: now.toISOString() })
       .where(
-        and(eq(org_invite.id, id), isNull(org_invite.accepted_at), isNull(org_invite.deleted_at)),
+        and(
+          eq(org_invite.org_id, orgId),
+          eq(org_invite.email, email.toLowerCase()),
+          grant === "signer"
+            ? eq(org_invite.purpose, "signer")
+            : and(eq(org_invite.purpose, "room"), eq(org_invite.id, grant.roomId)),
+          isNull(org_invite.accepted_at),
+          isNull(org_invite.deleted_at),
+        ),
       )
       .returning({ id: org_invite.id });
-    return rows.length > 0;
+    return rows.map((r) => r.id);
   },
 
   async usage(c: Conn, orgId: string) {
@@ -443,6 +512,7 @@ export const store = {
       .where(
         and(
           sql`lower(${org_invite.email}) = ${e}`,
+          inArray(org_invite.purpose, ["room", "membership"]),
           isNull(org_invite.accepted_at),
           isNull(org_invite.deleted_at),
           gt(org_invite.expires_at, at),
@@ -466,22 +536,22 @@ export const store = {
     const [signer] = await c
       .select({ id: doc.id })
       .from(doc)
-      .where(and(sql`lower(${doc.signerEmail}) = ${e}`, inArray(doc.status, ["sent", "viewed"])))
+      .where(waitingForCustomer(e, now))
       .limit(1);
     return Boolean(signer);
   },
 
   /** Documents waiting for this person's signature, in any organisation. */
-  async waitingForSigner(c: Conn, email: string): Promise<DocumentRow[]> {
+  async waitingForSigner(
+    c: Conn,
+    email: string,
+    now: Date,
+    orgId?: string,
+  ): Promise<DocumentRow[]> {
     return c
       .select()
       .from(doc)
-      .where(
-        and(
-          sql`lower(${doc.signerEmail}) = ${email.trim().toLowerCase()}`,
-          inArray(doc.status, ["sent", "viewed"]),
-        ),
-      )
+      .where(and(waitingForCustomer(email, now), orgId ? eq(doc.orgId, orgId) : undefined))
       .orderBy(desc(doc.sentAt));
   },
 
@@ -744,6 +814,23 @@ export const store = {
 
   // ── timeline ──────────────────────────────────────────────────────────
 
+  /** Keep invitation generations distinct even across a removal and re-naming. */
+  async lastNaming(c: Conn, orgId: string, documentId: string): Promise<Date | null> {
+    const [row] = await c
+      .select({ at: event.createdAt, named: sql<string | null>`${event.detail}->>'named_at'` })
+      .from(event)
+      .where(
+        and(
+          eq(event.orgId, orgId),
+          eq(event.subjectId, documentId),
+          inArray(event.type, ["document.signer_named", "document.signer_replaced"]),
+        ),
+      )
+      .orderBy(desc(event.createdAt), desc(event.id))
+      .limit(1);
+    return row?.named ? new Date(row.named) : (row?.at ?? null);
+  },
+
   async events(c: Conn, orgId: string, limit = 200): Promise<EventRow[]> {
     return c
       .select()
@@ -820,7 +907,12 @@ export const store = {
   async roomPeople(c: Conn, orgId: string) {
     const inviter = alias(app_user, "room_inviter_user");
     return c
-      .select({ row: roomPerson, inviterName: inviter.display_name })
+      .select({
+        row: roomPerson,
+        inviterName: inviter.display_name,
+        accepted: sql<boolean>`${acceptedRoom}`,
+        unclaimedUntil,
+      })
       .from(roomPerson)
       .leftJoin(inviter, eq(inviter.id, roomPerson.invitedBy))
       .where(eq(roomPerson.orgId, orgId))
@@ -845,35 +937,42 @@ export const store = {
     return row ?? null;
   },
 
-  /** A person's room row: by their app user, or by address on a row that has none yet. */
-  async roomPersonOf(
-    c: Conn,
-    orgId: string,
-    appUserId: string,
-    email: string | null,
-  ): Promise<RoomPersonRow | null> {
+  /** Only a bound account can use an accepted invitation, even if an address changes hands. */
+  async roomPersonOf(c: Conn, orgId: string, appUserId: string): Promise<RoomPersonRow | null> {
     const [row] = await c
       .select()
+      .from(roomPerson)
+      .where(and(eq(roomPerson.orgId, orgId), acceptedRoom, eq(roomPerson.appUserId, appUserId)))
+      .limit(1);
+    return row ?? null;
+  },
+
+  /** For a verified owner, admin or Billing member only. Never use this to grant access. */
+  async labelsForRole(c: Conn, orgId: string, appUserId: string, email: string, now: Date) {
+    const unclaimedRoom = isNotNull(unclaimedUntil);
+    const [profile] = await c
+      .select({ row: roomPerson, unclaimedUntil })
       .from(roomPerson)
       .where(
         and(
           eq(roomPerson.orgId, orgId),
           or(
-            eq(roomPerson.appUserId, appUserId),
-            email
-              ? and(isNull(roomPerson.appUserId), eq(roomPerson.email, email.toLowerCase()))
-              : undefined,
+            and(eq(roomPerson.appUserId, appUserId), or(acceptedRoom, unclaimedRoom)),
+            and(isNull(roomPerson.appUserId), eq(roomPerson.email, email), unclaimedRoom),
           ),
         ),
       )
+      .orderBy(sql`${roomPerson.appUserId} is null`)
       .limit(1);
-    return row ?? null;
+    return profile ? roleLabels(profile, now) : null;
   },
 
-  /** The row, held until the transaction ends, so two changes to one person take turns. */
-  async holdRoomPerson(c: Conn, id: string): Promise<RoomPersonRow | null> {
-    const [row] = await c.select().from(roomPerson).where(eq(roomPerson.id, id)).for("update");
-    return row ?? null;
+  /** A pending link cannot follow an address to a different person after a label edit. */
+  async roomRecipientMatches(c: Conn, row: RoomPersonRow) {
+    if (!row.appUserId) return true;
+    const user = await store.appUser(c, row.appUserId);
+    const identity = user?.directus_user_id ? await store.identity(c, user.directus_user_id) : null;
+    return Boolean(identity?.verified && identity.email.toLowerCase() === row.email);
   },
 
   /** False when the address is in the organisation's room already (unique per address). */
@@ -974,8 +1073,8 @@ export const store = {
   /**
    * One query, on the org_membership user and account_task org and status indexes: every
    * organisation with account content where the person holds one of `roles`, with task
-   * counts (withdrawn tasks left out, locked ones in, and how many wait on them now) and
-   * the oldest task waiting on them.
+   * totals and the open tasks in creation order. The viewer's signing rights determine
+   * which of them can be acted on now.
    */
   async tasksSummary(c: Conn, appUserId: string, roles: readonly string[]) {
     return (
@@ -987,23 +1086,14 @@ export const store = {
           account_stage: org.account_stage,
           tasks_done: sql<number>`count(${task.id}) filter (where ${task.status} = 'done')::int`,
           tasks_total: sql<number>`count(${task.id}) filter (where ${task.status} <> 'withdrawn')::int`,
-          tasks_waiting: sql<number>`count(${task.id}) filter (where ${task.status} in ('open', 'changes_requested'))::int`,
-          // The oldest task waiting on the person: its title, or its code and params.
-          next_task: sql<{
-            title: string | null;
-            code: string | null;
-            params: unknown;
-            document_id: string | null;
-            document_kind: string | null;
-          } | null>`(select json_build_object('title', t2.title, 'code', t2.code, 'params', t2.params,
-            'document_id', t2.document_id,
-            'document_kind', (select d2.kind from account_document d2 where d2.id = t2.document_id)) from account_task t2
-          where t2.org_id = ${org.id} and t2.status in ('open', 'changes_requested')
-          order by t2.created_at, t2.id limit 1)`,
+          role: org_membership.role,
+          open: openTaskFacts,
         })
         .from(org_membership)
         .innerJoin(org, eq(org.id, org_membership.org_id))
         .leftJoin(task, eq(task.orgId, org.id))
+        .leftJoin(doc, taskDocument)
+        .leftJoin(signature, taskSignature)
         .where(
           and(
             eq(org_membership.user_id, appUserId),
@@ -1012,7 +1102,7 @@ export const store = {
             isNull(org.deleted_at),
           ),
         )
-        .groupBy(org.id)
+        .groupBy(org.id, org_membership.role)
         // Only organisations with account content: a stage, a task, or a document that was sent.
         .having(
           sql`${org.account_stage} is not null or count(${task.id}) > 0 or exists (select 1 from account_document d where d.org_id = ${org.id} and d.status <> 'draft')`,
@@ -1021,23 +1111,19 @@ export const store = {
     );
   },
 
-  /**
-   * Every organisation where the person is a member (holding none of `roles`) brought into
-   * the data room, by their app user or by their verified address on a row that has none
-   * yet, with the counts of the tasks a room member reads: those on the offer and the DPA,
-   * never a draft, billing details left out (withdrawn tasks out of the total). One row per
-   * organisation; tasks are counted distinct, as a person can match two room rows (one by
-   * app user, one by address). No index of its own and no migration: it can start from the
-   * person's memberships (org_membership_user_id_index), and account_room_person is then
-   * read per organisation on its (organisation, app user) index and (organisation,
-   * address) unique key.
-   */
-  async roomTasksSummary(
-    c: Conn,
-    appUserId: string,
-    email: string | null,
-    roles: readonly string[],
-  ) {
+  /** The same open tasks used by the dashboard prompt, for account reminder emails. */
+  async openTasks(c: Conn, orgId: string) {
+    const [row] = await c
+      .select({ open: openTaskFacts })
+      .from(task)
+      .leftJoin(doc, taskDocument)
+      .leftJoin(signature, taskSignature)
+      .where(and(eq(task.orgId, orgId), inArray(task.status, [...OPEN])));
+    return row?.open ?? [];
+  },
+
+  /** Room members see task counts only for their own accepted grants and shared documents. */
+  async roomTasksSummary(c: Conn, appUserId: string, roles: readonly string[]) {
     return c
       .select({
         org_id: org.id,
@@ -1064,19 +1150,15 @@ export const store = {
           eq(task.orgId, org.id),
           sql`${task.kind} <> 'billing_details'`,
           sql`exists (select 1 from account_document d where d.id = ${task.documentId}
-            and d.kind in ('offer', 'dpa') and d.status <> 'draft')`,
+            and d.org_id = ${org.id} and d.kind in ('offer', 'dpa') and d.status not in ('draft', 'void'))`,
         ),
       )
       .where(
         and(
           isNotNull(roomPerson.accessGrantedAt),
+          acceptedRoom,
           isNull(org.deleted_at),
-          or(
-            eq(roomPerson.appUserId, appUserId),
-            email
-              ? and(isNull(roomPerson.appUserId), eq(roomPerson.email, email.toLowerCase()))
-              : undefined,
-          ),
+          eq(roomPerson.appUserId, appUserId),
         ),
       )
       .groupBy(org.id)

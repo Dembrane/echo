@@ -51,7 +51,7 @@ export const UserAvatar = ({ size = 32 }: UserAvatarProps) => {
 
 /**
  * Anyone's picture, not only the signed-in user's: their uploaded avatar, else their
- * initials (from the name, else the email). Dimmed draws it faded, for someone invited
+ * initials (from the name, else the email). Dimmed marks someone invited
  * who has not joined yet. From 28px up, initials are set at the smallest text size rather
  * than Mantine's smaller default.
  */

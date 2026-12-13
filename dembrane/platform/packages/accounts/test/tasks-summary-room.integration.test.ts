@@ -135,6 +135,39 @@ run("tasks summary with room access", () => {
     }
   });
 
+  test("the prompt skips an expired offer and a DPA assigned elsewhere, without changing totals", async () => {
+    const offer = (await store.documents(w.db, w.orgId)).find((d) => d.kind === "offer");
+    const dpa = (await store.documents(w.db, w.orgId)).find((d) => d.kind === "dpa");
+    if (!offer || !dpa) throw new Error("Missing offer or DPA");
+    const pending = (await store.tasks(w.db, w.orgId)).filter((t) =>
+      ["open", "changes_requested"].includes(t.status),
+    );
+    const other = pending.filter((t) => t.code !== "who_signs" && t.kind !== "sign");
+    const before = await mine("admin");
+    expect(before?.next_task_code).toBe("who_signs");
+    try {
+      await store.updateDocument(w.db, offer.id, { validUntil: "2001-01-01" });
+      expect(await mine("admin")).toMatchObject({
+        tasks_total: before?.tasks_total,
+        tasks_waiting: other.length,
+        next_task_title: other[0]?.title,
+        next_task_document_id: other[0]?.documentId,
+      });
+      // Reassigning the independent DPA affects only its new signer.
+      await store.updateDocument(w.db, dpa.id, { signerEmail: "billing@example.test" });
+      expect((await mine("admin"))?.tasks_waiting).toBe(other.length);
+      expect(await mine("billing")).toMatchObject({
+        tasks_waiting: other.length + 1,
+        next_task_document_id: dpa.id,
+        next_task_document_kind: "dpa",
+      });
+      expect((await mine(colleague))?.tasks_waiting).toBe(0);
+    } finally {
+      await store.updateDocument(w.db, offer.id, { validUntil: offer.validUntil });
+      await store.updateDocument(w.db, dpa.id, { signerEmail: dpa.signerEmail });
+    }
+  });
+
   test("a room member sees the organisation as room access, counting only what they read", async () => {
     const row = await mine(colleague);
     expect(row?.access).toBe("room");

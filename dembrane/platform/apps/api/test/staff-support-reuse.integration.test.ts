@@ -73,6 +73,23 @@ run("an approval ends with the support visit it was given to", () => {
       {},
     );
     expect(asked.status).toBe(200);
+    const customer = people.customer;
+    byId.set(customer.directusUserId, { ...customer, accountConfirmedUntil: 0 });
+    try {
+      expect(
+        (
+          await call(
+            customer,
+            "POST",
+            `/api/v2/workspaces/${ws.workspace}/support-access/requests/${asked.data.id}/approve`,
+          )
+        ).status,
+      ).toBe(403);
+      expect((await setSwitch(true)).status).toBe(403);
+      expect(await canChange()).toBe(false);
+    } finally {
+      byId.set(customer.directusUserId, customer);
+    }
     const approved = await call(
       people.customer,
       "POST",
@@ -119,6 +136,7 @@ run("an approval ends with the support visit it was given to", () => {
         directusUserId: u.userId,
         isStaff: Boolean(directusRoleId),
         staffConfirmed: Boolean(directusRoleId),
+        accountConfirmedUntil: Date.now() + 600_000,
         staffPolicies: directusRoleId ? STAFF_POLICIES : [],
       };
       byId.set(p.directusUserId, p);
@@ -258,11 +276,16 @@ run("an approval ends with the support visit it was given to", () => {
       role: "member",
     });
     const visitRow = await approvedVisit();
-    const removed = await call(
-      people.customer,
-      "DELETE",
-      `/api/v2/orgs/${ws.org}/members/${people.staff.appUserId}`,
-    );
+    const remove = () =>
+      call(people.customer, "DELETE", `/api/v2/orgs/${ws.org}/members/${people.staff.appUserId}`);
+    // ensureUser created the customer before their first code sign-in.
+    expect((await remove()).status).toBe(403);
+    expect(await canChange()).toBe(true);
+    await db
+      .update(schema.auth_user)
+      .set({ emailVerified: true })
+      .where(eq(schema.auth_user.id, people.customer.directusUserId));
+    const removed = await remove();
     expect(removed.status).toBe(200);
     expect((await setSwitch(true)).status).toBe(200);
     const back = await join();

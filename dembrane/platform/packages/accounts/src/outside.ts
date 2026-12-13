@@ -5,6 +5,7 @@ import { documentDetail } from "./customer";
 import { type AccountsDeps, isUuid } from "./deps";
 import { sha256Hex, verifiedDocumentBytes } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
+import { releaseSignerInvite } from "./invite";
 import { requestInvoices } from "./invoice";
 import { amsterdamDay } from "./invoice-plan";
 import type { OfferContent } from "./offer";
@@ -227,6 +228,7 @@ export async function acceptOutside(
         customerReference: reference,
         recordedBy: who.directusUserId,
       });
+      if (locked.signerEmail) await releaseSignerInvite(tx, org.id, locked.signerEmail, now);
       // An offer that also asks for dembrane's counter-signature waits for it: the timeline
       // records the acceptance, and the counter-signature completes the offer.
       if (kind === "offer") {

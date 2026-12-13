@@ -1,5 +1,5 @@
 import type { Principal, StaffPolicy } from "@dembrane/access";
-import { UnauthenticatedError } from "@dembrane/core";
+import { ForbiddenError, UnauthenticatedError } from "@dembrane/core";
 import type { Logger } from "@dembrane/observability";
 import type { Context } from "hono";
 import { getConnInfo } from "hono/bun";
@@ -40,6 +40,10 @@ export interface Signed extends Principal {
   readonly staffIdleUntil?: number;
   /** True only during the short window after this browser verified its second factor. */
   readonly staffConfirmed?: boolean;
+  /** A sign-in or code on this browser. Activity never moves this deadline. */
+  readonly accountConfirmedUntil?: number;
+  /** A non-credential to detect a switch of account or browser during confirmation. */
+  readonly accountChallenge?: { session: string; method: "totp" | "email" };
   /** Set when the caller presented a staff API key instead of signing in. */
   readonly apiKey?: { readonly id: string; readonly kind: "staff_api_key" | "legacy" };
 }
@@ -52,6 +56,7 @@ export type Env = {
     principal: Signed | null;
     clientIp: string;
     staffSessionId?: string;
+    customerSessionId?: string;
   };
 };
 
@@ -83,6 +88,26 @@ export function requireUser(c: Ctx): Signed {
   const p = c.get("principal");
   if (!p) throw new UnauthenticatedError("auth.session_expired");
   return p;
+}
+
+/** Check after the caller's ordinary permissions. This never grants a role. */
+export function requireAccountConfirmation(
+  who: Pick<Signed, "authKind" | "apiKey" | "accountConfirmedUntil" | "accountChallenge">,
+): void {
+  if (who.apiKey || who.authKind === "staff_api_key") throw new ForbiddenError("access.forbidden");
+  const until = who.accountConfirmedUntil;
+  if (until === undefined || !Number.isFinite(until) || until <= Date.now())
+    throw new ForbiddenError("auth.confirmation_required", {
+      ...(who.accountChallenge && { details: who.accountChallenge }),
+    });
+}
+
+export function requireRoleConfirmation(who: Signed, role: string, previous?: string): void {
+  // Both organisation and workspace managers hold Billing permissions. Stepping
+  // down or repeating a saved role adds no privilege.
+  if (role === previous || previous === "owner" || (previous === "admin" && role === "billing"))
+    return;
+  if (role === "owner" || role === "admin" || role === "billing") requireAccountConfirmation(who);
 }
 
 export * as v from "./validate";

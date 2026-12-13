@@ -1,6 +1,7 @@
 import { invite as inviteCodes } from "@/lib/errors/catalog/invite.gen";
 import { room as roomCodes } from "@/lib/errors/catalog/room.gen";
 import {
+	type AddRoomPersonRequestT,
 	HintLabel,
 	RoomLabel,
 	type RoomLabelT,
@@ -13,7 +14,8 @@ import { AccountsApiError } from "./client";
 /**
  * The data room in fixture mode, by the server's rules (platform/packages/accounts/src/
  * room.ts and access.ts): who is in the room by role, by invitation or not at all, who may
- * bring whom in, take whom out and change what they do, and the once-asked labels question.
+ * bring whom in, take whom out and change what they do (their own labels included), and
+ * the once-asked labels question.
  * The person asking is the fixture actor: Robin (admin), Bo (Billing), Sam (a member Robin
  * brought in), Kim (a member outside the room) or Noor (invited, not joined yet). The
  * harness picks one with `?as=`.
@@ -37,6 +39,7 @@ export interface RoomRow {
 	other: string | null;
 	/** Set: they read the offer and the DPA (while a member or invited). Null: labels only. */
 	access_granted_at: string | null;
+	expires_at?: string;
 	invited_by: { app_user_id: string; name: string } | null;
 	labels_answered_at: string | null;
 }
@@ -231,6 +234,9 @@ function baseRoom(): RoomState {
 			access_granted_at:
 				p.room === "by_invite" ? (p.invited_at ?? now()) : null,
 			email: p.email,
+			...(p.status === "invited" && {
+				expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+			}),
 			id: p.id as string,
 			invited_by: p.invited_by,
 			labels: [...p.labels],
@@ -287,6 +293,17 @@ export const forbidden = () => new AccountsApiError(403, "Forbidden");
 const me = () => ACTORS[fixtureActor()];
 /** The signed-in person's address, for the named signer's checks. */
 export const actorEmail = () => me().email;
+export function joinBilling(r: RoomState, name: string) {
+	if (r.members.some((m) => m.email === me().email))
+		throw new AccountsApiError(409, "The invitation changed.");
+	r.members.push({
+		app_user_id: me().app_user_id,
+		email: me().email,
+		name,
+		role: "billing",
+	});
+}
+
 const memberByEmail = (r: RoomState, email: string) =>
 	r.members.find((m) => m.email === email);
 const rowOf = (r: RoomState, email: string) =>
@@ -347,8 +364,8 @@ function people(r: RoomState, viewer = true): RoomPersonT[] {
 			invited_by: row?.invited_by ?? null,
 			labels: inOrder(row?.labels ?? []),
 			labels_answered_at: row?.labels_answered_at ?? null,
-			may_relabel: may && who.room !== "none" && !self,
-			may_remove: may && who.room === "by_invite",
+			may_relabel: who.room !== "none" && (may || (viewer && self)),
+			may_remove: may && who.room === "by_invite" && !self,
 			name: who.name,
 			org_role: who.role,
 			other: row?.other ?? null,
@@ -404,6 +421,9 @@ export function roomPage(r: RoomState): RoomPageT {
 			labels_question: asksLabels(rowOf(r, me().email)),
 			may_dismiss_hints: via === "account",
 			may_invite_new: mayInviteNew(myRole(r)),
+			...(mayInviteNew(myRole(r)) && {
+				workspaces_reached: r.workspaces_reached,
+			}),
 			room: via === "room" ? "by_invite" : "by_role",
 		},
 		people: via === "room" ? all.filter((p) => p.room !== "none") : all,
@@ -422,15 +442,7 @@ export const staffRoomPage = (r: RoomState): RoomPageT => ({
 const personOf = (r: RoomState, email: string) =>
 	people(r).find((p) => p.email === email) as RoomPersonT;
 
-export function addRoomPerson(
-	r: RoomState,
-	body: {
-		email: string;
-		name: string;
-		labels: RoomLabelT[];
-		other: string | null;
-	},
-) {
+export function addRoomPerson(r: RoomState, body: AddRoomPersonRequestT) {
 	requireRoom(r);
 	const email = body.email.trim().toLowerCase();
 	if (email === me().email) throw refuse(400, "invite.self");
@@ -450,6 +462,22 @@ export function addRoomPerson(
 	});
 	const inByRole = member && runsAccount(member.role);
 	const inRoomAlready = row?.access_granted_at && (member || pending);
+	const expected = body.expected_person;
+	if (
+		expected &&
+		((expected.person_id && !inRoomAlready && !inByRole) ||
+			expected.person_id !== (row?.id ?? null) ||
+			expected.app_user_id !== (member?.app_user_id ?? null))
+	)
+		throw refuse(404, "room.person_not_found");
+	const edit = body.labels_only;
+	if (
+		edit &&
+		(!(inByRole || inRoomAlready) ||
+			edit.person_id !== (row?.id ?? null) ||
+			edit.app_user_id !== (member?.app_user_id ?? null))
+	)
+		throw refuse(404, "room.person_not_found");
 	if (inByRole || inRoomAlready) {
 		if (!manages(r, row)) throw refuse(403, "room.manage_forbidden");
 		if (row) Object.assign(row, { labels, other: body.other });
@@ -505,20 +533,33 @@ export function removeRoomPerson(r: RoomState, personId: string) {
 	};
 }
 
+/**
+ * Anyone in the room says what they do, at any time: the answer to the once-asked question
+ * or a change later; either answers it. Someone in by role gets their row here.
+ */
 export function answerRoomLabels(
 	r: RoomState,
 	body: { labels: RoomLabelT[]; other: string | null },
 ) {
 	requireRoom(r);
-	const row = rowOf(r, me().email);
-	if (!row || !asksLabels(row)) {
-		if (row?.labels_answered_at)
-			throw refuse(409, "room.labels_already_answered");
-		throw refuse(409, "room.no_labels_question");
+	const email = me().email;
+	let row = rowOf(r, email);
+	if (!row) {
+		row = {
+			access_granted_at: null,
+			email,
+			id: crypto.randomUUID(),
+			invited_by: null,
+			labels: [],
+			labels_answered_at: null,
+			name: memberByEmail(r, email)?.name ?? email,
+			other: null,
+		};
+		r.rows.push(row);
 	}
 	Object.assign(row, {
 		labels: inOrder(body.labels),
-		labels_answered_at: now(),
+		labels_answered_at: row.labels_answered_at ?? now(),
 		other: body.other,
 	});
 	return personOf(r, row.email);
@@ -557,27 +598,36 @@ const invitedRow = (r: RoomState, token: string) => {
 	return row;
 };
 
+const roomDeadline = (row: RoomRow) =>
+	row.expires_at ??
+	new Date(
+		Date.parse(row.access_granted_at as string) + 30 * 86_400_000,
+	).toISOString();
+
 export function roomInvite(r: RoomState, orgName: string, token: string) {
 	const row = invitedRow(r, token);
 	const [first, ...rest] = row.name.split(" ");
-	// Joined: accepted; an invitation still waiting: open; else it lapsed or was withdrawn.
-	const status = memberByEmail(r, row.email)
-		? ("accepted" as const)
-		: r.invites.includes(row.email)
-			? ("open" as const)
-			: ("closed" as const);
+	if (memberByEmail(r, row.email))
+		return {
+			for_viewer: row.email === me().email,
+			status: "accepted" as const,
+		};
+	if (!r.invites.includes(row.email)) return { status: "closed" as const };
+	const expires_at = roomDeadline(row);
+	if (Date.parse(expires_at) <= Date.now())
+		return { status: "expired" as const };
 	return {
+		expires_at,
+		for_viewer: row.email === me().email,
 		has_account: false,
 		inviter: row.invited_by ? { name: row.invited_by.name } : null,
-		labels: inOrder(row.labels),
 		organisation: { name: orgName },
-		other: row.other,
 		person: {
 			email: row.email,
 			first_name: first ?? "",
 			last_name: rest.join(" "),
 		},
-		status,
+		status: "open" as const,
 	};
 }
 
@@ -590,7 +640,11 @@ export function acceptRoomInvite(
 	const row = invitedRow(r, body.invite);
 	if (me().email !== row.email) throw refuse(403, "invite.not_for_you");
 	if (memberByEmail(r, row.email)) return { org_id: orgId };
-	if (!r.invites.includes(row.email)) throw refuse(404, "invite.not_found");
+	if (
+		!r.invites.includes(row.email) ||
+		Date.parse(roomDeadline(row)) <= Date.now()
+	)
+		throw refuse(404, "invite.not_found");
 	r.members.push({
 		app_user_id: me().app_user_id,
 		email: row.email,

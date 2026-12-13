@@ -787,8 +787,8 @@ msgid "{invalidCount} addresses need attention"
 msgstr "Зверніть увагу на такі адреси ({invalidCount})"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
-msgstr "{inviterName} запрошує вас приєднатися до {resolvedWorkspaceName}"
+#~ msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
+#~ msgstr "{inviterName} запрошує вас приєднатися до {resolvedWorkspaceName}"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "{liveProjectCount, plural, one {Delete the # project in this workspace before deleting the workspace itself.} other {Delete the # projects in this workspace before deleting the workspace itself.}}"
@@ -1320,8 +1320,12 @@ msgid "A screen that explains, step by step, what happens to the recordings. Its
 msgstr "Екран, що покроково пояснює, що відбувається із записами. Текст адаптується до налаштувань анонімізації та правових підстав цього проєкту."
 
 #: src/components/billing/BillingManager.tsx
-msgid "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
-msgstr "Одне місце: це один учасник команди. Додавайте або вилучайте учасників на вкладці «Люди» в кожному робочому просторі; наступний рахунок оновиться автоматично."
+msgid "A seat is one member. Add or remove members in each workspace's Members tab; your next charge follows automatically."
+msgstr "Одне місце: це один учасник команди. Додавайте або вилучайте учасників на вкладці «Учасники» в кожному робочому просторі; наступний рахунок оновиться автоматично."
+
+#: src/components/billing/BillingManager.tsx
+#~ msgid "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
+#~ msgstr "Одне місце: це один учасник команди. Додавайте або вилучайте учасників на вкладці «Люди» в кожному робочому просторі; наступний рахунок оновиться автоматично."
 
 #: src/components/billing/BillingManager.tsx
 msgid "A seat is one member. Seats stay available until the plan ends; changes won't be charged."
@@ -1360,7 +1364,6 @@ msgid "A typo"
 msgstr "Помилка друку"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
 msgid "a workspace"
 msgstr "робочий простір"
 
@@ -1415,6 +1418,11 @@ msgstr "Про вас"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Accept"
 msgstr "Прийняти"
+
+#: src/routes/invite/MyInvitesRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Accept {roleName} role"
+msgstr "Прийняти роль «{roleName}»"
 
 #: src/components/project/setup-suggestions/SuggestedTerms/SuggestedTerms.tsx
 msgid "Accept all"
@@ -2182,6 +2190,7 @@ msgstr "Майже готово"
 msgid "Almost there"
 msgstr "Almost there"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/components/invite/InviteResultsList.tsx
 msgid "Already a member"
 msgstr "Уже є учасником"
@@ -2715,6 +2724,11 @@ msgstr "Запитувати в учасників їхні імена"
 msgid "ask the assistant"
 msgstr "запитати в асистента"
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Ask the person who invited you to send a new link."
+msgstr "Попросіть людину, яка вас запросила, надіслати нове посилання."
+
 #~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
 #~ msgstr "Запитуйте нас про будь-що в розділі Підтримка, у меню Довідка на бічній панелі. Ми відповідаємо в застосунку та електронною поштою."
 
@@ -3141,6 +3155,10 @@ msgstr "Платіжні реквізити збережено."
 msgid "Billing is managed by your organisation"
 msgstr "Оплатою керує ваша організація"
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
+msgstr "Роль «Оплата» дозволяє керувати рахунками й підписувати документи без призначеного підписанта. Вона не надає доступу до робочих просторів."
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Billing mode"
 msgstr "Режим оплати"
@@ -3311,6 +3329,7 @@ msgstr "Звідки надійшов"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 #: src/components/chat/AgenticChatPanel.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -4150,9 +4169,17 @@ msgstr "Confirm"
 msgid "Confirm"
 msgstr "Confirm"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and grant access"
+msgstr "Підтвердити й надати доступ"
+
 #: src/components/invite/InviteModal.tsx
 msgid "Confirm and send"
 msgstr "Підтвердити та надіслати"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and sign"
+msgstr "Підтвердити й підписати"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm below to unsubscribe from optional emails. Visiting this page alone has not changed your settings."
@@ -4172,6 +4199,10 @@ msgstr "Підтвердьте пароль"
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm signer changes"
+msgstr "Підтвердити зміну підписантів"
+
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm unsubscribe"
 msgstr "Підтвердити скасування підписки"
@@ -4183,6 +4214,10 @@ msgstr "Підтвердьте, хто організовує цей проєк�
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Підтвердьте, хто організовує цей проєкт, на сторінці Огляд, щоб розблокувати QR-код."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm your identity"
+msgstr "Підтвердьте свою особу"
 
 #~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
 #~ msgstr "Підтвердьте назву своєї організації, перш ніж поділитися новим проєктом, щоб учасники бачили на екрані згоди, хто організатор."
@@ -4598,6 +4633,11 @@ msgstr "Could not carry over your selection. Pick again below."
 #: src/components/billing/BillingManager.tsx
 msgid "Could not confirm payment. Refresh to retry."
 msgstr "Не вдалося підтвердити платіж. Оновіть сторінку, щоб повторити спробу."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Could not confirm your identity. Please try again."
+msgstr "Не вдалося підтвердити вашу особу. Спробуйте ще раз."
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Could not copy the ticket. Try again."
@@ -5264,8 +5304,12 @@ msgid "Deleted successfully"
 msgstr "Deleted successfully"
 
 #: src/routes/organisation/OrganisationRoute.tsx
-msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
-msgstr "Видалення організації виконується через службу підтримки. Напишіть на <0>support@dembrane.com</0>, і ми пройдемо цей процес разом із вами — спершу потрібно очистити та видалити всі робочі простори."
+#~ msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
+#~ msgstr "Видалення організації виконується через службу підтримки. Напишіть на <0>support@dembrane.com</0>, і ми пройдемо цей процес разом із вами — спершу потрібно очистити та видалити всі робочі простори."
+
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you. All workspaces must be empty and deleted first."
+msgstr "Видалення організації виконується через службу підтримки. Напишіть на <0>support@dembrane.com</0>, і ми пройдемо цей процес разом із вами. Спершу потрібно очистити та видалити всі робочі простори."
 
 #: src/features/support/staff/labels.ts
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
@@ -6064,8 +6108,13 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Enter the current six-digit code from your authenticator app."
 msgstr "Enter the current six-digit code from your authenticator app."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Enter the six-digit code sent to your verified email address."
+msgstr "Введіть шестизначний код, надісланий на вашу підтверджену електронну адресу."
 
 #: src/routes/auth/Register.tsx
 msgid "Enter your email"
@@ -6843,6 +6892,10 @@ msgstr "Щодо рахунків, спільного договору, обго
 #: src/components/chat/InsightNoteCard.tsx
 msgid "for the dembrane team"
 msgstr "для команди dembrane"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "For the next 10 minutes, you can sign documents, change signers and grant access in this browser without another code."
+msgstr "Протягом наступних 10 хвилин у цьому браузері ви зможете підписувати документи, змінювати підписантів і надавати доступ без додаткового коду."
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "For the team only. No customer sees it."
@@ -7823,6 +7876,14 @@ msgstr "Недійсне посилання для запрошення"
 msgid "Invalid PIN or email. Please try again."
 msgstr "Недійсний PIN-код або електронна адреса. Будь ласка, спробуйте ще раз."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Invitation"
+msgstr "Запрошення"
+
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Invitation to {resolvedWorkspaceName}"
+msgstr "Запрошення до {resolvedWorkspaceName}"
+
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "Invitations waiting for you. Accept to get started."
 msgstr "Запрошення чекають на вас. Прийміть їх, щоб розпочати."
@@ -7905,8 +7966,8 @@ msgstr "запросив(-ла) {0}"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Invites expire after 7 days. Ask {inviterName} to send a new one."
-msgstr "Запрошення дійсні 7 днів. Попросіть {inviterName} надіслати нове."
+#~ msgid "Invites expire after 7 days. Ask {inviterName} to send a new one."
+#~ msgstr "Запрошення дійсні 7 днів. Попросіть {inviterName} надіслати нове."
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Invoice"
@@ -8037,8 +8098,8 @@ msgid "Join {0}?"
 msgstr "Приєднатися до {0}?"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Join {subjectFromUrl} | dembrane"
-msgstr "Приєднатися до {subjectFromUrl} | dembrane"
+#~ msgid "Join {subjectFromUrl} | dembrane"
+#~ msgstr "Приєднатися до {subjectFromUrl} | dembrane"
 
 #: src/components/workspace/DiscoverableWorkspaces.tsx
 #: src/components/workspace/DiscoverableWorkspaces.tsx
@@ -8065,8 +8126,7 @@ msgstr "Приєднатися для підтримки (24 год)"
 msgid "Join our Slack community"
 msgstr "Приєднуйтеся до нашої спільноти в Slack"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this organisation to discover workspaces and collaborate with your team."
 msgstr "Приєднайтеся до цієї організації, щоб знаходити робочі простори та співпрацювати з командою."
 
@@ -8084,8 +8144,7 @@ msgstr "Приєднайтеся до цього робочого простор
 msgid "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 msgstr "Приєднайтеся до цього робочого простору як адміністратор, щоб допомогти з підтримкою. Ваш доступ автоматично завершиться через 24 години."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this workspace to collaborate on conversations, share insights, and build reports together."
 msgstr "Приєднайтеся до цього робочого простору, щоб спільно працювати над розмовами, ділитися висновками та створювати звіти."
 
@@ -8723,6 +8782,7 @@ msgstr "Розмова заблокована, оновіть тариф для 
 msgid "Locked to match the invite. To use a different address, ask the admin to re-invite that email."
 msgstr "Зафіксовано відповідно до запрошення. Щоб використати іншу адресу, попросіть адміністратора надіслати запрошення повторно."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/auth/VerifyEmail.tsx
 #: src/routes/auth/Login.tsx
@@ -14246,11 +14306,14 @@ msgid "Send {0} invites"
 msgstr "Надіслати {0} запрошень"
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code"
 msgstr "Надіслати новий код"
 
 #. placeholder {0}: resendCooldown.wait
+#. placeholder {0}: cooldown.wait
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code in {0}s"
 msgstr "Надіслати новий код через {0} с"
 
@@ -14871,6 +14934,10 @@ msgstr "Схожі запити, які ви відкривали"
 msgid "Six weekends across seven months"
 msgstr "Шість вихідних протягом семи місяців"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Six-digit code"
+msgstr "Шестизначний код"
+
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
@@ -14937,8 +15004,8 @@ msgid "Some of the recent audio couldn't be transcribed. The recording is saved.
 msgstr "Частину нещодавнього аудіо не вдалося розпізнати. Запис збережено."
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Someone"
-msgstr "Хтось"
+#~ msgid "Someone"
+#~ msgstr "Хтось"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Someone changed this ticket just now. Check the latest, then choose again."
@@ -15929,9 +15996,11 @@ msgid "That code did not work. Try again with a new code."
 msgstr "Цей код не підійшов. Спробуйте ще раз із новим кодом."
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
+#: src/components/auth/ConfirmAccountAction.tsx
 #: src/components/auth/utils/errorUtils.ts
 msgid "That code is not right or has expired. Request a new one."
 msgstr "Цей код неправильний або застарів. Замовте новий."
@@ -16675,6 +16744,10 @@ msgstr "This information is anonymized"
 msgid "This insight has been deleted"
 msgstr "Цей інсайт видалено"
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "Термін дії цього запрошення спливає {deadline} UTC."
+
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "This invite has already been used"
@@ -17296,6 +17369,10 @@ msgstr "Too long"
 msgid "Too long or unclear"
 msgstr "Занадто довго або незрозуміло"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Too many attempts. Wait five minutes and try again."
+msgstr "Забагато спроб. Зачекайте п’ять хвилин і спробуйте ще раз."
+
 #: src/components/auth/LoginRateLimitNotice.tsx
 #: src/components/auth/utils/errorUtils.ts
 msgid "Too many login attempts. Wait a moment, then try again."
@@ -17602,6 +17679,7 @@ msgstr "Не вдається увійти? Напишіть на support@dembra
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
@@ -18639,6 +18717,10 @@ msgstr "Працюємо над цим"
 msgid "participant.alert.microphone.access.issue"
 msgstr "We cannot hear you. Please try changing your microphone or get a little closer to the device."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "We could not check this invitation."
+msgstr "Не вдалося перевірити це запрошення."
+
 #. placeholder {0}: trimmedCode || "-"
 #: src/DashboardRouter.tsx
 msgid "We could not find an active dembrane facilitator certificate matching code <0>{0}</0>."
@@ -18700,6 +18782,11 @@ msgstr "Не вдалося завантажити ваші організаці
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "Не вдалося завантажити ваші очікувані запрошення. Спробуйте ще раз за мить."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "We couldn't send a code. Try again in a minute."
+msgstr "Не вдалося надіслати код. Повторіть спробу за хвилину."
 
 #: src/components/billing/BillingManager.tsx
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
@@ -19617,6 +19704,10 @@ msgstr "You have already added <0>{existingContextCount, plural, one {# conversa
 msgid "You have already added all the conversations related to this"
 msgstr "You have already added all the conversations related to this"
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "You have been invited as {roleName}."
+msgstr "Вас запрошено на роль «{roleName}»."
+
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "You have been unsubscribed"
 msgstr "Ви відписалися"
@@ -19682,6 +19773,10 @@ msgstr "Ви зупинили цей запуск."
 msgid "You were trying to {action}."
 msgstr "Ви намагалися {action}."
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
+msgstr "Ви втратите доступ до робочих просторів, які можете відкрити лише як учасник. Прямий доступ до робочих просторів збережеться."
+
 #~ msgid "You, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "Цей тікет бачите ви, адміністратори {place} та dembrane."
 
@@ -19743,6 +19838,7 @@ msgstr "Усе переглянуто."
 msgid "You're already a member of {resolvedWorkspaceName}."
 msgstr "Ви вже є учасником {resolvedWorkspaceName}."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're already in {resolvedWorkspaceName}."
 msgstr "Ви вже в {resolvedWorkspaceName}."
@@ -19751,6 +19847,7 @@ msgstr "Ви вже в {resolvedWorkspaceName}."
 msgid "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 msgstr "Ви є зовнішнім учасником у цій організації. Відкрийте один із доступних вам робочих просторів нижче."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're in"
 msgstr "Ви всередині"
@@ -19943,7 +20040,6 @@ msgstr "Ваш тариф Free включає щомісячний ліміт Ш
 msgid "Your inputs will be saved automatically."
 msgstr "Your inputs will be saved automatically."
 
-#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
 msgstr "Ваше запрошення все ще очікує. Спробуйте знову, коли адміністратор звільнить місце або оновить тариф робочого простору."
@@ -19992,6 +20088,10 @@ msgstr "Ваша організація чекає на вас. Натисніт
 #: src/components/organisation/CreateOrganisationModal.tsx
 msgid "Your organisation or company"
 msgstr "Ваша організація або компанія"
+
+#: src/routes/invite/InvitationTerms.tsx
+msgid "Your organisation role will change to {roleName}."
+msgstr "Ваша роль в організації зміниться на «{roleName}»."
 
 #: src/components/agent-access/AgentAccessSection.tsx
 msgid "Your organisations"
@@ -20089,6 +20189,10 @@ msgstr "Your responses"
 #: src/lib/errors/present.ts
 msgid "error.fallback.sign_in"
 msgstr "Ваш сеанс завершився. Увійдіть знову, щоб продовжити."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Your sign-in has changed. Check your account and try again."
+msgstr "Ваш сеанс змінився. Перевірте обліковий запис і повторіть спробу."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Your staff account does not have permission to view this page."

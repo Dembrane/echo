@@ -94,8 +94,14 @@ function DocumentRow({
 		(doc.status === "sent" || doc.status === "viewed");
 	// A room member signs only what they are named to sign; everyone else reads.
 	const signable =
-		waiting && (access === "account" || signing.includes(doc.id));
-	const reads = access === "room" && !signable && !doc.may_download;
+		waiting &&
+		(doc.signing_state
+			? doc.signing_state === "ready"
+			: access === "account" || signing.includes(doc.id));
+	const reads =
+		!signable &&
+		((access === "room" && !doc.may_download) ||
+			(waiting && doc.signing_state !== undefined));
 	const pdfUrl = doc.status === "signed" ? doc.signed_pdf_url : doc.file_url;
 	const href = usePdfHref(signable || !doc.may_download ? null : pdfUrl);
 	const view = `/o/${orgId}/account/documents/${doc.id}/sign`;
@@ -185,12 +191,12 @@ function DocumentRow({
 						)
 					)}
 					{onShare && inRoom && (
-						<Tooltip label={t`Share with a colleague`}>
+						<Tooltip label={t`Share the data room`}>
 							<ActionIcon
 								variant="subtle"
 								size="lg"
 								onClick={() => onShare(doc)}
-								aria-label={t`Share with a colleague`}
+								aria-label={t`Share the data room`}
 								data-testid="doc-share"
 							>
 								<ShareNetworkIcon size={20} />

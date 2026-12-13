@@ -152,6 +152,11 @@ run("the room and the workspaces every member joins", () => {
 
   test("with a workspace every member joins, the answer says how many they will reach", async () => {
     openToAll = await workspace("open_to_organisation", { inherit_organisation_members: true });
+    // Only those who can invite a new member see the reach before sending.
+    const reach = async (as: Who) =>
+      K.RoomPage.parse((await call(w, "GET", `${C()}/room`, as)).data).me?.workspaces_reached;
+    for (const as of ["admin", asOwner] as const) expect(await reach(as)).toBe(1);
+    for (const as of ["billing", asKees] as const) expect(await reach(as)).toBeUndefined();
     const refused = await add(asKees, "ander@example.test", ["go_ahead"]);
     expect([refused.status, codeOf(refused)]).toEqual([403, "room.new_person_admins_only"]);
     for (const [as, email] of [

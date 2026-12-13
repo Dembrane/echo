@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Plural, Trans } from "@lingui/react/macro";
 import {
+	Alert,
 	Anchor,
 	Button,
 	FileButton,
@@ -53,10 +54,7 @@ export function NextSteps({
 	onBookCall,
 }: {
 	orgId: string;
-	plan: Pick<
-		AccountPlan,
-		"toPay" | "toDo" | "waiting" | "withUs" | "later" | "done" | "withDpa"
-	>;
+	plan: AccountPlan;
 	documents: DocumentSummaryT[];
 	today: string;
 	onBilling: () => void;
@@ -67,21 +65,24 @@ export function NextSteps({
 	const [asking, setAsking] = useState<TaskT | null>(null);
 	const [paying, setPaying] = useState<DocumentSummaryT | null>(null);
 	const [showDone, setShowDone] = useState(false);
-	const { toDo, waiting, withUs, later, done, withDpa } = plan;
+	const { expired, toDo, waiting, withUs, later, done } = plan;
 	const coming = [...withUs, ...later];
 	const ahead = waiting.length + coming.length;
 	const items = toDoInOrder(plan, documents);
 	const starting = toDo.filter(isGetStarted);
 	const docOf = (task: TaskT) =>
 		documents.find((d) => d.id === task.document_id) ?? null;
-	if (items.length + starting.length + ahead + done.length === 0) return null;
+	if (
+		expired.length + items.length + starting.length + ahead + done.length ===
+		0
+	)
+		return null;
 	const openTask = (task: TaskT, primary: boolean) => (
 		<OpenTask
 			key={task.id}
 			task={task}
 			primary={primary}
 			doc={docOf(task)}
-			withDpa={withDpa.has(task.id)}
 			orgId={orgId}
 			onBilling={onBilling}
 			onBookCall={onBookCall}
@@ -93,6 +94,16 @@ export function NextSteps({
 
 	return (
 		<>
+			{expired.map((doc) => (
+				<Alert
+					key={doc.id}
+					color="gray"
+					title={doc.title}
+					data-testid="expired-offer"
+				>
+					<Trans>This offer has expired. Ask dembrane for a new one.</Trans>
+				</Alert>
+			))}
 			{items.length > 0 && (
 				<PageSection
 					title={<Trans>To do</Trans>}
@@ -157,7 +168,6 @@ export function NextSteps({
 								key={task.id}
 								task={task}
 								doc={docOf(task)}
-								withDpa={withDpa.has(task.id)}
 								signer={signer}
 								orgId={orgId}
 								onSendTo={() => setSendingTo(task.document_id)}
@@ -167,8 +177,11 @@ export function NextSteps({
 							<QuietTask
 								key={task.id}
 								task={task}
-								withDpa={withDpa.has(task.id)}
-								afterWhoSigns={waitsOnWhoSigns(task, toDo)}
+								afterWhoSigns={waitsOnWhoSigns(task, toDo, documents)}
+								waitingForSignature={
+									task.kind === "sign" &&
+									docOf(task)?.signing_state === "waiting"
+								}
 							/>
 						))}
 						{(showDone || ahead === 0) &&
@@ -229,7 +242,6 @@ function OpenTask({
 	task,
 	primary,
 	doc,
-	withDpa,
 	orgId,
 	onBilling,
 	onBookCall,
@@ -241,7 +253,6 @@ function OpenTask({
 	/** The next task: the page's one blue pill. Every other action is a secondary. */
 	primary: boolean;
 	doc: DocumentSummaryT | null;
-	withDpa: boolean;
 	orgId: string;
 	onBilling: () => void;
 	onBookCall: () => void;
@@ -265,10 +276,7 @@ function OpenTask({
 				<Trans>We asked for a change: {task.review_note}</Trans>
 			</Text>
 		) : signing ? (
-			facts(
-				validUntil && <Trans>Valid until {validUntil}</Trans>,
-				withDpa && <Trans>Includes the DPA</Trans>,
-			)
+			facts(validUntil && <Trans>Valid until {validUntil}</Trans>)
 		) : task.code === "who_signs" ? (
 			// Someone named already (staff may name them when sending): the question is to
 			// confirm that, so the line says it instead of asking from nothing.
@@ -369,14 +377,12 @@ const daysSince = (iso: string | null) =>
 function WaitingTask({
 	task,
 	doc,
-	withDpa,
 	signer,
 	orgId,
 	onSendTo,
 }: {
 	task: TaskT;
 	doc: DocumentSummaryT | null;
-	withDpa: boolean;
 	signer: NonNullable<DocumentSummaryT["signer"]>;
 	orgId: string;
 	onSendTo: () => void;
@@ -401,12 +407,7 @@ function WaitingTask({
 			title={title}
 			fact={
 				<span data-testid="waiting-on">
-					{facts(
-						<Trans>Waiting on {assignee}</Trans>,
-						signer.email,
-						waited,
-						withDpa && <Trans>Includes the DPA</Trans>,
-					)}
+					{facts(<Trans>Waiting on {assignee}</Trans>, signer.email, waited)}
 				</span>
 			}
 			actions={
@@ -456,13 +457,13 @@ function WaitingTask({
 /** A task that is not the customer's move: with dembrane, waiting on a signature, or done. */
 function QuietTask({
 	task,
-	withDpa = false,
 	afterWhoSigns = false,
+	waitingForSignature = false,
 }: {
 	task: TaskT;
-	withDpa?: boolean;
 	/** A signature that opens once the customer has said who signs. */
 	afterWhoSigns?: boolean;
+	waitingForSignature?: boolean;
 }) {
 	const { i18n } = useLingui();
 	const { title } = taskText(task);
@@ -470,7 +471,9 @@ function QuietTask({
 	const done = task.status === "done";
 	const when = formatDate(task.submitted_at, i18n.locale);
 	const until = task.locked_until_title;
-	const note = afterWhoSigns ? (
+	const note = waitingForSignature ? (
+		<Trans>Waiting for another signature</Trans>
+	) : afterWhoSigns ? (
 		<Trans>Opens after you tell us who signs</Trans>
 	) : locked ? (
 		until ? (
@@ -499,7 +502,7 @@ function QuietTask({
 					title
 				)
 			}
-			fact={facts(withDpa && <Trans>Includes the DPA</Trans>, note)}
+			fact={note}
 		/>
 	);
 }

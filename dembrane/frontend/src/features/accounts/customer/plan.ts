@@ -11,6 +11,8 @@ import type { DocumentSummaryT, TaskT } from "../contract/contract.gen";
  * a signature, and what is done, each in the order staff gave them.
  */
 export interface AccountPlan {
+	/** Offers whose open signing tasks cannot be completed. */
+	expired: DocumentSummaryT[];
 	/** Unpaid invoices, overdue first, then by due date. */
 	toPay: DocumentSummaryT[];
 	/** The customer's open and sent-back tasks. */
@@ -22,12 +24,6 @@ export interface AccountPlan {
 	/** Waiting on a signature before they open. */
 	later: TaskT[];
 	done: TaskT[];
-	/**
-	 * Offer signing tasks that also cover the DPA: while one person signs both (the same
-	 * named signer, or nobody named), the DPA's task folds into the offer's and is not
-	 * listed on its own. The who-signs form naming two people splits them.
-	 */
-	withDpa: Set<string>;
 }
 
 const unpaid = (doc: DocumentSummaryT) =>
@@ -57,14 +53,22 @@ const isOpen = (task: TaskT) =>
  * A signing task that waits until the customer says who signs: the offer's own, and the
  * DPA sent with it. Each opens with the answer.
  */
-export const waitsOnWhoSigns = (task: TaskT, tasks: TaskT[]): boolean =>
+export const waitsOnWhoSigns = (
+	task: TaskT,
+	tasks: TaskT[],
+	documents: DocumentSummaryT[],
+): boolean =>
 	task.kind === "sign" &&
 	isOpen(task) &&
 	tasks.some(
 		(other) =>
 			other.code === "who_signs" &&
 			isOpen(other) &&
-			(other.document_id === task.document_id || task.code === "sign_dpa"),
+			(other.document_id === task.document_id ||
+				(task.code === "sign_dpa" &&
+					!!task.document_id &&
+					documents.find((d) => d.id === other.document_id)?.pending_dpa_id ===
+						task.document_id)),
 	);
 
 export function planAccount(
@@ -74,28 +78,52 @@ export function planAccount(
 	/** The viewer's email: a document named to them is still theirs to sign. */
 	me: string | null = null,
 ): AccountPlan {
+	const byId = new Map(documents.map((d) => [d.id, d]));
+	const docOf = (task: TaskT) =>
+		task.document_id ? byId.get(task.document_id) : undefined;
+	const expired = new Set<DocumentSummaryT>();
+	const current = tasks.filter((task) => {
+		if (task.status === "withdrawn") return false;
+		if (
+			task.status === "done" ||
+			(task.kind !== "sign" && task.code !== "who_signs")
+		)
+			return true;
+		const doc = docOf(task);
+		if (doc?.signing_state === "expired") {
+			expired.add(doc);
+			return false;
+		}
+		return !(task.code === "who_signs" && doc?.signing_state === "waiting");
+	});
 	const isLocked = (task: TaskT) =>
-		task.locked || task.status === "locked" || waitsOnWhoSigns(task, tasks);
+		task.locked ||
+		task.status === "locked" ||
+		(task.kind === "sign" && docOf(task)?.signing_state === "waiting") ||
+		waitsOnWhoSigns(task, current, documents);
 	const signerOf = (task: TaskT) => {
 		if (task.kind !== "sign" || !task.document_id || isLocked(task))
 			return null;
 		if (task.status !== "open" && task.status !== "changes_requested")
 			return null;
-		const signer = documents.find((d) => d.id === task.document_id)?.signer;
+		const doc = docOf(task);
+		if (doc?.signing_state)
+			return doc.signing_state === "assigned" ? doc.signer : null;
+		const signer = doc?.signer;
 		if (!signer) return null;
 		return me && signer.email.toLowerCase() === me.toLowerCase()
 			? null
 			: signer;
 	};
 	const waiting: AccountPlan["waiting"] = [];
-	const live = tasks.filter((task) => {
-		if (task.status === "withdrawn") return false;
+	const live = current.filter((task) => {
 		const signer = signerOf(task);
 		if (signer) waiting.push({ signer, task });
 		return !signer;
 	});
 	const plan: AccountPlan = {
 		done: live.filter((task) => task.status === "done"),
+		expired: [...expired],
 		later: live.filter((task) => isLocked(task) && task.status !== "done"),
 		toDo: live
 			.map((task, i) => ({ i, task }))
@@ -116,38 +144,11 @@ export function planAccount(
 					),
 			),
 		waiting,
-		withDpa: new Set(),
 		withUs: live.filter(
 			(task) => !isLocked(task) && task.status === "submitted",
 		),
 	};
-	foldDpa(plan, documents);
 	return plan;
-}
-
-/** Folds each DPA signature into an offer signature in the same place with the same signer. */
-function foldDpa(plan: AccountPlan, documents: DocumentSummaryT[]) {
-	const signer = (task: TaskT) =>
-		documents
-			.find((d) => d.id === task.document_id)
-			?.signer?.email.toLowerCase() ?? null;
-	const fold = (list: TaskT[]): TaskT[] =>
-		list.filter((dpa) => {
-			if (dpa.code !== "sign_dpa") return true;
-			const offer = list.find(
-				(o) =>
-					o.code === "sign_offer" &&
-					!plan.withDpa.has(o.id) &&
-					signer(o) === signer(dpa),
-			);
-			if (!offer) return true;
-			plan.withDpa.add(offer.id);
-			return false;
-		});
-	plan.toDo = fold(plan.toDo);
-	plan.later = fold(plan.later);
-	const kept = new Set(fold(plan.waiting.map((w) => w.task)).map((t) => t.id));
-	plan.waiting = plan.waiting.filter((w) => kept.has(w.task.id));
 }
 
 /** Steps that help a new customer start, never required: they sit under To do on their own. */

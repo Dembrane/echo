@@ -58,8 +58,19 @@ export function LabelChoices({
 						<Trans>Optional. With nothing chosen, you are kept informed.</Trans>
 					</Text>
 				)}
+				<Text size="xs" c="dimmed">
+					<Trans>
+						Labels describe what people do. They do not give access or
+						permission to sign.
+					</Trans>
+				</Text>
 			</Stack>
-			<Group gap="xs" role="group" data-testid="label-picker">
+			<Group
+				gap="xs"
+				role="group"
+				aria-label={t`What they do`}
+				data-testid="label-picker"
+			>
 				{ROOM_LABELS.map((l) => (
 					<Choice
 						key={l}
@@ -106,6 +117,7 @@ export function Choice({
 	children,
 	testId,
 	icon,
+	describedBy,
 	fixed = false,
 }: {
 	pressed: boolean;
@@ -113,13 +125,16 @@ export function Choice({
 	children: ReactNode;
 	testId: string;
 	icon?: ReactNode;
+	describedBy?: string;
 	fixed?: boolean;
 }) {
 	return (
 		<UnstyledButton
+			type="button"
 			className={`app-do app-choice ${classes.choice}`}
 			data-density="compact"
 			aria-pressed={pressed}
+			aria-describedby={describedBy}
 			aria-disabled={fixed || undefined}
 			data-selected={pressed || undefined}
 			onClick={fixed ? undefined : onClick}

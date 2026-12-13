@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
  * The opaque pointer in invite emails: HMAC-SHA256(invite id) under the invite secret,
- * first 32 hex characters. Unforgeable without the secret and safe to log. The secret is
+ * first 32 hex characters. Treat the pointer and the URL as private. The secret is
  * Directus's SECRET until cutover, so links already in inboxes keep working.
  */
 export function inviteHash(secret: string, inviteId: string): string {

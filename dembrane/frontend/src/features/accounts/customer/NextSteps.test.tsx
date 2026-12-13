@@ -9,6 +9,7 @@ import { afterEach, beforeAll, expect, it } from "vitest";
 import type { DocumentSummaryT } from "../contract/contract.gen";
 import * as fx from "../contract/fixtures.gen";
 import { NextSteps } from "./NextSteps";
+import { planAccount } from "./plan";
 
 // The who-signs line on the to-do list: with someone named already, it says so instead of
 // reading as two open questions.
@@ -37,15 +38,11 @@ const show = (documents: DocumentSummaryT[]) =>
 					<MemoryRouter>
 						<NextSteps
 							orgId={fx.accountPage.organisation.id}
-							plan={{
-								done: [],
-								later: [],
-								toDo: [task],
-								toPay: [],
-								waiting: [],
-								withDpa: new Set(),
-								withUs: [],
-							}}
+							plan={planAccount(
+								[task],
+								documents.filter((d) => d.id === task.document_id),
+								"2026-09-28",
+							)}
 							documents={documents}
 							today="2026-09-28"
 							onBilling={() => {}}
@@ -81,5 +78,13 @@ it("with someone named, the line says who signs the offer", () => {
 	);
 	expect(screen.getByTestId("task-fact").textContent).toBe(
 		"Antoine Burgers is named to sign the offer.",
+	);
+});
+
+it("shows one clear next step instead of a signer picker on an expired offer", () => {
+	show([{ ...fx.offerDetail, signing_state: "expired" }]);
+	expect(screen.queryByTestId("action-who-signs")).toBeNull();
+	expect(screen.getByTestId("expired-offer").textContent).toContain(
+		"Ask dembrane",
 	);
 });

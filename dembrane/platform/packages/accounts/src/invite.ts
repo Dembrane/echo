@@ -1,8 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
+import { ConflictError, ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { offerExpired, verifiedEmail, waitingToSign } from "./access";
 import { type AccountsDeps, type Conn, isUuid } from "./deps";
 import { accountPageUrl } from "./jobs";
 import { ensureUser } from "./prospect";
@@ -57,13 +58,19 @@ export const sameToken = (a: string, b: string) => {
 };
 
 /** The document a valid token names; anything else reads as not found, as a wrong id does. */
-async function invitedDocument(d: AccountsDeps, orgId: string, docId: string, token: string) {
+async function invitedDocument(
+  d: AccountsDeps,
+  c: Conn,
+  orgId: string,
+  docId: string,
+  token: string,
+) {
   if (!isUuid(orgId) || !isUuid(docId)) throw new NotFoundError("document.not_found");
-  const doc = await store.document(d.db, orgId, docId);
+  const doc = await store.document(c, orgId, docId);
   const expected = doc ? signerInviteToken(d.settings.inviteSecret, doc) : null;
   if (!doc || !expected || doc.status === "draft" || !sameToken(expected, token))
     throw new NotFoundError("document.not_found");
-  const org = await store.org(d.db, orgId);
+  const org = await store.org(c, orgId);
   if (!org || org.deleted_at) throw new NotFoundError("document.not_found");
   return { doc, org };
 }
@@ -78,8 +85,20 @@ export function splitName(name: string | null): { first_name: string; last_name:
  * What the invitation page shows before anyone signs in. `has_account`: the address already
  * has a dembrane account, so the page asks for nothing but the code and leaves its name be.
  */
-export async function signerInvite(d: AccountsDeps, orgId: string, docId: string, token: string) {
-  const { doc, org } = await invitedDocument(d, orgId, docId, token);
+export async function signerInvite(
+  d: AccountsDeps,
+  orgId: string,
+  docId: string,
+  token: string,
+  who: Signed | null = null,
+) {
+  const { doc, org } = await invitedDocument(d, d.db, orgId, docId, token);
+  if (doc.status === "signed" || (await store.signatureOf(d.db, doc.id)))
+    return { status: "signed" as const };
+  const now = d.now();
+  if (offerExpired(doc, now) && ["sent", "viewed"].includes(doc.status))
+    return { status: "expired" as const };
+  if (!waitingToSign(doc, now)) return { status: "closed" as const };
   const email = (doc.signerEmail as string).toLowerCase();
   const [named] = await d.db
     .select({ actor: schema.account_event.actorUserId, kind: schema.account_event.actorKind })
@@ -99,15 +118,11 @@ export async function signerInvite(d: AccountsDeps, orgId: string, docId: string
   const appUser = await store.appUserByEmail(d.db, email);
   return {
     organisation: { name: org.name },
-    inviter: inviter ? { name: inviter.name || inviter.email } : null,
+    inviter: inviter?.name ? { name: inviter.name } : null,
+    ...(who && { for_viewer: (await verifiedEmail(d, who)) === email }),
     document: { title: doc.title, kind: doc.kind, reference: doc.reference },
     signer: { email, ...splitName(doc.signerName), role: doc.signerRole },
-    status:
-      doc.status === "signed"
-        ? ("signed" as const)
-        : ["sent", "viewed"].includes(doc.status)
-          ? ("open" as const)
-          : ("closed" as const),
+    status: "open" as const,
     has_account: appUser !== null,
   };
 }
@@ -124,13 +139,20 @@ export async function acceptSignerInvite(
   docId: string,
   body: { invite: string; first_name: string; last_name: string | null },
 ) {
-  const { doc } = await invitedDocument(d, orgId, docId, body.invite);
-  const me = await store.identity(d.db, who.directusUserId);
-  const email = (doc.signerEmail as string).toLowerCase();
-  if (!me?.verified || me.email.toLowerCase() !== email)
-    throw new ForbiddenError("document.signer_only", { params: { signer_email: email } });
-  await nameNewcomer(d, who, body);
-  return { org_id: doc.orgId, document_id: doc.id };
+  if (!isUuid(orgId)) throw new NotFoundError("document.not_found");
+  return d.db.transaction(async (tx) => {
+    await store.lockOrg(tx, orgId);
+    const { doc } = await invitedDocument(d, tx, orgId, docId, body.invite);
+    const me = await store.identity(tx, who.directusUserId);
+    const email = (doc.signerEmail as string).toLowerCase();
+    if (who.authKind === "staff_api_key" || !me?.verified || me.email.toLowerCase() !== email)
+      throw new ForbiddenError("document.signer_only", { params: { signer_email: email } });
+    const now = d.now();
+    if (!waitingToSign(doc, now) || (await store.signatureOf(tx, doc.id)))
+      throw new ConflictError("document.not_awaiting_signature");
+    await nameNewcomer(tx, who, body, now);
+    return { org_id: doc.orgId, document_id: doc.id };
+  });
 }
 
 /**
@@ -138,52 +160,68 @@ export async function acceptSignerInvite(
  * page; an existing account (one with an app user) keeps its own.
  */
 export async function nameNewcomer(
-  d: AccountsDeps,
+  tx: Conn,
   who: Signed,
   name: { first_name: string; last_name: string | null },
+  now: Date,
 ): Promise<void> {
-  if (await store.appUserByDirectusId(d.db, who.directusUserId)) return;
+  if (await store.appUserByDirectusId(tx, who.directusUserId)) return;
   const first = name.first_name.trim();
   const last = name.last_name?.trim() || null;
-  await d.db.transaction(async (tx) => {
-    await tx
-      .update(schema.directus_users)
-      .set({ first_name: first, last_name: last })
-      .where(eq(schema.directus_users.id, who.directusUserId));
-    await tx
-      .update(schema.auth_user)
-      .set({ name: [first, last].filter(Boolean).join(" "), updatedAt: d.now() })
-      .where(eq(schema.auth_user.id, who.directusUserId));
-  });
+  await tx
+    .update(schema.directus_users)
+    .set({ first_name: first, last_name: last })
+    .where(eq(schema.directus_users.id, who.directusUserId));
+  await tx
+    .update(schema.auth_user)
+    .set({ name: [first, last].filter(Boolean).join(" "), updatedAt: now })
+    .where(eq(schema.auth_user.id, who.directusUserId));
 }
 
 /**
- * Takes up the pending invitation to the organisation for this person, in the caller's
- * transaction, with the app user a code sign-in does not make: on signing (the invitation
- * naming them made, role billing) and on accepting a room invitation (role member). Seats
- * are not billed per person, so nothing else changes. Without such an invitation (it was
- * revoked, or they were already a member) nothing happens and null is returned; else
- * their app user id.
+ * Consume exactly one scoped grant in the caller's locked transaction. A room
+ * acceptance grants member. An actual signature can consume only its conditional
+ * Billing hold. Neither may accept or promote through a separate Members link.
  */
 export async function joinByInvite(
   tx: Conn,
   orgId: string,
   person: { directusUserId: string; email: string },
   now: Date,
+  grant: { roomId: string } | { signerId: string },
 ): Promise<string | null> {
   const email = person.email.toLowerCase();
   const nowIso = now.toISOString();
-  const invite = await store.pendingOrgInvite(tx, orgId, email, now);
+  const i = schema.org_invite;
+  const [invite] = await tx
+    .update(i)
+    .set({ accepted_at: nowIso })
+    .where(
+      and(
+        eq(i.org_id, orgId),
+        eq(i.email, email),
+        "signerId" in grant
+          ? and(eq(i.purpose, "signer"), eq(i.id, grant.signerId))
+          : and(eq(i.purpose, "room"), eq(i.id, grant.roomId)),
+        gt(i.expires_at, nowIso),
+        isNull(i.accepted_at),
+        isNull(i.deleted_at),
+      ),
+    )
+    .returning({ role: i.role });
   if (!invite) return null;
   const identity = await store.identity(tx, person.directusUserId);
-  const { appUserId } = await ensureUser(tx, {
+  if (!identity?.verified || identity.email.toLowerCase() !== email)
+    throw new ForbiddenError("invite.not_for_you");
+  const { appUserId, userId } = await ensureUser(tx, {
     email,
-    name: identity?.name || null,
+    name: identity.name || null,
     passwordHash: null,
     nowIso,
   });
+  if (userId !== person.directusUserId) throw new ForbiddenError("invite.not_for_you");
   const membership = await store.orgMembership(tx, orgId, appUserId);
-  const role = invite.role || "billing";
+  const role = invite.role;
   if (!membership)
     await tx.insert(schema.org_membership).values({
       id: newId(),
@@ -196,11 +234,20 @@ export async function joinByInvite(
   else if (membership.deleted_at)
     await tx
       .update(schema.org_membership)
-      .set({ deleted_at: null, role, updated_at: nowIso })
+      .set({ deleted_at: null, role, custom_policies: [], updated_at: nowIso })
       .where(eq(schema.org_membership.id, membership.id));
-  await tx
-    .update(schema.org_invite)
-    .set({ accepted_at: nowIso })
-    .where(eq(schema.org_invite.id, invite.id));
+  else if ("signerId" in grant) throw new ConflictError("document.changed");
+  if ("roomId" in grant) await store.withdrawGrants(tx, orgId, email, "signer", now);
   return appUserId;
+}
+
+/** Only a document that still needs this signer can keep the conditional Billing grant. */
+export async function releaseSignerInvite(
+  tx: Conn,
+  orgId: string,
+  email: string,
+  now: Date,
+): Promise<string[]> {
+  if ((await store.waitingForSigner(tx, email, now, orgId)).length) return [];
+  return store.withdrawGrants(tx, orgId, email, "signer", now);
 }

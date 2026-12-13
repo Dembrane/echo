@@ -787,8 +787,8 @@ msgid "{invalidCount} addresses need attention"
 msgstr "{invalidCount} addresses need attention"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
-msgstr "{inviterName} invited you to join {resolvedWorkspaceName}"
+#~ msgid "{inviterName} invited you to join {resolvedWorkspaceName}"
+#~ msgstr "{inviterName} invited you to join {resolvedWorkspaceName}"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "{liveProjectCount, plural, one {Delete the # project in this workspace before deleting the workspace itself.} other {Delete the # projects in this workspace before deleting the workspace itself.}}"
@@ -1320,8 +1320,12 @@ msgid "A screen that explains, step by step, what happens to the recordings. Its
 msgstr "A screen that explains, step by step, what happens to the recordings. Its words follow this project's anonymization and legal basis."
 
 #: src/components/billing/BillingManager.tsx
-msgid "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
-msgstr "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
+msgid "A seat is one member. Add or remove members in each workspace's Members tab; your next charge follows automatically."
+msgstr "A seat is one member. Add or remove members in each workspace's Members tab; your next charge follows automatically."
+
+#: src/components/billing/BillingManager.tsx
+#~ msgid "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
+#~ msgstr "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
 
 #: src/components/billing/BillingManager.tsx
 msgid "A seat is one member. Seats stay available until the plan ends; changes won't be charged."
@@ -1360,7 +1364,6 @@ msgid "A typo"
 msgstr "A typo"
 
 #: src/routes/workspaces/WorkspaceSelectorRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
 msgid "a workspace"
 msgstr "a workspace"
 
@@ -1415,6 +1418,11 @@ msgstr "About you"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Accept"
 msgstr "Accept"
+
+#: src/routes/invite/MyInvitesRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Accept {roleName} role"
+msgstr "Accept {roleName} role"
 
 #: src/components/project/setup-suggestions/SuggestedTerms/SuggestedTerms.tsx
 msgid "Accept all"
@@ -2182,6 +2190,7 @@ msgstr "Almost ready"
 msgid "Almost there"
 msgstr "Almost there"
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/components/invite/InviteResultsList.tsx
 msgid "Already a member"
 msgstr "Already a member"
@@ -2715,6 +2724,11 @@ msgstr "Ask participants for their name"
 msgid "ask the assistant"
 msgstr "ask the assistant"
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Ask the person who invited you to send a new link."
+msgstr "Ask the person who invited you to send a new link."
+
 #~ msgid "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
 #~ msgstr "Ask us anything from Support, under Help in the sidebar. We reply in the app and by email."
 
@@ -3141,6 +3155,10 @@ msgstr "Billing details saved."
 msgid "Billing is managed by your organisation"
 msgstr "Billing is managed by your organisation"
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
+msgstr "Billing lets you manage invoices and sign unassigned documents. It does not give you workspace access."
+
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Billing mode"
 msgstr "Billing mode"
@@ -3311,6 +3329,7 @@ msgstr "Came from"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 #: src/components/chat/AgenticChatPanel.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -4150,9 +4169,17 @@ msgstr "Confirm"
 msgid "Confirm"
 msgstr "Confirm"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and grant access"
+msgstr "Confirm and grant access"
+
 #: src/components/invite/InviteModal.tsx
 msgid "Confirm and send"
 msgstr "Confirm and send"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and sign"
+msgstr "Confirm and sign"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm below to unsubscribe from optional emails. Visiting this page alone has not changed your settings."
@@ -4172,6 +4199,10 @@ msgstr "Confirm password"
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm signer changes"
+msgstr "Confirm signer changes"
+
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm unsubscribe"
 msgstr "Confirm unsubscribe"
@@ -4183,6 +4214,10 @@ msgstr "Confirm who is hosting this project before sharing the participant link.
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Confirm who is hosting this project on Overview to unlock the QR code."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm your identity"
+msgstr "Confirm your identity"
 
 #~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
 #~ msgstr "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
@@ -4598,6 +4633,11 @@ msgstr "Could not carry over your selection. Pick again below."
 #: src/components/billing/BillingManager.tsx
 msgid "Could not confirm payment. Refresh to retry."
 msgstr "Could not confirm payment. Refresh to retry."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Could not confirm your identity. Please try again."
+msgstr "Could not confirm your identity. Please try again."
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Could not copy the ticket. Try again."
@@ -5264,8 +5304,12 @@ msgid "Deleted successfully"
 msgstr "Deleted successfully"
 
 #: src/routes/organisation/OrganisationRoute.tsx
-msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
-msgstr "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
+#~ msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
+#~ msgstr "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you — all workspaces must be empty and deleted first."
+
+#: src/routes/organisation/OrganisationRoute.tsx
+msgid "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you. All workspaces must be empty and deleted first."
+msgstr "Deleting an organisation is a support-assisted operation. Email <0>support@dembrane.com</0> and we'll walk through it with you. All workspaces must be empty and deleted first."
 
 #: src/features/support/staff/labels.ts
 #: src/components/methodology/WorkspaceMethodologiesSection.tsx
@@ -6064,8 +6108,13 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Enter the current six-digit code from your authenticator app."
 msgstr "Enter the current six-digit code from your authenticator app."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Enter the six-digit code sent to your verified email address."
+msgstr "Enter the six-digit code sent to your verified email address."
 
 #: src/routes/auth/Register.tsx
 msgid "Enter your email"
@@ -6843,6 +6892,10 @@ msgstr "For invoices, a shared contract, to discuss a partnership, or anything c
 #: src/components/chat/InsightNoteCard.tsx
 msgid "for the dembrane team"
 msgstr "for the dembrane team"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "For the next 10 minutes, you can sign documents, change signers and grant access in this browser without another code."
+msgstr "For the next 10 minutes, you can sign documents, change signers and grant access in this browser without another code."
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "For the team only. No customer sees it."
@@ -7823,6 +7876,14 @@ msgstr "Invalid invite link"
 msgid "Invalid PIN or email. Please try again."
 msgstr "Invalid PIN or email. Please try again."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Invitation"
+msgstr "Invitation"
+
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "Invitation to {resolvedWorkspaceName}"
+msgstr "Invitation to {resolvedWorkspaceName}"
+
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "Invitations waiting for you. Accept to get started."
 msgstr "Invitations waiting for you. Accept to get started."
@@ -7905,8 +7966,8 @@ msgstr "invited by {0}"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Invites expire after 7 days. Ask {inviterName} to send a new one."
-msgstr "Invites expire after 7 days. Ask {inviterName} to send a new one."
+#~ msgid "Invites expire after 7 days. Ask {inviterName} to send a new one."
+#~ msgstr "Invites expire after 7 days. Ask {inviterName} to send a new one."
 
 #: src/features/sidebar/hooks/useSearchHits.ts
 msgid "Invoice"
@@ -8037,8 +8098,8 @@ msgid "Join {0}?"
 msgstr "Join {0}?"
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Join {subjectFromUrl} | dembrane"
-msgstr "Join {subjectFromUrl} | dembrane"
+#~ msgid "Join {subjectFromUrl} | dembrane"
+#~ msgstr "Join {subjectFromUrl} | dembrane"
 
 #: src/components/workspace/DiscoverableWorkspaces.tsx
 #: src/components/workspace/DiscoverableWorkspaces.tsx
@@ -8065,8 +8126,7 @@ msgstr "Join for support (24h)"
 msgid "Join our Slack community"
 msgstr "Join our Slack community"
 
-#: src/routes/invite/AcceptInviteRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this organisation to discover workspaces and collaborate with your team."
 msgstr "Join this organisation to discover workspaces and collaborate with your team."
 
@@ -8084,8 +8144,7 @@ msgstr "Join this workspace as an admin to help with support. The customer must 
 msgid "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 msgstr "Join this workspace as an admin to help with support. Your access ends automatically after 24 hours."
 
-#: src/routes/invite/AcceptInviteRoute.tsx
-#: src/routes/invite/AcceptInviteRoute.tsx
+#: src/routes/invite/InvitationTerms.tsx
 msgid "Join this workspace to collaborate on conversations, share insights, and build reports together."
 msgstr "Join this workspace to collaborate on conversations, share insights, and build reports together."
 
@@ -8723,6 +8782,7 @@ msgstr "Locked conversation, upgrade to view"
 msgid "Locked to match the invite. To use a different address, ask the admin to re-invite that email."
 msgstr "Locked to match the invite. To use a different address, ask the admin to re-invite that email."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/auth/VerifyEmail.tsx
 #: src/routes/auth/Login.tsx
@@ -14246,11 +14306,14 @@ msgid "Send {0} invites"
 msgstr "Send {0} invites"
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code"
 msgstr "Send a new code"
 
 #. placeholder {0}: resendCooldown.wait
+#. placeholder {0}: cooldown.wait
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code in {0}s"
 msgstr "Send a new code in {0}s"
 
@@ -14871,6 +14934,10 @@ msgstr "Similar tickets you've opened"
 msgid "Six weekends across seven months"
 msgstr "Six weekends across seven months"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Six-digit code"
+msgstr "Six-digit code"
+
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
@@ -14937,8 +15004,8 @@ msgid "Some of the recent audio couldn't be transcribed. The recording is saved.
 msgstr "Some of the recent audio couldn't be transcribed. The recording is saved."
 
 #: src/routes/invite/AcceptInviteRoute.tsx
-msgid "Someone"
-msgstr "Someone"
+#~ msgid "Someone"
+#~ msgstr "Someone"
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Someone changed this ticket just now. Check the latest, then choose again."
@@ -15929,9 +15996,11 @@ msgid "That code did not work. Try again with a new code."
 msgstr "That code did not work. Try again with a new code."
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
+#: src/components/auth/ConfirmAccountAction.tsx
 #: src/components/auth/utils/errorUtils.ts
 msgid "That code is not right or has expired. Request a new one."
 msgstr "That code is not right or has expired. Request a new one."
@@ -16675,6 +16744,10 @@ msgstr "This information is anonymized"
 msgid "This insight has been deleted"
 msgstr "This insight has been deleted"
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "This invitation expires on {deadline} UTC."
+
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "This invite has already been used"
@@ -17296,6 +17369,10 @@ msgstr "Too long"
 msgid "Too long or unclear"
 msgstr "Too long or unclear"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Too many attempts. Wait five minutes and try again."
+msgstr "Too many attempts. Wait five minutes and try again."
+
 #: src/components/auth/LoginRateLimitNotice.tsx
 #: src/components/auth/utils/errorUtils.ts
 msgid "Too many login attempts. Wait a moment, then try again."
@@ -17602,6 +17679,7 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
+#: src/routes/invite/AcceptInviteRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
@@ -18639,6 +18717,10 @@ msgstr "We are on it"
 msgid "participant.alert.microphone.access.issue"
 msgstr "We cannot hear you. Please try changing your microphone or get a little closer to the device."
 
+#: src/routes/invite/AcceptInviteRoute.tsx
+msgid "We could not check this invitation."
+msgstr "We could not check this invitation."
+
 #. placeholder {0}: trimmedCode || "-"
 #: src/DashboardRouter.tsx
 msgid "We could not find an active dembrane facilitator certificate matching code <0>{0}</0>."
@@ -18700,6 +18782,11 @@ msgstr "We couldn't load your organisations. Check your connection and try again
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "We couldn't load your pending invites. Try again in a moment."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "We couldn't send a code. Try again in a minute."
+msgstr "We couldn't send a code. Try again in a minute."
 
 #: src/components/billing/BillingManager.tsx
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
@@ -19617,6 +19704,10 @@ msgstr "You have already added <0>{existingContextCount, plural, one {# conversa
 msgid "You have already added all the conversations related to this"
 msgstr "You have already added all the conversations related to this"
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "You have been invited as {roleName}."
+msgstr "You have been invited as {roleName}."
+
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "You have been unsubscribed"
 msgstr "You have been unsubscribed"
@@ -19682,6 +19773,10 @@ msgstr "You stopped this run."
 msgid "You were trying to {action}."
 msgstr "You were trying to {action}."
 
+#: src/routes/invite/InvitationTerms.tsx
+msgid "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
+msgstr "You will lose access to workspaces you can only open as a Member. You keep any direct workspace access."
+
 #~ msgid "You, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "You, the admins of {place} and dembrane can see this ticket."
 
@@ -19743,6 +19838,7 @@ msgstr "You're all caught up."
 msgid "You're already a member of {resolvedWorkspaceName}."
 msgstr "You're already a member of {resolvedWorkspaceName}."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're already in {resolvedWorkspaceName}."
 msgstr "You're already in {resolvedWorkspaceName}."
@@ -19751,6 +19847,7 @@ msgstr "You're already in {resolvedWorkspaceName}."
 msgid "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 msgstr "You're an external collaborator in this organisation. Open one of the workspaces shared with you below."
 
+#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "You're in"
 msgstr "You're in"
@@ -19943,7 +20040,6 @@ msgstr "Your free plan includes a monthly AI allowance"
 msgid "Your inputs will be saved automatically."
 msgstr "Your inputs will be saved automatically."
 
-#: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
 msgid "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
 msgstr "Your invite is still pending. Try again once the admin frees a seat or upgrades the workspace."
@@ -19992,6 +20088,10 @@ msgstr "Your organisation is waiting for you. Click continue to join."
 #: src/components/organisation/CreateOrganisationModal.tsx
 msgid "Your organisation or company"
 msgstr "Your organisation or company"
+
+#: src/routes/invite/InvitationTerms.tsx
+msgid "Your organisation role will change to {roleName}."
+msgstr "Your organisation role will change to {roleName}."
 
 #: src/components/agent-access/AgentAccessSection.tsx
 msgid "Your organisations"
@@ -20089,6 +20189,10 @@ msgstr "Your responses"
 #: src/lib/errors/present.ts
 msgid "error.fallback.sign_in"
 msgstr "Your session has ended. Log in again to continue."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Your sign-in has changed. Check your account and try again."
+msgstr "Your sign-in has changed. Check your account and try again."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Your staff account does not have permission to view this page."

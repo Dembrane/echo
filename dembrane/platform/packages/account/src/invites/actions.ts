@@ -1,12 +1,14 @@
 import { DrizzleAccessStore, resolveWorkspace } from "@dembrane/access";
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireRoleConfirmation, type Signed } from "@dembrane/http";
+import { emailJob, membershipMail, queueSink } from "@dembrane/tenancy";
 import { sendEmail } from "../jobs";
 import { type InviteCtx, onboardedUser } from "./accept";
 import { hasPolicy } from "./context";
 import { inviteHash, resendAcceptUrl } from "./hash";
 import { recipientLocale } from "./locale";
-import type { InviteStorage, OrgInvite, WorkspaceInvite } from "./storage";
+import { rank } from "./membership";
+import { type InviteStorage, type OrgInvite, type WorkspaceInvite, withOrgInvite } from "./storage";
 
 /** Resends are an amplification vector, so tighter than invite creation. */
 const RESEND_LIMIT = { name: "invite_resend", capacity: 10, windowSeconds: 3600 };
@@ -47,7 +49,76 @@ async function inviterOrOrgAdmin(
   return { orgAdmin, inviter };
 }
 
-/** Resends the email and pushes the expiry out 7 days. */
+/** Recheck the actor under the same lock as role changes and acceptance. */
+async function requireManager(
+  store: InviteStorage,
+  who: Signed,
+  current: OrgInvite,
+  action: "resend" | "revoke",
+) {
+  const me = await store.appUserByDirectusId(who.directusUserId);
+  const roles = me ? await store.orgMemberships(current.org_id, me.id, { activeOnly: true }) : [];
+  if (
+    who.authKind === "staff_api_key" ||
+    !me ||
+    me.id !== who.appUserId ||
+    !(await store.verifiedEmail(who.directusUserId)) ||
+    !roles.some(
+      (r) => (r.role === "admin" || r.role === "owner") && rank(r.role) >= rank(current.role),
+    )
+  ) {
+    throw new ForbiddenError(
+      action === "resend" ? "invite.resend_forbidden" : "invite.revoke_forbidden",
+    );
+  }
+}
+
+class ResendUnavailable extends Error {}
+
+async function resendMembership({ deps }: InviteCtx, who: Signed, invite: OrgInvite) {
+  if (!who.appUserId) throw new ForbiddenError("invite.resend_forbidden");
+  const language = await recipientLocale(deps.db, invite.email, invite.invited_by ?? who.appUserId);
+  try {
+    await withOrgInvite(deps.db, invite, async (store, current, at, tx) => {
+      await requireManager(store, who, current, "resend");
+      const org = await store.org(current.org_id);
+      if (!org || org.deleted_at || current.deleted_at) throw new NotFoundError("invite.not_found");
+      if (current.accepted_at) throw new BadRequestError("invite.already_accepted");
+      if (Date.parse(current.expires_at) <= at.getTime())
+        throw new BadRequestError("invite.expired");
+      const inviterName =
+        (current.invited_by && (await store.appUser(current.invited_by))?.display_name) ||
+        "An admin";
+      const orgName = org.name || "your organisation";
+      const { id, role, email } = current;
+      const inviteUrl = resendAcceptUrl({
+        dashboardUrl: deps.settings.dashboardUrl,
+        hash: inviteHash(deps.settings.inviteHashSecret, id),
+        type: "org",
+        subjectName: orgName,
+        inviterName,
+        role,
+        email,
+      });
+      const mail = membershipMail(
+        { id, orgId: current.org_id, role, expiresAt: current.expires_at },
+        { email, inviterName, orgName, inviteUrl },
+        language,
+      );
+      try {
+        await queueSink(deps.jobs).enqueue(emailJob, mail, { tx });
+      } catch {
+        throw new ResendUnavailable();
+      }
+    });
+    return { status: "success", email_sent: true, type: "org" };
+  } catch (error) {
+    if (!(error instanceof ResendUnavailable)) throw error;
+    return { status: "success", email_sent: false, type: "org" };
+  }
+}
+
+/** Workspace resends renew for seven days. Members reminders keep the original deadline. */
 export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string) {
   const { store, now, deps } = ctx;
   const me = await onboardedUser(store, who);
@@ -60,9 +131,7 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
   const orgId = await orgOf(store, l);
   if (!orgId) throw new NotFoundError("invite.not_found");
   const { orgAdmin, inviter } = await inviterOrOrgAdmin(store, orgId, l.invite.invited_by, me.id);
-  // Spec L-16: a resend extends the invite, so the inviter must still be allowed to send
-  // it: member:invite on the workspace, or org admin for an org invite. An inviter since
-  // demoted no longer keeps their old invites alive.
+  // A demoted inviter may no longer be able to invite.
   let stillMayInvite = false;
   if (inviter && l.type === "workspace") {
     const access = await resolveWorkspace(
@@ -74,15 +143,15 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
     stillMayInvite = Boolean(access && !access.limitedTo && hasPolicy(access, "member:invite"));
   }
   if (!(stillMayInvite || orgAdmin)) throw new ForbiddenError("invite.resend_forbidden");
+  // Only a workspace resend renews access. Members reminders keep their original deadline.
+  if (l.type === "workspace") requireRoleConfirmation(who, l.invite.role || "member");
   await deps.limiter.check(RESEND_LIMIT, me.id);
 
+  if (l.type === "org") return resendMembership(ctx, who, l.invite);
   const expires = new Date(now.getTime() + 7 * 86_400_000).toISOString();
-  if (l.type === "org") await store.updateOrgInvite(inviteId, { expires_at: expires });
-  else await store.updateWorkspaceInvite(inviteId, { expires_at: expires });
+  await store.updateWorkspaceInvite(inviteId, { expires_at: expires });
 
   const inviterName = me.display_name || "Your organisation";
-  const org = await store.org(orgId);
-  const orgName = org?.name || "your organisation";
   const email = l.invite.email.toLowerCase();
   const role = l.invite.role || "member";
   const hash = inviteHash(deps.settings.inviteHashSecret, inviteId);
@@ -92,29 +161,17 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
   const lang = language ? { language } : {};
   let queued = true;
   try {
-    if (l.type === "org") {
-      const url = resendAcceptUrl({ ...base, type: "org", subjectName: orgName });
-      await deps.jobs.enqueue(sendEmail, {
-        ...lang,
-        to: email,
-        subject: `${inviterName} invited you to ${orgName} on dembrane`,
-        template: "org_invite",
-        data: { inviter_name: inviterName, org_name: orgName, role, invite_url: url },
-        context: `resend org_invite / org ${orgId}`,
-      });
-    } else {
-      const ws = await store.workspace(l.invite.workspace_id);
-      const wsName = ws?.name || "a workspace";
-      const url = resendAcceptUrl({ ...base, type: "workspace", subjectName: wsName });
-      await deps.jobs.enqueue(sendEmail, {
-        ...lang,
-        to: email,
-        subject: `${inviterName} invited you to collaborate on dembrane`,
-        template: "workspace_invite",
-        data: { inviter_name: inviterName, workspace_name: wsName, invite_url: url },
-        context: `resend workspace_invite / invite ${inviteId}`,
-      });
-    }
+    const ws = await store.workspace(l.invite.workspace_id);
+    const wsName = ws?.name || "a workspace";
+    const url = resendAcceptUrl({ ...base, type: "workspace", subjectName: wsName });
+    await deps.jobs.enqueue(sendEmail, {
+      ...lang,
+      to: email,
+      subject: `${inviterName} invited you to collaborate on dembrane`,
+      template: "workspace_invite",
+      data: { inviter_name: inviterName, workspace_name: wsName, invite_url: url },
+      context: `resend workspace_invite / invite ${inviteId}`,
+    });
   } catch {
     queued = false;
   }
@@ -122,8 +179,8 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
 }
 
 /**
- * Soft-deletes a pending invite. The inviter, an org admin or owner, or (workspace invites)
- * a workspace admin or owner may revoke. A second revoke answers already_revoked, after
+ * Only a verified manager can revoke a Members invitation. Workspace invitations
+ * may also be revoked by their inviter or a workspace admin or owner. A second revoke answers already_revoked, after
  * the same permission check, so ids cannot be fingerprinted.
  */
 export async function revokeInvite(ctx: InviteCtx, who: Signed, inviteId: string) {
@@ -152,9 +209,16 @@ export async function revokeInvite(ctx: InviteCtx, who: Signed, inviteId: string
     wsAdmin = access?.role === "admin" || access?.role === "owner";
   }
   if (!(inviter || orgAdmin || wsAdmin)) throw new ForbiddenError("invite.revoke_forbidden");
-  if (l.invite.deleted_at) return { status: "already_revoked", type: l.type };
   const patch = { deleted_at: now.toISOString() };
-  if (l.type === "org") await store.updateOrgInvite(inviteId, patch);
-  else await store.updateWorkspaceInvite(inviteId, patch);
+  if (l.type === "org")
+    return withOrgInvite(deps.db, l.invite, async (locked, current, at) => {
+      await requireManager(locked, who, current, "revoke");
+      if (current.accepted_at) throw new BadRequestError("invite.already_accepted");
+      if (current.deleted_at) return { status: "already_revoked", type: "org" };
+      await locked.updateOrgInvite(inviteId, { deleted_at: at.toISOString() });
+      return { status: "success", type: "org" };
+    });
+  if (l.invite.deleted_at) return { status: "already_revoked", type: l.type };
+  await store.updateWorkspaceInvite(inviteId, patch);
   return { status: "success", type: l.type };
 }

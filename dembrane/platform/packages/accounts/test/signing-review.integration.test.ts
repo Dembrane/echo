@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { emailHandler } from "@dembrane/account";
+import { schema } from "@dembrane/db";
 import { MemoryMailer } from "@dembrane/mail";
+import { and, eq } from "drizzle-orm";
 import { PDFDocument } from "pdf-lib";
 import * as K from "../src/contract";
+import { canDeliverAccountMail } from "../src/delivery";
 import { accountsRoutes } from "../src/routes";
 import { MAX_ATTACHED_BYTES } from "../src/signed-copy";
 import { isoOfDocumentDate } from "../src/signing";
@@ -158,26 +161,114 @@ run("signing follows the review", () => {
     const events = await store.events(w.db, w.orgId);
     const signed = events.find((e) => e.type === "document.signed" && e.subjectId === id);
     expect(
-      ((signed?.detail ?? { copy_sent_to: [] }) as { copy_sent_to: string[] }).copy_sent_to.sort(),
+      (
+        (signed?.detail ?? { copy_queued_to: [] }) as { copy_queued_to: string[] }
+      ).copy_queued_to.sort(),
     ).toEqual(["admin@example.test", "billing@example.test"]);
 
     // What the worker sends: the signed PDF itself, whose fingerprint is the one in the mail.
     const mailer = new MemoryMailer();
-    const handle = emailHandler(mailer, silent, async (key) => {
-      const blob = await w.files.get(key);
-      return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
-    });
+    const handle = emailHandler(
+      mailer,
+      silent,
+      async (key) => {
+        const blob = await w.files.get(key);
+        return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+      },
+      (grant, to) => canDeliverAccountMail(w.db, grant, to, w.clock.now),
+    );
     await handle(first as never);
     const sent = mailer.sent[0];
-    expect(sent?.subject).toBe(`${first.data.document_title} is signed`);
+    expect(first).toHaveProperty("subject", "Your document is signed");
+    expect(sent?.subject).toBe("Your document is signed");
+    expect(sent?.text).toContain(first.data.document_title as string);
     expect(sent?.text).toContain(`SHA-256 of the signed PDF: ${sig?.signedPdfSha256}`);
     expect(sent?.text).toContain("The signed PDF is attached.");
+    expect(sent?.html).toContain("signed this document or manage");
     expect(sent?.attachments).toHaveLength(1);
     const attachment = sent?.attachments?.[0];
     expect(sha(attachment?.content as Uint8Array)).toBe(sig?.signedPdfSha256 as string);
     expect(
       (await PDFDocument.load(attachment?.content as Uint8Array)).getPageCount(),
     ).toBeGreaterThan(1);
+  });
+
+  test("a delayed copy needs its original recipient, with a live admin role or their own signature", async () => {
+    w.jobs.jobs.length = 0;
+    const id = await offer("en");
+    const { body } = await signPayload(id, "billing");
+    expect((await call(w, "POST", `${C()}/documents/${id}/sign`, "billing", body)).status).toBe(
+      200,
+    );
+    const queued = w.jobs.of("account.send-email");
+    expect(queued.map((m) => m.to).sort()).toEqual(["admin@example.test", "billing@example.test"]);
+    const mailer = new MemoryMailer();
+    let loaded = 0;
+    let onRead: (() => Promise<unknown>) | undefined;
+    const handle = emailHandler(
+      mailer,
+      silent,
+      async (key) => {
+        loaded++;
+        await onRead?.();
+        const blob = await w.files.get(key);
+        return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+      },
+      (grant, to) => canDeliverAccountMail(w.db, grant, to, w.clock.now),
+    );
+    const adminId = w.people.admin.directusUserId;
+    const role = (role: string) =>
+      w.db
+        .update(schema.org_membership)
+        .set({ role })
+        .where(
+          and(
+            eq(schema.org_membership.org_id, w.orgId),
+            eq(schema.org_membership.user_id, w.people.admin.appUserId as string),
+          ),
+        );
+    const verified = (emailVerified: boolean) =>
+      w.db.update(schema.auth_user).set({ emailVerified }).where(eq(schema.auth_user.id, adminId));
+    try {
+      await role("member");
+      // A pre-migration retry has the right PDF hash, but no record of who
+      // qualified for the copy. Never load the file or send it to the old admin.
+      const legacy = queued.find((m) => m.to === "admin@example.test");
+      expect(legacy?.delivery).toBeDefined();
+      const [attempt] = await Promise.allSettled([
+        handle({ ...legacy, delivery: undefined } as never),
+      ]);
+      expect(mailer.sent).toHaveLength(0);
+      expect(loaded).toBe(0);
+      expect(attempt).toMatchObject({
+        status: "rejected",
+        reason: { message: "Missing account email delivery evidence" },
+      });
+      for (const mail of queued) await handle(mail as never);
+      expect(mailer.sent.map((m) => m.to)).toEqual(["billing@example.test"]);
+      expect(loaded).toBe(1);
+      await role("admin");
+      // A slow storage read can span an administrator's demotion.
+      onRead = () => role("member");
+      await handle(queued.find((m) => m.to === "admin@example.test") as never);
+      expect(loaded).toBe(2);
+      expect(mailer.sent).toHaveLength(1);
+      await role("admin");
+      await verified(false);
+      await handle(queued.find((m) => m.to === "admin@example.test") as never);
+      expect(mailer.sent).toHaveLength(1);
+      expect(loaded).toBe(2);
+      w.jobs.jobs.length = 0;
+      const next = await offer("en");
+      const second = await signPayload(next, "billing");
+      expect(
+        (await call(w, "POST", `${C()}/documents/${next}/sign`, "billing", second.body)).status,
+      ).toBe(200);
+      expect(w.jobs.of("account.send-email").map((m) => m.to)).toEqual(["billing@example.test"]);
+    } finally {
+      await role("admin");
+      await verified(true);
+    }
   });
 
   test("a Dutch document is signed and mailed in Dutch, and the same person gets one email", async () => {
@@ -191,10 +282,15 @@ run("signing follows the review", () => {
     expect(mails.map((m) => m.to)).toEqual(["admin@example.test"]);
     expect(mails[0]).toMatchObject({ language: "nl" });
     const mailer = new MemoryMailer();
-    await emailHandler(mailer, silent, async (key) => {
-      const blob = await w.files.get(key);
-      return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
-    })(mails[0] as never);
+    await emailHandler(
+      mailer,
+      silent,
+      async (key) => {
+        const blob = await w.files.get(key);
+        return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+      },
+      (grant, to) => canDeliverAccountMail(w.db, grant, to, w.clock.now),
+    )(mails[0] as never);
     expect(mailer.sent[0]?.subject).toEndWith("is ondertekend");
     expect(mailer.sent[0]?.text).toContain("De ondertekende pdf zit als bijlage");
   });
@@ -208,6 +304,7 @@ run("signing follows the review", () => {
     await emailSignedCopy(w.deps, w.db, org as never, doc as never, {
       signerName: "Anna",
       signerEmail: "signer@example.test",
+      customerEmails: ["signer@example.test"],
       signedAt: "2026-09-28T09:00:00.000Z",
       pdfKey: "accounts/none.pdf",
       pdfSha256: "a".repeat(64),
@@ -217,7 +314,7 @@ run("signing follows the review", () => {
     expect(mail).not.toHaveProperty("attachments");
     expect((mail as { data: Record<string, string> }).data.attached).toBe("no");
     const mailer = new MemoryMailer();
-    await emailHandler(mailer, silent)(mail as never);
+    await emailHandler(mailer, silent, undefined, async () => true)(mail as never);
     expect(mailer.sent[0]?.attachments).toBeUndefined();
     expect(mailer.sent[0]?.text).toContain("too large to attach");
     expect(mailer.sent[0]?.text).toContain(`/documents/${id}/sign`);
@@ -228,9 +325,22 @@ run("signing follows the review", () => {
         { key: "accounts/none.pdf", filename: "x.pdf", content_type: "application/pdf" },
       ],
     };
-    await expect(emailHandler(mailer, silent, async () => null)(withFile as never)).rejects.toThrow(
-      "not available",
-    );
+    await expect(
+      emailHandler(
+        mailer,
+        silent,
+        async () => null,
+        async () => true,
+      )(withFile as never),
+    ).rejects.toThrow("Signed copy delivery failed");
+    await expect(
+      emailHandler(
+        mailer,
+        silent,
+        async () => new Uint8Array([0]),
+        async () => true,
+      )(withFile as never),
+    ).rejects.toThrow("Signed copy delivery failed");
     expect(mailer.sent).toHaveLength(1);
   });
 

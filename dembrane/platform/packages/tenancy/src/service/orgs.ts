@@ -22,7 +22,7 @@ import {
   NotFoundError,
   newId,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireRoleConfirmation, type Signed } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
@@ -30,8 +30,7 @@ import { commercial, orgAccountForNewWorkspace, reconcileSeats } from "../billin
 import { type Member, requireOnboarded, WorkspaceContext } from "../context";
 import { type Conn, iso, isUuid } from "../db";
 import { clock, type TenancyDeps } from "../deps";
-import { orgInviteEmail } from "../emails";
-import { emailJob } from "../jobs";
+import { emailJob, membershipMail } from "../jobs";
 import { inviteAcceptUrl, inviteHash } from "../links";
 import { checkLogoFile, deleteLogo, isOwnedFile, saveLogo } from "../logos";
 import { effectiveMembers, followsOrgAdmins, seatState } from "../members";
@@ -42,7 +41,10 @@ import {
   insertOrgInvite,
   pendingOrgInvites,
   pendingWorkspaceInvites,
+  removeRoomAccess,
   revokeOpenInvites,
+  revokeRoleOffers,
+  withdrawSignerHold,
 } from "../storage/invites";
 import {
   conversationDurationsBetween,
@@ -52,6 +54,7 @@ import {
   insertOrgMembership,
   liveConversationDurations,
   liveProjectsIn,
+  lockOrg,
   lockOrgCreate,
   managedOrgTiers,
   partnerOrgNamesExternalOf,
@@ -62,13 +65,7 @@ import {
   updateOrg,
   updateOrgMembership,
 } from "../storage/orgs";
-import {
-  appUser,
-  appUserByDirectusId,
-  appUsersByIds,
-  avatars,
-  directusUserByEmail,
-} from "../storage/people";
+import { appUser, appUsersByIds, avatars, verifiedMember } from "../storage/people";
 import {
   activeOrgMembership,
   anyOrgMembership,
@@ -97,6 +94,7 @@ import { oneLine } from "./workspaces";
 
 const ORG_ROLES = new Set(["member", "admin", "billing", "owner"]);
 const MANAGERS = ORG_MANAGERS;
+const MEMBERS_INVITATION_DAYS = 30;
 
 /**
  * Renames an organisation, stamps `name_confirmed_at` and opens its projects held by the
@@ -124,15 +122,25 @@ export function orgService(deps: TenancyDeps) {
     orgId: string,
     member: Member,
     minimum: "member" | "admin" | "owner",
+    c: Conn = db,
   ) {
-    const row = await activeOrgMembership(db, orgId, member.appUserId);
-    const org = row ? await orgById(db, orgId) : null;
+    const row = await activeOrgMembership(c, orgId, member.appUserId);
+    const org = row ? await orgById(c, orgId) : null;
     if (!row || !org || org.deleted_at) throw new ForbiddenError("organisation.no_access");
     if (minimum === "owner" && row.role !== "owner")
       throw new ForbiddenError("organisation.owner_only");
     if (minimum === "admin" && !MANAGERS.includes(row.role))
       throw new ForbiddenError("organisation.admin_only");
     return row.role;
+  }
+
+  async function lockManager(tx: Conn, orgId: string, member: Member) {
+    await lockOrg(tx, orgId);
+    const callerRole = await requireOrgRole(orgId, member, "admin", tx);
+    const me = await verifiedMember(tx, member);
+    if (!me || member.authKind === "staff_api_key")
+      throw new ForbiddenError("organisation.no_access");
+    return { callerRole, me };
   }
 
   async function detail(orgId: string, role: string) {
@@ -151,9 +159,9 @@ export function orgService(deps: TenancyDeps) {
   }
 
   /** An external on any of the org's workspaces never holds org admin or owner. */
-  async function requireNotExternal(orgId: string, userId: string) {
-    const ids = (await orgWorkspaces(db, orgId)).map((w) => w.id);
-    const ext = await membershipsOfUser(db, userId, { workspaceIds: ids, role: "external" });
+  async function requireNotExternal(orgId: string, userId: string, c: Conn = db) {
+    const ids = (await orgWorkspaces(c, orgId)).map((w) => w.id);
+    const ext = await membershipsOfUser(c, userId, { workspaceIds: ids, role: "external" });
     if (ext.length) throw new BadRequestError("organisation.external_cannot_manage");
   }
 
@@ -527,58 +535,61 @@ export function orgService(deps: TenancyDeps) {
       });
     },
 
-    /**
-     * Invites to the org without any workspace. Everyone not already a member, with or
-     * without an account, gets an invite link valid for seven days to accept or decline.
-     */
+    /** Each Members invitation starts its own clock, independent of room and signer links. */
     async invite(who: Signed, orgId: string, body: { email: string; role: string }) {
       const member = requireOnboarded(who);
-      const callerRole = await requireOrgRole(orgId, member, "admin");
-      const email = body.email.trim().toLowerCase();
-      const role = body.role;
-      if ((ROLE_RANK[role as WorkspaceRole] ?? 0) > (ROLE_RANK[callerRole as WorkspaceRole] ?? 0))
-        throw new ForbiddenError("member.role_above_own");
-      const me = await appUser(db, member.appUserId);
-      if (me?.email && me.email.toLowerCase() === email) throw new BadRequestError("invite.self");
-      const org = await orgById(db, orgId);
-      if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
-      const orgName = org.name || "your organisation";
-      const inviterName = me?.display_name || "An admin";
-      const now = clock(deps);
+      if (!isUuid(orgId)) throw new NotFoundError("organisation.not_found");
+      return db.transaction(async (tx) => {
+        const { callerRole, me } = await lockManager(tx, orgId, member);
+        const email = body.email.trim().toLowerCase();
+        const role = body.role;
+        if ((ROLE_RANK[role as WorkspaceRole] ?? 0) > (ROLE_RANK[callerRole as WorkspaceRole] ?? 0))
+          throw new ForbiddenError("member.role_above_own");
+        if (me.email.toLowerCase() === email) throw new BadRequestError("invite.self");
+        requireRoleConfirmation(who, role);
+        const org = await orgById(tx, orgId);
+        if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
+        const orgName = org.name || "your organisation";
+        const inviterName = me?.display_name || "An admin";
+        const now = clock(deps);
 
-      const directusUser = await directusUserByEmail(db, email);
-      const invitee = directusUser ? await appUserByDirectusId(db, directusUser.id) : null;
-      if (invitee) {
-        if (MANAGERS.includes(role)) await requireNotExternal(orgId, invitee.id);
-        const existing = await anyOrgMembership(db, orgId, invitee.id);
-        if (existing && existing.deleted_at === null)
-          return { status: "already_member", email, email_sent: false, invite_url: null };
-      }
-      // Anyone not already in the organisation, with or without an account, gets the same
-      // pending invite, so the answer never shows an account exists.
+        const invitee = await verifiedMember(tx, email);
+        if (invitee) {
+          if (MANAGERS.includes(role)) await requireNotExternal(orgId, invitee.id, tx);
+          const existing = await anyOrgMembership(tx, orgId, invitee.id);
+          if (existing && existing.deleted_at === null)
+            return { status: "already_member", email, email_sent: false, invite_url: null };
+        }
+        // Anyone not already in the organisation, with or without an account, gets the same
+        // pending invite, so the answer never shows an account exists.
 
-      const link = (inviteId: string) =>
-        inviteAcceptUrl({
-          type: "org",
-          dashboardUrl: deps.dashboardUrl,
-          hash: inviteHash(inviteId, deps.inviteSecret),
-          inviterName,
-          subjectName: orgName,
-          role,
-          email,
-        });
-      const [pending] = await pendingOrgInvites(db, orgId, iso(now), email);
-      if (pending)
-        return {
-          status: "already_invited",
-          email,
-          email_sent: false,
-          invite_url: link(pending.id),
-        };
-      const inviteId = newId();
-      const url = link(inviteId);
-      const expiresAt = iso(new Date(now.getTime() + 7 * 86_400_000));
-      await db.transaction(async (tx) => {
+        const link = (inviteId: string, grantedRole: string, issuer = inviterName) =>
+          inviteAcceptUrl({
+            type: "org",
+            dashboardUrl: deps.dashboardUrl,
+            hash: inviteHash(inviteId, deps.inviteSecret),
+            inviterName: issuer,
+            subjectName: orgName,
+            role: grantedRole,
+            email,
+          });
+        const [pending] = await pendingOrgInvites(tx, orgId, iso(now), email);
+        if (pending)
+          return {
+            status: "already_invited",
+            email,
+            email_sent: false,
+            invite_url: link(
+              pending.id,
+              pending.role,
+              (pending.invited_by && (await appUser(tx, pending.invited_by))?.display_name) ||
+                "An admin",
+            ),
+          };
+        const inviteId = newId();
+        const url = link(inviteId, role);
+        const expiresAt = iso(new Date(now.getTime() + MEMBERS_INVITATION_DAYS * 86_400_000));
+        await withdrawSignerHold(tx, orgId, email, iso(now));
         await insertOrgInvite(tx, {
           id: inviteId,
           org_id: orgId,
@@ -592,8 +603,12 @@ export function orgService(deps: TenancyDeps) {
         const language =
           (await localeOfEmail(tx, email)) ??
           (await localesOfAppUsers(tx, [member.appUserId])).get(member.appUserId);
-        const mail = orgInviteEmail({ inviterName, orgName, role, inviteUrl: url }, language);
-        await deps.jobs.enqueue(emailJob, { to: email, ...mail, tags: ["org_invite"] }, { tx });
+        const mail = membershipMail(
+          { id: inviteId, orgId, role, expiresAt },
+          { email, inviterName, orgName, inviteUrl: url },
+          language,
+        );
+        await deps.jobs.enqueue(emailJob, mail, { tx });
         if (invitee)
           await emit(tx, now, invitee.id, {
             actor: member.appUserId,
@@ -604,13 +619,8 @@ export function orgService(deps: TenancyDeps) {
             orgId,
             expiresAt,
           });
+        return { status: "invited", email, email_sent: true, invite_url: url };
       });
-      return {
-        status: "invited",
-        email,
-        email_sent: true,
-        invite_url: url,
-      };
     },
 
     /**
@@ -697,25 +707,30 @@ export function orgService(deps: TenancyDeps) {
     async changeRole(who: Signed, orgId: string, userId: string, role: string) {
       if (!ORG_ROLES.has(role)) throw new BadRequestError("member.invalid_role");
       const member = requireOnboarded(who);
-      const callerRole = await requireOrgRole(orgId, member, "admin");
-      const target = isUuid(userId) ? await activeOrgMembership(db, orgId, userId) : null;
-      if (!target) throw new NotFoundError("member.not_found");
-      if ((role === "owner" || target.role === "owner") && callerRole !== "owner")
-        throw new ForbiddenError("member.owner_changes_owner");
-      if (
-        target.role === "owner" &&
-        role !== "owner" &&
-        (await countOrgMembers(db, orgId, "owner")) <= 1
-      )
-        throw new BadRequestError("member.last_owner_demote");
-      if (MANAGERS.includes(target.role) && !MANAGERS.includes(role)) {
-        const others = (await orgMembers(db, orgId, MANAGERS)).filter((m) => m.user_id !== userId);
-        if (!others.length) throw new BadRequestError("member.last_admin");
-      }
-      if (MANAGERS.includes(role)) await requireNotExternal(orgId, userId);
-      const now = clock(deps);
-      await db.transaction(async (tx) => {
+      if (!isUuid(orgId)) throw new NotFoundError("organisation.not_found");
+      return db.transaction(async (tx) => {
+        const { callerRole } = await lockManager(tx, orgId, member);
+        const target = isUuid(userId) ? await activeOrgMembership(tx, orgId, userId) : null;
+        if (!target) throw new NotFoundError("member.not_found");
+        if ((role === "owner" || target.role === "owner") && callerRole !== "owner")
+          throw new ForbiddenError("member.owner_changes_owner");
+        if (
+          target.role === "owner" &&
+          role !== "owner" &&
+          (await countOrgMembers(tx, orgId, "owner")) <= 1
+        )
+          throw new BadRequestError("member.last_owner_demote");
+        if (MANAGERS.includes(target.role) && !MANAGERS.includes(role)) {
+          const others = (await orgMembers(tx, orgId, MANAGERS)).filter(
+            (m) => m.user_id !== userId,
+          );
+          if (!others.length) throw new BadRequestError("member.last_admin");
+        }
+        if (MANAGERS.includes(role)) await requireNotExternal(orgId, userId, tx);
+        requireRoleConfirmation(who, role, target.role);
+        const now = clock(deps);
         await updateOrgMembership(tx, target.id, { role, updated_at: iso(now) });
+        await revokeRoleOffers(tx, orgId, userId, iso(now));
         if (userId !== member.appUserId) {
           const orgName = (await orgById(tx, orgId))?.name || "your organisation";
           await emit(tx, now, userId, {
@@ -727,8 +742,8 @@ export function orgService(deps: TenancyDeps) {
             orgId,
           });
         }
+        return { status: "updated", role };
       });
-      return { status: "updated", role };
     },
 
     /**
@@ -737,38 +752,43 @@ export function orgService(deps: TenancyDeps) {
      */
     async removeMember(who: Signed, orgId: string, userId: string) {
       const member = requireOnboarded(who);
-      const callerRole = await requireOrgRole(orgId, member, "admin");
-      const now = clock(deps);
-      const target = isUuid(userId) ? await activeOrgMembership(db, orgId, userId) : null;
-      if (!target) {
-        const removed = isUuid(userId)
-          ? await db.transaction(async (tx) => {
-              const guest = ["external", "observer"];
-              const rows = await softDeleteMembershipsInOrg(tx, orgId, userId, iso(now), guest);
-              if (rows.length) await revokeOpenInvites(tx, userId, { orgId }, iso(now));
-              return rows;
-            })
-          : [];
-        if (!removed.length) throw new NotFoundError("member.not_found");
-        return { status: "removed", workspace_memberships_deleted: removed.length };
-      }
-      if (target.role === "owner") {
-        if (callerRole !== "owner") throw new ForbiddenError("member.owner_removes_owner");
-        if ((await countOrgMembers(db, orgId, "owner")) <= 1)
-          throw new ConflictError("member.last_owner");
-      }
-      // An org never loses its last manager (B2: step down, leave, make a fresh free org).
-      if (MANAGERS.includes(target.role)) {
-        const others = (await orgMembers(db, orgId, MANAGERS)).filter((m) => m.user_id !== userId);
-        if (!others.length)
-          throw new BadRequestError(
-            userId === member.appUserId ? "member.sole_admin_leave" : "member.last_admin_remove",
+      if (!isUuid(orgId)) throw new NotFoundError("organisation.not_found");
+      return db.transaction(async (tx) => {
+        const { callerRole } = await lockManager(tx, orgId, member);
+        const now = clock(deps);
+        const target = isUuid(userId) ? await activeOrgMembership(tx, orgId, userId) : null;
+        if (!target) {
+          if (!isUuid(userId)) throw new NotFoundError("member.not_found");
+          const removed = await softDeleteMembershipsInOrg(tx, orgId, userId, iso(now), [
+            "external",
+            "observer",
+          ]);
+          if (removed.length) {
+            await revokeOpenInvites(tx, userId, { orgId }, iso(now));
+            await removeRoomAccess(tx, orgId, userId, who.directusUserId, now);
+          }
+          if (!removed.length) throw new NotFoundError("member.not_found");
+          return { status: "removed", workspace_memberships_deleted: removed.length };
+        }
+        if (target.role === "owner") {
+          if (callerRole !== "owner") throw new ForbiddenError("member.owner_removes_owner");
+          if ((await countOrgMembers(tx, orgId, "owner")) <= 1)
+            throw new ConflictError("member.last_owner");
+        }
+        // An org never loses its last manager (B2: step down, leave, make a fresh free org).
+        if (MANAGERS.includes(target.role)) {
+          const others = (await orgMembers(tx, orgId, MANAGERS)).filter(
+            (m) => m.user_id !== userId,
           );
-      }
-      const affected = await db.transaction(async (tx) => {
+          if (!others.length)
+            throw new BadRequestError(
+              userId === member.appUserId ? "member.sole_admin_leave" : "member.last_admin_remove",
+            );
+        }
         await updateOrgMembership(tx, target.id, { deleted_at: iso(now), updated_at: iso(now) });
         const rows = await softDeleteMembershipsInOrg(tx, orgId, userId, iso(now));
         await revokeOpenInvites(tx, userId, { orgId }, iso(now));
+        await removeRoomAccess(tx, orgId, userId, who.directusUserId, now);
         const wsIds = [...new Set(rows.map((r) => r.workspace_id))];
         for (const a of await distinctAccountsOf(tx, wsIds)) await reconcileSeats(deps.jobs, tx, a);
         if (userId !== member.appUserId) {
@@ -778,14 +798,13 @@ export function orgService(deps: TenancyDeps) {
             event: "ORGANISATION_REMOVED",
             title: `You were removed from ${orgName}`,
             message:
-              "Workspace access that depended on your organisation role has ended. Reach out to a organisation admin if this was unexpected.",
+              "Workspace access that depended on your organisation role has ended. Reach out to an organisation admin if this was unexpected.",
             action: "NONE",
             orgId,
           });
         }
-        return rows;
+        return { status: "removed", workspace_memberships_deleted: rows.length };
       });
-      return { status: "removed", workspace_memberships_deleted: affected.length };
     },
 
     /**

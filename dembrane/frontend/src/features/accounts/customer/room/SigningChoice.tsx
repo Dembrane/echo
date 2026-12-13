@@ -2,7 +2,9 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Group, Stack, Text, TextInput } from "@mantine/core";
 import { SignatureIcon } from "@phosphor-icons/react";
+import { useId } from "react";
 import { DpaHint } from "../../DpaHint";
+import type { Signing } from "./AddPersonSteps";
 import { signText } from "./copy";
 import { Choice } from "./LabelChoices";
 import type { SignKind } from "./model";
@@ -11,11 +13,12 @@ import classes from "./SigningChoice.module.css";
 /**
  * Who signs, set in the same flow as what someone does, and kept apart from it: under a
  * rule, its own question. Each document is a choice like the labels above it (the
- * grammar's `app-choice`), led by the pen. One person signs each document, so choosing
+ * grammar's `app-choice`), led by the pen. Each assignment names one person. Choosing
  * someone where another signs says whom they replace. The job title goes on the
  * signature, so it is asked only once a signing duty is chosen.
  */
 export function SigningChoice({
+	docs,
 	kinds,
 	chosen,
 	own,
@@ -25,6 +28,7 @@ export function SigningChoice({
 	onJob,
 }: {
 	/** The documents waiting for a signature. */
+	docs?: Signing["docs"];
 	kinds: SignKind[];
 	chosen: SignKind[];
 	/** The documents this person signs now: shown chosen, not undone here. */
@@ -35,6 +39,7 @@ export function SigningChoice({
 	job: string;
 	onJob: (job: string) => void;
 }) {
+	const prefix = useId();
 	if (!kinds.length) return null;
 	const asksJob = chosen.some((k) => !own.includes(k));
 	return (
@@ -50,7 +55,7 @@ export function SigningChoice({
 						<Trans>Signing</Trans>
 					</Text>
 					<Text size="xs" c="dimmed">
-						<Trans>One person signs each document.</Trans>
+						<Trans>Select each document this person should sign.</Trans>
 					</Text>
 				</Stack>
 				<Stack gap="xs" align="flex-start">
@@ -62,6 +67,7 @@ export function SigningChoice({
 						const choice = (
 							<Choice
 								pressed={pressed}
+								describedBy={`${prefix}-${k}`}
 								fixed={fixed}
 								onClick={() => onToggle(k)}
 								icon={<SignatureIcon size={16} aria-hidden />}
@@ -79,6 +85,13 @@ export function SigningChoice({
 								) : (
 									choice
 								)}
+								<Text
+									id={`${prefix}-${k}`}
+									size="xs"
+									style={{ overflowWrap: "anywhere" }}
+								>
+									{docs?.[k]?.title}
+								</Text>
 								{now && pressed && !fixed && (
 									<Text size="xs" c="dimmed" data-testid={`sign-${k}-replaces`}>
 										{t`Replaces ${now}`}

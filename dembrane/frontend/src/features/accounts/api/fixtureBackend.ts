@@ -22,7 +22,9 @@ import type {
 } from "../contract/contract.gen";
 import { ROUTES } from "../contract/contract.gen";
 import * as fx from "../contract/fixtures.gen";
-import { AccountsApiError, type Params } from "./client";
+import { planAccount } from "../customer/plan";
+import { taskText } from "../format";
+import { AccountsApiError, type Params, type RequestOf } from "./client";
 import { pageCountOf, renderSigned, renderUnsigned } from "./fixturePdf";
 import * as room from "./fixtureRoom";
 
@@ -69,6 +71,10 @@ interface Store {
 	signatures: Record<string, { png: string; confirmation: string }>;
 	/** The data room: who is in it and what they do (fixtureRoom.ts). */
 	room?: room.RoomState;
+	billingInvites?: Record<
+		string,
+		NonNullable<DocumentDetailT["billing_invitation"]>
+	>;
 }
 
 /** The room of an organisation; stores saved before the room existed get the seed. */
@@ -79,7 +85,9 @@ const roomOf = (s: Store): room.RoomState => {
 
 /** What a room member reads of the account: the offer and the DPA, never a draft. */
 const inRoom = (d: Pick<DocumentDetailT, "kind" | "status">) =>
-	(d.kind === "offer" || d.kind === "dpa") && d.status !== "draft";
+	(d.kind === "offer" || d.kind === "dpa") &&
+	d.status !== "draft" &&
+	d.status !== "void";
 
 /** The customer routes a room member reaches; every other account route answers 403. */
 const ROOM_MEMBER_ROUTES = new Set<RouteName>([
@@ -104,6 +112,8 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 function demoStore(): Store {
 	const offer = clone(fx.offerDetail);
+	// The illustrative dates in the contract are fixed. Start a live demo with an open offer.
+	offer.valid_until = addDays(now(), 14).slice(0, 10);
 	const dpa = clone(fx.signedDpaDetail);
 	const invoiceSummary = fx.accountPage.documents.find(
 		(d) => d.kind === "invoice",
@@ -572,7 +582,7 @@ function withUrls(
 ): DocumentDetailT {
 	const orgId = base.split("/").pop() as string;
 	const toTheCustomer =
-		access === "staff" && doc.status === "sent" && doc.requires_signature;
+		access === "staff" && doc.status === "sent" && awaitingSigner(doc);
 	const origin = window.location.origin;
 	const links = {
 		document: `${origin}/o/${orgId}/account/documents/${doc.id}/sign`,
@@ -581,11 +591,22 @@ function withUrls(
 	return {
 		...doc,
 		access,
+		...(access === "staff" &&
+			doc.kind === "offer" &&
+			doc.status === "draft" &&
+			doc.sha256 && { draft_review_id: doc.sha256 }),
+		...(access === "staff" &&
+			!doc.signature &&
+			["sent", "viewed"].includes(doc.status) &&
+			expiredOffer(doc) && { signing_state: "expired" as const }),
 		customer_email: toTheCustomer ? customerEmail(orgId, doc, links) : null,
 		customer_links: toTheCustomer ? links : null,
 		file_url: `${base}/documents/${doc.id}/file`,
 		// The fixtures' person runs the account (or is staff), so may always save the PDF.
 		may_download: true,
+		// Naming who signs is an owner's or admin's, on the customer side (asActor): never
+		// staff, the named signer or a room member, as the server's documentSummary.
+		may_name_signer: false,
 		signed_pdf_url:
 			doc.status === "signed" ? `${base}/documents/${doc.id}/signed.pdf` : null,
 		staff_url:
@@ -601,7 +622,9 @@ function customerEmail(
 	doc: DocumentDetailT,
 	links: { document: string; sign_in: string },
 ): DocumentDetailT["customer_email"] {
-	const contact = storeFor(orgId).members.find((m) => m.email);
+	const contact = storeFor(orgId).members.find(
+		(m) => m.email && ["owner", "admin", "billing"].includes(m.role),
+	);
 	if (!contact?.email) return null;
 	const nl = doc.language === "nl";
 	const offer = doc.reference
@@ -616,14 +639,18 @@ function customerEmail(
 	const paragraphs = nl
 		? [
 				contact.name ? `Hallo ${contact.name},` : "Hallo,",
-				`De offerte ${offer} staat klaar om te lezen en te ondertekenen:\n${links.document}`,
+				doc.signer
+					? `Open ${offer} om te zien wie kan ondertekenen.\n${links.document}`
+					: `De offerte ${offer} staat klaar om te lezen en te ondertekenen:\n${links.document}`,
 				`Je logt in met je e-mailadres en een eenmalige code. Log hier in:\n${links.sign_in}`,
 				until ? `De offerte is geldig tot ${until}.` : null,
 				"Met vriendelijke groet,\nSam",
 			]
 		: [
 				contact.name ? `Hello ${contact.name},` : "Hello,",
-				`The offer ${offer} is ready to review and sign:\n${links.document}`,
+				doc.signer
+					? `Open ${offer} to see who can sign.\n${links.document}`
+					: `The offer ${offer} is ready to review and sign:\n${links.document}`,
 				`You sign in with your email address and a one-time code. Sign in here:\n${links.sign_in}`,
 				until ? `The offer is valid until ${until}.` : null,
 				"Kind regards,\nSam",
@@ -637,15 +664,49 @@ function customerEmail(
 	};
 }
 
+function pendingDpa(s: Store, offerId: string) {
+	const doc = dpaOf(s, offerId);
+	return doc && awaitingSigner(doc) ? doc : null;
+}
+
+function signingState(
+	d: DocumentDetailT,
+	s: Store,
+	accountEmail?: string,
+): DocumentSummaryT["signing_state"] {
+	if (!d.requires_signature || !["sent", "viewed"].includes(d.status))
+		return undefined;
+	if (expiredOffer(d)) return "expired";
+	if (d.signature) return "waiting";
+	if (d.signer)
+		return d.signer.email.toLowerCase() ===
+			(accountEmail?.toLowerCase() ?? room.actorEmail())
+			? "ready"
+			: "assigned";
+	return accountEmail || room.roomAccess(roomOf(s)) === "account"
+		? "ready"
+		: "read_only";
+}
+
 /** A document as the fixture actor reads it: naming a signer is for owners and admins. */
-function asActor(d: DocumentDetailT, s: Store): DocumentDetailT {
-	return { ...d, may_name_signer: room.mayNameSigner(roomOf(s)) };
+function asActor(
+	d: DocumentDetailT,
+	s: Store,
+	accountEmail?: string,
+): DocumentDetailT {
+	const linked = d.kind === "offer" ? pendingDpa(s, d.id) : null;
+	return {
+		...d,
+		...(d.kind === "offer" && { pending_dpa_id: linked?.id ?? null }),
+		may_name_signer: room.mayNameSigner(roomOf(s)) && awaitingSigner(d),
+		signing_state: signingState(d, s, accountEmail),
+	};
 }
 
 /** A document as a room member reads it: nothing to fill in or confirm, no billing details. */
-function asRoom(d: DocumentDetailT): DocumentDetailT {
+function asRoom(d: DocumentDetailT, s: Store): DocumentDetailT {
 	return {
-		...d,
+		...asActor(d, s),
 		access: "room",
 		confirmation: null,
 		fields: [],
@@ -993,8 +1054,8 @@ function confirmationFor(
 	const base = `I, {name}${role}, confirm that I may sign on behalf of ${org}, and I sign "${title}" (${reference}) as shown to me, SHA-256 ${sha}.`;
 	return withDpa
 		? {
-				dpa_authorised: `${base} I am also authorised to enter into data processing arrangements on behalf of this organisation.`,
-				dpa_not_authorised: `${base} I am not authorised to enter into data processing arrangements on behalf of this organisation; the data processing agreement is signed separately.`,
+				dpa_authorised: `${base} I am also authorised to agree to data processing on behalf of this organisation.`,
+				dpa_not_authorised: `${base} I am not authorised to agree to data processing on behalf of this organisation; the data processing agreement will be signed separately.`,
 			}
 		: { dpa_authorised: base, dpa_not_authorised: null };
 }
@@ -1149,11 +1210,9 @@ function separateDpaFor(s: Store, d: DocumentDetailT, signedAt: string) {
 	const t = signTaskFor(
 		s,
 		dpa,
+		d.language === "nl" ? "De DPA laten tekenen" : "Have the DPA signed",
 		d.language === "nl"
-			? "Verwerkersovereenkomst laten tekenen"
-			: "Have the DPA signed",
-		d.language === "nl"
-			? "Iemand die namens jullie verwerkingsafspraken mag aangaan, tekent de verwerkersovereenkomst. Wijs diegene aan op het document."
+			? "Iemand die namens jullie verwerkingsafspraken mag aangaan, tekent de DPA. Wijs diegene aan op het document."
 			: "Someone who may agree to data processing for your organisation signs the DPA. Name them on the document.",
 	);
 	t.params = { ...(t.params ?? {}), offer_id: d.id };
@@ -1211,7 +1270,55 @@ const publicDemo = ({
 type Body = Record<string, unknown>;
 
 /** Someone named to sign, as staff and customers give them (a draft's may lack a name). */
-type Named = { email: string; name: string | null; role: string | null };
+type Named = {
+	email: string;
+	name: string | null;
+	role: string | null;
+	expected_named_at?: string | null;
+};
+
+const expiredOffer = (d: DocumentDetailT) =>
+	d.kind === "offer" && d.valid_until !== null && d.valid_until < today();
+const awaitingSigner = (d: DocumentDetailT) =>
+	d.requires_signature &&
+	["sent", "viewed"].includes(d.status) &&
+	!d.signature &&
+	!expiredOffer(d);
+
+function outsideGrant(s: Store, d: DocumentDetailT) {
+	const email = d.signer?.email;
+	if (
+		!email ||
+		!awaitingSigner(d) ||
+		roomOf(s).members.some((m) => m.email === email)
+	)
+		return;
+	const grant = s.billingInvites?.[email];
+	return grant && Date.parse(grant.expires_at) > Date.now() ? grant : undefined;
+}
+
+function endAssignment(s: Store, d: DocumentDetailT, email = d.signer?.email) {
+	if (!email) return;
+	const r = roomOf(s);
+	if (
+		(d.kind === "offer" || d.kind === "dpa") &&
+		r.signers[d.kind]?.document_id === d.id &&
+		r.signers[d.kind]?.email === email
+	)
+		r.signers[d.kind] = null;
+	if (
+		s.billingInvites &&
+		!s.docs.some((doc) => doc.signer?.email === email && awaitingSigner(doc))
+	)
+		delete s.billingInvites[email];
+}
+
+/** Deterministic for the synthetic harness only. Production links are signed on the server. */
+export function fixtureSignerToken(id: string, namedAt: string | null) {
+	return namedAt
+		? `${id.replace(/-/g, "")}${Date.parse(namedAt).toString(36)}`
+		: null;
+}
 
 /**
  * Names who signs a document, or changes who it is, as the server's setSigner does for
@@ -1224,12 +1331,39 @@ function nameSignerIn(
 	p: Named,
 	actor: "customer" | "staff",
 ) {
+	if (!awaitingSigner(d))
+		throw new AccountsApiError(409, "This document is not open for signing.");
 	const previous = d.signer;
 	const email = p.email.trim().toLowerCase();
+	if (
+		p.expected_named_at !== undefined &&
+		p.expected_named_at !== (previous?.named_at ?? null) &&
+		!(
+			previous?.email === email &&
+			previous.name === p.name &&
+			previous.role === p.role
+		)
+	)
+		throw new AccountsApiError(409, "The assigned signer changed.");
+	if (previous?.email === email && previous.named_at) {
+		previous.name = p.name;
+		previous.role = p.role;
+		if (d.kind === "offer" || d.kind === "dpa")
+			room.nameRoomSigner(roomOf(s), d.kind, {
+				document_id: d.id,
+				email,
+				name: p.name,
+			});
+		return { signer: previous };
+	}
 	d.signer = {
 		email,
 		name: p.name,
-		named_at: now(),
+		named_at: previous?.named_at
+			? new Date(
+					Math.max(Date.now(), Date.parse(previous.named_at) + 1),
+				).toISOString()
+			: now(),
 		reminded_at: null,
 		role: p.role ?? null,
 	};
@@ -1240,6 +1374,14 @@ function nameSignerIn(
 			name: p.name,
 		});
 	const replaced = previous && previous.email !== email;
+	if (replaced) endAssignment(s, d, previous.email);
+	if (
+		!roomOf(s).members.some((m) => m.email === email) &&
+		!outsideGrant(s, d)
+	) {
+		s.billingInvites ??= {};
+		s.billingInvites[email] = { expires_at: addDays(now(), 30), id: uuid() };
+	}
 	event(
 		s,
 		replaced ? "document.signer_replaced" : "document.signer_named",
@@ -1259,7 +1401,7 @@ function unnameSignerIn(
 	const previous = d.signer;
 	if (!previous) return;
 	d.signer = null;
-	if (d.kind === "offer" || d.kind === "dpa") roomOf(s).signers[d.kind] = null;
+	endAssignment(s, d, previous.email);
 	event(
 		s,
 		"document.signer_removed",
@@ -1323,7 +1465,9 @@ export async function handle(
 		return (
 			d !== undefined &&
 			d.signer?.email.toLowerCase() === room.actorEmail() &&
-			["sent", "viewed", "signed"].includes(d.status)
+			(awaitingSigner(d) ||
+				(d.status === "signed" &&
+					d.signature?.email.toLowerCase() === room.actorEmail()))
 		);
 	};
 	const via = !permission?.startsWith("account:")
@@ -1547,30 +1691,27 @@ export async function handle(
 				} | null;
 				const summarise = (id: string, name: string, x: Store) => {
 					const live = x.tasks.filter((t) => t.status !== "withdrawn");
+					const { toDo } = planAccount(
+						live,
+						x.docs.map((d) => asActor(d, x)),
+						new Date().toISOString().slice(0, 10),
+					);
+					const next = live.find((t) => toDo.includes(t));
 					return {
 						access: "account" as const,
 						account_stage: x.stage,
 						logo_url: null,
 						name,
-						...(() => {
-							const next = live.find(
-								(t) => t.status === "open" || t.status === "changes_requested",
-							);
-							return {
-								next_task_code: next?.code ?? null,
-								next_task_document_id: next?.document_id ?? null,
-								next_task_document_kind:
-									x.docs.find((d) => d.id === next?.document_id)?.kind ?? null,
-								next_task_params: next?.params ?? null,
-								next_task_title: next && !next.code ? next.title : null,
-							};
-						})(),
+						next_task_code: next?.code ?? null,
+						next_task_document_id: next?.document_id ?? null,
+						next_task_document_kind:
+							x.docs.find((d) => d.id === next?.document_id)?.kind ?? null,
+						next_task_params: next?.params ?? null,
+						next_task_title: next && !next.code ? next.title : null,
 						org_id: id,
 						tasks_done: live.filter((t) => t.status === "done").length,
 						tasks_total: live.length,
-						tasks_waiting: live.filter(
-							(t) => t.status === "open" || t.status === "changes_requested",
-						).length,
+						tasks_waiting: toDo.length,
 					};
 				};
 				// As the server does, for each organisation: those who run the account see it
@@ -1650,7 +1791,7 @@ export async function handle(
 						),
 						documents: docs
 							.filter((d) => d.status !== "void")
-							.map((d) => summary(asRoom(withUrls(d, cBase, "member")))),
+							.map((d) => summary(asRoom(withUrls(d, cBase, "member"), s))),
 						needs_form_reference: null,
 						organisation: { account_stage: s.stage, id: orgId, name: s.name },
 						tasks: s.tasks
@@ -1682,9 +1823,18 @@ export async function handle(
 				};
 			case "readDocument":
 				return via === "room"
-					? asRoom(withUrls(doc(), cBase, "member"))
+					? asRoom(withUrls(doc(), cBase, "member"), s)
 					: via === "signer"
-						? { ...withUrls(doc(), cBase, "signer"), may_name_signer: false }
+						? {
+								...withUrls(doc(), cBase, "signer"),
+								billing_invitation: outsideGrant(s, doc()),
+								prefill: {
+									address: null,
+									organisation: s.name,
+									po_number: doc().prefill.po_number,
+								},
+								signing_state: signingState(doc(), s),
+							}
 						: asActor(withUrls(doc(), cBase, "member"), s);
 			case "staffReadDocument":
 				return withUrls(doc(), sBase, "staff");
@@ -1702,7 +1852,14 @@ export async function handle(
 			}
 			case "signDocument": {
 				const d = doc();
-				if (d.status !== "sent" && d.status !== "viewed") {
+				if (d.signer && d.signer.email.toLowerCase() !== room.actorEmail())
+					throw room.forbidden();
+				if (
+					body.accept_billing_invite &&
+					body.accept_billing_invite !== outsideGrant(s, d)?.id
+				)
+					throw new AccountsApiError(409, "The invitation changed.");
+				if (!awaitingSigner(d)) {
 					throw new AccountsApiError(
 						409,
 						"This document is not open for signing.",
@@ -1748,12 +1905,15 @@ export async function handle(
 					return typeof v === "string" && v ? v : null;
 				};
 				const signedAt = now();
+				if (body.accept_billing_invite)
+					room.joinBilling(roomOf(s), d.signer?.name || room.actorEmail());
 				d.status = "signed";
+				endAssignment(s, d);
 				d.signed_at = signedAt;
 				const signature = {
 					address: pick("text", "address"),
 					dpa_authorised: dpaAuthorised,
-					email: "robin@example-town.example",
+					email: room.actorEmail(),
 					id: uuid(),
 					image_sha256: await sha256Hex(
 						Uint8Array.from(atob(sig.png_base64), (c) => c.charCodeAt(0)),
@@ -1813,6 +1973,7 @@ export async function handle(
 			case "declineDocument": {
 				const d = doc();
 				d.status = "declined";
+				endAssignment(s, d);
 				d.declined_at = now();
 				event(
 					s,
@@ -1939,8 +2100,20 @@ export async function handle(
 					body.dpa_same === true
 						? offerSigner
 						: (body.dpa_signer as Named | null);
-				const found = dpaOf(s, offer.id);
-				const dpa = found && found.status !== "signed" ? found : null;
+				const dpa = pendingDpa(s, offer.id);
+				const expected = (rawBody as RequestOf<"answerWhoSigns">).expected;
+				if (
+					!awaitingSigner(offer) ||
+					(expected &&
+						(expected.offer_named_at !== (offer.signer?.named_at ?? null) ||
+							expected.dpa?.document_id !== dpa?.id ||
+							(expected.dpa?.named_at ?? null) !==
+								(dpa?.signer?.named_at ?? null)))
+				)
+					throw new AccountsApiError(
+						409,
+						"The document changed. Reload the page and check who signs.",
+					);
 				// The answer is made true, as the server's answerWhoSigns does: someone else is
 				// named, or "I sign" takes someone else's naming off. Changing who signs is for
 				// owners and admins; keeping the person named is not a change.
@@ -1953,12 +2126,17 @@ export async function handle(
 					p === null && d !== null && d.signer !== null && !isNamed(d, me);
 				if (
 					(names(offer, offerSigner) ||
-						names(dpa, dpaSigner) ||
+						(dpa ? names(dpa, dpaSigner) : Boolean(body.dpa_signer)) ||
 						unnames(offer, offerSigner) ||
 						unnames(dpa, dpaSigner)) &&
 					!room.mayNameSigner(roomOf(s))
 				)
 					throw room.nameSignerRefused();
+				if (!dpa && body.dpa_signer)
+					throw new AccountsApiError(
+						409,
+						"This DPA no longer needs a signature.",
+					);
 				for (const [d, p] of [
 					[offer, offerSigner],
 					[dpa, dpaSigner],
@@ -1972,7 +2150,7 @@ export async function handle(
 				t.next_reminder_at = null;
 				t.params = {
 					...(t.params ?? {}),
-					dpa_same: String(body.dpa_same === true),
+					...(dpa && { dpa_same: String(body.dpa_same === true) }),
 					dpia: String(body.dpia === true),
 				};
 				event(s, "task.submitted", "customer", { id: t.id, type: "task" });
@@ -2062,15 +2240,47 @@ export async function handle(
 					if (t.code === "watch_tutorial" && t.status === "open")
 						t.status = "done";
 				return { recorded: true };
-			// Any token opens the invitation in fixture mode; the API checks it.
-			case "signerInvite": {
+			case "signerInvite":
+			case "acceptSignerInvite": {
 				const d = doc();
-				if (!d.signer) throw notFound();
+				const token = name === "signerInvite" ? query?.invite : body.invite;
+				if (
+					!d.signer?.named_at ||
+					fixtureSignerToken(d.id, d.signer.named_at) !== token
+				)
+					throw notFound();
+				const mine = d.signer.email.toLowerCase() === room.actorEmail();
+				if (name === "acceptSignerInvite") {
+					if (!mine) throw room.forbidden();
+					if (!awaitingSigner(d))
+						throw new AccountsApiError(
+							409,
+							"This document is not open for signing.",
+						);
+					return { document_id: d.id, org_id: orgId };
+				}
+				if (d.status === "signed" || d.signature) return { status: "signed" };
+				if (!awaitingSigner(d))
+					return {
+						status:
+							expiredOffer(d) && ["sent", "viewed"].includes(d.status)
+								? "expired"
+								: "closed",
+					};
 				const [first = "", ...rest] = (d.signer.name ?? "").split(" ");
+				const named = s.timeline.find(
+					(e) =>
+						e.subject_id === d.id &&
+						(e.type === "document.signer_named" ||
+							e.type === "document.signer_replaced"),
+				);
 				return {
 					document: { kind: d.kind, reference: d.reference, title: d.title },
-					has_account: false,
-					inviter: { name: "Anna de Vries" },
+					for_viewer: mine,
+					has_account: roomOf(s).members.some(
+						(m) => m.email === d.signer?.email,
+					),
+					inviter: named?.actor === "staff" ? null : { name: "Robin Example" },
 					organisation: { name: s.name },
 					signer: {
 						email: d.signer.email,
@@ -2078,22 +2288,15 @@ export async function handle(
 						last_name: rest.join(" "),
 						role: d.signer.role,
 					},
-					status:
-						d.status === "signed"
-							? "signed"
-							: d.status === "sent" || d.status === "viewed"
-								? "open"
-								: "closed",
+					status: "open",
 				};
 			}
-			case "acceptSignerInvite":
-				return { document_id: doc().id, org_id: orgId };
 			case "signingRequests":
 				return s.docs
 					.filter(
 						(d) =>
-							d.requires_signature &&
-							(d.status === "sent" || d.status === "viewed"),
+							d.signer?.email.toLowerCase() === room.actorEmail() &&
+							awaitingSigner(d),
 					)
 					.map((d) => ({
 						document: summary(withUrls(d, cBase, "signer")),
@@ -2101,11 +2304,33 @@ export async function handle(
 					}));
 			case "roomPage":
 				return room.roomPage(roomOf(s));
-			case "addRoomPerson":
-				return room.addRoomPerson(
-					roomOf(s),
-					body as Parameters<typeof room.addRoomPerson>[1],
-				);
+			case "addRoomPerson": {
+				const request = ROUTES.addRoomPerson.request.parse(rawBody);
+				if (!request.signing) return room.addRoomPerson(roomOf(s), request);
+				if (!room.mayNameSigner(roomOf(s))) throw room.nameSignerRefused();
+				// Commit the synthetic store only if the whole request succeeds.
+				const draft = clone(s);
+				for (const target of request.signing.documents) {
+					const d = draft.docs.find((x) => x.id === target.document_id);
+					if (!d) throw notFound();
+					if (d.kind !== target.kind)
+						throw new AccountsApiError(409, "The document changed.");
+					nameSignerIn(
+						draft,
+						d,
+						{
+							email: request.email,
+							expected_named_at: target.named_at,
+							name: request.name,
+							role: request.signing.role,
+						},
+						"customer",
+					);
+				}
+				const added = room.addRoomPerson(roomOf(draft), request);
+				Object.assign(s, draft);
+				return added;
+			}
 			case "removeRoomPerson":
 				return room.removeRoomPerson(roomOf(s), params.personId as string);
 			case "answerRoomLabels":
@@ -2169,6 +2394,11 @@ export async function handle(
 				if (d.kind !== "offer" || !d.content) throw notFound();
 				if (d.status !== "draft")
 					throw new AccountsApiError(409, "Only a draft can be changed.");
+				if (body.expected_draft && body.expected_draft !== d.sha256)
+					throw new AccountsApiError(
+						409,
+						"The offer changed. Review it again.",
+					);
 				const language = body.language as "en" | "nl";
 				const { items, lines, subtotal, vat } = priced(body.items);
 				const date = (body.date as string | null) ?? d.content.date;
@@ -2236,6 +2466,7 @@ export async function handle(
 					const old = s.docs.find((x) => x.id === body.supersedes_id);
 					if (old && old.status !== "signed") {
 						old.status = "void";
+						endAssignment(s, old);
 						old.voided_at = now();
 					}
 				}
@@ -2278,8 +2509,8 @@ export async function handle(
 					signer: draftSigner(body.customer_signer as Named | null | undefined),
 					signing_note:
 						language === "nl"
-							? "Met je handtekening is de overeenkomst compleet: wij kunnen factureren, en je voorwaarden, SLA en verwerkersovereenkomst gelden."
-							: "Your signature completes the agreement: we can invoice, and the terms, SLA and data processing agreement apply.",
+							? "Met je handtekening is de overeenkomst compleet: wij kunnen factureren, en je voorwaarden, SLA en DPA gelden."
+							: "Signing makes the agreement complete, so we can invoice and your terms, SLA and data processing are in force.",
 					status: body.send === false ? "draft" : "sent",
 					subtotal_cents: subtotal,
 					title,
@@ -2461,6 +2692,11 @@ export async function handle(
 				const d = doc();
 				if (d.status !== "draft")
 					throw new AccountsApiError(409, "Only a draft can be sent.");
+				if (body.expected_draft && body.expected_draft !== d.sha256)
+					throw new AccountsApiError(
+						409,
+						"The offer changed. Review it again.",
+					);
 				if (
 					d.requires_signature &&
 					!(
@@ -2475,7 +2711,11 @@ export async function handle(
 				}
 				d.status = "sent";
 				d.sent_at = now();
-				if (d.kind === "offer") billingStepFor(s, d);
+				if (d.kind === "offer") {
+					separateDpaFor(s, d, now());
+					whoSignsFor(s, d);
+					billingStepFor(s, d);
+				}
 				// An offer keeps the confirmation its template gave it; other documents get
 				// theirs from the fields they were sent with.
 				if (d.requires_signature && d.kind !== "offer") seal(s, d);
@@ -2496,7 +2736,9 @@ export async function handle(
 					s.pendingTasks[d.id] ??
 					offerTask;
 				delete s.pendingTasks[d.id];
-				if (!s.tasks.some((t) => t.document_id === d.id)) {
+				if (
+					!s.tasks.some((t) => t.document_id === d.id && t.code !== "who_signs")
+				) {
 					if (d.requires_signature) {
 						signTaskFor(
 							s,
@@ -2532,6 +2774,7 @@ export async function handle(
 			case "voidDocument": {
 				const d = doc();
 				d.status = "void";
+				endAssignment(s, d);
 				d.voided_at = now();
 				for (const t of s.tasks) {
 					if (t.document_id === d.id && t.status !== "done")
@@ -2549,22 +2792,46 @@ export async function handle(
 			case "sendMessage": {
 				// The demo draws a plain English stand-in; the API renders echo's templates.
 				const subjectId = String(body.document_id ?? body.task_id ?? "");
-				const title =
+				const task =
 					body.kind === "task_reminder"
-						? (s.tasks.find((x) => x.id === subjectId)?.title ?? null)
-						: (s.docs.find((x) => x.id === subjectId)?.title ?? null);
-				if (!title) throw notFound();
+						? s.tasks.find((t) => t.id === subjectId)
+						: null;
+				const document =
+					body.kind === "document_withdrawn"
+						? s.docs.find((d) => d.id === subjectId)
+						: null;
+				if (!task && !document) throw notFound();
+				if (document && document.status !== "void")
+					throw new AccountsApiError(
+						409,
+						"The document has not been withdrawn.",
+					);
+				if (task && !["open", "changes_requested"].includes(task.status))
+					throw new AccountsApiError(
+						409,
+						"The task is not waiting on the customer.",
+					);
+				const title = task ? taskText(task).title : document?.title;
 				const [subject, lead] =
 					body.kind === "task_reminder"
 						? [
-								`Still open: ${title}`,
+								"A task is waiting for you in dembrane",
 								`A step is still waiting for you: ${title}`,
 							]
-						: [`${title} has been withdrawn`, `We withdrew ${title}.`];
+						: ["A document has been withdrawn", `We withdrew ${title}.`];
 				const note = typeof body.note === "string" ? body.note : null;
 				const text = [lead, note].filter(Boolean).join("\n\n");
 				const messages = s.members
-					.filter((m) => m.email)
+					.filter((m) => {
+						if (!m.email || !["owner", "admin", "billing"].includes(m.role))
+							return false;
+						if (!task) return true;
+						return planAccount(
+							s.tasks,
+							s.docs.map((d) => asActor(d, s, m.email ?? undefined)),
+							new Date().toISOString().slice(0, 10),
+						).toDo.includes(task);
+					})
 					.map((m) => ({
 						html: `<p>${text}</p>`,
 						language: "en",
@@ -2572,12 +2839,22 @@ export async function handle(
 						text,
 						to: m.email as string,
 					}));
-				if (!body.dry_run)
-					event(s, "message.sent", "staff", {
-						id: subjectId,
-						type: body.kind === "task_reminder" ? "task" : "document",
-					});
-				return { messages, queued: body.dry_run ? 0 : messages.length };
+				const preview_id = await sha256Hex(
+					new TextEncoder().encode(
+						JSON.stringify([orgId, subjectId, messages]),
+					),
+				);
+				if (
+					body.dry_run ||
+					!messages.length ||
+					(body.preview_id && preview_id !== body.preview_id)
+				)
+					return { messages, preview_id, queued: 0 };
+				event(s, "message.sent", "staff", {
+					id: subjectId,
+					type: body.kind === "task_reminder" ? "task" : "document",
+				});
+				return { messages, queued: messages.length };
 			}
 			case "upsertInvoice":
 				throw new AccountsApiError(501, "Invoices come from sam in the demo.");

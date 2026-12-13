@@ -12,7 +12,18 @@ workspace admin allows it, and each visit ends by itself after 24 hours.
 You find the controls in workspace settings, "General", below "Access". Only workspace
 admins see them.
 
-## Two ways to let staff in
+When you grant access, dembrane may ask you to confirm your identity with a code.
+Use your authenticator app if you have two-factor authentication. Otherwise, use
+the code sent to your verified email address. You can turn access off without a code.
+
+## Allow access from a support ticket
+
+When opening a ticket, select "Let dembrane support into this workspace" to let
+support staff join within 24 hours and make changes during their visit. Each
+visit lasts up to 24 hours. Leave the switch off to send the ticket without
+offering access. You can still attach screenshots.
+
+## Allow access in workspace settings
 
 | | The switch | A request you approve |
 |---|---|---|

@@ -1,17 +1,18 @@
+#
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-09-28 13:40+0200\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: nl-NL\n"
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-28 13:40+0200\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: nl-NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: \n"
+"X-Generator: @lingui/cli\n"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
@@ -177,6 +178,11 @@ msgstr "Clusters bewaar je op een opnieuw gegenereerde kaart. Genereer de kaart 
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Bevestig dat je bevoegd bent om namens je organisatie akkoord te gaan met gegevensverwerking."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_required"
+msgstr "Bevestig je identiteit om door te gaan."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/staff.ts
@@ -802,11 +808,6 @@ msgstr "Er staat geen overdracht klaar voor deze werkruimte."
 #: src/lib/errors/messages/billing.ts
 msgid "error.billing.no_payment_profile"
 msgstr "Er is nog geen betaalmethode om bij te werken. Kies eerst een abonnement."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/room.ts
-msgid "error.room.no_labels_question"
-msgstr "Hier valt niets te beantwoorden."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/demo.ts
@@ -1714,11 +1715,6 @@ msgid "error.memory.content_required"
 msgstr "Schrijf iets om als herinnering te bewaren."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/room.ts
-msgid "error.room.labels_already_answered"
-msgstr "Je hebt al gezegd wat je hier doet."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
 msgid "error.organisation.no_access"
 msgstr "Je bent geen lid van deze organisatie."
@@ -1887,6 +1883,11 @@ msgstr "Je opname is nog niet bij ons binnengekomen. Wacht even en probeer het o
 #: src/lib/errors/messages/auth.ts
 msgid "error.auth.session_expired"
 msgstr "Je sessie is verlopen. Log opnieuw in om verder te gaan."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_changed"
+msgstr "Je aanmelding is gewijzigd. Controleer met welk account je bent ingelogd en probeer het opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts

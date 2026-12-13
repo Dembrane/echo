@@ -60,6 +60,7 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useUrlSearch } from "@/hooks/useUrlSearch";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { accountFetch } from "@/lib/accountFetch";
 import {
 	avatarUrl,
 	memberInitials,
@@ -116,7 +117,7 @@ interface OrganisationDetail {
 	external_count: number;
 }
 
-/** Everyone with access, as the People section lists them: members and externals. */
+/** Everyone with access, as the Members section lists them: members and externals. */
 export const orgPeopleCount = (
 	org: Pick<OrganisationDetail, "member_count" | "external_count">,
 ) => org.member_count + (org.external_count ?? 0);
@@ -293,7 +294,7 @@ async function changeOrganisationRole(
 	userId: string,
 	role: string,
 ): Promise<void> {
-	const res = await fetch(
+	const res = await accountFetch(
 		`${API_BASE_URL}/v2/orgs/${orgId}/members/${userId}`,
 		{
 			body: JSON.stringify({ role }),
@@ -313,7 +314,7 @@ async function changeWorkspaceMemberRole(
 	membershipId: string,
 	role: string,
 ): Promise<void> {
-	const res = await fetch(
+	const res = await accountFetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/members/${membershipId}`,
 		{
 			body: JSON.stringify({ role }),
@@ -524,7 +525,7 @@ export const OrganisationRoute = () => {
 		},
 	});
 
-	// Per-workspace role change triggered from the organisation People tab's
+	// Per-workspace role change triggered from the organisation Members tab's
 	// expanded card. Works on direct memberships (backend returns the
 	// membership id alongside the role). Invalidates both the organisation
 	// members query and the target workspace's settings query so any
@@ -589,7 +590,7 @@ export const OrganisationRoute = () => {
 			email: string;
 			role: string;
 		}) => {
-			const res = await fetch(
+			const res = await accountFetch(
 				`${API_BASE_URL}/v2/workspaces/${workspaceId}/invite`,
 				{
 					body: JSON.stringify({ email, role }),
@@ -622,7 +623,7 @@ export const OrganisationRoute = () => {
 	// the caller's org role and writes their own direct admin row.
 	const joinWorkspaceMutation = useMutation({
 		mutationFn: async (workspaceId: string) => {
-			const res = await fetch(
+			const res = await accountFetch(
 				`${API_BASE_URL}/v2/workspaces/${workspaceId}/join`,
 				{ credentials: "include", method: "POST" },
 			);
@@ -1219,7 +1220,7 @@ function OverviewPanel({
 
 			{/* Count tiles dropped 2026-04-23: the organisation header subtitle
 			    already says "N workspaces · M people", and the Usage /
-			    People tabs hold the detailed views. Repeating the same
+			    Members tabs hold the detailed views. Repeating the same
 			    numbers on Overview was just noise. */}
 
 			{/* Danger section — not wired to a self-serve delete yet
@@ -1237,7 +1238,7 @@ function OverviewPanel({
 							<Anchor href="mailto:support@dembrane.com">
 								support@dembrane.com
 							</Anchor>{" "}
-							and we'll walk through it with you — all workspaces must be empty
+							and we'll walk through it with you. All workspaces must be empty
 							and deleted first.
 						</Trans>
 					</Text>
@@ -1750,7 +1751,7 @@ function OrganisationWorkspaceCard({
 export default OrganisationRoute;
 
 /**
- * One row on the organisation People tab. Summarizes a person's organisation role +
+ * One row on the organisation Members tab. Summarizes a person's organisation role +
  * their per-workspace access, expands to let an admin change
  * per-workspace roles or remove the person from the organisation.
  *

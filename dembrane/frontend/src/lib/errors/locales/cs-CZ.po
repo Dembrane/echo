@@ -1,17 +1,18 @@
+#
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-09-28 13:40+0200\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: cs-CZ\n"
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-28 13:40+0200\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: cs-CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: \n"
+"X-Generator: @lingui/cli\n"
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/request.ts
@@ -177,6 +178,11 @@ msgstr "Shluky lze uložit na znovu vygenerované mapě. Vygenerujte mapu znovu 
 #: src/lib/errors/messages/document.ts
 msgid "error.document.dpa_not_authorised"
 msgstr "Potvrďte, že jste oprávněni schválit zpracování osobních údajů za svou organizaci."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_required"
+msgstr "Pokračujte potvrzením své totožnosti."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/staff.ts
@@ -802,11 +808,6 @@ msgstr "Pro tento pracovní prostor nečeká žádné předání."
 #: src/lib/errors/messages/billing.ts
 msgid "error.billing.no_payment_profile"
 msgstr "Zatím nelze aktualizovat žádnou platební metodu. Nejprve si vyberte tarif."
-
-#. js-lingui-explicit-id
-#: src/lib/errors/messages/room.ts
-msgid "error.room.no_labels_question"
-msgstr "Tady není na co odpovídat."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/demo.ts
@@ -1714,11 +1715,6 @@ msgid "error.memory.content_required"
 msgstr "Napište, co si má paměť uchovat."
 
 #. js-lingui-explicit-id
-#: src/lib/errors/messages/room.ts
-msgid "error.room.labels_already_answered"
-msgstr "Už jsi řekl, co tu děláš."
-
-#. js-lingui-explicit-id
 #: src/lib/errors/messages/organisation.ts
 msgid "error.organisation.no_access"
 msgstr "Nejste členem této organizace."
@@ -1887,6 +1883,11 @@ msgstr "Vaše nahrávka k nám ještě nedorazila. Počkejte chvilku a zkuste to
 #: src/lib/errors/messages/auth.ts
 msgid "error.auth.session_expired"
 msgstr "Vaše relace vypršela. Chcete-li pokračovat, znovu se přihlaste."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_changed"
+msgstr "Vaše přihlášení se změnilo. Zkontrolujte svůj účet a zkuste to znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts

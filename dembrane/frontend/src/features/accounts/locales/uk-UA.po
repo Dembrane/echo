@@ -36,8 +36,12 @@ msgstr "{0} уже має запрошення для входу. Публіка
 
 #. placeholder {0}: r.queued
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "{0} emails sent"
-msgstr "Надіслано листів: {0}"
+msgid "{0} emails queued"
+msgstr "У черзі {0} листів"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "{0} emails sent"
+#~ msgstr "Надіслано листів: {0}"
 
 #. placeholder {0}: formatMoney(net, currency, i18n.locale)
 #. placeholder {1}: formatMoney(net + vat, currency, i18n.locale)
@@ -50,10 +54,9 @@ msgstr "{0} без ПДВ, {1} з ПДВ"
 msgid "{0} incl. VAT"
 msgstr "{0} з ПДВ"
 
-#. placeholder {0}: invite.data.document.title
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{0} is signed"
-msgstr "{0} підписано"
+#~ msgid "{0} is signed"
+#~ msgstr "{0} підписано"
 
 #. placeholder {0}: r.read_minutes
 #: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
@@ -139,29 +142,53 @@ msgstr "Виконано кроків {done} із {0}"
 msgid "{done} of {total} filled"
 msgstr "Заповнено {done} з {total}"
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{dpaName} ({dpaEmail}) is named to sign the DPA."
+msgstr "Для підписання DPA призначено {dpaName} ({dpaEmail})."
+
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "{email} already has the email with the link to the demo. Publishing sends no new email."
 msgstr "{email} уже має лист із посиланням на демо. Публікація не надсилає нового листа."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
-msgstr "{first} лишається учасником твоєї організації, але більше не може читати тут пропозицію і DPA."
+msgid "{first} can still read and sign the DPA."
+msgstr "{first} і далі може читати та підписувати DPA."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the DPA. Choose someone else to sign it after this."
-msgstr "{first} і далі підписує DPA. Потім обери іншу людину для підпису."
+msgid "{first} can still read and sign the offer and the DPA."
+msgstr "{first} і далі може читати та підписувати пропозицію та DPA."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the offer and the DPA. Choose someone else to sign them after this."
-msgstr "{first} і далі підписує пропозицію і DPA. Потім обери іншу людину для підпису."
+msgid "{first} can still read and sign the offer."
+msgstr "{first} і далі може читати та підписувати пропозицію."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the offer. Choose someone else to sign it after this."
-msgstr "{first} і далі підписує пропозицію. Потім обери іншу людину для підпису."
+msgid "{first} loses room access and labels. Organisation membership and workspace access stay in place."
+msgstr "{first} втратить доступ до кімнати даних і мітки. Членство в організації та доступ до робочих просторів збережуться."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first}'s invitation is withdrawn and the link we sent stops working."
-msgstr "Запрошення для {first} скасовано, і посилання, яке ми надіслали, більше не працює."
+#~ msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
+#~ msgstr "{first} лишається учасником твоєї організації, але більше не може читати тут пропозицію і DPA."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the DPA. Choose someone else to sign it after this."
+#~ msgstr "{first} і далі підписує DPA. Потім обери іншу людину для підпису."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the offer and the DPA. Choose someone else to sign them after this."
+#~ msgstr "{first} і далі підписує пропозицію і DPA. Потім обери іншу людину для підпису."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the offer. Choose someone else to sign it after this."
+#~ msgstr "{first} і далі підписує пропозицію. Потім обери іншу людину для підпису."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first}'s invitation is withdrawn and the link we sent stops working."
+#~ msgstr "Запрошення для {first} скасовано, і посилання, яке ми надіслали, більше не працює."
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "{first}’s room link stops working. Separate Members invitations and existing membership stay in place."
+msgstr "Посилання на кімнату даних для {first} припинить діяти. Окремі запрошення зі сторінки «Учасники» та наявне членство збережуться."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "{inviter} from {org} invited you to sign"
@@ -188,6 +215,14 @@ msgstr "ще {more}"
 msgid "{name} · invited, not joined yet"
 msgstr "{name} · запрошений, ще не приєднався"
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
+#~ msgstr "{name} ({email}) уже в організації й одразу отримає доступ до пропозиції, DPA та відповідей на пов’язані завдання."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} ({email}) is already a member. They get room access immediately."
+msgstr "{name} ({email}) уже є учасником організації та відразу отримає доступ до кімнати даних."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{name} (you)"
 msgstr "{name} (ти)"
@@ -200,25 +235,37 @@ msgstr "{name} вже тут."
 msgid "{name} is already here. Only what they do changes."
 msgstr "{name} вже тут. Змінюється лише те, що ця людина робить."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} now has access to the room."
+msgstr "{name} тепер має доступ до кімнати даних."
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "{name} signed on {when}."
 msgstr "{name} підписав(-ла) {when}."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{newName} gets an email with a link to sign."
-msgstr "{newName} отримає лист із посиланням для підпису."
+#~ msgid "{newName} gets an email with a link to sign."
+#~ msgstr "{newName} отримає лист із посиланням для підпису."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "{newName} stays the signer. Their link still works."
 msgstr "{newName} і далі підписує. Посилання досі працює."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer and the DPA."
+msgstr "Для підписання пропозиції та DPA призначено {offerName} ({offerEmail})."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer."
+msgstr "Для підписання пропозиції призначено {offerName} ({offerEmail})."
 
 #: src/features/accounts/customer/room/confirm.tsx
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 msgstr "{oldName} більше не підписує, і посилання, яке ми надіслали {oldFirst}, більше не працює. {newName} отримає нове посилання."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{org} invited you to sign"
-msgstr "{org} запрошує вас підписати"
+#~ msgid "{org} invited you to sign"
+#~ msgstr "{org} запрошує вас підписати"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
@@ -236,6 +283,10 @@ msgstr "{signerName} вказано підписантом пропозиції.
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "{stepsDone} of {0} steps"
 msgstr "{stepsDone} з {0} кроків"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{theirName} ({address}) gets a link to sign this document. This does not invite them to the room."
+msgstr "{theirName} ({address}) отримає посилання на підписання цього документа без запрошення до кімнати даних."
 
 #. placeholder {0}: compliance.length
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
@@ -321,8 +372,8 @@ msgid "A new organisation"
 msgstr "Нова організація"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
-msgstr "Можливо, його замінило новіше запрошення. Попросіть людину, яка вас запросила, надіслати його ще раз."
+#~ msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
+#~ msgstr "Можливо, його замінило новіше запрошення. Попросіть людину, яка вас запросила, надіслати його ще раз."
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "A photo or scan of your signature, PNG or JPEG."
@@ -540,6 +591,10 @@ msgstr "Усі звернення ({openCount} відкритих)"
 msgid "All types"
 msgstr "Усі типи"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Also join the organisation with the Billing role"
+msgstr "Також приєднатися до організації з роллю «Рахунки»"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -553,6 +608,19 @@ msgstr "Неможливо виставити рахунок за пропози
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "An organisation named {name} already exists."
 msgstr "Організація з назвою {name} уже існує."
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
+msgstr "Зовнішній підписант також може прийняти роль «Оплата». З нею можна керувати оплатою, переглядати рахунки, відповідати на завдання й підписувати документи без призначеного підписанта."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
+#~ msgstr "Зовнішній підписант може також вибрати роль «Рахунки» під час підписання. Це дає доступ до рахунків, спільних робочих просторів та інших документів."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "An owner or admin can change a signer until they sign. Contact us to change the DPIA request."
+msgstr "Власник або адміністратор може змінити підписанта до підписання. Щоб змінити запит на DPIA, зверніться до нас."
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
@@ -630,6 +698,10 @@ msgid "Ask a workspace's admins to let you in. If they approve your request, you
 msgstr "Попросіть адміністраторів робочого простору впустити вас. Якщо вони схвалять запит, ви зможете редагувати протягом 24 годин. Якщо вони самі ввімкнули доступ для підтримки, ви можете приєднатися для перегляду й однаково попросити про редагування."
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "Ask the person who invited you for the current document."
+msgstr "Попросіть актуальний документ у того, хто вас запросив."
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Ask the person who invited you to send a new one."
 msgstr "Попроси людину, яка тебе запросила, надіслати нове."
 
@@ -660,6 +732,10 @@ msgstr "Одразу"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "At signing, they tick"
 msgstr "Під час підписання вони позначають"
+
+#: src/features/accounts/format.ts
+msgid "Awaiting signature"
+msgstr "Очікуємо на підпис"
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignatureCapture.tsx
@@ -829,6 +905,10 @@ msgstr "Змінити чернетку"
 msgid "Change what {first} does"
 msgstr "Змінити, що робить {first}"
 
+#: src/features/accounts/customer/room/PersonRow.tsx
+msgid "Change what I do"
+msgstr "Змінити, що я роблю"
+
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
 msgstr "Змінити, хто підписує"
@@ -853,6 +933,10 @@ msgstr "Зміни до наших умов"
 msgid "Charged"
 msgstr "Нараховано"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Check invitation again"
+msgstr "Перевірити запрошення ще раз"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "check IT and security"
 msgstr "перевіряти ІТ і безпеку"
@@ -864,6 +948,10 @@ msgstr "Перегляньте демо, яке ми підготували дл
 #: src/features/accounts/customer/room/copy.ts
 msgid "check privacy and AI rules"
 msgstr "перевіряти приватність і правила щодо ШІ"
+
+#: src/features/accounts/staff/DocumentRoute.tsx
+msgid "Check the recipient and who can sign before sharing these links by email."
+msgstr "Перш ніж надсилати ці посилання електронною поштою, перевірте адресу одержувача й хто може підписати документ."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Check this. It should look like {example}."
@@ -952,12 +1040,18 @@ msgid "Choose who signs"
 msgstr "Виберіть, хто підписує"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the DPA"
 msgstr "Вибери, хто підписує DPA"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the offer"
 msgstr "Вибери, хто підписує пропозицію"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Choosing yourself leaves the document open to any owner, admin or Billing member who can sign."
+msgstr "Якщо ви виберете себе, документ зможе підписати також будь-який власник, адміністратор або учасник із роллю «Рахунки»."
 
 #: src/features/accounts/format.ts
 msgid "Churned"
@@ -1126,8 +1220,12 @@ msgid "Customer"
 msgstr "Клієнт"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Customer emailed"
-msgstr "Клієнту надіслано лист"
+msgid "Customer email queued"
+msgstr "Лист клієнту додано до черги"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#~ msgid "Customer emailed"
+#~ msgstr "Клієнту надіслано лист"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Customer name in the title"
@@ -1178,8 +1276,8 @@ msgid "Declined"
 msgstr "Відхилено"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
-msgstr "dembrane надіслав {signerName} посилання для підпису. Більше клієнту нічого не надходило: надішліть ці посилання у власному листі."
+#~ msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
+#~ msgstr "dembrane надіслав {signerName} посилання для підпису. Більше клієнту нічого не надходило: надішліть ці посилання у власному листі."
 
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "dembrane emails {signerName} a link to sign. Any other email, you send yourself."
@@ -1434,6 +1532,10 @@ msgstr "Нідерландський ПДВ"
 msgid "e.g. DPA annex signed 13 Dec"
 msgstr "напр., додаток до DPA підписано 13 грудня"
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Each new signer gets a separate link for each document. This does not invite them to the room."
+msgstr "Кожен новий підписант отримає окреме посилання на кожен документ. Це не запрошення до кімнати даних."
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Редагувати"
@@ -1472,8 +1574,12 @@ msgid "Email me a code"
 msgstr "Надіслати мені код"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Email sent"
-msgstr "Лист надіслано"
+msgid "Email queued"
+msgstr "Лист додано до черги"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "Email sent"
+#~ msgstr "Лист надіслано"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -1530,8 +1636,16 @@ msgid "Event or customer example"
 msgstr "Приклад події або клієнта"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
-msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
-msgstr "Усі, кого тут додано, можуть читати пропозицію і DPA. Рахунки й платіжні дані лишаються у власників, адміністраторів і Оплати."
+#~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
+#~ msgstr "Усі, кого тут додано, можуть читати пропозицію і DPA. Рахунки й платіжні дані лишаються у власників, адміністраторів і Оплати."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Усі учасники кімнати даних можуть завантажити копію."
+
+#: src/features/accounts/customer/room/PeopleList.tsx
+msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
+msgstr "Усі в кімнаті можуть читати пропозиції, угоди про обробку даних (DPA), підписані копії та відповіді на завдання. Лише власники, адміністратори й користувачі з роллю «Рахунки» можуть відкривати рахунки та налаштування оплати."
 
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "Everything your team needs to review privacy, security and contract terms together, in one place."
@@ -1544,6 +1658,10 @@ msgstr "Підтвердження"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Exactly one"
 msgstr "Рівно один"
+
+#: src/features/accounts/format.ts
+msgid "Expired"
+msgstr "Термін дії минув"
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Expires {date}"
@@ -1642,6 +1760,10 @@ msgstr "Знайти когось"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "First name"
 msgstr "Ім'я"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "First-visit question answered"
+msgstr "Відповідь на питання першого візиту"
 
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
@@ -1751,6 +1873,14 @@ msgstr "Як ми виставляємо рахунки"
 msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Якщо ні, DPA стане окремим документом для того, хто має право його підписати."
 
+#: src/features/accounts/signing/SignGate.tsx
+#~ msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+#~ msgstr "Якщо ви ще не в цій організації, приєднавшись до кімнати, ви станете її учасником і отримаєте доступ до спільних робочих просторів."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member. This can give you access to shared workspaces."
+msgstr "Якщо ви ще не належите до цієї організації, ви станете її учасником, коли приєднаєтеся до кімнати. Це може надати доступ до спільних робочих просторів."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
 msgstr "Якщо так, ми зв’яжемося з вами, щоб підготувати її разом."
@@ -1809,8 +1939,8 @@ msgstr "Включено"
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
-msgid "Includes the DPA"
-msgstr "Разом з DPA"
+#~ msgid "Includes the DPA"
+#~ msgstr "Разом з DPA"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Initials"
@@ -1935,12 +2065,18 @@ msgstr "Вона стане потенційним клієнтом в Облі�
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Job title"
 msgstr "Посада"
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Join read-only"
 msgstr "Переглядати"
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Join the room"
+msgstr "Приєднатися до кімнати"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
@@ -1966,6 +2102,10 @@ msgstr "Номер KvK"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Label"
 msgstr "Мітка"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "Labels describe what people do. They do not give access or permission to sign."
+msgstr "Мітки описують обов’язки людей. Вони не надають доступу чи права підпису."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
@@ -2039,14 +2179,12 @@ msgid "Locked"
 msgstr "Заблоковано"
 
 #: src/features/accounts/signing/signInLink.tsx
-#: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "Log in"
 msgstr "Увійти"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "Log in to download the signed copy."
-msgstr "Увійдіть, щоб завантажити підписаний примірник."
+#~ msgid "Log in to download the signed copy."
+#~ msgstr "Увійдіть, щоб завантажити підписаний примірник."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Log in to read the offer and the DPA."
@@ -2088,6 +2226,10 @@ msgstr "Виставлення рахунків вручну"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Чи можете ви також надати згоду на обробку даних для вашої організації?"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Member involved in procurement"
+msgstr "Учасника залучено до закупівлі"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -2239,8 +2381,8 @@ msgid "No documents yet."
 msgstr "Документів ще немає."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "No email went to the customer. Send them these links in your own email."
-msgstr "Клієнту не надіслано жодного листа. Надішліть ці посилання у власному листі."
+#~ msgid "No email went to the customer. Send them these links in your own email."
+#~ msgstr "Клієнту не надіслано жодного листа. Надішліть ці посилання у власному листі."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -2271,6 +2413,10 @@ msgstr "Запитань ще немає."
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "No tasks."
 msgstr "Завдань немає."
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "No verified account contact can receive this message right now."
+msgstr "Зараз жоден підтверджений контакт облікового запису не може отримати це повідомлення."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "No workspace found for this organisation."
@@ -2313,8 +2459,8 @@ msgid "nobody named yet. Anyone who runs the account may sign."
 msgstr "ще нікого не вказано. Підписати може будь-хто, хто керує обліковим записом."
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Nobody on this account has an email address yet."
-msgstr "Ніхто в цьому обліковому записі ще не має адреси електронної пошти."
+#~ msgid "Nobody on this account has an email address yet."
+#~ msgstr "Ніхто в цьому обліковому записі ще не має адреси електронної пошти."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Nobody yet"
@@ -2330,7 +2476,6 @@ msgstr "Неприбуткова організація"
 msgid "None"
 msgstr "Немає"
 
-#: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "not added yet"
 msgstr "ще не додано"
@@ -2362,6 +2507,10 @@ msgstr "Без дзеркальної копії"
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Not needed"
 msgstr "Не потрібно"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Not now"
+msgstr "Не зараз"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Not sent"
@@ -2396,6 +2545,10 @@ msgstr "Тут поки нічого немає."
 msgid "Nothing to do right now."
 msgstr "Зараз немає завдань."
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "Nothing was queued. Check the updated preview before sending."
+msgstr "Повідомлення не додано до черги. Перед надсиланням перевірте оновлений попередній перегляд."
+
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 msgid "Number of months"
 msgstr "Кількість місяців"
@@ -2427,14 +2580,15 @@ msgid "Offer sent"
 msgstr "Пропозицію надіслано"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
-msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; {signerName} отримав лист із посиланням для підпису."
+#~ msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
+#~ msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; {signerName} отримав лист із посиланням для підпису."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; no email went out."
-msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; лист не надсилався."
+#~ msgid "Offer sent. It is in the customer's account; no email went out."
+#~ msgstr "Пропозицію надіслано. Вона в обліковому записі клієнта; лист не надсилався."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
+#: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Offer sent. The customer sees it the next time they log in."
 msgstr "Пропозицію надіслано. Клієнт побачить її під час наступного входу."
 
@@ -2467,8 +2621,8 @@ msgid "One per line"
 msgstr "По одному на рядок"
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
-msgid "One person signs each document."
-msgstr "Кожен документ підписує одна людина."
+#~ msgid "One person signs each document."
+#~ msgstr "Кожен документ підписує одна людина."
 
 #: src/features/accounts/customer/Pay.tsx
 msgid "Online"
@@ -2535,6 +2689,7 @@ msgid "Open the demo"
 msgstr "Відкрити демо"
 
 #: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Open the document"
 msgstr "Відкрити документ"
 
@@ -2559,9 +2714,17 @@ msgstr "Відкрити PDF"
 msgid "Open the record"
 msgstr "Відкрити запис"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Open the room"
+msgstr "Відкрити кімнату"
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Open the signed PDF"
 msgstr "Відкрити підписаний PDF"
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Open the signed PDF below and save a copy."
+msgstr "Відкрийте підписаний PDF-файл нижче та збережіть копію."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the tutorial"
@@ -2614,6 +2777,14 @@ msgstr "необов'язково"
 msgid "Optional"
 msgstr "Необов'язково"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Optional until {deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "За бажанням до {deadline}. Роль «Оплата» збережеться після підписання. Ви зможете керувати оплатою, переглядати рахунки, відповідати на завдання й підписувати документи без призначеного підписанта. Щоб підписати лише цей документ, не ставте позначку."
+
+#: src/features/accounts/signing/SignRoute.tsx
+#~ msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+#~ msgstr "Необов’язково до {deadline}. Ви зможете керувати виставленням рахунків, читати їх, відкривати спільні робочі простори й підписувати документи без призначеного підписанта. Щоб підписати лише цей документ, не встановлюйте прапорець."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"
 msgstr "Необов'язково, замінює нашу DPA"
@@ -2623,6 +2794,7 @@ msgid "Optional. A past event or customer to model the demo on."
 msgstr "Необов'язково. Минула подія або клієнт як основа для демо."
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Optional. It goes on the signature."
 msgstr "Необов'язково. Зазначається біля підпису."
 
@@ -2662,6 +2834,7 @@ msgstr "Назва організації"
 msgid "Organisation owners, admins, billing staff and invited members have access to this room."
 msgstr "Доступ мають власники організації, адміністратори, відповідальні за розрахунки та запрошені учасники."
 
+#: src/features/accounts/customer/room/Tags.tsx
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
 msgstr "Інше"
@@ -2677,6 +2850,10 @@ msgstr "Інші матеріали в цій кімнаті"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Outside the EU"
 msgstr "Поза ЄС"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "outside the room"
+msgstr "поза кімнатою даних"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/customer/Pay.tsx
@@ -2822,6 +2999,14 @@ msgstr "Конфіденційність і ШІ"
 #: src/features/accounts/customer/dataroom/personas.ts
 msgid "Privacy & AI (DPO)"
 msgstr "Конфіденційність і ШІ (DPO)"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement hint dismissed"
+msgstr "Підказку про закупівлю приховано"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement invitation accepted"
+msgstr "Запрошення до закупівлі прийнято"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
@@ -3042,8 +3227,12 @@ msgid "Remove {first}"
 msgstr "Прибрати: {first}"
 
 #: src/features/accounts/customer/room/confirm.tsx
-msgid "Remove {name}?"
-msgstr "Прибрати {name}?"
+msgid "Remove {name} from the room?"
+msgstr "Видалити {name} з кімнати даних?"
+
+#: src/features/accounts/customer/room/confirm.tsx
+#~ msgid "Remove {name}?"
+#~ msgstr "Прибрати {name}?"
 
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Remove annex"
@@ -3177,6 +3366,10 @@ msgstr "Роль"
 msgid "Room activity is retained for {0} months so your team can see who has reviewed each document."
 msgstr "Активність у кімнаті зберігається протягом {0} місяців, щоб ваша команда могла бачити, хто переглядав кожен документ."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Room invitation queued for {name} ({email})."
+msgstr "Запрошення до кімнати даних для {name} ({email}) у черзі на надсилання."
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "run the rollout"
 msgstr "керувати впровадженням"
@@ -3202,6 +3395,7 @@ msgid "Save draft"
 msgstr "Зберегти чернетку"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Saved"
 msgstr "Збережено"
 
@@ -3253,6 +3447,10 @@ msgstr "Переглянули"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
 msgstr "Виберіть поле, щоб налаштувати його тип, назву та обов'язковість. Перетягуйте, щоб перемістити, потягніть за кут, щоб змінити розмір."
+
+#: src/features/accounts/customer/room/SigningChoice.tsx
+msgid "Select each document this person should sign."
+msgstr "Виберіть документи, які має підписати ця людина."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Select plan tier"
@@ -3329,7 +3527,6 @@ msgstr "Надсилання замінить надіслану версію."
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Sent"
 msgstr "Надіслано"
 
@@ -3393,8 +3590,18 @@ msgstr "Поділитися посиланням"
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
-msgid "Share with a colleague"
-msgstr "Поділитися з колегою"
+msgid "Share the data room"
+msgstr "Поділитися кімнатою даних"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/AccountRoute.tsx
+#~ msgid "Share with a colleague"
+#~ msgstr "Поділитися з колегою"
 
 #. placeholder {0}: data.shared_by_email
 #: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
@@ -3504,6 +3711,11 @@ msgstr "Підписано {0}"
 msgid "Signed by"
 msgstr "Хто підписав"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Підписані копії можуть містити адреси, номери платників ПДВ, електронні та IP-адреси й відомості про браузер."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Підписує від dembrane"
@@ -3552,6 +3764,22 @@ msgstr "Підписанта прибрано"
 msgid "Signing"
 msgstr "Підписання"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Signing is complete for this link"
+msgstr "Підписання за цим посиланням завершено"
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "Signing request saved for {name} ({email})."
+msgstr "Запит на підпис для {name} ({email}) збережено."
+
+#: src/features/accounts/format.ts
+msgid "Signing the DPA"
+msgstr "Підписання DPA"
+
+#: src/features/accounts/format.ts
+msgid "Signing the offer"
+msgstr "Підписання пропозиції"
+
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -3570,6 +3798,10 @@ msgstr "Підписує пропозицію"
 msgid "Since {0}"
 msgstr "З {0}"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Six-digit code"
+msgstr "Шестизначний код"
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "So the signature record can read it"
 msgstr "Щоб запис про підпис міг це зчитати"
@@ -3586,6 +3818,10 @@ msgstr "Далі підписує хтось інший із вашої орга
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Someone new"
 msgstr "Хтось новий"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Someone new involved in procurement"
+msgstr "Нову людину залучено до закупівлі"
 
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
@@ -3688,6 +3924,10 @@ msgstr "Система"
 #: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
 msgid "Tailored for {0}"
 msgstr "Адаптовано для {0}"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Taken out of procurement"
+msgstr "Більше не залучено до закупівлі"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -3864,16 +4104,16 @@ msgid "The email address is empty."
 msgstr "Адресу електронної пошти не вказано."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the DPA."
-msgstr "У листі також є посилання, щоб підписати DPA."
+#~ msgid "The email also has a link to sign the DPA."
+#~ msgstr "У листі також є посилання, щоб підписати DPA."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the offer and the DPA."
-msgstr "У листі також є посилання, щоб підписати пропозицію і DPA."
+#~ msgid "The email also has a link to sign the offer and the DPA."
+#~ msgstr "У листі також є посилання, щоб підписати пропозицію і DPA."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the offer."
-msgstr "У листі також є посилання, щоб підписати пропозицію."
+#~ msgid "The email also has a link to sign the offer."
+#~ msgstr "У листі також є посилання, щоб підписати пропозицію."
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The file for this document is missing on our side, so it cannot be signed yet. Tell us with a question on your account page and we will send it again."
@@ -3914,6 +4154,16 @@ msgstr "Нагадування не надіслано. Спробуйте ще 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Підписана копія міститься у ваших документах."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "Підписаний PDF містить ваші відповіді, підпис і електронну адресу. Якщо доступні, у ньому також фіксуються ваша IP-адреса й відомості про браузер."
+
+#. placeholder {0}: named.name
+#. placeholder {1}: named.email
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "The signing link for {0} ({1}) stops working."
+msgstr "Посилання на підписання для {0} ({1}) припинить діяти."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "The term"
@@ -3970,9 +4220,17 @@ msgstr "Уже є демо про {name}, для {email}."
 msgid "There is already a demo for {email}: {name}."
 msgstr "Уже є демо для {email}: {name}."
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "These tasks are read-only. If you are a named signer, open the document to sign it."
+msgstr "Ці завдання можна лише переглядати. Якщо вас призначили підписантом, відкрийте документ, щоб підписати його."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "These win over our standard terms"
 msgstr "Мають перевагу над нашими стандартними умовами"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "They can see everyone in the room, all offers and DPAs, signed copies and replies to shared tasks."
+msgstr "Ця особа бачитиме всіх учасників кімнати, усі пропозиції й DPA, підписані копії та відповіді на спільні завдання."
 
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "They can sign the offer"
@@ -4004,6 +4262,10 @@ msgstr "Не вдалося завантажити цей обліковий з�
 msgid "This area is for dembrane staff."
 msgstr "Цей розділ лише для команди dembrane."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This can include projects and transcripts shared there."
+msgstr "Це може включати проєкти й стенограми, до яких там відкрито спільний доступ."
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document could not be loaded."
@@ -4018,11 +4280,19 @@ msgstr "Не вдалося завантажити документ. Спроб�
 msgid "This document has no PDF."
 msgstr "Цей документ не має PDF."
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "This document is no longer available."
+msgstr "Цей документ більше не доступний."
+
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
 msgstr "Цей документ більше не можна підписати"
 
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+#: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "This document is no longer open for signing."
 msgstr "Цей документ більше не доступний для підписання."
 
@@ -4038,13 +4308,37 @@ msgstr "Цей документ відхилено. Якщо це помилка
 msgid "This document was sent. Its fields are fixed; send a new version to change them."
 msgstr "Цей документ надіслано. Його поля зафіксовано; щоб змінити їх, надішліть нову версію."
 
+#: src/features/accounts/customer/room/confirm.tsx
+msgid "This does not cancel separate signing requests."
+msgstr "Окремі запити на підпис залишаться чинними."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "This includes access to projects and transcripts in those workspaces."
+#~ msgstr "Це включає доступ до проєктів і розшифровок у цих робочих просторах."
+
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation could not be loaded"
 msgstr "Не вдалося завантажити це запрошення"
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation does not give you signing rights or access to invoices."
+msgstr "Запрошення не дає права підписувати документи чи переглядати рахунки."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "Запрошення дійсне до {deadline} UTC."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has already been accepted"
+msgstr "Це запрошення вже прийнято"
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation has closed"
 msgstr "Це запрошення закінчилося"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has expired"
+msgstr "Термін дії запрошення минув"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation is for {invitee}"
@@ -4059,9 +4353,18 @@ msgid "This link has expired or was revoked. Ask the person who shared it for a 
 msgstr "Термін дії цього посилання минув або його відкликали. Попросіть нове посилання в того, хто ним поділився."
 
 #: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "This link no longer works"
 msgstr "Це посилання більше не працює"
+
+#: src/features/accounts/staff/CustomerSigner.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This offer has expired"
+msgstr "Термін дії пропозиції минув"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "This offer has expired. Ask dembrane for a new one."
+msgstr "Термін дії цієї пропозиції минув. Зверніться до dembrane по нову пропозицію."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "This organisation does not have an active workspace or billing account yet. Create a workspace first, or inspect all accounts on the subscriptions ledger."
@@ -4070,6 +4373,10 @@ msgstr "Ця організація ще не має активного робо
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Не вдалося завантажити сторінку. Спробуйте трохи згодом."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This person is already named. Use Remind to send the same link again."
+msgstr "Цю особу вже призначено. Надішліть нагадування, щоб повторно надіслати те саме посилання."
 
 #: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
 msgid "This room could not be loaded. Try again in a moment."
@@ -4116,8 +4423,8 @@ msgid "To"
 msgstr "Отримувач"
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "To change these answers later, ask us a question."
-msgstr "Щоб пізніше змінити ці відповіді, поставте нам запитання."
+#~ msgid "To change these answers later, ask us a question."
+#~ msgstr "Щоб пізніше змінити ці відповіді, поставте нам запитання."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "To do"
@@ -4126,6 +4433,10 @@ msgstr "Зробити"
 #: src/features/accounts/format.ts
 msgid "To pay"
 msgstr "До оплати"
+
+#: src/features/accounts/customer/room/confirm.tsx
+msgid "To revoke a signing link, an owner or admin can choose “Send to someone else” on that document."
+msgstr "Щоб відкликати посилання, власник або адміністратор може надіслати документ іншій особі для підписання."
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "To send, add a name field and a signature field."
@@ -4170,7 +4481,9 @@ msgstr "Пробний доступ надано"
 msgid "Trial tier"
 msgstr "Пробний тариф"
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
 msgid "Try again"
 msgstr "Спробувати знову"
@@ -4252,6 +4565,10 @@ msgstr "Завантажити та надіслати"
 msgid "Upload PDF"
 msgstr "Завантажити PDF"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Use the address that received this invitation"
+msgstr "Скористайтеся адресою, на яку надійшло запрошення"
+
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Use these initials"
 msgstr "Використати ці ініціали"
@@ -4332,6 +4649,10 @@ msgstr "Переглянути подробиці"
 msgid "View document"
 msgstr "Переглянути документ"
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "View documents"
+msgstr "Переглянути документи"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "View invoices"
 msgstr "Переглянути рахунки"
@@ -4357,6 +4678,13 @@ msgstr "Анулювати це прийняття"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Waiting for {waitingFor}"
 msgstr "Очікує: {waitingFor}"
+
+#: src/features/accounts/format.ts
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "Waiting for another signature"
+msgstr "Очікуємо на ще один підпис"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -4398,33 +4726,37 @@ msgstr "Ми не знайшли цей документ для {email}. Мож�
 msgid "We could not find this document for the address you use. It may have been sent to another address."
 msgstr "Ми не знайшли цей документ для адреси, з якою ви увійшли. Можливо, його надіслали на іншу адресу."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
-msgstr "Ми надішлемо {name} на {email} посилання, щоб приєднатися до твоєї організації і прочитати пропозицію та DPA."
+#: src/features/accounts/signing/SignGate.tsx
+msgid "We could not sign you out. Try again."
+msgstr "Не вдалося вийти. Спробуйте ще раз."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We email {name} at {email} a link to read the offer and the DPA."
-msgstr "Ми надішлемо {name} на {email} посилання, щоб прочитати пропозицію та DPA."
+#~ msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
+#~ msgstr "Ми надішлемо {name} на {email} посилання, щоб приєднатися до твоєї організації і прочитати пропозицію та DPA."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "We email {name} at {email} a link to read the offer and the DPA."
+#~ msgstr "Ми надішлемо {name} на {email} посилання, щоб прочитати пропозицію та DPA."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
-msgstr "Ми надіслали {dpaName} ({dpaEmail}) посилання, щоб підписати DPA."
+#~ msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
+#~ msgstr "Ми надіслали {dpaName} ({dpaEmail}) посилання, щоб підписати DPA."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We emailed {name} at {email}."
-msgstr "Ми надіслали лист {name} на {email}."
+#~ msgid "We emailed {name} at {email}."
+#~ msgstr "Ми надіслали лист {name} на {email}."
 
 #: src/features/accounts/customer/RemindSigner.tsx
 msgid "We emailed {name} the link again."
 msgstr "Ми знову надіслали посилання: {name}."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
-msgstr "Ми надіслали {offerName} ({offerEmail}) посилання, щоб підписати пропозицію і DPA."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
+#~ msgstr "Ми надіслали {offerName} ({offerEmail}) посилання, щоб підписати пропозицію і DPA."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
-msgstr "Ми надіслали {offerName} на {offerEmail} посилання для підписання пропозиції."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
+#~ msgstr "Ми надіслали {offerName} на {offerEmail} посилання для підписання пропозиції."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We found you in the Peppol directory ({id})."
@@ -4438,6 +4770,18 @@ msgstr "Ми отримали вашу попередню версію цьог�
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We have no VAT number"
 msgstr "У нас немає номера VAT"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
+#~ msgstr "Ми запросимо {name} ({email}) приєднатися до вашої організації та прочитати пропозицію, DPA й відповіді на пов’язані завдання. Посилання діє 30 днів."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We invite {name} ({email}) to join your organisation as a member. The room invitation expires in 30 days."
+msgstr "Ми запрошуємо {name} ({email}) стати учасником вашої організації. Запрошення до кімнати даних діє 30 днів."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We queue a separate signing email for each selected document."
+msgstr "Для кожного вибраного документа підготуємо окремий лист із посиланням на підписання."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "We sent a new code to {email}."
@@ -4472,6 +4816,10 @@ msgstr "Те, що робить {first}, збережено."
 msgid "What do you do in this decision?"
 msgstr "Яка твоя роль у цьому рішенні?"
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "What do you do?"
+msgstr "Що робиш ти?"
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -4484,6 +4832,14 @@ msgstr "Що кожна з ваших організацій ще має зро�
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "Що змінює"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "What someone does changed"
+msgstr "Змінено, що хтось робить"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "What they do"
+msgstr "Чим займається ця людина"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -4532,6 +4888,14 @@ msgstr "Хто підписує від імені клієнта?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Хто підписує DPA?"
+
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "Who signs the offer"
+msgstr "Хто підписує пропозицію"
+
+#: src/features/accounts/format.ts
+msgid "Who signs the offer and the DPA"
+msgstr "Хто підписує пропозицію і DPA"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
@@ -4599,8 +4963,8 @@ msgid "you"
 msgstr "ти"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "You accepted this invitation"
-msgstr "Ти прийняв це запрошення"
+#~ msgid "You accepted this invitation"
+#~ msgstr "Ти прийняв це запрошення"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
@@ -4610,6 +4974,7 @@ msgstr "У тебе вже є акаунт dembrane з адресою {email}. �
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "У вас уже є обліковий запис dembrane з {email}. Ми надішлемо вам код електронною поштою, щоб відкрити документ."
 
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You are invited to {org}"
 msgstr "Тебе запрошено до {org}"
@@ -4638,6 +5003,10 @@ msgstr "Тепер ви можете переглянути й підписат�
 msgid "You chose {names}. Total {total} incl. VAT."
 msgstr "Ви вибрали {names}. Разом {total} з ПДВ."
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You have been asked to sign for {org}"
+msgstr "Вас попросили підписати документ від імені {org}"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "You were invited as “{own}”."
 msgstr "Тебе запросили як «{own}»."
@@ -4665,6 +5034,11 @@ msgstr "Ви: {text}"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Ви підпишете електронно. Ваш електронний підпис має таку ж силу, як і власноручний."
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You're signed in as {email}."
+msgstr "Ви ввійшли як {email}."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
@@ -4744,8 +5118,8 @@ msgid "Your signature completes the agreement."
 msgstr "Ваш підпис завершує укладення угоди."
 
 #: src/features/accounts/signing/SignRoute.tsx
-msgid "Your signature is in"
-msgstr "Ваш підпис отримано"
+#~ msgid "Your signature is in"
+#~ msgstr "Ваш підпис отримано"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your VAT number is empty."

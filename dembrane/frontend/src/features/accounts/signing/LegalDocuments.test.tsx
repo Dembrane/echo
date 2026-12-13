@@ -2,10 +2,10 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { offerDetail } from "../contract/fixtures.gen";
-import { LegalDocuments } from "./SignRoute";
+import { FinishStep, LegalDocuments } from "./SignRoute";
 
 // Above Sign: the documents the agreement is made of, each opening the version the offer
 // pinned. The pages are drawn on a canvas, so the links printed in them do nothing.
@@ -80,5 +80,66 @@ describe("documents that form the agreement", () => {
 		cleanup();
 		show({ ...offerDetail, legal: [] });
 		expect(screen.queryByTestId("sign-documents")).toBeNull();
+	});
+});
+
+describe("optional Billing invitation at signing", () => {
+	it("signs without membership by default and binds the choice to the displayed invitation", () => {
+		const sign = vi.fn();
+		const grant = "56132f96-53a3-4f85-890b-e59b6cdc34fe";
+		const step = (id?: string) => (
+			<I18nProvider i18n={i18n}>
+				<MantineProvider>
+					<FinishStep
+						doc={{
+							...offerDetail,
+							access: "signer",
+							billing_invitation: id
+								? { expires_at: "2035-09-10T12:15:00Z", id }
+								: undefined,
+						}}
+						asksDpa={false}
+						complete
+						choice={null}
+						dpa={null}
+						onDpa={vi.fn()}
+						confirmation={null}
+						error={null}
+						submitting={false}
+						onBack={vi.fn()}
+						onFill={vi.fn()}
+						onSign={sign}
+					/>
+				</MantineProvider>
+			</I18nProvider>
+		);
+		const view = render(step(grant));
+		const checkbox = screen.getByRole("checkbox", {
+			name: /also join the organisation with the billing role/i,
+		}) as HTMLInputElement;
+		expect(checkbox.checked).toBe(false);
+		expect(screen.getByTestId("sign-privacy").textContent).toContain(
+			"your IP address",
+		);
+		expect(screen.getByTestId("sign-privacy").textContent).toContain(
+			"Everyone in the data room",
+		);
+		const disclosure = screen.getByText(/optional until.*2035/i);
+		expect(disclosure.textContent).toContain("continues after signing");
+		expect(disclosure.textContent).toContain(
+			"sign documents without a named signer",
+		);
+		expect(disclosure.textContent).not.toContain("shared workspaces");
+		fireEvent.click(screen.getByTestId("sign-submit"));
+		expect(sign).toHaveBeenLastCalledWith(undefined);
+		fireEvent.click(checkbox);
+		fireEvent.click(screen.getByTestId("sign-submit"));
+		expect(sign).toHaveBeenLastCalledWith(grant);
+		view.rerender(step("4d594855-f636-43d9-a990-775ceda92c05"));
+		expect(checkbox.checked).toBe(false);
+		fireEvent.click(screen.getByTestId("sign-submit"));
+		expect(sign).toHaveBeenLastCalledWith(undefined);
+		view.rerender(step());
+		expect(screen.queryByRole("checkbox")).toBeNull();
 	});
 });

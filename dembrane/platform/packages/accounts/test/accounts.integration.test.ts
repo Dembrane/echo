@@ -472,7 +472,7 @@ run("accounts routes against Postgres", () => {
     const done = K.Task.parse(r.data);
     expect(done.status).toBe("done");
     expect(done.params).toMatchObject({ dpa_same: "true", dpia: "true" });
-    expect(done.response_text).toContain("Offer: signed by Data Officer (dpo@example.test, FG).");
+    expect(done.response_text).toContain("Offer signer: Data Officer (dpo@example.test, FG).");
     expect(done.response_text).toContain("own data protection impact assessment");
     expect(w.jobs.of("accounts.deliver-event").map((j) => j.payload)).toContainEqual(
       expect.objectContaining({ event: "account.task.submitted" }),
@@ -595,14 +595,15 @@ run("accounts routes against Postgres", () => {
         .where(and(eq(schema.org_invite.org_id, w.orgId), eq(schema.org_invite.email, email)));
     expect(await invites("signer@example.test")).toEqual([{ role: "billing" }]);
     expect(
-      await store.inviteSigner(w.db, {
+      await store.inviteToOrg(w.db, {
         id: crypto.randomUUID(),
         orgId: w.orgId,
         email: "Admin@Example.test",
+        purpose: "signer",
         invitedBy: null,
         now: w.clock.now,
       }),
-    ).toBe(false);
+    ).toBeNull();
     // The signer sees that document, and nothing else of the organisation.
     const seen = await call(w, "GET", `${C()}/documents/${id}`, "signer");
     expect(seen.status).toBe(200);
@@ -620,11 +621,16 @@ run("accounts routes against Postgres", () => {
     ).toBe(403);
     const asSigner = await signPayload(id, "signer");
     expect(
-      (await call(w, "POST", `${C()}/documents/${id}/sign`, "signer", asSigner.body)).status,
+      (
+        await call(w, "POST", `${C()}/documents/${id}/sign`, "signer", {
+          ...asSigner.body,
+          accept_billing_invite: K.DocumentDetail.parse(seen.data).billing_invitation?.id,
+        })
+      ).status,
     ).toBe(200);
     expect((await store.signatureOf(w.db, id))?.email).toBe("signer@example.test");
     expect((await call(w, "GET", `${C()}/documents/${id}/signed.pdf`, "signer")).status).toBe(200);
-    // Signing takes up the invitation the naming made: they are a billing member now.
+    // They also accepted the Billing invitation and are now a member.
     const joined = await store.orgMembership(w.db, w.orgId, w.people.signer.appUserId as string);
     expect(joined).toMatchObject({ role: "billing", deleted_at: null });
     const [taken] = await w.db
@@ -697,7 +703,11 @@ run("accounts routes against Postgres", () => {
     const signerSees = K.SignerInvite.parse(
       (await call(w, "GET", `${invitePath}?invite=${token}`, "signer")).data,
     );
-    expect(signerSees.signer.email).toBe("fresh@example.test");
+    expect(signerSees).toMatchObject({
+      status: "open",
+      signer: { email: "fresh@example.test" },
+      for_viewer: false,
+    });
 
     // Taking it up needs the session of that address; the names land on someone new.
     const accept = { invite: token, first_name: "Taylor", last_name: "Lake" };
@@ -728,9 +738,8 @@ run("accounts routes against Postgres", () => {
       (w.jobs.of("account.send-email").at(-1) as { data: { sign_url: string } }).data.sign_url,
     ).searchParams.get("invite") as string;
     expect(
-      K.SignerInvite.parse((await call(w, "GET", `${invitePath}?invite=${again}`, null)).data)
-        .has_account,
-    ).toBe(true);
+      K.SignerInvite.parse((await call(w, "GET", `${invitePath}?invite=${again}`, null)).data),
+    ).toMatchObject({ status: "open", has_account: true });
     expect(
       (await call(w, "POST", `${invitePath}/accept`, "signer", { ...accept, invite: again }))
         .status,

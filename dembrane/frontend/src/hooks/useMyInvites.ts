@@ -11,6 +11,7 @@ export interface MyPendingInvite {
 	org_id: string;
 	org_name: string;
 	role: string;
+	current_role?: string;
 	invited_by_name: string | null;
 	created_at: string | null;
 	expires_at: string | null;
@@ -107,6 +108,7 @@ export type InviteByHashState = {
 	org_name?: string;
 	role?: string;
 	is_member?: boolean;
+	current_role?: string;
 	expires_at?: string;
 };
 
@@ -135,20 +137,18 @@ export const usePublicInviteStatus = (
 ) =>
 	useQuery({
 		enabled: enabled && hash.length > 0 && email.length > 0,
+		gcTime: 0,
 		queryFn: async (): Promise<PublicInviteStatus> => {
 			const params = new URLSearchParams({ email, h: hash });
 			const res = await fetch(
 				`${API_BASE_URL}/v2/auth/invite-status?${params.toString()}`,
 			);
-			if (!res.ok) {
-				// Failures degrade to not_found so the UI never lets the user
-				// proceed into register on a probably-dead invite.
-				return { status: "not_found" };
-			}
+			if (!res.ok) throw new Error("Invitation lookup failed");
 			return res.json();
 		},
 		queryKey: ["v2", "auth", "invite-status", email, hash],
-		staleTime: 60_000,
+		retry: false,
+		staleTime: 0,
 	});
 
 export const useInviteByHash = (
@@ -157,6 +157,7 @@ export const useInviteByHash = (
 ) =>
 	useQuery({
 		enabled: enabled && hash.length > 0,
+		gcTime: 0,
 		queryFn: async (): Promise<InviteByHashState> => {
 			const res = await fetch(
 				`${API_BASE_URL}/v2/me/invites/by-hash?h=${encodeURIComponent(hash)}`,
@@ -170,15 +171,13 @@ export const useInviteByHash = (
 						return { status: "not_onboarded" };
 					}
 				}
-				// Failures degrade to not_found so the UI never gets stuck.
-				return { status: "not_found" };
+				throw new Error("Invitation lookup failed");
 			}
 			return res.json();
 		},
-		// State changes only via accept (which invalidates this key), so
-		// long staleTime is safe and avoids refetch flicker.
 		queryKey: ["v2", "me", "invites", "by-hash", hash],
-		staleTime: 60_000,
+		retry: false,
+		staleTime: 0,
 	});
 
 export const useAcceptInviteByHash = () => {

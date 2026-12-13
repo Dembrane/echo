@@ -240,7 +240,10 @@ export async function world(name: string, routes: (d: AccountsDeps) => Hono<Env>
   app.use(async (c, next) => {
     const as = c.req.header("x-as") as keyof World["people"] | undefined;
     c.set("requestId", "req-test");
-    c.set("principal", as ? people[as] : null);
+    c.set(
+      "principal",
+      as && people[as] ? { accountConfirmedUntil: Date.now() + 600_000, ...people[as] } : null,
+    );
     await next();
   });
   app.route("/", routes(deps));

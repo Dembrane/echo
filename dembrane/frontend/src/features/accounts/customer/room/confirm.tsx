@@ -75,12 +75,20 @@ export function confirmRemove({
 				<Text data-testid="remove-consequence">
 					{removeConsequence(person)}
 				</Text>
-				{signing && <Text data-testid="remove-signing">{signing}</Text>}
+				{signing && (
+					<Text data-testid="remove-signing">
+						{signing}{" "}
+						{t`To revoke a signing link, an owner or admin can choose “Send to someone else” on that document.`}
+					</Text>
+				)}
+				{!signing && (
+					<Text size="sm">{t`This does not cancel separate signing requests.`}</Text>
+				)}
 			</Stack>
 		),
 		danger: true,
 		labels: { confirm: t`Remove ${first}` },
 		onConfirm,
-		title: t`Remove ${name}?`,
+		title: t`Remove ${name} from the room?`,
 	});
 }

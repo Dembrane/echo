@@ -31,14 +31,22 @@ const state = vi.hoisted(() => ({
 	accepted: false,
 	/** The status accepting answers with instead of accepting (403, 404, 409). */
 	acceptRefused: null as null | number,
+	forViewer: undefined as boolean | undefined,
 	me: null as null | { email: string },
 	signedIn: false,
-	status: "open" as "open" | "accepted" | "closed" | "gone",
+	status: "open" as
+		| "open"
+		| "accepted"
+		| "closed"
+		| "expired"
+		| "gone"
+		| "offline",
 }));
 const auth = vi.hoisted(() => ({
 	hasSession: vi.fn(),
 	sendSignInCode: vi.fn(),
 	signInWithCode: vi.fn(),
+	signOut: vi.fn(),
 }));
 const calls = vi.hoisted(() => vi.fn());
 const navigate = vi.hoisted(() => vi.fn());
@@ -54,7 +62,7 @@ vi.mock("@/lib/auth", () => ({
 	sendSignInCode: auth.sendSignInCode,
 	signIn: async () => {},
 	signInWithCode: auth.signInWithCode,
-	signOut: async () => {},
+	signOut: auth.signOut,
 	verifyEmail: async () => {},
 }));
 vi.mock("@posthog/react", () => ({ usePostHog: () => undefined }));
@@ -76,14 +84,20 @@ vi.mock("../api/client", async (importOriginal) => {
 		call: async (name: string, options: unknown) => {
 			calls(name, options);
 			if (name === "roomInvite") {
+				if (state.status === "offline") throw new Error("offline");
 				if (state.status === "gone")
 					throw new actual.AccountsApiError(404, "Not found");
+				if (state.accepted || state.status !== "open")
+					return {
+						for_viewer: state.forViewer,
+						status: state.accepted ? "accepted" : state.status,
+					};
 				return {
+					expires_at: "2026-12-30T12:15:00Z",
+					for_viewer: state.forViewer,
 					has_account: false,
 					inviter: { name: "Robin Example" },
-					labels: ["go_ahead"],
 					organisation: { name: "Example Town Council (sample)" },
-					other: null,
 					person: {
 						email: "noor@example-town.example",
 						first_name: "Noor",
@@ -137,6 +151,7 @@ beforeEach(() => {
 	Object.assign(state, {
 		accepted: false,
 		acceptRefused: null,
+		forViewer: undefined,
 		me: null,
 		signedIn: false,
 		status: "open",
@@ -214,6 +229,8 @@ describe("the room invitation page, signed out", () => {
 				fireEvent.change(input, { target: { value: String(i + 1) } });
 			});
 		});
+		expect(accepts()).toHaveLength(0);
+		expect(auth.signInWithCode).not.toHaveBeenCalled();
 		const go = screen.queryByTestId("invite-open");
 		if (go && !go.hasAttribute("disabled"))
 			await act(async () => {
@@ -268,6 +285,13 @@ describe("the room invitation page, signed in", () => {
 		state.signedIn = true;
 		state.me = { email: "noor@example-town.example" };
 		await open();
+		const scope = await screen.findByTestId("room-scope");
+		expect(scope.textContent).toContain("shared workspaces");
+		expect(scope.textContent).toContain("12:15 UTC");
+		expect(scope.textContent).toContain("signing rights");
+		expect(accepts()).toHaveLength(0);
+		expect(landed()).toBe(false);
+		fireEvent.click(screen.getByRole("button", { name: "Join the room" }));
 		await waitFor(() => expect(landed()).toBe(true));
 		expect(accepts()).toHaveLength(1);
 	});
@@ -284,6 +308,7 @@ describe("the room invitation page, signed in", () => {
 		});
 		navigate.mockImplementation(() => order.push("navigate"));
 		await open(client);
+		fireEvent.click(await screen.findByTestId("invite-join"));
 		await waitFor(() => expect(landed()).toBe(true));
 		expect(order.slice(0, 2)).toEqual(["reset", "navigate"]);
 	});
@@ -294,18 +319,55 @@ describe("the room invitation page, signed in", () => {
 			state.me = { email: "noor@example-town.example" };
 			state.acceptRefused = status;
 			await open();
+			fireEvent.click(await screen.findByTestId("invite-join"));
 			const failed = await screen.findByTestId("invite-failed");
 			expect(failed.querySelector("[data-error-code]")).toBeTruthy();
 			expect(landed()).toBe(false);
 			expect(accepts()).toHaveLength(1);
 		});
 
-	it("goes straight to the room once it is accepted", async () => {
+	it("offers the room without accepting a second time", async () => {
 		state.signedIn = true;
 		state.me = { email: "noor@example-town.example" };
 		state.status = "accepted";
 		await open();
-		await waitFor(() => expect(landed()).toBe(true));
+		expect(await screen.findByText("Open the room")).toBeTruthy();
+		expect(accepts()).toHaveLength(0);
+	});
+
+	it.each(["expired", "closed", "gone", "offline"] as const)(
+		"never accepts a %s link on an unattended signed-in device",
+		async (status) => {
+			state.signedIn = true;
+			state.me = { email: "noor@example-town.example" };
+			state.status = status;
+			await open();
+			const id =
+				status === "offline"
+					? "invite-unavailable"
+					: status === "gone"
+						? "invite-gone"
+						: "invite-closed";
+			expect(await screen.findByTestId(id)).toBeTruthy();
+			expect(accepts()).toHaveLength(0);
+			expect(landed()).toBe(false);
+		},
+	);
+
+	it("uses the verified address check even when a profile matches and lets a failed sign-out retry", async () => {
+		state.signedIn = true;
+		state.me = { email: "noor@example-town.example" };
+		state.forViewer = false;
+		auth.signOut.mockRejectedValueOnce(new Error("offline"));
+		await open();
+		fireEvent.click(await screen.findByTestId("invite-switch-account"));
+		expect(
+			await screen.findByText("We could not sign you out. Try again."),
+		).toBeTruthy();
+		expect(
+			(screen.getByTestId("invite-switch-account") as HTMLButtonElement)
+				.disabled,
+		).toBe(false);
 		expect(accepts()).toHaveLength(0);
 	});
 

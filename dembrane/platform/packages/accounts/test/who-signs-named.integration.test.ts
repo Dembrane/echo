@@ -196,8 +196,8 @@ run("who signs, with a signer named already", () => {
     expect(task.status).toBe("done");
     // The stored answer says what is true now.
     const stored = await store.task(w.db, w.orgId, taskId);
-    expect(stored?.responseText).toContain("Offer: signed by admin (admin@example.test)");
-    expect(stored?.responseText).toContain(`in place of ${A.name} (${A.email})`);
+    expect(stored?.responseText).toContain("Offer signer: admin (admin@example.test)");
+    expect(stored?.responseText).not.toContain(A.email);
     expect((await doc(offerId))?.signerEmail).toBeNull();
     expect((await doc(dpaId))?.signerEmail).toBeNull();
     expect(await linkWorks(offerId, token)).toBe(false);

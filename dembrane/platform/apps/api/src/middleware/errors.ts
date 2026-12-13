@@ -39,6 +39,7 @@ function logCode(
  */
 export const onError: ErrorHandler<Env> = (err, c) => {
   if (err instanceof PlatformError) {
+    if (err.code === "auth.confirmation_required") c.header("cache-control", "private, no-store");
     logCode(c, err.status, err.code, { params: err.params });
     return c.json(errorBody(err), err.status as 400, err.headers);
   }

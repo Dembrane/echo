@@ -9,6 +9,6 @@ export {
   subjectOf,
 } from "./emails";
 export { inviteAcceptUrl, inviteHash } from "./invites/hash";
-export { emailHandler, sendEmail } from "./jobs";
+export { type AccountDelivery, emailHandler, sendEmail } from "./jobs";
 export { type AccountApiDeps, accountRoutes } from "./routes";
 export { flagsHighRisk, getMe, trainingStatus } from "./service";

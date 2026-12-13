@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { ConflictError, newId } from "@dembrane/core";
-import type { AccountsDeps, Conn } from "./deps";
+import type { AccountsDeps, Conn, Tx } from "./deps";
 import type { PlacedField, RenderedPdf } from "./pdf";
-import { type FieldRow, store } from "./storage";
+import { type DocumentRow, type FieldRow, store } from "./storage";
 
 export const sha256Hex = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
 
@@ -25,7 +25,7 @@ export async function verifiedDocumentBytes(
   return bytes;
 }
 
-/** The unsigned PDF's storage key. One per document: a sent document never changes. */
+/** The initial PDF. Each draft edit writes to a new key so rollback keeps the old bytes. */
 export const fileKeyOf = (orgId: string, docId: string) =>
   `accounts/${orgId}/documents/${docId}/document.pdf`;
 
@@ -36,14 +36,78 @@ export async function storePdf(
   docId: string,
   bytes: Uint8Array,
   pageCount: number,
+  fileKey = fileKeyOf(orgId, docId),
 ): Promise<{ fileKey: string; sha256: string; pageCount: number }> {
-  const fileKey = fileKeyOf(orgId, docId);
   await d.files.put(fileKey, bytes, "application/pdf");
   return { fileKey, sha256: sha256Hex(bytes), pageCount };
 }
 
 export async function storeRendered(d: AccountsDeps, orgId: string, docId: string, r: RenderedPdf) {
   return storePdf(d, orgId, docId, r.bytes, r.pageCount);
+}
+
+/** A change of recipient matters even if it leaves the PDF and timestamp identical. */
+export function draftReviewId(doc: DocumentRow) {
+  return sha256Hex(
+    JSON.stringify([
+      doc.orgId,
+      doc.id,
+      doc.updatedAt,
+      doc.fileKey,
+      doc.sha256,
+      doc.title,
+      doc.content,
+      doc.externalRef,
+      doc.signerEmail,
+      doc.signerName,
+      doc.signerRole,
+    ]),
+  );
+}
+
+/** Render outside the locks. Publish the exact revision, its fields and any invitations
+ * in one transaction. Neither a losing race nor a failed send can overwrite a live PDF. */
+export async function changeDraft(
+  d: AccountsDeps,
+  before: DocumentRow,
+  rendered: RenderedPdf | undefined,
+  apply: (tx: Tx) => Promise<void>,
+) {
+  const { orgId, id } = before;
+  const key = rendered ? `accounts/${orgId}/documents/${id}/revision-${newId()}.pdf` : null;
+  const discard = async (unused: string | null) => {
+    if (!unused) return;
+    try {
+      await d.files.delete(unused);
+    } catch {
+      d.logger.warn({ document_id: id }, "unreferenced draft PDF cleanup failed");
+    }
+  };
+  let committing = false;
+  try {
+    const file =
+      rendered && key
+        ? await storePdf(d, orgId, id, rendered.bytes, rendered.pageCount, key)
+        : null;
+    await d.db.transaction(async (tx) => {
+      await store.lockOrg(tx, orgId);
+      const current = await store.documentForUpdate(tx, orgId, id);
+      if (current?.status !== "draft") throw new ConflictError("document.already_sent");
+      if (draftReviewId(current) !== draftReviewId(before))
+        throw new ConflictError("document.changed");
+      if (file && rendered) {
+        await store.updateDocument(tx, id, file);
+        await writeFields(tx, id, rendered.fields);
+      }
+      await apply(tx);
+      committing = true;
+    });
+  } catch (error) {
+    // A lost COMMIT acknowledgement does not tell us which copy is live.
+    if (!committing) await discard(key);
+    throw error;
+  }
+  if (key) await discard(before.fileKey);
 }
 
 /**

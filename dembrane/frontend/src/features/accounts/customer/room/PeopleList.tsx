@@ -2,12 +2,12 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	Accordion,
+	ActionIcon,
 	Anchor,
 	Button,
 	Group,
 	Text,
 	TextInput,
-	Tooltip,
 } from "@mantine/core";
 import {
 	InfoIcon,
@@ -15,7 +15,7 @@ import {
 	PlusIcon,
 	UserCirclePlusIcon,
 } from "@phosphor-icons/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import type {
 	RoomLabelT,
 	RoomPageT,
@@ -68,6 +68,8 @@ export function PeopleList({
 	/** Where a signing marker's document opens. */
 	signHref?: (kind: SignKind) => string | null;
 }) {
+	const infoId = useId();
+	const [explaining, setExplaining] = useState(false);
 	const { me } = page;
 	const row = (p: RoomPersonT) => (
 		<PersonRow
@@ -128,21 +130,39 @@ export function PeopleList({
 						<Text span size="xs" c="dimmed" ml="xs" data-testid="section-count">
 							{inRoom.length}
 						</Text>
-						<Tooltip
-							multiline
-							w={280}
-							label={t`Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing.`}
+						<ActionIcon
+							variant="subtle"
+							color="gray"
+							aria-label={t`Who reads what`}
+							aria-expanded={explaining}
+							aria-controls={infoId}
+							className={classes.info}
+							data-testid="room-access-info"
+							onClick={() => setExplaining((v) => !v)}
 						>
-							<InfoIcon
-								size={16}
-								aria-label={t`Who reads what`}
-								className={classes.info}
-							/>
-						</Tooltip>
+							<InfoIcon size={16} aria-hidden />
+						</ActionIcon>
 					</span>
 				}
 				action={addButton}
 			>
+				<Text
+					size="sm"
+					py="sm"
+					hidden={!explaining}
+					id={infoId}
+					data-testid="room-access-text"
+				>
+					<Trans>
+						Everyone in the room can read offers, DPAs, signed copies and task
+						replies. Only owners, admins and Billing can open invoices and
+						billing settings.
+					</Trans>{" "}
+					<Trans>
+						Signed copies can include addresses, VAT numbers, email addresses,
+						IP addresses and browser details.
+					</Trans>
+				</Text>
 				<Rows>
 					{lead.map(row)}
 					{alone ? (

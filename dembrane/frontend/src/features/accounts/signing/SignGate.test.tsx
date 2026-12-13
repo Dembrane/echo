@@ -39,7 +39,9 @@ vi.mock("@/lib/auth", () => ({
 }));
 vi.mock("@posthog/react", () => ({ usePostHog: () => undefined }));
 vi.mock("@/hooks/useI18nNavigate", () => ({ useI18nNavigate: () => vi.fn() }));
-vi.mock("@/hooks/useV2Me", () => ({ useV2Me: () => ({ data: undefined }) }));
+vi.mock("@/hooks/useV2Me", () => ({
+	useV2Me: () => ({ data: { email: KNOWN.email } }),
+}));
 vi.mock("../i18n", () => ({
 	AccountsI18n: ({ children }: { children: React.ReactNode }) => children,
 	useAccountsCatalog: () => true,
@@ -56,29 +58,45 @@ const KNOWN = {
 	last_name: "Ner",
 };
 const fixture = vi.hoisted(() => ({
+	forViewer: undefined as boolean | undefined,
 	signer: null as null | {
 		email: string;
 		first_name: string;
 		has_account: boolean;
 		last_name: string;
 	},
+	staff: false,
+	status: "open" as
+		| "open"
+		| "signed"
+		| "expired"
+		| "closed"
+		| "gone"
+		| "offline",
 }));
-vi.mock("../api/client", () => ({
-	AccountsApiError: class extends Error {
-		status = 0;
-	},
-	call: async () => {
-		const { has_account, ...signer } = fixture.signer ?? KNOWN;
-		return {
-			document: { reference: "DMB-1", title: "Offer (sample)" },
-			has_account,
-			inviter: { name: "Sam" },
-			organisation: { name: "Acme Civic (sample)" },
-			signer,
-			status: "open",
-		};
-	},
-}));
+vi.mock("../api/client", () => {
+	class AccountsApiError extends Error {
+		status = 404;
+	}
+	return {
+		AccountsApiError,
+		call: async () => {
+			if (fixture.status === "gone") throw new AccountsApiError();
+			if (fixture.status === "offline") throw new Error("offline");
+			if (fixture.status !== "open") return { status: fixture.status };
+			const { has_account, ...signer } = fixture.signer ?? KNOWN;
+			return {
+				document: { reference: "DMB-1", title: "Offer (sample)" },
+				for_viewer: fixture.forViewer,
+				has_account,
+				inviter: fixture.staff ? null : { name: "Sam" },
+				organisation: { name: "Acme Civic (sample)" },
+				signer,
+				status: "open",
+			};
+		},
+	};
+});
 
 import { SignGate } from "./SignGate";
 
@@ -103,6 +121,9 @@ afterEach(() => {
 	cleanup();
 	vi.resetAllMocks();
 	fixture.signer = null;
+	fixture.staff = false;
+	fixture.status = "open";
+	fixture.forViewer = undefined;
 });
 
 const hideThenShowTab = async () => {
@@ -141,6 +162,49 @@ const renderGate = () =>
 	);
 
 describe("the invitation page", () => {
+	it("does not attribute a staff request to the customer", async () => {
+		auth.hasSession.mockResolvedValue(false);
+		fixture.staff = true;
+		renderGate();
+		expect(
+			await screen.findByText(
+				"You have been asked to sign for Acme Civic (sample)",
+			),
+		).toBeTruthy();
+	});
+	for (const signedIn of [true, false]) {
+		it.each(["gone", "expired", "closed", "signed", "offline"] as const)(
+			`stops at a %s link (signed in: ${signedIn})`,
+			async (status) => {
+				auth.hasSession.mockResolvedValue(signedIn);
+				fixture.status = status;
+				renderGate();
+				expect(
+					await screen.findByTestId(
+						status === "gone"
+							? "invite-gone"
+							: status === "offline"
+								? "invite-unavailable"
+								: "invite-closed",
+					),
+				).toBeTruthy();
+				expect(screen.queryByTestId("sign-route")).toBeNull();
+				expect(screen.queryByTestId("invite-send-code")).toBeNull();
+			},
+		);
+	}
+	it.each([true, false])(
+		"honours the verified address check (%s)",
+		async (mine) => {
+			auth.hasSession.mockResolvedValue(true);
+			fixture.forViewer = mine;
+			renderGate();
+			expect(
+				await screen.findByTestId(mine ? "sign-route" : "invite-not-you"),
+			).toBeTruthy();
+		},
+	);
+
 	it("keeps its step and the typed code when the tab loses and regains focus", async () => {
 		auth.hasSession.mockResolvedValue(false);
 		auth.sendSignInCode.mockResolvedValue(undefined);

@@ -33,7 +33,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
-import { useV2Me } from "@/hooks/useV2Me";
+import { useV2Me, V2_ME_KEY } from "@/hooks/useV2Me";
 import { presentError } from "@/lib/errors/present";
 import { AccountsApiError, call } from "../api/client";
 import {
@@ -42,7 +42,6 @@ import {
 	useLegalHref,
 	usePdfData,
 	usePdfHref,
-	useRoom,
 } from "../api/hooks";
 import type { DocumentDetailT, DocumentFieldT } from "../contract/contract.gen";
 import { DocumentPreview } from "../customer/DocumentPreview";
@@ -147,7 +146,11 @@ function Header({
 	const phone = useMediaQuery("(max-width: 48em)") ?? false;
 	// Those who run the account and room members share it; a named signer from outside
 	// has no room to bring anyone into.
-	const shares = doc.access === "member" || doc.access === "room";
+	const shares =
+		(doc.access === "member" || doc.access === "room") &&
+		(doc.kind === "offer" || doc.kind === "dpa") &&
+		doc.status !== "void" &&
+		doc.status !== "draft";
 	return (
 		<Paper
 			radius={0}
@@ -177,11 +180,11 @@ function Header({
 					{children}
 					{shares &&
 						(phone ? (
-							<Tooltip label={t`Share with a colleague`}>
+							<Tooltip label={t`Share the data room`}>
 								<ActionIcon
 									variant="subtle"
 									size="lg"
-									aria-label={t`Share with a colleague`}
+									aria-label={t`Share the data room`}
 									onClick={() => setSharing(true)}
 									data-testid="doc-share"
 								>
@@ -195,7 +198,7 @@ function Header({
 								onClick={() => setSharing(true)}
 								data-testid="doc-share"
 							>
-								<Trans>Share with a colleague</Trans>
+								<Trans>Share the data room</Trans>
 							</Button>
 						))}
 				</Group>
@@ -205,8 +208,9 @@ function Header({
 				<AddPersonModal
 					orgId={orgId}
 					opened={sharing}
+					shareDocumentId={doc.id}
 					onClose={() => setSharing(false)}
-					title={t`Share with a colleague`}
+					title={t`Share the data room`}
 				/>
 			)}
 		</Paper>
@@ -228,7 +232,13 @@ function Signing({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 
 	if (doc.status === "signed") return <Signed doc={doc} orgId={orgId} />;
 	// A room member reads: the pages and the texts it includes, nothing to fill in.
-	if (doc.access === "room") return <Reading doc={doc} orgId={orgId} />;
+	if (
+		doc.access === "room" ||
+		doc.signing_state === "expired" ||
+		doc.signing_state === "read_only" ||
+		(!doc.requires_signature && ["sent", "viewed"].includes(doc.status))
+	)
+		return <Reading doc={doc} orgId={orgId} />;
 	if (doc.status !== "sent" && doc.status !== "viewed") {
 		return (
 			<>
@@ -248,6 +258,10 @@ function Signing({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			</>
 		);
 	}
+	if (doc.signing_state === "waiting")
+		return <PartlySigned doc={doc} orgId={orgId} />;
+	if (doc.signing_state === "ready") return <Walk doc={doc} orgId={orgId} />;
+	// Older servers only supplied the fields and the name of the first signer.
 	// A document that asks for more than one signature: once the viewer's is in, or none
 	// is left for the customer, they wait for the others.
 	const signedByMe = doc.signatures.some(
@@ -260,30 +274,25 @@ function Signing({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 	return <Walk doc={doc} orgId={orgId} />;
 }
 
-/**
- * A room member reading the offer or the DPA: its pages and the legal texts it includes.
- * Nothing to fill in or sign, and no download or print while the server says it may not
- * be saved (may_download); who signs it is said above the pages: the person named on the
- * document, else the room's signer of it.
- */
+// This document is authoritative. A previous room listing may still name an old signer.
 function Reading({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 	const pdf = usePdfData(doc.file_url);
 	const href = usePdfHref(doc.may_download ? doc.file_url : null);
-	const { data: room } = useRoom(orgId);
-	const kind = doc.kind === "offer" || doc.kind === "dpa" ? doc.kind : null;
-	const roomSigner = kind ? room?.signers[kind] : null;
-	const named =
-		doc.signer ??
-		(roomSigner?.document_id === doc.id ? roomSigner : null) ??
-		null;
-	const signer = named?.name || named?.email || "";
+	const signer = doc.signer?.name || doc.signer?.email;
 	return (
 		<>
 			<Header doc={doc} orgId={orgId} />
 			<Container size="md" py="lg" px="md" data-testid="sign-reading">
 				<Stack gap="lg">
 					<Text c="dimmed">
-						{signer ? (
+						{doc.signing_state === "expired" ? (
+							<Trans>This offer has expired. Ask dembrane for a new one.</Trans>
+						) : doc.signing_state === "waiting" ? (
+							<Trans>Waiting for another signature</Trans>
+						) : !doc.requires_signature ||
+							!["sent", "viewed"].includes(doc.status) ? (
+							<Trans>This document is no longer open for signing.</Trans>
+						) : signer ? (
 							<Trans>You can read this document. {signer} signs it.</Trans>
 						) : (
 							<Trans>
@@ -337,7 +346,7 @@ function PartlySigned({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			<Container size="xs" pt="10vh" px="md">
 				<Stack align="center" gap="md" ta="center" data-testid="sign-partly">
 					<Title order={2} size="h4">
-						<Trans>Your signature is in</Trans>
+						<Trans>Waiting for another signature</Trans>
 					</Title>
 					{doc.signatures.map((s) => {
 						const when = formatDateTime(s.signed_at, i18n.locale);
@@ -388,7 +397,11 @@ function MaybeWaiting({
 				<Loader />
 			</Stack>
 		);
-	if (me?.email && me.email.toLowerCase() === signer.email.toLowerCase())
+	if (
+		!doc.signing_state &&
+		me?.email &&
+		me.email.toLowerCase() === signer.email.toLowerCase()
+	)
 		return <Walk doc={doc} orgId={orgId} />;
 	const name = signer.name || signer.email;
 	const jobTitle = signer.role;
@@ -484,7 +497,8 @@ const initialValues = (doc: DocumentDetailT): Values => {
  * and always has one blue button saying what to do next. While a field is empty that
  * button names it ("Fill in your organisation"); pressing it says what is missing. The
  * field the panel asks for is brought to the middle of the screen. On a phone the panel
- * sits at the bottom instead.
+ * sits at the bottom instead. The final review scrolls with the page on
+ * both layouts so even the longest agreement and all choices are reachable.
  */
 function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 	const { i18n } = useLingui();
@@ -620,7 +634,7 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 		firstEmpty === null &&
 		Boolean(signature || !fields.some((f) => f.kind === "signature"));
 
-	const submit = async () => {
+	const submit = async (billingInviteId?: string) => {
 		if (!doc.sha256) return;
 		setSubmitting(true);
 		setError(null);
@@ -629,6 +643,7 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			if (!sig) throw new Error(t`Add your signature first.`);
 			await call("signDocument", {
 				body: {
+					...(billingInviteId && { accept_billing_invite: billingInviteId }),
 					confirmation_text: confirmation ?? doc.title,
 					dpa_authorised: dpa !== "no",
 					initials: initials
@@ -643,6 +658,8 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 			draft.signed();
 			signedDocs.add(doc.id);
 			captureSigning(SIGNING_EVENTS.signed, doc);
+			if (billingInviteId)
+				await queryClient.invalidateQueries({ queryKey: V2_ME_KEY });
 			await queryClient.invalidateQueries({ queryKey: accountKeys.all });
 		} catch (e) {
 			setError((await presentError(e, i18n)).message);
@@ -837,7 +854,7 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 						style={{
 							alignSelf: "flex-start",
 							flexShrink: 0,
-							position: "sticky",
+							position: finishing ? "static" : "sticky",
 							top: HEADER_HEIGHT + 24,
 						}}
 					>
@@ -853,11 +870,11 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 				</Group>
 			) : (
 				<>
-					<Box maw={860} mx="auto" px={8} pt="md" pb={380}>
+					<Box maw={860} mx="auto" px={8} pt="md" pb={finishing ? "md" : 380}>
 						{pages}
 					</Box>
 					<Paper
-						pos="fixed"
+						pos={finishing ? "static" : "fixed"}
 						bottom={0}
 						left={0}
 						right={0}
@@ -865,6 +882,8 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 						bg="var(--app-background)"
 						style={{
 							borderTop: "var(--app-stroke) solid var(--app-quiet)",
+							maxHeight: finishing ? undefined : "75dvh",
+							overflowY: finishing ? undefined : "auto",
 							zIndex: 30,
 						}}
 					>
@@ -1381,7 +1400,7 @@ function FieldPanel({
  * offer, and Sign. Until everything is filled and answered, the blue button names what is
  * left instead of signing.
  */
-function FinishStep({
+export function FinishStep({
 	doc,
 	choice,
 	complete,
@@ -1407,15 +1426,33 @@ function FinishStep({
 	submitting: boolean;
 	onBack: () => void;
 	onFill: () => void;
-	onSign: () => void;
+	onSign: (billingInviteId?: string) => void;
 }) {
+	const { i18n } = useLingui();
 	const [tried, setTried] = useState(false);
+	const heading = useRef<HTMLHeadingElement>(null);
+	const question = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		heading.current?.focus({ preventScroll: true });
+		heading.current?.scrollIntoView?.({ block: "start" });
+	}, []);
+	// Consent never goes into the signing draft or carries over to another grant.
+	const [consent, setConsent] = useState<string | null>(null);
+	const invite = doc.access === "signer" ? doc.billing_invitation : undefined;
+	const invitation = invite ? `${doc.id}:${invite.id}` : null;
+	const deadline = formatDateTime(invite?.expires_at, i18n.locale);
 	const unanswered = asksDpa && dpa === null;
 	return (
 		<Stack gap="sm" data-testid="sign-finish">
-			<Text size="lg">
+			<Title
+				ref={heading}
+				order={2}
+				size="lg"
+				tabIndex={-1}
+				style={{ scrollMarginTop: HEADER_HEIGHT + 32 }}
+			>
 				<Trans>Review and sign</Trans>
-			</Text>
+			</Title>
 			{!complete && (
 				<Text size="sm" c="var(--app-warning)">
 					<Trans>Some required fields are still empty.</Trans>
@@ -1436,7 +1473,12 @@ function FinishStep({
 					error={tried && unanswered ? t`Choose one to continue.` : undefined}
 				>
 					<Stack gap={6} mt={6}>
-						<Radio value="yes" label={t`Yes, I may`} data-testid="dpa-yes" />
+						<Radio
+							ref={question}
+							value="yes"
+							label={t`Yes, I may`}
+							data-testid="dpa-yes"
+						/>
 						<Radio
 							value="no"
 							label={t`No, someone else signs it`}
@@ -1456,6 +1498,30 @@ function FinishStep({
 					</Text>
 				</Paper>
 			)}
+			{invite && (
+				<Checkbox
+					label={t`Also join the organisation with the Billing role`}
+					description={t`Optional until ${deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document.`}
+					checked={consent === invitation}
+					onChange={(event) =>
+						setConsent(event.currentTarget.checked ? invitation : null)
+					}
+					disabled={submitting}
+					data-testid="sign-accept-billing"
+				/>
+			)}
+			<Text size="sm" data-testid="sign-privacy">
+				<Trans>
+					The signed PDF includes your answers, signature and email. It also
+					records your IP address and browser details when available.
+				</Trans>
+				{(doc.kind === "offer" || doc.kind === "dpa") && (
+					<>
+						{" "}
+						<Trans>Everyone in the data room can download a copy.</Trans>
+					</>
+				)}
+			</Text>
 			{complete && !unanswered && (
 				<Text size="xs" c="dimmed" data-testid="sign-consent">
 					<Trans>
@@ -1492,8 +1558,14 @@ function FinishStep({
 							loading={submitting}
 							disabled={!doc.sha256}
 							onClick={() => {
-								if (unanswered) return setTried(true);
-								onSign();
+								if (unanswered) {
+									setTried(true);
+									question.current?.focus();
+									return;
+								}
+								onSign(
+									invite && consent === invitation ? invite.id : undefined,
+								);
 							}}
 							data-testid="sign-submit"
 						>
@@ -1665,7 +1737,9 @@ function Signed({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 						<Trans>Signed</Trans>
 					</Title>
 					<Text c="dimmed">
-						{doc.signature ? (
+						{doc.access === "signer" ? (
+							<Trans>Open the signed PDF below and save a copy.</Trans>
+						) : doc.signature ? (
 							<Trans>
 								{doc.signature.name} signed on{" "}
 								{formatDateTime(doc.signature.signed_at, i18n.locale)}. The

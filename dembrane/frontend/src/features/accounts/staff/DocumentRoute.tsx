@@ -80,7 +80,11 @@ function DocumentPage() {
 	const setRevising = (on: boolean) =>
 		setParams(on ? { revise: "1" } : {}, { replace: true });
 	const navigate = useI18nNavigate();
-	const [confirming, setConfirming] = useState(false);
+	const [confirmation, setConfirmation] = useState<{
+		id: string;
+		review: string | undefined;
+		signer: string | null;
+	} | null>(null);
 	const [emailOpen, setEmailOpen] = useState(false);
 	const [accepting, setAccepting] = useState(false);
 	const [voiding, setVoiding] = useState(false);
@@ -99,7 +103,11 @@ function DocumentPage() {
 	const d = doc.data;
 	const draft = d.status === "draft";
 	const draftOffer = canEdit && draft && d.kind === "offer";
-	const signerName = d.signer ? d.signer.name || d.signer.email : null;
+	const signerName = d.signer
+		? d.signer.name
+			? `${d.signer.name} (${d.signer.email})`
+			: d.signer.email
+		: null;
 	// The customer's signatures. dembrane's own, applied when sending, holds nothing back.
 	const theirs = d.signatures.filter((s) => s.slot !== "dembrane");
 	// A sent offer is fixed; a new version replaces it until it is signed.
@@ -222,7 +230,13 @@ function DocumentPage() {
 								</Button>
 								<Button
 									variant="filled"
-									onClick={() => setConfirming(true)}
+									onClick={() =>
+										setConfirmation({
+											id: d.id,
+											review: d.draft_review_id,
+											signer: signerName,
+										})
+									}
 									data-testid="draft-send"
 								>
 									<Trans>Send offer</Trans>
@@ -325,17 +339,10 @@ function DocumentPage() {
 				{canEdit && d.customer_links && !d.signed_at && (
 					<Stack gap="xs" data-testid="customer-links">
 						<Text size="sm" c="dimmed" data-testid="customer-links-note">
-							{signerName ? (
-								<Trans>
-									dembrane emailed {signerName} a link to sign. Nothing else
-									went to the customer: send them these links in your own email.
-								</Trans>
-							) : (
-								<Trans>
-									No email went to the customer. Send them these links in your
-									own email.
-								</Trans>
-							)}
+							<Trans>
+								Check the recipient and who can sign before sharing these links
+								by email.
+							</Trans>
 						</Text>
 						{d.customer_email && (
 							<Box>
@@ -394,24 +401,29 @@ function DocumentPage() {
 			</Stack>
 			{draftOffer && (
 				<SendOfferConfirmModal
-					opened={confirming}
+					opened={confirmation?.id === d.id}
 					orgName={orgName}
-					signerName={signerName}
+					signerName={confirmation?.signer}
 					loading={send.isPending}
-					onCancel={() => setConfirming(false)}
+					onCancel={() => setConfirmation(null)}
 					onApprove={() =>
 						send.mutate(
-							{ body: { notify: false }, params: { docId } },
 							{
-								onError: (e) => void notifyError(e),
+								body: { expected_draft: confirmation?.review, notify: false },
+								params: { docId },
+							},
+							{
+								onError: (e) => {
+									setConfirmation(null);
+									void doc.refetch();
+									void notifyError(e);
+								},
 								onSuccess: (sent) => {
-									setConfirming(false);
+									setConfirmation(null);
 									if (sent.customer_email) setEmailOpen(true);
 									else
 										toast.success(
-											signerName
-												? t`Offer sent. It is in the customer's account; ${signerName} got an email with a link to sign.`
-												: t`Offer sent. It is in the customer's account; no email went out.`,
+											t`Offer sent. The customer sees it the next time they log in.`,
 										);
 								},
 							},

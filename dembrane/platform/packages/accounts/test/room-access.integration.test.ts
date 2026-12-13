@@ -164,6 +164,23 @@ run("data room access", () => {
     await dropDatabase(DB);
   });
 
+  test("private room, document and task data is never offered for reuse from an HTTP cache", async () => {
+    for (const path of [
+      C(),
+      `${C()}/room`,
+      `${C()}/documents/${offerId}`,
+      "/api/v2/account/tasks-summary",
+      "/api/v2/account/signing-requests",
+      `${S()}/room`,
+    ]) {
+      const res = await w.app.request(path, {
+        headers: { "x-as": path.startsWith(S()) ? "staff" : "admin" },
+      });
+      expect([path, res.status]).toEqual([path, 200]);
+      expect([path, res.headers.get("cache-control")]).toEqual([path, "private, no-store"]);
+    }
+  });
+
   test("owners, admins and Billing keep what they have today, and see the room by their role", async () => {
     for (const as of ["admin", "billing"] as const) {
       const page = await call(w, "GET", C(), as);
@@ -219,7 +236,10 @@ run("data room access", () => {
     expect((await call(w, "GET", `${C()}/room`, "admin")).status).toBe(200);
     const dpa = await call(w, "GET", `${C()}/documents/${dpaId}`, "signer");
     expect(dpa.status).toBe(200);
-    expect(K.DocumentDetail.parse(dpa.data).access).toBe("signer");
+    expect(K.DocumentDetail.parse(dpa.data)).toMatchObject({
+      access: "signer",
+      signing_state: "ready",
+    });
     for (const path of [
       C(),
       `${C()}/documents/${offerId}`,
@@ -243,6 +263,8 @@ run("data room access", () => {
     expect(p.access).toBe("room");
     expect(new Set(p.documents.map((d) => d.kind))).toEqual(new Set(["offer", "dpa"]));
     expect(p.documents.every((d) => d.may_download === false)).toBe(true);
+    expect(p.documents.find((d) => d.id === offerId)?.signing_state).toBe("read_only");
+    expect(p.documents.find((d) => d.id === dpaId)?.signing_state).toBe("assigned");
     // Only the tasks about the offer and the DPA: nothing about paying or billing.
     const allowed = new Set([offerId, dpaId]);
     expect(p.tasks.length).toBeGreaterThan(0);

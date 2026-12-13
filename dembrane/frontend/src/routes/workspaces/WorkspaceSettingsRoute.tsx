@@ -66,6 +66,7 @@ import { useUrlSearch } from "@/hooks/useUrlSearch";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { WorkspaceAccessDeniedError } from "@/lib/accessDenied";
+import { accountFetch } from "@/lib/accountFetch";
 import { assetUrl, logoUrl, memberInitials } from "@/lib/avatar";
 import { ApiRequestError } from "@/lib/errors/read";
 import { openConfirm } from "@/lib/openConfirm";
@@ -173,7 +174,7 @@ async function changeRole(
 	membershipId: string,
 	role: string,
 ) {
-	const res = await fetch(
+	const res = await accountFetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/members/${membershipId}`,
 		{
 			body: JSON.stringify({ role }),
@@ -231,7 +232,7 @@ async function updateWorkspace(
 		allow_support_access?: boolean;
 	},
 ) {
-	const res = await fetch(
+	const res = await accountFetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/settings`,
 		{
 			body: JSON.stringify(payload),

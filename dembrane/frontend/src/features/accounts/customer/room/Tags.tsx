@@ -39,7 +39,7 @@ export function PersonTags({
 			))}
 			{own && (
 				<Badge color="gray" data-label="other" className={classes.tag}>
-					{own}
+					{t`Other`} · <bdi>{own}</bdi>
 				</Badge>
 			)}
 		</Group>

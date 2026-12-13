@@ -225,6 +225,19 @@ run("who may name a signer", () => {
     const remind = await call(w, "POST", `${C()}/documents/${id}/signer/remind`, "billing", {});
     expect(remind.status).toBe(200);
     expect(K.NameSignerResponse.parse(remind.data).signer.email).toBe("taylor@example.test");
+    const letters = w.jobs
+      .of("account.send-email")
+      .filter((m) => (m as { to?: string }).to === "taylor@example.test") as {
+      data: Record<string, string>;
+    }[];
+    expect(letters).toHaveLength(2);
+    expect(letters[0]?.data.reminder).toBeUndefined();
+    expect(letters[1]?.data).toMatchObject({
+      reminder: "yes",
+      sign_url: letters[0]?.data.sign_url,
+      billing_until: letters[0]?.data.billing_until,
+      inviter_name: "billing",
+    });
     // Nobody is named on this one, so Billing signs it themselves.
     const { offerId } = await pushOffer();
     expect((await sign(offerId, "billing", "Bram Jansen")).status).toBe(200);
@@ -399,6 +412,10 @@ run("who may name a signer", () => {
       dpia: false,
     });
     expect(ok.status).toBe(200);
+    expect(K.Task.parse(ok.data).response_text).not.toContain("DPA");
+    expect(K.Task.parse(ok.data).params).not.toHaveProperty("dpa_same");
+    const page = K.AccountPage.parse((await call(w, "GET", C(), "billing")).data);
+    expect(page.documents.find((d) => d.id === next.offerId)?.pending_dpa_id).toBeNull();
   });
 
   test("naming and reminding a signer need no second connection, so a full pool cannot stall them", async () => {
@@ -411,7 +428,8 @@ run("who may name a signer", () => {
     const email = "full-pool@example.test";
     try {
       const signer = { name: "Full Pool", email, role: null };
-      expect(await done(nameSigner(d, w.people.admin, w.orgId, offerId, signer))).toBe("done");
+      const confirmed = { ...w.people.admin, accountConfirmedUntil: Date.now() + 600_000 };
+      expect(await done(nameSigner(d, confirmed, w.orgId, offerId, signer))).toBe("done");
       expect(await done(remindSigner(d, w.people.admin, w.orgId, offerId))).toBe("done");
       expect(await signerOf(offerId)).toBe(email);
       expect(await traces(email)).toEqual({ invites: 1, mails: 2 });

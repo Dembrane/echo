@@ -156,6 +156,7 @@ const offerSummary: Out<typeof DocumentSummary> = {
   declined_at: null,
   voided_at: null,
   signer: null,
+  pending_dpa_id: null,
   file_url: `${C}/documents/${OFFER}/file`,
   signed_pdf_url: null,
   accepted_outside: null,
@@ -225,7 +226,7 @@ export const offerDetail: Out<typeof DocumentDetail> = {
     },
   ],
   signing_note:
-    "Met je handtekening is de overeenkomst compleet: wij kunnen factureren, en je voorwaarden, SLA en verwerkersovereenkomst gelden.",
+    "Met je handtekening is de overeenkomst compleet: wij kunnen factureren, en je voorwaarden, SLA en DPA gelden.",
   confirmation: {
     dpa_authorised:
       'Ik, {name}, {role}, bevestig dat ik namens {organisation} mag tekenen, en ik onderteken "Offerte jaarlicentie DMB-DEMO-1" (DMB-DEMO-1) zoals aan mij getoond, SHA-256 9b4f3c1e2a7d8e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f. Ik ben ook bevoegd om namens deze organisatie verwerkingsafspraken aan te gaan.',
@@ -272,7 +273,7 @@ const dpaSummary: Out<typeof DocumentSummary> = {
   signed_pdf_url: `${C}/documents/${DPA}/signed.pdf`,
   accepted_outside: null,
   may_download: true,
-  may_name_signer: true,
+  may_name_signer: false,
 };
 
 export const signedDpaDetail: Out<typeof DocumentDetail> = {
@@ -362,8 +363,7 @@ export const signedDpaDetail: Out<typeof DocumentDetail> = {
       sha256: "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
     },
   ],
-  signing_note:
-    "Met je handtekening geldt de verwerkersovereenkomst, en is de overeenkomst compleet.",
+  signing_note: "Met je handtekening geldt de DPA, en is de overeenkomst compleet.",
   confirmation: {
     dpa_authorised:
       'Ik, {name}, {role}, bevestig dat ik namens {organisation} mag tekenen, en ik onderteken "Data Processing Agreement (DPA) 3.0.1" (DMB-DEMO-0-DPA) zoals aan mij getoond, SHA-256 c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4.',
@@ -431,7 +431,7 @@ const invoiceSummary: Out<typeof DocumentSummary> = {
   signed_pdf_url: null,
   accepted_outside: null,
   may_download: true,
-  may_name_signer: true,
+  may_name_signer: false,
   invoice: {
     number: "2026-0421",
     exact_id: "DEMO-EXACT-0001",
@@ -651,7 +651,8 @@ const roomRobin: Out<typeof RoomPerson> = {
   invited_at: null,
   signs: [],
   may_remove: false,
-  may_relabel: false,
+  // Their own labels: Robin changes them from their own row.
+  may_relabel: true,
 };
 /** A member Robin brought in, who has not said yet whether the labels are right. */
 const roomSam: Out<typeof RoomPerson> = {
@@ -671,7 +672,7 @@ const roomSam: Out<typeof RoomPerson> = {
   may_remove: true,
   may_relabel: true,
 };
-/** Someone new, invited and named to sign the offer, who has not accepted yet. */
+/** Someone new invited to the room, who has not accepted yet. */
 const roomNoor: Out<typeof RoomPerson> = {
   id: ROOM_NOOR,
   app_user_id: null,
@@ -685,7 +686,7 @@ const roomNoor: Out<typeof RoomPerson> = {
   labels_answered_at: null,
   invited_by: robinInvites,
   invited_at: "2026-09-28T10:05:00.000Z",
-  signs: ["offer"],
+  signs: [],
   may_remove: true,
   may_relabel: true,
 };
@@ -707,10 +708,7 @@ const roomOutside: Out<typeof RoomPerson> = {
   may_remove: false,
   may_relabel: false,
 };
-const roomSigners = {
-  offer: { document_id: OFFER, email: "noor@example-town.example", name: "Noor Example" },
-  dpa: { document_id: DPA, email: "privacy@example-town.example", name: "Alex Example" },
-};
+const roomSigners = { offer: null, dpa: null };
 
 /** GET .../room as the admin: every member, a hint waved away. */
 export const roomPage: Out<typeof RoomPage> = {
@@ -728,11 +726,11 @@ export const roomPage: Out<typeof RoomPage> = {
 
 /** GET .../room as Sam, brought in by Robin: the room's people only, asked about the labels. */
 export const roomPageAsColleague: Out<typeof RoomPage> = {
-  // Sam manages nobody here: Robin brought Noor in, and nobody changes their own labels.
+  // Sam manages nobody here (Robin brought Noor in); he changes only his own labels.
   people: [roomRobin, roomSam, roomNoor].map((p) => ({
     ...p,
     may_remove: false,
-    may_relabel: false,
+    may_relabel: p.app_user_id === COLLEAGUE_APP_USER,
   })),
   signers: roomSigners,
   dismissed_hints: ["privacy_ai"],
@@ -758,14 +756,17 @@ export const roomInvite: Out<typeof RoomInvite> = {
   organisation: { name: "Example Town Council (sample)" },
   inviter: { name: "Robin Example" },
   person: { email: "noor@example-town.example", first_name: "Noor", last_name: "Example" },
-  labels: ["go_ahead"],
-  other: "Wethouder",
+  expires_at: "2026-10-29T09:00:00.000Z",
   status: "open",
   has_account: false,
 };
 
+/** The signer's own list: naming someone else is not theirs (mySigningRequests). */
 export const signingRequests: Out<typeof SigningRequests> = [
-  { organisation: { id: ORG, name: "Example Town Council (sample)" }, document: offerSummary },
+  {
+    organisation: { id: ORG, name: "Example Town Council (sample)" },
+    document: { ...offerSummary, may_name_signer: false },
+  },
 ];
 
 /** GET /api/v2/admin/accounts */
@@ -838,8 +839,10 @@ export const accountCard: Out<typeof AccountCard> = {
   ],
   pending_invites: [],
   usage: { workspaces: 1, projects: 2 },
+  // Staff read them as staff: naming who signs goes through the staff route instead.
   documents: [offerSummary, invoiceSummary, dpaSummary].map((x) => ({
     ...x,
+    may_name_signer: false,
     file_url: x.file_url?.replace(C, `/api/v2/admin/accounts/${ORG}`) ?? null,
     signed_pdf_url: x.signed_pdf_url?.replace(C, `/api/v2/admin/accounts/${ORG}`) ?? null,
   })),

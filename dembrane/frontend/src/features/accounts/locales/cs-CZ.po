@@ -36,8 +36,12 @@ msgstr "{0} už pozvánku k přihlášení má. Zveřejněním se neodešle žá
 
 #. placeholder {0}: r.queued
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "{0} emails sent"
-msgstr "Odeslané e-maily: {0}"
+msgid "{0} emails queued"
+msgstr "Počet e-mailů k odeslání: {0}"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "{0} emails sent"
+#~ msgstr "Odeslané e-maily: {0}"
 
 #. placeholder {0}: formatMoney(net, currency, i18n.locale)
 #. placeholder {1}: formatMoney(net + vat, currency, i18n.locale)
@@ -50,10 +54,9 @@ msgstr "{0} bez VAT, {1} vč."
 msgid "{0} incl. VAT"
 msgstr "{0} vč. DPH"
 
-#. placeholder {0}: invite.data.document.title
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{0} is signed"
-msgstr "{0} je podepsáno"
+#~ msgid "{0} is signed"
+#~ msgstr "{0} je podepsáno"
 
 #. placeholder {0}: r.read_minutes
 #: src/features/accounts/customer/dataroom/RoomResourceCard.tsx
@@ -139,29 +142,53 @@ msgstr "Dokončeno {done} z {0} kroků"
 msgid "{done} of {total} filled"
 msgstr "{done} z {total} vyplněno"
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{dpaName} ({dpaEmail}) is named to sign the DPA."
+msgstr "K podpisu DPA je určená osoba {dpaName} ({dpaEmail})."
+
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "{email} already has the email with the link to the demo. Publishing sends no new email."
 msgstr "{email} už má e-mail s odkazem na ukázku. Publikováním se žádný nový e-mail neodešle."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
-msgstr "{first} zůstává členem tvé organizace, ale nabídku a DPA tu už nepřečte."
+msgid "{first} can still read and sign the DPA."
+msgstr "{first} může stále číst a podepsat DPA."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the DPA. Choose someone else to sign it after this."
-msgstr "{first} stále podepisuje DPA. Potom vyber někoho jiného, kdo ji podepíše."
+msgid "{first} can still read and sign the offer and the DPA."
+msgstr "{first} může stále číst a podepsat nabídku a DPA."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the offer and the DPA. Choose someone else to sign them after this."
-msgstr "{first} stále podepisuje nabídku a DPA. Potom vyber někoho jiného, kdo je podepíše."
+msgid "{first} can still read and sign the offer."
+msgstr "{first} může stále číst a podepsat nabídku."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first} still signs the offer. Choose someone else to sign it after this."
-msgstr "{first} stále podepisuje nabídku. Potom vyber někoho jiného, kdo ji podepíše."
+msgid "{first} loses room access and labels. Organisation membership and workspace access stay in place."
+msgstr "{first} ztratí přístup do datové místnosti a štítky. Členství v organizaci a přístup k pracovním prostorům zůstávají."
 
 #: src/features/accounts/customer/room/copy.ts
-msgid "{first}'s invitation is withdrawn and the link we sent stops working."
-msgstr "Pozvánka pro {first} se ruší a odkaz, který jsme poslali, přestane fungovat."
+#~ msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
+#~ msgstr "{first} zůstává členem tvé organizace, ale nabídku a DPA tu už nepřečte."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the DPA. Choose someone else to sign it after this."
+#~ msgstr "{first} stále podepisuje DPA. Potom vyber někoho jiného, kdo ji podepíše."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the offer and the DPA. Choose someone else to sign them after this."
+#~ msgstr "{first} stále podepisuje nabídku a DPA. Potom vyber někoho jiného, kdo je podepíše."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first} still signs the offer. Choose someone else to sign it after this."
+#~ msgstr "{first} stále podepisuje nabídku. Potom vyber někoho jiného, kdo ji podepíše."
+
+#: src/features/accounts/customer/room/copy.ts
+#~ msgid "{first}'s invitation is withdrawn and the link we sent stops working."
+#~ msgstr "Pozvánka pro {first} se ruší a odkaz, který jsme poslali, přestane fungovat."
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "{first}’s room link stops working. Separate Members invitations and existing membership stay in place."
+msgstr "Odkaz do datové místnosti pro {first} přestane fungovat. Samostatné pozvánky ze stránky Členové i stávající členství zůstávají platné."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "{inviter} from {org} invited you to sign"
@@ -188,6 +215,14 @@ msgstr "dalších {more}"
 msgid "{name} · invited, not joined yet"
 msgstr "{name} · pozván, zatím nepřipojen"
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "{name} ({email}) is already a member. They get immediate access to the offer, the DPA and their task replies."
+#~ msgstr "{name} ({email}) již má členství. Ihned získá přístup k nabídce, DPA a odpovědím u souvisejících úkolů."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} ({email}) is already a member. They get room access immediately."
+msgstr "{name} ({email}) už je členem a ihned získá přístup do datové místnosti."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "{name} (you)"
 msgstr "{name} (ty)"
@@ -200,25 +235,37 @@ msgstr "{name} už tu je."
 msgid "{name} is already here. Only what they do changes."
 msgstr "{name} už tu je. Mění se jen to, co dělá."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{name} now has access to the room."
+msgstr "{name} má nyní přístup do datové místnosti."
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "{name} signed on {when}."
 msgstr "{name} podepsal(a) {when}."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{newName} gets an email with a link to sign."
-msgstr "{newName} dostane e-mail s odkazem k podpisu."
+#~ msgid "{newName} gets an email with a link to sign."
+#~ msgstr "{newName} dostane e-mail s odkazem k podpisu."
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "{newName} stays the signer. Their link still works."
 msgstr "{newName} zůstává podepisující osobou. Odkaz stále funguje."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer and the DPA."
+msgstr "K podpisu nabídky a DPA je určená osoba {offerName} ({offerEmail})."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "{offerName} ({offerEmail}) is named to sign the offer."
+msgstr "K podpisu nabídky je určená osoba {offerName} ({offerEmail})."
 
 #: src/features/accounts/customer/room/confirm.tsx
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 msgstr "{oldName} už nepodepisuje a odkaz, který jsme poslali {oldFirst}, přestane fungovat. {newName} dostane nový odkaz."
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "{org} invited you to sign"
-msgstr "{org} vás zve k podpisu"
+#~ msgid "{org} invited you to sign"
+#~ msgstr "{org} vás zve k podpisu"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
@@ -236,6 +283,10 @@ msgstr "{signerName} je určen k podpisu nabídky."
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "{stepsDone} of {0} steps"
 msgstr "{stepsDone} z {0} kroků"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "{theirName} ({address}) gets a link to sign this document. This does not invite them to the room."
+msgstr "{theirName} ({address}) obdrží odkaz k podpisu tohoto dokumentu bez pozvánky do datové místnosti."
 
 #. placeholder {0}: compliance.length
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
@@ -321,8 +372,8 @@ msgid "A new organisation"
 msgstr "Nová organizace"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
-msgstr "Mohla ji nahradit novější pozvánka. Požádejte toho, kdo vás pozval, aby ji poslal znovu."
+#~ msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
+#~ msgstr "Mohla ji nahradit novější pozvánka. Požádejte toho, kdo vás pozval, aby ji poslal znovu."
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "A photo or scan of your signature, PNG or JPEG."
@@ -540,6 +591,10 @@ msgstr "Všechny požadavky ({openCount} otevřených)"
 msgid "All types"
 msgstr "Všechny typy"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Also join the organisation with the Billing role"
+msgstr "Také se přidat k organizaci v roli Fakturace"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -553,6 +608,19 @@ msgstr "Nabídku s celkovou částkou {0} nelze fakturovat. Zadejte u položky c
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "An organisation named {name} already exists."
 msgstr "Organizace s názvem {name} už existuje."
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "An outside signer may also accept the Billing role. It lets them manage billing, read invoices, answer tasks and sign documents without a named signer."
+msgstr "Externí podepisující může přijmout také roli Fakturace. Může pak spravovat fakturaci, číst faktury, odpovídat na úkoly a podepisovat dokumenty bez určeného podepisujícího."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "An outside signer may also choose the Billing role when signing. This gives access to invoices, shared workspaces and other documents."
+#~ msgstr "Externí podepisující může při podpisu zvolit také roli Fakturace. Získá tím přístup k fakturám, sdíleným pracovním prostorům a dalším dokumentům."
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "An owner or admin can change a signer until they sign. Contact us to change the DPIA request."
+msgstr "Vlastník nebo správce může až do podpisu změnit podepisující osobu. Pokud chcete změnit žádost o DPIA, kontaktujte nás."
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
@@ -630,6 +698,10 @@ msgid "Ask a workspace's admins to let you in. If they approve your request, you
 msgstr "Požádejte správce pracovního prostoru, aby vás pustili dovnitř. Když vaši žádost schválí, můžete 24 hodin upravovat. Když přístup pro podporu zapnuli sami, můžete se připojit pro čtení a přesto požádat o úpravy."
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "Ask the person who invited you for the current document."
+msgstr "Požádejte odesílatele pozvánky o aktuální dokument."
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Ask the person who invited you to send a new one."
 msgstr "Požádej toho, kdo tě pozval, aby poslal novou."
 
@@ -660,6 +732,10 @@ msgstr "Najednou"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "At signing, they tick"
 msgstr "Při podpisu zaškrtnou"
+
+#: src/features/accounts/format.ts
+msgid "Awaiting signature"
+msgstr "Čeká se na podpis"
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignatureCapture.tsx
@@ -829,6 +905,10 @@ msgstr "Upravit koncept"
 msgid "Change what {first} does"
 msgstr "Změnit, co dělá {first}"
 
+#: src/features/accounts/customer/room/PersonRow.tsx
+msgid "Change what I do"
+msgstr "Změnit, co dělám"
+
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Change who signs"
 msgstr "Změnit, kdo podepisuje"
@@ -853,6 +933,10 @@ msgstr "Změny našich podmínek"
 msgid "Charged"
 msgstr "Účtováno"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Check invitation again"
+msgstr "Znovu ověřit pozvánku"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "check IT and security"
 msgstr "kontroloval IT a bezpečnost"
@@ -864,6 +948,10 @@ msgstr "Prohlédněte si ukázku, kterou jsme pro vás připravili"
 #: src/features/accounts/customer/room/copy.ts
 msgid "check privacy and AI rules"
 msgstr "kontroloval soukromí a pravidla pro AI"
+
+#: src/features/accounts/staff/DocumentRoute.tsx
+msgid "Check the recipient and who can sign before sharing these links by email."
+msgstr "Před odesláním těchto odkazů e-mailem zkontrolujte příjemce a kdo může dokument podepsat."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Check this. It should look like {example}."
@@ -952,12 +1040,18 @@ msgid "Choose who signs"
 msgstr "Vyberte, kdo podepisuje"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the DPA"
 msgstr "Vyber, kdo podepisuje DPA"
 
 #: src/features/accounts/customer/WhoSigns.tsx
+#: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose who signs the offer"
 msgstr "Vyber, kdo podepisuje nabídku"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Choosing yourself leaves the document open to any owner, admin or Billing member who can sign."
+msgstr "Pokud vyberete sebe, dokument mohou stále podepsat vlastníci, správci a členové s rolí Fakturace."
 
 #: src/features/accounts/format.ts
 msgid "Churned"
@@ -1126,8 +1220,12 @@ msgid "Customer"
 msgstr "Zákazník"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Customer emailed"
-msgstr "Zákazníkovi odeslán e-mail"
+msgid "Customer email queued"
+msgstr "E-mail zákazníkovi zařazen k odeslání"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+#~ msgid "Customer emailed"
+#~ msgstr "Zákazníkovi odeslán e-mail"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Customer name in the title"
@@ -1178,8 +1276,8 @@ msgid "Declined"
 msgstr "Odmítnuto"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
-msgstr "dembrane poslal {signerName} odkaz k podpisu. Nic dalšího zákazníkovi neodešlo: pošlete mu tyto odkazy ve vlastním e-mailu."
+#~ msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
+#~ msgstr "dembrane poslal {signerName} odkaz k podpisu. Nic dalšího zákazníkovi neodešlo: pošlete mu tyto odkazy ve vlastním e-mailu."
 
 #: src/features/accounts/staff/SendOfferModals.tsx
 msgid "dembrane emails {signerName} a link to sign. Any other email, you send yourself."
@@ -1434,6 +1532,10 @@ msgstr "Nizozemské DPH"
 msgid "e.g. DPA annex signed 13 Dec"
 msgstr "např. dodatek DPA podepsán 13. prosince"
 
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "Each new signer gets a separate link for each document. This does not invite them to the room."
+msgstr "Každá nově vybraná osoba dostane samostatný odkaz na každý dokument. Do datové místnosti tím nikoho nezvete."
+
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Upravit"
@@ -1472,8 +1574,12 @@ msgid "Email me a code"
 msgstr "Poslat kód e-mailem"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Email sent"
-msgstr "E-mail odeslán"
+msgid "Email queued"
+msgstr "E-mail zařazen k odeslání"
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+#~ msgid "Email sent"
+#~ msgstr "E-mail odeslán"
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -1530,8 +1636,16 @@ msgid "Event or customer example"
 msgstr "Příklad události nebo zákazníka"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
-msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
-msgstr "Všichni, kdo jsou tu přidaní, mohou číst nabídku a DPA. Faktury a fakturační údaje zůstávají u vlastníků, adminů a Billingu."
+#~ msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
+#~ msgstr "Všichni, kdo jsou tu přidaní, mohou číst nabídku a DPA. Faktury a fakturační údaje zůstávají u vlastníků, adminů a Billingu."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Everyone in the data room can download a copy."
+msgstr "Kopii si může stáhnout každý v datové místnosti."
+
+#: src/features/accounts/customer/room/PeopleList.tsx
+msgid "Everyone in the room can read offers, DPAs, signed copies and task replies. Only owners, admins and Billing can open invoices and billing settings."
+msgstr "Všichni v místnosti mohou číst nabídky, smlouvy o zpracování údajů (DPA), podepsané kopie a odpovědi na úkoly. Faktury a nastavení fakturace mohou otevřít jen vlastníci, správci a lidé s rolí Fakturace."
 
 #: src/features/accounts/customer/dataroom/RoomHeroBanner.tsx
 msgid "Everything your team needs to review privacy, security and contract terms together, in one place."
@@ -1544,6 +1658,10 @@ msgstr "Doklad"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Exactly one"
 msgstr "Právě jednu"
+
+#: src/features/accounts/format.ts
+msgid "Expired"
+msgstr "Platnost vypršela"
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Expires {date}"
@@ -1642,6 +1760,10 @@ msgstr "Najít někoho"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "First name"
 msgstr "Jméno"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "First-visit question answered"
+msgstr "Otázka při první návštěvě zodpovězena"
 
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Follow it on <0>Support</0>."
@@ -1751,6 +1873,14 @@ msgstr "Jak fakturujeme"
 msgid "If not, the DPA becomes a separate document for someone who may."
 msgstr "Pokud ne, DPA se stane samostatným dokumentem pro někoho, kdo ho podepsat smí."
 
+#: src/features/accounts/signing/SignGate.tsx
+#~ msgid "If you are new to this organisation, joining the room also makes you a member and gives you access to its shared workspaces."
+#~ msgstr "Pokud nejste členem této organizace, vstupem do datové místnosti se jím stanete a získáte přístup ke sdíleným pracovním prostorům."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "If you are new to this organisation, joining the room also makes you a member. This can give you access to shared workspaces."
+msgstr "Pokud nejste členem této organizace, vstupem do místnosti se jím stanete. Můžete tak získat přístup ke sdíleným pracovním prostorům."
+
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "If you do, we get in touch to work on it with you."
 msgstr "Pokud ano, ozveme se a připravíme ho společně s vámi."
@@ -1809,8 +1939,8 @@ msgstr "V ceně"
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
-msgid "Includes the DPA"
-msgstr "Včetně DPA"
+#~ msgid "Includes the DPA"
+#~ msgstr "Včetně DPA"
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Initials"
@@ -1935,12 +2065,18 @@ msgstr "Stane se potenciálním zákazníkem v Účtech, s {email} jako správce
 
 #: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Job title"
 msgstr "Pracovní pozice"
 
 #: src/features/accounts/staff/SupportAccess.tsx
 msgid "Join read-only"
 msgstr "Jen číst"
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Join the room"
+msgstr "Vstoupit do datové místnosti"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
@@ -1966,6 +2102,10 @@ msgstr "Číslo KvK"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Label"
 msgstr "Štítek"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "Labels describe what people do. They do not give access or permission to sign."
+msgstr "Štítky popisují, co lidé dělají. Neudělují přístup ani oprávnění podepisovat."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/PushOfferModal.tsx
@@ -2039,14 +2179,12 @@ msgid "Locked"
 msgstr "Uzamčeno"
 
 #: src/features/accounts/signing/signInLink.tsx
-#: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "Log in"
 msgstr "Přihlásit se"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "Log in to download the signed copy."
-msgstr "Přihlaste se a stáhněte si podepsanou kopii."
+#~ msgid "Log in to download the signed copy."
+#~ msgstr "Přihlaste se a stáhněte si podepsanou kopii."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Log in to read the offer and the DPA."
@@ -2088,6 +2226,10 @@ msgstr "Ruční fakturace"
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "May you also agree to data processing for your organisation?"
 msgstr "Můžete také odsouhlasit zpracování údajů za vaši organizaci?"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Member involved in procurement"
+msgstr "Člen zapojen do nákupu"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Members"
@@ -2239,8 +2381,8 @@ msgid "No documents yet."
 msgstr "Zatím žádné dokumenty."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "No email went to the customer. Send them these links in your own email."
-msgstr "Zákazníkovi neodešel žádný e-mail. Pošlete mu tyto odkazy ve vlastním e-mailu."
+#~ msgid "No email went to the customer. Send them these links in your own email."
+#~ msgstr "Zákazníkovi neodešel žádný e-mail. Pošlete mu tyto odkazy ve vlastním e-mailu."
 
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -2271,6 +2413,10 @@ msgstr "Zatím žádné otázky."
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "No tasks."
 msgstr "Žádné úkoly."
+
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "No verified account contact can receive this message right now."
+msgstr "Tuto zprávu teď nemůže přijmout žádný ověřený kontakt účtu."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "No workspace found for this organisation."
@@ -2313,8 +2459,8 @@ msgid "nobody named yet. Anyone who runs the account may sign."
 msgstr "zatím nikdo není určen. Podepsat může kdokoli, kdo spravuje účet."
 
 #: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Nobody on this account has an email address yet."
-msgstr "Nikdo na tomto účtu zatím nemá e-mailovou adresu."
+#~ msgid "Nobody on this account has an email address yet."
+#~ msgstr "Nikdo na tomto účtu zatím nemá e-mailovou adresu."
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Nobody yet"
@@ -2330,7 +2476,6 @@ msgstr "Nezisková organizace"
 msgid "None"
 msgstr "Žádný"
 
-#: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "not added yet"
 msgstr "zatím nepřidán"
@@ -2362,6 +2507,10 @@ msgstr "Bez zrcadlové kopie"
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Not needed"
 msgstr "Není potřeba"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Not now"
+msgstr "Teď ne"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Not sent"
@@ -2396,6 +2545,10 @@ msgstr "Zatím tu nic není."
 msgid "Nothing to do right now."
 msgstr "V tuto chvíli není co dělat."
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
+msgid "Nothing was queued. Check the updated preview before sending."
+msgstr "Nic nebylo zařazeno k odeslání. Před odesláním zkontrolujte aktualizovaný náhled."
+
 #: src/features/accounts/staff/InvoicePlanFields.tsx
 msgid "Number of months"
 msgstr "Počet měsíců"
@@ -2427,14 +2580,15 @@ msgid "Offer sent"
 msgstr "Nabídka odeslána"
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
-msgstr "Nabídka odeslána. Je v účtu zákazníka; {signerName} dostal e-mail s odkazem k podpisu."
+#~ msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
+#~ msgstr "Nabídka odeslána. Je v účtu zákazníka; {signerName} dostal e-mail s odkazem k podpisu."
 
 #: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; no email went out."
-msgstr "Nabídka odeslána. Je v účtu zákazníka; žádný e-mail neodešel."
+#~ msgid "Offer sent. It is in the customer's account; no email went out."
+#~ msgstr "Nabídka odeslána. Je v účtu zákazníka; žádný e-mail neodešel."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
+#: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Offer sent. The customer sees it the next time they log in."
 msgstr "Nabídka odeslána. Zákazník ji uvidí, jakmile se příště přihlásí."
 
@@ -2467,8 +2621,8 @@ msgid "One per line"
 msgstr "Jedno na řádek"
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
-msgid "One person signs each document."
-msgstr "Každý dokument podepisuje jedna osoba."
+#~ msgid "One person signs each document."
+#~ msgstr "Každý dokument podepisuje jedna osoba."
 
 #: src/features/accounts/customer/Pay.tsx
 msgid "Online"
@@ -2535,6 +2689,7 @@ msgid "Open the demo"
 msgstr "Otevřít ukázku"
 
 #: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
 msgid "Open the document"
 msgstr "Otevřít dokument"
 
@@ -2559,9 +2714,17 @@ msgstr "Otevřít PDF"
 msgid "Open the record"
 msgstr "Otevřít záznam"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Open the room"
+msgstr "Otevřít datovou místnost"
+
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Open the signed PDF"
 msgstr "Otevřít podepsané PDF"
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Open the signed PDF below and save a copy."
+msgstr "Otevřete podepsaný soubor PDF níže a uložte si kopii."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the tutorial"
@@ -2614,6 +2777,14 @@ msgstr "nepovinné"
 msgid "Optional"
 msgstr "Nepovinné"
 
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "Optional until {deadline}. Billing access continues after signing. You can manage billing, read invoices, answer tasks and sign documents without a named signer. Leave this unchecked to sign only this document."
+msgstr "Volitelné do {deadline}. Přístup k fakturaci zůstane i po podpisu. Můžete spravovat fakturaci, číst faktury, odpovídat na úkoly a podepisovat dokumenty bez určeného podepisujícího. Pokud chcete podepsat jen tento dokument, políčko nezaškrtávejte."
+
+#: src/features/accounts/signing/SignRoute.tsx
+#~ msgid "Optional until {deadline}. You can manage billing, read invoices, access shared workspaces and sign documents without a named signer. Leave this unchecked to sign only this document."
+#~ msgstr "Nepovinné do {deadline}. Můžete spravovat fakturaci, číst faktury, používat sdílené pracovní prostory a podepisovat dokumenty bez určeného podepisujícího. Pokud chcete podepsat jen tento dokument, ponechte pole nezaškrtnuté."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Optional, replaces our DPA"
 msgstr "Volitelné, nahrazuje naši DPA"
@@ -2623,6 +2794,7 @@ msgid "Optional. A past event or customer to model the demo on."
 msgstr "Nepovinné. Minulá událost nebo zákazník, podle kterého se demo vytvoří."
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Optional. It goes on the signature."
 msgstr "Nepovinné. Uvede se u podpisu."
 
@@ -2662,6 +2834,7 @@ msgstr "Název organizace"
 msgid "Organisation owners, admins, billing staff and invited members have access to this room."
 msgstr "Přístup mají vlastníci organizace, správci, pracovníci fakturace a pozvaní členové."
 
+#: src/features/accounts/customer/room/Tags.tsx
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
 msgstr "Jiné"
@@ -2677,6 +2850,10 @@ msgstr "Další materiály v této místnosti"
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Outside the EU"
 msgstr "Mimo EU"
+
+#: src/features/accounts/customer/WhoSigns.tsx
+msgid "outside the room"
+msgstr "mimo datovou místnost"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/customer/Pay.tsx
@@ -2822,6 +2999,14 @@ msgstr "Soukromí a AI"
 #: src/features/accounts/customer/dataroom/personas.ts
 msgid "Privacy & AI (DPO)"
 msgstr "Soukromí a AI (DPO)"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement hint dismissed"
+msgstr "Tip k nákupu skryt"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Procurement invitation accepted"
+msgstr "Pozvánka k nákupu přijata"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
@@ -3042,8 +3227,12 @@ msgid "Remove {first}"
 msgstr "Odebrat: {first}"
 
 #: src/features/accounts/customer/room/confirm.tsx
-msgid "Remove {name}?"
-msgstr "Odebrat: {name}?"
+msgid "Remove {name} from the room?"
+msgstr "Odebrat uživatele {name} z datové místnosti?"
+
+#: src/features/accounts/customer/room/confirm.tsx
+#~ msgid "Remove {name}?"
+#~ msgstr "Odebrat: {name}?"
 
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Remove annex"
@@ -3177,6 +3366,10 @@ msgstr "Role"
 msgid "Room activity is retained for {0} months so your team can see who has reviewed each document."
 msgstr "Aktivitu v místnosti uchováváme po dobu {0} měsíců, aby váš tým viděl, kdo si který dokument prohlédl."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Room invitation queued for {name} ({email})."
+msgstr "Pozvánka do datové místnosti pro {name} ({email}) čeká na odeslání."
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "run the rollout"
 msgstr "vedl zavedení"
@@ -3202,6 +3395,7 @@ msgid "Save draft"
 msgstr "Uložit koncept"
 
 #: src/features/accounts/staff/AiProviderSection.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Saved"
 msgstr "Uloženo"
 
@@ -3253,6 +3447,10 @@ msgstr "Zobrazili"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
 msgstr "Vyberte pole a nastavte jeho typ, popisek a zda je povinné. Přetažením ho posunete, tažením za roh změníte velikost."
+
+#: src/features/accounts/customer/room/SigningChoice.tsx
+msgid "Select each document this person should sign."
+msgstr "Vyberte každý dokument, který má tato osoba podepsat."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Select plan tier"
@@ -3329,7 +3527,6 @@ msgstr "Odesláním se nahradí odeslaná verze."
 #: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Sent"
 msgstr "Odesláno"
 
@@ -3393,8 +3590,18 @@ msgstr "Sdílet odkaz"
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
-msgid "Share with a colleague"
-msgstr "Sdílet s kolegou"
+msgid "Share the data room"
+msgstr "Sdílet datovou místnost"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/DocumentsTable.tsx
+#: src/features/accounts/customer/AccountRoute.tsx
+#~ msgid "Share with a colleague"
+#~ msgstr "Sdílet s kolegou"
 
 #. placeholder {0}: data.shared_by_email
 #: src/features/accounts/customer/dataroom/PublicShareResourcePage.tsx
@@ -3504,6 +3711,11 @@ msgstr "Podepsáno {0}"
 msgid "Signed by"
 msgstr "Podepsal(a)"
 
+#: src/features/accounts/customer/room/PeopleList.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "Signed copies can include addresses, VAT numbers, email addresses, IP addresses and browser details."
+msgstr "Podepsané kopie mohou obsahovat adresy, DIČ, e-mailové a IP adresy a údaje o prohlížeči."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Signed for dembrane by"
 msgstr "Za dembrane podepisuje"
@@ -3552,6 +3764,22 @@ msgstr "Podepisující odebrán"
 msgid "Signing"
 msgstr "Podpis"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Signing is complete for this link"
+msgstr "Podpis přes tento odkaz je dokončen"
+
+#: src/features/accounts/customer/room/copy.ts
+msgid "Signing request saved for {name} ({email})."
+msgstr "Žádost o podpis pro {name} ({email}) byla uložena."
+
+#: src/features/accounts/format.ts
+msgid "Signing the DPA"
+msgstr "Podpis DPA"
+
+#: src/features/accounts/format.ts
+msgid "Signing the offer"
+msgstr "Podpis nabídky"
+
 #. placeholder {0}: doc.title
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Signs {0} as shown."
@@ -3570,6 +3798,10 @@ msgstr "Podepisuje nabídku"
 msgid "Since {0}"
 msgstr "Od {0}"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Six-digit code"
+msgstr "Šestimístný kód"
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "So the signature record can read it"
 msgstr "Aby byl záznam o podpisu čitelný"
@@ -3586,6 +3818,10 @@ msgstr "Dál podepisuje někdo jiný z vaší organizace."
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Someone new"
 msgstr "Někdo nový"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Someone new involved in procurement"
+msgstr "Nový člověk zapojen do nákupu"
 
 #: src/features/accounts/format.ts
 msgid "Someone who may agree to data processing for your organisation signs it."
@@ -3688,6 +3924,10 @@ msgstr "Systém"
 #: src/features/accounts/customer/dataroom/PersonaLensBar.tsx
 msgid "Tailored for {0}"
 msgstr "Přizpůsobeno pro {0}"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "Taken out of procurement"
+msgstr "Už nezapojen do nákupu"
 
 #: src/features/accounts/staff/DemoRoute.tsx
 msgid "Takes the public link down until you publish again."
@@ -3864,16 +4104,16 @@ msgid "The email address is empty."
 msgstr "E-mailová adresa je prázdná."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the DPA."
-msgstr "E-mail obsahuje i odkaz k podpisu DPA."
+#~ msgid "The email also has a link to sign the DPA."
+#~ msgstr "E-mail obsahuje i odkaz k podpisu DPA."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the offer and the DPA."
-msgstr "E-mail obsahuje i odkaz k podpisu nabídky a DPA."
+#~ msgid "The email also has a link to sign the offer and the DPA."
+#~ msgstr "E-mail obsahuje i odkaz k podpisu nabídky a DPA."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "The email also has a link to sign the offer."
-msgstr "E-mail obsahuje i odkaz k podpisu nabídky."
+#~ msgid "The email also has a link to sign the offer."
+#~ msgstr "E-mail obsahuje i odkaz k podpisu nabídky."
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The file for this document is missing on our side, so it cannot be signed yet. Tell us with a question on your account page and we will send it again."
@@ -3914,6 +4154,16 @@ msgstr "Připomínka se neodeslala. Zkuste to za chvíli znovu."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Podepsaná kopie je ve vašich dokumentech."
+
+#: src/features/accounts/signing/SignRoute.tsx
+msgid "The signed PDF includes your answers, signature and email. It also records your IP address and browser details when available."
+msgstr "Podepsané PDF obsahuje vaše odpovědi, podpis a e-mail. Pokud jsou údaje dostupné, zaznamená se také vaše IP adresa a informace o prohlížeči."
+
+#. placeholder {0}: named.name
+#. placeholder {1}: named.email
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "The signing link for {0} ({1}) stops working."
+msgstr "Odkaz k podpisu pro {0} ({1}) přestane fungovat."
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "The term"
@@ -3970,9 +4220,17 @@ msgstr "Už existuje ukázka o {name}, pro {email}."
 msgid "There is already a demo for {email}: {name}."
 msgstr "Už existuje ukázka pro {email}: {name}."
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "These tasks are read-only. If you are a named signer, open the document to sign it."
+msgstr "Tyto úkoly jsou jen pro čtení. Pokud máte dokument podepsat, otevřete ho a podepište."
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "These win over our standard terms"
 msgstr "Mají přednost před našimi standardními podmínkami"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "They can see everyone in the room, all offers and DPAs, signed copies and replies to shared tasks."
+msgstr "Uvidí všechny účastníky datové místnosti, všechny nabídky a DPA, podepsané kopie a odpovědi na sdílené úkoly."
 
 #: src/features/accounts/staff/NewOrganisationModal.tsx
 msgid "They can sign the offer"
@@ -4004,6 +4262,10 @@ msgstr "Tento účet se nepodařilo načíst."
 msgid "This area is for dembrane staff."
 msgstr "Tato část je určena pro tým dembrane."
 
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This can include projects and transcripts shared there."
+msgstr "Může jít i o projekty a přepisy sdílené v těchto prostorech."
+
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "This document could not be loaded."
@@ -4018,11 +4280,19 @@ msgstr "Dokument se nepodařilo načíst. Zkuste to za chvíli."
 msgid "This document has no PDF."
 msgstr "Tento dokument nemá PDF."
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "This document is no longer available."
+msgstr "Tento dokument už není k dispozici."
+
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
 msgstr "Tento dokument už nelze podepsat"
 
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+#: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "This document is no longer open for signing."
 msgstr "Tento dokument již nelze podepsat."
 
@@ -4038,13 +4308,37 @@ msgstr "Tento dokument byl odmítnut. Pokud šlo o omyl, zeptejte se nás na str
 msgid "This document was sent. Its fields are fixed; send a new version to change them."
 msgstr "Tento dokument byl odeslán. Jeho pole jsou uzamčena; pro jejich změnu odešlete novou verzi."
 
+#: src/features/accounts/customer/room/confirm.tsx
+msgid "This does not cancel separate signing requests."
+msgstr "Samostatné žádosti o podpis zůstávají platné."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "This includes access to projects and transcripts in those workspaces."
+#~ msgstr "To zahrnuje i přístup k projektům a přepisům v těchto pracovních prostorech."
+
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation could not be loaded"
 msgstr "Pozvánku se nepodařilo načíst"
 
 #: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation does not give you signing rights or access to invoices."
+msgstr "Tato pozvánka vám nedává právo podepisovat ani přístup k fakturám."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation expires on {deadline} UTC."
+msgstr "Platnost pozvánky končí {deadline} UTC."
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has already been accepted"
+msgstr "Tato pozvánka už byla přijata"
+
+#: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation has closed"
 msgstr "Tato pozvánka vypršela"
+
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This invitation has expired"
+msgstr "Platnost pozvánky vypršela"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation is for {invitee}"
@@ -4059,9 +4353,18 @@ msgid "This link has expired or was revoked. Ask the person who shared it for a 
 msgstr "Platnost odkazu vypršela nebo byl zrušen. Požádejte o nový odkaz osobu, která vám ho poslala."
 
 #: src/features/accounts/signing/SignGate.tsx
-#: src/features/accounts/signing/SignGate.tsx
 msgid "This link no longer works"
 msgstr "Tento odkaz už nefunguje"
+
+#: src/features/accounts/staff/CustomerSigner.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "This offer has expired"
+msgstr "Platnost nabídky vypršela"
+
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "This offer has expired. Ask dembrane for a new one."
+msgstr "Platnost této nabídky vypršela. Požádejte dembrane o novou nabídku."
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "This organisation does not have an active workspace or billing account yet. Create a workspace first, or inspect all accounts on the subscriptions ledger."
@@ -4070,6 +4373,10 @@ msgstr "Tato organizace zatím nemá aktivní pracovní prostor ani fakturační
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "This page could not be loaded. Try again in a moment."
 msgstr "Stránku se nepodařilo načíst. Zkuste to za chvíli znovu."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "This person is already named. Use Remind to send the same link again."
+msgstr "Tato osoba už je určená. Stejný odkaz znovu pošlete pomocí připomenutí."
 
 #: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
 msgid "This room could not be loaded. Try again in a moment."
@@ -4116,8 +4423,8 @@ msgid "To"
 msgstr "Příjemce"
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "To change these answers later, ask us a question."
-msgstr "Chcete-li tyto odpovědi později změnit, položte nám dotaz."
+#~ msgid "To change these answers later, ask us a question."
+#~ msgstr "Chcete-li tyto odpovědi později změnit, položte nám dotaz."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "To do"
@@ -4126,6 +4433,10 @@ msgstr "K vyřízení"
 #: src/features/accounts/format.ts
 msgid "To pay"
 msgstr "K úhradě"
+
+#: src/features/accounts/customer/room/confirm.tsx
+msgid "To revoke a signing link, an owner or admin can choose “Send to someone else” on that document."
+msgstr "Vlastník nebo správce může odkaz k podpisu zrušit odesláním dokumentu k podpisu jiné osobě."
 
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 msgid "To send, add a name field and a signature field."
@@ -4170,7 +4481,9 @@ msgstr "Zkušební verze poskytnuta"
 msgid "Trial tier"
 msgstr "Zkušební tarif"
 
+#: src/features/accounts/staff/EmailCustomerModal.tsx
 #: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
 msgid "Try again"
 msgstr "Zkusit znovu"
@@ -4252,6 +4565,10 @@ msgstr "Nahrát a odeslat"
 msgid "Upload PDF"
 msgstr "Nahrát PDF"
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "Use the address that received this invitation"
+msgstr "Použijte adresu, na kterou vám přišla pozvánka"
+
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Use these initials"
 msgstr "Použít tyto iniciály"
@@ -4332,6 +4649,10 @@ msgstr "Zobrazit podrobnosti"
 msgid "View document"
 msgstr "Zobrazit dokument"
 
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "View documents"
+msgstr "Zobrazit dokumenty"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "View invoices"
 msgstr "Zobrazit faktury"
@@ -4357,6 +4678,13 @@ msgstr "Zrušit toto přijetí"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Waiting for {waitingFor}"
 msgstr "Čeká na {waitingFor}"
+
+#: src/features/accounts/format.ts
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/signing/SignRoute.tsx
+#: src/features/accounts/customer/NextSteps.tsx
+msgid "Waiting for another signature"
+msgstr "Čeká se na další podpis"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -4398,33 +4726,37 @@ msgstr "Tento dokument jsme pro {email} nenašli. Možná byl odeslán na jinou 
 msgid "We could not find this document for the address you use. It may have been sent to another address."
 msgstr "Tento dokument jsme pro adresu, kterou používáte, nenašli. Možná byl odeslán na jinou adresu."
 
-#: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
-msgstr "Pošleme {name} na {email} odkaz pro připojení k tvé organizaci a ke čtení nabídky a DPA."
+#: src/features/accounts/signing/SignGate.tsx
+msgid "We could not sign you out. Try again."
+msgstr "Odhlášení se nezdařilo. Zkuste to znovu."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We email {name} at {email} a link to read the offer and the DPA."
-msgstr "Pošleme {name} na {email} odkaz ke čtení nabídky a DPA."
+#~ msgid "We email {name} at {email} a link to join your organisation and read the offer and the DPA."
+#~ msgstr "Pošleme {name} na {email} odkaz pro připojení k tvé organizaci a ke čtení nabídky a DPA."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "We email {name} at {email} a link to read the offer and the DPA."
+#~ msgstr "Pošleme {name} na {email} odkaz ke čtení nabídky a DPA."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
-msgstr "Poslali jsme {dpaName} ({dpaEmail}) odkaz k podpisu DPA."
+#~ msgid "We emailed {dpaName} at {dpaEmail} a link to sign the DPA."
+#~ msgstr "Poslali jsme {dpaName} ({dpaEmail}) odkaz k podpisu DPA."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
-msgid "We emailed {name} at {email}."
-msgstr "Poslali jsme e-mail {name} na {email}."
+#~ msgid "We emailed {name} at {email}."
+#~ msgstr "Poslali jsme e-mail {name} na {email}."
 
 #: src/features/accounts/customer/RemindSigner.tsx
 msgid "We emailed {name} the link again."
 msgstr "Odkaz jsme znovu poslali: {name}."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
-msgstr "Poslali jsme {offerName} ({offerEmail}) odkaz k podpisu nabídky a DPA."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer and the DPA."
+#~ msgstr "Poslali jsme {offerName} ({offerEmail}) odkaz k podpisu nabídky a DPA."
 
 #: src/features/accounts/customer/WhoSigns.tsx
-msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
-msgstr "Poslali jsme {offerName} na {offerEmail} odkaz k podpisu nabídky."
+#~ msgid "We emailed {offerName} at {offerEmail} a link to sign the offer."
+#~ msgstr "Poslali jsme {offerName} na {offerEmail} odkaz k podpisu nabídky."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We found you in the Peppol directory ({id})."
@@ -4438,6 +4770,18 @@ msgstr "Dřívější verzi této otázky jsme přijali. Chcete-li tuto verzi od
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "We have no VAT number"
 msgstr "Nemáme DIČ"
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+#~ msgid "We invite {name} ({email}) to join your organisation as a member and read the offer, the DPA and their task replies. The link is valid for 30 days."
+#~ msgstr "Pozveme {name} ({email}) ke členství ve vaší organizaci a ke čtení nabídky, DPA a odpovědí na související úkoly. Odkaz platí 30 dní."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We invite {name} ({email}) to join your organisation as a member. The room invitation expires in 30 days."
+msgstr "Pozveme {name} ({email}) do vaší organizace jako člena. Pozvánka do datové místnosti platí 30 dní."
+
+#: src/features/accounts/customer/room/AddPersonSteps.tsx
+msgid "We queue a separate signing email for each selected document."
+msgstr "Ke každému vybranému dokumentu připravíme samostatný e-mail s odkazem k podpisu."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "We sent a new code to {email}."
@@ -4472,6 +4816,10 @@ msgstr "Co {first} dělá, je uloženo."
 msgid "What do you do in this decision?"
 msgstr "Jakou roli máš v tomto rozhodnutí?"
 
+#: src/features/accounts/customer/room/AddPersonModal.tsx
+msgid "What do you do?"
+msgstr "Co děláš ty?"
+
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonModal.tsx
 msgid "What does {first} do?"
@@ -4484,6 +4832,14 @@ msgstr "Co jednotlivé vaše organizace ještě musí pro dembrane udělat."
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "What it changes"
 msgstr "Co mění"
+
+#: src/features/accounts/staff/AccountCardRoute.tsx
+msgid "What someone does changed"
+msgstr "Změněno, co někdo dělá"
+
+#: src/features/accounts/customer/room/LabelChoices.tsx
+msgid "What they do"
+msgstr "Co dělá"
 
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "What they want to hear from whom, and why now."
@@ -4532,6 +4888,14 @@ msgstr "Kdo podepisuje za zákazníka?"
 #: src/features/accounts/staff/CustomerSigner.tsx
 msgid "Who signs the DPA?"
 msgstr "Kdo podepisuje DPA?"
+
+#: src/features/accounts/customer/room/ReadOnlyTasks.tsx
+msgid "Who signs the offer"
+msgstr "Kdo podepisuje nabídku"
+
+#: src/features/accounts/format.ts
+msgid "Who signs the offer and the DPA"
+msgstr "Kdo podepisuje nabídku a DPA"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
@@ -4599,8 +4963,8 @@ msgid "you"
 msgstr "ty"
 
 #: src/features/accounts/signing/SignGate.tsx
-msgid "You accepted this invitation"
-msgstr "Tuto pozvánku jsi přijal"
+#~ msgid "You accepted this invitation"
+#~ msgstr "Tuto pozvánku jsi přijal"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You already have a dembrane account with {email}. We'll email you a code to log in."
@@ -4610,6 +4974,7 @@ msgstr "Už máš účet dembrane s adresou {email}. Pošleme ti kód pro přihl
 msgid "You already have a dembrane account with {email}. We'll email you a code to open the document."
 msgstr "S adresou {email} už účet dembrane máte. Pošleme vám e-mailem kód k otevření dokumentu."
 
+#: src/features/accounts/signing/SignGate.tsx
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You are invited to {org}"
 msgstr "Jsi pozván do {org}"
@@ -4638,6 +5003,10 @@ msgstr "Nyní můžete nabídku zkontrolovat a podepsat."
 msgid "You chose {names}. Total {total} incl. VAT."
 msgstr "Vybrali jste {names}. Celkem {total} vč. DPH."
 
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You have been asked to sign for {org}"
+msgstr "Žádost o podpis za organizaci {org}"
+
 #: src/features/accounts/customer/room/copy.ts
 msgid "You were invited as “{own}”."
 msgstr "Byl jsi pozván jako „{own}“."
@@ -4665,6 +5034,11 @@ msgstr "Vy: {text}"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You'll sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Podepíšete elektronicky. Váš elektronický podpis je stejně závazný jako vlastnoruční."
+
+#: src/features/accounts/signing/SignGate.tsx
+#: src/features/accounts/signing/SignGate.tsx
+msgid "You're signed in as {email}."
+msgstr "Jste přihlášeni jako {email}."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "You're signed in as {email}. Sign out to open it as {invitee}."
@@ -4744,8 +5118,8 @@ msgid "Your signature completes the agreement."
 msgstr "Váš podpis dokončí uzavření smlouvy."
 
 #: src/features/accounts/signing/SignRoute.tsx
-msgid "Your signature is in"
-msgstr "Váš podpis je zaznamenán"
+#~ msgid "Your signature is in"
+#~ msgstr "Váš podpis je zaznamenán"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your VAT number is empty."

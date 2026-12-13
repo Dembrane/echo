@@ -154,6 +154,8 @@ function OfferForm({
 	onDraft?: (docId: string) => void;
 }) {
 	const { i18n } = useLingui();
+	// Keep the revision the edit form was opened on across background refetches.
+	const [expectedDraft] = useState(draft?.draft_review_id);
 	const from = (draft ?? revise)?.content ?? null;
 	const [template, setTemplate] = useState<"subscription" | "event" | "custom">(
 		from?.template ?? "subscription",
@@ -319,7 +321,10 @@ function OfferForm({
 		setZeroTotalError(false);
 		if (draft) {
 			update.mutate(
-				{ body, params: { docId: draft.id } },
+				{
+					body: { ...body, expected_draft: expectedDraft },
+					params: { docId: draft.id },
+				},
 				{
 					onSuccess: () => {
 						toast.success(t`Draft saved`);

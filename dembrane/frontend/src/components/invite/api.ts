@@ -1,5 +1,6 @@
 import type { InviteRole } from "@/components/invite/RoleSelect";
 import { API_BASE_URL } from "@/config";
+import { accountFetch, type ConfirmedAccess } from "@/lib/accountFetch";
 
 // Error from an invite/sharing endpoint. `code` is set when the server sends a
 // structured `detail` ({ code, message }) the UI branches on; `body` is the whole
@@ -61,13 +62,18 @@ export async function inviteToOrg(
 	orgId: string,
 	email: string,
 	role: InviteRole,
+	confirmation?: ConfirmedAccess,
 ): Promise<OrgInvitePayload> {
-	const res = await fetch(`${API_BASE_URL}/v2/orgs/${orgId}/invites`, {
-		body: JSON.stringify({ email, role }),
-		credentials: "include",
-		headers: { "Content-Type": "application/json" },
-		method: "POST",
-	});
+	const res = await accountFetch(
+		`${API_BASE_URL}/v2/orgs/${orgId}/invites`,
+		{
+			body: JSON.stringify({ email, role }),
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			method: "POST",
+		},
+		confirmation,
+	);
 	const data = await res.json().catch(() => ({}));
 	if (!res.ok) {
 		throw parseApiError(res.status, data, `Org invite failed (${res.status})`);
@@ -81,9 +87,9 @@ export async function inviteToWorkspace(
 	workspaceId: string,
 	email: string,
 	role: InviteRole,
-	opts: { projectId?: string } = {},
+	opts: { projectId?: string; confirmation?: ConfirmedAccess } = {},
 ): Promise<WorkspaceInvitePayload> {
-	const res = await fetch(
+	const res = await accountFetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/invite`,
 		{
 			body: JSON.stringify({
@@ -95,6 +101,7 @@ export async function inviteToWorkspace(
 			headers: { "Content-Type": "application/json" },
 			method: "POST",
 		},
+		opts.confirmation,
 	);
 	const data = await res.json().catch(() => ({}));
 	if (!res.ok) {

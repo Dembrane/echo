@@ -95,6 +95,47 @@ describe("the fixture backend, through the client", () => {
 		]);
 	});
 
+	it("previews coded tasks only for contacts who can act on them", async () => {
+		const params = { orgId: org };
+		const body = {
+			dry_run: true,
+			kind: "task_reminder" as const,
+			task_id: fx.signTask.id,
+		};
+		// First the account must answer who signs. Only then can anyone be reminded.
+		expect(
+			(await client.call("sendMessage", { body, params })).messages,
+		).toEqual([]);
+		await client.call("answerWhoSigns", {
+			body: {
+				dpa_same: true,
+				dpa_signer: null,
+				dpia: false,
+				offer_signer: null,
+			},
+			params: { ...params, taskId: fx.whoSignsTask.id },
+		});
+		const preview = await client.call("sendMessage", { body, params });
+		expect(preview.messages.map((m) => m.to)).toEqual([
+			"robin@example-town.example",
+		]);
+		expect(preview.messages[0]?.subject).toBe(
+			"A task is waiting for you in dembrane",
+		);
+		expect(preview.messages[0]?.text).toContain("DMB-DEMO-1");
+		expect(preview.preview_id).toMatch(/^[a-f0-9]{64}$/);
+		await client.call("nameSigner", {
+			body: { email: "noor@outside.example", name: "Noor", role: null },
+			params: { ...params, docId: fx.offerDetail.id },
+		});
+		const changed = await client.call("sendMessage", {
+			body: { ...body, dry_run: false, preview_id: preview.preview_id },
+			params,
+		});
+		expect(changed.queued).toBe(0);
+		expect(changed.messages).toEqual([]);
+	});
+
 	it("signing the offer completes its task and opens billing", async () => {
 		const offer = await client.call("readDocument", {
 			params: { docId: fx.offerDetail.id, orgId: org },
@@ -194,10 +235,16 @@ describe("the fixture backend, through the client", () => {
 
 	it("pushes an offer the customer then sees", async () => {
 		const res = await client.call("pushOffer", {
-			body: fx.pushOfferRequest,
+			body: {
+				...fx.pushOfferRequest,
+				date: new Date().toISOString().slice(0, 10),
+			},
 			params: { orgId: org },
 		});
 		expect(res.document.total_cents).toBe(775610);
+		expect(res.document.customer_email?.body).toContain(
+			"om te zien wie kan ondertekenen.",
+		);
 		expect(res.document.fields.some((f) => f.kind === "signature")).toBe(true);
 		const page = await client.call("accountPage", { params: { orgId: org } });
 		expect(page.documents[0]?.id).toBe(res.document.id);
@@ -420,9 +467,56 @@ describe("the fixture backend, through the client", () => {
 		expect(billing?.locked_until_title).toBe(fx.offerDetail.title);
 	});
 
+	it("cannot send a different signer the offer from a stale draft confirmation", async () => {
+		const body = {
+			...fx.pushOfferRequest,
+			date: new Date().toISOString().slice(0, 10),
+			send: false,
+		};
+		const { document: draft } = await client.call("pushOffer", {
+			body,
+			params: { orgId: org },
+		});
+		const params = { docId: draft.id, orgId: org };
+		const expected_draft = draft.draft_review_id;
+		const next = await client.call("updateOffer", {
+			body: {
+				...body,
+				customer_signer: {
+					email: "dana@outside.example",
+					name: "Dana",
+					role: null,
+				},
+				expected_draft,
+			},
+			params,
+		});
+		await expect(
+			client.call("sendDocument", { body: { expected_draft }, params }),
+		).rejects.toMatchObject({ status: 409 });
+		await expect(
+			client.call("updateOffer", {
+				body: { ...body, customer_signer: null, expected_draft },
+				params,
+			}),
+		).rejects.toMatchObject({ status: 409 });
+		expect(
+			(
+				await client.call("sendDocument", {
+					body: { expected_draft: next.draft_review_id },
+					params,
+				})
+			).signer?.email,
+		).toBe("dana@outside.example");
+	});
+
 	it("keeps a draft offer without a task until it is sent", async () => {
 		const res = await client.call("pushOffer", {
-			body: { ...fx.pushOfferRequest, send: false },
+			body: {
+				...fx.pushOfferRequest,
+				date: new Date().toISOString().slice(0, 10),
+				send: false,
+			},
 			params: { orgId: org },
 		});
 		expect(res.document.status).toBe("draft");
