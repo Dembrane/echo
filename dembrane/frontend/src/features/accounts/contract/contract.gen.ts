@@ -1795,7 +1795,33 @@ export interface RouteSpec {
 const C = "/api/v2/orgs/:orgId/account";
 const S = "/api/v2/admin/accounts";
 
+export const ArchiveQuery = z.strictObject({ workspace_id: Uuid.optional() });
+export const ArchiveDocuments = z.object({
+  documents: z.array(
+    z.object({
+      id: Uuid,
+      kind: z.enum(["agreement", "dpa", "order", "annex", "invoice", "credit_note"]),
+      reference: z.string(),
+      document_date: z.iso.date(),
+      scope: z.enum(["organisation", "workspaces"]),
+    }),
+  ),
+});
+
 export const ROUTES = {
+  listArchive: {
+    method: "GET",
+    path: `${C}/archive`,
+    permission: "account:read",
+    query: ArchiveQuery,
+    response: ArchiveDocuments,
+  },
+  archiveFile: {
+    method: "GET",
+    path: `${C}/archive/:fileId/file`,
+    permission: "account:read",
+    query: ArchiveQuery,
+  },
   accountPage: {
     method: "GET",
     path: C,

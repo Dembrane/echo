@@ -496,6 +496,10 @@ msgstr "Adresa"
 msgid "Address line 2"
 msgstr "2. řádek adresy"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Agreement"
+msgstr "Smlouva"
+
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "AI budget this month: {percent}% used"
 msgstr "Rozpočet na AI tento měsíc: využito {percent} %"
@@ -540,6 +544,10 @@ msgstr "Všechny požadavky ({openCount} otevřených)"
 msgid "All types"
 msgstr "Všechny typy"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "All years"
+msgstr "Všechny roky"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -557,6 +565,10 @@ msgstr "Organizace s názvem {name} už existuje."
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
 msgstr "a"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Annex"
+msgstr "Příloha"
 
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Annex name"
@@ -1099,6 +1111,10 @@ msgstr "Vytvořit organizaci"
 msgid "Create task"
 msgstr "Vytvořit úkol"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Credit note"
+msgstr "Dobropis"
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Currency"
 msgstr "Měna"
@@ -1306,6 +1322,10 @@ msgstr "Dokument zobrazen"
 msgid "Document withdrawn"
 msgstr "Dokument stažen zpět"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Document year"
+msgstr "Rok dokumentu"
+
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -1433,6 +1453,14 @@ msgstr "Nizozemské DPH"
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "e.g. DPA annex signed 13 Dec"
 msgstr "např. dodatek DPA podepsán 13. prosince"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Earlier documents"
+msgstr "Starší dokumenty"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Earlier documents could not be loaded."
+msgstr "Starší dokumenty se nepodařilo načíst."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
@@ -1920,6 +1948,10 @@ msgstr "Zapojení do nákupu"
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx
 msgid "Is that right?"
 msgstr "Je to tak?"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Issued {date}"
+msgstr "Vystaveno {date}"
 
 #: src/features/accounts/customer/dataroom/personas.ts
 msgid "IT & Security"
@@ -2505,8 +2537,13 @@ msgid "Open live workspace"
 msgstr "Otevřít aktivní pracovní prostor"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Open PDF"
 msgstr "Otevřít PDF"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Open PDF for {name} in a new tab"
+msgstr "Otevřít PDF dokumentu {name} na nové kartě"
 
 #: src/features/accounts/customer/SharedWithDembraneCard.tsx
 msgid "Open sales data room"
@@ -2649,6 +2686,7 @@ msgstr "Možnosti pro {first}"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/BillToFields.tsx
 #: src/features/accounts/staff/AccountsPanel.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Organisation"
 msgstr "Organizace"
@@ -2661,6 +2699,10 @@ msgstr "Název organizace"
 #: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
 msgid "Organisation owners, admins, billing staff and invited members have access to this room."
 msgstr "Přístup mají vlastníci organizace, správci, pracovníci fakturace a pozvaní členové."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Original PDFs from before the move to echo. Invoice copies do not show your current balance."
+msgstr "Původní soubory PDF z doby před přechodem na echo. Kopie faktur neuvádějí aktuální zůstatek."
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
@@ -2921,6 +2963,10 @@ msgstr "Publikováním se demo aktivuje. Žádný e-mail neodejde."
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Publishing sends them the sign-in invitation. Off: no email goes out."
 msgstr "Publikováním se jim odešle pozvánka k přihlášení. Vypnuto: žádný e-mail neodejde."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Purchase order"
+msgstr "Objednávka"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Push an offer"
@@ -3499,6 +3545,10 @@ msgstr "Podepsáno"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Signed {0}"
 msgstr "Podepsáno {0}"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Signed {date}"
+msgstr "Podepsáno {date}"
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Signed by"
@@ -4172,6 +4222,7 @@ msgstr "Zkušební tarif"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Try again"
 msgstr "Zkusit znovu"
 
@@ -4570,6 +4621,7 @@ msgid "Works until {0}"
 msgstr "Platí do {0}"
 
 #: src/features/accounts/staff/SupportAccess.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Workspace"
 msgstr "Pracovní prostor"
 

@@ -5,6 +5,7 @@ import { body, parse } from "@dembrane/http/zod";
 import { Hono } from "hono";
 import { assertPersonSends, roomOrg, staffCan } from "./access";
 import { addAnnex, removeAnnex } from "./annex";
+import { archiveFile, listArchive } from "./archive/customer";
 import * as K from "./contract";
 import { countersign } from "./countersign";
 import { createCrmDealsRoutes } from "./crm-deals-routes";
@@ -151,6 +152,21 @@ export function accountsRoutes(d: AccountsDeps & { readonly staffOrgId?: string 
   const R = K.ROUTES;
 
   // ── customer ────────────────────────────────────────────────────────
+  app.get(R.listArchive.path, async (c) => {
+    const who = requireUser(c);
+    const q = parse(K.ArchiveQuery, c.req.query());
+    c.header("Cache-Control", "private, no-store");
+    return c.json(await listArchive(d, who, p(c, "orgId"), q.workspace_id));
+  });
+  app.get(R.archiveFile.path, async (c) => {
+    const who = requireUser(c);
+    const q = parse(K.ArchiveQuery, c.req.query());
+    const bytes = await archiveFile(d, who, p(c, "orgId"), p(c, "fileId"), q.workspace_id);
+    c.header("X-Content-Type-Options", "nosniff");
+    c.header("Referrer-Policy", "no-referrer");
+    c.header("Content-Security-Policy", "frame-ancestors 'none'");
+    return pdfResponse(c, bytes, `archive-${p(c, "fileId")}`);
+  });
   app.get(R.accountPage.path, async (c) =>
     c.json(await accountPage(d, requireUser(c), p(c, "orgId"))),
   );

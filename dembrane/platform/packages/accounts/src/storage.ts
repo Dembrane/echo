@@ -17,6 +17,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { hasOrgArchive } from "./archive/destination";
 import type { Conn } from "./deps";
 
 const {
@@ -1013,9 +1014,12 @@ export const store = {
           ),
         )
         .groupBy(org.id)
-        // Only organisations with account content: a stage, a task, or a document that was sent.
+        // A historical document can be the only content on an account.
         .having(
-          sql`${org.account_stage} is not null or count(${task.id}) > 0 or exists (select 1 from account_document d where d.org_id = ${org.id} and d.status <> 'draft')`,
+          or(
+            sql`${org.account_stage} is not null or count(${task.id}) > 0 or exists (select 1 from account_document d where d.org_id = ${org.id} and d.status <> 'draft')`,
+            hasOrgArchive(c, appUserId),
+          ),
         )
         .orderBy(asc(org.name))
     );

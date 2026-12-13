@@ -1,6 +1,6 @@
 # Matching signed agreements during the first weeks of the transfer
 
-This is a proposed operating procedure for the people reconciling customer records, Finance, Legal and the engineers building the import. The [executable examples](legacy-evidence.feature) run on synthetic data. There is no importer or production write path here.
+Use this procedure to reconcile customer records with Finance and Legal. The [executable examples](legacy-evidence.feature) run on synthetic data. The [archive guide](../../accounts/archive.md) covers the separate commands for collecting originals, checking a batch and filing approved copies for clients.
 
 **File the original once and review each link separately.** An organisation can have several workspaces. The signer may have left. A partner can pay for an agreement without owning the customer’s data. An expired agreement can still be valid evidence of a past obligation.
 
