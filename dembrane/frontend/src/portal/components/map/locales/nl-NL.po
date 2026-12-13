@@ -13,6 +13,10 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/portal/components/map/MapEntry.tsx
+msgid "After you open the map, this receipt is read-only."
+msgstr "Zodra je de kaart opent, kun je dit overzicht niet meer bewerken."
+
 #: src/portal/components/map/PopcornMap.tsx
 #~ msgid "Back"
 #~ msgstr "Terug"

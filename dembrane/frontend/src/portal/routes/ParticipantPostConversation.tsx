@@ -276,6 +276,7 @@ export const ParticipantPostConversation = () => {
 			color={variant === "subtle" ? "gray" : undefined}
 			size="md"
 			h={h}
+			mih="var(--button-height)"
 			className={className ?? (variant === "subtle" ? "app-flush" : undefined)}
 			rightSection={
 				variant === "filled" && <ArrowRightIcon size={16} weight="light" />

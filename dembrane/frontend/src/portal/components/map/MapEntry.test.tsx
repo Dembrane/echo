@@ -103,6 +103,10 @@ it("See the map is a button that navigates, carrying whether it is the participa
 	expect(button.tagName).toBe("BUTTON");
 	expect(button.getAttribute("href")).toBeNull();
 	expect(button.textContent).toBe("See the map");
+	const notice = screen.getByText(
+		"After you open the map, this receipt is read-only.",
+	);
+	expect(button.getAttribute("aria-describedby")).toBe(notice.id);
 	expect(button.dataset.variant).toBe("filled");
 	fireEvent.click(button);
 	const probe = await screen.findByTestId("probe");
@@ -114,7 +118,10 @@ it("See the map is a button that navigates, carrying whether it is the participa
 
 it("See the map from a shared receipt is not the reader's own", async () => {
 	renderAt(<MapEntryButton to="/p/receipt?k=x&view=map" />);
-	fireEvent.click(await screen.findByTestId("portal-map-entry-button"));
+	const button = await screen.findByTestId("portal-map-entry-button");
+	expect(button.hasAttribute("aria-describedby")).toBe(false);
+	expect(screen.queryByText(/this receipt is read-only/)).toBeNull();
+	fireEvent.click(button);
 	expect((await screen.findByTestId("probe")).dataset.own).toBe("false");
 });
 

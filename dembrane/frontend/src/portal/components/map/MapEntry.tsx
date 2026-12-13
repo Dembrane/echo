@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Button } from "@mantine/core";
+import { Anchor, Button, Text } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import { testId } from "@/lib/testUtils";
@@ -23,17 +23,32 @@ export function MapEntryButton({
 }) {
 	const ready = usePortalMapCatalog();
 	const navigate = useI18nNavigate();
+	const noticeId = useId();
 	if (!ready) return null;
 	return (
-		<Button
-			variant="filled"
-			size="md"
-			rightSection={<ArrowRightIcon size={16} weight="light" />}
-			onClick={() => navigate(to, { state: { own } })}
-			{...testId("portal-map-entry-button")}
-		>
-			<Trans>See the map</Trans>
-		</Button>
+		<>
+			{own && (
+				<Text
+					id={noticeId}
+					size="sm"
+					ta="center"
+					c="dimmed"
+					className="order-first basis-full"
+				>
+					<Trans>After you open the map, this receipt is read-only.</Trans>
+				</Text>
+			)}
+			<Button
+				variant="filled"
+				size="md"
+				aria-describedby={own ? noticeId : undefined}
+				rightSection={<ArrowRightIcon size={16} weight="light" />}
+				onClick={() => navigate(to, { state: { own } })}
+				{...testId("portal-map-entry-button")}
+			>
+				<Trans>See the map</Trans>
+			</Button>
+		</>
 	);
 }
 
