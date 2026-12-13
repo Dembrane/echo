@@ -49,6 +49,9 @@ export async function deliverTenancyEmail(
   const { membership: grant, tags, ...message } = msg;
   const mail = { ...message, ...(tags && { tags }) };
   if (!grant) {
+    // Older queued invitations carry a rendered link only. Fail visibly so
+    // an operator can check the grant and resend from Members if still due.
+    if (tags?.includes("org_invite")) throw new Error("Missing membership email delivery evidence");
     await deps.mailer.send(mail);
     return;
   }

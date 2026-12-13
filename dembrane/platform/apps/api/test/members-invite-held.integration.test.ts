@@ -597,6 +597,23 @@ run("a Members invitation of someone a naming or the room invited", () => {
     await deliver(sign);
     await sendMember();
     expect(mailer.sent).toHaveLength(3);
+
+    // Prior workers queued the rendered Members invitation and its resend on
+    // different queues. Both lack delivery evidence, as do old room and signer jobs.
+    const oldJobs = await Promise.allSettled([
+      deliverTenancyEmail({ db: w.db, mailer }, { ...members, membership: undefined }),
+      ...[join, sign, { ...join, template: "org_invite" }].map((message) =>
+        deliver({ ...message, delivery: undefined }),
+      ),
+    ]);
+    expect(mailer.sent).toHaveLength(3);
+    for (const job of oldJobs)
+      expect(job).toMatchObject({
+        status: "rejected",
+        reason: {
+          message: expect.stringMatching(/^Missing (membership|account) email delivery evidence$/),
+        },
+      });
   });
 
   test("a failed delivery can retry without logging a recipient, and withdrawal stops that retry", async () => {

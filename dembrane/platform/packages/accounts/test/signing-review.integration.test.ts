@@ -231,6 +231,19 @@ run("signing follows the review", () => {
       w.db.update(schema.auth_user).set({ emailVerified }).where(eq(schema.auth_user.id, adminId));
     try {
       await role("member");
+      // A pre-migration retry has the right PDF hash, but no record of who
+      // qualified for the copy. Never load the file or send it to the old admin.
+      const legacy = queued.find((m) => m.to === "admin@example.test");
+      expect(legacy?.delivery).toBeDefined();
+      const [attempt] = await Promise.allSettled([
+        handle({ ...legacy, delivery: undefined } as never),
+      ]);
+      expect(mailer.sent).toHaveLength(0);
+      expect(loaded).toBe(0);
+      expect(attempt).toMatchObject({
+        status: "rejected",
+        reason: { message: "Missing account email delivery evidence" },
+      });
       for (const mail of queued) await handle(mail as never);
       expect(mailer.sent.map((m) => m.to)).toEqual(["billing@example.test"]);
       expect(loaded).toBe(1);

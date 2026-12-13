@@ -66,8 +66,11 @@ purposes. Migration 0100 adds nullable confirmation fields to existing sessions.
 It gives older sessions no new confirmation time.
 
 1. Stop older invitation writers before the backfill. They omit the purpose and
-   would create ordinary membership invitations. Hold older queued email jobs
-   for review if they lack the delivery checks used by the new workers.
+   would create ordinary membership invitations. Stop the old mail workers too.
+   New workers fail older room, signer, Members, offer, task, withdrawal and
+   signed-copy jobs that lack delivery evidence. Review those failures. Check
+   the current grant and issue a new message if still needed. Do not replay an
+   old payload or forward an attachment. Existing links keep their deadlines.
 2. Run both migrations with the normal database runner. The backfill preserves room token
    inputs and uses invitation IDs, matching events and membership evidence to
    distinguish old grants. Review ambiguous historical rows before release.

@@ -30,6 +30,18 @@ const delivery = z.union([
 ]);
 export type AccountDelivery = z.infer<typeof delivery>;
 
+const deliveryTemplates = {
+  room: "account_room_invite",
+  signer: "account_signer_invite",
+  signed_copy: "account_signed_copy",
+  offer_sent: "account_offer_sent",
+  offer_notice: "account_offer_sent",
+  task_reminder: "account_task_reminder",
+  document_withdrawn: "account_document_withdrawn",
+} satisfies Record<AccountDelivery["kind"], EmailTemplate["template"]>;
+// Before the change, this queue also handled Members reminders.
+const requiresDelivery = new Set<string>(["org_invite", ...Object.values(deliveryTemplates)]);
+
 /**
  * One transactional email. Rendered in the worker so the request that caused it returns
  * before SendGrid answers; a refused send throws and pg-boss retries it.
@@ -73,16 +85,15 @@ export function emailHandler(
   isCurrent?: (grant: AccountDelivery, to: string) => Promise<boolean>,
 ) {
   return async (p: z.output<typeof sendEmail.schema>) => {
+    // Do not infer access from a queued address, link or PDF hash. Older jobs
+    // must be reviewed before a fresh message can be issued.
+    if (!p.delivery && requiresDelivery.has(p.template))
+      throw new Error("Missing account email delivery evidence");
     try {
       if (p.delivery) {
         if (!isCurrent) throw new Error("Delivery check unavailable");
         const { kind } = p.delivery;
-        const expected =
-          kind === "room" || kind === "signer"
-            ? `account_${kind}_invite`
-            : kind === "offer_notice"
-              ? "account_offer_sent"
-              : `account_${kind}`;
+        const expected = deliveryTemplates[kind];
         if (
           kind === "offer_notice" &&
           Object.keys(p.data).some((key) => key !== "sign_url" && key !== "org_name")
