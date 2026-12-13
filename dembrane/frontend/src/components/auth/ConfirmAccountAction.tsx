@@ -1,6 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Group, Stack, Text, TextInput } from "@mantine/core";
+import {
+	Button,
+	type ButtonProps,
+	Group,
+	Stack,
+	Text,
+	TextInput,
+} from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "@/config";
@@ -8,6 +15,22 @@ import type { AccountChallenge } from "@/lib/accountFetch";
 import { useResendCooldown } from "./useResendCooldown";
 
 type Action = "sign" | "signer" | "access";
+
+const actionStyles: ButtonProps["styles"] = {
+	inner: { height: "auto" },
+	label: {
+		height: "auto",
+		lineHeight: 1.35,
+		overflowWrap: "anywhere",
+		whiteSpace: "normal",
+	},
+	root: {
+		height: "auto",
+		maxWidth: "100%",
+		minHeight: "var(--button-height)",
+		paddingBlock: 8,
+	},
+};
 
 function Confirmation({
 	challenge,
@@ -142,6 +165,7 @@ function Confirmation({
 				/>
 				{email && !locked && (
 					<Button
+						styles={actionStyles}
 						type="button"
 						variant="subtle"
 						disabled={Boolean(busy) || wait > 0}
@@ -157,6 +181,7 @@ function Confirmation({
 				)}
 				<Group gap="sm">
 					<Button
+						styles={actionStyles}
 						type="submit"
 						disabled={Boolean(busy) || locked || code.length !== 6}
 						loading={busy === "verify"}
@@ -170,6 +195,7 @@ function Confirmation({
 						)}
 					</Button>
 					<Button
+						styles={actionStyles}
 						type="button"
 						variant="subtle"
 						color="gray"
