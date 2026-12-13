@@ -1,0 +1,173 @@
+ chats
+Naar gesprekken
+Naar dashboard
+Naar de hostgids
+Naar de bibliotheek
+Naar de monitor
+Ga naar nieuw gesprek
+Naar het overzicht
+Naar de portal-editor
+Naar de projectpagina
+Naar het rapport
+Naar instellingen
+Naar de uploadpagina
+Doel
+Doel opgeslagen
+Goede bevinding
+Goed antwoord
+Begrepen
+Antwoord gekregen?
+Licenties toekennen
+Groep 1, Tafel 3, enz.
+Groeperen op
+Stuur het schrijven van rapporten met je eigen instructies.
+Het rapport begeleiden
+Begeleid
+Bevat geverifieerde artefacten
+Heb je een training afgerond?
+Help
+Hulp bij het opzetten van je project.
+Hoi
+Hoi {firstName}
+Verborgen
+Verborgen door de objectenfilter
+Verborgen voor leden van de organisatie. Beheerders van de organisatie kunnen de werkruimte nog wel vinden en eraan deelnemen.
+niet in deze presentatie
+Verborgen parel
+Verbergen
+Gegevens verbergen
+Details verbergen
+Verbergen in deze presentatie
+Ontbrekende argumenten verbergen
+Projecten verbergen
+Revisiegegevens verbergen
+Stappen verbergen
+Wijzigingen verbergen
+De dembrane event-uitnodiging verbergen kan met een betaald abonnement
+De dembrane event-uitnodiging verbergen kan met een betaald plan.
+Meldingen over grote drukte verklaren langere wachttijden op antwoorden.
+Hoogtepunt
+Specifiek Concept markeren
+geschiedenis
+Geschiedenis / details
+Notitie bij wijziging
+Behoudt positie
+Home
+Host
+hostgids
+Hostgids
+Hostgidsen worden bij het project opgeslagen en met een witte achtergrond afgedrukt.
+Feedback van de host
+Hosts kunnen antwoorden inschakelen en de prompt aanpassen in de portaalinstellingen.
+Uren
+Uren vanaf nu
+Hoe Vragen werkt en wat je ermee kunt.
+Hoe dembrane je transcript verbetert
+Hoe het werkt:
+Hoeveel opnames verwacht je in je eerste jaar?
+Hoe moeten de zinnen klinken?
+Zeg het zoals jij het zou zeggen. Een datum, een seizoen, of dat je het nog niet weet.
+https://youtu.be/y6jIf-kAYtQ
+Ik heb het canvas toegepast.
+Ik heb het doel toegepast.
+Ik heb binnenkort veel grote evenementen
+Ik heb de <0>voorwaarden</0> gelezen en ga ermee akkoord
+Ik heb ondersteuning voor een specifieke taal nodig
+Ik heb strikte privacygaranties nodig
+Ik begrijp het
+Ik begrijp het
+Ik begrijp dat {0} en diens provider deze gegevens ontvangen
+Ik weet het over een week of twee
+IBAN
+ID
+Idee
+Ideeën en hoe ze samenhangen
+Ideeën die maar kort genoemd werden maar ertoe kunnen doen.
+Inactief
+Als er een account bestaat voor <0>{0}</0>, hebben we een link gestuurd om je wachtwoord te resetten. Controleer je inbox en spammap.
+Als je hebt gezien dat gegevens zichtbaar zijn voor de verkeerde mensen, dat iemand toegang heeft die dat niet hoort te hebben, of dat er mogelijk een beveiligingslek is, gebruik dan ons <0>formulier voor beveiligingsmeldingen</0>. Je melding komt dan bij een ander team terecht en wordt sneller opgepakt. Mail bij spoed naar <1>privacy@dembrane.com</1>
+Als je tevreden bent met {objectLabel}, klik dan op "Goedkeuren" om te laten zien dat je je gehoord voelt.
+Als je iets anders nodig hebt, maken we een voorstel voor jouw situatie.
+Verwachtte je toegang? Vraag de persoon die je heeft uitgenodigd om de uitnodiging opnieuw te sturen.
+Als je niet zeker bent, is het waarschijnlijk nog niet nodig. Webhooks zijn een geavanceerde functie die meestal wordt gebruikt door ontwikkelaars of teams met aangepaste integraties. Je kunt ze altijd later instellen.
+Als je webhook-integraties instelt, zouden we graag weten wat je voor gebruik hebt. We zijn ook bezig met observability-functies, waaronder auditlogboeken en leveringstracking.
+Als je je bij een bestaande organisatie wilt aansluiten, maak dan geen nieuwe aan. Je kunt hier per ongeluk terechtkomen door:
+Beeldstijl
+Afbeeldingen mogen maximaal {MAX_FILE_MB}MB zijn
+Belangrijk
+Geïmporteerd
+Overgenomen uit een eerdere analyse
+Overgenomen uit een eerdere analyse, {day}
+Verbeter mijn instellingen
+Verbeterd
+Verbeteringen
+Verbeteringen en bugfixes
+Bezig
+In de analyse
+In gebruik
+In welke organisaties
+In je eigen woorden
+Inactief
+Inbox
+incl. {deleted} van verwijderde accounts
+Portallink opnemen
+Inbegrepen
+Inbegrepen uren opgebruikt
+Inbegrepen uren deze maand opgebruikt
+Inbegrepen in je abonnement
+Niet doorslaggevend
+Onjuist of verzonnen
+Afgeleid
+overgenomen van organisatie
+Begin
+Innovator of hoger
+Invoer en instructies
+Invoer: {inputRevisions}
+inzicht {0}
+Ontbrekende argumenten bekijken
+Instructies voor het genereren van het verificatieresultaat
+Intern
+Interne notitie
+Interne ticket, geen klant ziet dit.
+interview
+Intro
+Nieuw: Popcorn
+Ondertitel van de introductie
+Titel van de introductie
+Ongeldige code. Vraag een nieuwe aan.
+Ongeldige inloggegevens.
+Ongeldige e-mail
+Ongeldige uitnodigingslink
+Ongeldige pincode of e-mail. Probeer het opnieuw.
+Er staan uitnodigingen voor je klaar. Accepteer om aan de slag te gaan.
+Uitnodigen
+Uitnodiging afgewezen
+Nodig externe medewerkers en waarnemers uit met eigen toegangsrollen.
+Nodig leden uit om samen te werken aan projecten en gesprekken in deze werkruimte.
+Alleen op uitnodiging
+Mensen uitnodigen
+Nodig mensen uit voor {orgName}
+Uitnodiging opnieuw verstuurd
+Uitnodiging ingetrokken
+Uitnodiging verstuurd
+Uitnodiging verstuurd.
+Uitnodiging verstuurd. Het project wordt gedeeld zodra ze meedoen.
+Nodig uit voor een werkruimte, of alleen voor de organisatie.
+Nodig uit voor deze werkruimte, of alleen voor de organisatie.
+Nodig je team uit
+Werkruimte op uitnodiging
+uitgenodigd door {0}
+Uitnodigingen verlopen na 7 dagen. Vraag {inviterName} om een nieuwe te versturen.
+Factuurbedrag, EUR
+Factuur geregistreerd als betaald.
+Offline gefactureerd, geen Mollie-machtiging.
+Facturen
+Facturatie
+IP-adres
+Is dit voor intern gebruik binnen je organisatie, of voor een externe organisatie?
+Is deze werkruimte voor intern gebruik binnen je organisatie, of voor een externe organisatie die eigenaar is van haar data?
+Factuur uitgeven
+Betaallink uitgeven
+Het heeft een eigen abonnement en eigen plaatsen, niet het gedeelde abonnement van {0}. Wijzigingen hier gelden alleen voor deze werkruimte.
+Het vraagt om
+Het gesprek is verwijderd terwijl je opnam. W

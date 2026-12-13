@@ -849,6 +849,11 @@ msgid "error.chat.context_full"
 msgstr "Deze chat is vol. Verwijder enkele gesprekken om ruimte te maken voor deze."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.too_long_to_answer"
+msgstr "Deze chat is te lang om te beantwoorden. Begin een nieuwe chat."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/pricing.ts
 msgid "error.pricing.configuration_not_owned"
 msgstr "Deze configuratie is van iemand anders. Start een nieuwe."
@@ -1027,6 +1032,11 @@ msgstr "Deze link is nog niet open. De organisator is hem nog aan het instellen.
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Deze logolink is te lang. Gebruik een kortere link."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.message_too_long"
+msgstr "Dit bericht is te lang. Maak het korter dan {max} tekens."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts

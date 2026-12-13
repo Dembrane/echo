@@ -849,6 +849,11 @@ msgid "error.chat.context_full"
 msgstr "Цей чат заповнений. Вилучіть кілька розмов, щоб звільнити місце для цієї."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.too_long_to_answer"
+msgstr "Цей чат задовгий для відповіді. Почніть новий чат."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/pricing.ts
 msgid "error.pricing.configuration_not_owned"
 msgstr "Ця конфігурація належить комусь іншому. Створіть нову."
@@ -1027,6 +1032,11 @@ msgstr "Це посилання ще не відкрите. Організато
 #: src/lib/errors/messages/workspace.ts
 msgid "error.workspace.logo_url_too_long"
 msgstr "Це посилання на логотип задовге. Скористайтеся коротшим посиланням."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/chat.ts
+msgid "error.chat.message_too_long"
+msgstr "Це повідомлення задовге. Скоротіть його до {max} символів."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/billing.ts

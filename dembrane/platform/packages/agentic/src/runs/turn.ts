@@ -1,7 +1,7 @@
 import { APICallError } from "@ai-sdk/provider";
 import type { Capture } from "@dembrane/analytics";
 import type { Signed } from "@dembrane/http";
-import type { Models } from "@dembrane/llm";
+import { ContextTooLongError, type Models } from "@dembrane/llm";
 import type { Emit } from "@dembrane/notifications";
 import type { Logger } from "@dembrane/observability";
 import type { ModelMessage } from "ai";
@@ -728,6 +728,10 @@ export function upstreamError(err: unknown): Upstream | null {
   // AI SDK RetryError wraps the last attempt's error.
   for (let i = 0; i < 3 && e && typeof e === "object" && "lastError" in e; i++)
     e = (e as { lastError: unknown }).lastError;
+  // The model guard refused a prompt too long for the model, before sending it: an overflow
+  // like the provider's own, so the turn is retried with the latest turns only.
+  if (e instanceof ContextTooLongError)
+    return { code: "AGENT_UPSTREAM_413", status: 413, message: e.message };
   if (APICallError.isInstance(e)) {
     const status = e.statusCode;
     if (status === undefined)
