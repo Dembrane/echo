@@ -110,6 +110,9 @@ type TProjectChatContext = {
 	}>;
 	conversation_id_list: string[];
 	locked_conversation_id_list: string[];
+	/** Conversations a reply would read as summaries, or leave out, for the chat's model. */
+	summarized_conversation_ids?: string[];
+	omitted_conversation_ids?: string[];
 	chat_mode: "overview" | "deep_dive" | "agentic" | null; // null = not yet selected
 };
 

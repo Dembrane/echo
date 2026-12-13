@@ -1,9 +1,39 @@
 import { UnavailableError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { projectAllows } from "@dembrane/http";
+import { type GroupLimits, limitsOf } from "@dembrane/llm";
+import {
+  CHAT_FIXED_ESTIMATE,
+  type ConversationCost,
+  contentBudget,
+  fitChat,
+  forModel,
+  summaryCost,
+} from "./budget";
 import type { ChatDeps } from "./deps";
 import type { ChatRow } from "./storage";
 import { countMessageTokens, MAX_CHAT_CONTEXT_LENGTH } from "./tokens";
+
+/** The summaries of conversations; a read that fails leaves them out, so a conversation counts whole. */
+export async function readSummaries(d: ChatDeps, ids: readonly string[]) {
+  try {
+    return await d.reads.summaries(ids);
+  } catch (err) {
+    d.logger.warn({ err }, "summaries unavailable for the context size");
+    return new Map<string, string | null>();
+  }
+}
+
+/** The limits of the model this payer's replies go to; a fake without any is sized as unknown. */
+export async function chatLimits(d: ChatDeps): Promise<GroupLimits> {
+  const unknown = { model: "", ...limitsOf(""), defaultOutput: undefined };
+  try {
+    return (await d.models.limits?.("multi_modal_pro")) ?? unknown;
+  } catch (err) {
+    d.logger.warn({ err }, "model limits unavailable for the context bar");
+    return unknown;
+  }
+}
 
 /** A conversation's transcript: its chunks' text in timestamp order, blank chunks skipped. */
 export async function conversationTranscript(d: ChatDeps, conversationId: string) {
@@ -71,6 +101,13 @@ export interface ChatContext {
   conversation_id_list: string[];
   locked_conversation_id_list: string[];
   chat_mode: string | null;
+  /**
+   * Conversations a reply to this chat would read as summaries, and ones it would leave out,
+   * for the model the replies go to; empty when everything fits whole. Their `token_usage`
+   * is what they then take.
+   */
+  summarized_conversation_ids: string[];
+  omitted_conversation_ids: string[];
 }
 
 /**
@@ -78,11 +115,20 @@ export interface ChatContext {
  * used it; message tokens are counted and stored on first read. `chat` must carry its
  * used conversations.
  */
-export async function chatContext(d: ChatDeps, who: Signed, chat: ChatRow): Promise<ChatContext> {
+export async function chatContext(
+  d: ChatDeps,
+  who: Signed,
+  chat: ChatRow,
+  limits?: GroupLimits,
+): Promise<ChatContext> {
+  // Shares of the model's room when the caller knows the model; a reply, which needs only the ids, does not.
+  const budget = limits ? contentBudget(limits) : MAX_CHAT_CONTEXT_LENGTH;
+  const sized = (counted: number) => (limits ? forModel(counted) : counted) / budget;
   const messages = await d.store.messages(chat.id, { withRelations: true, order: "asc" });
   const locked = new Set<string>();
   let user = 0;
   let assistant = 0;
+  const turns: { role: "user" | "assistant"; counted: number }[] = [];
   for (const m of messages) {
     for (const rel of (m.used_conversations as { conversation_id: { id: string } | null }[]) ??
       []) {
@@ -101,6 +147,7 @@ export async function chatContext(d: ChatDeps, who: Signed, chat: ChatRow): Prom
     }
     if (from === "user") user += tokens;
     else assistant += tokens;
+    turns.push({ role: from, counted: tokens });
   }
 
   const ctx: ChatContext = {
@@ -108,10 +155,12 @@ export async function chatContext(d: ChatDeps, who: Signed, chat: ChatRow): Prom
     conversation_id_list: [],
     locked_conversation_id_list: [],
     messages: [
-      { role: "user", token_usage: user / MAX_CHAT_CONTEXT_LENGTH },
-      { role: "assistant", token_usage: assistant / MAX_CHAT_CONTEXT_LENGTH },
+      { role: "user", token_usage: sized(user) },
+      { role: "assistant", token_usage: sized(assistant) },
     ],
     chat_mode: chat.chat_mode,
+    summarized_conversation_ids: [],
+    omitted_conversation_ids: [],
   };
 
   const meta: [string, string, boolean][] = [];
@@ -137,10 +186,40 @@ export async function chatContext(d: ChatDeps, who: Signed, chat: ChatRow): Prom
       conversation_id: id,
       conversation_participant_name: name,
       locked: isLocked,
-      token_usage: (counts.get(id) ?? 0) / MAX_CHAT_CONTEXT_LENGTH,
+      token_usage: sized(counts.get(id) ?? 0),
     });
     ctx.conversation_id_list.push(id);
     if (isLocked) ctx.locked_conversation_id_list.push(id);
+  }
+  // What a reply would do with this chat, by the planner that makes it. Overview chats send
+  // summaries only and agentic ones read with tools, so nothing is cut there.
+  if (limits && meta.length && chat.chat_mode === "deep_dive") {
+    const ids = meta.map(([id]) => id);
+    const summaries = await readSummaries(d, ids);
+    const conversations: ConversationCost[] = ids.map((id) => ({
+      full: forModel(counts.get(id) ?? 0),
+      summary: summaryCost(summaries.get(id)),
+    }));
+    const plan = fitChat({
+      limits,
+      desiredOutput: limits.defaultOutput ?? limits.maxOutput,
+      fixed: CHAT_FIXED_ESTIMATE,
+      conversations,
+      history: turns.map((t) => ({ role: t.role, tokens: forModel(t.counted) })),
+    });
+    // The bar shows what a reply sends: a conversation read as its summary takes the room of
+    // its summary, one left out none, so the bar never runs past full.
+    plan?.conversations.forEach((how, i) => {
+      const id = ids[i] as string;
+      const entry = ctx.conversations.find((c) => c.conversation_id === id);
+      if (how === "summary") {
+        ctx.summarized_conversation_ids.push(id);
+        if (entry) entry.token_usage = (conversations[i]?.summary ?? 0) / budget;
+      } else if (how === "omitted") {
+        ctx.omitted_conversation_ids.push(id);
+        if (entry) entry.token_usage = 0;
+      }
+    });
   }
   return ctx;
 }

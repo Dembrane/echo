@@ -151,6 +151,11 @@ msgstr "{0, plural, one {# Gespräch wird aufgenommen} other {# Gespräche werde
 msgid "{0, plural, one {# conversation will be hidden along with it.} other {# conversations will be hidden along with it.}}"
 msgstr "{0, plural, one {# Gespräch wird ebenfalls ausgeblendet.} other {# Gespräche werden ebenfalls ausgeblendet.}}"
 
+#. placeholder {0}: summarized.size
+#: src/components/chat/ChatContextProgress.tsx
+msgid "{0, plural, one {# conversation will be read as a summary, without its exact words.} other {# conversations will be read as summaries, without their exact words.}}"
+msgstr "{0, plural, one {# Gespräch wird als Zusammenfassung gelesen, ohne den genauen Wortlaut.} other {# Gespräche werden als Zusammenfassungen gelesen, ohne den genauen Wortlaut.}}"
+
 #. placeholder {0}: counts.conversations
 #. placeholder {0}: p.conversation_count
 #. placeholder {0}: project.conversations_count ?? project?.conversations?.length ?? 0
@@ -354,6 +359,11 @@ msgstr "{0, plural, one {# Gespräch wird verwendet:} other {# Gespräche werden
 #: src/components/chat/References.tsx
 msgid "{0}"
 msgstr "{0}"
+
+#. placeholder {0}: m.conversation_participant_name ?? ""
+#: src/components/chat/ChatContextProgress.tsx
+msgid "{0} - read as a summary"
+msgstr "{0} - als Zusammenfassung gelesen"
 
 #. placeholder {0}: methodology.name
 #: src/components/methodology/ProjectMethodologySection.tsx
@@ -864,6 +874,10 @@ msgstr "{newErrors, plural, one {# Gespräch konnte nicht transkribiert werden.}
 #: src/components/chat/CanvasSuggestionCard.tsx
 msgid "{nextCadence} min"
 msgstr "{nextCadence} Min."
+
+#: src/components/chat/ChatContextProgress.tsx
+msgid "{omittedCount, plural, one {# conversation will be left out.} other {# conversations will be left out.}}"
+msgstr "{omittedCount, plural, one {# Gespräch wird weggelassen.} other {# Gespräche werden weggelassen.}}"
 
 #: src/features/support/staff/labels.ts
 msgid "{org} (unplaced)"
