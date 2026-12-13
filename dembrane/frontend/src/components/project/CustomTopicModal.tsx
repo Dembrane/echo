@@ -69,7 +69,7 @@ export const CustomTopicModal = ({
 		if (!opened) return;
 
 		if (mode === "edit" && topic) {
-			const translationLabels: Record<string, string> = {};
+			const translationLabels: Record<string, string> = Object.create(null);
 			for (const lang of SUPPORTED_LANGUAGES) {
 				translationLabels[lang.code] =
 					topic.translations?.[lang.code]?.label ?? "";
@@ -111,7 +111,7 @@ export const CustomTopicModal = ({
 	const handleSubmit = () => {
 		if (!canSubmit) return;
 
-		const translations: Record<string, string> = {};
+		const translations: Record<string, string> = Object.create(null);
 		for (const lang of SUPPORTED_LANGUAGES) {
 			const val = labels[lang.code]?.trim();
 			if (val) {

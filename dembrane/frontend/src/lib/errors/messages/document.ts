@@ -59,6 +59,10 @@ export const document = {
 		message:
 			"This document changed since you opened it. Reload the page and try again.",
 	}),
+	"document.file_integrity": msg({
+		id: "error.document.file_integrity",
+		message: "We could not verify this file. Please contact support.",
+	}),
 	"document.image_not_png": msg({
 		id: "error.document.image_not_png",
 		message:

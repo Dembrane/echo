@@ -33,7 +33,7 @@ export const title = (name: string) =>
 
 /** The JSON schema pydantic generated for a tool's argument model, key order included. */
 export function inputSchema(tool: string, params: readonly Param[]): Record<string, unknown> {
-  const properties: Record<string, unknown> = {};
+  const properties: Record<string, unknown> = Object.create(null);
   const required: string[] = [];
   for (const p of params) {
     const t = title(p.name);
@@ -189,9 +189,9 @@ export function validateArgs(
   args: Record<string, unknown>,
 ): Record<string, unknown> {
   const issues: Issue[] = [];
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = Object.create(null);
   for (const p of params) {
-    if (!(p.name in args)) {
+    if (!Object.hasOwn(args, p.name)) {
       if (p.kind === "str")
         issues.push({ loc: p.name, type: "missing", msg: "Field required", input: args });
       else out[p.name] = p.kind === "optstr" || p.kind === "optbool" ? null : p.default;

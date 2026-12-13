@@ -24,7 +24,16 @@ const {
 export function staffStorage(db: Db) {
   return {
     /** Live workspaces with their billing account's commercial fields, for the rollup. */
-    async rollupWorkspaces() {
+    async rollupWorkspaces(orgId?: string) {
+      // Count the whole plan, including workspaces that pool seats. Fetch no
+      // unrelated plans when a person is reading one organisation's card.
+      const linkedAccounts =
+        orgId === undefined
+          ? undefined
+          : db
+              .select({ id: workspace.billing_account_id })
+              .from(workspace)
+              .where(and(eq(workspace.org_id, orgId), isNull(workspace.deleted_at)));
       return db
         .select({
           id: workspace.id,
@@ -51,7 +60,12 @@ export function staffStorage(db: Db) {
         })
         .from(workspace)
         .leftJoin(billing_account, eq(billing_account.id, workspace.billing_account_id))
-        .where(isNull(workspace.deleted_at))
+        .where(
+          and(
+            isNull(workspace.deleted_at),
+            linkedAccounts && inArray(workspace.billing_account_id, linkedAccounts),
+          ),
+        )
         .orderBy(asc(workspace.id));
     },
 

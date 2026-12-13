@@ -92,7 +92,7 @@ async function roomWriter(d: AccountsDeps, tx: Tx, who: Signed, orgId: string) {
   const actor = members.find(
     (m) => m.appUserId === who.appUserId && m.directusUserId === who.directusUserId,
   );
-  if (!org || org.deleted_at || !actor || !who.appUserId || who.staffPolicies)
+  if (!org || org.deleted_at || !actor || !who.appUserId || who.authKind === "staff_api_key")
     throw new NotFoundError("organisation.not_found");
   const me = await store.identity(tx, who.directusUserId);
   if (!me?.verified || !me.email) throw new NotFoundError("room.person_not_found");
@@ -814,7 +814,7 @@ export async function acceptRoomInvite(
     const { hit } = await invitedRow(d, tx, orgId, body.invite);
     const { row } = hit;
     const me = await store.identity(tx, who.directusUserId);
-    if (who.staffPolicies || !me?.verified || me.email.toLowerCase() !== row.email)
+    if (who.authKind === "staff_api_key" || !me?.verified || me.email.toLowerCase() !== row.email)
       throw new ForbiddenError("invite.not_for_you");
     const grant = await store.roomGrant(tx, row);
     if (!grant) throw new NotFoundError("invite.not_found");

@@ -8,6 +8,7 @@ import { createMemoryRouter, RouterProvider, useParams } from "react-router";
 import { Toaster } from "@/components/common/Toaster";
 import { I18nProvider } from "@/components/layout/I18nProvider";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { API_BASE_URL } from "@/config";
 import {
 	ACTORS,
 	fixtureActor,
@@ -39,8 +40,8 @@ import { inEnglish } from "./accountFixturesEnglish";
 // unfilled how full the room is; ?visit=0|1|3 the labels a colleague was given. The join
 // page (a path ending in /account/join) takes the invitation's real token from
 // ?join=open|accepted|closed: Noor's waiting invitation, Sam's taken up, Noor's lapsed.
-// The staff demo screens are here too: /en-US/admin/accounts/new-demo, which goes on to
-// /en-US/admin/accounts/demos/:demoId when the form is sent. Two drafts in an organisation
+// The staff demo screens are here too: /en-US/staff/accounts/new-demo, which goes on to
+// /en-US/staff/accounts/demos/:demoId when the form is sent. Two drafts in an organisation
 // whose publish with the email on is refused open directly by their ids in
 // PUBLISH_REFUSALS (fixtureBackend.ts): one whose contact left the organisation, one
 // whose organisation was deleted.
@@ -74,12 +75,27 @@ if (path.split("/")[1]?.startsWith("en"))
 // stored first, as choosing it in the app would.
 storeLanguage(path.split("/")[1] ?? "en-US");
 // The staff card asks who is looking; the harness answers "staff".
-if (path.includes("/admin/")) {
-	queryClient.setQueryData(["v2", "me"], {
+if (path.includes("/staff/") || path.includes("/admin/")) {
+	const readOnly = search.get("access") === "accounts-reader";
+	const viewer = {
+		directus_user_id: "staff",
 		display_name: "Staff",
 		email: "staff@dembrane.com",
 		is_staff: true,
-	});
+		staff_policies: readOnly
+			? ["staff:accounts"]
+			: ["staff:accounts", "staff:support_join"],
+		staff_read_only: readOnly ? ["staff:accounts"] : [],
+	};
+	queryClient.setQueryData(["v2", "me"], viewer);
+	// Staff pages recheck the session on entry and when the tab regains focus.
+	const realFetch = window.fetch.bind(window);
+	window.fetch = (url, init) =>
+		String(url) === `${API_BASE_URL}/v2/me`
+			? search.get("access") === "session"
+				? realFetch("/e2e/staff-session.json", init)
+				: Promise.resolve(Response.json(viewer))
+			: realFetch(url, init);
 } else if (!path.includes("/account/join") && !path.includes("?invite=")) {
 	queryClient.setQueryData(["v2", "me"], {
 		email: ACTORS[fixtureActor()].email,
@@ -143,16 +159,16 @@ const router = createMemoryRouter(
 		},
 		{
 			element: <NewDemoRoute />,
-			path: "/:language/admin/accounts/new-demo",
+			path: "/:language/staff/accounts/new-demo",
 		},
 		{
 			element: <DemoRoute />,
-			path: "/:language/admin/accounts/demos/:demoId",
+			path: "/:language/staff/accounts/demos/:demoId",
 		},
-		{ element: <AccountCardRoute />, path: "/:language/admin/accounts/:orgId" },
+		{ element: <AccountCardRoute />, path: "/:language/staff/accounts/:orgId" },
 		{
 			element: <DocumentRoute />,
-			path: "/:language/admin/accounts/:orgId/documents/:docId",
+			path: "/:language/staff/accounts/:orgId/documents/:docId",
 		},
 	],
 	{ initialEntries: [path] },

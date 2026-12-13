@@ -216,7 +216,7 @@ export function presentRoutes(deps: PresentRoutesDeps) {
     const { body } = await p.validate(c.req, { body: openingBody });
     const { report, project, access } = await popcornReport(ad, who, id(c), "project:update");
     const words = dict(excludeNone(body.patch));
-    const patch: Json = {};
+    const patch: Json = Object.create(null);
     for (const [block, value] of Object.entries(words)) if (truthy(value)) patch[block] = value;
     if (!Object.keys(patch).length) throw new ValidationError("present.opening_patch_empty");
     const state = await publishOpening(d, report, patch, (published, store) =>

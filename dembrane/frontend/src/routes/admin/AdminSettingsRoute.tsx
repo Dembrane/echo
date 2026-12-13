@@ -7,11 +7,14 @@ import {
 	Badge,
 	Box,
 	Button,
+	Center,
 	Checkbox,
 	Collapse,
 	Container,
 	Divider,
+	Drawer,
 	Group,
+	Loader,
 	Modal,
 	MultiSelect,
 	NumberInput,
@@ -23,7 +26,6 @@ import {
 	SimpleGrid,
 	Skeleton,
 	Stack,
-	Table,
 	Tabs,
 	Text,
 	TextInput,
@@ -35,27 +37,27 @@ import { DatePickerInput } from "@mantine/dates";
 import { useDisclosure, useDocumentTitle } from "@mantine/hooks";
 import {
 	ArrowSquareOutIcon,
-	ArrowsDownUpIcon,
 	CaretDownIcon,
 	CaretRightIcon,
 	DotsThreeIcon,
 	DownloadSimpleIcon,
 	MagnifyingGlassIcon,
-	SortAscendingIcon,
-	SortDescendingIcon,
 } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-	type ColumnDef,
-	flexRender,
-	getCoreRowModel,
-	getFilteredRowModel,
-	getSortedRowModel,
-	type SortingState,
-	useReactTable,
-} from "@tanstack/react-table";
-import { Fragment, lazy, Suspense, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+	lazy,
+	type ReactNode,
+	Suspense,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
+import {
+	Navigate,
+	useLocation,
+	useParams,
+	useSearchParams,
+} from "react-router";
 import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StaffOnlyNotice } from "@/components/common/StaffOnlyNotice";
@@ -64,17 +66,38 @@ import { UsageFreshness } from "@/components/common/UsageFreshness";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { AdminResponseFeedbackPanel } from "@/components/feedback/AdminResponseFeedbackPanel";
-import { StaffTrainingPanel } from "@/components/training";
 import { API_BASE_URL } from "@/config";
+import { useBillingRollup } from "@/features/staff/billing/api";
+import type { SubscriptionStatFilter } from "@/features/staff/billing/SubscriptionsAnalyticsHeader";
+import { StaffI18n } from "@/features/staff/i18n";
+import {
+	canViewStaffNavItem,
+	getStaffNavDescription,
+	getStaffNavLabel,
+	getVisibleStaffNavItems,
+	resolveStaffLegacyRedirect,
+	STAFF_NAV_BY_ID,
+	type StaffNavId,
+	type StaffNavItem,
+	staffSubjectFromMe,
+} from "@/features/staff/shell/navConfig";
+import { StaffLockedNotice } from "@/features/staff/shell/StaffLockedNotice";
+import { StaffPageHeader } from "@/features/staff/shell/StaffPageHeader";
+import {
+	type QuickFilterDef,
+	type SavedViewPreset,
+	type SelectOption,
+	SelectPill,
+	type StaffBadgeColor,
+	type StaffColumnDef,
+	StaffDataView,
+} from "@/features/staff/views";
 import type { AiBudgetOverride } from "@/hooks/useAiCosts";
+import { useStaffViewer } from "@/hooks/useStaffViewer";
 import { useV2Me } from "@/hooks/useV2Me";
 import { ApiRequestError } from "@/lib/errors/read";
-import {
-	type BillingPeriod,
-	PURCHASABLE_TIERS,
-	TIER_ORDER,
-	type Tier,
-} from "@/lib/tiers";
+import { staffFetch } from "@/lib/staffFetch";
+import { type BillingPeriod, TIER_ORDER, type Tier } from "@/lib/tiers";
 import { AiBudgetEditor } from "./AiBudgetEditor";
 import { JoinSupportControl } from "./JoinSupportControl";
 
@@ -87,6 +110,7 @@ const tierColors: Record<string, string> = {
 	innovator: "violet",
 	pilot: "gray",
 	pioneer: "primary",
+	steward: "teal",
 };
 
 type BillingContact = {
@@ -218,7 +242,9 @@ type ExternalLedOrgRow = {
 };
 
 async function fetchJson<T>(path: string): Promise<T | null> {
-	const res = await fetch(`${API_BASE_URL}${path}`, { credentials: "include" });
+	const res = await staffFetch(`${API_BASE_URL}${path}`, {
+		credentials: "include",
+	});
 	if (!res.ok) return null;
 	return res.json();
 }
@@ -269,45 +295,6 @@ function PeriodSelector({
 				value: String(opt.offset),
 			}))}
 		/>
-	);
-}
-
-/**
- * Header cell for a sortable column. Renders a faint sort handle by
- * default so the column advertises that it's sortable — otherwise
- * staff had no way to tell except clicking blindly. Active sort
- * replaces the handle with a darker asc/desc icon.
- */
-function SortableHeader({
-	label,
-	sorted,
-	align = "left",
-}: {
-	label: string;
-	sorted: false | "asc" | "desc";
-	align?: "left" | "right";
-}) {
-	return (
-		<Group
-			gap={4}
-			wrap="nowrap"
-			justify={align === "right" ? "flex-end" : "flex-start"}
-		>
-			<Text size="xs" c="dimmed">
-				{label}
-			</Text>
-			{sorted === "asc" ? (
-				<SortAscendingIcon size={16} />
-			) : sorted === "desc" ? (
-				<SortDescendingIcon size={16} />
-			) : (
-				<ArrowsDownUpIcon
-					size={16}
-					color="var(--mantine-color-dimmed)"
-					aria-hidden
-				/>
-			)}
-		</Group>
 	);
 }
 
@@ -400,7 +387,7 @@ function DiscountEditor({
 					body.clear_percent_discount = true;
 				}
 			}
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/admin/billing-accounts/${accountId}/discount`,
 				{
 					body: JSON.stringify(body),
@@ -499,7 +486,7 @@ function OrgPartnerToggle({
 	const queryClient = useQueryClient();
 	const mutation = useMutation({
 		mutationFn: async (next: boolean) => {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/admin/orgs/${orgId}/partner`,
 				{
 					body: JSON.stringify({ is_partner: next }),
@@ -560,7 +547,7 @@ function ChangeTierControl({ row }: { row: BillingRow }) {
 
 	const mutation = useMutation({
 		mutationFn: async () => {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/workspaces/${row.workspace_id}/tier`,
 				{
 					body: JSON.stringify({ reason: "Staff dashboard tier change", tier }),
@@ -712,7 +699,7 @@ function BillingModeControl({
 
 	const mutation = useMutation({
 		mutationFn: async () => {
-			const res = await fetch(
+			const res = await staffFetch(
 				isManaged
 					? `${API_BASE_URL}/v2/admin/billing-accounts/${billingAccountId}/set-saas`
 					: `${API_BASE_URL}/v2/admin/billing-accounts/${billingAccountId}/set-managed`,
@@ -1161,6 +1148,12 @@ function AccountActionsModal({
 				</Group>
 			}
 			size="md"
+			styles={{
+				body: {
+					maxHeight: "calc(85vh - 80px)",
+					overflowY: "auto",
+				},
+			}}
 		>
 			<Stack gap="xs">
 				<Text size="xs" c="dimmed">
@@ -1258,8 +1251,273 @@ function AccountBillingTable({
 	onOpenWorkspace: (row: BillingRow) => void;
 	payingTotal: number;
 }) {
-	const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-	const toggle = (id: string) => setExpanded((e) => ({ ...e, [id]: !e[id] }));
+	const [expandedAccountId, setExpandedAccountId] = useState<string | null>(
+		null,
+	);
+
+	const expandedAccount = useMemo(
+		() =>
+			accounts.find((a) => a.billing_account_id === expandedAccountId) ?? null,
+		[accounts, expandedAccountId],
+	);
+
+	const accountColumns = useMemo<readonly StaffColumnDef<AccountRow>[]>(
+		() => [
+			{
+				accessor: (account) => accountIdentifyingName(account),
+				id: "account",
+				isPrimary: true,
+				kind: "text",
+				label: t`Account`,
+				minWidth: 220,
+				render: (account) => (
+					<Group
+						gap="xs"
+						wrap="nowrap"
+						style={account.is_comped ? { opacity: 0.85 } : undefined}
+					>
+						<Text size="xs" truncate maw={220}>
+							{accountIdentifyingName(account)}
+						</Text>
+						<AccountBadges account={account} />
+					</Group>
+				),
+				width: 260,
+			},
+			{
+				accessor: (account) => accountRowScopeLabel(account.account_scope),
+				id: "scope",
+				kind: "text",
+				label: t`Scope`,
+				minWidth: 110,
+				render: (account) => (
+					<Text size="xs" c="dimmed">
+						{accountRowScopeLabel(account.account_scope)}
+					</Text>
+				),
+				width: 120,
+			},
+			{
+				accessor: (account) => account.tier,
+				groupable: true,
+				id: "tier",
+				kind: "text",
+				label: t`Tier`,
+				minWidth: 110,
+				render: (account) => (
+					<Badge
+						size="xs"
+						color={tierColors[account.tier] ?? "gray"}
+						variant="light"
+						tt="capitalize"
+					>
+						{account.tier}
+					</Badge>
+				),
+				width: 120,
+			},
+			{
+				accessor: (account) =>
+					account.workspaces.reduce(
+						(sum, ws) => sum + (ws.audio_hours || 0),
+						0,
+					),
+				align: "right",
+				id: "hours",
+				kind: "number",
+				label: t`Hours`,
+				minWidth: 96,
+				render: (account) => {
+					const totalHours = account.workspaces.reduce(
+						(sum, ws) => sum + (ws.audio_hours || 0),
+						0,
+					);
+					return <Text size="xs">{totalHours.toFixed(1)}h</Text>;
+				},
+				width: 104,
+			},
+			{
+				accessor: (account) => account.seat_count + account.external_count,
+				align: "right",
+				id: "seats",
+				kind: "number",
+				label: t`Seats`,
+				minWidth: 88,
+				render: (account) => (
+					<Text size="xs">{account.seat_count + account.external_count}</Text>
+				),
+				width: 96,
+			},
+			{
+				accessor: (account) =>
+					account.is_comped ? 0 : account.total_forecast_eur,
+				align: "right",
+				id: "forecast",
+				kind: "currency_eur",
+				label: t`Forecast`,
+				minWidth: 110,
+				render: (account) =>
+					account.is_comped ? (
+						<Text size="xs" c="dimmed">
+							€0
+						</Text>
+					) : (
+						<Text size="xs">{formatEur(account.total_forecast_eur)}</Text>
+					),
+				width: 120,
+			},
+			{
+				accessor: (account) => account.workspaces.length,
+				filterable: false,
+				id: "workspaces",
+				kind: "number",
+				label: t`Workspaces`,
+				minWidth: 120,
+				render: (account) => {
+					const isOpen = expandedAccountId === account.billing_account_id;
+					return (
+						<Button
+							size="xs"
+							variant={isOpen ? "light" : "subtle"}
+							color="gray"
+							leftSection={
+								isOpen ? (
+									<CaretDownIcon size={16} />
+								) : (
+									<CaretRightIcon size={16} />
+								)
+							}
+							onClick={() =>
+								setExpandedAccountId((prev) =>
+									prev === account.billing_account_id
+										? null
+										: account.billing_account_id,
+								)
+							}
+							aria-label={t`Expand workspaces`}
+						>
+							{account.workspaces.length}
+						</Button>
+					);
+				},
+				width: 130,
+			},
+			{
+				accessor: (account) => account.billing_account_id,
+				align: "right",
+				filterable: false,
+				id: "actions",
+				kind: "text",
+				label: t`Actions`,
+				minWidth: 100,
+				render: (account) => (
+					<ActionIcon
+						variant="subtle"
+						color="gray"
+						onClick={() => onOpenAccount(account)}
+						aria-label={t`Open account actions`}
+					>
+						<DotsThreeIcon size={20} />
+					</ActionIcon>
+				),
+				sortable: false,
+				width: 100,
+			},
+		],
+		[expandedAccountId, onOpenAccount],
+	);
+
+	const workspaceColumns = useMemo<readonly StaffColumnDef<BillingRow>[]>(
+		() => [
+			{
+				accessor: (ws) => ws.workspace_name,
+				id: "workspace_name",
+				isPrimary: true,
+				kind: "text",
+				label: t`Workspace`,
+				minWidth: 180,
+				render: (ws) => (
+					<Anchor
+						component={I18nLink}
+						to={`/w/${ws.workspace_id}/settings/billing`}
+						size="xs"
+					>
+						{ws.workspace_name}
+					</Anchor>
+				),
+				width: 240,
+			},
+			{
+				accessor: (ws) => (ws.is_active ? "active" : "inactive"),
+				id: "status",
+				kind: "text",
+				label: t`Status`,
+				minWidth: 100,
+				render: (ws) =>
+					ws.is_active ? (
+						<Badge size="xs" color="primary" variant="light">
+							<Trans>Active</Trans>
+						</Badge>
+					) : (
+						<Badge size="xs" color="gray" variant="light">
+							<Trans>Inactive</Trans>
+						</Badge>
+					),
+				width: 110,
+			},
+			{
+				accessor: (ws) => ws.audio_hours,
+				align: "right",
+				id: "hours",
+				kind: "number",
+				label: t`Hours`,
+				minWidth: 150,
+				render: (ws) => (
+					<UsageBar
+						used={ws.audio_hours}
+						cap={ws.audio_hours_included}
+						unit="h"
+						block={ws.pilot_hard_block}
+					/>
+				),
+				width: 180,
+			},
+			{
+				accessor: (ws) => ws.seat_count + ws.external_count,
+				align: "right",
+				id: "seats",
+				kind: "number",
+				label: t`Seats`,
+				minWidth: 88,
+				render: (ws) => (
+					<Text size="xs">{ws.seat_count + ws.external_count}</Text>
+				),
+				width: 96,
+			},
+			{
+				accessor: (ws) => ws.workspace_id,
+				align: "right",
+				filterable: false,
+				id: "actions",
+				kind: "text",
+				label: t`Actions`,
+				minWidth: 100,
+				render: (ws) => (
+					<ActionIcon
+						variant="subtle"
+						color="gray"
+						onClick={() => onOpenWorkspace(ws)}
+						aria-label={t`Open workspace actions`}
+					>
+						<DotsThreeIcon size={20} />
+					</ActionIcon>
+				),
+				sortable: false,
+				width: 100,
+			},
+		],
+		[onOpenWorkspace],
+	);
 
 	if (accounts.length === 0) {
 		return (
@@ -1270,225 +1528,59 @@ function AccountBillingTable({
 	}
 
 	return (
-		<Table.ScrollContainer minWidth={720}>
-			<Table verticalSpacing="xs" highlightOnHover>
-				<Table.Thead>
-					<Table.Tr>
-						<Table.Th style={{ width: 28 }} />
-						<Table.Th>
-							<Trans>Account</Trans>
-						</Table.Th>
-						<Table.Th>
-							<Trans>Tier</Trans>
-						</Table.Th>
-						<Table.Th style={{ textAlign: "right" }}>
-							<Trans>Hours</Trans>
-						</Table.Th>
-						<Table.Th style={{ textAlign: "right" }}>
-							<Trans>Seats</Trans>
-						</Table.Th>
-						<Table.Th style={{ textAlign: "right" }}>
-							<Trans>Forecast</Trans>
-						</Table.Th>
-						<Table.Th style={{ width: 36 }} />
-					</Table.Tr>
-				</Table.Thead>
-				<Table.Tbody>
-					{accounts.map((account) => {
-						const isOpen = expanded[account.billing_account_id] ?? false;
-						// Account-level hours = sum of its workspaces' hours this cycle.
-						const totalHours = account.workspaces.reduce(
-							(sum, ws) => sum + (ws.audio_hours || 0),
-							0,
-						);
-						return (
-							<Fragment key={account.billing_account_id}>
-								<Table.Tr
-									style={account.is_comped ? { opacity: 0.85 } : undefined}
-								>
-									<Table.Td>
-										<ActionIcon
-											variant="subtle"
-											color="gray"
-											onClick={() => toggle(account.billing_account_id)}
-											aria-label={t`Expand workspaces`}
-										>
-											{isOpen ? (
-												<CaretDownIcon size={20} />
-											) : (
-												<CaretRightIcon size={20} />
-											)}
-										</ActionIcon>
-									</Table.Td>
-									<Table.Td>
-										<Stack gap="xs" style={{ minWidth: 0 }}>
-											<Group gap="xs" wrap="nowrap">
-												<Text size="xs" truncate maw={220}>
-													{accountIdentifyingName(account)}
-												</Text>
-												<AccountBadges account={account} />
-											</Group>
-											<Text size="xs" c="dimmed">
-												{accountRowScopeLabel(account.account_scope)}
-											</Text>
-										</Stack>
-									</Table.Td>
-									<Table.Td>
-										<Badge
-											size="xs"
-											color={tierColors[account.tier] ?? "gray"}
-											variant="light"
-											tt="capitalize"
-										>
-											{account.tier}
-										</Badge>
-									</Table.Td>
-									<Table.Td style={{ textAlign: "right" }}>
-										<Text size="xs">{totalHours.toFixed(1)}h</Text>
-									</Table.Td>
-									<Table.Td style={{ textAlign: "right" }}>
-										<Text size="xs">
-											{account.seat_count + account.external_count}
-										</Text>
-									</Table.Td>
-									<Table.Td style={{ textAlign: "right" }}>
-										{account.is_comped ? (
-											<Text size="xs" c="dimmed">
-												€0
-											</Text>
-										) : (
-											<Text size="xs">
-												{formatEur(account.total_forecast_eur)}
-											</Text>
-										)}
-									</Table.Td>
-									<Table.Td>
-										<ActionIcon
-											variant="subtle"
-											color="gray"
-											onClick={() => onOpenAccount(account)}
-											aria-label={t`Open account actions`}
-										>
-											<DotsThreeIcon size={20} />
-										</ActionIcon>
-									</Table.Td>
-								</Table.Tr>
-								<Table.Tr>
-									<Table.Td colSpan={7} p={0} style={{ border: 0 }}>
-										<Collapse in={isOpen}>
-											<Box px="md" py="xs">
-												<Title order={5} mb="xs">
-													<Trans>Workspaces</Trans>
-												</Title>
-												<Table verticalSpacing={4} withRowBorders={false}>
-													<Table.Thead>
-														<Table.Tr>
-															<Table.Th>
-																<Text size="xs">
-																	<Trans>Workspace</Trans>
-																</Text>
-															</Table.Th>
-															<Table.Th>
-																<Text size="xs">
-																	<Trans>Status</Trans>
-																</Text>
-															</Table.Th>
-															<Table.Th style={{ textAlign: "right" }}>
-																<Text size="xs">
-																	<Trans>Hours</Trans>
-																</Text>
-															</Table.Th>
-															<Table.Th style={{ textAlign: "right" }}>
-																<Text size="xs">
-																	<Trans>Seats</Trans>
-																</Text>
-															</Table.Th>
-															<Table.Th style={{ width: 36 }} />
-														</Table.Tr>
-													</Table.Thead>
-													<Table.Tbody>
-														{account.workspaces.map((ws) => (
-															<Table.Tr key={ws.workspace_id}>
-																<Table.Td>
-																	<Anchor
-																		component={I18nLink}
-																		to={`/w/${ws.workspace_id}/settings/billing`}
-																		size="xs"
-																	>
-																		{ws.workspace_name}
-																	</Anchor>
-																</Table.Td>
-																<Table.Td>
-																	{ws.is_active ? (
-																		<Badge
-																			size="xs"
-																			color="primary"
-																			variant="light"
-																		>
-																			<Trans>Active</Trans>
-																		</Badge>
-																	) : (
-																		<Badge
-																			size="xs"
-																			color="gray"
-																			variant="light"
-																		>
-																			<Trans>Inactive</Trans>
-																		</Badge>
-																	)}
-																</Table.Td>
-																<Table.Td style={{ textAlign: "right" }}>
-																	<UsageBar
-																		used={ws.audio_hours}
-																		cap={ws.audio_hours_included}
-																		unit="h"
-																		block={ws.pilot_hard_block}
-																	/>
-																</Table.Td>
-																<Table.Td style={{ textAlign: "right" }}>
-																	<Text size="xs">
-																		{ws.seat_count + ws.external_count}
-																	</Text>
-																</Table.Td>
-																<Table.Td style={{ width: 36 }}>
-																	<ActionIcon
-																		variant="subtle"
-																		color="gray"
-																		onClick={() => onOpenWorkspace(ws)}
-																		aria-label={t`Open workspace actions`}
-																	>
-																		<DotsThreeIcon size={20} />
-																	</ActionIcon>
-																</Table.Td>
-															</Table.Tr>
-														))}
-													</Table.Tbody>
-												</Table>
-											</Box>
-										</Collapse>
-									</Table.Td>
-								</Table.Tr>
-							</Fragment>
-						);
-					})}
-				</Table.Tbody>
-				<Table.Tfoot>
-					<Table.Tr>
-						<Table.Td />
-						<Table.Td>
-							<Text size="xs">
-								<Trans>Paying revenue</Trans>
-							</Text>
-						</Table.Td>
-						<Table.Td colSpan={3} />
-						<Table.Td style={{ textAlign: "right" }}>
-							<Text size="xs">{formatEur(payingTotal)}</Text>
-						</Table.Td>
-						<Table.Td />
-					</Table.Tr>
-				</Table.Tfoot>
-			</Table>
-		</Table.ScrollContainer>
+		<Stack gap="md">
+			<StaffDataView<AccountRow>
+				objectKey="billing_accounts_rollup"
+				urlNamespace="billing_accounts"
+				enableRemoteViews={false}
+				enableCsvExport={false}
+				rows={accounts}
+				columns={accountColumns}
+				getRowId={(account) => account.billing_account_id}
+				searchPlaceholder={t`Search accounts`}
+				emptyTitle={t`No billing accounts match the current filters.`}
+				emptyDescription={t`Adjust the tier, status, or search filters above.`}
+			/>
+			<Group justify="space-between" align="center" px="xs">
+				<Text size="xs" c="dimmed">
+					<Trans>Paying revenue</Trans>
+				</Text>
+				<Text size="xs">{formatEur(payingTotal)}</Text>
+			</Group>
+			{expandedAccount && (
+				<Paper withBorder p="md">
+					<Stack gap="sm">
+						<Group justify="space-between" align="center">
+							<Title order={5}>
+								<Trans>
+									Workspaces for {accountIdentifyingName(expandedAccount)}
+								</Trans>
+							</Title>
+							<Button
+								size="xs"
+								variant="subtle"
+								color="gray"
+								onClick={() => setExpandedAccountId(null)}
+							>
+								<Trans>Close</Trans>
+							</Button>
+						</Group>
+						<StaffDataView<BillingRow>
+							objectKey="billing_account_workspaces"
+							urlNamespace="billing_ws"
+							enableRemoteViews={false}
+							enableCsvExport={false}
+							rows={expandedAccount.workspaces}
+							columns={workspaceColumns}
+							getRowId={(ws) => ws.workspace_id}
+							searchPlaceholder={t`Search workspaces`}
+							emptyTitle={t`No workspaces`}
+							emptyDescription={t`This billing account has no workspaces.`}
+						/>
+					</Stack>
+				</Paper>
+			)}
+		</Stack>
 	);
 }
 
@@ -1612,6 +1704,12 @@ function UsageAndBillingPanel() {
 	});
 
 	const handleExport = () => {
+		const formulaPrefix = /^[=+\-@\t\r]/;
+		const escapeCsvCell = (value: unknown): string => {
+			const raw = String(value ?? "");
+			const safe = formulaPrefix.test(raw) ? `'${raw}` : raw;
+			return `"${safe.replace(/"/g, '""')}"`;
+		};
 		const headers = [
 			"billing_account_id",
 			"account_label",
@@ -1664,7 +1762,7 @@ function UsageAndBillingPanel() {
 					r.workspace_admins[0]?.email ?? "",
 					r.is_active ? "yes" : "no",
 				]
-					.map((v) => `"${String(v).replace(/"/g, '""')}"`)
+					.map(escapeCsvCell)
 					.join(","),
 			),
 		);
@@ -1787,241 +1885,151 @@ function UsageAndBillingPanel() {
 	);
 }
 
-function SimpleDataTable<T extends object>({
-	columns,
-	data,
-	globalFilter,
-	onGlobalFilterChange,
-	initialSorting,
-	emptyLabel,
-}: {
-	columns: ColumnDef<T, unknown>[];
-	data: T[];
-	globalFilter: string;
-	onGlobalFilterChange: (v: string) => void;
-	initialSorting?: SortingState;
-	emptyLabel: string;
-}) {
-	// See BillingTable for the rationale.
-	"use no memo";
-	const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
-	const table = useReactTable<T>({
-		columns,
-		data,
-		getCoreRowModel: getCoreRowModel(),
-		getFilteredRowModel: getFilteredRowModel(),
-		getSortedRowModel: getSortedRowModel(),
-		onGlobalFilterChange,
-		onSortingChange: setSorting,
-		state: { globalFilter, sorting },
-	});
-	const rows = table.getRowModel().rows;
-	return (
-		<Paper withBorder style={{ overflowX: "auto" }}>
-			<Table striped highlightOnHover verticalSpacing="xs" fz="xs">
-				<Table.Thead>
-					{table.getHeaderGroups().map((hg) => (
-						<Table.Tr key={hg.id}>
-							{hg.headers.map((h) => {
-								const canSort = h.column.getCanSort();
-								const sorted = h.column.getIsSorted();
-								const align =
-									(
-										h.column.columnDef.meta as
-											| { align?: "left" | "right" }
-											| undefined
-									)?.align ?? "left";
-								return (
-									<Table.Th key={h.id} ta={align} style={{ padding: 0 }}>
-										{canSort ? (
-											<UnstyledButton
-												onClick={h.column.getToggleSortingHandler()}
-												title={t`Click to sort`}
-												style={{
-													cursor: "pointer",
-													display: "block",
-													padding: "var(--mantine-spacing-sm)",
-													width: "100%",
-												}}
-											>
-												<SortableHeader
-													label={
-														typeof h.column.columnDef.header === "string"
-															? (h.column.columnDef.header as string)
-															: ""
-													}
-													sorted={sorted}
-													align={align}
-												/>
-											</UnstyledButton>
-										) : (
-											<Box p="sm">
-												<Text size="xs" c="dimmed">
-													{flexRender(
-														h.column.columnDef.header,
-														h.getContext(),
-													)}
-												</Text>
-											</Box>
-										)}
-									</Table.Th>
-								);
-							})}
-						</Table.Tr>
-					))}
-				</Table.Thead>
-				<Table.Tbody>
-					{rows.length === 0 ? (
-						<Table.Tr>
-							<Table.Td colSpan={columns.length}>
-								<Text size="sm" c="dimmed" py="md">
-									{emptyLabel}
-								</Text>
-							</Table.Td>
-						</Table.Tr>
-					) : (
-						rows.map((row) => (
-							<Table.Tr key={row.id}>
-								{row.getVisibleCells().map((cell) => {
-									const align =
-										(
-											cell.column.columnDef.meta as
-												| { align?: "left" | "right" }
-												| undefined
-										)?.align ?? "left";
-									return (
-										<Table.Td key={cell.id} ta={align}>
-											{flexRender(
-												cell.column.columnDef.cell,
-												cell.getContext(),
-											)}
-										</Table.Td>
-									);
-								})}
-							</Table.Tr>
-						))
-					)}
-				</Table.Tbody>
-			</Table>
-		</Paper>
-	);
-}
-
 function PartnersPanel() {
 	const { data, isLoading } = useQuery({
 		queryFn: () => fetchJson<ReferralLedgerRow[]>("/v2/admin/referral-ledger"),
 		queryKey: ["v2", "admin", "referral-ledger"],
 		staleTime: 60_000,
 	});
-	const [globalFilter, setGlobalFilter] = useState("");
-	const columns = useMemo<ColumnDef<ReferralLedgerRow, unknown>[]>(
+	const columns = useMemo<readonly StaffColumnDef<ReferralLedgerRow>[]>(
 		() => [
 			{
-				accessorFn: (r) => r.workspace_name ?? "",
-				cell: ({ row }) =>
-					row.original.workspace_id ? (
-						<Anchor
-							component={I18nLink}
-							to={`/w/${row.original.workspace_id}/settings/billing`}
-							size="xs"
-						>
-							{row.original.workspace_name ??
-								row.original.workspace_id.slice(0, 8)}
-						</Anchor>
-					) : (
-						<Text size="xs" c="dimmed">
-							.
-						</Text>
-					),
-				header: t`Workspace`,
+				accessor: (r) => r.workspace_name ?? "",
 				id: "workspace_name",
-			},
-			{
-				accessorFn: (r) => r.partner_team_name ?? "",
-				cell: ({ row }) =>
-					row.original.partner_team_id ? (
+				isPrimary: true,
+				kind: "text",
+				label: t`Workspace`,
+				minWidth: 160,
+				render: (r) =>
+					r.workspace_id ? (
 						<Anchor
 							component={I18nLink}
-							to={`/o/${row.original.partner_team_id}`}
+							to={`/w/${r.workspace_id}/settings/billing`}
 							size="xs"
 						>
-							{row.original.partner_team_name ?? ""}
+							{r.workspace_name ?? r.workspace_id.slice(0, 8)}
 						</Anchor>
 					) : (
 						<Text size="xs" c="dimmed">
 							.
 						</Text>
 					),
-				header: t`Partner organisation`,
+				width: 200,
+			},
+			{
+				accessor: (r) => r.partner_team_name ?? "",
 				id: "partner_team_name",
-			},
-			{
-				accessorFn: (r) => r.from_org_name ?? "",
-				cell: ({ row }) =>
-					row.original.from_org_id ? (
+				kind: "text",
+				label: t`Partner organisation`,
+				minWidth: 160,
+				render: (r) =>
+					r.partner_team_id ? (
 						<Anchor
 							component={I18nLink}
-							to={`/o/${row.original.from_org_id}`}
+							to={`/o/${r.partner_team_id}`}
 							size="xs"
 						>
-							{row.original.from_org_name ?? ""}
+							{r.partner_team_name ?? ""}
 						</Anchor>
 					) : (
 						<Text size="xs" c="dimmed">
 							.
 						</Text>
 					),
-				header: t`Client organisation`,
+				width: 180,
+			},
+			{
+				accessor: (r) => r.from_org_name ?? "",
 				id: "from_org_name",
+				kind: "text",
+				label: t`Client organisation`,
+				minWidth: 160,
+				render: (r) =>
+					r.from_org_id ? (
+						<Anchor component={I18nLink} to={`/o/${r.from_org_id}`} size="xs">
+							{r.from_org_name ?? ""}
+						</Anchor>
+					) : (
+						<Text size="xs" c="dimmed">
+							.
+						</Text>
+					),
+				width: 180,
 			},
 			{
-				accessorKey: "partner_kickback_percent",
-				cell: ({ row }) => {
-					const v = row.original.partner_kickback_percent;
-					return v == null ? "" : `${v}%`;
-				},
-				header: t`Kickback %`,
+				accessor: (r) => r.partner_kickback_percent ?? 0,
+				align: "right",
 				id: "partner_kickback_percent",
-				meta: { align: "right" },
-			},
-			{
-				accessorKey: "to_organisation_discount_percent",
-				cell: ({ row }) => {
-					const v = row.original.to_organisation_discount_percent;
-					return v == null ? "" : `${v}%`;
-				},
-				header: t`Client discount %`,
-				id: "to_organisation_discount_percent",
-				meta: { align: "right" },
-			},
-			{
-				accessorKey: "eur_cap_kickback",
-				cell: ({ row }) => formatEur(row.original.eur_cap_kickback),
-				header: t`Lifetime cap`,
-				id: "eur_cap_kickback",
-				meta: { align: "right" },
-			},
-			{
-				accessorKey: "starts_at",
-				cell: ({ row }) => formatDate(row.original.starts_at),
-				header: t`Starts`,
-				id: "starts_at",
-			},
-			{
-				accessorKey: "expires_at",
-				cell: ({ row }) => formatDate(row.original.expires_at) || t`no expiry`,
-				header: t`Expires`,
-				id: "expires_at",
-			},
-			{
-				accessorKey: "notes",
-				cell: ({ row }) => (
-					<Text size="xs" c="dimmed" lineClamp={1} maw={220}>
-						{row.original.notes ?? ""}
+				kind: "number",
+				label: t`Kickback %`,
+				minWidth: 100,
+				render: (r) => (
+					<Text size="xs">
+						{r.partner_kickback_percent == null
+							? ""
+							: `${r.partner_kickback_percent}%`}
 					</Text>
 				),
-				header: t`Notes`,
+				width: 112,
+			},
+			{
+				accessor: (r) => r.to_organisation_discount_percent ?? 0,
+				align: "right",
+				id: "to_organisation_discount_percent",
+				kind: "number",
+				label: t`Client discount %`,
+				minWidth: 120,
+				render: (r) => (
+					<Text size="xs">
+						{r.to_organisation_discount_percent == null
+							? ""
+							: `${r.to_organisation_discount_percent}%`}
+					</Text>
+				),
+				width: 136,
+			},
+			{
+				accessor: (r) => r.eur_cap_kickback ?? 0,
+				align: "right",
+				id: "eur_cap_kickback",
+				kind: "currency_eur",
+				label: t`Lifetime cap`,
+				minWidth: 110,
+				render: (r) => <Text size="xs">{formatEur(r.eur_cap_kickback)}</Text>,
+				width: 120,
+			},
+			{
+				accessor: (r) => r.starts_at ?? "",
+				id: "starts_at",
+				kind: "date",
+				label: t`Starts`,
+				minWidth: 110,
+				render: (r) => <Text size="xs">{formatDate(r.starts_at)}</Text>,
+				width: 120,
+			},
+			{
+				accessor: (r) => r.expires_at ?? "",
+				id: "expires_at",
+				kind: "date",
+				label: t`Expires`,
+				minWidth: 110,
+				render: (r) => (
+					<Text size="xs">{formatDate(r.expires_at) || t`no expiry`}</Text>
+				),
+				width: 120,
+			},
+			{
+				accessor: (r) => r.notes ?? "",
 				id: "notes",
+				kind: "text",
+				label: t`Notes`,
+				minWidth: 160,
+				render: (r) => (
+					<Text size="xs" c="dimmed" lineClamp={1} maw={220}>
+						{r.notes ?? ""}
+					</Text>
+				),
+				width: 220,
 			},
 		],
 		[],
@@ -2033,29 +2041,20 @@ function PartnersPanel() {
 	return (
 		<Stack gap="lg">
 			<Stack gap="sm">
-				<Group justify="space-between" align="center" wrap="wrap">
-					<Text size="xs" c="dimmed">
-						<Plural
-							value={rows.length}
-							one="# agreement"
-							other="# agreements"
-						/>
-					</Text>
-					<TextInput
-						leftSection={<MagnifyingGlassIcon size={16} />}
-						placeholder={t`Search partner, client, workspace`}
-						value={globalFilter}
-						onChange={(e) => setGlobalFilter(e.currentTarget.value)}
-						size="xs"
-						style={{ maxWidth: 320 }}
-					/>
-				</Group>
-				<SimpleDataTable<ReferralLedgerRow>
+				<Text size="xs" c="dimmed">
+					<Plural value={rows.length} one="# agreement" other="# agreements" />
+				</Text>
+				<StaffDataView<ReferralLedgerRow>
+					objectKey="referral_agreements"
+					urlNamespace="referrals"
+					enableRemoteViews={false}
+					rows={rows}
 					columns={columns}
-					data={rows}
-					globalFilter={globalFilter}
-					onGlobalFilterChange={setGlobalFilter}
-					emptyLabel={t`No referral agreements yet.`}
+					getRowId={(r) => r.id}
+					searchPlaceholder={t`Search partner, client, workspace`}
+					csvFilename="referral-agreements.csv"
+					emptyTitle={t`No referral agreements yet.`}
+					emptyDescription={t`Partner referral agreements will appear here once configured.`}
 				/>
 			</Stack>
 			<ExternalLedOrgsSection />
@@ -2064,7 +2063,7 @@ function PartnersPanel() {
 }
 
 // Staff visibility (ISSUE-028): orgs created by users who are external
-// collaborators of a partner — a conversion / upsell signal.
+// collaborators of a partner: a conversion / upsell signal.
 function ExternalLedOrgsSection() {
 	const { data, isLoading } = useQuery({
 		queryFn: () =>
@@ -2072,45 +2071,50 @@ function ExternalLedOrgsSection() {
 		queryKey: ["v2", "admin", "external-led-orgs"],
 		staleTime: 60_000,
 	});
-	const columns = useMemo<ColumnDef<ExternalLedOrgRow, unknown>[]>(
+	const columns = useMemo<readonly StaffColumnDef<ExternalLedOrgRow>[]>(
 		() => [
 			{
-				accessorFn: (r) => r.org_name ?? "",
-				cell: ({ row }) => (
-					<Anchor
-						component={I18nLink}
-						to={`/o/${row.original.org_id}/overview`}
-						size="xs"
-					>
-						{row.original.org_name || row.original.org_id.slice(0, 8)}
+				accessor: (r) => r.org_name ?? "",
+				id: "org_name",
+				isPrimary: true,
+				kind: "text",
+				label: t`New organisation`,
+				minWidth: 180,
+				render: (r) => (
+					<Anchor component={I18nLink} to={`/o/${r.org_id}/overview`} size="xs">
+						{r.org_name || r.org_id.slice(0, 8)}
 					</Anchor>
 				),
-				header: t`New organisation`,
-				id: "org_name",
+				width: 220,
 			},
 			{
-				accessorFn: (r) => r.partner_org_names.join(", "),
-				cell: ({ row }) => (
-					<Text size="xs">{row.original.partner_org_names.join(", ")}</Text>
-				),
-				header: t`External of partner`,
+				accessor: (r) => r.partner_org_names.join(", "),
 				id: "partner_org_names",
+				kind: "text",
+				label: t`External of partner`,
+				minWidth: 180,
+				render: (r) => <Text size="xs">{r.partner_org_names.join(", ")}</Text>,
+				width: 220,
 			},
 			{
-				accessorFn: (r) => r.creator_email ?? r.creator_name ?? "",
-				cell: ({ row }) => (
-					<Text size="xs">
-						{row.original.creator_name || row.original.creator_email || ""}
-					</Text>
-				),
-				header: t`Created by`,
+				accessor: (r) => r.creator_email ?? r.creator_name ?? "",
 				id: "creator",
+				kind: "text",
+				label: t`Created by`,
+				minWidth: 160,
+				render: (r) => (
+					<Text size="xs">{r.creator_name || r.creator_email || ""}</Text>
+				),
+				width: 200,
 			},
 			{
-				accessorKey: "created_at",
-				cell: ({ row }) => formatDate(row.original.created_at),
-				header: t`Created`,
+				accessor: (r) => r.created_at ?? "",
 				id: "created_at",
+				kind: "date",
+				label: t`Created`,
+				minWidth: 110,
+				render: (r) => <Text size="xs">{formatDate(r.created_at)}</Text>,
+				width: 130,
 			},
 		],
 		[],
@@ -2130,12 +2134,17 @@ function ExternalLedOrgsSection() {
 					partner. A signal they may want their own plan.
 				</Trans>
 			</Text>
-			<SimpleDataTable<ExternalLedOrgRow>
+			<StaffDataView<ExternalLedOrgRow>
+				objectKey="external_led_orgs"
+				urlNamespace="ext_led"
+				enableRemoteViews={false}
+				rows={rows}
 				columns={columns}
-				data={rows}
-				globalFilter=""
-				onGlobalFilterChange={() => {}}
-				emptyLabel={t`No external-led organisations yet.`}
+				getRowId={(r) => r.org_id}
+				searchPlaceholder={t`Search organisations`}
+				csvFilename="external-led-orgs.csv"
+				emptyTitle={t`No external-led organisations yet.`}
+				emptyDescription={t`Organisations created by partner collaborators will appear here.`}
 			/>
 		</Stack>
 	);
@@ -2205,37 +2214,13 @@ const formatPaymentAmount = (
  * Mollie dashboard. dembrane never auto-blocks for non-payment, so this is how
  * staff spot failed / overdue charges and decide who to chase.
  */
-// Group payments by calendar month, newest month first, so the staff list
-// reads as "this month / last month / ...". Returns an ordered list of
-// { key, label, rows } the panel renders as a section per month.
-const groupPaymentsByMonth = (
-	rows: PaymentRow[],
-): { key: string; label: string; rows: PaymentRow[] }[] => {
-	const byMonth = new Map<string, PaymentRow[]>();
-	for (const r of rows) {
-		// Sort key is YYYY-MM (chronological as a string); missing dates bucket
-		// under "unknown" which sorts last.
-		const key = r.created_at ? r.created_at.slice(0, 7) : "unknown";
-		const list = byMonth.get(key);
-		if (list) {
-			list.push(r);
-		} else {
-			byMonth.set(key, [r]);
-		}
-	}
-	return [...byMonth.entries()]
-		.sort((a, b) => (a[0] < b[0] ? 1 : -1))
-		.map(([key, monthRows]) => ({
-			key,
-			label:
-				key === "unknown"
-					? t`Unknown date`
-					: new Date(`${key}-01T00:00:00`).toLocaleDateString(undefined, {
-							month: "long",
-							year: "numeric",
-						}),
-			rows: monthRows,
-		}));
+const paymentMonthLabel = (iso: string | null): string => {
+	if (!iso) return t`Unknown date`;
+	const key = iso.slice(0, 7);
+	return new Date(`${key}-01T00:00:00`).toLocaleDateString(undefined, {
+		month: "long",
+		year: "numeric",
+	});
 };
 
 type PaymentStatusFilter = "all" | "paid" | "failed" | "pending" | "open";
@@ -2258,87 +2243,110 @@ function PaymentsPanel() {
 		queryKey: ["v2", "admin", "payments"],
 		staleTime: 60_000,
 	});
-	const [globalFilter, setGlobalFilter] = useState("");
 	const [statusFilter, setStatusFilter] = useState<PaymentStatusFilter>("all");
 
-	const columns = useMemo<ColumnDef<PaymentRow, unknown>[]>(
+	const columns = useMemo<readonly StaffColumnDef<PaymentRow>[]>(
 		() => [
 			{
-				accessorKey: "created_at",
-				cell: ({ row }) => formatDate(row.original.created_at),
-				header: t`Date`,
+				accessor: (r) => r.created_at ?? "",
 				id: "created_at",
+				kind: "date",
+				label: t`Date`,
+				minWidth: 110,
+				render: (r) => <Text size="xs">{formatDate(r.created_at)}</Text>,
+				width: 120,
 			},
 			{
-				accessorFn: (r) => r.account_label ?? r.org_name ?? "",
-				cell: ({ row }) =>
-					row.original.org_id ? (
-						<Anchor
-							component={I18nLink}
-							to={`/o/${row.original.org_id}`}
-							size="xs"
-						>
-							{row.original.account_label ??
-								row.original.org_name ??
-								row.original.billing_account_id?.slice(0, 8) ??
+				accessor: (r) => paymentMonthLabel(r.created_at),
+				defaultHidden: true,
+				groupable: true,
+				id: "month",
+				kind: "text",
+				label: t`Month`,
+				minWidth: 130,
+				width: 140,
+			},
+			{
+				accessor: (r) => r.account_label ?? r.org_name ?? "",
+				id: "account",
+				isPrimary: true,
+				kind: "text",
+				label: t`Account`,
+				minWidth: 160,
+				render: (r) =>
+					r.org_id ? (
+						<Anchor component={I18nLink} to={`/o/${r.org_id}`} size="xs">
+							{r.account_label ??
+								r.org_name ??
+								r.billing_account_id?.slice(0, 8) ??
 								"."}
 						</Anchor>
 					) : (
 						<Text size="xs">
-							{row.original.account_label ??
-								row.original.billing_account_id?.slice(0, 8) ??
-								"."}
+							{r.account_label ?? r.billing_account_id?.slice(0, 8) ?? "."}
 						</Text>
 					),
-				header: t`Account`,
-				id: "account",
+				width: 200,
 			},
 			{
-				accessorKey: "tier",
-				cell: ({ row }) =>
-					row.original.tier ? (
+				accessor: (r) => r.tier ?? "",
+				groupable: true,
+				id: "tier",
+				kind: "text",
+				label: t`Tier`,
+				minWidth: 100,
+				render: (r) =>
+					r.tier ? (
 						<Badge
 							size="xs"
-							color={tierColors[row.original.tier] ?? "gray"}
+							color={tierColors[r.tier] ?? "gray"}
 							variant="light"
 							tt="capitalize"
 						>
-							{row.original.tier}
+							{r.tier}
 						</Badge>
 					) : null,
-				header: t`Tier`,
-				id: "tier",
+				width: 110,
 			},
 			{
-				accessorKey: "amount",
-				cell: ({ row }) => (
-					<Text size="xs">
-						{formatPaymentAmount(row.original.amount, row.original.currency)}
-					</Text>
-				),
-				header: t`Amount`,
+				accessor: (r) => (r.amount ? Number(r.amount) : 0),
+				align: "right",
 				id: "amount",
-				meta: { align: "right" },
+				kind: "currency_eur",
+				label: t`Amount`,
+				minWidth: 100,
+				render: (r) => (
+					<Text size="xs">{formatPaymentAmount(r.amount, r.currency)}</Text>
+				),
+				width: 110,
 			},
 			{
-				accessorKey: "status",
-				cell: ({ row }) => (
+				accessor: (r) => r.status ?? "",
+				groupable: true,
+				id: "status",
+				kind: "text",
+				label: t`Status`,
+				minWidth: 100,
+				render: (r) => (
 					<Badge
 						size="xs"
-						color={paymentStatusColor(row.original.status)}
+						color={paymentStatusColor(r.status)}
 						variant="light"
 						tt="capitalize"
 					>
-						{row.original.status ?? "."}
+						{r.status ?? "."}
 					</Badge>
 				),
-				header: t`Status`,
-				id: "status",
+				width: 110,
 			},
 			{
-				accessorKey: "sequence_type",
-				cell: ({ row }) => {
-					const seq = row.original.sequence_type;
+				accessor: (r) => r.sequence_type ?? "",
+				id: "sequence_type",
+				kind: "text",
+				label: t`Type`,
+				minWidth: 96,
+				render: (r) => {
+					const seq = r.sequence_type;
 					const label =
 						seq === "first"
 							? t`Initial`
@@ -2353,24 +2361,32 @@ function PaymentsPanel() {
 						</Text>
 					);
 				},
-				header: t`Type`,
-				id: "sequence_type",
+				width: 110,
 			},
 			{
-				accessorKey: "description",
-				cell: ({ row }) => (
+				accessor: (r) => r.description ?? "",
+				id: "description",
+				kind: "text",
+				label: t`Description`,
+				minWidth: 180,
+				render: (r) => (
 					<Text size="xs" c="dimmed" lineClamp={1} maw={280}>
-						{row.original.description}
+						{r.description}
 					</Text>
 				),
-				header: t`Description`,
-				id: "description",
+				width: 240,
 			},
 			{
-				cell: ({ row }) =>
-					row.original.dashboard_url ? (
+				accessor: (r) => r.dashboard_url ?? "",
+				filterable: false,
+				id: "dashboard",
+				kind: "url",
+				label: t`Mollie`,
+				minWidth: 96,
+				render: (r) =>
+					r.dashboard_url ? (
 						<Anchor
-							href={row.original.dashboard_url}
+							href={r.dashboard_url}
 							target="_blank"
 							rel="noopener noreferrer"
 							size="xs"
@@ -2381,9 +2397,8 @@ function PaymentsPanel() {
 							</Group>
 						</Anchor>
 					) : null,
-				enableSorting: false,
-				header: "",
-				id: "dashboard",
+				sortable: false,
+				width: 104,
 			},
 		],
 		[],
@@ -2409,7 +2424,6 @@ function PaymentsPanel() {
 	const filteredRows = data.rows.filter((r) =>
 		paymentMatchesStatus(r.status, statusFilter),
 	);
-	const monthGroups = groupPaymentsByMonth(filteredRows);
 
 	const statusChips: { value: PaymentStatusFilter; label: string }[] = [
 		{ label: t`All`, value: "all" },
@@ -2501,60 +2515,38 @@ function PaymentsPanel() {
 				</Paper>
 			</SimpleGrid>
 
-			<Group justify="space-between" align="center" wrap="wrap">
-				<Group gap="sm" wrap="wrap" align="center">
-					<Text size="xs" c="dimmed">
-						<Plural
-							value={filteredRows.length}
-							one="# payment"
-							other="# payments"
-						/>
-					</Text>
-					<SegmentedControl
-						size="xs"
-						value={statusFilter}
-						onChange={(next) => setStatusFilter(next as PaymentStatusFilter)}
-						data={statusChips}
+			<Group gap="sm" wrap="wrap" align="center">
+				<Text size="xs" c="dimmed">
+					<Plural
+						value={filteredRows.length}
+						one="# payment"
+						other="# payments"
 					/>
-				</Group>
-				<TextInput
-					leftSection={<MagnifyingGlassIcon size={16} />}
-					placeholder={t`Search account, status, description`}
-					value={globalFilter}
-					onChange={(e) => setGlobalFilter(e.currentTarget.value)}
+				</Text>
+				<SegmentedControl
 					size="xs"
-					style={{ maxWidth: 320 }}
+					value={statusFilter}
+					onChange={(next) => setStatusFilter(next as PaymentStatusFilter)}
+					data={statusChips}
 				/>
 			</Group>
 
-			{monthGroups.length === 0 ? (
-				<Text size="sm" c="dimmed">
-					<Trans>No payments match the filter.</Trans>
-				</Text>
-			) : (
-				monthGroups.map((group) => (
-					<Stack key={group.key} gap="xs">
-						<Group justify="space-between" align="baseline">
-							<Text size="sm">{group.label}</Text>
-							<Text size="xs" c="dimmed">
-								<Plural
-									value={group.rows.length}
-									one="# payment"
-									other="# payments"
-								/>
-							</Text>
-						</Group>
-						<SimpleDataTable<PaymentRow>
-							columns={columns}
-							data={group.rows}
-							globalFilter={globalFilter}
-							onGlobalFilterChange={setGlobalFilter}
-							initialSorting={[{ desc: true, id: "created_at" }]}
-							emptyLabel={t`No payments match the filter.`}
-						/>
-					</Stack>
-				))
-			)}
+			<StaffDataView<PaymentRow>
+				objectKey="admin_payments"
+				urlNamespace="payments"
+				enableRemoteViews={false}
+				defaultState={{
+					groupBy: "month",
+					sorts: [{ direction: "desc", field: "created_at" }],
+				}}
+				rows={filteredRows}
+				columns={columns}
+				getRowId={(r) => r.payment_id}
+				searchPlaceholder={t`Search account, status, description`}
+				csvFilename="payments.csv"
+				emptyTitle={t`No payments match the filter.`}
+				emptyDescription={t`Payments matching the selected status will appear here.`}
+			/>
 		</Stack>
 	);
 }
@@ -2567,17 +2559,49 @@ function PaymentsPanel() {
  * hit the admin_managed router under /v2/admin. Reads reuse the billing-rollup
  * BFF, so the account picker shows the same identifying names as the usage view.
  */
+interface ManagedStaffOptionResponse {
+	readonly people?: ReadonlyArray<{
+		readonly person_id?: string;
+		readonly app_user_id?: string | null;
+		readonly display_name?: string | null;
+		readonly email?: string | null;
+		readonly kind?: string;
+	}>;
+}
+
+const MANAGED_UUID_RE =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const PAID_MANAGED_TIERS: readonly Tier[] = TIER_ORDER.filter(
+	(value): value is Tier => value !== "free",
+);
+
 function ManagedBillingPanel() {
 	const queryClient = useQueryClient();
+	const { data: me } = useV2Me();
 	const { data, isLoading } = useQuery({
 		queryFn: () => fetchJson<BillingRollup>("/v2/admin/billing-rollup"),
 		queryKey: ["v2", "admin", "billing-rollup", 0],
 		staleTime: 60_000,
 	});
+	const {
+		data: staffPeopleData,
+		isLoading: staffPeopleLoading,
+		isError: staffPeopleError,
+	} = useQuery({
+		queryFn: () =>
+			fetchJson<ManagedStaffOptionResponse>(
+				"/v2/admin/crm/people?kind=app_user&q=%40dembrane.com",
+			),
+		queryKey: ["v2", "admin", "crm", "people", "managed-staff"],
+		retry: false,
+		staleTime: 60_000,
+	});
 
 	const [accountId, setAccountId] = useState<string | null>(null);
-	const [tier, setTier] = useState<Tier>("changemaker");
+	const [tier, setTier] = useState<string | null>(null);
 	const [managerId, setManagerId] = useState("");
+	const [manualManagerMode, setManualManagerMode] = useState(false);
 	const [linkAmount, setLinkAmount] = useState<number | string>("");
 	const [invoiceAmount, setInvoiceAmount] = useState<number | string>("");
 	const [isEinvoice, setIsEinvoice] = useState(false);
@@ -2586,15 +2610,161 @@ function ManagedBillingPanel() {
 
 	const accounts = data?.accounts ?? [];
 	const selected = accounts.find((a) => a.billing_account_id === accountId);
+	const selectedAccountId = selected?.billing_account_id ?? null;
+	const selectedTier = selected?.tier ?? null;
+
+	// Preserve the selected account's current tier (e.g. Guardian stays Guardian)
+	// so selecting an existing paid account can never silently downgrade to changemaker.
+	useEffect(() => {
+		if (!selectedAccountId) {
+			setTier(null);
+			return;
+		}
+		const currentTier = selectedTier?.trim().toLowerCase() ?? "";
+		if (currentTier && currentTier !== "free") {
+			setTier(currentTier);
+		} else {
+			setTier(null);
+		}
+	}, [selectedAccountId, selectedTier]);
 
 	const accountOptions = useMemo(
 		() =>
 			accounts.map((a) => ({
-				label: `${accountIdentifyingName(a)}${a.is_managed ? " (managed)" : ""}`,
+				label: `${accountIdentifyingName(a)} · ${a.tier}${a.is_managed ? " (managed)" : ""}`,
 				value: a.billing_account_id,
 			})),
 		[accounts],
 	);
+
+	const managedAccounts = useMemo(
+		() => accounts.filter((a) => a.is_managed),
+		[accounts],
+	);
+
+	const managedAccountColumns = useMemo<readonly StaffColumnDef<AccountRow>[]>(
+		() => [
+			{
+				accessor: (acc) => accountIdentifyingName(acc),
+				id: "account",
+				isPrimary: true,
+				kind: "text",
+				label: t`Account`,
+				minWidth: 180,
+				render: (acc) => {
+					const isSelected = acc.billing_account_id === accountId;
+					return (
+						<Text size="sm" c={isSelected ? "primary" : undefined}>
+							{accountIdentifyingName(acc)}
+						</Text>
+					);
+				},
+				width: 240,
+			},
+			{
+				accessor: (acc) => acc.tier,
+				groupable: true,
+				id: "tier",
+				kind: "text",
+				label: t`Tier`,
+				minWidth: 132,
+				render: (acc) => (
+					<Badge
+						size="sm"
+						variant="light"
+						color={tierColors[acc.tier] ?? "gray"}
+						tt="capitalize"
+						styles={{
+							label: { overflow: "visible" },
+							root: { flexShrink: 0, maxWidth: "none" },
+						}}
+					>
+						{acc.tier}
+					</Badge>
+				),
+				width: 144,
+			},
+			{
+				accessor: (acc) => acc.seat_count,
+				align: "right",
+				id: "seats",
+				kind: "number",
+				label: t`Seats`,
+				minWidth: 96,
+				render: (acc) => <Text size="sm">{acc.seat_count}</Text>,
+				width: 110,
+			},
+			{
+				accessor: (acc) => acc.workspace_count,
+				align: "right",
+				id: "workspaces",
+				kind: "number",
+				label: t`Workspaces`,
+				minWidth: 110,
+				render: (acc) => <Text size="sm">{acc.workspace_count}</Text>,
+				width: 120,
+			},
+		],
+		[accountId],
+	);
+
+	const tierOptions = useMemo(() => {
+		const values: string[] = [...PAID_MANAGED_TIERS];
+		const currentTier = selectedTier?.trim().toLowerCase();
+		if (
+			currentTier &&
+			currentTier !== "free" &&
+			!values.includes(currentTier)
+		) {
+			values.push(currentTier);
+		}
+		return values.map((value) => ({
+			label: value,
+			value,
+		}));
+	}, [selectedTier]);
+
+	const staffManagerOptions = useMemo(() => {
+		const seen = new Set<string>();
+		const out: Array<{ label: string; value: string }> = [];
+		const addCandidate = (
+			id: string | null | undefined,
+			email: string | null | undefined,
+			name: string | null | undefined,
+		) => {
+			const cleanId = id?.trim() ?? "";
+			const cleanEmail = email?.trim() ?? "";
+			if (!cleanId || !MANAGED_UUID_RE.test(cleanId)) return;
+			if (!cleanEmail.toLowerCase().endsWith("@dembrane.com")) return;
+			if (seen.has(cleanId)) return;
+			seen.add(cleanId);
+			const cleanName = name?.trim();
+			out.push({
+				label: cleanName ? `${cleanName} (${cleanEmail})` : cleanEmail,
+				value: cleanId,
+			});
+		};
+
+		for (const person of staffPeopleData?.people ?? []) {
+			const candidateId =
+				person.app_user_id ??
+				(person.kind === "app_user" ? person.person_id : null);
+			addCandidate(candidateId, person.email, person.display_name);
+		}
+		if (me?.id && me.email) {
+			addCandidate(me.id, me.email, me.display_name);
+		}
+		return out.sort((a, b) => a.label.localeCompare(b.label));
+	}, [me?.display_name, me?.email, me?.id, staffPeopleData?.people]);
+
+	const selectedRank = selected ? _tierRank(selected.tier) : -1;
+	const chosenRank = tier ? _tierRank(tier) : -1;
+	const isTierDowngrade =
+		selectedRank > 0 && chosenRank >= 0 && chosenRank < selectedRank;
+	const showManualManagerInput =
+		manualManagerMode ||
+		(!staffPeopleLoading &&
+			(staffPeopleError || staffManagerOptions.length === 0));
 
 	const refresh = () => {
 		queryClient.invalidateQueries({
@@ -2614,7 +2784,7 @@ function ManagedBillingPanel() {
 		if (!accountId) return null;
 		setBusy(key);
 		try {
-			const res = await fetch(
+			const res = await staffFetch(
 				`${API_BASE_URL}/v2/admin/billing-accounts/${accountId}${path}`,
 				{
 					body: body ? JSON.stringify(body) : undefined,
@@ -2636,8 +2806,9 @@ function ManagedBillingPanel() {
 		}
 	};
 
-	const onSetManaged = () =>
-		callAction(
+	const onSetManaged = () => {
+		if (!tier) return null;
+		return callAction(
 			"set-managed",
 			"/set-managed",
 			{
@@ -2646,6 +2817,7 @@ function ManagedBillingPanel() {
 			},
 			t`Account set to managed.`,
 		);
+	};
 
 	const onAssignManager = () =>
 		callAction(
@@ -2695,6 +2867,38 @@ function ManagedBillingPanel() {
 
 	return (
 		<Stack gap="md">
+			{managedAccounts.length > 0 && (
+				<Paper withBorder p="lg">
+					<Stack gap="sm">
+						<Group justify="space-between" align="center">
+							<Title order={4}>
+								<Trans>Managed accounts</Trans>
+							</Title>
+							<Text size="xs" c="dimmed">
+								<Plural
+									value={managedAccounts.length}
+									one="# account"
+									other="# accounts"
+								/>
+							</Text>
+						</Group>
+						<StaffDataView<AccountRow>
+							objectKey="managed_accounts"
+							urlNamespace="managed_accounts"
+							enableRemoteViews={false}
+							enableCsvExport={false}
+							rows={managedAccounts}
+							columns={managedAccountColumns}
+							getRowId={(acc) => acc.billing_account_id}
+							onRowClick={(acc) => setAccountId(acc.billing_account_id)}
+							searchPlaceholder={t`Search managed accounts`}
+							emptyTitle={t`No managed accounts`}
+							emptyDescription={t`Managed accounts will appear here once configured.`}
+						/>
+					</Stack>
+				</Paper>
+			)}
+
 			<Paper withBorder p="lg">
 				<Stack gap="md">
 					<Title order={4}>
@@ -2726,39 +2930,94 @@ function ManagedBillingPanel() {
 								<AccountBadges account={selected} />
 							</Group>
 
-							<Group align="flex-end" gap="sm">
-								<Select
-									label={t`Tier`}
-									data={PURCHASABLE_TIERS.map((value) => ({
-										label: value,
-										value,
-									}))}
-									value={tier}
-									onChange={(v) => v && setTier(v as Tier)}
-									tt="capitalize"
-									w={180}
-								/>
-								<Button loading={busy === "set-managed"} onClick={onSetManaged}>
-									<Trans>Set managed</Trans>
-								</Button>
-							</Group>
+							<Stack gap="xs">
+								<Group align="flex-end" gap="sm" wrap="wrap">
+									<Select
+										label={t`Tier`}
+										placeholder={t`Pick a tier`}
+										data={tierOptions}
+										value={tier}
+										onChange={setTier}
+										tt="capitalize"
+										w={200}
+									/>
+									<Button
+										loading={busy === "set-managed"}
+										disabled={!tier}
+										onClick={onSetManaged}
+									>
+										<Trans>Set managed</Trans>
+									</Button>
+								</Group>
+								{isTierDowngrade && tier && (
+									<Alert color="yellow" variant="light">
+										<Text size="xs">
+											<Trans>
+												This will downgrade the account from{" "}
+												<b>{selected.tier}</b> to <b>{tier}</b>.
+											</Trans>
+										</Text>
+									</Alert>
+								)}
+							</Stack>
 
-							<Group align="flex-end" gap="sm">
-								<TextInput
-									label={t`Account manager`}
-									description={t`A dembrane staff app_user id. The server checks the @dembrane.com address.`}
-									value={managerId}
-									onChange={(e) => setManagerId(e.currentTarget.value)}
-									w={320}
-								/>
-								<Button
-									loading={busy === "assign-manager"}
-									disabled={!managerId.trim()}
-									onClick={onAssignManager}
-								>
-									<Trans>Assign</Trans>
-								</Button>
-							</Group>
+							<Stack gap="xs">
+								<Group align="flex-end" gap="sm" wrap="wrap">
+									{showManualManagerInput ? (
+										<TextInput
+											label={t`Account manager`}
+											description={t`A dembrane staff app_user UUID. The server checks the @dembrane.com address.`}
+											placeholder={t`00000000-0000-4000-8000-000000000000`}
+											value={managerId}
+											onChange={(e) => setManagerId(e.currentTarget.value)}
+											w={340}
+										/>
+									) : (
+										<Select
+											label={t`Account manager`}
+											description={t`Search dembrane staff (@dembrane.com) to assign as account manager.`}
+											placeholder={
+												staffPeopleLoading
+													? t`Loading dembrane staff...`
+													: t`Search dembrane staff`
+											}
+											data={staffManagerOptions}
+											value={
+												staffManagerOptions.some((o) => o.value === managerId)
+													? managerId
+													: null
+											}
+											onChange={(value) => setManagerId(value ?? "")}
+											searchable
+											clearable
+											nothingFoundMessage={t`No matching dembrane staff`}
+											w={340}
+										/>
+									)}
+									<Button
+										loading={busy === "assign-manager"}
+										disabled={!managerId.trim()}
+										onClick={onAssignManager}
+									>
+										<Trans>Assign</Trans>
+									</Button>
+								</Group>
+								{staffManagerOptions.length > 0 && (
+									<Group>
+										<UnstyledButton
+											onClick={() => setManualManagerMode((prev) => !prev)}
+										>
+											<Text size="xs" c="dimmed" td="underline">
+												{manualManagerMode ? (
+													<Trans>Pick from dembrane staff list</Trans>
+												) : (
+													<Trans>Enter app_user ID manually</Trans>
+												)}
+											</Text>
+										</UnstyledButton>
+									</Group>
+								)}
+							</Stack>
 						</>
 					)}
 				</Stack>
@@ -2858,6 +3117,248 @@ const AiCostsPanel = lazy(() =>
 	})),
 );
 
+const OverviewPanel = lazy(() =>
+	import("@/features/staff/overview/OverviewPanel").then((m) => ({
+		default: m.OverviewPanel,
+	})),
+);
+
+const TriagePanel = lazy(() =>
+	import("@/features/staff/triage/TriagePanel").then((m) => ({
+		default: m.TriagePanel,
+	})),
+);
+
+const OrganisationsDirectory = lazy(() =>
+	import("@/features/staff/sales-crm/OrganisationsDirectory").then((m) => ({
+		default: m.OrganisationsDirectory,
+	})),
+);
+
+const DealsPanel = lazy(() =>
+	import("@/features/staff/sales-crm/DealsPanel").then((m) => ({
+		default: m.DealsPanel,
+	})),
+);
+
+const DealDetailPage = lazy(() =>
+	import("@/features/staff/sales-crm/DealDetailPage").then((m) => ({
+		default: m.DealDetailPage,
+	})),
+);
+
+const QuotesPanel = lazy(() =>
+	import("@/features/staff/sales-crm/QuotesPanel").then((m) => ({
+		default: m.QuotesPanel,
+	})),
+);
+
+const PeopleDirectory = lazy(() =>
+	import("@/features/staff/people/PeopleDirectory").then((m) => ({
+		default: m.PeopleDirectory,
+	})),
+);
+
+const Person360Page = lazy(() =>
+	import("@/features/staff/people/Person360Page").then((m) => ({
+		default: m.Person360Page,
+	})),
+);
+
+const StaffMembersPage = lazy(() =>
+	import("@/features/staff/staff-members/StaffMembersPage").then((m) => ({
+		default: m.StaffMembersPage,
+	})),
+);
+
+const SharedWorkspacesPanel = lazy(() =>
+	import("@/features/staff/shared-workspaces/SharedWorkspacesPanel").then(
+		(m) => ({
+			default: m.SharedWorkspacesPanel,
+		}),
+	),
+);
+
+const ResourcesPage = lazy(() =>
+	import("@/features/staff/resources/ResourcesPage").then((m) => ({
+		default: m.ResourcesPage,
+	})),
+);
+
+const CommunicationsPage = lazy(() =>
+	import("@/features/staff/communications/CommunicationsPage").then((m) => ({
+		default: m.CommunicationsPage,
+	})),
+);
+
+const SubscriptionsAnalyticsHeader = lazy(() =>
+	import("@/features/staff/billing/SubscriptionsAnalyticsHeader").then((m) => ({
+		default: m.SubscriptionsAnalyticsHeader,
+	})),
+);
+
+const SubscriptionsDataView = lazy(() =>
+	import("@/features/staff/billing/SubscriptionsDataView").then((m) => ({
+		default: m.SubscriptionsDataView,
+	})),
+);
+
+const InvoicesLedgerView = lazy(() =>
+	import("@/features/staff/billing/InvoicesLedgerView").then((m) => ({
+		default: m.InvoicesLedgerView,
+	})),
+);
+
+const StaffTrainingWorkspace = lazy(() =>
+	import("@/features/staff/training/StaffTrainingWorkspace").then((m) => ({
+		default: m.StaffTrainingWorkspace,
+	})),
+);
+
+const PartnersHubPanel = lazy(() =>
+	import("@/features/staff/partners/PartnersHubPanel").then((m) => ({
+		default: m.PartnersHubPanel,
+	})),
+);
+
+const Partner360Page = lazy(() =>
+	import("@/features/staff/partners/Partner360Page").then((m) => ({
+		default: m.Partner360Page,
+	})),
+);
+
+const ComplianceGovernancePanel = lazy(() =>
+	import("@/features/staff/governance/ComplianceGovernancePanel").then((m) => ({
+		default: m.ComplianceGovernancePanel,
+	})),
+);
+
+const TicketsObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.TicketsObjectPage,
+	})),
+);
+
+const SupportSessionsObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.SupportSessionsObjectPage,
+	})),
+);
+
+const CannedRepliesObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.CannedRepliesObjectPage,
+	})),
+);
+
+const CampaignsObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.CampaignsObjectPage,
+	})),
+);
+
+const InAppBannersObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.InAppBannersObjectPage,
+	})),
+);
+
+const ConsentObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.ConsentObjectPage,
+	})),
+);
+
+const SuppressionsObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.SuppressionsObjectPage,
+	})),
+);
+
+const PolicyGrantsObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.PolicyGrantsObjectPage,
+	})),
+);
+
+const PoliciesObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.PoliciesObjectPage,
+	})),
+);
+
+const SystemsObjectPage = lazy(() =>
+	import("@/features/staff/access-matrix").then((m) => ({
+		default: m.SystemsObjectPage,
+	})),
+);
+
+const SystemAccessObjectPage = lazy(() =>
+	import("@/features/staff/access-matrix").then((m) => ({
+		default: m.SystemAccessObjectPage,
+	})),
+);
+
+const StaffApiKeysObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.StaffApiKeysObjectPage,
+	})),
+);
+
+const AuditLogObjectPage = lazy(() =>
+	import("@/features/staff/objects").then((m) => ({
+		default: m.AuditLogObjectPage,
+	})),
+);
+
+const AutomationsPage = lazy(() =>
+	import("@/features/staff/automations").then((m) => ({
+		default: m.AutomationsPage,
+	})),
+);
+
+const AutomationRunsPage = lazy(() =>
+	import("@/features/staff/automations").then((m) => ({
+		default: m.AutomationRunsPage,
+	})),
+);
+
+const SalesWorkflowView = lazy(() =>
+	import("@/features/staff/workflows/SalesWorkflowView").then((m) => ({
+		default: m.SalesWorkflowView,
+	})),
+);
+
+const GtmWorkflowView = lazy(() =>
+	import("@/features/staff/workflows/GtmWorkflowView").then((m) => ({
+		default: m.GtmWorkflowView,
+	})),
+);
+
+const RenewalsWorkflowView = lazy(() =>
+	import("@/features/staff/workflows/RenewalsWorkflowView").then((m) => ({
+		default: m.RenewalsWorkflowView,
+	})),
+);
+
+const AccountingWorkflowView = lazy(() =>
+	import("@/features/staff/workflows/AccountingWorkflowView").then((m) => ({
+		default: m.AccountingWorkflowView,
+	})),
+);
+
+const AnalyticsWorkflowView = lazy(() =>
+	import("@/features/staff/workflows/AnalyticsWorkflowView").then((m) => ({
+		default: m.AnalyticsWorkflowView,
+	})),
+);
+
+const AccessWorkflowView = lazy(() =>
+	import("@/features/staff/workflows/AccessWorkflowView").then((m) => ({
+		default: m.AccessWorkflowView,
+	})),
+);
+
 // The cost view; the 3 dots open the account modal from this month's rollup.
 function AiCostsTab() {
 	const { data } = useQuery({
@@ -2896,90 +3397,971 @@ function AiCostsTab() {
 	);
 }
 
-export const AdminSettingsRoute = () => {
-	const { data: me } = useV2Me();
-	const { tab, ticketId } = useParams();
-	const navigate = useNavigate();
-	const active = tab || (ticketId ? "support" : "usage-and-billing");
-	// The support inbox titles the page itself, after the ticket it shows.
-	useDocumentTitle(active === "support" ? "" : t`Admin, dembrane`);
-
-	if (me && me.is_staff !== true) return <StaffOnlyNotice />;
-	// The support inbox is a workbench: no page header, so the work starts at the top.
-	const support = active === "support";
+function AnalyticsWorkflowTab() {
+	const { data } = useQuery({
+		queryFn: () =>
+			fetchJson<BillingRollup>("/v2/admin/billing-rollup?month_offset=0"),
+		queryKey: ["v2", "admin", "billing-rollup", 0],
+		staleTime: 60_000,
+	});
+	const [accountId, setAccountId] = useState<string | null>(null);
+	const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+	const accounts = data?.accounts;
+	const account =
+		accounts?.find((a) => a.billing_account_id === accountId) ?? null;
+	const workspace =
+		accounts
+			?.flatMap((a) => a.workspaces)
+			.find((w) => w.workspace_id === workspaceId) ?? null;
 
 	return (
-		<Container size="xl" py={support ? "md" : "xl"} px="lg">
-			<Stack gap="md">
-				<Group
-					justify="space-between"
-					align="flex-end"
-					display={support ? "none" : undefined}
-				>
-					<Stack gap="xs">
-						<Group gap="xs" align="center">
-							<Title order={2}>
-								<Trans>Admin</Trans>
+		<>
+			<Suspense fallback={<Skeleton h={240} />}>
+				<AnalyticsWorkflowView onOpenAccount={setAccountId} />
+			</Suspense>
+			<AccountActionsModal
+				account={account}
+				opened={account !== null}
+				onClose={() => setAccountId(null)}
+				onOpenWorkspace={(row) => setWorkspaceId(row.workspace_id)}
+			/>
+			<WorkspaceActionsModal
+				row={workspace}
+				opened={workspace !== null}
+				onClose={() => setWorkspaceId(null)}
+			/>
+		</>
+	);
+}
+
+// The headline numbers filter the table below them.
+function SubscriptionsOverview() {
+	const [filter, setFilter] = useState<SubscriptionStatFilter | null>(null);
+	const [tier, setTier] = useState<string | null>(null);
+	const { data: rollup, isLoading } = useBillingRollup(0);
+	const loading = <Skeleton h={240} />;
+	return (
+		<Stack gap="md">
+			<Suspense fallback={loading}>
+				<SubscriptionsAnalyticsHeader
+					rollup={rollup ?? null}
+					activeFilter={filter}
+					activeTier={tier}
+					onSelectFilter={setFilter}
+					onSelectTier={setTier}
+				/>
+			</Suspense>
+			<Suspense fallback={loading}>
+				<SubscriptionsDataView
+					rollup={rollup ?? null}
+					isLoading={isLoading}
+					externalFilter={filter}
+					externalTier={tier}
+					onClearExternalFilter={() => {
+						setFilter(null);
+						setTier(null);
+					}}
+				/>
+			</Suspense>
+		</Stack>
+	);
+}
+
+// Two panels on one staff page; ?view= picks the second (old bookmarks land there).
+function PanelTabs({
+	panels,
+}: {
+	panels: readonly { label: string; value: string; panel: ReactNode }[];
+}) {
+	const [params] = useSearchParams();
+	const view = params.get("view");
+	const initial = panels.some((p) => p.value === view)
+		? (view as string)
+		: panels[0].value;
+	return (
+		<Tabs defaultValue={initial} keepMounted={false}>
+			<Tabs.List>
+				{panels.map((p) => (
+					<Tabs.Tab key={p.value} value={p.value}>
+						{p.label}
+					</Tabs.Tab>
+				))}
+			</Tabs.List>
+			{panels.map((p) => (
+				<Tabs.Panel key={p.value} value={p.value} pt="md">
+					{p.panel}
+				</Tabs.Panel>
+			))}
+		</Tabs>
+	);
+}
+
+const WORKFLOW_PARAM_TO_NAV_ID: Readonly<Record<string, StaffNavId>> = {
+	access: "workflow-access",
+	accounting: "workflow-accounting",
+	analytics: "workflow-analytics",
+	gtm: "workflow-gtm",
+	renewals: "workflow-renewals",
+	sales: "workflow-sales",
+};
+
+const SELF_HEADER_TABS = new Set<StaffNavId>([
+	"organisations",
+	"people",
+	"staff-members",
+	"deals",
+	"quotes",
+	"shared-workspaces",
+	"resources",
+	"communications",
+	"support",
+	"training",
+	"partners",
+	"compliance",
+	"tickets",
+	"support-sessions",
+	"canned-replies",
+	"campaigns",
+	"in-app-banners",
+	"email-consent",
+	"email-suppressions",
+	"policies",
+	"policy-grants",
+	"systems",
+	"system-access",
+	"staff-api-keys",
+	"audit-log",
+	"automations",
+	"automation-runs",
+]);
+
+interface TierEntitlementRow {
+	readonly tier: "free" | "innovator" | "changemaker" | "steward" | "guardian";
+	readonly label: string;
+	readonly billingType: "free" | "paid";
+	readonly hostingType: "shared_eu" | "dedicated";
+	readonly summary: string;
+	readonly governance: string;
+	readonly hosting: string;
+	readonly term: string;
+	readonly pricingModel: string;
+	readonly aiCapRule: string;
+}
+
+const PLAN_TIER_PILL_COLOR: Record<
+	TierEntitlementRow["tier"],
+	StaffBadgeColor
+> = {
+	changemaker: "limeYellow",
+	free: "gray",
+	guardian: "red",
+	innovator: "primary",
+	steward: "green",
+};
+
+function PlansAndLimitsSection() {
+	const [selectedTier, setSelectedTier] = useState<
+		TierEntitlementRow["tier"] | null
+	>(null);
+
+	const rows = useMemo<readonly TierEntitlementRow[]>(
+		() => [
+			{
+				aiCapRule: t`Free-tier monthly budget defaults (editable below)`,
+				billingType: "free",
+				governance: t`Standard terms & DPA`,
+				hosting: t`Shared EU cloud`,
+				hostingType: "shared_eu",
+				label: t`Free`,
+				pricingModel: t`EUR 0 (no subscription required)`,
+				summary: t`Core recording, transcription, and analysis within free monthly allowance`,
+				term: t`Ongoing`,
+				tier: "free",
+			},
+			{
+				aiCapRule: t`50% of agreed subscription or event price (enforced in code)`,
+				billingType: "paid",
+				governance: t`Standard terms and DPA. The DPIA and security questionnaire cost EUR 1,500.`,
+				hosting: t`Shared EU cloud (99.5% uptime)`,
+				hostingType: "shared_eu",
+				label: t`Innovator`,
+				pricingModel: t`Held on subscription (by organisation size) or event`,
+				summary: t`Unmetered recording & analysis for everyone in org, own workspaces, 150+ languages, free read-only observers`,
+				term: t`3 months, then yearly`,
+				tier: "innovator",
+			},
+			{
+				aiCapRule: t`50% of agreed subscription or event price (enforced in code)`,
+				billingType: "paid",
+				governance: t`Roles & permissions, audit log, standard terms & DPA`,
+				hosting: t`Shared EU cloud (99.5% uptime)`,
+				hostingType: "shared_eu",
+				label: t`Changemaker`,
+				pricingModel: t`Held on subscription (by organisation size) or event`,
+				summary: t`Everything in Innovator plus roles, audit log, and online support during events`,
+				term: t`3 months, then yearly`,
+				tier: "changemaker",
+			},
+			{
+				aiCapRule: t`50% of agreed subscription or event price (enforced in code)`,
+				billingType: "paid",
+				governance: t`SSO on org domains, custom contract/DPA/SLA, DPIA & security questionnaire included, client privacy help`,
+				hosting: t`Shared EU cloud (99.5% uptime)`,
+				hostingType: "shared_eu",
+				label: t`Steward`,
+				pricingModel: t`Held on subscription (by organisation size) or event`,
+				summary: t`Everything in Changemaker plus client project workspaces and enterprise procurement terms`,
+				term: t`3 months, then yearly`,
+				tier: "steward",
+			},
+			{
+				aiCapRule: t`No usage limit (dedicated infrastructure)`,
+				billingType: "paid",
+				governance: t`Custom contract, DPA, SLA, SSO, and full client privacy & security support`,
+				hosting: t`Dedicated EU instance or on-premises deployment`,
+				hostingType: "dedicated",
+				label: t`Guardian`,
+				pricingModel: t`Held on subscription (annual commitment + setup fee)`,
+				summary: t`Dedicated instance in the EU or on customer servers, updates and support from dembrane`,
+				term: t`1 year + setup`,
+				tier: "guardian",
+			},
+		],
+		[],
+	);
+
+	const tierOptions = useMemo<SelectOption[]>(
+		() =>
+			rows.map((row) => ({
+				color: PLAN_TIER_PILL_COLOR[row.tier],
+				label: row.label,
+				value: row.tier,
+			})),
+		[rows],
+	);
+
+	const billingOptions = useMemo<SelectOption[]>(
+		() => [
+			{ color: "gray", label: t`Free`, value: "free" },
+			{ color: "primary", label: t`Paid`, value: "paid" },
+		],
+		[],
+	);
+
+	const hostingOptions = useMemo<SelectOption[]>(
+		() => [
+			{ color: "primary", label: t`Shared EU cloud`, value: "shared_eu" },
+			{ color: "green", label: t`Dedicated`, value: "dedicated" },
+		],
+		[],
+	);
+
+	const columns = useMemo<readonly StaffColumnDef<TierEntitlementRow>[]>(
+		() => [
+			{
+				accessor: (row) => row.tier,
+				aggregation: { kind: "count" },
+				csvValue: (row) => row.label,
+				filterable: true,
+				groupable: true,
+				id: "tier",
+				isPrimary: true,
+				kind: "select",
+				label: t`Tier`,
+				minWidth: 164,
+				options: tierOptions,
+				render: (row) => (
+					<SelectPill
+						color={PLAN_TIER_PILL_COLOR[row.tier]}
+						label={row.label}
+					/>
+				),
+				sortable: true,
+				width: 176,
+			},
+			{
+				accessor: (row) => row.billingType,
+				filterable: true,
+				groupable: true,
+				id: "billing_type",
+				kind: "select",
+				label: t`Billing`,
+				minWidth: 104,
+				options: billingOptions,
+				sortable: true,
+				width: 112,
+			},
+			{
+				accessor: (row) => row.pricingModel,
+				filterable: true,
+				id: "pricing_model",
+				kind: "text",
+				label: t`Pricing model`,
+				minWidth: 220,
+				render: (row) => (
+					<Text size="xs" truncate title={row.pricingModel}>
+						{row.pricingModel}
+					</Text>
+				),
+				sortable: true,
+				width: 260,
+			},
+			{
+				accessor: (row) => row.aiCapRule,
+				filterable: true,
+				id: "ai_cap_rule",
+				kind: "text",
+				label: t`AI spend cap`,
+				minWidth: 220,
+				render: (row) => (
+					<Text size="xs" c="dimmed" truncate title={row.aiCapRule}>
+						{row.aiCapRule}
+					</Text>
+				),
+				sortable: true,
+				width: 260,
+			},
+			{
+				accessor: (row) => row.hostingType,
+				csvValue: (row) => row.hosting,
+				filterable: true,
+				groupable: true,
+				id: "hosting",
+				kind: "select",
+				label: t`Hosting`,
+				minWidth: 180,
+				options: hostingOptions,
+				render: (row) => (
+					<Text size="xs" c="dimmed" truncate title={row.hosting}>
+						{row.hosting}
+					</Text>
+				),
+				sortable: true,
+				width: 210,
+			},
+			{
+				accessor: (row) => row.term,
+				filterable: true,
+				groupable: true,
+				id: "term",
+				kind: "text",
+				label: t`Term`,
+				minWidth: 140,
+				render: (row) => (
+					<Text size="xs" c="dimmed" truncate title={row.term}>
+						{row.term}
+					</Text>
+				),
+				sortable: true,
+				width: 164,
+			},
+			{
+				accessor: (row) => row.summary,
+				filterable: true,
+				id: "summary",
+				kind: "text",
+				label: t`Capabilities`,
+				minWidth: 240,
+				render: (row) => (
+					<Text size="xs" truncate title={row.summary}>
+						{row.summary}
+					</Text>
+				),
+				sortable: true,
+				width: 280,
+			},
+			{
+				accessor: (row) => row.governance,
+				filterable: true,
+				id: "governance",
+				kind: "text",
+				label: t`Governance & security`,
+				minWidth: 240,
+				render: (row) => (
+					<Text size="xs" c="dimmed" truncate title={row.governance}>
+						{row.governance}
+					</Text>
+				),
+				sortable: true,
+				width: 280,
+			},
+		],
+		[tierOptions, billingOptions, hostingOptions],
+	);
+
+	const presets = useMemo<SavedViewPreset[]>(() => {
+		const paidCount = rows.filter((row) => row.billingType === "paid").length;
+		return [
+			{ badgeCount: rows.length, id: "all", name: t`All tiers` },
+			{
+				badgeCount: rows.length,
+				hiddenColumns: ["billing_type", "pricing_model", "ai_cap_rule"],
+				id: "capabilities",
+				name: t`Capabilities & governance`,
+			},
+			{
+				badgeCount: rows.length,
+				hiddenColumns: ["summary", "governance", "hosting"],
+				id: "pricing",
+				name: t`Pricing & AI caps`,
+			},
+			{
+				badgeCount: paidCount,
+				filters: [{ field: "billing_type", operator: "eq", value: "paid" }],
+				id: "paid",
+				name: t`Paid tiers`,
+			},
+		];
+	}, [rows]);
+
+	const quickFilters = useMemo<QuickFilterDef[]>(
+		() => [
+			{
+				clauses: [{ field: "hosting", operator: "eq", value: "shared_eu" }],
+				id: "shared-eu",
+				label: t`Shared EU cloud`,
+			},
+			{
+				clauses: [{ field: "hosting", operator: "eq", value: "dedicated" }],
+				id: "dedicated",
+				label: t`Dedicated`,
+			},
+		],
+		[],
+	);
+
+	const selected = useMemo(
+		() => rows.find((row) => row.tier === selectedTier) ?? null,
+		[rows, selectedTier],
+	);
+
+	return (
+		<Stack gap="lg" data-testid="plans-and-limits-section">
+			<Stack gap="xs">
+				<Title order={4}>
+					<Trans>Tier entitlements, pricing & AI spend caps</Trans>
+				</Title>
+				<Text size="sm" c="dimmed">
+					<Trans>
+						Each tier defines features, governance, hosting and AI spending
+						limits. The subscription or event records the seat count or
+						organisation size and the agreed price.
+					</Trans>
+				</Text>
+			</Stack>
+
+			<StaffDataView
+				objectKey="plan"
+				urlNamespace="plans"
+				rows={rows}
+				columns={columns}
+				getRowId={(row) => row.tier}
+				presets={presets}
+				quickFilters={quickFilters}
+				enableRemoteViews
+				enableCsvExport
+				csvFilename="plans-and-limits"
+				searchPlaceholder={t`Search tiers, capabilities, governance, or pricing...`}
+				onOpenPeek={(row) => setSelectedTier(row.tier)}
+				emptyTitle={t`No tiers configured`}
+				emptyDescription={t`Plan tiers and entitlement rules appear here.`}
+			/>
+
+			<Drawer
+				opened={selected !== null}
+				onClose={() => setSelectedTier(null)}
+				position="right"
+				size="md"
+				padding="xl"
+				title={
+					selected ? (
+						<Group gap="xs" wrap="nowrap">
+							<SelectPill
+								color={PLAN_TIER_PILL_COLOR[selected.tier]}
+								label={selected.label}
+							/>
+							<Title order={4}>
+								<Trans>Tier entitlements (read-only)</Trans>
 							</Title>
-							<Badge size="xs" color="gray" variant="light">
-								<Trans>Staff</Trans>
-							</Badge>
 						</Group>
-						<Text size="xs" c="dimmed">
+					) : null
+				}
+			>
+				{selected ? (
+					<Stack gap="md">
+						<Stack gap={4}>
+							<Title order={5}>
+								<Trans>Capabilities</Trans>
+							</Title>
+							<Text size="sm">{selected.summary}</Text>
+						</Stack>
+						<Stack gap={4}>
+							<Title order={5}>
+								<Trans>Governance & security</Trans>
+							</Title>
+							<Text size="sm" c="dimmed">
+								{selected.governance}
+							</Text>
+						</Stack>
+						<Stack gap={4}>
+							<Title order={5}>
+								<Trans>Hosting</Trans>
+							</Title>
+							<Text size="sm" c="dimmed">
+								{selected.hosting}
+							</Text>
+						</Stack>
+						<Stack gap={4}>
+							<Title order={5}>
+								<Trans>Term</Trans>
+							</Title>
+							<Text size="sm" c="dimmed">
+								{selected.term}
+							</Text>
+						</Stack>
+						<Stack gap={4}>
+							<Title order={5}>
+								<Trans>Pricing model</Trans>
+							</Title>
+							<Text size="sm">{selected.pricingModel}</Text>
+						</Stack>
+						<Stack gap={4}>
+							<Title order={5}>
+								<Trans>AI spend cap rule</Trans>
+							</Title>
+							<Text size="sm" c="dimmed">
+								{selected.aiCapRule}
+							</Text>
+						</Stack>
+					</Stack>
+				) : null}
+			</Drawer>
+
+			<Suspense fallback={<Skeleton h={240} />}>
+				<FreeLimitsPanel />
+			</Suspense>
+		</Stack>
+	);
+}
+
+function StaffPanel({ id, recordId }: { id: StaffNavId; recordId?: string }) {
+	const loading = <Skeleton h={240} />;
+	switch (id) {
+		case "overview":
+			return (
+				<Suspense fallback={loading}>
+					<OverviewPanel />
+				</Suspense>
+			);
+		case "triage":
+			return (
+				<Suspense fallback={loading}>
+					<TriagePanel />
+				</Suspense>
+			);
+		case "workflow-sales":
+			return (
+				<Suspense fallback={loading}>
+					<SalesWorkflowView />
+				</Suspense>
+			);
+		case "workflow-gtm":
+			return (
+				<Suspense fallback={loading}>
+					<GtmWorkflowView />
+				</Suspense>
+			);
+		case "workflow-renewals":
+			return (
+				<Suspense fallback={loading}>
+					<RenewalsWorkflowView />
+				</Suspense>
+			);
+		case "workflow-accounting":
+			return (
+				<Suspense fallback={loading}>
+					<AccountingWorkflowView />
+				</Suspense>
+			);
+		case "workflow-analytics":
+			return <AnalyticsWorkflowTab />;
+		case "organisations":
+			return (
+				<PanelTabs
+					panels={[
+						{
+							label: t`Directory`,
+							panel: (
+								<Suspense fallback={loading}>
+									<OrganisationsDirectory />
+								</Suspense>
+							),
+							value: "directory",
+						},
+						{
+							label: t`Legacy accounts`,
+							panel: (
+								<Stack gap="md">
+									<StaffHeader id="organisations" />
+									<Suspense fallback={loading}>
+										<AccountsPanel />
+									</Suspense>
+								</Stack>
+							),
+							value: "legacy",
+						},
+					]}
+				/>
+			);
+		case "people":
+			return (
+				<Suspense fallback={loading}>
+					{recordId ? (
+						<Person360Page personId={recordId} />
+					) : (
+						<PeopleDirectory />
+					)}
+				</Suspense>
+			);
+		case "staff-members":
+			return (
+				<Suspense fallback={loading}>
+					<StaffMembersPage />
+				</Suspense>
+			);
+		case "deals":
+			return (
+				<Suspense fallback={loading}>
+					{recordId ? <DealDetailPage dealId={recordId} /> : <DealsPanel />}
+				</Suspense>
+			);
+		case "quotes":
+			return (
+				<Suspense fallback={loading}>
+					<QuotesPanel />
+				</Suspense>
+			);
+		case "shared-workspaces":
+			return (
+				<Suspense fallback={loading}>
+					<SharedWorkspacesPanel />
+				</Suspense>
+			);
+		case "resources":
+			return (
+				<Suspense fallback={loading}>
+					<ResourcesPage />
+				</Suspense>
+			);
+		case "communications":
+			return (
+				<Suspense fallback={loading}>
+					<CommunicationsPage />
+				</Suspense>
+			);
+		case "support":
+			return (
+				<Suspense fallback={loading}>
+					<InboxPanel />
+				</Suspense>
+			);
+		case "response-feedback":
+			return <AdminResponseFeedbackPanel />;
+		case "training":
+			return (
+				<Suspense fallback={loading}>
+					<StaffTrainingWorkspace />
+				</Suspense>
+			);
+		case "partners":
+			return recordId ? (
+				<Suspense fallback={loading}>
+					<Partner360Page partnerOrgId={recordId} />
+				</Suspense>
+			) : (
+				<PanelTabs
+					panels={[
+						{
+							label: t`Partner hub`,
+							panel: (
+								<Suspense fallback={loading}>
+									<PartnersHubPanel />
+								</Suspense>
+							),
+							value: "hub",
+						},
+						{
+							label: t`Referral ledger`,
+							panel: (
+								<Stack gap="md">
+									<StaffHeader id="partners" />
+									<PartnersPanel />
+								</Stack>
+							),
+							value: "ledger",
+						},
+					]}
+				/>
+			);
+		case "plans":
+			return <PlansAndLimitsSection />;
+		case "subscriptions":
+			return (
+				<PanelTabs
+					panels={[
+						{
+							label: t`Subscriptions`,
+							panel: <SubscriptionsOverview />,
+							value: "overview",
+						},
+						{
+							label: t`Usage and billing`,
+							panel: <UsageAndBillingPanel />,
+							value: "usage",
+						},
+						{ label: t`AI costs`, panel: <AiCostsTab />, value: "ai-costs" },
+					]}
+				/>
+			);
+		case "invoices":
+			return (
+				<PanelTabs
+					panels={[
+						{
+							label: t`Ledger`,
+							panel: (
+								<Suspense fallback={loading}>
+									<InvoicesLedgerView />
+								</Suspense>
+							),
+							value: "ledger",
+						},
+						{
+							label: t`Managed billing`,
+							panel: <ManagedBillingPanel />,
+							value: "managed-billing",
+						},
+						{ label: t`Payments`, panel: <PaymentsPanel />, value: "payments" },
+					]}
+				/>
+			);
+		case "compliance":
+			return (
+				<Suspense fallback={loading}>
+					<ComplianceGovernancePanel />
+				</Suspense>
+			);
+		case "workflow-access":
+			return (
+				<Suspense fallback={loading}>
+					<AccessWorkflowView />
+				</Suspense>
+			);
+		case "tickets":
+			return (
+				<Suspense fallback={loading}>
+					<TicketsObjectPage />
+				</Suspense>
+			);
+		case "support-sessions":
+			return (
+				<Suspense fallback={loading}>
+					<SupportSessionsObjectPage />
+				</Suspense>
+			);
+		case "canned-replies":
+			return (
+				<Suspense fallback={loading}>
+					<CannedRepliesObjectPage />
+				</Suspense>
+			);
+		case "campaigns":
+			return (
+				<Suspense fallback={loading}>
+					<CampaignsObjectPage />
+				</Suspense>
+			);
+		case "in-app-banners":
+			return (
+				<Suspense fallback={loading}>
+					<InAppBannersObjectPage />
+				</Suspense>
+			);
+		case "email-consent":
+			return (
+				<Suspense fallback={loading}>
+					<ConsentObjectPage />
+				</Suspense>
+			);
+		case "email-suppressions":
+			return (
+				<Suspense fallback={loading}>
+					<SuppressionsObjectPage />
+				</Suspense>
+			);
+		case "policy-grants":
+			return (
+				<Suspense fallback={loading}>
+					<PolicyGrantsObjectPage />
+				</Suspense>
+			);
+		case "policies":
+			return (
+				<Suspense fallback={loading}>
+					<PoliciesObjectPage />
+				</Suspense>
+			);
+		case "systems":
+			return (
+				<Suspense fallback={loading}>
+					<SystemsObjectPage />
+				</Suspense>
+			);
+		case "system-access":
+			return (
+				<Suspense fallback={loading}>
+					<SystemAccessObjectPage />
+				</Suspense>
+			);
+		case "staff-api-keys":
+			return (
+				<Suspense fallback={loading}>
+					<StaffApiKeysObjectPage />
+				</Suspense>
+			);
+		case "audit-log":
+			return (
+				<Suspense fallback={loading}>
+					<AuditLogObjectPage />
+				</Suspense>
+			);
+		case "automations":
+			return (
+				<Suspense fallback={loading}>
+					<AutomationsPage />
+				</Suspense>
+			);
+		case "automation-runs":
+			return (
+				<Suspense fallback={loading}>
+					<AutomationRunsPage />
+				</Suspense>
+			);
+	}
+}
+
+export const AdminSettingsRoute = () => {
+	const {
+		data: me,
+		isLoading: meLoading,
+		isError: meError,
+		access,
+	} = useStaffViewer();
+	const {
+		language,
+		tab,
+		workflow,
+		object,
+		ticketId,
+		personId,
+		dealId,
+		partnerOrgId,
+	} = useParams();
+	const active =
+		workflow !== undefined
+			? (WORKFLOW_PARAM_TO_NAV_ID[workflow] ?? `workflow-${workflow}`)
+			: (object ??
+				tab ??
+				(ticketId
+					? "support"
+					: personId
+						? "people"
+						: dealId
+							? "deals"
+							: partnerOrgId
+								? "partners"
+								: "overview"));
+	const recordId = personId ?? dealId ?? partnerOrgId;
+	// The support inbox and the record pages title themselves.
+	const support = active === "support";
+	const bare = support || recordId !== undefined;
+	useDocumentTitle(support ? "" : t`Staff dashboard, dembrane`);
+
+	const { search, hash } = useLocation();
+	const prefix = language ? `/${language}` : "";
+	const legacy = resolveStaffLegacyRedirect(active, search);
+	if (legacy) return <Navigate to={`${prefix}${legacy}${hash}`} replace />;
+	const item = STAFF_NAV_BY_ID[active as StaffNavId] as
+		| StaffNavItem
+		| undefined;
+	if (!item) return <Navigate to={`${prefix}/staff/overview`} replace />;
+	if (meLoading) {
+		return (
+			<Center mih="50vh">
+				<Loader size="sm" />
+			</Center>
+		);
+	}
+	if (me?.staff_locked) return <StaffLockedNotice />;
+	if (meError || me?.is_staff !== true) return <StaffOnlyNotice />;
+	const subject = staffSubjectFromMe(me);
+	if (!canViewStaffNavItem(subject, item)) {
+		if (item.id === "overview") {
+			const allowed = getVisibleStaffNavItems(subject);
+			const home =
+				allowed.find((entry) => entry.section === "workflows") ?? allowed[0];
+			if (home) return <Navigate to={`${prefix}${home.to}`} replace />;
+		}
+		return (
+			<Container size="sm" py="xl">
+				<StaffI18n>
+					<Stack align="center" gap="sm" mt="15vh">
+						<Title order={2}>
+							<Trans>Access restricted</Trans>
+						</Title>
+						<Text c="dimmed" size="sm" ta="center">
 							<Trans>
-								Usage and billing, payments, partner ledger. Any Directus admin
-								has access.
+								Your staff account does not have permission to view this page.
 							</Trans>
 						</Text>
+						{item.id !== "overview" && (
+							<Button
+								component={I18nLink}
+								to="/staff/overview"
+								variant="outline"
+								size="sm"
+							>
+								<Trans>Back to overview</Trans>
+							</Button>
+						)}
 					</Stack>
-				</Group>
-				{/* Tab strip retired — section navigation lives in the main
-				    AppSidebar (AdminHomeView). Tabs.Panel still switches on value. */}
-				<Tabs
-					value={active}
-					onChange={(v) => v && navigate(`/admin/${v}`, { replace: true })}
-					keepMounted={false}
-				>
-					<Tabs.Panel value="usage-and-billing" pt="md">
-						<UsageAndBillingPanel />
-					</Tabs.Panel>
-					<Tabs.Panel value="free-tier-limits" pt="md">
-						<Suspense fallback={<Skeleton h={240} />}>
-							<FreeLimitsPanel />
-						</Suspense>
-					</Tabs.Panel>
-					<Tabs.Panel value="ai-costs" pt="md">
-						<AiCostsTab />
-					</Tabs.Panel>
-					<Tabs.Panel value="payments" pt="md">
-						<PaymentsPanel />
-					</Tabs.Panel>
-					<Tabs.Panel value="accounts" pt="md">
-						<Suspense fallback={<Skeleton h={240} />}>
-							<AccountsPanel />
-						</Suspense>
-					</Tabs.Panel>
-					<Tabs.Panel value="support">
-						<Suspense fallback={<Skeleton h={240} />}>
-							<InboxPanel />
-						</Suspense>
-					</Tabs.Panel>
-					<Tabs.Panel value="partners" pt="md">
-						<PartnersPanel />
-					</Tabs.Panel>
-					{/* Managed-billing panel is live (Wave C); training panel is live
-					    (Wave E): provisioning, completion, and the trained-vs-not view. */}
-					<Tabs.Panel value="managed-billing" pt="md">
-						<ManagedBillingPanel />
-					</Tabs.Panel>
-					<Tabs.Panel value="training" pt="md">
-						<StaffTrainingPanel />
-					</Tabs.Panel>
-					<Tabs.Panel value="response-feedback" pt="md">
-						<AdminResponseFeedbackPanel />
-					</Tabs.Panel>
-				</Tabs>
-			</Stack>
+				</StaffI18n>
+			</Container>
+		);
+	}
+	const selfHeader = SELF_HEADER_TABS.has(item.id);
+
+	return (
+		// The support inbox is a workbench: no page header, so the work starts at the top.
+		<Container size="xl" py={bare ? "md" : "xl"} px="lg">
+			<StaffI18n>
+				<Stack gap="md">
+					{!bare && !selfHeader && <StaffHeader id={item.id} />}
+					<StaffPanel
+						key={`${access}-${item.id}`}
+						id={item.id}
+						recordId={recordId}
+					/>
+				</Stack>
+			</StaffI18n>
 		</Container>
 	);
 };
+
+// Rendered inside StaffI18n, so the labels read from the staff catalog.
+const StaffHeader = ({ id }: { id: StaffNavId }) => (
+	<StaffPageHeader
+		title={getStaffNavLabel(id)}
+		description={getStaffNavDescription(id)}
+	/>
+);

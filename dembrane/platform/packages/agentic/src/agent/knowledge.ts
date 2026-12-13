@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { assetPath, withoutTrailingSlashes } from "@dembrane/core";
+import { safePattern } from "@dembrane/core/search";
 
 /**
  * The assistant's read-only knowledge: the product docs corpus and the skill files shipped
@@ -12,12 +13,6 @@ import { assetPath, withoutTrailingSlashes } from "@dembrane/core";
 const MAX_GREP_RESULTS = 40;
 const MAX_READ_LINES = 400;
 const SKILL_FRONTMATTER_KEYS = ["name", "description", "when_to_use"] as const;
-// Model-supplied patterns run against every line of the corpus. A long pattern, or one
-// with a quantified group that is itself quantified, can backtrack for minutes (spec
-// L-24), so such patterns are searched as literal text instead, and lines are capped.
-const MAX_PATTERN_LENGTH = 200;
-const MAX_LINE_SCAN = 2_000;
-const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)\s*[+*{?]/;
 
 /**
  * What the worker's boot check requires: every skill the catalog lists. The docs corpus is
@@ -110,7 +105,7 @@ export class ValueError extends Error {
 }
 
 function frontmatter(text: string): Record<string, string> {
-  const meta: Record<string, string> = {};
+  const meta: Record<string, string> = Object.create(null);
   const lines = splitLines(text);
   if (!lines.length || (lines[0] as string).trim() !== "---") return meta;
   for (const line of lines.slice(1)) {
@@ -121,17 +116,7 @@ function frontmatter(text: string): Record<string, string> {
   return meta;
 }
 
-/** Python's re.escape, enough for a pattern used as literal text. */
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
-
-export function safePattern(pattern: string): RegExp {
-  if (pattern.length <= MAX_PATTERN_LENGTH && !NESTED_QUANTIFIER.test(pattern)) {
-    try {
-      return new RegExp(pattern, "i");
-    } catch {}
-  }
-  return new RegExp(escapeRegex(pattern.slice(0, MAX_PATTERN_LENGTH)), "i");
-}
+export { safePattern };
 
 /** `docsDir` replaces the docs corpus the assets would give; tests pass a folder of their own. */
 export function createKnowledge(opts: { docsDir?: string } = {}): Knowledge {
@@ -191,7 +176,7 @@ export function createKnowledge(opts: { docsDir?: string } = {}): Knowledge {
       for (const rel of markdownFiles(root)) {
         const lines = splitLines(readFileSync(join(root, rel), "utf8"));
         for (const [i, line] of lines.entries()) {
-          if (re.test(line.slice(0, MAX_LINE_SCAN))) {
+          if (re.test(line)) {
             results.push({
               path: rel,
               line: i + 1,

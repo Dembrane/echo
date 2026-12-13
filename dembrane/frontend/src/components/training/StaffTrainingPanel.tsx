@@ -18,7 +18,7 @@ import { type StaffTrainingRow, useStaffTrainings } from "./staffHooks";
 import { TrainingRowActions } from "./TrainingRowActions";
 
 /** Staff training dashboard: lists trainings across orgs with request detail
- *  and provisions them. Reached from the admin sidebar at /admin/training. */
+ *  and provisions them. Reached from the staff sidebar at /staff/training. */
 const participantsLabel = (tr: StaffTrainingRow): string =>
 	tr.extra_participants > 0
 		? `${tr.included_participants} + ${tr.extra_participants}`

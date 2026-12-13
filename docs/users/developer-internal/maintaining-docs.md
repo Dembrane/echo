@@ -54,16 +54,15 @@ The product and the repository link to these addresses. Renaming or moving one b
 
 ## How the site is built and published
 
-The site is built from `docs/` with folder2website. There is one site per environment, so each site describes the product that environment runs.
+The site is built from `docs/` with folder2website. It describes the product production runs.
 
 | Site | Published from | When |
 |---|---|---|
-| `docs.staging.dembrane.com` | `main` | On every push to `main` that changes `docs/` |
 | `docs.dembrane.com` | The release tag | With each production release, after the production deploy |
 
 What this means for you:
 
-- A merged docs change shows on the staging site first. It reaches `docs.dembrane.com` with the next release, together with the product change it describes.
+- A merged docs change reaches `docs.dembrane.com` with the next release, together with the product change it describes. To read it before then, build the site on your machine (below).
 - A fix to the pages alone does not have to wait for a release. A maintainer can run the workflow by hand to publish a chosen ref to production. That publishes everything `docs/` says at that ref, so check that it describes nothing unreleased.
 - The build needs the full git history, because folder2website reads each page's history for its dates.
 - The site is built with the address it will be served at. The MCP documentation tools depend on that address in `llms.txt`.

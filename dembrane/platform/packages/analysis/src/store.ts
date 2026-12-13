@@ -786,7 +786,7 @@ export class AnalysisStore {
           ).map((r) => [String(r.id), r]),
         );
         const resolved: string[] = [];
-        const substituted: Record<string, string> = {};
+        const substituted: Record<string, string> = Object.create(null);
         let broken = deps.length !== run.dependsOn.length || !deps.length;
         let pending = false;
         for (const dep of deps) {

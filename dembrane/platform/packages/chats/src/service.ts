@@ -233,9 +233,12 @@ export async function addContext(d: ChatDeps, who: Signed, chatId: string, body:
 
   if (body.conversation_id !== null) {
     const conv = await d.reads.liveConversation(body.conversation_id);
-    // Spec H-4: the conversation must belong to the chat's project in every mode, or a
-    // foreign conversation's row and participant name leak into the chat and its prompt.
-    if (!conv || conv.project_id !== chatProjectId(chat))
+    // Spec H-4: the conversation must belong to the chat's project (directly or via a
+    // live project_conversation_link shortcut) so foreign conversations never leak.
+    if (
+      !conv ||
+      !(await d.reads.isConversationInProject(chatProjectId(chat), body.conversation_id))
+    )
       throw new NotFoundError("conversation.not_found");
     if (projectId && conv.is_over_cap) {
       const tier = await d.reads.projectTier(projectId);

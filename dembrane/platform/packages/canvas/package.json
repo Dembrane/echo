@@ -17,6 +17,7 @@
     "@dembrane/allowance": "workspace:*",
     "@dembrane/core": "workspace:*",
     "@dembrane/db": "workspace:*",
+    "@dembrane/html": "workspace:*",
     "@dembrane/http": "workspace:*",
     "@dembrane/legacy-shape": "workspace:*",
     "@dembrane/llm": "workspace:*",

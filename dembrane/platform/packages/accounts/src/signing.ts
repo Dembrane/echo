@@ -2,7 +2,7 @@ import { ConflictError, ForbiddenError, newId, ValidationError } from "@dembrane
 import type { Signed } from "@dembrane/http";
 import { assertInTime, assertMaySign, documentFor, lockSigningDocument } from "./access";
 import type { AccountsDeps, Conn } from "./deps";
-import { sha256Hex, storeRendered, verifiedPdf, writeFields } from "./documents";
+import { sha256Hex, storeRendered, verifiedDocumentBytes, writeFields } from "./documents";
 import { billingPayload, documentPayload, emit, orgPayload, signaturePayload } from "./events";
 import { joinByInvite, releaseSignerInvite } from "./invite";
 import { requestInvoices } from "./invoice";
@@ -177,9 +177,13 @@ export function checkValues(
 
 /** Each signature builds on the exact bytes recorded by the preceding signature. */
 export async function signingBase(d: AccountsDeps, doc: DocumentRow, previous?: SignatureRow) {
-  const read = async (key: string | null, expected: string | null) =>
-    verifiedPdf(d, doc.id, key ? await d.files.get(key) : null, expected);
-  const original = await read(doc.fileKey, doc.sha256);
+  const original = await verifiedDocumentBytes(
+    d,
+    doc.id,
+    "original",
+    doc.fileKey ? await d.files.get(doc.fileKey) : null,
+    doc.sha256,
+  );
   if (!previous) return original;
   if (
     previous.documentId !== doc.id ||
@@ -188,7 +192,13 @@ export async function signingBase(d: AccountsDeps, doc: DocumentRow, previous?: 
     previous.sha256 !== doc.sha256
   )
     throw new ConflictError("document.changed");
-  return read(previous.signedPdfKey, previous.signedPdfSha256);
+  return verifiedDocumentBytes(
+    d,
+    doc.id,
+    "signed",
+    await d.files.get(previous.signedPdfKey),
+    previous.signedPdfSha256,
+  );
 }
 
 export async function cleanupSignatureFiles(

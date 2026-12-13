@@ -4,10 +4,11 @@ import { formatter } from "@lingui/format-po";
 const config: LinguiConfig = {
 	catalogs: [
 		{
-			// Everything except the accounts screens and the error messages; bundled into
-			// every first load.
+			// Everything except the accounts screens, staff screens and the error messages;
+			// bundled into every first load.
 			exclude: [
 				"<rootDir>/src/features/accounts/**",
+				"<rootDir>/src/features/staff/**",
 				"<rootDir>/src/lib/errors/messages/**",
 				"<rootDir>/src/components/project/templates/**",
 				"<rootDir>/src/components/project/digest/**",
@@ -24,6 +25,13 @@ const config: LinguiConfig = {
 			// participant portal's first load.
 			include: ["<rootDir>/src/features/accounts"],
 			path: "<rootDir>/src/features/accounts/locales/{locale}",
+		},
+		{
+			// The staff screens' own catalog, loaded when one of them opens
+			// (src/features/staff/i18n.tsx), so their strings never weigh on the
+			// participant portal's first load.
+			include: ["<rootDir>/src/features/staff"],
+			path: "<rootDir>/src/features/staff/locales/{locale}",
 		},
 		{
 			// The template picker's own catalog (ECHO-1053): sixteen templates' names, lines

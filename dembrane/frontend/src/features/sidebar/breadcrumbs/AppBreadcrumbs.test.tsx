@@ -105,7 +105,12 @@ it("names where in Support the page is, the open ticket by its number", () => {
 });
 
 it("never reads the staff inbox as a customer's Support page, with or without a language", () => {
-	for (const path of ["/admin/support/t1", "/en-US/admin/support/t1"]) {
+	for (const path of [
+		"/staff/support/t1",
+		"/en-US/staff/support/t1",
+		"/admin/support/t1",
+		"/en-US/admin/support/t1",
+	]) {
 		show(path, (qc) =>
 			qc.setQueryData(["support", "tickets", "t1"], { id: "t1", number: 66 }),
 		);

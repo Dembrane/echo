@@ -19,7 +19,7 @@ const randomId = (): string => {
 
 // Fallback ids when localStorage is blocked, cached per project so repeated
 // calls return the same id (else each call re-randomises into phantom dots).
-const ephemeralIds: Record<string, string> = {};
+const ephemeralIds: Record<string, string> = Object.create(null);
 
 /** Stable visitor id for this device + project, minted once and reused. */
 export const getVisitorId = (projectId: string): string => {

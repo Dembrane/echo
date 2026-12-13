@@ -5,17 +5,22 @@ import {
 	Button,
 	Group,
 	NumberInput,
-	Paper,
 	Skeleton,
 	Stack,
 	Switch,
-	Table,
 	Text,
 	Title,
 } from "@mantine/core";
-import { useState } from "react";
+import {
+	type ReactNode,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { toast } from "@/components/common/Toaster";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
+import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import {
 	eurosToMicro,
 	formatMicroEur,
@@ -124,8 +129,29 @@ const formatWhen = (iso: string, locale: string): string => {
 	});
 };
 
-function FreeLimitRow({ limit }: { limit: FreeLimit }) {
-	const { i18n } = useLingui();
+function LimitRowMarker({
+	limitKey,
+	children,
+}: {
+	limitKey: FreeLimitKey;
+	children: ReactNode;
+}) {
+	const spanRef = useRef<HTMLSpanElement>(null);
+	useLayoutEffect(() => {
+		const tr = spanRef.current?.closest("tr");
+		if (!tr) return;
+		const testId = `free-limit-row-${limitKey}`;
+		tr.setAttribute("data-testid", testId);
+		return () => {
+			if (tr.getAttribute("data-testid") === testId) {
+				tr.removeAttribute("data-testid");
+			}
+		};
+	}, [limitKey]);
+	return <span ref={spanRef}>{children}</span>;
+}
+
+function FreeLimitValueEditor({ limit }: { limit: FreeLimit }) {
 	const mutation = useSetFreeLimit();
 	const unit = unitOf(limit.key);
 	const current = toDisplay(limit.key, limit.value);
@@ -160,85 +186,147 @@ function FreeLimitRow({ limit }: { limit: FreeLimit }) {
 	};
 
 	return (
-		<Table.Tr data-testid={`free-limit-row-${limit.key}`}>
-			<Table.Td>
-				<Text size="sm">{labelOf(limit.key)}</Text>
-			</Table.Td>
-			<Table.Td>
-				<Text size="sm" data-testid="free-limit-current">
-					{formatValue(limit.key, limit.value)}
-				</Text>
-			</Table.Td>
-			<Table.Td>
-				<Text size="sm" c="dimmed">
-					{formatValue(limit.key, limit.default)}
-				</Text>
-			</Table.Td>
-			<Table.Td>
-				{limit.updated_at ? (
-					<Stack gap={0}>
-						<Text size="xs">
-							{limit.updated_by_name ?? limit.updated_by ?? ""}
-						</Text>
-						<Text size="xs" c="dimmed">
-							{formatWhen(limit.updated_at, i18n.locale)}
-						</Text>
-					</Stack>
-				) : (
-					<Text size="xs" c="dimmed">
-						<Trans>Never changed</Trans>
-					</Text>
-				)}
-			</Table.Td>
-			<Table.Td>
-				<Stack gap="xs">
-					{unit === "switch" ? (
-						<Switch
-							checked={limit.value === 1}
-							disabled={mutation.isPending}
-							onChange={(e) => saveValue(e.currentTarget.checked ? 1 : 0)}
-							aria-label={labelOf(limit.key)}
-						/>
-					) : (
-						<Group gap="lg" wrap="nowrap">
-							<NumberInput
-								size="xs"
-								w={110}
-								min={0}
-								max={maxDisplay(limit.key)}
-								allowNegative={false}
-								allowDecimal={unit === "audio" || unit === "euros"}
-								decimalScale={unit === "audio" || unit === "euros" ? 2 : 0}
-								fixedDecimalScale={unit === "euros"}
-								value={draft}
-								onChange={setDraft}
-								aria-label={labelOf(limit.key)}
-								prefix={unit === "euros" ? "€" : undefined}
-								suffix={
-									unit === "audio" || unit === "minutes"
-										? ` ${t`min`}`
-										: undefined
-								}
-							/>
-							<Button
-								size="xs"
-								disabled={!canSave}
-								loading={mutation.isPending}
-								onClick={save}
-							>
-								<Trans>Save</Trans>
-							</Button>
-						</Group>
-					)}
-					{mutation.isError && <ErrorNotice error={mutation.error} />}
-				</Stack>
-			</Table.Td>
-		</Table.Tr>
+		<Stack gap="xs">
+			{unit === "switch" ? (
+				<Switch
+					checked={limit.value === 1}
+					disabled={mutation.isPending}
+					onChange={(e) => saveValue(e.currentTarget.checked ? 1 : 0)}
+					aria-label={labelOf(limit.key)}
+				/>
+			) : (
+				<Group gap="lg" wrap="nowrap">
+					<NumberInput
+						size="xs"
+						w={110}
+						min={0}
+						max={maxDisplay(limit.key)}
+						allowNegative={false}
+						allowDecimal={unit === "audio" || unit === "euros"}
+						decimalScale={unit === "audio" || unit === "euros" ? 2 : 0}
+						fixedDecimalScale={unit === "euros"}
+						value={draft}
+						onChange={setDraft}
+						aria-label={labelOf(limit.key)}
+						prefix={unit === "euros" ? "€" : undefined}
+						suffix={
+							unit === "audio" || unit === "minutes" ? ` ${t`min`}` : undefined
+						}
+					/>
+					<Button
+						size="xs"
+						disabled={!canSave}
+						loading={mutation.isPending}
+						onClick={save}
+					>
+						<Trans>Save</Trans>
+					</Button>
+				</Group>
+			)}
+			{mutation.isError && <ErrorNotice error={mutation.error} />}
+		</Stack>
 	);
 }
 
 export function FreeLimitsPanel() {
+	const { i18n } = useLingui();
 	const { data, error, isLoading, refetch } = useFreeLimits();
+
+	const columns = useMemo<readonly StaffColumnDef<FreeLimit>[]>(
+		() => [
+			{
+				accessor: (limit) => labelOf(limit.key),
+				id: "limit",
+				isPrimary: true,
+				kind: "text",
+				label: t`Limit`,
+				minWidth: 200,
+				render: (limit) => (
+					<LimitRowMarker limitKey={limit.key}>
+						<Text size="sm">{labelOf(limit.key)}</Text>
+					</LimitRowMarker>
+				),
+				width: 220,
+			},
+			{
+				accessor: (limit) => formatValue(limit.key, limit.value),
+				id: "current",
+				kind: "text",
+				label: t`Current`,
+				minWidth: 120,
+				render: (limit) => (
+					<Text size="sm" data-testid="free-limit-current">
+						{formatValue(limit.key, limit.value)}
+					</Text>
+				),
+				width: 150,
+			},
+			{
+				accessor: (limit) => formatValue(limit.key, limit.default),
+				id: "default",
+				kind: "text",
+				label: t`Default`,
+				minWidth: 120,
+				render: (limit) => (
+					<Text size="sm" c="dimmed">
+						{formatValue(limit.key, limit.default)}
+					</Text>
+				),
+				width: 150,
+			},
+			{
+				accessor: (limit) =>
+					limit.updated_at
+						? (limit.updated_by_name ?? limit.updated_by ?? "")
+						: t`Never changed`,
+				id: "updated_by",
+				kind: "text",
+				label: t`Changed by`,
+				minWidth: 180,
+				render: (limit) =>
+					limit.updated_at ? (
+						<Text size="xs">
+							{limit.updated_by_name ?? limit.updated_by ?? ""}
+						</Text>
+					) : (
+						<Text size="xs" c="dimmed">
+							<Trans>Never changed</Trans>
+						</Text>
+					),
+				width: 200,
+			},
+			{
+				accessor: (limit) => limit.updated_at ?? "",
+				id: "updated_at",
+				kind: "date",
+				label: t`Changed at`,
+				minWidth: 150,
+				render: (limit) =>
+					limit.updated_at ? (
+						<Text size="xs" c="dimmed">
+							{formatWhen(limit.updated_at, i18n.locale)}
+						</Text>
+					) : (
+						<Text size="xs" c="dimmed">
+							-
+						</Text>
+					),
+				width: 170,
+			},
+			{
+				accessor: (limit) => limit.value,
+				filterable: false,
+				id: "new_value",
+				kind: "text",
+				label: t`New value`,
+				minWidth: 220,
+				render: (limit) => <FreeLimitValueEditor limit={limit} />,
+				sortable: false,
+				width: 240,
+			},
+		],
+		[i18n.locale],
+	);
 
 	return (
 		<Stack gap="sm">
@@ -260,34 +348,18 @@ export function FreeLimitsPanel() {
 					title={t`Could not load the free plan limits.`}
 				/>
 			) : (
-				<Paper withBorder style={{ overflowX: "auto" }}>
-					<Table verticalSpacing="xs" fz="sm">
-						<Table.Thead>
-							<Table.Tr>
-								<Table.Th>
-									<Trans>Limit</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>Current</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>Default</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>Changed by</Trans>
-								</Table.Th>
-								<Table.Th>
-									<Trans>New value</Trans>
-								</Table.Th>
-							</Table.Tr>
-						</Table.Thead>
-						<Table.Tbody>
-							{data.map((limit) => (
-								<FreeLimitRow key={limit.key} limit={limit} />
-							))}
-						</Table.Tbody>
-					</Table>
-				</Paper>
+				<StaffDataView<FreeLimit>
+					objectKey="free_limits"
+					urlNamespace="free_limits"
+					enableRemoteViews={false}
+					enableCsvExport={false}
+					rows={data}
+					columns={columns}
+					getRowId={(limit) => limit.key}
+					searchPlaceholder={t`Search limits`}
+					emptyTitle={t`No free plan limits`}
+					emptyDescription={t`Free plan limits will appear here once configured.`}
+				/>
 			)}
 		</Stack>
 	);

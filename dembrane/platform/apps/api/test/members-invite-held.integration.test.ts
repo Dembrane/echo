@@ -382,17 +382,22 @@ run("a Members invitation of someone a naming or the room invited", () => {
     ).toMatchObject({ status: "pending", role: "admin" });
     const actors = w.people as Record<string, unknown>;
     const joiner = actors.joiner;
-    actors.joiner = { ...(joiner as object), staffPolicies: ["staff:accounts"] };
+    actors.joiner = {
+      ...(joiner as object),
+      authKind: "staff_api_key",
+      staffPolicies: ["staff:accounts"],
+    };
     try {
       const listing = await apiAs("joiner", "GET", "me/invites");
-      expect(await listing.json()).toEqual([]);
-      expect((await apiAs("joiner", "GET", `me/invites/by-hash?h=${hash}`)).status).toBe(403);
-      expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/decline`)).status).toBe(403);
-      expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(403);
+      expect(listing.status).toBe(401);
+      expect(await listing.json()).toMatchObject({ code: "auth.session_expired" });
+      expect((await apiAs("joiner", "GET", `me/invites/by-hash?h=${hash}`)).status).toBe(401);
+      expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/decline`)).status).toBe(401);
+      expect((await apiAs("joiner", "POST", `me/invites/${grant.id}/accept`)).status).toBe(401);
       expect((await apiAs("joiner", "POST", "me/invites/accept-by-hash", { hash })).status).toBe(
-        403,
+        401,
       );
-      expect((await apiAs("joiner", "POST", "onboarding/complete", {})).status).toBe(403);
+      expect((await apiAs("joiner", "POST", "onboarding/complete", {})).status).toBe(401);
       expect(await joinedAs(a)).toBeUndefined();
       expect(await one(a)).toEqual(grant);
     } finally {

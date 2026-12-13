@@ -1,5 +1,5 @@
+import { attribute, elements, type HtmlParent, readPage, textOf } from "@dembrane/html";
 import { fetchChecked } from "@dembrane/webhooks";
-import { decodeEntities } from "../legal/parse";
 
 /**
  * Reading an organisation's public website for the research step. Everything fetched is
@@ -88,19 +88,11 @@ export function httpGet(allowPrivate: boolean): HttpGet {
 }
 
 /** Visible text of an HTML page: no scripts, styles, navigation chrome or markup. */
-export function pageText(html: string): { title: string; text: string } {
-  const title = decodeEntities(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const text = decodeEntities(
-    html
-      .replace(/<(head|script|style|noscript|svg|template|iframe)\b[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<(nav|footer|header|form)\b[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<!--[\s\S]*?-->/g, " ")
-      .replace(/<\/(p|div|li|h[1-6]|section|article|tr|br)>/gi, "\n")
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, " "),
-  )
+export function pageText(html: string | HtmlParent): { title: string; text: string } {
+  const page = typeof html === "string" ? readPage(html) : html;
+  const titleElement = elements(page).find((element) => element.tagName === "title");
+  const title = titleElement ? textOf(titleElement).replace(/\s+/g, " ").trim() : "";
+  const text = textOf(page, "page")
     .split("\n")
     .map((l) => l.replace(/\s+/g, " ").trim())
     .filter(Boolean)
@@ -113,14 +105,18 @@ const USEFUL =
 const SKIP = /\.(pdf|jpe?g|png|gif|svg|webp|zip|docx?|xlsx?|pptx?|mp4|mp3)(\?|$)/i;
 
 /** Same-site links of a page, the ones that look like they describe the organisation first. */
-export function siteLinks(html: string, base: string): string[] {
+export function siteLinks(html: string | HtmlParent, base: string): string[] {
+  const page = typeof html === "string" ? readPage(html) : html;
   const origin = new URL(base);
   const seen = new Set<string>();
   const links: string[] = [];
-  for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["']/gi)) {
+  for (const element of elements(page)) {
+    if (element.tagName !== "a") continue;
+    const href = attribute(element, "href");
+    if (!href) continue;
     let u: URL;
     try {
-      u = new URL(decodeEntities(m[1] as string), base);
+      u = new URL(href, base);
     } catch {
       continue;
     }
@@ -153,9 +149,10 @@ export async function fetchSite(
   if (!/html|text\/plain/i.test(first.contentType))
     throw new Error("the website is not a web page");
   total += first.body.length;
-  const read = (url: string, body: string) => {
+  const read = (url: string, body: HtmlParent) => {
     const { title, text } = pageText(body);
-    if (text.length < 40) return;
+    // The title and visible text are separate fields even when HTML omits the head tags.
+    if (!text || title.length + text.length < 40) return;
     pages.push({
       url,
       title: title || url,
@@ -163,8 +160,9 @@ export async function fetchSite(
       retrieved_at: now().toISOString(),
     });
   };
-  read(first.url, first.body);
-  for (const link of siteLinks(first.body, first.url)) {
+  const page = readPage(first.body);
+  read(first.url, page);
+  for (const link of siteLinks(page, first.url)) {
     if (pages.length >= limits.maxPages || total >= limits.maxTotalBytes) break;
     try {
       const r = await get(link, {
@@ -172,7 +170,7 @@ export async function fetchSite(
         timeoutMs: limits.timeoutMs,
       });
       total += r.body.length;
-      if (r.status < 400 && /html/i.test(r.contentType)) read(r.url, r.body);
+      if (r.status < 400 && /html/i.test(r.contentType)) read(r.url, readPage(r.body));
     } catch {
       // One unreachable page does not stop the research.
     }

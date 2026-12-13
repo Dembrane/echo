@@ -72,6 +72,7 @@ async function answerApi(page: Page, state: State) {
 		orgs: [{ id: IDS.org, name: ORG_NAME, role }],
 		// No release pop-up over the page under review.
 		settings: { release_video_seen: latestRelease },
+		staff_policies: staff ? ["staff:accounts", "staff:workspaces"] : [],
 	};
 	const workspace = {
 		id: IDS.workspace,

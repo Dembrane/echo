@@ -1,7 +1,7 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { directusRow } from "@dembrane/legacy-shape";
-import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { and, asc, count, eq, sql as expr, isNull } from "drizzle-orm";
 import type postgres from "postgres";
 
 const { project, project_chat, project_chat_message, project_chat_conversation, conversation } =
@@ -90,7 +90,15 @@ export function chatsStorage(db: Db) {
         })
         .from(project_chat_conversation)
         .leftJoin(conversation, eq(conversation.id, project_chat_conversation.conversation_id))
-        .where(eq(project_chat_conversation.project_chat_id, chatId))
+        .innerJoin(project_chat, eq(project_chat.id, project_chat_conversation.project_chat_id))
+        .where(
+          and(
+            eq(project_chat_conversation.project_chat_id, chatId),
+            expr`(${conversation.project_id} = ${project_chat.project_id} or exists (
+            select 1 from project_conversation_link l where l.project_id = ${project_chat.project_id}
+            and l.conversation_id = ${conversation.id}))`,
+          ),
+        )
         .orderBy(asc(project_chat_conversation.id));
       return rows.map((r) => ({
         id: r.id,
@@ -445,7 +453,11 @@ export function chatsStorage(db: Db) {
       const rows = await self.sql()`
         select c.id, c.participant_name, c.summary
         from project_chat_conversation j join conversation c on c.id = j.conversation_id
-        where j.project_chat_id = ${chatId} and c.deleted_at is null order by j.id limit 50`;
+        join project_chat h on h.id = j.project_chat_id
+        where j.project_chat_id = ${chatId} and c.deleted_at is null
+          and (c.project_id=h.project_id or exists (select 1 from project_conversation_link l
+            where l.project_id=h.project_id and l.conversation_id=c.id))
+        order by j.id limit 50`;
       return rows.map((r) => ({
         id: r.id as string,
         name: (r.participant_name as string | null) ?? "Unknown",

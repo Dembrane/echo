@@ -44,7 +44,7 @@ Removing a member closes their room access and pending invitations. Check open
 documents separately. Removing the room entry alone leaves membership, workspace
 access and signing assignments intact. Previously downloaded files cannot be recalled.
 
-## Releasing migration 0074
+## Releasing migration 0099
 
 1. Stop older invitation writers before the backfill. They omit the purpose and
    would create ordinary membership invitations. Hold older queued email jobs

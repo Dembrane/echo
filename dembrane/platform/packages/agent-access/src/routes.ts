@@ -65,7 +65,7 @@ const reply = (r: { status: number; body: unknown; headers?: Record<string, stri
 
 async function formOf(c: Ctx): Promise<Params> {
   const body = await c.req.parseBody().catch(() => ({}));
-  const out: Params = {};
+  const out: Params = Object.create(null);
   for (const [k, val] of Object.entries(body)) if (typeof val === "string") out[k] = val;
   return out;
 }
@@ -232,7 +232,7 @@ export function agentAccessRoutes(api: AgentAccessRoutesDeps) {
       },
     });
     // Over REST an explicit null clears the field, as the Python route's exclude_unset did.
-    const fields: Row = {};
+    const fields: Row = Object.create(null);
     for (const k of Object.keys(body)) if (bodySet.has(k)) fields[k] = body[k as keyof typeof body];
     const def = TOOL_BY_NAME.get("dembrane_update_project");
     if (!def) throw new Error("update tool missing");

@@ -27,7 +27,7 @@ describe("the registration email rule", () => {
 	it("is the pattern the server applies", () => {
 		const file = path.resolve(
 			path.dirname(fileURLToPath(import.meta.url)),
-			"../../../platform/packages/account/src/email.ts",
+			"../../../platform/packages/core/src/email.ts",
 		);
 		const literal = readFileSync(file, "utf8").match(
 			/export const EMAIL_RE = (\/.+\/[a-z]*);/,

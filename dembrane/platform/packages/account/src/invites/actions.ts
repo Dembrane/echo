@@ -59,7 +59,7 @@ async function requireManager(
   const me = await store.appUserByDirectusId(who.directusUserId);
   const roles = me ? await store.orgMemberships(current.org_id, me.id, { activeOnly: true }) : [];
   if (
-    who.staffPolicies ||
+    who.authKind === "staff_api_key" ||
     !me ||
     me.id !== who.appUserId ||
     !(await store.verifiedEmail(who.directusUserId)) ||
@@ -137,10 +137,10 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
     const access = await resolveWorkspace(
       new DrizzleAccessStore(deps.db),
       l.invite.workspace_id,
-      { appUserId: me.id, directusUserId: who.directusUserId },
+      { ...who, appUserId: me.id },
       now,
     );
-    stillMayInvite = Boolean(access && hasPolicy(access, "member:invite"));
+    stillMayInvite = Boolean(access && !access.limitedTo && hasPolicy(access, "member:invite"));
   }
   if (!(stillMayInvite || orgAdmin)) throw new ForbiddenError("invite.resend_forbidden");
   await deps.limiter.check(RESEND_LIMIT, me.id);
@@ -198,7 +198,7 @@ export async function revokeInvite(ctx: InviteCtx, who: Signed, inviteId: string
     const access = await resolveWorkspace(
       new DrizzleAccessStore(deps.db),
       l.invite.workspace_id,
-      { appUserId: me.id, directusUserId: who.directusUserId },
+      { ...who, appUserId: me.id },
       now,
     );
     // A support visit holds the admin role to read; invites stay the customer's to manage.

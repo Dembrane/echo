@@ -104,9 +104,9 @@ export const billing = {
   "billing.invoice_immutable": {
     action: "none",
     detail:
-      "An invoice's number, dates and amounts cannot change; void it in Exact and push the new one",
+      "An invoice's number, dates, amounts and original PDF cannot change. Void it in Exact and submit a new invoice.",
     audience: "staff",
-    description: "A pushed invoice differs from the recorded one in number, dates or amounts.",
+    description: "A submitted invoice differs from the original in number, dates, amounts or PDF.",
   },
   "billing.tier_limit": {
     action: "upgrade",

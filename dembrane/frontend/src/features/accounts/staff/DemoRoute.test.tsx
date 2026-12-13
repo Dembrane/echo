@@ -19,6 +19,7 @@ import * as fx from "../contract/fixtures.gen";
 // with a new organisation of its own: where it lives, and what publishing sends.
 
 let current: DemoStatusT = fx.demoDraft;
+let readOnly = false;
 /** The code publishing answers with, as the API refuses it; null publishes. */
 let refusal: string | null = null;
 
@@ -49,7 +50,15 @@ vi.mock("../i18n", () => ({
 	useAccountsCatalog: () => true,
 }));
 vi.mock("@/hooks/useV2Me", () => ({
-	useV2Me: () => ({ data: { email: "staff@dembrane.com", is_staff: true } }),
+	useV2Me: () => ({
+		data: {
+			directus_user_id: "staff",
+			email: "staff@dembrane.com",
+			is_staff: true,
+			staff_policies: ["staff:accounts"],
+			staff_read_only: readOnly ? ["staff:accounts"] : [],
+		},
+	}),
 }));
 
 const { DemoRoute } = await import("./DemoRoute");
@@ -73,7 +82,10 @@ beforeAll(() => {
 		disconnect() {}
 	} as unknown as typeof ResizeObserver;
 });
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	readOnly = false;
+});
 
 const open = (demo: DemoStatusT) => {
 	current = demo;
@@ -86,11 +98,11 @@ const open = (demo: DemoStatusT) => {
 					}
 				>
 					<MemoryRouter
-						initialEntries={[`/en-US/admin/accounts/demos/${demo.id}`]}
+						initialEntries={[`/en-US/staff/accounts/demos/${demo.id}`]}
 					>
 						<Routes>
 							<Route
-								path="/:language/admin/accounts/demos/:demoId"
+								path="/:language/staff/accounts/demos/:demoId"
 								element={<DemoRoute />}
 							/>
 						</Routes>
@@ -106,6 +118,14 @@ const organisation = inOrganisation.existing_organisation as {
 	id: string;
 	name: string;
 };
+
+it("a read-only viewer sees the draft without publishing or sending an invitation", async () => {
+	readOnly = true;
+	open(fx.demoDraft);
+	await screen.findByTestId("demo-draft");
+	expect(screen.queryByTestId("demo-publish")).toBeNull();
+	expect(screen.queryByTestId("demo-publish-sign-in")).toBeNull();
+});
 
 it("says which organisation a demo placed there lives in, as plain text", async () => {
 	open({ ...inOrganisation, sign_in: true });
@@ -126,7 +146,7 @@ it("says which organisation a demo placed there lives in, as plain text", async 
 	// The account link stays, the one way to the organisation's card.
 	expect(
 		screen.getByText("The account").closest("a")?.getAttribute("href"),
-	).toBe(`/en-US/admin/accounts/${inOrganisation.org_id}`);
+	).toBe(`/en-US/staff/accounts/${inOrganisation.org_id}`);
 });
 
 it("says nobody is added when the email is off", async () => {

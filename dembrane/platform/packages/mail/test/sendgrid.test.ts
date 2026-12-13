@@ -60,6 +60,44 @@ test("sendgrid: a refused send throws so the job retries", async () => {
   );
 });
 
+test("sendgrid: no header or envelope value keeps a line break or a control character", async () => {
+  const calls: RequestInit[] = [];
+  const mailer = new SendGridMailer({
+    apiKey: "k",
+    fromEmail: "no-reply@dembrane.com\nBcc: thief@evil.test",
+    fromName: "dembrane\r\nX-Injected: 1",
+    region: "eu",
+    fetch: (async (_url: string, init: RequestInit) => {
+      calls.push(init);
+      return new Response(null, { status: 202 });
+    }) as unknown as typeof fetch,
+  });
+  await mailer.send({
+    to: "a@b.co\r\nBcc: thief@evil.test",
+    subject: "Hello\r\nBcc: thief@evil.test\x00",
+    html: "<p>h</p>",
+    text: "line one\nline two",
+    replyTo: { email: "<owner@dembrane.com>\nCc: x@evil.test", name: "Noor\r\n<x@evil.test>" },
+    headers: { "List-Unsubscribe\r\nBcc": "<https://api.test/u>\r\nBcc: thief@evil.test" },
+  });
+  const body = JSON.parse(String(calls[0]?.body));
+  expect(body.from).toEqual({
+    email: "no-reply@dembrane.comBcc: thief@evil.test",
+    name: "dembrane X-Injected: 1",
+  });
+  expect(body.personalizations[0].to).toEqual([{ email: "a@b.coBcc: thief@evil.test" }]);
+  expect(body.reply_to).toEqual({
+    email: "owner@dembrane.comCc: x@evil.test",
+    name: "Noor x@evil.test",
+  });
+  expect(body.subject).toBe("Hello Bcc: thief@evil.test");
+  expect(body.headers).toEqual({
+    "List-UnsubscribeBcc": "<https://api.test/u>Bcc: thief@evil.test",
+  });
+  // The text itself is content and keeps its line break.
+  expect(body.content[0]).toEqual({ type: "text/plain", value: "line one\nline two" });
+});
+
 test("memory mailer records what was sent", async () => {
   const m = new MemoryMailer();
   await m.send({ to: "a@b.co", subject: "s", html: "h", text: "t" });

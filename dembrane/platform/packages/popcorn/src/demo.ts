@@ -202,7 +202,7 @@ async function upsert(
   now: string,
 ) {
   const [existing] = await tx`select id from ${tx(collection)} where id = ${id}`;
-  const values: Record<string, unknown> = {};
+  const values: Record<string, unknown> = Object.create(null);
   for (const [k, v] of Object.entries(payload)) values[k] = JSON_FIELDS.has(k) ? j(v) : v;
   if (existing) {
     const stamp = UPDATED[collection];
@@ -285,7 +285,7 @@ export async function seedDemo(db: Db, input: DemoInput, now: Date): Promise<Dem
         return upsert(tx, collection, id, payload, nowIso);
       };
 
-      const portals: Record<string, string> = {};
+      const portals: Record<string, string> = Object.create(null);
       for (const language of languages) {
         if (input.feedbackUrl) {
           portals[language] = withCampaign(input.feedbackUrl, slug);

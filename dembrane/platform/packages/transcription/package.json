@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@ai-sdk/provider": "*",
+    "@dembrane/core": "workspace:*",
     "@dembrane/llm": "workspace:*",
     "@dembrane/observability": "workspace:*",
     "@dembrane/prompts": "workspace:*"

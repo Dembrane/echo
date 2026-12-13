@@ -199,7 +199,7 @@ export async function searchTranscripts(
     if (!hit) {
       // One conversation past the page is the has_more probe.
       if (hits.size > wanted) continue;
-      const conv: Row = {};
+      const conv: Row = Object.create(null);
       for (const [k, v] of Object.entries(r)) if (k.startsWith("conv_")) conv[k.slice(5)] = v;
       enrich(conv, pa.tier, active);
       hit = { fields: summaryFields(conv, projectId), matches: [] };

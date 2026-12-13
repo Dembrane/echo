@@ -77,7 +77,7 @@ export async function customerOrg(
 
 /** The caller's verified address, or null. */
 export async function verifiedEmail(d: AccountsDeps, who: Signed): Promise<string | null> {
-  if (who.staffPolicies) return null;
+  if (who.authKind === "staff_api_key") return null;
   const identity = await store.identity(d.db, who.directusUserId);
   return identity?.verified ? identity.email.toLowerCase() : null;
 }
@@ -267,7 +267,7 @@ export async function signingActor(tx: Conn, who: Signed, orgId: string, namedOn
   const org = await store.org(tx, orgId);
   if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
   const me = await store.identity(tx, who.directusUserId);
-  if (who.staffPolicies || !me?.verified || !me.email)
+  if (who.authKind === "staff_api_key" || !me?.verified || !me.email)
     throw new ForbiddenError("document.verified_email_required");
   if (namedOnly) return { me, role: null };
   const membership = who.appUserId ? await store.orgMembership(tx, orgId, who.appUserId) : null;
@@ -342,8 +342,9 @@ export async function staffCan(
  * anything.
  */
 export function assertPersonSends(who: Signed): void {
-  // Only a staff API key carries its own list of staff permissions (apps/api session).
-  if (who.staffPolicies) throw new ForbiddenError("staff.key_cannot_email");
+  // A staff member with stored grants carries a list of staff permissions too, so the list
+  // does not tell a key from a person: how the caller signed in does (apps/api session).
+  if (who.authKind === "staff_api_key") throw new ForbiddenError("staff.key_cannot_email");
 }
 
 /** An organisation staff may manage: any live one. */

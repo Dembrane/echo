@@ -47,7 +47,7 @@ import type { Logger } from "@dembrane/observability";
 import { inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { aiCosts } from "./ai-costs";
-import { atRisk, billingRollup } from "./rollup";
+import { atRisk, billingOverview, billingRollup, orgBillingSummary } from "./rollup";
 import { cancelPendingTasks, SUPPORT_TASKS, scheduleTask } from "./scheduled";
 import { staffStorage } from "./storage";
 import { EVENTS, membershipExpired, REQUEST_TTL_MS, SupportAccess } from "./support";
@@ -116,42 +116,53 @@ async function freeLimitView(db: Db) {
 }
 
 /**
+ * Support access as the staff routes run it: the same service for a route elsewhere that
+ * ends a visit (governance), so the customer is told and the toggle follows either way.
+ */
+export function supportAccessOf(deps: StaffRouteDeps): SupportAccess {
+  return new SupportAccess({
+    db: deps.db,
+    storage: staffStorage(deps.db),
+    billingStore: deps.billing.store,
+    notifier: deps.billing.notifier,
+    mailer: deps.mailer,
+    logger: deps.logger,
+    dashboardUrl: deps.config.http.dashboardUrl,
+    clock: deps.clock ?? (() => new Date()),
+  });
+}
+
+/**
  * The staff console (old admin.py and admin_managed.py). Every route needs a named
  * staff permission and records its use; the old blanket is_admin check is gone.
  */
 export function staffRoutes(deps: StaffRouteDeps) {
   const s = staffStorage(deps.db);
   const clock = deps.clock ?? (() => new Date());
-  const { service: billing, store: billingStore, notifier } = deps.billing;
+  const { service: billing, store: billingStore } = deps.billing;
 
-  // Free workspaces at their monthly audio limit, read from the allowance ledger.
-  async function freeAudioAtCap(now: Date) {
+  // Use the effective allowance pool. A workspace can draw on another plan's free hours.
+  async function freeAudioUsage(now: Date, threshold: number) {
     const limit = (await freeLimits(deps.db, clock, deps.logger)).audio_seconds_month;
-    const out = new Map<string, Meter>();
-    for (const acc of await s.freeAudioAccountsAtLeast(limit, monthStart(now).toISOString()))
+    const minimum = Math.ceil(limit * threshold);
+    const out = new Map<string, Meter & { accountId: string }>();
+    for (const acc of await s.freeAudioAccountsAtLeast(minimum, monthStart(now).toISOString())) {
+      let used: number | undefined;
       for (const wsId of await accountWorkspaceIds(deps.db, {
         accountId: acc.id,
         orgId: acc.org_id,
       })) {
         const a = await allowanceForWorkspace(deps.db, wsId, now);
         if (a?.accountId !== acc.id) continue;
-        const used = (await usedThisPeriod(deps.db, a)).audio_seconds;
-        if (used >= limit) out.set(wsId, { used, limit });
+        used ??= (await usedThisPeriod(deps.db, a)).audio_seconds;
+        if (used >= minimum) out.set(wsId, { accountId: acc.id, used, limit });
       }
+    }
     return out;
   }
 
   const accessStore: AccessStore = new DrizzleAccessStore(deps.db);
-  const support = new SupportAccess({
-    db: deps.db,
-    storage: s,
-    billingStore,
-    notifier,
-    mailer: deps.mailer,
-    logger: deps.logger,
-    dashboardUrl: deps.config.http.dashboardUrl,
-    clock,
-  });
+  const support = supportAccessOf(deps);
 
   async function staff(
     c: Ctx,
@@ -258,10 +269,24 @@ export function staffRoutes(deps: StaffRouteDeps) {
     return c.json(await billingRollup(s, clock(), query.month_offset));
   });
 
+  app.get(`${A}/billing-overview`, async (c) => {
+    await staff(c, "staff:billing", "admin.billing_overview.read");
+    const now = clock();
+    return c.json(await billingOverview(s, now, await freeAudioUsage(now, 0.8)));
+  });
+
+  app.get(`${A}/orgs/:org_id/billing-summary`, async (c) => {
+    const id = c.req.param("org_id");
+    await staff(c, "staff:billing", "admin.org_billing.read", ["org", id]);
+    const org = isUuid(id) ? await s.org(id) : null;
+    if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
+    return c.json(await orgBillingSummary(s, clock(), org.id));
+  });
+
   app.get(`${A}/at-risk`, async (c) => {
     await staff(c, "staff:billing", "admin.at_risk.read");
     const now = clock();
-    return c.json(await atRisk(s, now, await freeAudioAtCap(now)));
+    return c.json(await atRisk(s, now, await freeAudioUsage(now, 1)));
   });
 
   app.get(`${A}/referral-ledger`, async (c) => {

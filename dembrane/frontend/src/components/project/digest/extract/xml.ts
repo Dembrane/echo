@@ -1,54 +1,52 @@
-/**
- * Reading Office Open XML without a parser: a run of tags and text, enough to take the
- * text of paragraphs in document order. Works the same in the browser and in tests.
- */
+import { SaxesParser } from "saxes";
 
-const ENTITIES: Record<string, string> = {
-	amp: "&",
-	apos: "'",
-	gt: ">",
-	lt: "<",
-	quot: '"',
-};
-
-export function decodeEntities(s: string): string {
-	return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
-		if (code[0] === "#") {
-			const n =
-				code[1] === "x" || code[1] === "X"
-					? Number.parseInt(code.slice(2), 16)
-					: Number.parseInt(code.slice(1), 10);
-			return Number.isFinite(n) && n > 0 && n <= 0x10ffff
-				? String.fromCodePoint(n)
-				: "";
-		}
-		return ENTITIES[code.toLowerCase()] ?? whole;
-	});
+export class UnreadableFile extends Error {
+	override name = "UnreadableFile";
 }
 
 export type XmlToken =
-	| { type: "open"; name: string; attrs: string; selfClosing: boolean }
+	| {
+			type: "open";
+			name: string;
+			attrs: Record<string, string>;
+			selfClosing: boolean;
+	  }
 	| { type: "close"; name: string }
 	| { type: "text"; text: string };
 
-/** The tags and text of an XML document, comments, declarations and CDATA left out. */
+/** Read Office XML in chunks, without retaining a second copy of the document as a tree. */
 export function* tokens(xml: string): Generator<XmlToken> {
-	const re =
-		/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<(\/?)([\w:.-]+)([^>]*?)(\/?)>|([^<]+)/g;
-	for (const m of xml.matchAll(re)) {
-		if (m[1] !== undefined) yield { text: m[1], type: "text" };
-		else if (m[3] !== undefined) {
-			if (m[2] === "/") yield { name: m[3], type: "close" };
-			else
-				yield {
-					attrs: m[4] ?? "",
-					name: m[3],
-					selfClosing: m[5] === "/",
-					type: "open",
-				};
-		} else if (m[6] !== undefined)
-			yield { text: decodeEntities(m[6]), type: "text" };
+	if (!xml) return;
+	const queue: XmlToken[] = [];
+	const parser = new SaxesParser({ xmlns: false });
+	parser.on("doctype", () => {
+		throw new UnreadableFile("unexpected document type in Office XML");
+	});
+	parser.on("error", () => {
+		throw new UnreadableFile("invalid Office XML");
+	});
+	parser.on("opentag", ({ name, attributes, isSelfClosing }) => {
+		queue.push({
+			attrs: attributes,
+			name,
+			selfClosing: isSelfClosing,
+			type: "open",
+		});
+	});
+	parser.on("closetag", ({ name, isSelfClosing }) => {
+		if (!isSelfClosing) queue.push({ name, type: "close" });
+	});
+	const text = (value: string) => queue.push({ text: value, type: "text" });
+	parser.on("text", text);
+	parser.on("cdata", text);
+	const chunkSize = 16_384;
+	for (let i = 0; i < xml.length; i += chunkSize) {
+		parser.write(xml.slice(i, i + chunkSize));
+		yield* queue;
+		queue.length = 0;
 	}
+	parser.close();
+	yield* queue;
 }
 
 export interface ParagraphRules {
@@ -97,11 +95,3 @@ export function paragraphs(xml: string, rules: ParagraphRules): string[] {
 	if (tail) out.push(tail);
 	return out;
 }
-
-/** The value of one attribute in a tag's attribute text. */
-export const attr = (attrs: string, name: string): string | null => {
-	const m = new RegExp(
-		`(?:^|\\s)${name.replace(/[.*+?^${}()|[\]\\:]/g, "\\$&")}="([^"]*)"`,
-	).exec(attrs);
-	return m ? decodeEntities(m[1] as string) : null;
-};

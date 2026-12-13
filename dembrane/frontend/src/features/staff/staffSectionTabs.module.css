@@ -1,0 +1,59 @@
+/* Shared section tab strip matching the view bar tabs in views/viewToolbar.module.css. */
+
+.tabList {
+	align-items: stretch;
+	border-bottom: 1px solid var(--app-quiet);
+	display: flex;
+	gap: 2px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+	width: 100%;
+}
+
+.tabList::-webkit-scrollbar {
+	display: none;
+}
+
+.tab {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--app-muted);
+	cursor: pointer;
+	display: inline-flex;
+	flex-shrink: 0;
+	font-family: inherit;
+	font-size: var(--app-font-size-sm);
+	font-weight: 320;
+	gap: 6px;
+	height: 38px;
+	margin: 0;
+	padding: 0 12px;
+	white-space: nowrap;
+}
+
+.tab:hover {
+	background: var(--app-surface);
+	color: var(--app-text);
+}
+
+.tab:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.tab[aria-selected="true"] {
+	border-bottom-color: var(--app-action);
+	color: var(--app-text);
+	font-weight: 600;
+}
+
+.count {
+	color: var(--app-muted);
+	font-size: var(--app-font-size-xs);
+	font-variant-numeric: tabular-nums;
+	font-weight: 320;
+}

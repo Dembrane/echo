@@ -1,7 +1,9 @@
 import { popcornShared } from "@dembrane/analysis";
+import { escapeRegExp } from "@dembrane/core";
+import { PY_WS, WB_END, WB_START } from "@dembrane/core/patterns";
 import { dict, isRecord, type Json, list, orStr, pyRound, pyStr } from "../py";
 import { attributes, norm, pySplit, pyStrip } from "../text";
-import { escapeRegExp, f, sha1Hex, WB_END, WB_START } from "./util";
+import { f, sha1Hex } from "./util";
 
 /**
  * Popcorn contracts and the shaping of model answers (popcorn analysis.py): the phrase
@@ -46,9 +48,6 @@ export const POPCORN_SCHEMA: Json = {
 // The prompt allows twenty words, enough for a point and its detail; the gate tolerates one more.
 export const MAX_PHRASE_WORDS = 21;
 
-/** The characters Python's str whitespace covers, which JS's own class does not quite. */
-const PY_WS =
-  "\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 const PY_WS_RUN = new RegExp(`[${PY_WS}]+`, "gu");
 
 /** str.strip(chars) */

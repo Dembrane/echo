@@ -37,12 +37,17 @@ manifest.json.
 
 - account.json: your account: name, email, language, sign-in methods and recent sign-ins.
 - memberships.json: the organisations, workspaces and projects you belong or belonged to.
-- projects.json: the projects you created.
-- conversations.json: the conversations in those projects, and conversations you took part
-  in with this email address. Where a recording exists, audio_download_url downloads it;
-  those links work for 7 days.
+- projects.json: the projects you created, in the organisations and workspaces you belong
+  to today. What you made in an organisation you have left is that organisation's.
+- conversations.json: the conversations you took part in with this email address. Where a
+  recording exists, audio_download_url downloads it; those links work for 7 days. The
+  conversations other people recorded in your projects are theirs and are not in here.
 - transcripts/: the transcript of each of those conversations, one file each.
-- chats.json: the chats you started, with every message.
+- chats.json: the chats you started, in the projects you can still open. A private chat
+  comes with every message. A chat you shared with your workspace is listed without its
+  messages, because your colleagues wrote in it too.
+- data_room.json: the data rooms you were added to, what you opened in them and the links
+  you forwarded from them.
 - documents.json and documents/: documents you signed or were asked to sign, your signatures
   and the signed PDFs, the support tickets you raised, and the messages you wrote on any
   ticket. A ticket you raised includes its context (the page, browser, the pages you visited
@@ -50,9 +55,13 @@ manifest.json.
   from an older support request, that request as it was stored.
 - activity.json: the notifications sent to you and the record of actions on your account.
 - assistant.json: assistants you connected, what they remembered, and feedback and support
-  requests you sent.
+  requests you sent. The AI answer you gave feedback on is included for a project you still
+  belong to.
 - invites.json and pricing.json: invitations sent to this address and pricing requests you
   filled in.
+- email_communications.json: which optional emails you chose to get or not, the record of
+  each choice, the automated email series you were in, the announcement emails sent to you
+  and, if this address is on the list of addresses dembrane no longer writes to, why.
 
 A file is left out when there is nothing in it.
 
@@ -78,14 +87,15 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
   const s = d.store;
   const account = await s.account(p);
   const memberships = await s.memberships(p.appId);
-  const projects = await s.projectsCreated(p.id);
-  const projectIds = new Set(projects.map((x) => x.id));
-  const conversations = await s.conversations([...projectIds], p.email);
-  const chats = await s.chats(p.id);
+  const projects = await s.projectsCreated(p);
+  const conversations = await s.conversations(p.email);
+  const chats = await s.chats(p);
+  const room = await s.dataRoom(p);
   const docs = await s.documents(p);
   const support = await s.supportTickets(p);
   const audit = await s.audit(p);
   const other = await s.other(p);
+  const emails = await s.emailCommunications(p);
 
   const entries: { name: string; data: Uint8Array<ArrayBuffer> }[] = [];
   const add = (name: string, value: unknown) => {
@@ -113,11 +123,7 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
         } catch (err) {
           d.logger.warn({ err, conversationId: c.id }, "export: no audio link");
         }
-      return {
-        ...c,
-        relation: projectIds.has(c.project_id) ? "in_your_project" : "you_took_part",
-        audio_download_url: audio,
-      };
+      return { ...c, audio_download_url: audio };
     }),
   );
   for (const c of conversations) {
@@ -129,6 +135,7 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
       });
   }
   add("chats.json", chats);
+  add("data_room.json", room);
   add("documents.json", {
     documents: docs.documents,
     signatures: docs.signatures.map((x) => omit(x, STORAGE_KEY_FIELDS)),
@@ -152,6 +159,7 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
   });
   add("invites.json", other.invites);
   add("pricing.json", other.pricing);
+  add("email_communications.json", emails);
 
   const counts = {
     memberships:
@@ -159,6 +167,7 @@ export async function exportPerson(d: PrivacyDeps, p: Person, exportId: string, 
     projects: projects.length,
     conversations: conversations.length,
     chats: chats.length,
+    data_room_contacts: room.people.length,
     signatures: docs.signatures.length,
     documents: docs.documents.length,
     audit_rows:
@@ -204,6 +213,13 @@ export async function erasurePlan(store: PrivacyStorage, p: Person) {
       connected_assistants: counts.agent_grants,
       support_tickets: counts.support_tickets,
       support_ticket_messages: counts.support_ticket_messages,
+      data_room_contacts: counts.data_room_contacts,
+      email_subscriptions: counts.email_subscriptions,
+      email_flow_enrollments: counts.email_flow_enrollments,
+    },
+    scrubs: {
+      email_consent_events: counts.email_consent_events,
+      email_sends: counts.email_sends,
     },
     keeps: {
       signatures: counts.signatures,
@@ -211,6 +227,8 @@ export async function erasurePlan(store: PrivacyStorage, p: Person) {
       projects_without_creator: counts.projects_created,
       conversations_as_participant: counts.participant_conversations,
       audit_rows: "kept with the user id only",
+      email_suppression_hash:
+        "keyed hash of the address kept, with no plaintext, so it is never written to again",
     },
   };
 }

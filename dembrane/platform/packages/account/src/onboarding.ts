@@ -1,4 +1,4 @@
-import { ForbiddenError, NotFoundError } from "@dembrane/core";
+import { ForbiddenError, NotFoundError, singleLine } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
 import {
@@ -27,7 +27,7 @@ export async function completeOnboarding(
   who: Signed,
   body: { org_name?: string | null },
 ) {
-  if (who.staffPolicies) throw new ForbiddenError("access.forbidden");
+  if (who.authKind === "staff_api_key") throw new ForbiddenError("access.forbidden");
   const { store, now, deps } = ctx;
   await deps.limiter.check(ONBOARDING_LIMIT, who.directusUserId);
 
@@ -332,9 +332,9 @@ export function flagReview(answers: readonly unknown[]) {
 
 type Answerer = { id: string; display_name: string | null; email: string | null };
 
-/** Every staff member hears the answer in the bell, quoted, at info severity. */
+/** Account staff see the customer's answer in their notification inbox. */
 async function shareProblem(ctx: InviteCtx, me: Answerer, problem: string) {
-  const staff = await ctx.audiences.staff();
+  const staff = await ctx.audiences.staff("ONBOARDING_PROBLEM_SHARED");
   if (!staff.length) return;
   await ctx.deps.notifier.emitToAudience(staff, {
     actorUserId: me.id,
@@ -362,11 +362,11 @@ async function notifyStaff(
   // The mail is the one place the training owner reads; the bell notice stays as it was.
   // Line breaks in the answer would break the list, so they become spaces.
   const mailLines = problem
-    ? [...lines, `Problem they want to solve: ${problem.replace(/\s*[\r\n]+\s*/g, " ")}`]
+    ? [...lines, `Problem they want to solve: ${singleLine(problem)}`]
     : lines;
   const title = `Onboarding follow-up: ${who}`;
 
-  const staff = await ctx.audiences.staff();
+  const staff = await ctx.audiences.staff("ONBOARDING_FOLLOWUP");
   if (staff.length)
     await ctx.deps.notifier.emitToAudience(staff, {
       actorUserId: me.id,

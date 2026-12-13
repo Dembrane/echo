@@ -3,6 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Access } from "@dembrane/access";
+import { STAFF_POLICIES } from "@dembrane/access";
 import type { Media } from "@dembrane/audio";
 import { createDb } from "@dembrane/db";
 import { type Payer, payer } from "@dembrane/observability";
@@ -72,7 +73,7 @@ run("stateless transcription payer", () => {
   const note = (projectId: string | null) =>
     transcribeStateless(
       d,
-      { appUserId: "a", directusUserId: "u", isStaff: true },
+      { appUserId: "a", directusUserId: "u", isStaff: true, staffPolicies: STAFF_POLICIES },
       {
         projectId,
         workspaceId: null,

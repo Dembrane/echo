@@ -53,6 +53,13 @@ export function accountRoutes(api: AccountApiDeps) {
   return new Hono<Env>()
     .get("/api/v2/me", async (c) => {
       const who = requireUser(c);
+      // A key can inspect its effective scopes without seeing the holder's personal profile.
+      if (who.authKind === "staff_api_key")
+        return c.json({
+          is_staff: false,
+          staff_policies: [...(who.staffPolicies ?? [])].sort(),
+          staff_read_only: [...(who.staffReadOnly ?? [])].sort(),
+        });
       return c.json(await getMe(store, who, new Date()));
     })
     .patch("/api/v2/me", async (c) => {

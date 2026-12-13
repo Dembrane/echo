@@ -56,8 +56,14 @@ for (const c of catalogs)
 		readFileSync(file, "utf8")
 			.split("\n")
 			.forEach((line, i) => {
-				if (/^(<<<<<<<|=======|>>>>>>>)|(<<<<<<< |>>>>>>> |"=======|=======")/.test(line))
-					marked.push(`${path.relative(root, file)}:${i + 1}: ${line.slice(0, 120)}`);
+				if (
+					/^(<<<<<<<|=======|>>>>>>>)|(<<<<<<< |>>>>>>> |"=======|=======")/.test(
+						line,
+					)
+				)
+					marked.push(
+						`${path.relative(root, file)}:${i + 1}: ${line.slice(0, 120)}`,
+					);
 			});
 	}
 if (marked.length) {
@@ -113,10 +119,14 @@ const clip = (s) => {
 	return one.length > 100 ? `${one.slice(0, 97)}...` : one;
 };
 
+// The staff dashboard UI is English-only, so non-English catalogs are not checked for missing translations.
+const ENGLISH_ONLY_DIRS = new Set(["src/features/staff/locales"]);
+
 const totals = new Map(
 	locales.filter((l) => l !== sourceLocale).map((l) => [l, 0]),
 );
 for (const catalog of catalogs) {
+	if (ENGLISH_ONLY_DIRS.has(catalog.dir)) continue;
 	const source = readPo(catalog.file(sourceLocale));
 	for (const locale of totals.keys()) {
 		const target = readPo(catalog.file(locale));

@@ -9,6 +9,7 @@ import { BadRequestError, ForbiddenError, NotFoundError, StatusError } from "@de
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
+import type { Completer } from "@dembrane/llm";
 import type { Logger } from "@dembrane/observability";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
 import type { ObjectStorage } from "@dembrane/storage";
@@ -37,7 +38,6 @@ import {
 import { staffTicketLink } from "./forward";
 import { supportMetrics } from "./metrics";
 import type {
-  InboxRow as InboxRecord,
   StaffTicket as StaffRecord,
   Ticket,
   TicketHead,
@@ -49,6 +49,7 @@ import { unreadBy } from "./model";
 import type { ReplyEmail } from "./reply-email";
 import {
   assignStaff,
+  type InboxRowWithTranslation,
   inbox,
   placeTicket,
   searchPeople,
@@ -58,6 +59,7 @@ import {
   staffResolve,
   staffTicket,
 } from "./staff";
+import { createSupportStaffParityRoutes } from "./staff-parity-routes";
 import {
   activeStaff,
   avatars,
@@ -81,6 +83,8 @@ export interface SupportDeps {
   readonly replyEmail: ReplyEmail;
   /** Where message images live. */
   readonly storage: ObjectStorage;
+  /** Model completer for translating inbound threads and outbound staff replies. */
+  readonly completer?: Completer | null;
 }
 
 /** Per person, far above what anyone typing needs. */
@@ -227,9 +231,20 @@ const ticketHead = (t: TicketHead): K.InboxRow => ({
   waiting_since: t.waitingSince,
 });
 
-const inboxRow = (t: InboxRecord): K.InboxListRow => ({
+const inboxRow = (
+  t: InboxRowWithTranslation,
+): K.InboxListRow & {
+  subject_en: string | null;
+  detected_language_code: string | null;
+  detected_language_name: string | null;
+  locale: string | null;
+} => ({
   ...ticketHead(t),
   last_message: t.lastMessage,
+  subject_en: t.subjectEn,
+  detected_language_code: t.detectedLanguageCode,
+  detected_language_name: t.detectedLanguageName,
+  locale: t.locale,
 });
 
 // Every staff crumb says whether the viewer can open it.
@@ -297,6 +312,18 @@ const choice = (w: WorkspaceRecord): K.WorkspaceChoice => ({
 /** Customer ticket routes and staff inbox routes. */
 export function supportRoutes(d: SupportDeps) {
   const app = new Hono<Env>();
+  // Labels, triage, bulk, macros and the customer card. Mounted first: `/tickets/bulk` and
+  // `/tickets-meta` stay ahead of the `/tickets/:id` routes below.
+  app.route(
+    "/",
+    createSupportStaffParityRoutes({
+      db: d.db,
+      staffAudit: d.staffAudit,
+      limiter: d.limiter,
+      completer: d.completer ?? null,
+      now: d.now,
+    }),
+  );
   const now = () => d.now().toISOString();
   const viewer = (c: Ctx) => viewerFacts(d.db, requireUser(c));
   const attach = (c: Ctx, images: Image[]) => ({
@@ -496,6 +523,21 @@ export function supportRoutes(d: SupportDeps) {
         all: m.open.all,
         oldest_waiting_since: m.open.oldestWaitingSince,
       },
+      by_staff: m.byStaff.map((x) => ({
+        staff_user_id: x.staffUserId,
+        staff_name: x.staffName,
+        resolved_count: x.resolvedCount,
+        open_count: x.openCount,
+        avg_first_reply_minutes: x.avgFirstReplyMinutes,
+      })),
+      by_org: m.byOrg.map((x) => ({
+        org_id: x.orgId,
+        org_name: x.orgName,
+        total_tickets: x.totalTickets,
+        open_tickets: x.openTickets,
+        breached_sla: x.breachedSla,
+      })),
+      sla_trend: m.slaTrend,
     } satisfies K.SupportMetrics);
   });
 

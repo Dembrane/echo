@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { browserDetails } from "../src/device";
+import { claimsStaffKey } from "../src/overlap";
 
 test("browser labels distinguish Edge from Chrome and iPhone from macOS", () => {
   expect(
@@ -29,4 +30,24 @@ test("an unknown user agent is not echoed in a device label", () => {
     browser: null,
     platform: null,
   });
+});
+
+test("a user agent that would pass for a staff API key is told from a browser's", () => {
+  for (const claimed of [
+    "staff-api-key:sam",
+    "staff-api-key:sam|until=4102444800|scope=staff:accounts",
+    "Staff-API-Key:sam",
+    "  \tstaff-api-key:sam",
+    "staff-api-key:",
+  ])
+    expect([claimed, claimsStaffKey(claimed)]).toEqual([claimed, true]);
+  for (const browser of [
+    "Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 Safari/537.36",
+    "curl/8.7.1 staff-api-key:later",
+    "staff-api-key",
+    "",
+    null,
+    undefined,
+  ])
+    expect([browser, claimsStaffKey(browser)]).toEqual([browser, false]);
 });

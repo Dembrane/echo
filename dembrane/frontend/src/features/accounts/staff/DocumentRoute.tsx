@@ -20,9 +20,10 @@ import { useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
-import { openPdf } from "../api/client";
+import { downloadEvidence, openPdf } from "../api/client";
 import {
 	useAccountCard,
 	useAccountsMutation,
@@ -64,6 +65,7 @@ export const DocumentRoute = () => (
 );
 
 function DocumentPage() {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const { orgId, docId } = useParams<{ orgId: string; docId: string }>();
 	const { i18n } = useLingui();
 	const doc = useDocument(orgId, docId, true);
@@ -74,7 +76,7 @@ function DocumentPage() {
 	const [params, setParams] = useSearchParams();
 	const [editing, setEditing] = useState(false);
 	// The account card's "Revise" lands here with ?revise=1, so the new version opens over the old.
-	const revising = params.get("revise") === "1";
+	const revising = canEdit && params.get("revise") === "1";
 	const setRevising = (on: boolean) =>
 		setParams(on ? { revise: "1" } : {}, { replace: true });
 	const navigate = useI18nNavigate();
@@ -100,7 +102,7 @@ function DocumentPage() {
 	}
 	const d = doc.data;
 	const draft = d.status === "draft";
-	const draftOffer = draft && d.kind === "offer";
+	const draftOffer = canEdit && draft && d.kind === "offer";
 	const signerName = d.signer
 		? d.signer.name
 			? `${d.signer.name} (${d.signer.email})`
@@ -110,11 +112,13 @@ function DocumentPage() {
 	const theirs = d.signatures.filter((s) => s.slot !== "dembrane");
 	// A sent offer is fixed; a new version replaces it until it is signed.
 	const revisable =
+		canEdit &&
 		d.kind === "offer" &&
 		["sent", "viewed", "declined"].includes(d.status) &&
 		!theirs.length;
 	// Accepted outside dembrane: their order letter, an email, paper, or their own DPA.
 	const acceptable =
+		canEdit &&
 		(d.kind === "offer" || d.kind === "dpa") &&
 		d.requires_signature &&
 		["sent", "viewed"].includes(d.status);
@@ -125,6 +129,7 @@ function DocumentPage() {
 			? d.content.second_signer
 			: null;
 	const mayCountersign =
+		canEdit &&
 		Boolean(ours) &&
 		d.awaiting_signatures.includes("dembrane") &&
 		ours?.email.toLowerCase() === me?.email?.toLowerCase();
@@ -188,7 +193,7 @@ function DocumentPage() {
 					<Stack gap="xs" style={{ flex: "1 1 260px", minWidth: 0 }}>
 						<Anchor
 							component={I18nLink}
-							to={`/admin/accounts/${orgId}`}
+							to={`/staff/accounts/${orgId}`}
 							size="sm"
 							c="dimmed"
 						>
@@ -247,11 +252,11 @@ function DocumentPage() {
 								<Trans>Revise</Trans>
 							</Button>
 						)}
-						{draft && !draftOffer && d.requires_signature && (
+						{canEdit && draft && !draftOffer && d.requires_signature && (
 							<Button
 								variant="default"
 								component={I18nLink}
-								to={`/admin/accounts/${orgId}/documents/${docId}/fields`}
+								to={`/staff/accounts/${orgId}/documents/${docId}/fields`}
 							>
 								<Trans>Place fields</Trans>
 							</Button>
@@ -281,7 +286,13 @@ function DocumentPage() {
 						{outside?.evidence_url && (
 							<Button
 								variant="default"
-								onClick={() => void openPdf(outside.evidence_url as string)}
+								onClick={() => {
+									if (outside.evidence_url)
+										void downloadEvidence(
+											outside.evidence_url,
+											outside.evidence_name,
+										).catch((e) => void notifyError(e));
+								}}
 								data-testid="open-evidence"
 							>
 								<Trans>Open evidence</Trans>
@@ -290,7 +301,11 @@ function DocumentPage() {
 						{d.signed_pdf_url && (
 							<Button
 								variant="default"
-								onClick={() => void openPdf(d.signed_pdf_url as string)}
+								onClick={() =>
+									void openPdf(d.signed_pdf_url as string).catch(
+										(e) => void notifyError(e),
+									)
+								}
 							>
 								{outside ? (
 									<Trans>Open the record</Trans>
@@ -299,7 +314,7 @@ function DocumentPage() {
 								)}
 							</Button>
 						)}
-						{outside && d.status === "signed" && (
+						{canEdit && outside && d.status === "signed" && (
 							<Button
 								variant="subtle"
 								color="red"
@@ -321,7 +336,7 @@ function DocumentPage() {
 						</Trans>
 					</Text>
 				)}
-				{d.customer_links && !d.signed_at && (
+				{canEdit && d.customer_links && !d.signed_at && (
 					<Stack gap="xs" data-testid="customer-links">
 						<Text size="sm" c="dimmed" data-testid="customer-links-note">
 							<Trans>
@@ -370,10 +385,14 @@ function DocumentPage() {
 						))}
 					</Stack>
 				)}
-				{pdf.data ? (
+				{!d.file_url ? (
+					<Alert color="gray" data-testid="doc-no-pdf">
+						<Trans>No PDF attached to this document.</Trans>
+					</Alert>
+				) : pdf.data ? (
 					<PdfPages data={pdf.data} fileHref={fileHref} />
 				) : pdf.isError ? (
-					<Alert color="gray">
+					<Alert color="gray" data-testid="doc-pdf-error">
 						<Trans>This document has no PDF.</Trans>
 					</Alert>
 				) : (
@@ -439,7 +458,7 @@ function DocumentPage() {
 					reference={d.content?.customer_reference ?? null}
 				/>
 			)}
-			{outside && d.status === "signed" && (
+			{canEdit && outside && d.status === "signed" && (
 				<VoidAcceptanceModal
 					opened={voiding}
 					onClose={() => setVoiding(false)}
@@ -463,7 +482,7 @@ function DocumentPage() {
 					orgId={orgId}
 					orgName={orgName}
 					revise={d}
-					onDraft={(id) => navigate(`/admin/accounts/${orgId}/documents/${id}`)}
+					onDraft={(id) => navigate(`/staff/accounts/${orgId}/documents/${id}`)}
 				/>
 			)}
 		</Box>

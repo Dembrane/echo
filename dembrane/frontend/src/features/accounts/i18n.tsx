@@ -33,9 +33,12 @@ function SigningLanguage({ children }: PropsWithChildren) {
 	const redirecting = current !== target;
 	useEffect(() => {
 		if (!redirecting) return;
-		const rest = language
-			? location.pathname.replace(new RegExp(`^/${language}(?=/|$)`), "")
-			: location.pathname;
+		const prefix = `/${language}`;
+		const { pathname } = location;
+		const rest =
+			language && (pathname === prefix || pathname.startsWith(`${prefix}/`))
+				? pathname.slice(prefix.length)
+				: pathname;
 		navigate(`/${target}${rest}${location.search}${location.hash}`, {
 			replace: true,
 		});

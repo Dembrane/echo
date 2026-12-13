@@ -576,7 +576,7 @@ function withQuoteIds(value: unknown, to: (id: string) => string | null): unknow
   if (Array.isArray(value)) return value.map((v) => withQuoteIds(v, to));
   // A plain object only: a value class (a float the saved run prints as Python did) passes as is.
   if (!isRecord(value) || Object.getPrototypeOf(value) !== Object.prototype) return value;
-  const out: Json = {};
+  const out: Json = Object.create(null);
   for (const [key, v] of Object.entries(value)) {
     if (key === "quoteIds" && Array.isArray(v))
       out[key] = v.map((q) => to(pyStr(q))).filter((q): q is string => Boolean(q));
@@ -594,7 +594,7 @@ function withQuoteIds(value: unknown, to: (id: string) => string | null): unknow
  */
 export function withoutObjects(bundle: Json, hidden: ReadonlySet<string>): Json {
   if (!hidden.size) return bundle;
-  const files: Json = {};
+  const files: Json = Object.create(null);
   for (const [name, value] of Object.entries(dict(bundle.files)))
     files[name] = isRecord(value) ? { ...value } : value;
   for (const [name, file] of Object.entries(files)) {

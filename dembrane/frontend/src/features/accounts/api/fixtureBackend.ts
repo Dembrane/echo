@@ -942,7 +942,11 @@ function card(s: Store) {
 		},
 		pending_invites: [],
 		tasks: s.tasks.map(publicTask),
-		tickets: s.tickets,
+		tickets: s.tickets.map((t) => ({
+			...t,
+			messages: [],
+			summary_only: true as const,
+		})),
 		timeline: s.timeline,
 		total_tickets: s.tickets.length,
 		usage: {
@@ -2172,6 +2176,8 @@ export async function handle(
 				event(s, "task.submitted", "customer", { id: t.id, type: "task" });
 				return publicTask(t);
 			}
+			case "staffReadTicket":
+				return ticket();
 			case "openTicket":
 			case "staffOpenTicket": {
 				const from = name === "openTicket" ? "customer" : "dembrane";

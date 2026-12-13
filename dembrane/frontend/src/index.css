@@ -64,6 +64,11 @@
 
 	--app-home-icon-size: 40px;
 
+	/* Staff console hairline, hover, and note-tint tokens */
+	--border-subtle: var(--app-quiet, var(--mantine-color-default-border));
+	--surface-hover: var(--app-quiet, var(--mantine-color-default-hover));
+	--app-tag-lime: #f5fab3;
+
 	/* Scrollbar */
 	--scrollbar-track: var(--app-background);
 	--scrollbar-thumb: var(--app-scrollbar-thumb);

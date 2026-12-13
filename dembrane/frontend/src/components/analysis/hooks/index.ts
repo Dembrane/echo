@@ -360,10 +360,10 @@ export function useResultsList(
 	});
 
 	const items: AnalysisObject[] = [];
-	const loaded: Record<string, number> = {};
+	const loaded: Record<string, number> = Object.create(null);
 	// A kind is drained when its last page came back short of a full one: the
 	// counts say what a group holds, the pages say what is left to ask for.
-	const drained: Record<string, boolean> = {};
+	const drained: Record<string, boolean> = Object.create(null);
 	const loadingTypes: string[] = [];
 	let counts: Record<string, number> = {};
 	let canEdit = false;

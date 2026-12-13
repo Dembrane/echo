@@ -59,8 +59,8 @@ export function resolveSidebarView(
 		};
 	}
 
-	// /admin/* → AdminHome (staff-only surface)
-	if (segs[0] === "admin") {
+	// /staff/* (and legacy /admin/* before redirect) -> AdminHome (staff-only surface)
+	if (segs[0] === "staff" || segs[0] === "admin") {
 		return {
 			backTo: "/",
 			params: { section: segs[1] },

@@ -142,16 +142,21 @@ The questions that the rollback step set to `closed` stay `closed`. This release
 - Reply email delivery. Raise a ticket as a person with a real mailbox. Reply as staff: the email arrives and its link opens the ticket.
 - Resolve email. As staff, press **Resolve** on that ticket without a reply: one email says that the ticket is resolved. **Reply and resolve** sends one email, with the reply. When the person marks a ticket as solved, nobody gets an email.
 - Unassigned reply. Reply as the customer on an unassigned ticket: sam posts one line in Slack. Assign the ticket and reply again: only the assignee gets the email.
-- Round trip, end to end. Every push to main and every night run this spec already (`.github/workflows/e2e-support.yml`, which tells #alerts-ci when it fails): `22-e2e-support` calls `.github/scripts/e2e-support.sh`, which brings up a stack of its own (a throwaway database, the migrations, two seeded logins, the bun API and the built dashboard), runs the spec against it and tears everything down. The same script, run from the repository root, does the same locally. Staging is worth one more run, because only staging has the real sign-in, email and forwarding. From `dembrane/frontend`, with a customer login and a staff login:
 
-  ```bash
-  E2E_BASE_URL=https://<staging dashboard> \
-  E2E_SUPPORT_CUSTOMER_EMAIL=<customer> E2E_SUPPORT_CUSTOMER_PASSWORD=<password> \
-  E2E_SUPPORT_STAFF_EMAIL=<staff> E2E_SUPPORT_STAFF_PASSWORD=<password> \
-  pnpm exec playwright test -c e2e/playwright.config.ts e2e/support-roundtrip.spec.ts
-  ```
+### Support round trip
 
-  The customer raises a ticket, staff reply, and the customer sees the reply, the square mark on the row and the count beside Support, which rises by one and drops back when the ticket is opened. Without the four logins the spec skips. Locally, leave out `E2E_BASE_URL` to run it against the dashboard on `:5173`. A login that already holds unread replies is fine: the spec reads the count before the reply and expects one more, not exactly one.
+The `22-e2e-support` job runs on pushes to main and nightly. Run `.github/scripts/e2e-support.sh` from the repository root for the same check on a disposable database. It creates a customer and a staff member with only `staff:support` write access. It enrols an authenticator through the settings API and checks that the original password session has no staff access. It then signs in through the browser with a fresh code. Mail stays in memory.
+
+For staging, set `STAGING_DASHBOARD_URL` to the staging dashboard origin. Use dedicated test accounts and synthetic content. The staff account needs a current `staff:support` write grant and an enrolled authenticator. Supply `E2E_SUPPORT_CUSTOMER_EMAIL`, `E2E_SUPPORT_CUSTOMER_PASSWORD`, `E2E_SUPPORT_STAFF_EMAIL` and `E2E_SUPPORT_STAFF_PASSWORD` through your test environment. Leave `E2E_SUPPORT_ENROL_STAFF` unset. Missing login values cause Playwright to skip the test.
+
+From `dembrane/frontend`, run the check with the browser visible. Enter the staff test account's current authenticator code in the login form when it appears. Keep the authenticator secret out of the test environment.
+
+```bash
+E2E_BASE_URL="$STAGING_DASHBOARD_URL" \
+  pnpm exec playwright test -c e2e/playwright.config.ts e2e/support-roundtrip.spec.ts --headed
+```
+
+Check that staff see the internal note and the customer receives only the public reply. The test checks the customer API response as well as the page. The unread count should rise by one and return to its original value when the customer opens the ticket.
 
 ## The contract step, next release
 

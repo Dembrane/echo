@@ -1,4 +1,4 @@
-import type { Access } from "@dembrane/access";
+import { type Access, hasHumanStaffWrite } from "@dembrane/access";
 import {
   allowanceForProject,
   allowanceForWorkspace,
@@ -99,7 +99,7 @@ export async function cloneProject(
   const tier = src.workspace_id ? await d.store.workspaceTier(src.workspace_id) : null;
   const clone = { src, id, body, who, now: at.toISOString(), tier };
   const a =
-    who.isStaff || !src.workspace_id
+    hasHumanStaffWrite(who, "staff:workspaces") || !src.workspace_id
       ? null
       : await allowanceForWorkspace(d.db, src.workspace_id, at);
   if (a)
@@ -386,7 +386,7 @@ function moveEntry(
 
 /**
  * Runs a move's writes, under the free project cap when the target is a free account.
- * Projects already counted by that account (and samples) are not incoming. Staff skip it.
+ * Projects already counted by that account (and samples) are not incoming. Only workspace operators can bypass the cap.
  */
 async function moveUnderCap(
   d: ProjectDeps,
@@ -396,7 +396,9 @@ async function moveUnderCap(
   write: (store: ProjectsStorage) => Promise<void>,
 ) {
   const now = d.now();
-  const a = who.isStaff ? null : await allowanceForWorkspace(d.db, targetId, now);
+  const a = hasHumanStaffWrite(who, "staff:workspaces")
+    ? null
+    : await allowanceForWorkspace(d.db, targetId, now);
   if (!a) return d.store.transaction(({ store }) => write(store));
   return withAllowanceLock(d.db, a, async (tx) => {
     let incoming = 0;
@@ -812,7 +814,7 @@ export async function updateProject(
 ) {
   const pa = await projectFor(d.access, who, projectId, "project:update");
   const project = await liveProject(d.store, projectId);
-  const payload: Record<string, unknown> = {};
+  const payload: Record<string, unknown> = Object.create(null);
   for (const k of PROJECT_UPDATE_FIELDS) if (fieldsSet.has(k)) payload[k] = body[k];
   if (!Object.keys(payload).length) throw new BadRequestError("request.nothing_to_update");
 

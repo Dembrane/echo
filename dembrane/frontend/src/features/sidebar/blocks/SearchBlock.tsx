@@ -10,9 +10,14 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation } from "react-router";
 import { roles } from "@/colors";
+import { STAFF_COMMAND_PALETTE_OPEN_EVENT } from "@/features/staff/shell/commandPaletteEvents";
+import { STAFF_SHORTCUTS_MODAL_OPEN_EVENT } from "@/features/staff/shell/KeyboardShortcutsModal";
+import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { stripLanguagePrefix } from "@/lib/language";
 import { cn } from "@/lib/utils";
 import { type SearchHit, useSearchHits } from "../hooks/useSearchHits";
 import { RAIL_ITEM_CLASS, RailTip, useInRail } from "../shell/rail";
@@ -24,10 +29,20 @@ export const SearchBlock = () => {
 	// Keyboard highlight: first result while searching, -1 (none) when empty.
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const { workspaces } = useWorkspace();
-	const navigate = useNavigate();
+	const { data: me } = useV2Me();
+	const location = useLocation();
+	const navigate = useI18nNavigate();
 	const [shortcut, setShortcut] = useState("⌘K");
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const inRail = useInRail();
+
+	const cleanPath = stripLanguagePrefix(location.pathname);
+	const isStaffSurface =
+		me?.is_staff === true &&
+		(cleanPath === "/staff" ||
+			cleanPath.startsWith("/staff/") ||
+			cleanPath === "/admin" ||
+			cleanPath.startsWith("/admin/"));
 
 	useEffect(() => {
 		const isMac =
@@ -43,17 +58,40 @@ export const SearchBlock = () => {
 		enabled: opened,
 	});
 
-	// Global ⌘K / Ctrl+K — open palette anywhere.
+	// Global ⌘K / Ctrl+K opens the unified search palette anywhere.
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
 			if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
 				e.preventDefault();
 				open();
+				if (isStaffSurface) {
+					window.dispatchEvent(
+						new CustomEvent(STAFF_COMMAND_PALETTE_OPEN_EVENT),
+					);
+				}
 			}
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
-	}, [open]);
+	}, [isStaffSurface, open]);
+
+	// Open when any staff trigger calls openStaffCommandPalette(); close when ? shortcuts open.
+	useEffect(() => {
+		const onPaletteOpen = () => open();
+		const onShortcutsOpen = () => close();
+		window.addEventListener(STAFF_COMMAND_PALETTE_OPEN_EVENT, onPaletteOpen);
+		window.addEventListener(STAFF_SHORTCUTS_MODAL_OPEN_EVENT, onShortcutsOpen);
+		return () => {
+			window.removeEventListener(
+				STAFF_COMMAND_PALETTE_OPEN_EVENT,
+				onPaletteOpen,
+			);
+			window.removeEventListener(
+				STAFF_SHORTCUTS_MODAL_OPEN_EVENT,
+				onShortcutsOpen,
+			);
+		};
+	}, [close, open]);
 
 	// Clear after the exit animation, not on close, to avoid flashing the unfiltered list.
 	const onClosed = () => {
@@ -72,6 +110,9 @@ export const SearchBlock = () => {
 		searchInputRef.current?.focus();
 	};
 
+	const clampedActiveIndex =
+		hits.length === 0 ? -1 : Math.min(activeIndex, hits.length - 1);
+
 	const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === "ArrowDown") {
 			e.preventDefault();
@@ -81,7 +122,7 @@ export const SearchBlock = () => {
 			setActiveIndex((i) => Math.max(i - 1, 0));
 		} else if (e.key === "Enter") {
 			e.preventDefault();
-			const hit = hits[activeIndex];
+			const hit = hits[clampedActiveIndex];
 			if (hit) onSelect(hit);
 		}
 	};
@@ -157,7 +198,11 @@ export const SearchBlock = () => {
 							}}
 							onKeyDown={onKeyDown}
 							leftSection={<MagnifyingGlassIcon size={16} />}
-							placeholder={t`Search projects, conversations, transcripts…`}
+							placeholder={
+								isStaffSurface
+									? t`Search staff records, workflows, projects, transcripts…`
+									: t`Search projects, conversations, transcripts…`
+							}
 							variant="unstyled"
 							size="sm"
 							rightSectionPointerEvents="auto"
@@ -188,7 +233,7 @@ export const SearchBlock = () => {
 						) : (
 							hits.map((hit, i) => {
 								const Icon = hit.icon;
-								const active = i === activeIndex;
+								const active = i === clampedActiveIndex;
 								return (
 									<button
 										type="button"

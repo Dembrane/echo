@@ -2,7 +2,7 @@
 /**
  * Mints or revokes a staff API key for sam.
  *   DATABASE_URL=... bun run accounts:staff-key mint <staff-email> <label> [days] [scope]
- * scope is a comma list of staff permissions (default: accounts, privacy, workspaces,
+ * scope is a comma list of staff permissions (default: accounts, workspaces,
  * announcements); the key can never do more than its scope.
  *   DATABASE_URL=... bun run accounts:staff-key revoke <label>
  * The key is printed once, to stdout; store it in Secret Manager straight away.

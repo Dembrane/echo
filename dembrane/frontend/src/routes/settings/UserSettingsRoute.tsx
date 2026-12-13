@@ -23,6 +23,7 @@ import { FontSizeSettingsCard } from "@/components/settings/FontSizeSettingsCard
 import { LanguageSettingsCard } from "@/components/settings/LanguageSettingsCard";
 import { MyAccessCard } from "@/components/settings/MyAccessCard";
 import { TwoFactorSettingsCard } from "@/components/settings/TwoFactorSettingsCard";
+import { EmailPreferencesCard } from "@/features/account/EmailPreferencesCard";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 
 type SectionId = "account" | "access" | "appearance" | "assistant";
@@ -71,6 +72,8 @@ export const UserSettingsRoute = () => {
 								</Title>
 
 								<AccountSettingsCard />
+
+								<EmailPreferencesCard />
 
 								<ChangePasswordCard />
 

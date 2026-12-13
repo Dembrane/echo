@@ -60,7 +60,7 @@ export function boolDict(): Type<Record<string, boolean>> {
         issues.push(issue("dict_type", loc, "Input should be a valid dictionary", v));
         return failure as Record<string, boolean>;
       }
-      const out: Record<string, boolean> = {};
+      const out: Record<string, boolean> = Object.create(null);
       let failed = false;
       for (const [k, x] of Object.entries(v)) {
         const r = b.parse(x, [...loc, k], issues);
@@ -226,7 +226,7 @@ export const loopSettingsBody = model({
 export function excludeNone(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(excludeNone);
   if (v !== null && typeof v === "object") {
-    const out: Record<string, unknown> = {};
+    const out: Record<string, unknown> = Object.create(null);
     for (const [k, x] of Object.entries(v))
       if (x !== null && x !== undefined) out[k] = excludeNone(x);
     return out;

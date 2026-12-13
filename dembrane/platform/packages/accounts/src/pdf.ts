@@ -1,3 +1,4 @@
+/// <reference path="./asset-modules.d.ts" />
 import { brand } from "@dembrane/mail";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, type PDFFont, type PDFPage, rgb } from "pdf-lib";
@@ -441,9 +442,9 @@ export function legalBlocks(body: string): LegalBlock[] {
   let listOpen = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] as string;
-    const md = /^(#{1,3})\s+(.*)$/.exec(line);
+    const md = /^(#{1,3})\s+/.exec(line);
     if (md) {
-      out.push({ kind: "heading", level: md[1] === "#" ? 1 : 2, text: md[2] as string });
+      out.push({ kind: "heading", level: md[1] === "#" ? 1 : 2, text: line.slice(md[0].length) });
       listOpen = false;
       continue;
     }
@@ -470,8 +471,13 @@ export function legalBlocks(body: string): LegalBlock[] {
       for (; j < lines.length; j++) {
         const l = lines[j] as string;
         if (j >= i + labels && /^(Article \d+|Annex [IVX]+)\.\s|^#/.test(l)) break;
-        const link = /^(.*\S)(https?:\/\/\S+)$/.exec(l);
-        if (link) run.push(link[1] as string, link[2] as string);
+        // A pasted website can run into the preceding cell. Only split an attached
+        // final URL, leaving at least one character after the scheme.
+        const link = Math.max(
+          l.lastIndexOf("https://", l.length - "https://".length - 1),
+          l.lastIndexOf("http://", l.length - "http://".length - 1),
+        );
+        if (link > 0 && !/\s/.test(l.slice(link - 1))) run.push(l.slice(0, link), l.slice(link));
         else run.push(l);
       }
       // The header is as many labels as make the cells after it fill whole rows; a short
@@ -486,14 +492,14 @@ export function legalBlocks(body: string): LegalBlock[] {
       listOpen = false;
       continue;
     }
-    const clause = /^(\d+\.\d+\.?)\s+(.*)$/.exec(line);
+    const clause = /^(\d+\.\d+\.?)\s+/.exec(line);
     if (listOpen && !clause && !isLabel(line)) {
       out.push({ kind: "item", text: line });
       listOpen = /;$/.test(line) || isDefinition(line);
       continue;
     }
     if (clause)
-      out.push({ kind: "clause", number: clause[1] as string, text: clause[2] as string });
+      out.push({ kind: "clause", number: clause[1] as string, text: line.slice(clause[0].length) });
     else if (line.startsWith("* ")) out.push({ kind: "note", text: line });
     else if (isLabel(line)) out.push({ kind: "subheading", text: line });
     else out.push({ kind: "paragraph", text: line });

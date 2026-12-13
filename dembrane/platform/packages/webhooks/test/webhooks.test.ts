@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { Writable } from "node:stream";
 import type { TLSSocket } from "node:tls";
 import type { Access } from "@dembrane/access";
+import { STAFF_POLICIES } from "@dembrane/access";
 import type { Signed } from "@dembrane/http";
 import { createLogger } from "@dembrane/observability";
 import {
@@ -321,7 +322,13 @@ describe("delivery", () => {
         allowPrivateTargets: true,
         dashboardUrl: "x",
       },
-      { directusUserId: "d", appUserId: "a", isStaff: true, email: "x@dembrane.com" } as Signed,
+      {
+        directusUserId: "d",
+        appUserId: "a",
+        isStaff: true,
+        staffPolicies: STAFF_POLICIES,
+        email: "x@dembrane.com",
+      } as Signed,
       "a0000000-0000-4000-8000-000000000001",
       "w",
     );

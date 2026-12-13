@@ -25,9 +25,28 @@ export function chatReads(db: Db) {
       return row ? directusRow(row as Row) : null;
     },
 
+    /** Whether a live conversation belongs directly to `projectId` or is linked into it. */
+    async isConversationInProject(
+      projectId: string | null,
+      conversationId: string,
+    ): Promise<boolean> {
+      if (!projectId || !isUuid(projectId) || !isUuid(conversationId)) return false;
+      const [row] = await sql`
+        select 1 as ok from conversation c
+        where c.id = ${conversationId} and c.deleted_at is null and (
+          c.project_id = ${projectId}
+          or exists (
+            select 1 from project_conversation_link pcl
+            where pcl.project_id = ${projectId} and pcl.conversation_id = c.id
+          )
+        )
+        limit 1`;
+      return Boolean(row);
+    },
+
     /**
-     * list_by_project_with_filters: live conversations of a project, minimal fields,
-     * filtered by tags, verified artifacts, Directus search text and explicit ids.
+     * list_by_project_with_filters: live conversations of a project (owned or linked),
+     * minimal fields, filtered by tags, verified artifacts, Directus search text and explicit ids.
      */
     async listWithFilters(q: {
       projectId: string;
@@ -43,7 +62,13 @@ export function chatReads(db: Db) {
       const search = q.search?.trim() ? q.search : null;
       const rows = await sql`
         select c.id, c.participant_name, c.is_over_cap from conversation c
-        where c.project_id = ${q.projectId} and c.deleted_at is null
+        where c.deleted_at is null and (
+            c.project_id = ${q.projectId}
+            or exists (
+              select 1 from project_conversation_link pcl
+              where pcl.project_id = ${q.projectId} and pcl.conversation_id = c.id
+            )
+          )
           ${ids ? sql`and c.id = any(${ids})` : sql``}
           ${
             q.tagIds?.length
@@ -96,7 +121,7 @@ export function chatReads(db: Db) {
       }));
     },
 
-    /** Persisted token counts of live conversations in one project. */
+    /** Persisted token counts of live conversations in one project (owned or linked). */
     async storedTokenCounts(
       ids: readonly string[],
       projectId: string,
@@ -104,8 +129,14 @@ export function chatReads(db: Db) {
       const valid = ids.filter(isUuid);
       if (!valid.length || !projectId) return new Map();
       const rows = await sql`
-        select id, token_count from conversation
-        where id = any(${valid}) and project_id = ${projectId} and deleted_at is null`;
+        select c.id, c.token_count from conversation c
+        where c.id = any(${valid}) and c.deleted_at is null and (
+          c.project_id = ${projectId}
+          or exists (
+            select 1 from project_conversation_link pcl
+            where pcl.project_id = ${projectId} and pcl.conversation_id = c.id
+          )
+        )`;
       const out = new Map<string, number>();
       for (const r of rows) if (typeof r.token_count === "number") out.set(r.id, r.token_count);
       return out;
@@ -130,23 +161,35 @@ export function chatReads(db: Db) {
         where id = ${conversationId} and is_all_chunks_transcribed is true`;
     },
 
-    /** Every live conversation of a project for overview mode, most recently updated first. */
+    /** Every live conversation of a project (owned or linked) for overview mode, most recently updated first. */
     async overviewConversations(projectId: string): Promise<Row[]> {
       const rows = await sql`
         select c.id, c.participant_name, c.participant_email, c.summary, c.created_at, c.updated_at,
                c.duration,
                (select count(*)::int from conversation_chunk k where k.conversation_id = c.id) as chunks_count
         from conversation c
-        where c.project_id = ${projectId} and c.deleted_at is null
+        where c.deleted_at is null and (
+          c.project_id = ${projectId}
+          or exists (
+            select 1 from project_conversation_link pcl
+            where pcl.project_id = ${projectId} and pcl.conversation_id = c.id
+          )
+        )
         order by c.updated_at desc limit 1000`;
       return rows.map((r) => directusRow(r as Row));
     },
 
-    /** All live conversations of a project with summaries (conversation_service.list_by_project). */
+    /** All live conversations of a project (owned or linked) with summaries (conversation_service.list_by_project). */
     async projectConversations(projectId: string): Promise<Row[]> {
       const rows = await sql`
-        select id, participant_name, summary from conversation
-        where project_id = ${projectId} and deleted_at is null order by id limit 1000`;
+        select c.id, c.participant_name, c.summary from conversation c
+        where c.deleted_at is null and (
+          c.project_id = ${projectId}
+          or exists (
+            select 1 from project_conversation_link pcl
+            where pcl.project_id = ${projectId} and pcl.conversation_id = c.id
+          )
+        ) order by c.id limit 1000`;
       return rows.map((r) => ({ ...r }));
     },
 

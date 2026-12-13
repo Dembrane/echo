@@ -190,17 +190,30 @@ describe("authorize", () => {
 });
 
 describe("staff support sessions", () => {
+  const agent = { ...ada, isStaff: true, staffPolicies: ["staff:support_join"] as const };
+  test("a membership alone, a key or a read-only grant cannot activate a visit", async () => {
+    ws("w");
+    member("w", "admin", { source: "staff_support", supportApproved: true });
+    for (const who of [
+      ada,
+      { ...agent, isStaff: false },
+      { ...agent, authKind: "staff_api_key" as const },
+      { ...agent, staffReadOnly: agent.staffPolicies },
+      { ...agent, staffPolicies: [] },
+    ])
+      expect(await resolveWorkspace(store, "w", who, now)).toBeNull();
+  });
   const access = () => new Access(store);
   test("a session from the standing toggle is read-only", async () => {
     ws("w");
     project("p", "w", { visibility: "private" });
     member("w", "admin", { source: "staff_support" });
-    await access().project(ada, "p", "project:read", now);
-    await access().workspace(ada, "w", "workspace:view_usage", now);
-    await expect(access().project(ada, "p", "project:update", now)).rejects.toThrow(
+    await access().project(agent, "p", "project:read", now);
+    await access().workspace(agent, "w", "workspace:view_usage", now);
+    await expect(access().project(agent, "p", "project:update", now)).rejects.toThrow(
       "A staff support session cannot do this",
     );
-    await expect(access().workspace(ada, "w", "settings:manage", now)).rejects.toBeInstanceOf(
+    await expect(access().workspace(agent, "w", "settings:manage", now)).rejects.toBeInstanceOf(
       ForbiddenError,
     );
   });
@@ -209,11 +222,11 @@ describe("staff support sessions", () => {
     ws("w");
     project("p", "w");
     member("w", "admin", { source: "staff_support", supportApproved: true });
-    await access().project(ada, "p", "project:update", now);
-    await access().workspace(ada, "w", "workspace:export", now);
+    await access().project(agent, "p", "project:update", now);
+    await access().workspace(agent, "w", "workspace:export", now);
     for (const p of ["settings:manage", "member:manage", "member:invite"] as const)
-      await expect(access().workspace(ada, "w", p, now)).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(access().project(ada, "p", "project:delete", now)).rejects.toBeInstanceOf(
+      await expect(access().workspace(agent, "w", p, now)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(access().project(agent, "p", "project:delete", now)).rejects.toBeInstanceOf(
       ForbiddenError,
     );
   });

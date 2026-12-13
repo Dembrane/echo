@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { AccessStore } from "@dembrane/access";
 import { contextForPrompt } from "@dembrane/core";
+import { readFragment, textOf } from "@dembrane/html";
 import type { Completer } from "@dembrane/llm";
 import { withoutClosingFence } from "@dembrane/llm";
 import { executeGatherSpec, gatherHasTranscript } from "./gather";
@@ -95,28 +96,8 @@ function asId(v: unknown): string | null {
 
 // ── visible copy checks ─────────────────────────────────────────────
 
-function unescapeEntities(s: string): string {
-  return s
-    .replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCodePoint(Number.parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_m, d: string) => String.fromCodePoint(Number.parseInt(d, 10)))
-    .replaceAll("&quot;", '"')
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&nbsp;", " ")
-    .replaceAll("&amp;", "&");
-}
-
-function visibleText(html: string): string {
-  const noHidden = html.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ");
-  return noHidden
-    .split(/<[^>]*>/)
-    .map((p) => unescapeEntities(p).trim())
-    .filter(Boolean)
-    .join(" ");
-}
-
 export function bannedVisibleCopy(html: string): string[] {
-  const text = visibleText(html);
+  const text = textOf(readFragment(html), "canvas");
   const lowered = text.toLowerCase();
   const found: string[] = [];
   if (lowered.includes("real-time")) found.push("real-time");
@@ -238,8 +219,8 @@ export async function extractLivingCanvasUpdate(
 }
 
 function ledgerAttribution(state: CanvasState): Json {
-  const byConversation: Record<string, number> = {};
-  const byVoice: Record<string, number> = {};
+  const byConversation: Record<string, number> = Object.create(null);
+  const byVoice: Record<string, number> = Object.create(null);
   for (const quote of freshCanvasState(state).quotes_ledger) {
     const src = dict(quote.source);
     const conv = orStr(src.conversation_id, "unknown");

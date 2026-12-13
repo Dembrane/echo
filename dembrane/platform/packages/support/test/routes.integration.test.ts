@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Access, DrizzleAccessStore, DrizzleStaffAudit } from "@dembrane/access";
+import { Access, DrizzleAccessStore, DrizzleStaffAudit, STAFF_POLICIES } from "@dembrane/access";
 import { errorBody, newId, PlatformError } from "@dembrane/core";
 import { createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
@@ -11,6 +11,7 @@ import { FilesystemStorage, type ObjectStorage } from "@dembrane/storage";
 import { Hono } from "hono";
 import postgres from "postgres";
 import { contract as K, openAgentTicket, raiseTicket, supportRoutes } from "../src";
+import { grantSupport } from "./support-agent";
 
 setDefaultTimeout(60_000);
 
@@ -69,12 +70,14 @@ run("support routes", () => {
       directusUserId: newId(),
       appUserId: newId(),
       isStaff: o.staff ?? false,
+      staffPolicies: (o.staff ?? false) ? STAFF_POLICIES : [],
       email: `${wordToken()}@example.test`,
     };
     await sql`insert into directus_users (id, first_name, last_name, email, role, status)
       values (${p.directusUserId}, ${o.first ?? null}, ${o.last ?? null}, ${p.email},
         ${o.staff ? ADMIN_ROLE : null}, ${o.status ?? "active"})`;
     await sql`insert into app_user (id, directus_user_id) values (${p.appUserId}, ${p.directusUserId})`;
+    if (o.staff) await grantSupport(sql, p.directusUserId);
     people.set(p.directusUserId, p);
     return p;
   };
@@ -701,6 +704,25 @@ run("support routes", () => {
     sql`update support_ticket set status = 'resolved', resolved_at = now()
       where requester_user_id in ${sql(who.map((w) => w.directusUserId))}`;
 
+  test("private links never reach ticket details from a submitted or previously saved page", async () => {
+    const { ws, requester } = await team();
+    for (const path of [
+      "/nl-NL/r/secret",
+      "/Unsubscribe/secret",
+      "/verify/secret",
+      "/en-US/%72/secret",
+      "/present/public/secret",
+    ]) {
+      const t = await raised(requester, ws, { page_url: `https://dashboard.example${path}` });
+      expect((await staffSees(t.id)).page_url).toBeNull();
+      const [saved] = await sql`select context from support_ticket where id=${t.id}`;
+      expect(JSON.stringify(saved?.context)).not.toContain("secret");
+      await sql`update support_ticket set context=jsonb_build_object('page_url', ${path}::text) where id=${t.id}`;
+      expect((await staffSees(t.id)).page_url).toBeNull();
+    }
+    await settle(requester);
+  });
+
   test("a trail rides on a raised ticket and on Give feedback; staff see each page named, the customer never", async () => {
     const { orgId, ws, requester } = await team();
     const { base, talk } = await surveyIn(ws);
@@ -769,6 +791,8 @@ run("support routes", () => {
       "pages",
       { pages: Array.from({ length: 11 }, (_, i) => page(`/p${i}`)) },
       { pages: [page("/w/x?token=secret")] },
+      { pages: [page("/nl-NL/r/secret")] },
+      { pages: [], errors: [{ code: "x", at, path: "/unsubscribe/private" }] },
       { pages: [page("https://evil.example/x")] },
       { pages: [page("//evil.example/x")] },
       { pages: [page(`/${"a".repeat(2048)}`)] },
@@ -1499,14 +1523,24 @@ run("support routes", () => {
     ]);
     const mine = await call(colleague, "GET", `${S}/tickets?queue=mine`);
     expect(K.InboxList.parse(mine.data).tickets.map((r) => r.id)).toContain(t.id);
-    for (const id of [gone.directusUserId, requester.directusUserId, newId()])
+    const viewer = await person({ first: "Read", staff: true });
+    await sql`update staff_policy_grant set revoked_at=now(),revoked_reason='role change' where app_user_id=${viewer.appUserId}`;
+    await grantSupport(sql, viewer.directusUserId, "read");
+    const list = K.StaffList.parse((await call(staff, "GET", `${S}/staff`)).data).staff;
+    expect(list.map((p) => p.id)).not.toContain(viewer.directusUserId);
+    for (const id of [
+      gone.directusUserId,
+      viewer.directusUserId,
+      requester.directusUserId,
+      newId(),
+    ])
       expect(refused(await patch(id))).toEqual([422, "support.assignee_not_staff"]);
     expect((await patch("someone")).status).toBe(422);
     const kept = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
     expect(kept.assignee_user_id).toBe(colleague.directusUserId);
   });
 
-  test("staff list every active staff member by name, audited; others are refused", async () => {
+  test("staff list active support agents by name, audited; others are refused", async () => {
     const zed = await person({ first: "Zed", last: "Zulu", staff: true });
     const amy = await person({ first: "Amy", staff: true });
     const mailOnly = await person({ staff: true });
@@ -1529,7 +1563,7 @@ run("support routes", () => {
     expect(audit?.action).toBe("support.staff.list");
   });
 
-  test("an inbox row names its requester and previews the last message, notes marked", async () => {
+  test("an inbox row names its requester and previews only the latest public message", async () => {
     const { ws, requester } = await team();
     const t = await raised(requester, ws);
     const row = async () =>
@@ -1544,8 +1578,7 @@ run("support routes", () => {
       note: true,
     });
     const noted = await row();
-    expect(noted?.last_message?.visibility).toBe("internal_note");
-    expect(noted?.last_message?.body).toBe("x".repeat(200));
+    expect(noted?.last_message).toEqual({ body: "It spins forever", visibility: "public" });
   });
 
   const find = async (q: string) =>
@@ -1725,8 +1758,16 @@ run("support routes", () => {
         note: false,
         resolve: true,
       }),
+      await call(sam, "POST", `${S}/tickets/${t.id}/messages`, {
+        body: "Keep open",
+        note: true,
+        resolve: true,
+      }),
     ];
-    expect(tries.map(refused)).toEqual(Array(7).fill([403, "access.staff_only"]));
+    expect(tries.map(refused)).toEqual([
+      ...Array(7).fill([403, "access.staff_only"]),
+      [422, "validation.invalid_input"],
+    ]);
     const after = K.StaffTicket.parse((await call(staff, "GET", `${S}/tickets/${t.id}`)).data);
     expect(after.messages).toHaveLength(1);
     expect(after.status).toBe("waiting_on_dembrane");
@@ -1867,6 +1908,12 @@ run("support routes", () => {
     });
     const t = K.StaffTicket.parse(r.data);
     expect([r.status, t.kind, t.requester_user_id]).toEqual([201, "internal", null]);
+    const inbox = await call(staff, "GET", `${S}/tickets?q=%23${t.number}`);
+    expect(K.InboxList.parse(inbox.data).tickets[0]).toMatchObject({
+      id: t.id,
+      last_message: null,
+    });
+    expect(JSON.stringify(inbox.data)).not.toContain("Bounces are up");
     expect((await call(requester, "GET", `${T}/${t.id}`)).status).toBe(404);
   });
 
@@ -1981,7 +2028,7 @@ run("support routes", () => {
     );
     const seeded = [internal.id];
     try {
-      expect([internal.status, internal.waiting_since]).toEqual(["waiting_on_customer", null]);
+      expect([internal.status, internal.waiting_since]).toEqual(["waiting_on_dembrane", null]);
       expect(await open()).toMatchObject({ answered: before.answered, all: before.all + 1 });
       await sql`update support_ticket set status = 'waiting_on_dembrane', created_at = '2000-01-01'
         where id = ${internal.id}`;
@@ -2292,19 +2339,16 @@ run("support routes", () => {
         workflowId: `support.requester_replied:${id}`,
         to: kim.email,
         data: {
-          content: "full",
+          content: "pointer",
           ticket_number: String(t.number),
           ticket_url: `https://dash.test/en-US/admin/support/${t.id}`,
           resolved: "no",
-          subject: "Export fails",
-          message: "Still broken",
           first_name: "Kim",
-          author_name: "Ada",
         },
       },
       expect.objectContaining({
         to: kim.email,
-        data: expect.objectContaining({ message: "Same for me" }),
+        data: expect.objectContaining({ content: "pointer" }),
       }),
     ]);
   });
@@ -2604,12 +2648,10 @@ run("support routes", () => {
     const key = (r: K.InboxListRow) => r.waiting_since ?? "9999";
     for (const [a, b] of rows.slice(1).map((r, i) => [rows[i] as K.InboxListRow, r] as const))
       expect(key(a) < key(b) || (key(a) === key(b) && a.updated_at >= b.updated_at)).toBe(true);
-    expect(
-      rows
-        .slice(-internal.length)
-        .map((r) => r.id)
-        .sort(),
-    ).toEqual([...internal].sort());
+    // No wait, so last: this test's twenty and the internal tickets earlier tests opened.
+    const noWait = rows.filter((r) => r.waiting_since === null).map((r) => r.id);
+    expect(rows.slice(-noWait.length).map((r) => r.id)).toEqual(noWait);
+    expect(internal.filter((id) => !noWait.includes(id))).toEqual([]);
 
     // Staff resolve tickets from the first page before asking for the next.
     const all = await walk(staff, `${S}/tickets?queue=all`, inbox, async (page) => {

@@ -51,7 +51,7 @@ const renderControl = () =>
 						new QueryClient({ defaultOptions: { queries: { retry: false } } })
 					}
 				>
-					<MemoryRouter initialEntries={["/en-US/admin"]}>
+					<MemoryRouter initialEntries={["/en-US/staff"]}>
 						<JoinSupportControl workspaceId="w1" workspaceName="Research" />
 					</MemoryRouter>
 				</QueryClientProvider>

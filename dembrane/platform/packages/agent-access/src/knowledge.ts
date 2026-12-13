@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { assetPath, withoutTrailingSlashes } from "@dembrane/core";
+import { assetPath, escapeRegExp, withoutTrailingSlashes } from "@dembrane/core";
+import { safePattern } from "@dembrane/core/search";
 import type { Logger } from "@dembrane/observability";
 
 /**
@@ -20,12 +21,6 @@ const MAX_READ_LINES = 400;
 const MAX_GREP_RESULTS = 50;
 const CORPUS_TTL_MS = 3600_000;
 const FETCH_CONCURRENCY = 8;
-// A pattern agents send runs against every line of the corpus. A long one, or one with a
-// quantified group that is itself quantified, can backtrack for minutes (spec L-24: the
-// Python API compiled any pattern), so such patterns are searched as literal text.
-const MAX_PATTERN_LENGTH = 200;
-const MAX_LINE_SCAN = 2_000;
-const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)\s*[+*{?]/;
 
 // \n \v \f \r, the three information separators, NEL, LINE and PARAGRAPH SEPARATOR.
 const LINE_BREAKS = new Set([10, 11, 12, 13, 28, 29, 30, 133, 0x2028, 0x2029]);
@@ -46,17 +41,6 @@ function splitLines(text: string): string[] {
   }
   if (current) lines.push(current);
   return lines;
-}
-
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
-
-function safePattern(pattern: string): RegExp {
-  if (pattern.length <= MAX_PATTERN_LENGTH && !NESTED_QUANTIFIER.test(pattern)) {
-    try {
-      return new RegExp(pattern, "i");
-    } catch {}
-  }
-  return new RegExp(escapeRegex(pattern.slice(0, MAX_PATTERN_LENGTH)), "i");
 }
 
 /** The published set only: no authoring notes, no translation twins. */
@@ -81,7 +65,7 @@ async function publishedCorpus(base: string, fetchFn: typeof fetch): Promise<Map
   const index = await (
     await fetchFn(`${base}/llms.txt`, { signal: AbortSignal.timeout(20_000) })
   ).text();
-  const re = new RegExp(`\\(${escapeRegex(base)}/([^)\\s]+\\.md)\\)`, "g");
+  const re = new RegExp(`\\(${escapeRegExp(base)}/([^)\\s]+\\.md)\\)`, "g");
   const paths = [...new Set([...index.matchAll(re)].map((m) => m[1] as string))];
   const out = new Map<string, string>();
   for (let i = 0; i < paths.length; i += FETCH_CONCURRENCY) {
@@ -182,7 +166,7 @@ export function docsCorpus(opts: {
       const results: { path: string; line: number; text: string }[] = [];
       for (const [path, text] of await corpus()) {
         for (const [i, line] of splitLines(text).entries()) {
-          if (!re.test(line.slice(0, MAX_LINE_SCAN))) continue;
+          if (!re.test(line)) continue;
           results.push({ path, line: i + 1, text: Array.from(line.trim()).slice(0, 300).join("") });
           if (results.length >= cap) return results;
         }

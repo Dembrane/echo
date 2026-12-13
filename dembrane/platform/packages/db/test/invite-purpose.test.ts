@@ -4,7 +4,7 @@ import { connect, createTestDatabase } from "../src";
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
 const migration = await Bun.file(
-  new URL("../migrations/0074_expand_org_invite_purpose.sql", import.meta.url),
+  new URL("../migrations/0099_expand_org_invite_purpose.sql", import.meta.url),
 ).text();
 
 type TestDb = ReturnType<typeof connect>;

@@ -59,6 +59,8 @@ function world(mode = "deep_dive") {
     storedTokenCounts: async (ids: string[]) =>
       new Map(ids.filter((i) => i !== GONE).map((i) => [i, 100])),
     liveConversation: async (id: string) => live(id),
+    isConversationInProject: async (projectId: string, id: string) =>
+      live(id)?.project_id === projectId,
     withContent: async (ids: string[]) => new Set(ids),
     listWithFilters: async () => [{ id: NEW, participant_name: "New" }],
     listByIds: async (ids: string[]) =>

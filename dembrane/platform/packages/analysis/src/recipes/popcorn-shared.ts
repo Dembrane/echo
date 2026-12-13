@@ -1,3 +1,4 @@
+import { escapeRegExp } from "@dembrane/core";
 import type { Json } from "../contracts";
 import { casefold, normalizeText } from "../text";
 import { AnswerDidNotParse, jsonFromText } from "./model";
@@ -116,7 +117,7 @@ export function allocateChars(
 ): Record<string, number> {
   const total = Object.values(lengths).reduce((a, b) => a + b, 0);
   if (total <= budget) return { ...lengths };
-  const quota: Record<string, number> = {};
+  const quota: Record<string, number> = Object.create(null);
   let remaining = budget;
   // Python's sorted() is stable: equal lengths keep their insertion order.
   let pending = Object.entries(lengths).sort((a, b) => a[1] - b[1]);
@@ -150,8 +151,6 @@ const PROPER = /(?<!^)(?<![.!?]\s)\b(?!AI\b)[A-Z][a-z]+/;
 /** True when a context line assigns a speaker: a pronoun, a name, an organisation. */
 export const attributes = (context: string) =>
   ATTRIBUTES.test(context) || PROPER.test(context.trim());
-
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export interface BookQuote {
   id: string;

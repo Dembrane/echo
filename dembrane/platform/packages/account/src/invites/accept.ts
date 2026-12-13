@@ -38,7 +38,7 @@ export interface InviteCtx {
 }
 
 export async function onboardedUser(store: InviteStorage, who: Signed): Promise<AppUser> {
-  if (who.staffPolicies) throw new ForbiddenError("access.forbidden");
+  if (who.authKind === "staff_api_key") throw new ForbiddenError("access.forbidden");
   const u = who.appUserId ? await store.appUser(who.appUserId) : null;
   if (!u || u.directus_user_id !== who.directusUserId)
     throw new ForbiddenError("access.not_onboarded");
@@ -53,7 +53,7 @@ const expired = (expiresAt: string | null, now: Date) =>
 /** Pending workspace and org invites addressed to the caller's verified email, newest first. */
 export async function listMyInvites(ctx: InviteCtx, who: Signed) {
   const { store, now } = ctx;
-  if (who.staffPolicies) return [];
+  if (who.authKind === "staff_api_key") return [];
   // Onboarding names the organisation from this list before an app user exists.
   const email = await store.verifiedEmail(who.directusUserId);
   if (!email) return [];

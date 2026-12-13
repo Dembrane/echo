@@ -25,8 +25,10 @@ type Handlers = { [K in keyof Events]: (c: Clock, x: Ctx, ev: Events[K]) => Cloc
 const fresh: Clock = { status: "waiting_on_dembrane", firstResponseAt: null, resolvedAt: null };
 
 const table: Handlers = {
+  // What staff open for a customer waits for the customer's answer. An internal ticket has no
+  // customer to wait for: it waits on dembrane, so it shows in the inbox and in Triage.
   opened: (_c, _x, ev) =>
-    ev.by === "staff" ? { ...fresh, status: "waiting_on_customer" } : { ...fresh },
+    ev.by === "staff" && !ev.internal ? { ...fresh, status: "waiting_on_customer" } : { ...fresh },
   staff_replied: (c, x) => ({
     status: "waiting_on_customer",
     firstResponseAt: c.firstResponseAt ?? (x.requesterHasWritten ? x.now : null),

@@ -6,20 +6,21 @@ import { type DocumentRow, type FieldRow, store } from "./storage";
 
 export const sha256Hex = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
 
-/** Never display, sign or append to different bytes than the document record describes. */
-export async function verifiedPdf(
+/** Never present a different file or stamp a signature on an unverified earlier copy. */
+export async function verifiedDocumentBytes(
   d: AccountsDeps,
   documentId: string,
-  file: Blob | null,
+  kind: "original" | "signed" | "evidence",
+  blob: Blob | null,
   expected: string | null,
-) {
-  const bytes = file ? new Uint8Array(await file.arrayBuffer()) : null;
-  if (!bytes || sha256Hex(bytes) !== expected) {
+): Promise<Uint8Array> {
+  const bytes = blob && new Uint8Array(await blob.arrayBuffer());
+  if (!bytes || !expected || sha256Hex(bytes) !== expected) {
     d.logger.error(
-      { document_id: documentId, signal: "accounts.document_hash_mismatch" },
-      "stored document PDF is missing or no longer matches its sha256",
+      { document_id: documentId, kind, signal: "accounts.document_hash_mismatch" },
+      "stored document file failed verification",
     );
-    throw new ConflictError("document.signing_unavailable");
+    throw new ConflictError("document.file_integrity");
   }
   return bytes;
 }

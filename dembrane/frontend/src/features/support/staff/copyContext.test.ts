@@ -14,7 +14,7 @@ const at = (m: number) => `2026-11-24T10:${String(m).padStart(2, "0")}:00.000Z`;
 const doc = (over = {}) =>
 	ticketContext({
 		attachment: (url) => `https://dash.test${url}`,
-		link: "https://dash.test/en-US/admin/support/t1",
+		link: "https://dash.test/en-US/staff/support/t1",
 		ticket: staffTicket({
 			assignee_name: "Anne",
 			category: "problem",
@@ -75,13 +75,14 @@ it("starts with the ticket line and keeps the four sections in order", () => {
 	expect(heads.every((i) => i > 0)).toBe(true);
 	expect([...heads].sort((a, b) => a - b)).toEqual(heads);
 	expect(text).toContain("- Assignee: Anne");
-	expect(text).toContain("- Link: https://dash.test/en-US/admin/support/t1");
+	expect(text).toContain("- Link: https://dash.test/en-US/staff/support/t1");
 	expect(text).toContain("- Email: ada@testdorp.example");
 });
 
-it("marks notes, links images and lists no other tickets", () => {
+it("keeps notes private, links public images and lists no other tickets", () => {
 	const lines = doc().split("\n");
-	expect(lines).toContain("[Internal note] Their SSO is off.");
+	expect(lines.join("\n")).not.toContain("Their SSO is off.");
+	expect(lines.join("\n")).not.toContain("Support QA");
 	expect(lines).toContain("Export fails");
 	expect(lines).toContain(
 		"[name.png](https://dash.test/api/v2/support/attachments/1)",

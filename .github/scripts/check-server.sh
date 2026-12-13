@@ -10,6 +10,13 @@ frontend="$root/dembrane/frontend"
 echo "--- server: lint and format"
 (cd "$platform" && bun x biome ci .)
 
+echo "--- server: input safety"
+(
+  cd "$platform"
+  node --test ../../.github/scripts/check-input-safety.test.mjs
+  node ../../.github/scripts/check-input-safety.mjs server
+)
+
 echo "--- server: type check"
 (cd "$platform" && bun run typecheck)
 

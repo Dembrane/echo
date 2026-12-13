@@ -1,4 +1,5 @@
 import type { LanguageModelV4GenerateResult } from "@ai-sdk/provider";
+import { trimEdges } from "@dembrane/core";
 import type { Models } from "@dembrane/llm";
 import type { Logger } from "@dembrane/observability";
 import type { Sentence } from "./final";
@@ -48,11 +49,13 @@ const SCHEMA = {
 } as const;
 
 const core = (t: string) =>
-  t
-    .toLowerCase()
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{N}']/gu, "")
-    .replace(/^'+|'+$/g, "");
+  trimEdges(
+    t
+      .toLowerCase()
+      .normalize("NFC")
+      .replace(/[^\p{L}\p{N}']/gu, ""),
+    "'",
+  );
 
 /** Character edit distance between two words. */
 export function charDistance(a: string, b: string): number {

@@ -215,10 +215,10 @@ export async function execute(ctx: RecipeContext): Promise<void> {
   }
 
   await ctx.progress("reading", { force: true });
-  const lengths: Record<string, number> = {};
+  const lengths: Record<string, number> = Object.create(null);
   for (const t of transcripts) lengths[t.id] = cpLength(t.text);
   const quota = allocateChars(lengths, MAX_ANALYSIS_CHARS);
-  const texts: Record<string, string> = {};
+  const texts: Record<string, string> = Object.create(null);
   for (const t of transcripts) texts[t.id] = cpSlice(t.text, quota[t.id] as number);
   const hashes = new Map(transcripts.map((t) => [t.id, textHash(t)]));
   const keys = new Map(transcripts.map((t) => [t.id, normKey(t.text)]));

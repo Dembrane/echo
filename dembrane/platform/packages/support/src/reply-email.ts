@@ -34,7 +34,7 @@ export interface ReplyJobs {
 export interface ReplyEmail {
   readonly jobs: ReplyJobs;
   readonly dashboardUrl: string;
-  /** "pointer" keeps ticket text out of the email (EU deployments). */
+  /** Controls customer email. Staff email always links to the access-checked ticket. */
   readonly content: TicketContent;
   /** New tickets go to the active staff member with this email (SUPPORT_DEFAULT_ASSIGNEE_EMAIL). */
   readonly defaultAssigneeEmail?: string | null | undefined;
@@ -216,7 +216,7 @@ export async function queueTicketNotices(
     ...(first && { first_name: first }),
   } as const;
   const data: SupportReplyData =
-    d.content === "full"
+    h.to === "requester" && d.content === "full"
       ? {
           ...shared,
           content: "full",
@@ -317,10 +317,7 @@ export async function queueAssignedNotices(
     ticket_url: ticketUrl(d, locale, "admin/support", t.id),
     ...(first && { first_name: first }),
   } as const;
-  const data: SupportResolvedData =
-    d.content === "full"
-      ? { ...shared, content: "full", subject: t.subject }
-      : { ...shared, content: "pointer" };
+  const data: SupportResolvedData = { ...shared, content: "pointer" };
   await send(
     tx,
     d,

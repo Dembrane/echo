@@ -276,7 +276,39 @@ run("an offer or DPA accepted outside dembrane", () => {
       via: "email",
       evidence_name: "akkoord.eml",
     });
-    expect((await store.signatureOf(w.db, doc.id))?.evidenceType).toBe("message/rfc822");
+    const signature = await store.signatureOf(w.db, doc.id);
+    expect(signature?.evidenceType).toBe("message/rfc822");
+    const file = (suffix: string, who: "staff" | "key") =>
+      call(w, "GET", `${S(org)}/documents/${doc.id}/${suffix}`, who);
+    const staff = w.people.staff;
+    try {
+      w.people.staff = { ...staff, staffConfirmed: false };
+      for (const suffix of ["evidence", "signed.pdf"]) {
+        const unconfirmed = await file(suffix, "staff");
+        expect([unconfirmed.status, (unconfirmed.data as { code: string }).code]).toEqual([
+          403,
+          "staff.confirmation_required",
+        ]);
+        expect((await file(suffix, "key")).status).toBe(403);
+      }
+    } finally {
+      w.people.staff = staff;
+    }
+    const customerCopy = `${C(org)}/documents/${doc.id}/signed.pdf`;
+    for (const viewer of ["staff", "key"] as const) {
+      expect((await call(w, "GET", customerCopy, viewer)).status).toBe(404);
+    }
+    const original = await file("evidence", "staff");
+    expect(original.status).toBe(200);
+    expect(new TextDecoder().decode(original.data as Uint8Array)).toBe(eml);
+    expect((await file("signed.pdf", "staff")).status).toBe(200);
+    expect((await call(w, "GET", customerCopy, "outsider")).status).toBe(200);
+    // Stored evidence that no longer matches the original hash must never be returned.
+    await w.files.put(signature!.evidenceKey!, "changed", "message/rfc822");
+    expect((await file("evidence", "staff")).status).toBe(409);
+    await w.files.put(signature!.signedPdfKey, await letter("Different PDF"), "application/pdf");
+    expect((await file("signed.pdf", "staff")).status).toBe(409);
+    expect((await call(w, "GET", customerCopy, "outsider")).status).toBe(409);
     // Without their own reference, the one the offer carried goes on the invoice.
     const [request] = requestedFor(org) as { invoice: { po_number: string } }[];
     expect(request?.invoice.po_number).toBe("OFFER-REF-5");

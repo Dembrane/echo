@@ -70,7 +70,7 @@ dembrane supports one provider: Google Vertex AI. Transcription, summaries, Ask,
 
 | Variable | Default | What it is |
 |---|---|---|
-| `LLM_VERTEX_PROJECT` | dembrane's own project | Your Google Cloud project. Set this. |
+| `LLM_VERTEX_PROJECT` | none | Your Google Cloud project. Set this: without it the API and worker do not start. |
 | `LLM_VERTEX_LOCATION` | `eu` | The Vertex location. `eu` is the EU data residency endpoint. |
 | `LLM_TEXT_FAST` | `gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash` | The `text_fast` group. |
 | `LLM_MULTI_MODAL_FAST` | the same list | The `multi_modal_fast` group. |

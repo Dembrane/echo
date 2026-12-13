@@ -35,6 +35,12 @@ export const document = {
     detail: "This document has no PDF",
     description: "The document's PDF is missing from storage.",
   },
+  "document.file_integrity": {
+    action: "contact_support",
+    detail: "The stored file could not be verified. Please contact support.",
+    description:
+      "A document, earlier signed copy or acceptance attachment failed its integrity check.",
+  },
   "document.not_signed": {
     action: "none",
     detail: "This document is not signed",

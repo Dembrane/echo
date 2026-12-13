@@ -145,7 +145,7 @@ export async function acceptSignerInvite(
     const { doc } = await invitedDocument(d, tx, orgId, docId, body.invite);
     const me = await store.identity(tx, who.directusUserId);
     const email = (doc.signerEmail as string).toLowerCase();
-    if (who.staffPolicies || !me?.verified || me.email.toLowerCase() !== email)
+    if (who.authKind === "staff_api_key" || !me?.verified || me.email.toLowerCase() !== email)
       throw new ForbiddenError("document.signer_only", { params: { signer_email: email } });
     const now = d.now();
     if (!waitingToSign(doc, now) || (await store.signatureOf(tx, doc.id)))

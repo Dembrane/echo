@@ -48,7 +48,10 @@ export async function deliverTenancyEmail(
 ) {
   const { membership: grant, tags, ...message } = msg;
   const mail = { ...message, ...(tags && { tags }) };
-  if (!grant) return deps.mailer.send(mail);
+  if (!grant) {
+    await deps.mailer.send(mail);
+    return;
+  }
   try {
     if (typeof msg.to !== "string" || (await orgById(deps.db, grant.orgId))?.deleted_at !== null)
       return;

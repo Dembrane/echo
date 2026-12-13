@@ -63,7 +63,7 @@ export interface InboxRow {
 	waiting_since: string | null;
 }
 
-/** A list row: the ticket and a preview of its newest message, notes included. */
+/** A ticket and a short preview of the newest public message. */
 export interface InboxListRow extends InboxRow {
 	last_message: { body: string; visibility: StaffMessage["visibility"] } | null;
 }
@@ -136,12 +136,43 @@ export interface MonthMetrics {
 	top_categories: { category: TicketCategory | null; count: number }[];
 }
 
+/** One staff member's tickets: resolved in the window and open now. */
+export interface StaffTicketMetrics {
+	staff_user_id: string | null;
+	staff_name: string;
+	resolved_count: number;
+	open_count: number;
+	avg_first_reply_minutes: number | null;
+}
+
+/** One organisation's ticket volume and SLA breaches. */
+export interface OrgTicketMetrics {
+	org_id: string | null;
+	org_name: string;
+	total_tickets: number;
+	open_tickets: number;
+	breached_sla: number;
+}
+
+/** SLA met and breached per UTC calendar month, YYYY-MM. */
+export interface SlaTrendPoint {
+	month: string;
+	met: number;
+	breached: number;
+	opened: number;
+	resolved: number;
+}
+
 export interface SupportMetrics {
 	months: MonthMetrics[];
 	open: Record<Exclude<Queue, "resolved">, number> & {
 		/** The longest wait on dembrane now, internal tickets left out. */
 		oldest_waiting_since: string | null;
 	};
+	/** Absent from servers that predate the insights; read as empty. */
+	by_staff?: StaffTicketMetrics[];
+	by_org?: OrgTicketMetrics[];
+	sla_trend?: SlaTrendPoint[];
 }
 
 const BASE = "/v2/admin/support";
@@ -179,9 +210,10 @@ export interface InboxFilter {
 	category: CategoryFilter | "";
 }
 
-/** One inbox list, page by page; also fetched outside a component (Copy context). */
+/** Fetch one inbox page at a time. */
 export const inboxQuery = ({ queue, q, org, category }: InboxFilter) =>
 	infiniteQueryOptions({
+		gcTime: 0,
 		// An older API sends no `next`: the list then ends at its first page.
 		getNextPageParam: (last: InboxList) => last.next ?? null,
 		initialPageParam: "",
@@ -195,7 +227,21 @@ export const inboxQuery = ({ queue, q, org, category }: InboxFilter) =>
 					...(pageParam && { before: pageParam }),
 				})}`,
 				{ signal },
-			),
+			).then((page) => ({
+				...page,
+				// Strip older servers' private previews before caching a list.
+				tickets: page.tickets.map((ticket) =>
+					ticket.last_message &&
+					(ticket.last_message.visibility !== "public" ||
+						ticket.scope === "internal" ||
+						ticket.kind === "internal" ||
+						!["app", "feedback", "assistant", "mcp", "accounts"].includes(
+							ticket.source,
+						))
+						? { ...ticket, last_message: null }
+						: ticket,
+				),
+			})),
 		queryKey: [...inboxKey, queue, q, org, category],
 	});
 
@@ -204,7 +250,14 @@ export const useInbox = (filter: InboxFilter, enabled = true) =>
 	useInfiniteQuery({
 		...inboxQuery(filter),
 		enabled,
-		refetchInterval: LIVE,
+		// Replaying every page while someone reads an old case would consume their
+		// account limit in the background. Only the current queue needs live updates.
+		refetchInterval: (query) =>
+			filter.q ||
+			filter.queue === "resolved" ||
+			(query.state.data?.pages.length ?? 0) > 1
+				? false
+				: pollUntilRefused(LIVE)(query),
 		// A ticket that moved up while paging is on two pages: it shows once, where it is now.
 		select: ({ pages }) => {
 			const seen = new Set<string>();
@@ -228,6 +281,7 @@ export const useSupportMetrics = (months = 6) =>
 export const useStaffTicket = (id: string, enabled = true) =>
 	useQuery({
 		enabled,
+		gcTime: 0,
 		queryFn: ({ signal }) =>
 			apiJson<StaffTicket>(`${BASE}/tickets/${id}`, { signal }),
 		queryKey: ticketKey(id),

@@ -126,9 +126,17 @@ export const ParticipantConversationAudioContent = () => {
 	};
 	// end
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: just need to run it once on page landing
+	// Runs whenever ?echo=1 appears, not only on landing: with Explore on and Verify off the
+	// button navigates to this same page, which stays mounted, so a landing-only effect never
+	// sent the request and left the button disabled. The ref stops a double send before the
+	// param is removed, and resets once it is gone so a later tap works.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the param only
 	useEffect(() => {
-		if (hasEchoParam && !echoRef.current) {
+		if (!hasEchoParam) {
+			echoRef.current = false;
+			return;
+		}
+		if (!echoRef.current) {
 			echoRef.current = true;
 			setTimeout(() => {
 				const syntheticEvent = new MouseEvent(
@@ -142,7 +150,7 @@ export const ParticipantConversationAudioContent = () => {
 			newSearchParams.delete("echo");
 			setSearchParams(newSearchParams, { replace: true });
 		}
-	}, []);
+	}, [hasEchoParam]);
 
 	return (
 		<>

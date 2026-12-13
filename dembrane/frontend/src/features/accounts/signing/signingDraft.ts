@@ -58,7 +58,7 @@ export function cleanValues(
 	fields: readonly DraftField[],
 	extraIds: readonly string[] = [],
 ): Values {
-	const out: Values = {};
+	const out: Values = Object.create(null);
 	if (!values || typeof values !== "object") return out;
 	const allowed = new Set([
 		...fields.filter((f) => !isImage(f.kind)).map((f) => f.id),

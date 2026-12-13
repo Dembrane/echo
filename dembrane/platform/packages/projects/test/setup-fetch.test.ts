@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { isPrivateAddress } from "@dembrane/webhooks";
-import { checkUrl, fetchPageText, PageFetchError, visibleText } from "../src/setup/fetch-page";
+import {
+  checkUrl,
+  fetchPageText,
+  PAGE_LIMITS,
+  PageFetchError,
+  visibleText,
+} from "../src/setup/fetch-page";
 
 // ECHO-1043: the linked page is read on our server, bounded on every side. A local server
 // stands in for the web. Its 127.0.0.1 is the one private address the tests allow; every
@@ -145,6 +151,13 @@ test("visibleText drops an unclosed script to the end of the page", () => {
   expect(visibleText("<p>Hi</p><script>evil(", "text/html")).toBe("Hi");
 });
 
+test("visibleText preserves unknown entities and only cuts off whole hidden tag names", () => {
+  expect(visibleText("A &constructor; &AMP; B < C", "text/html")).toBe("A &constructor; & B < C");
+  expect(visibleText("A <SCRIPTED>kept</SCRIPTED> <object", "text/html")).toBe("A kept <object");
+  expect(visibleText("A \t  B <StYle media", "text/html")).toBe("A B");
+  expect(visibleText("A <style>missing end", "text/html")).toBe("A");
+});
+
 test("visibleText keeps the block structure and drops hidden elements and comments", () => {
   expect(
     visibleText(
@@ -157,29 +170,43 @@ test("visibleText keeps the block structure and drops hidden elements and commen
 });
 
 describe("visibleText on hostile bodies is linear", () => {
-  // ECHO-1043 review: lazy patterns were quadratic here (320 KB of "<!--" took seconds), and
-  // the scan is synchronous, so the read's timeout could not stop it. A megabyte is the cap.
-  // Measured as growth, not against a fixed budget, so a busy runner can't fail it: four
-  // times the body takes about four times as long when the scan is linear, and sixteen when
-  // it is quadratic. The best of a few interleaved runs keeps one pause from deciding it.
-  // Linear at 400 KB is linear at the cap too, in less time.
-  const took = (body: string) => {
-    const started = performance.now();
-    visibleText(body, "text/html");
-    return performance.now() - started;
+  // ECHO-1043. The read timeout cannot stop a synchronous scan. Lazy patterns took
+  // seconds on 320 KB of unclosed comments. A quadratic scan needs 16x the work
+  // for 4x the input. CPU time excludes waits for other jobs on a shared runner.
+  const cpuMicros = (body: string, reads: number) => {
+    const start = process.cpuUsage();
+    for (let i = 0; i < reads; i++) visibleText(body, "text/html");
+    const { user, system } = process.cpuUsage(start);
+    return user + system;
   };
-  for (const shape of ["<!--", "<object x", "<script", "<", "</script <script"]) {
+
+  for (const [shape, visible] of [
+    ["<!--"],
+    ["<object x"],
+    ["<script", ""],
+    ["<"],
+    ["</script <script", "</script"],
+  ] as const) {
     test(`a body of ${JSON.stringify(shape)}`, () => {
-      const quarter = shape.repeat(Math.ceil(100_000 / shape.length));
-      const whole = shape.repeat(Math.ceil(400_000 / shape.length));
-      took(quarter);
-      let small = Number.POSITIVE_INFINITY;
-      let large = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < 3; i++) {
-        small = Math.min(small, took(quarter));
-        large = Math.min(large, took(whole));
+      const cap = PAGE_LIMITS.maxBytes;
+      const whole = shape.repeat(Math.ceil(cap / shape.length)).slice(0, cap);
+      const quarter = whole.slice(0, Math.floor(cap / 4));
+      expect(visibleText(whole, "text/html")).toBe(visible ?? whole.trim());
+      // Include a complete tag to exercise the general parser too.
+      expect(visibleText(`<br>${quarter}`, "text/html")).toBe(visible ?? quarter.trim());
+
+      // Warm both sizes and calibrate equal batches to get a measurable baseline.
+      let reads = 1;
+      while (reads < 512 && cpuMicros(quarter, reads) < 2_000) reads *= 2;
+      cpuMicros(whole, reads);
+      const growth = [];
+      for (let i = 0; i < 7; i++) {
+        const small = cpuMicros(quarter, reads);
+        const large = cpuMicros(whole, reads);
+        growth.push(large / small);
       }
-      expect(large / small).toBeLessThan(8);
+      const median = growth.sort((a, b) => a - b)[3];
+      expect(median).toBeLessThan(8);
     });
   }
 });

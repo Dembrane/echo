@@ -4,6 +4,12 @@ import type { Codes } from "./types.gen";
 
 /** The staff console: support access, managed billing and workspace fixes by dembrane staff. */
 export const staff = {
+  "staff.confirmation_required": {
+    action: "retry",
+    audience: "staff",
+    detail: "Confirm your identity with your authenticator to continue.",
+    description: "A sensitive staff action requires a recent authenticator check in this session.",
+  },
   "staff.key_cannot_email": {
     action: "none",
     detail:

@@ -14,8 +14,8 @@ import {
 } from "@dembrane/analysis";
 import { createDb } from "@dembrane/db";
 import { FakeCompleter, FakeEmbedder } from "@dembrane/llm";
-import { createLogger, initTracing } from "@dembrane/observability";
-import { Queue } from "@dembrane/queue";
+import { createLogger, initTracing, withPayer } from "@dembrane/observability";
+import { installQueueSchema, Queue } from "@dembrane/queue";
 import postgres from "postgres";
 import { mapFactCheck } from "../src/factcheck";
 import * as service from "../src/service";
@@ -101,6 +101,7 @@ run("fact-check recovery", () => {
     writeFileSync(trace, "");
 
     // A map with one claim, made in-process with a fake extractor.
+    await installQueueSchema(url);
     const database = createDb({ url, poolMax: 4 });
     const { tracer } = initTracing({ service: "t", release: "r", env: "test", sampleRatio: 0 });
     const queue = new Queue(url, quiet, tracer, { maxConnections: 2 });
@@ -132,7 +133,11 @@ run("fact-check recovery", () => {
       { projectId: P1, recipeId: "arguments", scopeKey: "project" },
       { ...rt.executor, dispatchRun: null },
     );
-    expect(await execute(rt.executor, requested.run.id, "lease-x")).toBe("ready");
+    const runId = requested.run.id;
+    const outcome = await withPayer({ ref: "analysis_run", id: runId }, () =>
+      execute(rt.executor, runId, "lease-x"),
+    );
+    expect(outcome, (await rt.store.getRun(runId))?.error ?? undefined).toBe("ready");
     const snapshot = await advanceMapView(P1, rt.store, new MapViewReads(rt.store), {
       publish: rt.publishMap,
     });

@@ -23,7 +23,7 @@ const row = (params: NotificationRow["params"]) => ({
 });
 
 describe("resolveNotificationHref", () => {
-	test("a support ticket notice opens /support/:id for the customer and /admin/support/:id for staff", () => {
+	test("a support ticket notice opens /support/:id for the customer and /staff/support/:id for staff", () => {
 		expect(
 			resolveNotificationHref(row({ staff: false, ticket_id: "t-1" })),
 		).toBe("/support/t-1");
@@ -32,7 +32,7 @@ describe("resolveNotificationHref", () => {
 		);
 		expect(
 			resolveNotificationHref(row({ staff: true, ticket_id: "t-1" })),
-		).toBe("/admin/support/t-1");
+		).toBe("/staff/support/t-1");
 	});
 
 	test("without a ticket id it opens nothing", () => {

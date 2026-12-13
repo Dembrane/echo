@@ -6,7 +6,7 @@ import { Writable } from "node:stream";
 import { PaymentRequiredError } from "@dembrane/core";
 import { createDb } from "@dembrane/db";
 import { fakeModels, type Models } from "@dembrane/llm";
-import { createLogger } from "@dembrane/observability";
+import { createLogger, withPayer } from "@dembrane/observability";
 import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
 import { AudioUrls } from "../src/audio-urls";
@@ -85,9 +85,14 @@ run("v1 conversation services against the seed", () => {
   test("summarize stores the summary and, with AI titles on, a title and draft tags", async () => {
     await sql`update project set enable_ai_title_and_tags = true where id = ${p1}`;
     const prompts: unknown[] = [];
-    const out = await summarizeAndStore(
-      deps(["A clear summary.", "Grid delays", `{"tag_ids": ["${id("f2", 2)}", "nope"]}`], prompts),
-      c1,
+    const out = await withPayer({ ref: "conversation", id: c1 }, () =>
+      summarizeAndStore(
+        deps(
+          ["A clear summary.", "Grid delays", `{"tag_ids": ["${id("f2", 2)}", "nope"]}`],
+          prompts,
+        ),
+        c1,
+      ),
     );
     expect(out).toEqual({
       status: "success",
@@ -110,7 +115,9 @@ run("v1 conversation services against the seed", () => {
 
   test("a conversation stamped by the retired hour lock is summarised, not refused", async () => {
     await sql`update conversation set is_over_cap = true where id = ${c3}`;
-    const err = await summarizeAndStore(deps(["S.", "T", "{}"]), c3).then(
+    const err = await withPayer({ ref: "conversation", id: c3 }, () =>
+      summarizeAndStore(deps(["S.", "T", "{}"]), c3),
+    ).then(
       () => null,
       (e) => e,
     );
@@ -132,8 +139,10 @@ run("v1 conversation services against the seed", () => {
     await sql`update project set is_get_reply_enabled = true, get_reply_mode = 'summarize' where id = ${p1}`;
     const prompts: unknown[] = [];
     const lines: string[] = [];
-    for await (const l of replyProtocol(deps(["Tell me | more über", ""], prompts), c1, "en"))
-      lines.push(l);
+    await withPayer({ ref: "conversation", id: c1 }, async () => {
+      for await (const l of replyProtocol(deps(["Tell me | more über", ""], prompts), c1, "en"))
+        lines.push(l);
+    });
     expect(lines).toEqual(['0:"Tell me "\n', '0:" more \\u00fcber"\n']);
     const [reply] =
       await sql`select content_text, type, conversation_id, reply from conversation_reply order by date_created desc limit 1`;
@@ -143,8 +152,9 @@ run("v1 conversation services against the seed", () => {
       conversation_id: c1,
       reply: null,
     });
-    // Summarize mode sends the other conversations' summaries, not their transcripts.
-    expect(JSON.stringify(prompts[0])).toContain("<name>Resident 1</name>");
+    const prompt = JSON.stringify(prompts[0]);
+    expect(prompt).toContain("<name>this conversation</name>");
+    expect(prompt).not.toContain("Resident 1");
   });
 
   test("replies off streams the portal's error line", async () => {

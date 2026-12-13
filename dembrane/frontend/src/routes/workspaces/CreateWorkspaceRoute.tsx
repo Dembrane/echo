@@ -34,9 +34,11 @@ import { API_BASE_URL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { isValidEmail } from "@/lib/emailRule";
 import { ApiRequestError } from "@/lib/errors/read";
 import { isFreeTierLimitError } from "@/lib/freeTier";
 import { openConfirm } from "@/lib/openConfirm";
+import { staffFetch } from "@/lib/staffFetch";
 import type { Tier } from "@/lib/tiers";
 
 interface CreatedWorkspace {
@@ -54,7 +56,7 @@ async function createWorkspace(payload: {
 	data_owner_email?: string;
 	partner_agreement_accepted?: boolean;
 }): Promise<CreatedWorkspace> {
-	const res = await fetch(`${API_BASE_URL}/v2/workspaces`, {
+	const res = await staffFetch(`${API_BASE_URL}/v2/workspaces`, {
 		body: JSON.stringify(payload),
 		credentials: "include",
 		headers: { "Content-Type": "application/json" },
@@ -410,7 +412,7 @@ export const CreateWorkspaceRoute = () => {
 	// External-client billing step (ISSUE-026): require a data owner email
 	// before leaving the Billing step / submitting.
 	const isClientWorkspace = billFor === "client";
-	const dataOwnerValid = /.+@.+\..+/.test(dataOwnerEmail.trim());
+	const dataOwnerValid = isValidEmail(dataOwnerEmail);
 	const ownerOrgValid = dataOwnerOrgName.trim().length > 0;
 	const canAdvanceFromBilling =
 		!isClientWorkspace || (ownerOrgValid && dataOwnerValid);

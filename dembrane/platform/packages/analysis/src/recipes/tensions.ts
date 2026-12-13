@@ -412,7 +412,7 @@ async function execute(ctx: RecipeContext): Promise<void> {
   for (const t of outcome.tensions)
     for (const x of [...t.supporters_a, ...t.supporters_b])
       inTensions.set(x.revision_id, (inTensions.get(x.revision_id) ?? 0) + 1);
-  const flagged: Record<string, string[]> = {};
+  const flagged: Record<string, string[]> = Object.create(null);
   for (const t of outcome.tensions)
     if (t.screen_flags.length && !unwritten.includes(t.key)) flagged[t.key] = t.screen_flags;
   const covered = outcome.coverage;
@@ -556,7 +556,7 @@ async function execute(ctx: RecipeContext): Promise<void> {
         texts.size && configKey
           ? await ctx.store.loadEmbeddings(ctx.projectId, configKey, sortedStrings(texts.keys()))
           : new Map();
-      const ids: Record<string, string> = {};
+      const ids: Record<string, string> = Object.create(null);
       for (const [hashed, [id]] of stored) ids[hashed] = id;
       const missing = sortedStrings(texts.keys()).filter((h) => !stored.has(h));
       let key: string | null = configKey;

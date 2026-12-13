@@ -1,7 +1,8 @@
 import { popcornShared } from "@dembrane/analysis";
+import { W, WB_END, WB_START } from "@dembrane/core/patterns";
 import { dict, type Json, list, orStr, pyStr } from "../py";
 import { pySplit, pyStrip } from "../text";
-import { pyRepr, W, WB_END, WB_START } from "./util";
+import { pyRepr } from "./util";
 
 /**
  * Deterministic gates on the two analysis slides, sent back to the model once (popcorn

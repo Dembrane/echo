@@ -1,0 +1,712 @@
+.tableRoot {
+	position: relative;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	--rt-row-height: 34px;
+	--rt-header-height: 32px;
+	--rt-footer-height: 32px;
+}
+
+.tableRoot[data-density="compact"] {
+	--rt-row-height: 30px;
+}
+
+.tableRoot[data-density="default"] {
+	--rt-row-height: 34px;
+}
+
+.tableRoot[data-density="comfortable"] {
+	--rt-row-height: 44px;
+}
+
+.scrollContainer {
+	position: relative;
+	width: 100%;
+	max-width: 100%;
+	max-height: calc(100vh - 210px);
+	overflow-x: auto;
+	overflow-y: auto;
+	overscroll-behavior-x: contain;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-gutter: stable;
+	border-top: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	background: var(--app-surface);
+	outline: none;
+}
+
+.scrollContainer:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
+}
+
+.table {
+	width: 100%;
+	min-width: 100%;
+	table-layout: fixed;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: var(--app-font-size-xs);
+	color: var(--app-text);
+	background: var(--app-surface);
+}
+
+/* Header row */
+.thead {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+
+.headerCell {
+	position: relative;
+	height: var(--rt-header-height);
+	padding: 0;
+	background: var(--app-background);
+	color: var(--app-muted);
+	font-weight: 320;
+	text-align: left;
+	vertical-align: middle;
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+	user-select: none;
+}
+
+.headerCell:last-child {
+	border-right: none;
+}
+
+.headerCell[data-frozen="true"] {
+	position: sticky;
+	z-index: 14;
+	background: var(--app-background);
+}
+
+.headerCheckboxCell {
+	position: sticky;
+	left: 0;
+	z-index: 15;
+	width: 32px;
+	height: var(--rt-header-height);
+	padding: 0;
+	text-align: center;
+	vertical-align: middle;
+	background: var(--app-background);
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+}
+
+.headerButton {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	width: 100%;
+	height: 100%;
+	padding: 0 8px;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: var(--app-muted);
+	font: inherit;
+	font-weight: 320;
+	text-align: left;
+	cursor: pointer;
+	overflow: hidden;
+}
+
+.headerButton[data-align="right"] {
+	justify-content: flex-end;
+}
+
+.headerButton:hover {
+	background: var(--app-quiet);
+	color: var(--app-text);
+}
+
+.headerButton:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.headerIcon {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	color: var(--app-muted);
+}
+
+.headerLabel {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+
+.sortIndicator {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	margin-left: auto;
+	color: var(--app-action);
+}
+
+.headerButton[data-align="right"] .sortIndicator {
+	margin-left: 0;
+}
+
+.sortIndicatorHover {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	margin-left: auto;
+	color: var(--app-muted);
+	opacity: 0;
+}
+
+.headerButton[data-align="right"] .sortIndicatorHover {
+	margin-left: 0;
+}
+
+.headerCell:hover .sortIndicatorHover,
+.headerButton:focus-visible .sortIndicatorHover {
+	opacity: 1;
+}
+
+/* Column resize handle */
+.resizeHandle {
+	position: absolute;
+	top: 0;
+	right: -3px;
+	width: 6px;
+	height: 100%;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	cursor: col-resize;
+	z-index: 20;
+	touch-action: none;
+}
+
+.resizeHandle:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -1px;
+}
+
+.resizeHandle::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 2px;
+	width: 2px;
+	background: transparent;
+}
+
+.resizeHandle:hover::after,
+.resizeHandle[data-resizing="true"]::after {
+	background: var(--app-action);
+}
+
+/* Body rows and cells */
+.row {
+	background: var(--app-surface);
+}
+
+.row[data-clickable="true"] {
+	cursor: pointer;
+}
+
+.cell {
+	position: relative;
+	height: var(--rt-row-height);
+	max-width: 0;
+	padding: 0 8px;
+	vertical-align: middle;
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+}
+
+.cell:last-child {
+	border-right: none;
+}
+
+.cell[data-align="right"] {
+	text-align: right;
+}
+
+.cell[data-frozen="true"] {
+	position: sticky;
+	z-index: 7;
+	background: var(--app-surface);
+}
+
+.cell[data-wrapped="true"] {
+	padding-top: 4px;
+	padding-bottom: 4px;
+	overflow: visible;
+}
+
+.checkboxCell {
+	position: sticky;
+	left: 0;
+	z-index: 8;
+	width: 32px;
+	height: var(--rt-row-height);
+	padding: 0;
+	text-align: center;
+	vertical-align: middle;
+	background: var(--app-surface);
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+}
+
+.checkboxWrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0;
+}
+
+.row:hover .checkboxWrap,
+.row:focus-within .checkboxWrap,
+.row[data-focused="true"] .checkboxWrap,
+.row[data-selected="true"] .checkboxWrap,
+.headerCheckboxCell:hover .checkboxWrap,
+.headerCheckboxCell:focus-within .checkboxWrap,
+.scrollContainer[data-has-selection="true"] .checkboxWrap {
+	opacity: 1;
+}
+
+/* Row hover, selection, and keyboard focus states */
+.row:hover .cell,
+.row:hover .checkboxCell {
+	background: var(--app-background);
+}
+
+.row[data-selected="true"] .cell,
+.row[data-selected="true"] .checkboxCell {
+	background: var(--app-action-tint);
+}
+
+.row[data-focused="true"] .firstCell {
+	box-shadow: inset 2px 0 0 0 var(--app-action);
+}
+
+/* Cell content wrapping and truncation */
+.cellContent {
+	display: block;
+	width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cell[data-wrapped="true"] .cellContent {
+	white-space: normal;
+	word-break: break-word;
+	overflow: visible;
+}
+
+/* Primary column hover Open pill */
+.primaryCell {
+	position: relative;
+}
+
+.openPill {
+	position: absolute;
+	right: 4px;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 9;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 24px;
+	padding: 0 8px;
+	border: var(--app-stroke, 1px) solid var(--app-control-rule);
+	border-radius: 0;
+	background: var(--app-surface);
+	color: var(--app-text);
+	font: inherit;
+	font-weight: 320;
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+.openPill:hover {
+	border-color: var(--app-action);
+	color: var(--app-action);
+}
+
+.openPill:focus-visible {
+	opacity: 1;
+	pointer-events: auto;
+	outline: 2px solid var(--app-action);
+	outline-offset: 1px;
+}
+
+.row:hover .openPill,
+.row:focus-within .openPill {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* Frozen right-edge shadow when horizontally scrolled */
+.scrollContainer[data-scrolled-x="true"] [data-last-frozen="true"]::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: -6px;
+	width: 6px;
+	height: 100%;
+	pointer-events: none;
+	box-shadow: inset 6px 0 6px -6px rgba(45, 45, 44, 0.16);
+}
+
+/* Group header rows */
+.groupRow {
+	background: var(--app-background);
+}
+
+.groupCell {
+	position: relative;
+	height: 34px;
+	max-width: 0;
+	padding: 0 8px;
+	vertical-align: middle;
+	background: var(--app-background);
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+}
+
+.groupCell:last-child {
+	border-right: none;
+}
+
+.groupCell[data-frozen="true"] {
+	position: sticky;
+	z-index: 7;
+	background: var(--app-background);
+}
+
+.groupCell[data-align="right"] {
+	text-align: right;
+}
+
+.groupCheckboxCell {
+	position: sticky;
+	left: 0;
+	z-index: 8;
+	width: 32px;
+	height: 34px;
+	padding: 0;
+	text-align: center;
+	vertical-align: middle;
+	background: var(--app-background);
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+}
+
+.groupToggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 100%;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: var(--app-text);
+	font: inherit;
+	cursor: pointer;
+	overflow: hidden;
+}
+
+.groupToggle:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: 2px;
+}
+
+.groupCount {
+	color: var(--app-muted);
+	font-variant-numeric: tabular-nums;
+	flex-shrink: 0;
+}
+
+.groupSubtotal {
+	color: var(--app-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: block;
+}
+
+/* Create row (+ New) */
+.createRow {
+	background: var(--app-surface);
+}
+
+.createRowCell {
+	padding: 0;
+	height: var(--rt-row-height);
+	border-bottom: var(--app-stroke, 1px) solid var(--app-quiet);
+	background: var(--app-surface);
+}
+
+.createRowButton {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: 100%;
+	padding: 0 8px;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: var(--app-muted);
+	font: inherit;
+	cursor: pointer;
+	text-align: left;
+}
+
+.createRowButton:hover {
+	background: var(--app-background);
+	color: var(--app-text);
+}
+
+.createRowButton:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.createRowLabel {
+	position: sticky;
+	left: 8px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+/* Calculate footer */
+.tfoot {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+}
+
+.footerCell {
+	position: relative;
+	height: var(--rt-footer-height);
+	padding: 0;
+	background: var(--app-background);
+	border-top: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+	vertical-align: middle;
+}
+
+.footerCell:last-child {
+	border-right: none;
+}
+
+.footerCell[data-frozen="true"] {
+	position: sticky;
+	z-index: 14;
+	background: var(--app-background);
+}
+
+.footerCheckboxCell {
+	position: sticky;
+	left: 0;
+	z-index: 15;
+	width: 32px;
+	height: var(--rt-footer-height);
+	padding: 0;
+	background: var(--app-background);
+	border-top: var(--app-stroke, 1px) solid var(--app-quiet);
+	border-right: var(--app-stroke, 1px) solid var(--app-quiet);
+}
+
+.footerTrigger {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: 100%;
+	padding: 0 8px;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: var(--app-muted);
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+	overflow: hidden;
+}
+
+.footerTrigger[data-align="right"] {
+	justify-content: flex-end;
+}
+
+.footerTrigger:hover {
+	background: var(--app-quiet);
+	color: var(--app-text);
+}
+
+.footerTrigger:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+.footerValue {
+	color: var(--app-text);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.footerHint {
+	color: var(--app-muted);
+	opacity: 0;
+	white-space: nowrap;
+}
+
+.footerCell:hover .footerHint,
+.footerTrigger:focus-visible .footerHint {
+	opacity: 1;
+}
+
+/* Floating bulk action bar */
+.bulkBar {
+	position: absolute;
+	bottom: 16px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 30;
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+	max-width: calc(100% - 32px);
+	padding: 8px 16px;
+	background: var(--app-surface);
+	border: var(--app-stroke, 1px) solid var(--app-control-rule);
+	border-radius: 0;
+	box-shadow: var(--app-float);
+}
+
+/* Empty state */
+.emptyCellRow {
+	padding: 32px 16px;
+	text-align: center;
+	color: var(--app-muted);
+	background: var(--app-surface);
+}
+
+/* Typed cell styles */
+.emptyCell {
+	color: var(--app-muted);
+}
+
+.numericCell {
+	display: block;
+	width: 100%;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.dateCell {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 8px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.dateCell[data-overdue="true"] {
+	color: var(--app-danger);
+}
+
+.dateHint {
+	color: var(--app-muted);
+}
+
+.dateCell[data-overdue="true"] .dateHint {
+	color: var(--app-danger);
+}
+
+.selectPill {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	padding: 1px 8px;
+	border-radius: 0;
+	color: var(--app-text);
+	line-height: 1.35;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: middle;
+}
+
+.multiSelectList {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.multiSelectList[data-wrap="true"] {
+	flex-wrap: wrap;
+	overflow: visible;
+}
+
+.overflowPill {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 8px;
+	border-radius: 0;
+	background: var(--app-tag-neutral);
+	color: var(--app-muted);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.35;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+.boolCell {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	white-space: nowrap;
+}
+
+.boolCell[data-value="true"] {
+	color: var(--app-success);
+}
+
+.boolCell[data-value="false"] {
+	color: var(--app-muted);
+}
+
+.cellLink {
+	color: var(--app-action);
+	text-decoration: none;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	display: inline-block;
+	max-width: 100%;
+	vertical-align: middle;
+}
+
+.cellLink:hover {
+	text-decoration: underline;
+}
