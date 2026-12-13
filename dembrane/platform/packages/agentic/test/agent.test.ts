@@ -8,14 +8,14 @@ import type {
   LanguageModelV4StreamPart,
 } from "@ai-sdk/provider";
 import { RateLimitedError } from "@dembrane/core";
-import { type FakeStreamItem, fakeLanguageModel } from "@dembrane/llm";
+import { estimatePrompt, type FakeStreamItem, fakeLanguageModel } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import type { ModelMessage } from "ai";
 import { createAgent, stepMessageId } from "../src/agent/agent";
 import type { AgentData, Json, TurnContext } from "../src/agent/data";
 import { createKnowledge, type Knowledge, NO_DOCS, safePattern } from "../src/agent/knowledge";
 import { systemPromptFor } from "../src/agent/prompt";
-import { condenseEarlierResults } from "../src/agent/reading";
+import { condenseEarlierResults, estimateRequest } from "../src/agent/reading";
 import {
   READING_BUDGET_FALLBACK_ANSWER,
   READING_BUDGET_NOTE,
@@ -706,6 +706,14 @@ describe("reading budget", () => {
     expect(r2.result.done).toBe(true);
     expect((r2.events.at(-1) as { content: string }).content).toBe(READING_BUDGET_FALLBACK_ANSWER);
     expect(r2.result.responseMessages).toHaveLength(1);
+  });
+
+  test("the budget counts with the guard's estimate, for the model's own ratio", () => {
+    const own = estimateRequest("s", "[]", read);
+    expect(own).toBe(estimatePrompt([{ role: "system", content: "s\n[]" }, ...read] as never));
+    expect(estimateRequest("s", "[]", read, 1)).toBe(own);
+    expect(estimateRequest("s", "[]", read, 0.92)).toBeLessThan(own);
+    expect(estimateRequest("s", "[]", read, 0.92)).toBeGreaterThan(own * 0.9);
   });
 
   test("a question's first call always gets its tools, however long the chat", async () => {

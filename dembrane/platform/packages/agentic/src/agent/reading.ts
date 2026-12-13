@@ -1,5 +1,5 @@
 import type { LanguageModelV4Prompt } from "@ai-sdk/provider";
-import { estimateInput } from "@dembrane/llm";
+import { estimatePrompt } from "@dembrane/llm";
 import type { ModelMessage } from "ai";
 import { HOST_UPDATE_TOOL_NAMES, isSkippedRepeat, toolCallsOf } from "./guard";
 
@@ -123,11 +123,16 @@ export function condenseEarlierResults(messages: readonly ModelMessage[]): Model
   });
 }
 
-/** Input tokens of a request: system prompt, tool definitions and messages, by the llm estimate. */
+/**
+ * Input tokens of a request: system prompt, tool definitions and messages, by the estimate
+ * the model guard keeps the window with (`estimatePrompt`), for the model whose `tokenRatio`
+ * is given.
+ */
 export function estimateRequest(
   system: string,
   toolDefinitions: string,
   messages: readonly ModelMessage[],
+  tokenRatio = 1,
 ): number {
   // ModelMessage parts carry the fields the estimate reads (text, input, output) under the
   // provider prompt's names, so the messages are counted as they are.
@@ -135,7 +140,7 @@ export function estimateRequest(
     { role: "system", content: `${system}\n${toolDefinitions}` },
     ...messages,
   ] as unknown as LanguageModelV4Prompt;
-  return estimateInput(prompt, { audio: false }).inputTokens;
+  return estimatePrompt(prompt, undefined, tokenRatio);
 }
 
 /** True once this question has read something (a tool result in the current turn). */

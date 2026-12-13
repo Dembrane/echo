@@ -2,6 +2,7 @@
  * Measures how many tokens each model really counts for the samples in test/token-gap, beside
  * our own cl100k count, and writes test/token-gap/measured.json. Rerun it when a model is added
  * to a provider's catalog; limits.test.ts then checks the estimate still covers every model.
+ * It prints the `tokenRatio` the model's row in MODEL_LIMITS (src/limits.ts) needs.
  *
  *   LLM_BASE_URL=... LLM_API_KEY=... bun packages/llm/scripts/measure-token-gap.ts glm-5.3 deepseek-v4.1-flash-1017
  *   VERTEX_ACCESS_TOKEN=$(gcloud auth print-access-token) VERTEX_PROJECT=... bun ... gemini-3.8-flash
@@ -13,6 +14,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Tiktoken } from "js-tiktoken/lite";
 import cl100k from "js-tiktoken/ranks/cl100k_base";
+import { estimateTokens } from "../src/limits";
 import { corpus } from "../test/token-gap/corpus";
 
 const OUT = join(import.meta.dir, "../test/token-gap/measured.json");
@@ -124,5 +126,12 @@ for (const model of models) {
         "\n",
     );
   }
+  // The share of the estimate the model's worst sample reaches, with the 5% headroom the estimate keeps.
+  const worst = Math.max(
+    ...samples.map((s) => (out.samples[s.id]?.real[model] ?? 0) / estimateTokens(s.text)),
+  );
+  process.stdout.write(
+    `  tokenRatio for ${model}: ${Math.min(1, Math.ceil((worst / 0.95) * 100) / 100)}\n`,
+  );
 }
 writeFileSync(OUT, `${JSON.stringify(out, null, 2)}\n`);

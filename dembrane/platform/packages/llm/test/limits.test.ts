@@ -155,6 +155,107 @@ describe("limits per model", () => {
   });
 });
 
+describe("the estimate calibrated for each model", () => {
+  const samples = corpus();
+  const ratioOf = (model: string) => limitsOf(model).tokenRatio;
+  const real = (id: string, model: string) => measured.samples[id]?.real[model] ?? Number.NaN;
+
+  test("every model has a ratio, never above 1, and an unknown one has none to spare", () => {
+    for (const [model, l] of Object.entries(MODEL_LIMITS)) {
+      expect(l.tokenRatio, model).toBeGreaterThan(0.5);
+      expect(l.tokenRatio, model).toBeLessThanOrEqual(1);
+    }
+    expect(UNKNOWN_MODEL_LIMITS.tokenRatio).toBe(1);
+  });
+
+  test("every model counts at most 95% of its own estimate, on every sample", () => {
+    for (const s of samples) {
+      for (const model of Object.keys(MODEL_LIMITS)) {
+        const est = estimateTokens(s.text, ratioOf(model));
+        // Pure digits are one token per byte in some models; there the ratio is 1 and the byte bound is exact.
+        const headroom = est === utf8Bytes(s.text) ? 1 : 0.95;
+        expect(real(s.id, model), `${s.id} on ${model}: estimate ${est}`).toBeLessThanOrEqual(
+          est * headroom,
+        );
+      }
+    }
+  });
+
+  test("a model's ratio is no looser than its measurements need, within three points", () => {
+    for (const model of Object.keys(MODEL_LIMITS)) {
+      const worst = Math.max(...samples.map((s) => real(s.id, model) / estimateTokens(s.text)));
+      expect(ratioOf(model), model).toBeLessThanOrEqual(Math.min(1, worst / 0.95 + 0.03));
+    }
+  });
+
+  test("the calibrated estimate is never above the plain one or the bytes, and ratio 1 is the plain one", () => {
+    const r = rng(5);
+    for (let i = 0; i < 300; i++) {
+      const len = Math.floor(r() * 3_000);
+      let text = "";
+      for (let j = 0; j < len; j++) text += String.fromCodePoint(Math.floor(r() * 0x3000) + 32);
+      const plain = estimateTokens(text);
+      expect(estimateTokens(text, 1)).toBe(plain);
+      for (const model of Object.keys(MODEL_LIMITS)) {
+        const own = estimateTokens(text, ratioOf(model));
+        expect(own).toBeLessThanOrEqual(plain);
+        expect(own).toBeLessThanOrEqual(utf8Bytes(text));
+        expect(own).toBeGreaterThanOrEqual(Math.floor(plain * ratioOf(model)));
+      }
+    }
+  });
+
+  test("a chat that fits a model by its own estimate fits it by that model's own count", () => {
+    const r = rng(17);
+    const est = new Map(
+      Object.keys(MODEL_LIMITS).map((model) => [
+        model,
+        samples.map((s) => estimateTokens(s.text, ratioOf(model)) + MESSAGE_OVERHEAD),
+      ]),
+    );
+    for (const [model, limits] of Object.entries(MODEL_LIMITS)) {
+      const o = measured.models[model] as { base: number; perMessage: number };
+      const perSample = est.get(model) as number[];
+      for (let trial = 0; trial < 400; trial++) {
+        // A random mix of samples, stopped where the model's own estimate reaches its window:
+        // the worst chat the plan lets through. The first trials are the worst sample alone.
+        const counts = new Array<number>(samples.length).fill(0);
+        let total = PROMPT_OVERHEAD;
+        let counted = o.base;
+        for (;;) {
+          const i = trial < samples.length ? trial : Math.floor(r() * samples.length);
+          const cost = perSample[i] as number;
+          if (total + cost > limits.maxInput) break;
+          total += cost;
+          counted += real(samples[i]?.id as string, model) + o.perMessage;
+          counts[i] = (counts[i] ?? 0) + 1;
+        }
+        expect(counted, `${model}, trial ${trial}`).toBeLessThanOrEqual(limits.maxInput);
+        // The same chat is no more than the window by the model's count with 5% to spare on the content.
+        expect(counted, `${model}, trial ${trial}`).toBeLessThanOrEqual(total);
+      }
+    }
+  });
+
+  test("the guard measures with the model's own ratio: the same prompt is cut for one model and sent whole to another", async () => {
+    // The same window, glm-5.3 counts fewer tokens than qwen3.5 for the same text.
+    const text = "word ".repeat(230_000);
+    const glm = estimatePrompt(ask(text).prompt, undefined, ratioOf("glm-5.3"));
+    const qwen = estimatePrompt(ask(text).prompt, undefined, ratioOf("qwen3.5-397b-a17b"));
+    const room = limitsOf("glm-5.3").maxTotal - 16_384;
+    expect(glm).toBeLessThanOrEqual(room);
+    expect(qwen).toBeGreaterThan(room);
+    for (const [id, whole] of [
+      ["glm-5.3", true],
+      ["qwen3.5-397b-a17b", false],
+    ] as const) {
+      const { model, sent } = recorder(id);
+      await new LimitedModel(model, limitsOf(id), 16_384).doGenerate(ask(text));
+      expect(sent[0]?.maxOutputTokens === undefined, id).toBe(whole);
+    }
+  });
+});
+
 /** A model that records what it was sent. */
 function recorder(id = "glm-5.3") {
   const sent: LanguageModelV4CallOptions[] = [];
@@ -202,9 +303,9 @@ describe("the guard on every deployment", () => {
     const { model, sent } = recorder();
     const limits = limitsOf("glm-5.3");
     const guarded = new LimitedModel(model, limits, 16_384);
-    const text = "word ".repeat(220_000);
+    const text = "word ".repeat(250_000);
     await guarded.doGenerate(ask(text));
-    const est = estimatePrompt(ask(text).prompt);
+    const est = estimatePrompt(ask(text).prompt, undefined, limits.tokenRatio);
     const out = sent[0]?.maxOutputTokens ?? 0;
     expect(out).toBeLessThan(16_384);
     expect(out).toBeGreaterThanOrEqual(MIN_OUTPUT_TOKENS);
@@ -242,7 +343,7 @@ describe("the guard on every deployment", () => {
     const chunk = "Participants talked about the new park, 12 benches and the 2026 budget. ".repeat(
       300,
     );
-    const chunkTokens = estimateTokens(chunk) + MESSAGE_OVERHEAD;
+    const chunkTokens = estimateTokens(chunk, 0.5) + MESSAGE_OVERHEAD;
     const distinct = new Map(
       [...Object.entries(MODEL_LIMITS), ["unknown", UNKNOWN_MODEL_LIMITS] as const].map(
         ([id, l]) => [JSON.stringify(l), [id, l] as const],
@@ -265,7 +366,7 @@ describe("the guard on every deployment", () => {
         const res = await new LimitedModel(model, limits, defaultOutput)
           .doGenerate(options)
           .catch((e) => e);
-        const est = estimatePrompt(options.prompt);
+        const est = estimatePrompt(options.prompt, undefined, limits.tokenRatio);
         if (res instanceof ContextTooLongError) {
           expect(sent).toHaveLength(0);
           expect(outputRoom(limits, est, asked ?? defaultOutput)).toBeNull();

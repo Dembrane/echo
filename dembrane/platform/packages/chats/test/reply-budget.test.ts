@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { LanguageModelV4CallOptions, LanguageModelV4Prompt } from "@ai-sdk/provider";
-import { estimatePrompt, fakeLanguageModel, limitsOf } from "@dembrane/llm";
+import { estimatePrompt, estimateTokens, fakeLanguageModel, limitsOf } from "@dembrane/llm";
 import { CHAT_MIN_OUTPUT, CONTEXT_NOTE_PREFIX, MAX_CHAT_MESSAGE_LENGTH } from "../src/budget";
 import { pyFloat, renderPrompt } from "../src/prompts/render";
 import { fakeDeps, fakeFreeChats, host, P1 } from "./fakes";
@@ -195,7 +195,7 @@ describe("a reply is sized for the model that answers it", () => {
     const res = await reply(d, host, CHAT, ask("What did people say most?"), "data", "en");
     expect(await res.text()).toBe('0:"Answer"\n');
     const sent = calls[0] as LanguageModelV4CallOptions;
-    const input = estimatePrompt(sent.prompt);
+    const input = estimatePrompt(sent.prompt, undefined, limitsOf("glm-5.3").tokenRatio);
     const output = sent.maxOutputTokens ?? 16_384;
     expect(input + output).toBeLessThanOrEqual(limitsOf("glm-5.3").maxTotal);
     expect(output).toBeGreaterThanOrEqual(CHAT_MIN_OUTPUT);
@@ -243,6 +243,51 @@ describe("a reply is sized for the model that answers it", () => {
     expect(w.created.find((c) => c.from === "dembrane")?.text).toBe(
       `${CONTEXT_NOTE_PREFIX}summarized=1,omitted=0,earlier=0`,
     );
+  });
+
+  test("a model's own estimate keeps a transcript whole that the plain estimate would cut", async () => {
+    // About 255k tokens by the estimate that holds for every model; glm-5.3 counts fewer (its
+    // tokenRatio), qwen3.5 has the same window and no ratio.
+    const conversations: Conv[] = [0, 1, 2].map((i) => ({
+      id: `c1000000-0000-4000-8000-00000000000${i + 1}`,
+      name: `Resident ${i + 1}`,
+      transcript: prose(76_000, i + 3),
+      summary: `Resident ${i + 1} wants more green space.`,
+    }));
+    const room = limitsOf("glm-5.3").maxTotal - 16_384;
+    const plain = conversations.reduce((n, c) => n + estimateTokens(c.transcript), 0);
+    const own = conversations.reduce(
+      (n, c) => n + estimateTokens(c.transcript, limitsOf("glm-5.3").tokenRatio),
+      0,
+    );
+    expect(plain).toBeGreaterThan(room);
+    expect(own).toBeLessThan(room - 5_000);
+    const sendTo = async (limits: string) => {
+      const w = world({ history: [], conversations });
+      const calls: LanguageModelV4CallOptions[] = [];
+      const d = fakeDeps({
+        store: w.store,
+        reads: w.reads,
+        limits,
+        model: fakeLanguageModel({ stream: ["Answer"], calls }),
+      });
+      await (await reply(d, host, CHAT, ask("Compare them."), "data", "en")).text();
+      const sent = calls[0] as LanguageModelV4CallOptions;
+      return {
+        context: textOf(sent.prompt)[2]?.content ?? "",
+        note: w.created.find((c) => c.from === "dembrane")?.text,
+        input: estimatePrompt(sent.prompt, undefined, limitsOf(limits).tokenRatio),
+        output: sent.maxOutputTokens ?? 16_384,
+      };
+    };
+    const glm = await sendTo("glm-5.3");
+    for (const c of conversations) expect(glm.context).toContain(c.transcript);
+    expect(glm.note).toBeUndefined();
+    expect(glm.input + glm.output).toBeLessThanOrEqual(limitsOf("glm-5.3").maxTotal);
+    const qwen = await sendTo("qwen3.5-397b-a17b");
+    expect(qwen.context).toContain("<summary>");
+    expect(qwen.note).toBe(`${CONTEXT_NOTE_PREFIX}summarized=1,omitted=0,earlier=0`);
+    expect(qwen.input + qwen.output).toBeLessThanOrEqual(limitsOf("qwen3.5-397b-a17b").maxTotal);
   });
 
   test("on Gemini, with its million tokens, the same long chat is sent whole", async () => {

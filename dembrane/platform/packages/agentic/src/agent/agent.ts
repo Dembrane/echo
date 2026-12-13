@@ -434,7 +434,7 @@ export function createAgent(opts: AgentOptions = {}): Agent {
       if (
         budget > 0 &&
         hasReadThisTurn(sent, turnStart(sent)) &&
-        estimateRequest(base, toolSetOf(tools).text, sent) > budget
+        estimateRequest(base, toolSetOf(tools).text, sent, input.tokenRatio) > budget
       )
         return answerWithinBudget(input, base, sent, messageId, emit);
 

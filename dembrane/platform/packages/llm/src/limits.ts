@@ -16,6 +16,14 @@ export interface ModelLimits {
   readonly maxTotal: number;
   /** The most answer tokens one request may ask for. */
   readonly maxOutput: number;
+  /**
+   * What this model counts of a text as a share of `estimateTokens`, which is written to
+   * over-count every model: the largest share any sample in test/token-gap/measured.json
+   * reaches, divided by 0.95 so the estimate keeps the same 5% headroom over the model's own
+   * count. 1 where a model's worst sample (pure digits, one token per byte) is the estimate.
+   * Rerun scripts/measure-token-gap.ts and limits.test.ts when a model is added.
+   */
+  readonly tokenRatio: number;
 }
 
 /**
@@ -29,12 +37,24 @@ const GEMINI: ModelLimits = {
   maxInput: 1_048_576,
   maxTotal: 1_048_576 + 65_536,
   maxOutput: 65_536,
+  tokenRatio: 1,
 };
 export const MODEL_LIMITS: Readonly<Record<string, ModelLimits>> = {
-  "glm-5.3": { maxInput: 262_144, maxTotal: 262_144, maxOutput: 24_576 },
-  "deepseek-v4.1-flash-1017": { maxInput: 262_144, maxTotal: 262_144, maxOutput: 32_768 },
-  "qwen3.5-397b-a17b": { maxInput: 262_144, maxTotal: 262_144, maxOutput: 16_384 },
-  "mistral-medium-3.5-128b": { maxInput: 180_000, maxTotal: 180_000, maxOutput: 16_384 },
+  // Their worst sample is English interface text, at 87% (glm) and 89% (deepseek) of the estimate.
+  "glm-5.3": { maxInput: 262_144, maxTotal: 262_144, maxOutput: 24_576, tokenRatio: 0.92 },
+  "deepseek-v4.1-flash-1017": {
+    maxInput: 262_144,
+    maxTotal: 262_144,
+    maxOutput: 32_768,
+    tokenRatio: 0.95,
+  },
+  "qwen3.5-397b-a17b": { maxInput: 262_144, maxTotal: 262_144, maxOutput: 16_384, tokenRatio: 1 },
+  "mistral-medium-3.5-128b": {
+    maxInput: 180_000,
+    maxTotal: 180_000,
+    maxOutput: 16_384,
+    tokenRatio: 1,
+  },
   "gemini-3.5-flash": GEMINI,
   "gemini-3.7-flash": GEMINI,
   "gemini-3.8-flash": GEMINI,
@@ -48,6 +68,7 @@ export const UNKNOWN_MODEL_LIMITS: ModelLimits = {
   maxInput: 131_072,
   maxTotal: 131_072,
   maxOutput: 8_192,
+  tokenRatio: 1,
 };
 
 export const limitsOf = (modelId: string): ModelLimits =>
@@ -134,8 +155,16 @@ const count = (text: string, re: RegExp) => {
  * bound caps the estimate. The weights come from test/token-gap/measured.json: on every sample,
  * in eight languages and the generated worst cases, every model counted at most 95% of this
  * (pure digits excepted, where the byte bound is exact).
+ *
+ * `ratio` is a model's `tokenRatio`: the estimate for that model, which counts fewer tokens
+ * than the worst of them. Left out it is the estimate that holds for every model.
  */
-export function estimateTokens(text: string): number {
+export function estimateTokens(text: string, ratio = 1): number {
+  const est = estimateUncalibrated(text);
+  return ratio >= 1 ? est : Math.min(Math.ceil(est * ratio), est);
+}
+
+function estimateUncalibrated(text: string): number {
   if (!text) return 0;
   const bytes = utf8Bytes(text);
   // A text this short costs nothing to over-count; skip the tokenizer.
@@ -197,13 +226,14 @@ function partsText(content: LanguageModelV4Prompt[number]["content"]): string[] 
 export function estimatePrompt(
   prompt: LanguageModelV4Prompt,
   tools?: LanguageModelV4CallOptions["tools"],
+  ratio = 1,
 ): number {
   let n = PROMPT_OVERHEAD;
   for (const m of prompt) {
     n += MESSAGE_OVERHEAD;
-    for (const t of partsText(m.content)) n += estimateTokens(t);
+    for (const t of partsText(m.content)) n += estimateTokens(t, ratio);
   }
-  if (tools?.length) n += estimateTokens(JSON.stringify(tools));
+  if (tools?.length) n += estimateTokens(JSON.stringify(tools), ratio);
   return n;
 }
 
@@ -280,7 +310,7 @@ export class LimitedModel implements LanguageModelV4 {
     if (options.tools?.length) bytes += utf8Bytes(JSON.stringify(options.tools));
     const sure = outputRoom(this.limits, bytes, wanted);
     if (sure !== null && sure >= wanted) return options;
-    const est = estimatePrompt(options.prompt, options.tools);
+    const est = estimatePrompt(options.prompt, options.tools, this.limits.tokenRatio);
     const room = outputRoom(this.limits, est, wanted);
     if (room === null) throw markNotSent(new ContextTooLongError(this.modelId, est, this.limits));
     return room >= wanted ? options : { ...options, maxOutputTokens: room };

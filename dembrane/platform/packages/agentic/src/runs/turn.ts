@@ -288,6 +288,11 @@ async function agentStep(
   };
   const data = d.bindData(who, ctx);
   const model = d.models.model(d.config.agentic.modelGroup);
+  // The estimate of the reading budget is the model's own; unknown (a fake, a failed read) is the safe one.
+  const tokenRatio = await d.models
+    .limits?.(d.config.agentic.modelGroup)
+    .then((l) => l.tokenRatio)
+    .catch(() => undefined);
   let transientLeft = 1;
 
   for (;;) {
@@ -317,7 +322,7 @@ async function agentStep(
     const turn = new StepEmitter(d, a, begin, s, stepIndex, () => cancelled);
     try {
       const res = await d.agent.step(
-        { ctx, data, model, messages, stepIndex, signal: controller.signal },
+        { ctx, data, model, tokenRatio, messages, stepIndex, signal: controller.signal },
         (e) => turn.on(e),
       );
       return { state: s, responseMessages: res.responseMessages, done: res.done };
