@@ -133,6 +133,10 @@ const previews: Record<string, Preview> = {
       manager_name: "Anna de Vries",
     },
   }),
+  account_confirmation_code: catalog({
+    template: "account_confirmation_code",
+    data: { code: "482913" },
+  }),
   sign_in_code: catalog({ template: "sign_in_code", data: { code: "482913" } }),
   payment_failed: (l) => paymentFailedEmail(`${D}/o/1/settings/billing`, l),
   tier_expiring: (l) =>

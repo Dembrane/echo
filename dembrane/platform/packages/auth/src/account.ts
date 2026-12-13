@@ -4,7 +4,8 @@ import { newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
 import { generateRandomString, symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
-import { and, eq, gt, gte, isNull, ne, notLike, or } from "drizzle-orm";
+import { and, eq, gt, isNull, ne, notLike, or } from "drizzle-orm";
+import { accountConfirmation, clearAccountCode, recentlyConfirmed } from "./account-confirmation";
 import type { Auth } from "./auth";
 import { STAFF_KEY_PREFIX } from "./overlap";
 import { STAFF_IDLE_MS, STAFF_SESSION_MS, staffWindow } from "./staff-session";
@@ -53,6 +54,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
 
   return {
     passwordMatches,
+    ...accountConfirmation(auth, db, totpMatches),
 
     /**
      * Verifies the current password, then stores the new hash in both places and signs out
@@ -144,6 +146,10 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .where(eq(auth_two_factor.id, row.id));
         await tx.update(auth_user).set({ twoFactorEnabled: true }).where(eq(auth_user.id, userId));
         await tx
+          .update(auth_session)
+          .set({ accountConfirmedAt: null, ...clearAccountCode })
+          .where(eq(auth_session.userId, userId));
+        await tx
           .update(directus_users)
           .set({ tfa_secret: base32.encode(plain, { padding: false }) })
           .where(eq(directus_users.id, userId));
@@ -209,18 +215,7 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
           .for("update");
         if (!factor || !/^\d{6}$/.test(code) || !(await totpMatches(factor.secret, code)))
           return false;
-        // A valid code cannot confirm another browser inside its verification window.
-        const [recent] = await tx
-          .select({ id: auth_session.id })
-          .from(auth_session)
-          .where(
-            and(
-              eq(auth_session.userId, userId),
-              gte(auth_session.staffConfirmedAt, new Date(now.getTime() - 90_000)),
-            ),
-          )
-          .limit(1);
-        if (recent) return false;
+        if (await recentlyConfirmed(tx, userId, now)) return false;
         const [confirmed] = await tx
           .update(auth_session)
           .set({ staffConfirmedAt: now, staffActiveAt: now })
@@ -246,11 +241,17 @@ export function identityAccount(auth: Pick<Auth, "$context">, db: Db) {
       if (!(await totpMatches(row.secret, code))) return "invalid";
       await db.transaction(async (tx) => {
         await tx.delete(auth_two_factor).where(eq(auth_two_factor.id, row.id));
+        await tx.update(auth_user).set({ twoFactorEnabled: false }).where(eq(auth_user.id, userId));
         await tx
           .update(auth_session)
-          .set({ secondFactor: false, staffConfirmedAt: null, staffActiveAt: null })
+          .set({
+            secondFactor: false,
+            staffConfirmedAt: null,
+            staffActiveAt: null,
+            accountConfirmedAt: null,
+            ...clearAccountCode,
+          })
           .where(eq(auth_session.userId, userId));
-        await tx.update(auth_user).set({ twoFactorEnabled: false }).where(eq(auth_user.id, userId));
         await tx
           .update(directus_users)
           .set({ tfa_secret: null })

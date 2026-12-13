@@ -243,6 +243,14 @@ msgid "email.reset_password.ignore"
 msgstr "If you didn't ask for this, you can safely ignore this email. Your password stays the same."
 
 #. js-lingui-explicit-id
+msgid "email.account_confirmation.subject"
+msgstr "Confirm your identity"
+
+#. js-lingui-explicit-id
+msgid "email.account_confirmation.lead"
+msgstr "Enter this code only in the browser where you asked to confirm an action. Never share the code."
+
+#. js-lingui-explicit-id
 msgid "email.sign_in_code.subject"
 msgstr "Your dembrane sign-in code"
 

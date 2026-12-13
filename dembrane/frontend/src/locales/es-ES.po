@@ -3329,6 +3329,7 @@ msgstr "Procedencia"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 #: src/components/chat/AgenticChatPanel.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -4168,9 +4169,17 @@ msgstr "Continuar"
 msgid "Confirm"
 msgstr "Confirmar"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and grant access"
+msgstr "Confirmar y dar acceso"
+
 #: src/components/invite/InviteModal.tsx
 msgid "Confirm and send"
 msgstr "Confirmar y enviar"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and sign"
+msgstr "Confirmar y firmar"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm below to unsubscribe from optional emails. Visiting this page alone has not changed your settings."
@@ -4190,6 +4199,10 @@ msgstr "Confirmar contraseña"
 msgid "Confirm reschedule"
 msgstr "Confirmar reprogramación"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm signer changes"
+msgstr "Confirmar los cambios de firmantes"
+
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm unsubscribe"
 msgstr "Confirmar cancelación"
@@ -4201,6 +4214,10 @@ msgstr "Confirma quién organiza este proyecto antes de compartir el enlace para
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Confirma quién organiza este proyecto en Resumen para desbloquear el código QR."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm your identity"
+msgstr "Confirma tu identidad"
 
 #~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
 #~ msgstr "Confirma el nombre de tu organización antes de compartir un proyecto nuevo, para que los participantes vean quién organiza en la pantalla de consentimiento."
@@ -4616,6 +4633,11 @@ msgstr "No se pudo trasladar tu selección. Vuelve a elegir abajo."
 #: src/components/billing/BillingManager.tsx
 msgid "Could not confirm payment. Refresh to retry."
 msgstr "No se pudo confirmar el pago. Actualiza para volver a intentarlo."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Could not confirm your identity. Please try again."
+msgstr "No se ha podido confirmar tu identidad. Inténtalo de nuevo."
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Could not copy the ticket. Try again."
@@ -6086,8 +6108,13 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Ingresa el código de 6 dígitos de tu aplicación de autenticación."
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Enter the current six-digit code from your authenticator app."
 msgstr "Ingresa el código actual de seis dígitos de tu aplicación de autenticación."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Enter the six-digit code sent to your verified email address."
+msgstr "Introduce el código de seis dígitos enviado a tu dirección de correo electrónico verificada."
 
 #: src/routes/auth/Register.tsx
 msgid "Enter your email"
@@ -6865,6 +6892,10 @@ msgstr "Para facturas, contratos compartidos, colaboraciones o personalizaciones
 #: src/components/chat/InsightNoteCard.tsx
 msgid "for the dembrane team"
 msgstr "para el equipo de dembrane"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "For the next 10 minutes, you can sign documents, change signers and grant access in this browser without another code."
+msgstr "Durante los próximos 10 minutos podrás firmar documentos, cambiar firmantes y dar acceso desde este navegador sin introducir otro código."
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "For the team only. No customer sees it."
@@ -14275,11 +14306,14 @@ msgid "Send {0} invites"
 msgstr "Enviar {0} invitaciones"
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code"
 msgstr "Enviar un nuevo código"
 
 #. placeholder {0}: resendCooldown.wait
+#. placeholder {0}: cooldown.wait
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code in {0}s"
 msgstr "Enviar un nuevo código en {0} s"
 
@@ -14899,6 +14933,10 @@ msgstr "Tickets similares que has abierto"
 #: src/components/pricing/questions.ts
 msgid "Six weekends across seven months"
 msgstr "Seis fines de semana a lo largo de siete meses"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Six-digit code"
+msgstr "Código de seis dígitos"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
@@ -15958,9 +15996,11 @@ msgid "That code did not work. Try again with a new code."
 msgstr "Ese código no funcionó. Inténtalo de nuevo con uno nuevo."
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "Ese código no funcionó. Inténtalo de nuevo con un código nuevo de tu aplicación de autenticación."
 
+#: src/components/auth/ConfirmAccountAction.tsx
 #: src/components/auth/utils/errorUtils.ts
 msgid "That code is not right or has expired. Request a new one."
 msgstr "Ese código no es correcto o ha caducado. Solicita uno nuevo."
@@ -17328,6 +17368,10 @@ msgstr "Demasiado largo"
 #: src/components/feedback/reasons.ts
 msgid "Too long or unclear"
 msgstr "Demasiado largo o poco claro"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Too many attempts. Wait five minutes and try again."
+msgstr "Demasiados intentos. Espera cinco minutos y vuelve a intentarlo."
 
 #: src/components/auth/LoginRateLimitNotice.tsx
 #: src/components/auth/utils/errorUtils.ts
@@ -18739,6 +18783,11 @@ msgstr "No pudimos cargar tus organizaciones. Comprueba tu conexión e inténtal
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "No pudimos cargar tus invitaciones pendientes. Inténtalo de nuevo en unos momentos."
 
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "We couldn't send a code. Try again in a minute."
+msgstr "No se ha podido enviar el código. Vuelve a intentarlo en un minuto."
+
 #: src/components/billing/BillingManager.tsx
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
 msgstr "No pudimos actualizar tu método de pago. El anterior sigue activo. Por favor, inténtalo de nuevo."
@@ -20140,6 +20189,10 @@ msgstr "Tus respuestas"
 #: src/lib/errors/present.ts
 msgid "error.fallback.sign_in"
 msgstr "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Your sign-in has changed. Check your account and try again."
+msgstr "Tu sesión ha cambiado. Comprueba tu cuenta y vuelve a intentarlo."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Your staff account does not have permission to view this page."

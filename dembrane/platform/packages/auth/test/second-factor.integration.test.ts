@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { createDb, createTestDatabase } from "@dembrane/db";
+import { createDb, createTestDatabase, schema } from "@dembrane/db";
+import { eq } from "drizzle-orm";
 import postgres from "postgres";
-import { createAuth, identityAccount } from "../src";
+import { accountProof, createAuth, identityAccount } from "../src";
 
 // A scratch database per run: TEST_DATABASE_ADMIN_URL=postgres://u:p@host:5432/postgres
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
@@ -66,6 +67,77 @@ run("staff standing needs a session made by the authenticator code", () => {
       | { secondFactor?: boolean }
       | undefined;
 
+  test("failed, superseded and expired email codes cannot unlock the session", async () => {
+    const email = "email-confirmation@example.test";
+    await auth.api.signUpEmail({ body: { email, password: PASSWORD, name: "Email" } });
+    await auth.api.requestPasswordReset({ body: { email, redirectTo: "http://localhost:5173" } });
+    await auth.api.resetPassword({
+      body: { newPassword: PASSWORD, token: resets.findLast((r) => r.email === email)!.token },
+    });
+    const signed = await auth.api.signInEmail({
+      body: { email, password: PASSWORD },
+      returnHeaders: true,
+    });
+    const headers = new Headers({ cookie: cookiesOf(signed.headers) });
+    const read = () => auth.api.getSession({ headers });
+    const login = (await read())!;
+    const proof = accountProof(login.user, login.session, Date.now());
+    const sessionId = login.session.id;
+    const target = { userId: login.user.id, sessionId, binding: proof.accountChallenge!.session };
+    const identity = identityAccount(auth, database.db);
+    let code = "";
+    const request = () =>
+      identity.issueAccountCode(target, async (to, value) => {
+        expect(to).toBe(email);
+        code = value;
+      });
+    const check = () => identity.confirmAccountSession(target, code);
+    await expect(
+      identity.issueAccountCode(target, async (_to, value) => {
+        code = value;
+        throw new Error("Provider refused the message");
+      }),
+    ).rejects.toMatchObject({ code: "internal.unavailable" });
+    expect(await check()).toBe(false);
+    await request();
+    const { auth_session: s } = schema;
+    const pending = async () => (await database.db.select().from(s).where(eq(s.id, sessionId)))[0]!;
+    const saved = await pending();
+    expect(saved.accountCodeDigest).toHaveLength(64);
+    expect(saved.accountCodeDigest).not.toBe(code);
+    await database.db
+      .update(s)
+      .set({ accountCodeExpiresAt: new Date(Date.now() - 1) })
+      .where(eq(s.id, sessionId));
+    expect(await check()).toBe(false);
+    await request();
+    const replaced = code;
+    await request();
+    if (replaced !== code)
+      expect(await identity.confirmAccountSession(target, replaced)).toBe(false);
+    const current = code;
+    await expect(
+      identity.issueAccountCode(target, async () => {
+        // The next send succeeds before this attempt reports its failure.
+        await request();
+        throw new Error("Delayed failure");
+      }),
+    ).rejects.toMatchObject({ code: "internal.unavailable" });
+    if (current !== code) expect(await identity.confirmAccountSession(target, current)).toBe(false);
+    expect(await check()).toBe(true);
+    expect(await check()).toBe(false);
+    expect(await pending()).toMatchObject({
+      accountCodeDigest: null,
+      accountCodeExpiresAt: null,
+      expiresAt: login.session.expiresAt,
+      staffConfirmedAt: null,
+    });
+    expect((await read())?.session.accountConfirmedAt).toBeTruthy();
+    await request();
+    await database.db.update(s).set({ held: true }).where(eq(s.id, sessionId));
+    await expect(check()).rejects.toMatchObject({ code: "auth.confirmation_changed" });
+  });
+
   test("a password alone is not the second factor; the authenticator code is", async () => {
     const email = "second-factor@example.test";
     await auth.api.signUpEmail({ body: { email, password: "set-before-proving", name: "Second" } });
@@ -127,6 +199,16 @@ run("staff standing needs a session made by the authenticator code", () => {
     const user = current.user.id;
     const identity = identityAccount(auth, database.db);
     const at = new Date();
+    const proof = accountProof(current.user, current.session, at.getTime());
+    expect(proof.accountChallenge?.method).toBe("totp");
+    const browser = { userId: user, sessionId: id, binding: proof.accountChallenge!.session };
+    let sent = false;
+    await expect(
+      identity.issueAccountCode(browser, async () => {
+        sent = true;
+      }),
+    ).rejects.toMatchObject({ code: "auth.confirmation_changed" });
+    expect(sent).toBe(false);
     expect(await identity.confirmStaffSession(user, id, "bad", at)).toBe(false);
     expect(await identity.confirmStaffSession(user, crypto.randomUUID(), totp(secret), at)).toBe(
       false,
@@ -139,6 +221,8 @@ run("staff standing needs a session made by the authenticator code", () => {
     expect(attempts.sort()).toEqual([false, true]);
     expect((await read())?.session.staffConfirmedAt).toEqual(at);
     expect((await read())?.session.createdAt).toEqual(current.session.createdAt);
+    expect(await identity.confirmAccountSession(browser, code)).toBe(false);
+    expect((await read())?.session.accountConfirmedAt).toBeFalsy();
     expect((await read())?.session.staffActiveAt).toEqual(at);
     const used = new Date(at.getTime() + 9 * 60_000);
     expect(await identity.recordStaffActivity(user, crypto.randomUUID(), used)).toBeNull();
@@ -150,7 +234,26 @@ run("staff standing needs a session made by the authenticator code", () => {
       await identity.recordStaffActivity(user, id, new Date(used.getTime() + 600_000)),
     ).toBeNull();
     expect((await read())?.session.staffActiveAt).toEqual(used);
+    // A customer check cannot be replayed as a staff confirmation or restore staff access.
+    const { auth_session } = schema;
+    await database.db
+      .update(auth_session)
+      .set({ staffConfirmedAt: null, staffActiveAt: null })
+      .where(eq(auth_session.id, id));
+    expect(await identity.confirmAccountSession(browser, "bad")).toBe(false);
+    const fresh = totp(secret);
+    const confirmedAccount = await Promise.all(
+      [0, 1].map(() => identity.confirmAccountSession(browser, fresh)),
+    );
+    expect(confirmedAccount.sort()).toEqual([false, true]);
+    expect(await identity.confirmStaffSession(user, id, fresh, new Date())).toBe(false);
+    const checked = (await read())!.session;
+    expect(checked.accountConfirmedAt).toBeTruthy();
+    expect(checked.staffConfirmedAt).toBeFalsy();
+    expect(checked.staffActiveAt).toBeFalsy();
+    expect(checked.expiresAt).toEqual(current.session.expiresAt);
     expect(await identity.disableTotp(user, totp(secret))).toBe("ok");
+    expect((await read())?.session.accountConfirmedAt).toBeFalsy();
     expect((await read())?.session.secondFactor).toBe(false);
     expect((await read())?.session.staffActiveAt).toBeFalsy();
     expect(await identity.recordStaffActivity(user, id, at)).toBeNull();

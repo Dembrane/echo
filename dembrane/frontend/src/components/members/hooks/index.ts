@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
+import { accountFetch } from "@/lib/accountFetch";
 import { ApiRequestError } from "@/lib/errors/read";
 
 // workspace_id/workspace_name present only when type === "workspace".
@@ -70,10 +71,13 @@ export const useResendInvite = ({
 		mutationFn: async (
 			inviteId: string,
 		): Promise<{ email_sent: boolean; type: "org" | "workspace" }> => {
-			const res = await fetch(`${API_BASE_URL}/v2/invites/${inviteId}/resend`, {
-				credentials: "include",
-				method: "POST",
-			});
+			const res = await accountFetch(
+				`${API_BASE_URL}/v2/invites/${inviteId}/resend`,
+				{
+					credentials: "include",
+					method: "POST",
+				},
+			);
 			if (!res.ok) {
 				const data = await res.json().catch(() => ({}));
 				const err = new ApiRequestError(res.status, data);

@@ -3329,6 +3329,7 @@ msgstr "Odkud přišel"
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 #: src/components/chat/AgenticChatPanel.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -4168,9 +4169,17 @@ msgstr "Confirm"
 msgid "Confirm"
 msgstr "Confirm"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and grant access"
+msgstr "Potvrdit a udělit přístup"
+
 #: src/components/invite/InviteModal.tsx
 msgid "Confirm and send"
 msgstr "Potvrdit a odeslat"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm and sign"
+msgstr "Potvrdit a podepsat"
 
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm below to unsubscribe from optional emails. Visiting this page alone has not changed your settings."
@@ -4190,6 +4199,10 @@ msgstr "Confirm password"
 msgid "Confirm reschedule"
 msgstr "Confirm reschedule"
 
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm signer changes"
+msgstr "Potvrdit změny podepisujících"
+
 #: src/features/account/PublicUnsubscribePage.tsx
 msgid "Confirm unsubscribe"
 msgstr "Potvrdit odhlášení odběru"
@@ -4201,6 +4214,10 @@ msgstr "Před sdílením odkazu pro účastníky potvrďte, kdo tento projekt po
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Confirm who is hosting this project on Overview to unlock the QR code."
 msgstr "Potvrďte v Přehledu, kdo tento projekt pořádá, abyste odemkli QR kód."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Confirm your identity"
+msgstr "Ověřte svou totožnost"
 
 #~ msgid "Confirm your organisation's name before sharing a new project, so participants see who is hosting on the consent screen."
 #~ msgstr "Před sdílením nového projektu potvrďte název své organizace, aby účastníci na obrazovce souhlasu viděli, kdo projekt pořádá."
@@ -4616,6 +4633,11 @@ msgstr "Could not carry over your selection. Pick again below."
 #: src/components/billing/BillingManager.tsx
 msgid "Could not confirm payment. Refresh to retry."
 msgstr "Platbu se nepodařilo potvrdit. Zkuste to znovu obnovením stránky."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Could not confirm your identity. Please try again."
+msgstr "Totožnost se nepodařilo ověřit. Zkuste to znovu."
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Could not copy the ticket. Try again."
@@ -6086,8 +6108,13 @@ msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Enter the 6-digit code from your authenticator app."
 
 #: src/components/settings/TwoFactorSettingsCard.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Enter the current six-digit code from your authenticator app."
 msgstr "Enter the current six-digit code from your authenticator app."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Enter the six-digit code sent to your verified email address."
+msgstr "Zadejte šestimístný kód zaslaný na vaši ověřenou e-mailovou adresu."
 
 #: src/routes/auth/Register.tsx
 msgid "Enter your email"
@@ -6865,6 +6892,10 @@ msgstr "Pro faktury, sdílené smlouvy, projednání partnerství nebo individu�
 #: src/components/chat/InsightNoteCard.tsx
 msgid "for the dembrane team"
 msgstr "pro tým dembrane"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "For the next 10 minutes, you can sign documents, change signers and grant access in this browser without another code."
+msgstr "Po dobu 10 minut můžete v tomto prohlížeči podepisovat dokumenty, měnit podepisující a udělovat přístup bez dalšího kódu."
 
 #: src/features/support/staff/StaffNewTicketModal.tsx
 msgid "For the team only. No customer sees it."
@@ -14275,11 +14306,14 @@ msgid "Send {0} invites"
 msgstr "Send {0} invites"
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code"
 msgstr "Odeslat nový kód"
 
 #. placeholder {0}: resendCooldown.wait
+#. placeholder {0}: cooldown.wait
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "Send a new code in {0}s"
 msgstr "Odeslat nový kód za {0} s"
 
@@ -14899,6 +14933,10 @@ msgstr "Podobné požadavky, které jste otevřeli"
 #: src/components/pricing/questions.ts
 msgid "Six weekends across seven months"
 msgstr "Šest víkendů v průběhu sedmi měsíců"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Six-digit code"
+msgstr "Šestimístný kód"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/routes/onboarding/OnboardingRoute.tsx
@@ -15958,9 +15996,11 @@ msgid "That code did not work. Try again with a new code."
 msgstr "Tento kód nefungoval. Zkuste to znovu s novým kódem."
 
 #: src/routes/auth/Login.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
 msgid "That code didn't work. Try again with a fresh code from your authenticator app."
 msgstr "That code didn't work. Try again with a fresh code from your authenticator app."
 
+#: src/components/auth/ConfirmAccountAction.tsx
 #: src/components/auth/utils/errorUtils.ts
 msgid "That code is not right or has expired. Request a new one."
 msgstr "Tento kód není správný nebo vypršel. Požádejte o nový."
@@ -17328,6 +17368,10 @@ msgstr "Too long"
 #: src/components/feedback/reasons.ts
 msgid "Too long or unclear"
 msgstr "Příliš dlouhé nebo nejasné"
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Too many attempts. Wait five minutes and try again."
+msgstr "Příliš mnoho pokusů. Počkejte pět minut a zkuste to znovu."
 
 #: src/components/auth/LoginRateLimitNotice.tsx
 #: src/components/auth/utils/errorUtils.ts
@@ -18739,6 +18783,11 @@ msgstr "We couldn't load your organisations. Check your connection and try again
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "We couldn't load your pending invites. Try again in a moment."
 
+#: src/components/auth/ConfirmAccountAction.tsx
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "We couldn't send a code. Try again in a minute."
+msgstr "Kód se nepodařilo odeslat. Zkuste to znovu za minutu."
+
 #: src/components/billing/BillingManager.tsx
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
 msgstr "Vaši platební metodu se nepodařilo aktualizovat. Původní zůstává aktivní. Zkuste to prosím znovu."
@@ -20140,6 +20189,10 @@ msgstr "Your responses"
 #: src/lib/errors/present.ts
 msgid "error.fallback.sign_in"
 msgstr "Vaše relace vypršela. Chcete-li pokračovat, znovu se přihlaste."
+
+#: src/components/auth/ConfirmAccountAction.tsx
+msgid "Your sign-in has changed. Check your account and try again."
+msgstr "Vaše přihlášení se změnilo. Zkontrolujte svůj účet a zkuste to znovu."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Your staff account does not have permission to view this page."

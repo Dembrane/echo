@@ -180,6 +180,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Confirmez que vous êtes autorisé à accepter le traitement des données pour votre organisation."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_required"
+msgstr "Confirmez votre identité pour continuer."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/staff.ts
 msgid "error.staff.confirmation_required"
 msgstr "Confirmez votre identité avec votre application d’authentification pour continuer."
@@ -1878,6 +1883,11 @@ msgstr "Votre enregistrement ne nous est pas encore parvenu. Patientez un instan
 #: src/lib/errors/messages/auth.ts
 msgid "error.auth.session_expired"
 msgstr "Votre session a expiré. Connectez-vous à nouveau pour continuer."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_changed"
+msgstr "Votre session a changé. Vérifiez votre compte et réessayez."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts

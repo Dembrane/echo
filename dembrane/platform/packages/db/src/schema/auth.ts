@@ -35,6 +35,11 @@ export const auth_session = pgTable(
     // True when this session was made by the second-factor step (a TOTP or backup code).
     // Staff standing needs it.
     secondFactor: boolean("second_factor").notNull().default(false),
+    // Only the time of a completed customer check reaches Better Auth. The pending
+    // code is a keyed digest bound to this session and its verified address.
+    accountConfirmedAt: timestamp("account_confirmed_at", { withTimezone: true }),
+    accountCodeDigest: text("account_code_digest"),
+    accountCodeExpiresAt: timestamp("account_code_expires_at", { withTimezone: true }),
     // A successful staff confirmation only refreshes this session's sensitive actions.
     staffConfirmedAt: timestamp("staff_confirmed_at", { withTimezone: true }),
     // The last staff interaction. Background traffic only updates lastSeenAt.

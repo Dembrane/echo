@@ -243,6 +243,14 @@ msgid "email.reset_password.ignore"
 msgstr "Якщо ви цього не запитували, просто проігноруйте цей лист. Ваш пароль не зміниться."
 
 #. js-lingui-explicit-id
+msgid "email.account_confirmation.subject"
+msgstr "Підтвердьте свою особу"
+
+#. js-lingui-explicit-id
+msgid "email.account_confirmation.lead"
+msgstr "Введіть цей код лише в тому браузері, у якому ви надіслали запит на підтвердження дії. Нікому не повідомляйте код."
+
+#. js-lingui-explicit-id
 msgid "email.sign_in_code.subject"
 msgstr "Ваш код для входу в dembrane"
 

@@ -6,7 +6,7 @@ import {
   newId,
   PaymentRequiredError,
 } from "@dembrane/core";
-import { type Signed, v } from "@dembrane/http";
+import { requireRoleConfirmation, type Signed, v } from "@dembrane/http";
 import { localesOfAppUsers } from "@dembrane/i18n";
 import type { Context } from "hono";
 import type { Jobs } from "../deps";
@@ -145,6 +145,7 @@ export async function inviteToWorkspace(
     throw new PaymentRequiredError("billing.plan_inactive");
   if (rank(role) > rank(access.role)) throw new ForbiddenError("member.role_above_own");
 
+  requireRoleConfirmation(who, role);
   let shareProject: { id: string } | null = null;
   if (body.project_id) {
     requirePolicy(access, "project:share");

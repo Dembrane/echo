@@ -20,6 +20,10 @@ it, whether they have a dembrane account or not.
    to every workspace you tick.
 5. Send.
 
+When you give someone Admin, Owner or Billing access, dembrane may ask you to
+[confirm your identity](./offers-and-invoices.md#confirm-your-identity).
+One check covers the people in the invitation form. Cancelling leaves the form open.
+
 Who can invite, and to what:
 
 - A workspace admin invites people to the workspaces they administer. They must pick one:

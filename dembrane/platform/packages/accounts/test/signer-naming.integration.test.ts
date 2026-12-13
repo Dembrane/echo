@@ -428,7 +428,8 @@ run("who may name a signer", () => {
     const email = "full-pool@example.test";
     try {
       const signer = { name: "Full Pool", email, role: null };
-      expect(await done(nameSigner(d, w.people.admin, w.orgId, offerId, signer))).toBe("done");
+      const confirmed = { ...w.people.admin, accountConfirmedUntil: Date.now() + 600_000 };
+      expect(await done(nameSigner(d, confirmed, w.orgId, offerId, signer))).toBe("done");
       expect(await done(remindSigner(d, w.people.admin, w.orgId, offerId))).toBe("done");
       expect(await signerOf(offerId)).toBe(email);
       expect(await traces(email)).toEqual({ invites: 1, mails: 2 });

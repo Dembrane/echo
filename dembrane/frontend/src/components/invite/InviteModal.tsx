@@ -41,6 +41,7 @@ import {
 import { API_BASE_URL } from "@/config";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import type { InvitationBatch } from "@/lib/accountFetch";
 import { loadErrorMessages, presentErrorNow } from "@/lib/errors/present";
 import { errorCode } from "@/lib/errors/read";
 import {
@@ -335,13 +336,14 @@ export function InviteModal({
 				run: () => Promise<WorkspaceInvitePayload | { status: string }>;
 			};
 			const calls: Call[] = [];
+			const batch: InvitationBatch = {};
 
 			if (workspaceIds.length === 0) {
 				// Zero-workspace path: one call per email to the org-only endpoint.
 				for (const email of emails) {
 					calls.push({
 						email,
-						run: () => inviteToOrg(orgId, email, role),
+						run: () => inviteToOrg(orgId, email, role, batch),
 						workspaceId: null,
 						workspaceName: null,
 					});
@@ -351,7 +353,7 @@ export function InviteModal({
 					for (const wsId of workspaceIds) {
 						calls.push({
 							email,
-							run: () => inviteToWorkspace(wsId, email, role),
+							run: () => inviteToWorkspace(wsId, email, role, { batch }),
 							workspaceId: wsId,
 							workspaceName: workspaceMap.get(wsId) ?? null,
 						});
@@ -381,6 +383,15 @@ export function InviteModal({
 				},
 			);
 			await Promise.all(workers);
+			// Cancellation leaves the original form intact. No invitations were sent.
+			if (
+				batch.confirmation &&
+				!(await batch.confirmation.accepted) &&
+				settled.every((r) => r.status === "rejected")
+			) {
+				const error = settled.find((r) => r.status === "rejected");
+				if (error?.status === "rejected") throw error.reason;
+			}
 			await loadErrorMessages(i18n);
 
 			const rows = settled.map((res, i) => {

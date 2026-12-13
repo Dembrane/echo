@@ -22,6 +22,21 @@ Anyone in the room can add an existing verified member and edit their own labels
 Owners, admins and Billing can manage other people's room entries. Other
 participants can manage the people they brought in. Nobody removes themselves here.
 
+## When a customer needs a code
+
+A verified sign-in or confirmation on this browser lasts 10 minutes for signing,
+choosing signers, sharing the room and granting Owner, Admin, Billing or staff
+support access. Activity cannot extend this window. A code does not change the
+user's role, the session expiry or any invitation deadline. Reading, editing
+labels, withdrawing access and sending a Members reminder need no extra check.
+
+Use the authenticator for an account with two-factor authentication. Otherwise
+send a single-use code to the verified address. The email code expires after
+10 minutes or when the session ends, whichever comes first. Resending replaces
+only this session's code. A customer confirmation cannot unlock staff actions.
+The dashboard retries the reviewed request once, bound to the same sign-in.
+After a switch of account, reload the form and review it again.
+
 ## Which invitation an action can accept
 
 Check the organisation, verified address, purpose, identifier, status and deadline.
@@ -44,12 +59,16 @@ Removing a member closes their room access and pending invitations. Check open
 documents separately. Removing the room entry alone leaves membership, workspace
 access and signing assignments intact. Previously downloaded files cannot be recalled.
 
-## Releasing migration 0099
+## Releasing migrations 0099 and 0100
+
+Apply the staff branch through 0098 first. Migration 0099 separates invitation
+purposes. Migration 0100 adds nullable confirmation fields to existing sessions.
+It gives older sessions no new confirmation time.
 
 1. Stop older invitation writers before the backfill. They omit the purpose and
    would create ordinary membership invitations. Hold older queued email jobs
    for review if they lack the delivery checks used by the new workers.
-2. Run the migration with the normal database runner. It preserves room token
+2. Run both migrations with the normal database runner. The backfill preserves room token
    inputs and uses invitation IDs, matching events and membership evidence to
    distinguish old grants. Review ambiguous historical rows before release.
    Never infer a signer invitation from a Billing role alone.
@@ -71,4 +90,7 @@ orders, expiry, races, retries and removal. The database suite
 `invite-purpose.test.ts` exercises the backfill twice. The accounts suites
 `signer-invitation.integration.test.ts` and `signing-review.integration.test.ts`
 cover changes during signing and delivery. The dashboard suite
-`account-room-harness.spec.ts` uses synthetic accounts in English and Dutch.
+`account-room-harness.spec.ts` uses synthetic accounts in English and Dutch with
+`VITE_ACCOUNTS_FIXTURES=1`. Run `account-confirmation-harness.spec.ts` with
+`VITE_ACCOUNTS_FIXTURES=0` to exercise the HTTP client. Playwright supplies
+the responses locally and blocks outside requests.

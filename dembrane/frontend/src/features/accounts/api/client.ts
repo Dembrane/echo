@@ -1,6 +1,7 @@
 import { i18n } from "@lingui/core";
 import type { z } from "zod4";
 import { API_BASE_URL } from "@/config";
+import { accountFetch } from "@/lib/accountFetch";
 import { presentError } from "@/lib/errors/present";
 import { downloadStaffFile, staffFetch } from "@/lib/staffFetch";
 import { ErrorBody, ROUTES, type RouteName } from "../contract/contract.gen";
@@ -206,7 +207,10 @@ export async function call<N extends RouteName>(
 						.map(([k, v]) => [k, String(v)]),
 				).toString()}`
 			: "";
-		const res = await staffFetch(`${apiUrl(path)}${qs}`, {
+		const request = path.startsWith("/api/v2/orgs/")
+			? accountFetch
+			: staffFetch;
+		const res = await request(`${apiUrl(path)}${qs}`, {
 			body: body === undefined ? undefined : JSON.stringify(body),
 			credentials: "include",
 			headers:

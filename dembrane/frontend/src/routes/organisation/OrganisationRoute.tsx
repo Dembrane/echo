@@ -60,6 +60,7 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useUrlSearch } from "@/hooks/useUrlSearch";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { accountFetch } from "@/lib/accountFetch";
 import {
 	avatarUrl,
 	memberInitials,
@@ -293,7 +294,7 @@ async function changeOrganisationRole(
 	userId: string,
 	role: string,
 ): Promise<void> {
-	const res = await fetch(
+	const res = await accountFetch(
 		`${API_BASE_URL}/v2/orgs/${orgId}/members/${userId}`,
 		{
 			body: JSON.stringify({ role }),
@@ -313,7 +314,7 @@ async function changeWorkspaceMemberRole(
 	membershipId: string,
 	role: string,
 ): Promise<void> {
-	const res = await fetch(
+	const res = await accountFetch(
 		`${API_BASE_URL}/v2/workspaces/${workspaceId}/members/${membershipId}`,
 		{
 			body: JSON.stringify({ role }),
@@ -589,7 +590,7 @@ export const OrganisationRoute = () => {
 			email: string;
 			role: string;
 		}) => {
-			const res = await fetch(
+			const res = await accountFetch(
 				`${API_BASE_URL}/v2/workspaces/${workspaceId}/invite`,
 				{
 					body: JSON.stringify({ email, role }),
@@ -622,7 +623,7 @@ export const OrganisationRoute = () => {
 	// the caller's org role and writes their own direct admin row.
 	const joinWorkspaceMutation = useMutation({
 		mutationFn: async (workspaceId: string) => {
-			const res = await fetch(
+			const res = await accountFetch(
 				`${API_BASE_URL}/v2/workspaces/${workspaceId}/join`,
 				{ credentials: "include", method: "POST" },
 			);

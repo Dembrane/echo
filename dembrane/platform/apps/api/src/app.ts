@@ -91,6 +91,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Deps, Env } from "./deps";
+import { installAccountConfirmation } from "./middleware/account-confirmation";
 import { clientAddress } from "./middleware/client-ip";
 import { correlation } from "./middleware/correlation";
 import { notFound, onError } from "./middleware/errors";
@@ -160,6 +161,7 @@ export function buildApp(options: Deps) {
   });
   app.use("/api/*", session(deps));
   installStaffGuard(app, deps);
+  installAccountConfirmation(app, deps);
   // Account events, project webhooks and MCP tool requests take sam's inbox only when it is
   // set and SAM_INBOX_SCOPE is all; support requests go there from the worker either way.
   const inboxAll = Boolean(deps.config.samInbox.url) && deps.config.samInbox.scope === "all";

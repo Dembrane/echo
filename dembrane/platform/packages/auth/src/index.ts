@@ -1,4 +1,5 @@
 export { type IdentityAccount, identityAccount } from "./account";
+export { accountProof } from "./account-confirmation";
 export {
   AUTH_CLIENT_IP_HEADER,
   type Auth,

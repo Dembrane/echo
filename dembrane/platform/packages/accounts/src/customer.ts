@@ -7,7 +7,7 @@ import {
   newId,
   ValidationError,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireAccountConfirmation, type Signed } from "@dembrane/http";
 import { fieldErrors } from "@dembrane/http/zod";
 import { localeOfEmail, resolveLocale, translator } from "@dembrane/i18n";
 import {
@@ -451,6 +451,7 @@ export async function nameSigner(
   const { org, role } = await customerOrgAs(d, who, orgId, "account:sign");
   // Before anything else, so a refusal costs none of the organisation's namings.
   assertMayNameSigner(role);
+  requireAccountConfirmation(who);
   return setSigner(d, who, org, docId, signer, {
     actor: { kind: "customer", userId: who.directusUserId },
     counted: true,
@@ -491,6 +492,7 @@ export async function setSigner(
     else await signingActor(tx, who, org.id, true);
     const now = d.now();
     const current = await lockAwaiting(tx, org.id, doc.id, now);
+    if (how.actor.kind === "customer") requireAccountConfirmation(who);
     if (how.kind && how.kind !== current.kind) throw new ConflictError("document.changed");
     if (
       signer.expected_named_at !== undefined &&
@@ -825,6 +827,7 @@ export async function answerWhoSigns(
       unnames(dpa, dpaSigner)
     )
       assertMayNameSigner(role);
+    requireAccountConfirmation(who);
     return { task, offer, dpa, unnames };
   };
   const identity = await store.identity(d.db, who.directusUserId);

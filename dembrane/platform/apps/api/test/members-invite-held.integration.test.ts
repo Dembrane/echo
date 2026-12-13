@@ -16,6 +16,7 @@ import {
   ensureUser,
   contract as K,
 } from "@dembrane/accounts";
+import { createAuth, identityAccount } from "@dembrane/auth";
 import type { Billing } from "@dembrane/billing";
 import { loadConfig, publicValues } from "@dembrane/config";
 import { newId } from "@dembrane/core";
@@ -112,7 +113,10 @@ run("a Members invitation of someone a naming or the room invited", () => {
     tenancyJobs.jobs.filter((j) => (j.payload as { to?: string }).to === email);
   /** The Members invite through the whole API, as buildApp wires it. */
   let api: ReturnType<typeof buildApp>;
+  let auth: ReturnType<typeof createAuth>;
   let queueFails = false;
+  const authCodes = new Map<string, string>();
+  const actionMailer = new MemoryMailer();
   const apiQueued: { name: string; payload: unknown }[] = [];
   /** The accounts emails (signing, room) to the address. */
   const accountsEmails = (email: string) =>
@@ -140,7 +144,18 @@ run("a Members invitation of someone a naming or the room invited", () => {
       AUTH_SECRET: "s".repeat(48),
       INVITE_HASH_SECRET: "i".repeat(32),
     });
-    const people = w.people as Record<string, { directusUserId: string }>;
+    const people = w.people as Record<string, { directusUserId: string; email: string }>;
+    auth = createAuth({
+      db: w.db,
+      secret: loaded.values.auth.secret,
+      baseURL: "http://localhost:8080",
+      trustedOrigins: [loaded.values.http.dashboardUrl],
+      secureCookies: false,
+      defaultDirectusRoleId: null,
+      sendCode: async (email, code) => {
+        authCodes.set(email, code);
+      },
+    });
     api = buildApp({
       config: loaded.values,
       publicConfig: publicValues(loaded),
@@ -152,14 +167,21 @@ run("a Members invitation of someone a naming or the room invited", () => {
       pingDb: async () => 1,
       workerFreshness: async () => ({ ageS: 4, jobAgeS: 30 }),
       auth: {
-        handler: async () => new Response("auth"),
+        ...auth,
         api: {
           getSession: async ({ headers }: { headers: Headers }) => {
+            if (headers.has("cookie")) return auth.api.getSession({ headers });
             const as = people[headers.get("x-as") ?? ""];
             return as
               ? {
-                  user: { id: as.directusUserId },
-                  session: { id: "s", held: false, createdAt: new Date(), lastSeenAt: new Date() },
+                  user: { id: as.directusUserId, email: as.email, emailVerified: true },
+                  session: {
+                    id: "s",
+                    held: false,
+                    createdAt: new Date(),
+                    lastSeenAt: new Date(),
+                    expiresAt: new Date(Date.now() + 3600_000),
+                  },
                 }
               : null;
           },
@@ -177,7 +199,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
         },
       } as unknown as Deps["queue"],
       deliverWebhook: async () => ({ status: 200, text: "" }),
-      identity: {} as Deps["identity"],
+      identity: identityAccount(auth, w.db),
       notifier: {} as Deps["notifier"],
       limiter: new RateLimiter(new MemoryRateCounter()),
       jobs: {
@@ -189,7 +211,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
       },
       files: w.files,
       staffAudit: new MemoryStaffAudit(),
-      mailer: new MemoryMailer(),
+      mailer: actionMailer,
       billing: { service: {}, store: {}, notifier: {}, mollie: {} } as unknown as Billing,
       siteToken: null,
       audio: {} as Deps["audio"],
@@ -367,6 +389,121 @@ run("a Members invitation of someone a naming or the room invited", () => {
     };
     return u.appUserId;
   };
+
+  test("recent confirmation belongs only to the same signed-in browser and cannot replay a code", async () => {
+    const email = w.people.admin.email;
+    const post = (path: string, body: unknown, cookie?: string, binding?: string) =>
+      api.request(`/api/${path}`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(cookie ? { cookie } : {}),
+          ...(binding ? { "x-confirmation-session": binding } : {}),
+        },
+        body: JSON.stringify(body),
+      });
+    const signIn = async () => {
+      await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+      const login = await post("auth/sign-in/email-otp", { email, otp: authCodes.get(email) });
+      expect(login.status).toBe(200);
+      return login.headers
+        .getSetCookie()
+        .map((h) => h.split(";")[0])
+        .join("; ");
+    };
+    const laptop = await signIn();
+    const target = `v2/orgs/${w.orgId}/invites`;
+    const grant = { email: fresh("grant"), role: "admin" };
+    expect((await post(target, { email: fresh("recent"), role: "admin" }, laptop)).status).toBe(
+      200,
+    );
+    const sessions = schema.auth_session;
+    const user = w.people.admin.directusUserId;
+    const old = new Date(Date.now() - 11 * 60_000);
+    const age = async () =>
+      w.db
+        .update(sessions)
+        .set({ createdAt: old, updatedAt: new Date(), lastSeenAt: new Date() })
+        .where(eq(sessions.userId, user));
+    await age();
+    const refusal = await post(target, grant, laptop);
+    expect(refusal.status).toBe(403);
+    const data = (await refusal.json()) as {
+      code: string;
+      detail: { session: string; method: string };
+    };
+    expect(data.code).toBe("auth.confirmation_required");
+    expect(data.detail.method).toBe("email");
+    const { session } = data.detail;
+    expect(session).toBeTruthy();
+    expect(await waiting(grant.email)).toHaveLength(0);
+    const ask = "v2/me/confirmation/code";
+    const verify = "v2/me/confirmation/verify";
+    const evil = await api.request(`/api/${ask}`, {
+      method: "POST",
+      headers: {
+        cookie: laptop,
+        origin: "https://other.invalid",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ session }),
+    });
+    expect(evil.status).toBe(403);
+    const promote = await api.request(
+      `/api/v2/orgs/${w.orgId}/members/${w.people.member.appUserId}`,
+      {
+        method: "PATCH",
+        headers: { cookie: laptop, "content-type": "application/json" },
+        body: JSON.stringify({ role: "billing" }),
+      },
+    );
+    expect(promote.status).toBe(403);
+    expect(await promote.json()).toMatchObject({ code: "auth.confirmation_required" });
+    expect((await post(target, { email: fresh("plain"), role: "member" }, laptop)).status).toBe(
+      200,
+    );
+    expect((await post(ask, { session, email: "someone-else@example.test" }, laptop)).status).toBe(
+      400,
+    );
+    expect(actionMailer.sent).toHaveLength(0);
+    const requested = await post(ask, { session }, laptop);
+    expect(requested.status).toBe(200);
+    expect(requested.headers.get("cache-control")).toContain("no-store");
+    expect(actionMailer.sent).toHaveLength(1);
+    const message = actionMailer.sent[0]!;
+    expect(message.to).toBe(email);
+    const code = message.text?.match(/\b\d{6}\b/)?.[0];
+    if (!code) throw new Error("Missing test code");
+    expect(message.subject).not.toContain(code);
+    expect(await requested.text()).not.toContain(code);
+    const lookup = await api.request("/api/auth/get-session", { headers: { cookie: laptop } });
+    expect(lookup.status).toBe(200);
+    const publicSession = ((await lookup.json()) as { session: Record<string, unknown> }).session;
+    expect(publicSession).not.toHaveProperty("accountCodeDigest");
+    expect(publicSession).not.toHaveProperty("accountCodeExpiresAt");
+    expect((await post(ask, { session }, laptop)).status).toBe(429);
+    const phone = await signIn();
+    expect((await post(target, grant, phone, session)).status).toBe(409);
+    expect((await post(verify, { session, code }, phone)).status).toBe(409);
+    await age();
+    expect((await post(verify, { session, code: "bad" }, laptop)).status).toBe(400);
+    const attempts = await Promise.all([0, 1].map(() => post(verify, { session, code }, laptop)));
+    expect(attempts.map((r) => r.status).sort()).toEqual([200, 400]);
+    expect((await post(target, grant, phone)).status).toBe(403);
+    expect(await waiting(grant.email)).toHaveLength(0);
+    expect((await post(target, grant, laptop, session)).status).toBe(200);
+    expect((await one(grant.email)).role).toBe("admin");
+    const rows = await w.db.select().from(sessions).where(eq(sessions.userId, user));
+    expect(rows.filter((r) => r.accountConfirmedAt)).toHaveLength(1);
+    expect(rows.every((r) => !r.staffConfirmedAt && !r.secondFactor)).toBe(true);
+    await w.db
+      .update(sessions)
+      .set({ accountConfirmedAt: old, lastSeenAt: new Date() })
+      .where(eq(sessions.userId, user));
+    expect(
+      (await post(target, { email: fresh("after-window"), role: "billing" }, laptop)).status,
+    ).toBe(403);
+  });
 
   test("a scoped staff key cannot inspect, decline or claim the holder's personal invitations", async () => {
     const a = fresh("key");

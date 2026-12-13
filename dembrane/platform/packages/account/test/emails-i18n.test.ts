@@ -243,6 +243,22 @@ test("room, membership and signing subjects and previews do not interpolate cust
   }
 });
 
+test("customer verification keeps the single-use code out of the subject and preview", () => {
+  const mail = { template: "account_confirmation_code", data: { code: "527893" } } as const;
+  for (const locale of LOCALES) {
+    const { html, text } = render(mail, locale);
+    const subject = subjectOf(mail, locale);
+    expect(subject).toBeTruthy();
+    expect(subject).not.toContain("527893");
+    expect(html.match(/527893/g)).toHaveLength(1);
+    expect(html).toContain(">527893</p>");
+    expect(text.match(/527893/g)).toHaveLength(1);
+    expect(text).toContain("10");
+    expect(text).not.toContain("email.account_confirmation");
+    if (locale === "nl-NL") expect(text).toContain("Deel de code met niemand");
+  }
+});
+
 test("the sign-in code stands on its own line", () => {
   const { html, text } = render({ template: "sign_in_code", data: { code: "482913" } });
   expect(html).toContain("letter-spacing:0.12em");

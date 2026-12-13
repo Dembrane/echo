@@ -30,6 +30,7 @@ export type EmailTemplate =
     }
   | { readonly template: "verify_email"; readonly data: { verify_url: string } }
   | { readonly template: "reset_password"; readonly data: { reset_url: string } }
+  | { readonly template: "account_confirmation_code"; readonly data: { code: string } }
   | { readonly template: "sign_in_code"; readonly data: { code: string } }
   | {
       readonly template: "account_signer_invite";
@@ -248,6 +249,8 @@ export function subjectOf(t: EmailTemplate, locale?: string | null): string | nu
       return tr("email.verify_email.subject");
     case "reset_password":
       return tr("email.reset_password.subject");
+    case "account_confirmation_code":
+      return tr("email.account_confirmation.subject");
     case "sign_in_code":
       return tr("email.sign_in_code.subject");
     case "account_signer_invite":
@@ -444,6 +447,22 @@ export function render(t: EmailTemplate, locale?: string | null): { html: string
           tr(`${k}.ignore`),
           signoff,
         ]),
+      };
+    }
+    case "account_confirmation_code": {
+      const title = tr("email.account_confirmation.subject");
+      const lead = tr("email.account_confirmation.lead");
+      const expires = tr("email.sign_in_code.expires");
+      return {
+        html: emailFrame({
+          ...c,
+          title,
+          preview: title,
+          heading: title,
+          body: `${e.p(lead)}${e.code(t.data.code)}${e.p(expires)}`,
+          after: ignore,
+        }),
+        text: emailText([lead, t.data.code, expires, ignoreText, signoff]),
       };
     }
     case "sign_in_code": {

@@ -7,7 +7,7 @@ import {
   NotFoundError,
   newId,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireAccountConfirmation, type Signed } from "@dembrane/http";
 import { localeOfEmail } from "@dembrane/i18n";
 import {
   assertMayNameSigner,
@@ -427,8 +427,9 @@ export async function addRoomPerson(
   input: AddRoomPersonRequestT,
 ) {
   const original = await roomOrg(d, who, orgId);
+  if (input.signing) assertMayNameSigner(original.role);
+  if (!input.labels_only || input.signing) requireAccountConfirmation(who);
   if (input.signing) {
-    assertMayNameSigner(original.role);
     // The limiter uses its own connection. Never hold the org lock while waiting for it.
     for (const _ of input.signing.documents) await d.limiter.check(SIGNER_LIMIT, orgId);
   }
@@ -438,6 +439,7 @@ export async function addRoomPerson(
   if (!edit) await d.limiter.check(ROOM_LIMIT, orgId);
   const result = await d.db.transaction(async (tx) => {
     const { access, members, me } = await roomWriter(d, tx, who, orgId);
+    if (!edit || input.signing) requireAccountConfirmation(who);
     const { org } = access;
     const now = d.now();
     const member = members.find((m) => m.verified && m.email?.toLowerCase() === email);

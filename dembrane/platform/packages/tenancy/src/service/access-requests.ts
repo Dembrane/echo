@@ -6,7 +6,7 @@ import {
   NotFoundError,
   newId,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireAccountConfirmation, type Signed } from "@dembrane/http";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { requireOnboarded, WorkspaceContext } from "../context";
 import { type Conn, iso } from "../db";
@@ -123,6 +123,7 @@ export function accessRequestService(deps: TenancyDeps) {
         throw new ForbiddenError("workspace.removed_from");
       if (view.visibility === "private" && role !== "owner")
         throw new ForbiddenError("workspace.private");
+      requireAccountConfirmation(who);
       await db.transaction(async (tx) => {
         await insertMembership(tx, {
           id: newId(),

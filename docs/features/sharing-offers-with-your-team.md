@@ -42,6 +42,10 @@ invite someone new.
    access straight away. Someone new gets a personal invitation, valid for 30 days.
    Each new signature request has its own email.
 
+When you share the room or choose a signer, dembrane may ask you to
+[confirm your identity](./offers-and-invoices.md#confirm-your-identity).
+You can change labels without a code.
+
 ## Join the room
 
 Open the email "Data room invitation". Sign in with the invited address. You can request

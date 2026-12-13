@@ -14,6 +14,7 @@ import {
 	useNotifications,
 } from "@/hooks/useNotifications";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { accountFetch } from "@/lib/accountFetch";
 import { ApiRequestError } from "@/lib/errors/read";
 
 /**
@@ -205,7 +206,7 @@ export function useResolveSupportRequest() {
 			requestId: string;
 			decision: "approve" | "deny";
 		}) => {
-			const res = await fetch(
+			const res = await accountFetch(
 				`${API_BASE_URL}/v2/workspaces/${workspaceId}/support-access/requests/${requestId}/${decision}`,
 				{ credentials: "include", method: "POST" },
 			);

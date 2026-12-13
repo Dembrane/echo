@@ -1,6 +1,6 @@
 import { DrizzleAccessStore, resolveWorkspace } from "@dembrane/access";
 import { BadRequestError, ForbiddenError, NotFoundError } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireRoleConfirmation, type Signed } from "@dembrane/http";
 import { emailJob, membershipMail, queueSink } from "@dembrane/tenancy";
 import { sendEmail } from "../jobs";
 import { type InviteCtx, onboardedUser } from "./accept";
@@ -143,6 +143,8 @@ export async function resendInvite(ctx: InviteCtx, who: Signed, inviteId: string
     stillMayInvite = Boolean(access && !access.limitedTo && hasPolicy(access, "member:invite"));
   }
   if (!(stillMayInvite || orgAdmin)) throw new ForbiddenError("invite.resend_forbidden");
+  // Only a workspace resend renews access. Members reminders keep their original deadline.
+  if (l.type === "workspace") requireRoleConfirmation(who, l.invite.role || "member");
   await deps.limiter.check(RESEND_LIMIT, me.id);
 
   if (l.type === "org") return resendMembership(ctx, who, l.invite);

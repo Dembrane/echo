@@ -8,6 +8,7 @@ import {
 } from "@dembrane/access";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Db, schema } from "@dembrane/db";
+import { requireAccountConfirmation, requireRoleConfirmation } from "@dembrane/http";
 import { isoTimestamp, pythonIso } from "@dembrane/legacy-shape";
 import { projectsStorage, refreshShareGates } from "@dembrane/projects";
 import {
@@ -295,6 +296,7 @@ export function settingsService(deps: TenancyDeps) {
         // Consent is the customer's: a staff support session cannot grant itself more (H-13).
         ctx.requireCustomer();
         supportChanged = body.allow_support_access !== ws.allow_support_access;
+        if (supportChanged && body.allow_support_access) requireAccountConfirmation(ctx.who);
         payload.allow_support_access = body.allow_support_access;
       }
       const legal = legalBasisWrite(sent, body, ws);
@@ -582,6 +584,7 @@ export function settingsService(deps: TenancyDeps) {
       const now = clock(deps);
       const ws = await workspaceById(db, ctx.workspaceId);
       await db.transaction(async (tx) => {
+        requireRoleConfirmation(ctx.who, role, m.role);
         await updateMembership(tx, m.id, { role, updated_at: iso(now) });
         await reconcileSeats(deps.jobs, tx, ws?.billing_account_id);
         if (m.user_id !== ctx.who.appUserId)

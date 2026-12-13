@@ -1,6 +1,7 @@
 import { keyStaffPolicies, type StaffPolicy, staffForRequest } from "@dembrane/access";
 import { staffKeyClaims } from "@dembrane/accounts";
-import { type StaffSessionTimes, staffWindow } from "@dembrane/auth";
+import { accountProof, type StaffSessionTimes, staffWindow } from "@dembrane/auth";
+import { ConflictError } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { findUsableStaffKey, STAFF_KEY_PREFIX } from "@dembrane/staff";
 import { eq } from "drizzle-orm";
@@ -9,7 +10,7 @@ import type { Deps, Env, Signed } from "../deps";
 
 /**
  * Reads the session (cookie or bearer token) once per request and exposes the principal.
- * It never rejects: routes that need a user call requireUser from @dembrane/http.
+ * Routes that need a user call requireUser. A retry bound to a different sign-in stops here.
  * Staff standing from a sign-in needs a session that passed the second factor and is under a
  * day old (staffSession). Read-level policies count only on a request that changes nothing.
  * A staff API key is held to its hard expiry and acts with its scope only, within what its
@@ -25,6 +26,8 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
         deps.logger.warn({ err }, "staff API key not checked");
         return null;
       });
+      if (c.req.header("x-confirmation-session") !== undefined)
+        throw new ConflictError("auth.confirmation_changed");
       c.set("principal", forRequest(keyed, c.req.method, c.req.path));
       await next();
       return;
@@ -57,6 +60,10 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
         },
         new Date(),
       );
+      if (principal) {
+        principal = { ...principal, ...accountProof(found.user, found.session, Date.now()) };
+        c.set("customerSessionId", found.session.id);
+      }
       if (principal?.isStaff || principal?.staffLocked) c.set("staffSessionId", found.session.id);
       // A staff sign-in past its day is signed out here, so the dashboard's next session
       // check finds none and shows the sign-in page.
@@ -66,6 +73,9 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
           .where(eq(schema.auth_session.id, found.session.id))
           .catch((err: unknown) => deps.logger.warn({ err }, "expired staff session not removed"));
     }
+    const binding = c.req.header("x-confirmation-session");
+    if (binding !== undefined && binding !== principal?.accountChallenge?.session)
+      throw new ConflictError("auth.confirmation_changed");
     c.set("principal", forRequest(principal, c.req.method, c.req.path));
     await next();
   };

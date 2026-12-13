@@ -180,6 +180,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Bevestig dat je bevoegd bent om namens je organisatie akkoord te gaan met gegevensverwerking."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_required"
+msgstr "Bevestig je identiteit om door te gaan."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/staff.ts
 msgid "error.staff.confirmation_required"
 msgstr "Bevestig je identiteit met je authenticatie-app om door te gaan."
@@ -1878,6 +1883,11 @@ msgstr "Je opname is nog niet bij ons binnengekomen. Wacht even en probeer het o
 #: src/lib/errors/messages/auth.ts
 msgid "error.auth.session_expired"
 msgstr "Je sessie is verlopen. Log opnieuw in om verder te gaan."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_changed"
+msgstr "Je aanmelding is gewijzigd. Controleer met welk account je bent ingelogd en probeer het opnieuw."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts

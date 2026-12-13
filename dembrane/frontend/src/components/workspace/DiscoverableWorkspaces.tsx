@@ -26,6 +26,7 @@ import {
 // The ruled list's grid and its fold, as "Involved in procurement" and "Other members"
 // draw them on the same page: one look for every list of the organisation page.
 import list from "@/features/accounts/customer/room/PeopleList.module.css";
+import { accountFetch } from "@/lib/accountFetch";
 import { ApiRequestError } from "@/lib/errors/read";
 
 interface DiscoverableWorkspace {
@@ -50,10 +51,13 @@ async function fetchDiscoverable(
 }
 
 async function postJoin(workspaceId: string) {
-	const res = await fetch(`${API_BASE_URL}/v2/workspaces/${workspaceId}/join`, {
-		credentials: "include",
-		method: "POST",
-	});
+	const res = await accountFetch(
+		`${API_BASE_URL}/v2/workspaces/${workspaceId}/join`,
+		{
+			credentials: "include",
+			method: "POST",
+		},
+	);
 	if (!res.ok) {
 		const data = await res.json().catch(() => ({}));
 		throw new ApiRequestError(res.status, data);

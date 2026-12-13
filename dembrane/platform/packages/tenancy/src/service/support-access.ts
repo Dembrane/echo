@@ -1,4 +1,5 @@
 import { ConflictError, NotFoundError } from "@dembrane/core";
+import { requireAccountConfirmation } from "@dembrane/http";
 import { isoTimestamp, pythonIso } from "@dembrane/legacy-shape";
 import type { WorkspaceContext } from "../context";
 import { iso } from "../db";
@@ -94,6 +95,7 @@ export function supportAccessService(deps: TenancyDeps) {
       ctx.require("settings:manage");
       ctx.requireCustomer();
       const req = await loadPending(ctx, requestId);
+      requireAccountConfirmation(ctx.who);
       const now = clock(deps);
       const ws = ctx.access.workspace;
       const grant = await db.transaction(async (tx) => {

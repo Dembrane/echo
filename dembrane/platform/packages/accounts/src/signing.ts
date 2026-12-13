@@ -1,5 +1,5 @@
 import { ConflictError, ForbiddenError, newId, ValidationError } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireAccountConfirmation, type Signed } from "@dembrane/http";
 import { assertInTime, assertMaySign, documentFor, lockSigningDocument } from "./access";
 import type { AccountsDeps, Conn } from "./deps";
 import { sha256Hex, storeRendered, verifiedDocumentBytes, writeFields } from "./documents";
@@ -259,6 +259,7 @@ export async function signDocument(
   const now = d.now();
   assertInTime(doc, now);
   if (input.sha256 !== doc.sha256) throw new ConflictError("document.changed");
+  requireAccountConfirmation(who);
   const base = await signingBase(d, doc, before.at(-1));
   if (doc.kind === "dpa" && !input.dpa_authorised)
     throw new ValidationError("document.dpa_not_authorised");
@@ -362,6 +363,7 @@ export async function signDocument(
     await d.db.transaction(async (tx) => {
       await store.lockOrg(tx, org.id);
       await lockSigningDocument(tx, who, access, d.now());
+      requireAccountConfirmation(who);
       // Another signature made meanwhile changes whose this one is: sign again.
       const now2 = await store.signaturesOf(tx, doc.id);
       if (now2.length !== before.length) throw new ConflictError("document.changed");

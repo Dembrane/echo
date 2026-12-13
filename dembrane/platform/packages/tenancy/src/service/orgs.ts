@@ -22,7 +22,7 @@ import {
   NotFoundError,
   newId,
 } from "@dembrane/core";
-import type { Signed } from "@dembrane/http";
+import { requireRoleConfirmation, type Signed } from "@dembrane/http";
 import { localeOfEmail, localesOfAppUsers } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { seedBestPracticesJob } from "@dembrane/samples/jobs";
@@ -546,6 +546,7 @@ export function orgService(deps: TenancyDeps) {
         if ((ROLE_RANK[role as WorkspaceRole] ?? 0) > (ROLE_RANK[callerRole as WorkspaceRole] ?? 0))
           throw new ForbiddenError("member.role_above_own");
         if (me.email.toLowerCase() === email) throw new BadRequestError("invite.self");
+        requireRoleConfirmation(who, role);
         const org = await orgById(tx, orgId);
         if (!org || org.deleted_at) throw new NotFoundError("organisation.not_found");
         const orgName = org.name || "your organisation";
@@ -726,6 +727,7 @@ export function orgService(deps: TenancyDeps) {
           if (!others.length) throw new BadRequestError("member.last_admin");
         }
         if (MANAGERS.includes(role)) await requireNotExternal(orgId, userId, tx);
+        requireRoleConfirmation(who, role, target.role);
         const now = clock(deps);
         await updateOrgMembership(tx, target.id, { role, updated_at: iso(now) });
         await revokeRoleOffers(tx, orgId, userId, iso(now));

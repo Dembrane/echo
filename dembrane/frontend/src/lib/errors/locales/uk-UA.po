@@ -180,6 +180,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Підтвердьте, що ви маєте право погоджувати обробку даних для вашої організації."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_required"
+msgstr "Підтвердьте свою особу, щоб продовжити."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/staff.ts
 msgid "error.staff.confirmation_required"
 msgstr "Щоб продовжити, підтвердьте свою особу в застосунку для автентифікації."
@@ -1878,6 +1883,11 @@ msgstr "Ваш запис ще не дійшов до нас. Зачекайте
 #: src/lib/errors/messages/auth.ts
 msgid "error.auth.session_expired"
 msgstr "Ваш сеанс завершився. Увійдіть знову, щоб продовжити."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_changed"
+msgstr "Ваш сеанс змінився. Перевірте обліковий запис і повторіть спробу."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts

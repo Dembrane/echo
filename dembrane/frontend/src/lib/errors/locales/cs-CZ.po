@@ -180,6 +180,11 @@ msgid "error.document.dpa_not_authorised"
 msgstr "Potvrďte, že jste oprávněni schválit zpracování osobních údajů za svou organizaci."
 
 #. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_required"
+msgstr "Pokračujte potvrzením své totožnosti."
+
+#. js-lingui-explicit-id
 #: src/lib/errors/messages/staff.ts
 msgid "error.staff.confirmation_required"
 msgstr "Pokračujte ověřením své totožnosti v ověřovací aplikaci."
@@ -1878,6 +1883,11 @@ msgstr "Vaše nahrávka k nám ještě nedorazila. Počkejte chvilku a zkuste to
 #: src/lib/errors/messages/auth.ts
 msgid "error.auth.session_expired"
 msgstr "Vaše relace vypršela. Chcete-li pokračovat, znovu se přihlaste."
+
+#. js-lingui-explicit-id
+#: src/lib/errors/messages/auth.ts
+msgid "error.auth.confirmation_changed"
+msgstr "Vaše přihlášení se změnilo. Zkontrolujte svůj účet a zkuste to znovu."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/messages/document.ts

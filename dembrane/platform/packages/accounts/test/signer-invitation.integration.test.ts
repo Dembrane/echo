@@ -184,6 +184,54 @@ run("a replaced signer's invitation", () => {
     await dropDatabase(DB);
   });
 
+  test("a stale browser can read and label but cannot sign, name a signer or share the room", async () => {
+    const offer = await pushed();
+    const task = await whoSignsTask(offer.id);
+    const email = fresh("shared");
+    const invited = person(email);
+    const admin = w.people.admin;
+    w.people.admin = { ...admin, accountConfirmedUntil: Date.now() - 1 };
+    const people = `${C()}/room/people`;
+    const doc = `${C()}/documents/${offer.id}`;
+    const post = (path: string, body: unknown) => call(w, "POST", path, "admin", body);
+    try {
+      expect((await call(w, "GET", doc, "admin")).status).toBe(200);
+      expect(
+        (await post(`${C()}/room/me/labels`, { labels: ["privacy_ai"], other: null })).status,
+      ).toBe(200);
+      const messages = w.jobs.of("account.send-email").length;
+      const share = { email, name: invited.name, labels: [], other: null };
+      for (const result of [
+        await sign(offer.id, "admin", "Anna"),
+        await post(`${doc}/signer`, invited),
+        await post(`${C()}/tasks/${task?.id}/who-signs`, {
+          offer_signer: invited,
+          dpa_same: true,
+          dpa_signer: null,
+          dpia: false,
+        }),
+        await post(people, share),
+        await post(people, {
+          ...share,
+          signing: {
+            role: null,
+            documents: [{ kind: "offer", document_id: offer.id, named_at: null }],
+          },
+        }),
+      ]) {
+        expect(result.status).toBe(403);
+        expect(result.data).toMatchObject({ code: "auth.confirmation_required" });
+      }
+      expect(await signerEvents(offer.id)).toHaveLength(0);
+      expect(await store.signaturesOf(w.db, offer.id)).toHaveLength(0);
+      expect(await store.roomPersonByEmail(w.db, w.orgId, email)).toBeNull();
+      expect(await pending(email)).toBeNull();
+      expect(w.jobs.of("account.send-email")).toHaveLength(messages);
+    } finally {
+      w.people.admin = admin;
+    }
+  });
+
   test("a staff key cannot list the personal signing requests of the person who issued it", async () => {
     const doc = await pushed({ customer_signer: person(w.people.staff.email) });
     const path = "/api/v2/account/signing-requests";

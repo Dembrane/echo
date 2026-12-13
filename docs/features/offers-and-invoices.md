@@ -66,6 +66,21 @@ dembrane can also give you a task to reply to ("Reply") or to send a file ("Uplo
 most 20 MB). A task is "Open", "Sent back", "Locked", "Waiting on dembrane", "Done" or
 "Withdrawn".
 
+## Confirm your identity
+
+When you sign, choose a signer or grant access, dembrane checks when you last
+signed in or confirmed your identity in this browser. After 10 minutes, you need
+a new code. Keeping the page open or using it does not extend that time.
+
+Use your authenticator app if you have two-factor authentication. Otherwise,
+look for the email "Confirm your identity" at your verified address. Use the
+latest code in the browser where you requested it. The email code expires after
+10 minutes.
+
+Review the action before you confirm. Choosing "Confirm and sign" signs the
+document. If you cancel, you can still review the form. Sign out before leaving
+a shared device.
+
 ## Sign a document
 
 When nobody is named, any organisation owner, admin or Billing member can sign.
