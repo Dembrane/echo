@@ -497,7 +497,8 @@ const initialValues = (doc: DocumentDetailT): Values => {
  * and always has one blue button saying what to do next. While a field is empty that
  * button names it ("Fill in your organisation"); pressing it says what is missing. The
  * field the panel asks for is brought to the middle of the screen. On a phone the panel
- * sits at the bottom instead.
+ * sits at the bottom instead. The final review scrolls with the page on
+ * both layouts so even the longest agreement and all choices are reachable.
  */
 function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 	const { i18n } = useLingui();
@@ -853,7 +854,7 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 						style={{
 							alignSelf: "flex-start",
 							flexShrink: 0,
-							position: "sticky",
+							position: finishing ? "static" : "sticky",
 							top: HEADER_HEIGHT + 24,
 						}}
 					>
@@ -869,11 +870,11 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 				</Group>
 			) : (
 				<>
-					<Box maw={860} mx="auto" px={8} pt="md" pb={380}>
+					<Box maw={860} mx="auto" px={8} pt="md" pb={finishing ? "md" : 380}>
 						{pages}
 					</Box>
 					<Paper
-						pos="fixed"
+						pos={finishing ? "static" : "fixed"}
 						bottom={0}
 						left={0}
 						right={0}
@@ -881,6 +882,8 @@ function Walk({ doc, orgId }: { doc: DocumentDetailT; orgId: string }) {
 						bg="var(--app-background)"
 						style={{
 							borderTop: "var(--app-stroke) solid var(--app-quiet)",
+							maxHeight: finishing ? undefined : "75dvh",
+							overflowY: finishing ? undefined : "auto",
 							zIndex: 30,
 						}}
 					>
@@ -1427,6 +1430,12 @@ export function FinishStep({
 }) {
 	const { i18n } = useLingui();
 	const [tried, setTried] = useState(false);
+	const heading = useRef<HTMLHeadingElement>(null);
+	const question = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		heading.current?.focus({ preventScroll: true });
+		heading.current?.scrollIntoView?.({ block: "start" });
+	}, []);
 	// Consent never goes into the signing draft or carries over to another grant.
 	const [consent, setConsent] = useState<string | null>(null);
 	const invite = doc.access === "signer" ? doc.billing_invitation : undefined;
@@ -1435,9 +1444,15 @@ export function FinishStep({
 	const unanswered = asksDpa && dpa === null;
 	return (
 		<Stack gap="sm" data-testid="sign-finish">
-			<Text size="lg">
+			<Title
+				ref={heading}
+				order={2}
+				size="lg"
+				tabIndex={-1}
+				style={{ scrollMarginTop: HEADER_HEIGHT + 32 }}
+			>
 				<Trans>Review and sign</Trans>
-			</Text>
+			</Title>
 			{!complete && (
 				<Text size="sm" c="var(--app-warning)">
 					<Trans>Some required fields are still empty.</Trans>
@@ -1458,7 +1473,12 @@ export function FinishStep({
 					error={tried && unanswered ? t`Choose one to continue.` : undefined}
 				>
 					<Stack gap={6} mt={6}>
-						<Radio value="yes" label={t`Yes, I may`} data-testid="dpa-yes" />
+						<Radio
+							ref={question}
+							value="yes"
+							label={t`Yes, I may`}
+							data-testid="dpa-yes"
+						/>
 						<Radio
 							value="no"
 							label={t`No, someone else signs it`}
@@ -1538,7 +1558,11 @@ export function FinishStep({
 							loading={submitting}
 							disabled={!doc.sha256}
 							onClick={() => {
-								if (unanswered) return setTried(true);
+								if (unanswered) {
+									setTried(true);
+									question.current?.focus();
+									return;
+								}
 								onSign(
 									invite && consent === invitation ? invite.id : undefined,
 								);
