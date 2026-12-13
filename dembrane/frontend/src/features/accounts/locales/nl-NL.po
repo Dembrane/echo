@@ -496,6 +496,10 @@ msgstr "Adres"
 msgid "Address line 2"
 msgstr "Adresregel 2"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Agreement"
+msgstr "Overeenkomst"
+
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "AI budget this month: {percent}% used"
 msgstr "AI-budget deze maand: {percent}% gebruikt"
@@ -540,6 +544,10 @@ msgstr "Alle tickets ({openCount} open)"
 msgid "All types"
 msgstr "Alle typen"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "All years"
+msgstr "Alle jaren"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -557,6 +565,10 @@ msgstr "Er is al een organisatie die {name} heet."
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
 msgstr "en"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Annex"
+msgstr "Bijlage"
 
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Annex name"
@@ -1099,6 +1111,10 @@ msgstr "Organisatie aanmaken"
 msgid "Create task"
 msgstr "Taak aanmaken"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Credit note"
+msgstr "Creditnota"
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Currency"
 msgstr "Valuta"
@@ -1306,6 +1322,10 @@ msgstr "Document bekeken"
 msgid "Document withdrawn"
 msgstr "Document ingetrokken"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Document year"
+msgstr "Jaar van het document"
+
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -1433,6 +1453,14 @@ msgstr "Nederlandse btw"
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "e.g. DPA annex signed 13 Dec"
 msgstr "bijv. DPA-bijlage ondertekend op 13 dec."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Earlier documents"
+msgstr "Eerdere documenten"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Earlier documents could not be loaded."
+msgstr "De eerdere documenten konden niet worden geladen."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
@@ -1920,6 +1948,10 @@ msgstr "Betrokken bij inkoop"
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx
 msgid "Is that right?"
 msgstr "Klopt dat?"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Issued {date}"
+msgstr "Uitgegeven op {date}"
 
 #: src/features/accounts/customer/dataroom/personas.ts
 msgid "IT & Security"
@@ -2505,8 +2537,13 @@ msgid "Open live workspace"
 msgstr "Actieve werkruimte openen"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Open PDF"
 msgstr "Pdf openen"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Open PDF for {name} in a new tab"
+msgstr "Pdf van {name} openen in een nieuw tabblad"
 
 #: src/features/accounts/customer/SharedWithDembraneCard.tsx
 msgid "Open sales data room"
@@ -2649,6 +2686,7 @@ msgstr "Opties voor {first}"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/BillToFields.tsx
 #: src/features/accounts/staff/AccountsPanel.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Organisation"
 msgstr "Organisatie"
@@ -2661,6 +2699,10 @@ msgstr "Naam organisatie"
 #: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
 msgid "Organisation owners, admins, billing staff and invited members have access to this room."
 msgstr "Eigenaren van de organisatie, beheerders, facturatiemedewerkers en uitgenodigde leden hebben toegang."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Original PDFs from before the move to echo. Invoice copies do not show your current balance."
+msgstr "Originele pdf’s van vóór de overstap naar echo. Op deze facturen staat niet wat je nu nog moet betalen."
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
@@ -2921,6 +2963,10 @@ msgstr "Publiceren zet de demo live. Er gaat geen e-mail uit."
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Publishing sends them the sign-in invitation. Off: no email goes out."
 msgstr "Publiceren stuurt ze de uitnodiging om in te loggen. Uit: er gaat geen e-mail uit."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Purchase order"
+msgstr "Inkooporder"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Push an offer"
@@ -3499,6 +3545,10 @@ msgstr "Ondertekend"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Signed {0}"
 msgstr "Ondertekend op {0}"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Signed {date}"
+msgstr "Ondertekend op {date}"
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Signed by"
@@ -4172,6 +4222,7 @@ msgstr "Proefabonnement"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Try again"
 msgstr "Opnieuw proberen"
 
@@ -4570,6 +4621,7 @@ msgid "Works until {0}"
 msgstr "Geldig tot {0}"
 
 #: src/features/accounts/staff/SupportAccess.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Workspace"
 msgstr "Werkruimte"
 

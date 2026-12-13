@@ -499,8 +499,8 @@ async function one<T>(query: postgres.PendingQuery<postgres.Row[]>): Promise<T> 
 }
 
 /**
- * Gives the runtime login data rights and nothing else: no DDL, no ownership. Default
- * privileges cover tables later migrations create, so a new table never needs a manual grant.
+ * Default privileges cover new application tables. The client archive has a
+ * separate writer. Restrict its runtime permissions again on every deployment.
  */
 export async function grantRuntimeRole(
   url: string,
@@ -513,9 +513,30 @@ export async function grantRuntimeRole(
     for (const schema of schemas) {
       if (!/^[a-z_][a-z0-9_]*$/.test(schema)) throw new Error(`invalid schema name ${schema}`);
       await sql.unsafe(`grant usage on schema ${schema} to ${role}`);
-      await sql.unsafe(
-        `grant select, insert, update, delete on all tables in schema ${schema} to ${role}`,
-      );
+      // Apply the general table grant and its exceptions in one transaction
+      // so a repeated deployment never opens a window for archive writes.
+      await sql.begin(async (tx) => {
+        await tx.unsafe(
+          `grant select, insert, update, delete on all tables in schema ${schema} to ${role}`,
+        );
+        if (schema === "public") {
+          // The API serves filed copies. Only the separate transfer login can
+          // change a filing or inspect provider pointers and approval records.
+          await tx.unsafe(
+            `revoke all privileges on public.account_archive_entry,
+              public.account_archive_original, public.account_archive_source,
+              public.account_archive_workspace from ${role}`,
+          );
+          await tx.unsafe(
+            `grant select (id, org_id, sha256, scope, kind, reference, document_date,
+              published_at, withdrawn_at) on public.account_archive_entry to ${role}`,
+          );
+          await tx.unsafe(
+            `grant select on public.account_archive_original,
+              public.account_archive_workspace to ${role}`,
+          );
+        }
+      });
       await sql.unsafe(
         `grant usage, select, update on all sequences in schema ${schema} to ${role}`,
       );

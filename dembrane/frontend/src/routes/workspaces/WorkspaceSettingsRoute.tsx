@@ -61,6 +61,7 @@ import { UsageCard } from "@/components/workspace/UsageCard";
 import { WorkspaceDataOwnershipSection } from "@/components/workspace/WorkspaceDataOwnershipSection";
 import { WorkspaceLegalBasisSection } from "@/components/workspace/WorkspaceLegalBasisSection";
 import { API_BASE_URL, ENABLE_TRAINING } from "@/config";
+import { DocumentArchive } from "@/features/accounts/customer/DocumentArchive";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useUrlSearch } from "@/hooks/useUrlSearch";
 import { useV2Me } from "@/hooks/useV2Me";
@@ -680,6 +681,12 @@ export const WorkspaceSettingsRoute = () => {
 										<FreeAllowanceCard workspaceId={workspaceId} />
 									)}
 									{workspaceId && <UsageCard workspaceId={workspaceId} />}
+									{seesFinancials && workspaceId && settings.org_id && (
+										<DocumentArchive
+											orgId={settings.org_id}
+											workspaceId={workspaceId}
+										/>
+									)}
 									{seesFinancials && settings.billing_org_managed && (
 										<OrgManagedBillingNotice
 											orgId={settings.org_id}

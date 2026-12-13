@@ -496,6 +496,10 @@ msgstr "Adresse"
 msgid "Address line 2"
 msgstr "Complément d'adresse"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Agreement"
+msgstr "Contrat"
+
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "AI budget this month: {percent}% used"
 msgstr "Budget d'IA ce mois-ci : {percent} % utilisé"
@@ -540,6 +544,10 @@ msgstr "Tous les tickets ({openCount} ouverts)"
 msgid "All types"
 msgstr "Tous les types"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "All years"
+msgstr "Toutes les années"
+
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
@@ -557,6 +565,10 @@ msgstr "Une organisation nommée {name} existe déjà."
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
 msgstr "et"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Annex"
+msgstr "Annexe"
 
 #: src/features/accounts/staff/OfferExtras.tsx
 msgid "Annex name"
@@ -1099,6 +1111,10 @@ msgstr "Créer l'organisation"
 msgid "Create task"
 msgstr "Créer une tâche"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Credit note"
+msgstr "Avoir"
+
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Currency"
 msgstr "Devise"
@@ -1306,6 +1322,10 @@ msgstr "Document consulté"
 msgid "Document withdrawn"
 msgstr "Document retiré"
 
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Document year"
+msgstr "Année du document"
+
 #: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/staff/AccountCardRoute.tsx
@@ -1433,6 +1453,14 @@ msgstr "TVA néerlandaise"
 #: src/features/accounts/staff/AiProviderSection.tsx
 msgid "e.g. DPA annex signed 13 Dec"
 msgstr "ex. : annexe DPA signée le 13 déc."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Earlier documents"
+msgstr "Documents antérieurs"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Earlier documents could not be loaded."
+msgstr "Impossible de charger les documents antérieurs."
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
@@ -1920,6 +1948,10 @@ msgstr "Impliqués dans l’achat"
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx
 msgid "Is that right?"
 msgstr "C’est bien ça ?"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Issued {date}"
+msgstr "Émission le {date}"
 
 #: src/features/accounts/customer/dataroom/personas.ts
 msgid "IT & Security"
@@ -2505,8 +2537,13 @@ msgid "Open live workspace"
 msgstr "Ouvrir l’espace de travail actif"
 
 #: src/features/accounts/staff/AccountCardRoute.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Open PDF"
 msgstr "Ouvrir le PDF"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Open PDF for {name} in a new tab"
+msgstr "Ouvrir le PDF de {name} dans un nouvel onglet"
 
 #: src/features/accounts/customer/SharedWithDembraneCard.tsx
 msgid "Open sales data room"
@@ -2649,6 +2686,7 @@ msgstr "Options pour {first}"
 #: src/features/accounts/staff/FieldEditorRoute.tsx
 #: src/features/accounts/staff/BillToFields.tsx
 #: src/features/accounts/staff/AccountsPanel.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Organisation"
 msgstr "Organisation"
@@ -2661,6 +2699,10 @@ msgstr "Nom de l'organisation"
 #: src/features/accounts/customer/dataroom/SalesDataRoomPage.tsx
 msgid "Organisation owners, admins, billing staff and invited members have access to this room."
 msgstr "Les propriétaires de l’organisation, les administrateurs, l’équipe de facturation et les membres invités ont accès à cet espace."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Original PDFs from before the move to echo. Invoice copies do not show your current balance."
+msgstr "PDF originaux antérieurs au passage à echo. Les copies des factures ne reflètent pas votre solde actuel."
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
@@ -2921,6 +2963,10 @@ msgstr "La publication met la démo en ligne. Aucun e-mail n'est envoyé."
 #: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Publishing sends them the sign-in invitation. Off: no email goes out."
 msgstr "La publication leur envoie l'invitation à se connecter. Désactivé : aucun e-mail n'est envoyé."
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Purchase order"
+msgstr "Bon de commande"
 
 #: src/features/accounts/staff/PushOfferModal.tsx
 msgid "Push an offer"
@@ -3499,6 +3545,10 @@ msgstr "Signé"
 #: src/features/accounts/staff/DocumentRoute.tsx
 msgid "Signed {0}"
 msgstr "Signé le {0}"
+
+#: src/features/accounts/customer/DocumentArchive.tsx
+msgid "Signed {date}"
+msgstr "Signature le {date}"
 
 #: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Signed by"
@@ -4172,6 +4222,7 @@ msgstr "Formule d’essai"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Try again"
 msgstr "Réessayer"
 
@@ -4570,6 +4621,7 @@ msgid "Works until {0}"
 msgstr "Valable jusqu’au {0}"
 
 #: src/features/accounts/staff/SupportAccess.tsx
+#: src/features/accounts/customer/DocumentArchive.tsx
 msgid "Workspace"
 msgstr "Espace de travail"
 

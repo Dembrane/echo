@@ -1638,6 +1638,8 @@ export async function handle(
 				}
 				return rows;
 			}
+			case "listArchive":
+				return { documents: [] };
 			case "accountPage":
 				if (via === "room") {
 					// A room member: the offer and the DPA, the tasks on them (billing details

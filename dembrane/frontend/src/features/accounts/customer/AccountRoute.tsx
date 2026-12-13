@@ -13,6 +13,7 @@ import type { AccountPageT } from "../contract/contract.gen";
 import { AccountsI18n, useAccountsCatalog } from "../i18n";
 import { BillingForm } from "./BillingForm";
 import { BookCallModal } from "./BookCallModal";
+import { DocumentArchive } from "./DocumentArchive";
 import { DocumentsTable } from "./DocumentsTable";
 import { NextSteps } from "./NextSteps";
 import { Sections } from "./PageSection";
@@ -134,16 +135,29 @@ export const AccountDocumentsRoute = () => (
 function DocumentsBody({ orgId, data }: { orgId: string; data: AccountPageT }) {
 	const { data: room } = useRoom(orgId);
 	const [sharing, setSharing] = useState(false);
+	const documents = (
+		<DocumentsTable
+			orgId={orgId}
+			documents={data.documents}
+			title={null}
+			access={data.access}
+			signing={mySigning(room)}
+			onShare={() => setSharing(true)}
+		/>
+	);
 	return (
 		<>
-			<DocumentsTable
-				orgId={orgId}
-				documents={data.documents}
-				title={null}
-				access={data.access}
-				signing={mySigning(room)}
-				onShare={() => setSharing(true)}
-			/>
+			{data.access === "room" ? (
+				documents
+			) : (
+				<Sections>
+					{data.documents.length > 0 && documents}
+					<DocumentArchive
+						orgId={orgId}
+						empty={data.documents.length ? null : documents}
+					/>
+				</Sections>
+			)}
 			<AddPersonModal
 				orgId={orgId}
 				opened={sharing}

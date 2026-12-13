@@ -1,5 +1,5 @@
 import { mkdir, rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { checkKey, type ObjectStorage, type PresignedPost } from "./storage";
 
 /** Where local presigned URLs point; served by `localStorageHandler`. */
@@ -67,15 +67,20 @@ export class FilesystemStorage implements ObjectStorage {
  * POST the portal uses. Mounted by the API only in local and test environments.
  */
 export function localStorageHandler(storage: ObjectStorage, routePath = LOCAL_STORAGE_PATH) {
+  // The archive is served only by authenticated account routes, even in development.
+  const privateKey = (key: string) =>
+    normalize(`/${key}`).toLowerCase().startsWith("/private-archive/");
   return async (req: Request): Promise<Response> => {
     const url = new URL(req.url);
     if (!url.pathname.startsWith(routePath)) return new Response(null, { status: 404 });
     const expires = Number(url.searchParams.get("expires") ?? Number.POSITIVE_INFINITY);
     const rest = decodeURI(url.pathname.slice(routePath.length + 1));
+    if (privateKey(rest)) return new Response(null, { status: 404 });
     try {
       if (req.method === "POST" && !rest) {
         const form = await req.formData();
         const key = String(form.get("key") ?? "");
+        if (privateKey(key)) return new Response(null, { status: 404 });
         const file = form.get("file");
         if (Number(form.get("expires") ?? Number.POSITIVE_INFINITY) < Date.now())
           return new Response("expired", { status: 403 });
