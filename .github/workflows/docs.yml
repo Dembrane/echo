@@ -56,7 +56,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy_1.outputs.page_url || steps.deploy_2.outputs.page_url || steps.deploy.outputs.page_url }}
     permissions:
       contents: read
       pages: write
@@ -82,8 +82,27 @@ jobs:
         id: upload
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with: { path: _site }
+      # GitHub sometimes lists a finished upload late (up to about a minute), and deploy-pages then
+      # stops with "No artifacts named github-pages" although the upload succeeded. It fails before
+      # it creates a deployment, so ask again after a wait instead of failing the release.
       - name: Publish
+        id: deploy_1
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Wait for the upload to be listed
+        if: ${{ steps.deploy_1.outcome == 'failure' }}
+        run: sleep 20
+      - name: Publish, second try
+        id: deploy_2
+        if: ${{ steps.deploy_1.outcome == 'failure' }}
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Wait longer for the upload to be listed
+        if: ${{ steps.deploy_2.outcome == 'failure' }}
+        run: sleep 40
+      - name: Publish, last try
         id: deploy
+        if: ${{ steps.deploy_2.outcome == 'failure' }}
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       # The scripts of the run's own commit: a release tag may carry older ones.
       - name: Check out the scripts
