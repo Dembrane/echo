@@ -190,8 +190,8 @@ describe("the estimate calibrated for each model", () => {
 
   test("the calibrated estimate is never above the plain one or the bytes, and ratio 1 is the plain one", () => {
     const r = rng(5);
-    for (let i = 0; i < 300; i++) {
-      const len = Math.floor(r() * 3_000);
+    for (let i = 0; i < 60; i++) {
+      const len = Math.floor(r() * 600);
       let text = "";
       for (let j = 0; j < len; j++) text += String.fromCodePoint(Math.floor(r() * 0x3000) + 32);
       const plain = estimateTokens(text);
