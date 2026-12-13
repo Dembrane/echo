@@ -25,6 +25,7 @@ import {
   turnStart,
 } from "./guard";
 import { createKnowledge, type Knowledge } from "./knowledge";
+import { LOOKUP_ANSWER_CHARS, LOOKUP_MAX_INPUT_TOKENS, LOOKUP_MAX_STEPS } from "./lookup";
 import {
   formatCanvasActivitySection,
   formatMemorySection,
@@ -314,34 +315,66 @@ export function createAgent(opts: AgentOptions = {}): Agent {
     return v;
   };
 
-  async function callModel(
+  /**
+   * One model call. With `lookup` it runs on that model and is only kept when it called a
+   * tool: its text is held back until then, and null comes back when it answered instead (see
+   * LOOKUP_ANSWER_CHARS), so that nothing of it reaches the host.
+   */
+  async function stream(
     input: StepInput,
     tools: readonly ToolDef[],
     system: string,
     messages: ModelMessage[],
     messageId: string,
     emit: (e: StepEvent) => Promise<void>,
-  ): Promise<ModelCall> {
+    lookup?: LanguageModelV4,
+  ): Promise<ModelCall | null> {
+    const stop = new AbortController();
     const result = streamText({
-      model: input.model as LanguageModelV4,
+      model: lookup ?? (input.model as LanguageModelV4),
       system,
       messages,
       // A call past the reading budget is offered no tools at all.
       ...(tools.length && { tools: toolSetOf(tools).set }),
       maxRetries: 0,
-      abortSignal: input.signal,
+      abortSignal: lookup ? AbortSignal.any([input.signal, stop.signal]) : input.signal,
     });
     let text = "";
+    let held = "";
+    let called = false;
     const rawInputs = new Map<string, unknown>();
-    for await (const part of result.fullStream) {
-      if (part.type === "tool-call") rawInputs.set(part.toolCallId, part.input);
-      else if (part.type === "text-delta") {
-        text += part.text;
-        if (part.text) await emit({ type: "text-delta", messageId, delta: part.text });
-      } else if (part.type === "error") {
-        throw part.error;
+    try {
+      for await (const part of result.fullStream) {
+        if (part.type === "tool-call") {
+          rawInputs.set(part.toolCallId, part.input);
+          called = true;
+        } else if (part.type === "text-delta") {
+          text += part.text;
+          if (!part.text) continue;
+          if (lookup && !called) {
+            held += part.text;
+            if (held.length > LOOKUP_ANSWER_CHARS) {
+              stop.abort();
+              return null;
+            }
+          } else {
+            await emit({ type: "text-delta", messageId, delta: part.text });
+          }
+        } else if (part.type === "error") {
+          throw part.error;
+        }
+        // The narration ahead of the first tool call is shown once the call is known.
+        if (called && held) {
+          const pending = held;
+          held = "";
+          await emit({ type: "text-delta", messageId, delta: pending });
+        }
       }
+    } catch (err) {
+      if (stop.signal.aborted && !input.signal.aborted) return null;
+      throw err;
     }
+    if (lookup && !called) return null;
     const response = await result.response;
     const assistant = response.messages.find((m) => m.role === "assistant") as
       | AssistantModelMessage
@@ -357,6 +390,16 @@ export function createAgent(opts: AgentOptions = {}): Agent {
       }),
     };
   }
+
+  /** A call on the account's own model: always kept. */
+  const callModel = async (
+    input: StepInput,
+    tools: readonly ToolDef[],
+    system: string,
+    messages: ModelMessage[],
+    messageId: string,
+    emit: (e: StepEvent) => Promise<void>,
+  ) => (await stream(input, tools, system, messages, messageId, emit)) as ModelCall;
 
   /**
    * The call past the reading budget: told to answer now and offered no tools, so the turn
@@ -431,22 +474,27 @@ export function createAgent(opts: AgentOptions = {}): Agent {
       // What the model is sent: earlier results condensed. The turn's messages stay whole.
       const sent = condenseEarlierResults(history);
 
-      if (
-        budget > 0 &&
-        hasReadThisTurn(sent, turnStart(sent)) &&
-        estimateRequest(base, toolSetOf(tools).text, sent) > budget
-      )
+      let size: number | undefined;
+      const requestSize = () => {
+        size ??= estimateRequest(base, toolSetOf(tools).text, sent);
+        return size;
+      };
+      if (budget > 0 && hasReadThisTurn(sent, turnStart(sent)) && requestSize() > budget)
         return answerWithinBudget(input, base, sent, messageId, emit);
 
       const nudge = automaticNudge(raw);
-      let call = await callModel(
-        input,
-        tools,
-        nudge ? withRuntimeNote(base, nudge.note) : base,
-        sent,
-        messageId,
-        emit,
-      );
+      // A step that only looks something up runs on the lookup model; one that answers, or
+      // whose lookup model gave no tool call, runs on the account's own.
+      const system = nudge ? withRuntimeNote(base, nudge.note) : base;
+      const lookup =
+        input.lookupModel &&
+        raw.slice(turnStart(raw)).filter((m) => m.role === "assistant").length < LOOKUP_MAX_STEPS &&
+        requestSize() <= LOOKUP_MAX_INPUT_TOKENS
+          ? input.lookupModel
+          : undefined;
+      let call =
+        (lookup && (await stream(input, tools, system, sent, messageId, emit, lookup))) ||
+        (await callModel(input, tools, system, sent, messageId, emit));
       if (nudge && (!call.message || isEmptyAssistantTurn(call.message))) {
         // Only an empty reply is retried: a written answer is the answer. The retry does
         // not replay the empty turn, so the request still ends where the conversation does.
