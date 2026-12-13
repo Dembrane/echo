@@ -48,7 +48,7 @@ Each address gets a result line.
 | "Rate limited" | You reached 20 workspace invites this hour. |
 | "Reactivate plan" | Your plan is cancelled or a payment is overdue. See [seats](#seats). |
 
-An organisation invitation from "Members" offers the role you chose for seven days.
+An organisation invitation from "Members" offers the role you chose for 30 days.
 If the person already has an invitation to the data room, they can still use that
 separate link to join as a Member. If they were asked to sign, the role you choose
 replaces any optional Billing invitation that came with the request. They can still
@@ -97,8 +97,9 @@ Good to know:
 
 ## Links, expiry, resend and revoke
 
-An invitation from "Members" expires after seven days. For an organisation role, check
-the UTC deadline in the email or on the page. If the link has expired or been revoked,
+A new organisation invitation lasts 30 days. A workspace invitation lasts seven days.
+Check the deadline in the email or on the invitation page. Older organisation
+invitations keep their original deadline. If the link has expired or been revoked,
 ask for a new invitation. A used link cannot restore a removed organisation role.
 
 - Choose "Copy invite link" on the result line or under "Pending invites". Each link

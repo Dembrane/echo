@@ -119,8 +119,8 @@ named signer. Billing gives no workspace access on its own.
 
 Joining the data room first makes a new colleague a Member and ends that optional
 Billing invitation. A separate invitation from "Members" also replaces the optional
-Billing invitation. Use the "Members" link to accept that role within seven days.
-Signing never accepts it for you.
+Billing invitation. You have 30 days from the date of the new "Members" invitation
+to accept that role. Signing never accepts it for you.
 
 ## Billing details
 

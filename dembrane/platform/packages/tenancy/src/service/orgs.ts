@@ -94,6 +94,7 @@ import { oneLine } from "./workspaces";
 
 const ORG_ROLES = new Set(["member", "admin", "billing", "owner"]);
 const MANAGERS = ORG_MANAGERS;
+const MEMBERS_INVITATION_DAYS = 30;
 
 /**
  * Renames an organisation, stamps `name_confirmed_at` and opens its projects held by the
@@ -534,7 +535,7 @@ export function orgService(deps: TenancyDeps) {
       });
     },
 
-    /** A Members invitation is valid for seven days, independently of any room link. */
+    /** Each Members invitation starts its own clock, independent of room and signer links. */
     async invite(who: Signed, orgId: string, body: { email: string; role: string }) {
       const member = requireOnboarded(who);
       if (!isUuid(orgId)) throw new NotFoundError("organisation.not_found");
@@ -586,7 +587,7 @@ export function orgService(deps: TenancyDeps) {
           };
         const inviteId = newId();
         const url = link(inviteId, role);
-        const expiresAt = iso(new Date(now.getTime() + 7 * 86_400_000));
+        const expiresAt = iso(new Date(now.getTime() + MEMBERS_INVITATION_DAYS * 86_400_000));
         await withdrawSignerHold(tx, orgId, email, iso(now));
         await insertOrgInvite(tx, {
           id: inviteId,

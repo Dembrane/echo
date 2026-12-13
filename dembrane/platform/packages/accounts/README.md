@@ -25,12 +25,12 @@ participants can manage the people they brought in. Nobody removes themselves he
 ## Which invitation an action can accept
 
 Check the organisation, verified address, purpose, identifier, status and deadline.
-Each invitation expires at its stored timestamp. A resend keeps it. Opening a
-link alone does not accept an invitation.
+Each invitation expires at its stored timestamp. Resending keeps that deadline,
+including for older seven-day Members links. Opening a link alone does not accept it.
 
 | `org_invite.purpose` | New deadline | Effect |
 | --- | --- | --- |
-| `membership` | Seven days from issue | The role offered in Members. Onboarding can accept a first membership. A higher role for an existing member needs explicit acceptance. |
+| `membership` | 30 days from issue | The role offered in Members. Onboarding can accept a first membership. A higher role for an existing member needs explicit acceptance. |
 | `room` | 30 days from issue | Joining opens the room. A newcomer also becomes a Member and can reach workspaces shared with all members. Existing members keep their role. |
 | `signer` | 30 days from issue | An outside signer can opt into Billing when signing, using the exact invitation ID. This deadline does not change the document's signing window. |
 
@@ -56,9 +56,10 @@ access and signing assignments intact. Previously downloaded files cannot be rec
 3. Switch the API, worker and dashboard together. Keep the invite secret unchanged.
    Older dashboards omit the checks for changed drafts and assignments. A client
    that omits Billing consent grants no Billing role.
-4. Verify with synthetic identities and a memory mailer that a new room link
-   still works on day eight while a seven-day Members link does not. Revoke a
-   separate room invitation and verify a queued retry sends nothing.
+4. Verify with synthetic identities and a memory mailer that each new invitation
+   works for 30 days from its own issue. Check that the room link grants only
+   Member and an older seven-day Members link stays expired. Revoke a room
+   invitation and verify a queued retry sends nothing.
 5. For rollback, pause invitation processing again. An older reader cannot
    distinguish purposes and could apply the wrong role. Keep readers that check
    the purpose in service until pending grants have been reconciled.

@@ -185,7 +185,7 @@ const previews: Record<string, Preview> = {
         orgName: "Gemeente Utrecht",
         role: "admin",
         inviteUrl: D,
-        expiresAt: "2027-01-08T12:15:00Z",
+        expiresAt: "2027-01-31T12:15:00Z",
       },
       l,
     ),

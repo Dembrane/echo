@@ -51,7 +51,7 @@ If you are new to the organisation, joining also makes you a Member. That can op
 workspaces shared with all members, including projects and transcripts shared there.
 The 30 days are for accepting the invitation. Access continues until it is removed.
 
-A separate invitation from "Members" lasts seven days. Joining the room does not accept
+A separate invitation from "Members" lasts 30 days from issue. Joining the room does not accept
 a different role offered there. You can still open that invitation before it expires to
 accept a higher role. Check the deadline in each email.
 

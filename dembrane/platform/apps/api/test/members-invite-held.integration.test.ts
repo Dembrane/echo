@@ -219,7 +219,7 @@ run("a Members invitation of someone a naming or the room invited", () => {
     const members = await one(a);
     expect(members.id).not.toBe(naming.id);
     expect(members.role).toBe("member");
-    expect(Date.parse(members.expires_at) - w.clock.now.getTime()).toBe(7 * 86_400_000);
+    expect(Date.parse(members.expires_at) - w.clock.now.getTime()).toBe(30 * 86_400_000);
     expect(members.purpose).toBe("membership");
     expect(membersEmails(a)).toHaveLength(1);
 
@@ -306,22 +306,25 @@ run("a Members invitation of someone a naming or the room invited", () => {
   };
 
   for (const first of ["room", "members"]) {
-    test(`${first} first: the room link grants only member, and the admin link expires on day seven`, async () => {
+    test(`${first} first: each link has 30 days from its own issue and the room grants only member`, async () => {
       const a = fresh("a");
+      const start = w.clock.now.getTime();
+      const day = 86_400_000;
       if (first === "room") await addToRoom(a);
-      await membersInvite(a, "admin");
+      else await membersInvite(a, "admin");
+      w.clock.now = new Date(start + 2 * day);
       if (first === "members") await addToRoom(a);
+      else await membersInvite(a, "admin");
       const token = roomToken(a);
-      const sent = w.clock.now.getTime();
       const grants = await waiting(a);
       expect(
-        grants.map((i) => [i.purpose, i.role, Date.parse(i.expires_at) - sent]).sort(),
+        grants.map((i) => [i.purpose, i.role, Date.parse(i.expires_at) - start]).sort(),
       ).toEqual([
-        ["membership", "admin", 7 * 86_400_000],
-        ["room", "member", 30 * 86_400_000],
+        ["membership", "admin", (first === "members" ? 30 : 32) * day],
+        ["room", "member", (first === "room" ? 30 : 32) * day],
       ]);
       await recipient(a);
-      w.clock.now = new Date(sent + 8 * 86_400_000);
+      w.clock.now = new Date(start + 29 * day);
       expect((await acceptRoom(token)).status).toBe(200);
       expect(await joinedAs(a)).toBe("member");
       expect((await one(a)).purpose).toBe("membership");
@@ -515,9 +518,29 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(sent[0]?.payload).toMatchObject({ text: expect.stringContaining("UTC") });
   });
 
+  test("a seven-day invitation issued before the change keeps its deadline on resend", async () => {
+    const a = fresh("legacy");
+    w.clock.now = new Date(Date.now() - 5 * 86_400_000);
+    await register(a);
+    await membersInvite(a, "admin");
+    const grant = await one(a);
+    const expires = new Date(w.clock.now.getTime() + 7 * 86_400_000).toISOString();
+    await w.db
+      .update(schema.org_invite)
+      .set({ expires_at: expires })
+      .where(eq(schema.org_invite.id, grant.id));
+    expect((await apiAs("admin", "POST", `invites/${grant.id}/resend`)).status).toBe(200);
+    expect(Date.parse((await one(a)).expires_at)).toBe(Date.parse(expires));
+    const sent = apiQueued.filter((j) => (j.payload as { to: string }).to === a);
+    expect(sent).toHaveLength(1);
+    const reminder = emailJob.schema.parse(sent[0]?.payload);
+    expect(reminder.membership?.id).toBe(grant.id);
+    expect(reminder.membership?.expiresAt).toBe((await one(a)).expires_at);
+  });
+
   test("a resend cannot revive an expired Members link", async () => {
     const a = fresh("expired");
-    w.clock.now = new Date(Date.now() - 8 * 86_400_000);
+    w.clock.now = new Date(Date.now() - 30 * 86_400_000);
     await membersInvite(a, "admin");
     const grant = await one(a);
     expect((await apiAs("admin", "POST", `invites/${grant.id}/resend`)).status).toBe(400);
@@ -702,9 +725,9 @@ run("a Members invitation of someone a naming or the room invited", () => {
     expect(bound).toMatchObject({ appUserId: user, labels: ["privacy_ai"] });
   });
 
-  test("a separate valid Members link can be accepted explicitly after joining the room", async () => {
+  test("a separate Members link can be accepted explicitly after joining the room on day 29", async () => {
     const a = fresh("explicit");
-    w.clock.now = new Date();
+    w.clock.now = new Date(Date.now() - 29 * 86_400_000);
     await addToRoom(a);
     await register(a);
     await membersInvite(a, "admin");
