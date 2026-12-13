@@ -214,6 +214,7 @@ describe("model errors", () => {
         maxInput: 262_144,
         maxTotal: 262_144,
         maxOutput: 24_576,
+        tokenRatio: 0.92,
       }),
     );
     expect(refused).toMatchObject({ code: "AGENT_UPSTREAM_413", status: 413 });

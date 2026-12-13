@@ -66,6 +66,7 @@ describe("the model's answer", () => {
           maxInput: 262_144,
           maxTotal: 262_144,
           maxOutput: 24_576,
+          tokenRatio: 0.92,
         }),
       ).message,
     ).toBe("Report content too large for the language model");

@@ -13,6 +13,8 @@ export interface StepInput {
   readonly ctx: TurnContext;
   readonly data: AgentData;
   readonly model: LanguageModelV4;
+  /** The model's `tokenRatio`, for the reading budget's estimate; 1 (the estimate for every model) when unknown. */
+  readonly tokenRatio?: number | undefined;
   /**
    * The conversation so far, without the system prompt: earlier turns as text, this
    * turn's user message, then the response messages of this turn's finished steps.

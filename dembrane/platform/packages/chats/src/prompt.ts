@@ -146,9 +146,15 @@ const renderConversations = (
     ...(hasSummaries && !src.overview && { has_summaries: true }),
   });
 
-/** A prompt's input tokens as the model guard estimates them (estimatePrompt in @dembrane/llm). */
-export const promptTokens = (messages: readonly ChatMessage[]) =>
-  messages.reduce((n, m) => n + MESSAGE_OVERHEAD + estimateTokens(m.content), PROMPT_OVERHEAD);
+/**
+ * A prompt's input tokens as the model guard estimates them (estimatePrompt in @dembrane/llm),
+ * for the model whose `tokenRatio` is given.
+ */
+export const promptTokens = (messages: readonly ChatMessage[], ratio = 1) =>
+  messages.reduce(
+    (n, m) => n + MESSAGE_OVERHEAD + estimateTokens(m.content, ratio),
+    PROMPT_OVERHEAD,
+  );
 
 /** An upper bound on the same that needs no tokenizer: no text has more tokens than bytes. */
 const promptBytes = (messages: readonly ChatMessage[]) =>
@@ -183,6 +189,9 @@ export async function buildChatPrompt(
   },
 ): Promise<ChatPrompt> {
   const { history, limits } = args;
+  // Every estimate here is the model's own, as its guard makes it: a plan that fits by these
+  // is not refused by the guard, and the guard still keeps the window.
+  const tokens = (text: string) => estimateTokens(text, limits.tokenRatio);
   const src = await chatSource(d, args.lockedIds, args.language, args.projectId, args.chatMode);
   const system = (conversations: string): ChatMessage[] => [
     { role: "system", content: src.instructions },
@@ -204,7 +213,7 @@ export async function buildChatPrompt(
   // Most chats: their bytes alone prove they fit, and nothing is tokenized.
   if (fitsWith(promptBytes(whole), desired))
     return { messages: whole, maxOutputTokens: undefined, note: null };
-  const wholeTokens = promptTokens(whole);
+  const wholeTokens = promptTokens(whole, limits.tokenRatio);
   if (fitsWith(wholeTokens, desired))
     return { messages: whole, maxOutputTokens: undefined, note: null };
 
@@ -213,10 +222,10 @@ export async function buildChatPrompt(
   const fixed =
     PROMPT_OVERHEAD +
     3 * MESSAGE_OVERHEAD +
-    estimateTokens(src.instructions) +
-    estimateTokens(src.project) +
-    estimateTokens(renderConversations(src, [])) +
-    (last ? MESSAGE_OVERHEAD + estimateTokens(last.content) : 0);
+    tokens(src.instructions) +
+    tokens(src.project) +
+    tokens(renderConversations(src, [])) +
+    (last ? MESSAGE_OVERHEAD + tokens(last.content) : 0);
 
   // A transcript may be read as its summary; overview already sends summaries only.
   let summaries = new Map<string, string | null>();
@@ -243,13 +252,13 @@ export async function buildChatPrompt(
   const conversations: ConversationCost[] = src.entries.map((e) => {
     const short = asSummary(e);
     return {
-      full: estimateTokens(renderConversations(src, [e.data])),
-      summary: short ? estimateTokens(renderConversations(src, [short], true)) : null,
+      full: tokens(renderConversations(src, [e.data])),
+      summary: short ? tokens(renderConversations(src, [short], true)) : null,
     };
   });
   const costs = earlier.map((m) => ({
     role: m.role as "user" | "assistant",
-    tokens: MESSAGE_OVERHEAD + estimateTokens(m.content),
+    tokens: MESSAGE_OVERHEAD + tokens(m.content),
   }));
 
   let margin = 0;
@@ -274,7 +283,7 @@ export async function buildChatPrompt(
           ...(last ? [last] : []),
         ]
       : whole;
-    const input = promptTokens(messages);
+    const input = promptTokens(messages, limits.tokenRatio);
     const output = plan.output ?? desired;
     // An answer limit is sent only when it is below what the call asks for anyway.
     if (fitsWith(input, output))
