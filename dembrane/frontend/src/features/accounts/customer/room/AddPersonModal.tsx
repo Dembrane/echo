@@ -154,7 +154,7 @@ export function signable(
 	page: AccountPageT,
 	shareDocumentId?: string,
 ): Signing["docs"] {
-	const out: Signing["docs"] = {};
+	const out: Signing["docs"] = Object.create(null);
 	const current = page.documents.find(
 		(d) =>
 			d.kind === "offer" && ["sent", "viewed", "signed"].includes(d.status),
