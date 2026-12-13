@@ -405,6 +405,27 @@ export const staffTriageKeys = {
 	filtered: (kind: string) => ["v2", "admin", "triage", kind] as const,
 };
 
+// The sidebar stays mounted across workflows. It never needs recipient or
+// ticket details, and a failed badge should not retry a rate-limited request.
+export function useOpenTriageCount(enabled: boolean) {
+	const result = useQuery({
+		enabled,
+		queryFn: async ({ signal }) => {
+			const counts = await apiJson<{ total_open: number }>(
+				"/v2/admin/triage/count",
+				{ signal },
+			);
+			return Number.isSafeInteger(counts.total_open) && counts.total_open > 0
+				? counts.total_open
+				: 0;
+		},
+		queryKey: [...staffTriageKeys.all, "count"],
+		retry: false,
+		staleTime: 60_000,
+	});
+	return enabled && !result.isError ? (result.data ?? 0) : 0;
+}
+
 export function useTriageQueue(opts?: {
 	enabled?: boolean;
 	kind?:

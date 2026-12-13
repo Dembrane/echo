@@ -1,14 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import {
-	ActionIcon,
-	Alert,
-	Badge,
-	Button,
-	Group,
-	Stack,
-	Text,
-} from "@mantine/core";
+import { ActionIcon, Badge, Button, Group, Stack, Text } from "@mantine/core";
 import {
 	ArrowSquareOut,
 	Plus,
@@ -19,6 +11,8 @@ import { type CSSProperties, useCallback, useMemo, useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StatStrip, type StatStripItem } from "@/features/staff/charts";
 import { SplitDrawer, StaffPageHeader } from "@/features/staff/shell";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type CustomFieldDef,
 	CustomFieldsSection,
@@ -70,6 +64,7 @@ export function OrganisationsDirectory({
 	enableRemoteViews = true,
 }: OrganisationsDirectoryProps = {}) {
 	const navigate = useI18nNavigate();
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const orgsQuery = useCrmOrganisations(undefined, providedOrgs === undefined);
 	const rows = providedOrgs ?? orgsQuery.data ?? [];
 
@@ -365,6 +360,9 @@ export function OrganisationsDirectory({
 		[],
 	);
 
+	if (providedOrgs === undefined && orgsQuery.isError) {
+		return <LoadFailure retry={() => void orgsQuery.refetch()} />;
+	}
 	return (
 		<Stack
 			gap="lg"
@@ -374,35 +372,31 @@ export function OrganisationsDirectory({
 			<StaffPageHeader
 				navId="organisations"
 				actions={
-					<>
-						<Button
-							component={I18nLink}
-							to="/staff/accounts/new-demo"
-							size="xs"
-							variant="outline"
-							leftSection={<Sparkle size={16} weight="light" />}
-						>
-							<Trans>New demo</Trans>
-						</Button>
-						<Button
-							size="xs"
-							variant="filled"
-							leftSection={<Plus size={16} weight="light" />}
-							onClick={() => setNewDealOpen(true)}
-						>
-							<Trans>New deal</Trans>
-						</Button>
-					</>
+					canEdit && (
+						<>
+							<Button
+								component={I18nLink}
+								to="/staff/accounts/new-demo"
+								size="xs"
+								variant="outline"
+								leftSection={<Sparkle size={16} weight="light" />}
+							>
+								<Trans>New demo</Trans>
+							</Button>
+							<Button
+								size="xs"
+								variant="filled"
+								leftSection={<Plus size={16} weight="light" />}
+								onClick={() => setNewDealOpen(true)}
+							>
+								<Trans>New deal</Trans>
+							</Button>
+						</>
+					)
 				}
 			/>
 
 			<StatStrip items={stats} ariaLabel={t`Organisation summary metrics`} />
-
-			{orgsQuery.isError && (
-				<Alert color="red">
-					<Trans>Could not load organisations.</Trans>
-				</Alert>
-			)}
 
 			<StaffDataView
 				objectKey="organisation"
@@ -427,7 +421,7 @@ export function OrganisationsDirectory({
 			/>
 
 			<NewDealModal
-				opened={newDealOpen}
+				opened={canEdit && newDealOpen}
 				onClose={() => setNewDealOpen(false)}
 				organisations={rows}
 				onCreated={(deal) => navigate(`/staff/deals/${deal.id}`)}

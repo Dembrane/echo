@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	Alert,
 	Badge,
 	Box,
 	Button,
@@ -29,6 +28,8 @@ import {
 	type StatStripItem,
 } from "@/features/staff/charts";
 import { SplitDrawer, StaffPageHeader } from "@/features/staff/shell";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type CustomFieldDef,
 	CustomFieldsSection,
@@ -53,9 +54,9 @@ import {
 	eurToCents,
 	formatEurCents,
 	useCrmDeals,
-	useCrmOrganisations,
 	useUpdateCrmDeal,
 } from "./api";
+import { DealWonReview, evidenceFor, needsWonReview } from "./DealWonReview";
 import { NewDealModal } from "./NewDealModal";
 
 export interface DealsPanelProps {
@@ -311,11 +312,12 @@ export function DealsPanel({
 }: DealsPanelProps = {}) {
 	const navigate = useI18nNavigate();
 	const dealsQuery = useCrmDeals(undefined, providedDeals === undefined);
-	const orgsQuery = useCrmOrganisations(undefined, providedOrgs === undefined);
+	const { write: mayEdit } = useStaffGrant("staff:accounts");
 	const updateDeal = useUpdateCrmDeal();
 
 	const rows = providedDeals ?? dealsQuery.data ?? [];
-	const organisations = providedOrgs ?? orgsQuery.data ?? [];
+	const canEdit =
+		mayEdit && (providedDeals !== undefined || dealsQuery.isSuccess);
 
 	const [searchParams, setSearchParams] = useSearchParams();
 	const rawStageParam = searchParams.get("stage");
@@ -354,6 +356,10 @@ export function DealsPanel({
 	const [quickValueEur, setQuickValueEur] = useState("");
 	const [quickCloseDate, setQuickCloseDate] = useState("");
 	const [drawerMessage, setDrawerMessage] = useState<string | null>(null);
+	const [wonReview, setWonReview] = useState<{
+		deal: CrmDeal;
+		source: "board" | "quick";
+	} | null>(null);
 
 	const openNewDeal = useCallback((stage: CrmDealStage = "prospect") => {
 		setNewDealDefaultStage(stage);
@@ -640,15 +646,23 @@ export function DealsPanel({
 
 	const handleMoveStage = (deal: CrmDeal, newStage: string) => {
 		const typedStage = newStage as CrmDealStage;
-		if (deal.stage === typedStage) return;
+		if (!canEdit || deal.stage === typedStage || updateDeal.isPending) return;
+		if (needsWonReview(deal.stage, typedStage)) {
+			setWonReview({ deal, source: "board" });
+			return;
+		}
 		updateDeal.mutate({
 			dealId: deal.id,
 			payload: { stage: typedStage },
 		});
 	};
 
-	const handleQuickSave = async () => {
-		if (!selectedDeal) return;
+	const handleQuickSave = async (reviewed = false) => {
+		if (!canEdit || !selectedDeal || updateDeal.isPending) return;
+		if (!reviewed && needsWonReview(selectedDeal.stage, quickStage)) {
+			setWonReview({ deal: selectedDeal, source: "quick" });
+			return;
+		}
 		setDrawerMessage(null);
 		try {
 			await updateDeal.mutateAsync({
@@ -667,6 +681,9 @@ export function DealsPanel({
 		}
 	};
 
+	if (providedDeals === undefined && dealsQuery.isError) {
+		return <LoadFailure retry={() => void dealsQuery.refetch()} />;
+	}
 	return (
 		<Stack
 			gap="lg"
@@ -677,10 +694,10 @@ export function DealsPanel({
 
 			<StatStrip items={topStats} ariaLabel={t`Deals pipeline metrics`} />
 
-			{dealsQuery.isError && (
-				<Alert color="red">
-					<Trans>Could not load deals.</Trans>
-				</Alert>
+			{updateDeal.isError && !selectedDeal && (
+				<Text c="red" role="alert">
+					{updateDeal.error.message || t`Could not update deal.`}
+				</Text>
 			)}
 
 			<StaffDataView
@@ -691,16 +708,18 @@ export function DealsPanel({
 				presets={presets}
 				quickFilters={quickFilters}
 				primaryAction={
-					<Button
-						size="xs"
-						variant="filled"
-						leftSection={<Plus size={16} weight="light" />}
-						onClick={() => openNewDeal()}
-					>
-						<Trans>New deal</Trans>
-					</Button>
+					canEdit && (
+						<Button
+							size="xs"
+							variant="filled"
+							leftSection={<Plus size={16} weight="light" />}
+							onClick={() => openNewDeal()}
+						>
+							<Trans>New deal</Trans>
+						</Button>
+					)
 				}
-				onCreateRow={() => openNewDeal()}
+				onCreateRow={canEdit ? () => openNewDeal() : undefined}
 				createRowLabel={t`Add deal`}
 				enableRemoteViews={enableRemoteViews}
 				enableCustomFields
@@ -726,8 +745,10 @@ export function DealsPanel({
 						deal.expected_value_cents != null
 							? centsToEur(deal.expected_value_cents)
 							: null,
-					onCreateInStage: (stageId) => openNewDeal(stageId as CrmDealStage),
-					onMoveStage: handleMoveStage,
+					onCreateInStage: canEdit
+						? (stageId) => openNewDeal(stageId as CrmDealStage)
+						: undefined,
+					onMoveStage: canEdit ? handleMoveStage : undefined,
 					stages: BOARD_STAGES,
 				}}
 				renderSummary={(filtered) => (
@@ -735,10 +756,28 @@ export function DealsPanel({
 				)}
 			/>
 
+			{canEdit && wonReview && rows.includes(wonReview.deal) && (
+				<DealWonReview
+					{...evidenceFor(wonReview.deal)}
+					onCancel={() => setWonReview(null)}
+					onConfirm={() => {
+						setWonReview(null);
+						if (updateDeal.isPending) return;
+						if (wonReview.source === "board")
+							updateDeal.mutate({
+								dealId: wonReview.deal.id,
+								payload: { stage: "won" },
+							});
+						else if (selectedDeal === wonReview.deal)
+							void handleQuickSave(true);
+					}}
+				/>
+			)}
 			<NewDealModal
-				opened={newDealOpen}
+				opened={canEdit && newDealOpen}
 				onClose={() => setNewDealOpen(false)}
-				organisations={organisations}
+				organisations={providedOrgs}
+				deals={providedDeals}
 				defaultStage={newDealDefaultStage}
 				onCreated={(deal) => setSelectedDealId(deal.id)}
 			/>
@@ -800,64 +839,66 @@ export function DealsPanel({
 							</I18nLink>
 						</Group>
 
-						<Stack gap="sm">
-							<Title order={5}>
-								<Trans>Quick update</Trans>
-							</Title>
-							{drawerMessage && (
-								<Text size="xs" c="dimmed">
-									{drawerMessage}
-								</Text>
-							)}
-							<NativeSelect
-								label={t`Stage`}
-								size="sm"
-								value={quickStage}
-								onChange={(e) =>
-									setQuickStage(e.currentTarget.value as CrmDealStage)
-								}
-								data={CRM_DEAL_STAGES.map((stage) => ({
-									label: stage.label,
-									value: stage.id,
-								}))}
-							/>
-							<Group gap="md" grow>
-								<TextInput
-									label={t`Expected value (EUR)`}
+						{canEdit && (
+							<Stack gap="sm">
+								<Title order={5}>
+									<Trans>Quick update</Trans>
+								</Title>
+								{drawerMessage && (
+									<Text size="xs" c="dimmed">
+										{drawerMessage}
+									</Text>
+								)}
+								<NativeSelect
+									label={t`Stage`}
 									size="sm"
-									type="number"
-									min={0}
-									step="100"
-									value={quickValueEur}
-									onChange={(e) => setQuickValueEur(e.currentTarget.value)}
+									value={quickStage}
+									onChange={(e) =>
+										setQuickStage(e.currentTarget.value as CrmDealStage)
+									}
+									data={CRM_DEAL_STAGES.map((stage) => ({
+										label: stage.label,
+										value: stage.id,
+									}))}
 								/>
-								<TextInput
-									label={t`Expected close date`}
-									size="sm"
-									type="date"
-									value={quickCloseDate}
-									onChange={(e) => setQuickCloseDate(e.currentTarget.value)}
-								/>
-							</Group>
-							<Group gap="sm">
-								<Button
-									size="xs"
-									variant="filled"
-									loading={updateDeal.isPending}
-									onClick={() => void handleQuickSave()}
-								>
-									<Trans>Save changes</Trans>
-								</Button>
-								<Button
-									component={I18nLink}
-									to={`/staff/deals/${selectedDeal.id}`}
-									size="xs"
-									variant="subtle"
-								>
-									<Trans>Open full deal</Trans>
-								</Button>
-							</Group>
-						</Stack>
+								<Group gap="md" grow>
+									<TextInput
+										label={t`Expected value (EUR)`}
+										size="sm"
+										type="number"
+										min={0}
+										step="100"
+										value={quickValueEur}
+										onChange={(e) => setQuickValueEur(e.currentTarget.value)}
+									/>
+									<TextInput
+										label={t`Expected close date`}
+										size="sm"
+										type="date"
+										value={quickCloseDate}
+										onChange={(e) => setQuickCloseDate(e.currentTarget.value)}
+									/>
+								</Group>
+								<Group gap="sm">
+									<Button
+										size="xs"
+										variant="filled"
+										loading={updateDeal.isPending}
+										onClick={() => void handleQuickSave()}
+									>
+										<Trans>Save changes</Trans>
+									</Button>
+									<Button
+										component={I18nLink}
+										to={`/staff/deals/${selectedDeal.id}`}
+										size="xs"
+										variant="subtle"
+									>
+										<Trans>Open full deal</Trans>
+									</Button>
+								</Group>
+							</Stack>
+						)}
 
 						{selectedDeal.notes && (
 							<Stack gap="xs">

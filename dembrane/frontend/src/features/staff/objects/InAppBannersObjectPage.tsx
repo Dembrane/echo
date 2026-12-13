@@ -27,6 +27,7 @@ import {
 	NO_TRUNCATE_BADGE_STYLES,
 } from "@/features/staff/communications/labels";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	DateCell,
 	EmptyCell,
@@ -103,6 +104,7 @@ export function InAppBannersObjectPage({
 	onCloseCreateModal,
 	hideEmbeddedPrimaryAction = false,
 }: InAppBannersObjectPageProps) {
+	const { write: canPublish } = useStaffGrant("staff:announcements");
 	const announcementsQuery = useInAppAnnouncements(true);
 	const retireMutation = useUpdateInAppAnnouncementExpiry();
 
@@ -273,7 +275,7 @@ export function InAppBannersObjectPage({
 				kind: "text",
 				label: t`Actions`,
 				render: (row) =>
-					row.banner_status === "active" ? (
+					canPublish && row.banner_status === "active" ? (
 						<Button
 							size="compact-xs"
 							variant="default"
@@ -294,10 +296,10 @@ export function InAppBannersObjectPage({
 				width: 130,
 			},
 		],
-		[retiringId, handleRetire],
+		[canPublish, retiringId, handleRetire],
 	);
 
-	const newBannerButton = (
+	const newBannerButton = canPublish && (
 		<Button
 			size="sm"
 			variant="filled"
@@ -364,7 +366,7 @@ export function InAppBannersObjectPage({
 			/>
 
 			<PublishBannerModal
-				opened={modalOpened}
+				opened={canPublish && modalOpened}
 				onClose={closeModal}
 				onPublished={() => {
 					closeModal();

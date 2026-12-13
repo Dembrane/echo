@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
+import cases from "@/features/staff/workflows/specs/newTicket.feature?raw";
+import { runFeature } from "@/features/staff/workflows/specs/runFeature";
 import {
 	type Call,
 	fakeApi,
@@ -55,11 +57,11 @@ const BOB = {
 	user_id: BOB_ID,
 };
 
-function open() {
+function open(ada = ADA) {
 	const calls = fakeApi((c) => {
 		if (c.method === "POST") return staffTicket();
 		if (c.path.startsWith("/v2/admin/support/people?"))
-			return { more: true, people: [ADA, BOB] };
+			return { more: true, people: [ada, BOB] };
 		return new Response("{}", { status: 404 });
 	});
 	renderAt(
@@ -240,4 +242,119 @@ it("opens the list under the field at once, with a loader, until the people arri
 	search("a");
 	await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
 	expect(screen.queryByText("Searching…")).toBeNull();
+});
+
+runFeature(cases, () => {
+	let calls: Call[] = [];
+	const choose = async (person: typeof ADA | typeof BOB) => {
+		search(person.email);
+		fireEvent.click(
+			await screen.findByRole("option", { name: new RegExp(person.email) }),
+		);
+	};
+	const toggle = () =>
+		fireEvent.click(screen.getByRole("switch", { name: /^Internal/ }));
+	return {
+		"Given Ada has no listed workspace": async () => {
+			calls = open({ ...ADA, orgs: [] });
+			await choose(ADA);
+			expect(screen.getByText(/no listed workspace/i)).toBeTruthy();
+		},
+		"Given Sam has selected Ada and drafted a question": async () => {
+			calls = open();
+			await choose(ADA);
+			write();
+		},
+		"Given the first version was saved before the connection failed": () => {
+			calls = fakeApi(() =>
+				Response.json(
+					{
+						action: "none",
+						code: "support.duplicate_id",
+						detail: "Already saved",
+					},
+					{ status: 409 },
+				),
+			);
+			renderAt(
+				"/en-US/staff/support",
+				<StaffNewTicketModal opened onClose={() => {}} />,
+			);
+			toggle();
+		},
+		"Then Ada and the original question are both visible": () => {
+			expect(screen.getByLabelText("Customer email")).toHaveProperty(
+				"value",
+				ADA.email,
+			);
+			expect(screen.getByLabelText("Subject")).toHaveProperty(
+				"value",
+				"Invoice address",
+			);
+			expect(screen.getByLabelText("Message")).toHaveProperty(
+				"value",
+				"They asked us to change it.",
+			);
+			expect(workspace().value).toBe("Gemeente Testdorp (Testdorp)");
+		},
+		"Then Bob has an empty draft": () => {
+			expect(screen.getByLabelText("Subject")).toHaveProperty("value", "");
+			expect(screen.getByLabelText("Message")).toHaveProperty("value", "");
+			expect(openButton().disabled).toBe(true);
+		},
+		"Then the existing ticket is offered instead of another submission":
+			async () => {
+				const link = await screen.findByRole("link", {
+					name: /Check the existing ticket/,
+				});
+				expect(link.getAttribute("href")).toBe(
+					`/en-US/staff/support/${((await posted(calls)).body as { id: string }).id}`,
+				);
+				expect(openButton().disabled).toBe(true);
+				expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+			},
+		"Then the request to Ada contains only her original question": async () => {
+			expect((await posted(calls)).body).toEqual({
+				body: "They asked us to change it.",
+				id: expect.any(String),
+				internal: false,
+				requester_email: ADA.email,
+				subject: "Invoice address",
+				workspace_id: WS.id,
+			});
+		},
+		"Then the ticket is for Ada without any workspace change": async () => {
+			expect((await posted(calls)).body).toMatchObject({
+				internal: false,
+				requester_email: ADA.email,
+				workspace_id: null,
+			});
+			expect(
+				calls.filter((c) => c.method !== "GET").map((c) => c.path),
+			).toEqual(["/v2/admin/support/tickets"]);
+		},
+		"When Sam chooses Ada again": () => choose(ADA),
+		"When Sam chooses Bob instead": () => choose(BOB),
+		"When Sam opens the ticket": () => fireEvent.click(openButton()),
+		"When Sam returns to the customer ticket": toggle,
+		"When Sam submits an edited version under the same ticket ID": () => {
+			write();
+			fireEvent.click(openButton());
+		},
+		"When Sam switches to an internal ticket and writes a private explanation":
+			() => {
+				toggle();
+				expect(screen.getByLabelText("Subject")).toHaveProperty("value", "");
+				fireEvent.change(screen.getByLabelText("Subject"), {
+					target: { value: "Private discussion" },
+				});
+				fireEvent.change(screen.getByLabelText("Message"), {
+					target: { value: "Check the internal ledger." },
+				});
+			},
+		"When Sam writes a question and opens the ticket": () => {
+			write();
+			fireEvent.click(openButton());
+		},
+	};
 });

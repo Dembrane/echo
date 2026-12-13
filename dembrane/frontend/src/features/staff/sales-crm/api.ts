@@ -120,6 +120,7 @@ export interface CrmOrganisation {
 	arr_cents?: number | null;
 	dpa_signed?: boolean;
 	dpa_status?: string | null;
+	billing_complete?: boolean;
 	has_shared_workspace?: boolean;
 	shared_workspace_id?: string | null;
 	members_count?: number;
@@ -127,9 +128,16 @@ export interface CrmOrganisation {
 	primary_contact_email?: string | null;
 	primary_contact_name?: string | null;
 	owner_email?: string | null;
+	owner_name?: string | null;
 	tier?: string | null;
 	created_at?: string | null;
 	updated_at?: string | null;
+}
+
+export function organisationLabel(org: CrmOrganisation) {
+	return [org.name, org.owner_name || org.slug, org.id.slice(-8)]
+		.filter(Boolean)
+		.join(" · ");
 }
 
 export type DealMotion = "new_logo" | "expansion" | "renewal";
@@ -156,6 +164,7 @@ export interface CrmDeal extends PlanRevenue {
 	lost_reason?: string | null;
 	notes?: string | null;
 	quotes_count?: number;
+	signed_offers_count?: number;
 	documents_count?: number;
 	dpa_signed?: boolean;
 	billing_complete?: boolean;
@@ -249,6 +258,7 @@ export interface UpdateCrmDealPayload extends PlanRevenue {
 export interface AttachDocumentToDealPayload {
 	documentId: string;
 	dealId: string | null;
+	expectedDealId: string | null;
 }
 
 export interface CrmListParams {
@@ -317,14 +327,35 @@ export function formatShortDate(iso: string | null | undefined): string {
 	}).format(d);
 }
 
+/** Both Sales and Quotes use the completed document state. On a
+ * multi-signature offer, signed_at can be the first customer's signature. */
 export function resolveQuoteStatusGroup(
-	status: string,
-): "draft" | "awaiting" | "signed" | "void" {
-	const normalized = status.toLowerCase();
-	if (normalized === "draft") return "draft";
-	if (normalized === "signed" || normalized === "accepted") return "signed";
-	if (normalized === "void" || normalized === "declined") return "void";
-	return "awaiting";
+	quote:
+		| string
+		| Pick<CrmQuote, "status" | "valid_until" | "requires_signature">,
+	today = new Date().toISOString().slice(0, 10),
+): "draft" | "awaiting" | "signed" | "void" | "expired" | "other" {
+	const record = typeof quote === "string" ? { status: quote } : quote;
+	switch (record.status.toLowerCase()) {
+		case "draft":
+			return "draft";
+		case "signed":
+		case "accepted":
+			return "signed";
+		case "declined":
+		case "void":
+			return "void";
+		case "expired":
+			return "expired";
+		case "sent":
+		case "viewed":
+			if (record.requires_signature === false) return "other";
+			if (record.valid_until && record.valid_until.slice(0, 10) < today)
+				return "expired";
+			return "awaiting";
+		default:
+			return "other";
+	}
 }
 
 export function quoteStatusLabel(status: string): string {
@@ -384,7 +415,7 @@ function unwrapArray<T>(payload: unknown, keys: readonly string[]): T[] {
 			return record.items as T[];
 		}
 	}
-	return [];
+	throw new Error("Missing CRM list in response");
 }
 
 function unwrapEntity<T>(payload: unknown, key: string): T {
@@ -585,24 +616,25 @@ export function useCrmQuotes(params?: CrmListParams, enabled = true) {
 export function useAttachDocumentToDeal() {
 	const qc = useQueryClient();
 	return useMutation({
-		mutationFn: async ({ documentId, dealId }: AttachDocumentToDealPayload) => {
+		mutationFn: async ({
+			documentId,
+			dealId,
+			expectedDealId,
+		}: AttachDocumentToDealPayload) => {
 			const res = await apiJson<unknown>(
 				`${CRM_BASE}/documents/${documentId}/attach-deal`,
 				{
-					body: { deal_id: dealId },
+					body: { deal_id: dealId, expected_deal_id: expectedDealId },
 					method: "POST",
 				},
 			);
 			return unwrapEntity<CrmQuote>(res, "document");
 		},
-		onSuccess: (_data, { dealId }) => {
-			qc.invalidateQueries({ queryKey: ["v2", "admin", "crm"] });
-			qc.invalidateQueries({ queryKey: ["v2", "admin", "crm", "quotes"] });
-			qc.invalidateQueries({ queryKey: ["v2", "admin", "crm", "deals"] });
-			qc.invalidateQueries({ queryKey: ["accounts", "staff", "card"] });
-			if (dealId) {
-				qc.invalidateQueries({ queryKey: salesCrmKeys.deal(dealId) });
-			}
+		onSettled: async () => {
+			await Promise.all([
+				qc.invalidateQueries({ queryKey: salesCrmKeys.all }),
+				qc.invalidateQueries({ queryKey: ["accounts", "staff", "card"] }),
+			]);
 		},
 	});
 }

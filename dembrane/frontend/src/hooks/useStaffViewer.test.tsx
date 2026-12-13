@@ -20,6 +20,7 @@ const privateKeys = [
 	["accounts", "shared-room", "company"],
 	["accounts", "demo", "demo-id"],
 	["support", "staff", "ticket", "case"],
+	["feedback", "responses", "admin", { page: 2 }],
 	["v2", "admin", "accounts"],
 	["admin", "free-limits"],
 	["v2", "ai-providers", "staff", "company"],

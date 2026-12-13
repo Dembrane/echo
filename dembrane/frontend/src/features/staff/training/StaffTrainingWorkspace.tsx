@@ -24,6 +24,7 @@ import { I18nLink } from "@/components/common/i18nLink";
 import { TrainingRowActions } from "@/components/training/TrainingRowActions";
 import { StatStrip, type StatStripItem, TrendChart } from "../charts";
 import { StaffPageHeader } from "../shell";
+import { useStaffPermissions } from "../shell/useStaffGrant";
 import sectionTabStyles from "../staffSectionTabs.module.css";
 import {
 	type BulkActionDef,
@@ -222,6 +223,9 @@ export function StaffTrainingWorkspace({
 	enableRemoteViews = true,
 	enableCustomFields = true,
 }: StaffTrainingWorkspaceProps) {
+	const { read, write } = useStaffPermissions();
+	const manage = write("staff:training");
+	const canOpenPerson = read("staff:accounts");
 	const [searchParams, setSearchParams] = useSearchParams();
 
 	const urlTab = searchParams.get("tab") as TrainingTabId | null;
@@ -581,13 +585,13 @@ export function StaffTrainingWorkspace({
 				id: "actions",
 				kind: "text",
 				label: t`Actions`,
-				render: (r) => <TrainingRowActions training={r} />,
+				render: (r) => (manage ? <TrainingRowActions training={r} /> : null),
 				resizable: false,
 				sortable: false,
 				width: 112,
 			},
 		],
-		[],
+		[manage],
 	);
 
 	// -------------------------------------------------------------------------
@@ -775,33 +779,37 @@ export function StaffTrainingWorkspace({
 						>
 							<Trans>Attendance</Trans>
 						</Button>
-						<ActionIcon
-							variant="subtle"
-							color="gray"
-							size="sm"
-							aria-label={t`Edit session ${s.title}`}
-							title={t`Edit session`}
-							onClick={(e) => {
-								e.stopPropagation();
-								setEditingSession(s);
-								setScheduleSessionOpen(true);
-							}}
-						>
-							<PencilSimple size={16} weight="light" />
-						</ActionIcon>
-						<ActionIcon
-							variant="subtle"
-							color="red"
-							size="sm"
-							aria-label={t`Delete session ${s.title}`}
-							title={t`Delete session`}
-							onClick={(e) => {
-								e.stopPropagation();
-								setDeleteTargetSession(s);
-							}}
-						>
-							<Trash size={16} weight="light" />
-						</ActionIcon>
+						{manage && (
+							<>
+								<ActionIcon
+									variant="subtle"
+									color="gray"
+									size="sm"
+									aria-label={t`Edit session ${s.title}`}
+									title={t`Edit session`}
+									onClick={(e) => {
+										e.stopPropagation();
+										setEditingSession(s);
+										setScheduleSessionOpen(true);
+									}}
+								>
+									<PencilSimple size={16} weight="light" />
+								</ActionIcon>
+								<ActionIcon
+									variant="subtle"
+									color="red"
+									size="sm"
+									aria-label={t`Delete session ${s.title}`}
+									title={t`Delete session`}
+									onClick={(e) => {
+										e.stopPropagation();
+										setDeleteTargetSession(s);
+									}}
+								>
+									<Trash size={16} weight="light" />
+								</ActionIcon>
+							</>
+						)}
 					</Group>
 				),
 				resizable: false,
@@ -809,7 +817,7 @@ export function StaffTrainingWorkspace({
 				width: 208,
 			},
 		],
-		[],
+		[manage],
 	);
 
 	const activeSessionIndex = useMemo(
@@ -988,7 +996,7 @@ export function StaffTrainingWorkspace({
 				label: t`Profile`,
 				minWidth: 132,
 				render: (p) =>
-					p.app_user_id ? (
+					canOpenPerson && p.app_user_id ? (
 						<Button
 							component={I18nLink}
 							to={`/staff/people/${p.app_user_id}`}
@@ -1006,7 +1014,7 @@ export function StaffTrainingWorkspace({
 				width: 132,
 			},
 		],
-		[],
+		[canOpenPerson],
 	);
 
 	const activeCertificateIndex = useMemo(
@@ -1218,25 +1226,26 @@ export function StaffTrainingWorkspace({
 				id: "edit_offering",
 				kind: "text",
 				label: t`Edit`,
-				render: (o) => (
-					<ActionIcon
-						variant="subtle"
-						color="gray"
-						size="sm"
-						aria-label={t`Edit ${o.title}`}
-						onClick={(e) => {
-							e.stopPropagation();
-							setEditingOffering(o);
-							setOfferingModalOpen(true);
-						}}
-					>
-						<PencilSimple size={16} weight="light" />
-					</ActionIcon>
-				),
+				render: (o) =>
+					manage && (
+						<ActionIcon
+							variant="subtle"
+							color="gray"
+							size="sm"
+							aria-label={t`Edit ${o.title}`}
+							onClick={(e) => {
+								e.stopPropagation();
+								setEditingOffering(o);
+								setOfferingModalOpen(true);
+							}}
+						>
+							<PencilSimple size={16} weight="light" />
+						</ActionIcon>
+					),
 				sortable: false,
 			},
 		],
-		[],
+		[manage],
 	);
 
 	const tabs: ReadonlyArray<{
@@ -1266,38 +1275,37 @@ export function StaffTrainingWorkspace({
 		},
 	];
 
-	const primaryAction =
-		activeTab === "sessions" ? (
-			<Button
-				variant="filled"
-				size="xs"
-				leftSection={<CalendarPlus size={16} weight="light" />}
-				onClick={() => setScheduleSessionOpen(true)}
-			>
-				<Trans>Schedule session</Trans>
-			</Button>
-		) : activeTab === "offerings" ? (
-			<Button
-				variant="filled"
-				size="xs"
-				leftSection={<Plus size={16} weight="light" />}
-				onClick={() => {
-					setEditingOffering(null);
-					setOfferingModalOpen(true);
-				}}
-			>
-				<Trans>New offering</Trans>
-			</Button>
-		) : (
-			<Button
-				variant="filled"
-				size="xs"
-				leftSection={<Plus size={16} weight="light" />}
-				onClick={() => setCreateTrainingOpen(true)}
-			>
-				<Trans>Create training</Trans>
-			</Button>
-		);
+	const primaryAction = !manage ? undefined : activeTab === "sessions" ? (
+		<Button
+			variant="filled"
+			size="xs"
+			leftSection={<CalendarPlus size={16} weight="light" />}
+			onClick={() => setScheduleSessionOpen(true)}
+		>
+			<Trans>Schedule session</Trans>
+		</Button>
+	) : activeTab === "offerings" ? (
+		<Button
+			variant="filled"
+			size="xs"
+			leftSection={<Plus size={16} weight="light" />}
+			onClick={() => {
+				setEditingOffering(null);
+				setOfferingModalOpen(true);
+			}}
+		>
+			<Trans>New offering</Trans>
+		</Button>
+	) : (
+		<Button
+			variant="filled"
+			size="xs"
+			leftSection={<Plus size={16} weight="light" />}
+			onClick={() => setCreateTrainingOpen(true)}
+		>
+			<Trans>Create training</Trans>
+		</Button>
+	);
 
 	return (
 		<Stack gap="lg">
@@ -1420,7 +1428,7 @@ export function StaffTrainingWorkspace({
 					enableCustomFields={enableCustomFields}
 					availableLayouts={["table"]}
 					selectable
-					bulkActions={practitionerBulkActions}
+					bulkActions={manage ? practitionerBulkActions : undefined}
 					enableCsvExport
 					csvFilename="certified-hosts-certificates.csv"
 					searchPlaceholder={t`Search certified host, email, certificate code, or organisation...`}
@@ -1445,10 +1453,14 @@ export function StaffTrainingWorkspace({
 						availableLayouts={["table"]}
 						csvFilename="training-offerings.csv"
 						searchPlaceholder={t`Search offering title or syllabus...`}
-						onRowClick={(o) => {
-							setEditingOffering(o);
-							setOfferingModalOpen(true);
-						}}
+						onRowClick={
+							manage
+								? (o) => {
+										setEditingOffering(o);
+										setOfferingModalOpen(true);
+									}
+								: undefined
+						}
 						isLoading={offeringsQuery.isLoading}
 						emptyTitle={t`No training offerings configured`}
 						emptyDescription={t`Create an offering to define pricing, duration, validity, and syllabus.`}
@@ -1458,13 +1470,13 @@ export function StaffTrainingWorkspace({
 
 			{/* Modals & attendance SplitDrawer */}
 			<CreateTrainingModal
-				opened={createTrainingOpen}
+				opened={manage && createTrainingOpen}
 				onClose={() => setCreateTrainingOpen(false)}
 				orgOptions={knownOrgOptions}
 			/>
 
 			<ScheduleSessionModal
-				opened={scheduleSessionOpen}
+				opened={manage && scheduleSessionOpen}
 				editingSession={editingSession}
 				onClose={() => {
 					setScheduleSessionOpen(false);
@@ -1525,7 +1537,7 @@ export function StaffTrainingWorkspace({
 			/>
 
 			<OfferingModal
-				opened={offeringModalOpen}
+				opened={manage && offeringModalOpen}
 				offering={editingOffering}
 				onClose={() => {
 					setOfferingModalOpen(false);
@@ -1534,7 +1546,7 @@ export function StaffTrainingWorkspace({
 			/>
 
 			<Modal
-				opened={deleteTargetSession !== null}
+				opened={manage && deleteTargetSession !== null}
 				onClose={() => setDeleteTargetSession(null)}
 				title={t`Delete session`}
 				size="sm"
@@ -1577,7 +1589,7 @@ export function StaffTrainingWorkspace({
 			</Modal>
 
 			<BulkRevokeModal
-				opened={revokeTargets.length > 0}
+				opened={manage && revokeTargets.length > 0}
 				count={revokeTargets.length}
 				targets={revokeTargets}
 				loading={bulkPractitionerMutation.isPending}

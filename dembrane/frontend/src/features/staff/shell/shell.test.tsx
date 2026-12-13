@@ -474,13 +474,20 @@ describe("SplitDrawer", () => {
 		expect(onClose).toHaveBeenCalledTimes(1);
 	});
 
-	it("renders right-anchored Mantine Drawer in default drawer mode without polluting inner flex direction", () => {
+	it("names the dialog after the record and accepts a status badge below the title", () => {
 		renderWithProviders(
-			<SplitDrawer opened title="Deal #7" onClose={() => {}}>
+			<SplitDrawer
+				opened
+				title="Deal #7"
+				subtitle={<Badge>Proposal</Badge>}
+				onClose={() => {}}
+			>
 				<div>Deal details</div>
 			</SplitDrawer>,
 		);
 
+		expect(screen.getByRole("dialog", { name: "Deal #7" })).toBeTruthy();
+		expect(screen.getByText("Proposal").closest("p")).toBeNull();
 		expect(screen.getByTestId("split-drawer")).toBeTruthy();
 		expect(screen.getByText("Deal #7")).toBeTruthy();
 		expect(screen.getByText("Deal details")).toBeTruthy();

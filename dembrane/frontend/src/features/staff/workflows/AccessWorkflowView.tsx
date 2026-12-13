@@ -2,7 +2,6 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Alert, Anchor, Group, Stack, Tabs, Text, Title } from "@mantine/core";
 import { ArrowSquareOut, Warning } from "@phosphor-icons/react";
-import { useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
 import {
 	StaffPolicyMatrixTab,
@@ -19,18 +18,21 @@ import {
 	SupportSessionsObjectPage,
 	useStaffApiKeys,
 } from "@/features/staff/objects";
+import { useWorkflowTab } from "@/features/staff/shell/recordNavigation";
 import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 
 /** Authorisation matrix, company stack access, API keys, support sessions, and audit log. */
 export function AccessWorkflowView() {
 	const { read, automations } = useStaffPermissions();
 	const audit = read("staff:audit");
-	const [requestedTab, setActiveTab] = useState<string>("matrix");
-	const activeTab =
-		(!audit && ["audit", "sessions"].includes(requestedTab)) ||
-		(!automations && requestedTab === "automations")
-			? "matrix"
-			: requestedTab;
+	const { activeTab, setActiveTab } = useWorkflowTab(
+		"matrix",
+		"stack",
+		"keys",
+		audit && "sessions",
+		audit && "audit",
+		automations && "automations",
+	);
 	const matrix = useAccessMatrix();
 	const roster = useStaffRoster(audit);
 	const keys = useStaffApiKeys();
@@ -135,7 +137,11 @@ export function AccessWorkflowView() {
 				<Tabs.Panel value="matrix" pt="md">
 					<Stack gap="sm">
 						<Group gap="md">
-							<Anchor component={I18nLink} to="/staff/staff-members" size="sm">
+							<Anchor
+								component={I18nLink}
+								to="/staff/staff-members?workflow=access"
+								size="sm"
+							>
 								<Group gap={4} wrap="nowrap">
 									<Trans>Open the staff directory</Trans>
 									<ArrowSquareOut size={16} weight="light" />
@@ -143,7 +149,7 @@ export function AccessWorkflowView() {
 							</Anchor>
 							<Anchor
 								component={I18nLink}
-								to="/staff/objects/policies"
+								to="/staff/objects/policies?workflow=access"
 								size="sm"
 							>
 								<Group gap={4} wrap="nowrap">
@@ -153,7 +159,7 @@ export function AccessWorkflowView() {
 							</Anchor>
 							<Anchor
 								component={I18nLink}
-								to="/staff/objects/policy-grants"
+								to="/staff/objects/policy-grants?workflow=access"
 								size="sm"
 							>
 								<Group gap={4} wrap="nowrap">

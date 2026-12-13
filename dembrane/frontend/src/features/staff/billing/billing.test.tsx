@@ -59,12 +59,23 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-function renderWorkbench(ui: ReactNode, initialEntries = ["/"]) {
+function renderWorkbench(
+	ui: ReactNode,
+	initialEntries = ["/"],
+	policies = ["staff:billing", "staff:accounts"],
+	readOnly: string[] = [],
+) {
 	const qc = new QueryClient({
 		defaultOptions: {
 			mutations: { retry: false },
 			queries: { retry: false },
 		},
+	});
+	qc.setQueryData(["v2", "me"], {
+		directus_user_id: "sam",
+		is_staff: true,
+		staff_policies: policies,
+		staff_read_only: readOnly,
 	});
 	return render(
 		<I18nProvider i18n={i18n}>
@@ -663,12 +674,12 @@ describe("SubscriptionsDataView", () => {
 			}),
 		).toBeTruthy();
 
-		// 1-click cross-links point to invoices filtered by org name and Organisation 360
+		// Use the organisation ID even when several organisations share a name
 		const invoicesLink = within(dialog).getByRole("link", {
 			name: /View invoices for this organisation/,
 		});
 		expect(invoicesLink.getAttribute("href")).toBe(
-			"/staff/invoices?q=Gemeente%20Utrecht",
+			"/staff/invoices?org_id=org-utrecht",
 		);
 
 		const openOrgLink = within(dialog).getByRole("link", {
@@ -1049,7 +1060,7 @@ describe("InvoicesLedgerView", () => {
 		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 
-	it("guards unsafe payment_url/pdf_url schemes (Security F-04), preserves exact cents, and supports Mark paid in drawer", async () => {
+	it("preserves exact cents, rejects unsafe links and never creates another invoice to mark this one paid", async () => {
 		const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
 			new Response(JSON.stringify({ status: "paid" }), {
 				headers: { "Content-Type": "application/json" },
@@ -1114,18 +1125,13 @@ describe("InvoicesLedgerView", () => {
 			within(dialog).queryByRole("link", { name: /Download PDF/ }),
 		).toBeNull();
 
-		// Mark paid workflow posts to /v2/admin/billing-accounts/:accountId/mark-invoice-paid
-		fireEvent.click(within(dialog).getByTestId("invoice-mark-paid-trigger"));
-		fireEvent.click(within(dialog).getByTestId("invoice-mark-paid-confirm"));
-
-		await waitFor(() => {
-			expect(fetchSpy).toHaveBeenCalledWith(
-				expect.stringContaining(
-					"/v2/admin/billing-accounts/ba-utrecht/mark-invoice-paid",
-				),
-				expect.objectContaining({ method: "POST" }),
-			);
-		});
+		expect(
+			within(dialog).queryByRole("button", { name: /Mark paid/i }),
+		).toBeNull();
+		expect(within(table).queryByRole("link", { name: "PDF" })).toBeNull();
+		expect(
+			fetchSpy.mock.calls.some(([, init]) => init?.method === "POST"),
+		).toBe(false);
 	});
 
 	it("includes unattached free workspaces in rollup accounts and filters accurately when Free tier is selected", () => {
@@ -1199,6 +1205,8 @@ describe("InvoicesLedgerView", () => {
 			/>,
 		);
 
+		expect(screen.queryByText("Paid")).toBeNull();
+		expect(screen.getByText("Free tier")).toBeTruthy();
 		expect(screen.getAllByText("Buurtinitiatief Free").length).toBeGreaterThan(
 			0,
 		);

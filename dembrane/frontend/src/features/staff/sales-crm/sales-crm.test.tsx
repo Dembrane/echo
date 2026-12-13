@@ -21,6 +21,8 @@ import type {
 	CustomFieldDef,
 	CustomFieldValueRecord,
 } from "@/features/staff/views";
+import dealDecisions from "@/features/staff/workflows/specs/dealDecisions.feature?raw";
+import { runFeature } from "@/features/staff/workflows/specs/runFeature";
 import { theme } from "@/theme";
 import {
 	CRM_DEAL_KIND_LABELS,
@@ -305,6 +307,7 @@ function LocationProbe() {
 function renderWithProviders(
 	ui: ReactNode,
 	initialEntry = "/en-US/staff/deals",
+	readOnly = false,
 ) {
 	const qc = new QueryClient({
 		defaultOptions: {
@@ -316,6 +319,7 @@ function renderWithProviders(
 		directus_user_id: "staff",
 		is_staff: true,
 		staff_policies: ["staff:accounts"],
+		staff_read_only: readOnly ? ["staff:accounts"] : [],
 	});
 	return render(
 		<I18nProvider i18n={i18n}>
@@ -581,6 +585,14 @@ describe("DealsPanel", () => {
 		fireEvent.change(within(dialog).getByLabelText(/Deal name/i), {
 			target: { value: "New regional pilot" },
 		});
+		const create = within(dialog).getByRole("button", {
+			name: "Create deal",
+		}) as HTMLButtonElement;
+		expect(create.disabled).toBe(true);
+		fireEvent.change(within(dialog).getByLabelText(/Organisation/i), {
+			target: { value: "org-brabant" },
+		});
+		expect(create.disabled).toBe(false);
 		fireEvent.change(within(dialog).getByLabelText(/Kind/i), {
 			target: { value: "partnership" },
 		});
@@ -598,7 +610,10 @@ describe("DealsPanel", () => {
 		await waitFor(() => {
 			expect(fetchMock).toHaveBeenCalledWith(
 				expect.stringContaining("/v2/admin/crm/deals"),
-				expect.objectContaining({ method: "POST" }),
+				expect.objectContaining({
+					body: expect.stringContaining('"org_id":"org-brabant"'),
+					method: "POST",
+				}),
 			);
 		});
 	});
@@ -793,13 +808,17 @@ describe("DealDetailPage", () => {
 				name: "Gemeente Utrecht",
 			},
 			quotes: [SAMPLE_QUOTES[0]],
-			unattached_documents: [SAMPLE_QUOTES[2]],
+			unattached_documents: [{ ...SAMPLE_QUOTES[2], org_id: "org-utrecht" }],
 		};
 
 		const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
 			new Response(
 				JSON.stringify({
-					document: { ...SAMPLE_QUOTES[2], deal_id: "deal-1" },
+					document: {
+						...SAMPLE_QUOTES[2],
+						deal_id: "deal-1",
+						org_id: "org-utrecht",
+					},
 				}),
 				{ headers: { "Content-Type": "application/json" }, status: 200 },
 			),
@@ -826,7 +845,17 @@ describe("DealDetailPage", () => {
 		// Switch to Quotes & documents tab and attach a document
 		fireEvent.click(screen.getByRole("tab", { name: /Quotes & documents/i }));
 		expect(screen.getByText("Utrecht 2027 Enterprise Offer")).toBeTruthy();
-		fireEvent.click(screen.getByRole("button", { name: /Attach document/i }));
+		const attachButton = screen.getByRole("button", {
+			name: /Attach document/i,
+		}) as HTMLButtonElement;
+		expect(attachButton.disabled).toBe(true);
+		fireEvent.change(screen.getByLabelText(/Organisation document/i), {
+			target: { value: "doc-offer-3" },
+		});
+		expect(
+			screen.getByRole("link", { name: "Check document" }).getAttribute("href"),
+		).toMatch(/org-utrecht\/documents\/doc-offer-3$/);
+		fireEvent.click(attachButton);
 
 		await waitFor(() => {
 			expect(fetchMock).toHaveBeenCalledWith(
@@ -1153,7 +1182,7 @@ describe("NewDealModal, OrgDataRoomSection ordering, and cross-query invalidatio
 		fireEvent.change(nameInput, { target: { value: "Draft pilot deal" } });
 		fireEvent.change(stageSelect, { target: { value: "negotiation" } });
 
-		// Organisations load while modal is open -> fills empty orgId without wiping typed name/stage
+		// Loading the options keeps the draft intact and leaves the choice to the user.
 		rerender(
 			<I18nProvider i18n={i18n}>
 				<MantineProvider theme={theme}>
@@ -1174,7 +1203,7 @@ describe("NewDealModal, OrgDataRoomSection ordering, and cross-query invalidatio
 		const orgSelect = within(dialog).getByLabelText(
 			/Organisation/i,
 		) as HTMLSelectElement;
-		expect(orgSelect.value).toBe("org-utrecht");
+		expect(orgSelect.value).toBe("");
 
 		// User changes selected organisation, then background refetch produces a new array reference
 		fireEvent.change(orgSelect, { target: { value: "org-brabant" } });
@@ -1418,6 +1447,7 @@ describe("NewDealModal, OrgDataRoomSection ordering, and cross-query invalidatio
 							attachDoc.mutate({
 								dealId: "deal-1",
 								documentId: "doc-offer-1",
+								expectedDealId: null,
 							})
 						}
 					>
@@ -1533,7 +1563,7 @@ describe("Neon Deep Audit 1 CRM regressions", () => {
 		expect(within(dialog).getByText("Create deal")).toBeTruthy();
 	});
 
-	it("renders all account_compliance_record statuses cleanly and advances selectedDocId after attach", async () => {
+	it("shows all compliance statuses and requires a fresh document choice after each attachment", async () => {
 		const attachCalls: Array<{ deal_id: string | null; docId: string }> = [];
 		vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
 			const url = String(input);
@@ -1578,7 +1608,17 @@ describe("Neon Deep Audit 1 CRM regressions", () => {
 			],
 			documents: [SAMPLE_QUOTES[0]],
 			quotes: [SAMPLE_QUOTES[0]],
-			unattached_documents: [SAMPLE_QUOTES[2], SAMPLE_QUOTES[3]],
+			unattached_documents: [
+				{ ...SAMPLE_QUOTES[2], org_id: "org-utrecht" },
+				{ ...SAMPLE_QUOTES[3], org_id: "org-utrecht" },
+				{ ...SAMPLE_QUOTES[3], id: "wrong-org" },
+				{
+					...SAMPLE_QUOTES[3],
+					deal_id: "other",
+					id: "wrong-deal",
+					org_id: "org-utrecht",
+				},
+			],
 		};
 
 		renderWithProviders(
@@ -1589,14 +1629,20 @@ describe("Neon Deep Audit 1 CRM regressions", () => {
 		const select = screen.getByLabelText(
 			/Organisation document/i,
 		) as HTMLSelectElement;
-		expect(select.value).toBe("doc-offer-3");
+		expect(select.value).toBe("");
+		expect([...select.options].map((o) => o.value)).toEqual([
+			"",
+			"doc-offer-3",
+			"doc-offer-4",
+		]);
+		fireEvent.change(select, { target: { value: "doc-offer-3" } });
 
 		fireEvent.click(screen.getByRole("button", { name: /Attach document/i }));
 		await waitFor(() => {
 			expect(attachCalls).toEqual([
 				{ deal_id: "deal-1", docId: "doc-offer-3" },
 			]);
-			expect(select.value).toBe("doc-offer-4");
+			expect(select.value).toBe("");
 		});
 
 		fireEvent.click(screen.getByRole("tab", { name: /Compliance/i }));
@@ -1762,4 +1808,128 @@ describe("Neon Deep Audit 1 CRM regressions", () => {
 			"https://trust.example.nl/dpia-2026.pdf",
 		);
 	});
+});
+
+runFeature(dealDecisions, () => {
+	const patches: string[] = [];
+	const boot = (ui: ReactNode, readOnly = false) => {
+		vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
+			if (options?.method && options.method !== "GET")
+				patches.push(String(url));
+			return Response.json({ items: [] });
+		});
+		renderWithProviders(ui, "/en-US/staff/deals", readOnly);
+	};
+	const deal = SAMPLE_DEALS[1];
+	const board = (stage: CrmDeal["stage"]) =>
+		boot(
+			<DealsPanel
+				deals={[{ ...deal, stage }]}
+				organisations={SAMPLE_ORGS}
+				enableRemoteViews={false}
+			/>,
+		);
+	const chooseWon = (field: HTMLElement) =>
+		fireEvent.change(field, { target: { value: "won" } });
+	const review = async () =>
+		within(
+			await screen.findByRole("dialog", { name: /Mark this deal as won/ }),
+		);
+	const check = async (name: string) => {
+		const modal = await review();
+		expect(modal.getByText(new RegExp(name))).toBeTruthy();
+		expect(modal.getByText(/automatic emails/)).toBeTruthy();
+		expect(patches).toEqual([]);
+		return modal;
+	};
+	return {
+		"Given a parked opportunity without a DPA": () => board("parked"),
+		"Given an account reader opens a deal with an organisation-wide DPA": () =>
+			boot(
+				<DealDetailPage
+					deal={{
+						...deal,
+						documents: [
+							{
+								...SAMPLE_QUOTES[2],
+								deal_id: "another",
+								kind: "dpa",
+								title: "Shared DPA",
+							},
+						],
+						unattached_documents: [],
+					}}
+				/>,
+				true,
+			),
+		"Given an open deal record without a DPA": () =>
+			boot(<DealDetailPage deal={{ ...deal, unattached_documents: [] }} />),
+		"Given an open opportunity without a DPA": () => board("proposal"),
+		"Then nothing is written to Sales": () => expect(patches).toEqual([]),
+		"Then the DPA is visible without attachment, detachment or stage controls":
+			async () => {
+				await screen.findByText("Shared DPA");
+				expect(
+					screen.queryByRole("button", {
+						name: /Attach|Detach|Mark won|Mark lost/,
+					}),
+				).toBeNull();
+				expect(
+					(
+						within(screen.getByTestId("deal-stage-progression")).getByRole(
+							"button",
+							{ name: "Won" },
+						) as HTMLButtonElement
+					).disabled,
+				).toBe(true);
+			},
+		"Then the review names the deal, missing DPA and possible email":
+			async () => {
+				expect(
+					(await check(deal.name)).getByText(/data processing agreement/i),
+				).toBeTruthy();
+			},
+		"Then the review names the new deal and possible email": () =>
+			check("Regional pilot"),
+		"When Jules cancels the review": async () => {
+			fireEvent.click((await review()).getByRole("button", { name: "Cancel" }));
+			await waitFor(() =>
+				expect(
+					screen.queryByRole("dialog", { name: /Mark this deal as won/ }),
+				).toBeNull(),
+			);
+		},
+		"When Jules changes the stage to Won in quick edit": async () => {
+			fireEvent.click(await screen.findByText(deal.name));
+			chooseWon(await screen.findByLabelText("Stage"));
+			fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+		},
+		"When Jules checks its documents": () =>
+			fireEvent.click(screen.getByRole("tab", { name: /Quotes & documents/ })),
+		"When Jules chooses Won in the overview and saves": async () => {
+			chooseWon(await screen.findByLabelText("Stage"));
+			fireEvent.click(screen.getByRole("button", { name: "Save deal" }));
+		},
+		"When Jules creates a separate deal at the Won stage": async () => {
+			fireEvent.click(await screen.findByRole("button", { name: "New deal" }));
+			const form = within(await screen.findByRole("dialog"));
+			fireEvent.change(form.getByLabelText(/Organisation/), {
+				target: { value: deal.org_id },
+			});
+			fireEvent.change(form.getByLabelText(/Deal name/), {
+				target: { value: "Regional pilot" },
+			});
+			chooseWon(form.getByLabelText("Stage"));
+			fireEvent.click(form.getByRole("button", { name: "Create deal" }));
+		},
+		"When Jules moves the card to Won with the keyboard": async () => {
+			fireEvent.click(
+				await screen.findByRole("button", { name: /Expand Parked/i }),
+			);
+			fireEvent.keyDown(await screen.findByText(deal.name), {
+				key: "ArrowRight",
+				shiftKey: true,
+			});
+		},
+	};
 });

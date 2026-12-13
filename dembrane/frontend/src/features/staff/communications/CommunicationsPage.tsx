@@ -8,7 +8,6 @@ import {
 	Group,
 	Loader,
 	Modal,
-	MultiSelect,
 	Select,
 	SimpleGrid,
 	Stack,
@@ -48,27 +47,24 @@ import {
 	EmptyCell,
 	type StaffColumnDef,
 	StaffDataView,
-	useSavedViews,
 } from "@/features/staff/views";
+import { AudienceEstimate } from "./AudienceEstimate";
+import { AudienceRules } from "./AudienceRules";
+import { AudienceViewSelect, useAudienceViews } from "./AudienceViewSelect";
 import {
-	type AudienceBase,
 	type AudienceFilterSpec,
-	type AudienceOrgRole,
-	type AudienceOrgStage,
 	type AudiencePreviewResponse,
-	type AudienceRoomLabel,
-	type AudienceTier,
 	EMAIL_MESSAGE_CLASSES,
 	EMAIL_TOPICS,
 	type EmailCampaignDto,
 	type EmailMessageClass,
 	type EmailTopic,
+	previewCampaignAudience,
 	useAddSuppression,
 	useCampaigns,
 	useDeliverabilityHealth,
 	useDraftCampaignFromResource,
 	useInAppAnnouncements,
-	usePreviewCampaignAudience,
 	useSuppressions,
 } from "./api";
 import { BrevoImportModal } from "./BrevoImportModal";
@@ -85,6 +81,7 @@ import {
 	NO_TRUNCATE_BADGE_STYLES,
 	topicLabel,
 } from "./labels";
+import { useCampaignPreview } from "./useCampaignPreview";
 
 type CommunicationsTab =
 	| "campaigns"
@@ -93,7 +90,6 @@ type CommunicationsTab =
 	| "consent"
 	| "deliverability";
 
-const TABULAR = { fontVariantNumeric: "tabular-nums" } as const;
 const SURFACE_CARD = {
 	background: "var(--app-surface)",
 	borderBottom: "1px solid var(--app-quiet)",
@@ -304,7 +300,7 @@ export function CommunicationsPage() {
 			/>
 
 			<DraftFromResourceModal
-				opened={resourcePickerOpen}
+				opened={canCompose && read("staff:accounts") && resourcePickerOpen}
 				onClose={() => setResourcePickerOpen(false)}
 				onDrafted={(campaign) => {
 					setResourcePickerOpen(false);
@@ -313,7 +309,7 @@ export function CommunicationsPage() {
 			/>
 
 			<BrevoImportModal
-				opened={brevoModalOpen}
+				opened={write("staff:communications_send") && brevoModalOpen}
 				onClose={() => setBrevoModalOpen(false)}
 			/>
 		</Stack>
@@ -519,8 +515,8 @@ function DraftFromResourceModal({
 // ---------------------------------------------------------------------------
 
 function AudiencesAndConsentTab() {
-	const orgViewsQuery = useSavedViews("organisations");
-	const savedViews = orgViewsQuery.data ?? [];
+	const { write } = useStaffPermissions();
+	const canExplore = write("staff:announcements");
 
 	const [messageClass, setMessageClass] =
 		useState<EmailMessageClass>("product");
@@ -531,19 +527,22 @@ function AudiencesAndConsentTab() {
 		orgRoles: ["owner", "admin"],
 		orgStages: ["customer"],
 	});
-	const [preview, setPreview] = useState<AudiencePreviewResponse | null>(null);
-
-	const previewMutation = usePreviewCampaignAudience();
-
-	const handleExploreAudience = async () => {
-		const res = await previewMutation.mutateAsync({
-			audienceFilter: filter,
-			messageClass,
-			savedViewId,
-			topic: messageClass === "service" ? null : topic,
-		});
-		setPreview(res);
-	};
+	const source = useAudienceViews(canExplore, savedViewId);
+	const load = useMemo(
+		() =>
+			!canExplore || (savedViewId && !source.available)
+				? null
+				: () =>
+						previewCampaignAudience({
+							audienceFilter: filter,
+							messageClass,
+							savedViewId,
+							topic: messageClass === "service" ? null : topic,
+						}),
+		[canExplore, source.available, filter, messageClass, savedViewId, topic],
+	);
+	const result = useCampaignPreview(load, false);
+	const preview = result.data;
 
 	const sampleRecipientColumns = useMemo<StaffColumnDef<SampleRecipientRow>[]>(
 		() => [
@@ -622,231 +621,110 @@ function AudiencesAndConsentTab() {
 			<Alert color="primary" icon={<LockSimple size={16} weight="light" />}>
 				<Group gap="sm" align="center" wrap="wrap">
 					<Badge size="sm" variant="outline" color="primary">
-						<Trans>Participant tables isolated by construction</Trans>
+						<Trans>Participant data stays out of email audiences</Trans>
 					</Badge>
 					<Text size="sm">
 						<Trans>
-							Broadcast audience resolution queries only controller-data tables
-							(organisations, memberships, room people, and training attendees).
-							Participant transcripts, audio, and survey tables are never joined
-							or readable here.
+							Choose organisation members, data room contacts or training
+							attendees. Participant recordings, transcripts and survey answers
+							are unavailable here.
 						</Trans>
 					</Text>
 				</Group>
 			</Alert>
 
-			{/* Interactive live audience explorer */}
-			<Box p="md" style={SURFACE_CARD}>
-				<Stack gap="md">
-					<Group justify="space-between" align="center" wrap="wrap">
-						<Group gap="xs">
-							<Users size={16} weight="light" />
-							<Title order={4}>
-								<Trans>Live audience eligibility explorer</Trans>
-							</Title>
-						</Group>
-						<Button
-							variant="filled"
-							size="sm"
-							leftSection={<ArrowsClockwise size={16} weight="light" />}
-							loading={previewMutation.isPending}
-							onClick={handleExploreAudience}
-						>
-							<Trans>Evaluate audience eligibility</Trans>
-						</Button>
-					</Group>
-
-					<SimpleGrid cols={{ base: 1, lg: 4, sm: 2 }} spacing="md">
-						<Select
-							label={t`Message class`}
-							value={messageClass}
-							onChange={(v) => {
-								if (v === "service" || v === "product" || v === "marketing") {
-									setMessageClass(v);
-								}
-							}}
-							data={EMAIL_MESSAGE_CLASSES.map((c) => ({
-								label: messageClassLabel(c),
-								value: c,
-							}))}
-						/>
-						<Select
-							label={t`Topic`}
-							disabled={messageClass === "service"}
-							value={topic}
-							onChange={(v) => {
-								if (v) setTopic(v as EmailTopic);
-							}}
-							data={EMAIL_TOPICS.map((item) => ({
-								label: topicLabel(item),
-								value: item,
-							}))}
-						/>
-						<Select
-							label={t`Contact source`}
-							value={filter.base}
-							onChange={(v) => {
-								if (v)
-									setFilter((prev) => ({ ...prev, base: v as AudienceBase }));
-							}}
-							data={[
-								{ label: t`Organisation members`, value: "org_members" },
-								{ label: t`Data room people`, value: "room_people" },
-								{ label: t`Members and room people`, value: "both" },
-								{ label: t`Training attendees`, value: "training_attendees" },
-							]}
-						/>
-						<Select
-							label={t`Saved view (optional)`}
-							clearable
-							placeholder={t`Any saved view`}
-							value={savedViewId}
-							onChange={setSavedViewId}
-							data={savedViews.map((v) => ({ label: v.name, value: v.id }))}
-						/>
-					</SimpleGrid>
-
-					<SimpleGrid cols={{ base: 1, lg: 4, sm: 2 }} spacing="md">
-						<MultiSelect
-							label={t`Plan tiers`}
-							value={[...(filter.tiers ?? [])]}
-							onChange={(vals) =>
-								setFilter((prev) => ({
-									...prev,
-									tiers: vals as AudienceTier[],
-								}))
-							}
-							data={[
-								{ label: t`Free`, value: "free" },
-								{ label: t`Innovator`, value: "innovator" },
-								{ label: t`Changemaker`, value: "changemaker" },
-								{ label: t`Guardian`, value: "guardian" },
-							]}
-						/>
-						<MultiSelect
-							label={t`Organisation stages`}
-							value={[...(filter.orgStages ?? [])]}
-							onChange={(vals) =>
-								setFilter((prev) => ({
-									...prev,
-									orgStages: vals as AudienceOrgStage[],
-								}))
-							}
-							data={[
-								{ label: t`Customer`, value: "customer" },
-								{ label: t`Prospect`, value: "prospect" },
-								{ label: t`Churned`, value: "churned" },
-							]}
-						/>
-						<MultiSelect
-							label={t`Organisation roles`}
-							value={[...(filter.orgRoles ?? [])]}
-							onChange={(vals) =>
-								setFilter((prev) => ({
-									...prev,
-									orgRoles: vals as AudienceOrgRole[],
-								}))
-							}
-							data={[
-								{ label: t`Owner`, value: "owner" },
-								{ label: t`Admin`, value: "admin" },
-								{ label: t`Billing`, value: "billing" },
-								{ label: t`Member`, value: "member" },
-							]}
-						/>
-						<MultiSelect
-							label={t`Buyer-committee labels`}
-							value={[...(filter.roomLabels ?? [])]}
-							onChange={(vals) =>
-								setFilter((prev) => ({
-									...prev,
-									roomLabels: vals as AudienceRoomLabel[],
-								}))
-							}
-							data={[
-								{ label: t`Go-ahead`, value: "go_ahead" },
-								{ label: t`Rollout`, value: "rollout" },
-								{ label: t`IT and security`, value: "it_security" },
-								{ label: t`Privacy and AI`, value: "privacy_ai" },
-								{
-									label: t`Contract and purchasing`,
-									value: "contract_purchasing",
-								},
-								{
-									label: t`Staff stakeholders`,
-									value: "staff_stakeholders",
-								},
-							]}
-						/>
-					</SimpleGrid>
-
-					{preview && (
-						<Stack gap="md" pt="md" style={HAIRLINE_TOP}>
-							<Group gap="lg" wrap="wrap" style={TABULAR}>
-								<Stack gap={0}>
-									<Text size="xs" c="dimmed">
-										<Trans>Eligible recipients</Trans>
-									</Text>
-									<Text size="xl" c="green">
-										<b>{preview.eligibleCount}</b>
-									</Text>
-								</Stack>
-								<Stack gap={0}>
-									<Text size="xs" c="dimmed">
-										<Trans>Free-tier soft-opt-in blocked</Trans>
-									</Text>
-									<Text size="lg">
-										{preview.excludedCounts.freeTierNotEligibleForSoftOptIn}
-									</Text>
-								</Stack>
-								<Stack gap={0}>
-									<Text size="xs" c="dimmed">
-										<Trans>Missing explicit opt-in</Trans>
-									</Text>
-									<Text size="lg">
-										{preview.excludedCounts.missingExplicitConsent}
-									</Text>
-								</Stack>
-								<Stack gap={0}>
-									<Text size="xs" c="dimmed">
-										<Trans>Suppressed</Trans>
-									</Text>
-									<Text size="lg">{preview.excludedCounts.suppressed}</Text>
-								</Stack>
-								<Stack gap={0}>
-									<Text size="xs" c="dimmed">
-										<Trans>Topic unsubscribed</Trans>
-									</Text>
-									<Text size="lg">
-										{preview.excludedCounts.unsubscribedTopic}
-									</Text>
-								</Stack>
-								<Stack gap={0}>
-									<Text size="xs" c="dimmed">
-										<Trans>7-day cap reached</Trans>
-									</Text>
-									<Text size="lg">
-										{preview.excludedCounts.frequencyCapped}
-									</Text>
-								</Stack>
+			{canExplore && (
+				<Box p="md" style={SURFACE_CARD}>
+					<Stack gap="md">
+						<Group justify="space-between" align="center" wrap="wrap">
+							<Group gap="xs">
+								<Users size={16} weight="light" />
+								<Title order={4}>
+									<Trans>Audience preview</Trans>
+								</Title>
 							</Group>
+							<Button
+								variant="filled"
+								size="sm"
+								leftSection={<ArrowsClockwise size={16} weight="light" />}
+								disabled={!load}
+								loading={result.pending}
+								onClick={result.refresh}
+							>
+								<Trans>Check eligibility</Trans>
+							</Button>
+						</Group>
 
-							{preview.sampleRecipients.length > 0 && (
-								<StaffDataView
-									objectKey="audience_sample"
-									urlNamespace="audience_sample"
-									rows={preview.sampleRecipients}
-									columns={sampleRecipientColumns}
-									getRowId={(row) => row.email}
-									enableRemoteViews={false}
-									enableCsvExport={false}
-									searchPlaceholder={t`Filter sample recipients`}
+						<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+							<Select
+								label={t`Message class`}
+								value={messageClass}
+								onChange={(v) => {
+									if (v === "service" || v === "product" || v === "marketing") {
+										setMessageClass(v);
+									}
+								}}
+								data={EMAIL_MESSAGE_CLASSES.map((c) => ({
+									label: messageClassLabel(c),
+									value: c,
+								}))}
+							/>
+							<Select
+								label={t`Topic`}
+								disabled={messageClass === "service"}
+								value={topic}
+								onChange={(v) => {
+									if (v) setTopic(v as EmailTopic);
+								}}
+								data={EMAIL_TOPICS.map((item) => ({
+									label: topicLabel(item),
+									value: item,
+								}))}
+							/>
+						</SimpleGrid>
+						<AudienceRules
+							filter={filter}
+							onChange={(patch) => setFilter((prev) => ({ ...prev, ...patch }))}
+							usesView={Boolean(savedViewId)}
+							applied={preview?.appliedFilter}
+							invalidView={result.invalidView}
+						>
+							{(source.read || savedViewId) && (
+								<AudienceViewSelect
+									source={source}
+									optional
+									onChange={setSavedViewId}
 								/>
 							)}
-						</Stack>
-					)}
-				</Stack>
-			</Box>
+						</AudienceRules>
+						{result.error && !result.invalidView && (
+							<Alert color="red" role="alert">
+								<Trans>
+									Could not check the audience. Check the filters and try again.
+								</Trans>
+							</Alert>
+						)}
+						{preview && (
+							<Stack gap="md" pt="md" style={HAIRLINE_TOP}>
+								<AudienceEstimate preview={preview} />
+
+								{preview.sampleRecipients.length > 0 && (
+									<StaffDataView
+										objectKey="audience_sample"
+										urlNamespace="audience_sample"
+										rows={preview.sampleRecipients}
+										columns={sampleRecipientColumns}
+										getRowId={(row) => row.email}
+										enableRemoteViews={false}
+										enableCsvExport={false}
+										searchPlaceholder={t`Filter sample recipients`}
+									/>
+								)}
+							</Stack>
+						)}
+					</Stack>
+				</Box>
+			)}
 
 			<ConsentObjectPage embedded includeEventsLedger />
 		</Stack>
@@ -864,6 +742,7 @@ function SuppressionsAndDeliverabilityTab({
 	health: ReturnType<typeof useDeliverabilityHealth>["data"] | null;
 	onOpenBrevoModal: () => void;
 }) {
+	const { write } = useStaffPermissions();
 	const [manualEmail, setManualEmail] = useState("");
 	const [manualReason, setManualReason] = useState<
 		"admin" | "unsubscribe_all" | "hard_bounce" | "complaint"
@@ -999,99 +878,103 @@ function SuppressionsAndDeliverabilityTab({
 				</Group>
 			</Alert>
 
-			{/* Brevo CSV Import card */}
-			<Box p="md" style={SURFACE_CARD}>
-				<Group justify="space-between" align="center" wrap="wrap" gap="md">
-					<Stack gap="xs">
-						<Title order={4}>
-							<Trans>Brevo unsubscribe & bounce CSV import</Trans>
-						</Title>
-						<Text size="sm" c="dimmed">
-							<Trans>
-								Import historical unsubscribes and hard bounces from Brevo into
-								the suppression list before sending your first native broadcast.
-							</Trans>
-						</Text>
-					</Stack>
-					<Button
-						variant="filled"
-						leftSection={<UploadSimple size={16} weight="light" />}
-						onClick={onOpenBrevoModal}
-					>
-						<Trans>Import Brevo CSV</Trans>
-					</Button>
-				</Group>
-			</Box>
+			{write("staff:communications_send") && (
+				<>
+					<Box p="md" style={SURFACE_CARD}>
+						<Group justify="space-between" align="center" wrap="wrap" gap="md">
+							<Stack gap="xs">
+								<Title order={4}>
+									<Trans>Brevo unsubscribe & bounce CSV import</Trans>
+								</Title>
+								<Text size="sm" c="dimmed">
+									<Trans>
+										Import historical unsubscribes and hard bounces from Brevo
+										into the suppression list before sending your first native
+										broadcast.
+									</Trans>
+								</Text>
+							</Stack>
+							<Button
+								variant="filled"
+								leftSection={<UploadSimple size={16} weight="light" />}
+								onClick={onOpenBrevoModal}
+							>
+								<Trans>Import Brevo CSV</Trans>
+							</Button>
+						</Group>
+					</Box>
 
-			{/* Manual suppression entry */}
-			<Box p="md" style={SURFACE_CARD}>
-				<Stack gap="md">
-					<Title order={5}>
-						<Trans>Add manual suppression</Trans>
-					</Title>
-					<Group gap="md" align="flex-end" wrap="wrap">
-						<TextInput
-							label={t`Email address`}
-							placeholder="person@example.org"
-							value={manualEmail}
-							onChange={(e) => setManualEmail(e.currentTarget.value)}
-							w={260}
-						/>
-						<Select
-							label={t`Reason`}
-							w={180}
-							value={manualReason}
-							onChange={(v) => {
-								if (
-									v === "admin" ||
-									v === "unsubscribe_all" ||
-									v === "hard_bounce" ||
-									v === "complaint"
-								) {
-									setManualReason(v);
-								}
-							}}
-							data={[
-								{ label: t`Staff suppressed`, value: "admin" },
-								{ label: t`Unsubscribed all`, value: "unsubscribe_all" },
-								{ label: t`Hard bounce`, value: "hard_bounce" },
-								{ label: t`Spam complaint`, value: "complaint" },
-							]}
-						/>
-						<TextInput
-							label={t`Audit note (optional)`}
-							placeholder={t`Ticket or legal request reference`}
-							value={manualNote}
-							onChange={(e) => setManualNote(e.currentTarget.value)}
-							w={240}
-						/>
-						<Button
-							variant="default"
-							leftSection={<Prohibit size={16} weight="light" />}
-							disabled={!manualEmail.trim()}
-							loading={addSuppressionMutation.isPending}
-							onClick={handleManualSuppress}
-						>
-							<Trans>Suppress address</Trans>
-						</Button>
-					</Group>
+					{/* Manual suppression entry */}
+					<Box p="md" style={SURFACE_CARD}>
+						<Stack gap="md">
+							<Title order={5}>
+								<Trans>Add manual suppression</Trans>
+							</Title>
+							<Group gap="md" align="flex-end" wrap="wrap">
+								<TextInput
+									label={t`Email address`}
+									placeholder="person@example.org"
+									value={manualEmail}
+									onChange={(e) => setManualEmail(e.currentTarget.value)}
+									w={260}
+								/>
+								<Select
+									label={t`Reason`}
+									w={180}
+									value={manualReason}
+									onChange={(v) => {
+										if (
+											v === "admin" ||
+											v === "unsubscribe_all" ||
+											v === "hard_bounce" ||
+											v === "complaint"
+										) {
+											setManualReason(v);
+										}
+									}}
+									data={[
+										{ label: t`Staff suppressed`, value: "admin" },
+										{ label: t`Unsubscribed all`, value: "unsubscribe_all" },
+										{ label: t`Hard bounce`, value: "hard_bounce" },
+										{ label: t`Spam complaint`, value: "complaint" },
+									]}
+								/>
+								<TextInput
+									label={t`Audit note (optional)`}
+									placeholder={t`Ticket or legal request reference`}
+									value={manualNote}
+									onChange={(e) => setManualNote(e.currentTarget.value)}
+									w={240}
+								/>
+								<Button
+									variant="default"
+									leftSection={<Prohibit size={16} weight="light" />}
+									disabled={!manualEmail.trim()}
+									loading={addSuppressionMutation.isPending}
+									onClick={handleManualSuppress}
+								>
+									<Trans>Suppress address</Trans>
+								</Button>
+							</Group>
 
-					{manualMsg && (
-						<Alert
-							color={manualMsg.tone}
-							icon={
-								manualMsg.tone === "green" ? (
-									<CheckCircle size={16} weight="light" />
-								) : (
-									<Warning size={16} weight="light" />
-								)
-							}
-						>
-							{manualMsg.text}
-						</Alert>
-					)}
-				</Stack>
-			</Box>
+							{manualMsg && (
+								<Alert
+									color={manualMsg.tone}
+									icon={
+										manualMsg.tone === "green" ? (
+											<CheckCircle size={16} weight="light" />
+										) : (
+											<Warning size={16} weight="light" />
+										)
+									}
+								>
+									{manualMsg.text}
+								</Alert>
+							)}
+						</Stack>
+					</Box>
+				</>
+			)}
 
 			<Stack gap="sm">
 				<Stack gap={0}>

@@ -35,7 +35,7 @@ export interface KanbanBoardProps<T> extends KanbanViewProps<T> {
 	getValueEur?: (item: T) => number | null | undefined;
 	renderCard?: (item: T) => ReactNode;
 	onCardClick?: (item: T) => void;
-	onMoveStage: (item: T, newStage: string) => void;
+	onMoveStage?: (item: T, newStage: string) => void;
 }
 
 const MAX_CARD_FIELDS = 4;
@@ -167,7 +167,7 @@ interface SortableCardProps<T> {
 	onCardClick?: (item: T) => void;
 	onOpenPeek?: (item: T) => void;
 	onOpenFull?: (item: T) => void;
-	onMoveStage: (item: T, newStage: string) => void;
+	onMoveStage?: (item: T, newStage: string) => void;
 }
 
 function SortableKanbanCard<T>({
@@ -193,21 +193,21 @@ function SortableKanbanCard<T>({
 		transform,
 		transition,
 		isDragging,
-	} = useSortable({ id: itemId });
+	} = useSortable({ disabled: !onMoveStage, id: itemId });
 
 	const clickHandler = onCardClick ?? onOpenPeek;
 	const peekHandler = onOpenPeek ?? onCardClick;
 	const fullHandler = onOpenFull ?? peekHandler;
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		if (event.shiftKey && event.key === "ArrowLeft") {
+		if (onMoveStage && event.shiftKey && event.key === "ArrowLeft") {
 			event.preventDefault();
 			event.stopPropagation();
 			const prev = visibleStages[stageIndex - 1];
 			if (prev) onMoveStage(item, prev.id);
 			return;
 		}
-		if (event.shiftKey && event.key === "ArrowRight") {
+		if (onMoveStage && event.shiftKey && event.key === "ArrowRight") {
 			event.preventDefault();
 			event.stopPropagation();
 			const next = visibleStages[stageIndex + 1];
@@ -250,7 +250,7 @@ function SortableKanbanCard<T>({
 					transform: CSS.Transform.toString(transform),
 					transition,
 				}}
-				{...attributes}
+				{...(onMoveStage ? attributes : { role: "button", tabIndex: 0 })}
 				{...listeners}
 				onClick={(event) => {
 					if (!isDragging && !event.defaultPrevented) {
@@ -293,7 +293,7 @@ interface StageLaneProps<T> {
 	onCardClick?: (item: T) => void;
 	onOpenPeek?: (item: T) => void;
 	onOpenFull?: (item: T) => void;
-	onMoveStage: (item: T, newStage: string) => void;
+	onMoveStage?: (item: T, newStage: string) => void;
 	onCreateInStage?: (stageId: string) => void;
 }
 
@@ -578,7 +578,7 @@ export function KanbanBoard<T>({
 		}
 
 		if (destinationStage && destinationStage !== getStage(draggedItem)) {
-			onMoveStage(draggedItem, destinationStage);
+			onMoveStage?.(draggedItem, destinationStage);
 		}
 	};
 

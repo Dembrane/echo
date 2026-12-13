@@ -16,7 +16,10 @@ import {
 import { ArrowSquareOut, Check, Ticket, X } from "@phosphor-icons/react";
 import { useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { draftId } from "@/features/support/api";
+import { readApiError } from "@/lib/errors/read";
 import {
 	type FeedbackTriageStatus,
 	useCreateFollowUpTicket,
@@ -28,8 +31,6 @@ export interface FeedbackFollowUpBarProps {
 	feedbackId: string;
 	userEmail?: string | null;
 	workspaceId?: string | null;
-	prompt?: string | null;
-	responseSnapshot?: string | null;
 	comment?: string | null;
 }
 
@@ -43,107 +44,148 @@ const STATUS_META: Record<
 	untriaged: { color: "gray", label: () => t`Untriaged` },
 };
 
-function buildDefaultSubject(
-	comment?: string | null,
-	prompt?: string | null,
-): string {
-	const raw = (comment?.trim() || prompt?.trim() || "").replace(/\s+/g, " ");
-	if (!raw) return t`Follow-up on response feedback`;
-	const clipped = raw.length > 72 ? `${raw.slice(0, 69)}...` : raw;
-	return t`Follow-up: ${clipped}`;
+type Draft = { subject: string; body: string };
+type Submission =
+	| { state: "editing" }
+	| { state: "uncertain" }
+	| { state: "linking" | "linked"; id: string; number: number };
+
+export function FeedbackFollowUpBar(props: FeedbackFollowUpBarProps) {
+	// Next and Previous reuse the drawer. Neither audience nor the ticket retry
+	// identifier may carry over to another feedback entry.
+	return <FeedbackActions key={props.feedbackId} {...props} />;
 }
 
-function buildDefaultBody({
-	comment,
-	prompt,
-	responseSnapshot,
-}: Pick<
-	FeedbackFollowUpBarProps,
-	"comment" | "prompt" | "responseSnapshot"
->): string {
-	const parts: string[] = [];
-	const nl = String.fromCharCode(10);
-	if (comment?.trim()) {
-		parts.push(`${t`Feedback comment:`}${nl}${comment.trim()}`);
-	}
-	if (prompt?.trim()) {
-		parts.push(`${t`Question:`}${nl}${prompt.trim()}`);
-	}
-	if (responseSnapshot?.trim()) {
-		const excerpt =
-			responseSnapshot.trim().length > 600
-				? `${responseSnapshot.trim().slice(0, 597)}...`
-				: responseSnapshot.trim();
-		parts.push(`${t`Response excerpt:`}${nl}${excerpt}`);
-	}
-	return parts.join(`${nl}${nl}`);
-}
-
-export function FeedbackFollowUpBar({
+function FeedbackActions({
 	feedbackId,
 	userEmail,
 	workspaceId,
-	prompt,
-	responseSnapshot,
 	comment,
 }: FeedbackFollowUpBarProps) {
+	const { read, write } = useStaffPermissions();
 	const statesQuery = useFeedbackTriageStates([feedbackId]);
 	const patchTriage = usePatchFeedbackTriage();
 	const createFollowUp = useCreateFollowUpTicket();
-
+	const [submission, setSubmission] = useState<Submission>({
+		state: "editing",
+	});
 	const currentState = statesQuery.data?.[feedbackId];
-	const triageStatus: FeedbackTriageStatus =
-		currentState?.triage_status ?? "untriaged";
-	const linkedTicketId = currentState?.linked_ticket_id ?? null;
-
+	const triageStatus =
+		submission.state === "linked" && !currentState?.linked_ticket_id
+			? "ticket_opened"
+			: (currentState?.triage_status ?? "untriaged");
+	const linkedTicketId =
+		currentState?.linked_ticket_id ??
+		(submission.state === "linked" ? submission.id : null);
+	const canReview = write("staff:feedback") && statesQuery.isSuccess;
+	const canCreate =
+		canReview &&
+		write("staff:support", "staff:support_open") &&
+		!linkedTicketId;
 	const [modalOpen, setModalOpen] = useState(false);
-	const [subject, setSubject] = useState("");
-	const [body, setBody] = useState("");
+	const [staffDraft, setStaffDraft] = useState<Draft>({
+		body: "",
+		subject: "",
+	});
+	const [customerDraft, setCustomerDraft] = useState<Draft>({
+		body: "",
+		subject: "",
+	});
 	const [email, setEmail] = useState("");
-	const [internal, setInternal] = useState(false);
+	const [internal, setInternal] = useState(true);
 	const [clientTicketId, setClientTicketId] = useState("");
 	const [submitError, setSubmitError] = useState<string | null>(null);
+	const { subject, body } = internal ? staffDraft : customerDraft;
+	const change = internal ? setStaffDraft : setCustomerDraft;
+	const pending = patchTriage.isPending || createFollowUp.isPending;
+	const locked = pending || submission.state !== "editing";
 
 	const openFollowUpModal = () => {
-		setSubject(buildDefaultSubject(comment, prompt));
-		setBody(buildDefaultBody({ comment, prompt, responseSnapshot }));
-		setEmail(userEmail ?? "");
-		setInternal(!userEmail);
-		setClientTicketId(draftId());
-		setSubmitError(null);
+		if (!canCreate || pending) return;
+		if (submission.state === "editing") {
+			// The full model exchange stays behind the feedback permission.
+			setStaffDraft({
+				body: comment?.trim() ?? "",
+				subject: t`Follow-up on response feedback`,
+			});
+			setCustomerDraft({ body: "", subject: "" });
+			setEmail(userEmail ?? "");
+			setInternal(true);
+			setClientTicketId(draftId());
+			setSubmitError(null);
+		}
 		setModalOpen(true);
 	};
-
 	const closeFollowUpModal = () => {
-		setModalOpen(false);
-		setSubmitError(null);
+		if (!pending) setModalOpen(false);
 	};
-
+	const valid =
+		subject.trim() &&
+		body.trim() &&
+		body.trim().length <= 8000 &&
+		(internal || email.trim());
 	const handleSubmitFollowUp = async () => {
-		const cleanSubject = subject.trim();
-		const cleanBody = body.trim();
-		if (!cleanSubject || !cleanBody) return;
+		if (!canCreate || pending || !valid || submission.state === "linked")
+			return;
 		setSubmitError(null);
+		let ticket: { id: string; number: number };
 		try {
-			await createFollowUp.mutateAsync({
-				body: cleanBody,
-				clientTicketId: clientTicketId || undefined,
-				feedbackId,
-				internal,
-				requester_email: internal ? null : email.trim() || null,
-				subject: cleanSubject,
-				workspace_id: workspaceId ?? null,
-			});
-			closeFollowUpModal();
+			ticket =
+				submission.state === "linking"
+					? submission
+					: await createFollowUp.mutateAsync({
+							body: body.trim(),
+							clientTicketId,
+							internal,
+							requester_email: internal ? null : email.trim(),
+							subject: subject.trim(),
+							workspace_id: internal ? null : (workspaceId ?? null),
+						});
 		} catch (error) {
+			const status = readApiError(error).status;
+			if (!status || status >= 500 || status === 408) {
+				setSubmission({ state: "uncertain" });
+				setSubmitError(
+					t`The server did not confirm the ticket. Retry the same request to check without creating a duplicate.`,
+				);
+			} else {
+				setSubmission({ state: "editing" });
+				setSubmitError(
+					t`Could not open the ticket. Check the recipient, workspace and message.`,
+				);
+			}
+			return;
+		}
+		const created = { id: ticket.id, number: ticket.number };
+		setSubmission({ state: "linking", ...created });
+		try {
+			await patchTriage.mutateAsync({
+				feedbackId,
+				linked_ticket_id: ticket.id,
+				triage_status: "ticket_opened",
+			});
+			setSubmission({ state: "linked", ...created });
+			setModalOpen(false);
+		} catch {
 			setSubmitError(
-				error instanceof Error && error.message
-					? error.message
-					: t`Could not create follow-up ticket. Try again.`,
+				t`Ticket #${ticket.number} was created, but the link failed. Retry only the link.`,
 			);
 		}
 	};
-
+	if (statesQuery.isError)
+		return <LoadFailure retry={() => void statesQuery.refetch()} />;
+	if (!statesQuery.isSuccess)
+		return (
+			<Text size="xs" role="status">
+				<Trans>Checking for a linked ticket…</Trans>
+			</Text>
+		);
+	const createLabel =
+		submission.state === "linking"
+			? t`Retry link`
+			: submission.state === "uncertain"
+				? t`Retry the same ticket`
+				: t`Create follow-up support ticket`;
 	const statusMeta = STATUS_META[triageStatus];
 
 	return (
@@ -166,51 +208,57 @@ export function FeedbackFollowUpBar({
 				</Badge>
 
 				<Group gap="xs" align="center" justify="flex-start" wrap="wrap">
-					{triageStatus !== "reviewed" && (
-						<Button
-							size="xs"
-							variant="default"
-							leftSection={
-								<Check size={16} weight="light" aria-hidden="true" />
-							}
-							loading={
-								patchTriage.isPending &&
-								patchTriage.variables?.triage_status === "reviewed"
-							}
-							onClick={() =>
-								patchTriage.mutate({
-									feedbackId,
-									triage_status: "reviewed",
-								})
-							}
-							data-testid="feedback-mark-reviewed"
-						>
-							<Trans>Mark reviewed</Trans>
-						</Button>
-					)}
+					{canReview &&
+						submission.state === "editing" &&
+						triageStatus !== "reviewed" && (
+							<Button
+								disabled={pending}
+								size="xs"
+								variant="default"
+								leftSection={
+									<Check size={16} weight="light" aria-hidden="true" />
+								}
+								loading={
+									patchTriage.isPending &&
+									patchTriage.variables?.triage_status === "reviewed"
+								}
+								onClick={() =>
+									patchTriage.mutate({
+										feedbackId,
+										triage_status: "reviewed",
+									})
+								}
+								data-testid="feedback-mark-reviewed"
+							>
+								<Trans>Mark reviewed</Trans>
+							</Button>
+						)}
 
-					{triageStatus !== "dismissed" && (
-						<Button
-							size="xs"
-							variant="subtle"
-							leftSection={<X size={16} weight="light" aria-hidden="true" />}
-							loading={
-								patchTriage.isPending &&
-								patchTriage.variables?.triage_status === "dismissed"
-							}
-							onClick={() =>
-								patchTriage.mutate({
-									feedbackId,
-									triage_status: "dismissed",
-								})
-							}
-							data-testid="feedback-dismiss"
-						>
-							<Trans>Dismiss</Trans>
-						</Button>
-					)}
+					{canReview &&
+						submission.state === "editing" &&
+						triageStatus !== "dismissed" && (
+							<Button
+								disabled={pending}
+								size="xs"
+								variant="subtle"
+								leftSection={<X size={16} weight="light" aria-hidden="true" />}
+								loading={
+									patchTriage.isPending &&
+									patchTriage.variables?.triage_status === "dismissed"
+								}
+								onClick={() =>
+									patchTriage.mutate({
+										feedbackId,
+										triage_status: "dismissed",
+									})
+								}
+								data-testid="feedback-dismiss"
+							>
+								<Trans>Dismiss</Trans>
+							</Button>
+						)}
 
-					{linkedTicketId ? (
+					{linkedTicketId && read("staff:support") ? (
 						<Anchor
 							component={I18nLink}
 							to={`/staff/support/${linkedTicketId}`}
@@ -227,46 +275,64 @@ export function FeedbackFollowUpBar({
 							</Group>
 						</Anchor>
 					) : (
-						<Button
-							size="xs"
-							variant="filled"
-							leftSection={
-								<Ticket size={16} weight="light" aria-hidden="true" />
-							}
-							onClick={openFollowUpModal}
-							data-testid="feedback-create-ticket-trigger"
-						>
-							<Trans>Create follow-up support ticket</Trans>
-						</Button>
+						canCreate && (
+							<Button
+								disabled={pending}
+								size="xs"
+								variant="filled"
+								leftSection={
+									<Ticket size={16} weight="light" aria-hidden="true" />
+								}
+								onClick={openFollowUpModal}
+								data-testid="feedback-create-ticket-trigger"
+							>
+								{createLabel}
+							</Button>
+						)
 					)}
 				</Group>
 			</Group>
 
 			<Modal
-				opened={modalOpen}
+				opened={modalOpen && canCreate}
 				onClose={closeFollowUpModal}
 				title={t`Create follow-up support ticket`}
 				size="md"
 			>
 				<Stack gap="sm">
-					<TextInput
-						size="xs"
-						label={t`Subject`}
-						value={subject}
-						onChange={(e) => setSubject(e.currentTarget.value)}
-						data-testid="feedback-ticket-subject-input"
-					/>
 					<Checkbox
 						size="xs"
 						label={t`Internal ticket (not visible to customer)`}
 						checked={internal}
-						onChange={(e) => setInternal(e.currentTarget.checked)}
+						disabled={locked}
+						onChange={(e) => {
+							setInternal(e.currentTarget.checked);
+							setSubmitError(null);
+						}}
+					/>
+					<Text size="xs" role="status">
+						{internal
+							? t`Only support staff can read this ticket. Check the comment before sharing it.`
+							: t`The requester can see this ticket. Write a new message for them.`}
+					</Text>
+					<TextInput
+						size="xs"
+						label={t`Subject`}
+						value={subject}
+						disabled={locked}
+						maxLength={255}
+						onChange={(e) => change({ body, subject: e.currentTarget.value })}
+						data-testid="feedback-ticket-subject-input"
 					/>
 					{!internal && (
 						<TextInput
 							size="xs"
 							label={t`Requester email`}
 							placeholder={t`name@organisation.org`}
+							disabled={locked}
+							maxLength={255}
+							type="email"
+							autoComplete="off"
 							value={email}
 							onChange={(e) => setEmail(e.currentTarget.value)}
 							data-testid="feedback-ticket-email-input"
@@ -277,7 +343,14 @@ export function FeedbackFollowUpBar({
 						label={t`Message`}
 						minRows={5}
 						value={body}
-						onChange={(e) => setBody(e.currentTarget.value)}
+						disabled={locked}
+						maxLength={8000}
+						error={
+							body.length > 8000
+								? t`Shorten the message to 8,000 characters.`
+								: null
+						}
+						onChange={(e) => change({ body: e.currentTarget.value, subject })}
 						data-testid="feedback-ticket-body-input"
 					/>
 					{submitError && (
@@ -294,16 +367,23 @@ export function FeedbackFollowUpBar({
 						<Button
 							size="xs"
 							variant="filled"
-							loading={createFollowUp.isPending}
-							disabled={
-								!subject.trim() || !body.trim() || (!internal && !email.trim())
-							}
+							loading={pending}
+							disabled={!valid}
 							onClick={() => void handleSubmitFollowUp()}
 							data-testid="feedback-ticket-submit"
 						>
-							<Trans>Create ticket</Trans>
+							{submission.state === "editing"
+								? internal
+									? t`Create internal ticket`
+									: t`Create customer ticket`
+								: createLabel}
 						</Button>
-						<Button size="xs" variant="subtle" onClick={closeFollowUpModal}>
+						<Button
+							size="xs"
+							variant="subtle"
+							disabled={pending}
+							onClick={closeFollowUpModal}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>

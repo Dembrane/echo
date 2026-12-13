@@ -2,6 +2,7 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import {
@@ -24,6 +25,7 @@ const mocks = vi.hoisted(() => ({
 		is_staff: true,
 	} as StaffAccessSubject | null,
 	openTriage: 0,
+	requests: [] as string[],
 }));
 
 vi.mock("@/hooks/useLanguage", () => ({
@@ -34,22 +36,11 @@ vi.mock("@/hooks/useV2Me", () => ({
 	useV2Me: () => ({ data: mocks.me }),
 }));
 
-vi.mock("@/features/staff/triage/api", () => ({
-	useTriageQueue: () => ({
-		data: {
-			counts: {
-				all: mocks.openTriage,
-				feedback: 0,
-				proposal: 0,
-				signup: 0,
-				snoozed: 0,
-				support: 0,
-				task: 0,
-				training: 0,
-			},
-			items: [],
-		},
-	}),
+vi.mock("@/lib/apiJson", () => ({
+	apiJson: async (url: string) => {
+		mocks.requests.push(url);
+		return { total_open: mocks.openTriage };
+	},
 }));
 
 const { AdminHomeView } = await import("./AdminHomeView");
@@ -100,18 +91,21 @@ function renderAdminSidebar({
 	inRail?: boolean;
 	url?: string;
 } = {}) {
+	const client = new QueryClient();
 	return render(
-		<I18nProvider i18n={i18n}>
-			<MantineProvider env="test">
-				<MemoryRouter initialEntries={[url]}>
-					<RailProvider inRail={inRail}>
-						<AdminHomeView />
-					</RailProvider>
-					<LocationProbe />
-					<ProgrammaticNav />
-				</MemoryRouter>
-			</MantineProvider>
-		</I18nProvider>,
+		<QueryClientProvider client={client}>
+			<I18nProvider i18n={i18n}>
+				<MantineProvider env="test">
+					<MemoryRouter initialEntries={[url]}>
+						<RailProvider inRail={inRail}>
+							<AdminHomeView />
+						</RailProvider>
+						<LocationProbe />
+						<ProgrammaticNav />
+					</MemoryRouter>
+				</MantineProvider>
+			</I18nProvider>
+		</QueryClientProvider>,
 	);
 }
 
@@ -143,6 +137,7 @@ beforeEach(() => {
 	);
 	mocks.me = { is_staff: true, staff_policies: STAFF_POLICIES };
 	mocks.openTriage = 0;
+	mocks.requests = [];
 });
 
 afterEach(() => {
@@ -156,12 +151,15 @@ const absent = (name: string) =>
 	expect(screen.queryByRole("link", { name })).toBeNull();
 
 describe("workflow navigation", () => {
-	it("opens the eight workflows directly and keeps triage and home above them", () => {
+	it("opens the eight workflows directly and keeps triage and home above them", async () => {
 		mocks.openTriage = 7;
 		renderAdminSidebar();
 		expect(link("Staff dashboard").getAttribute("href")).toBe("/en-US/");
 		expect(link("Overview").getAttribute("href")).toBe("/en-US/staff/overview");
-		expect(screen.getByRole("link", { name: /Triage\s*7/ })).toBeTruthy();
+		expect(
+			await screen.findByRole("link", { name: /Triage\s*7/ }),
+		).toBeTruthy();
+		expect(mocks.requests).toEqual(["/v2/admin/triage/count"]);
 		for (const name of [
 			"Sales",
 			"Support",
@@ -178,6 +176,12 @@ describe("workflow navigation", () => {
 			screen.queryByRole("button", { name: /^(Workflows|Objects)$/ }),
 		).toBeNull();
 		absent("Organisations");
+	});
+	it("does not fetch either queue or the badge without an inbox grant", () => {
+		mocks.me = { is_staff: true, staff_policies: ["staff:billing"] };
+		renderAdminSidebar({ url: "/en-US/staff/workflows/accounting" });
+		expect(screen.queryByRole("link", { name: /^Triage/ })).toBeNull();
+		expect(mocks.requests).toEqual([]);
 	});
 	it("keeps the canonical table and originating workflow, including after a refresh", () => {
 		renderAdminSidebar();

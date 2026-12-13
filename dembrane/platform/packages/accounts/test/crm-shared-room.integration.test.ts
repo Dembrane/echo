@@ -3,7 +3,7 @@ import { Access, DrizzleAccessStore, resolveWorkspace } from "@dembrane/access";
 import { newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { and, eq } from "drizzle-orm";
-import { DEAL_WON_EVENT } from "../src/crm-deals-storage";
+import { crmDealsStorage, DEAL_WON_EVENT } from "../src/crm-deals-storage";
 import { accountsRoutes } from "../src/routes";
 import { admin, call, dropDatabase, type World, world } from "./helpers";
 
@@ -531,5 +531,55 @@ run("CRM deals, Person 360, compliance and the shared room", () => {
     expect((card.timeline as Json[]).filter((e) => e.type === DEAL_WON_EVENT)).toHaveLength(1);
 
     ok(await call(w, "DELETE", `${DEALS}/${id}`, "staff"));
+  });
+  test("two reviewers cannot take or detach each other's document link", async () => {
+    const route = "/api/v2/admin/crm/deals";
+    const ids = await Promise.all(
+      ["First", "Second"].map(async (name) => {
+        const result = ok(
+          await call(w, "POST", route, "staff", {
+            org_id: w.orgId,
+            name,
+            kind: "plan",
+            stage: "prospect",
+          }),
+          201,
+        );
+        return (result.deal as Json).id as string;
+      }),
+    );
+    const doc = newId();
+    await w.db.insert(schema.account_document).values({
+      id: doc,
+      orgId: w.orgId,
+      kind: "offer",
+      title: "Shared proposal",
+      body: "Synthetic evidence",
+      status: "draft",
+    });
+    const attach = (deal: string | null, expected?: string | null) =>
+      call(w, "POST", `/api/v2/admin/crm/documents/${doc}/attach-deal`, "staff", {
+        deal_id: deal,
+        expected_deal_id: expected,
+      });
+    const claims = await Promise.all(ids.map((id) => attach(id, null)));
+    expect(claims.map((r) => r.status).sort()).toEqual([200, 409]);
+    const winner = ids[claims.findIndex((r) => r.status === 200)]!;
+    const other = ids.find((id) => id !== winner)!;
+    expect((await attach(other)).status).toBe(409);
+    expect((await attach(null, other)).status).toBe(409);
+    // A check that happened before either write is not enough. Exercise the SQL guard directly.
+    const store = crmDealsStorage(w.db);
+    expect(
+      await store.attachDocumentToDeal(doc, other, new Date().toISOString(), {
+        orgId: w.orgId,
+        dealId: null,
+      }),
+    ).toBeNull();
+    expect((await store.getDocumentLookup(doc))?.deal_id).toBe(winner);
+    expect((await attach(null, winner)).status).toBe(200);
+    expect((await attach(other, null)).status).toBe(200);
+    expect((await attach(null, winner)).status).toBe(409);
+    expect((await store.getDocumentLookup(doc))?.deal_id).toBe(other);
   });
 });

@@ -16,6 +16,8 @@ import type { ReactElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { theme } from "@/theme";
+import roleCases from "../workflows/specs/roles.feature?raw";
+import { runFeature } from "../workflows/specs/runFeature";
 import {
 	type AccessMatrixResponse,
 	type CompanySystemAccessRow,
@@ -178,6 +180,20 @@ const SAMPLE_MATRIX: AccessMatrixResponse = {
 				},
 			},
 			job_title: "Customer Success",
+		},
+	],
+	role_bundles: [
+		{
+			description: "Billing only",
+			key: "billing_finance",
+			label: "Finance",
+			policies: ["staff:billing"],
+		},
+		{
+			description: "Manage policies",
+			key: "grant",
+			label: "Granter",
+			policies: ["staff:grant"],
 		},
 	],
 	summary: {
@@ -469,7 +485,7 @@ describe("Authorisation Matrix frontend module", () => {
 		});
 	});
 
-	it("renders Staff Type exact and exception badges, shows live policy diff preview, and submits POST /api/v2/admin/access/apply-role", async () => {
+	it("names exact staff types, counts mixed grants and previews changes before applying a role", async () => {
 		const matrixWithRoles: AccessMatrixResponse = {
 			...SAMPLE_MATRIX,
 			principals: [
@@ -485,6 +501,7 @@ describe("Authorisation Matrix frontend module", () => {
 				},
 				{
 					...SAMPLE_MATRIX.principals[1],
+					active_policy_count: 2,
 					grants: {
 						"staff:accounts": {
 							access: "write",
@@ -511,7 +528,7 @@ describe("Authorisation Matrix frontend module", () => {
 							reason: null,
 						},
 						"staff:support": {
-							access: "write",
+							access: "read",
 							expires_at: null,
 							granted: true,
 							granted_at: "2026-09-10T09:00:00Z",
@@ -523,13 +540,7 @@ describe("Authorisation Matrix frontend module", () => {
 						best_role_key: "account_manager",
 						best_role_label: "Account manager",
 						exact_match: false,
-						extra_policies: [
-							"staff:support",
-							"staff:billing",
-							"staff:set_tier",
-							"staff:audit",
-							"staff:privacy",
-						],
+						extra_policies: ["staff:support"],
 						missing_policies: [],
 					},
 				},
@@ -557,7 +568,7 @@ describe("Authorisation Matrix frontend module", () => {
 					description: "Full security, governance, and staff administration.",
 					key: "cto_security",
 					label: "CTO / Security",
-					policies: ["staff:grant", "staff:billing", "staff:support"],
+					policies: ["staff:grant", "staff:billing"],
 				},
 				{
 					description: "Read-only audit log and authorisation matrix access.",
@@ -600,10 +611,10 @@ describe("Authorisation Matrix frontend module", () => {
 		expect(jorimBadge.getAttribute("data-exact-match")).toBe("true");
 
 		const noorBadge = screen.getByTestId("staff-type-badge-user-noor");
-		expect(noorBadge.textContent).toBe("Account manager · +5 custom");
+		expect(noorBadge.textContent).toBe("1 read only · 1 write");
 		expect(noorBadge.getAttribute("data-exact-match")).toBe("false");
 
-		// Open modal via Noor's quick Change type trigger
+		// Review the proposed role for the selected person.
 		fireEvent.click(screen.getByTestId("change-staff-type-user-noor"));
 		expect(await screen.findByTestId("apply-staff-role-modal")).toBeTruthy();
 
@@ -684,6 +695,8 @@ describe("Authorisation Matrix frontend module", () => {
 		fireEvent.click(screen.getByTestId("apply-staff-type-btn"));
 		expect(await screen.findByTestId("apply-staff-role-modal")).toBeTruthy();
 
+		await chooseRoleOption("principal", /Jorim/);
+		await chooseRoleOption("bundle", /Finance/);
 		fireEvent.change(screen.getByTestId("apply-role-rationale-input"), {
 			target: { value: "Quarterly CISO role standardisation" },
 		});
@@ -794,4 +807,166 @@ describe("Authorisation Matrix frontend module", () => {
 			).toBe(false);
 		});
 	});
+});
+
+async function chooseRoleOption(field: "principal" | "bundle", name: RegExp) {
+	fireEvent.click(screen.getByTestId(`apply-role-${field}-select`));
+	fireEvent.click(await screen.findByRole("option", { name }));
+}
+runFeature(roleCases, () => {
+	let withRoles = true;
+	let principals = SAMPLE_MATRIX.principals;
+	const writes: string[] = [];
+	const show = async () => {
+		vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+			if (init?.method === "POST") writes.push(String(input));
+			return jsonResponse({
+				...SAMPLE_MATRIX,
+				principals,
+				role_bundles: withRoles ? SAMPLE_MATRIX.role_bundles : undefined,
+			});
+		});
+		renderWithProviders(<StaffPolicyMatrixTab />);
+		await screen.findByTestId("staff-types-summary-strip");
+	};
+	const input = (key: string) => screen.getByTestId(key) as HTMLInputElement;
+	const setExpiry = (value: string) =>
+		fireEvent.change(input("policy-expiry-input"), { target: { value } });
+	const disabled = (key: string) =>
+		expect((screen.getByTestId(key) as HTMLButtonElement).disabled).toBe(true);
+	const empty = () => {
+		expect(input("apply-role-bundle-select").value).toBe("");
+		expect(input("apply-role-rationale-input").value).toBe("");
+		disabled("confirm-apply-role-btn");
+	};
+	return {
+		"Given Jules can grant two staff roles": show,
+		"Given one person can only read billing and another can write until a set date":
+			() => {
+				principals = SAMPLE_MATRIX.principals.map((person, i) => ({
+					...person,
+					active_policy_count: 1,
+					grants: {
+						"staff:billing": {
+							...SAMPLE_MATRIX.principals[0].grants["staff:billing"],
+							access: i === 0 ? "read" : "write",
+							expires_at: i === 0 ? null : "2098-01-01T23:59:59Z",
+						},
+						"staff:grant": SAMPLE_MATRIX.principals[1].grants["staff:grant"],
+					},
+					role_match: {
+						best_role_key: "billing_finance",
+						best_role_label: "Finance",
+						exact_match: true,
+						extra_policies: [],
+						missing_policies: [],
+					},
+				}));
+			},
+		"Given the role catalogue is unavailable": () => {
+			withRoles = false;
+		},
+		"Then applying a locally guessed role is unavailable": () => {
+			disabled("apply-staff-type-btn");
+			expect(
+				screen.getByTestId("staff-type-badge-user-jorim").textContent,
+			).toBe("2 write");
+			expect(screen.getByTestId("staff-type-badge-user-noor").textContent).toBe(
+				"No active grants",
+			);
+			expect(screen.queryByTestId("change-staff-type-user-noor")).toBeNull();
+			expect(writes).toEqual([]);
+		},
+		"Then Jules sees that the level stays the same and cannot submit a change":
+			() => {
+				expect(
+					screen.getByTestId("apply-role-no-changes").textContent,
+				).toContain("Access levels and expiry dates stay the same");
+				disabled("apply-role-rationale-input");
+				disabled("confirm-apply-role-btn");
+				expect(writes).toEqual([]);
+			},
+		"Then neither the person nor the role is preselected": () => {
+			expect(input("apply-role-principal-select").value).toBe("");
+			empty();
+		},
+		"Then the form refuses that date without sending the change": () => {
+			disabled("confirm-policy-mutation-btn");
+			expect(screen.getByText("Choose today or a later date.")).toBeTruthy();
+			expect(writes).toEqual([]);
+		},
+		"Then the matrix shows the limits on both grants instead of the Finance role":
+			() => {
+				expect(
+					screen.getByTestId("staff-type-badge-user-jorim").textContent,
+				).toBe("1 read only");
+				expect(
+					screen.getByTestId("staff-type-badge-user-noor").textContent,
+				).toBe("1 write (1 temporary)");
+				expect(
+					screen.getByTestId("staff-types-summary-strip").textContent,
+				).not.toContain("Finance");
+			},
+		"Then the preview names the recipient and shows permanent write access":
+			() => {
+				const preview = screen.getByTestId("apply-role-diff-preview");
+				expect(preview.textContent).toContain(
+					SAMPLE_MATRIX.principals[1].email,
+				);
+				expect(preview.textContent).toContain("write access and no expiry");
+				expect(preview.textContent).toContain("+ staff:billing");
+			},
+		"Then the proposed access is read only and the end time is clear": () => {
+			expect(
+				(screen.getByRole("radio", { name: "Read only" }) as HTMLInputElement)
+					.checked,
+			).toBe(true);
+			expect(screen.getByText(/23:59 UTC/)).toBeTruthy();
+			expect(
+				(screen.getByTestId("confirm-policy-mutation-btn") as HTMLButtonElement)
+					.disabled,
+			).toBe(false);
+		},
+		"Then the role and reason are cleared and no change is sent": () => {
+			empty();
+			expect(writes).toEqual([]);
+		},
+		"When Jules chooses a future date": () => setExpiry("2098-01-01"),
+		"When Jules enters the reason and changes the person": async () => {
+			fireEvent.change(input("apply-role-rationale-input"), {
+				target: { value: "Approved for this quarter" },
+			});
+			expect(
+				(screen.getByTestId("confirm-apply-role-btn") as HTMLButtonElement)
+					.disabled,
+			).toBe(false);
+			await chooseRoleOption("principal", /Jorim/);
+		},
+		"When Jules opens Apply staff type": async () => {
+			fireEvent.click(screen.getByTestId("apply-staff-type-btn"));
+			await screen.findByTestId("apply-staff-role-modal");
+		},
+		"When Jules opens an empty grant and sets a past end date": async () => {
+			fireEvent.click(
+				screen.getByTestId("matrix-cell-user-noor-staff:billing"),
+			);
+			fireEvent.change(await screen.findByTestId("policy-rationale-input"), {
+				target: { value: "Quarterly billing review" },
+			});
+			setExpiry("2000-01-01");
+		},
+		"When Jules opens the matrix": show,
+		"When Jules selects Finance for the reader": async () => {
+			fireEvent.click(
+				screen.getByRole("button", { name: "Apply staff type to Jorim" }),
+			);
+			await screen.findByTestId("apply-staff-role-modal");
+			empty();
+			await chooseRoleOption("bundle", /Finance/);
+		},
+		"When Jules selects the second person and the billing role": async () => {
+			await chooseRoleOption("principal", /Noor/);
+			await chooseRoleOption("bundle", /Finance/);
+		},
+	};
 });

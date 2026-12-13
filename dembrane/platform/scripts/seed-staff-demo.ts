@@ -1017,7 +1017,8 @@ try {
   for (const targetOrgId of [ORGS.pzh.id, DEMO_IDS.org, ORGS.utrecht.id]) {
     await sharedStore.provisionSharedWorkspace({
       orgId: targetOrgId,
-      staffAppUserId: staffPrimary.appUserId,
+      // Seeding the room is not a staff visit. A signed-in reviewer needs their own grant.
+      staffAppUserId: null,
       autoInviteOrgAdmins: true,
       now,
     });
@@ -1122,7 +1123,6 @@ try {
   // 7. Support Labels, `/` Macros, and Multilingual Support Tickets (NL cached, DE un-cached, FR urgent, EN snoozed + historical resolved)
   const parityStore = supportStaffParityStorage(db);
   await parityStore.listMacrosWithAutoSeed(nowIso);
-  await database.client`DELETE FROM support_macro WHERE shortcut = '/access'`;
 
   const LABELS = [
     { id: uid("lbl-multilingual"), slug: "multilingual", name: "Multilingual", color: "indigo" },
@@ -2333,10 +2333,10 @@ Katrin Weber`,
     {
       id: uid("sview-orgs-customers"),
       objectKey: "organisation",
-      name: "Active Public Sector Customers",
+      name: "Current customers",
       layout: "table",
       position: 1,
-      state: { search: "", filters: [{ field: "is_customer", op: "eq", value: true }] },
+      state: { q: "", filters: [{ field: "segment", operator: "eq", value: "customer" }] },
     },
     {
       id: uid("sview-deals-board"),

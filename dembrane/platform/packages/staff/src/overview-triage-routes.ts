@@ -176,6 +176,24 @@ export function createStaffOverviewTriageRoutes(deps: StaffOverviewTriageRouteDe
     });
   });
 
+  // A sidebar badge needs one count. Keep the queue's grants, audit trail and
+  // request budget, but never send item titles, payloads or people to the sidebar.
+  app.get(`${A}/triage/count`, async (c) => {
+    const who = await staffRead(c, "staff.triage.list", undefined, {
+      kind: "all",
+      state: "open",
+      count_only: true,
+    });
+    const allowedKinds = allowedTriageKindsFor(who);
+    const { counts } = await storage.listTriage({
+      kind: "all",
+      state: "open",
+      now: clock(),
+      allowedKinds,
+    });
+    return c.json({ total_open: allowedKinds.reduce((total, kind) => total + counts[kind], 0) });
+  });
+
   // 2. GET /triage
   app.get(`${A}/triage`, async (c) => {
     const query = parse(

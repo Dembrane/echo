@@ -1,8 +1,12 @@
 import { Trans } from "@lingui/react/macro";
 import { Skeleton, Stack, Tabs } from "@mantine/core";
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback } from "react";
 import { AdminResponseFeedbackPanel } from "@/components/feedback/AdminResponseFeedbackPanel";
 import { WorkflowAutomationsSection } from "@/features/staff/automations";
+import {
+	billingRecordPath,
+	useWorkflowTab,
+} from "@/features/staff/shell/recordNavigation";
 import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 
@@ -12,34 +16,22 @@ const AiCostsPanel = lazy(() =>
 	})),
 );
 
-export interface AnalyticsWorkflowViewProps {
-	onOpenAccount?: (billingAccountId: string) => void;
-}
-
-export function AnalyticsWorkflowView({
-	onOpenAccount,
-}: AnalyticsWorkflowViewProps) {
+export function AnalyticsWorkflowView() {
 	const { read, automations } = useStaffPermissions();
 	const billing = read("staff:billing");
 	const feedback = read("staff:feedback");
-	const [requestedTab, setActiveTab] = useState<string>("feedback");
-	const activeTab =
-		requestedTab === "automations" && automations
-			? "automations"
-			: !feedback || (billing && requestedTab === "ai-costs")
-				? "ai-costs"
-				: "feedback";
+	const { activeTab, setActiveTab } = useWorkflowTab(
+		feedback && "feedback",
+		billing && "ai-costs",
+		automations && "automations",
+	);
 	const navigate = useI18nNavigate();
 
 	const handleOpenAccount = useCallback(
 		(billingAccountId: string) => {
-			if (onOpenAccount) {
-				onOpenAccount(billingAccountId);
-				return;
-			}
-			navigate("/staff/subscriptions?view=ai-costs");
+			navigate(billingRecordPath({ billingAccountId, workflow: "analytics" }));
 		},
-		[navigate, onOpenAccount],
+		[navigate],
 	);
 
 	return (

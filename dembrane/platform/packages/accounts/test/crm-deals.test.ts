@@ -554,9 +554,9 @@ function createMemoryCrmStorage() {
       return { id: doc.id, org_id: doc.org_id, deal_id: doc.deal_id, kind: doc.kind };
     },
 
-    async attachDocumentToDeal(docId, dealId, nowIso) {
+    async attachDocumentToDeal(docId, dealId, nowIso, expected) {
       const doc = documents.get(docId);
-      if (!doc) return null;
+      if (!doc || doc.deal_id !== expected.dealId || doc.org_id !== expected.orgId) return null;
       doc.deal_id = dealId;
       doc.updated_at = nowIso;
       return buildQuoteRow(doc);

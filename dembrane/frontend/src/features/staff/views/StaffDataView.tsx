@@ -49,7 +49,7 @@ export interface StaffBoardConfig<T> {
 	defaultCardFields?: readonly string[];
 	onCreateInStage?: (stageId: string) => void;
 	renderCard?: (item: T) => ReactNode;
-	onMoveStage: (item: T, newStage: string) => void;
+	onMoveStage?: (item: T, newStage: string) => void;
 }
 
 export interface StaffDataViewProps<T> extends RecordOpenHandlers<T> {

@@ -304,6 +304,7 @@ export interface CrmDealsStorage {
     docId: string,
     dealId: string | null,
     nowIso: string,
+    expected: { orgId: string; dealId: string | null },
   ): Promise<CrmQuoteRow | null>;
   listQuotes(filter?: ListCrmQuotesFilter): Promise<CrmQuoteRow[]>;
   listOrgNotes(orgId: string, filter?: ListCrmOrgNotesFilter): Promise<CrmNoteRow[]>;
@@ -1191,12 +1192,18 @@ export function crmDealsStorage(db: Db): CrmDealsStorage {
       return row ?? null;
     },
 
-    async attachDocumentToDeal(docId, dealId, nowIso) {
+    async attachDocumentToDeal(docId, dealId, nowIso, expected) {
       const updated = await db.execute<{ id: string }>(sql`
         UPDATE account_document
         SET deal_id = ${dealId ? sql`${dealId}::uuid` : sql`NULL`},
             updated_at = ${nowIso}::timestamptz
         WHERE id = ${docId}::uuid
+          AND org_id = ${expected.orgId}::uuid
+          AND deal_id IS NOT DISTINCT FROM ${expected.dealId}::uuid
+          AND (${dealId}::uuid IS NULL OR EXISTS (
+            SELECT 1 FROM account_deal d
+            WHERE d.id = ${dealId}::uuid AND d.org_id = account_document.org_id
+          ))
         RETURNING id
       `);
       if (!updated.length) return null;

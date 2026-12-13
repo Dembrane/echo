@@ -394,6 +394,8 @@ export function exclusionReasonLabel(
 ): string {
 	if (!reason) return t`Excluded`;
 	switch (reason) {
+		case "suppressed":
+			return t`Suppressed`;
 		case "suppressedHardBounce":
 			return t`Hard bounce suppressed`;
 		case "suppressedComplaint":
@@ -406,10 +408,14 @@ export function exclusionReasonLabel(
 			return t`Staff suppressed`;
 		case "unsubscribedTopic":
 			return t`Unsubscribed from this topic`;
+		case "missingExplicitConsent":
 		case "noExplicitConsent":
 			return t`No explicit opt-in`;
+		case "freeTierNotEligibleForSoftOptIn":
+			return t`No paid plan or explicit opt-in`;
 		case "freeTierSoftOptInBlocked":
 			return t`Free-tier soft opt-in blocked`;
+		case "frequencyCapped":
 		case "frequencyCap":
 			return t`Frequency cap reached`;
 		case "staff":

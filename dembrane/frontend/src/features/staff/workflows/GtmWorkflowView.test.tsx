@@ -24,6 +24,8 @@ import {
 import type { GtmOverviewResponse } from "@/features/staff/gtm";
 import { theme } from "@/theme";
 import { GtmWorkflowView } from "./GtmWorkflowView";
+import gtmCases from "./specs/gtm.feature?raw";
+import { runFeature } from "./specs/runFeature";
 
 vi.mock("@/components/common/Toaster", () => ({
 	toast: {
@@ -269,6 +271,18 @@ beforeEach(() => {
 		const url = typeof input === "string" ? input : input.toString();
 		const method = (init?.method ?? "GET").toUpperCase();
 
+		if (url.includes("/v2/admin/crm/organisations?")) {
+			const q =
+				new URL(url, "https://echo.invalid").searchParams.get("q") || "";
+			return jsonResponse({
+				organisations: [
+					{ id: "north-1", name: "North Library", owner_name: "Lee" },
+					{ id: "north-2", name: "North Library", owner_name: "Jo" },
+					{ id: "org-utrecht", name: "Utrecht" },
+					{ id: "org-arnhem", name: "Arnhem" },
+				].filter((org) => org.name.startsWith(q)),
+			});
+		}
 		if (url.includes("/v2/admin/gtm/network?")) {
 			return jsonResponse({
 				edges: [],
@@ -455,11 +469,10 @@ describe("GtmWorkflowView", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "Log relationship" }));
 		const dialog = await screen.findByRole("dialog");
-		fireEvent.change(within(dialog).getByLabelText(/Source organisation ID/), {
-			target: { value: "org-utrecht" },
-		});
-		fireEvent.change(within(dialog).getByLabelText(/Target organisation ID/), {
-			target: { value: "org-arnhem" },
+		await chooseOrg(/Source organisation/, "Utrecht", /Utrecht/);
+		await chooseOrg(/Target organisation/, "Arnhem", /Arnhem/);
+		fireEvent.change(within(dialog).getByLabelText(/Confidence/), {
+			target: { value: "verified" },
 		});
 		fireEvent.change(within(dialog).getByLabelText(/Relation kind/), {
 			target: { value: "peer_reference_cited" },
@@ -485,6 +498,11 @@ describe("GtmWorkflowView", () => {
 		});
 
 		fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+		expect(hasDelete()).toBe(false);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Delete relationship" }),
+		);
 		await waitFor(() => {
 			const deleteCall = fetchMock.mock.calls.find(
 				([url, init]) =>
@@ -604,6 +622,13 @@ describe("GtmWorkflowView", () => {
 		});
 
 		fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+		expect(hasDelete()).toBe(false);
+		expect((await screen.findByRole("dialog")).textContent).toContain(
+			"EUR 1200.00",
+		);
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Delete spend entry" }),
+		);
 		await waitFor(() => {
 			const deleteCall = fetchMock.mock.calls.find(
 				([url, init]) =>
@@ -614,3 +639,125 @@ describe("GtmWorkflowView", () => {
 		});
 	});
 });
+
+async function chooseOrg(field: RegExp, query: string, match: RegExp) {
+	const dialog = within(screen.getByRole("dialog"));
+	fireEvent.change(dialog.getByLabelText(field), { target: { value: query } });
+	fireEvent.click(await dialog.findByRole("button", { name: match }));
+}
+
+function hasDelete() {
+	return fetchMock.mock.calls.some(([, init]) => init?.method === "DELETE");
+}
+function buttonDisabled(name: string) {
+	return (screen.getByRole("button", { name }) as HTMLButtonElement).disabled;
+}
+runFeature(gtmCases, () => ({
+	"Given a relationship connects Eindhoven to Tilburg": async () => {
+		renderGtm();
+		await screen.findByText("Gemeente Eindhoven");
+	},
+	"Given Jules can only see network activity": () =>
+		renderGtm(undefined, ["staff:gtm_signals"]),
+	"Given Jules is logging acquisition spend": async () => {
+		renderGtm("/en-US/staff/workflows/gtm?tab=economics");
+		fireEvent.click(await screen.findByRole("button", { name: /Log.*spend/i }));
+		await screen.findByRole("dialog");
+	},
+	"Given two organisations called North Library have different owners":
+		async () => {
+			renderGtm();
+			fireEvent.click(
+				await screen.findByRole("button", { name: "Log relationship" }),
+			);
+			await screen.findByRole("dialog");
+			expect(
+				fetchMock.mock.calls.some(([url]) =>
+					String(url).includes("/crm/organisations"),
+				),
+			).toBe(false);
+		},
+	"Then it offers no relationship editor": () =>
+		expect(
+			screen.queryByRole("button", { name: "Log relationship" }),
+		).toBeNull(),
+	"Then saving spend is unavailable": () =>
+		expect(buttonDisabled("Save spend")).toBe(true),
+	"Then saving unattributed spend is available": () =>
+		expect(buttonDisabled("Save spend")).toBe(false),
+	"Then the dashboard requests just the network and that organisation's counts":
+		async () => {
+			await screen.findByText("No recorded activity in the last eight weeks.");
+			expect(
+				fetchMock.mock.calls.map(([url]) => String(url).split("/v2/admin/")[1]),
+			).toEqual(["gtm/network?weeks=52", "gtm/orgs/org-id/signals"]);
+		},
+	"Then the direction and both owners are visible": () => {
+		expect(screen.getByText(/Lee.*→ Introduced by →.*Jo/)).toBeTruthy();
+		expect(buttonDisabled("Save relationship")).toBe(true);
+	},
+	"Then the relationship cannot be saved": () => {
+		expect(
+			screen.getByText("Choose two different organisations."),
+		).toBeTruthy();
+		expect(buttonDisabled("Save relationship")).toBe(true);
+	},
+	"Then the relationship remains and no deletion is requested": async () => {
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(hasDelete()).toBe(false);
+		expect(screen.getByText("Gemeente Eindhoven")).toBeTruthy();
+	},
+	"Then the review names both organisations and the relationship": async () => {
+		expect((await screen.findByRole("dialog")).textContent).toContain(
+			"Gemeente Eindhoven → Introduced by → Gemeente Tilburg",
+		);
+		expect(hasDelete()).toBe(false);
+	},
+	"Then the saved relationship uses the two selected records in order":
+		async () => {
+			await waitFor(() => {
+				const posts = fetchMock.mock.calls.filter(
+					([url, init]) =>
+						String(url).includes("/gtm/relations") && init.method === "POST",
+				);
+				expect(posts).toHaveLength(1);
+				expect(JSON.parse(posts[0][1].body)).toMatchObject({
+					confidence: "reported",
+					relation_kind: "introduced_by",
+					source_org_id: "north-1",
+					target_org_id: "north-2",
+				});
+			});
+		},
+	"When Jules asks to delete the relationship": () =>
+		fireEvent.click(screen.getByRole("button", { name: "Delete" })),
+	"When Jules cancels": () =>
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" })),
+	"When Jules changes the target to the other North Library": async () => {
+		fireEvent.click(
+			screen.getByRole("button", { name: /Change Target organisation/i }),
+		);
+		await chooseOrg(/Target organisation/, "North", /North Library · Jo/);
+	},
+	"When Jules chooses the same organisation at both ends": async () => {
+		await chooseOrg(/Source organisation/, "North", /North Library · Lee/);
+		await chooseOrg(/Target organisation/, "North", /North Library · Lee/);
+	},
+	"When Jules clears the optional partner": () =>
+		fireEvent.change(screen.getByLabelText("Partner organisation"), {
+			target: { value: "" },
+		}),
+	"When Jules opens the new organisation on the map": async () =>
+		fireEvent.click(await screen.findByText("New organisation")),
+	"When Jules records the introduction as reported": () => {
+		fireEvent.change(
+			within(screen.getByRole("dialog")).getByLabelText(/Confidence/),
+			{ target: { value: "reported" } },
+		);
+		fireEvent.click(screen.getByRole("button", { name: "Save relationship" }));
+	},
+	"When Jules types a partner name without choosing a result": () =>
+		fireEvent.change(screen.getByLabelText("Partner organisation"), {
+			target: { value: "North" },
+		}),
+}));

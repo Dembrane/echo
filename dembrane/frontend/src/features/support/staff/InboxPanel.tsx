@@ -667,6 +667,7 @@ function TicketList({
 	const { data: me } = useV2Me();
 	const { data: counts } = useSupportMetrics();
 	const [creating, create] = useDisclosure(false);
+	const canCreate = useStaffPermissions().write("staff:support");
 	const now = useNow();
 	const meId = me?.directus_user_id ?? "";
 
@@ -972,18 +973,22 @@ function TicketList({
 				emptyTitle={t`No tickets here.`}
 				emptyDescription={t`Tickets in this view will appear here.`}
 				primaryAction={
-					<Button
-						size="xs"
-						variant="filled"
-						leftSection={<PlusIcon size={16} />}
-						onClick={create.open}
-						data-testid="support-staff-new-ticket"
-					>
-						<Trans>New ticket</Trans>
-					</Button>
+					canCreate && (
+						<Button
+							size="xs"
+							variant="filled"
+							leftSection={<PlusIcon size={16} />}
+							onClick={create.open}
+							data-testid="support-staff-new-ticket"
+						>
+							<Trans>New ticket</Trans>
+						</Button>
+					)
 				}
 			/>
-			<StaffNewTicketModal opened={creating} onClose={create.close} />
+			{canCreate && (
+				<StaffNewTicketModal opened={creating} onClose={create.close} />
+			)}
 			{pageFailed && (
 				<ErrorNotice
 					error={pageFailed.error}

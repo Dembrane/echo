@@ -16,6 +16,7 @@ import { format } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MemoryRouter, useInRouterContext } from "react-router";
 import { SplitDrawer } from "../shell";
+import { useStaffGrant } from "../shell/useStaffGrant";
 import { type StaffColumnDef, StaffDataView } from "../views";
 import {
 	type AttendanceStatus,
@@ -91,6 +92,7 @@ export function SessionAttendanceDrawer({
 	const attendanceQuery = useSessionAttendance(session?.id ?? null, opened);
 	const saveMutation = useSaveSessionAttendance();
 
+	const { write: manage } = useStaffGrant("staff:training");
 	const [drafts, setDrafts] = useState<DraftAttendee[]>([]);
 	const [newName, setNewName] = useState("");
 	const [newEmail, setNewEmail] = useState("");
@@ -193,6 +195,7 @@ export function SessionAttendanceDrawer({
 				})),
 				render: (row) => (
 					<NativeSelect
+						disabled={!manage}
 						size="xs"
 						aria-label={t`Attendance status for ${row.name}`}
 						value={row.status}
@@ -242,7 +245,7 @@ export function SessionAttendanceDrawer({
 				width: 130,
 			},
 		],
-		[attendanceOptions, handleStatusChange],
+		[attendanceOptions, handleStatusChange, manage],
 	);
 
 	const handleAddWalkIn = () => {
@@ -393,75 +396,79 @@ export function SessionAttendanceDrawer({
 						})()
 					)}
 
-					<Box
-						pt="md"
-						style={{
-							borderTop: "1px solid var(--border-subtle)",
-						}}
-					>
-						<Stack gap="sm">
-							<Text size="xs" c="dimmed">
-								<Trans>Add walk-in participant</Trans>
-							</Text>
-							<Group gap="sm" align="flex-end" wrap="wrap">
-								<TextInput
-									size="xs"
-									placeholder={t`Full name`}
-									aria-label={t`Participant name`}
-									value={newName}
-									onChange={(e) => setNewName(e.currentTarget.value)}
-									style={{ flex: 1, minWidth: 140 }}
-								/>
-								<TextInput
-									size="xs"
-									placeholder={t`Email address`}
-									aria-label={t`Participant email`}
-									type="email"
-									value={newEmail}
-									onChange={(e) => setNewEmail(e.currentTarget.value)}
-									style={{ flex: 1, minWidth: 160 }}
-								/>
+					{manage && (
+						<>
+							<Box
+								pt="md"
+								style={{
+									borderTop: "1px solid var(--border-subtle)",
+								}}
+							>
+								<Stack gap="sm">
+									<Text size="xs" c="dimmed">
+										<Trans>Add walk-in participant</Trans>
+									</Text>
+									<Group gap="sm" align="flex-end" wrap="wrap">
+										<TextInput
+											size="xs"
+											placeholder={t`Full name`}
+											aria-label={t`Participant name`}
+											value={newName}
+											onChange={(e) => setNewName(e.currentTarget.value)}
+											style={{ flex: 1, minWidth: 140 }}
+										/>
+										<TextInput
+											size="xs"
+											placeholder={t`Email address`}
+											aria-label={t`Participant email`}
+											type="email"
+											value={newEmail}
+											onChange={(e) => setNewEmail(e.currentTarget.value)}
+											style={{ flex: 1, minWidth: 160 }}
+										/>
+										<Button
+											size="xs"
+											variant="outline"
+											leftSection={<Plus size={16} weight="light" />}
+											onClick={handleAddWalkIn}
+											disabled={!newName.trim() && !newEmail.trim()}
+										>
+											<Trans>Add</Trans>
+										</Button>
+									</Group>
+								</Stack>
+							</Box>
+
+							<Group
+								justify="flex-start"
+								gap="sm"
+								pt="md"
+								style={{
+									borderTop: "1px solid var(--border-subtle)",
+								}}
+							>
 								<Button
-									size="xs"
-									variant="outline"
-									leftSection={<Plus size={16} weight="light" />}
-									onClick={handleAddWalkIn}
-									disabled={!newName.trim() && !newEmail.trim()}
+									variant="filled"
+									onClick={() => handleSave(true)}
+									loading={saveMutation.isPending}
+									disabled={drafts.length === 0}
 								>
-									<Trans>Add</Trans>
+									<Trans>Save & issue certificates to attended</Trans>
+								</Button>
+								<Button
+									variant="outline"
+									onClick={() => handleSave(false)}
+									loading={saveMutation.isPending}
+									disabled={drafts.length === 0}
+								>
+									<Trans>Save attendance</Trans>
+								</Button>
+								<Button variant="subtle" color="gray" onClick={onClose}>
+									<Trans>Cancel</Trans>
 								</Button>
 							</Group>
-						</Stack>
-					</Box>
-
-					<Group
-						justify="flex-start"
-						gap="sm"
-						pt="md"
-						style={{
-							borderTop: "1px solid var(--border-subtle)",
-						}}
-					>
-						<Button
-							variant="filled"
-							onClick={() => handleSave(true)}
-							loading={saveMutation.isPending}
-							disabled={drafts.length === 0}
-						>
-							<Trans>Save & issue certificates to attended</Trans>
-						</Button>
-						<Button
-							variant="outline"
-							onClick={() => handleSave(false)}
-							loading={saveMutation.isPending}
-							disabled={drafts.length === 0}
-						>
-							<Trans>Save attendance</Trans>
-						</Button>
-						<Button variant="subtle" color="gray" onClick={onClose}>
-							<Trans>Cancel</Trans>
-						</Button>
-					</Group>
+						</>
+					)}
 				</Stack>
 			)}
 		</SplitDrawer>

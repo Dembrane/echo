@@ -13,6 +13,7 @@ import {
 	truncateHash,
 } from "@/features/staff/communications/labels";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	DateCell,
 	EmptyCell,
@@ -177,19 +178,19 @@ export function SuppressionsObjectPage({
 		[],
 	);
 
-	const importCta =
-		primaryAction !== undefined ? (
-			primaryAction
-		) : (
-			<Button
-				size="sm"
-				variant="filled"
-				leftSection={<UploadSimple size={16} weight="light" />}
-				onClick={handleOpenImport}
-			>
-				<Trans>Import Brevo CSV</Trans>
-			</Button>
-		);
+	const { write: canImport } = useStaffGrant("staff:communications_send");
+	const importCta = !canImport ? undefined : primaryAction !== undefined ? (
+		primaryAction
+	) : (
+		<Button
+			size="sm"
+			variant="filled"
+			leftSection={<UploadSimple size={16} weight="light" />}
+			onClick={handleOpenImport}
+		>
+			<Trans>Import Brevo CSV</Trans>
+		</Button>
+	);
 
 	return (
 		<Stack gap="lg">
@@ -224,7 +225,7 @@ export function SuppressionsObjectPage({
 				emptyDescription={t`Suppressed addresses appear here automatically or after importing a Brevo CSV.`}
 			/>
 
-			{!onOpenBrevoImport ? (
+			{canImport && !onOpenBrevoImport ? (
 				<BrevoImportModal
 					opened={brevoModalOpen}
 					onClose={() => setBrevoModalOpen(false)}

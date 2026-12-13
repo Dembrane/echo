@@ -22,6 +22,7 @@ import { type CSSProperties, useEffect, useState } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { SplitDrawer } from "../shell";
+import { useStaffPermissions } from "../shell/useStaffGrant";
 import { type PractitionerCertificate, useBulkPractitionerAction } from "./api";
 
 export interface CertificateDetailDrawerProps {
@@ -177,6 +178,8 @@ export function CertificateDetailDrawer({
 	onPrevious,
 	onNext,
 }: CertificateDetailDrawerProps) {
+	const { read, write } = useStaffPermissions();
+	const canManage = write("staff:training");
 	const bulkMutation = useBulkPractitionerAction();
 	const [copied, setCopied] = useState(false);
 	const [copiedLink, setCopiedLink] = useState(false);
@@ -281,7 +284,7 @@ export function CertificateDetailDrawer({
 			onPrevious={onPrevious}
 			onNext={onNext}
 			actions={
-				license?.app_user_id ? (
+				read("staff:accounts") && license?.app_user_id ? (
 					<Button
 						component={I18nLink}
 						to={`/staff/people/${license.app_user_id}`}
@@ -444,85 +447,89 @@ export function CertificateDetailDrawer({
 						)}
 					</Stack>
 
-					<Stack
-						gap="md"
-						pt="md"
-						style={{ borderTop: "1px solid var(--border-subtle)" }}
-					>
-						<Group justify="flex-start" gap="sm" wrap="wrap">
-							<Button
-								variant="filled"
-								size="xs"
-								leftSection={<ArrowCounterClockwise size={16} weight="light" />}
-								loading={bulkMutation.isPending}
-								onClick={handleRenew}
-							>
-								<Trans>Renew +1 year</Trans>
-							</Button>
-
-							{license.status !== "revoked" && !revokeOpen && (
+					{canManage && (
+						<Stack
+							gap="md"
+							pt="md"
+							style={{ borderTop: "1px solid var(--border-subtle)" }}
+						>
+							<Group justify="flex-start" gap="sm" wrap="wrap">
 								<Button
-									variant="outline"
-									color="red"
+									variant="filled"
 									size="xs"
-									leftSection={<Prohibit size={16} weight="light" />}
-									disabled={bulkMutation.isPending}
-									onClick={() => setRevokeOpen(true)}
+									leftSection={
+										<ArrowCounterClockwise size={16} weight="light" />
+									}
+									loading={bulkMutation.isPending}
+									onClick={handleRenew}
 								>
-									<Trans>Revoke</Trans>
+									<Trans>Renew +1 year</Trans>
 								</Button>
-							)}
-						</Group>
 
-						{revokeOpen && (
-							<Box
-								p="md"
-								style={{
-									border: "1px solid var(--border-subtle)",
-								}}
-							>
-								<Stack gap="sm">
-									<Text size="xs" c="dimmed">
-										<Trans>
-											Revoking this certificate removes high-risk facilitation
-											access across all affiliated organisations.
-										</Trans>
-									</Text>
-									<Textarea
-										label={t`Revocation reason`}
-										placeholder={t`State why this certificate is being revoked`}
-										minRows={2}
-										value={revokeReason}
-										onChange={(e) => setRevokeReason(e.currentTarget.value)}
-										required
-									/>
-									<Group justify="flex-start" gap="sm">
-										<Button
-											variant="filled"
-											color="red"
-											size="xs"
-											loading={bulkMutation.isPending}
-											disabled={!revokeReason.trim()}
-											onClick={handleConfirmRevoke}
-										>
-											<Trans>Confirm revoke</Trans>
-										</Button>
-										<Button
-											variant="subtle"
-											color="gray"
-											size="xs"
-											onClick={() => {
-												setRevokeOpen(false);
-												setRevokeReason("");
-											}}
-										>
-											<Trans>Cancel</Trans>
-										</Button>
-									</Group>
-								</Stack>
-							</Box>
-						)}
-					</Stack>
+								{license.status !== "revoked" && !revokeOpen && (
+									<Button
+										variant="outline"
+										color="red"
+										size="xs"
+										leftSection={<Prohibit size={16} weight="light" />}
+										disabled={bulkMutation.isPending}
+										onClick={() => setRevokeOpen(true)}
+									>
+										<Trans>Revoke</Trans>
+									</Button>
+								)}
+							</Group>
+
+							{revokeOpen && (
+								<Box
+									p="md"
+									style={{
+										border: "1px solid var(--border-subtle)",
+									}}
+								>
+									<Stack gap="sm">
+										<Text size="xs" c="dimmed">
+											<Trans>
+												Revoking this certificate removes high-risk facilitation
+												access across all affiliated organisations.
+											</Trans>
+										</Text>
+										<Textarea
+											label={t`Revocation reason`}
+											placeholder={t`State why this certificate is being revoked`}
+											minRows={2}
+											value={revokeReason}
+											onChange={(e) => setRevokeReason(e.currentTarget.value)}
+											required
+										/>
+										<Group justify="flex-start" gap="sm">
+											<Button
+												variant="filled"
+												color="red"
+												size="xs"
+												loading={bulkMutation.isPending}
+												disabled={!revokeReason.trim()}
+												onClick={handleConfirmRevoke}
+											>
+												<Trans>Confirm revoke</Trans>
+											</Button>
+											<Button
+												variant="subtle"
+												color="gray"
+												size="xs"
+												onClick={() => {
+													setRevokeOpen(false);
+													setRevokeReason("");
+												}}
+											>
+												<Trans>Cancel</Trans>
+											</Button>
+										</Group>
+									</Stack>
+								</Box>
+							)}
+						</Stack>
+					)}
 				</Stack>
 			)}
 		</SplitDrawer>

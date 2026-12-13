@@ -94,9 +94,19 @@ export const SplitDrawer = ({
 			}}
 		>
 			<Stack gap="xs" className="min-w-0 flex-1">
-				<Title order={4}>{title}</Title>
+				{mode === "split" ? (
+					<Title order={4}>{title}</Title>
+				) : (
+					<Drawer.Title
+						fz="var(--mantine-h4-font-size)"
+						fw="var(--mantine-h4-font-weight)"
+						lh="var(--mantine-h4-line-height)"
+					>
+						{title}
+					</Drawer.Title>
+				)}
 				{subtitle ? (
-					<Text size="sm" c="dimmed">
+					<Text component="div" size="sm" c="dimmed">
 						{subtitle}
 					</Text>
 				) : null}

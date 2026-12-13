@@ -14,6 +14,7 @@ import {
 	TopicBadge,
 } from "@/features/staff/communications/labels";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	DateCell,
 	EmptyCell,
@@ -120,6 +121,7 @@ export function CampaignsObjectPage({
 		[],
 	);
 
+	const { write: canDraft } = useStaffGrant("staff:announcements");
 	const columns = useMemo<StaffColumnDef<EmailCampaignDto>[]>(
 		() => [
 			{
@@ -237,29 +239,32 @@ export function CampaignsObjectPage({
 							handleOpen(row.id);
 						}}
 					>
-						<Trans>Edit</Trans>
+						{canDraft &&
+						["draft", "pending_approval", "approved"].includes(row.status)
+							? t`Edit`
+							: t`View`}
 					</Button>
 				),
 				sortable: false,
 				width: 112,
 			},
 		],
-		[handleOpen],
+		[canDraft, handleOpen],
 	);
 
-	const resolvedPrimaryAction =
-		primaryAction !== undefined ? (
-			primaryAction
-		) : (
-			<Button
-				size="sm"
-				variant="filled"
-				leftSection={<Plus size={16} weight="light" />}
-				onClick={handleNew}
-			>
-				<Trans>New campaign</Trans>
-			</Button>
-		);
+	const resolvedPrimaryAction = !canDraft ? undefined : primaryAction !==
+		undefined ? (
+		primaryAction
+	) : (
+		<Button
+			size="sm"
+			variant="filled"
+			leftSection={<Plus size={16} weight="light" />}
+			onClick={handleNew}
+		>
+			<Trans>New campaign</Trans>
+		</Button>
+	);
 
 	return (
 		<Stack gap="lg">
@@ -290,7 +295,7 @@ export function CampaignsObjectPage({
 				primaryAction={embedded ? resolvedPrimaryAction : undefined}
 				onRowClick={(row) => handleOpen(row.id)}
 				onOpenPeek={(row) => handleOpen(row.id)}
-				openLabel={t`Edit`}
+				openLabel={t`View`}
 				searchPlaceholder={t`Search campaigns by title or subject`}
 				csvFilename="campaigns.csv"
 				emptyTitle={t`No campaigns yet`}

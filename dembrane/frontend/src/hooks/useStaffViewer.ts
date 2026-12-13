@@ -17,6 +17,7 @@ function isStaffRecord(key: readonly unknown[]) {
 				group === "notifications" ||
 				(group === "ai-providers" && key[2] === "staff"))) ||
 		(root === "support" && group === "staff") ||
+		(root === "feedback" && group === "responses" && key[2] === "admin") ||
 		(root === "accounts" &&
 			(group === "staff" ||
 				group === "demo" ||

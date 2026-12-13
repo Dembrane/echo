@@ -13,7 +13,7 @@ import {
   UnavailableError,
 } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { type Ctx, clientIp, type Env, requireUser } from "@dembrane/http";
+import { type Ctx, clientIp, type Env, requireUser, type Signed } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
 import { LOCALES } from "@dembrane/i18n";
 import { type Mailer, verifyUnsubscribeToken } from "@dembrane/mail";
@@ -50,6 +50,14 @@ import {
   flowDto,
   STOP_CONDITIONS,
 } from "./communications-storage";
+import { tablePermission } from "./table-permissions";
+
+// The write is to a campaign. Its optional source is a read of the organisation
+// table. Keep that read separate from permission to write either record.
+function organisationViewReader(who: Signed): string | null {
+  const readable = new Set([...(who.staffPolicies ?? []), ...(who.staffReadOnly ?? [])]);
+  return tablePermission(readable, "organisation") ? who.directusUserId : null;
+}
 
 export interface StaffCommunicationsRouteDeps {
   readonly db: Db;
@@ -264,7 +272,7 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
       input.audienceFilter,
       input.messageClass,
       input.savedViewId,
-      who.directusUserId,
+      organisationViewReader(who),
     );
     const now = clock();
     const row = await store.insertCampaign(deps.db, {
@@ -338,7 +346,7 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
             input.audienceFilter ?? row.audienceFilter,
             messageClass as (typeof EMAIL_MESSAGE_CLASSES)[number],
             savedViewId,
-            who.directusUserId,
+            organisationViewReader(who),
           )
         : undefined;
     const now = clock();
@@ -412,7 +420,7 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
       await engine.previewAudience(context(), {
         ...input,
         topic: topicFor(input.messageClass, input.topic),
-        viewerStaffUserId: who.directusUserId,
+        viewerStaffUserId: organisationViewReader(who),
       }),
     );
   });
@@ -501,7 +509,7 @@ export function createStaffCommunicationsRoutes(deps: StaffCommunicationsRouteDe
       row.audienceFilter,
       messageClass,
       row.savedViewId,
-      who.directusUserId,
+      organisationViewReader(who),
     );
     const asked = { ...row, audienceFilter };
     const audience = await engine.previewAudience(ctx, {

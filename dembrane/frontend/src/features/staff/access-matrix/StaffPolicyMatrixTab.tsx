@@ -44,11 +44,8 @@ import {
 	type AccessMatrixPrincipal,
 	describeAccessMutationError,
 	getAccessMatrixExportUrl,
-	resolvePrincipalRoleMatch,
-	STAFF_ROLE_BUNDLES,
 	type StaffAccessLevel,
 	type StaffRoleBundle,
-	type StaffRoleMatch,
 	useAccessMatrix,
 	useApplyStaffRole,
 	useCompleteAccessReview,
@@ -100,65 +97,64 @@ function formatShortDate(iso: string | null | undefined): string {
 	}).format(parsed);
 }
 
-function formatRoleMatchBadge(
+function grantSummary(
 	principal: AccessMatrixPrincipal,
-	match: StaffRoleMatch,
-): {
-	readonly color: string;
-	readonly label: string;
-	readonly tooltip: string;
-} {
-	if (match.best_role_label && match.exact_match) {
-		return {
-			color: "green",
-			label: match.best_role_label,
-			tooltip: t`Exact match for ${match.best_role_label}`,
-		};
-	}
+	bundles: readonly StaffRoleBundle[],
+) {
+	const active = Object.entries(principal.grants).filter(
+		([, grant]) => grant.granted,
+	);
+	const read = active.filter(([, grant]) => grant.access === "read").length;
+	const write = active.filter(([, grant]) => grant.access === "write").length;
+	const temporary = active.filter(
+		([, grant]) => grant.expires_at !== null,
+	).length;
 
-	if (match.best_role_label) {
-		const extraCount = match.extra_policies.length;
-		const missingCount = match.missing_policies.length;
-		const delta =
-			extraCount > 0 && missingCount > 0
-				? `+${extraCount} / -${missingCount} custom`
-				: extraCount > 0
-					? `+${extraCount} custom`
-					: missingCount > 0
-						? `-${missingCount} custom`
-						: t`custom`;
-		const tooltipParts: string[] = [];
-		if (extraCount > 0) {
-			tooltipParts.push(t`Extra: ${match.extra_policies.join(", ")}`);
-		}
-		if (missingCount > 0) {
-			tooltipParts.push(t`Missing: ${match.missing_policies.join(", ")}`);
-		}
+	if (
+		read + write !== principal.active_policy_count ||
+		read + write !== active.length
+	) {
 		return {
 			color: "orange",
-			label: `${match.best_role_label} · ${delta}`,
-			tooltip:
-				tooltipParts.length > 0
-					? tooltipParts.join(" · ")
-					: t`Custom exception from ${match.best_role_label}`,
+			exact: false,
+			label: t`Check grant details`,
+			tooltip: t`The grant details are incomplete. Refresh the matrix before reviewing access.`,
 		};
 	}
-
-	if (principal.active_policy_count === 0) {
+	if (!active.length) {
 		return {
 			color: "gray",
-			label: t`No policies`,
+			exact: false,
+			label: t`No active grants`,
 			tooltip: t`No active staff policies granted`,
 		};
 	}
 
+	// The server compares policy names only. A matching set can still be
+	// read-only or time limited, even after applying the role.
+	const match = principal.role_match;
+	const role =
+		match?.exact_match && !read && !temporary
+			? bundles.find(
+					(bundle) =>
+						bundle.key === match.best_role_key &&
+						bundle.policies.length === active.length &&
+						active.every(([policy]) => bundle.policies.includes(policy)),
+				)
+			: undefined;
+	const levels = [
+		read ? t`${read} read only` : null,
+		write ? t`${write} write` : null,
+	]
+		.filter(Boolean)
+		.join(" · ");
 	return {
-		color: "orange",
-		label: t`Custom · ${principal.active_policy_count} policies`,
-		tooltip:
-			match.extra_policies.length > 0
-				? t`Active policies: ${match.extra_policies.join(", ")}`
-				: t`Custom policy set`,
+		color: role ? "green" : "primary",
+		exact: Boolean(role),
+		label:
+			role?.label ??
+			(temporary ? t`${levels} (${temporary} temporary)` : levels),
+		tooltip: role ? levels : active.map(([policy]) => policy).join(", "),
 	};
 }
 
@@ -178,13 +174,8 @@ export function StaffPolicyMatrixTab() {
 	const policies = data?.policies ?? [];
 	const principals = data?.principals ?? [];
 	const lastReview = data?.last_review ?? null;
-	const roleBundles = useMemo<readonly StaffRoleBundle[]>(
-		() =>
-			data?.role_bundles && data.role_bundles.length > 0
-				? data.role_bundles
-				: STAFF_ROLE_BUNDLES,
-		[data?.role_bundles],
-	);
+	// Only preview the roles the server will apply.
+	const roleBundles = data?.role_bundles ?? [];
 
 	const presets = useMemo<SavedViewPreset[]>(
 		() => [
@@ -421,10 +412,10 @@ export function StaffPolicyMatrixTab() {
 								variant="default"
 								leftSection={<UserSwitch size={16} weight="light" />}
 								onClick={() => {
-									setApplyRolePrincipalId(principals[0]?.app_user_id ?? null);
+									setApplyRolePrincipalId(null);
 									setApplyRoleModalOpen(true);
 								}}
-								disabled={principals.length === 0}
+								disabled={principals.length === 0 || !roleBundles.length}
 								data-testid="apply-staff-type-btn"
 							>
 								<Trans>Apply staff type</Trans>
@@ -479,17 +470,19 @@ export function StaffPolicyMatrixTab() {
 						<Group gap="xs" wrap="wrap">
 							<Text size="sm">
 								<b>
-									<Trans>Staff types</Trans>
+									<Trans>Current grants</Trans>
 								</b>
 							</Text>
 							<Text size="xs" c="dimmed">
-								<Trans>Matched against default role bundles</Trans>
+								<Trans>
+									Staff types appear only when all grants match and have write
+									access with no expiry.
+								</Trans>
 							</Text>
 						</Group>
 						<Group gap="sm" wrap="wrap">
 							{principals.map((principal) => {
-								const match = resolvePrincipalRoleMatch(principal, roleBundles);
-								const badge = formatRoleMatchBadge(principal, match);
+								const badge = grantSummary(principal, roleBundles);
 								return (
 									<Box
 										key={principal.app_user_id}
@@ -500,8 +493,8 @@ export function StaffPolicyMatrixTab() {
 											border: "1px solid var(--mantine-color-default-border)",
 										}}
 									>
-										<Group gap="xs" wrap="nowrap">
-											<Text size="xs">
+										<Group gap="xs" wrap="wrap">
+											<Text size="xs" style={{ overflowWrap: "anywhere" }}>
 												<b>{principal.display_name}</b>
 											</Text>
 											<Tooltip
@@ -515,13 +508,13 @@ export function StaffPolicyMatrixTab() {
 													color={badge.color}
 													variant="outline"
 													data-testid={`staff-type-badge-${principal.app_user_id}`}
-													data-exact-match={String(match.exact_match)}
+													data-exact-match={String(badge.exact)}
 													style={{ flexShrink: 0, whiteSpace: "nowrap" }}
 												>
 													{badge.label}
 												</Badge>
 											</Tooltip>
-											{canGrant && (
+											{canGrant && roleBundles.length > 0 && (
 												<Button
 													size="xs"
 													variant="subtle"
@@ -530,9 +523,10 @@ export function StaffPolicyMatrixTab() {
 														setApplyRolePrincipalId(principal.app_user_id);
 														setApplyRoleModalOpen(true);
 													}}
+													aria-label={t`Apply staff type to ${principal.display_name}`}
 													data-testid={`change-staff-type-${principal.app_user_id}`}
 												>
-													<Trans>Change type</Trans>
+													<Trans>Apply staff type</Trans>
 												</Button>
 											)}
 										</Group>
@@ -592,24 +586,28 @@ function GrantRevokePolicyModal({
 	const revokeMutation = useRevokeStaffPolicy();
 	const [reason, setReason] = useState("");
 	const [expiresAt, setExpiresAt] = useState("");
-	const [access, setAccess] = useState<StaffAccessLevel>("write");
+	const [access, setAccess] = useState<StaffAccessLevel>("read");
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
 	const isGranted = cell?.grant.granted ?? false;
 	const isSubmitting = grantMutation.isPending || revokeMutation.isPending;
+	const invalidExpiry =
+		!isGranted &&
+		Boolean(expiresAt) &&
+		!(Date.parse(`${expiresAt}T23:59:59Z`) > Date.now());
 	const trimmedReason = reason.trim();
 	const isReasonValid = trimmedReason.length >= MIN_REASON_LENGTH;
 
 	const handleClose = () => {
 		setReason("");
 		setExpiresAt("");
-		setAccess("write");
+		setAccess("read");
 		setErrorMsg(null);
 		onClose();
 	};
 
 	const handleSubmit = async () => {
-		if (!cell || !isReasonValid) return;
+		if (!cell || !isReasonValid || invalidExpiry || isSubmitting) return;
 		setErrorMsg(null);
 		try {
 			if (isGranted) {
@@ -805,7 +803,9 @@ function GrantRevokePolicyModal({
 						<TextInput
 							type="date"
 							label={t`Expiry date (optional)`}
-							description={t`Leave blank for an ongoing grant reviewed each quarter.`}
+							min={new Date().toISOString().slice(0, 10)}
+							error={invalidExpiry ? t`Choose today or a later date.` : null}
+							description={t`Access ends at 23:59 UTC on this date. Leave blank for an ongoing grant.`}
 							value={expiresAt}
 							onChange={(e) => setExpiresAt(e.currentTarget.value)}
 							data-testid="policy-expiry-input"
@@ -828,7 +828,7 @@ function GrantRevokePolicyModal({
 							variant="filled"
 							color={isGranted ? "red" : undefined}
 							loading={isSubmitting}
-							disabled={!isReasonValid}
+							disabled={!isReasonValid || invalidExpiry}
 							onClick={handleSubmit}
 							data-testid="confirm-policy-mutation-btn"
 						>
@@ -992,33 +992,20 @@ function ApplyStaffRoleModal({
 	const [selectedPrincipalId, setSelectedPrincipalId] = useState<string | null>(
 		initialPrincipalId,
 	);
-	const [selectedRoleKey, setSelectedRoleKey] = useState<string | null>(
-		roleBundles[0]?.key ?? null,
-	);
+	const [selectedRoleKey, setSelectedRoleKey] = useState<string | null>(null);
 	const [reason, setReason] = useState("");
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const wasOpenedRef = useRef(false);
 
 	useEffect(() => {
 		if (opened && !wasOpenedRef.current) {
-			const initialPrincipal =
-				principals.find((p) => p.app_user_id === initialPrincipalId) ??
-				principals[0] ??
-				null;
-			const matchedKey = initialPrincipal
-				? resolvePrincipalRoleMatch(initialPrincipal, roleBundles).best_role_key
-				: null;
-			const validMatchedKey =
-				matchedKey && roleBundles.some((bundle) => bundle.key === matchedKey)
-					? matchedKey
-					: (roleBundles[0]?.key ?? null);
-			setSelectedPrincipalId(initialPrincipal?.app_user_id ?? null);
-			setSelectedRoleKey(validMatchedKey);
+			setSelectedPrincipalId(initialPrincipalId);
+			setSelectedRoleKey(null);
 			setReason("");
 			setErrorMsg(null);
 		}
 		wasOpenedRef.current = opened;
-	}, [opened, initialPrincipalId, principals, roleBundles]);
+	}, [opened, initialPrincipalId]);
 
 	const selectedPrincipal = useMemo(
 		() => principals.find((p) => p.app_user_id === selectedPrincipalId) ?? null,
@@ -1033,9 +1020,9 @@ function ApplyStaffRoleModal({
 	const principalOptions = useMemo(
 		() =>
 			principals.map((principal) => ({
-				label: principal.job_title
-					? `${principal.display_name} (${principal.job_title})`
-					: principal.display_name,
+				label: [principal.display_name, principal.email, principal.job_title]
+					.filter(Boolean)
+					.join(" · "),
 				value: principal.app_user_id,
 			})),
 		[principals],
@@ -1069,8 +1056,13 @@ function ApplyStaffRoleModal({
 
 	const trimmedReason = reason.trim();
 	const isReasonValid = trimmedReason.length >= MIN_REASON_LENGTH;
+	const hasChanges = diff.added.length > 0 || diff.removed.length > 0;
 	const canSubmit = Boolean(
-		selectedPrincipal && selectedBundle && isReasonValid,
+		selectedPrincipal &&
+			selectedBundle &&
+			isReasonValid &&
+			hasChanges &&
+			!applyRoleMutation.isPending,
 	);
 
 	const handleClose = () => {
@@ -1080,7 +1072,7 @@ function ApplyStaffRoleModal({
 	};
 
 	const handleSubmit = async () => {
-		if (!selectedPrincipal || !selectedBundle || !isReasonValid) return;
+		if (!canSubmit || !selectedPrincipal || !selectedBundle) return;
 		setErrorMsg(null);
 		try {
 			await applyRoleMutation.mutateAsync({
@@ -1112,12 +1104,15 @@ function ApplyStaffRoleModal({
 				</Text>
 
 				<Select
+					disabled={applyRoleMutation.isPending}
 					label={t`Staff member`}
 					placeholder={t`Select a staff member`}
 					data={principalOptions}
 					value={selectedPrincipalId}
 					onChange={(value) => {
 						setSelectedPrincipalId(value);
+						setReason("");
+						setSelectedRoleKey(null);
 						setErrorMsg(null);
 					}}
 					allowDeselect={false}
@@ -1128,12 +1123,14 @@ function ApplyStaffRoleModal({
 
 				<Stack gap={4}>
 					<Select
+						disabled={!selectedPrincipal || applyRoleMutation.isPending}
 						label={t`Staff type`}
 						placeholder={t`Select a staff type`}
 						data={roleOptions}
 						value={selectedRoleKey}
 						onChange={(value) => {
 							setSelectedRoleKey(value);
+							setReason("");
 							setErrorMsg(null);
 						}}
 						allowDeselect={false}
@@ -1158,16 +1155,15 @@ function ApplyStaffRoleModal({
 						<Stack gap="sm">
 							<Text size="xs">
 								<b>
-									<Trans>Policy changes preview</Trans>
+									<Trans>Policy changes for {selectedPrincipal.email}</Trans>
 								</b>
 							</Text>
 
-							{diff.added.length === 0 && diff.removed.length === 0 ? (
+							{!hasChanges ? (
 								<Text size="xs" c="dimmed" data-testid="apply-role-no-changes">
 									<Trans>
-										{selectedPrincipal.display_name} already matches{" "}
-										{selectedBundle.label} ({diff.unchanged} policies
-										unchanged).
+										The policy names already match. Access levels and expiry
+										dates stay the same.
 									</Trans>
 								</Text>
 							) : (
@@ -1176,7 +1172,10 @@ function ApplyStaffRoleModal({
 										<Stack gap="xs" data-testid="apply-role-diff-added">
 											<Text size="xs">
 												<b>
-													<Trans>Added ({diff.added.length})</Trans>
+													<Trans>
+														Added with write access and no expiry (
+														{diff.added.length})
+													</Trans>
 												</b>
 											</Text>
 											<Group gap="xs" wrap="wrap">
@@ -1225,7 +1224,8 @@ function ApplyStaffRoleModal({
 									{diff.unchanged > 0 ? (
 										<Text size="xs" c="dimmed">
 											<Trans>
-												{diff.unchanged} existing policies stay unchanged.
+												{diff.unchanged} existing policies keep their access
+												levels and expiry dates.
 											</Trans>
 										</Text>
 									) : null}
@@ -1238,11 +1238,12 @@ function ApplyStaffRoleModal({
 				<Textarea
 					label={t`CISO or approver rationale`}
 					description={t`Required for the immutable audit log (minimum ${MIN_REASON_LENGTH} characters).`}
-					placeholder={t`Aligned role bundle with quarterly least-privilege review.`}
+					placeholder={t`Why does this person need the change?`}
 					minRows={3}
 					required
 					value={reason}
 					onChange={(e) => setReason(e.currentTarget.value)}
+					disabled={!hasChanges || applyRoleMutation.isPending}
 					data-testid="apply-role-rationale-input"
 				/>
 

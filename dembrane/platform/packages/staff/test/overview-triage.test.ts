@@ -648,6 +648,36 @@ describe("auth and staff policy gate", () => {
     });
   });
 
+  test("the sidebar receives only the open count for the signed-in viewer's queues", async () => {
+    const { call, staffAudit, setNow } = makeHarness();
+    const count = (role: string) => call(role, "GET", "/api/v2/admin/triage/count");
+    expect((await count("")).status).toBe(401);
+    expect((await count("customer")).status).toBe(403);
+    expect((await count("supportOpenOnly")).status).toBe(403);
+    for (const role of ["supportOnly", "feedbackOnly", "trainingOnly", "accountsOnly", "staff"]) {
+      const response = await count(role);
+      expect(response.status).toBe(200);
+      expect(staffAudit.entries.at(-1)?.action).toBe("staff.triage.list");
+      const queue = (await (await call(role, "GET", "/api/v2/admin/triage")).json()) as {
+        items: StaffTriageItem[];
+      };
+      expect(await response.json()).toEqual({ total_open: queue.items.length });
+    }
+    const snooze = await call(
+      "supportOnly",
+      "POST",
+      `/api/v2/admin/triage/ticket/${TICKET_1}/act`,
+      {
+        action: "snooze",
+        snoozed_until: "2026-12-08T11:00:00.000Z",
+      },
+    );
+    expect(snooze.status).toBe(200);
+    expect(await (await count("supportOnly")).json()).toEqual({ total_open: 0 });
+    setNow("2026-12-08T12:00:00.000Z");
+    expect(await (await count("supportOnly")).json()).toEqual({ total_open: 1 });
+  });
+
   test("filters GET /triage items and counts by caller policy and enforces domain write policies", async () => {
     const { call } = makeHarness();
 

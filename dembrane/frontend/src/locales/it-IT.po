@@ -2256,8 +2256,8 @@ msgid "Amount per month"
 msgstr "Importo al mese"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Amounts default to the account's seats times the per-seat price. Override only when you need to."
-msgstr "Gli importi sono calcolati in base ai posti dell'account moltiplicati per il prezzo a posto. Modificali solo se necessario."
+#~ msgid "Amounts default to the account's seats times the per-seat price. Override only when you need to."
+#~ msgstr "Gli importi sono calcolati in base ai posti dell'account moltiplicati per il prezzo a posto. Modificali solo se necessario."
 
 #: src/components/agent-access/AgentAccessSection.tsx
 msgid "An AI assistant you connect, and the company that runs it, will receive the conversations and projects you allow. dembrane is not responsible for what they do with that data. You can revoke a connection at any time."
@@ -2266,6 +2266,10 @@ msgstr "Gli assistenti IA che colleghi e l'azienda che li gestisce riceveranno l
 #: src/components/pricing/questions.ts
 msgid "An assembly."
 msgstr "Un'assemblea."
+
+#: src/features/support/staff/StaffNewTicketModal.tsx
+msgid "An earlier version of this ticket was already saved."
+msgstr "È già stata salvata una versione precedente di questo ticket."
 
 #: src/components/results/ResultItem.tsx
 msgid "An earlier wording restored"
@@ -2735,6 +2739,7 @@ msgid "Assign"
 msgstr "Assegna"
 
 #: src/features/support/staff/copyContext.ts
+#: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Assignee"
@@ -3455,6 +3460,7 @@ msgstr "Recupero {0}"
 
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
+#: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Category"
 msgstr "Categoria"
@@ -3732,6 +3738,10 @@ msgstr "Controlla l'accesso al microfono"
 #: src/components/voice/VoiceInputError.tsx
 msgid "Check microphone access"
 msgstr "Check microphone access"
+
+#: src/features/support/staff/StaffNewTicketModal.tsx
+msgid "Check the existing ticket"
+msgstr "Controlla il ticket esistente"
 
 #: src/components/feedback/ReportIssueModal.tsx
 msgid "Check the text and images, then try again"
@@ -4801,6 +4811,10 @@ msgstr "Crea"
 msgid "Create"
 msgstr "Create"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Create a new paid invoice?"
+msgstr "Creare una nuova fattura già pagata?"
+
 #: src/components/release/releases.ts
 msgid "Create a project, workspace or organisation from the new Create button."
 msgstr "Crea un progetto, uno spazio di lavoro o un'organizzazione con il nuovo pulsante Crea."
@@ -4843,6 +4857,11 @@ msgstr "Crea metodologia"
 #: src/components/organisation/CreateOrganisationModal.tsx
 msgid "Create organisation"
 msgstr "Crea organizzazione"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Create paid invoice"
+msgstr "Crea fattura pagata"
 
 #: src/routes/auth/Register.tsx
 msgid "Create password"
@@ -5680,6 +5699,7 @@ msgid "Dutch-speaking hosts see the Dutch What's new walkthrough."
 msgstr "Gli host di lingua olandese vedono la guida alle novità in olandese."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
 msgid "E-invoice"
 msgstr "Fattura elettronica"
 
@@ -6022,6 +6042,11 @@ msgstr "Enter a name for your cloned project"
 #: src/routes/auth/Register.tsx
 msgid "Enter a password"
 msgstr "Inserisci una password"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Enter a positive amount."
+msgstr "Inserisci un importo maggiore di zero."
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Enter a presentation title"
@@ -7917,8 +7942,8 @@ msgid "Invoice amount, EUR"
 msgstr "Importo fattura, EUR"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Invoice recorded as paid."
-msgstr "Fattura registrata come pagata."
+#~ msgid "Invoice recorded as paid."
+#~ msgstr "Fattura registrata come pagata."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Invoiced offline, no Mollie mandate."
@@ -7948,6 +7973,11 @@ msgstr "È per l'uso interno della tua organizzazione o per un'organizzazione es
 msgid "Is this workspace for your organisation's internal use, or for an external organisation that owns its data?"
 msgstr "Questo spazio di lavoro è per l'uso interno della tua organizzazione o per un'organizzazione esterna proprietaria dei propri dati?"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Issue a new invoice?"
+msgstr "Emettere una nuova fattura?"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Issue invoice"
 msgstr "Emetti fattura"
@@ -8363,6 +8393,10 @@ msgstr "Lascia un feedback"
 #: src/routes/admin/JoinSupportControl.tsx
 msgid "Leave now"
 msgstr "Esci ora"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Leave the amount blank to use the plan price and seat count. Enter a positive amount for a free account."
+msgstr "Lascia vuoto il campo dell’importo per usare il prezzo del piano e il numero di posti. Per un account gratuito, inserisci un importo maggiore di zero."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -8982,8 +9016,8 @@ msgid "Mark completed"
 msgstr "Segna come completato"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Mark invoice paid"
-msgstr "Segna fattura come pagata"
+#~ msgid "Mark invoice paid"
+#~ msgstr "Segna fattura come pagata"
 
 #: src/components/training/TrainingRowActions.tsx
 msgid "Mark training completed"
@@ -9234,6 +9268,18 @@ msgstr "Mollie"
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Mollie is not configured in this environment, so no live transactions are shown. The dashboard link still points to the right Mollie environment."
 msgstr "Mollie non è configurato in questo ambiente, quindi non vengono mostrate transazioni in tempo reale. Il link alla dashboard rimanda comunque all'ambiente Mollie corretto."
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+#~ msgid "Mollie will create a new invoice and send it to the customer."
+#~ msgstr ""
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Mollie will create a new invoice for a payment already received. Existing invoices will stay unchanged."
+msgstr "Mollie creerà una nuova fattura per un pagamento già ricevuto. Le fatture esistenti resteranno invariate."
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Mollie will issue a new invoice for this billing account."
+msgstr "Mollie emetterà una nuova fattura per questo account di fatturazione."
 
 #: src/components/verify/topics.tsx
 msgid "Moments where the group's view changed."
@@ -9580,6 +9626,10 @@ msgstr "Nuovo aspetto, nuove funzioni"
 msgid "New organisation"
 msgstr "Nuova organizzazione"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "New paid invoice created."
+msgstr "È stata creata una nuova fattura già pagata."
+
 #: src/routes/auth/PasswordReset.tsx
 #: src/routes/auth/PasswordReset.tsx
 #: src/components/settings/ChangePasswordCard.tsx
@@ -9806,6 +9856,10 @@ msgstr "Nessuna conversazione per ora."
 #: src/components/report/CreateReportForm.tsx
 msgid "No conversations yet. You can schedule a report now and conversations will be included once they are added."
 msgstr "Ancora nessuna conversazione. Puoi programmare un report ora. Le aggiungiamo quando arrivano."
+
+#: src/features/support/staff/TicketPanes.tsx
+msgid "No customer account is linked to this ticket."
+msgstr "Nessun account cliente è collegato a questo ticket."
 
 #: src/components/map/attributes.ts
 msgid "No deduplicated arguments saved yet."
@@ -11489,6 +11543,7 @@ msgstr "Link di pagamento emesso."
 msgid "Payment method"
 msgstr "Metodo di pagamento"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Payment reference"
 msgstr "Riferimento di pagamento"
@@ -16309,6 +16364,10 @@ msgstr "Il percorso dei partecipanti include controlli del microfono più chiari
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "La persona che l'ha aperto, gli amministratori di {place} e dembrane possono vedere questo ticket."
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "The plan and seat count determine the amount."
+msgstr "Il piano e il numero di posti determinano l’importo."
+
 #: src/routes/project/present/PresentRoute.tsx
 msgid "The presentation could not be loaded"
 msgstr "Impossibile caricare la presentazione"
@@ -16625,6 +16684,10 @@ msgstr "Questa conversazione è solo testo, quindi non c'è audio da trascrivere
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "This conversation's audio went over the free plan's recording limit"
 msgstr "L'audio di questa conversazione ha superato il limite di registrazione del piano Free"
+
+#: src/features/support/staff/StaffNewTicketModal.tsx
+msgid "This customer has no listed workspace. You can open a ticket without one."
+msgstr "Per questo cliente non è elencato alcuno spazio di lavoro. Puoi aprire un ticket senza selezionarne uno."
 
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."
@@ -17741,6 +17804,7 @@ msgstr "Unable to process this chunk"
 #: src/features/support/staff/labels.ts
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
+#: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/InboxPanel.tsx
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Unassigned"
@@ -17749,6 +17813,10 @@ msgstr "Non assegnato"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Non attribuito"
+
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Uncategorised"
+msgstr "Senza categoria"
 
 #: src/components/ai-provider/hooks.ts
 msgid "Under {price} at last month's usage"

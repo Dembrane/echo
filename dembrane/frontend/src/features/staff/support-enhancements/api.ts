@@ -5,7 +5,6 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
-import { draftId } from "@/features/support/api";
 import type {
 	StaffOpenRequest,
 	StaffTicket,
@@ -167,8 +166,7 @@ export interface PatchFeedbackTriagePayload {
 }
 
 export interface CreateFollowUpTicketPayload {
-	clientTicketId?: string;
-	feedbackId: string;
+	clientTicketId: string;
 	subject: string;
 	body: string;
 	internal: boolean;
@@ -844,45 +842,20 @@ export function useCreateFollowUpTicket() {
 		mutationFn: async (payload: CreateFollowUpTicketPayload) => {
 			const request: StaffOpenRequest = {
 				body: payload.body,
-				id: payload.clientTicketId ?? draftId(),
+				id: payload.clientTicketId,
 				internal: payload.internal,
 				requester_email: payload.internal ? null : payload.requester_email,
 				subject: payload.subject,
 				workspace_id: payload.workspace_id,
 			};
-			const ticket = await apiJson<StaffTicket>(`${SUPPORT_BASE}/tickets`, {
-				body: request,
-				method: "POST",
-			});
-			const triageRes = await apiJson<unknown>(
-				`${FEEDBACK_BASE}/${payload.feedbackId}/triage`,
-				{
-					body: {
-						linked_ticket_id: ticket.id,
-						triage_status: "ticket_opened",
-					},
-					method: "PATCH",
-				},
+			// A staff:support_open writer receives a pointer. A full support
+			// writer receives the ticket. Linking needs only the common fields.
+			return apiJson<Pick<StaffTicket, "id" | "number">>(
+				`${SUPPORT_BASE}/tickets`,
+				{ body: request, method: "POST" },
 			);
-			const rawTriage = unwrapEntity<Record<string, unknown>>(
-				triageRes,
-				"triage",
-			);
-			return {
-				ticket,
-				triage: normalizeFeedbackTriageItem(
-					asRecord(rawTriage) ?? {
-						linked_ticket_id: ticket.id,
-						triage_status: "ticket_opened",
-					},
-					payload.feedbackId,
-				),
-			};
 		},
 		onSuccess: () => {
-			void qc.invalidateQueries({
-				queryKey: ["v2", "admin", "response-feedback", "triage-states"],
-			});
 			void qc.invalidateQueries({ queryKey: ["v2", "admin", "triage"] });
 			void qc.invalidateQueries({ queryKey: ["v2", "admin", "overview"] });
 			void qc.invalidateQueries({ queryKey: ["support", "staff", "inbox"] });

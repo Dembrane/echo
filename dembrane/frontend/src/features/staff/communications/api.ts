@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { API_BASE_URL } from "@/config";
 import { ensureOk } from "@/lib/errors/read";
 import { staffFetch } from "@/lib/staffFetch";
@@ -127,6 +132,7 @@ export interface AudienceFilterSpec {
 	readonly inactiveForDays?: number;
 	readonly orgIds?: readonly string[];
 	readonly includeGovernanceContacts?: boolean;
+	readonly search?: string;
 }
 
 export interface EmailCampaignDto {
@@ -178,6 +184,7 @@ export interface AudienceSampleRecipient {
 }
 
 export interface AudiencePreviewResponse {
+	readonly appliedFilter: AudienceFilterSpec;
 	readonly eligibleCount: number;
 	readonly excludedCounts: {
 		readonly suppressed: number;
@@ -1013,6 +1020,23 @@ export function useCreateCampaign() {
 	});
 }
 
+// Keep the editor busy until the saved version and all filtered lists agree.
+// A failed refresh must never revive the previous approval in the editor.
+async function refreshCampaign(
+	qc: QueryClient,
+	response: { campaign: EmailCampaignDto },
+) {
+	const { campaign } = response;
+	const key = communicationsKeys.campaign(campaign.id);
+	qc.setQueryData<CampaignDetailResponse>(key, (previous) =>
+		previous ? { ...previous, campaign } : undefined,
+	);
+	await Promise.all([
+		qc.invalidateQueries({ queryKey: key }),
+		qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() }),
+	]);
+}
+
 export function useUpdateCampaign() {
 	const qc = useQueryClient();
 	return useMutation({
@@ -1023,10 +1047,7 @@ export function useUpdateCampaign() {
 			id: string;
 			payload: UpdateCampaignPayload;
 		}) => updateCampaign(id, payload),
-		onSuccess: (_, { id }) => {
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaign(id) });
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() });
-		},
+		onSuccess: (response) => refreshCampaign(qc, response),
 	});
 }
 
@@ -1047,12 +1068,6 @@ export function useDraftCampaignFromResource() {
 		onSuccess: () => {
 			qc.invalidateQueries({ queryKey: communicationsKeys.all });
 		},
-	});
-}
-
-export function usePreviewCampaignAudience() {
-	return useMutation({
-		mutationFn: previewCampaignAudience,
 	});
 }
 
@@ -1080,10 +1095,7 @@ export function useSubmitCampaignForApproval() {
 	return useMutation({
 		mutationFn: ({ id, note }: { id: string; note?: string }) =>
 			submitCampaignForApproval(id, note),
-		onSuccess: (_, { id }) => {
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaign(id) });
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() });
-		},
+		onSuccess: (response) => refreshCampaign(qc, response),
 	});
 }
 
@@ -1097,10 +1109,7 @@ export function useApproveCampaign() {
 			id: string;
 			payload: ApproveCampaignPayload;
 		}) => approveCampaign(id, payload),
-		onSuccess: (_, { id }) => {
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaign(id) });
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() });
-		},
+		onSuccess: (response) => refreshCampaign(qc, response),
 	});
 }
 
@@ -1114,10 +1123,7 @@ export function useSendCampaignNow() {
 			id: string;
 			payload?: SendCampaignPayload;
 		}) => sendCampaignNow(id, payload),
-		onSuccess: (_, { id }) => {
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaign(id) });
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() });
-		},
+		onSuccess: (response) => refreshCampaign(qc, response),
 	});
 }
 
@@ -1126,10 +1132,7 @@ export function usePauseCampaign() {
 	return useMutation({
 		mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
 			pauseCampaign(id, reason),
-		onSuccess: (_, { id }) => {
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaign(id) });
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() });
-		},
+		onSuccess: (response) => refreshCampaign(qc, response),
 	});
 }
 
@@ -1137,10 +1140,7 @@ export function useResumeCampaign() {
 	const qc = useQueryClient();
 	return useMutation({
 		mutationFn: resumeCampaign,
-		onSuccess: (_, id) => {
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaign(id) });
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() });
-		},
+		onSuccess: (response) => refreshCampaign(qc, response),
 	});
 }
 
@@ -1149,10 +1149,7 @@ export function useCancelCampaign() {
 	return useMutation({
 		mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
 			cancelCampaign(id, reason),
-		onSuccess: (_, { id }) => {
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaign(id) });
-			qc.invalidateQueries({ queryKey: communicationsKeys.campaigns() });
-		},
+		onSuccess: (response) => refreshCampaign(qc, response),
 	});
 }
 

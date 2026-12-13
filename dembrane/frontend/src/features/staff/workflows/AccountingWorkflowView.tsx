@@ -10,7 +10,7 @@ import {
 	Text,
 } from "@mantine/core";
 import { ArrowSquareOut, Check } from "@phosphor-icons/react";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
@@ -38,6 +38,10 @@ import {
 	usePartnerCommissions,
 	useUpdateCommissionEntry,
 } from "@/features/staff/partners/api";
+import {
+	billingRecordPath,
+	useWorkflowTab,
+} from "@/features/staff/shell/recordNavigation";
 import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
@@ -183,13 +187,16 @@ export function AccountingWorkflowView() {
 	const { read, write, automations } = useStaffPermissions();
 	const partners = read("staff:partners");
 	const approve = write("staff:partners");
-	const [requestedTab, setActiveTab] = useState<string>("invoices");
-	const activeTab =
-		(requestedTab === "commissions" && !partners) ||
-		(requestedTab === "automations" && !automations)
-			? "invoices"
-			: requestedTab;
-	const [agingFilter, setAgingFilter] = useState<AgingBucketKey | null>(null);
+	const accounts = read("staff:accounts");
+	const { activeTab, setActiveTab, params, change } = useWorkflowTab(
+		"invoices",
+		"mrr",
+		"revenue",
+		partners && "commissions",
+		automations && "automations",
+	);
+	const agingFilter =
+		AGING_BUCKET_ORDER.find((key) => key === params.get("age")) ?? null;
 	const rollupQuery = useBillingRollup(0);
 	const metricsQuery = useBillingMetrics({ months: 12 });
 	const invoicesQuery = useBillingInvoices();
@@ -317,15 +324,14 @@ export function AccountingWorkflowView() {
 				key,
 				label: formatAgingBucketLabel(key),
 				onClick: () => {
-					setAgingFilter((prev) => (prev === key ? null : key));
-					setActiveTab("invoices");
+					change({ age: agingFilter === key ? null : key, tab: null });
 				},
 				tone,
 				valueLabel:
 					stats.amountEur > 0 ? formatEur(stats.amountEur) : undefined,
 			};
 		});
-	}, [openOrOverdueInvoices, agingFilter]);
+	}, [openOrOverdueInvoices, agingFilter, change]);
 
 	const overdueCount = useMemo(
 		() => openOrOverdueInvoices.filter((i) => i.status === "overdue").length,
@@ -380,12 +386,15 @@ export function AccountingWorkflowView() {
 	];
 
 	const openInvoice = useCallback(
-		() => navigate("/staff/invoices"),
+		(row: BillingInvoiceRow) =>
+			navigate(
+				billingRecordPath({ invoiceId: row.id, workflow: "accounting" }),
+			),
 		[navigate],
 	);
 	const openCommission = useCallback(
 		(row: PartnerCommissionRow) =>
-			navigate(`/staff/partners/${row.partner_org_id}`),
+			navigate(`/staff/partners/${row.partner_org_id}?workflow=accounting`),
 		[navigate],
 	);
 
@@ -408,7 +417,7 @@ export function AccountingWorkflowView() {
 				kind: "text",
 				label: t`Organisation`,
 				render: (inv) =>
-					inv.org_id
+					accounts && inv.org_id
 						? linkCell(`/staff/accounts/${inv.org_id}`, inv.org_name)
 						: inv.org_name,
 				sortable: true,
@@ -474,7 +483,7 @@ export function AccountingWorkflowView() {
 				width: 130,
 			},
 		],
-		[],
+		[accounts],
 	);
 
 	const tierColumns = useMemo<StaffColumnDef<TierSummaryRow>[]>(
@@ -596,7 +605,7 @@ export function AccountingWorkflowView() {
 				kind: "text",
 				label: t`Client`,
 				render: (row) =>
-					row.client_org_id
+					accounts && row.client_org_id
 						? linkCell(
 								`/staff/accounts/${row.client_org_id}`,
 								row.client_org_name ?? row.client_org_id,
@@ -687,7 +696,7 @@ export function AccountingWorkflowView() {
 					) : (
 						<Button
 							component={I18nLink}
-							to={`/staff/partners/${row.partner_org_id}`}
+							to={`/staff/partners/${row.partner_org_id}?workflow=accounting`}
 							size="compact-xs"
 							variant="subtle"
 							style={{ flexShrink: 0, whiteSpace: "nowrap" }}
@@ -700,30 +709,63 @@ export function AccountingWorkflowView() {
 				width: 150,
 			},
 		],
-		[updateCommission, approve],
+		[updateCommission, approve, accounts],
 	);
 
 	return (
 		<Stack gap="md" data-testid="accounting-workflow-view">
-			{partners && commissionsQuery.isError && (
-				<Alert color="red">
-					<Trans>Could not load partner commissions.</Trans>
+			{(invoicesQuery.isError ||
+				rollupQuery.isError ||
+				metricsQuery.isError ||
+				(partners && commissionsQuery.isError)) && (
+				<Alert color="red" role="alert">
+					<Stack gap="xs" align="start">
+						{invoicesQuery.isError && (
+							<Trans>Invoices and receivables are unavailable.</Trans>
+						)}
+						{rollupQuery.isError && (
+							<Trans>The billing summary is unavailable.</Trans>
+						)}
+						{metricsQuery.isError && (
+							<Trans>Monthly revenue is unavailable.</Trans>
+						)}
+						{partners && commissionsQuery.isError && (
+							<Trans>Could not load partner commissions.</Trans>
+						)}
+						<Button
+							variant="default"
+							size="xs"
+							onClick={() => {
+								for (const q of [
+									invoicesQuery,
+									rollupQuery,
+									metricsQuery,
+									partners ? commissionsQuery : null,
+								])
+									if (q?.isError) void q.refetch();
+							}}
+						>
+							<Trans>Try again</Trans>
+						</Button>
+					</Stack>
 				</Alert>
 			)}
 			<StatStrip
-				items={statItems.filter(
-					(item) =>
-						item.id !== "pending-commissions" ||
-						(partners &&
-							!commissionsQuery.isError &&
-							!commissionsQuery.isLoading),
+				items={statItems.filter((item) =>
+					item.id === "mrr"
+						? rollupQuery.isSuccess
+						: item.id === "pending-commissions"
+							? partners && commissionsQuery.isSuccess
+							: invoicesQuery.isSuccess,
 				)}
 				ariaLabel={t`Accounting workflow summary`}
 			/>
 
 			<div className={overviewClasses.analyticsGrid}>
 				<div className={overviewClasses.analyticsCell}>
-					{metricsQuery.isLoading && invoicesQuery.isLoading ? (
+					{metricsQuery.isError ||
+					invoicesQuery.isError ? null : metricsQuery.isLoading ||
+						invoicesQuery.isLoading ? (
 						<Skeleton h={220} />
 					) : (
 						<TrendChart
@@ -744,7 +786,7 @@ export function AccountingWorkflowView() {
 				</div>
 
 				<div className={overviewClasses.analyticsCell}>
-					{invoicesQuery.isLoading ? (
+					{invoicesQuery.isError ? null : invoicesQuery.isLoading ? (
 						<Skeleton h={220} />
 					) : (
 						<StageFunnelBar
@@ -763,8 +805,8 @@ export function AccountingWorkflowView() {
 			>
 				<Tabs.List style={{ flexWrap: "wrap", rowGap: 4 }}>
 					<Tabs.Tab value="invoices" style={{ whiteSpace: "nowrap" }}>
-						<Trans>Open & overdue invoices</Trans> (
-						{openOrOverdueInvoices.length})
+						<Trans>Open & overdue invoices</Trans>{" "}
+						{invoicesQuery.isSuccess && `(${openOrOverdueInvoices.length})`}
 					</Tabs.Tab>
 					<Tabs.Tab value="mrr" style={{ whiteSpace: "nowrap" }}>
 						<Trans>MRR & usage summary</Trans>
@@ -786,174 +828,182 @@ export function AccountingWorkflowView() {
 				</Tabs.List>
 
 				<Tabs.Panel value="invoices" pt="md">
-					<Stack gap="sm">
-						<Group justify="space-between" align="center" wrap="wrap">
-							<Group gap="sm" align="center" wrap="wrap">
-								<Text size="sm" c="dimmed">
-									{agingFilter
-										? t`Filtered by aging band: ${formatAgingBucketLabel(agingFilter)} (${filteredOpenOrOverdueInvoices.length})`
-										: t`Unpaid invoices ordered by overdue status and age.`}
-								</Text>
-								{agingFilter && (
-									<Button
-										size="compact-xs"
-										variant="subtle"
-										onClick={() => setAgingFilter(null)}
-									>
-										<Trans>Clear filter</Trans>
-									</Button>
-								)}
-							</Group>
-							<Button
-								component={I18nLink}
-								to="/staff/invoices"
-								size="xs"
-								variant="outline"
-								rightSection={<ArrowSquareOut size={16} />}
-							>
-								<Trans>Full invoice ledger</Trans>
-							</Button>
-						</Group>
-
-						<StaffDataView
-							objectKey="accounting_invoice"
-							urlNamespace="accounting_invoices"
-							rows={filteredOpenOrOverdueInvoices}
-							columns={invoiceColumns}
-							getRowId={(inv) => inv.id}
-							enableRemoteViews={false}
-							availableLayouts={["table"]}
-							defaultState={{ aggregations: { amount: "sum" } }}
-							csvFilename="open-overdue-invoices"
-							isLoading={invoicesQuery.isLoading}
-							onRowClick={openInvoice}
-							onOpenFull={openInvoice}
-							searchPlaceholder={t`Search invoices or organisations`}
-							emptyTitle={
-								agingFilter
-									? t`No open or overdue invoices in this aging band`
-									: t`No open or overdue invoices right now`
-							}
-							emptyDescription={t`Unpaid invoices appear here until they are paid.`}
-						/>
-					</Stack>
-				</Tabs.Panel>
-
-				<Tabs.Panel value="mrr" pt="md">
-					<Stack gap="sm">
-						<Group justify="space-between" align="center" wrap="wrap">
-							<Text size="sm" c="dimmed">
-								<Trans>
-									Current billing cycle recurring revenue, seats, and usage
-									overage forecast by tier.
-								</Trans>
-							</Text>
-							<Button
-								component={I18nLink}
-								to="/staff/subscriptions"
-								size="xs"
-								variant="outline"
-								rightSection={<ArrowSquareOut size={16} />}
-							>
-								<Trans>All subscriptions</Trans>
-							</Button>
-						</Group>
-
-						<StaffDataView
-							objectKey="accounting_tier"
-							urlNamespace="accounting_tiers"
-							rows={tierSummary}
-							columns={tierColumns}
-							getRowId={(row) => row.tier}
-							enableRemoteViews={false}
-							availableLayouts={["table"]}
-							defaultState={{
-								aggregations: {
-									accounts: "sum",
-									base: "sum",
-									forecast: "sum",
-									seats: "sum",
-								},
-							}}
-							csvFilename="mrr-by-tier"
-							isLoading={rollupQuery.isLoading}
-							searchPlaceholder={t`Search tiers`}
-							emptyTitle={t`No billing rollup data available for this cycle`}
-							emptyDescription={t`Tiers appear here once accounts are billed.`}
-						/>
-					</Stack>
-				</Tabs.Panel>
-
-				<Tabs.Panel value="revenue" pt="md">
-					<Stack gap="sm">
-						<Group justify="space-between" align="center" wrap="wrap">
-							<Text size="sm" c="dimmed">
-								<Trans>
-									Monthly invoiced vs collected revenue for close-of-month
-									reconciliation.
-								</Trans>
-							</Text>
-						</Group>
-
-						<StaffDataView
-							objectKey="accounting_revenue"
-							urlNamespace="accounting_revenue"
-							rows={monthlySeries}
-							columns={revenueColumns}
-							getRowId={(pt) => pt.month}
-							enableRemoteViews={false}
-							availableLayouts={["table"]}
-							defaultState={{
-								aggregations: { collected: "sum", invoiced: "sum" },
-							}}
-							csvFilename="monthly-revenue-summary"
-							isLoading={metricsQuery.isLoading}
-							searchPlaceholder={t`Search months`}
-							emptyTitle={t`No monthly billing history recorded yet`}
-							emptyDescription={t`Months appear here once invoices are issued.`}
-						/>
-					</Stack>
-				</Tabs.Panel>
-
-				{partners && (
-					<Tabs.Panel value="commissions" pt="md">
+					{!invoicesQuery.isError && (
 						<Stack gap="sm">
 							<Group justify="space-between" align="center" wrap="wrap">
-								<Text size="sm" c="dimmed">
-									<Trans>
-										Accrued and approved partner commissions awaiting
-										settlement.
-									</Trans>
-								</Text>
+								<Group gap="sm" align="center" wrap="wrap">
+									<Text size="sm" c="dimmed">
+										{agingFilter
+											? t`Filtered by aging band: ${formatAgingBucketLabel(agingFilter)} (${filteredOpenOrOverdueInvoices.length})`
+											: t`Unpaid invoices ordered by overdue status and age.`}
+									</Text>
+									{agingFilter && (
+										<Button
+											size="compact-xs"
+											variant="subtle"
+											onClick={() => change({ age: null })}
+										>
+											<Trans>Clear filter</Trans>
+										</Button>
+									)}
+								</Group>
 								<Button
 									component={I18nLink}
-									to="/staff/partners"
+									to="/staff/invoices?workflow=accounting"
 									size="xs"
 									variant="outline"
 									rightSection={<ArrowSquareOut size={16} />}
 								>
-									<Trans>All partnerships</Trans>
+									<Trans>Full invoice ledger</Trans>
 								</Button>
 							</Group>
 
 							<StaffDataView
-								objectKey="accounting_commission"
-								urlNamespace="accounting_commissions"
-								rows={pendingCommissions}
-								columns={commissionColumns}
-								getRowId={(row) => row.id}
+								objectKey="accounting_invoice"
+								urlNamespace="accounting_invoices"
+								rows={filteredOpenOrOverdueInvoices}
+								columns={invoiceColumns}
+								getRowId={(inv) => inv.id}
 								enableRemoteViews={false}
 								availableLayouts={["table"]}
-								defaultState={{ aggregations: { commission: "sum" } }}
-								csvFilename="partner-commissions"
-								isLoading={commissionsQuery.isLoading}
-								onRowClick={openCommission}
-								onOpenFull={openCommission}
-								searchPlaceholder={t`Search partners, clients, or descriptions`}
-								emptyTitle={t`No partner commissions awaiting approval or payout`}
-								emptyDescription={t`Accrued and approved commissions appear here until they are paid.`}
+								defaultState={{ aggregations: { amount: "sum" } }}
+								csvFilename="open-overdue-invoices"
+								isLoading={invoicesQuery.isLoading}
+								onRowClick={openInvoice}
+								onOpenFull={openInvoice}
+								searchPlaceholder={t`Search invoices or organisations`}
+								emptyTitle={
+									agingFilter
+										? t`No open or overdue invoices in this aging band`
+										: t`No open or overdue invoices right now`
+								}
+								emptyDescription={t`Unpaid invoices appear here until they are paid.`}
 							/>
 						</Stack>
+					)}
+				</Tabs.Panel>
+
+				<Tabs.Panel value="mrr" pt="md">
+					{!rollupQuery.isError && (
+						<Stack gap="sm">
+							<Group justify="space-between" align="center" wrap="wrap">
+								<Text size="sm" c="dimmed">
+									<Trans>
+										Current billing cycle recurring revenue, seats, and usage
+										overage forecast by tier.
+									</Trans>
+								</Text>
+								<Button
+									component={I18nLink}
+									to="/staff/subscriptions?workflow=accounting"
+									size="xs"
+									variant="outline"
+									rightSection={<ArrowSquareOut size={16} />}
+								>
+									<Trans>All subscriptions</Trans>
+								</Button>
+							</Group>
+
+							<StaffDataView
+								objectKey="accounting_tier"
+								urlNamespace="accounting_tiers"
+								rows={tierSummary}
+								columns={tierColumns}
+								getRowId={(row) => row.tier}
+								enableRemoteViews={false}
+								availableLayouts={["table"]}
+								defaultState={{
+									aggregations: {
+										accounts: "sum",
+										base: "sum",
+										forecast: "sum",
+										seats: "sum",
+									},
+								}}
+								csvFilename="mrr-by-tier"
+								isLoading={rollupQuery.isLoading}
+								searchPlaceholder={t`Search tiers`}
+								emptyTitle={t`No billing rollup data available for this cycle`}
+								emptyDescription={t`Tiers appear here once accounts are billed.`}
+							/>
+						</Stack>
+					)}
+				</Tabs.Panel>
+
+				<Tabs.Panel value="revenue" pt="md">
+					{!metricsQuery.isError && (
+						<Stack gap="sm">
+							<Group justify="space-between" align="center" wrap="wrap">
+								<Text size="sm" c="dimmed">
+									<Trans>
+										Monthly invoiced vs collected revenue for close-of-month
+										reconciliation.
+									</Trans>
+								</Text>
+							</Group>
+
+							<StaffDataView
+								objectKey="accounting_revenue"
+								urlNamespace="accounting_revenue"
+								rows={monthlySeries}
+								columns={revenueColumns}
+								getRowId={(pt) => pt.month}
+								enableRemoteViews={false}
+								availableLayouts={["table"]}
+								defaultState={{
+									aggregations: { collected: "sum", invoiced: "sum" },
+								}}
+								csvFilename="monthly-revenue-summary"
+								isLoading={metricsQuery.isLoading}
+								searchPlaceholder={t`Search months`}
+								emptyTitle={t`No monthly billing history recorded yet`}
+								emptyDescription={t`Months appear here once invoices are issued.`}
+							/>
+						</Stack>
+					)}
+				</Tabs.Panel>
+
+				{partners && (
+					<Tabs.Panel value="commissions" pt="md">
+						{!commissionsQuery.isError && (
+							<Stack gap="sm">
+								<Group justify="space-between" align="center" wrap="wrap">
+									<Text size="sm" c="dimmed">
+										<Trans>
+											Accrued and approved partner commissions awaiting
+											settlement.
+										</Trans>
+									</Text>
+									<Button
+										component={I18nLink}
+										to="/staff/partners?workflow=accounting"
+										size="xs"
+										variant="outline"
+										rightSection={<ArrowSquareOut size={16} />}
+									>
+										<Trans>All partnerships</Trans>
+									</Button>
+								</Group>
+
+								<StaffDataView
+									objectKey="accounting_commission"
+									urlNamespace="accounting_commissions"
+									rows={pendingCommissions}
+									columns={commissionColumns}
+									getRowId={(row) => row.id}
+									enableRemoteViews={false}
+									availableLayouts={["table"]}
+									defaultState={{ aggregations: { commission: "sum" } }}
+									csvFilename="partner-commissions"
+									isLoading={commissionsQuery.isLoading}
+									onRowClick={openCommission}
+									onOpenFull={openCommission}
+									searchPlaceholder={t`Search partners, clients, or descriptions`}
+									emptyTitle={t`No partner commissions awaiting approval or payout`}
+									emptyDescription={t`Accrued and approved commissions appear here until they are paid.`}
+								/>
+							</Stack>
+						)}
 					</Tabs.Panel>
 				)}
 				{automations && (

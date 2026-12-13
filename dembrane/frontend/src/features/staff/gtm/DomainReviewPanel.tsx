@@ -14,7 +14,11 @@ import {
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useId, useState } from "react";
-import { useCrmOrganisations } from "@/features/staff/sales-crm/api";
+import {
+	organisationLabel,
+	useCrmOrganisations,
+} from "@/features/staff/sales-crm/api";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
 import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type DomainReviewState,
@@ -218,10 +222,16 @@ function ReviewForm({
 	const lookup =
 		accounts.read && choice === "match" && q.length >= 3 && q === search.trim();
 	const orgs = useCrmOrganisations({ q }, lookup);
-	const options = new Map(item.suggestions.map((s) => [s.id, s.name]));
-	if (lookup)
-		for (const row of orgs.data?.slice(0, 20) ?? [])
-			options.set(row.id, row.name);
+	const searching = accounts.read && Boolean(search.trim());
+	const ready = lookup && orgs.isSuccess && !orgs.isFetching;
+	const options = new Map<string, string>();
+	if (!searching) {
+		for (const match of item.suggestions)
+			options.set(match.id, `${match.name} · ${match.id.slice(-8)}`);
+	} else if (ready) {
+		for (const row of orgs.data.slice(0, 20))
+			options.set(row.id, organisationLabel(row));
+	}
 	const changes: GtmDomainDecision | null =
 		choice === "ignore"
 			? { action: "ignore", expected_state: state }
@@ -238,7 +248,10 @@ function ReviewForm({
 				label={t`Decision`}
 				value={choice}
 				disabled={busy}
-				onChange={(e) => setChoice(e.currentTarget.value)}
+				onChange={(e) => {
+					setChoice(e.currentTarget.value);
+					setOrgId("");
+				}}
 				data={[
 					{ label: t`Match an existing organisation`, value: "match" },
 					...(state === "pending"
@@ -262,20 +275,21 @@ function ReviewForm({
 						/>
 					)}
 					{lookup && orgs.isError && (
-						<Text size="sm" c="red">
-							<Trans>Organisation search failed.</Trans>
-						</Text>
+						<LoadFailure retry={() => void orgs.refetch()} />
 					)}
 					<NativeSelect
 						label={t`Organisation`}
 						disabled={busy || options.size === 0}
-						value={orgId}
+						value={options.has(orgId) ? orgId : ""}
 						onChange={(e) => setOrgId(e.currentTarget.value)}
 						data={[
 							{
-								label: options.size
-									? t`Select a verified match`
-									: t`No matches found`,
+								label:
+									lookup && orgs.isFetching
+										? t`Searching…`
+										: ready && !options.size
+											? t`No matches found`
+											: t`Select a verified match`,
 								value: "",
 							},
 							...[...options].map(([value, label]) => ({ label, value })),

@@ -7,7 +7,6 @@ import {
 	Box,
 	Button,
 	Group,
-	Select,
 	Stack,
 	Text,
 	TextInput,
@@ -16,15 +15,17 @@ import {
 	ArrowSquareOut,
 	BellRinging,
 	Check,
-	CheckCircle,
 	FileText,
 	WarningCircle,
 } from "@phosphor-icons/react";
 import { type CSSProperties, useCallback, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "@/components/common/Toaster";
+import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { StatStrip, type StatStripItem } from "../charts";
 import { SplitDrawer } from "../shell";
+import { useSelectedRecord } from "../shell/recordNavigation";
+import { useStaffPermissions } from "../shell/useStaffGrant";
 import {
 	type BulkActionDef,
 	type QuickFilterDef,
@@ -42,8 +43,6 @@ import {
 	formatInvoiceEur,
 	isSafeHttpUrl,
 	useBillingInvoices,
-	useBillingRollup,
-	useMarkInvoicePaid,
 	useRemindInvoice,
 } from "./api";
 
@@ -128,45 +127,23 @@ export function InvoicesLedgerView({
 		{ enabled: shouldFetch },
 	);
 	const remindMutation = useRemindInvoice();
-	const markPaidMutation = useMarkInvoicePaid();
-	const rollupQuery = useBillingRollup(0, { enabled: shouldFetch });
-
-	const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(
-		null,
-	);
+	const { read, write } = useStaffPermissions();
+	const canLog = write("staff:billing");
+	const accounts = read("staff:accounts");
 	const [remindedIds, setRemindedIds] = useState<Set<string>>(() => new Set());
 	const [remindedMeta, setRemindedMeta] = useState<
 		ReadonlyMap<string, { reminded_at: string | null; reminder_count: number }>
 	>(() => new Map());
-	const [paidOverrides, setPaidOverrides] = useState<
-		ReadonlyMap<string, string>
-	>(() => new Map());
 	const [remindingId, setRemindingId] = useState<string | null>(null);
 	const [remindError, setRemindError] = useState<string | null>(null);
 	const [remindNote, setRemindNote] = useState("");
-	const [markPaidOpen, setMarkPaidOpen] = useState(false);
-	const [paymentSource, setPaymentSource] = useState("bank-transfer");
-	const [paymentReference, setPaymentReference] = useState("");
-	const [markPaidError, setMarkPaidError] = useState<string | null>(null);
-
 	const resolvedResponse = externalData ?? invoicesQuery.data ?? null;
 	const isLoading = externalLoading ?? (shouldFetch && invoicesQuery.isLoading);
-
-	const billingAccountByOrgId = useMemo(() => {
-		const map = new Map<string, string>();
-		for (const acc of rollupQuery.data?.accounts ?? []) {
-			if (acc.org_id && acc.billing_account_id) {
-				map.set(acc.org_id, acc.billing_account_id);
-			}
-		}
-		return map;
-	}, [rollupQuery.data?.accounts]);
 
 	const rows = useMemo<LedgerInvoiceRecord[]>(
 		() =>
 			(resolvedResponse?.invoices ?? []).map((inv) => {
 				const override = remindedMeta.get(inv.id);
-				const paidAtOverride = paidOverrides.get(inv.id);
 				return {
 					...inv,
 					...(override
@@ -178,25 +155,15 @@ export function InvoicesLedgerView({
 								),
 							}
 						: {}),
-					...(paidAtOverride
-						? {
-								days_overdue: 0,
-								paid_at: paidAtOverride,
-								status: "paid" as const,
-							}
-						: {}),
 					channel_group: resolveChannelGroup(inv.channel),
 				};
 			}),
-		[resolvedResponse, remindedMeta, paidOverrides],
+		[resolvedResponse, remindedMeta],
 	);
 
 	const summary = useMemo(
-		() =>
-			paidOverrides.size > 0
-				? computeInvoicesSummary(rows)
-				: (resolvedResponse?.summary ?? computeInvoicesSummary(rows)),
-		[resolvedResponse, rows, paidOverrides],
+		() => resolvedResponse?.summary ?? computeInvoicesSummary(rows),
+		[resolvedResponse, rows],
 	);
 
 	const activeViewParam = searchParams.get("view") ?? "all";
@@ -359,49 +326,6 @@ export function InvoicesLedgerView({
 			}
 		},
 		[remindMutation],
-	);
-
-	const handleMarkPaid = useCallback(
-		async (invoice: LedgerInvoiceRecord) => {
-			const billingAccountId =
-				invoice.billing_account_id ??
-				(invoice.org_id ? billingAccountByOrgId.get(invoice.org_id) : null) ??
-				null;
-			if (!billingAccountId) {
-				setMarkPaidError(
-					t`No linked billing account found for this invoice. Open the organisation card to reconcile payment.`,
-				);
-				return;
-			}
-			setMarkPaidError(null);
-			try {
-				await markPaidMutation.mutateAsync({
-					amountEur: invoice.amount_eur > 0 ? invoice.amount_eur : undefined,
-					billingAccountId,
-					isEInvoice: invoice.channel === "peppol",
-					paymentReference:
-						paymentReference.trim() ||
-						invoice.reference ||
-						invoice.invoice_number ||
-						undefined,
-					paymentSource,
-				});
-				setPaidOverrides((prev) => {
-					const next = new Map(prev);
-					next.set(invoice.id, new Date().toISOString());
-					return next;
-				});
-				setMarkPaidOpen(false);
-				toast.success(t`Invoice marked as paid`);
-			} catch (err) {
-				setMarkPaidError(
-					err instanceof Error
-						? err.message
-						: t`Could not mark invoice as paid.`,
-				);
-			}
-		},
-		[billingAccountByOrgId, markPaidMutation, paymentReference, paymentSource],
 	);
 
 	const handleBulkSendReminders = useCallback(
@@ -646,10 +570,11 @@ export function InvoicesLedgerView({
 				label: t`Actions`,
 				minWidth: 240,
 				render: (r) => {
-					const canRemind = r.status === "open" || r.status === "overdue";
+					const canRemind =
+						canLog && (r.status === "open" || r.status === "overdue");
 					const wasSent = remindedIds.has(r.id);
 					const isPending = remindingId === r.id;
-					const docPath = resolveDocumentPath(r);
+					const docPath = accounts && resolveDocumentPath(r);
 
 					return (
 						<Group
@@ -681,9 +606,9 @@ export function InvoicesLedgerView({
 								<Anchor component={Link} to={docPath} size="xs" c="primary">
 									<Trans>Document</Trans>
 								</Anchor>
-							) : r.pdf_url ? (
+							) : isSafeHttpUrl(r.pdf_url) ? (
 								<Anchor
-									href={r.pdf_url}
+									href={r.pdf_url.trim()}
 									target="_blank"
 									rel="noreferrer"
 									size="xs"
@@ -719,7 +644,7 @@ export function InvoicesLedgerView({
 				label: t`Paid at`,
 			},
 		],
-		[remindedIds, remindingId, handleSendReminder, locale],
+		[remindedIds, remindingId, handleSendReminder, locale, canLog, accounts],
 	);
 
 	const quickFilters = useMemo<QuickFilterDef[]>(
@@ -748,21 +673,36 @@ export function InvoicesLedgerView({
 		[],
 	);
 
-	const selectedIndex = useMemo(
-		() =>
-			selectedInvoiceId
-				? rows.findIndex((r) => r.id === selectedInvoiceId)
-				: -1,
-		[rows, selectedInvoiceId],
-	);
-	const selectedInvoice = selectedIndex >= 0 ? rows[selectedIndex] : null;
-	const selectedDocPath = selectedInvoice
-		? resolveDocumentPath(selectedInvoice)
-		: null;
+	const {
+		selectedIndex,
+		selected: selectedInvoice,
+		missing,
+		select,
+	} = useSelectedRecord("invoice_id", rows);
+	const openInvoice = (id: string | null) => {
+		setRemindNote("");
+		setRemindError(null);
+		select(id);
+	};
+	if (shouldFetch && invoicesQuery.isError)
+		return (
+			<ErrorNotice
+				inSupport
+				error={invoicesQuery.error}
+				onRetry={() => void invoicesQuery.refetch()}
+			/>
+		);
+	const selectedDocPath =
+		accounts && selectedInvoice ? resolveDocumentPath(selectedInvoice) : null;
 
 	return (
 		<Stack gap="lg">
 			<StatStrip ariaLabel={t`Invoices ledger summary`} items={statItems} />
+			{missing && !isLoading && (
+				<Alert role="status" withCloseButton onClose={() => openInvoice(null)}>
+					<Trans>This invoice is unavailable in the current ledger.</Trans>
+				</Alert>
+			)}
 
 			{remindError && (
 				<Box
@@ -784,8 +724,8 @@ export function InvoicesLedgerView({
 				getRowId={(r) => r.id}
 				presets={presets}
 				quickFilters={quickFilters}
-				selectable
-				bulkActions={bulkActions}
+				selectable={canLog}
+				bulkActions={canLog ? bulkActions : undefined}
 				enableRemoteViews={enableRemoteViews}
 				enableCustomFields={enableCustomFields}
 				enableCsvExport
@@ -794,29 +734,12 @@ export function InvoicesLedgerView({
 				isLoading={isLoading}
 				emptyTitle={t`No invoices recorded`}
 				emptyDescription={t`Invoices from managed billing, Peppol, and Mollie will appear here.`}
-				onOpenPeek={(row) => {
-					setSelectedInvoiceId(row.id);
-					setMarkPaidOpen(false);
-					setMarkPaidError(null);
-					setRemindNote("");
-					setPaymentReference(row.reference ?? row.invoice_number ?? "");
-					setPaymentSource(
-						row.channel === "peppol"
-							? "peppol"
-							: row.channel === "mollie"
-								? "mollie"
-								: "bank-transfer",
-					);
-				}}
+				onOpenPeek={(row) => openInvoice(row.id)}
 			/>
 
 			<SplitDrawer
 				opened={Boolean(selectedInvoice)}
-				onClose={() => {
-					setSelectedInvoiceId(null);
-					setMarkPaidOpen(false);
-					setMarkPaidError(null);
-				}}
+				onClose={() => openInvoice(null)}
 				title={selectedInvoice?.invoice_number ?? ""}
 				subtitle={
 					selectedInvoice
@@ -827,34 +750,16 @@ export function InvoicesLedgerView({
 				hasNext={selectedIndex >= 0 && selectedIndex < rows.length - 1}
 				onPrevious={
 					selectedIndex > 0
-						? () => {
-								const prev = rows[selectedIndex - 1];
-								setSelectedInvoiceId(prev.id);
-								setMarkPaidOpen(false);
-								setMarkPaidError(null);
-								setRemindNote("");
-								setPaymentReference(
-									prev.reference ?? prev.invoice_number ?? "",
-								);
-							}
+						? () => openInvoice(rows[selectedIndex - 1].id)
 						: undefined
 				}
 				onNext={
 					selectedIndex >= 0 && selectedIndex < rows.length - 1
-						? () => {
-								const next = rows[selectedIndex + 1];
-								setSelectedInvoiceId(next.id);
-								setMarkPaidOpen(false);
-								setMarkPaidError(null);
-								setRemindNote("");
-								setPaymentReference(
-									next.reference ?? next.invoice_number ?? "",
-								);
-							}
+						? () => openInvoice(rows[selectedIndex + 1].id)
 						: undefined
 				}
 				actions={
-					selectedInvoice?.org_id ? (
+					accounts && selectedInvoice?.org_id ? (
 						<Anchor
 							component={Link}
 							to={`/staff/accounts/${selectedInvoice.org_id}`}
@@ -997,116 +902,34 @@ export function InvoicesLedgerView({
 							</Group>
 						</Stack>
 
-						{(selectedInvoice.status === "open" ||
-							selectedInvoice.status === "overdue") && (
-							<Stack gap="sm">
-								<TextInput
-									aria-label={t`Follow-up reminder note`}
-									placeholder={t`Optional follow-up note for audit log...`}
-									size="xs"
-									value={remindNote}
-									onChange={(e) => setRemindNote(e.currentTarget.value)}
-								/>
-								<Group gap="sm" wrap="wrap">
-									<Button
-										size="sm"
-										variant="filled"
-										loading={remindingId === selectedInvoice.id}
-										leftSection={<BellRinging size={16} weight="light" />}
-										onClick={() =>
-											void handleSendReminder(selectedInvoice, remindNote)
-										}
-									>
-										{remindedIds.has(selectedInvoice.id)
-											? t`Reminder logged`
-											: t`Log reminder`}
-									</Button>
-									<Button
-										size="sm"
-										variant="outline"
-										color="green"
-										leftSection={<CheckCircle size={16} weight="light" />}
-										onClick={() => {
-											setMarkPaidOpen((open) => !open);
-											setMarkPaidError(null);
-										}}
-										data-testid="invoice-mark-paid-trigger"
-									>
-										<Trans>Mark paid</Trans>
-									</Button>
-								</Group>
-
-								{markPaidOpen && (
-									<Box
-										p="sm"
-										data-testid="invoice-mark-paid-panel"
-										style={{ border: "1px solid var(--border-subtle)" }}
-									>
-										<Stack gap="sm">
-											<Text size="sm">
-												<b>
-													<Trans>Record settled payment</Trans>
-												</b>
-											</Text>
-											<Group gap="sm" grow wrap="wrap">
-												<Select
-													aria-label={t`Payment source`}
-													label={t`Payment source`}
-													size="xs"
-													value={paymentSource}
-													onChange={(v) => v && setPaymentSource(v)}
-													allowDeselect={false}
-													data={[
-														{ label: t`Bank transfer`, value: "bank-transfer" },
-														{ label: t`Peppol`, value: "peppol" },
-														{ label: t`Mollie`, value: "mollie" },
-														{ label: t`Other`, value: "other" },
-													]}
-												/>
-												<TextInput
-													aria-label={t`Payment reference`}
-													label={t`Reference`}
-													placeholder={t`Bank / Exact reference`}
-													size="xs"
-													value={paymentReference}
-													onChange={(e) =>
-														setPaymentReference(e.currentTarget.value)
-													}
-												/>
-											</Group>
-											{markPaidError && (
-												<Alert color="red">
-													<Text size="xs">{markPaidError}</Text>
-												</Alert>
-											)}
-											<Group gap="xs">
-												<Button
-													size="xs"
-													variant="filled"
-													color="green"
-													loading={markPaidMutation.isPending}
-													onClick={() => void handleMarkPaid(selectedInvoice)}
-													data-testid="invoice-mark-paid-confirm"
-												>
-													<Trans>Confirm mark paid</Trans>
-												</Button>
-												<Button
-													size="xs"
-													variant="subtle"
-													color="gray"
-													onClick={() => {
-														setMarkPaidOpen(false);
-														setMarkPaidError(null);
-													}}
-												>
-													<Trans>Cancel</Trans>
-												</Button>
-											</Group>
-										</Stack>
-									</Box>
-								)}
-							</Stack>
-						)}
+						{canLog &&
+							(selectedInvoice.status === "open" ||
+								selectedInvoice.status === "overdue") && (
+								<Stack gap="sm">
+									<TextInput
+										aria-label={t`Follow-up reminder note`}
+										placeholder={t`Optional follow-up note for audit log...`}
+										size="xs"
+										value={remindNote}
+										onChange={(e) => setRemindNote(e.currentTarget.value)}
+									/>
+									<Group gap="sm" wrap="wrap">
+										<Button
+											size="sm"
+											variant="filled"
+											loading={remindingId === selectedInvoice.id}
+											leftSection={<BellRinging size={16} weight="light" />}
+											onClick={() =>
+												void handleSendReminder(selectedInvoice, remindNote)
+											}
+										>
+											{remindedIds.has(selectedInvoice.id)
+												? t`Reminder logged`
+												: t`Log reminder`}
+										</Button>
+									</Group>
+								</Stack>
+							)}
 
 						<Group gap="sm" wrap="wrap">
 							{selectedDocPath && (

@@ -11,32 +11,10 @@ import {
   grantState,
   grantsForGood,
 } from "../src/policy-grant-machine";
+import { parseFeature, type Scenario } from "./feature";
 
 const PLATFORM = join(import.meta.dir, "..", "..", "..");
 const FEATURE = join(import.meta.dir, "..", "specs", "staff-policy-grant.feature");
-
-interface Scenario {
-  readonly name: string;
-  readonly steps: readonly { readonly phase: "Given" | "When" | "Then"; readonly text: string }[];
-}
-
-function parseFeature(content: string): Scenario[] {
-  const scenarios: { name: string; steps: Scenario["steps"][number][] }[] = [];
-  let phase: "Given" | "When" | "Then" = "Given";
-  for (const raw of content.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (line.startsWith("Scenario:")) {
-      scenarios.push({ name: line.slice("Scenario:".length).trim(), steps: [] });
-      phase = "Given";
-      continue;
-    }
-    const m = /^(Given|When|Then|And)\s+(.+)$/.exec(line);
-    if (!m || !scenarios.length) continue;
-    if (m[1] !== "And") phase = m[1] as typeof phase;
-    scenarios.at(-1)!.steps.push({ phase, text: m[2]! });
-  }
-  return scenarios;
-}
 
 /** One scenario's people, their grant rows, the clock and the last outcome. */
 function world() {

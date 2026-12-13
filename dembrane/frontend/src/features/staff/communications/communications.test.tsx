@@ -4,11 +4,13 @@ import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -21,6 +23,8 @@ import {
 import { PublicUnsubscribePage } from "@/features/account/PublicUnsubscribePage";
 import type { AutomationDefinitionDto } from "@/features/staff/automations/api";
 import { theme } from "@/theme";
+import communicationsCases from "../workflows/specs/communications.feature?raw";
+import { runFeature } from "../workflows/specs/runFeature";
 import type {
 	AudiencePreviewResponse,
 	DeliverabilityHealthDto,
@@ -44,6 +48,7 @@ import {
 } from "./labels";
 
 beforeAll(() => {
+	Element.prototype.scrollIntoView ??= () => {};
 	i18n.load("en-US", {});
 	i18n.activate("en-US");
 	window.matchMedia =
@@ -224,6 +229,7 @@ const SAMPLE_HEALTH: DeliverabilityHealthDto = {
 };
 
 const SAMPLE_PREVIEW: AudiencePreviewResponse = {
+	appliedFilter: { base: "org_members", orgStages: ["customer"] },
 	byLocale: { "en-US": 24, "nl-NL": 18 },
 	eligibleCount: 42,
 	excludedCounts: {
@@ -248,6 +254,27 @@ const SAMPLE_PREVIEW: AudiencePreviewResponse = {
 		},
 	],
 };
+
+function expectFullEstimate() {
+	const summary = within(
+		screen.getByRole("status", { name: "Audience estimate" }),
+	);
+	expect(summary.getByText("42")).toBeTruthy();
+	expect(summary.getByText("25")).toBeTruthy();
+	const details = summary
+		.getAllByRole("term")
+		.map((dt) => [dt.textContent, dt.nextElementSibling?.textContent]);
+	expect(Object.fromEntries(details)).toEqual({
+		"Demo organisation": "2",
+		"Frequency cap reached": "1",
+		"No explicit opt-in": "4",
+		"No paid plan or explicit opt-in": "7",
+		Staff: "3",
+		Suppressed: "5",
+		"Unsubscribed from this topic": "2",
+		"Unverified or suspended": "1",
+	});
+}
 
 const SAMPLE_RENDER: RenderedEmailPreviewResponse = {
 	headers: {
@@ -285,7 +312,12 @@ const SAMPLE_SUPPRESSION: EmailSuppressionDto = {
 
 function installStandardFetchMock(overrides?: {
 	meId?: string;
-	onPost?: (url: string, body: unknown) => Response | null;
+	policies?: string[];
+	readOnly?: string[];
+	campaign?: Partial<EmailCampaignDto>;
+	saveFails?: boolean;
+	failViews?: () => boolean;
+	onPost?: (url: string, body: unknown) => Response | Promise<Response> | null;
 }) {
 	const calls: Array<{ method: string; url: string; body?: unknown }> = [];
 	vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
@@ -294,6 +326,8 @@ function installStandardFetchMock(overrides?: {
 		const body =
 			typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
 		calls.push({ body, method, url });
+		if (overrides?.saveFails && method === "PATCH")
+			return jsonResponse({ message: "Save failed" }, 409);
 
 		if (method === "POST" && overrides?.onPost) {
 			const custom = overrides.onPost(url, body);
@@ -395,16 +429,38 @@ function installStandardFetchMock(overrides?: {
 				email: "staff@dembrane.com",
 				id: overrides?.meId ?? "staff-creator",
 				is_staff: true,
-				staff_policies: [
+				staff_policies: overrides?.policies ?? [
 					"staff:announcements",
 					"staff:communications_send",
 					"staff:accounts",
 					"staff:automations",
 				],
+				staff_read_only: overrides?.readOnly ?? [],
 			});
 		}
 
 		if (url.includes("/v2/admin/views")) {
+			const key = new URL(url, "http://localhost").searchParams.get(
+				"object_key",
+			);
+			if (key === "organisation") {
+				if (overrides?.failViews?.())
+					return jsonResponse({ code: "internal.unavailable" }, 503);
+				return jsonResponse({
+					views: [
+						{
+							id: "customer-view",
+							name: "Current customers",
+							object_key: key,
+							state: {
+								filters: [
+									{ field: "segment", operator: "eq", value: "customer" },
+								],
+							},
+						},
+					],
+				});
+			}
 			return jsonResponse({ views: [] });
 		}
 
@@ -503,7 +559,7 @@ function installStandardFetchMock(overrides?: {
 
 		if (url.includes("/v2/admin/communications/campaigns/camp-1")) {
 			return jsonResponse({
-				campaign: SAMPLE_CAMPAIGN,
+				campaign: { ...SAMPLE_CAMPAIGN, ...overrides?.campaign },
 				sendsSummary: {
 					bounced: 0,
 					complained: 0,
@@ -609,6 +665,262 @@ it("estimates distinct addresses in long lists without counting empty domain lab
 	expect(estimateEmailsInCsv(csv)).toBe(2);
 });
 
+describe("Saved organisation audiences", () => {
+	const picker = () =>
+		screen.getByLabelText("Saved organisation view", {
+			selector: "input",
+		}) as HTMLInputElement;
+	const previews = (calls: ReturnType<typeof installStandardFetchMock>) =>
+		calls.filter((c) => c.url.includes("/audience/preview")).map((c) => c.body);
+
+	it("reads the organisation table in the explorer and clears the previous estimate when the rules change", async () => {
+		const calls = installStandardFetchMock();
+		renderWithProviders(<CommunicationsPage />, [
+			"/staff/communications?tab=consent",
+		]);
+		const evaluate = await screen.findByRole("button", {
+			name: "Check eligibility",
+		});
+		const views = await screen.findByLabelText("Saved view (optional)", {
+			selector: "input",
+		});
+		fireEvent.click(views);
+		fireEvent.click(
+			await screen.findByRole("option", { name: "Current customers" }),
+		);
+		expect(
+			screen.queryByLabelText("Organisation roles", { selector: "input" }),
+		).toBeNull();
+		fireEvent.click(evaluate);
+		await screen.findByText("No paid plan or explicit opt-in");
+		expectFullEstimate();
+		expect(
+			screen.getByText(/Customer · All tiers · All organisation roles/),
+		).toBeTruthy();
+		expect(previews(calls)).toEqual([
+			expect.objectContaining({ savedViewId: "customer-view" }),
+		]);
+		fireEvent.click(
+			screen.getByLabelText("Contact source", { selector: "input" }),
+		);
+		fireEvent.click(
+			await screen.findByRole("option", { name: "Training attendees" }),
+		);
+		expect(screen.queryByText("No paid plan or explicit opt-in")).toBeNull();
+		expect(previews(calls)).toHaveLength(1);
+	});
+	it("only evaluates on request and ignores a late sample after the contact source changes", async () => {
+		let finish!: (result: Response) => void;
+		const pending = new Promise<Response>((resolve) => {
+			finish = resolve;
+		});
+		const calls = installStandardFetchMock({
+			onPost: (url) => (url.includes("/audience/preview") ? pending : null),
+		});
+		renderWithProviders(<CommunicationsPage />, [
+			"/staff/communications?tab=consent",
+		]);
+		const evaluate = await screen.findByRole("button", {
+			name: "Check eligibility",
+		});
+		expect(previews(calls)).toEqual([]);
+		fireEvent.click(evaluate);
+		await waitFor(() => expect(previews(calls)).toHaveLength(1));
+		fireEvent.click(
+			screen.getByLabelText("Contact source", { selector: "input" }),
+		);
+		fireEvent.click(
+			await screen.findByRole("option", { name: "Training attendees" }),
+		);
+		await act(async () => {
+			finish(
+				jsonResponse({
+					...SAMPLE_PREVIEW,
+					sampleRecipients: SAMPLE_PREVIEW.sampleRecipients.map(
+						(recipient) => ({ ...recipient, email: "old-sample@example.test" }),
+					),
+				}),
+			);
+			await pending;
+		});
+		expect(screen.queryByText("No paid plan or explicit opt-in")).toBeNull();
+		expect(screen.queryByText("old-sample@example.test")).toBeNull();
+	});
+
+	it("blocks an incompatible saved role filter until the author changes the contact source", async () => {
+		const calls = installStandardFetchMock({
+			campaign: {
+				audienceFilter: { base: "room_people" },
+				savedViewId: "customer-view",
+				status: "draft",
+			},
+			onPost: (url, body) => {
+				if (!url.includes("/audience/preview")) return null;
+				const source = (body as { audienceFilter: { base: string } })
+					.audienceFilter.base;
+				return source === "room_people"
+					? jsonResponse(
+							{
+								code: "validation.invalid_input",
+								params: {
+									fields: [{ code: "field.invalid", field: "savedViewId" }],
+								},
+							},
+							422,
+						)
+					: jsonResponse(SAMPLE_PREVIEW);
+			},
+		});
+		renderWithProviders(
+			<CampaignComposerDrawer campaignId="camp-1" onClose={() => {}} />,
+		);
+		const check = await screen.findByRole("button", {
+			name: "Check eligibility",
+		});
+		await waitFor(() => expect(picker().value).toBe("Current customers"));
+		fireEvent.click(check);
+		await screen.findByText(/A role filter requires organisation members/);
+		const submit = screen.getByRole("button", {
+			name: "Submit for approval",
+		}) as HTMLButtonElement;
+		expect(submit.disabled).toBe(true);
+		expect(screen.queryByText("eligible recipients")).toBeNull();
+		fireEvent.click(
+			screen.getByLabelText("Contact source", { selector: "input" }),
+		);
+		fireEvent.click(
+			await screen.findByRole("option", { name: "Organisation members" }),
+		);
+		fireEvent.click(check);
+		await screen.findByText(/Customer · All tiers · All organisation roles/);
+		expect(submit.disabled).toBe(false);
+		expect(previews(calls).at(-1)).toMatchObject({
+			audienceFilter: { base: "org_members" },
+			savedViewId: "customer-view",
+		});
+	});
+	it("shows service contacts with a saved view and clears them when changing class", async () => {
+		const calls = installStandardFetchMock({
+			campaign: {
+				audienceFilter: {
+					base: "org_members",
+					includeGovernanceContacts: true,
+				},
+				messageClass: "service",
+				savedViewId: "customer-view",
+				status: "draft",
+				topic: null,
+			},
+		});
+		renderWithProviders(
+			<CampaignComposerDrawer campaignId="camp-1" onClose={() => {}} />,
+		);
+		await waitFor(() => expect(picker().value).toBe("Current customers"));
+		const contacts = /Include billing and data owner/;
+		expect(
+			(screen.getByRole("checkbox", { name: contacts }) as HTMLInputElement)
+				.checked,
+		).toBe(true);
+		fireEvent.click(
+			screen.getByLabelText("Message class", { selector: "input" }),
+		);
+		fireEvent.click(await screen.findByRole("option", { name: /^Product/ }));
+		expect(screen.queryByRole("checkbox", { name: contacts })).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Check eligibility" }));
+		await waitFor(() =>
+			expect(previews(calls).at(-1)).toMatchObject({
+				audienceFilter: {
+					base: "org_members",
+					includeGovernanceContacts: false,
+				},
+				messageClass: "product",
+				savedViewId: "customer-view",
+			}),
+		);
+	});
+	it("keeps the existing draft blocked until the saved organisation view can be read", async () => {
+		let available = false;
+		const calls = installStandardFetchMock({
+			campaign: { savedViewId: "customer-view", status: "draft" },
+			failViews: () => !available,
+		});
+		renderWithProviders(
+			<CampaignComposerDrawer campaignId="camp-1" onClose={() => {}} />,
+		);
+		const retry = await screen.findByRole("button", {
+			name: "Retry loading saved views",
+		});
+		const submit = screen.getByRole("button", {
+			name: "Submit for approval",
+		}) as HTMLButtonElement;
+		expect(submit.disabled).toBe(true);
+		expect(previews(calls)).toEqual([]);
+		available = true;
+		fireEvent.click(retry);
+		await waitFor(() => expect(picker().value).toBe("Current customers"));
+		expect(submit.disabled).toBe(false);
+		fireEvent.click(screen.getByRole("button", { name: "Check eligibility" }));
+		await waitFor(() =>
+			expect(previews(calls)).toContainEqual(
+				expect.objectContaining({ savedViewId: "customer-view" }),
+			),
+		);
+	});
+	it.each(["pending_approval", "approved", "scheduled"] as const)(
+		"shows the exact audience rules submitted for a %s campaign even when the view changes",
+		async (status) => {
+			const calls = installStandardFetchMock({
+				campaign: {
+					audienceFilter: { base: "org_members", orgStages: ["churned"] },
+					savedViewId: "customer-view",
+					status,
+				},
+			});
+			renderWithProviders(
+				<CampaignComposerDrawer campaignId="camp-1" onClose={() => {}} />,
+			);
+			await screen.findByText(/estimate uses the rules saved for approval/);
+			expect(
+				screen.getByText(/Churned · All tiers · All organisation roles/),
+			).toBeTruthy();
+			fireEvent.click(
+				screen.getByRole("button", { name: "Check eligibility" }),
+			);
+			await waitFor(() =>
+				expect(previews(calls)).toContainEqual(
+					expect.objectContaining({
+						audienceFilter: { base: "org_members", orgStages: ["churned"] },
+						savedViewId: null,
+					}),
+				),
+			);
+			for (const body of previews(calls))
+				expect(body).toMatchObject({ savedViewId: null });
+		},
+	);
+	it("does not submit a view-based draft after losing access to its source", async () => {
+		const calls = installStandardFetchMock({
+			campaign: { savedViewId: "customer-view", status: "draft" },
+			policies: ["staff:announcements"],
+		});
+		renderWithProviders(
+			<CampaignComposerDrawer campaignId="camp-1" onClose={() => {}} />,
+		);
+		await screen.findByPlaceholderText("Saved view requires account access");
+		for (const name of [
+			"Check eligibility",
+			"Save draft",
+			"Submit for approval",
+		]) {
+			expect(
+				(screen.getByRole("button", { name }) as HTMLButtonElement).disabled,
+			).toBe(true);
+		}
+		expect(calls.filter((c) => c.url.includes("/views"))).toEqual([]);
+		expect(previews(calls)).toEqual([]);
+	});
+});
+
 describe("CommunicationsPage", () => {
 	it("renders all four tabs with campaigns, flows, consent quarantine, and Brevo CSV import", async () => {
 		const calls = installStandardFetchMock();
@@ -640,15 +952,13 @@ describe("CommunicationsPage", () => {
 		// Tab 3: Audiences & consent
 		fireEvent.click(screen.getByRole("tab", { name: /Audiences & consent/i }));
 		expect(
-			await screen.findByText("Participant tables isolated by construction"),
+			await screen.findByText("Participant data stays out of email audiences"),
 		).toBeTruthy();
 		expect(await screen.findByText("v1_signup_2026_12")).toBeTruthy();
 
-		fireEvent.click(
-			screen.getByRole("button", { name: /Evaluate audience eligibility/i }),
-		);
+		fireEvent.click(screen.getByRole("button", { name: /Check eligibility/i }));
 		expect(
-			await screen.findByText("Free-tier soft-opt-in blocked"),
+			await screen.findByText("No paid plan or explicit opt-in"),
 		).toBeTruthy();
 
 		// Tab 4: Suppressions & deliverability
@@ -721,6 +1031,7 @@ describe("CampaignComposerDrawer", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "Check eligibility" }));
 		expect(await screen.findByText("eligible recipients")).toBeTruthy();
+		expectFullEstimate();
 
 		fireEvent.click(screen.getByRole("button", { name: "Render preview" }));
 		const iframe = await screen.findByTitle("Rendered email preview");
@@ -1321,4 +1632,181 @@ describe("Wave 2C regressions and features", () => {
 		expect(exclusionReasonLabel("staff")).toBe("Staff");
 		expect(stopConditionLabel("org_activated")).toBe("Organisation activated");
 	});
+});
+
+runFeature(communicationsCases, () => {
+	let calls: ReturnType<typeof installStandardFetchMock> = [];
+	let options: NonNullable<Parameters<typeof installStandardFetchMock>[0]> = {
+		meId: "staff-reviewer",
+	};
+	const future = "2098-12-13T10:30";
+	const write = (label: RegExp, value: string) =>
+		fireEvent.change(screen.getByLabelText(label), { target: { value } });
+	const show = async (campaign: Partial<EmailCampaignDto>) => {
+		calls = installStandardFetchMock({ ...options, campaign });
+		renderWithProviders(
+			<CampaignComposerDrawer campaignId="camp-1" onClose={() => {}} />,
+		);
+		if (campaign.status === "paused") {
+			await screen.findByRole("button", { name: "Resume" });
+			return;
+		}
+		await screen.findByDisplayValue(SAMPLE_CAMPAIGN.title);
+	};
+	const button = (name: string) =>
+		screen.getByRole("button", { name }) as HTMLButtonElement;
+	const title = () =>
+		screen.getByLabelText(/Internal campaign title/) as HTMLInputElement;
+	const deliveryCalls = () =>
+		calls.filter((c) => c.method === "POST" && c.url.endsWith("/send"));
+	return {
+		"Given a delivery operator opens a paused campaign": () =>
+			show({ status: "paused" }),
+		"Given Jules can edit and deliver campaigns": () => {
+			options = { meId: "staff-reviewer" };
+		},
+		"Given Jules can only read announcements": () => {
+			options = {
+				policies: ["staff:announcements"],
+				readOnly: ["staff:announcements"],
+			};
+		},
+		"Given Jules may write announcements without delivery permission": () => {
+			options = {
+				policies: ["staff:announcements", "staff:communications_send"],
+				readOnly: ["staff:communications_send"],
+			};
+		},
+		"Given Jules wrote a service notice and may approve deliveries":
+			async () => {
+				options = { meId: SAMPLE_CAMPAIGN.createdBy };
+				await show({
+					messageClass: "service",
+					status: "pending_approval",
+					topic: null,
+				});
+			},
+		"Given the server will reject changes to the draft": async () => {
+			options = { saveFails: true };
+			await show({ status: "draft" });
+		},
+		"Then approval is still unavailable": () =>
+			expect(button("Approve campaign").disabled).toBe(true),
+		"Then no preview or organisation lookup is requested": async () => {
+			await new Promise((resolve) => setTimeout(resolve, 500));
+			expect(
+				calls.filter((c) => c.method !== "GET" || c.url.includes("/views")),
+			).toEqual([]);
+		},
+		"Then one delivery request contains the chosen time": async () => {
+			await waitFor(() => expect(deliveryCalls()).toHaveLength(1));
+			expect(deliveryCalls()[0].body).toEqual({
+				scheduledAt: new Date(future).toISOString(),
+			});
+		},
+		"Then sending and testing are blocked until the edits are saved": () => {
+			expect(button("Send now").disabled).toBe(true);
+			expect(button("Send test to myself").disabled).toBe(true);
+			expect(button("Save draft").disabled).toBe(false);
+			expect(deliveryCalls()).toHaveLength(0);
+		},
+		"Then the campaign remains paused": async () => {
+			await waitFor(() =>
+				expect(screen.queryByRole("dialog", { name: "Resume" })).toBeNull(),
+			);
+			expect(button("Resume")).toBeTruthy();
+			expect(calls.some((c) => c.url.endsWith("/resume"))).toBe(false);
+		},
+		"Then the confirmation names the campaign and the send has not started":
+			async () => {
+				const dialog = await screen.findByRole("dialog", {
+					name: "Schedule send",
+				});
+				expect(dialog.textContent).toContain(SAMPLE_CAMPAIGN.title);
+				expect(dialog.textContent).toContain("2098");
+				expect(deliveryCalls()).toHaveLength(0);
+			},
+		"Then the content is readable and the title is locked": () => {
+			expect(title().value).toBe(SAMPLE_CAMPAIGN.title);
+			expect(title().disabled).toBe(true);
+			expect(
+				screen.getByDisplayValue(SAMPLE_CAMPAIGN.subjectByLocale["en-US"]),
+			).toBeTruthy();
+		},
+		"Then the editor explains that approval will reset": () =>
+			expect(screen.getByText(/will need a new approval/)).toBeTruthy(),
+		"Then the edits remain and the previous version is never submitted":
+			async () => {
+				await waitFor(() =>
+					expect(calls.some((c) => c.method === "PATCH")).toBe(true),
+				);
+				await waitFor(() =>
+					expect(button("Save and submit for approval").disabled).toBe(false),
+				);
+				expect(title().value).toBe("Important correction");
+				expect(
+					calls.filter((c) => c.url.includes("/request-approval")),
+				).toHaveLength(0);
+			},
+		"Then the form asks for a future time without an immediate send option":
+			() => {
+				expect(screen.getByText(/Choose a future time/)).toBeTruthy();
+				expect(button("Schedule send").disabled).toBe(true);
+				expect(screen.queryByRole("button", { name: "Send now" })).toBeNull();
+				expect(deliveryCalls()).toHaveLength(0);
+			},
+		"Then the service exception is available": () =>
+			expect(button("Approve campaign").disabled).toBe(false),
+		"Then the title can be edited but no delivery controls appear": () => {
+			expect(title().disabled).toBe(false);
+			expect(screen.queryByLabelText(/Optional schedule time/)).toBeNull();
+			expect(screen.queryByRole("button", { name: "Send now" })).toBeNull();
+		},
+		"Then there are no draft, test or delivery actions": () => {
+			for (const name of [
+				"Save draft",
+				"Send test to myself",
+				"Check eligibility",
+				"Render preview",
+				"Send now",
+				"Schedule send",
+			]) {
+				expect(screen.queryByRole("button", { name })).toBeNull();
+			}
+		},
+		"When chooses a future time and reviews the schedule": () => {
+			write(/Optional schedule time/, future);
+			fireEvent.click(button("Schedule send"));
+		},
+		"When edits the English subject and switches to Dutch": () => {
+			write(/Subject line/, "Updated English subject");
+			fireEvent.click(screen.getByText(/Dutch \(nl-NL\)/));
+			expect(
+				screen.getByDisplayValue(SAMPLE_CAMPAIGN.subjectByLocale["nl-NL"]),
+			).toBeTruthy();
+		},
+		"When enters a past delivery time": () =>
+			write(/Optional schedule time/, "2001-01-01T10:00"),
+		"When goes back without confirming": async () =>
+			fireEvent.click(await screen.findByRole("button", { name: "Go back" })),
+		"When Jules confirms the schedule": () =>
+			fireEvent.click(
+				within(screen.getByRole("dialog", { name: "Schedule send" })).getByRole(
+					"button",
+					{ name: "Schedule send" },
+				),
+			),
+		"When Jules edits the draft and submits it for approval": () => {
+			write(/Internal campaign title/, "Important correction");
+			fireEvent.click(button("Save and submit for approval"));
+		},
+		"When Jules explains the urgency in twenty characters": () =>
+			write(/Urgent service notice exception/, "Fix login outage now"),
+		"When Jules gives a short explanation": () =>
+			write(/Urgent service notice exception/, "Urgent release"),
+		"When Jules opens the approved campaign": () =>
+			show({ status: "approved" }),
+		"When Jules reviews the remaining delivery": () =>
+			fireEvent.click(button("Resume")),
+	};
 });

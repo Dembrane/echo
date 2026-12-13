@@ -49,6 +49,7 @@ import { PersonAvatar } from "@/components/common/UserAvatar";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useSupportVisit } from "@/components/workspace/supportVisit";
 import { StaffI18n } from "@/features/staff/i18n";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type ActiveThreadTranslation,
 	type AppliedMacro,
@@ -93,10 +94,12 @@ import {
 	afterSend,
 	draftKey,
 	draftOf,
+	imageKey,
 	imagesOf,
 	keepDraft,
 	keepImages,
 	type Mode,
+	selectDraft,
 	settleDraft,
 } from "./drafts";
 import classes from "./inbox.module.css";
@@ -168,6 +171,8 @@ export function TicketView({
 }) {
 	const dates = useSupportDates();
 	const now = useNow();
+	const { write: canReply, viewerId } = useStaffGrant("staff:support");
+	const canVisit = useStaffGrant("staff:support_join").write;
 	const [openNext, setOpenNext] = useOpenNext();
 	const [tab, setTab] = useState<InspectorTab>("details");
 	const narrowViewport = useMediaQuery("(max-width: 1099px)", false, {
@@ -310,7 +315,7 @@ export function TicketView({
 					<div className={classes.subjectHeader}>
 						<div className={classes.subjectRow}>
 							<Subject text={displayedSubject} />
-							{ticket.scope !== "internal" && (
+							{canReply && ticket.scope !== "internal" && (
 								<StaffI18n fallback={null}>
 									<TicketTranslationBar
 										key={ticket.id}
@@ -339,16 +344,19 @@ export function TicketView({
 					</div>
 
 					<Thread ticket={ticket} translation={activeTranslation} />
-					<Composer
-						key={ticket.id}
-						detectedLanguageCode={
-							activeTranslation?.detectedLanguageCode ?? null
-						}
-						ticket={ticket}
-						openNext={openNext}
-						onOpenNext={setOpenNext}
-						onSent={done}
-					/>
+					{canReply && viewerId && (
+						<Composer
+							key={draftKey(viewerId, ticket.id)}
+							writerId={viewerId}
+							detectedLanguageCode={
+								activeTranslation?.detectedLanguageCode ?? null
+							}
+							ticket={ticket}
+							openNext={openNext}
+							onOpenNext={setOpenNext}
+							onSent={done}
+						/>
+					)}
 				</section>
 
 				{detailsOpen && (
@@ -387,30 +395,49 @@ export function TicketView({
 						<div className={`${classes.scroll} ${classes.railPane}`}>
 							{tab === "details" && (
 								<Stack gap="md" py="sm">
-									<Triage ticket={ticket} />
-									<StaffI18n fallback={null}>
-										<TicketTriageToolbar
-											ticketId={ticket.id}
-											status={ticket.status}
-										/>
-									</StaffI18n>
-									{ticket.workspace_id && ticket.scope !== "internal" && (
-										<Stack
-											gap="xs"
-											className={classes.section}
-											data-testid="support-details-access"
-										>
-											<Heading>
-												<Trans>Support access</Trans>
-											</Heading>
-											<JoinToOpen
-												workspaceId={ticket.workspace_id}
-												workspaceName={ticket.workspace_name ?? ""}
-												ticketId={ticket.id}
-												offeredUntil={offeredUntil}
-											/>
+									{canReply ? (
+										<>
+											<Triage ticket={ticket} />
+											<StaffI18n fallback={null}>
+												<TicketTriageToolbar
+													ticketId={ticket.id}
+													status={ticket.status}
+												/>
+											</StaffI18n>
+										</>
+									) : (
+										<Stack gap="xs">
+											<Text size="sm">
+												<Trans>Assignee</Trans> ·{" "}
+												{ticket.assignee_name ?? t`Unassigned`}
+											</Text>
+											<Text size="sm">
+												<Trans>Category</Trans> ·{" "}
+												{ticket.category
+													? categoryLabel(ticket.category)
+													: t`Uncategorised`}
+											</Text>
 										</Stack>
 									)}
+									{canVisit &&
+										ticket.workspace_id &&
+										ticket.scope !== "internal" && (
+											<Stack
+												gap="xs"
+												className={classes.section}
+												data-testid="support-details-access"
+											>
+												<Heading>
+													<Trans>Support access</Trans>
+												</Heading>
+												<JoinToOpen
+													workspaceId={ticket.workspace_id}
+													workspaceName={ticket.workspace_name ?? ""}
+													ticketId={ticket.id}
+													offeredUntil={offeredUntil}
+												/>
+											</Stack>
+										)}
 								</Stack>
 							)}
 							{tab === "customer" && (
@@ -719,12 +746,14 @@ function Reopens({ resolvedAt }: { resolvedAt: string | null }) {
 }
 
 function Composer({
+	writerId,
 	detectedLanguageCode,
 	ticket,
 	openNext,
 	onOpenNext,
 	onSent,
 }: {
+	writerId: string;
 	detectedLanguageCode?: string | null;
 	ticket: StaffTicket;
 	openNext: boolean;
@@ -733,38 +762,51 @@ function Composer({
 	onSent: () => void;
 }) {
 	// The draft outlives the composer: metrics, another ticket or a reload keep it, for its writer only.
-	const { data: me } = useV2Me();
-	const key = draftKey(me?.directus_user_id ?? "", ticket.id);
+	const key = draftKey(writerId, ticket.id);
 	const [draft, setDraft] = useState(() => draftOf(key));
 	useEffect(() => keepDraft(key, draft), [key, draft]);
 	const { body, mode } = draft;
 	const note = mode === "note";
-	const write = (change: Partial<typeof draft>) =>
+	const write = (change: Partial<Pick<typeof draft, "body" | "id">>) =>
 		setDraft((d) => ({ ...d, ...change }));
-	const images = useImageDrafts();
-	const restored = useRef(false);
-	// Images a reload took: said on this visit until new ones are added; the count is forgotten at once.
-	const [lost, setLost] = useState(() =>
-		imagesOf(key).length ? 0 : (draft.images ?? 0),
+	// Keep one file list per audience. Only the active one can be submitted.
+	const replyKey = imageKey(key, "reply");
+	const noteKey = imageKey(key, "note");
+	const replyImages = useImageDrafts(imagesOf(replyKey), (files) =>
+		keepImages(replyKey, files),
 	);
-	// Its images come back once, then follow every change.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: follows the images alone
+	const noteImages = useImageDrafts(imagesOf(noteKey), (files) =>
+		keepImages(noteKey, files),
+	);
+	const images = note ? noteImages : replyImages;
+	const [missing, setMissing] = useState(() => ({
+		note: noteImages.files.length
+			? 0
+			: ((note ? draft : draft.other)?.images ?? 0),
+		reply: replyImages.files.length
+			? 0
+			: ((note ? draft.other : draft)?.images ?? 0),
+	}));
+	const lost = missing[mode];
+	const count = images.files.length;
 	useEffect(() => {
-		const kept = imagesOf(key);
-		if (!restored.current && kept.length) images.add([...kept]);
-		else {
-			keepImages(key, images.files);
-			write({ images: images.files.length });
-			if (images.files.length) setLost(0);
-		}
-		restored.current = true;
-	}, [images.files]);
-	const send = useStaffMessage(ticket.id, (sent) => settleDraft(key, sent));
+		setDraft((d) =>
+			d.mode !== mode || (d.images ?? 0) === count
+				? d
+				: { ...d, images: count },
+		);
+		if (count) setMissing((previous) => ({ ...previous, [mode]: 0 }));
+	}, [mode, count]);
+	// A translated reply settles its original draft even after navigating away.
+	const original = useRef<string | null>(null);
+	const send = useStaffMessage(ticket.id, (sent) =>
+		settleDraft(key, { ...sent, body: original.current ?? sent.body }),
+	);
 	const categorise = useStaffUpdate(ticket.id);
 	const triage = usePatchTicketTriage(ticket.id);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const autoTranslateState = useComposerAutoTranslate({
-		body,
+		body: note ? "" : body,
 		clientLocale: ticket.client?.locale ?? null,
 		detectedLanguageCode,
 		ticketId: ticket.id,
@@ -779,12 +821,28 @@ function Composer({
 	const resolveFirst = resolveNext && ticket.status !== "resolved";
 	// The text goes into the box to be read before sending. Category is a versioned write, so it
 	// goes first; priority is not. Status goes with the send.
-	const applyMacro = (m: AppliedMacro) => {
-		setResolveNext(m.set_status === "resolved");
-		write({
-			body: body.trim() ? `${body.trimEnd()}\n\n${m.body}` : m.body,
-			mode: m.visibility === "internal_note" ? "note" : "reply",
+	const [empty, setEmpty] = useState(false);
+	const disabled = send.isPending || autoTranslateState.isTranslating;
+	const chooseAudience = (next: Mode, macro?: AppliedMacro) => {
+		if (disabled) return;
+		setEmpty(false);
+		send.reset();
+		autoTranslateState.clearPreview();
+		setResolveNext(next === "reply" && macro?.set_status === "resolved");
+		setDraft((previous) => {
+			const target = selectDraft(previous, next);
+			if (!macro) return target;
+			return {
+				...target,
+				body: target.body.trim()
+					? `${target.body.trimEnd()}\n\n${macro.body}`
+					: macro.body,
+			};
 		});
+	};
+	const applyMacro = (m: AppliedMacro) => {
+		if (disabled) return;
+		chooseAudience(m.visibility === "internal_note" ? "note" : "reply", m);
 		const prioritise = () => {
 			if (m.set_priority)
 				triage.mutate({ priority: normalizePriority(m.set_priority) });
@@ -795,8 +853,8 @@ function Composer({
 		else prioritise();
 	};
 	// Buttons stay pressable; the last press with nothing written says so.
-	const [empty, setEmpty] = useState(false);
 	const sendPayload = (bodyToSend: string, resolve: boolean) => {
+		original.current = body;
 		send.mutate(
 			{ body: bodyToSend, files: images.files, id: draft.id, note, resolve },
 			{
@@ -808,9 +866,10 @@ function Composer({
 					setResolveNext(false);
 					autoTranslateState.clearPreview();
 					setDraft((d) => afterSend(d, body));
-					// The images settleDraft left: those added meanwhile.
+					const remaining = imagesOf(imageKey(key, mode));
 					images.clear();
-					images.add([...imagesOf(key)]);
+					images.add([...remaining]);
+					setMissing((previous) => ({ ...previous, [mode]: 0 }));
 					if (!note) onSent();
 				},
 			},
@@ -833,7 +892,6 @@ function Composer({
 	const mod = useOs() === "macos" ? "⌘" : "Ctrl";
 	const busy = (resolve: boolean) =>
 		send.isPending && send.variables?.resolve === resolve;
-	const disabled = send.isPending || autoTranslateState.isTranslating;
 	const activePreview = useAutoTranslate ? autoTranslateState.preview : null;
 	const primaryResolve =
 		resolveFirst || Boolean(activePreview?.resolveAfterSend);
@@ -844,15 +902,15 @@ function Composer({
 					value={mode}
 					classNames={{ list: classes.modeList, tab: classes.modeTab }}
 					onChange={(v) => {
-						if (!v) return;
-						write({ mode: v as Mode });
+						if ((v === "reply" || v === "note") && v !== mode)
+							chooseAudience(v);
 					}}
 				>
 					<Tabs.List>
-						<Tabs.Tab value="reply">
+						<Tabs.Tab value="reply" disabled={disabled}>
 							<Trans>Reply</Trans>
 						</Tabs.Tab>
-						<Tabs.Tab value="note">
+						<Tabs.Tab value="note" disabled={disabled}>
 							<Trans>Internal note</Trans>
 						</Tabs.Tab>
 					</Tabs.List>
@@ -1250,7 +1308,8 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 	} = usePersonWorkspaces(ticket.requester_user_id);
 	const place = usePlaceTicket(ticket.id);
 	const [picked, setPicked] = useState<string | null>(null);
-	if (ticket.requester_user_id !== null && !workspaces && error)
+	const current = workspaces?.some((w) => w.id === picked) ? picked : null;
+	if (ticket.requester_user_id !== null && error)
 		return (
 			<Input.Wrapper label={t`Workspace`} size="xs">
 				<QuietError onRetry={() => refetch()}>
@@ -1262,7 +1321,11 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 		return (
 			<Input.Wrapper label={t`Workspace`} size="xs">
 				<Text size="xs" c="dimmed">
-					<Trans>The requester is not in any workspace</Trans>
+					{ticket.requester_user_id === null ? (
+						<Trans>No customer account is linked to this ticket.</Trans>
+					) : (
+						<Trans>The requester is not in any workspace</Trans>
+					)}
 				</Text>
 			</Input.Wrapper>
 		);
@@ -1273,22 +1336,26 @@ function Place({ ticket }: { ticket: StaffTicket }) {
 				size="xs"
 				placeholder={t`Pick a workspace`}
 				data={(workspaces ?? []).map(workspaceOption)}
-				value={picked}
+				value={current}
 				onChange={setPicked}
 			/>
 			<Button
 				size="xs"
 				variant="default"
-				disabled={!picked}
+				disabled={!current}
 				loading={place.isPending}
-				onClick={() => picked && place.mutate({ workspace_id: picked })}
+				onClick={() => current && place.mutate({ workspace_id: current })}
 				style={{ alignSelf: "flex-start" }}
 			>
 				<Trans>Place</Trans>
 			</Button>
 			<ErrorNotice
 				error={place.error}
-				onRetry={() => place.variables && place.mutate(place.variables)}
+				onRetry={
+					current && place.variables?.workspace_id === current
+						? () => place.mutate({ workspace_id: current })
+						: undefined
+				}
 				inSupport
 			/>
 		</Stack>
@@ -1430,7 +1497,8 @@ function Context({ ticket }: { ticket: StaffTicket }) {
 		(c) => c.open === false && c.kind !== "org",
 	);
 	const offeredUntil = liveOffer(ticket);
-	const join = (shut || offeredUntil) && ticket.workspace_id && (
+	const canVisit = useStaffGrant("staff:support_join").write;
+	const join = canVisit && (shut || offeredUntil) && ticket.workspace_id && (
 		<Stack gap="xs" data-testid="support-context-locked">
 			{shut && (
 				<Text size="xs" c="dimmed" className={classes.lockLine}>

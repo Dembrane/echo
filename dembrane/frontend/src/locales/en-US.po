@@ -2256,8 +2256,8 @@ msgid "Amount per month"
 msgstr "Amount per month"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Amounts default to the account's seats times the per-seat price. Override only when you need to."
-msgstr "Amounts default to the account's seats times the per-seat price. Override only when you need to."
+#~ msgid "Amounts default to the account's seats times the per-seat price. Override only when you need to."
+#~ msgstr "Amounts default to the account's seats times the per-seat price. Override only when you need to."
 
 #: src/components/agent-access/AgentAccessSection.tsx
 msgid "An AI assistant you connect, and the company that runs it, will receive the conversations and projects you allow. dembrane is not responsible for what they do with that data. You can revoke a connection at any time."
@@ -2266,6 +2266,10 @@ msgstr "An AI assistant you connect, and the company that runs it, will receive 
 #: src/components/pricing/questions.ts
 msgid "An assembly."
 msgstr "An assembly."
+
+#: src/features/support/staff/StaffNewTicketModal.tsx
+msgid "An earlier version of this ticket was already saved."
+msgstr "An earlier version of this ticket was already saved."
 
 #: src/components/results/ResultItem.tsx
 msgid "An earlier wording restored"
@@ -2735,6 +2739,7 @@ msgid "Assign"
 msgstr "Assign"
 
 #: src/features/support/staff/copyContext.ts
+#: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Assignee"
@@ -3455,6 +3460,7 @@ msgstr "Catch up {0}"
 
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
+#: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Category"
 msgstr "Category"
@@ -3732,6 +3738,10 @@ msgstr "Check microphone access"
 #: src/components/voice/VoiceInputError.tsx
 msgid "Check microphone access"
 msgstr "Check microphone access"
+
+#: src/features/support/staff/StaffNewTicketModal.tsx
+msgid "Check the existing ticket"
+msgstr "Check the existing ticket"
 
 #: src/components/feedback/ReportIssueModal.tsx
 msgid "Check the text and images, then try again"
@@ -4801,6 +4811,10 @@ msgstr "Create"
 msgid "Create"
 msgstr "Create"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Create a new paid invoice?"
+msgstr "Create a new paid invoice?"
+
 #: src/components/release/releases.ts
 msgid "Create a project, workspace or organisation from the new Create button."
 msgstr "Create a project, workspace or organisation from the new Create button."
@@ -4843,6 +4857,11 @@ msgstr "Create methodology"
 #: src/components/organisation/CreateOrganisationModal.tsx
 msgid "Create organisation"
 msgstr "Create organisation"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Create paid invoice"
+msgstr "Create paid invoice"
 
 #: src/routes/auth/Register.tsx
 msgid "Create password"
@@ -5680,6 +5699,7 @@ msgid "Dutch-speaking hosts see the Dutch What's new walkthrough."
 msgstr "Dutch-speaking hosts see the Dutch What's new walkthrough."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
 msgid "E-invoice"
 msgstr "E-invoice"
 
@@ -6022,6 +6042,11 @@ msgstr "Enter a name for your cloned project"
 #: src/routes/auth/Register.tsx
 msgid "Enter a password"
 msgstr "Enter a password"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Enter a positive amount."
+msgstr "Enter a positive amount."
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Enter a presentation title"
@@ -7917,8 +7942,8 @@ msgid "Invoice amount, EUR"
 msgstr "Invoice amount, EUR"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Invoice recorded as paid."
-msgstr "Invoice recorded as paid."
+#~ msgid "Invoice recorded as paid."
+#~ msgstr "Invoice recorded as paid."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Invoiced offline, no Mollie mandate."
@@ -7948,6 +7973,11 @@ msgstr "Is this for your organisation's internal use, or for an external organis
 msgid "Is this workspace for your organisation's internal use, or for an external organisation that owns its data?"
 msgstr "Is this workspace for your organisation's internal use, or for an external organisation that owns its data?"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Issue a new invoice?"
+msgstr "Issue a new invoice?"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Issue invoice"
 msgstr "Issue invoice"
@@ -8363,6 +8393,10 @@ msgstr "Leave feedback"
 #: src/routes/admin/JoinSupportControl.tsx
 msgid "Leave now"
 msgstr "Leave now"
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Leave the amount blank to use the plan price and seat count. Enter a positive amount for a free account."
+msgstr "Leave the amount blank to use the plan price and seat count. Enter a positive amount for a free account."
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
@@ -8982,8 +9016,8 @@ msgid "Mark completed"
 msgstr "Mark completed"
 
 #: src/routes/admin/AdminSettingsRoute.tsx
-msgid "Mark invoice paid"
-msgstr "Mark invoice paid"
+#~ msgid "Mark invoice paid"
+#~ msgstr "Mark invoice paid"
 
 #: src/components/training/TrainingRowActions.tsx
 msgid "Mark training completed"
@@ -9234,6 +9268,18 @@ msgstr "Mollie"
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Mollie is not configured in this environment, so no live transactions are shown. The dashboard link still points to the right Mollie environment."
 msgstr "Mollie is not configured in this environment, so no live transactions are shown. The dashboard link still points to the right Mollie environment."
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+#~ msgid "Mollie will create a new invoice and send it to the customer."
+#~ msgstr "Mollie will create a new invoice and send it to the customer."
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Mollie will create a new invoice for a payment already received. Existing invoices will stay unchanged."
+msgstr "Mollie will create a new invoice for a payment already received. Existing invoices will stay unchanged."
+
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "Mollie will issue a new invoice for this billing account."
+msgstr "Mollie will issue a new invoice for this billing account."
 
 #: src/components/verify/topics.tsx
 msgid "Moments where the group's view changed."
@@ -9580,6 +9626,10 @@ msgstr "New look, new features"
 msgid "New organisation"
 msgstr "New organisation"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "New paid invoice created."
+msgstr "New paid invoice created."
+
 #: src/routes/auth/PasswordReset.tsx
 #: src/routes/auth/PasswordReset.tsx
 #: src/components/settings/ChangePasswordCard.tsx
@@ -9806,6 +9856,10 @@ msgstr "No conversations yet."
 #: src/components/report/CreateReportForm.tsx
 msgid "No conversations yet. You can schedule a report now and conversations will be included once they are added."
 msgstr "No conversations yet. You can schedule a report now and conversations will be included once they are added."
+
+#: src/features/support/staff/TicketPanes.tsx
+msgid "No customer account is linked to this ticket."
+msgstr "No customer account is linked to this ticket."
 
 #: src/components/map/attributes.ts
 msgid "No deduplicated arguments saved yet."
@@ -11489,6 +11543,7 @@ msgstr "Payment link issued."
 msgid "Payment method"
 msgstr "Payment method"
 
+#: src/routes/admin/AdminSettingsRoute.tsx
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Payment reference"
 msgstr "Payment reference"
@@ -16309,6 +16364,10 @@ msgstr "The participant flow has clearer microphone checks."
 #~ msgid "The person who opened it, the admins of {place} and dembrane can see this ticket."
 #~ msgstr "The person who opened it, the admins of {place} and dembrane can see this ticket."
 
+#: src/routes/admin/AdminSettingsRoute.tsx
+msgid "The plan and seat count determine the amount."
+msgstr "The plan and seat count determine the amount."
+
 #: src/routes/project/present/PresentRoute.tsx
 msgid "The presentation could not be loaded"
 msgstr "The presentation could not be loaded"
@@ -16625,6 +16684,10 @@ msgstr "This conversation is text only, so there is no audio to transcribe"
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "This conversation's audio went over the free plan's recording limit"
 msgstr "This conversation's audio went over the free plan's recording limit"
+
+#: src/features/support/staff/StaffNewTicketModal.tsx
+msgid "This customer has no listed workspace. You can open a ticket without one."
+msgstr "This customer has no listed workspace. You can open a ticket without one."
 
 #: src/components/map/panels/BudgetStates.tsx
 msgid "This deployment can open maps with up to {maximumCount} arguments."
@@ -17741,6 +17804,7 @@ msgstr "Unable to process this chunk"
 #: src/features/support/staff/labels.ts
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
+#: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/InboxPanel.tsx
 #: src/features/support/staff/InboxPanel.tsx
 msgid "Unassigned"
@@ -17749,6 +17813,10 @@ msgstr "Unassigned"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Unattributed"
+
+#: src/features/support/staff/TicketPanes.tsx
+msgid "Uncategorised"
+msgstr "Uncategorised"
 
 #: src/components/ai-provider/hooks.ts
 msgid "Under {price} at last month's usage"

@@ -12,6 +12,8 @@ import {
 import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { API_BASE_URL } from "@/config";
+import { runFeature } from "@/features/staff/workflows/specs/runFeature";
+import supportFeature from "@/features/staff/workflows/specs/support.feature?raw";
 import type { Crumb } from "../api";
 import {
 	type Call,
@@ -26,6 +28,7 @@ import {
 	staffTicket,
 } from "../testing";
 import type { InboxListRow, StaffTicket } from "./api";
+import { forgetStaffDrafts } from "./drafts";
 
 vi.mock("@/hooks/useLanguage", () => ({
 	useLanguage: () => ({ i18n: { locale: "en-US" }, language: "en-US" }),
@@ -39,6 +42,7 @@ beforeAll(setupDom);
 afterEach(() => {
 	cleanup();
 	vi.useRealTimers();
+	forgetStaffDrafts();
 	sessionStorage.clear();
 });
 
@@ -70,7 +74,13 @@ function show(
 	const calls = fakeApi((c) => {
 		const custom = o.answer?.(c);
 		if (custom !== undefined) return custom;
-		if (c.path === "/v2/me") return o.me ?? staffMe;
+		if (c.path === "/v2/me")
+			return (
+				o.me ?? {
+					...staffMe,
+					staff_policies: [...staffMe.staff_policies, "staff:support_join"],
+				}
+			);
 		if (c.path.endsWith("/workspaces"))
 			return { workspaces: o.workspaces ?? [WS] };
 		if (c.path === "/v2/admin/support/staff") return { staff: STAFF };
@@ -251,15 +261,17 @@ it.each([
 	});
 });
 
-it("switches the composer between a reply and an internal note, keeping the draft", async () => {
+it("preserves the reply while sending a separate internal note", async () => {
 	const calls = show(staffTicket());
 	const box = (await screen.findByLabelText("Message")) as HTMLTextAreaElement;
 	expect(box.placeholder).toBe("Write a reply");
 	expect(
 		screen.queryByRole("button", { name: "Add internal note" }),
 	).toBeNull();
-	fireEvent.change(box, { target: { value: "Same bug as #9." } });
+	fireEvent.change(box, { target: { value: "I will check." } });
 	fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+	expect(box.value).toBe("");
+	fireEvent.change(box, { target: { value: "Same bug as #9." } });
 	expect(
 		(screen.getByLabelText("Message") as HTMLTextAreaElement).placeholder,
 	).toBe("Only the team sees this");
@@ -279,7 +291,9 @@ it("switches the composer between a reply and an internal note, keeping the draf
 		method: "POST",
 		path: path("/messages"),
 	});
+	await waitFor(() => expect(box.value).toBe(""));
 	fireEvent.click(screen.getByRole("tab", { name: "Reply" }));
+	expect(box.value).toBe("I will check.");
 	expect(
 		(screen.getByLabelText("Message") as HTMLTextAreaElement).placeholder,
 	).toBe("Write a reply");
@@ -453,7 +467,11 @@ it.each([
 			{ workspaces },
 		);
 		expect(
-			await screen.findByText("The requester is not in any workspace"),
+			await screen.findByText(
+				over.requester_user_id === null
+					? "No customer account is linked to this ticket."
+					: "The requester is not in any workspace",
+			),
 		).toBeTruthy();
 		expect(
 			screen.queryByRole("textbox", { name: "Place in workspace" }),
@@ -2541,4 +2559,111 @@ it("auto-translates a non-English ticket into English with inline original toggl
 	expect((postMsg?.body as { body: string }).body).toBe(
 		"Nous avons corrige la limite de telechargement pour votre espace.",
 	);
+});
+
+runFeature(supportFeature, () => {
+	let calls: Call[] = [];
+	let me: object = staffMe;
+	const openTicket = async () => {
+		calls = show(
+			staffTicket({
+				messages: [staffMessage({ body: "Can you check this?" })],
+			}),
+			{
+				answer: (c) =>
+					c.path === "/v2/admin/support/macros"
+						? {
+								macros: [
+									{
+										body: "Please retry.",
+										id: "m2",
+										shortcut: "/retry",
+										title: "Retry",
+										visibility: "public",
+									},
+								],
+							}
+						: undefined,
+				me,
+			},
+		);
+		await screen.findByText("Can you check this?");
+	};
+	const edit = (value: string) =>
+		fireEvent.change(screen.getByLabelText("Message"), { target: { value } });
+	const onlyReply = (body: string) => {
+		expect(screen.getByLabelText("Message")).toHaveProperty("value", body);
+		expect(screen.queryByRole("img", { name: "internal.png" })).toBeNull();
+		expect(posts(calls)).toHaveLength(0);
+	};
+	const sentReply = async (body: string) => {
+		const request = await sent(calls, "POST");
+		expect(request.path).toBe(path("/messages"));
+		expect(request.body).toMatchObject({ body, note: false, resolve: false });
+		expect(request.body).not.toHaveProperty("attachments");
+		expect(posts(calls)).toHaveLength(1);
+	};
+	return {
+		"Given Sam has read-only support access": () => {
+			me = { ...staffMe, staff_read_only: ["staff:support"] };
+		},
+		"Given Sam is answering a customer ticket": openTicket,
+		"Then only the customer's reply is in the editor": () =>
+			onlyReply("We are checking."),
+		"Then only the reply reaches the customer": () =>
+			sentReply("We are checking."),
+		"Then Sam can read the thread": () =>
+			expect(screen.getByText("Can you check this?")).toBeTruthy(),
+		"Then the editor contains only the canned reply": () =>
+			onlyReply("Please retry."),
+		"Then the internal note and its screenshot are still available to Sam":
+			async () => {
+				await waitFor(() =>
+					expect(screen.getByLabelText("Message")).toHaveProperty("value", ""),
+				);
+				fireEvent.click(screen.getByRole("tab", { name: "Internal note" }));
+				expect(screen.getByLabelText("Message")).toHaveProperty(
+					"value",
+					"Private investigation",
+				);
+				expect(screen.getByRole("img", { name: "internal.png" })).toBeTruthy();
+			},
+		"Then the request contains only the canned reply": () =>
+			sentReply("Please retry."),
+		"Then there are no controls for sending, assigning or changing the ticket":
+			() => {
+				expect(screen.queryByLabelText("Message")).toBeNull();
+				expect(screen.queryByLabelText("Assignee")).toBeNull();
+				expect(screen.queryByLabelText("Category")).toBeNull();
+				expect(
+					calls.some((c) => /join-support|support-access/.test(c.path)),
+				).toBe(false);
+				expect(calls.filter((c) => c.method !== "GET")).toHaveLength(0);
+			},
+		"When Sam adds a screenshot and a finding to an internal note":
+			async () => {
+				fireEvent.click(
+					await screen.findByRole("tab", { name: "Internal note" }),
+				);
+				edit("Private investigation");
+				fireEvent.paste(screen.getByLabelText("Message"), {
+					clipboardData: { files: [png("internal.png")] },
+				});
+			},
+		"When Sam chooses a public canned reply": async () => {
+			fireEvent.click(await screen.findByTestId("macro-picker-trigger"));
+			fireEvent.click(await screen.findByTestId("macro-option-/retry"));
+		},
+		"When Sam drafts a reply": () => edit("We are checking."),
+		"When Sam opens a customer ticket": openTicket,
+		"When Sam sends the reply": () => {
+			const next = screen.getByRole("checkbox", {
+				name: "Then open the next ticket",
+			}) as HTMLInputElement;
+			if (next.checked) fireEvent.click(next);
+			fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+		},
+		"When Sam switches back to Reply": () =>
+			fireEvent.click(screen.getByRole("tab", { name: "Reply" })),
+	};
 });

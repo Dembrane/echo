@@ -1,11 +1,12 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Alert, Button, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { ArrowSquareOut, Kanban } from "@phosphor-icons/react";
 import { type CSSProperties, useCallback, useMemo } from "react";
 import { I18nLink } from "@/components/common/i18nLink";
 import { StatStrip, type StatStripItem } from "@/features/staff/charts";
 import { StaffPageHeader } from "@/features/staff/shell";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
 import {
 	EmptyCell,
 	type QuickFilterDef,
@@ -63,9 +64,10 @@ export function QuotesPanel({
 		let totalCents = 0;
 
 		for (const quote of rows) {
-			const group = resolveQuoteStatusGroup(quote.status);
+			const group = resolveQuoteStatusGroup(quote);
 			const cents = quote.total_cents ?? 0;
-			if (group !== "void") totalCents += cents;
+			if (group === "draft" || group === "awaiting" || group === "signed")
+				totalCents += cents;
 			if (group === "draft") {
 				draftCount += 1;
 			} else if (group === "awaiting") {
@@ -112,16 +114,16 @@ export function QuotesPanel({
 
 	const presets = useMemo<readonly SavedViewPreset[]>(() => {
 		const draftCount = rows.filter(
-			(q) => resolveQuoteStatusGroup(q.status) === "draft",
+			(q) => resolveQuoteStatusGroup(q) === "draft",
 		).length;
 		const awaitingCount = rows.filter(
-			(q) => resolveQuoteStatusGroup(q.status) === "awaiting",
+			(q) => resolveQuoteStatusGroup(q) === "awaiting",
 		).length;
 		const signedCount = rows.filter(
-			(q) => resolveQuoteStatusGroup(q.status) === "signed",
+			(q) => resolveQuoteStatusGroup(q) === "signed",
 		).length;
 		const voidCount = rows.filter(
-			(q) => resolveQuoteStatusGroup(q.status) === "void",
+			(q) => resolveQuoteStatusGroup(q) === "void",
 		).length;
 
 		return [
@@ -163,12 +165,13 @@ export function QuotesPanel({
 			{
 				clauses: [
 					{ field: "valid_until", operator: "in_next_days", value: 14 },
+					{ field: "status_group", operator: "eq", value: "awaiting" },
 				],
 				id: "expiring-14d",
 				label: t`Expiring in 14 days`,
 			},
 			{
-				clauses: [{ field: "valid_until", operator: "is_overdue" }],
+				clauses: [{ field: "status_group", operator: "eq", value: "expired" }],
 				id: "expired",
 				label: t`Expired`,
 			},
@@ -248,7 +251,7 @@ export function QuotesPanel({
 				width: 176,
 			},
 			{
-				accessor: (quote) => resolveQuoteStatusGroup(quote.status),
+				accessor: (quote) => resolveQuoteStatusGroup(quote),
 				groupable: true,
 				id: "status_group",
 				kind: "select",
@@ -263,11 +266,21 @@ export function QuotesPanel({
 					},
 					{ color: "green", label: t`Signed`, value: "signed" },
 					{ color: "red", label: t`Void`, value: "void" },
+					{ color: "gray", label: t`Expired`, value: "expired" },
+					{ color: "gray", label: t`Other`, value: "other" },
 				],
 				render: (quote) => (
 					<SelectPill
-						color={quoteStatusColor(quote.status)}
-						label={quoteStatusLabel(quote.status)}
+						color={
+							resolveQuoteStatusGroup(quote) === "expired"
+								? "gray"
+								: quoteStatusColor(quote.status)
+						}
+						label={
+							resolveQuoteStatusGroup(quote) === "expired"
+								? t`Expired`
+								: quoteStatusLabel(quote.status)
+						}
 					/>
 				),
 				width: 150,
@@ -360,6 +373,9 @@ export function QuotesPanel({
 		[],
 	);
 
+	if (providedQuotes === undefined && quotesQuery.isError) {
+		return <LoadFailure retry={() => void quotesQuery.refetch()} />;
+	}
 	return (
 		<Stack
 			gap="lg"
@@ -382,12 +398,6 @@ export function QuotesPanel({
 			/>
 
 			<StatStrip items={stats} ariaLabel={t`Quotes summary metrics`} />
-
-			{quotesQuery.isError && (
-				<Alert color="red">
-					<Trans>Could not load quotes.</Trans>
-				</Alert>
-			)}
 
 			<StaffDataView
 				objectKey="quote"

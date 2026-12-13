@@ -138,7 +138,10 @@ export type AudienceFilterSpec = z.infer<typeof AudienceFilterSchema>;
  * them, each with the values the audience filter knows (null: any text).
  */
 const VIEW_RULES = {
-  orgStages: { fields: ["stage", "account_stage"], values: ["prospect", "customer", "churned"] },
+  orgStages: {
+    fields: ["stage", "account_stage", "segment"],
+    values: ["prospect", "customer", "churned"],
+  },
   tiers: { fields: ["tier"], values: ["free", "innovator", "changemaker", "guardian"] },
   locales: { fields: ["locale", "language"], values: null },
   orgRoles: { fields: ["role", "org_role"], values: ["owner", "admin", "billing", "member"] },
@@ -162,12 +165,26 @@ export interface SavedViewAudience {
  * rule out would write to more people than the view shows.
  */
 export function audienceOfViewState(state: unknown): SavedViewAudience {
-  const s = (state && typeof state === "object" ? state : {}) as Record<string, unknown>;
+  if (state === null || typeof state !== "object" || Array.isArray(state))
+    return { filter: {}, unsupported: ["state"] };
+  const s = state as Record<string, unknown>;
   const filter: Partial<Record<ViewRule, string[]>> & { search?: string } = {};
   const unsupported: string[] = [];
-  // The dashboard keeps the search under `q`; seeded views wrote `search`.
-  const search = [s.q, s.search].find((v) => typeof v === "string" && v.trim() !== "");
-  if (typeof search === "string") filter.search = search.trim().slice(0, 200);
+  // A missing search is valid. A broken or ambiguous one must not select everyone.
+  if (s.filters !== undefined && !Array.isArray(s.filters)) unsupported.push("filters");
+  for (const search of [s.q, s.search]) {
+    if (search === undefined) continue;
+    if (typeof search === "string" && !search.trim()) continue;
+    if (
+      typeof search !== "string" ||
+      search.trim().length > 200 ||
+      (filter.search && filter.search !== search.trim())
+    ) {
+      unsupported.push("search");
+      break;
+    }
+    filter.search = search.trim();
+  }
   for (const raw of Array.isArray(s.filters) ? s.filters : []) {
     const clause = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
     const field = typeof clause.field === "string" ? clause.field : "";
@@ -181,11 +198,13 @@ export function audienceOfViewState(state: unknown): SavedViewAudience {
     // A value as the audience filter knows it; a language as the locale people are written in.
     const known = (v: unknown): string | null => {
       if (typeof v !== "string" || !v.trim()) return null;
+      // Only these directory segments correspond exactly to a stored stage.
+      // Pipeline, partner and signup also depend on deals and relationships.
+      if (field === "segment" && v !== "customer" && v !== "churned") return null;
       if (allowed) return allowed.includes(v) ? v : null;
       const locale = resolveLocale(v);
-      return locale.slice(0, 2).toLowerCase() === v.trim().slice(0, 2).toLowerCase()
-        ? locale
-        : null;
+      const requested = v.trim().replace("_", "-").toLowerCase();
+      return requested === locale.slice(0, 2) || requested === locale.toLowerCase() ? locale : null;
     };
     const read = Array.isArray(given) ? given.map(known) : [];
     const values = read.filter((v): v is string => v !== null);
@@ -203,25 +222,25 @@ export function audienceOfViewState(state: unknown): SavedViewAudience {
 }
 
 /**
- * A saved view as an audience (audienceOfViewState), for the person asking: null when there
- * is no such view, and just the same when it is someone else's own. A view is read by its
- * owner (the staff member's directus user id, as the saved views keep it) or, when shared,
- * by anyone. Its rules, and the people they select, are otherwise nobody else's to read.
+ * A saved audience must be an organisation view that the account reader owns
+ * or that has been shared. All other views look like a missing record.
  */
 export async function savedViewAudience(
   conn: Conn,
   savedViewId: string,
   viewerStaffUserId: string | null,
 ): Promise<SavedViewAudience | null> {
+  if (!viewerStaffUserId) return null;
   const [view] = await conn
     .select({ state: staff_saved_view.state })
     .from(staff_saved_view)
     .where(
       and(
         eq(staff_saved_view.id, savedViewId),
+        eq(staff_saved_view.objectKey, "organisation"),
         or(
           eq(staff_saved_view.isShared, true),
-          viewerStaffUserId ? eq(staff_saved_view.ownerStaffUserId, viewerStaffUserId) : undefined,
+          eq(staff_saved_view.ownerStaffUserId, viewerStaffUserId),
         ),
       ),
     )
@@ -271,6 +290,8 @@ export type RecipientSource =
   | "training_attendance";
 
 export interface AudiencePreviewResponse {
+  /** The rules that produced this estimate, including any saved view overrides. */
+  readonly appliedFilter: AudienceFilterSpec;
   readonly eligibleCount: number;
   readonly excludedCounts: {
     readonly suppressed: number;

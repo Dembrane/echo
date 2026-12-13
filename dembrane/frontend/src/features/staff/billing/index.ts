@@ -17,7 +17,6 @@ export {
 	deriveMetricsFromRollup,
 	formatInvoiceEur,
 	isSafeHttpUrl,
-	type MarkInvoicePaidPayload,
 	normalizeBillingInvoiceRow,
 	normalizeBillingInvoices,
 	normalizeBillingMetrics,
@@ -27,7 +26,6 @@ export {
 	useBillingInvoices,
 	useBillingMetrics,
 	useBillingRollup,
-	useMarkInvoicePaid,
 	useRemindInvoice,
 } from "./api";
 export {

@@ -85,6 +85,8 @@ function renderWithProviders(
 			"staff:audit",
 			"staff:billing",
 			"staff:support_open",
+			"staff:announcements",
+			"staff:communications_send",
 			"staff:automations",
 		],
 		staff_read_only: [],

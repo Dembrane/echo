@@ -67,7 +67,10 @@ import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { notifyError } from "@/components/error/notifyError";
 import { AdminResponseFeedbackPanel } from "@/components/feedback/AdminResponseFeedbackPanel";
 import { API_BASE_URL } from "@/config";
-import { useBillingRollup } from "@/features/staff/billing/api";
+import {
+	staffBillingKeys,
+	useBillingRollup,
+} from "@/features/staff/billing/api";
 import type { SubscriptionStatFilter } from "@/features/staff/billing/SubscriptionsAnalyticsHeader";
 import { StaffI18n } from "@/features/staff/i18n";
 import {
@@ -83,6 +86,7 @@ import {
 } from "@/features/staff/shell/navConfig";
 import { StaffLockedNotice } from "@/features/staff/shell/StaffLockedNotice";
 import { StaffPageHeader } from "@/features/staff/shell/StaffPageHeader";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	type QuickFilterDef,
 	type SavedViewPreset,
@@ -2554,8 +2558,8 @@ function PaymentsPanel() {
 /**
  * Staff managed-billing controls (Wave C / ISSUE-021). Pick an account, set it
  * managed (offline payment_mode), assign a dembrane account manager, and issue
- * an offline payment link or sales invoice. Mark an invoice paid records an
- * already-settled invoice (the buyer paid out-of-band against a PO). All writes
+ * an offline payment link or a new sales invoice, including one for a payment
+ * already received outside Mollie. All writes
  * hit the admin_managed router under /v2/admin. Reads reuse the billing-rollup
  * BFF, so the account picker shows the same identifying names as the usage view.
  */
@@ -2576,10 +2580,32 @@ const PAID_MANAGED_TIERS: readonly Tier[] = TIER_ORDER.filter(
 	(value): value is Tier => value !== "free",
 );
 
+function billingTarget(account: AccountRow) {
+	const name = accountIdentifyingName(account);
+	const workspace = account.workspaces?.[0]?.workspace_name;
+	const scope =
+		workspace && workspace !== name
+			? workspace
+			: account.label !== name
+				? account.label
+				: null;
+	return [name, scope, account.billing_account_id.slice(-8)]
+		.filter(Boolean)
+		.join(" · ");
+}
+function validBillingAmount(value: number | string, tier: string) {
+	return value === ""
+		? Boolean(tier && tier !== "free")
+		: Number.isFinite(Number(value)) && Number(value) >= 0.01;
+}
+
 function ManagedBillingPanel() {
+	const { read, write } = useStaffPermissions();
+	const canBill = write("staff:billing");
+	const canSetTier = write("staff:set_tier");
 	const queryClient = useQueryClient();
 	const { data: me } = useV2Me();
-	const { data, isLoading } = useQuery({
+	const { data, isLoading, isError, error, refetch } = useQuery({
 		queryFn: () => fetchJson<BillingRollup>("/v2/admin/billing-rollup"),
 		queryKey: ["v2", "admin", "billing-rollup", 0],
 		staleTime: 60_000,
@@ -2589,6 +2615,7 @@ function ManagedBillingPanel() {
 		isLoading: staffPeopleLoading,
 		isError: staffPeopleError,
 	} = useQuery({
+		enabled: canBill && read("staff:accounts"),
 		queryFn: () =>
 			fetchJson<ManagedStaffOptionResponse>(
 				"/v2/admin/crm/people?kind=app_user&q=%40dembrane.com",
@@ -2606,12 +2633,25 @@ function ManagedBillingPanel() {
 	const [invoiceAmount, setInvoiceAmount] = useState<number | string>("");
 	const [isEinvoice, setIsEinvoice] = useState(false);
 	const [paymentReference, setPaymentReference] = useState("");
+	const [review, setReview] = useState<"paid" | "issue" | null>(null);
 	const [busy, setBusy] = useState<string | null>(null);
 
 	const accounts = data?.accounts ?? [];
-	const selected = accounts.find((a) => a.billing_account_id === accountId);
+	const targets = accounts.filter((a) => a.billing_account_id === accountId);
+	const selected = targets.length === 1 ? targets[0] : undefined;
 	const selectedAccountId = selected?.billing_account_id ?? null;
 	const selectedTier = selected?.tier ?? null;
+
+	const selectAccount = (next: string | null) => {
+		if (next === accountId || busy) return;
+		setReview(null);
+		setAccountId(next);
+		setLinkAmount("");
+		setInvoiceAmount("");
+		setManagerId("");
+		setPaymentReference("");
+		setIsEinvoice(false);
+	};
 
 	// Preserve the selected account's current tier (e.g. Guardian stays Guardian)
 	// so selecting an existing paid account can never silently downgrade to changemaker.
@@ -2631,7 +2671,7 @@ function ManagedBillingPanel() {
 	const accountOptions = useMemo(
 		() =>
 			accounts.map((a) => ({
-				label: `${accountIdentifyingName(a)} · ${a.tier}${a.is_managed ? " (managed)" : ""}`,
+				label: `${billingTarget(a)} · ${a.tier}${a.is_managed ? " (managed)" : ""}`,
 				value: a.billing_account_id,
 			})),
 		[accounts],
@@ -2645,7 +2685,7 @@ function ManagedBillingPanel() {
 	const managedAccountColumns = useMemo<readonly StaffColumnDef<AccountRow>[]>(
 		() => [
 			{
-				accessor: (acc) => accountIdentifyingName(acc),
+				accessor: (acc) => billingTarget(acc),
 				id: "account",
 				isPrimary: true,
 				kind: "text",
@@ -2655,7 +2695,7 @@ function ManagedBillingPanel() {
 					const isSelected = acc.billing_account_id === accountId;
 					return (
 						<Text size="sm" c={isSelected ? "primary" : undefined}>
-							{accountIdentifyingName(acc)}
+							{billingTarget(acc)}
 						</Text>
 					);
 				},
@@ -2767,6 +2807,7 @@ function ManagedBillingPanel() {
 			(staffPeopleError || staffManagerOptions.length === 0));
 
 	const refresh = () => {
+		void queryClient.invalidateQueries({ queryKey: staffBillingKeys.all });
 		queryClient.invalidateQueries({
 			queryKey: ["v2", "admin", "billing-rollup", 0],
 		});
@@ -2781,7 +2822,13 @@ function ManagedBillingPanel() {
 		successMessage: string,
 		method: "POST" | "DELETE" = "POST",
 	) => {
-		if (!accountId) return null;
+		if (
+			!accountId ||
+			!selected ||
+			busy ||
+			(key === "set-managed" ? !canSetTier : !canBill)
+		)
+			return null;
 		setBusy(key);
 		try {
 			const res = await staffFetch(
@@ -2799,8 +2846,12 @@ function ManagedBillingPanel() {
 				return null;
 			}
 			toast.success(successMessage);
+			setReview(null);
 			refresh();
 			return res.json().catch(() => null);
+		} catch (error) {
+			void notifyError(error);
+			return null;
 		} finally {
 			setBusy(null);
 		}
@@ -2828,6 +2879,7 @@ function ManagedBillingPanel() {
 		);
 
 	const onIssueLink = async () => {
+		if (!selected || !validBillingAmount(linkAmount, selected.tier)) return;
 		const out = await callAction(
 			"issue-link",
 			"/issue-payment-link",
@@ -2858,9 +2910,13 @@ function ManagedBillingPanel() {
 				payment_reference: paymentReference.trim() || null,
 				payment_source: "bank-transfer",
 			},
-			t`Invoice recorded as paid.`,
+			t`New paid invoice created.`,
 		);
 
+	if (isError)
+		return (
+			<ErrorNotice inSupport error={error} onRetry={() => void refetch()} />
+		);
 	if (isLoading) {
 		return <Skeleton h={320} />;
 	}
@@ -2890,7 +2946,7 @@ function ManagedBillingPanel() {
 							rows={managedAccounts}
 							columns={managedAccountColumns}
 							getRowId={(acc) => acc.billing_account_id}
-							onRowClick={(acc) => setAccountId(acc.billing_account_id)}
+							onRowClick={(acc) => selectAccount(acc.billing_account_id)}
 							searchPlaceholder={t`Search managed accounts`}
 							emptyTitle={t`No managed accounts`}
 							emptyDescription={t`Managed accounts will appear here once configured.`}
@@ -2917,7 +2973,8 @@ function ManagedBillingPanel() {
 						placeholder={t`Pick an account`}
 						data={accountOptions}
 						value={accountId}
-						onChange={setAccountId}
+						disabled={!!busy}
+						onChange={selectAccount}
 						searchable
 						nothingFoundMessage={t`No accounts`}
 					/>
@@ -2926,104 +2983,108 @@ function ManagedBillingPanel() {
 						<>
 							<Divider />
 							<Group gap="xs" align="center">
-								<Text size="sm">{accountIdentifyingName(selected)}</Text>
+								<Text size="sm">{billingTarget(selected)}</Text>
 								<AccountBadges account={selected} />
 							</Group>
 
-							<Stack gap="xs">
-								<Group align="flex-end" gap="sm" wrap="wrap">
-									<Select
-										label={t`Tier`}
-										placeholder={t`Pick a tier`}
-										data={tierOptions}
-										value={tier}
-										onChange={setTier}
-										tt="capitalize"
-										w={200}
-									/>
-									<Button
-										loading={busy === "set-managed"}
-										disabled={!tier}
-										onClick={onSetManaged}
-									>
-										<Trans>Set managed</Trans>
-									</Button>
-								</Group>
-								{isTierDowngrade && tier && (
-									<Alert color="yellow" variant="light">
-										<Text size="xs">
-											<Trans>
-												This will downgrade the account from{" "}
-												<b>{selected.tier}</b> to <b>{tier}</b>.
-											</Trans>
-										</Text>
-									</Alert>
-								)}
-							</Stack>
-
-							<Stack gap="xs">
-								<Group align="flex-end" gap="sm" wrap="wrap">
-									{showManualManagerInput ? (
-										<TextInput
-											label={t`Account manager`}
-											description={t`A dembrane staff app_user UUID. The server checks the @dembrane.com address.`}
-											placeholder={t`00000000-0000-4000-8000-000000000000`}
-											value={managerId}
-											onChange={(e) => setManagerId(e.currentTarget.value)}
-											w={340}
-										/>
-									) : (
+							{canSetTier && (
+								<Stack gap="xs">
+									<Group align="flex-end" gap="sm" wrap="wrap">
 										<Select
-											label={t`Account manager`}
-											description={t`Search dembrane staff (@dembrane.com) to assign as account manager.`}
-											placeholder={
-												staffPeopleLoading
-													? t`Loading dembrane staff...`
-													: t`Search dembrane staff`
-											}
-											data={staffManagerOptions}
-											value={
-												staffManagerOptions.some((o) => o.value === managerId)
-													? managerId
-													: null
-											}
-											onChange={(value) => setManagerId(value ?? "")}
-											searchable
-											clearable
-											nothingFoundMessage={t`No matching dembrane staff`}
-											w={340}
+											label={t`Tier`}
+											placeholder={t`Pick a tier`}
+											data={tierOptions}
+											value={tier}
+											onChange={setTier}
+											tt="capitalize"
+											w={200}
 										/>
-									)}
-									<Button
-										loading={busy === "assign-manager"}
-										disabled={!managerId.trim()}
-										onClick={onAssignManager}
-									>
-										<Trans>Assign</Trans>
-									</Button>
-								</Group>
-								{staffManagerOptions.length > 0 && (
-									<Group>
-										<UnstyledButton
-											onClick={() => setManualManagerMode((prev) => !prev)}
+										<Button
+											loading={busy === "set-managed"}
+											disabled={!tier}
+											onClick={onSetManaged}
 										>
-											<Text size="xs" c="dimmed" td="underline">
-												{manualManagerMode ? (
-													<Trans>Pick from dembrane staff list</Trans>
-												) : (
-													<Trans>Enter app_user ID manually</Trans>
-												)}
-											</Text>
-										</UnstyledButton>
+											<Trans>Set managed</Trans>
+										</Button>
 									</Group>
-								)}
-							</Stack>
+									{isTierDowngrade && tier && (
+										<Alert color="yellow" variant="light">
+											<Text size="xs">
+												<Trans>
+													This will downgrade the account from{" "}
+													<b>{selected.tier}</b> to <b>{tier}</b>.
+												</Trans>
+											</Text>
+										</Alert>
+									)}
+								</Stack>
+							)}
+
+							{canBill && (
+								<Stack gap="xs">
+									<Group align="flex-end" gap="sm" wrap="wrap">
+										{showManualManagerInput ? (
+											<TextInput
+												label={t`Account manager`}
+												description={t`A dembrane staff app_user UUID. The server checks the @dembrane.com address.`}
+												placeholder={t`00000000-0000-4000-8000-000000000000`}
+												value={managerId}
+												onChange={(e) => setManagerId(e.currentTarget.value)}
+												w={340}
+											/>
+										) : (
+											<Select
+												label={t`Account manager`}
+												description={t`Search dembrane staff (@dembrane.com) to assign as account manager.`}
+												placeholder={
+													staffPeopleLoading
+														? t`Loading dembrane staff...`
+														: t`Search dembrane staff`
+												}
+												data={staffManagerOptions}
+												value={
+													staffManagerOptions.some((o) => o.value === managerId)
+														? managerId
+														: null
+												}
+												onChange={(value) => setManagerId(value ?? "")}
+												searchable
+												clearable
+												nothingFoundMessage={t`No matching dembrane staff`}
+												w={340}
+											/>
+										)}
+										<Button
+											loading={busy === "assign-manager"}
+											disabled={!managerId.trim()}
+											onClick={onAssignManager}
+										>
+											<Trans>Assign</Trans>
+										</Button>
+									</Group>
+									{staffManagerOptions.length > 0 && (
+										<Group>
+											<UnstyledButton
+												onClick={() => setManualManagerMode((prev) => !prev)}
+											>
+												<Text size="xs" c="dimmed" td="underline">
+													{manualManagerMode ? (
+														<Trans>Pick from dembrane staff list</Trans>
+													) : (
+														<Trans>Enter app_user ID manually</Trans>
+													)}
+												</Text>
+											</UnstyledButton>
+										</Group>
+									)}
+								</Stack>
+							)}
 						</>
 					)}
 				</Stack>
 			</Paper>
 
-			{selected && (
+			{canBill && selected && (
 				<Paper withBorder p="lg">
 					<Stack gap="md">
 						<Title order={4}>
@@ -3031,21 +3092,33 @@ function ManagedBillingPanel() {
 						</Title>
 						<Text size="xs">
 							<Trans>
-								Amounts default to the account's seats times the per-seat price.
-								Override only when you need to.
+								Leave the amount blank to use the plan price and seat count.
+								Enter a positive amount for a free account.
 							</Trans>
 						</Text>
 
 						<Group align="flex-end" gap="sm">
 							<NumberInput
 								label={t`Payment link amount, EUR`}
+								error={
+									!validBillingAmount(linkAmount, selected.tier)
+										? t`Enter a positive amount.`
+										: undefined
+								}
+								decimalScale={2}
 								placeholder={t`Default`}
 								value={linkAmount}
 								onChange={setLinkAmount}
 								min={0}
 								w={220}
 							/>
-							<Button loading={busy === "issue-link"} onClick={onIssueLink}>
+							<Button
+								disabled={
+									!!busy || !validBillingAmount(linkAmount, selected.tier)
+								}
+								loading={busy === "issue-link"}
+								onClick={onIssueLink}
+							>
 								<Trans>Issue payment link</Trans>
 							</Button>
 						</Group>
@@ -3055,6 +3128,12 @@ function ManagedBillingPanel() {
 						<Group align="flex-end" gap="sm">
 							<NumberInput
 								label={t`Invoice amount, EUR`}
+								error={
+									!validBillingAmount(invoiceAmount, selected.tier)
+										? t`Enter a positive amount.`
+										: undefined
+								}
+								decimalScale={2}
 								placeholder={t`Default`}
 								value={invoiceAmount}
 								onChange={setInvoiceAmount}
@@ -3077,14 +3156,73 @@ function ManagedBillingPanel() {
 						<Group gap="sm">
 							<Button
 								loading={busy === "issue-invoice"}
-								onClick={onIssueInvoice}
+								disabled={
+									!!busy || !validBillingAmount(invoiceAmount, selected.tier)
+								}
+								onClick={() => setReview("issue")}
 							>
 								<Trans>Issue invoice</Trans>
 							</Button>
-							<Button loading={busy === "mark-paid"} onClick={onMarkPaid}>
-								<Trans>Mark invoice paid</Trans>
+							<Button
+								variant="default"
+								disabled={
+									!!busy || !validBillingAmount(invoiceAmount, selected.tier)
+								}
+								loading={busy === "mark-paid"}
+								onClick={() => setReview("paid")}
+							>
+								<Trans>Create paid invoice</Trans>
 							</Button>
 						</Group>
+						<ConfirmModal
+							focusBody
+							opened={review !== null}
+							onClose={() => {
+								if (!busy) setReview(null);
+							}}
+							title={
+								review === "paid"
+									? t`Create a new paid invoice?`
+									: t`Issue a new invoice?`
+							}
+							message={
+								review === "paid"
+									? t`Mollie will create a new invoice for a payment already received. Existing invoices will stay unchanged.`
+									: t`Mollie will issue a new invoice for this billing account.`
+							}
+							detail={
+								<Stack gap={4}>
+									<Text size="sm">{billingTarget(selected)}</Text>
+									<Text size="sm">
+										{invoiceAmount === ""
+											? t`The plan and seat count determine the amount.`
+											: Number(invoiceAmount).toLocaleString("en-GB", {
+													currency: "EUR",
+													style: "currency",
+												})}
+									</Text>
+									{isEinvoice && (
+										<Text size="sm">
+											<Trans>E-invoice</Trans>
+										</Text>
+									)}
+									{review === "paid" && paymentReference.trim() && (
+										<Text size="sm">
+											<Trans>Payment reference</Trans> · {paymentReference}
+										</Text>
+									)}
+								</Stack>
+							}
+							confirmLabel={
+								review === "paid" ? t`Create paid invoice` : t`Issue invoice`
+							}
+							onConfirm={() => {
+								if (!validBillingAmount(invoiceAmount, selected.tier)) return;
+								if (review === "paid") void onMarkPaid();
+								else if (review === "issue") void onIssueInvoice();
+							}}
+							loading={!!busy}
+						/>
 					</Stack>
 				</Paper>
 			)}
@@ -3397,48 +3535,21 @@ function AiCostsTab() {
 	);
 }
 
-function AnalyticsWorkflowTab() {
-	const { data } = useQuery({
-		queryFn: () =>
-			fetchJson<BillingRollup>("/v2/admin/billing-rollup?month_offset=0"),
-		queryKey: ["v2", "admin", "billing-rollup", 0],
-		staleTime: 60_000,
-	});
-	const [accountId, setAccountId] = useState<string | null>(null);
-	const [workspaceId, setWorkspaceId] = useState<string | null>(null);
-	const accounts = data?.accounts;
-	const account =
-		accounts?.find((a) => a.billing_account_id === accountId) ?? null;
-	const workspace =
-		accounts
-			?.flatMap((a) => a.workspaces)
-			.find((w) => w.workspace_id === workspaceId) ?? null;
-
-	return (
-		<>
-			<Suspense fallback={<Skeleton h={240} />}>
-				<AnalyticsWorkflowView onOpenAccount={setAccountId} />
-			</Suspense>
-			<AccountActionsModal
-				account={account}
-				opened={account !== null}
-				onClose={() => setAccountId(null)}
-				onOpenWorkspace={(row) => setWorkspaceId(row.workspace_id)}
-			/>
-			<WorkspaceActionsModal
-				row={workspace}
-				opened={workspace !== null}
-				onClose={() => setWorkspaceId(null)}
-			/>
-		</>
-	);
-}
-
 // The headline numbers filter the table below them.
 function SubscriptionsOverview() {
 	const [filter, setFilter] = useState<SubscriptionStatFilter | null>(null);
 	const [tier, setTier] = useState<string | null>(null);
-	const { data: rollup, isLoading } = useBillingRollup(0);
+	const {
+		data: rollup,
+		isLoading,
+		isError,
+		error,
+		refetch,
+	} = useBillingRollup(0);
+	if (isError)
+		return (
+			<ErrorNotice inSupport error={error} onRetry={() => void refetch()} />
+		);
 	const loading = <Skeleton h={240} />;
 	return (
 		<Stack gap="md">
@@ -3984,7 +4095,11 @@ function StaffPanel({ id, recordId }: { id: StaffNavId; recordId?: string }) {
 				</Suspense>
 			);
 		case "workflow-analytics":
-			return <AnalyticsWorkflowTab />;
+			return (
+				<Suspense fallback={loading}>
+					<AnalyticsWorkflowView />
+				</Suspense>
+			);
 		case "organisations":
 			return (
 				<PanelTabs

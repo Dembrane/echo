@@ -3,26 +3,34 @@ import { Trans } from "@lingui/react/macro";
 import {
 	Alert,
 	Button,
+	Checkbox,
 	Group,
 	Modal,
 	NativeSelect,
 	Stack,
+	Text,
 	Textarea,
 	TextInput,
 } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
+import { I18nLink } from "@/components/common/i18nLink";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
 import {
 	CRM_DEAL_KIND_LABELS,
 	CRM_DEAL_KIND_VALUES,
+	CRM_DEAL_STAGE_MAP,
 	CRM_DEAL_STAGES,
 	type CrmDeal,
 	type CrmDealKind,
 	type CrmDealStage,
 	type CrmOrganisation,
 	eurToCents,
+	organisationLabel,
 	useCreateCrmDeal,
+	useCrmDeals,
 	useCrmOrganisations,
 } from "./api";
+import { DealWonReview, needsWonReview } from "./DealWonReview";
 import {
 	EMPTY_PLAN,
 	PlanRevenueFields,
@@ -30,11 +38,14 @@ import {
 } from "./PlanRevenueFields";
 
 const EMPTY_ORGANISATIONS: readonly CrmOrganisation[] = [];
+const normaliseTitle = (name: string) =>
+	name.trim().replace(/\s+/gu, " ").toLowerCase();
 
 export interface NewDealModalProps {
 	opened: boolean;
 	onClose: () => void;
 	organisations?: readonly CrmOrganisation[];
+	deals?: readonly CrmDeal[];
 	defaultOrgId?: string;
 	defaultStage?: CrmDealStage;
 	onCreated?: (deal: CrmDeal) => void;
@@ -44,6 +55,7 @@ export function NewDealModal({
 	opened,
 	onClose,
 	organisations: providedOrgs,
+	deals: providedDeals,
 	defaultOrgId,
 	defaultStage = "prospect",
 	onCreated,
@@ -64,16 +76,20 @@ export function NewDealModal({
 	const [closeDate, setCloseDate] = useState("");
 	const [notes, setNotes] = useState("");
 	const [errorText, setErrorText] = useState<string | null>(null);
+	const [reviewing, setReviewing] = useState(false);
+	const [confirmedMatches, setConfirmedMatches] = useState("");
 	const wasOpenedRef = useRef(false);
 
 	useEffect(() => {
 		if (!opened) {
 			wasOpenedRef.current = false;
+			setReviewing(false);
 			return;
 		}
 		if (!wasOpenedRef.current) {
 			wasOpenedRef.current = true;
-			setOrgId(defaultOrgId ?? organisations[0]?.id ?? "");
+			setOrgId(defaultOrgId ?? "");
+			setConfirmedMatches("");
 			setName("");
 			setKind("plan");
 			setStage(defaultStage);
@@ -84,14 +100,42 @@ export function NewDealModal({
 			setErrorText(null);
 			return;
 		}
-		setOrgId((curr) =>
-			curr === "" ? (defaultOrgId ?? organisations[0]?.id ?? "") : curr,
-		);
-	}, [opened, defaultOrgId, defaultStage, organisations]);
+	}, [opened, defaultOrgId, defaultStage]);
 
-	const resolvedOrgId = orgId || organisations[0]?.id || "";
+	// Only an explicit choice or the organisation where the user started the deal can own it.
+	const selectedOrg = organisations.find((org) => org.id === orgId);
+	const resolvedOrgId = selectedOrg?.id ?? "";
+	const orgsFailed = providedOrgs === undefined && orgsQuery.isError;
+	const lookup = useCrmDeals(
+		{ org_id: resolvedOrgId },
+		opened && Boolean(resolvedOrgId) && providedDeals === undefined,
+	);
+	const checking =
+		providedDeals === undefined &&
+		Boolean(resolvedOrgId) &&
+		(lookup.isFetching || lookup.isPending);
+	const lookupFailed =
+		providedDeals === undefined && Boolean(resolvedOrgId) && lookup.isError;
+	const title = normaliseTitle(name);
+	const matches = (providedDeals ?? lookup.data ?? []).filter(
+		(deal) =>
+			deal.org_id === resolvedOrgId &&
+			CRM_DEAL_STAGE_MAP[deal.stage]?.isOpen &&
+			normaliseTitle(deal.name) === title,
+	);
+	const matchKey = JSON.stringify([
+		resolvedOrgId,
+		title,
+		matches.map((deal) => deal.id).sort(),
+	]);
 	const canSubmit =
-		resolvedOrgId.length > 0 && name.trim().length > 0 && !createDeal.isPending;
+		resolvedOrgId.length > 0 &&
+		Boolean(title) &&
+		!createDeal.isPending &&
+		!orgsFailed &&
+		!lookupFailed &&
+		!checking &&
+		(matches.length === 0 || confirmedMatches === matchKey);
 
 	const resetForm = () => {
 		setName("");
@@ -122,6 +166,8 @@ export function NewDealModal({
 			onClose();
 			onCreated?.(created);
 		} catch (err) {
+			setConfirmedMatches("");
+			if (providedDeals === undefined) void lookup.refetch();
 			setErrorText(
 				err instanceof Error ? err.message : t`Could not create deal.`,
 			);
@@ -132,6 +178,7 @@ export function NewDealModal({
 		<Modal
 			opened={opened}
 			onClose={() => {
+				if (createDeal.isPending) return;
 				setErrorText(null);
 				onClose();
 			}}
@@ -139,21 +186,32 @@ export function NewDealModal({
 		>
 			<Stack gap="md">
 				{errorText && <Alert color="red">{errorText}</Alert>}
+				{orgsFailed && <LoadFailure retry={() => void orgsQuery.refetch()} />}
 
 				<NativeSelect
 					label={t`Organisation`}
 					required
 					size="sm"
 					value={resolvedOrgId}
-					onChange={(e) => setOrgId(e.currentTarget.value)}
-					data={
-						organisations.length > 0
-							? organisations.map((org) => ({
-									label: org.name,
-									value: org.id,
-								}))
-							: [{ label: t`No organisations available`, value: "" }]
-					}
+					onChange={(e) => {
+						setOrgId(e.currentTarget.value);
+						setConfirmedMatches("");
+					}}
+					data={[
+						{
+							label:
+								providedOrgs === undefined && orgsQuery.isLoading
+									? t`Loading organisations…`
+									: organisations.length || orgsFailed
+										? t`Choose an organisation`
+										: t`No organisations available`,
+							value: "",
+						},
+						...organisations.map((org) => ({
+							label: organisationLabel(org),
+							value: org.id,
+						})),
+					]}
 				/>
 
 				<TextInput
@@ -162,8 +220,42 @@ export function NewDealModal({
 					required
 					size="sm"
 					value={name}
-					onChange={(e) => setName(e.currentTarget.value)}
+					onChange={(e) => {
+						setName(e.currentTarget.value);
+						setConfirmedMatches("");
+					}}
 				/>
+				{checking && (
+					<Text role="status" size="sm">
+						<Trans>Checking existing deals…</Trans>
+					</Text>
+				)}
+				{lookupFailed && <LoadFailure retry={() => void lookup.refetch()} />}
+				{!checking && !lookupFailed && matches.length > 0 && (
+					<Alert
+						color="yellow"
+						title={t`This organisation already has an open deal with this name.`}
+					>
+						<Stack gap="xs">
+							{matches.map((deal) => (
+								<I18nLink
+									key={deal.id}
+									to={`/staff/deals/${encodeURIComponent(deal.id)}`}
+								>
+									<Trans>Open existing deal</Trans> · {deal.name} ·{" "}
+									{deal.owner_name ?? deal.id.slice(-8)}
+								</I18nLink>
+							))}
+							<Checkbox
+								checked={confirmedMatches === matchKey}
+								onChange={(e) =>
+									setConfirmedMatches(e.currentTarget.checked ? matchKey : "")
+								}
+								label={t`This is a separate deal`}
+							/>
+						</Stack>
+					</Alert>
+				)}
 
 				<Group gap="md" grow>
 					<NativeSelect
@@ -226,15 +318,39 @@ export function NewDealModal({
 						size="sm"
 						disabled={!canSubmit}
 						loading={createDeal.isPending}
-						onClick={() => void handleSubmit()}
+						onClick={() =>
+							needsWonReview(null, stage)
+								? setReviewing(true)
+								: void handleSubmit()
+						}
 					>
 						<Trans>Create deal</Trans>
 					</Button>
-					<Button color="gray" size="sm" variant="subtle" onClick={onClose}>
+					<Button
+						color="gray"
+						size="sm"
+						variant="subtle"
+						onClick={onClose}
+						disabled={createDeal.isPending}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 				</Group>
 			</Stack>
+			{opened && reviewing && selectedOrg && canSubmit && (
+				<DealWonReview
+					name={name}
+					organisation={organisationLabel(selectedOrg)}
+					dpaSigned={selectedOrg.dpa_signed}
+					billingComplete={selectedOrg.billing_complete}
+					offerSigned={false}
+					onCancel={() => setReviewing(false)}
+					onConfirm={() => {
+						setReviewing(false);
+						void handleSubmit();
+					}}
+				/>
+			)}
 		</Modal>
 	);
 }

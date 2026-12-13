@@ -605,9 +605,8 @@ export function audienceFilterOf(
  * A view that is gone, or that has a rule the audience cannot follow, is refused (422) and
  * names the rule: resolving the rest would write to more people than the view shows.
  *
- * `viewerStaffUserId` is who asks. A view is read only for its owner, or for anyone when it
- * is shared, as the saved views themselves are: another person's private view is answered
- * exactly as one that does not exist, so its rules and the people it selects stay theirs.
+ * Only an organisation reader may use a shared view or their own private one.
+ * An inaccessible view and a missing view have the same response.
  */
 export async function audienceWithView(
   conn: Conn,
@@ -622,12 +621,22 @@ export async function audienceWithView(
   if (!view)
     throw invalid(
       "savedViewId",
-      "This saved view no longer exists, or it is someone else's own view. Choose another view, or choose the audience with the filters.",
+      "This organisation view no longer exists or is unavailable to you. Choose another view or use filter rules.",
     );
   if (view.unsupported.length)
     throw invalid(
       "savedViewId",
       `This saved view filters on something an audience cannot follow (${view.unsupported.join(", ")}). A view can choose recipients by stage, tier, language, role and search; choose the rest with the filters.`,
+    );
+  // Room guests, training attendees and governance contacts can qualify without
+  // a membership. A role on a saved view must restrict the whole audience.
+  if (
+    view.filter.orgRoles?.length &&
+    (filter.base !== "org_members" || filter.includeGovernanceContacts)
+  )
+    throw invalid(
+      "savedViewId",
+      "This view filters by organisation role. Choose organisation members only and leave billing and data owner contacts unchecked, or select a view without a role filter.",
     );
   const { orgStages: _s, tiers: _t, locales: _l, orgRoles: _r, search: _q, ...own } = filter;
   return { ...own, ...view.filter };
@@ -642,7 +651,11 @@ export async function resolveAudience(
   ctx: CommunicationsContext,
   conn: Conn,
   spec: AudienceSpec,
-): Promise<{ eligible: ResolvedRecipient[]; excludedCounts: Record<Exclusion, number> }> {
+): Promise<{
+  eligible: ResolvedRecipient[];
+  excludedCounts: Record<Exclusion, number>;
+  appliedFilter: AudienceFilterSpec;
+}> {
   if (spec.messageClass !== "service" && !spec.topic)
     throw invalid("topic", "A product or marketing email needs a topic.");
   const filter = await audienceWithView(
@@ -671,19 +684,20 @@ export async function resolveAudience(
       eligible.push({ ...candidate, emailHash, legalBasis: verdict.legalBasis });
     else excludedCounts[verdict.reason]++;
   }
-  return { eligible, excludedCounts };
+  return { eligible, excludedCounts, appliedFilter: filter };
 }
 
 export async function previewAudience(
   ctx: CommunicationsContext,
   spec: AudienceSpec & { readonly bodyLocales?: readonly string[] },
 ): Promise<AudiencePreviewResponse> {
-  const { eligible, excludedCounts } = await resolveAudience(ctx, ctx.db, spec);
+  const { eligible, excludedCounts, appliedFilter } = await resolveAudience(ctx, ctx.db, spec);
   const byLocale: Record<string, number> = Object.create(null);
   for (const r of eligible) byLocale[r.locale] = (byLocale[r.locale] ?? 0) + 1;
   const written = new Set(spec.bodyLocales ?? ["en-US"]);
   return {
     eligibleCount: eligible.length,
+    appliedFilter,
     excludedCounts,
     byLocale,
     missingLocalesFallbackToEn: Object.keys(byLocale)
@@ -836,7 +850,10 @@ export function deliveryTransition(
   switch (intent) {
     case "send":
       if (c.status !== "approved") return null;
-      return at && at > now ? "scheduled" : "sending";
+      // An explicit schedule must never turn into an immediate send, even
+      // when the chosen time passes while waiting for the campaign lock.
+      if (at && !(at > now)) throw invalid("scheduledAt", "Choose a future time or use Send now.");
+      return at ? "scheduled" : "sending";
     case "resume":
       if (c.status !== "paused" && c.status !== "sending") return null;
       return !c.startedAt && c.scheduledAt && c.scheduledAt > now ? "scheduled" : "sending";

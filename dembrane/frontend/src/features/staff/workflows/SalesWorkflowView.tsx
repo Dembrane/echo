@@ -19,7 +19,6 @@ import {
 	CRM_DEAL_STAGE_MAP,
 	CRM_DEAL_STAGES,
 	type CrmDeal,
-	type CrmDealStage,
 	type CrmQuote,
 	resolveQuoteStatusGroup,
 	useCrmDeals,
@@ -29,9 +28,11 @@ import {
 	type SharedWorkspaceRow,
 	useSharedWorkspaces,
 } from "@/features/staff/shared-workspaces/api";
+import { useWorkflowTab } from "@/features/staff/shell/recordNavigation";
 import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { LoadFailure } from "../shell/LoadFailure";
 
 const OPEN_STAGE_OPTIONS = CRM_DEAL_STAGES.filter((stage) => stage.isOpen).map(
 	(stage) => ({ color: stage.color, label: stage.label, value: stage.id }),
@@ -60,18 +61,6 @@ function linkCell(to: string, label: ReactNode): ReactNode {
 	);
 }
 
-const CLOSED_QUOTE_STATUSES = new Set([
-	"draft",
-	"signed",
-	"accepted",
-	"void",
-	"cancelled",
-	"declined",
-	"expired",
-	"superseded",
-	"revoked",
-]);
-
 function formatEurFromCents(cents: number | null | undefined): string {
 	if (cents == null) return "-";
 	return new Intl.NumberFormat("en-GB", {
@@ -82,18 +71,20 @@ function formatEurFromCents(cents: number | null | undefined): string {
 }
 
 function isQuoteAwaitingSignature(quote: CrmQuote): boolean {
-	if (quote.signed_at) return false;
-	const status = (quote.status ?? "").toLowerCase();
-	if (CLOSED_QUOTE_STATUSES.has(status)) return false;
-	return resolveQuoteStatusGroup(status) === "awaiting";
+	return resolveQuoteStatusGroup(quote) === "awaiting";
 }
 
 export function SalesWorkflowView() {
 	const { automations } = useStaffPermissions();
-	const [requestedTab, setActiveTab] = useState<string>("pipeline");
-	const activeTab =
-		requestedTab === "automations" && !automations ? "pipeline" : requestedTab;
-	const [stageFilter, setStageFilter] = useState<CrmDealStage | null>(null);
+	const { activeTab, setActiveTab, params, change } = useWorkflowTab(
+		"pipeline",
+		"quotes",
+		"rooms",
+		automations && "automations",
+	);
+	const stageFilter =
+		OPEN_STAGE_OPTIONS.find((stage) => stage.value === params.get("stage"))
+			?.value ?? null;
 	const [ownerFilter, setOwnerFilter] = useState<string | null>(null);
 	const dealsQuery = useCrmDeals();
 	const quotesQuery = useCrmQuotes();
@@ -134,29 +125,18 @@ export function SalesWorkflowView() {
 
 	const quoteIndexes = useMemo(() => {
 		const quotedDealIds = new Set<string>();
-		const quotedOrgIds = new Set<string>();
 		const awaitingByDealId = new Map<string, number>();
-		const awaitingByOrgId = new Map<string, number>();
-
 		for (const quote of quotesQuery.data ?? []) {
-			if (quote.deal_id) quotedDealIds.add(quote.deal_id);
-			if (quote.org_id) quotedOrgIds.add(quote.org_id);
+			if (!quote.deal_id) continue;
+			quotedDealIds.add(quote.deal_id);
 			if (isQuoteAwaitingSignature(quote)) {
-				if (quote.deal_id) {
-					awaitingByDealId.set(
-						quote.deal_id,
-						(awaitingByDealId.get(quote.deal_id) ?? 0) + 1,
-					);
-				} else if (quote.org_id) {
-					awaitingByOrgId.set(
-						quote.org_id,
-						(awaitingByOrgId.get(quote.org_id) ?? 0) + 1,
-					);
-				}
+				awaitingByDealId.set(
+					quote.deal_id,
+					(awaitingByDealId.get(quote.deal_id) ?? 0) + 1,
+				);
 			}
 		}
-
-		return { awaitingByDealId, awaitingByOrgId, quotedDealIds, quotedOrgIds };
+		return { awaitingByDealId, quotedDealIds };
 	}, [quotesQuery.data]);
 
 	const stageFunnelItems = useMemo<StageFunnelItem[]>(() => {
@@ -188,14 +168,16 @@ export function SalesWorkflowView() {
 				key: stage.id,
 				label: stage.label,
 				onClick: () => {
-					setStageFilter((prev) => (prev === stage.id ? null : stage.id));
-					setActiveTab("pipeline");
+					change({
+						stage: stageFilter === stage.id ? null : stage.id,
+						tab: null,
+					});
 				},
 				tone: stage.tone,
 				valueLabel,
 			};
 		});
-	}, [openDeals, quoteIndexes, stageFilter]);
+	}, [openDeals, quoteIndexes, stageFilter, change]);
 
 	const ownerPipeline = useMemo(() => {
 		interface OwnerBucket {
@@ -207,7 +189,6 @@ export function SalesWorkflowView() {
 			awaitingQuoteCount: number;
 		}
 		const map = new Map<string, OwnerBucket>();
-		const countedOrgForOwner = new Set<string>();
 
 		for (const deal of openDeals) {
 			const key =
@@ -227,19 +208,11 @@ export function SalesWorkflowView() {
 			bucket.dealCount += 1;
 			bucket.pipelineCents += deal.expected_value_cents ?? 0;
 			const hasQuote =
-				(deal.quotes_count ?? 0) > 0 ||
-				quoteIndexes.quotedDealIds.has(deal.id) ||
-				quoteIndexes.quotedOrgIds.has(deal.org_id);
+				(deal.quotes_count ?? 0) > 0 || quoteIndexes.quotedDealIds.has(deal.id);
 			if (hasQuote) bucket.quotedDealCount += 1;
 
 			bucket.awaitingQuoteCount +=
 				quoteIndexes.awaitingByDealId.get(deal.id) ?? 0;
-			const orgOwnerPair = `${key}:${deal.org_id}`;
-			if (!countedOrgForOwner.has(orgOwnerPair)) {
-				countedOrgForOwner.add(orgOwnerPair);
-				bucket.awaitingQuoteCount +=
-					quoteIndexes.awaitingByOrgId.get(deal.org_id) ?? 0;
-			}
 
 			map.set(key, bucket);
 		}
@@ -286,7 +259,7 @@ export function SalesWorkflowView() {
 		});
 
 		return { items, labelByKey };
-	}, [openDeals, quoteIndexes, ownerFilter]);
+	}, [openDeals, quoteIndexes, ownerFilter, setActiveTab]);
 
 	const filteredOpenDeals = useMemo<CrmDeal[]>(() => {
 		return openDeals.filter((deal) => {
@@ -316,7 +289,7 @@ export function SalesWorkflowView() {
 	);
 
 	const openDeal = useCallback(
-		(deal: CrmDeal) => navigate(`/staff/deals/${deal.id}`),
+		(deal: CrmDeal) => navigate(`/staff/deals/${deal.id}?workflow=sales`),
 		[navigate],
 	);
 	const openQuote = useCallback(
@@ -440,7 +413,7 @@ export function SalesWorkflowView() {
 				render: (quote) =>
 					quote.deal_id ? (
 						linkCell(
-							`/staff/deals/${quote.deal_id}`,
+							`/staff/deals/${quote.deal_id}?workflow=sales`,
 							quote.deal_name ?? quote.deal_id,
 						)
 					) : (
@@ -604,6 +577,10 @@ export function SalesWorkflowView() {
 		);
 	}
 
+	const failure = [dealsQuery, quotesQuery, roomsQuery].find(
+		(query) => query.isError,
+	);
+	if (failure) return <LoadFailure retry={() => void failure.refetch()} />;
 	return (
 		<Stack gap="md" data-testid="sales-workflow-view">
 			<StatStrip items={statItems} ariaLabel={t`Sales workflow summary`} />
@@ -641,13 +618,16 @@ export function SalesWorkflowView() {
 			>
 				<Tabs.List style={{ flexWrap: "wrap", rowGap: 4 }}>
 					<Tabs.Tab value="pipeline" style={{ whiteSpace: "nowrap" }}>
-						<Trans>Open pipeline</Trans> ({openDeals.length})
+						<Trans>Open pipeline</Trans>{" "}
+						{dealsQuery.isSuccess && `(${openDeals.length})`}
 					</Tabs.Tab>
 					<Tabs.Tab value="quotes" style={{ whiteSpace: "nowrap" }}>
-						<Trans>Quotes awaiting signature</Trans> ({pendingQuotes.length})
+						<Trans>Quotes awaiting signature</Trans>{" "}
+						{quotesQuery.isSuccess && `(${pendingQuotes.length})`}
 					</Tabs.Tab>
 					<Tabs.Tab value="rooms" style={{ whiteSpace: "nowrap" }}>
-						<Trans>Shared client rooms</Trans> ({activeRooms.length})
+						<Trans>Shared client rooms</Trans>{" "}
+						{roomsQuery.isSuccess && `(${activeRooms.length})`}
 					</Tabs.Tab>
 					{automations && (
 						<Tabs.Tab value="automations" style={{ whiteSpace: "nowrap" }}>
@@ -670,7 +650,7 @@ export function SalesWorkflowView() {
 										size="compact-xs"
 										variant="subtle"
 										onClick={() => {
-											setStageFilter(null);
+											change({ stage: null });
 											setOwnerFilter(null);
 										}}
 									>
@@ -680,7 +660,7 @@ export function SalesWorkflowView() {
 							</Group>
 							<Button
 								component={I18nLink}
-								to="/staff/deals"
+								to="/staff/deals?workflow=sales"
 								size="xs"
 								variant="outline"
 								rightSection={<ArrowSquareOut size={16} />}
@@ -724,7 +704,7 @@ export function SalesWorkflowView() {
 							</Text>
 							<Button
 								component={I18nLink}
-								to="/staff/quotes"
+								to="/staff/quotes?workflow=sales"
 								size="xs"
 								variant="outline"
 								rightSection={<ArrowSquareOut size={16} />}
@@ -763,7 +743,7 @@ export function SalesWorkflowView() {
 							</Text>
 							<Button
 								component={I18nLink}
-								to="/staff/shared-workspaces"
+								to="/staff/shared-workspaces?workflow=sales"
 								size="xs"
 								variant="outline"
 								rightSection={<ArrowSquareOut size={16} />}

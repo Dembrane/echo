@@ -22,6 +22,8 @@ import {
 	vi,
 } from "vitest";
 import { theme } from "@/theme";
+import feedbackCases from "../workflows/specs/feedback.feature?raw";
+import { runFeature } from "../workflows/specs/runFeature";
 import { ComposerTranslationBar } from "./ComposerTranslationBar";
 import { Customer360ContextRail } from "./Customer360ContextRail";
 import { FeedbackFollowUpBar } from "./FeedbackFollowUpBar";
@@ -66,12 +68,22 @@ beforeAll(() => {
 	}
 });
 
-function renderWithProviders(ui: ReactNode) {
+function renderWithProviders(
+	ui: ReactNode,
+	policies = ["staff:feedback", "staff:support"],
+	readOnly: string[] = [],
+) {
 	const qc = new QueryClient({
 		defaultOptions: {
 			mutations: { retry: false },
 			queries: { retry: false },
 		},
+	});
+	qc.setQueryData(["v2", "me"], {
+		directus_user_id: "viewer",
+		is_staff: true,
+		staff_policies: policies,
+		staff_read_only: readOnly,
 	});
 	return render(
 		<MemoryRouter initialEntries={["/en/staff/support"]}>
@@ -576,8 +588,6 @@ describe("FeedbackFollowUpBar", () => {
 				feedbackId="fb-99"
 				userEmail="host@utrecht.nl"
 				workspaceId="ws-1"
-				prompt="What were the main transport concerns?"
-				responseSnapshot="Residents noted cycle lane safety."
 				comment="Citations were missing"
 			/>,
 		);
@@ -597,7 +607,9 @@ describe("FeedbackFollowUpBar", () => {
 		});
 
 		// Create follow-up ticket
-		fireEvent.click(screen.getByTestId("feedback-create-ticket-trigger"));
+		fireEvent.click(
+			await screen.findByTestId("feedback-create-ticket-trigger"),
+		);
 		await waitFor(() => {
 			expect(screen.getByTestId("feedback-ticket-submit")).toBeTruthy();
 		});
@@ -676,12 +688,13 @@ describe("FeedbackFollowUpBar", () => {
 			<FeedbackFollowUpBar
 				comment="Needs follow-up"
 				feedbackId="fb-retry"
-				prompt="How does export work?"
 				userEmail="sara@utrecht.nl"
 			/>,
 		);
 
-		fireEvent.click(screen.getByTestId("feedback-create-ticket-trigger"));
+		fireEvent.click(
+			await screen.findByTestId("feedback-create-ticket-trigger"),
+		);
 		await waitFor(() => {
 			expect(screen.getByTestId("feedback-ticket-submit")).toBeTruthy();
 		});
@@ -1046,4 +1059,161 @@ describe("ComposerTranslationBar", () => {
 			expect(screen.queryByTestId("auto-translate-toggle")).toBeNull();
 		});
 	});
+});
+
+runFeature(feedbackCases, () => {
+	const tickets: Record<string, unknown>[] = [];
+	let links = 0;
+	let failLink = false;
+	let unavailable = false;
+	let reader = false;
+	const show = () => {
+		let linked = reader;
+		vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+			const url = String(input);
+			if (url.includes("/triage-states?"))
+				return unavailable
+					? jsonResponse({}, 503)
+					: jsonResponse({
+							sample: {
+								linked_ticket_id: linked ? "test-ticket" : null,
+								triage_status: linked ? "ticket_opened" : "untriaged",
+							},
+						});
+			if (url.endsWith("/tickets") && init?.method === "POST") {
+				tickets.push(JSON.parse(String(init.body)));
+				return jsonResponse({ id: "test-ticket", number: 533 }, 201);
+			}
+			if (url.endsWith("/sample/triage") && init?.method === "PATCH") {
+				links += 1;
+				if (failLink && links === 1) return jsonResponse({}, 503);
+				linked = true;
+				return jsonResponse({
+					feedback_id: "sample",
+					linked_ticket_id: "test-ticket",
+					triage_status: "ticket_opened",
+				});
+			}
+			return jsonResponse({}, 404);
+		});
+		renderWithProviders(
+			<FeedbackFollowUpBar
+				feedbackId="sample"
+				comment="Private evaluation details"
+				userEmail="user@example.test"
+				workspaceId="ws-one"
+			/>,
+			reader ? ["staff:feedback"] : ["staff:feedback", "staff:support"],
+			reader ? ["staff:feedback"] : [],
+		);
+	};
+	const field = (part: string) =>
+		screen.getByTestId(`feedback-ticket-${part}-input`) as HTMLInputElement;
+	const switchAudience = () =>
+		fireEvent.click(screen.getByRole("checkbox", { name: /Internal ticket/ }));
+	const submit = () =>
+		fireEvent.click(screen.getByTestId("feedback-ticket-submit"));
+	return {
+		"Given a feedback comment contains private details": () => show(),
+		"Given Jules can only read feedback": () => {
+			reader = true;
+		},
+		"Given the first attempt to link a ticket will fail": () => {
+			failLink = true;
+			show();
+		},
+		"Given the ticket status cannot be checked": () => {
+			unavailable = true;
+		},
+		"Then each audience has kept its own text": () => {
+			expect(field("body").value).toBe("Private evaluation details");
+			switchAudience();
+			expect(field("subject").value).toBe("A question");
+			expect(field("body").value).toBe("May we look into the issue?");
+		},
+		"Then one internal ticket exists and the link succeeds on the second attempt":
+			async () => {
+				expect(
+					(
+						await screen.findByTestId("feedback-linked-ticket-link")
+					).getAttribute("href"),
+				).toContain("/staff/support/test-ticket");
+				expect(tickets).toHaveLength(1);
+				expect(tickets[0]).toMatchObject({
+					internal: true,
+					requester_email: null,
+					workspace_id: null,
+				});
+				expect(links).toBe(2);
+			},
+		"Then only a lookup retry is offered": async () => {
+			await screen.findByRole("button", { name: "Try again" });
+			expect(screen.getAllByRole("button")).toHaveLength(1);
+			expect(tickets).toHaveLength(0);
+		},
+		"Then only the new message is shared with the requester": async () => {
+			await screen.findByTestId("feedback-linked-ticket-link");
+			expect(tickets).toEqual([
+				{
+					body: "May we look into the issue?",
+					id: expect.any(String),
+					internal: false,
+					requester_email: "user@example.test",
+					subject: "A question",
+					workspace_id: "ws-one",
+				},
+			]);
+		},
+		"Then the comment is in an internal draft": () => {
+			expect(field("body").value).toBe("Private evaluation details");
+			expect(screen.queryByTestId("feedback-ticket-email-input")).toBeNull();
+		},
+		"Then the form identifies the created ticket and offers a link retry":
+			async () => {
+				expect(
+					(await screen.findByTestId("feedback-ticket-error")).textContent,
+				).toContain("#533");
+				expect(
+					screen.getByTestId("feedback-ticket-submit").textContent,
+				).toContain("Retry link");
+				expect(field("body").disabled).toBe(true);
+			},
+		"Then the status is visible without a support link or write actions":
+			async () => {
+				expect(
+					(await screen.findByTestId("feedback-triage-status")).textContent,
+				).toBe("Ticket opened");
+				expect(screen.queryByTestId("feedback-linked-ticket-link")).toBeNull();
+				expect(screen.queryByRole("button")).toBeNull();
+			},
+		"Then the subject and message are blank and the requester is visible":
+			() => {
+				expect(field("subject").value).toBe("");
+				expect(field("body").value).toBe("");
+				expect(field("email").value).toBe("user@example.test");
+				expect(
+					(screen.getByTestId("feedback-ticket-submit") as HTMLButtonElement)
+						.disabled,
+				).toBe(true);
+			},
+		"When creates the internal ticket": submit,
+		"When Jules creates the customer ticket": submit,
+		"When Jules retries the link": submit,
+		"When Jules starts a follow-up ticket": async () => {
+			fireEvent.click(
+				await screen.findByTestId("feedback-create-ticket-trigger"),
+			);
+			await screen.findByTestId("feedback-ticket-submit");
+		},
+		"When Jules switches to a customer ticket": switchAudience,
+		"When Jules views feedback linked to a support ticket": show,
+		"When Jules views the feedback": show,
+		"When Jules writes a new message and checks the internal draft": () => {
+			fireEvent.change(field("subject"), { target: { value: "A question" } });
+			fireEvent.change(field("body"), {
+				target: { value: "May we look into the issue?" },
+			});
+			switchAudience();
+		},
+	};
 });

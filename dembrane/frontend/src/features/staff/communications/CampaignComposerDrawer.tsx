@@ -10,7 +10,6 @@ import {
 	Grid,
 	Group,
 	Loader,
-	MultiSelect,
 	SegmentedControl,
 	Select,
 	SimpleGrid,
@@ -37,19 +36,17 @@ import {
 	Warning,
 	XCircle,
 } from "@phosphor-icons/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { StatStrip, type StatStripItem } from "@/features/staff/charts";
+import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
-import { useSavedViews } from "@/features/staff/views/api";
-import { useV2Me } from "@/hooks/useV2Me";
+import { LoadFailure } from "../shell/LoadFailure";
+import { AudienceEstimate } from "./AudienceEstimate";
+import { AudienceRules } from "./AudienceRules";
+import { AudienceViewSelect, useAudienceViews } from "./AudienceViewSelect";
 import {
-	type AudienceBase,
 	type AudienceFilterSpec,
-	type AudienceOrgRole,
-	type AudienceOrgStage,
-	type AudiencePreviewResponse,
-	type AudienceRoomLabel,
-	type AudienceTier,
 	EMAIL_MESSAGE_CLASSES,
 	EMAIL_TOPICS,
 	type EmailCampaignDto,
@@ -60,7 +57,6 @@ import {
 	type LocalizedCta,
 	previewCampaignAudience,
 	previewCampaignRender,
-	type RenderedEmailPreviewResponse,
 	useApproveCampaign,
 	useCampaign,
 	useCampaignSends,
@@ -68,14 +64,17 @@ import {
 	useCreateCampaign,
 	useDeleteCampaign,
 	usePauseCampaign,
-	usePreviewCampaignAudience,
-	usePreviewCampaignRender,
 	useResumeCampaign,
 	useSendCampaignNow,
 	useSendCampaignTest,
 	useSubmitCampaignForApproval,
 	useUpdateCampaign,
 } from "./api";
+import {
+	campaignActions,
+	deliveryTime,
+	urgentReasonMinimum,
+} from "./campaignActions";
 import {
 	CampaignStatusBadge,
 	formatDateTime,
@@ -87,6 +86,7 @@ import {
 	TopicBadge,
 	topicLabel,
 } from "./labels";
+import { useCampaignPreview } from "./useCampaignPreview";
 
 const TABULAR = { fontVariantNumeric: "tabular-nums" } as const;
 const TABULAR_NOWRAP = {
@@ -176,18 +176,23 @@ function draftFromCampaign(campaign: EmailCampaignDto): ComposerDraftState {
 	};
 }
 
-export function CampaignComposerDrawer({
+export function CampaignComposerDrawer(props: CampaignComposerDrawerProps) {
+	return props.campaignId === null ? null : (
+		<CampaignEditor key={props.campaignId} {...props} />
+	);
+}
+function CampaignEditor({
 	campaignId,
 	onClose,
 	onCreated,
 }: CampaignComposerDrawerProps) {
 	const isNew = campaignId === "new";
-	const detailQuery = useCampaign(isNew ? null : campaignId);
+	const { read, write, viewerId } = useStaffPermissions();
+	const canDraft = write("staff:announcements");
+	const detailQuery = useCampaign(
+		isNew || !read("staff:announcements") ? null : campaignId,
+	);
 	const campaign = detailQuery.data?.campaign ?? null;
-	const { data: me } = useV2Me();
-
-	const orgViewsQuery = useSavedViews("organisations");
-	const savedViews = orgViewsQuery.data ?? [];
 
 	const [draft, setDraft] = useState<ComposerDraftState>(emptyDraft);
 	const [locale, setLocale] = useState<"en-US" | "nl-NL">("en-US");
@@ -197,11 +202,6 @@ export function CampaignComposerDrawer({
 	const [previewViewport, setPreviewViewport] = useState<"desktop" | "phone">(
 		"desktop",
 	);
-	const [selectedSampleEmail, setSelectedSampleEmail] = useState<string>("");
-	const [audiencePreview, setAudiencePreview] =
-		useState<AudiencePreviewResponse | null>(null);
-	const [renderedPreview, setRenderedPreview] =
-		useState<RenderedEmailPreviewResponse | null>(null);
 	const [scheduledAtInput, setScheduledAtInput] = useState<string>("");
 	const [urgentReason, setUrgentReason] = useState<string>("");
 	const [feedback, setFeedback] = useState<{
@@ -214,14 +214,9 @@ export function CampaignComposerDrawer({
 	const [drawerTab, setDrawerTab] = useState<"delivery" | "content">(
 		"delivery",
 	);
-	const [autoAudiencePending, setAutoAudiencePending] = useState(false);
-	const [autoRenderPending, setAutoRenderPending] = useState(false);
-
 	const createMutation = useCreateCampaign();
 	const updateMutation = useUpdateCampaign();
 	const deleteMutation = useDeleteCampaign();
-	const audiencePreviewMutation = usePreviewCampaignAudience();
-	const renderPreviewMutation = usePreviewCampaignRender();
 	const testSendMutation = useSendCampaignTest();
 	const requestApprovalMutation = useSubmitCampaignForApproval();
 	const approveMutation = useApproveCampaign();
@@ -241,165 +236,153 @@ export function CampaignComposerDrawer({
 		sendStatusFilter,
 	);
 
-	useEffect(() => {
-		if (isNew) {
-			setDraft(emptyDraft());
-			setAudienceMode("filters");
-			setAudiencePreview(null);
-			setRenderedPreview(null);
-			setFeedback(null);
-			setUrgentReason("");
-			setScheduledAtInput("");
-			setSelectedSampleEmail("");
-			setSendStatusFilter("");
-			setDrawerTab("content");
-		} else if (campaign) {
-			setDraft(draftFromCampaign(campaign));
-			setAudienceMode(campaign.savedViewId ? "saved_view" : "filters");
-			setFeedback(null);
-			setUrgentReason("");
-			setScheduledAtInput(
-				campaign.scheduledAt ? campaign.scheduledAt.slice(0, 16) : "",
-			);
-			setSendStatusFilter("");
-			setDrawerTab(
-				campaign.status === "sending" ||
-					campaign.status === "sent" ||
-					campaign.status === "paused"
-					? "delivery"
-					: "content",
-			);
-		}
-	}, [isNew, campaign]);
-
-	const activeCampaignId = campaign?.id ?? null;
-	const activeCampaignUpdatedAt = campaign?.updatedAt ?? null;
-	const currentBody = draft.bodyMarkdownByLocale[locale] ?? "";
-	const currentSubject = draft.subjectByLocale[locale] ?? "";
-	const lastRenderKeyRef = useRef<string | null>(null);
-
-	// Auto-refresh live audience eligibility (debounced 400ms on filter/class/topic change)
-	useEffect(() => {
-		if (campaignId === null) return;
-		if (!isNew && !activeCampaignId) return;
-		let cancelled = false;
-		const timer = setTimeout(() => {
-			setAutoAudiencePending(true);
-			previewCampaignAudience({
-				audienceFilter: draft.audienceFilter,
-				ignoreFrequencyCap: draft.ignoreFrequencyCap,
-				messageClass: draft.messageClass,
-				savedViewId: audienceMode === "saved_view" ? draft.savedViewId : null,
-				topic: draft.messageClass === "service" ? null : draft.topic,
-			})
-				.then((res) => {
-					if (cancelled) return;
-					setAudiencePreview(res);
-					setSelectedSampleEmail((prev) =>
-						prev || res.sampleRecipients.length === 0
-							? prev
-							: res.sampleRecipients[0].email,
-					);
-				})
-				.catch(() => {
-					// Manual "Check eligibility" surfaces errors explicitly.
-				})
-				.finally(() => {
-					if (!cancelled) setAutoAudiencePending(false);
-				});
-		}, 400);
-		return () => {
-			cancelled = true;
-			clearTimeout(timer);
-		};
-	}, [
-		campaignId,
-		isNew,
-		activeCampaignId,
-		audienceMode,
-		draft.audienceFilter,
-		draft.ignoreFrequencyCap,
-		draft.messageClass,
+	const [base, setBase] = useState<EmailCampaignDto | null>(null);
+	const [review, setReview] = useState<{
+		action: "deliver" | "delete" | "cancel" | "resume" | "discard";
+		version?: string;
+		when?: string | null;
+	} | null>(null);
+	const isCreator = Boolean(campaign && viewerId === campaign.createdBy);
+	const baseline = useMemo(
+		() => (base ? draftFromCampaign(base) : emptyDraft()),
+		[base],
+	);
+	const changed =
+		JSON.stringify(draft) !== JSON.stringify(baseline) ||
+		audienceMode !== (base?.savedViewId ? "saved_view" : "filters");
+	const stale = Boolean(
+		changed && base && campaign && base.updatedAt !== campaign.updatedAt,
+	);
+	const busy = [
+		createMutation,
+		updateMutation,
+		deleteMutation,
+		testSendMutation,
+		requestApprovalMutation,
+		approveMutation,
+		sendMutation,
+		pauseMutation,
+		resumeMutation,
+		cancelMutation,
+	].some((mutation) => mutation.isPending);
+	// A review or delivery uses the saved filter. A live view may have changed
+	// since submission, or be private to the original author.
+	const usesView = audienceMode === "saved_view";
+	const source = useAudienceViews(
+		usesView && !isDeliveryView,
 		draft.savedViewId,
-		draft.topic,
-	]);
-
-	// Auto-refresh rendered email preview (debounced 400ms on locale, sample recipient, or body/subject updates)
-	useEffect(() => {
-		if (!activeCampaignId) return;
-		const renderKey = [
-			activeCampaignId,
-			activeCampaignUpdatedAt ?? "",
+	);
+	const frozenView = usesView && !!base && base.status !== "draft" && !changed;
+	const missingAudience = usesView && !frozenView && !source.available;
+	const previewViewId = usesView && !frozenView ? draft.savedViewId : null;
+	const canDeliver = Boolean(viewerId) && write("staff:communications_send");
+	const actions = campaignActions({
+		author: isCreator,
+		busy: busy || detailQuery.isFetching,
+		canDeliver,
+		canDraft,
+		changed,
+		service: campaign?.messageClass === "service",
+		stale,
+		status: campaign?.status ?? "new",
+		urgentReason,
+	});
+	const isEditable = actions.edit && !busy && !stale;
+	const [selectedEmail, setSelectedSampleEmail] = useState("");
+	const loadAudience = useMemo(
+		() =>
+			!canDraft || missingAudience || (!isNew && !base) || isDeliveryView
+				? null
+				: () =>
+						previewCampaignAudience({
+							audienceFilter: draft.audienceFilter,
+							ignoreFrequencyCap: draft.ignoreFrequencyCap,
+							messageClass: draft.messageClass,
+							savedViewId: previewViewId,
+							topic: draft.messageClass === "service" ? null : draft.topic,
+						}),
+		[
+			canDraft,
+			missingAudience,
+			isNew,
+			base,
+			isDeliveryView,
+			draft.audienceFilter,
+			draft.ignoreFrequencyCap,
+			draft.messageClass,
+			previewViewId,
+			draft.topic,
+		],
+	);
+	const audience = useCampaignPreview(loadAudience);
+	const audiencePreview = audience.data;
+	const blockedAudience = missingAudience || audience.invalidView;
+	const samples = audiencePreview?.sampleRecipients ?? [];
+	const selectedSampleEmail =
+		samples.find((item) => item.email === selectedEmail)?.email ??
+		samples[0]?.email ??
+		"";
+	const loadPreview = useMemo(
+		() =>
+			!campaign ||
+			!base ||
+			!canDraft ||
+			changed ||
+			missingAudience ||
+			(isDeliveryView && drawerTab !== "content")
+				? null
+				: () =>
+						previewCampaignRender(campaign.id, {
+							locale,
+							recipientEmail: selectedSampleEmail || undefined,
+						}),
+		[
+			campaign,
+			base,
+			canDraft,
+			changed,
+			missingAudience,
+			isDeliveryView,
+			drawerTab,
 			locale,
 			selectedSampleEmail,
-			currentSubject,
-			currentBody,
-		].join("\u001f");
-		if (lastRenderKeyRef.current === renderKey) return;
-		let cancelled = false;
-		const timer = setTimeout(() => {
-			setAutoRenderPending(true);
-			previewCampaignRender(activeCampaignId, {
-				locale,
-				recipientEmail: selectedSampleEmail || undefined,
-			})
-				.then((res) => {
-					if (cancelled) return;
-					lastRenderKeyRef.current = renderKey;
-					setRenderedPreview(res);
-				})
-				.catch(() => {
-					// Manual "Render preview" surfaces errors explicitly.
-				})
-				.finally(() => {
-					if (!cancelled) setAutoRenderPending(false);
-				});
-		}, 400);
-		return () => {
-			cancelled = true;
-			clearTimeout(timer);
-		};
-	}, [
-		activeCampaignId,
-		activeCampaignUpdatedAt,
-		locale,
-		selectedSampleEmail,
-		currentBody,
-		currentSubject,
-	]);
+		],
+	);
+	const preview = useCampaignPreview(loadPreview);
+	const renderedPreview = preview.data;
 
-	const hasUnsavedContentEdits = useMemo(() => {
-		if (!campaign) return false;
-		return (
-			(draft.subjectByLocale[locale] ?? "") !==
-				(campaign.subjectByLocale[locale] ?? "") ||
-			(draft.bodyMarkdownByLocale[locale] ?? "") !==
-				(campaign.bodyMarkdownByLocale[locale] ?? "") ||
-			(draft.previewByLocale[locale] ?? "") !==
-				(campaign.previewByLocale[locale] ?? "")
+	const loadSaved = useCallback((saved: EmailCampaignDto) => {
+		setDraft(draftFromCampaign(saved));
+		setBase(saved);
+		setAudienceMode(saved.savedViewId ? "saved_view" : "filters");
+		setUrgentReason("");
+		setScheduledAtInput("");
+		setSendStatusFilter("");
+		setSelectedSampleEmail("");
+		setDrawerTab(
+			["sending", "sent", "paused"].includes(saved.status)
+				? "delivery"
+				: "content",
 		);
-	}, [campaign, draft, locale]);
+	}, []);
 
-	const currentUserIds = useMemo(() => {
-		const ids = new Set<string>();
-		if (me?.id) ids.add(me.id);
-		if (me?.directus_user_id) ids.add(me.directus_user_id);
-		if (me?.email) ids.add(me.email);
-		return ids;
-	}, [me]);
+	useEffect(() => {
+		if (campaign && base !== campaign && (!base || !changed) && !busy)
+			loadSaved(campaign);
+	}, [campaign, base, changed, busy, loadSaved]);
 
-	const isCreator = Boolean(campaign && currentUserIds.has(campaign.createdBy));
-	const canSelfApproveUrgentService =
-		isCreator &&
-		campaign?.messageClass === "service" &&
-		urgentReason.trim().length >= 8;
-	const approveDisabled = isCreator && !canSelfApproveUrgentService;
-
-	const isEditable =
-		isNew ||
-		campaign?.status === "draft" ||
-		campaign?.status === "pending_approval" ||
-		campaign?.status === "approved";
+	const when = deliveryTime(scheduledAtInput, Date.now());
+	const resumeTime = () =>
+		campaign?.scheduledAt &&
+		!campaign.startedAt &&
+		Date.parse(campaign.scheduledAt) > Date.now()
+			? campaign.scheduledAt
+			: null;
+	const requestClose = () => {
+		if (busy) return;
+		if (changed) setReview({ action: "discard" });
+		else onClose();
+	};
 
 	const buildPayload = () => ({
 		alsoPublishAnnouncement: draft.alsoPublishAnnouncement,
@@ -417,6 +400,7 @@ export function CampaignComposerDrawer({
 	});
 
 	const handleSaveDraft = async (): Promise<EmailCampaignDto | null> => {
+		if (!actions.save || blockedAudience) return null;
 		setFeedback(null);
 		if (!draft.title.trim()) {
 			setFeedback({
@@ -438,6 +422,7 @@ export function CampaignComposerDrawer({
 					payload: buildPayload(),
 				});
 				setFeedback({ message: t`Draft saved.`, tone: "green" });
+				loadSaved(updated.campaign);
 				return updated.campaign;
 			}
 			return null;
@@ -451,61 +436,8 @@ export function CampaignComposerDrawer({
 		}
 	};
 
-	const handlePreviewAudience = async () => {
-		setFeedback(null);
-		try {
-			const res = await audiencePreviewMutation.mutateAsync({
-				audienceFilter: draft.audienceFilter,
-				ignoreFrequencyCap: draft.ignoreFrequencyCap,
-				messageClass: draft.messageClass,
-				savedViewId: audienceMode === "saved_view" ? draft.savedViewId : null,
-				topic: draft.messageClass === "service" ? null : draft.topic,
-			});
-			setAudiencePreview(res);
-			if (!selectedSampleEmail && res.sampleRecipients.length > 0) {
-				setSelectedSampleEmail(res.sampleRecipients[0].email);
-			}
-		} catch (err) {
-			setFeedback({
-				message:
-					err instanceof Error
-						? err.message
-						: t`Could not compute audience eligibility.`,
-				tone: "red",
-			});
-		}
-	};
-
-	const handleRenderPreview = async () => {
-		setFeedback(null);
-		let targetId = campaign?.id ?? null;
-		if (!targetId) {
-			const saved = await handleSaveDraft();
-			targetId = saved?.id ?? null;
-		}
-		if (!targetId) return;
-		try {
-			const res = await renderPreviewMutation.mutateAsync({
-				id: targetId,
-				payload: {
-					locale,
-					recipientEmail: selectedSampleEmail || undefined,
-				},
-			});
-			setRenderedPreview(res);
-		} catch (err) {
-			setFeedback({
-				message:
-					err instanceof Error
-						? err.message
-						: t`Could not render email preview.`,
-				tone: "red",
-			});
-		}
-	};
-
 	const handleSendTest = async () => {
-		if (!campaign) return;
+		if (!campaign || !actions.preview) return;
 		setFeedback(null);
 		try {
 			const res = await testSendMutation.mutateAsync({
@@ -526,11 +458,12 @@ export function CampaignComposerDrawer({
 	};
 
 	const handleRequestApproval = async () => {
-		const saved = await handleSaveDraft();
-		const targetId = saved?.id ?? campaign?.id;
-		if (!targetId) return;
+		if (!actions.submit || !campaign || blockedAudience) return;
+		const saved = changed ? await handleSaveDraft() : campaign;
+		if (!saved || saved.id !== campaign.id || saved.status !== "draft") return;
+		setFeedback(null);
 		try {
-			await requestApprovalMutation.mutateAsync({ id: targetId });
+			await requestApprovalMutation.mutateAsync({ id: saved.id });
 			setFeedback({
 				message: t`Submitted for second-person review and approval.`,
 				tone: "green",
@@ -547,7 +480,11 @@ export function CampaignComposerDrawer({
 	};
 
 	const handleApprove = async (decision: "approve" | "reject") => {
-		if (!campaign) return;
+		if (
+			!campaign ||
+			!(decision === "approve" ? actions.approve : actions.reject)
+		)
+			return;
 		setFeedback(null);
 		try {
 			await approveMutation.mutateAsync({
@@ -576,32 +513,114 @@ export function CampaignComposerDrawer({
 		}
 	};
 
-	const handleSend = async (scheduled: boolean) => {
-		if (!campaign) return;
+	const confirmAction = async () => {
+		if (!review || busy) return;
+		if (review.action === "discard") {
+			onClose();
+			return;
+		}
+		if (
+			!campaign ||
+			review.version !== campaign.updatedAt ||
+			detailQuery.isFetching
+		) {
+			setFeedback({
+				message: t`The campaign changed. Check the latest version before continuing.`,
+				tone: "red",
+			});
+			setReview(null);
+			return;
+		}
 		setFeedback(null);
 		try {
-			const iso =
-				scheduled && scheduledAtInput
-					? new Date(scheduledAtInput).toISOString()
-					: null;
-			await sendMutation.mutateAsync({
-				id: campaign.id,
-				payload: { scheduledAt: iso },
-			});
-			setFeedback({
-				message: iso
-					? t`Campaign scheduled for ${formatDateTime(iso)}.`
-					: t`Campaign queued for delivery.`,
-				tone: "green",
-			});
+			switch (review.action) {
+				case "deliver": {
+					const scheduledAt = deliveryTime(scheduledAtInput, Date.now());
+					if (
+						!actions.deliver ||
+						scheduledAt === undefined ||
+						review.when !== scheduledAt
+					) {
+						setFeedback({
+							message: t`Check the schedule and choose a future time.`,
+							tone: "red",
+						});
+						return;
+					}
+					await sendMutation.mutateAsync({
+						id: campaign.id,
+						payload: { scheduledAt },
+					});
+					setFeedback({
+						message: scheduledAt
+							? t`Campaign scheduled for ${formatDateTime(scheduledAt)}.`
+							: t`Campaign queued for delivery.`,
+						tone: "green",
+					});
+					break;
+				}
+				case "delete":
+					if (actions.remove) {
+						await deleteMutation.mutateAsync(campaign.id);
+						onClose();
+					}
+					break;
+				case "cancel":
+					if (actions.cancel)
+						await cancelMutation.mutateAsync({ id: campaign.id });
+					break;
+				case "resume":
+					if (actions.resume && review.when !== resumeTime()) {
+						setFeedback({
+							message: t`The scheduled time has passed. Review again before resuming immediately.`,
+							tone: "red",
+						});
+					} else if (actions.resume)
+						await resumeMutation.mutateAsync(campaign.id);
+					break;
+			}
 		} catch (err) {
 			setFeedback({
 				message:
-					err instanceof Error ? err.message : t`Could not dispatch campaign.`,
+					err instanceof Error
+						? err.message
+						: t`The campaign could not be updated.`,
 				tone: "red",
 			});
+		} finally {
+			setReview(null);
 		}
 	};
+	const campaignTitle = campaign?.title ?? draft.title;
+	const confirmation =
+		review?.action === "deliver"
+			? {
+					label: review.when ? t`Schedule send` : t`Send now`,
+					message: review.when
+						? t`Schedule “${campaignTitle}” for ${formatDateTime(review.when)} (${Intl.DateTimeFormat().resolvedOptions().timeZone})? Eligibility is checked at delivery.`
+						: t`Send “${campaignTitle}” now to eligible recipients? Delivered messages cannot be recalled.`,
+				}
+			: review?.action === "delete"
+				? {
+						label: t`Delete draft`,
+						message: t`Delete “${campaignTitle}” and its unsaved changes?`,
+					}
+				: review?.action === "cancel"
+					? {
+							label: t`Cancel send`,
+							message: t`Stop “${campaignTitle}”? Messages already delivered cannot be recalled.`,
+						}
+					: review?.action === "resume"
+						? {
+								label: t`Resume`,
+								message: review.when
+									? t`Resume “${campaignTitle}” on ${formatDateTime(review.when)}?`
+									: t`Resume sending “${campaignTitle}” to the remaining recipients now?`,
+							}
+						: {
+								label: t`Discard changes`,
+								message: t`Close the editor and discard your unsaved changes?`,
+							};
 
 	const handleInsertVariable = (token: string) => {
 		setDraft((prev) => ({
@@ -634,10 +653,144 @@ export function CampaignComposerDrawer({
 		}));
 	};
 
+	const classification = (
+		<Box p="md" style={SURFACE_BOX}>
+			<Stack gap="md">
+				<Title order={5}>
+					<Trans>Message classification</Trans>
+				</Title>
+
+				<TextInput
+					label={t`Internal campaign title`}
+					placeholder={t`e.g. Sub-processor notice: Lettermint EU`}
+					disabled={!isEditable}
+					value={draft.title}
+					onChange={(e) =>
+						setDraft((prev) => ({
+							...prev,
+							title: e.target.value,
+						}))
+					}
+				/>
+
+				<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+					<Select
+						label={t`Message class`}
+						disabled={!isEditable}
+						value={draft.messageClass}
+						onChange={(v) => {
+							if (v === "service" || v === "product" || v === "marketing") {
+								setDraft((prev) => ({
+									...prev,
+									audienceFilter:
+										v !== "service" &&
+										prev.audienceFilter.includeGovernanceContacts
+											? {
+													...prev.audienceFilter,
+													includeGovernanceContacts: false,
+												}
+											: prev.audienceFilter,
+									messageClass: v,
+									topic:
+										v === "service" ? null : (prev.topic ?? "product_updates"),
+								}));
+							}
+						}}
+						data={EMAIL_MESSAGE_CLASSES.map((c) => ({
+							label: messageClassLabel(c),
+							value: c,
+						}))}
+					/>
+
+					{draft.messageClass !== "service" && (
+						<Select
+							label={t`Subscription topic`}
+							disabled={!isEditable}
+							value={draft.topic ?? "product_updates"}
+							onChange={(v) => {
+								if (v) {
+									setDraft((prev) => ({
+										...prev,
+										topic: v as EmailTopic,
+									}));
+								}
+							}}
+							data={EMAIL_TOPICS.map((topic) => ({
+								label: topicLabel(topic),
+								value: topic,
+							}))}
+						/>
+					)}
+				</SimpleGrid>
+
+				<Alert
+					color={draft.messageClass === "service" ? "primary" : "gray"}
+					icon={<ShieldCheck size={16} weight="light" />}
+				>
+					<Text size="xs">{messageClassHelperText(draft.messageClass)}</Text>
+				</Alert>
+
+				{campaign?.linkedResourceId && (
+					<Group gap="xs">
+						<Badge
+							size="sm"
+							variant="outline"
+							color="primary"
+							styles={NO_TRUNCATE_BADGE_STYLES}
+						>
+							<Trans>Linked to resource version</Trans>
+						</Badge>
+						<Text size="xs" c="dimmed">
+							{campaign.linkedResourceId}
+						</Text>
+					</Group>
+				)}
+
+				<Group gap="md" wrap="wrap">
+					<Checkbox
+						label={t`Also publish as an in-app announcement`}
+						disabled={!isEditable}
+						checked={draft.alsoPublishAnnouncement}
+						onChange={(e) =>
+							setDraft((prev) => ({
+								...prev,
+								alsoPublishAnnouncement: e.target.checked,
+							}))
+						}
+					/>
+					<Checkbox
+						label={t`Ignore 2-per-7-day frequency cap`}
+						disabled={!isEditable}
+						checked={draft.ignoreFrequencyCap}
+						onChange={(e) =>
+							setDraft((prev) => ({
+								...prev,
+								ignoreFrequencyCap: e.target.checked,
+							}))
+						}
+					/>
+				</Group>
+
+				<TextInput
+					label={t`Reply-to email (optional)`}
+					placeholder="support@dembrane.com"
+					disabled={!isEditable}
+					value={draft.replyToEmail}
+					onChange={(e) =>
+						setDraft((prev) => ({
+							...prev,
+							replyToEmail: e.target.value,
+						}))
+					}
+				/>
+			</Stack>
+		</Box>
+	);
+
 	return (
 		<Drawer
 			opened={campaignId !== null}
-			onClose={onClose}
+			onClose={requestClose}
 			position="right"
 			size="85%"
 			title={
@@ -663,9 +816,7 @@ export function CampaignComposerDrawer({
 					</Text>
 				</Group>
 			) : !isNew && (detailQuery.isError || !campaign) ? (
-				<Alert color="red">
-					<Trans>Could not load this campaign.</Trans>
-				</Alert>
+				<LoadFailure retry={() => void detailQuery.refetch()} />
 			) : (
 				<Stack gap="lg">
 					{campaign?.pausedReason && (
@@ -724,139 +875,19 @@ export function CampaignComposerDrawer({
 									{/* Left column (60%): campaign setup, audience builder, bilingual content */}
 									<Grid.Col span={{ base: 12, lg: 7 }}>
 										<Stack gap="lg">
+											{classification}
 											<Box p="md" style={SURFACE_BOX}>
-												<Stack gap="md">
+												<Stack gap="sm">
 													<Title order={5}>
-														<Trans>Message classification</Trans>
+														<Trans>Audience</Trans>
 													</Title>
-
-													<TextInput
-														label={t`Internal campaign title`}
-														placeholder={t`e.g. Sub-processor notice: Lettermint EU`}
-														disabled={!isEditable}
-														value={draft.title}
-														onChange={(e) =>
-															setDraft((prev) => ({
-																...prev,
-																title: e.currentTarget.value,
-															}))
-														}
-													/>
-
-													<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-														<Select
-															label={t`Message class`}
-															disabled={!isEditable}
-															value={draft.messageClass}
-															onChange={(v) => {
-																if (
-																	v === "service" ||
-																	v === "product" ||
-																	v === "marketing"
-																) {
-																	setDraft((prev) => ({
-																		...prev,
-																		messageClass: v,
-																		topic:
-																			v === "service"
-																				? null
-																				: (prev.topic ?? "product_updates"),
-																	}));
-																}
-															}}
-															data={EMAIL_MESSAGE_CLASSES.map((c) => ({
-																label: messageClassLabel(c),
-																value: c,
-															}))}
-														/>
-
-														{draft.messageClass !== "service" && (
-															<Select
-																label={t`Subscription topic`}
-																disabled={!isEditable}
-																value={draft.topic ?? "product_updates"}
-																onChange={(v) => {
-																	if (v) {
-																		setDraft((prev) => ({
-																			...prev,
-																			topic: v as EmailTopic,
-																		}));
-																	}
-																}}
-																data={EMAIL_TOPICS.map((topic) => ({
-																	label: topicLabel(topic),
-																	value: topic,
-																}))}
-															/>
-														)}
-													</SimpleGrid>
-
-													<Alert
-														color={
-															draft.messageClass === "service"
-																? "primary"
-																: "gray"
-														}
-														icon={<ShieldCheck size={16} weight="light" />}
-													>
-														<Text size="xs">
-															{messageClassHelperText(draft.messageClass)}
-														</Text>
-													</Alert>
-
-													{campaign?.linkedResourceId && (
-														<Group gap="xs">
-															<Badge
-																size="sm"
-																variant="outline"
-																color="primary"
-																styles={NO_TRUNCATE_BADGE_STYLES}
-															>
-																<Trans>Linked to resource version</Trans>
-															</Badge>
-															<Text size="xs" c="dimmed">
-																{campaign.linkedResourceId}
-															</Text>
-														</Group>
-													)}
-
-													<Group gap="md" wrap="wrap">
-														<Checkbox
-															label={t`Also publish as an in-app announcement`}
-															disabled={!isEditable}
-															checked={draft.alsoPublishAnnouncement}
-															onChange={(e) =>
-																setDraft((prev) => ({
-																	...prev,
-																	alsoPublishAnnouncement:
-																		e.currentTarget.checked,
-																}))
-															}
-														/>
-														<Checkbox
-															label={t`Ignore 2-per-7-day frequency cap`}
-															disabled={!isEditable}
-															checked={draft.ignoreFrequencyCap}
-															onChange={(e) =>
-																setDraft((prev) => ({
-																	...prev,
-																	ignoreFrequencyCap: e.currentTarget.checked,
-																}))
-															}
-														/>
-													</Group>
-
-													<TextInput
-														label={t`Reply-to email (optional)`}
-														placeholder="support@dembrane.com"
-														disabled={!isEditable}
-														value={draft.replyToEmail}
-														onChange={(e) =>
-															setDraft((prev) => ({
-																...prev,
-																replyToEmail: e.currentTarget.value,
-															}))
-														}
+													<AudienceRules
+														disabled
+														filter={draft.audienceFilter}
+														service={draft.messageClass === "service"}
+														usesView={usesView}
+														applied={draft.audienceFilter}
+														onChange={updateFilter}
 													/>
 												</Stack>
 											</Box>
@@ -912,7 +943,11 @@ export function CampaignComposerDrawer({
 													<Group gap="sm">
 														<Loader size="xs" />
 														<Text size="xs" c="dimmed">
-															<Trans>Loading rendered preview...</Trans>
+															{!canDraft
+																? t`Rendered previews require drafting access.`
+																: preview.error
+																	? t`Could not render the saved message.`
+																	: t`Preparing preview…`}
 														</Text>
 													</Group>
 												)}
@@ -927,139 +962,7 @@ export function CampaignComposerDrawer({
 							{/* Left column (60%): campaign setup, audience builder, bilingual content */}
 							<Grid.Col span={{ base: 12, lg: 7 }}>
 								<Stack gap="lg">
-									<Box p="md" style={SURFACE_BOX}>
-										<Stack gap="md">
-											<Title order={5}>
-												<Trans>Message classification</Trans>
-											</Title>
-
-											<TextInput
-												label={t`Internal campaign title`}
-												placeholder={t`e.g. Sub-processor notice: Lettermint EU`}
-												disabled={!isEditable}
-												value={draft.title}
-												onChange={(e) =>
-													setDraft((prev) => ({
-														...prev,
-														title: e.currentTarget.value,
-													}))
-												}
-											/>
-
-											<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-												<Select
-													label={t`Message class`}
-													disabled={!isEditable}
-													value={draft.messageClass}
-													onChange={(v) => {
-														if (
-															v === "service" ||
-															v === "product" ||
-															v === "marketing"
-														) {
-															setDraft((prev) => ({
-																...prev,
-																messageClass: v,
-																topic:
-																	v === "service"
-																		? null
-																		: (prev.topic ?? "product_updates"),
-															}));
-														}
-													}}
-													data={EMAIL_MESSAGE_CLASSES.map((c) => ({
-														label: messageClassLabel(c),
-														value: c,
-													}))}
-												/>
-
-												{draft.messageClass !== "service" && (
-													<Select
-														label={t`Subscription topic`}
-														disabled={!isEditable}
-														value={draft.topic ?? "product_updates"}
-														onChange={(v) => {
-															if (v) {
-																setDraft((prev) => ({
-																	...prev,
-																	topic: v as EmailTopic,
-																}));
-															}
-														}}
-														data={EMAIL_TOPICS.map((topic) => ({
-															label: topicLabel(topic),
-															value: topic,
-														}))}
-													/>
-												)}
-											</SimpleGrid>
-
-											<Alert
-												color={
-													draft.messageClass === "service" ? "primary" : "gray"
-												}
-												icon={<ShieldCheck size={16} weight="light" />}
-											>
-												<Text size="xs">
-													{messageClassHelperText(draft.messageClass)}
-												</Text>
-											</Alert>
-
-											{campaign?.linkedResourceId && (
-												<Group gap="xs">
-													<Badge
-														size="sm"
-														variant="outline"
-														color="primary"
-														styles={NO_TRUNCATE_BADGE_STYLES}
-													>
-														<Trans>Linked to resource version</Trans>
-													</Badge>
-													<Text size="xs" c="dimmed">
-														{campaign.linkedResourceId}
-													</Text>
-												</Group>
-											)}
-
-											<Group gap="md" wrap="wrap">
-												<Checkbox
-													label={t`Also publish as an in-app announcement`}
-													disabled={!isEditable}
-													checked={draft.alsoPublishAnnouncement}
-													onChange={(e) =>
-														setDraft((prev) => ({
-															...prev,
-															alsoPublishAnnouncement: e.currentTarget.checked,
-														}))
-													}
-												/>
-												<Checkbox
-													label={t`Ignore 2-per-7-day frequency cap`}
-													disabled={!isEditable}
-													checked={draft.ignoreFrequencyCap}
-													onChange={(e) =>
-														setDraft((prev) => ({
-															...prev,
-															ignoreFrequencyCap: e.currentTarget.checked,
-														}))
-													}
-												/>
-											</Group>
-
-											<TextInput
-												label={t`Reply-to email (optional)`}
-												placeholder="support@dembrane.com"
-												disabled={!isEditable}
-												value={draft.replyToEmail}
-												onChange={(e) =>
-													setDraft((prev) => ({
-														...prev,
-														replyToEmail: e.currentTarget.value,
-													}))
-												}
-											/>
-										</Stack>
-									</Box>
+									{classification}
 
 									{/* Audience builder */}
 									<Box p="md" style={SURFACE_BOX}>
@@ -1070,7 +973,7 @@ export function CampaignComposerDrawer({
 												</Title>
 												<SegmentedControl
 													size="xs"
-													disabled={!isEditable}
+													disabled={!isEditable || (!source.read && !usesView)}
 													value={audienceMode}
 													onChange={(v) => {
 														if (v === "filters" || v === "saved_view") {
@@ -1084,174 +987,30 @@ export function CampaignComposerDrawer({
 												/>
 											</Group>
 
-											{audienceMode === "saved_view" ? (
-												<Select
-													label={t`Saved organisation view`}
-													placeholder={t`Select a saved view`}
-													disabled={!isEditable}
-													clearable
-													value={draft.savedViewId}
-													onChange={(v) =>
-														setDraft((prev) => ({
-															...prev,
-															savedViewId: v,
-														}))
-													}
-													data={savedViews.map((v) => ({
-														label: v.name,
-														value: v.id,
-													}))}
-												/>
-											) : (
-												<Stack gap="sm">
-													<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-														<Select
-															label={t`Contact source`}
-															disabled={!isEditable}
-															value={draft.audienceFilter.base}
-															onChange={(v) => {
-																if (v)
-																	updateFilter({ base: v as AudienceBase });
-															}}
-															data={[
-																{
-																	label: t`Organisation members`,
-																	value: "org_members",
-																},
-																{
-																	label: t`Data room people`,
-																	value: "room_people",
-																},
-																{
-																	label: t`Members and room people`,
-																	value: "both",
-																},
-																{
-																	label: t`Training attendees`,
-																	value: "training_attendees",
-																},
-															]}
-														/>
-														<MultiSelect
-															label={t`Organisation stages`}
-															disabled={!isEditable}
-															value={[
-																...(draft.audienceFilter.orgStages ?? []),
-															]}
-															onChange={(vals) =>
-																updateFilter({
-																	orgStages: vals as AudienceOrgStage[],
-																})
-															}
-															data={[
-																{ label: t`Customer`, value: "customer" },
-																{ label: t`Prospect`, value: "prospect" },
-																{ label: t`Churned`, value: "churned" },
-															]}
-														/>
-													</SimpleGrid>
-
-													<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-														<MultiSelect
-															label={t`Plan tiers`}
-															disabled={!isEditable}
-															value={[...(draft.audienceFilter.tiers ?? [])]}
-															onChange={(vals) =>
-																updateFilter({
-																	tiers: vals as AudienceTier[],
-																})
-															}
-															data={[
-																{ label: t`Free`, value: "free" },
-																{ label: t`Innovator`, value: "innovator" },
-																{ label: t`Changemaker`, value: "changemaker" },
-																{ label: t`Guardian`, value: "guardian" },
-															]}
-														/>
-														<MultiSelect
-															label={t`Organisation roles`}
-															disabled={!isEditable}
-															value={[...(draft.audienceFilter.orgRoles ?? [])]}
-															onChange={(vals) =>
-																updateFilter({
-																	orgRoles: vals as AudienceOrgRole[],
-																})
-															}
-															data={[
-																{ label: t`Owner`, value: "owner" },
-																{ label: t`Admin`, value: "admin" },
-																{ label: t`Billing`, value: "billing" },
-																{ label: t`Member`, value: "member" },
-															]}
-														/>
-													</SimpleGrid>
-
-													<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-														<MultiSelect
-															label={t`Buyer-committee room labels`}
-															disabled={!isEditable}
-															value={[
-																...(draft.audienceFilter.roomLabels ?? []),
-															]}
-															onChange={(vals) =>
-																updateFilter({
-																	roomLabels: vals as AudienceRoomLabel[],
-																})
-															}
-															data={[
-																{ label: t`Go-ahead`, value: "go_ahead" },
-																{ label: t`Rollout`, value: "rollout" },
-																{
-																	label: t`IT and security`,
-																	value: "it_security",
-																},
-																{
-																	label: t`Privacy and AI`,
-																	value: "privacy_ai",
-																},
-																{
-																	label: t`Contract and purchasing`,
-																	value: "contract_purchasing",
-																},
-																{
-																	label: t`Staff stakeholders`,
-																	value: "staff_stakeholders",
-																},
-															]}
-														/>
-														<MultiSelect
-															label={t`Locales`}
-															disabled={!isEditable}
-															value={[...(draft.audienceFilter.locales ?? [])]}
-															onChange={(vals) =>
-																updateFilter({ locales: vals })
-															}
-															data={[
-																{ label: "en-US", value: "en-US" },
-																{ label: "nl-NL", value: "nl-NL" },
-																{ label: "de-DE", value: "de-DE" },
-																{ label: "fr-FR", value: "fr-FR" },
-															]}
-														/>
-													</SimpleGrid>
-
-													{draft.messageClass === "service" && (
-														<Checkbox
-															label={t`Include billing and data owner governance contacts (DPA Art. 9.2 / GT&C Art. 15)`}
-															disabled={!isEditable}
-															checked={Boolean(
-																draft.audienceFilter.includeGovernanceContacts,
-															)}
-															onChange={(e) =>
-																updateFilter({
-																	includeGovernanceContacts:
-																		e.currentTarget.checked,
-																})
-															}
-														/>
-													)}
-												</Stack>
-											)}
+											<AudienceRules
+												filter={draft.audienceFilter}
+												onChange={updateFilter}
+												disabled={!isEditable}
+												usesView={usesView}
+												applied={
+													frozenView
+														? draft.audienceFilter
+														: audiencePreview?.appliedFilter
+												}
+												invalidView={audience.invalidView}
+												service={draft.messageClass === "service"}
+											>
+												{usesView && (
+													<AudienceViewSelect
+														source={source}
+														disabled={!isEditable}
+														frozen={frozenView}
+														onChange={(savedViewId) =>
+															setDraft((prev) => ({ ...prev, savedViewId }))
+														}
+													/>
+												)}
+											</AudienceRules>
 										</Stack>
 									</Box>
 
@@ -1295,7 +1054,7 @@ export function CampaignComposerDrawer({
 														...prev,
 														subjectByLocale: {
 															...prev.subjectByLocale,
-															[locale]: e.currentTarget.value,
+															[locale]: e.target.value,
 														},
 													}))
 												}
@@ -1311,7 +1070,7 @@ export function CampaignComposerDrawer({
 														...prev,
 														previewByLocale: {
 															...prev.previewByLocale,
-															[locale]: e.currentTarget.value,
+															[locale]: e.target.value,
 														},
 													}))
 												}
@@ -1331,7 +1090,7 @@ export function CampaignComposerDrawer({
 															...prev,
 															bodyMarkdownByLocale: {
 																...prev.bodyMarkdownByLocale,
-																[locale]: e.currentTarget.value,
+																[locale]: e.target.value,
 															},
 														}))
 													}
@@ -1361,7 +1120,7 @@ export function CampaignComposerDrawer({
 													disabled={!isEditable}
 													value={currentCta.label}
 													onChange={(e) =>
-														setCurrentCta({ label: e.currentTarget.value })
+														setCurrentCta({ label: e.target.value })
 													}
 												/>
 												<TextInput
@@ -1370,7 +1129,7 @@ export function CampaignComposerDrawer({
 													disabled={!isEditable}
 													value={currentCta.url}
 													onChange={(e) =>
-														setCurrentCta({ url: e.currentTarget.value })
+														setCurrentCta({ url: e.target.value })
 													}
 												/>
 											</SimpleGrid>
@@ -1379,278 +1138,236 @@ export function CampaignComposerDrawer({
 								</Stack>
 							</Grid.Col>
 
-							{/* Right column (40%): Live audience eligibility + rendered email preview */}
-							<Grid.Col span={{ base: 12, lg: 5 }}>
-								<Stack gap="lg">
-									{/* Audience eligibility card */}
-									<Box p="md" style={SURFACE_BOX}>
-										<Stack gap="sm">
-											<Group justify="space-between" align="center">
-												<Group gap="xs">
-													<Users size={16} weight="light" />
-													<Title order={5}>
-														<Trans>Audience eligibility</Trans>
-													</Title>
-												</Group>
-												<Button
-													size="xs"
-													variant="default"
-													leftSection={
-														<ArrowsClockwise size={16} weight="light" />
-													}
-													loading={
-														audiencePreviewMutation.isPending ||
-														autoAudiencePending
-													}
-													onClick={handlePreviewAudience}
-												>
-													<Trans>Check eligibility</Trans>
-												</Button>
-											</Group>
-
-											{audiencePreview ? (
-												<Stack gap="sm">
-													<Group gap="md" align="baseline">
-														<Text size="xl" style={TABULAR}>
-															<b>{audiencePreview.eligibleCount}</b>
-														</Text>
-														<Text size="sm" c="dimmed">
-															<Trans>eligible recipients</Trans>
-														</Text>
+							{canDraft ? (
+								<Grid.Col span={{ base: 12, lg: 5 }}>
+									<Stack gap="lg">
+										{/* Audience eligibility card */}
+										<Box p="md" style={SURFACE_BOX}>
+											<Stack gap="sm">
+												<Group justify="space-between" align="center">
+													<Group gap="xs">
+														<Users size={16} weight="light" />
+														<Title order={5}>
+															<Trans>Audience eligibility</Trans>
+														</Title>
 													</Group>
-
-													{Object.keys(audiencePreview.byLocale).length > 0 && (
-														<Group gap="xs" wrap="wrap">
-															{Object.entries(audiencePreview.byLocale).map(
-																([loc, count]) => (
-																	<Badge
-																		key={loc}
-																		size="sm"
-																		variant="outline"
-																		color="gray"
-																		styles={NO_TRUNCATE_BADGE_STYLES}
-																	>
-																		{loc}: {count}
-																	</Badge>
-																),
-															)}
-														</Group>
-													)}
-
-													<Stack gap="xs" pt="sm" style={HAIRLINE_TOP}>
-														<Text size="xs" c="dimmed">
-															<Trans>
-																Excluded by Tw Art. 11.7 and safety guards
-															</Trans>
-														</Text>
-														<Group gap="xs" wrap="wrap" style={TABULAR}>
-															<Badge
-																size="sm"
-																variant="outline"
-																color="gray"
-																styles={NO_TRUNCATE_BADGE_STYLES}
-															>
-																{t`Suppressed: ${audiencePreview.excludedCounts.suppressed}`}
-															</Badge>
-															<Badge
-																size="sm"
-																variant="outline"
-																color="gray"
-																styles={NO_TRUNCATE_BADGE_STYLES}
-															>
-																{t`Unsubscribed: ${audiencePreview.excludedCounts.unsubscribedTopic}`}
-															</Badge>
-															<Badge
-																size="sm"
-																variant="outline"
-																color="gray"
-																styles={NO_TRUNCATE_BADGE_STYLES}
-															>
-																{t`Missing opt-in: ${audiencePreview.excludedCounts.missingExplicitConsent}`}
-															</Badge>
-															<Badge
-																size="sm"
-																variant="outline"
-																color="gray"
-																styles={NO_TRUNCATE_BADGE_STYLES}
-															>
-																{t`Free-tier blocked: ${audiencePreview.excludedCounts.freeTierNotEligibleForSoftOptIn}`}
-															</Badge>
-															<Badge
-																size="sm"
-																variant="outline"
-																color="gray"
-																styles={NO_TRUNCATE_BADGE_STYLES}
-															>
-																{t`Frequency cap: ${audiencePreview.excludedCounts.frequencyCapped}`}
-															</Badge>
-															<Badge
-																size="sm"
-																variant="outline"
-																color="gray"
-																styles={NO_TRUNCATE_BADGE_STYLES}
-															>
-																{t`Staff or demo: ${audiencePreview.excludedCounts.staff + audiencePreview.excludedCounts.demoOrg}`}
-															</Badge>
-														</Group>
-													</Stack>
-												</Stack>
-											) : (
-												<Text size="sm" c="dimmed">
-													<Trans>
-														Calculating how many recipients qualify under Tw
-														Art. 11.7 and active suppressions...
-													</Trans>
-												</Text>
-											)}
-										</Stack>
-									</Box>
-
-									{/* Rendered branded email preview */}
-									<Box p="md" style={SURFACE_BOX}>
-										<Stack gap="sm">
-											<Group justify="space-between" align="center" wrap="wrap">
-												<Group gap="xs">
-													<EnvelopeSimple size={16} weight="light" />
-													<Title order={5}>
-														<Trans>Branded email preview</Trans>
-													</Title>
-												</Group>
-												<Group gap="xs" data-joined="">
-													<Button
-														size="xs"
-														variant={
-															previewViewport === "desktop"
-																? "filled"
-																: "default"
-														}
-														onClick={() => setPreviewViewport("desktop")}
-														aria-label={t`Desktop width`}
-													>
-														<Desktop size={16} weight="light" />
-													</Button>
-													<Button
-														size="xs"
-														variant={
-															previewViewport === "phone" ? "filled" : "default"
-														}
-														onClick={() => setPreviewViewport("phone")}
-														aria-label={t`Phone width`}
-													>
-														<DeviceMobile size={16} weight="light" />
-													</Button>
-												</Group>
-											</Group>
-
-											{audiencePreview &&
-												audiencePreview.sampleRecipients.length > 0 && (
-													<Select
-														label={t`Preview as recipient`}
-														size="xs"
-														value={selectedSampleEmail}
-														onChange={(v) => setSelectedSampleEmail(v ?? "")}
-														data={audiencePreview.sampleRecipients.map((r) => ({
-															label: r.orgName
-																? `${r.email} (${r.orgName})`
-																: r.email,
-															value: r.email,
-														}))}
-													/>
-												)}
-
-											<Group gap="sm">
-												<Button
-													size="xs"
-													variant="default"
-													loading={
-														renderPreviewMutation.isPending || autoRenderPending
-													}
-													onClick={handleRenderPreview}
-												>
-													<Trans>Render preview</Trans>
-												</Button>
-												{campaign && (
 													<Button
 														size="xs"
 														variant="default"
 														leftSection={
-															<PaperPlaneTilt size={16} weight="light" />
+															<ArrowsClockwise size={16} weight="light" />
 														}
-														loading={testSendMutation.isPending}
-														onClick={handleSendTest}
+														loading={audience.pending}
+														disabled={!loadAudience}
+														onClick={audience.refresh}
 													>
-														<Trans>Send test to myself</Trans>
+														<Trans>Check eligibility</Trans>
 													</Button>
+												</Group>
+
+												{audiencePreview ? (
+													<AudienceEstimate preview={audiencePreview} />
+												) : (
+													<Text size="sm" c="dimmed">
+														{missingAudience
+															? t`Select a saved view or use filter rules.`
+															: audience.error
+																? t`Could not check the audience. Try again.`
+																: t`Checking eligibility…`}
+													</Text>
 												)}
-											</Group>
+											</Stack>
+										</Box>
 
-											{hasUnsavedContentEdits && (
-												<Text size="xs" c="dimmed">
-													<Trans>
-														Save draft to include your latest unsaved content
-														edits in the rendered preview.
-													</Trans>
-												</Text>
-											)}
+										{/* Rendered branded email preview */}
+										<Box p="md" style={SURFACE_BOX}>
+											<Stack gap="sm">
+												<Group
+													justify="space-between"
+													align="center"
+													wrap="wrap"
+												>
+													<Group gap="xs">
+														<EnvelopeSimple size={16} weight="light" />
+														<Title order={5}>
+															<Trans>Branded email preview</Trans>
+														</Title>
+													</Group>
+													<Group gap="xs" data-joined="">
+														<Button
+															size="xs"
+															variant={
+																previewViewport === "desktop"
+																	? "filled"
+																	: "default"
+															}
+															onClick={() => setPreviewViewport("desktop")}
+															aria-label={t`Desktop width`}
+														>
+															<Desktop size={16} weight="light" />
+														</Button>
+														<Button
+															size="xs"
+															variant={
+																previewViewport === "phone"
+																	? "filled"
+																	: "default"
+															}
+															onClick={() => setPreviewViewport("phone")}
+															aria-label={t`Phone width`}
+														>
+															<DeviceMobile size={16} weight="light" />
+														</Button>
+													</Group>
+												</Group>
 
-											{renderedPreview?.unknownVariables &&
-												renderedPreview.unknownVariables.length > 0 && (
-													<Alert color="red">
-														<Trans>
-															Unknown merge variables detected:{" "}
-															{renderedPreview.unknownVariables.join(", ")}
-														</Trans>
-													</Alert>
-												)}
+												{audiencePreview &&
+													audiencePreview.sampleRecipients.length > 0 && (
+														<Select
+															label={t`Preview as recipient`}
+															size="xs"
+															value={selectedSampleEmail}
+															onChange={(v) => setSelectedSampleEmail(v ?? "")}
+															data={audiencePreview.sampleRecipients.map(
+																(r) => ({
+																	label: r.orgName
+																		? `${r.email} (${r.orgName})`
+																		: r.email,
+																	value: r.email,
+																}),
+															)}
+														/>
+													)}
 
-											{renderedPreview ? (
-												<Stack gap="xs">
+												<Group gap="sm">
+													<Button
+														size="xs"
+														variant="default"
+														loading={preview.pending}
+														disabled={!loadPreview}
+														onClick={preview.refresh}
+													>
+														<Trans>Render preview</Trans>
+													</Button>
+													{campaign && (
+														<Button
+															size="xs"
+															variant="default"
+															leftSection={
+																<PaperPlaneTilt size={16} weight="light" />
+															}
+															loading={testSendMutation.isPending}
+															disabled={!actions.preview}
+															onClick={handleSendTest}
+														>
+															<Trans>Send test to myself</Trans>
+														</Button>
+													)}
+												</Group>
+
+												{(isNew || changed) && (
 													<Text size="xs" c="dimmed">
 														<Trans>
-															Subject: <b>{renderedPreview.subject}</b> (
-															{renderedPreview.locale})
+															Save draft to include your latest unsaved content
+															edits in the rendered preview.
 														</Trans>
 													</Text>
-													<Box
-														style={{
-															background: "var(--app-background)",
-															margin: "0 auto",
-															maxWidth:
-																previewViewport === "phone" ? "375px" : "100%",
-															width: "100%",
-														}}
-													>
-														<iframe
-															title={t`Rendered email preview`}
-															sandbox=""
-															srcDoc={renderedPreview.html}
+												)}
+
+												{renderedPreview?.unknownVariables &&
+													renderedPreview.unknownVariables.length > 0 && (
+														<Alert color="red">
+															<Trans>
+																Unknown merge variables detected:{" "}
+																{renderedPreview.unknownVariables.join(", ")}
+															</Trans>
+														</Alert>
+													)}
+
+												{renderedPreview ? (
+													<Stack gap="xs">
+														<Text size="xs" c="dimmed">
+															<Trans>
+																Subject: <b>{renderedPreview.subject}</b> (
+																{renderedPreview.locale})
+															</Trans>
+														</Text>
+														<Box
 															style={{
-																border: "1px solid var(--app-quiet)",
-																height: "460px",
+																background: "var(--app-background)",
+																margin: "0 auto",
+																maxWidth:
+																	previewViewport === "phone"
+																		? "375px"
+																		: "100%",
 																width: "100%",
 															}}
-														/>
-													</Box>
-												</Stack>
-											) : (
-												<Text size="xs" c="dimmed">
-													<Trans>
-														Render a live preview to inspect the dembrane
-														header, footer, merge variables, and RFC 8058
-														unsubscribe link.
-													</Trans>
-												</Text>
-											)}
-										</Stack>
-									</Box>
-								</Stack>
-							</Grid.Col>
+														>
+															<iframe
+																title={t`Rendered email preview`}
+																sandbox=""
+																srcDoc={renderedPreview.html}
+																style={{
+																	border: "1px solid var(--app-quiet)",
+																	height: "460px",
+																	width: "100%",
+																}}
+															/>
+														</Box>
+													</Stack>
+												) : (
+													<Text size="xs" c="dimmed">
+														{preview.error
+															? t`Could not render the saved message. Try again.`
+															: loadPreview
+																? t`Preparing preview…`
+																: null}
+													</Text>
+												)}
+											</Stack>
+										</Box>
+									</Stack>
+								</Grid.Col>
+							) : (
+								<Grid.Col span={{ base: 12, lg: 5 }}>
+									<Text size="sm">
+										<Trans>
+											Audience checks, rendered previews and test messages
+											require drafting access.
+										</Trans>
+									</Text>
+								</Grid.Col>
+							)}
 						</Grid>
 					)}
-
-					{/* Bottom action bar: Save, 2nd-person approval, send/schedule/pause */}
 					<Box pt="md" style={HAIRLINE_TOP}>
 						<Stack gap="md">
+							{stale && campaign && (
+								<Alert color="orange" role="alert">
+									<Trans>
+										The saved campaign has changed. Copy any edits you need
+										before loading the new version.
+									</Trans>
+									<Button
+										size="xs"
+										variant="default"
+										onClick={() => loadSaved(campaign)}
+									>
+										<Trans>Discard my edits and load latest</Trans>
+									</Button>
+								</Alert>
+							)}
+							{changed &&
+								!stale &&
+								(campaign?.status === "pending_approval" ||
+									campaign?.status === "approved") && (
+									<Alert color="orange" role="status">
+										<Trans>
+											Saving these changes returns the campaign to draft. It
+											will need a new approval.
+										</Trans>
+									</Alert>
+								)}
 							{campaign?.status === "pending_approval" && isCreator && (
 								<Alert
 									color="limeYellow"
@@ -1659,75 +1376,82 @@ export function CampaignComposerDrawer({
 									<Stack gap="xs">
 										<Text size="sm">
 											<Trans>
-												Two-person approval is active. Because you created this
-												campaign, another staff member with send permission must
-												approve it.
+												Because you created this campaign, another staff member
+												with send permission must approve it.
 											</Trans>
 										</Text>
-										{campaign.messageClass === "service" && (
+										{actions.review && campaign.messageClass === "service" && (
 											<TextInput
-												label={t`Urgent Class A security self-approval reason (logged to staff audit)`}
-												placeholder={t`Explain why urgent security notice cannot wait for second reviewer`}
+												label={t`Urgent service notice exception`}
+												description={t`Give a reason of at least ${urgentReasonMinimum} characters. This will be logged.`}
+												maxLength={2000}
 												value={urgentReason}
-												onChange={(e) => setUrgentReason(e.currentTarget.value)}
+												onChange={(e) => setUrgentReason(e.target.value)}
 											/>
 										)}
 									</Stack>
 								</Alert>
 							)}
-
-							{campaign?.status === "approved" && (
+							{campaign?.status === "approved" && canDeliver && (
 								<Group gap="md" align="flex-end" wrap="wrap">
 									<TextInput
 										type="datetime-local"
 										label={t`Optional schedule time`}
+										disabled={busy || changed}
+										description={
+											Intl.DateTimeFormat().resolvedOptions().timeZone
+										}
 										value={scheduledAtInput}
-										onChange={(e) => setScheduledAtInput(e.currentTarget.value)}
+										onChange={(e) => setScheduledAtInput(e.target.value)}
+										error={
+											when === undefined
+												? t`Choose a future time or clear the schedule.`
+												: undefined
+										}
 									/>
 									<Text size="xs" c="dimmed">
 										<Trans>
-											Approved for {campaign.recipientCount} recipients. Leave
-											blank to send immediately.
+											The audience is checked again when delivery starts.
 										</Trans>
 									</Text>
 								</Group>
 							)}
-
+							{missingAudience && !source.pending && (
+								<Text role="alert" c="red" size="sm">
+									<Trans>Select a saved view or use filter rules.</Trans>
+								</Text>
+							)}
 							<Group gap="sm" wrap="wrap">
-								{isEditable && (
+								{actions.edit &&
+									(campaign?.status === "draft" || isNew || changed) && (
+										<Button
+											disabled={!actions.save || blockedAudience}
+											variant="default"
+											leftSection={<FloppyDisk size={16} weight="light" />}
+											loading={
+												createMutation.isPending || updateMutation.isPending
+											}
+											onClick={handleSaveDraft}
+										>
+											<Trans>Save draft</Trans>
+										</Button>
+									)}
+								{campaign?.status === "draft" && canDraft && (
 									<Button
-										variant={
-											campaign?.status === "pending_approval" ||
-											campaign?.status === "approved"
-												? "default"
-												: "filled"
-										}
-										leftSection={<FloppyDisk size={16} weight="light" />}
-										loading={
-											createMutation.isPending || updateMutation.isPending
-										}
-										onClick={handleSaveDraft}
-									>
-										<Trans>Save draft</Trans>
-									</Button>
-								)}
-
-								{(!campaign || campaign.status === "draft") && (
-									<Button
-										variant="default"
+										disabled={!actions.submit || blockedAudience}
 										leftSection={<ShieldCheck size={16} weight="light" />}
 										loading={requestApprovalMutation.isPending}
 										onClick={handleRequestApproval}
 									>
-										<Trans>Submit for 2nd-person approval</Trans>
+										{changed
+											? t`Save and submit for approval`
+											: t`Submit for approval`}
 									</Button>
 								)}
-
-								{campaign?.status === "pending_approval" && (
+								{actions.review && (
 									<>
 										<Button
-											variant="filled"
-											disabled={approveDisabled}
+											disabled={!actions.approve}
 											leftSection={<CheckCircle size={16} weight="light" />}
 											loading={approveMutation.isPending}
 											onClick={() => handleApprove("approve")}
@@ -1736,102 +1460,124 @@ export function CampaignComposerDrawer({
 										</Button>
 										<Button
 											variant="default"
-											color="red"
+											disabled={!actions.reject}
 											leftSection={<XCircle size={16} weight="light" />}
-											loading={approveMutation.isPending}
 											onClick={() => handleApprove("reject")}
 										>
 											<Trans>Return to draft</Trans>
 										</Button>
 									</>
 								)}
-
-								{campaign?.status === "approved" && (
-									<>
-										<Button
-											variant="filled"
-											leftSection={<PaperPlaneTilt size={16} weight="light" />}
-											loading={sendMutation.isPending}
-											onClick={() => handleSend(false)}
-										>
-											<Trans>Send now</Trans>
-										</Button>
-										{scheduledAtInput && (
-											<Button
-												variant="default"
-												loading={sendMutation.isPending}
-												onClick={() => handleSend(true)}
-											>
-												<Trans>Schedule send</Trans>
-											</Button>
-										)}
-									</>
+								{campaign?.status === "approved" && canDeliver && (
+									<Button
+										disabled={!actions.deliver || when === undefined}
+										leftSection={<PaperPlaneTilt size={16} weight="light" />}
+										loading={sendMutation.isPending}
+										onClick={() =>
+											setReview({
+												action: "deliver",
+												version: campaign.updatedAt,
+												when,
+											})
+										}
+									>
+										{scheduledAtInput ? t`Schedule send` : t`Send now`}
+									</Button>
 								)}
-
-								{(campaign?.status === "sending" ||
-									campaign?.status === "scheduled") && (
-									<>
-										<Button
-											variant="default"
-											leftSection={<Pause size={16} weight="light" />}
-											loading={pauseMutation.isPending}
-											onClick={() => pauseMutation.mutate({ id: campaign.id })}
-										>
-											<Trans>Pause</Trans>
-										</Button>
-										<Button
-											variant="subtle"
-											color="red"
-											loading={cancelMutation.isPending}
-											onClick={() => cancelMutation.mutate({ id: campaign.id })}
-										>
-											<Trans>Cancel send</Trans>
-										</Button>
-									</>
+								{actions.pause && campaign && (
+									<Button
+										variant="default"
+										leftSection={<Pause size={16} weight="light" />}
+										onClick={() =>
+											pauseMutation.mutate(
+												{ id: campaign.id },
+												{
+													onError: () =>
+														setFeedback({
+															message: t`The campaign could not be paused. Check its current status.`,
+															tone: "red",
+														}),
+												},
+											)
+										}
+									>
+										<Trans>Pause</Trans>
+									</Button>
 								)}
-
-								{campaign?.status === "paused" && (
-									<>
-										<Button
-											variant="filled"
-											leftSection={<Play size={16} weight="light" />}
-											loading={resumeMutation.isPending}
-											onClick={() => resumeMutation.mutate(campaign.id)}
-										>
-											<Trans>Resume</Trans>
-										</Button>
-										<Button
-											variant="subtle"
-											color="red"
-											loading={cancelMutation.isPending}
-											onClick={() => cancelMutation.mutate({ id: campaign.id })}
-										>
-											<Trans>Cancel send</Trans>
-										</Button>
-									</>
+								{actions.resume && campaign && (
+									<Button
+										leftSection={<Play size={16} weight="light" />}
+										onClick={() =>
+											setReview({
+												action: "resume",
+												version: campaign.updatedAt,
+												when: resumeTime(),
+											})
+										}
+									>
+										<Trans>Resume</Trans>
+									</Button>
 								)}
-
-								{campaign?.status === "draft" && (
+								{actions.cancel && campaign && (
+									<Button
+										variant="subtle"
+										color="red"
+										onClick={() =>
+											setReview({
+												action: "cancel",
+												version: campaign.updatedAt,
+											})
+										}
+									>
+										<Trans>Cancel send</Trans>
+									</Button>
+								)}
+								{actions.remove && campaign && (
 									<Button
 										variant="subtle"
 										color="red"
 										leftSection={<Trash size={16} weight="light" />}
-										loading={deleteMutation.isPending}
-										onClick={async () => {
-											await deleteMutation.mutateAsync(campaign.id);
-											onClose();
-										}}
+										onClick={() =>
+											setReview({
+												action: "delete",
+												version: campaign.updatedAt,
+											})
+										}
 									>
 										<Trans>Delete draft</Trans>
 									</Button>
 								)}
-
-								<Button variant="subtle" color="gray" onClick={onClose}>
+								<Button
+									variant="subtle"
+									color="gray"
+									disabled={busy}
+									onClick={requestClose}
+								>
 									<Trans>Close</Trans>
 								</Button>
 							</Group>
 						</Stack>
 					</Box>
+					{review && (
+						<ConfirmModal
+							opened
+							focusBody
+							onClose={() => {
+								if (!busy) setReview(null);
+							}}
+							loading={busy}
+							onConfirm={confirmAction}
+							title={confirmation.label}
+							message={confirmation.message}
+							confirmLabel={confirmation.label}
+							cancelLabel={t`Go back`}
+							confirmColor={
+								review.action === "deliver" || review.action === "resume"
+									? "primary"
+									: "red"
+							}
+						/>
+					)}
 				</Stack>
 			)}
 		</Drawer>

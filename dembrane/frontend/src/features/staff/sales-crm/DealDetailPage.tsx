@@ -8,7 +8,6 @@ import {
 	Button,
 	Group,
 	Loader,
-	Modal,
 	NativeSelect,
 	Stack,
 	Text,
@@ -37,6 +36,8 @@ import { StatStrip, type StatStripItem } from "@/features/staff/charts";
 import { CrmNotesSection } from "@/features/staff/org360";
 import { OrgDataRoomSection } from "@/features/staff/shared-workspaces";
 import { RecordPage, type RecordPageTab } from "@/features/staff/shell";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	type CustomFieldDef,
 	CustomFieldsSection,
@@ -44,6 +45,7 @@ import {
 	type StaffColumnDef,
 	StaffDataView,
 } from "@/features/staff/views";
+import { errorCode } from "@/lib/errors/read";
 import {
 	CRM_DEAL_KIND_LABELS,
 	CRM_DEAL_KIND_VALUES,
@@ -65,6 +67,7 @@ import {
 	useCrmQuotes,
 	useUpdateCrmDeal,
 } from "./api";
+import { DealWonReview, needsWonReview } from "./DealWonReview";
 import {
 	EMPTY_PLAN,
 	PlanRevenueFields,
@@ -215,6 +218,7 @@ export function DealDetailPage({
 	customFields,
 	customFieldValues,
 }: DealDetailPageProps = {}) {
+	const { write: canEdit } = useStaffGrant("staff:accounts");
 	const params = useParams<{ dealId?: string }>();
 	const resolvedDealId = propDealId ?? params.dealId ?? providedDeal?.id;
 
@@ -223,7 +227,7 @@ export function DealDetailPage({
 
 	const orgQuotesQuery = useCrmQuotes(
 		deal ? { org_id: deal.org_id } : undefined,
-		Boolean(deal) && providedDeal?.unattached_documents === undefined,
+		Boolean(deal) && deal?.unattached_documents === undefined,
 	);
 	const updateDeal = useUpdateCrmDeal();
 	const attachDocument = useAttachDocumentToDeal();
@@ -241,14 +245,15 @@ export function DealDetailPage({
 	const [saveError, setSaveError] = useState<string | null>(null);
 	const [stageFeedback, setStageFeedback] = useState<string | null>(null);
 	const [stageError, setStageError] = useState<string | null>(null);
-	const [wonOverrideModalOpen, setWonOverrideModalOpen] = useState(false);
+	const [wonReview, setWonReview] = useState<"stage" | "overview" | null>(null);
 
 	const [selectedDocId, setSelectedDocId] = useState("");
-	const [manualDocId, setManualDocId] = useState("");
+
 	const [attachFeedback, setAttachFeedback] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (!deal) return;
+		setWonReview(null);
 		setName(deal.name);
 		setKind(deal.kind);
 		setPlan({
@@ -283,22 +288,17 @@ export function DealDetailPage({
 		const attachedIds = new Set(attachedDocuments.map((d) => d.id));
 		const source = deal.unattached_documents ?? orgQuotesQuery.data ?? [];
 		return source.filter(
-			(doc) => !attachedIds.has(doc.id) && doc.deal_id !== deal.id,
+			(doc) =>
+				doc.org_id === deal.org_id &&
+				doc.deal_id === null &&
+				doc.kind !== "dpa" &&
+				!attachedIds.has(doc.id),
 		);
 	}, [deal, attachedDocuments, orgQuotesQuery.data]);
 
-	useEffect(() => {
-		if (availableDocuments.length === 0) {
-			if (selectedDocId) setSelectedDocId("");
-			return;
-		}
-		if (
-			!selectedDocId ||
-			!availableDocuments.some((doc) => doc.id === selectedDocId)
-		) {
-			setSelectedDocId(availableDocuments[0].id);
-		}
-	}, [availableDocuments, selectedDocId]);
+	const selectedDocument = availableDocuments.find(
+		(doc) => doc.id === selectedDocId,
+	);
 
 	const complianceRecords = useMemo<readonly ComplianceRecordWithEvidence[]>(
 		() => deal?.compliance_records ?? [],
@@ -352,8 +352,12 @@ export function DealDetailPage({
 		return { billingComplete, dpaSigned, offerSigned, ready };
 	}, [deal, complianceRecords, attachedDocuments]);
 
-	const handleSaveOverview = async () => {
-		if (!deal || !name.trim()) return;
+	const handleSaveOverview = async (reviewed = false) => {
+		if (!deal || !canEdit || !name.trim() || updateDeal.isPending) return;
+		if (!reviewed && needsWonReview(currentStage, stage)) {
+			setWonReview("overview");
+			return;
+		}
 		setSaveFeedback(null);
 		setSaveError(null);
 		try {
@@ -380,7 +384,8 @@ export function DealDetailPage({
 	};
 
 	const applyStageChange = async (nextStage: CrmDealStage) => {
-		if (!deal || nextStage === currentStage) return;
+		if (!deal || !canEdit || nextStage === currentStage || updateDeal.isPending)
+			return;
 		setStageError(null);
 		setStageFeedback(null);
 		try {
@@ -400,57 +405,53 @@ export function DealDetailPage({
 	};
 
 	const requestStageChange = (nextStage: CrmDealStage) => {
-		if (!deal || nextStage === currentStage) return;
-		if (nextStage === "won" && !complianceSummary.dpaSigned) {
-			setWonOverrideModalOpen(true);
+		if (!deal || !canEdit || nextStage === currentStage || updateDeal.isPending)
+			return;
+		if (needsWonReview(currentStage, nextStage)) {
+			setWonReview("stage");
 			return;
 		}
 		void applyStageChange(nextStage);
 	};
 
-	const handleConfirmWonOverride = async () => {
-		setWonOverrideModalOpen(false);
-		await applyStageChange("won");
-	};
-
-	const handleAttachDocument = async () => {
-		if (!deal) return;
-		const targetId = (selectedDocId || manualDocId).trim();
-		if (!targetId) return;
-		setAttachFeedback(null);
-		try {
-			await attachDocument.mutateAsync({
-				dealId: deal.id,
-				documentId: targetId,
-			});
-			const remaining = availableDocuments.filter((doc) => doc.id !== targetId);
-			setSelectedDocId(remaining[0]?.id ?? "");
-			setManualDocId("");
-			setAttachFeedback(t`Document attached to deal.`);
-		} catch (err) {
-			setAttachFeedback(
-				err instanceof Error ? err.message : t`Could not attach document.`,
-			);
-		}
-	};
-
-	const handleDetachDocument = useCallback(
-		async (documentId: string) => {
-			if (!deal) return;
+	const changeLink = useCallback(
+		async (doc: CrmQuote, attach: boolean) => {
+			if (
+				!canEdit ||
+				!deal ||
+				doc.org_id !== deal.org_id ||
+				attachDocument.isPending
+			)
+				return;
+			const expectedDealId = attach ? null : deal.id;
+			if (doc.deal_id !== expectedDealId || doc.kind === "dpa") return;
 			setAttachFeedback(null);
 			try {
 				await attachDocument.mutateAsync({
-					dealId: null,
-					documentId,
+					dealId: attach ? deal.id : null,
+					documentId: doc.id,
+					expectedDealId,
 				});
-				setAttachFeedback(t`Document detached.`);
-			} catch (err) {
+				setSelectedDocId("");
 				setAttachFeedback(
-					err instanceof Error ? err.message : t`Could not detach document.`,
+					attach ? t`Document attached to deal.` : t`Document detached.`,
 				);
+			} catch (err) {
+				if (errorCode(err) === "document.changed") {
+					setSelectedDocId("");
+					setAttachFeedback(
+						t`The document link changed. Check its current deal before trying again.`,
+					);
+				} else {
+					setAttachFeedback(
+						err instanceof Error
+							? err.message
+							: t`Could not update the document link.`,
+					);
+				}
 			}
 		},
-		[attachDocument, deal],
+		[attachDocument, canEdit, deal],
 	);
 
 	const dealOrgId = deal?.org_id ?? "";
@@ -558,22 +559,25 @@ export function DealDetailPage({
 						>
 							<Trans>Open</Trans>
 						</Button>
-						<ActionIcon
-							aria-label={t`Detach ${doc.title}`}
-							color="gray"
-							size="sm"
-							variant="subtle"
-							onClick={() => void handleDetachDocument(doc.id)}
-						>
-							<LinkSimpleBreak size={16} weight="light" />
-						</ActionIcon>
+						{canEdit && doc.deal_id === deal?.id && doc.kind !== "dpa" && (
+							<ActionIcon
+								aria-label={t`Detach ${doc.title}`}
+								color="gray"
+								size="sm"
+								variant="subtle"
+								disabled={attachDocument.isPending}
+								onClick={() => void changeLink(doc, false)}
+							>
+								<LinkSimpleBreak size={16} weight="light" />
+							</ActionIcon>
+						)}
 					</Group>
 				),
 				sortable: false,
 				width: 210,
 			},
 		],
-		[dealOrgId, handleDetachDocument],
+		[dealOrgId, deal?.id, canEdit, changeLink, attachDocument.isPending],
 	);
 
 	const complianceColumns = useMemo<
@@ -737,15 +741,8 @@ export function DealDetailPage({
 		);
 	}
 
-	if (dealQuery.isError || !deal) {
-		return (
-			<Box p="lg">
-				<Alert color="red">
-					<Trans>Deal could not be loaded.</Trans>
-				</Alert>
-			</Box>
-		);
-	}
+	if (dealQuery.isError || !deal)
+		return <LoadFailure retry={() => void dealQuery.refetch()} />;
 
 	const stageMeta = CRM_DEAL_STAGE_MAP[currentStage];
 	const orgName = deal.organisation?.name ?? deal.org_name ?? deal.org_id;
@@ -810,83 +807,96 @@ export function DealDetailPage({
 			{saveError && <Alert color="red">{saveError}</Alert>}
 			{saveFeedback && <Alert color="green">{saveFeedback}</Alert>}
 
-			<TextInput
-				label={t`Deal name`}
-				size="sm"
-				value={name}
-				onChange={(e) => setName(e.currentTarget.value)}
-			/>
+			<fieldset
+				disabled={!canEdit || updateDeal.isPending}
+				style={{ border: 0, margin: 0, minWidth: 0, padding: 0 }}
+			>
+				<Stack gap="md">
+					<TextInput
+						label={t`Deal name`}
+						size="sm"
+						value={name}
+						onChange={(e) => setName(e.currentTarget.value)}
+					/>
 
-			<Group gap="md" grow>
-				<NativeSelect
-					label={t`Stage`}
-					size="sm"
-					value={stage}
-					onChange={(e) => setStage(e.currentTarget.value as CrmDealStage)}
-					data={CRM_DEAL_STAGES.map((s) => ({ label: s.label, value: s.id }))}
-				/>
-				<NativeSelect
-					label={t`Kind`}
-					size="sm"
-					value={kind}
-					onChange={(e) => setKind(e.currentTarget.value as CrmDealKind)}
-					data={CRM_DEAL_KIND_VALUES.map((k) => ({
-						label: CRM_DEAL_KIND_LABELS[k],
-						value: k,
-					}))}
-				/>
-			</Group>
+					<Group gap="md" grow>
+						<NativeSelect
+							label={t`Stage`}
+							size="sm"
+							value={stage}
+							onChange={(e) => setStage(e.currentTarget.value as CrmDealStage)}
+							data={CRM_DEAL_STAGES.map((s) => ({
+								label: s.label,
+								value: s.id,
+							}))}
+						/>
+						<NativeSelect
+							label={t`Kind`}
+							size="sm"
+							value={kind}
+							onChange={(e) => setKind(e.currentTarget.value as CrmDealKind)}
+							data={CRM_DEAL_KIND_VALUES.map((k) => ({
+								label: CRM_DEAL_KIND_LABELS[k],
+								value: k,
+							}))}
+						/>
+					</Group>
 
-			{kind === "plan" && <PlanRevenueFields value={plan} onChange={setPlan} />}
-			<Group gap="md" grow>
-				<TextInput
-					label={t`Expected value (EUR)`}
-					size="sm"
-					type="number"
-					min={0}
-					step="100"
-					value={valueEur}
-					onChange={(e) => setValueEur(e.currentTarget.value)}
-				/>
-				<TextInput
-					label={t`Expected close date`}
-					size="sm"
-					type="date"
-					value={closeDate}
-					onChange={(e) => setCloseDate(e.currentTarget.value)}
-				/>
-			</Group>
+					{kind === "plan" && (
+						<PlanRevenueFields value={plan} onChange={setPlan} />
+					)}
+					<Group gap="md" grow>
+						<TextInput
+							label={t`Expected value (EUR)`}
+							size="sm"
+							type="number"
+							min={0}
+							step="100"
+							value={valueEur}
+							onChange={(e) => setValueEur(e.currentTarget.value)}
+						/>
+						<TextInput
+							label={t`Expected close date`}
+							size="sm"
+							type="date"
+							value={closeDate}
+							onChange={(e) => setCloseDate(e.currentTarget.value)}
+						/>
+					</Group>
 
-			{stage === "lost" && (
-				<TextInput
-					label={t`Lost reason`}
-					placeholder={t`Budget, timing, procurement, competitor`}
-					size="sm"
-					value={lostReason}
-					onChange={(e) => setLostReason(e.currentTarget.value)}
-				/>
-			)}
+					{stage === "lost" && (
+						<TextInput
+							label={t`Lost reason`}
+							placeholder={t`Budget, timing, procurement, competitor`}
+							size="sm"
+							value={lostReason}
+							onChange={(e) => setLostReason(e.currentTarget.value)}
+						/>
+					)}
 
-			<Textarea
-				label={t`Notes`}
-				minRows={4}
-				size="sm"
-				value={notes}
-				onChange={(e) => setNotes(e.currentTarget.value)}
-			/>
+					<Textarea
+						label={t`Notes`}
+						minRows={4}
+						size="sm"
+						value={notes}
+						onChange={(e) => setNotes(e.currentTarget.value)}
+					/>
 
-			<Group gap="sm">
-				<Button
-					size="sm"
-					variant="filled"
-					disabled={!name.trim() || updateDeal.isPending}
-					loading={updateDeal.isPending}
-					onClick={() => void handleSaveOverview()}
-				>
-					<Trans>Save deal</Trans>
-				</Button>
-			</Group>
-
+					{canEdit && (
+						<Group gap="sm">
+							<Button
+								size="sm"
+								variant="filled"
+								disabled={!name.trim() || updateDeal.isPending}
+								loading={updateDeal.isPending}
+								onClick={() => void handleSaveOverview()}
+							>
+								<Trans>Save deal</Trans>
+							</Button>
+						</Group>
+					)}
+				</Stack>
+			</fieldset>
 			<CrmNotesSection
 				orgId={deal.org_id}
 				dealId={deal.id}
@@ -898,60 +908,75 @@ export function DealDetailPage({
 	const quotesPanel = (
 		<Stack gap="lg" data-testid="deal-quotes-tab">
 			{attachFeedback && (
-				<Text size="sm" c="dimmed">
+				<Text size="sm" role="status">
 					{attachFeedback}
 				</Text>
 			)}
 
-			<Box
-				p="md"
-				style={{
-					border: "1px solid var(--mantine-color-default-border)",
-				}}
-			>
+			{canEdit && (
 				<Stack gap="sm">
 					<Title order={5}>
 						<Trans>Attach existing document</Trans>
 					</Title>
-					<Group gap="sm" align="flex-end" wrap="wrap">
-						{availableDocuments.length > 0 ? (
+					{orgQuotesQuery.isError && !deal.unattached_documents ? (
+						<LoadFailure retry={() => void orgQuotesQuery.refetch()} />
+					) : orgQuotesQuery.isLoading && !deal.unattached_documents ? (
+						<Loader size="sm" />
+					) : availableDocuments.length ? (
+						<Group gap="sm" align="flex-end" wrap="wrap">
 							<NativeSelect
 								label={t`Organisation document`}
 								size="xs"
 								style={{ flex: 1, minWidth: 240 }}
-								value={selectedDocId}
+								value={selectedDocument?.id ?? ""}
+								disabled={attachDocument.isPending}
 								onChange={(e) => setSelectedDocId(e.currentTarget.value)}
-								data={availableDocuments.map((doc) => ({
-									label: `${doc.title}${doc.reference ? ` (${doc.reference})` : ""} · ${quoteStatusLabel(doc.status)}`,
-									value: doc.id,
-								}))}
+								data={[
+									{ label: t`Choose a document`, value: "" },
+									...availableDocuments.map((doc) => ({
+										label: [
+											doc.title,
+											doc.reference,
+											doc.version != null ? `v${doc.version}` : null,
+											quoteStatusLabel(doc.status),
+											doc.id.slice(-8),
+										]
+											.filter(Boolean)
+											.join(" · "),
+										value: doc.id,
+									})),
+								]}
 							/>
-						) : (
-							<TextInput
-								label={t`Document ID`}
-								placeholder={t`Paste document UUID to attach`}
+							{selectedDocument && (
+								<Button
+									component={I18nLink}
+									size="xs"
+									variant="subtle"
+									to={`/staff/accounts/${deal.org_id}/documents/${selectedDocument.id}`}
+								>
+									<Trans>Check document</Trans>
+								</Button>
+							)}
+							<Button
 								size="xs"
-								style={{ flex: 1, minWidth: 240 }}
-								value={manualDocId}
-								onChange={(e) => setManualDocId(e.currentTarget.value)}
-							/>
-						)}
-						<Button
-							size="xs"
-							variant="filled"
-							leftSection={<LinkSimple size={16} weight="light" />}
-							disabled={
-								attachDocument.isPending ||
-								!(selectedDocId || manualDocId.trim())
-							}
-							loading={attachDocument.isPending}
-							onClick={() => void handleAttachDocument()}
-						>
-							<Trans>Attach document</Trans>
-						</Button>
-					</Group>
+								variant="filled"
+								leftSection={<LinkSimple size={16} weight="light" />}
+								disabled={!selectedDocument || attachDocument.isPending}
+								loading={attachDocument.isPending}
+								onClick={() =>
+									selectedDocument && void changeLink(selectedDocument, true)
+								}
+							>
+								<Trans>Attach document</Trans>
+							</Button>
+						</Group>
+					) : (
+						<Text size="sm" c="dimmed">
+							<Trans>No unlinked documents for this organisation.</Trans>
+						</Text>
+					)}
 				</Stack>
-			</Box>
+			)}
 
 			{attachedDocuments.length === 0 ? (
 				<Box
@@ -1211,11 +1236,11 @@ export function DealDetailPage({
 					</>
 				}
 				primaryAction={
-					currentStage !== "won" ? (
+					canEdit && currentStage !== "won" ? (
 						<Button
 							size="xs"
 							variant="filled"
-							disabled={updateDeal.isPending}
+							disabled={!canEdit || updateDeal.isPending}
 							leftSection={<CheckCircle size={16} weight="light" />}
 							onClick={() => requestStageChange("won")}
 						>
@@ -1225,12 +1250,12 @@ export function DealDetailPage({
 				}
 				secondaryActions={
 					<>
-						{currentStage !== "lost" && (
+						{canEdit && currentStage !== "lost" && (
 							<Button
 								size="xs"
 								variant="outline"
 								color="red"
-								disabled={updateDeal.isPending}
+								disabled={!canEdit || updateDeal.isPending}
 								leftSection={<XCircle size={16} weight="light" />}
 								onClick={() => requestStageChange("lost")}
 							>
@@ -1294,7 +1319,7 @@ export function DealDetailPage({
 															: undefined
 												}
 												data-active={isActive || undefined}
-												disabled={updateDeal.isPending}
+												disabled={!canEdit || updateDeal.isPending}
 												leftSection={
 													isPassed || (isActive && stageOption.id === "won") ? (
 														<CheckCircle size={16} weight="light" />
@@ -1308,20 +1333,22 @@ export function DealDetailPage({
 									})}
 								</Group>
 
-								{!complianceSummary.dpaSigned && currentStage !== "won" && (
-									<Group gap="xs" wrap="nowrap">
-										<WarningCircle
-											size={16}
-											weight="light"
-											color="var(--mantine-color-red-7)"
-										/>
-										<Text size="xs" c="dimmed">
-											<Trans>
-												Unsigned DPA: marking won requires staff override
-											</Trans>
-										</Text>
-									</Group>
-								)}
+								{canEdit &&
+									!complianceSummary.dpaSigned &&
+									currentStage !== "won" && (
+										<Group gap="xs" wrap="nowrap">
+											<WarningCircle
+												size={16}
+												weight="light"
+												color="var(--mantine-color-red-7)"
+											/>
+											<Text size="xs" c="dimmed">
+												<Trans>
+													Unsigned DPA: marking won requires staff override
+												</Trans>
+											</Text>
+										</Group>
+									)}
 							</Group>
 
 							{stageError && <Alert color="red">{stageError}</Alert>}
@@ -1341,44 +1368,19 @@ export function DealDetailPage({
 				defaultAsideCollapsed={false}
 			/>
 
-			<Modal
-				opened={wonOverrideModalOpen}
-				onClose={() => setWonOverrideModalOpen(false)}
-				title={<Trans>Mark deal as won without signed DPA</Trans>}
-			>
-				<Stack gap="md">
-					<Alert color="red" icon={<WarningCircle size={16} weight="light" />}>
-						<Trans>
-							The compliance gate shows this organisation does not have a signed
-							data processing agreement (DPA) yet.
-						</Trans>
-					</Alert>
-					<Text size="sm" c="dimmed">
-						<Trans>
-							You can still mark this deal as won as a staff override and track
-							the DPA under Closing compliance.
-						</Trans>
-					</Text>
-					<Group gap="sm">
-						<Button
-							size="sm"
-							variant="filled"
-							loading={updateDeal.isPending}
-							onClick={() => void handleConfirmWonOverride()}
-						>
-							<Trans>Mark won anyway</Trans>
-						</Button>
-						<Button
-							size="sm"
-							variant="subtle"
-							color="gray"
-							onClick={() => setWonOverrideModalOpen(false)}
-						>
-							<Trans>Cancel</Trans>
-						</Button>
-					</Group>
-				</Stack>
-			</Modal>
+			{canEdit && wonReview && (
+				<DealWonReview
+					{...complianceSummary}
+					name={wonReview === "overview" ? name : deal.name}
+					organisation={orgName}
+					onCancel={() => setWonReview(null)}
+					onConfirm={() => {
+						setWonReview(null);
+						if (wonReview === "overview") void handleSaveOverview(true);
+						else void applyStageChange("won");
+					}}
+				/>
+			)}
 		</>
 	);
 }

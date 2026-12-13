@@ -307,6 +307,7 @@ function installFetchMock() {
 function renderWorkspace(
 	ui: ReactElement,
 	initialEntry = "/en-US/staff/training",
+	reader = false,
 ) {
 	const queryClient = new QueryClient({
 		defaultOptions: {
@@ -317,7 +318,10 @@ function renderWorkspace(
 	queryClient.setQueryData(V2_ME_KEY, {
 		directus_user_id: "viewer",
 		is_staff: true,
-		staff_policies: ["staff:training"],
+		staff_policies: reader
+			? ["staff:training"]
+			: ["staff:training", "staff:accounts"],
+		staff_read_only: reader ? ["staff:training"] : [],
 	});
 	return render(
 		<I18nProvider i18n={i18n}>
@@ -576,6 +580,26 @@ describe("StaffTrainingWorkspace", () => {
 				payload.attendees?.find((a) => a.name === "Maya Vermeer")?.status,
 			).toBe("attended");
 		});
+	});
+
+	it("lets training readers inspect a certificate without private account links or renewal controls", async () => {
+		const { calls } = installFetchMock();
+		renderWorkspace(
+			<StaffTrainingWorkspace
+				defaultTab="practitioners"
+				enableRemoteViews={false}
+			/>,
+			undefined,
+			true,
+		);
+		fireEvent.click(await screen.findByText("Clara Hendriks"));
+		const drawer = within(await screen.findByTestId("split-drawer"));
+		expect(drawer.getAllByText("CERT-2026-1001").length).toBeGreaterThan(0);
+		expect(screen.queryByRole("link", { name: /Person 360/ })).toBeNull();
+		expect(
+			drawer.queryByRole("button", { name: /^(renew|revoke)\b/i }),
+		).toBeNull();
+		expect(calls.filter((c) => c.method !== "GET")).toHaveLength(0);
 	});
 
 	it("renders practitioners with certificate codes, multi-org badges, Person 360 links, and bulk renew/revoke", async () => {

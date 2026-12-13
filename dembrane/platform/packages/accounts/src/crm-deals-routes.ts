@@ -1,5 +1,12 @@
 import { requireStaff, type StaffAudit } from "@dembrane/access";
-import { BadRequestError, isUuid, NotFoundError, newId, ValidationError } from "@dembrane/core";
+import {
+  BadRequestError,
+  ConflictError,
+  isUuid,
+  NotFoundError,
+  newId,
+  ValidationError,
+} from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { type Ctx, type Env, requireUser } from "@dembrane/http";
 import { body, parse } from "@dembrane/http/zod";
@@ -130,6 +137,7 @@ const UpdateDealBodySchema = z.object({
 
 const AttachDealBodySchema = z.object({
   deal_id: z.string().uuid().nullable(),
+  expected_deal_id: z.string().uuid().nullable().optional(),
 });
 
 const OrgNotesQuerySchema = z.object({
@@ -385,14 +393,23 @@ export function createCrmDealsRoutes(deps: CrmDealsRouteDeps) {
       }
     }
 
+    // A reviewer may have opened an older list or another staff member may have
+    // linked the document while this request was running. Check both at the write.
+    const expected =
+      data.expected_deal_id === undefined ? docLookup.deal_id : data.expected_deal_id;
+    if (
+      expected !== docLookup.deal_id ||
+      (data.deal_id !== null && docLookup.deal_id !== null && docLookup.deal_id !== data.deal_id)
+    ) {
+      throw new ConflictError("document.changed");
+    }
     const document = await activeStorage.attachDocumentToDeal(
       docId,
       data.deal_id,
       clock().toISOString(),
+      { orgId: docLookup.org_id, dealId: expected },
     );
-    if (!document) {
-      throw new NotFoundError("document.not_found");
-    }
+    if (!document) throw new ConflictError("document.changed");
     return c.json({ document });
   });
 

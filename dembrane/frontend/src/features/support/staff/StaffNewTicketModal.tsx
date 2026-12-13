@@ -16,6 +16,7 @@ import {
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useState } from "react";
+import { I18nLink } from "@/components/common/i18nLink";
 import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { draftId, sentBefore } from "../api";
@@ -49,18 +50,34 @@ export function StaffNewTicketModal({
 	);
 }
 
+const newDraft = () => ({ body: "", id: draftId(), subject: "" });
+
 function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 	const navigate = useI18nNavigate();
 	const open = useStaffOpen();
 	const [internal, setInternal] = useState(false);
 	const [person, setPerson] = useState<Person | null>(null);
 	const [where, setWhere] = useState(UNPLACED);
-	const [subject, setSubject] = useState("");
-	const [body, setBody] = useState("");
+	// Only the unaddressed customer draft can follow the first selection.
+	// An internal draft and each named customer have separate words and retry IDs.
+	const [drafts, setDrafts] = useState<
+		Record<string, ReturnType<typeof newDraft>>
+	>(() => ({
+		internal: newDraft(),
+		unaddressed: newDraft(),
+	}));
+	const key = internal ? "internal" : (person?.user_id ?? "unaddressed");
+	const { subject, body, id } = drafts[key];
+	const change = (
+		patch: Partial<Pick<ReturnType<typeof newDraft>, "subject" | "body">>,
+	) => setDrafts((all) => ({ ...all, [key]: { ...all[key], ...patch } }));
+	const prior = sentBefore(open.error);
 	const ready =
-		(internal || !!person) && subject.trim() !== "" && body.trim() !== "";
-	// One id per ticket being written; an edited resend after a refusal gets a new one.
-	const [id, setId] = useState(draftId);
+		!prior &&
+		!open.isPending &&
+		(internal || !!person) &&
+		subject.trim() !== "" &&
+		body.trim() !== "";
 	const workspaces = (person?.orgs ?? []).flatMap((o) =>
 		o.workspaces.map((w) => ({
 			label: workspaceLabel(w.name, o.name),
@@ -69,13 +86,26 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 	);
 
 	const pickPerson = (p: Person | null) => {
+		if (open.isPending) return;
+		open.reset();
+		if (p) {
+			const first = drafts.unaddressed;
+			const fresh = newDraft();
+			setDrafts((all) => ({
+				...all,
+				[p.user_id]:
+					first.subject || first.body ? first : (all[p.user_id] ?? first),
+				unaddressed: fresh,
+			}));
+		}
 		setPerson(p);
 		// A person in exactly one workspace most likely asks about that one.
 		const only = p?.orgs.flatMap((o) => o.workspaces) ?? [];
 		setWhere(only.length === 1 ? only[0].id : UNPLACED);
 	};
 
-	const send = () =>
+	const send = () => {
+		if (!ready) return;
 		open.mutate(
 			{
 				body,
@@ -86,15 +116,13 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 				workspace_id: internal || where === UNPLACED ? null : where,
 			},
 			{
-				onError: (err) => {
-					if (sentBefore(err)) setId(draftId());
-				},
 				onSuccess: (ticket) => {
 					navigate(`/staff/support/${ticket.id}`);
 					onOpened();
 				},
 			},
 		);
+	};
 
 	return (
 		<Stack>
@@ -102,11 +130,19 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 				label={t`Internal`}
 				description={t`For the team only. No customer sees it.`}
 				checked={internal}
-				onChange={(e) => setInternal(e.currentTarget.checked)}
+				disabled={open.isPending}
+				onChange={(e) => {
+					open.reset();
+					setInternal(e.currentTarget.checked);
+				}}
 			/>
 			{!internal && (
 				<>
-					<CustomerSearch person={person} onPick={pickPerson} />
+					<CustomerSearch
+						person={person}
+						onPick={pickPerson}
+						disabled={open.isPending}
+					/>
 					<Select
 						label={t`Workspace`}
 						placeholder={t`Pick a customer first`}
@@ -121,27 +157,46 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 						value={person ? where : null}
 						onChange={(v) => setWhere(v ?? UNPLACED)}
 						allowDeselect={false}
-						disabled={!person}
+						disabled={!person || open.isPending}
 						data-testid="support-new-workspace"
 					/>
+					{person && workspaces.length === 0 && (
+						<Text role="status" size="sm">
+							<Trans>
+								This customer has no listed workspace. You can open a ticket
+								without one.
+							</Trans>
+						</Text>
+					)}
 				</>
 			)}
 			<TextInput
 				label={t`Subject`}
 				value={subject}
-				onChange={(e) => setSubject(e.currentTarget.value)}
+				disabled={open.isPending || prior}
+				onChange={(e) => change({ subject: e.currentTarget.value })}
 				maxLength={255}
 			/>
 			<Textarea
 				label={t`Message`}
 				value={body}
-				onChange={(e) => setBody(e.currentTarget.value)}
+				disabled={open.isPending || prior}
+				onChange={(e) => change({ body: e.currentTarget.value })}
 				autosize
 				minRows={4}
 				maxRows={12}
 				maxLength={8000}
 			/>
-			<ErrorNotice error={open.error} onRetry={send} inSupport />
+			{prior ? (
+				<Text role="alert" size="sm">
+					<Trans>An earlier version of this ticket was already saved.</Trans>{" "}
+					<I18nLink to={`/staff/support/${id}`}>
+						<Trans>Check the existing ticket</Trans>
+					</I18nLink>
+				</Text>
+			) : (
+				<ErrorNotice error={open.error} onRetry={send} inSupport />
+			)}
 			<OfflineNote waiting={open.isPaused} />
 			<Group>
 				<Button onClick={send} disabled={!ready} loading={open.isPending}>
@@ -156,14 +211,16 @@ function NewTicketForm({ onOpened }: { onOpened: () => void }) {
 function CustomerSearch({
 	person,
 	onPick,
+	disabled,
 }: {
+	disabled: boolean;
 	person: Person | null;
 	onPick: (p: Person | null) => void;
 }) {
 	const combobox = useCombobox();
 	const [text, setText] = useState("");
 	const [q] = useDebouncedValue(text.trim(), 300);
-	const found = usePeopleSearch(q);
+	const found = usePeopleSearch(person ? "" : q);
 	const people = (found.data?.people ?? []).filter(
 		(p): p is Person => !!p.email,
 	);
@@ -175,6 +232,7 @@ function CustomerSearch({
 		<Combobox
 			store={combobox}
 			onOptionSubmit={(v) => {
+				if (disabled || asking || !found.isSuccess) return;
 				const p = people.find((p) => p.user_id === v) ?? null;
 				onPick(p);
 				if (p) setText(p.email);
@@ -185,7 +243,8 @@ function CustomerSearch({
 				<TextInput
 					label={t`Customer email`}
 					placeholder={t`Part of an email, name, organisation or workspace`}
-					value={text}
+					value={person?.email ?? text}
+					disabled={disabled}
 					onChange={(e) => {
 						setText(e.currentTarget.value);
 						onPick(null);
@@ -209,6 +268,7 @@ function CustomerSearch({
 						</Combobox.Empty>
 					)}
 					{!asking &&
+						found.isSuccess &&
 						people.map((p) => (
 							<Combobox.Option key={p.user_id} value={p.user_id}>
 								<Text size="sm">{personLabel(p)}</Text>

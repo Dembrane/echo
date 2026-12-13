@@ -12,7 +12,7 @@ import {
 	Text,
 } from "@mantine/core";
 import { ArrowSquareOut } from "@phosphor-icons/react";
-import { type CSSProperties, useCallback, useMemo, useState } from "react";
+import { type CSSProperties, useCallback, useMemo } from "react";
 import { roles, tagTints } from "@/colors";
 import { I18nLink } from "@/components/common/i18nLink";
 import { WorkflowAutomationsSection } from "@/features/staff/automations";
@@ -32,11 +32,17 @@ import {
 	useComplianceRegister,
 } from "@/features/staff/governance/api";
 import overviewClasses from "@/features/staff/overview/overview.module.css";
+import {
+	billingRecordPath,
+	useSelectedRecord,
+	useWorkflowTab,
+} from "@/features/staff/shell/recordNavigation";
 import { useStaffPermissions } from "@/features/staff/shell/useStaffGrant";
 import {
 	type PractitionerCertificate,
 	usePractitioners,
 } from "@/features/staff/training/api";
+import { CertificateDetailDrawer } from "@/features/staff/training/CertificateDetailDrawer";
 import { type StaffColumnDef, StaffDataView } from "@/features/staff/views";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { hasOwn } from "@/lib/hasOwn";
@@ -166,22 +172,17 @@ export function RenewalsWorkflowView() {
 	const billing = read("staff:billing");
 	const training = read("staff:training");
 	const accounts = read("staff:accounts");
-	const available: Record<string, boolean> = {
-		automations,
-		certificates: training,
-		compliance: accounts,
-		subscriptions: billing,
-		upsell: billing,
-	};
-	const [requestedTab, setActiveTab] = useState<string>("subscriptions");
-	const activeTab = available[requestedTab]
-		? requestedTab
-		: training
-			? "certificates"
-			: accounts
-				? "compliance"
-				: null;
-	const [horizon, setHorizon] = useState<RenewalHorizon>("60");
+	const { activeTab, setActiveTab, params, change } = useWorkflowTab(
+		billing && "subscriptions",
+		billing && "upsell",
+		training && "certificates",
+		accounts && "compliance",
+		automations && "automations",
+	);
+	const horizon =
+		(["30", "60", "90", "expired", "all"] as const).find(
+			(v) => v === params.get("horizon"),
+		) ?? "60";
 	const rollupQuery = useBillingRollup(0, { enabled: billing });
 	const practitionersQuery = usePractitioners(undefined, training);
 	const complianceQuery = useComplianceRegister(accounts);
@@ -417,17 +418,13 @@ export function RenewalsWorkflowView() {
 				hintParts.push(formatEur(c.account.total_forecast_eur));
 			}
 
-			const onClick = () => {
-				if (accounts && c.account.org_id) {
-					navigate(`/staff/accounts/${encodeURIComponent(c.account.org_id)}`);
-				} else {
-					setActiveTab(
-						c.includedHours > 0 || c.includedSeats > 0
-							? "upsell"
-							: "subscriptions",
-					);
-				}
-			};
+			const onClick = () =>
+				navigate(
+					billingRecordPath({
+						billingAccountId: c.account.billing_account_id,
+						workflow: "renewals",
+					}),
+				);
 
 			const label = c.account.org_name ?? c.account.label;
 			const hint = hintParts.join(", ");
@@ -483,7 +480,7 @@ export function RenewalsWorkflowView() {
 								: t`${c.certCount} certs`,
 			};
 		});
-	}, [rollupData, complianceData, practitionersData, accounts, navigate]);
+	}, [rollupData, complianceData, practitionersData, navigate]);
 
 	const analyticsLoading =
 		(billing && rollupQuery.isLoading) ||
@@ -563,23 +560,23 @@ export function RenewalsWorkflowView() {
 	const openAccount = useCallback(
 		(account: AccountRow) =>
 			navigate(
-				accounts && account.org_id
-					? `/staff/accounts/${account.org_id}`
-					: "/staff/subscriptions",
+				billingRecordPath({
+					billingAccountId: account.billing_account_id,
+					workflow: "renewals",
+				}),
 			),
-		[navigate, accounts],
+		[navigate],
 	);
 	const openSubscription = useCallback(
 		(row: SubscriptionRow) => openAccount(row.account),
 		[openAccount],
 	);
-	const openCertificate = useCallback(
-		(row: CertificateRow) =>
-			navigate(
-				accounts ? `/staff/people/${row.cert.app_user_id}` : "/staff/training",
-			),
-		[navigate, accounts],
+	const certificate = useSelectedRecord(
+		"certificate_id",
+		expiringCertificates.map((row) => row.cert),
 	);
+	const openCertificate = (row: CertificateRow) =>
+		certificate.select(row.cert.id);
 	const openCompliance = useCallback(
 		(row: ComplianceRow) => navigate(`/staff/accounts/${row.record.org_id}`),
 		[navigate],
@@ -876,6 +873,19 @@ export function RenewalsWorkflowView() {
 						Some renewal records could not be loaded. Counts include only the
 						available records.
 					</Trans>
+					<Button
+						size="xs"
+						variant="default"
+						onClick={() => {
+							if (billing && rollupQuery.isError) void rollupQuery.refetch();
+							if (accounts && complianceQuery.isError)
+								void complianceQuery.refetch();
+							if (training && practitionersQuery.isError)
+								void practitionersQuery.refetch();
+						}}
+					>
+						<Trans>Try again</Trans>
+					</Button>
 				</Alert>
 			)}
 			<StatStrip
@@ -966,7 +976,7 @@ export function RenewalsWorkflowView() {
 				<SegmentedControl
 					size="xs"
 					value={horizon}
-					onChange={(v) => setHorizon(v as RenewalHorizon)}
+					onChange={(v) => change({ horizon: v === "60" ? null : v })}
 					data={[
 						{ label: t`30d`, value: "30" },
 						{ label: t`60d`, value: "60" },
@@ -985,23 +995,27 @@ export function RenewalsWorkflowView() {
 				<Tabs.List style={{ flexWrap: "wrap", rowGap: 4 }}>
 					{billing && (
 						<Tabs.Tab value="subscriptions" style={{ whiteSpace: "nowrap" }}>
-							<Trans>Trials & subscriptions</Trans> (
-							{expiringSubscriptions.length})
+							<Trans>Trials & subscriptions</Trans>{" "}
+							{rollupQuery.isSuccess && `(${expiringSubscriptions.length})`}
 						</Tabs.Tab>
 					)}
 					{billing && (
 						<Tabs.Tab value="upsell" style={{ whiteSpace: "nowrap" }}>
-							<Trans>Cap approaching</Trans> ({upsellAccounts.length})
+							<Trans>Cap approaching</Trans>{" "}
+							{rollupQuery.isSuccess && `(${upsellAccounts.length})`}
 						</Tabs.Tab>
 					)}
 					{training && (
 						<Tabs.Tab value="certificates" style={{ whiteSpace: "nowrap" }}>
-							<Trans>Certificates</Trans> ({expiringCertificates.length})
+							<Trans>Certificates</Trans>{" "}
+							{practitionersQuery.isSuccess &&
+								`(${expiringCertificates.length})`}
 						</Tabs.Tab>
 					)}
 					{accounts && (
 						<Tabs.Tab value="compliance" style={{ whiteSpace: "nowrap" }}>
-							<Trans>Compliance</Trans> ({expiringCompliance.length})
+							<Trans>Compliance</Trans>{" "}
+							{complianceQuery.isSuccess && `(${expiringCompliance.length})`}
 						</Tabs.Tab>
 					)}
 					{automations && (
@@ -1013,167 +1027,199 @@ export function RenewalsWorkflowView() {
 
 				{billing && (
 					<Tabs.Panel value="subscriptions" pt="md">
-						<Stack gap="sm">
-							<Group justify="space-between" align="center" wrap="wrap">
-								<Text size="sm" c="dimmed">
-									<Trans>
-										Active trials and subscriptions matching the selected
-										renewal horizon.
-									</Trans>
-								</Text>
-								<Button
-									component={I18nLink}
-									to="/staff/subscriptions"
-									size="xs"
-									variant="outline"
-									rightSection={<ArrowSquareOut size={16} />}
-								>
-									<Trans>All subscriptions</Trans>
-								</Button>
-							</Group>
+						{!rollupQuery.isError && (
+							<>
+								<Stack gap="sm">
+									<Group justify="space-between" align="center" wrap="wrap">
+										<Text size="sm" c="dimmed">
+											<Trans>
+												Active trials and subscriptions matching the selected
+												renewal horizon.
+											</Trans>
+										</Text>
+										<Button
+											component={I18nLink}
+											to="/staff/subscriptions?workflow=renewals"
+											size="xs"
+											variant="outline"
+											rightSection={<ArrowSquareOut size={16} />}
+										>
+											<Trans>All subscriptions</Trans>
+										</Button>
+									</Group>
 
-							<StaffDataView
-								objectKey="renewals_subscription"
-								urlNamespace="renewals_subscriptions"
-								rows={expiringSubscriptions}
-								columns={subscriptionColumns}
-								getRowId={(row) => row.account.billing_account_id}
-								enableRemoteViews={false}
-								availableLayouts={["table"]}
-								defaultState={{ aggregations: { forecast: "sum" } }}
-								csvFilename="expiring-subscriptions"
-								isLoading={rollupQuery.isLoading}
-								onRowClick={openSubscription}
-								onOpenFull={openSubscription}
-								searchPlaceholder={t`Search accounts or tiers`}
-								emptyTitle={t`No trials or subscriptions match this renewal horizon`}
-								emptyDescription={t`Pick a wider horizon above to see more renewals.`}
-							/>
-						</Stack>
+									<StaffDataView
+										objectKey="renewals_subscription"
+										urlNamespace="renewals_subscriptions"
+										rows={expiringSubscriptions}
+										columns={subscriptionColumns}
+										getRowId={(row) => row.account.billing_account_id}
+										enableRemoteViews={false}
+										availableLayouts={["table"]}
+										defaultState={{ aggregations: { forecast: "sum" } }}
+										csvFilename="expiring-subscriptions"
+										isLoading={rollupQuery.isLoading}
+										onRowClick={openSubscription}
+										onOpenFull={openSubscription}
+										searchPlaceholder={t`Search accounts or tiers`}
+										emptyTitle={t`No trials or subscriptions match this renewal horizon`}
+										emptyDescription={t`Pick a wider horizon above to see more renewals.`}
+									/>
+								</Stack>
+							</>
+						)}
 					</Tabs.Panel>
 				)}
 
 				{billing && (
 					<Tabs.Panel value="upsell" pt="md">
-						<Stack gap="sm">
-							<Group justify="space-between" align="center" wrap="wrap">
-								<Text size="sm" c="dimmed">
-									<Trans>
-										Accounts with workspaces approaching or exceeding included
-										audio or seat caps.
-									</Trans>
-								</Text>
-								<Button
-									component={I18nLink}
-									to="/staff/subscriptions"
-									size="xs"
-									variant="outline"
-									rightSection={<ArrowSquareOut size={16} />}
-								>
-									<Trans>All subscriptions</Trans>
-								</Button>
-							</Group>
+						{!rollupQuery.isError && (
+							<>
+								<Stack gap="sm">
+									<Group justify="space-between" align="center" wrap="wrap">
+										<Text size="sm" c="dimmed">
+											<Trans>
+												Accounts with workspaces approaching or exceeding
+												included audio or seat caps.
+											</Trans>
+										</Text>
+										<Button
+											component={I18nLink}
+											to="/staff/subscriptions?workflow=renewals"
+											size="xs"
+											variant="outline"
+											rightSection={<ArrowSquareOut size={16} />}
+										>
+											<Trans>All subscriptions</Trans>
+										</Button>
+									</Group>
 
-							<StaffDataView
-								objectKey="renewals_upsell"
-								urlNamespace="renewals_upsell"
-								rows={upsellAccounts}
-								columns={upsellColumns}
-								getRowId={(account) => account.billing_account_id}
-								enableRemoteViews={false}
-								availableLayouts={["table"]}
-								defaultState={{ aggregations: { forecast: "sum" } }}
-								csvFilename="cap-approaching"
-								isLoading={rollupQuery.isLoading}
-								onRowClick={openAccount}
-								onOpenFull={openAccount}
-								searchPlaceholder={t`Search accounts or tiers`}
-								emptyTitle={t`No accounts are near their usage cap right now`}
-								emptyDescription={t`Accounts appear here when a workspace nears its audio or seat cap.`}
-							/>
-						</Stack>
+									<StaffDataView
+										objectKey="renewals_upsell"
+										urlNamespace="renewals_upsell"
+										rows={upsellAccounts}
+										columns={upsellColumns}
+										getRowId={(account) => account.billing_account_id}
+										enableRemoteViews={false}
+										availableLayouts={["table"]}
+										defaultState={{ aggregations: { forecast: "sum" } }}
+										csvFilename="cap-approaching"
+										isLoading={rollupQuery.isLoading}
+										onRowClick={openAccount}
+										onOpenFull={openAccount}
+										searchPlaceholder={t`Search accounts or tiers`}
+										emptyTitle={t`No accounts are near their usage cap right now`}
+										emptyDescription={t`Accounts appear here when a workspace nears its audio or seat cap.`}
+									/>
+								</Stack>
+							</>
+						)}
 					</Tabs.Panel>
 				)}
 
 				{training && (
 					<Tabs.Panel value="certificates" pt="md">
-						<Stack gap="sm">
-							<Group justify="space-between" align="center" wrap="wrap">
-								<Text size="sm" c="dimmed">
-									<Trans>
-										Practitioner facilitation certificates matching the selected
-										renewal horizon.
-									</Trans>
-								</Text>
-								<Button
-									component={I18nLink}
-									to="/staff/training"
-									size="xs"
-									variant="outline"
-									rightSection={<ArrowSquareOut size={16} />}
-								>
-									<Trans>All certificates</Trans>
-								</Button>
-							</Group>
+						{!practitionersQuery.isError && (
+							<>
+								<CertificateDetailDrawer
+									opened={!!certificate.selected}
+									license={certificate.selected}
+									onClose={() => certificate.select(null)}
+								/>
+								{certificate.missing && !practitionersQuery.isLoading && (
+									<Alert
+										role="status"
+										withCloseButton
+										onClose={() => certificate.select(null)}
+									>
+										<Trans>
+											This certificate is outside the current renewal queue.
+										</Trans>
+									</Alert>
+								)}
+								<Stack gap="sm">
+									<Group justify="space-between" align="center" wrap="wrap">
+										<Text size="sm" c="dimmed">
+											<Trans>
+												Practitioner facilitation certificates matching the
+												selected renewal horizon.
+											</Trans>
+										</Text>
+										<Button
+											component={I18nLink}
+											to="/staff/training?workflow=renewals&tab=practitioners"
+											size="xs"
+											variant="outline"
+											rightSection={<ArrowSquareOut size={16} />}
+										>
+											<Trans>All certificates</Trans>
+										</Button>
+									</Group>
 
-							<StaffDataView
-								objectKey="renewals_certificate"
-								urlNamespace="renewals_certificates"
-								rows={expiringCertificates}
-								columns={certificateColumns}
-								getRowId={(row) => row.cert.id}
-								enableRemoteViews={false}
-								availableLayouts={["table"]}
-								csvFilename="expiring-certificates"
-								isLoading={practitionersQuery.isLoading}
-								onRowClick={openCertificate}
-								onOpenFull={openCertificate}
-								searchPlaceholder={t`Search practitioners or organisations`}
-								emptyTitle={t`No certificates match this renewal horizon`}
-								emptyDescription={t`Pick a wider horizon above to see more certificates.`}
-							/>
-						</Stack>
+									<StaffDataView
+										objectKey="renewals_certificate"
+										urlNamespace="renewals_certificates"
+										rows={expiringCertificates}
+										columns={certificateColumns}
+										getRowId={(row) => row.cert.id}
+										enableRemoteViews={false}
+										availableLayouts={["table"]}
+										csvFilename="expiring-certificates"
+										isLoading={practitionersQuery.isLoading}
+										onRowClick={openCertificate}
+										onOpenFull={openCertificate}
+										searchPlaceholder={t`Search practitioners or organisations`}
+										emptyTitle={t`No certificates match this renewal horizon`}
+										emptyDescription={t`Pick a wider horizon above to see more certificates.`}
+									/>
+								</Stack>
+							</>
+						)}
 					</Tabs.Panel>
 				)}
 
 				{accounts && (
 					<Tabs.Panel value="compliance" pt="md">
-						<Stack gap="sm">
-							<Group justify="space-between" align="center" wrap="wrap">
-								<Text size="sm" c="dimmed">
-									<Trans>
-										Compliance register records flagged as expiring, expired, or
-										matching the selected horizon.
-									</Trans>
-								</Text>
-								<Button
-									component={I18nLink}
-									to="/staff/compliance"
-									size="xs"
-									variant="outline"
-									rightSection={<ArrowSquareOut size={16} />}
-								>
-									<Trans>Compliance register</Trans>
-								</Button>
-							</Group>
+						{!complianceQuery.isError && (
+							<>
+								<Stack gap="sm">
+									<Group justify="space-between" align="center" wrap="wrap">
+										<Text size="sm" c="dimmed">
+											<Trans>
+												Compliance register records flagged as expiring,
+												expired, or matching the selected horizon.
+											</Trans>
+										</Text>
+										<Button
+											component={I18nLink}
+											to="/staff/compliance?workflow=renewals"
+											size="xs"
+											variant="outline"
+											rightSection={<ArrowSquareOut size={16} />}
+										>
+											<Trans>Compliance register</Trans>
+										</Button>
+									</Group>
 
-							<StaffDataView
-								objectKey="renewals_compliance"
-								urlNamespace="renewals_compliance"
-								rows={expiringCompliance}
-								columns={complianceColumns}
-								getRowId={complianceRowId}
-								enableRemoteViews={false}
-								availableLayouts={["table"]}
-								csvFilename="expiring-compliance"
-								isLoading={complianceQuery.isLoading}
-								onRowClick={openCompliance}
-								onOpenFull={openCompliance}
-								searchPlaceholder={t`Search organisations, frameworks, or owners`}
-								emptyTitle={t`No compliance records match this renewal horizon`}
-								emptyDescription={t`Pick a wider horizon above to see more records.`}
-							/>
-						</Stack>
+									<StaffDataView
+										objectKey="renewals_compliance"
+										urlNamespace="renewals_compliance"
+										rows={expiringCompliance}
+										columns={complianceColumns}
+										getRowId={complianceRowId}
+										enableRemoteViews={false}
+										availableLayouts={["table"]}
+										csvFilename="expiring-compliance"
+										isLoading={complianceQuery.isLoading}
+										onRowClick={openCompliance}
+										onOpenFull={openCompliance}
+										searchPlaceholder={t`Search organisations, frameworks, or owners`}
+										emptyTitle={t`No compliance records match this renewal horizon`}
+										emptyDescription={t`Pick a wider horizon above to see more records.`}
+									/>
+								</Stack>
+							</>
+						)}
 					</Tabs.Panel>
 				)}
 				{automations && (

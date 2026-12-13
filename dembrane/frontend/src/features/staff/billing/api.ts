@@ -801,49 +801,6 @@ export function useRemindInvoice() {
 	});
 }
 
-export interface MarkInvoicePaidPayload {
-	billingAccountId: string;
-	amountEur?: number;
-	isEInvoice?: boolean;
-	paymentSource?: string;
-	paymentReference?: string;
-}
-
-export function useMarkInvoicePaid() {
-	const qc = useQueryClient();
-	return useMutation({
-		mutationFn: async ({
-			billingAccountId,
-			amountEur,
-			isEInvoice = false,
-			paymentSource = "bank-transfer",
-			paymentReference,
-		}: MarkInvoicePaidPayload) =>
-			apiJson<Record<string, unknown>>(
-				`${BASE}/billing-accounts/${encodeURIComponent(billingAccountId)}/mark-invoice-paid`,
-				{
-					body: {
-						...(amountEur != null && amountEur > 0
-							? { amount_eur: amountEur }
-							: {}),
-						is_einvoice: isEInvoice,
-						...(paymentReference?.trim()
-							? { payment_reference: paymentReference.trim() }
-							: {}),
-						payment_source: paymentSource,
-					},
-					method: "POST",
-				},
-			),
-		onSuccess: () => {
-			void qc.invalidateQueries({ queryKey: staffBillingKeys.all });
-			void qc.invalidateQueries({
-				queryKey: ["v2", "admin", "billing-rollup"],
-			});
-		},
-	});
-}
-
 type OrgPlan = Pick<
 	AccountRow,
 	| "billing_account_id"

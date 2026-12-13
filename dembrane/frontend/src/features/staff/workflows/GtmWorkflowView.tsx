@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	Alert,
 	Anchor,
 	Badge,
 	Button,
@@ -26,6 +25,7 @@ import {
 	useState,
 } from "react";
 import { useSearchParams } from "react-router";
+import { ConfirmModal } from "@/components/common/ConfirmModal";
 import { I18nLink } from "@/components/common/i18nLink";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
@@ -76,6 +76,12 @@ import {
 	useUpdatePartnerPlaybook,
 	useUpdateResourceEditorial,
 } from "@/features/staff/gtm";
+import {
+	emptySearch,
+	type OrganisationChoice,
+	OrganisationSearch,
+} from "@/features/staff/sales-crm/OrganisationSearch";
+import { LoadFailure } from "@/features/staff/shell/LoadFailure";
 import {
 	useStaffGrant,
 	useStaffPermissions,
@@ -202,36 +208,29 @@ function linkCell(to: string, label: ReactNode): ReactNode {
 	);
 }
 
-interface LogRelationModalProps {
-	opened: boolean;
-	onClose: () => void;
-}
-
-function LogRelationModal({ opened, onClose }: LogRelationModalProps) {
+function LogRelationModal({ onClose }: { onClose: () => void }) {
 	const createRelation = useCreateGtmRelation();
-	const [sourceOrgId, setSourceOrgId] = useState("");
-	const [targetOrgId, setTargetOrgId] = useState("");
+	const [source, setSource] = useState<OrganisationChoice>(emptySearch);
+	const [target, setTarget] = useState<OrganisationChoice>(emptySearch);
+	const sourceId = source.kind === "selected" ? source.id : null;
+	const targetId = target.kind === "selected" ? target.id : null;
 	const [relationKind, setRelationKind] =
 		useState<GtmRelationKind>("introduced_by");
 	const [intermediaryMode, setIntermediaryMode] = useState("");
-	const [confidence, setConfidence] =
-		useState<GtmRelationConfidence>("verified");
+	const [confidence, setConfidence] = useState<GtmRelationConfidence | "">("");
 	const [occurredAt, setOccurredAt] = useState("");
 	const [notes, setNotes] = useState("");
 
-	const reset = useCallback(() => {
-		setSourceOrgId("");
-		setTargetOrgId("");
-		setRelationKind("introduced_by");
-		setIntermediaryMode("");
-		setConfidence("verified");
-		setOccurredAt("");
-		setNotes("");
-	}, []);
-
 	const handleSubmit = async (event: FormEvent) => {
 		event.preventDefault();
-		if (!sourceOrgId.trim() || !targetOrgId.trim()) return;
+		if (
+			!sourceId ||
+			!targetId ||
+			sourceId === targetId ||
+			!confidence ||
+			createRelation.isPending
+		)
+			return;
 		try {
 			await createRelation.mutateAsync({
 				confidence,
@@ -241,11 +240,10 @@ function LogRelationModal({ opened, onClose }: LogRelationModalProps) {
 				notes: notes.trim() || null,
 				...(occurredAt.trim() ? { occurred_at: occurredAt.trim() } : {}),
 				relation_kind: relationKind,
-				source_org_id: sourceOrgId.trim(),
-				target_org_id: targetOrgId.trim(),
+				source_org_id: sourceId,
+				target_org_id: targetId,
 			});
 			toast.success(t`Relationship logged.`);
-			reset();
 			onClose();
 		} catch (error) {
 			void notifyError(error);
@@ -254,27 +252,37 @@ function LogRelationModal({ opened, onClose }: LogRelationModalProps) {
 
 	return (
 		<Modal
-			opened={opened}
-			onClose={onClose}
+			opened
+			onClose={() => {
+				if (!createRelation.isPending) onClose();
+			}}
 			title={t`Log relationship`}
 			size="md"
 		>
 			<form onSubmit={handleSubmit}>
 				<Stack gap="sm">
-					<TextInput
-						label={t`Source organisation ID`}
-						placeholder="org-source-uuid"
-						required
-						value={sourceOrgId}
-						onChange={(event) => setSourceOrgId(event.currentTarget.value)}
+					<OrganisationSearch
+						label={t`Source organisation`}
+						value={source}
+						onChange={setSource}
 					/>
-					<TextInput
-						label={t`Target organisation ID`}
-						placeholder="org-target-uuid"
-						required
-						value={targetOrgId}
-						onChange={(event) => setTargetOrgId(event.currentTarget.value)}
+					<OrganisationSearch
+						label={t`Target organisation`}
+						value={target}
+						onChange={setTarget}
 					/>
+					{source.kind === "selected" &&
+						target.kind === "selected" &&
+						(source.id === target.id ? (
+							<Text role="alert" c="red" size="sm">
+								<Trans>Choose two different organisations.</Trans>
+							</Text>
+						) : (
+							<Text role="status" size="sm">
+								{source.label} → {formatGtmRelationKindLabel(relationKind)} →{" "}
+								{target.label}
+							</Text>
+						))}
 					<NativeSelect
 						label={t`Relation kind`}
 						data={[...GTM_RELATION_KIND_OPTIONS]}
@@ -292,7 +300,11 @@ function LogRelationModal({ opened, onClose }: LogRelationModalProps) {
 					<Group grow gap="sm">
 						<NativeSelect
 							label={t`Confidence`}
-							data={[...GTM_RELATION_CONFIDENCE_OPTIONS]}
+							required
+							data={[
+								{ label: t`Choose a confidence level`, value: "" },
+								...GTM_RELATION_CONFIDENCE_OPTIONS,
+							]}
 							value={confidence}
 							onChange={(event) =>
 								setConfidence(
@@ -317,11 +329,18 @@ function LogRelationModal({ opened, onClose }: LogRelationModalProps) {
 						<Button
 							type="submit"
 							loading={createRelation.isPending}
-							disabled={!sourceOrgId.trim() || !targetOrgId.trim()}
+							disabled={
+								!sourceId || !targetId || sourceId === targetId || !confidence
+							}
 						>
 							<Trans>Save relationship</Trans>
 						</Button>
-						<Button variant="subtle" onClick={onClose}>
+						<Button
+							type="button"
+							disabled={createRelation.isPending}
+							variant="subtle"
+							onClick={onClose}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>
@@ -331,12 +350,7 @@ function LogRelationModal({ opened, onClose }: LogRelationModalProps) {
 	);
 }
 
-interface LogSpendModalProps {
-	opened: boolean;
-	onClose: () => void;
-}
-
-function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
+function LogSpendModal({ onClose }: { onClose: () => void }) {
 	const createCost = useCreateGtmCost();
 	const [periodMonth, setPeriodMonth] = useState(currentYearMonth);
 	const [costCategory, setCostCategory] = useState("partner_grant");
@@ -344,19 +358,10 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 	const [amountEur, setAmountEur] = useState<number | string>(0);
 	const [hoursSpent, setHoursSpent] = useState<number | string>("");
 	const [cluster, setCluster] = useState("");
-	const [partnerOrgId, setPartnerOrgId] = useState("");
+	const [partner, setPartner] = useState<OrganisationChoice>(emptySearch);
+	const partnerIncomplete =
+		partner.kind === "search" && Boolean(partner.text.trim());
 	const [notes, setNotes] = useState("");
-
-	const reset = useCallback(() => {
-		setPeriodMonth(currentYearMonth());
-		setCostCategory("partner_grant");
-		setChannel("partner_hub");
-		setAmountEur(0);
-		setHoursSpent("");
-		setCluster("");
-		setPartnerOrgId("");
-		setNotes("");
-	}, []);
 
 	const parsedAmount =
 		typeof amountEur === "number" ? amountEur : Number(amountEur);
@@ -369,7 +374,14 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 
 	const handleSubmit = async (event: FormEvent) => {
 		event.preventDefault();
-		if (!periodMonth.trim() || !Number.isFinite(parsedAmount)) return;
+		if (
+			partnerIncomplete ||
+			!periodMonth.trim() ||
+			amountEur === "" ||
+			!Number.isFinite(parsedAmount) ||
+			createCost.isPending
+		)
+			return;
 		try {
 			await createCost.mutateAsync({
 				amount_cents: Math.round(parsedAmount * 100),
@@ -382,11 +394,10 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 						? parsedHours
 						: null,
 				notes: notes.trim() || null,
-				partner_org_id: partnerOrgId.trim() || null,
+				partner_org_id: partner.kind === "selected" ? partner.id : null,
 				period_month: periodMonth.trim(),
 			});
 			toast.success(t`Acquisition spend logged.`);
-			reset();
 			onClose();
 		} catch (error) {
 			void notifyError(error);
@@ -395,8 +406,10 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 
 	return (
 		<Modal
-			opened={opened}
-			onClose={onClose}
+			opened
+			onClose={() => {
+				if (!createCost.isPending) onClose();
+			}}
 			title={t`Log acquisition spend`}
 			size="md"
 		>
@@ -448,11 +461,11 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 							onChange={setHoursSpent}
 						/>
 					</Group>
-					<TextInput
-						label={t`Partner organisation ID`}
-						placeholder={t`Optional partner org UUID`}
-						value={partnerOrgId}
-						onChange={(event) => setPartnerOrgId(event.currentTarget.value)}
+					<OrganisationSearch
+						label={t`Partner organisation`}
+						optional
+						value={partner}
+						onChange={setPartner}
 					/>
 					<Textarea
 						label={t`Notes`}
@@ -464,11 +477,21 @@ function LogSpendModal({ opened, onClose }: LogSpendModalProps) {
 						<Button
 							type="submit"
 							loading={createCost.isPending}
-							disabled={!periodMonth.trim() || !Number.isFinite(parsedAmount)}
+							disabled={
+								partnerIncomplete ||
+								!periodMonth.trim() ||
+								amountEur === "" ||
+								!Number.isFinite(parsedAmount)
+							}
 						>
 							<Trans>Save spend</Trans>
 						</Button>
-						<Button variant="subtle" onClick={onClose}>
+						<Button
+							type="button"
+							disabled={createCost.isPending}
+							variant="subtle"
+							onClick={onClose}
+						>
 							<Trans>Cancel</Trans>
 						</Button>
 					</Group>
@@ -501,8 +524,9 @@ function GtmOverview({
 	canReadSignals: boolean;
 }) {
 	const [searchParams, setSearchParams] = useSearchParams();
-	const [logRelationOpen, setLogRelationOpen] = useState(false);
-	const [logSpendOpen, setLogSpendOpen] = useState(false);
+	const [dialog, setDialog] = useState<
+		null | "relation" | "spend" | { kind: "relation" | "spend"; id: string }
+	>(null);
 
 	const { automations } = useStaffPermissions();
 	const rawTab = searchParams.get("tab") as GtmTabKey | null;
@@ -717,19 +741,31 @@ function GtmOverview({
 		[],
 	);
 
-	const handleDeleteRelation = useCallback(
-		(id: string) => {
-			mutateDeleteRelation(id, {
-				onError: (error) => {
-					void notifyError(error);
-				},
-				onSuccess: () => {
-					toast.success(t`Relationship deleted.`);
-				},
-			});
-		},
-		[mutateDeleteRelation],
-	);
+	const remove = dialog && typeof dialog !== "string" ? dialog : null;
+	const relation =
+		remove?.kind === "relation"
+			? relations.find((row) => row.id === remove.id)
+			: undefined;
+	const cost =
+		remove?.kind === "spend"
+			? costs.find((row) => row.id === remove.id)
+			: undefined;
+	const deleting = deletingRelation || deletingCost;
+	const confirmDelete = () => {
+		if (!canWrite || deleting || !remove || (!relation && !cost)) return;
+		const mutate = relation ? mutateDeleteRelation : mutateDeleteCost;
+		mutate(remove.id, {
+			onError: (error) => {
+				void notifyError(error);
+			},
+			onSuccess: () => {
+				setDialog(null);
+				toast.success(
+					relation ? t`Relationship deleted.` : t`Spend entry deleted.`,
+				);
+			},
+		});
+	};
 
 	const relationColumns = useMemo<StaffColumnDef<GtmRelationRow>[]>(
 		() => [
@@ -833,7 +869,7 @@ function GtmOverview({
 						loading={deletingRelation && deletingRelationId === row.id}
 						onClick={(event) => {
 							event.stopPropagation();
-							handleDeleteRelation(row.id);
+							setDialog({ id: row.id, kind: "relation" });
 						}}
 					>
 						<Trans>Delete</Trans>
@@ -842,7 +878,7 @@ function GtmOverview({
 				width: 112,
 			},
 		],
-		[canWrite, deletingRelation, deletingRelationId, handleDeleteRelation],
+		[canWrite, deletingRelation, deletingRelationId],
 	);
 
 	const handlePartnerStageChange = useCallback(
@@ -1285,20 +1321,6 @@ function GtmOverview({
 		[],
 	);
 
-	const handleDeleteCost = useCallback(
-		(id: string) => {
-			mutateDeleteCost(id, {
-				onError: (error) => {
-					void notifyError(error);
-				},
-				onSuccess: () => {
-					toast.success(t`Spend entry deleted.`);
-				},
-			});
-		},
-		[mutateDeleteCost],
-	);
-
 	const costColumns = useMemo<StaffColumnDef<GtmAcquisitionCostRow>[]>(
 		() => [
 			{
@@ -1404,7 +1426,7 @@ function GtmOverview({
 						loading={deletingCost && deletingCostId === row.id}
 						onClick={(event) => {
 							event.stopPropagation();
-							handleDeleteCost(row.id);
+							setDialog({ id: row.id, kind: "spend" });
 						}}
 					>
 						<Trans>Delete</Trans>
@@ -1413,20 +1435,14 @@ function GtmOverview({
 				width: 112,
 			},
 		],
-		[canWrite, deletingCost, deletingCostId, handleDeleteCost],
+		[canWrite, deletingCost, deletingCostId],
 	);
 
 	return (
 		<Stack gap="md" data-testid="gtm-workflow-view">
 			{overviewQuery.isError ? (
-				<Alert color="red">
-					<Trans>
-						Could not load Go-To-Market metrics. Try again in a moment.
-					</Trans>
-				</Alert>
-			) : null}
-
-			{overviewQuery.isLoading && !data ? (
+				<LoadFailure retry={() => void overviewQuery.refetch()} />
+			) : overviewQuery.isLoading && !data ? (
 				<Skeleton h={82} />
 			) : (
 				<StatStrip
@@ -1496,7 +1512,7 @@ function GtmOverview({
 									variant="default"
 									leftSection={<Plus size={16} weight="light" />}
 									disabled={!canWrite}
-									onClick={() => setLogRelationOpen(true)}
+									onClick={() => setDialog("relation")}
 								>
 									<Trans>Log relationship</Trans>
 								</Button>
@@ -1604,7 +1620,7 @@ function GtmOverview({
 									variant="default"
 									leftSection={<Plus size={16} weight="light" />}
 									disabled={!canWrite}
-									onClick={() => setLogSpendOpen(true)}
+									onClick={() => setDialog("spend")}
 								>
 									<Trans>Log spend</Trans>
 								</Button>
@@ -1634,14 +1650,50 @@ function GtmOverview({
 				)}
 			</Tabs>
 
-			<LogRelationModal
-				opened={logRelationOpen}
-				onClose={() => setLogRelationOpen(false)}
-			/>
-			<LogSpendModal
-				opened={logSpendOpen}
-				onClose={() => setLogSpendOpen(false)}
-			/>
+			{canWrite && dialog === "relation" && (
+				<LogRelationModal onClose={() => setDialog(null)} />
+			)}
+			{canWrite && dialog === "spend" && (
+				<LogSpendModal onClose={() => setDialog(null)} />
+			)}
+			{canWrite && (relation || cost) && (
+				<ConfirmModal
+					opened
+					focusBody
+					onClose={() => {
+						if (!deleting) setDialog(null);
+					}}
+					onConfirm={confirmDelete}
+					loading={deleting}
+					confirmColor="red"
+					confirmLabel={
+						relation ? t`Delete relationship` : t`Delete spend entry`
+					}
+					title={
+						relation
+							? t`Delete this relationship?`
+							: t`Delete this spend entry?`
+					}
+					message={
+						relation
+							? [
+									relation.source_org_name ?? relation.source_org_id,
+									formatGtmRelationKindLabel(relation.relation_kind),
+									relation.target_org_name ?? relation.target_org_id,
+								].join(" → ")
+							: cost &&
+								[
+									cost.period_month,
+									formatGtmCostCategoryLabel(cost.cost_category),
+									cost.partner_org_name,
+									`${cost.currency} ${(cost.amount_cents / 100).toFixed(2)}`,
+									cost.external_ref,
+								]
+									.filter(Boolean)
+									.join(" · ")
+					}
+				/>
+			)}
 		</Stack>
 	);
 }

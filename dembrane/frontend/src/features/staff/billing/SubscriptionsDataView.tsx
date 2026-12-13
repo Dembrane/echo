@@ -1,6 +1,15 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Badge, Box, Button, Group, Stack, Text } from "@mantine/core";
+import {
+	Alert,
+	Anchor,
+	Badge,
+	Box,
+	Button,
+	Group,
+	Stack,
+	Text,
+} from "@mantine/core";
 import {
 	ArrowSquareOut,
 	GearSix,
@@ -10,12 +19,14 @@ import {
 } from "@phosphor-icons/react";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { ErrorNotice } from "@/components/error/ErrorNotice";
 import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { hasOwn } from "@/lib/hasOwn";
 import { formatTrendValue } from "../charts";
 import { WorkspaceAdminModal } from "../org360/WorkspaceAdminControls";
 import { SplitDrawer } from "../shell";
+import { useSelectedRecord } from "../shell/recordNavigation";
 import {
 	type QuickFilterDef,
 	type SavedViewPreset,
@@ -42,7 +53,7 @@ export interface SubscriptionAccountRecord {
 	org_name: string;
 	account_scope: "organisation" | "workspace" | null;
 	tier: string;
-	status: "paid" | "managed" | "trial" | "comped" | "inactive";
+	status: "free" | "paid" | "managed" | "trial" | "comped" | "inactive";
 	audio_hours: number;
 	audio_hours_included: number | null;
 	peak_hours_pct: number | null;
@@ -106,6 +117,7 @@ const STATUS_LABELS: Readonly<Record<string, string>> = {
 	active: "Active",
 	churned: "Churned",
 	comped: "Comped",
+	free: "Free",
 	inactive: "Inactive",
 	managed: "Managed",
 	paid: "Paid",
@@ -214,7 +226,9 @@ export function buildSubscriptionRecords(
 					? "managed"
 					: account.is_comped
 						? "comped"
-						: "paid";
+						: account.tier === "free"
+							? "free"
+							: "paid";
 
 		return {
 			account,
@@ -484,6 +498,8 @@ export function SubscriptionsDataView({
 }: SubscriptionsDataViewProps) {
 	const navigate = useI18nNavigate();
 	const workspaceAccess = useStaffGrant("staff:workspaces");
+	const canOpenOrg = useStaffGrant("staff:accounts").read;
+	const canChange = useStaffGrant("staff:billing").write;
 	const shouldFetch = externalRollup === undefined;
 	const rollupQuery = useBillingRollup(monthOffset, { enabled: shouldFetch });
 	const resolvedRollup = externalRollup ?? rollupQuery.data ?? null;
@@ -499,25 +515,19 @@ export function SubscriptionsDataView({
 		[allRecords, externalFilter, externalTier],
 	);
 
-	const [selectedAccountId, setSelectedAccountId] = useState<string | null>(
-		null,
-	);
 	const [managedWorkspace, setManagedWorkspace] = useState<BillingRow | null>(
 		null,
 	);
 
-	const selectedIndex = useMemo(
-		() =>
-			selectedAccountId
-				? scopedRecords.findIndex((r) => r.id === selectedAccountId)
-				: -1,
-		[scopedRecords, selectedAccountId],
-	);
-	const selectedRecord =
-		selectedIndex >= 0 ? scopedRecords[selectedIndex] : null;
-
+	const {
+		selectedIndex,
+		selected: selectedRecord,
+		missing,
+		select: setSelectedAccountId,
+	} = useSelectedRecord("billing_account_id", scopedRecords);
 	const presets = useMemo<SavedViewPreset[]>(() => {
 		const atCapCount = scopedRecords.filter((r) => r.at_or_near_cap).length;
+		const freeCount = scopedRecords.filter((r) => r.tier === "free").length;
 		const trialCount = scopedRecords.filter((r) => r.is_trial).length;
 		const managedCount = scopedRecords.filter((r) => r.is_managed).length;
 		const compedCount = scopedRecords.filter((r) => r.is_comped).length;
@@ -534,6 +544,12 @@ export function SubscriptionsDataView({
 				filters: [{ field: "at_or_near_cap", operator: "eq", value: true }],
 				id: "at-cap",
 				name: t`Approaching or at cap`,
+			},
+			{
+				badgeCount: freeCount,
+				filters: [{ field: "tier", operator: "eq", value: "free" }],
+				id: "free",
+				name: t`Free tier`,
 			},
 			{
 				badgeCount: trialCount,
@@ -628,6 +644,7 @@ export function SubscriptionsDataView({
 				label: t`Status`,
 				options: [
 					{ color: "green", label: t`Paid`, value: "paid" },
+					{ color: "gray", label: t`Free`, value: "free" },
 					{ color: "primary", label: t`Managed`, value: "managed" },
 					{ color: "gray", label: t`Trial`, value: "trial" },
 					{ color: "gray", label: t`Comped`, value: "comped" },
@@ -878,8 +895,25 @@ export function SubscriptionsDataView({
 		</Group>
 	) : undefined;
 
+	if (shouldFetch && rollupQuery.isError)
+		return (
+			<ErrorNotice
+				inSupport
+				error={rollupQuery.error}
+				onRetry={() => void rollupQuery.refetch()}
+			/>
+		);
 	return (
 		<Stack gap="md">
+			{missing && !isLoading && (
+				<Alert
+					role="status"
+					withCloseButton
+					onClose={() => setSelectedAccountId(null)}
+				>
+					<Trans>This account is unavailable in the current list.</Trans>
+				</Alert>
+			)}
 			<StaffDataView
 				objectKey="subscription"
 				urlNamespace="subscriptions"
@@ -899,7 +933,7 @@ export function SubscriptionsDataView({
 				emptyDescription={t`Billing accounts will appear here once workspaces are created.`}
 				onOpenPeek={(row) => setSelectedAccountId(row.id)}
 				onOpenFull={(row) => {
-					if (row.org_id) {
+					if (canOpenOrg && row.org_id) {
 						navigate(`/staff/accounts/${row.org_id}`);
 					} else {
 						setSelectedAccountId(row.id);
@@ -929,7 +963,7 @@ export function SubscriptionsDataView({
 						: undefined
 				}
 				actions={
-					selectedRecord?.org_id ? (
+					canOpenOrg && selectedRecord?.org_id ? (
 						<Anchor
 							component={Link}
 							to={`/staff/accounts/${selectedRecord.org_id}`}
@@ -1146,19 +1180,17 @@ export function SubscriptionsDataView({
 						</Stack>
 
 						<Group gap="sm" wrap="wrap">
-							{(selectedRecord.org_name || selectedRecord.label) && (
+							{selectedRecord.org_id && (
 								<Button
 									component={Link}
-									to={`/staff/invoices?q=${encodeURIComponent(
-										selectedRecord.org_name || selectedRecord.label,
-									)}`}
+									to={`/staff/invoices?org_id=${encodeURIComponent(selectedRecord.org_id)}`}
 									size="xs"
 									leftSection={<Receipt size={16} weight="light" />}
 								>
 									<Trans>View invoices for this organisation</Trans>
 								</Button>
 							)}
-							{selectedRecord.org_id && (
+							{canOpenOrg && selectedRecord.org_id && (
 								<Button
 									component={Link}
 									to={`/staff/accounts/${selectedRecord.org_id}`}
@@ -1170,7 +1202,7 @@ export function SubscriptionsDataView({
 							)}
 						</Group>
 
-						{renderLegacyActions && (
+						{canChange && renderLegacyActions && (
 							<Stack gap="xs">
 								<Text size="xs" c="dimmed">
 									<Trans>Account controls</Trans>

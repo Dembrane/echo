@@ -458,7 +458,32 @@ describe("a saved view as an audience", () => {
       }),
     ).toEqual({ filter: { search: "utrecht", orgStages: ["customer"] }, unsupported: [] });
     expect(store.audienceOfViewState({})).toEqual({ filter: {}, unsupported: [] });
-    expect(store.audienceOfViewState(null)).toEqual({ filter: {}, unsupported: [] });
+    for (const state of [null, [], "corrupt", 1])
+      expect(store.audienceOfViewState(state).unsupported).toEqual(["state"]);
+  });
+
+  test("only directory segments that map exactly to an account stage can define an audience", () => {
+    const directory = (value: string[]) =>
+      store.audienceOfViewState({ filters: [{ field: "segment", operator: "in", value }] });
+    expect(directory(["customer", "churned"])).toEqual({
+      filter: { orgStages: ["customer", "churned"] },
+      unsupported: [],
+    });
+    for (const other of ["pipeline", "partner", "signup", "prospect"])
+      expect(directory(["customer", other]).unsupported).toEqual(["segment in"]);
+    expect(store.audienceOfViewState({ filters: "bad" }).unsupported).toEqual(["filters"]);
+    for (const state of [
+      { q: "a".repeat(201) },
+      { q: 42 },
+      { search: null },
+      { q: "one", search: "two" },
+    ])
+      expect(store.audienceOfViewState(state).unsupported).toEqual(["search"]);
+    for (const value of ["england", "en-invalid", "nl-BE"])
+      expect(
+        store.audienceOfViewState({ filters: [{ field: "language", operator: "eq", value }] })
+          .unsupported,
+      ).toEqual(["language eq"]);
   });
 
   test("a rule the audience cannot follow is named, never dropped", () => {
@@ -1351,6 +1376,30 @@ run("email communications against Postgres", () => {
       expect(m.headers).toBeUndefined();
     }
     now = TUESDAY;
+  });
+
+  test("a missed schedule leaves the approved campaign untouched until staff choose a new time", async () => {
+    const id = await approved("Review the schedule");
+    const mark = memory.sent.length;
+    const endpoint = `${A}/campaigns/${id}`;
+    for (const delay of [-60000, 0]) {
+      const result = await call("POST", `${endpoint}/send`, {
+        scheduledAt: new Date(now.getTime() + delay).toISOString(),
+      });
+      expect(result.status).toBe(422);
+      expect((await call("GET", endpoint)).json.campaign).toMatchObject({
+        status: "approved",
+        scheduledAt: null,
+        startedAt: null,
+      });
+      expect((await store.sendsSummary(db(), id)).queued).toBe(0);
+      expect(memory.sent.length).toBe(mark);
+    }
+    const scheduledAt = new Date(now.getTime() + 3600000).toISOString();
+    const result = await call("POST", `${endpoint}/send`, { scheduledAt });
+    expect(result.json.campaign).toMatchObject({ status: "scheduled", scheduledAt });
+    expect(memory.sent.length).toBe(mark);
+    expect((await call("POST", `${endpoint}/cancel`, {})).status).toBe(200);
   });
 
   test("outside the sending window a product email waits, and the next run sends it once", async () => {
@@ -2666,6 +2715,42 @@ run("email communications against Postgres", () => {
       filters: [{ field: "stage", operator: "eq", value: "churned" }],
     });
     expect(await reached(churned)).toEqual(both);
+    const owners = await view(6, {
+      filters: [
+        { field: "segment", operator: "eq", value: "churned" },
+        { field: "role", operator: "eq", value: "owner" },
+      ],
+    });
+    const checked = await call("POST", `${A}/audience/preview`, {
+      ...service,
+      savedViewId: owners,
+    });
+    expect(checked.json.appliedFilter).toEqual({
+      base: "org_members",
+      orgStages: ["churned"],
+      orgRoles: ["owner"],
+    });
+    expect(checked.json.eligibleCount).toBe(1);
+    for (const audienceFilter of [
+      { base: "room_people" },
+      { base: "both" },
+      { base: "training_attendees" },
+      { base: "org_members", includeGovernanceContacts: true },
+    ]) {
+      const input = { ...service, savedViewId: owners, audienceFilter };
+      const rejected = await call("POST", `${A}/audience/preview`, input);
+      expect(rejected.status).toBe(422);
+      expect(rejected.json.detail).toContain("organisation role");
+      expect(
+        (
+          await call(
+            "POST",
+            `${A}/campaigns`,
+            productCampaign("Blocked", { ...input, topic: null }),
+          )
+        ).status,
+      ).toBe(422);
+    }
     expect(await reached(await view(2, { q: "rijnland" }))).toEqual(both);
     expect(
       await reached(
@@ -3455,6 +3540,7 @@ run("email communications against Postgres", () => {
     const theirs = await view(1, { ownerStaffUserId: STAFF_B.id });
     const shared = await view(2, { ownerStaffUserId: STAFF_B.id, isShared: true });
     const nobodys = await view(3, {});
+    const otherTable = await view(4, { objectKey: "invoice", isShared: true });
     const missing = n("5b", 99);
     const service = { messageClass: "service", audienceFilter: { base: "org_members" } };
     const preview = (savedViewId: string) =>
@@ -3464,7 +3550,7 @@ run("email communications against Postgres", () => {
     // One answer for a view that is someone else's and one that never was: nothing of the
     // view comes back, not its search, not its rules, not the people it selects.
     const answers = [];
-    for (const savedViewId of [theirs, nobodys, missing]) {
+    for (const savedViewId of [theirs, nobodys, missing, otherTable]) {
       const res = await preview(savedViewId);
       expect(res.status).toBe(422);
       expect(res.json.detail).toContain("no longer exists");
@@ -3479,7 +3565,21 @@ run("email communications against Postgres", () => {
       expect(JSON.stringify(created.json)).not.toMatch(/rijnland|churned/i);
     }
     expect(answers[0]).toEqual(answers[2]);
-    // A shared view is anyone's to use, and one's own is one's own.
+    expect(answers[3]).toEqual(answers[2]);
+    // Drafting permission does not confer access to saved organisation views.
+    as = { ...staffA, staffPolicies: ["staff:announcements"] };
+    expect((await preview(shared)).json).toEqual(answers[2]);
+    expect(
+      (
+        await call(
+          "POST",
+          `${A}/campaigns`,
+          productCampaign("Blocked", { ...service, topic: null, savedViewId: shared }),
+        )
+      ).status,
+    ).toBe(422);
+    // Reading the source does not require the ability to edit the organisation.
+    as = { ...as, staffReadOnly: ["staff:accounts"] };
     const open = await preview(shared);
     expect(open.status).toBe(200);
     expect(open.json.eligibleCount).toBe(2);
@@ -3495,6 +3595,10 @@ run("email communications against Postgres", () => {
     );
     expect(carried.status).toBe(201);
     const id = carried.json.campaign.id as string;
+    as = { ...staffB, staffPolicies: ["staff:announcements"] };
+    expect((await preview(theirs)).json).toEqual(answers[2]);
+    expect((await call("PATCH", `${A}/campaigns/${id}`, { savedViewId: shared })).status).toBe(422);
+    expect((await call("POST", `${A}/campaigns/${id}/request-approval`, {})).status).toBe(422);
     as = staffA;
     expect(
       (await call("PATCH", `${A}/campaigns/${id}`, { audienceFilter: { base: "org_members" } }))

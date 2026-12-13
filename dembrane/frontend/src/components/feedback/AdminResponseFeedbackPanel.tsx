@@ -32,6 +32,7 @@ import { ChatMessage } from "@/components/chat/ChatMessage";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
 import { StaffI18n } from "@/features/staff/i18n";
+import { useStaffGrant } from "@/features/staff/shell/useStaffGrant";
 import {
 	FeedbackFollowUpBar,
 	type FeedbackTriageState,
@@ -569,6 +570,7 @@ export const AdminResponseFeedbackPanel = () => {
 
 /** Empty marker while untriaged; otherwise the state pill and any linked ticket. */
 const TriageMark = ({ state }: { state: FeedbackTriageState | undefined }) => {
+	const { read: canReadTicket } = useStaffGrant("staff:support");
 	if (!state || state.triage_status === "untriaged") return <EmptyCell />;
 	const color =
 		state.triage_status === "reviewed"
@@ -585,7 +587,7 @@ const TriageMark = ({ state }: { state: FeedbackTriageState | undefined }) => {
 	return (
 		<Group gap="xs" wrap="nowrap" data-testid="response-feedback-triage">
 			<SelectPill label={label} color={color} />
-			{state.linked_ticket_id && (
+			{canReadTicket && state.linked_ticket_id && (
 				<Anchor
 					component={I18nLink}
 					to={`/staff/support/${state.linked_ticket_id}`}
@@ -687,8 +689,6 @@ const FeedbackDetail = ({ row }: { row: AdminResponseFeedbackRow }) => {
 					feedbackId={row.id}
 					userEmail={row.user_email}
 					workspaceId={row.workspace_id}
-					prompt={row.context.prompt}
-					responseSnapshot={row.response_snapshot}
 					comment={row.comment}
 				/>
 			</StaffI18n>

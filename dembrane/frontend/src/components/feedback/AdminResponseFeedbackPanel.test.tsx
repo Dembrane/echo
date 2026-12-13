@@ -113,6 +113,12 @@ const stubFetch = (
 		vi.fn(async (input: RequestInfo | URL) => {
 			const url = String(input);
 			asked.push(url);
+			if (url.endsWith("/v2/me"))
+				return Response.json({
+					directus_user_id: "viewer",
+					is_staff: true,
+					staff_policies: ["staff:feedback", "staff:support"],
+				});
 			if (url.includes("/v2/admin/views")) {
 				return new Response(JSON.stringify({ views: [] }), {
 					headers: { "Content-Type": "application/json" },

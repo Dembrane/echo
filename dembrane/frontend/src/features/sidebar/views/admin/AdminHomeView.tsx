@@ -15,7 +15,7 @@ import {
 	staffNavigation,
 	tableShortcut,
 } from "@/features/staff/shell/workflowTables";
-import { useTriageQueue } from "@/features/staff/triage/api";
+import { useOpenTriageCount } from "@/features/staff/triage/api";
 import { useV2Me } from "@/hooks/useV2Me";
 import { cn } from "@/lib/utils";
 import { BackButton } from "../../primitives/BackButton";
@@ -101,10 +101,9 @@ function WorkflowMenu({ nav }: { nav: ReturnType<typeof staffNavigation> }) {
 	const [returnTo, setReturnTo] = useState<SidebarScreen>("home");
 	const [query, setQuery] = useState("");
 	const inRail = useInRail();
-	const { data: triage } = useTriageQueue({
-		enabled: top.some((item) => item.id === "triage"),
-	});
-	const openTriage = triage?.counts.all ?? 0;
+	const openTriage = useOpenTriageCount(
+		top.some((item) => item.id === "triage"),
+	);
 	const label = (name: string) => (
 		<span
 			className={

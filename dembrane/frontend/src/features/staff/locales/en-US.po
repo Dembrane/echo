@@ -76,12 +76,9 @@ msgstr "{0} account seats"
 msgid "{0} active"
 msgstr "{0} active"
 
-#. placeholder {0}: selectedPrincipal.display_name
-#. placeholder {1}: selectedBundle.label
-#. placeholder {2}: diff.unchanged
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "{0} already matches {1} ({2} policies unchanged)."
-msgstr "{0} already matches {1} ({2} policies unchanged)."
+#~ msgid "{0} already matches {1} ({2} policies unchanged)."
+#~ msgstr "{0} already matches {1} ({2} policies unchanged)."
 
 #. placeholder {0}: weekdayPlural(dow)
 #: src/features/staff/automations/api.ts
@@ -138,8 +135,12 @@ msgstr "{0} deals · Active value {1}"
 
 #. placeholder {0}: diff.unchanged
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "{0} existing policies stay unchanged."
-msgstr "{0} existing policies stay unchanged."
+msgid "{0} existing policies keep their access levels and expiry dates."
+msgstr "{0} existing policies keep their access levels and expiry dates."
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+#~ msgid "{0} existing policies stay unchanged."
+#~ msgstr "{0} existing policies stay unchanged."
 
 #. placeholder {0}: leaked.length
 #: src/features/staff/resources/PublicManifestModal.tsx
@@ -436,6 +437,10 @@ msgstr "{emergingCount} emerging · {0} tracked"
 msgid "{estimatedCount} unique email addresses detected"
 msgstr "{estimatedCount} unique email addresses detected"
 
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "{levels} ({temporary} temporary)"
+msgstr "{levels} ({temporary} temporary)"
+
 #: src/features/staff/workflows/AccessWorkflowView.tsx
 msgid "{offboardingAlerts} offboarding alerts require revocation"
 msgstr "{offboardingAlerts} offboarding alerts require revocation"
@@ -492,6 +497,10 @@ msgstr "{publishedMedia} published · {0} total"
 msgid "{quotedCount} quoted"
 msgstr "{quotedCount} quoted"
 
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "{read} read only"
+msgstr "{read} read only"
+
 #: src/features/staff/people/PeopleDirectory.tsx
 msgid "{recordsFormatted} records"
 msgstr "{recordsFormatted} records"
@@ -528,6 +537,10 @@ msgstr "{wonCount} won · {lostCount} lost"
 #: src/features/staff/sales-crm/DealsPanel.tsx
 msgid "{wonCount} won deals"
 msgstr "{wonCount} won deals"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "{write} write"
+msgstr "{write} write"
 
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 #~ msgid "+ New custom field"
@@ -649,8 +662,8 @@ msgid "60d"
 msgstr "60d"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "7-day cap reached"
-msgstr "7-day cap reached"
+#~ msgid "7-day cap reached"
+#~ msgstr "7-day cap reached"
 
 #: src/features/staff/billing/SubscriptionsAnalyticsHeader.tsx
 msgid "80% or more used"
@@ -698,6 +711,10 @@ msgstr "Access & staff"
 #: src/features/staff/workflows/AccessWorkflowView.tsx
 msgid "Access at a glance"
 msgstr "Access at a glance"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Access ends at 23:59 UTC on this date. Leave blank for an ongoing grant."
+msgstr "Access ends at 23:59 UTC on this date. Leave blank for an ongoing grant."
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
@@ -1004,10 +1021,9 @@ msgstr "Active paying"
 msgid "Active pipeline"
 msgstr "Active pipeline"
 
-#. placeholder {0}: match.extra_policies.join(", ")
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Active policies: {0}"
-msgstr "Active policies: {0}"
+#~ msgid "Active policies: {0}"
+#~ msgstr "Active policies: {0}"
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #~ msgid "Active practitioners"
@@ -1138,10 +1154,14 @@ msgstr "Add walk-in participant"
 msgid "Added"
 msgstr "Added"
 
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+#~ msgid "Added ({0})"
+#~ msgstr "Added ({0})"
+
 #. placeholder {0}: diff.added.length
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Added ({0})"
-msgstr "Added ({0})"
+msgid "Added with write access and no expiry ({0})"
+msgstr "Added with write access and no expiry ({0})"
 
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Additional triage queues"
@@ -1156,8 +1176,7 @@ msgid "Addresses that no longer receive email."
 msgstr "Addresses that no longer receive email."
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Admin"
@@ -1248,8 +1267,8 @@ msgid "AI response feedback submitted by this person will appear here."
 msgstr "AI response feedback submitted by this person will appear here."
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Aligned role bundle with quarterly least-privilege review."
-msgstr "Aligned role bundle with quarterly least-privilege review."
+#~ msgid "Aligned role bundle with quarterly least-privilege review."
+#~ msgstr "Aligned role bundle with quarterly least-privilege review."
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -1313,6 +1332,10 @@ msgstr "All dated renewals"
 msgid "All deals"
 msgstr "All deals"
 
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "All languages"
+msgstr "All languages"
+
 #: src/features/staff/communications/InAppAnnouncementsPanel.tsx
 #~ msgid "All levels"
 #~ msgstr "All levels"
@@ -1328,6 +1351,14 @@ msgstr "All open"
 #: src/features/staff/communications/labels.tsx
 #~ msgid "All optional topics"
 #~ msgstr "All optional topics"
+
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "All organisation roles"
+msgstr "All organisation roles"
+
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "All organisation stages"
+msgstr "All organisation stages"
 
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "All organisations"
@@ -1373,6 +1404,10 @@ msgstr "All statuses"
 msgid "All subscriptions"
 msgstr "All subscriptions"
 
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "All tiers"
+msgstr "All tiers"
+
 #: src/features/staff/objects/ConsentObjectPage.tsx
 msgid "All topics"
 msgstr "All topics"
@@ -1395,7 +1430,6 @@ msgstr "Already enrolled"
 msgid "Also ending within {RENEWAL_WINDOW_DAYS} days: {0}."
 msgstr "Also ending within {RENEWAL_WINDOW_DAYS} days: {0}."
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Also publish as an in-app announcement"
 msgstr "Also publish as an in-app announcement"
@@ -1453,8 +1487,8 @@ msgstr "Anonymous viewer"
 #~ msgstr "Any audience"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Any saved view"
-msgstr "Any saved view"
+#~ msgid "Any saved view"
+#~ msgstr "Any saved view"
 
 #: src/features/staff/resources/ResourcesPage.tsx
 #~ msgid "Any visibility"
@@ -1504,11 +1538,21 @@ msgstr "Append-only staff actions"
 #~ msgid "Append-only staff audit log. Actor display names and emails resolve dynamically from live staff accounts."
 #~ msgstr "Append-only staff audit log. Actor display names and emails resolve dynamically from live staff accounts."
 
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "Applied rules"
+msgstr "Applied rules"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Apply staff type"
 msgstr "Apply staff type"
+
+#. placeholder {0}: principal.display_name
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Apply staff type to {0}"
+msgstr "Apply staff type to {0}"
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 msgid "Approaching cap"
@@ -1547,10 +1591,9 @@ msgstr "Approved"
 msgid "Approved by CISO for Q4 customer onboarding operations."
 msgstr "Approved by CISO for Q4 customer onboarding operations."
 
-#. placeholder {0}: campaign.recipientCount
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Approved for {0} recipients. Leave blank to send immediately."
-msgstr "Approved for {0} recipients. Leave blank to send immediately."
+#~ msgid "Approved for {0} recipients. Leave blank to send immediately."
+#~ msgstr "Approved for {0} recipients. Leave blank to send immediately."
 
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
@@ -1710,12 +1753,25 @@ msgstr "Attended: {0}"
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Audience"
 msgstr "Audience"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Audience checks, rendered previews and test messages require drafting access."
+msgstr "Audience checks, rendered previews and test messages require drafting access."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Audience eligibility"
 msgstr "Audience eligibility"
+
+#: src/features/staff/communications/AudienceEstimate.tsx
+msgid "Audience estimate"
+msgstr "Audience estimate"
+
+#: src/features/staff/communications/CommunicationsPage.tsx
+msgid "Audience preview"
+msgstr "Audience preview"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 msgid "Audiences & consent"
@@ -1865,12 +1921,12 @@ msgstr "Back to list"
 #~ msgstr "Back-translation check (English)"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Bank / Exact reference"
-msgstr "Bank / Exact reference"
+#~ msgid "Bank / Exact reference"
+#~ msgstr "Bank / Exact reference"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Bank transfer"
-msgstr "Bank transfer"
+#~ msgid "Bank transfer"
+#~ msgstr "Bank transfer"
 
 #: src/features/staff/communications/InAppAnnouncementsPanel.tsx
 #~ msgid "Banner level"
@@ -1897,6 +1953,10 @@ msgstr "Base price"
 msgid "Base price (EUR)"
 msgstr "Base price (EUR)"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Because you created this campaign, another staff member with send permission must approve it."
+msgstr "Because you created this campaign, another staff member with send permission must approve it."
+
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 #~ msgid "Best-connected members"
 #~ msgstr "Best-connected members"
@@ -1918,8 +1978,7 @@ msgid "Billable seats"
 msgstr "Billable seats"
 
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Billing"
@@ -1944,6 +2003,10 @@ msgstr "Billing and invoicing details complete"
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "Billing cycle (UTC)"
 msgstr "Billing cycle (UTC)"
+
+#: src/features/staff/sales-crm/DealWonReview.tsx
+msgid "Billing details have not been confirmed."
+msgstr "Billing details have not been confirmed."
 
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "BIO / ISO 27001"
@@ -2014,8 +2077,8 @@ msgid "Brevo unsubscribe & bounce CSV import"
 msgstr "Brevo unsubscribe & bounce CSV import"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Broadcast audience resolution queries only controller-data tables (organisations, memberships, room people, and training attendees). Participant transcripts, audio, and survey tables are never joined or readable here."
-msgstr "Broadcast audience resolution queries only controller-data tables (organisations, memberships, room people, and training attendees). Participant transcripts, audio, and survey tables are never joined or readable here."
+#~ msgid "Broadcast audience resolution queries only controller-data tables (organisations, memberships, room people, and training attendees). Participant transcripts, audio, and survey tables are never joined or readable here."
+#~ msgstr "Broadcast audience resolution queries only controller-data tables (organisations, memberships, room people, and training attendees). Participant transcripts, audio, and survey tables are never joined or readable here."
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 msgid "Broadcast stream"
@@ -2042,10 +2105,10 @@ msgid "Buyer committee audience"
 msgstr "Buyer committee audience"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Buyer-committee labels"
-msgstr "Buyer-committee labels"
+#~ msgid "Buyer-committee labels"
+#~ msgstr "Buyer-committee labels"
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Buyer-committee room labels"
 msgstr "Buyer-committee room labels"
 
@@ -2074,8 +2137,8 @@ msgid "Calculated commission"
 msgstr "Calculated commission"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Calculating how many recipients qualify under Tw Art. 11.7 and active suppressions..."
-msgstr "Calculating how many recipients qualify under Tw Art. 11.7 and active suppressions..."
+#~ msgid "Calculating how many recipients qualify under Tw Art. 11.7 and active suppressions..."
+#~ msgstr "Calculating how many recipients qualify under Tw Art. 11.7 and active suppressions..."
 
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Calculator"
@@ -2133,7 +2196,7 @@ msgstr "Campaign queued for delivery."
 msgid "Campaign returned to draft."
 msgstr "Campaign returned to draft."
 
-#. placeholder {0}: formatDateTime(iso)
+#. placeholder {0}: formatDateTime(scheduledAt)
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Campaign scheduled for {0}."
 msgstr "Campaign scheduled for {0}."
@@ -2175,7 +2238,7 @@ msgstr "Can change"
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/sales-crm/NewDealModal.tsx
-#: src/features/staff/sales-crm/DealDetailPage.tsx
+#: src/features/staff/sales-crm/DealWonReview.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/partners/PartnerModals.tsx
 #: src/features/staff/partners/PartnerModals.tsx
@@ -2192,7 +2255,6 @@ msgstr "Can change"
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/billing/InvoicesLedgerView.tsx
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
@@ -2424,6 +2486,14 @@ msgstr "Certified practitioner"
 msgid "Certified practitioners"
 msgstr "Certified practitioners"
 
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
+msgid "Change"
+msgstr "Change"
+
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
+msgid "Change {label}"
+msgstr "Change {label}"
+
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #~ msgid "Change admin"
@@ -2446,11 +2516,10 @@ msgid "Change the schedule"
 msgstr "Change the schedule"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Change type"
-msgstr "Change type"
+#~ msgid "Change type"
+#~ msgstr "Change type"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Changemaker"
 msgstr "Changemaker"
 
@@ -2479,13 +2548,30 @@ msgstr "Channel group"
 msgid "Channel: <0>{0}</0>"
 msgstr "Channel: <0>{0}</0>"
 
+#: src/features/staff/sales-crm/DealDetailPage.tsx
+msgid "Check document"
+msgstr "Check document"
+
+#: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Check eligibility"
 msgstr "Check eligibility"
 
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Check grant details"
+msgstr "Check grant details"
+
 #: src/features/staff/shell/ConfirmStaffAction.tsx
 msgid "Check the code or wait for the next one."
 msgstr "Check the code or wait for the next one."
+
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "Check the saved view. It can filter by stage, tier, role, language and organisation name. A role filter requires organisation members only, without additional contacts."
+msgstr "Check the saved view. It can filter by stage, tier, role, language and organisation name. A role filter requires organisation members only, without additional contacts."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Check the schedule and choose a future time."
+msgstr "Check the schedule and choose a future time."
 
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "Check your connection and permissions, then try loading the metrics again."
@@ -2494,6 +2580,18 @@ msgstr "Check your connection and permissions, then try loading the metrics agai
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Check your connection and permissions, then try loading the queue again."
 msgstr "Check your connection and permissions, then try loading the queue again."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Checking eligibility…"
+msgstr "Checking eligibility…"
+
+#: src/features/staff/sales-crm/NewDealModal.tsx
+msgid "Checking existing deals…"
+msgstr "Checking existing deals…"
+
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Checking for a linked ticket…"
+msgstr "Checking for a linked ticket…"
 
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
@@ -2513,9 +2611,25 @@ msgstr "Checks privacy and AI rules"
 #~ msgid "Chinese"
 #~ msgstr "Chinese"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Choose a confidence level"
+msgstr "Choose a confidence level"
+
+#: src/features/staff/sales-crm/DealDetailPage.tsx
+msgid "Choose a document"
+msgstr "Choose a document"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Choose a future time or clear the schedule."
+msgstr "Choose a future time or clear the schedule."
+
 #: src/features/staff/communications/CommunicationsPage.tsx
 msgid "Choose a legal, security, or release document"
 msgstr "Choose a legal, security, or release document"
+
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
+msgid "Choose a result or leave this field empty."
+msgstr "Choose a result or leave this field empty."
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Choose a workspace member"
@@ -2529,6 +2643,10 @@ msgstr "Choose an account manager"
 msgid "Choose an expiry date and time in the future."
 msgstr "Choose an expiry date and time in the future."
 
+#: src/features/staff/sales-crm/NewDealModal.tsx
+msgid "Choose an organisation"
+msgstr "Choose an organisation"
+
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/partners/PartnerModals.tsx
 msgid "Choose from organisation list"
@@ -2538,6 +2656,10 @@ msgstr "Choose from organisation list"
 #~ msgid "Choose from your own policies. Only a signed-in person can grant access, join a customer workspace, handle privacy requests or approve and send campaigns."
 #~ msgstr "Choose from your own policies. Only a signed-in person can grant access, join a customer workspace, handle privacy requests or approve and send campaigns."
 
+#: src/features/staff/communications/CommunicationsPage.tsx
+msgid "Choose organisation members, data room contacts or training attendees. Participant recordings, transcripts and survey answers are unavailable here."
+msgstr "Choose organisation members, data room contacts or training attendees. Participant recordings, transcripts and survey answers are unavailable here."
+
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
 msgid "Choose permissions you and the key holder both have."
 msgstr "Choose permissions you and the key holder both have."
@@ -2546,9 +2668,16 @@ msgstr "Choose permissions you and the key holder both have."
 msgid "Choose permissions you and the key holder both have. Revoking or replacing a grant permanently removes that permission from this key."
 msgstr "Choose permissions you and the key holder both have. Revoking or replacing a grant permanently removes that permission from this key."
 
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Choose today or a later date."
+msgstr "Choose today or a later date."
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Choose two different organisations."
+msgstr "Choose two different organisations."
+
 #: src/features/staff/partners/PartnersHubPanel.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Churned"
 msgstr "Churned"
 
@@ -2716,6 +2845,10 @@ msgstr "Close keyboard shortcuts"
 #: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "Close review"
 msgstr "Close review"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Close the editor and discard your unsaved changes?"
+msgstr "Close the editor and discard your unsaved changes?"
 
 #. placeholder {0}: date(d.expected_close_date)
 #: src/features/staff/org360/OrgFocusPanel.tsx
@@ -3087,8 +3220,8 @@ msgid "Confirm emergency usage reset for {workspaceName}. Audio hours and cycle 
 msgstr "Confirm emergency usage reset for {workspaceName}. Audio hours and cycle counters before this timestamp will no longer count toward the current cap."
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Confirm mark paid"
-msgstr "Confirm mark paid"
+#~ msgid "Confirm mark paid"
+#~ msgstr "Confirm mark paid"
 
 #: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "Confirm match"
@@ -3105,6 +3238,10 @@ msgstr "Confirm usage reset"
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Confirm whether admin scope is still required after migration."
 msgstr "Confirm whether admin scope is still required after migration."
+
+#: src/features/staff/sales-crm/DealWonReview.tsx
+msgid "Confirm won"
+msgstr "Confirm won"
 
 #: src/features/staff/shell/ConfirmStaffAction.tsx
 msgid "Confirm your identity"
@@ -3151,8 +3288,7 @@ msgstr "Consent wording version: {wordingModalVersion}"
 msgid "Contact identity"
 msgstr "Contact identity"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Contact source"
 msgstr "Contact source"
 
@@ -3192,8 +3328,7 @@ msgstr "Context, proposed action, and expected outcome"
 msgid "Contract"
 msgstr "Contract"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Contract and purchasing"
 msgstr "Contract and purchasing"
 
@@ -3282,12 +3417,20 @@ msgid "Could not apply this staff type."
 msgstr "Could not apply this staff type."
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "Could not attach document."
-msgstr "Could not attach document."
+#~ msgid "Could not attach document."
+#~ msgstr "Could not attach document."
+
+#: src/features/staff/communications/CommunicationsPage.tsx
+msgid "Could not check the audience. Check the filters and try again."
+msgstr "Could not check the audience. Check the filters and try again."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Could not compute audience eligibility."
-msgstr "Could not compute audience eligibility."
+msgid "Could not check the audience. Try again."
+msgstr "Could not check the audience. Try again."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#~ msgid "Could not compute audience eligibility."
+#~ msgstr "Could not compute audience eligibility."
 
 #: src/features/staff/shell/ConfirmStaffAction.tsx
 #: src/features/staff/shell/ConfirmStaffAction.tsx
@@ -3311,8 +3454,8 @@ msgid "Could not create draft from this resource."
 msgstr "Could not create draft from this resource."
 
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
-msgid "Could not create follow-up ticket. Try again."
-msgstr "Could not create follow-up ticket. Try again."
+#~ msgid "Could not create follow-up ticket. Try again."
+#~ msgstr "Could not create follow-up ticket. Try again."
 
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "Could not create the resource."
@@ -3327,12 +3470,12 @@ msgid "Could not delete this system access record."
 msgstr "Could not delete this system access record."
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "Could not detach document."
-msgstr "Could not detach document."
+#~ msgid "Could not detach document."
+#~ msgstr "Could not detach document."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Could not dispatch campaign."
-msgstr "Could not dispatch campaign."
+#~ msgid "Could not dispatch campaign."
+#~ msgstr "Could not dispatch campaign."
 
 #: src/features/staff/objects/AuditLogObjectPage.tsx
 msgid "Could not export staff audit CSV."
@@ -3400,8 +3543,8 @@ msgid "Could not load deals for this organisation."
 msgstr "Could not load deals for this organisation."
 
 #: src/features/staff/sales-crm/DealsPanel.tsx
-msgid "Could not load deals."
-msgstr "Could not load deals."
+#~ msgid "Could not load deals."
+#~ msgstr "Could not load deals."
 
 #: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "Could not load domain reviews."
@@ -3416,8 +3559,8 @@ msgid "Could not load email suppressions."
 msgstr "Could not load email suppressions."
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
-msgid "Could not load Go-To-Market metrics. Try again in a moment."
-msgstr "Could not load Go-To-Market metrics. Try again in a moment."
+#~ msgid "Could not load Go-To-Market metrics. Try again in a moment."
+#~ msgstr "Could not load Go-To-Market metrics. Try again in a moment."
 
 #: src/features/staff/communications/InAppAnnouncementsPanel.tsx
 #~ msgid "Could not load in-app announcements."
@@ -3436,8 +3579,8 @@ msgid "Could not load notes."
 msgstr "Could not load notes."
 
 #: src/features/staff/sales-crm/OrganisationsDirectory.tsx
-msgid "Could not load organisations."
-msgstr "Could not load organisations."
+#~ msgid "Could not load organisations."
+#~ msgstr "Could not load organisations."
 
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 msgid "Could not load partner commissions."
@@ -3460,8 +3603,8 @@ msgid "Could not load person profile"
 msgstr "Could not load person profile"
 
 #: src/features/staff/sales-crm/QuotesPanel.tsx
-msgid "Could not load quotes."
-msgstr "Could not load quotes."
+#~ msgid "Could not load quotes."
+#~ msgstr "Could not load quotes."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Could not load recipient delivery records."
@@ -3536,8 +3679,8 @@ msgid "Could not load this automation. Try again."
 msgstr "Could not load this automation. Try again."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Could not load this campaign."
-msgstr "Could not load this campaign."
+#~ msgid "Could not load this campaign."
+#~ msgstr "Could not load this campaign."
 
 #: src/features/staff/org360/OrgSignalsPanel.tsx
 msgid "Could not load this organisation’s activity."
@@ -3560,8 +3703,8 @@ msgid "Could not log invoice reminder."
 msgstr "Could not log invoice reminder."
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Could not mark invoice as paid."
-msgstr "Could not mark invoice as paid."
+#~ msgid "Could not mark invoice as paid."
+#~ msgstr "Could not mark invoice as paid."
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Could not mark this access record as revoked."
@@ -3575,6 +3718,10 @@ msgstr "Could not mint staff API key."
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Could not open shared workspace."
 msgstr "Could not open shared workspace."
+
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Could not open the ticket. Check the recipient, workspace and message."
+msgstr "Could not open the ticket. Check the recipient, workspace and message."
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Could not pause flow."
@@ -3605,8 +3752,16 @@ msgid "Could not record the quarterly access review."
 msgstr "Could not record the quarterly access review."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Could not render email preview."
-msgstr "Could not render email preview."
+#~ msgid "Could not render email preview."
+#~ msgstr "Could not render email preview."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Could not render the saved message."
+msgstr "Could not render the saved message."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Could not render the saved message. Try again."
+msgstr "Could not render the saved message. Try again."
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Could not reset workspace usage."
@@ -3721,6 +3876,7 @@ msgstr "Could not translate reply. Try again, or turn off auto-translate to send
 #~ msgstr "Could not translate the thread. Try again."
 
 #: src/features/staff/sales-crm/DealsPanel.tsx
+#: src/features/staff/sales-crm/DealsPanel.tsx
 msgid "Could not update deal."
 msgstr "Could not update deal."
 
@@ -3731,6 +3887,10 @@ msgstr "Could not update stage."
 #: src/features/staff/resources/OrgRoomCuration.tsx
 msgid "Could not update the buyer committee."
 msgstr "Could not update the buyer committee."
+
+#: src/features/staff/sales-crm/DealDetailPage.tsx
+msgid "Could not update the document link."
+msgstr "Could not update the document link."
 
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Could not update workspace admin."
@@ -3784,6 +3944,10 @@ msgstr "Create an offering to define pricing, duration, validity, and syllabus."
 msgid "Create bilingual draft"
 msgstr "Create bilingual draft"
 
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Create customer ticket"
+msgstr "Create customer ticket"
+
 #: src/features/staff/sales-crm/NewDealModal.tsx
 #: src/features/staff/org360/OrgDealsSummarySection.tsx
 msgid "Create deal"
@@ -3801,6 +3965,10 @@ msgstr "Create field"
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
 msgid "Create follow-up support ticket"
 msgstr "Create follow-up support ticket"
+
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Create internal ticket"
+msgstr "Create internal ticket"
 
 #: src/features/staff/support-enhancements/TicketTriageToolbar.tsx
 msgid "Create label"
@@ -3823,7 +3991,6 @@ msgstr "Create proposal"
 msgid "Create the first resource to publish legal, security, or commercial documents."
 msgstr "Create the first resource to publish legal, security, or commercial documents."
 
-#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
 #: src/features/staff/automations/ProposeAutomationModal.tsx
 msgid "Create ticket"
 msgstr "Create ticket"
@@ -3921,6 +4088,10 @@ msgstr "Current draft"
 msgid "Current grant provenance"
 msgstr "Current grant provenance"
 
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Current grants"
+msgstr "Current grants"
+
 #: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Current month and the previous 11 months, in EUR. Only the first plan win per organisation counts as a new customer. Payback uses confirmed new recurring revenue and an 85% gross margin. Missing revenue leaves payback blank."
 msgstr "Current month and the previous 11 months, in EUR. Only the first plan win per organisation counts as a new customer. Payback uses confirmed new recurring revenue and an 85% gross margin. Missing revenue leaves payback blank."
@@ -3934,26 +4105,24 @@ msgid "Currently visible in user inboxes"
 msgstr "Currently visible in user inboxes"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "custom"
-msgstr "custom"
+#~ msgid "custom"
+#~ msgstr "custom"
 
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 msgid "Custom"
 msgstr "Custom"
 
-#. placeholder {0}: principal.active_policy_count
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Custom · {0} policies"
-msgstr "Custom · {0} policies"
+#~ msgid "Custom · {0} policies"
+#~ msgstr "Custom · {0} policies"
 
 #: src/features/staff/training/ScheduleSessionModal.tsx
 msgid "Custom cohort session"
 msgstr "Custom cohort session"
 
-#. placeholder {0}: match.best_role_label
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Custom exception from {0}"
-msgstr "Custom exception from {0}"
+#~ msgid "Custom exception from {0}"
+#~ msgstr "Custom exception from {0}"
 
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "Custom fields and saved views"
@@ -3968,8 +4137,8 @@ msgid "Custom fields on {objectKey}"
 msgstr "Custom fields on {objectKey}"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Custom policy set"
-msgstr "Custom policy set"
+#~ msgid "Custom policy set"
+#~ msgstr "Custom policy set"
 
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/people/Person360Page.tsx
@@ -3985,8 +4154,7 @@ msgid "customer"
 msgstr "customer"
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "Customer"
 msgstr "Customer"
@@ -4072,8 +4240,7 @@ msgstr "Data room engagement metrics"
 msgid "Data room invitation accepted"
 msgstr "Data room invitation accepted"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Data room people"
 msgstr "Data room people"
 
@@ -4153,8 +4320,8 @@ msgid "Deal closed lost"
 msgstr "Deal closed lost"
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "Deal could not be loaded."
-msgstr "Deal could not be loaded."
+#~ msgid "Deal could not be loaded."
+#~ msgstr "Deal could not be loaded."
 
 #: src/features/staff/communications/labels.tsx
 msgid "Deal marked lost"
@@ -4287,11 +4454,16 @@ msgstr "Delete"
 msgid "Delete \"{0}\" and its attendance records? Issued practitioner certificates remain active."
 msgstr "Delete \"{0}\" and its attendance records? Issued practitioner certificates remain active."
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Delete “{campaignTitle}” and its unsaved changes?"
+msgstr "Delete “{campaignTitle}” and its unsaved changes?"
+
 #. placeholder {0}: item.title
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 msgid "Delete {0}"
 msgstr "Delete {0}"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Delete draft"
 msgstr "Delete draft"
@@ -4299,6 +4471,10 @@ msgstr "Delete draft"
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #~ msgid "Delete macro {0}"
 #~ msgstr "Delete macro {0}"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Delete relationship"
+msgstr "Delete relationship"
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -4310,6 +4486,18 @@ msgstr "Delete session"
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Delete session {0}"
 msgstr "Delete session {0}"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Delete spend entry"
+msgstr "Delete spend entry"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Delete this relationship?"
+msgstr "Delete this relationship?"
+
+#: src/features/staff/workflows/GtmWorkflowView.tsx
+msgid "Delete this spend entry?"
+msgstr "Delete this spend entry?"
 
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "Delete view"
@@ -4403,6 +4591,14 @@ msgstr "Details"
 msgid "Diagnostic"
 msgstr "Diagnostic"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Discard changes"
+msgstr "Discard changes"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Discard my edits and load latest"
+msgstr "Discard my edits and load latest"
+
 #: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "Discount"
 msgstr "Discount"
@@ -4451,8 +4647,8 @@ msgid "Document detached."
 msgstr "Document detached."
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "Document ID"
-msgstr "Document ID"
+#~ msgid "Document ID"
+#~ msgstr "Document ID"
 
 #: src/features/staff/people/Person360Page.tsx
 msgid "Document kind"
@@ -4689,7 +4885,6 @@ msgid "e.g. SEPA-2026-Q4-014"
 msgstr "e.g. SEPA-2026-Q4-014"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "e.g. Sub-processor notice: Lettermint EU"
 msgstr "e.g. Sub-processor notice: Lettermint EU"
 
@@ -4718,7 +4913,6 @@ msgstr "Earlier email, direction unknown"
 #: src/features/staff/staff-members/StaffMembersPage.tsx
 #: src/features/staff/resources/ResourcesPage.tsx
 #: src/features/staff/org360/OrgComplianceSection.tsx
-#: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
@@ -4859,13 +5053,13 @@ msgstr "Electronic signatures will appear here."
 msgid "Eligible at dispatch"
 msgstr "Eligible at dispatch"
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceEstimate.tsx
 msgid "eligible recipients"
 msgstr "eligible recipients"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Eligible recipients"
-msgstr "Eligible recipients"
+#~ msgid "Eligible recipients"
+#~ msgstr "Eligible recipients"
 
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "email"
@@ -5088,8 +5282,8 @@ msgid "Est. cost"
 msgstr "Est. cost"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Evaluate audience eligibility"
-msgstr "Evaluate audience eligibility"
+#~ msgid "Evaluate audience eligibility"
+#~ msgstr "Evaluate audience eligibility"
 
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 #~ msgid "Evaluates this flow trigger against live database records without creating enrollments or sending any email."
@@ -5186,18 +5380,21 @@ msgstr "Everyone"
 msgid "Exact ID: <0>{0}</0>"
 msgstr "Exact ID: <0>{0}</0>"
 
-#. placeholder {0}: match.best_role_label
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Exact match for {0}"
-msgstr "Exact match for {0}"
+#~ msgid "Exact match for {0}"
+#~ msgstr "Exact match for {0}"
+
+#: src/features/staff/communications/AudienceEstimate.tsx
+msgid "excluded"
+msgstr "excluded"
 
 #: src/features/staff/communications/labels.tsx
 msgid "Excluded"
 msgstr "Excluded"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Excluded by Tw Art. 11.7 and safety guards"
-msgstr "Excluded by Tw Art. 11.7 and safety guards"
+#~ msgid "Excluded by Tw Art. 11.7 and safety guards"
+#~ msgstr "Excluded by Tw Art. 11.7 and safety guards"
 
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Excused"
@@ -5260,6 +5457,8 @@ msgstr "Expected value (EUR)"
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 #: src/features/staff/training/CertificateDetailDrawer.tsx
 #: src/features/staff/training/CertificateDetailDrawer.tsx
+#: src/features/staff/sales-crm/QuotesPanel.tsx
+#: src/features/staff/sales-crm/QuotesPanel.tsx
 #: src/features/staff/sales-crm/QuotesPanel.tsx
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 #: src/features/staff/partners/Partner360Page.tsx
@@ -5401,8 +5600,8 @@ msgid "Expiry date (optional)"
 msgstr "Expiry date (optional)"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Explain why urgent security notice cannot wait for second reviewer"
-msgstr "Explain why urgent security notice cannot wait for second reviewer"
+#~ msgid "Explain why urgent security notice cannot wait for second reviewer"
+#~ msgstr "Explain why urgent security notice cannot wait for second reviewer"
 
 #: src/features/staff/communications/labels.tsx
 msgid "Explicit consent"
@@ -5465,10 +5664,9 @@ msgstr "Extra seat"
 msgid "Extra seats"
 msgstr "Extra seats"
 
-#. placeholder {0}: match.extra_policies.join(", ")
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Extra: {0}"
-msgstr "Extra: {0}"
+#~ msgid "Extra: {0}"
+#~ msgstr "Extra: {0}"
 
 #: src/features/staff/training/OfferingModal.tsx
 msgid "Facilitation principles, high-risk protocols, practical assessment"
@@ -5517,8 +5715,8 @@ msgid "Feedback"
 msgstr "Feedback"
 
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
-msgid "Feedback comment:"
-msgstr "Feedback comment:"
+#~ msgid "Feedback comment:"
+#~ msgstr "Feedback comment:"
 
 #: src/features/staff/people/Person360Page.tsx
 msgid "Feedback submitted"
@@ -5680,8 +5878,8 @@ msgid "Follow-up reminder note"
 msgstr "Follow-up reminder note"
 
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
-msgid "Follow-up: {clipped}"
-msgstr "Follow-up: {clipped}"
+#~ msgid "Follow-up: {clipped}"
+#~ msgstr "Follow-up: {clipped}"
 
 #: src/features/staff/automations/api.ts
 msgid "For each"
@@ -5723,23 +5921,26 @@ msgstr "Forecast overage"
 msgid "Framework"
 msgstr "Framework"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
+#: src/features/staff/billing/SubscriptionsDataView.tsx
 msgid "Free"
 msgstr "Free"
 
-#. placeholder {0}: audiencePreview.excludedCounts.freeTierNotEligibleForSoftOptIn
+#: src/features/staff/billing/SubscriptionsDataView.tsx
+msgid "Free tier"
+msgstr "Free tier"
+
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Free-tier blocked: {0}"
-msgstr "Free-tier blocked: {0}"
+#~ msgid "Free-tier blocked: {0}"
+#~ msgstr "Free-tier blocked: {0}"
 
 #: src/features/staff/communications/labels.tsx
 msgid "Free-tier soft opt-in blocked"
 msgstr "Free-tier soft opt-in blocked"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Free-tier soft-opt-in blocked"
-msgstr "Free-tier soft-opt-in blocked"
+#~ msgid "Free-tier soft-opt-in blocked"
+#~ msgstr "Free-tier soft-opt-in blocked"
 
 #: src/features/staff/support-enhancements/ComposerTranslationBar.tsx
 #~ msgid "French"
@@ -5749,10 +5950,9 @@ msgstr "Free-tier soft-opt-in blocked"
 msgid "Frequency cap reached"
 msgstr "Frequency cap reached"
 
-#. placeholder {0}: audiencePreview.excludedCounts.frequencyCapped
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Frequency cap: {0}"
-msgstr "Frequency cap: {0}"
+#~ msgid "Frequency cap: {0}"
+#~ msgstr "Frequency cap: {0}"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #~ msgid "Frequency capped"
@@ -5854,6 +6054,10 @@ msgstr "Git mirror enabled"
 msgid "Git mirror off"
 msgstr "Git mirror off"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Give a reason of at least {urgentReasonMinimum} characters. This will be logged."
+msgstr "Give a reason of at least {urgentReasonMinimum} characters. This will be logged."
+
 #: src/features/staff/resources/OrgRoomCuration.tsx
 msgid "Give access to the data room now"
 msgstr "Give access to the data room now"
@@ -5878,8 +6082,11 @@ msgstr "Global sending paused"
 msgid "Global, data table, and triage hotkeys"
 msgstr "Global, data table, and triage hotkeys"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Go back"
+msgstr "Go back"
+
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Go-ahead"
 msgstr "Go-ahead"
 
@@ -5993,8 +6200,7 @@ msgstr "Gross EUR"
 msgid "GTM delivery needs a separate key with only staff:gtm_ingest."
 msgstr "GTM delivery needs a separate key with only staff:gtm_ingest."
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Guardian"
 msgstr "Guardian"
 
@@ -6181,7 +6387,6 @@ msgid "Idea"
 msgstr "Idea"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Ignore 2-per-7-day frequency cap"
 msgstr "Ignore 2-per-7-day frequency cap"
 
@@ -6316,7 +6521,7 @@ msgstr "Inactive"
 msgid "Inbox preview text ({locale})"
 msgstr "Inbox preview text ({locale})"
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Include billing and data owner governance contacts (DPA Art. 9.2 / GT&C Art. 15)"
 msgstr "Include billing and data owner governance contacts (DPA Art. 9.2 / GT&C Art. 15)"
 
@@ -6351,8 +6556,7 @@ msgstr "Initiate / complete handoff"
 msgid "Initiate handoff"
 msgstr "Initiate handoff"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Innovator"
 msgstr "Innovator"
 
@@ -6394,7 +6598,6 @@ msgid "Intermediary mode"
 msgstr "Intermediary mode"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Internal campaign title"
 msgstr "Internal campaign title"
 
@@ -6434,8 +6637,8 @@ msgid "Invoice"
 msgstr "Invoice"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Invoice marked as paid"
-msgstr "Invoice marked as paid"
+#~ msgid "Invoice marked as paid"
+#~ msgstr "Invoice marked as paid"
 
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
@@ -6462,6 +6665,10 @@ msgstr "Invoices"
 #: src/features/staff/shell/navConfig.ts
 #~ msgid "Invoices & payments"
 #~ msgstr "Invoices & payments"
+
+#: src/features/staff/workflows/AccountingWorkflowView.tsx
+msgid "Invoices and receivables are unavailable."
+msgstr "Invoices and receivables are unavailable."
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Invoices from managed billing, Peppol, and Mollie will appear here."
@@ -6509,8 +6716,7 @@ msgstr "Issued: {0}"
 msgid "IT & Security"
 msgstr "IT & Security"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "IT and security"
 msgstr "IT and security"
 
@@ -6727,8 +6933,8 @@ msgid "Lead trainer name"
 msgstr "Lead trainer name"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Leave blank for an ongoing grant reviewed each quarter."
-msgstr "Leave blank for an ongoing grant reviewed each quarter."
+#~ msgid "Leave blank for an ongoing grant reviewed each quarter."
+#~ msgstr "Leave blank for an ongoing grant reviewed each quarter."
 
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
 #: src/features/staff/support-enhancements/MacroSlashBar.tsx
@@ -6833,7 +7039,6 @@ msgid "Linked ticket"
 msgstr "Linked ticket"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Linked to resource version"
 msgstr "Linked to resource version"
 
@@ -6863,8 +7068,8 @@ msgid "Live"
 msgstr "Live"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Live audience eligibility explorer"
-msgstr "Live audience eligibility explorer"
+#~ msgid "Live audience eligibility explorer"
+#~ msgstr "Live audience eligibility explorer"
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 msgid "Live customer workspace access"
@@ -6958,6 +7163,10 @@ msgstr "Loading notes..."
 msgid "Loading organisation deals..."
 msgstr "Loading organisation deals..."
 
+#: src/features/staff/sales-crm/NewDealModal.tsx
+msgid "Loading organisations…"
+msgstr "Loading organisations…"
+
 #: src/features/staff/partners/Partner360Page.tsx
 msgid "Loading partner profile..."
 msgstr "Loading partner profile..."
@@ -6971,8 +7180,8 @@ msgid "Loading published resources..."
 msgstr "Loading published resources..."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Loading rendered preview..."
-msgstr "Loading rendered preview..."
+#~ msgid "Loading rendered preview..."
+#~ msgstr "Loading rendered preview..."
 
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "Loading resource..."
@@ -7019,6 +7228,10 @@ msgstr "Loading the network..."
 msgid "Loading the public manifest..."
 msgstr "Loading the public manifest..."
 
+#: src/features/staff/communications/AudienceViewSelect.tsx
+msgid "Loading views…"
+msgstr "Loading views…"
+
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 msgid "Loading workspace members..."
 msgstr "Loading workspace members..."
@@ -7034,7 +7247,7 @@ msgid "Locale"
 msgstr "Locale"
 
 #: src/features/staff/resources/PublicManifestModal.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Locales"
 msgstr "Locales"
 
@@ -7252,8 +7465,8 @@ msgid "Map of organisations and their links"
 msgstr "Map of organisations and their links"
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "Mark deal as won without signed DPA"
-msgstr "Mark deal as won without signed DPA"
+#~ msgid "Mark deal as won without signed DPA"
+#~ msgstr "Mark deal as won without signed DPA"
 
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/shell/KeyboardShortcutsModal.tsx
@@ -7265,7 +7478,6 @@ msgid "Mark lost"
 msgstr "Mark lost"
 
 #: src/features/staff/partners/PartnerModals.tsx
-#: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Mark paid"
 msgstr "Mark paid"
 
@@ -7283,11 +7495,15 @@ msgstr "Mark reviewed"
 msgid "Mark revoked"
 msgstr "Mark revoked"
 
+#: src/features/staff/sales-crm/DealWonReview.tsx
+msgid "Mark this deal as won?"
+msgstr "Mark this deal as won?"
+
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 msgid "Mark won"
 msgstr "Mark won"
 
-#: src/features/staff/sales-crm/DealDetailPage.tsx
+#: src/features/staff/sales-crm/DealWonReview.tsx
 msgid "Mark won anyway"
 msgstr "Mark won anyway"
 
@@ -7308,13 +7524,17 @@ msgstr "Marked done"
 msgid "Marketing"
 msgstr "Marketing"
 
+#: src/features/staff/sales-crm/DealWonReview.tsx
+msgid "Marking a deal won can start automatic emails. It does not record a signature or payment."
+msgstr "Marking a deal won can start automatic emails. It does not record a signature or payment."
+
 #: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "Match an existing organisation"
 msgstr "Match an existing organisation"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Matched against default role bundles"
-msgstr "Matched against default role bundles"
+#~ msgid "Matched against default role bundles"
+#~ msgstr "Matched against default role bundles"
 
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 msgid "Max optional emails per 7 days"
@@ -7344,8 +7564,7 @@ msgstr "member"
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
 #: src/features/staff/org360/WorkspaceAdminControls.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Member"
 msgstr "Member"
 
@@ -7354,8 +7573,7 @@ msgstr "Member"
 msgid "Members"
 msgstr "Members"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Members and room people"
 msgstr "Members and room people"
 
@@ -7369,11 +7587,9 @@ msgstr "Message"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Message class"
 msgstr "Message class"
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Message classification"
 msgstr "Message classification"
@@ -7434,22 +7650,20 @@ msgid "Missing DPA"
 msgstr "Missing DPA"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Missing explicit opt-in"
-msgstr "Missing explicit opt-in"
+#~ msgid "Missing explicit opt-in"
+#~ msgstr "Missing explicit opt-in"
 
-#. placeholder {0}: audiencePreview.excludedCounts.missingExplicitConsent
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Missing opt-in: {0}"
-msgstr "Missing opt-in: {0}"
+#~ msgid "Missing opt-in: {0}"
+#~ msgstr "Missing opt-in: {0}"
 
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Missing owner"
 msgstr "Missing owner"
 
-#. placeholder {0}: match.missing_policies.join(", ")
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Missing: {0}"
-msgstr "Missing: {0}"
+#~ msgid "Missing: {0}"
+#~ msgstr "Missing: {0}"
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #: src/features/staff/people/Person360Page.tsx
@@ -7464,7 +7678,6 @@ msgid "Modules"
 msgstr "Modules"
 
 #: src/features/staff/billing/SubscriptionsDataView.tsx
-#: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Mollie"
 msgstr "Mollie"
 
@@ -7533,6 +7746,10 @@ msgid "Monthly revenue"
 msgstr "Monthly revenue"
 
 #: src/features/staff/workflows/AccountingWorkflowView.tsx
+msgid "Monthly revenue is unavailable."
+msgstr "Monthly revenue is unavailable."
+
+#: src/features/staff/workflows/AccountingWorkflowView.tsx
 msgid "Months appear here once invoices are issued."
 msgstr "Months appear here once invoices are issued."
 
@@ -7580,6 +7797,11 @@ msgstr "Name"
 #: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "Name a new prospect"
 msgstr "Name a new prospect"
+
+#. placeholder {0}: applied.search
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "Name contains “{0}”"
+msgstr "Name contains “{0}”"
 
 #: src/features/staff/governance/StaffAndKeysPanel.tsx
 #~ msgid "Name, email, or ID"
@@ -7841,6 +8063,7 @@ msgstr "No active accounts across tiers"
 #~ msgstr "No active customer workspace support sessions right now."
 
 #: src/features/staff/objects/PolicyGrantsObjectPage.tsx
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "No active grants"
 msgstr "No active grants"
 
@@ -8236,8 +8459,8 @@ msgid "No items in this data room yet. Pin a workspace project or call transcrip
 msgstr "No items in this data room yet. Pin a workspace project or call transcript above, or add a custom item."
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "No linked billing account found for this invoice. Open the organisation card to reconcile payment."
-msgstr "No linked billing account found for this invoice. Open the organisation card to reconcile payment."
+#~ msgid "No linked billing account found for this invoice. Open the organisation card to reconcile payment."
+#~ msgstr "No linked billing account found for this invoice. Open the organisation card to reconcile payment."
 
 #: src/features/staff/org360/OrgFocusPanel.tsx
 msgid "No links to other organisations yet. Log a relationship or research the organisation on the Go-To-Market page."
@@ -8280,6 +8503,10 @@ msgstr "No matching canned responses."
 #: src/features/staff/support-enhancements/TicketTriageToolbar.tsx
 msgid "No matching labels."
 msgstr "No matching labels."
+
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
+msgid "No matching organisations."
+msgstr "No matching organisations."
 
 #: src/features/staff/shell/StaffCommandPalette.tsx
 msgid "No matching pages or records"
@@ -8393,6 +8620,10 @@ msgstr "No organisations match the active matrix filter."
 msgid "No overdue invoices"
 msgstr "No overdue invoices"
 
+#: src/features/staff/communications/labels.tsx
+msgid "No paid plan or explicit opt-in"
+msgstr "No paid plan or explicit opt-in"
+
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "No participants"
 msgstr "No participants"
@@ -8430,8 +8661,8 @@ msgid "no phone or cal.com"
 msgstr "no phone or cal.com"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "No policies"
-msgstr "No policies"
+#~ msgid "No policies"
+#~ msgstr "No policies"
 
 #: src/features/staff/objects/PoliciesObjectPage.tsx
 msgid "No policies found"
@@ -8529,6 +8760,10 @@ msgstr "No resources yet"
 msgid "No runs yet"
 msgstr "No runs yet"
 
+#: src/features/staff/communications/AudienceViewSelect.tsx
+msgid "No saved organisation views"
+msgstr "No saved organisation views"
+
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "No shared call recordings yet."
 msgstr "No shared call recordings yet."
@@ -8557,9 +8792,17 @@ msgstr "No shared workspaces yet"
 msgid "No signatures"
 msgstr "No signatures"
 
+#: src/features/staff/sales-crm/DealWonReview.tsx
+msgid "No signed data processing agreement (DPA) is confirmed."
+msgstr "No signed data processing agreement (DPA) is confirmed."
+
 #: src/features/staff/people/Person360Page.tsx
 msgid "No signed documents recorded for this person."
 msgstr "No signed documents recorded for this person."
+
+#: src/features/staff/sales-crm/DealWonReview.tsx
+msgid "No signed offer is linked to this deal."
+msgstr "No signed offer is linked to this deal."
 
 #: src/features/staff/people/Person360Page.tsx
 msgid "No signing or onboarding tasks assigned to this person."
@@ -8668,6 +8911,10 @@ msgstr "No trials or subscriptions match this renewal horizon"
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 #~ msgid "No trials or subscriptions match this renewal horizon."
 #~ msgstr "No trials or subscriptions match this renewal horizon."
+
+#: src/features/staff/sales-crm/DealDetailPage.tsx
+msgid "No unlinked documents for this organisation."
+msgstr "No unlinked documents for this organisation."
 
 #: src/features/staff/workflows/RenewalsWorkflowView.tsx
 msgid "No upcoming expiries in the next 6 months"
@@ -8973,6 +9220,10 @@ msgstr "Only public resources are exported. Room, organisation and staff resourc
 msgid "Only reviewers can see these domains. Unreviewed entries expire after 30 days. Check the organisation before adding it to the map."
 msgstr "Only reviewers can see these domains. Unreviewed entries expire after 30 days. Check the organisation before adding it to the map."
 
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Only support staff can read this ticket. Check the comment before sharing it."
+msgstr "Only support staff can read this ticket. Check the comment before sharing it."
+
 #: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "Only the name appears on the map. This creates no customer account. Leave out domains and email addresses."
 msgstr "Only the name appears on the map. This creates no customer account. Leave out domains and email addresses."
@@ -9066,6 +9317,10 @@ msgstr "Open document URL"
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Open EUR"
 msgstr "Open EUR"
+
+#: src/features/staff/sales-crm/NewDealModal.tsx
+msgid "Open existing deal"
+msgstr "Open existing deal"
 
 #: src/features/staff/shell/KeyboardShortcutsModal.tsx
 msgid "Open focused record"
@@ -9251,8 +9506,8 @@ msgid "Optional follow-up note for audit log..."
 msgstr "Optional follow-up note for audit log..."
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
-msgid "Optional partner org UUID"
-msgstr "Optional partner org UUID"
+#~ msgid "Optional partner org UUID"
+#~ msgstr "Optional partner org UUID"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Optional schedule time"
@@ -9412,10 +9667,13 @@ msgstr "Organisation member"
 msgid "Organisation member logged in"
 msgstr "Organisation member logged in"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Organisation members"
 msgstr "Organisation members"
+
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "Organisation name contains"
+msgstr "Organisation name contains"
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 #~ msgid "Organisation or domain"
@@ -9425,17 +9683,15 @@ msgstr "Organisation members"
 msgid "Organisation record"
 msgstr "Organisation record"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Organisation roles"
 msgstr "Organisation roles"
 
-#: src/features/staff/gtm/DomainReviewPanel.tsx
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
 msgid "Organisation search failed."
 msgstr "Organisation search failed."
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Organisation stages"
 msgstr "Organisation stages"
 
@@ -9496,7 +9752,7 @@ msgstr "Originating organisation"
 msgid "Originating organisation: {originatingOrg}"
 msgstr "Originating organisation: {originatingOrg}"
 
-#: src/features/staff/billing/InvoicesLedgerView.tsx
+#: src/features/staff/sales-crm/QuotesPanel.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Other"
 msgstr "Other"
@@ -9565,8 +9821,7 @@ msgstr "Overview & agreement"
 #: src/features/staff/org360/OrgDealsSummarySection.tsx
 #: src/features/staff/org360/OrgComplianceSection.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 #: src/features/staff/access-matrix/SystemsObjectPage.tsx
 msgid "Owner"
 msgstr "Owner"
@@ -9633,6 +9888,10 @@ msgstr "Partially completed"
 msgid "Participant"
 msgstr "Participant"
 
+#: src/features/staff/communications/CommunicationsPage.tsx
+msgid "Participant data stays out of email audiences"
+msgstr "Participant data stays out of email audiences"
+
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Participant email"
 msgstr "Participant email"
@@ -9642,8 +9901,8 @@ msgid "Participant name"
 msgstr "Participant name"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Participant tables isolated by construction"
-msgstr "Participant tables isolated by construction"
+#~ msgid "Participant tables isolated by construction"
+#~ msgstr "Participant tables isolated by construction"
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Participants"
@@ -9708,6 +9967,7 @@ msgstr "partner or project"
 msgid "Partner org"
 msgstr "Partner org"
 
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/PartnerModals.tsx
 #: src/features/staff/partners/PartnerModals.tsx
@@ -9721,7 +9981,6 @@ msgstr "Partner organisation"
 msgid "Partner organisation enrolled."
 msgstr "Partner organisation enrolled."
 
-#: src/features/staff/workflows/GtmWorkflowView.tsx
 #: src/features/staff/partners/PartnerModals.tsx
 #: src/features/staff/partners/PartnerModals.tsx
 msgid "Partner organisation ID"
@@ -9805,8 +10064,8 @@ msgid "Paste CSV contents"
 msgstr "Paste CSV contents"
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "Paste document UUID to attach"
-msgstr "Paste document UUID to attach"
+#~ msgid "Paste document UUID to attach"
+#~ msgstr "Paste document UUID to attach"
 
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Paste organisation ID"
@@ -9870,13 +10129,13 @@ msgid "Payment mode"
 msgstr "Payment mode"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Payment reference"
-msgstr "Payment reference"
+#~ msgid "Payment reference"
+#~ msgstr "Payment reference"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Payment source"
-msgstr "Payment source"
+#~ msgid "Payment source"
+#~ msgstr "Payment source"
 
 #: src/features/staff/partners/PartnersHubPanel.tsx
 #: src/features/staff/partners/PartnerModals.tsx
@@ -9941,8 +10200,8 @@ msgid "People directory metrics"
 msgstr "People directory metrics"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Peppol"
-msgstr "Peppol"
+#~ msgid "Peppol"
+#~ msgstr "Peppol"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
@@ -10112,8 +10371,7 @@ msgstr "Plain CSV or one email per line"
 msgid "Plaintext emails are never stored here. Entries survive GDPR Art. 17 erasure so erased addresses are never emailed again."
 msgstr "Plaintext emails are never stored here. Entries survive GDPR Art. 17 erasure so erased addresses are never emailed again."
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Plan tiers"
 msgstr "Plan tiers"
 
@@ -10152,9 +10410,14 @@ msgstr "Policies"
 msgid "Policy"
 msgstr "Policy"
 
+#. placeholder {0}: selectedPrincipal.email
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Policy changes preview"
-msgstr "Policy changes preview"
+msgid "Policy changes for {0}"
+msgstr "Policy changes for {0}"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+#~ msgid "Policy changes preview"
+#~ msgstr "Policy changes preview"
 
 #: src/features/staff/objects/StaffApiKeysObjectPage.tsx
 msgid "Policy scopes"
@@ -10240,6 +10503,11 @@ msgstr "Prefix"
 msgid "Preparation notes or materials"
 msgstr "Preparation notes or materials"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Preparing preview…"
+msgstr "Preparing preview…"
+
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "Preview"
 msgstr "Preview"
@@ -10315,8 +10583,7 @@ msgstr "Privacy"
 msgid "Privacy & AI"
 msgstr "Privacy & AI"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Privacy and AI"
 msgstr "Privacy and AI"
 
@@ -10421,8 +10688,7 @@ msgstr "Propose one and engineering builds it in code."
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/partners/PartnersHubPanel.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 #: src/features/staff/charts/GtmNetworkMap.tsx
 msgid "Prospect"
 msgstr "Prospect"
@@ -10613,8 +10879,8 @@ msgid "Question"
 msgstr "Question"
 
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
-msgid "Question:"
-msgstr "Question:"
+#~ msgid "Question:"
+#~ msgstr "Question:"
 
 #: src/features/staff/triage/TriagePanel.tsx
 msgid "Queue a four-eyes proposal or follow-up task in the staff triage inbox."
@@ -10848,8 +11114,8 @@ msgid "Record sections"
 msgstr "Record sections"
 
 #: src/features/staff/billing/InvoicesLedgerView.tsx
-msgid "Record settled payment"
-msgstr "Record settled payment"
+#~ msgid "Record settled payment"
+#~ msgstr "Record settled payment"
 
 #: src/features/staff/access-matrix/SystemAccessObjectPage.tsx
 msgid "Record who holds access to each company system to surface offboarding alerts and prepare quarterly reviews."
@@ -10886,7 +11152,6 @@ msgstr "Red"
 #: src/features/staff/sales-crm/DealDetailPage.tsx
 #: src/features/staff/objects/SuppressionsObjectPage.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
-#: src/features/staff/billing/InvoicesLedgerView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
 msgid "Reference"
 msgstr "Reference"
@@ -11024,8 +11289,8 @@ msgid "Removed ({0})"
 msgstr "Removed ({0})"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Render a live preview to inspect the dembrane header, footer, merge variables, and RFC 8058 unsubscribe link."
-msgstr "Render a live preview to inspect the dembrane header, footer, merge variables, and RFC 8058 unsubscribe link."
+#~ msgid "Render a live preview to inspect the dembrane header, footer, merge variables, and RFC 8058 unsubscribe link."
+#~ msgstr "Render a live preview to inspect the dembrane header, footer, merge variables, and RFC 8058 unsubscribe link."
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Render preview"
@@ -11035,6 +11300,10 @@ msgstr "Render preview"
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Rendered email preview"
 msgstr "Rendered email preview"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Rendered previews require drafting access."
+msgstr "Rendered previews require drafting access."
 
 #: src/features/staff/training/CertificateDetailDrawer.tsx
 msgid "Renew +1 year"
@@ -11090,7 +11359,6 @@ msgstr "Replace a staff member's active policy set with a default staff type bun
 msgid "Reply"
 msgstr "Reply"
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Reply-to email (optional)"
 msgstr "Reply-to email (optional)"
@@ -11189,8 +11457,8 @@ msgid "Resources tagged with editorial stage and asset kind appear here."
 msgstr "Resources tagged with editorial stage and asset kind appear here."
 
 #: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
-msgid "Response excerpt:"
-msgstr "Response excerpt:"
+#~ msgid "Response excerpt:"
+#~ msgstr "Response excerpt:"
 
 #: src/features/staff/workflows/AnalyticsWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
@@ -11212,9 +11480,23 @@ msgstr "Restore"
 #~ msgstr "Restore English draft"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/automations/WorkflowAutomationsSection.tsx
 msgid "Resume"
 msgstr "Resume"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#~ msgid "Resume “{0}” on {1}?"
+#~ msgstr "Resume “{0}” on {1}?"
+
+#. placeholder {0}: formatDateTime(review.when)
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Resume “{campaignTitle}” on {0}?"
+msgstr "Resume “{campaignTitle}” on {0}?"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Resume sending “{campaignTitle}” to the remaining recipients now?"
+msgstr "Resume sending “{campaignTitle}” to the remaining recipients now?"
 
 #: src/features/staff/objects/InAppBannersObjectPage.tsx
 msgid "Retire now"
@@ -11228,6 +11510,18 @@ msgstr "Retired"
 #: src/features/staff/communications/InAppAnnouncementsPanel.tsx
 msgid "Retired / expired"
 msgstr "Retired / expired"
+
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Retry link"
+msgstr "Retry link"
+
+#: src/features/staff/communications/AudienceViewSelect.tsx
+msgid "Retry loading saved views"
+msgstr "Retry loading saved views"
+
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Retry the same ticket"
+msgstr "Retry the same ticket"
 
 #: src/features/staff/support-enhancements/TicketTranslationBar.tsx
 #~ msgid "Retry translation"
@@ -11334,14 +11628,17 @@ msgstr "Role changed to read-only support; billing access no longer required."
 msgid "Roles"
 msgstr "Roles"
 
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "Roles apply to members. Room labels select guests separately."
+msgstr "Roles apply to members. Room labels select guests separately."
+
 #. placeholder {0}: p.email
 #: src/features/staff/resources/OrgRoomCuration.tsx
 msgid "Roles of {0}"
 msgstr "Roles of {0}"
 
 #: src/features/staff/resources/labels.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Rollout"
 msgstr "Rollout"
 
@@ -11489,6 +11786,10 @@ msgstr "Save & issue certificates to attended"
 msgid "Save a shared view from any object list to manage it here."
 msgstr "Save a shared view from any object list to manage it here."
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Save and submit for approval"
+msgstr "Save and submit for approval"
+
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Save attendance"
 msgstr "Save attendance"
@@ -11566,7 +11867,7 @@ msgstr "Save welcome"
 msgid "Saved"
 msgstr "Saved"
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceViewSelect.tsx
 msgid "Saved organisation view"
 msgstr "Saved organisation view"
 
@@ -11579,14 +11880,32 @@ msgstr "Saved replies staff insert into a ticket with a shortcut."
 msgid "Saved view"
 msgstr "Saved view"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
+#: src/features/staff/communications/AudienceViewSelect.tsx
 msgid "Saved view (optional)"
 msgstr "Saved view (optional)"
+
+#: src/features/staff/communications/AudienceViewSelect.tsx
+msgid "Saved view requires account access"
+msgstr "Saved view requires account access"
+
+#: src/features/staff/communications/AudienceViewSelect.tsx
+msgid "Saved view unavailable"
+msgstr "Saved view unavailable"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Saving these changes returns the campaign to draft. It will need a new approval."
+msgstr "Saving these changes returns the campaign to draft. It will need a new approval."
 
 #: src/features/staff/automations/api.ts
 #: src/features/staff/automations/AutomationsPage.tsx
 msgid "Schedule"
 msgstr "Schedule"
+
+#. placeholder {0}: formatDateTime(review.when)
+#. placeholder {1}: Intl.DateTimeFormat().resolvedOptions().timeZone
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Schedule “{campaignTitle}” for {0} ({1})? Eligibility is checked at delivery."
+msgstr "Schedule “{campaignTitle}” for {0} ({1})? Eligibility is checked at delivery."
 
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
 msgid "Schedule a session to track cohort attendance and issue certificates."
@@ -11597,6 +11916,7 @@ msgstr "Schedule a session to track cohort attendance and issue certificates."
 msgid "Schedule override"
 msgstr "Schedule override"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Schedule send"
 msgstr "Schedule send"
@@ -12089,6 +12409,8 @@ msgid "Search workspaces..."
 msgstr "Search workspaces..."
 
 #: src/features/staff/shell/StaffCommandPalette.tsx
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
+#: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "Searching…"
 msgstr "Searching…"
 
@@ -12137,9 +12459,14 @@ msgstr "Select"
 msgid "Select a dembrane staff member to show their title, direct phone number, bio, and cal.com booking link in the sales data room."
 msgstr "Select a dembrane staff member to show their title, direct phone number, bio, and cal.com booking link in the sales data room."
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceViewSelect.tsx
 msgid "Select a saved view"
 msgstr "Select a saved view"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Select a saved view or use filter rules."
+msgstr "Select a saved view or use filter rules."
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
 msgid "Select a staff member"
@@ -12223,6 +12550,10 @@ msgstr "Self-serve"
 msgid "Send"
 msgstr "Send"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Send “{campaignTitle}” now to eligible recipients? Delivered messages cannot be recalled."
+msgstr "Send “{campaignTitle}” now to eligible recipients? Delivered messages cannot be recalled."
+
 #. placeholder {0}: state.preview.targetLanguageName
 #: src/features/staff/support-enhancements/ComposerTranslationBar.tsx
 msgid "Send in {0}"
@@ -12232,6 +12563,7 @@ msgstr "Send in {0}"
 msgid "Send invitation"
 msgstr "Send invitation"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Send now"
 msgstr "Send now"
@@ -12478,6 +12810,10 @@ msgstr "Shortcut: cmd+enter or ctrl+enter"
 msgid "Shortcuts pause automatically while typing in a text field."
 msgstr "Shortcuts pause automatically while typing in a text field."
 
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Shorten the message to 8,000 characters."
+msgstr "Shorten the message to 8,000 characters."
+
 #. placeholder {0}: item.title
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Show {0} to client"
@@ -12544,6 +12880,10 @@ msgstr "Show the compliance strip"
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
 msgid "Show this staff member in the account manager picker for customer sales data rooms."
 msgstr "Show this staff member in the account manager picker for customer sales data rooms."
+
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
+msgid "Showing the first ten results. Refine your search to see others."
+msgstr "Showing the first ten results. Refine your search to see others."
 
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
 msgid "Shown as a direct tel: link in customer sales data rooms."
@@ -12730,12 +13070,13 @@ msgid "Source file"
 msgstr "Source file"
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Source organisation"
 msgstr "Source organisation"
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
-msgid "Source organisation ID"
-msgstr "Source organisation ID"
+#~ msgid "Source organisation ID"
+#~ msgstr "Source organisation ID"
 
 #: src/features/staff/communications/labels.tsx
 #: src/features/staff/communications/CommunicationsPage.tsx
@@ -12896,10 +13237,9 @@ msgstr "Staff note for {0}"
 msgid "Staff only"
 msgstr "Staff only"
 
-#. placeholder {0}: audiencePreview.excludedCounts.staff + audiencePreview.excludedCounts.demoOrg
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Staff or demo: {0}"
-msgstr "Staff or demo: {0}"
+#~ msgid "Staff or demo: {0}"
+#~ msgstr "Staff or demo: {0}"
 
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "Staff overview metrics"
@@ -12930,8 +13270,7 @@ msgstr "Staff principals"
 msgid "Staff principals, named policy tokens, scoped API keys, active support sessions, and audit events."
 msgstr "Staff principals, named policy tokens, scoped API keys, active support sessions, and audit events."
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Staff stakeholders"
 msgstr "Staff stakeholders"
 
@@ -12955,8 +13294,12 @@ msgid "Staff type"
 msgstr "Staff type"
 
 #: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
-msgid "Staff types"
-msgstr "Staff types"
+#~ msgid "Staff types"
+#~ msgstr "Staff types"
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Staff types appear only when all grants match and have write access with no expiry."
+msgstr "Staff types appear only when all grants match and have write access with no expiry."
 
 #: src/features/staff/objects/SupportSessionsObjectPage.tsx
 msgid "Staff visits to customer workspaces appear here while they last."
@@ -13171,6 +13514,10 @@ msgstr "Steps and settings"
 msgid "Stop"
 msgstr "Stop"
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Stop “{campaignTitle}”? Messages already delivered cannot be recalled."
+msgstr "Stop “{campaignTitle}”? Messages already delivered cannot be recalled."
+
 #: src/features/staff/communications/FlowDetailDrawer.tsx
 msgid "Stop conditions"
 msgstr "Stop conditions"
@@ -13227,8 +13574,12 @@ msgid "Subject: <0>{0}</0> ({1})"
 msgstr "Subject: <0>{0}</0> ({1})"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Submit for 2nd-person approval"
-msgstr "Submit for 2nd-person approval"
+#~ msgid "Submit for 2nd-person approval"
+#~ msgstr "Submit for 2nd-person approval"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Submit for approval"
+msgstr "Submit for approval"
 
 #: src/features/staff/people/Person360Page.tsx
 #: src/features/staff/people/Person360Page.tsx
@@ -13260,7 +13611,6 @@ msgstr "Subscribed"
 msgid "Subscription"
 msgstr "Subscription"
 
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Subscription topic"
 msgstr "Subscription topic"
@@ -13342,7 +13692,7 @@ msgstr "Suppress address"
 
 #: src/features/staff/objects/ConsentObjectPage.tsx
 #: src/features/staff/communications/labels.tsx
-#: src/features/staff/communications/CommunicationsPage.tsx
+#: src/features/staff/communications/labels.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
 msgid "Suppressed"
@@ -13368,10 +13718,9 @@ msgstr "Suppressed addresses appear here automatically or after importing a Brev
 #~ msgid "Suppressed hashes"
 #~ msgstr "Suppressed hashes"
 
-#. placeholder {0}: audiencePreview.excludedCounts.suppressed
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Suppressed: {0}"
-msgstr "Suppressed: {0}"
+#~ msgid "Suppressed: {0}"
+#~ msgstr "Suppressed: {0}"
 
 #: src/features/staff/objects/ConsentObjectPage.tsx
 msgid "Suppression"
@@ -13472,12 +13821,13 @@ msgstr "Target ID"
 #~ msgstr "Target language"
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
+#: src/features/staff/workflows/GtmWorkflowView.tsx
 msgid "Target organisation"
 msgstr "Target organisation"
 
 #: src/features/staff/workflows/GtmWorkflowView.tsx
-msgid "Target organisation ID"
-msgstr "Target organisation ID"
+#~ msgid "Target organisation ID"
+#~ msgstr "Target organisation ID"
 
 #: src/features/staff/shared-workspaces/OrgDataRoomSection.tsx
 msgid "Target record ID (optional)"
@@ -13557,21 +13907,53 @@ msgstr "The {0} subscription ended on {1}, {2} days ago."
 msgid "The {0} subscription ends on {1}, in {daysLeft} days."
 msgstr "The {0} subscription ends on {1}, in {daysLeft} days."
 
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "The audience is checked again when delivery starts."
+msgstr "The audience is checked again when delivery starts."
+
+#: src/features/staff/workflows/AccountingWorkflowView.tsx
+msgid "The billing summary is unavailable."
+msgstr "The billing summary is unavailable."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "The campaign changed. Check the latest version before continuing."
+msgstr "The campaign changed. Check the latest version before continuing."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "The campaign could not be paused. Check its current status."
+msgstr "The campaign could not be paused. Check its current status."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "The campaign could not be updated."
+msgstr "The campaign could not be updated."
+
 #: src/features/staff/automations/AutomationDetailDrawer.tsx
 msgid "the code default"
 msgstr "the code default"
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "The compliance gate shows this organisation does not have a signed data processing agreement (DPA) yet."
-msgstr "The compliance gate shows this organisation does not have a signed data processing agreement (DPA) yet."
+#~ msgid "The compliance gate shows this organisation does not have a signed data processing agreement (DPA) yet."
+#~ msgstr "The compliance gate shows this organisation does not have a signed data processing agreement (DPA) yet."
+
+#: src/features/staff/sales-crm/DealDetailPage.tsx
+msgid "The document link changed. Check its current deal before trying again."
+msgstr "The document link changed. Check its current deal before trying again."
 
 #: src/features/staff/automations/AutomationRunForm.tsx
 msgid "The dry run failed. Try again."
 msgstr "The dry run failed. Try again."
 
+#: src/features/staff/communications/AudienceViewSelect.tsx
+msgid "The estimate uses the rules saved for approval. Editing the campaign reapplies the current view."
+msgstr "The estimate uses the rules saved for approval. Editing the campaign reapplies the current view."
+
 #: src/features/staff/resources/ResourceEditorDrawer.tsx
 msgid "The Git mirror is off on this server."
 msgstr "The Git mirror is off on this server."
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "The grant details are incomplete. Refresh the matrix before reviewing access."
+msgstr "The grant details are incomplete. Refresh the matrix before reviewing access."
 
 #: src/features/staff/automations/AutomationRunForm.tsx
 msgid "The live run could not start. Try again."
@@ -13581,6 +13963,38 @@ msgstr "The live run could not start. Try again."
 msgid "The logic lives in code. Changes go through a ticket and a reviewed pull request."
 msgstr "The logic lives in code. Changes go through a ticket and a reviewed pull request."
 
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "The policy names already match. Access levels and expiry dates stay the same."
+msgstr "The policy names already match. Access levels and expiry dates stay the same."
+
+#: src/features/staff/shell/LoadFailure.tsx
+msgid "The records could not be loaded."
+msgstr "The records could not be loaded."
+
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "The requester can see this ticket. Write a new message for them."
+msgstr "The requester can see this ticket. Write a new message for them."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "The saved campaign has changed. Copy any edits you need before loading the new version."
+msgstr "The saved campaign has changed. Copy any edits you need before loading the new version."
+
+#: src/features/staff/communications/AudienceRules.tsx
+msgid "The saved view replaces the stage, tier, role, language and name filters. Check eligibility to see which rules apply."
+msgstr "The saved view replaces the stage, tier, role, language and name filters. Check eligibility to see which rules apply."
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "The scheduled time has passed. Review again before resuming immediately."
+msgstr "The scheduled time has passed. Review again before resuming immediately."
+
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "The server did not confirm the ticket. Retry the same request to check without creating a duplicate."
+msgstr "The server did not confirm the ticket. Retry the same request to check without creating a duplicate."
+
+#: src/features/staff/billing/SubscriptionsDataView.tsx
+msgid "This account is unavailable in the current list."
+msgstr "This account is unavailable in the current list."
+
 #: src/features/staff/automations/AutomationFlowGraph.tsx
 msgid "This automation declares no steps."
 msgstr "This automation declares no steps."
@@ -13589,9 +14003,25 @@ msgstr "This automation declares no steps."
 msgid "This automation takes no input."
 msgstr "This automation takes no input."
 
+#: src/features/staff/workflows/RenewalsWorkflowView.tsx
+msgid "This certificate is outside the current renewal queue."
+msgstr "This certificate is outside the current renewal queue."
+
+#: src/features/staff/billing/InvoicesLedgerView.tsx
+msgid "This invoice is unavailable in the current ledger."
+msgstr "This invoice is unavailable in the current ledger."
+
+#: src/features/staff/sales-crm/NewDealModal.tsx
+msgid "This is a separate deal"
+msgstr "This is a separate deal"
+
 #: src/features/staff/org360/OrgDealsSummarySection.tsx
 msgid "this organisation"
 msgstr "this organisation"
+
+#: src/features/staff/sales-crm/NewDealModal.tsx
+msgid "This organisation already has an open deal with this name."
+msgstr "This organisation already has an open deal with this name."
 
 #: src/features/staff/people/Person360Page.tsx
 #~ msgid "This person is currently a data room contact without a registered dembrane account ID. Custom Notion and Attio properties attach automatically once they create an app account."
@@ -13622,6 +14052,11 @@ msgstr "ticket"
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "Ticket"
 msgstr "Ticket"
+
+#. placeholder {0}: ticket.number
+#: src/features/staff/support-enhancements/FeedbackFollowUpBar.tsx
+msgid "Ticket #{0} was created, but the link failed. Retry only the link."
+msgstr "Ticket #{0} was created, but the link failed. Retry only the link."
 
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
 msgid "Ticket history"
@@ -13756,8 +14191,8 @@ msgid "Topic"
 msgstr "Topic"
 
 #: src/features/staff/communications/CommunicationsPage.tsx
-msgid "Topic unsubscribed"
-msgstr "Topic unsubscribed"
+#~ msgid "Topic unsubscribed"
+#~ msgstr "Topic unsubscribed"
 
 #: src/features/staff/workflows/SalesWorkflowView.tsx
 #: src/features/staff/billing/InvoicesLedgerView.tsx
@@ -13824,8 +14259,7 @@ msgstr "Training & certificates"
 #~ msgid "Training & certifications"
 #~ msgstr "Training & certifications"
 
-#: src/features/staff/communications/CommunicationsPage.tsx
-#: src/features/staff/communications/CampaignComposerDrawer.tsx
+#: src/features/staff/communications/AudienceRules.tsx
 msgid "Training attendees"
 msgstr "Training attendees"
 
@@ -13962,8 +14396,12 @@ msgstr "Trigger"
 #~ msgid "Trust & quality"
 #~ msgstr "Trust & quality"
 
+#: src/features/staff/workflows/RenewalsWorkflowView.tsx
+#: src/features/staff/workflows/AccountingWorkflowView.tsx
 #: src/features/staff/triage/TriagePanel.tsx
 #: src/features/staff/support-enhancements/Customer360ContextRail.tsx
+#: src/features/staff/shell/LoadFailure.tsx
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
 #: src/features/staff/overview/OverviewPanel.tsx
 msgid "Try again"
 msgstr "Try again"
@@ -13993,8 +14431,8 @@ msgid "Tw Art. 11.7(3) soft opt-in"
 msgstr "Tw Art. 11.7(3) soft opt-in"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Two-person approval is active. Because you created this campaign, another staff member with send permission must approve it."
-msgstr "Two-person approval is active. Because you created this campaign, another staff member with send permission must approve it."
+#~ msgid "Two-person approval is active. Because you created this campaign, another staff member with send permission must approve it."
+#~ msgstr "Two-person approval is active. Because you created this campaign, another staff member with send permission must approve it."
 
 #: src/features/staff/workflows/GtmNetworkSection.tsx
 #: src/features/staff/training/StaffTrainingWorkspace.tsx
@@ -14014,6 +14452,10 @@ msgstr "Type \"{0}\" to confirm permanent erasure"
 #: src/features/staff/objects/CannedRepliesObjectPage.tsx
 msgid "Type / in a ticket reply to create one."
 msgstr "Type / in a ticket reply to create one."
+
+#: src/features/staff/sales-crm/OrganisationSearch.tsx
+msgid "Type at least two characters and choose a result."
+msgstr "Type at least two characters and choose a result."
 
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "Type the exact email address to confirm permanent erasure."
@@ -14168,10 +14610,9 @@ msgstr "Unsubscribed from this topic"
 #~ msgid "Unsubscribed topic"
 #~ msgstr "Unsubscribed topic"
 
-#. placeholder {0}: audiencePreview.excludedCounts.unsubscribedTopic
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Unsubscribed: {0}"
-msgstr "Unsubscribed: {0}"
+#~ msgid "Unsubscribed: {0}"
+#~ msgstr "Unsubscribed: {0}"
 
 #. placeholder {0}: grant.expires_at.slice(0, 10)
 #: src/features/staff/staff-members/StaffMemberDrawer.tsx
@@ -14292,8 +14733,12 @@ msgid "Urgent active"
 msgstr "Urgent active"
 
 #: src/features/staff/communications/CampaignComposerDrawer.tsx
-msgid "Urgent Class A security self-approval reason (logged to staff audit)"
-msgstr "Urgent Class A security self-approval reason (logged to staff audit)"
+#~ msgid "Urgent Class A security self-approval reason (logged to staff audit)"
+#~ msgstr "Urgent Class A security self-approval reason (logged to staff audit)"
+
+#: src/features/staff/communications/CampaignComposerDrawer.tsx
+msgid "Urgent service notice exception"
+msgstr "Urgent service notice exception"
 
 #: src/features/staff/governance/FieldsAndViewsAdminPanel.tsx
 msgid "URL"
@@ -14302,6 +14747,10 @@ msgstr "URL"
 #: src/features/staff/objects/ConsentObjectPage.tsx
 msgid "Usage reviews"
 msgstr "Usage reviews"
+
+#: src/features/staff/communications/AudienceViewSelect.tsx
+msgid "Use filter rules instead"
+msgstr "Use filter rules instead"
 
 #: src/features/staff/resources/ResourcesPage.tsx
 msgid "Use lowercase letters, digits and hyphens"
@@ -14392,6 +14841,8 @@ msgstr "Versions and Git mirror"
 #~ msgstr "Video link"
 
 #: src/features/staff/staff-members/StaffMembersPage.tsx
+#: src/features/staff/objects/CampaignsObjectPage.tsx
+#: src/features/staff/objects/CampaignsObjectPage.tsx
 #: src/features/staff/governance/ComplianceGovernancePanel.tsx
 msgid "View"
 msgstr "View"
@@ -14535,6 +14986,10 @@ msgstr "When should it run"
 #: src/features/staff/resources/OrgRoomCuration.tsx
 msgid "Which resources this organisation sees, who sits on its buyer committee, and what they have read."
 msgstr "Which resources this organisation sees, who sits on its buyer committee, and what they have read."
+
+#: src/features/staff/access-matrix/StaffPolicyMatrixTab.tsx
+msgid "Why does this person need the change?"
+msgstr "Why does this person need the change?"
 
 #: src/features/staff/training/SessionAttendanceDrawer.tsx
 msgid "Will issue"
@@ -14732,8 +15187,8 @@ msgid "You are revoking {resolvedCount} practitioner certificate(s). Revoked pra
 msgstr "You are revoking {resolvedCount} practitioner certificate(s). Revoked practitioners lose high-risk facilitation access across their organisations."
 
 #: src/features/staff/sales-crm/DealDetailPage.tsx
-msgid "You can still mark this deal as won as a staff override and track the DPA under Closing compliance."
-msgstr "You can still mark this deal as won as a staff override and track the DPA under Closing compliance."
+#~ msgid "You can still mark this deal as won as a staff override and track the DPA under Closing compliance."
+#~ msgstr "You can still mark this deal as won as a staff override and track the DPA under Closing compliance."
 
 #: src/features/staff/gtm/DomainReviewPanel.tsx
 msgid "You can view this queue. A reviewer with write access can make a decision."
