@@ -1,6 +1,6 @@
 # Organisation directory export
 
-The export reads one organisation in a read-only, repeatable-read transaction. It includes the organisation ID and display name, partner flag, member count, workspace IDs and names, billing account IDs, plan, billing interval, payment mode, status, discounts, seat allocation, expiry and creation dates. Deleted organisations produce an ID and a retirement marker. A missing organisation, an ambiguous payer or a cross-organisation billing link stops the export.
+The export reads one organisation in a read-only, repeatable-read transaction. It includes the organisation ID and display name, partner flag, member count, workspace IDs and names, billing account IDs, plan, billing interval, payment mode, status, discounts, seat allocation, expiry and creation dates. Deleted organisations produce an ID and a retirement marker. A missing organisation, an ambiguous payer, an external data owner, an open handoff or a cross-organisation billing link stops the whole export. Review these cases separately.
 
 This command has no browser endpoint, scheduler or default destination. Run it in the platform directory on an approved operator host. Use a dedicated read-only role restricted to the columns selected in the export. Mount an Ed25519 signing key at `DIRECTORY_SIGNING_KEY_FILE`. Set `DIRECTORY_READ_DATABASE_URL` and the receiving HTTPS origin in `DIRECTORY_AUDIENCE`. Give the receiver only the corresponding public key.
 

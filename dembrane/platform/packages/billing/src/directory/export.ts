@@ -48,6 +48,11 @@ export async function readDirectory(
           name: workspace.name,
           billingAccountId: workspace.billing_account_id,
           payer: workspace.billed_to_team_id,
+          payerWorkspace: workspace.billed_to_workspace_id,
+          client: workspace.effective_client_team_id,
+          handoff: workspace.handoff_status,
+          destination: workspace.handoff_target_team_id,
+          external: workspace.usage_context,
           createdAt: workspace.created_at,
         })
         .from(workspace)
@@ -68,6 +73,7 @@ export async function readDirectory(
         .select({
           id: billing_account.id,
           workspaceId: billing_account.workspace_id,
+          orgId: billing_account.org_id,
           tier: billing_account.tier,
           status: billing_account.status,
           paymentMode: billing_account.payment_mode,
@@ -85,7 +91,16 @@ export async function readDirectory(
       if (
         workspaces.length > 500 ||
         accounts.length > 500 ||
-        workspaces.some((w) => w.payer && w.payer !== organisationId)
+        accounts.some((a) => a.orgId && a.workspaceId) ||
+        workspaces.some(
+          (w) =>
+            (w.payer && w.payer !== organisationId) ||
+            (w.payerWorkspace && w.payerWorkspace !== w.id) ||
+            (w.client && w.client !== organisationId) ||
+            w.handoff === "pending" ||
+            w.destination ||
+            w.external === "external",
+        )
       )
         throw new Error("Hold for scope review");
       const usage = includeUsage ? await readUsage(tx, workspaces, frame.capturedAt) : undefined;
@@ -104,7 +119,15 @@ export async function readDirectory(
           usage: usage?.byWorkspace.get(w.id),
         })),
         accounts: accounts.map((a) => ({
-          ...a,
+          id: a.id,
+          workspaceId: a.workspaceId,
+          tier: a.tier,
+          status: a.status,
+          paymentMode: a.paymentMode,
+          period: a.period,
+          seats: a.seats,
+          percentDiscount: a.percentDiscount,
+          discountType: a.discountType,
           seatsUsed: usage ? (usage.pooled.get(a.id)?.size ?? 0) : undefined,
           expiresAt: instant(a.expiresAt),
           createdAt: instant(a.createdAt),

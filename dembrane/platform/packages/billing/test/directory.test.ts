@@ -128,6 +128,22 @@ test.skipIf(!admin)(
         observers: 0,
       });
       await expect(readDirectory(db.db, randomUUID(), audience)).rejects.toThrow("Unknown");
+      // Never file an external owner's activity under the host's directory entry.
+      for (const patch of [
+        { billed_to_workspace_id: second },
+        { effective_client_team_id: other },
+        { handoff_status: "pending" },
+        { handoff_target_team_id: other },
+        { usage_context: "external" },
+      ]) {
+        await db.client`update workspace set ${db.client(patch)} where id=${workspace}`;
+        await expect(readDirectory(db.db, id, audience, true)).rejects.toThrow("Hold");
+        await db.client`update workspace set billed_to_workspace_id=null,effective_client_team_id=null,
+          handoff_status=null,handoff_target_team_id=null,usage_context=null where id=${workspace}`;
+      }
+      await db.client`update billing_account set workspace_id=${workspace} where id=${account}`;
+      await expect(readDirectory(db.db, id, audience)).rejects.toThrow("Hold");
+      await db.client`update billing_account set workspace_id=null where id=${account}`;
       await db.client`update workspace set org_id=${other} where id=${workspace}`;
       expect(() =>
         encodeSnapshot(
