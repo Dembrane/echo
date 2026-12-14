@@ -132,14 +132,43 @@ const openDb = (name: string) =>
 		req.onerror = () => reject(req.error);
 	});
 
+/** How long an open may take before callers fall back to sending from memory. */
+const OPEN_TIMEOUT_MS = 10_000;
+
+/**
+ * A connection, or an error within the timeout: an open that never answers
+ * would otherwise hang every write, and the recording's finish with it.
+ */
+const openWithin = (name: string, ms: number) =>
+	new Promise<IDBDatabase>((resolve, reject) => {
+		let late = false;
+		const timeout = setTimeout(() => {
+			late = true;
+			reject(new Error("Opening the outbox database timed out"));
+		}, ms);
+		openDb(name).then(
+			(conn) => {
+				clearTimeout(timeout);
+				if (late) conn.close();
+				else resolve(conn);
+			},
+			(error) => {
+				clearTimeout(timeout);
+				reject(error);
+			},
+		);
+	});
+
 export const openOutboxStore = async ({
 	dbName = DEFAULT_DB_NAME,
 	now = Date.now,
+	openTimeoutMs = OPEN_TIMEOUT_MS,
 }: {
 	dbName?: string;
 	now?: () => number;
+	openTimeoutMs?: number;
 } = {}): Promise<OutboxStore> => {
-	let db = await openDb(dbName);
+	let db = await openWithin(dbName, openTimeoutMs);
 	let closedByUs = false;
 	let reopening: Promise<IDBDatabase> | null = null;
 
@@ -148,6 +177,18 @@ export const openOutboxStore = async ({
 		conn.onversionchange = () => conn.close();
 	};
 	watch(db);
+
+	const reopen = async () => {
+		const conn = await openWithin(dbName, openTimeoutMs);
+		// Closed on purpose meanwhile: nobody else would close this one.
+		if (closedByUs) {
+			conn.close();
+			throw new Error("Outbox store closed");
+		}
+		watch(conn);
+		db = conn;
+		return conn;
+	};
 
 	/**
 	 * A transaction on the current connection. The browser can close a live
@@ -165,15 +206,9 @@ export const openOutboxStore = async ({
 			const closed =
 				error instanceof DOMException && error.name === "InvalidStateError";
 			if (!closed || closedByUs) throw error;
-			reopening ??= openDb(dbName)
-				.then((conn) => {
-					watch(conn);
-					db = conn;
-					return conn;
-				})
-				.finally(() => {
-					reopening = null;
-				});
+			reopening ??= reopen().finally(() => {
+				reopening = null;
+			});
 			return (await reopening).transaction(stores, mode);
 		}
 	};

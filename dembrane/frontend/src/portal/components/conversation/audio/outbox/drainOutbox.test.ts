@@ -524,3 +524,94 @@ it("retries straight away once told to, backoff or not", async () => {
 	expect(await drainer.drain()).toBeNull();
 	expect(api.upload).toHaveBeenCalledTimes(2);
 });
+
+describe("once stopped, because another tab took over", () => {
+	const deferred = <T>() => {
+		let resolve: (value: T) => void = () => {};
+		let reject: (error: unknown) => void = () => {};
+		const promise = new Promise<T>((res, rej) => {
+			resolve = res;
+			reject = rej;
+		});
+		return { promise, reject, resolve };
+	};
+
+	it("doesn't confirm or record an upload that finishes after the stop", async () => {
+		await enqueueChunk("conv-1");
+		const upload = deferred<{ chunk_id: string; file_url: string }>();
+		api.upload.mockReturnValueOnce(upload.promise);
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalled());
+
+		drainer.stop();
+		upload.resolve({ chunk_id: "c1", file_url: "https://s3/c1" });
+		await draining;
+
+		expect(api.confirm).not.toHaveBeenCalled();
+		const [item] = await store.list();
+		expect(item.uploaded).toBeUndefined();
+	});
+
+	it("leaves the chunk's record alone when a confirm fails after the stop", async () => {
+		const { seq } = await enqueueChunk("conv-1");
+		await store.markUploaded(seq, {
+			chunk_id: "c1",
+			file_url: "https://s3/c1",
+		});
+		const confirm = deferred<unknown>();
+		api.confirm.mockReturnValueOnce(confirm.promise);
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(api.confirm).toHaveBeenCalled());
+
+		drainer.stop();
+		confirm.reject(httpError(400)); // would clear the upload mark
+		await draining;
+
+		const [item] = await store.list();
+		expect(item.uploaded).toEqual({
+			chunk_id: "c1",
+			file_url: "https://s3/c1",
+		});
+		expect(item.parked).toBeUndefined();
+		expect(events).toEqual([]);
+	});
+
+	it("doesn't confirm an earlier upload once stopped", async () => {
+		const { seq } = await enqueueChunk("conv-1");
+		await store.markUploaded(seq, {
+			chunk_id: "c1",
+			file_url: "https://s3/c1",
+		});
+		const noted = deferred<void>();
+		let sending = false;
+		drainer = createDrainer({
+			api,
+			now: () => now,
+			store: {
+				...store,
+				noteAttempt: async (n) => {
+					sending = true;
+					await noted.promise;
+					return store.noteAttempt(n);
+				},
+			},
+		});
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(sending).toBe(true));
+
+		drainer.stop();
+		noted.resolve();
+		await draining;
+
+		expect(api.confirm).not.toHaveBeenCalled();
+	});
+
+	it("sends nothing more", async () => {
+		await enqueueChunk("conv-1");
+		drainer.stop();
+
+		await drainer.drain();
+
+		expect(api.upload).not.toHaveBeenCalled();
+	});
+});

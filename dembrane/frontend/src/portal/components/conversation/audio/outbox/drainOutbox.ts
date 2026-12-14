@@ -144,9 +144,13 @@ export const createDrainer = ({
 				if (stopped) return;
 				await store.markUploaded(item.seq, uploaded);
 			}
+			// Another tab may confirm this same upload: the server answers a repeated
+			// confirm of one chunk_id with the chunk it already has.
 			if (stopped) return;
 			response = await api.confirm(item, uploaded);
 		} catch (error) {
+			// The item belongs to the tab that took over now: leave its record alone.
+			if (stopped) return;
 			const status = httpStatus(error);
 			const code = readApiError(error).code;
 			if (status === LIMIT_STATUS || (code && TOKEN_REFUSALS.includes(code))) {

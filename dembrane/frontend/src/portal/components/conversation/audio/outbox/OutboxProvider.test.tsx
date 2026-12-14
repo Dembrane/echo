@@ -37,18 +37,37 @@ vi.mock("../hooks/useUploadConversationChunk", () => ({
 }));
 
 /**
- * jsdom has no Web Locks: exclusive locks by name, granted in request order,
- * with `steal` taking a lock from its holder, which is all the drain lock and
- * the recording locks need.
+ * jsdom has no Web Locks. This is a small model of them across tabs: exclusive
+ * locks by name, granted in request order a task after they're free; `steal`
+ * takes a lock and rejects the old holder's request with an AbortError, which
+ * reaches the old tab before the new holder's callback runs, or only once it
+ * thaws when that tab is frozen; and query() says which tab holds what.
  */
-const fakeLockManager = () => {
-	const holders = new Map<string, { reject: (error: unknown) => void }>();
+const lockWorld = () => {
+	type Holder = {
+		client: string;
+		stolen: boolean;
+		reject: (e: unknown) => void;
+	};
+	const holders = new Map<string, Holder>();
 	const queues = new Map<string, (() => void)[]>();
+	const frozen = new Map<string, (() => void)[]>();
+	const later = (fn: () => void) => setTimeout(fn, 0);
+	const toClient = (client: string, fn: () => void) => {
+		const deferred = frozen.get(client);
+		if (deferred) deferred.push(fn);
+		else later(fn);
+	};
 	const abort = () => new DOMException("Aborted", "AbortError");
 	const next = (name: string) => queues.get(name)?.shift()?.();
-	return {
+
+	const client = (id: string) => ({
 		query: async () => ({
-			held: [...holders.keys()].map((name) => ({ name })),
+			held: [...holders].map(([name, holder]) => ({
+				clientId: holder.client,
+				mode: "exclusive",
+				name,
+			})),
 			pending: [],
 		}),
 		request: (name: string, ...args: unknown[]) =>
@@ -58,43 +77,109 @@ const fakeLockManager = () => {
 					signal?: AbortSignal;
 					steal?: boolean;
 				};
-				const run = async () => {
-					const holder = { reject };
+				if (options.steal && options.signal)
+					return reject(
+						new DOMException("steal with signal", "NotSupportedError"),
+					);
+				const grant = () => {
+					const holder: Holder = {
+						client: id,
+						reject: (e) => toClient(id, () => reject(e)),
+						stolen: false,
+					};
 					holders.set(name, holder);
-					try {
-						resolve(await callback());
-					} catch (error) {
-						reject(error);
-					} finally {
-						// A holder whose lock was stolen has nothing left to release.
+					later(async () => {
+						let result: unknown;
+						let failure: unknown;
+						let failed = false;
+						try {
+							result = await callback();
+						} catch (error) {
+							failed = true;
+							failure = error;
+						}
 						if (holders.get(name) === holder) {
 							holders.delete(name);
 							next(name);
 						}
-					}
+						// A stolen request was rejected when it was stolen.
+						if (holder.stolen) return;
+						if (failed) reject(failure);
+						else resolve(result);
+					});
 				};
 				if (options.steal) {
-					holders.get(name)?.reject(abort());
-					void run();
+					const old = holders.get(name);
+					if (old) {
+						old.stolen = true;
+						old.reject(abort());
+					}
+					grant();
 					return;
 				}
 				if (options.signal?.aborted) return reject(abort());
 				if (!holders.has(name)) {
-					void run();
+					grant();
 					return;
 				}
 				const queue = queues.get(name) ?? [];
 				queues.set(name, queue);
-				queue.push(run);
+				const waiter = () => grant();
+				queue.push(waiter);
 				options.signal?.addEventListener("abort", () => {
-					const at = queue.indexOf(run);
+					const at = queue.indexOf(waiter);
 					if (at === -1) return;
 					queue.splice(at, 1);
 					reject(abort());
 				});
 			}),
+	});
+
+	return {
+		client,
+		/** The tab stops hearing back from the lock manager until it thaws. */
+		freeze: (id: string) => frozen.set(id, []),
+		thaw: (id: string) => {
+			const deferred = frozen.get(id) ?? [];
+			frozen.delete(id);
+			for (const fn of deferred) later(fn);
+		},
 	};
 };
+
+const DRAIN_LOCK = "portal-audio-outbox";
+let locks: ReturnType<typeof lockWorld>;
+/** Another portal tab, sharing this tab's locks. */
+let otherTab: ReturnType<ReturnType<typeof lockWorld>["client"]>;
+
+const setVisibility = (state: DocumentVisibilityState) => {
+	Object.defineProperty(document, "visibilityState", {
+		configurable: true,
+		value: state,
+	});
+};
+
+/** The page goes on screen, as when the participant switches back to its tab. */
+const comeOnScreen = () =>
+	act(() => {
+		setVisibility("visible");
+		document.dispatchEvent(new Event("visibilitychange"));
+	});
+
+/** A chunk another tab queued, waiting for whichever tab drains. */
+const queueFromAnotherTab = async () => {
+	const store = await openSameStore();
+	await store.enqueueChunk({
+		audio: new Uint8Array([1, 2, 3]).buffer,
+		conversationId: "conv-1",
+		mimeType: "audio/webm",
+		source: "PORTAL_AUDIO",
+		timestamp: STARTED_AT,
+	});
+	store.close();
+};
+
+const tick = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let dbName: string;
 let api: { [K in keyof OutboxApi]: Mock<OutboxApi[K]> };
@@ -152,10 +237,13 @@ beforeEach(() => {
 	dbName = `provider-test-${crypto.randomUUID()}`;
 	vi.useFakeTimers({ toFake: ["Date"] });
 	vi.setSystemTime(new Date(STARTED_AT));
+	locks = lockWorld();
+	otherTab = locks.client("other-tab");
 	Object.defineProperty(navigator, "locks", {
 		configurable: true,
-		value: fakeLockManager(),
+		value: locks.client("this-tab"),
 	});
+	setVisibility("visible");
 	api = {
 		confirm: vi.fn<OutboxApi["confirm"]>().mockResolvedValue(undefined),
 		upload: vi
@@ -272,58 +360,135 @@ it("sends a chunk with its participant token after the tab that recorded it is g
 	expect(api.confirm.mock.calls[0][0].participantToken).toBe("p1.conv1.sig");
 });
 
-it("sends while recording when a frozen tab holds the drain lock", async () => {
-	// A portal tab the phone froze in the background: it holds the lock and never lets go.
-	let frozenLost = false;
-	void navigator.locks
-		.request("portal-audio-outbox", () => neverSettles())
-		.catch(() => {
-			frozenLost = true;
-		});
-	render(tree());
+describe("the drain lock", () => {
+	/** A portal tab the phone froze in the background: it holds the drain lock and never lets go. */
+	const frozenTabHoldsTheLock = () => {
+		const state = { lost: false };
+		locks.freeze("other-tab");
+		void otherTab
+			.request(DRAIN_LOCK, () => neverSettles())
+			.catch(() => {
+				state.lost = true;
+			});
+		return state;
+	};
 
-	await act(() => recordChunk());
-	await act(() => outbox.settled("conv-1"));
+	it("is taken from a frozen tab when this tab starts recording", async () => {
+		setVisibility("hidden"); // so only the recording start can take it
+		frozenTabHoldsTheLock();
+		render(tree());
+		await act(() => tick());
 
-	expect(api.confirm).toHaveBeenCalledTimes(1);
-	expect(frozenLost).toBe(true);
-});
+		await act(() => recordChunk());
+		await act(() => outbox.settled("conv-1"));
 
-it("stops sending when another tab takes the drain lock, and sends again once it's free", async () => {
-	render(tree());
-	await act(() => outbox.settled("conv-1")); // this tab's drainer has started
-	let releaseOther = () => {};
-	const taken = new Promise<void>((tookIt) => {
-		void navigator.locks.request(
-			"portal-audio-outbox",
-			{ steal: true },
+		expect(api.confirm).toHaveBeenCalledTimes(1);
+	});
+
+	it("is taken from a frozen tab when this tab comes on screen", async () => {
+		setVisibility("hidden");
+		frozenTabHoldsTheLock();
+		render(tree());
+		await queueFromAnotherTab();
+		await act(() => tick());
+		expect(api.upload).not.toHaveBeenCalled();
+
+		await comeOnScreen();
+
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+	});
+
+	it("is taken from a frozen tab by a page that opens on screen", async () => {
+		const frozen = frozenTabHoldsTheLock();
+		render(tree());
+		await queueFromAnotherTab();
+
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		locks.thaw("other-tab");
+		await waitFor(() => expect(frozen.lost).toBe(true));
+	});
+
+	it("stops this tab sending once another tab takes it, and sends again once it's free", async () => {
+		render(tree());
+		await act(() => outbox.settled("conv-1")); // this tab's drainer has started
+		let releaseOther = () => {};
+		await act(
 			() =>
-				new Promise<void>((resolve) => {
-					tookIt();
-					releaseOther = resolve;
+				new Promise<void>((tookIt) => {
+					void otherTab.request(
+						DRAIN_LOCK,
+						{ steal: true },
+						() =>
+							new Promise<void>((resolve) => {
+								tookIt();
+								releaseOther = resolve;
+							}),
+					);
 				}),
 		);
-	});
-	await act(() => taken);
 
-	const store = await openSameStore();
-	await store.enqueueChunk({
-		audio: new Uint8Array([1, 2, 3]).buffer,
-		conversationId: "conv-1",
-		mimeType: "audio/webm",
-		source: "PORTAL_AUDIO",
-		timestamp: STARTED_AT,
-	});
-	store.close();
-	act(() => {
-		window.dispatchEvent(new Event("online"));
-	});
-	await new Promise((resolve) => setTimeout(resolve, 50));
-	expect(api.upload).not.toHaveBeenCalled();
+		await queueFromAnotherTab();
+		act(() => {
+			window.dispatchEvent(new Event("online"));
+		});
+		await act(() => tick());
+		expect(api.upload).not.toHaveBeenCalled();
 
-	await act(async () => releaseOther());
+		await act(async () => releaseOther());
 
-	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		expect(capture).toHaveBeenCalledWith("portal_outbox_drain_handed_over", {});
+	});
+
+	it("is taken back by a frozen tab that wakes on screen to find it gone", async () => {
+		setVisibility("hidden");
+		render(tree());
+		await act(() => outbox.settled("conv-1")); // this tab holds the lock
+		// The phone freezes this tab; another tab takes the lock and is frozen in turn.
+		locks.freeze("this-tab");
+		void otherTab
+			.request(DRAIN_LOCK, { steal: true }, () => neverSettles())
+			.catch(() => {});
+		await act(() => tick());
+
+		// This tab wakes on screen; the news that its lock was taken comes after.
+		await comeOnScreen();
+		await act(() => tick());
+		locks.thaw("this-tab");
+		await waitFor(() =>
+			expect(capture).toHaveBeenCalledWith(
+				"portal_outbox_drain_handed_over",
+				{},
+			),
+		);
+
+		// Its old drainer has stopped: only a drainer it gets back can send this.
+		await queueFromAnotherTab();
+		act(() => {
+			window.dispatchEvent(new Event("online"));
+		});
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+	});
+
+	it("isn't asked for again in a loop when this tab's drainer fails to start", async () => {
+		const purge = vi.fn(async () => {
+			throw new DOMException("Transaction aborted", "AbortError");
+		});
+		const openStore = async () => ({
+			...(await openSameStore()),
+			purgeOlderThan: purge,
+		});
+		render(tree(openStore));
+
+		await waitFor(() => expect(purge).toHaveBeenCalled());
+		await act(() => tick(200));
+
+		expect(purge).toHaveBeenCalledTimes(1);
+		expect(capture).not.toHaveBeenCalledWith(
+			"portal_outbox_drain_handed_over",
+			expect.anything(),
+		);
+	});
 });
 
 it("tries again as soon as the browser is back online", async () => {

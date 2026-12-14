@@ -42,7 +42,7 @@ const CHANNEL = "portal-audio-outbox";
 const DRAIN_ERROR_RETRY_MS = 60_000;
 
 /** One stretch of holding the drain lock. */
-type DrainHold = { granted?: true; lost: boolean; stop: () => void };
+type DrainHold = { lost: boolean; stop: () => void };
 
 export type ChunkMeta = {
 	conversationId: string;
@@ -276,7 +276,6 @@ export const OutboxProvider = ({
 
 	useEffect(() => {
 		let cancelled = false;
-		let timer: ReturnType<typeof setTimeout> | undefined;
 		// Made up front, so an unmount that lands while this tab is still becoming the
 		// drainer releases the lock too, and the next page can drain.
 		let releaseLock = () => {};
@@ -358,6 +357,7 @@ export const OutboxProvider = ({
 			]);
 			if (cancelled || hold.lost) return;
 			const drainer = createDrainer({ api: drainApi, onEvent, store });
+			let timer: ReturnType<typeof setTimeout> | undefined;
 			const kick = async () => {
 				clearTimeout(timer);
 				try {
@@ -370,35 +370,69 @@ export const OutboxProvider = ({
 						timer = setTimeout(kick, DRAIN_ERROR_RETRY_MS);
 				}
 			};
-			kickRef.current = () => void kick();
-			retryNowRef.current = () => {
+			const kickNow = () => void kick();
+			const retryNow = () => {
 				drainer.retryNow();
 				void kick();
 			};
+			kickRef.current = kickNow;
+			retryNowRef.current = retryNow;
 			hold.stop = () => {
 				drainer.stop();
 				clearTimeout(timer);
-				kickRef.current = () => {};
-				retryNowRef.current = () => {};
+				// Only this hold's own: a later hold in this tab may have set them already.
+				if (kickRef.current === kickNow) kickRef.current = () => {};
+				if (retryNowRef.current === retryNow) retryNowRef.current = () => {};
 			};
 			await drainer.start();
-			if (hold.lost) return;
+			if (hold.lost) {
+				hold.stop();
+				return;
+			}
 			void refresh();
 			void kick();
 		};
 
-		let holding = false;
+		/** This tab's stretch of holding the drain lock, while it has one. */
+		let current: DrainHold | null = null;
 		let waiting = false;
 		let claiming = false;
+		/**
+		 * A claim came while this tab believed it held the lock but another tab
+		 * had taken it: a frozen tab learns that only once it wakes. Take it back
+		 * when that news arrives, instead of queueing behind the other tab.
+		 */
+		let claimOnLoss = false;
+		let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+		// Held for the life of this provider, so lock queries can tell this tab's
+		// locks from another tab's.
+		const tabLock = `${DRAIN_LOCK}:tab:${crypto.randomUUID()}`;
+		void navigator.locks
+			?.request?.(tabLock, () => lockReleased)
+			.catch(() => {});
+
+		/** Whether the drain lock is really this tab's. Null if the browser can't say. */
+		const holdsDrainLock = async () => {
+			const { held = [] } = (await navigator.locks.query?.()) ?? {};
+			const mine = held.find((lock) => lock.name === tabLock)?.clientId;
+			const holder = held.find((lock) => lock.name === DRAIN_LOCK)?.clientId;
+			if (!mine || !holder) return null;
+			return mine === holder;
+		};
+
 		/**
 		 * Asks for the drain lock: in turn, or by taking it from the tab that
 		 * has it. A tab it's taken from stops sending and queues for it again.
 		 */
 		const requestDrainLock = (store: OutboxStore, steal: boolean) => {
-			if (cancelled || holding || (steal ? claiming : waiting)) return;
+			if (cancelled || current || (steal ? claiming : waiting)) return;
 			if (steal) claiming = true;
 			else waiting = true;
 			const hold: DrainHold = { lost: false, stop: () => {} };
+			// True while the callback runs: a rejection then means the lock was
+			// taken, not that the callback failed.
+			let running = false;
 			let lost = () => {};
 			const lostLock = new Promise<void>((resolve) => {
 				lost = resolve;
@@ -411,31 +445,61 @@ export const OutboxProvider = ({
 						if (steal) claiming = false;
 						else waiting = false;
 						if (cancelled) return;
-						holding = true;
-						hold.granted = true;
-						await becomeDrainer(store, hold);
-						// Hold the lock until this provider goes away or another tab takes it.
-						await Promise.race([lockReleased, lostLock]);
+						current = hold;
+						running = true;
+						try {
+							await becomeDrainer(store, hold);
+							// Hold the lock until this provider goes away or another tab takes it.
+							await Promise.race([lockReleased, lostLock]);
+						} finally {
+							running = false;
+						}
 					},
 				)
 				.catch((error) => {
 					if (steal) claiming = false;
 					else waiting = false;
-					if (hold.granted) {
-						hold.lost = true;
-						holding = false;
-						hold.stop();
-						lost();
-					}
-					// AbortError: another tab took the lock (or this page went away).
-					// Anything else is a failed startup, and asking again would loop.
-					const taken =
-						error instanceof DOMException && error.name === "AbortError";
-					if (cancelled || !taken) return;
-					if (hold.granted)
+					const taken = running;
+					const granted = current === hold;
+					if (granted) current = null;
+					hold.lost = true;
+					hold.stop();
+					lost();
+					if (cancelled) return;
+					if (taken) {
 						posthog.capture("portal_outbox_drain_handed_over", {});
-					requestDrainLock(store, false);
+						const reclaim =
+							claimOnLoss && document.visibilityState === "visible";
+						claimOnLoss = false;
+						requestDrainLock(store, false);
+						if (reclaim) requestDrainLock(store, true);
+						return;
+					}
+					// The drainer failed to start (IndexedDB trouble) and gave the lock
+					// up. Ask again later: asking at once could loop.
+					console.error("[Outbox] drain lock lost", error);
+					if (granted)
+						retryTimer = setTimeout(
+							() => requestDrainLock(store, false),
+							DRAIN_ERROR_RETRY_MS,
+						);
 				});
+		};
+
+		const claim = async (store: OutboxStore) => {
+			if (!current) {
+				requestDrainLock(store, true);
+				return;
+			}
+			const believed = current;
+			const mine = await holdsDrainLock();
+			if (cancelled || mine === true) return;
+			if (current === believed) {
+				// Taken while this tab wasn't looking; the news is still on its way.
+				claimOnLoss = true;
+				return;
+			}
+			if (!current) requestDrainLock(store, true);
 		};
 
 		void storePromise.then(async (store) => {
@@ -445,7 +509,7 @@ export const OutboxProvider = ({
 				await becomeDrainer(store, { lost: false, stop: () => {} });
 				return;
 			}
-			claimRef.current = () => requestDrainLock(store, true);
+			claimRef.current = () => void claim(store);
 			requestDrainLock(store, document.visibilityState === "visible");
 		});
 
@@ -471,7 +535,8 @@ export const OutboxProvider = ({
 
 		return () => {
 			cancelled = true;
-			clearTimeout(timer);
+			clearTimeout(retryTimer);
+			current?.stop();
 			kickRef.current = () => {};
 			retryNowRef.current = () => {};
 			claimRef.current = () => {};
