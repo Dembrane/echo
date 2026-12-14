@@ -21,7 +21,6 @@ import { routerPaths } from "./routes";
 //   EMAIL, PASSWORD, WORKSPACE_ID, PROJECT_ID   the owner and the demo (required)
 //   ORG_ID           the demo's organisation (organisation and signing pages)
 //   OWN_WORKSPACE_ID a workspace of the login's own for the empty project
-//   STAFF_EMAIL, STAFF_PASSWORD   a dembrane admin, for /admin
 //   MEMBER_EMAIL, MEMBER_PASSWORD a plain member of the demo workspace
 //   ONLY=a,b         only the flows whose path contains one of these
 //   REPORT_ONLY=1    write the report without failing any page
@@ -33,7 +32,6 @@ const env = (name: string) => process.env[`GRAMMAR_E2E_${name}`] ?? "";
 const LOGINS = {
 	member: { email: env("MEMBER_EMAIL"), password: env("MEMBER_PASSWORD") },
 	owner: { email: env("EMAIL"), password: env("PASSWORD") },
-	staff: { email: env("STAFF_EMAIL"), password: env("STAFF_PASSWORD") },
 };
 const configured = Boolean(
 	LOGINS.owner.email &&
@@ -87,10 +85,6 @@ const FIXTURES: Record<
 		from: "/w/$workspace/projects/$project/conversations",
 		link: new RegExp(`/conversations/(${UUID})`),
 	},
-	$demo: {
-		from: "/admin/accounts",
-		link: new RegExp(`/admin/accounts/demos/(${UUID})`),
-	},
 	$doc: {
 		env: "DOC_ID",
 		from: "/o/$org/account",
@@ -123,7 +117,7 @@ const cache: {
 	found: Record<string, string | null>;
 	sessions: Partial<
 		Record<
-			"owner" | "staff" | "member",
+			"owner" | "member",
 			Awaited<ReturnType<BrowserContext["storageState"]>>
 		>
 	>;
@@ -230,7 +224,7 @@ type Visit = {
 	/** The route with its params as fixture names or literals. */
 	path: string;
 	portal: boolean;
-	role: "owner" | "staff" | "member";
+	role: "owner" | "member";
 	name: string;
 };
 
@@ -282,7 +276,7 @@ function visits(): Visit[] {
 // account is signed in elsewhere, log in here anyway.
 async function logIn(browser: Browser, role: Visit["role"], baseURL?: string) {
 	// One browser per account: a second login as the same person would sign the
-	// first one out (a preview's admin is both owner and staff).
+	// first one out.
 	const same = (Object.keys(sessions) as Visit["role"][]).find(
 		(r) => sessions[r] && LOGINS[r].email === LOGINS[role].email,
 	);

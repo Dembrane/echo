@@ -9,12 +9,10 @@ import {
 	orgDefault,
 	orgNeon,
 	orgNoUse,
-	staffChosen,
-	staffDefault,
 } from "../src/e2e/aiProviderFixtures";
 
 // The AI models flow in the real app, frame by frame: the overview of an account as it starts,
-// asking about Google Cloud, staff allowing it, the transcription and analysis
+// asking about Google Cloud, the transcription and analysis
 // pages, the admin choosing Google Cloud for analysis, the change log, and what a member sees;
 // desktop and phone. The API answers with aiProviderFixtures.ts and the account pages
 // with their fixture backend: run the dev server with VITE_ACCOUNTS_FIXTURES=1.
@@ -38,10 +36,8 @@ interface State {
 	org?: unknown;
 	/** What the organisation reads as once a choice is saved. */
 	saved?: unknown;
-	/** What staff read; an account nobody set unless said otherwise. */
-	staff?: unknown;
 	/** The viewer: an admin unless said otherwise. */
-	as?: "admin" | "member" | "staff";
+	as?: "admin" | "member";
 }
 
 const ORG_NAME = "Example Town Council (sample)";
@@ -52,21 +48,18 @@ const latestRelease = readFileSync(
 
 async function answerApi(page: Page, state: State) {
 	let saved: unknown;
-	const staff = state.as === "staff";
 	const member = state.as === "member";
 	const role = member ? "member" : "owner";
-	const name = staff ? "Sam Example" : member ? "Noor Example" : "Alex Example";
+	const name = member ? "Noor Example" : "Alex Example";
 	const me = {
 		avatar: null,
 		directus_user_id: "u1",
 		display_name: name,
-		email: staff
-			? "sam@dembrane.com"
-			: `${name.split(" ")[0]?.toLowerCase()}@example.org`,
+		email: `${name.split(" ")[0]?.toLowerCase()}@example.org`,
 		has_legacy_projects: false,
 		has_pending_invites: false,
 		id: "u1",
-		is_staff: staff,
+		is_staff: false,
 		onboarding_answer_json: { data: [], version: "1" },
 		onboarding_completed: true,
 		orgs: [{ id: IDS.org, name: ORG_NAME, role }],
@@ -106,8 +99,6 @@ async function answerApi(page: Page, state: State) {
 				// Read each time: a test changes it once a question is sent.
 				return json(saved ?? state.org);
 			}
-			if (path === `/v2/admin/orgs/${IDS.org}/ai-providers`)
-				return json(state.staff ?? staffDefault);
 			if (path === `/v2/orgs/${IDS.org}`)
 				return json({ ...workspace, id: IDS.org, name: ORG_NAME });
 			if (path === `/v2/orgs/${IDS.org}/billing`)
@@ -193,18 +184,6 @@ for (const size of sizes) {
 		/** The card is the chosen one. */
 		const selected = async (page: Page, name: string) =>
 			expect(card(page, name)).toHaveAttribute("data-checked", "true");
-		/** The staff card's AI models section, whole, in the middle of the picture. */
-		const staffShot = async (page: Page, name: string) => {
-			const section = page.getByTestId("staff-ai-provider");
-			const box = await section.boundingBox();
-			await page.setViewportSize({
-				height: Math.max(size.height, Math.ceil((box?.height ?? 0) + 200)),
-				width: size.width,
-			});
-			await section.evaluate((el) => el.scrollIntoView({ block: "center" }));
-			await shot(page, name);
-		};
-
 		test("01 the overview of an account as it starts", async ({ page }) => {
 			const errors = await open(page, "overview", { org: orgDefault });
 			await account(page);
@@ -284,20 +263,6 @@ for (const size of sizes) {
 			});
 			await account(page);
 			await shot(page, "02b-asked");
-		});
-
-		test("03 staff allow Google Cloud", async ({ page }) => {
-			await open(page, "staff", { as: "staff" });
-			const section = page.getByTestId("staff-ai-provider");
-			await expect(page.getByTestId("basis-google")).toHaveCount(0);
-			await section.getByRole("checkbox", { name: "Google Cloud" }).check();
-			await page.getByTestId("ai-why").fill("Call with their DPO on 12 Dec");
-			// Google Cloud is not allowed without its basis.
-			await expect(page.getByTestId("ai-staff-save")).toBeDisabled();
-			await page.getByTestId("basis-google").fill("DPA annex signed 13 Dec");
-			await page.getByTestId("basis-google").blur();
-			await expect(page.getByTestId("ai-staff-save")).toBeEnabled();
-			await staffShot(page, "03-staff");
 		});
 
 		test("04 transcription as it starts, Google Cloud not turned on", async ({
@@ -455,33 +420,6 @@ for (const size of sizes) {
 			);
 			await expect(page.getByTestId("ai-changes-csv")).toBeVisible();
 			await shot(page, "09-change-log");
-		});
-
-		test("10 staff are asked before a save moves a job", async ({ page }) => {
-			await open(page, "staff", { as: "staff", staff: staffChosen });
-			const section = page.getByTestId("staff-ai-provider");
-			await expect(card(page, "provider-fast-google")).toHaveAttribute(
-				"data-checked",
-				"true",
-			);
-			await expect(card(page, "model-smart-gemini-3.8-flash")).toHaveAttribute(
-				"data-checked",
-				"true",
-			);
-			await staffShot(page, "10a-staff-chosen");
-			await section.getByRole("checkbox", { name: "Google Cloud" }).uncheck();
-			await page.getByTestId("ai-why").fill("Their DPA annex ended");
-			await page.getByTestId("ai-staff-save").click();
-			const confirm = page.getByRole("dialog", {
-				name: "Move Analysis to Scaleway?",
-			});
-			await expect(confirm).toContainText(
-				`${ORG_NAME} uses Google Cloud for Analysis. Saving moves it to Scaleway.`,
-			);
-			await expect(
-				confirm.getByRole("button", { name: "Move to Scaleway" }),
-			).toBeVisible();
-			await shot(page, "10b-staff-move");
 		});
 
 		test("11 a member reads the analysis page", async ({ page }) => {

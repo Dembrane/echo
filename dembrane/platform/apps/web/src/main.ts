@@ -35,6 +35,8 @@ const handle = createHandler({
     apiBase: config.web.apiOrigin ? "/api" : `${config.http.publicUrl}/api`,
     dashboardUrl: config.http.dashboardUrl,
     portalUrl: config.http.portalUrl,
+    ...(config.web.role === "dashboard" &&
+      config.web.staffOrigin && { staffOrigin: config.web.staffOrigin }),
     release: config.app.release,
     ...(config.web.analytics === false && { analytics: false }),
     ...(config.web.region && { region: config.web.region }),

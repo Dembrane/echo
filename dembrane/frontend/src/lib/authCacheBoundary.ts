@@ -1,4 +1,3 @@
-import { forgetStaffDrafts } from "@/features/support/staff/drafts";
 import { forgetDrafts } from "./drafts";
 import { forgetShownError } from "./errors/recent";
 import { forgetTrail } from "./trail";
@@ -15,7 +14,12 @@ let graceTimer: ReturnType<typeof setTimeout> | undefined;
 
 function forgetAllDrafts(keep?: string) {
 	forgetDrafts(keep);
-	forgetStaffDrafts(keep);
+	// Remove drafts left in this tab before staff moved to a separate origin.
+	try {
+		sessionStorage.removeItem("dembrane.support.staff.drafts");
+	} catch {
+		/* Storage may be disabled. */
+	}
 }
 
 function graceEnd(): number | null {

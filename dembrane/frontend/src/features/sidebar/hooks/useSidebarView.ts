@@ -59,16 +59,6 @@ export function resolveSidebarView(
 		};
 	}
 
-	// /admin/* → AdminHome (staff-only surface)
-	if (segs[0] === "admin") {
-		return {
-			backTo: "/",
-			params: { section: segs[1] },
-			scope: "admin",
-			view: "admin-home",
-		};
-	}
-
 	// /o/:orgId/...
 	if (segs[0] === "o" && segs[1]) {
 		const orgId = segs[1];
@@ -219,11 +209,9 @@ export const VIEW_IDS: readonly SidebarViewId[] = [
 	"project-home",
 	"project-settings",
 	"project-portal",
-	"admin-home",
 ] as const;
 
 const VIEW_DEPTH: Record<SidebarViewId, number> = {
-	"admin-home": 1,
 	help: 9,
 	inbox: 9,
 	"org-ai-models": 3,

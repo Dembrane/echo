@@ -18,7 +18,7 @@
 //   auth       false for pages a signed-out visitor sees. Dashboard pages are
 //              signed in by default, portal pages never are.
 //   roles      who to visit as; "owner" (the default) is the demo workspace's
-//              owner, "member" a plain member of it, "staff" a dembrane admin.
+//              owner, "member" a plain member of it.
 //   viewports  "desktop" 1280 and "phone" 390; both by default.
 
 export type Fixture =
@@ -31,7 +31,6 @@ export type Fixture =
 	| "$presentation"
 	| "$canvas"
 	| "$recipe"
-	| "$demo"
 	| "$ownWorkspace"
 	| "$emptyProject";
 export type State = { name: string; clicks: string[] };
@@ -41,7 +40,7 @@ export type Flow = {
 	params?: Record<string, Fixture | string | string[]>;
 	variants?: { name: string; params: Record<string, Fixture | string> }[];
 	states?: State[];
-	roles?: ("owner" | "staff" | "member")[];
+	roles?: ("owner" | "member")[];
 	viewports?: ("desktop" | "phone")[];
 };
 
@@ -93,43 +92,7 @@ export const flows: Record<string, Flow> = {
 	"/*": { auth: false, params: { "*": "no-such-page" } },
 	"/account": {},
 
-	"/admin": REDIRECT,
-	"/admin/:tab": {
-		params: {
-			tab: [
-				"usage-and-billing",
-				"payments",
-				"accounts",
-				"support",
-				"partners",
-				"managed-billing",
-				"training",
-				"response-feedback",
-			],
-		},
-		roles: ["staff"],
-	},
-	"/admin/accounts/:orgId": { params: { orgId: "$org" }, roles: ["staff"] },
-	"/admin/accounts/:orgId/documents/:docId": {
-		params: { docId: "$doc", orgId: "$org" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/:orgId/documents/:docId/fields": {
-		params: { docId: "$doc", orgId: "$org" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/demos/:demoId": {
-		params: { demoId: "$demo" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/demos/:demoId/draft/:deckLanguage": {
-		params: { deckLanguage: "en", demoId: "$demo" },
-		roles: ["staff"],
-	},
-	"/admin/accounts/new-demo": { roles: ["staff"] },
-	"/admin/support/:ticketId": {
-		skip: "needs a support ticket; no fixture raises one",
-	},
+	"/admin/*": REDIRECT,
 	"/check-your-email": { auth: false },
 	"/connect-agent": {},
 	"/invite/accept": TOKEN("invite"),
@@ -170,14 +133,15 @@ export const flows: Record<string, Flow> = {
 	"/settings/agents/authorize": {
 		skip: "an OAuth consent step: needs a pending agent authorisation request",
 	},
+	"/staff/*": REDIRECT,
 	"/support": {
-		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
-	},
-	"/support/new": {
 		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
 	"/support/:ticketId": {
 		skip: "needs a support ticket the check's login can see; no fixture raises one",
+	},
+	"/support/new": {
+		states: [{ clicks: ["support-ask-send"], name: "send empty" }],
 	},
 	"/verify-email": TOKEN("email-verification"),
 

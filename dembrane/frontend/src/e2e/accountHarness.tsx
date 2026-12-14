@@ -25,10 +25,6 @@ import {
 import { AccountsI18n } from "@/features/accounts/i18n";
 import { RoomJoinGate, SignGate } from "@/features/accounts/signing/SignGate";
 import { SignRoute } from "@/features/accounts/signing/SignRoute";
-import { AccountCardRoute } from "@/features/accounts/staff/AccountCardRoute";
-import { DemoRoute } from "@/features/accounts/staff/DemoRoute";
-import { DocumentRoute } from "@/features/accounts/staff/DocumentRoute";
-import { NewDemoRoute } from "@/features/accounts/staff/NewDemoRoute";
 import { storeLanguage } from "@/lib/language";
 import { cssVariablesResolver, theme } from "@/theme";
 import { inEnglish } from "./accountFixturesEnglish";
@@ -39,11 +35,6 @@ import { inEnglish } from "./accountFixturesEnglish";
 // unfilled how full the room is; ?visit=0|1|3 the labels a colleague was given. The join
 // page (a path ending in /account/join) takes the invitation's real token from
 // ?join=open|accepted|closed: Noor's waiting invitation, Sam's taken up, Noor's lapsed.
-// The staff demo screens are here too: /en-US/admin/accounts/new-demo, which goes on to
-// /en-US/admin/accounts/demos/:demoId when the form is sent. Two drafts in an organisation
-// whose publish with the email on is refused open directly by their ids in
-// PUBLISH_REFUSALS (fixtureBackend.ts): one whose contact left the organisation, one
-// whose organisation was deleted.
 // A signing path with ?invite= opens the signer's invitation page (SignGate), signed out.
 const queryClient = new QueryClient({
 	defaultOptions: { queries: { retry: false } },
@@ -73,14 +64,7 @@ if (path.split("/")[1]?.startsWith("en"))
 // The harness's language provider sits outside the router, so the address's language is
 // stored first, as choosing it in the app would.
 storeLanguage(path.split("/")[1] ?? "en-US");
-// The staff card asks who is looking; the harness answers "staff".
-if (path.includes("/admin/")) {
-	queryClient.setQueryData(["v2", "me"], {
-		display_name: "Staff",
-		email: "staff@dembrane.com",
-		is_staff: true,
-	});
-} else if (!path.includes("/account/join") && !path.includes("?invite=")) {
+if (!path.includes("/account/join") && !path.includes("?invite=")) {
 	queryClient.setQueryData(["v2", "me"], {
 		email: ACTORS[fixtureActor()].email,
 	});
@@ -140,19 +124,6 @@ const router = createMemoryRouter(
 		{
 			element: <RoomJoinGate />,
 			path: "/:language/o/:organisationId/account/join",
-		},
-		{
-			element: <NewDemoRoute />,
-			path: "/:language/admin/accounts/new-demo",
-		},
-		{
-			element: <DemoRoute />,
-			path: "/:language/admin/accounts/demos/:demoId",
-		},
-		{ element: <AccountCardRoute />, path: "/:language/admin/accounts/:orgId" },
-		{
-			element: <DocumentRoute />,
-			path: "/:language/admin/accounts/:orgId/documents/:docId",
 		},
 	],
 	{ initialEntries: [path] },

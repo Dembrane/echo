@@ -2,7 +2,6 @@ import { Trans } from "@lingui/react/macro";
 import { useDisclosure } from "@mantine/hooks";
 import {
 	Buildings,
-	FolderOpen,
 	Folders,
 	House,
 	Plus,
@@ -12,6 +11,7 @@ import {
 import { useMemo } from "react";
 import { roles } from "@/colors";
 import { CreateOrganisationModal } from "@/components/organisation/CreateOrganisationModal";
+import { STAFF_ORIGIN } from "@/config";
 import { useV2Me } from "@/hooks/useV2Me";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { isOutsiderRole } from "@/lib/roles";
@@ -63,7 +63,7 @@ export const UserHomeView = () => {
 	const showFirstOrgSetup =
 		!isLoading && meV2 != null && ownsNoOrg && workspaces.length === 0;
 	const [createOrgOpened, createOrgHandlers] = useDisclosure(false);
-	const isStaff = meV2?.is_staff === true;
+	const staffLink = meV2?.is_staff === true && STAFF_ORIGIN;
 	const needsOnboarding = meV2?.onboarding_completed === false;
 	const workspacesWithoutOrg = useMemo(
 		() => workspaces.filter((w) => !w.org_id),
@@ -141,10 +141,10 @@ export const UserHomeView = () => {
 							/>
 						))}
 					</FullOnly>
-					{isStaff && (
+					{staffLink && (
 						<NavItem
 							to="/admin"
-							label={<Trans>Admin dashboard</Trans>}
+							label={<Trans>Staff</Trans>}
 							icon={ShieldStar}
 							pushes
 						/>

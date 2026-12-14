@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/common/Toaster";
 import { notifyError } from "@/components/error/notifyError";
 import { API_BASE_URL } from "@/config";
-import { ticketKey } from "@/features/support/staff/api";
 import { ApiRequestError, errorCode } from "@/lib/errors/read";
 
 /**
@@ -109,7 +108,7 @@ export function useSupportVisitActions(workspaceId: string) {
 			refresh(supportRequestKey(workspaceId));
 			if (ticketId)
 				queryClient.invalidateQueries({
-					queryKey: ticketKey(ticketId),
+					queryKey: ["support", "staff", "ticket", ticketId],
 				});
 		},
 		onSuccess: (data) => {

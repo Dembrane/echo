@@ -22,6 +22,7 @@ interface RuntimeConfig {
 	apiBase: string;
 	dashboardUrl: string;
 	portalUrl: string;
+	staffOrigin?: string;
 	// Set on PR previews only: the pull request the preview was built from.
 	previewPr?: number;
 	previewRepo?: string;
@@ -45,6 +46,9 @@ export const PREVIEW_PR: { number: number; url: string } | null =
 				url: `https://github.com/${RUNTIME.previewRepo ?? "Dembrane/echo"}/pull/${RUNTIME.previewPr}`,
 			}
 		: null;
+
+export const STAFF_ORIGIN =
+	RUNTIME?.role === "dashboard" ? RUNTIME.staffOrigin : undefined;
 
 /** "eu" on the EU deployment (WEB_REGION=eu), undefined everywhere else. */
 export const REGION: "eu" | undefined = RUNTIME?.region;

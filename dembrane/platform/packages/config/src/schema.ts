@@ -116,6 +116,20 @@ export const schema = defineSchema({
         "Which app a web server instance serves: the dashboard for hosts, or the portal for participants.",
       public: true,
     }),
+    staffOrigin: key(
+      "WEB_STAFF_ORIGIN",
+      z
+        .url()
+        .refine((value) => {
+          const url = URL.parse(value);
+          return url?.protocol === "https:" && value === url.origin;
+        }, "Use a bare HTTPS origin without a trailing slash.")
+        .optional(),
+      {
+        description:
+          "Optional staff application origin. Leave unset for an installation without a staff service.",
+      },
+    ),
     apiOrigin: key("WEB_API_ORIGIN", z.url().optional(), {
       description:
         "Where the web server forwards /api. Same-origin keeps sign-in cookies first-party on any host.",

@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { aiEventLines } from "@/features/accounts/staff/AiProviderSection";
 import {
 	memberView,
 	orgAllowed,
@@ -355,45 +354,7 @@ it("the change log names the tier that changed, one line each", () => {
 	);
 });
 
-it("the staff timeline says a change as the log does, one line for each tier", () => {
-	const setting = (analysis: string, enabled: string[]) => ({
-		defaults: { analysis, transcription: "scaleway" },
-		enabled: { analysis: enabled, transcription: enabled },
-	});
-	expect(
-		aiEventLines({
-			detail: {
-				after: setting("google", ["scaleway", "google"]),
-				before: setting("scaleway", ["scaleway"]),
-				models: {
-					after: { fast: "gemini-3.8-flash", smart: "gemini-4-neon" },
-					before: { fast: "deepseek-v4.1-flash-1017", smart: "glm-5.3" },
-				},
-			},
-			type: "ai_providers.changed",
-		}),
-	).toEqual([
-		"Fast model: Scaleway, DeepSeek V4.1 Flash → Google Cloud, Gemini 3.8 Flash",
-		"Smart model: Scaleway, GLM 5.3 → Google Cloud, Gemini 4 Neon",
-		"Google Cloud allowed",
-	]);
-	// A line from before the split names one analysis model for both tiers.
-	expect(
-		aiEventLines({
-			detail: {
-				after: setting("scaleway", ["scaleway"]),
-				before: setting("scaleway", ["scaleway"]),
-				models: {
-					after: { analysis: "qwen3.5-397b-a17b" },
-					before: { analysis: "glm-5.3" },
-				},
-			},
-			type: "ai_providers.changed",
-		}),
-	).toEqual([
-		"Fast model: Scaleway, GLM 5.3 → Scaleway, Qwen3.5 397B",
-		"Smart model: Scaleway, GLM 5.3 → Scaleway, Qwen3.5 397B",
-	]);
+it("shows a known model name and preserves unknown IDs", () => {
 	expect(modelName("gemini-4-neon")).toBe("Gemini 4 Neon");
 	expect(modelName("some-new-model")).toBe("some-new-model");
 });

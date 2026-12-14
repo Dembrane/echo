@@ -14,41 +14,10 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
-#. placeholder {0}: demo.conversations
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "{0, plural, one {# fictional conversation authored.} other {# fictional conversations authored.}}"
-msgstr "{0, plural, one {# fictief gesprek gemaakt.} other {# fictieve gesprekken gemaakt.}}"
-
-#. placeholder {0}: fields.length
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "{0, plural, one {# field} other {# fields}}"
-msgstr "{0, plural, one {# veld} other {# velden}}"
-
 #. placeholder {0}: props.tasksWaiting
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx
 msgid "{0, plural, one {You have # thing to do in {name}} other {You have # things to do in {name}}}"
 msgstr "{0, plural, one {Er staat # taak voor je klaar bij {name}} other {Er staan # taken voor je klaar bij {name}}}"
-
-#. placeholder {0}: demo.contact_email
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "{0} already has the sign-in invitation. Publishing sends no new email."
-msgstr "{0} heeft de uitnodiging om in te loggen al. Publiceren verstuurt geen nieuwe e-mail."
-
-#. placeholder {0}: r.queued
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "{0} emails sent"
-msgstr "{0} e-mails verstuurd"
-
-#. placeholder {0}: formatMoney(net, currency, i18n.locale)
-#. placeholder {1}: formatMoney(net + vat, currency, i18n.locale)
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "{0} excl. VAT, {1} incl."
-msgstr "{0} excl. btw, {1} incl."
-
-#. placeholder {0}: formatMoney(d.total_cents, d.currency, i18n.locale)
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "{0} incl. VAT"
-msgstr "{0} incl. btw"
 
 #. placeholder {0}: invite.data.document.title
 #: src/features/accounts/signing/SignGate.tsx
@@ -71,31 +40,11 @@ msgstr "{0} ondertekent de offerte niet meer, en de link die we diegene stuurden
 msgid "{0} of {1} done"
 msgstr "{0} van {1} klaar"
 
-#. placeholder {0}: a.pages
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "{0} pages"
-msgstr "{0} pagina's"
-
 #. placeholder {0}: doc.signature.name
 #. placeholder {1}: formatDateTime(doc.signature.signed_at, i18n.locale)
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "{0} signed on {1}. The signed copy is in your documents."
 msgstr "{0} tekende op {1}. Het ondertekende exemplaar staat bij je documenten."
-
-#. placeholder {0}: personLine(before)
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{0} signs it now."
-msgstr "{0} ondertekent nu."
-
-#. placeholder {0}: demo.organisation_name
-#: src/features/accounts/staff/DemoDraftRoute.tsx
-msgid "{0}: this demo is public. This is what the public link shows."
-msgstr "{0}: deze demo is publiek. Dit is wat de publieke link laat zien."
-
-#. placeholder {0}: demo.organisation_name
-#: src/features/accounts/staff/DemoDraftRoute.tsx
-msgid "{0}: this is a draft. It is not public yet."
-msgstr "{0}: dit is een concept. Het is nog niet publiek."
 
 #: src/features/accounts/customer/Pay.tsx
 msgid "{days, plural, one {# day overdue} other {# days overdue}}"
@@ -113,10 +62,6 @@ msgstr "{domain} is niet je eigen e-maildomein. Check of het adres klopt."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "{done} of {total} filled"
 msgstr "{done} van {total} ingevuld"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "{email} already has the email with the link to the demo. Publishing sends no new email."
-msgstr "{email} heeft de e-mail met de link naar de demo al. Publiceren verstuurt geen nieuwe e-mail."
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "{first} stays a member of your organisation, but can no longer read the offer and the DPA here."
@@ -150,11 +95,6 @@ msgstr "{inviter} heeft je uitgenodigd voor {org}"
 msgid "{label} is empty."
 msgstr "{label} is leeg."
 
-#. placeholder {0}: money(monthly)
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "{months} × {0}: signing, then each 1st"
-msgstr "{months} × {0}: bij ondertekening, daarna elke 1e"
-
 #: src/features/accounts/customer/room/RoomPictures.tsx
 msgid "{more} more"
 msgstr "nog {more}"
@@ -179,14 +119,6 @@ msgstr "{name} is er al. Alleen wat diegene doet, verandert."
 msgid "{name} signed on {when}."
 msgstr "{name} ondertekende op {when}."
 
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{newName} gets an email with a link to sign."
-msgstr "{newName} krijgt een e-mail met een link om te ondertekenen."
-
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "{newName} stays the signer. Their link still works."
-msgstr "{newName} blijft ondertekenaar. De link werkt nog."
-
 #: src/features/accounts/customer/room/confirm.tsx
 msgid "{oldName} no longer signs it, and the link we sent {oldFirst} stops working. {newName} gets a new link."
 msgstr "{oldName} ondertekent het dan niet meer en de link die we {oldFirst} stuurden vervalt. {newName} krijgt een nieuwe link."
@@ -194,10 +126,6 @@ msgstr "{oldName} ondertekent het dan niet meer en de link die we {oldFirst} stu
 #: src/features/accounts/signing/SignGate.tsx
 msgid "{org} invited you to sign"
 msgstr "{org} vraagt je om te ondertekenen"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "{organisation} uses {current} for {what}. Saving moves it to {to}."
-msgstr "{organisation} gebruikt {current} voor {what}. Na het opslaan wordt dit verplaatst naar {to}."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "{reach, plural, one {{first} will also be a member of # workspace that is open to everyone in your organisation.} other {{first} will also be a member of # workspaces that are open to everyone in your organisation.}}"
@@ -223,10 +151,6 @@ msgstr "{who} heeft je uitgenodigd om {what}."
 msgid "{who} invited you. What do you do in this decision?"
 msgstr "{who} heeft je uitgenodigd. Wat doe je bij dit besluit?"
 
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "1 page"
-msgstr "1 pagina"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "2 questions"
 msgstr "2 vragen"
@@ -235,21 +159,9 @@ msgstr "2 vragen"
 msgid "8 digits"
 msgstr "8 cijfers"
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "A draft on their account, for you to send after the demo."
-msgstr "Een concept op hun account, dat jij na de demo verstuurt."
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "A file"
-msgstr "Een bestand"
-
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "A KvK number has 8 digits."
 msgstr "Een KvK-nummer heeft 8 cijfers."
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "A new organisation"
-msgstr "Een nieuwe organisatie"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "A newer invitation may have replaced it. Ask the person who invited you to send it again."
@@ -259,138 +171,14 @@ msgstr "Misschien is er een nieuwere uitnodiging verstuurd. Vraag degene die je 
 msgid "A photo or scan of your signature, PNG or JPEG."
 msgstr "Een foto of scan van je handtekening, PNG of JPEG."
 
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "A project back on the account default"
-msgstr "Een project teruggezet naar de accountstandaard"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "A project back on the account default for {job}"
-msgstr "Een project teruggezet naar de accountstandaard voor {job}"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "A project moved to {provider}"
-msgstr "Een project overgezet naar {provider}"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "A project moved to {provider} for {job}"
-msgstr "Een project overgezet naar {provider} voor {job}"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "A step failed. Retry it once the cause is fixed."
-msgstr "Een stap is mislukt. Probeer hem opnieuw zodra de oorzaak is opgelost."
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "A text answer"
-msgstr "Een tekstantwoord"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "A workspace in {name}."
-msgstr "Een werkruimte in {name}."
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "About support access"
-msgstr "Over supporttoegang"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Acceptance voided"
-msgstr "Acceptatie ongeldig gemaakt"
-
 #: src/features/accounts/format.ts
 msgid "Accepted"
 msgstr "Geaccepteerd"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Accepted by"
-msgstr "Geaccepteerd door"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Accepted by email, {day}"
-msgstr "Per e-mail geaccepteerd, {day}"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Accepted by order letter, {day}"
-msgstr "Geaccepteerd met opdrachtbrief, {day}"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Accepted outside dembrane"
-msgstr "Buiten dembrane geaccepteerd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Account created"
-msgstr "Account aangemaakt"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Account enabled"
-msgstr "Account ingeschakeld"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Account manager asked to check in"
-msgstr "Accountmanager gevraagd om contact op te nemen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Account updated"
-msgstr "Account bijgewerkt"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-#: src/features/accounts/staff/DemoRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Accounts"
-msgstr "Accounts"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Accounts | dembrane"
-msgstr "Accounts | dembrane"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "Accounts could not be loaded."
-msgstr "De accounts konden niet worden geladen."
-
-#: src/features/accounts/staff/SupportAccess.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Actions"
-msgstr "Acties"
 
 #: src/features/accounts/customer/room/PeopleList.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Add"
 msgstr "Toevoegen"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Add a change"
-msgstr "Wijziging toevoegen"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Add a discount"
-msgstr "Korting toevoegen"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Add a field"
-msgstr "Veld toevoegen"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Add a line"
-msgstr "Regel toevoegen"
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "Add a part"
-msgstr "Deel toevoegen"
-
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "Add a PDF"
-msgstr "Pdf toevoegen"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Add a section"
-msgstr "Sectie toevoegen"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Add bullets"
-msgstr "Opsommingstekens toevoegen"
 
 #: src/features/accounts/customer/room/RoomPictures.tsx
 #: src/features/accounts/customer/room/PeopleList.tsx
@@ -399,17 +187,10 @@ msgstr "Opsommingstekens toevoegen"
 msgid "Add someone"
 msgstr "Iemand toevoegen"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Add their DPA"
-msgstr "Hun DPA toevoegen"
-
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Add your signature first."
 msgstr "Zet eerst je handtekening."
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/BillToFields.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Address"
@@ -419,25 +200,6 @@ msgstr "Adres"
 msgid "Address line 2"
 msgstr "Adresregel 2"
 
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "AI budget this month: {percent}% used"
-msgstr "AI-budget deze maand: {percent}% gebruikt"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "AI models"
-msgstr "AI-modellen"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "All stages"
-msgstr "Alle fases"
-
-#. placeholder {0}: card.open_tickets
-#. placeholder {1}: card.total_tickets
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "All support tickets: {0} open · {1} total"
-msgstr "Alle supporttickets: {0} open · {1} totaal"
-
 #: src/features/accounts/customer/TalkToUs.tsx
 msgid "All tickets"
 msgstr "Alle tickets"
@@ -446,30 +208,13 @@ msgstr "Alle tickets"
 msgid "All tickets ({openCount} open)"
 msgstr "Alle tickets ({openCount} open)"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Amount"
 msgstr "Bedrag"
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "An organisation named {name} already exists."
-msgstr "Er is al een organisatie die {name} heet."
-
 #: src/features/accounts/customer/room/copy.ts
 msgid "and"
 msgstr "en"
-
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "Annex name"
-msgstr "Naam van de bijlage"
-
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "Annexes"
-msgstr "Bijlagen"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Another signer of theirs"
-msgstr "Nog iemand van hen"
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Another way"
@@ -487,52 +232,19 @@ msgstr "Antwoord: {answer}"
 msgid "Answered"
 msgstr "Beantwoord"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Any options"
-msgstr "Elke optie"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Approve"
-msgstr "Goedkeuren"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "Approve and place the offer"
-msgstr "Goedkeuren en offerte plaatsen"
-
 #: src/features/accounts/customer/TalkToUs.tsx
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Ask a question"
 msgstr "Stel een vraag"
 
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Ask a workspace's admins to let you in. If they approve your request, you can edit for 24 hours. If they have turned support access on themselves, you can join to read, and still ask to edit."
-msgstr "Vraag de beheerders van een werkruimte om je toe te laten. Keuren ze je verzoek goed, dan kun je 24 uur lang bewerken. Hebben ze supporttoegang zelf aangezet, dan kun je meelezen en alsnog vragen om te bewerken."
-
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Ask the person who invited you to send a new one."
 msgstr "Vraag wie je heeft uitgenodigd om een nieuwe te sturen."
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Ask to edit"
-msgstr "Vragen om te bewerken"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Asks for"
-msgstr "Vraagt om"
 
 #: src/features/accounts/customer/DocumentPreview.tsx
 msgid "Assigned to {who}. Only they can sign it."
 msgstr "Toegewezen aan {who}. Alleen deze persoon kan het ondertekenen."
 
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "At once"
-msgstr "In één keer"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "At signing, they tick"
-msgstr "Bij ondertekening kruisen ze aan"
-
-#: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignatureCapture.tsx
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
@@ -546,27 +258,11 @@ msgstr "Terug"
 msgid "Back to account"
 msgstr "Terug naar account"
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Back to the account"
-msgstr "Terug naar het account"
-
-#: src/features/accounts/staff/DemoDraftRoute.tsx
-msgid "Back to the demo"
-msgstr "Terug naar de demo"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Basis"
-msgstr "Grondslag"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Before {due}"
 msgstr "Vóór {due}"
 
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/AccountsPanel.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Billing details"
@@ -575,14 +271,6 @@ msgstr "Factuurgegevens"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Billing details saved"
 msgstr "Factuurgegevens opgeslagen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Billing details updated"
-msgstr "Factuurgegevens bijgewerkt"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "Body"
-msgstr "Tekst"
 
 #: src/features/accounts/customer/TalkToUs.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -594,31 +282,10 @@ msgstr "Plan een gesprek"
 msgid "Book a call with us"
 msgstr "Plan een gesprek met ons"
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Brief"
-msgstr "Briefing"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Build the demo"
-msgstr "Demo bouwen"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "building"
-msgstr "wordt gebouwd"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Building the demo. This page follows along."
-msgstr "De demo wordt gebouwd. Deze pagina volgt mee."
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Bullets"
-msgstr "Opsomming"
-
 #: src/features/accounts/customer/Pay.tsx
 msgid "By bank transfer"
 msgstr "Per bankoverschrijving"
 
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "By email"
 msgstr "Per e-mail"
@@ -627,23 +294,6 @@ msgstr "Per e-mail"
 msgid "By selecting Sign, you sign electronically. Your electronic signature is as binding as one made by hand."
 msgstr "Door op Ondertekenen te klikken, onderteken je elektronisch. Je elektronische handtekening is net zo bindend als een handgeschreven handtekening."
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Call"
-msgstr "Gesprek"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Call booked"
-msgstr "Gesprek gepland"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Can edit"
-msgstr "Kan bewerken"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-#: src/features/accounts/staff/CustomerSigner.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/Questions.tsx
 #: src/features/accounts/customer/BillingForm.tsx
@@ -652,33 +302,19 @@ msgstr "Kan bewerken"
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Cancel request"
-msgstr "Verzoek intrekken"
-
 #: src/features/accounts/format.ts
 msgid "Cancelled"
 msgstr "Geannuleerd"
 
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx
 msgid "Change"
 msgstr "Wijzigen"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Change the draft"
-msgstr "Concept wijzigen"
-
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "Change what {first} does"
 msgstr "Aanpassen wat {first} doet"
-
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "Change who signs"
-msgstr "Ondertekenaar wijzigen"
 
 #: src/features/accounts/customer/room/confirm.tsx
 msgid "Change who signs both documents?"
@@ -691,14 +327,6 @@ msgstr "Iemand anders laten ondertekenen?"
 #: src/features/accounts/customer/room/confirm.tsx
 msgid "Change who signs the offer?"
 msgstr "Iemand anders laten ondertekenen?"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Changes to our terms"
-msgstr "Wijzigingen in onze voorwaarden"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Charged"
-msgstr "Berekend"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "check IT and security"
@@ -728,15 +356,6 @@ msgstr "Check je naam, dan mailen we je een code om in te loggen. Je hebt geen w
 msgid "Check your name, and we'll email you a code to open the document. You don't need a password."
 msgstr "Controleer je naam, dan mailen we je een code om het document te openen. Je hebt geen wachtwoord nodig."
 
-#. placeholder {0}: formatDate(task.next_reminder_at, i18n.locale)
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Check-in due {0}"
-msgstr "Contact opnemen vanaf {0}"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Checkbox"
-msgstr "Vinkje"
-
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Checking the Peppol directory…"
 msgstr "De Peppol-directory wordt gecontroleerd…"
@@ -749,19 +368,13 @@ msgstr "Checkt IT en beveiliging"
 msgid "Checks privacy and AI rules"
 msgstr "Checkt privacy en AI-regels"
 
-#: src/features/accounts/staff/BillToFields.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Choose a country"
 msgstr "Kies een land"
 
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Choose a file"
 msgstr "Kies een bestand"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "Choose a PDF"
-msgstr "Kies een pdf"
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Choose an answer"
@@ -805,7 +418,6 @@ msgstr "Kies wie de offerte ondertekent"
 msgid "Churned"
 msgstr "Vertrokken"
 
-#: src/features/accounts/staff/BillToFields.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "City"
 msgstr "Plaats"
@@ -819,10 +431,6 @@ msgstr "Wissen"
 msgid "Close"
 msgstr "Sluiten"
 
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Co-development"
-msgstr "Samen ontwikkelen"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Coming up"
 msgstr "Hierna"
@@ -831,250 +439,50 @@ msgstr "Hierna"
 msgid "Confirm"
 msgstr "Bevestigen"
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Contact"
-msgstr "Contactpersoon"
-
-#: src/features/accounts/staff/NewOrganisationModal.tsx
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Contact email"
-msgstr "E-mail contactpersoon"
-
-#: src/features/accounts/staff/NewOrganisationModal.tsx
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Contact name"
-msgstr "Naam contactpersoon"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Copied"
 msgstr "Gekopieerd"
 
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Copy"
 msgstr "Kopieren"
 
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Copy {label}"
 msgstr "{label} kopieren"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Copy message"
-msgstr "Bericht kopiëren"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "Copy the whole email"
-msgstr "Hele e-mail kopiëren"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Copy this message and paste it in #team-customer_support."
-msgstr "Kopieer dit bericht en plak het in #team-customer_support."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Corpus"
-msgstr "Corpus"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Could not check this address. If they already use dembrane, they get a second organisation."
-msgstr "Dit adres nakijken lukte niet. Gebruiken ze dembrane al, dan krijgen ze er een tweede organisatie bij."
-
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "Counter-signed"
-msgstr "Medeondertekend"
-
-#: src/features/accounts/staff/BillToFields.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Country"
 msgstr "Land"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Counts as their signature."
-msgstr "Telt als hun handtekening."
 
 #: src/features/accounts/format.ts
 msgid "Create a project"
 msgstr "Maak een project"
 
-#: src/features/accounts/staff/NewOrganisationModal.tsx
-msgid "Create organisation"
-msgstr "Organisatie aanmaken"
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "Create task"
-msgstr "Taak aanmaken"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Currency"
-msgstr "Valuta"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Custom"
-msgstr "Maatwerk"
-
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/Questions.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Customer"
 msgstr "Klant"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Customer emailed"
-msgstr "Klant gemaild"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Customer name in the title"
-msgstr "Klantnaam in de titel"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Customer reference"
-msgstr "Referentie van de klant"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Customer status"
-msgstr "Klantstatus"
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Date"
-msgstr "Datum"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Date accepted"
-msgstr "Datum van acceptatie"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Date signed"
-msgstr "Datum van ondertekening"
 
 #: src/features/accounts/format.ts
 msgid "Declined"
 msgstr "Geweigerd"
 
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "dembrane emailed {signerName} a link to sign. Nothing else went to the customer: send them these links in your own email."
-msgstr "dembrane heeft {signerName} een link om te ondertekenen gemaild. Verder ging er niets naar de klant: stuur deze links in je eigen e-mail."
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "dembrane emails {signerName} a link to sign. Any other email, you send yourself."
-msgstr "dembrane mailt {signerName} een link om te ondertekenen. Elke andere e-mail stuur je zelf."
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "dembrane sends no email. You send the email yourself."
-msgstr "dembrane stuurt geen e-mail. Die stuur je zelf."
-
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "dembrane signs next."
 msgstr "dembrane ondertekent hierna."
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "dembrane signs too"
-msgstr "dembrane ondertekent ook"
-
 #: src/features/accounts/customer/TalkToUs.tsx
 msgid "dembrane: {text}"
 msgstr "dembrane: {text}"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "dembrane's signature"
-msgstr "de handtekening van dembrane"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-#: src/features/accounts/staff/DemoDraftRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Demo"
-msgstr "Demo"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-#: src/features/accounts/staff/DemoDraftRoute.tsx
-msgid "Demo | dembrane"
-msgstr "Demo | dembrane"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-#: src/features/accounts/staff/DemoDraftRoute.tsx
-msgid "Demo draft"
-msgstr "Democoncept"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Demo language"
-msgstr "Taal van de demo"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Demo opened by staff"
-msgstr "Demo geopend door medewerker"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Demo published"
-msgstr "Demo gepubliceerd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Demo seeded"
-msgstr "Demo klaargezet"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Demo unpublished"
-msgstr "Publicatie van demo ingetrokken"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "Demos"
-msgstr "Demo's"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Description"
-msgstr "Omschrijving"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Discount"
-msgstr "Korting"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Discount ({currency})"
-msgstr "Korting ({currency})"
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Do you need your own data protection impact assessment (DPIA)?"
 msgstr "Hebben jullie een eigen gegevensbeschermingseffectbeoordeling (DPIA) nodig?"
 
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/UploadPdfModal.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Document"
 msgstr "Document"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Document declined"
-msgstr "Document geweigerd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Document drafted"
-msgstr "Document als concept opgeslagen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Document sent"
-msgstr "Document verstuurd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Document signed"
-msgstr "Document ondertekend"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Document viewed"
-msgstr "Document bekeken"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Document withdrawn"
-msgstr "Document ingetrokken"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
@@ -1086,7 +494,6 @@ msgid "Documents that form the agreement"
 msgstr "Documenten die bij de overeenkomst horen"
 
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -1105,37 +512,17 @@ msgid "Download the invoice as PDF"
 msgstr "Download de factuur als pdf"
 
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "DPA"
 msgstr "DPA"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "DPA recorded as signed"
-msgstr "DPA vastgelegd als ondertekend"
 
 #: src/features/accounts/DpaHint.tsx
 msgid "DPA: data processing agreement"
 msgstr "DPA: verwerkersovereenkomst"
 
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Draft"
 msgstr "Concept"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Draft changed"
-msgstr "Concept gewijzigd"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Draft ready"
-msgstr "Concept klaar"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Draft saved"
-msgstr "Concept opgeslagen"
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Draw"
@@ -1167,123 +554,25 @@ msgstr "Teken eerst je handtekening in het vak."
 msgid "Due {due}"
 msgstr "Te betalen vóór {due}"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Dutch VAT"
-msgstr "Nederlandse btw"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "e.g. DPA annex signed 13 Dec"
-msgstr "bijv. DPA-bijlage ondertekend op 13 dec."
-
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Edit"
 msgstr "Bewerken"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/CustomerSigner.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Email"
-msgstr "E-mail"
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Email address"
 msgstr "E-mailadres"
 
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "Email for {who}"
-msgstr "E-mail voor {who}"
-
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Email me a code"
 msgstr "Mail me een code"
-
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Email sent"
-msgstr "E-mail verstuurd"
-
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Email the customer"
-msgstr "De klant mailen"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Email them the demo"
-msgstr "Mail ze de demo"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Email them when you publish"
-msgstr "Mail ze als je publiceert"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Empty: any other signer"
-msgstr "Leeg: elke andere ondertekenaar"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Empty: not ticked at signing"
-msgstr "Leeg: niet aan te kruisen"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Empty: the template's. A blank line starts a paragraph."
-msgstr "Leeg: die van de sjabloon. Een lege regel begint een nieuwe alinea."
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "End visit now"
-msgstr "Bezoek nu beëindigen"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Enter the six-digit code we sent to {email}."
 msgstr "Vul de code van zes cijfers in die we naar {email} stuurden."
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Event"
-msgstr "Evenement"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Event or customer example"
-msgstr "Voorbeeld van een evenement of klant"
-
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Everyone added here can read the offer and the DPA. Invoices and billing details stay with owners, admins and Billing."
 msgstr "Iedereen die hier is toegevoegd, kan de offerte en de DPA lezen. Facturen en factuurgegevens blijven bij eigenaren, beheerders en Facturering."
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Evidence"
-msgstr "Bewijs"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Exactly one"
-msgstr "Precies één"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Expires {date}"
-msgstr "Verloopt op {date}"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Extend visit by 24 hours"
-msgstr "Bezoek met 24 uur verlengen"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Extraction"
-msgstr "Extractie"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "failed"
-msgstr "mislukt"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Fields"
-msgstr "Velden"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Fields | dembrane"
-msgstr "Velden | dembrane"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Fields saved"
-msgstr "Velden opgeslagen"
 
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx
 msgid "File:"
@@ -1359,10 +648,6 @@ msgstr "Bijvoorbeeld {example}"
 msgid "For example an invoice portal"
 msgstr "Bijvoorbeeld een factuurportaal"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "For the attention of"
-msgstr "Ter attentie van"
-
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx
 msgid "From dembrane: {note}"
 msgstr "Van dembrane: {note}"
@@ -1399,10 +684,6 @@ msgstr "Naar de accountpagina"
 msgid "Go to your tasks"
 msgstr "Naar je taken"
 
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Goes on the invoice"
-msgstr "Komt op de factuur"
-
 #: src/features/accounts/customer/room/copy.ts
 msgid "handle the contract"
 msgstr "het contract te regelen"
@@ -1419,10 +700,6 @@ msgstr "Laat {first} ondertekenen"
 msgid "Hide finished"
 msgstr "Afgerond verbergen"
 
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "How"
-msgstr "Hoe"
-
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "How do you want to get invoices?"
 msgstr "Hoe wil je facturen ontvangen?"
@@ -1430,10 +707,6 @@ msgstr "Hoe wil je facturen ontvangen?"
 #: src/features/accounts/signing/SignGate.tsx
 msgid "How we handle your details"
 msgstr "Hoe we met je gegevens omgaan"
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "How we invoice"
-msgstr "Zo factureren we"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "If not, the DPA becomes a separate document for someone who may."
@@ -1451,25 +724,9 @@ msgstr "Als je er een hebt"
 msgid "If your finance team uses one"
 msgstr "Als jullie financiele afdeling er een gebruikt"
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "In an organisation they already work in, the demo gets its own workspace: {subject}."
-msgstr "In een organisatie waar ze al werken krijgt de demo een eigen werkruimte: {subject}."
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "In an organisation they already work in, the demo gets its own workspace."
-msgstr "In een organisatie waar ze al werken krijgt de demo een eigen werkruimte."
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "In instalments"
-msgstr "In termijnen"
-
 #: src/features/accounts/format.ts
 msgid "In progress (call booked)"
 msgstr "Loopt (gesprek gepland)"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "In use now"
-msgstr "Nu in gebruik"
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "In your own words"
@@ -1485,28 +742,15 @@ msgstr "incl. {0} btw"
 msgid "incl. {vat} VAT"
 msgstr "incl. {vat} btw"
 
-#: src/features/accounts/staff/LinesEditor.tsx
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Included"
-msgstr "Inbegrepen"
-
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Includes the DPA"
 msgstr "Inclusief de DPA"
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Initials"
-msgstr "Paraaf"
-
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Initials fields use this signature unless you draw initials."
 msgstr "Paraafvelden gebruiken deze handtekening, tenzij je een paraaf tekent."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Intro"
-msgstr "Inleiding"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Invitation | dembrane"
@@ -1529,16 +773,6 @@ msgstr "Factuur"
 msgid "Invoice {0}"
 msgstr "Factuur {0}"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Invoice added"
-msgstr "Factuur toegevoegd"
-
-#: src/features/accounts/staff/BillToFields.tsx
-msgid "Invoice another organisation"
-msgstr "Een andere organisatie factureren"
-
-#: src/features/accounts/staff/BillToFields.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Invoice email"
@@ -1547,18 +781,6 @@ msgstr "Factuur-e-mail"
 #: src/features/accounts/format.ts
 msgid "Invoice sent"
 msgstr "Factuur verzonden"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Invoice waits for the billing details"
-msgstr "Factuur wacht op de factuurgegevens"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Invoice waits for the billing details and the DPA signature"
-msgstr "Factuur wacht op de factuurgegevens en de ondertekende DPA"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Invoice waits for the DPA signature"
-msgstr "Factuur wacht op de ondertekende DPA"
 
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Invoices arrive in your accounting software"
@@ -1588,10 +810,6 @@ msgstr "Facturen komen voortaan per e-mail"
 msgid "Invoices will come via Peppol"
 msgstr "Facturen komen voortaan via Peppol"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Invoicing"
-msgstr "Facturatie"
-
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "Involve {first} in procurement"
 msgstr "Betrek {first} bij inkoop"
@@ -1604,77 +822,27 @@ msgstr "Betrokken bij inkoop"
 msgid "Is that right?"
 msgstr "Klopt dat?"
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "It becomes a prospect in Accounts, with {email} as its admin."
-msgstr "Die wordt een prospect in Accounts, met {email} als beheerder."
-
-#: src/features/accounts/staff/CustomerSigner.tsx
 #: src/features/accounts/customer/room/SigningChoice.tsx
 msgid "Job title"
 msgstr "Functie"
 
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Join read-only"
-msgstr "Meelezen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "KBO number"
 msgstr "KBO-nummer"
 
-#: src/features/accounts/staff/UploadPdfModal.tsx
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Kind"
-msgstr "Soort"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "KvK number"
 msgstr "KvK-nummer"
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Label"
-msgstr "Label"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/NewOrganisationModal.tsx
-msgid "Language"
-msgstr "Taal"
-
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Last name"
 msgstr "Achternaam"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Legal name"
-msgstr "Juridische naam"
-
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Legal name of your organisation"
 msgstr "Juridische naam van je organisatie"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Let them sign in with an email code"
-msgstr "Laat ze inloggen met een e-mailcode"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Liability cap"
-msgstr "Aansprakelijkheidsgrens"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Line total"
-msgstr "Regeltotaal"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Lines"
-msgstr "Regels"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "live"
-msgstr "live"
 
 #: src/features/accounts/format.ts
 msgid "Locked"
@@ -1718,74 +886,13 @@ msgstr "Leden"
 msgid "Message"
 msgstr "Bericht"
 
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "Monthly"
-msgstr "Per maand"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Move {jobs} to {to}?"
-msgstr "{jobs} verplaatsen naar {to}?"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Move to {to}"
-msgstr "Verplaatsen naar {to}"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/CustomerSigner.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Name"
 msgstr "Naam"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Name in the greeting"
-msgstr "Naam in de aanhef"
-
-#: src/features/accounts/staff/CustomerSigner.tsx
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "Name the signer"
-msgstr "Ondertekenaar aanwijzen"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "Needs a signature"
-msgstr "Moet ondertekend worden"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Needs form and demo"
-msgstr "Behoefteformulier en demo"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "New demo"
-msgstr "Nieuwe demo"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "New demo | dembrane"
-msgstr "Nieuwe demo | dembrane"
-
-#: src/features/accounts/staff/Questions.tsx
-msgid "New message"
-msgstr "Nieuw bericht"
-
-#: src/features/accounts/staff/NewOrganisationModal.tsx
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "New organisation"
-msgstr "Nieuwe organisatie"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "New project"
 msgstr "Nieuw project"
-
-#: src/features/accounts/staff/TaskModals.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "New task"
-msgstr "Nieuwe taak"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "New to dembrane. The demo gets a new organisation."
-msgstr "Nieuw bij dembrane. Er komt een nieuwe organisatie."
 
 #: src/features/accounts/FitLabel.tsx
 #: src/features/accounts/signing/SignRoute.tsx
@@ -1794,10 +901,6 @@ msgstr "Nieuw bij dembrane. Er komt een nieuwe organisatie."
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Next"
 msgstr "Volgende"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "Next you place the fields, then send it."
-msgstr "Daarna plaats je de velden en verstuur je het."
 
 #. placeholder {0}: nextTaskText(org)
 #: src/features/accounts/customer/AccountPickerRoute.tsx
@@ -1812,17 +915,9 @@ msgstr "Volgende: {next}"
 msgid "No"
 msgstr "Nee"
 
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "No access"
-msgstr "Geen toegang"
-
 #: src/features/accounts/format.ts
 msgid "No account"
 msgstr "Geen account"
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "No charge"
-msgstr "Kosteloos"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "No code after a minute? Check your spam folder, or ask the person who shared this with you to add you."
@@ -1832,42 +927,13 @@ msgstr "Geen code na een minuut? Kijk in je spam, of vraag degene die dit met je
 msgid "No country found"
 msgstr "Geen land gevonden"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "No documents yet."
-msgstr "Nog geen documenten."
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "No email went to the customer. Send them these links in your own email."
-msgstr "Er is geen e-mail naar de klant gegaan. Stuur deze links in je eigen e-mail."
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "No file chosen"
 msgstr "Geen bestand gekozen"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "No needs form or demo linked."
-msgstr "Geen behoefteformulier of demo gekoppeld."
-
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "No options chosen. Total {total} incl. VAT."
 msgstr "Geen opties gekozen. Totaal {total} incl. btw."
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "No organisations match."
-msgstr "Geen organisaties gevonden."
-
-#: src/features/accounts/staff/Questions.tsx
-msgid "No questions yet."
-msgstr "Nog geen vragen."
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "No tasks."
-msgstr "Geen taken."
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "No workspaces."
-msgstr "Geen werkruimtes."
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "No, someone else signs it"
@@ -1897,21 +963,9 @@ msgstr "Nog niemand geeft akkoord."
 msgid "Nobody handles the contract yet."
 msgstr "Nog niemand regelt het contract."
 
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "nobody named yet. Anyone who runs the account may sign."
-msgstr "nog niemand aangewezen. Iedereen die het account beheert, mag ondertekenen."
-
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Nobody on this account has an email address yet."
-msgstr "Niemand op dit account heeft nog een e-mailadres."
-
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Nobody yet"
 msgstr "Nog niemand"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "None"
-msgstr "Geen"
 
 #: src/features/accounts/customer/WhoSigns.tsx
 #: src/features/accounts/customer/room/PersonRow.tsx
@@ -1922,29 +976,9 @@ msgstr "nog niet toegevoegd"
 msgid "Not added yet"
 msgstr "Nog niet toegevoegd"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Not booked"
-msgstr "Niet gepland"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Not given yet."
-msgstr "Nog niet ingevuld."
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Not in the total"
-msgstr "Niet in het totaal"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "not live until you publish"
-msgstr "pas live als je publiceert"
-
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Not needed"
 msgstr "Niet nodig"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Not sent"
-msgstr "Niet verstuurd"
 
 #: src/features/accounts/format.ts
 msgid "Not yet a customer"
@@ -1963,17 +997,11 @@ msgstr "Hier staat nog niets."
 msgid "Nothing to do right now."
 msgstr "Er is nu niets te doen."
 
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "Number of months"
-msgstr "Aantal maanden"
-
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/NewDemoRoute.tsx
 msgid "Offer"
 msgstr "Offerte"
 
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
 msgid "Offer accepted"
 msgstr "Offerte geaccepteerd"
 
@@ -1981,57 +1009,17 @@ msgstr "Offerte geaccepteerd"
 msgid "Offer drafted"
 msgstr "Offerte in concept"
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Offer language"
-msgstr "Taal van de offerte"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer link"
-msgstr "Link naar de offerte"
-
 #: src/features/accounts/format.ts
 msgid "Offer sent"
 msgstr "Offerte verzonden"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; {signerName} got an email with a link to sign."
-msgstr "Offerte verzonden. Ze staat in het account van de klant; {signerName} kreeg een e-mail met een link om te ondertekenen."
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Offer sent. It is in the customer's account; no email went out."
-msgstr "Offerte verzonden. Ze staat in het account van de klant; er is geen e-mail verstuurd."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Offer sent. The customer sees it the next time they log in."
-msgstr "Offerte verstuurd. De klant ziet hem bij de volgende keer inloggen."
 
 #: src/features/accounts/customer/DocumentsTable.tsx
 msgid "Offers, agreements and invoices appear here once we send them."
 msgstr "Offertes, overeenkomsten en facturen verschijnen hier zodra we ze sturen."
 
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "On a date"
-msgstr "Op een datum"
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "On signing"
-msgstr "Bij ondertekening"
-
 #: src/features/accounts/customer/room/ReadOnlyTasks.tsx
 msgid "On the offer and the DPA"
 msgstr "Over de offerte en de DPA"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Onboarding tasks added"
-msgstr "Onboardingtaken toegevoegd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Onboarding tasks withdrawn"
-msgstr "Onboardingtaken ingetrokken"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "One per line"
-msgstr "Een per regel"
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
 msgid "One person signs each document."
@@ -2041,10 +1029,6 @@ msgstr "Per document ondertekent één persoon."
 msgid "Online"
 msgstr "Online"
 
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Only staff see this draft. When you send it, it gets that day's date and its validity counts from then."
-msgstr "Alleen medewerkers zien dit concept. Bij verzenden krijgt het de datum van die dag en telt de geldigheid vanaf dan."
-
 #: src/features/accounts/customer/AccountRoute.tsx
 msgid "Only the organisation's admins and billing contacts see this page."
 msgstr "Alleen de beheerders en factuurcontacten van de organisatie zien deze pagina."
@@ -2053,33 +1037,6 @@ msgstr "Alleen de beheerders en factuurcontacten van de organisatie zien deze pa
 msgid "Open"
 msgstr "Open"
 
-#: src/features/accounts/staff/SupportAccess.tsx
-msgctxt "verb"
-msgid "Open"
-msgstr "Openen"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Open evidence"
-msgstr "Bewijs openen"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "Open in your mail app"
-msgstr "Openen in je mailprogramma"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Open PDF"
-msgstr "Pdf openen"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Open signed PDF"
-msgstr "Ondertekende pdf openen"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Open the account"
-msgstr "Open het account"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Open the demo"
 msgstr "Open de demo"
@@ -2092,11 +1049,6 @@ msgstr "Open het document"
 msgid "Open the DPA (data processing agreement)"
 msgstr "Open de DPA (verwerkersovereenkomst)"
 
-#. placeholder {0}: p.language.toUpperCase()
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Open the draft ({0})"
-msgstr "Open het concept ({0})"
-
 #: src/features/accounts/customer/room/Tags.tsx
 msgid "Open the offer"
 msgstr "Open de offerte"
@@ -2104,10 +1056,6 @@ msgstr "Open de offerte"
 #: src/features/accounts/pdf/PdfPages.tsx
 msgid "Open the PDF"
 msgstr "Open de pdf"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Open the record"
-msgstr "Dossier openen"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Open the signed PDF"
@@ -2122,7 +1070,6 @@ msgstr "Open de tutorial"
 msgid "Open to sign"
 msgstr "Openen om te ondertekenen"
 
-#: src/features/accounts/staff/TaskModals.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Opens after signing"
 msgstr "Opent na ondertekening"
@@ -2135,48 +1082,18 @@ msgstr "Opent nadat je {until} ondertekent"
 msgid "Opens after you tell us who signs"
 msgstr "Opent nadat je ons laat weten wie ondertekent"
 
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Option name"
-msgstr "Naam van de optie"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "optional"
 msgstr "optioneel"
 
-#: src/features/accounts/staff/TaskModals.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/LinesEditor.tsx
-#: src/features/accounts/staff/CustomerSigner.tsx
-#: src/features/accounts/staff/BillToFields.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Optional"
 msgstr "Optioneel"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Optional, replaces our DPA"
-msgstr "Optioneel, vervangt onze DPA"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Optional. A past event or customer to model the demo on."
-msgstr "Optioneel. Een eerder evenement of een klant als voorbeeld voor de demo."
-
 #: src/features/accounts/customer/room/SigningChoice.tsx
 msgid "Optional. It goes on the signature."
 msgstr "Optioneel. Komt bij de handtekening te staan."
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "Optional. The task stays greyed out until this document is signed."
-msgstr "Optioneel. De taak blijft grijs tot dit document is ondertekend."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Optional. When the offer is sent, they get an email with a link to sign. Empty: the customer says who signs."
-msgstr "Optioneel. Als de offerte is verstuurd, krijgt diegene een e-mail met een link om te ondertekenen. Leeg: de klant laat weten wie ondertekent."
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Optional. With nothing chosen, they are kept informed."
@@ -2190,17 +1107,9 @@ msgstr "Optioneel. Kies je niets, dan blijf je op de hoogte."
 msgid "Options for {first}"
 msgstr "Opties voor {first}"
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/BillToFields.tsx
-#: src/features/accounts/staff/AccountsPanel.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Organisation"
 msgstr "Organisatie"
-
-#: src/features/accounts/staff/NewOrganisationModal.tsx
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Organisation name"
-msgstr "Naam organisatie"
 
 #: src/features/accounts/customer/room/LabelChoices.tsx
 msgid "Other"
@@ -2210,23 +1119,10 @@ msgstr "Anders"
 msgid "Other members"
 msgstr "Andere leden"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Outside the EU"
-msgstr "Buiten de EU"
-
 #: src/features/accounts/format.ts
 #: src/features/accounts/customer/Pay.tsx
 msgid "Overdue"
 msgstr "Te laat"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Page"
-msgstr "Pagina"
-
-#. placeholder {0}: i + 1
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Page {0}"
-msgstr "Pagina {0}"
 
 #: src/features/accounts/format.ts
 #: src/features/accounts/format.ts
@@ -2236,12 +1132,6 @@ msgstr "Betaald"
 #: src/features/accounts/format.ts
 msgid "Parked"
 msgstr "Geparkeerd"
-
-#. placeholder {0}: d.part
-#. placeholder {1}: d.of
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "part {0} of {1}"
-msgstr "deel {0} van {1}"
 
 #: src/features/accounts/customer/Pay.tsx
 msgid "Pay {amount}"
@@ -2259,11 +1149,6 @@ msgstr "Betaal factuur {number}"
 msgid "Pay online"
 msgstr "Online betalen"
 
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "PDF, or the email as EML"
-msgstr "Pdf, of de e-mail als EML"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Peppol ID"
@@ -2277,225 +1162,48 @@ msgstr "Kies een moment dat jou uitkomt."
 msgid "Pick a time. {host} reads your account before the call."
 msgstr "Kies een tijd. {host} leest je account voor het gesprek."
 
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Place fields"
-msgstr "Velden plaatsen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Plan"
-msgstr "Abonnement"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "PO number"
 msgstr "PO-nummer"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/BillToFields.tsx
-msgid "PO, order or project number"
-msgstr "Inkoop-, order- of projectnummer"
-
-#: src/features/accounts/staff/BillToFields.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "Postal code"
 msgstr "Postcode"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Prepare an offer"
-msgstr "Offerte klaarzetten"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Price"
-msgstr "Prijs"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/AccountPickerRoute.tsx
 msgid "Progress"
 msgstr "Voortgang"
 
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Project {name} back on the account default"
-msgstr "Project {name} teruggezet naar de accountstandaard"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Project {name} back on the account default for {job}"
-msgstr "Project {name} teruggezet naar de accountstandaard voor {job}"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Project {name} moved to {provider}"
-msgstr "Project {name} overgezet naar {provider}"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Project {name} moved to {provider} for {job}"
-msgstr "Project {name} overgezet naar {provider} voor {job}"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Project AI provider changed"
-msgstr "AI-provider van project gewijzigd"
-
-#. placeholder {0}: p.language.toUpperCase()
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Project in the dashboard ({0})"
-msgstr "Project in het dashboard ({0})"
-
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "Project plan"
-msgstr "Projectplan"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Providers this account may use"
-msgstr "Providers die dit account mag gebruiken"
-
-#. placeholder {0}: l.language.toUpperCase()
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Public demo ({0})"
-msgstr "Publieke demo ({0})"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Publish"
-msgstr "Publiceren"
-
-#. placeholder {0}: formatDateTime(demo.published_at, i18n.locale)
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Published {0}."
-msgstr "Gepubliceerd {0}."
-
-#. placeholder {0}: demo.contact_email
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Published. {0} has the sign-in invitation."
-msgstr "Gepubliceerd. {0} heeft de uitnodiging om in te loggen."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Published. No email went out; share the demo link yourself."
-msgstr "Gepubliceerd. Er is geen e-mail verstuurd; deel de demolink zelf."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Published. The link was emailed to {email}."
-msgstr "Gepubliceerd. De link is gemaild naar {email}."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Publishing adds {email} to the workspace and emails them the link."
-msgstr "Publiceren zet {email} in de werkruimte en mailt de link."
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Publishing adds them to the demo's workspace and emails them the link. Off: no email goes out and they are not added."
-msgstr "Publiceren zet ze in de werkruimte van de demo en mailt ze de link. Uit: er gaat geen e-mail uit en ze worden niet toegevoegd."
-
-#. placeholder {0}: demo.contact_email
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Publishing emails {0} a sign-in code."
-msgstr "Publiceren mailt {0} een inlogcode."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Publishing makes the demo live. No email goes out and they are not added."
-msgstr "Publiceren zet de demo live. Er gaat geen mail uit en ze worden niet toegevoegd."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Publishing makes the demo live. No email goes out."
-msgstr "Publiceren zet de demo live. Er gaat geen e-mail uit."
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Publishing sends them the sign-in invitation. Off: no email goes out."
-msgstr "Publiceren stuurt ze de uitnodiging om in te loggen. Uit: er gaat geen e-mail uit."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Push an offer"
-msgstr "Offerte versturen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Push offer"
-msgstr "Offerte versturen"
-
 #: src/features/accounts/customer/Pay.tsx
 msgid "Put the reference on the transfer so we can match your payment."
 msgstr "Zet het kenmerk bij je overboeking, dan kunnen we je betaling koppelen."
 
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Quantity"
-msgstr "Aantal"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Question answered"
-msgstr "Vraag beantwoord"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Question closed"
-msgstr "Vraag gesloten"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Question opened"
-msgstr "Vraag gesteld"
-
 #: src/features/accounts/customer/AskDialog.tsx
 msgid "Question sent."
 msgstr "Vraag verstuurd."
-
-#: src/features/accounts/staff/Questions.tsx
-msgid "Questions"
-msgstr "Vragen"
 
 #: src/features/accounts/customer/DocumentsTable.tsx
 #: src/features/accounts/customer/DocumentsTable.tsx
 msgid "Read"
 msgstr "Lezen"
 
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Read access on"
-msgstr "Lezen staat aan"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Read only"
-msgstr "Alleen lezen"
-
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Read the offer and the DPA with your team"
 msgstr "Lees de offerte en de DPA met je team"
-
-#. placeholder {0}: offerName || "..."
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Reads \"{0} x dembrane\""
-msgstr "Wordt \"{0} x dembrane\""
 
 #: src/features/accounts/customer/room/PersonRow.tsx
 msgid "Reads the offer and the DPA"
 msgstr "Leest de offerte en de DPA"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Ready to invoice"
-msgstr "Klaar om te factureren"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "ready to publish"
-msgstr "klaar om te publiceren"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Reason"
-msgstr "Reden"
-
 #: src/features/accounts/customer/TalkToUs.tsx
 msgid "Recent conversations"
 msgstr "Recente gesprekken"
 
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Record acceptance"
-msgstr "Acceptatie vastleggen"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Record signature"
-msgstr "Handtekening vastleggen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "Reference"
 msgstr "Referentie"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Remind"
-msgstr "Herinneren"
 
 #: src/features/accounts/customer/RemindSigner.tsx
 msgid "Remind {name}"
@@ -2514,30 +1222,6 @@ msgstr "{first} verwijderen"
 msgid "Remove {name}?"
 msgstr "{name} verwijderen?"
 
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "Remove annex"
-msgstr "Bijlage verwijderen"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Remove change"
-msgstr "Wijziging verwijderen"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Remove field"
-msgstr "Veld verwijderen"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Remove line"
-msgstr "Regel verwijderen"
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "Remove part"
-msgstr "Deel verwijderen"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Remove section"
-msgstr "Sectie verwijderen"
-
 #: src/features/accounts/customer/room/SigningChoice.tsx
 msgid "Replaces {now}"
 msgstr "In plaats van {now}"
@@ -2546,15 +1230,9 @@ msgstr "In plaats van {now}"
 msgid "Replies come by email and in Support."
 msgstr "Je ontvangt antwoorden via e-mail en in Support."
 
-#: src/features/accounts/staff/Questions.tsx
-#: src/features/accounts/staff/Questions.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Reply"
 msgstr "Antwoorden"
-
-#: src/features/accounts/staff/Questions.tsx
-msgid "Reply and resolve"
-msgstr "Beantwoorden en afronden"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "represent staff or stakeholders"
@@ -2564,38 +1242,9 @@ msgstr "de achterban te vertegenwoordigen"
 msgid "Represents staff or stakeholders"
 msgstr "Vertegenwoordigt de achterban"
 
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Request access"
-msgstr "Toegang vragen"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Request sent"
-msgstr "Verzoek verstuurd"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Required"
-msgstr "Verplicht"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Research"
-msgstr "Onderzoek"
-
 #: src/features/accounts/format.ts
 msgid "Resolved"
 msgstr "Opgelost"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Retry"
-msgstr "Opnieuw proberen"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Reverse charge"
-msgstr "Btw verlegd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Review and send"
-msgstr "Bekijken en versturen"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/WhoSigns.tsx
@@ -2619,28 +1268,10 @@ msgstr "Offerte bekijken en ondertekenen"
 msgid "Review and sign yearly license offer {number}"
 msgstr "Offerte jaarlicentie {number} bekijken en ondertekenen"
 
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Revise"
-msgstr "Herzien"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Revise the offer"
-msgstr "De offerte herzien"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Role"
-msgstr "Functie"
-
 #: src/features/accounts/customer/room/copy.ts
 msgid "run the rollout"
 msgstr "de invoering te leiden"
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/AiProviderSection.tsx
 #: src/features/accounts/customer/room/FirstVisitQuestion.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
@@ -2651,34 +1282,6 @@ msgstr "Opslaan"
 msgid "Save billing details"
 msgstr "Factuurgegevens opslaan"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Save draft"
-msgstr "Concept opslaan"
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Saved"
-msgstr "Opgeslagen"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Scenario A"
-msgstr "Scenario A"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "Search by name or member email"
-msgstr "Zoek op naam of e-mail van een lid"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "Search organisations"
-msgstr "Organisaties zoeken"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Second signature"
-msgstr "Tweede handtekening"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Section"
-msgstr "Sectie"
-
 #: src/features/accounts/format.ts
 msgid "See how dembrane works, from setting up a project to reading what people said."
 msgstr "Zie hoe dembrane werkt, van een project opzetten tot teruglezen wat mensen zeiden."
@@ -2687,16 +1290,6 @@ msgstr "Zie hoe dembrane werkt, van een project opzetten tot teruglezen wat mens
 msgid "See popcorn, tensions and the map on sample conversations written for your organisation."
 msgstr "Bekijk popcorn, spanningen en de kaart bij voorbeeldgesprekken die voor jullie organisatie zijn geschreven."
 
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Seeding"
-msgstr "Vullen"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Select a field to set its kind, label and whether it is required. Drag to move, pull the corner to resize."
-msgstr "Kies een veld om soort, label en verplicht in te stellen. Sleep om te verplaatsen, trek aan de hoek om de maat te wijzigen."
-
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/Questions.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
@@ -2712,32 +1305,9 @@ msgstr "Stuur een nieuwe code"
 msgid "Send a new code in {0}s"
 msgstr "Stuur een nieuwe code over {0}s"
 
-#: src/features/accounts/staff/TaskModals.tsx
-#: src/features/accounts/staff/TaskModals.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Send back"
-msgstr "Terugsturen"
-
 #: src/features/accounts/customer/InvoiceDelivery.tsx
 msgid "Send by email instead"
 msgstr "Liever per e-mail"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Send offer"
-msgstr "Offerte versturen"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "Send offer to {org}"
-msgstr "Offerte versturen naar {org}"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Send the sign-in invitation"
-msgstr "Stuur de uitnodiging om in te loggen"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Send to sign"
-msgstr "Ter ondertekening versturen"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/SendToSomeoneElse.tsx
@@ -2746,26 +1316,10 @@ msgstr "Ter ondertekening versturen"
 msgid "Send to someone else"
 msgstr "Naar iemand anders sturen"
 
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "Send us your PO number"
-msgstr "Stuur ons jullie PO-nummer"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Sending replaces the sent version."
-msgstr "Versturen vervangt de verstuurde versie."
-
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/UploadPdfModal.tsx
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "Sent"
 msgstr "Verstuurd"
-
-#. placeholder {0}: formatDate(d.sent_at, i18n.locale)
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Sent {0}"
-msgstr "Verstuurd op {0}"
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Sent {when}. We are on it."
@@ -2774,10 +1328,6 @@ msgstr "Verstuurd op {when}. We zijn ermee bezig."
 #: src/features/accounts/format.ts
 msgid "Sent back"
 msgstr "Teruggestuurd"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "Sent right away, to read."
-msgstr "Wordt direct verstuurd, om te lezen."
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Sent to dembrane"
@@ -2788,10 +1338,6 @@ msgstr "Verstuurd naar dembrane"
 msgid "sent today"
 msgstr "vandaag verstuurd"
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Sent. The customer has a signing task."
-msgstr "Verstuurd. De klant heeft een ondertekentaak."
-
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Service level agreement"
 msgstr "Service level agreement (SLA)"
@@ -2799,11 +1345,6 @@ msgstr "Service level agreement (SLA)"
 #: src/features/accounts/format.ts
 msgid "Set up a project of your own for your first real session."
 msgstr "Zet een eigen project op voor je eerste echte sessie."
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "Share (%)"
-msgstr "Deel (%)"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/signing/SignRoute.tsx
@@ -2815,16 +1356,6 @@ msgstr "Deel (%)"
 msgid "Share with a colleague"
 msgstr "Delen met een collega"
 
-#. placeholder {0}: totalBps / 100
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "Shares add up to {0}%"
-msgstr "De delen tellen op tot {0}%"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Show all"
-msgstr "Alles tonen"
-
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Show all {count}"
 msgstr "Toon alle {count}"
@@ -2833,23 +1364,6 @@ msgstr "Toon alle {count}"
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Show finished ({0})"
 msgstr "Afgerond tonen ({0})"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Show less"
-msgstr "Minder tonen"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Show the email again"
-msgstr "E-mail opnieuw tonen"
-
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Shown as written, under the opening. Write it in the customer's language."
-msgstr "Komt letterlijk onder de opening. Schrijf het in de taal van de klant."
-
-#: src/features/accounts/staff/BillToFields.tsx
-msgid "Shown on the offer before signing"
-msgstr "Staat op de offerte vóór ondertekening"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Sign"
@@ -2864,11 +1378,6 @@ msgstr "{doc} ondertekenen"
 msgid "Sign | dembrane"
 msgstr "Ondertekenen | dembrane"
 
-#: src/features/accounts/staff/OfferExtras.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Sign for dembrane"
-msgstr "Ondertekenen voor dembrane"
-
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Sign out and continue"
 msgstr "Uitloggen en doorgaan"
@@ -2877,94 +1386,15 @@ msgstr "Uitloggen en doorgaan"
 msgid "Sign the DPA"
 msgstr "De DPA ondertekenen"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Sign the offer when sent"
-msgstr "De offerte ondertekenen bij verzenden"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Sign-in link"
-msgstr "Inloglink"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Signature"
-msgstr "Handtekening"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Signature fields placed"
-msgstr "Ondertekenvelden geplaatst"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Signatures"
-msgstr "Handtekeningen"
-
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/AccountsPanel.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Signed"
 msgstr "Ondertekend"
-
-#. placeholder {0}: formatDate(d.signed_at, i18n.locale)
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Signed {0}"
-msgstr "Ondertekend op {0}"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Signed by"
-msgstr "Ondertekend door"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Signed for dembrane by"
-msgstr "Getekend namens dembrane door"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Signed for dembrane by {signedFor}"
-msgstr "Getekend namens dembrane door {signedFor}"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Signed on paper"
-msgstr "Op papier ondertekend"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Signed on paper, {day}"
-msgstr "Op papier ondertekend, {day}"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Signed outside dembrane"
-msgstr "Buiten dembrane ondertekend"
-
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "Signed, never invoiced"
-msgstr "Ondertekend, nooit gefactureerd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Signer named"
-msgstr "Ondertekenaar aangewezen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Signer reminded"
-msgstr "Ondertekenaar herinnerd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Signer replaced"
-msgstr "Ondertekenaar vervangen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Signer taken off"
-msgstr "Ondertekenaar weggehaald"
 
 #: src/features/accounts/customer/room/SigningChoice.tsx
 #: src/features/accounts/customer/room/SigningChoice.tsx
 msgid "Signing"
 msgstr "Ondertekenen"
-
-#. placeholder {0}: doc.title
-#: src/features/accounts/staff/OfferExtras.tsx
-msgid "Signs {0} as shown."
-msgstr "Ondertekent {0} zoals getoond."
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "Signs the DPA"
@@ -2973,15 +1403,6 @@ msgstr "Ondertekent de DPA"
 #: src/features/accounts/customer/room/copy.ts
 msgid "Signs the offer"
 msgstr "Ondertekent de offerte"
-
-#. placeholder {0}: formatDate(a.created_at, i18n.locale)
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "Since {0}"
-msgstr "Sinds {0}"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "So the signature record can read it"
-msgstr "Zodat het ondertekenverslag het kan lezen"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Some required fields are still empty."
@@ -3005,29 +1426,9 @@ msgstr "Iemand die voor je organisatie verwerkingsafspraken mag maken, onderteke
 msgid "Something went wrong"
 msgstr "Er ging iets mis"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Staff"
-msgstr "Medewerker"
-
-#: src/features/accounts/staff/AccountsPanel.tsx
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "Stage"
-msgstr "Fase"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Stage set"
-msgstr "Fase ingesteld"
-
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Start"
 msgstr "Beginnen"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Status"
-msgstr "Status"
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "Stay signed in as {email}"
@@ -3037,74 +1438,14 @@ msgstr "Ingelogd blijven als {email}"
 msgid "Step {count} of 2"
 msgstr "Stap {count} van 2"
 
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/customer/Questions.tsx
 msgid "Subject"
 msgstr "Onderwerp"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Submitted"
-msgstr "Ingediend"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Subscription"
-msgstr "Abonnement"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Subtotal"
-msgstr "Subtotaal"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Support access"
-msgstr "Supporttoegang"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "System"
-msgstr "Systeem"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Takes the public link down until you publish again."
-msgstr "Haalt de publieke link offline tot je opnieuw publiceert."
 
 #: src/features/accounts/customer/TalkToUs.tsx
 msgid "Talk to us"
 msgstr "Contact"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Task"
-msgstr "Taak"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Task approved"
-msgstr "Taak goedgekeurd"
-
-#: src/features/accounts/staff/TaskModals.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Task created"
-msgstr "Taak aangemaakt"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Task done"
-msgstr "Taak afgerond"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Task sent back"
-msgstr "Taak teruggestuurd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Task submitted"
-msgstr "Taak ingediend"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Task withdrawn"
-msgstr "Taak ingetrokken"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/help/SignPromptBanner/SignPromptBanner.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
 #: src/features/accounts/customer/AccountRoute.tsx
@@ -3132,64 +1473,21 @@ msgstr "Laat ons weten wie de offerte ondertekent"
 msgid "Tell us who signs yearly license offer {number}"
 msgstr "Laat ons weten wie de offerte jaarlicentie {number} ondertekent"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Template"
-msgstr "Sjabloon"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Terms"
-msgstr "Voorwaarden"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "Text"
-msgstr "Tekst"
-
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Thank you"
 msgstr "Bedankt"
-
-#: src/features/accounts/staff/OfferExtras.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "That file is over 10 MB."
-msgstr "Dat bestand is groter dan 10 MB."
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "That image could not be read. Try a PNG or JPEG."
 msgstr "Die afbeelding kon niet worden gelezen. Probeer een PNG of JPEG."
 
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "That PDF is over 10 MB."
-msgstr "Die pdf is groter dan 10 MB."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "The account"
-msgstr "Het account"
-
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The box is not ticked yet."
 msgstr "Het vakje is nog niet aangevinkt."
 
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "the customer"
-msgstr "de klant"
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "The customer answers with"
-msgstr "De klant antwoordt met"
-
 #: src/features/accounts/customer/InvoiceDelivery.tsx
 msgid "The customer gets invoices another way. What they wrote is under Questions. Send each invoice by hand."
 msgstr "De klant ontvangt facturen op een andere manier. Wat de klant schreef staat onder Vragen. Verstuur elke factuur met de hand."
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "The customer gets no automatic reminder. After seven days the account manager is asked to check in."
-msgstr "De klant krijgt geen automatische herinnering. Na zeven dagen wordt de accountmanager gevraagd om contact op te nemen."
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "The customer has no VAT number"
-msgstr "De klant heeft geen btw-nummer"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The date is empty."
@@ -3207,18 +1505,6 @@ msgstr "Het document kon niet worden geladen. Controleer je verbinding en probee
 #: src/features/accounts/customer/DocumentPreview.tsx
 msgid "The document could not be loaded. Try again in a moment."
 msgstr "Het document kon niet worden geladen. Probeer het zo opnieuw."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "The DPA is always signed"
-msgstr "De DPA wordt altijd ondertekend"
-
-#: src/features/accounts/staff/DemoDraftRoute.tsx
-msgid "The draft is not ready yet."
-msgstr "Het concept is nog niet klaar."
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "The draft is ready. Check it, then publish."
-msgstr "Het concept is klaar. Controleer het en publiceer."
 
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "The email address is empty."
@@ -3252,14 +1538,6 @@ msgstr "De uitnodiging is ingetrokken, of een nieuwere heeft hem vervangen. Vraa
 msgid "The name is empty."
 msgstr "De naam is leeg."
 
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "The offer and its documents appear in {org}'s dembrane space."
-msgstr "De offerte en de bijbehorende documenten staan in de dembrane-ruimte van {org}."
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "The record keeps your reason."
-msgstr "Het dossier bewaart je reden."
-
 #: src/features/accounts/customer/RemindSigner.tsx
 msgid "The reminder did not go out. Try again in a moment."
 msgstr "De herinnering is niet verstuurd. Probeer het zo opnieuw."
@@ -3267,103 +1545,6 @@ msgstr "De herinnering is niet verstuurd. Probeer het zo opnieuw."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "The signed copy is in your documents."
 msgstr "Het ondertekende exemplaar staat bij je documenten."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "The term"
-msgstr "De bepaling"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "The terms, SLA and DPA versions in force today are pinned."
-msgstr "De versies van de voorwaarden, SLA en DPA die vandaag gelden worden vastgelegd."
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "The workspaces could not be loaded."
-msgstr "De werkruimtes konden niet worden geladen."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Their @dembrane.com address"
-msgstr "Hun @dembrane.com-adres"
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Their data processing terms"
-msgstr "Hun voorwaarden voor gegevensverwerking"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Their order letter"
-msgstr "Hun opdrachtbrief"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Their own DPA"
-msgstr "Hun eigen DPA"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Their own DPA signed, {day}"
-msgstr "Eigen DPA ondertekend, {day}"
-
-#: src/features/accounts/staff/BillToFields.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Their reference"
-msgstr "Hun referentie"
-
-#. placeholder {0}: outside.customer_reference
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Their reference {0}"
-msgstr "Hun referentie {0}"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "their second signatory"
-msgstr "hun tweede ondertekenaar"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "There is already a demo about {name}, for {email}."
-msgstr "Er is al een demo over {name}, voor {email}."
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "There is already a demo for {email}: {name}."
-msgstr "Er is al een demo voor {email}: {name}."
-
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "These win over our standard terms"
-msgstr "Deze gaan voor onze standaardvoorwaarden"
-
-#: src/features/accounts/staff/NewOrganisationModal.tsx
-msgid "They can sign the offer"
-msgstr "Deze persoon kan de offerte ondertekenen"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "They chose"
-msgstr "Ze kozen"
-
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "They get an email with a link to sign, and log in with a code sent to that address."
-msgstr "Diegene krijgt een e-mail met een link om te ondertekenen, en logt in met een code die naar dat adres wordt gestuurd."
-
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "They get the link when the offer is sent."
-msgstr "Diegene krijgt de link als de offerte is verstuurd."
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "They have an account but no organisation yet. The demo gets a new organisation."
-msgstr "Heeft een account, maar nog geen organisatie. De demo krijgt een nieuwe organisatie."
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "This account could not be loaded."
-msgstr "Dit account kon niet worden geladen."
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "This area is for dembrane staff."
-msgstr "Dit deel is voor medewerkers van dembrane."
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "This document could not be loaded."
-msgstr "Dit document kon niet worden geladen."
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "This document has no PDF."
-msgstr "Dit document heeft geen pdf."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This document is no longer open for signing"
@@ -3380,10 +1561,6 @@ msgstr "Dit document is niet gedeeld met het adres waarmee je bent ingelogd."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "This document was declined. Ask us a question on your account page if that was a mistake."
 msgstr "Dit document is geweigerd. Stel ons een vraag op je accountpagina als dat een vergissing was."
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "This document was sent. Its fields are fixed; send a new version to change them."
-msgstr "Dit document is verstuurd. De velden liggen vast; stuur een nieuwe versie om ze te wijzigen."
 
 #: src/features/accounts/signing/SignGate.tsx
 msgid "This invitation could not be loaded"
@@ -3418,21 +1595,6 @@ msgstr "Via Peppol"
 msgid "Tick the box"
 msgstr "Vink het vakje aan"
 
-#: src/features/accounts/staff/AccountsPanel.tsx
-msgid "Tickets"
-msgstr "Tickets"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Timeline"
-msgstr "Tijdlijn"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "Title"
-msgstr "Titel"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-#: src/features/accounts/staff/SendOfferModals.tsx
 #: src/features/accounts/customer/Pay.tsx
 msgid "To"
 msgstr "Aan"
@@ -3449,18 +1611,6 @@ msgstr "Te doen"
 msgid "To pay"
 msgstr "Te betalen"
 
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "To send, add a name field and a signature field."
-msgstr "Voeg een naamveld en een handtekeningveld toe om te versturen."
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "To send, add a name field: it names the signer."
-msgstr "Voeg een naamveld toe om te versturen: daarin staat wie ondertekent."
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-msgid "To send, add a signature field."
-msgstr "Voeg een handtekeningveld toe om te versturen."
-
 #: src/features/accounts/format.ts
 #: src/features/accounts/format.ts
 msgid "To sign"
@@ -3469,11 +1619,6 @@ msgstr "Te ondertekenen"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "To your invoice email"
 msgstr "Naar je factuur-e-mail"
-
-#. placeholder {0}: preview.messages.map((m) => m.to).join(", ")
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "To: {0}"
-msgstr "Aan: {0}"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/pdf/PdfPages.tsx
@@ -3492,55 +1637,10 @@ msgstr "Typ eerst je initialen."
 msgid "Type your name first."
 msgstr "Typ eerst je naam."
 
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Unit"
-msgstr "Eenheid"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "Unit price ({currency})"
-msgstr "Stukprijs ({currency})"
-
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Unpublish"
-msgstr "Publicatie intrekken"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Until {until}"
-msgstr "Tot {until}"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Until {until}. Request to edit sent"
-msgstr "Tot {until}. Verzoek om te bewerken verstuurd"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Upgrade account"
-msgstr "Account upgraden"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Upgrade this account"
-msgstr "Dit account upgraden"
-
 #: src/features/accounts/signing/SignatureCapture.tsx
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Upload"
 msgstr "Uploaden"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "Upload a PDF"
-msgstr "Pdf uploaden"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "Upload and place fields"
-msgstr "Uploaden en velden plaatsen"
-
-#: src/features/accounts/staff/UploadPdfModal.tsx
-msgid "Upload and send"
-msgstr "Uploaden en versturen"
-
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Upload PDF"
-msgstr "Pdf uploaden"
 
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Use these initials"
@@ -3550,30 +1650,10 @@ msgstr "Deze initialen gebruiken"
 msgid "Use this signature"
 msgstr "Deze handtekening gebruiken"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "Valid for (days)"
-msgstr "Geldig (dagen)"
-
-#. placeholder {0}: formatDate(d.valid_until, i18n.locale)
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Valid until {0}"
-msgstr "Geldig tot {0}"
-
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "Valid until {validUntil}"
 msgstr "Geldig tot {validUntil}"
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "VAT"
-msgstr "Btw"
-
-#: src/features/accounts/staff/LinesEditor.tsx
-msgid "VAT %"
-msgstr "Btw %"
-
-#: src/features/accounts/staff/FieldEditorRoute.tsx
-#: src/features/accounts/staff/BillToFields.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "VAT number"
@@ -3582,13 +1662,6 @@ msgstr "Btw-nummer"
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "VAT or tax number"
 msgstr "Btw- of belastingnummer"
-
-#. placeholder {0}: d.version
-#. placeholder {0}: doc.version
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Version {0}"
-msgstr "Versie {0}"
 
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "View agreement"
@@ -3605,20 +1678,6 @@ msgstr "Bekijk offerte"
 #: src/features/accounts/format.ts
 msgid "Viewed"
 msgstr "Bekeken"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Void acceptance"
-msgstr "Acceptatie ongeldig maken"
-
-#: src/features/accounts/staff/AcceptedOutsideModals.tsx
-msgid "Void this acceptance"
-msgstr "Deze acceptatie ongeldig maken"
-
-#: src/features/accounts/staff/DocumentRoute.tsx
-msgid "Waiting for {waitingFor}"
-msgstr "Wacht op {waitingFor}"
 
 #: src/features/accounts/signing/SignRoute.tsx
 #: src/features/accounts/customer/NextSteps.tsx
@@ -3647,10 +1706,6 @@ msgstr "We zijn ermee bezig."
 #: src/features/accounts/customer/NextSteps.tsx
 msgid "We asked for a change: {0}"
 msgstr "We vroegen om een wijziging: {0}"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "We build a synthetic demo from their website and your brief. Nothing reaches them until you publish."
-msgstr "We bouwen een synthetische demo uit hun website en jouw briefing. Er bereikt ze niets tot je publiceert."
 
 #: src/features/accounts/signing/DocumentLoadError.tsx
 msgid "We could not find this document for {email}. It may have been sent to another address."
@@ -3721,11 +1776,6 @@ msgstr "We regelen het samen met je."
 msgid "We will set up with you how you get invoices. Our answer appears under Talk to us, on the Overview page."
 msgstr "We regelen samen met je hoe je facturen ontvangt. Ons antwoord verschijnt onder Contact, op de pagina Overzicht."
 
-#: src/features/accounts/staff/NewDemoRoute.tsx
-#: src/features/accounts/staff/DemoRoute.tsx
-msgid "Website"
-msgstr "Website"
-
 #: src/features/accounts/customer/room/AddPersonSteps.tsx
 msgid "What {first} does is saved."
 msgstr "Wat {first} doet, is opgeslagen."
@@ -3743,22 +1793,6 @@ msgstr "Wat doet {first}?"
 msgid "What each of your organisations still has to do for dembrane."
 msgstr "Wat elk van je organisaties nog moet doen voor dembrane."
 
-#: src/features/accounts/staff/PushOfferModal.tsx
-msgid "What it changes"
-msgstr "Wat het wijzigt"
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "What they want to hear from whom, and why now."
-msgstr "Wat ze van wie willen horen, en waarom nu."
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "What to change"
-msgstr "Wat er moet veranderen"
-
-#: src/features/accounts/staff/TaskModals.tsx
-msgid "What we ask"
-msgstr "Wat we vragen"
-
 #: src/features/accounts/customer/BillingForm.tsx
 msgid "What we put on your invoices."
 msgstr "Wat we op je facturen zetten."
@@ -3767,68 +1801,26 @@ msgstr "Wat we op je facturen zetten."
 msgid "What works, what does not."
 msgstr "Wat werkt, wat niet werkt."
 
-#: src/features/accounts/staff/InvoicePlanFields.tsx
-msgid "When"
-msgstr "Wanneer"
-
-#: src/features/accounts/staff/SendOfferModals.tsx
-msgid "When you have sent it, reply sent in the offer's thread in Slack so sam marks the offer as sent."
-msgstr "Als je de e-mail hebt verstuurd, antwoord dan \"sent\" in de thread van de offerte in Slack, zodat sam de offerte als verstuurd markeert."
-
-#: src/features/accounts/staff/NewDemoRoute.tsx
-msgid "Where the demo goes"
-msgstr "Waar de demo komt te staan"
-
 #: src/features/accounts/customer/room/PeopleList.tsx
 msgid "Who reads what"
 msgstr "Wie wat leest"
-
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "Who signs for the customer?"
-msgstr "Wie ondertekent namens de klant?"
-
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "Who signs the DPA?"
-msgstr "Wie tekent de DPA?"
 
 #: src/features/accounts/format.ts
 msgid "Who signs the offer and the DPA, and whether you need your own DPIA."
 msgstr "Wie de offerte en de DPA ondertekent, en of jullie een eigen DPIA nodig hebben."
 
-#: src/features/accounts/staff/CustomerSigner.tsx
-msgid "Who signs the offer?"
-msgstr "Wie tekent de offerte?"
-
 #: src/features/accounts/format.ts
 msgid "Who we invoice: legal name, address, VAT or KvK number, invoice email and, if you use one, a PO number."
 msgstr "Aan wie we factureren: juridische naam, adres, btw- of KvK-nummer, factuur-e-mail en, als jullie die gebruiken, het PO-nummer."
-
-#: src/features/accounts/staff/AiProviderSection.tsx
-msgid "Why (the customer sees this)"
-msgstr "Waarom (de klant ziet dit)"
 
 #: src/features/accounts/customer/room/copy.ts
 msgid "Will run the rollout"
 msgstr "Leidt de invoering"
 
-#: src/features/accounts/staff/AccountCardRoute.tsx
-#: src/features/accounts/staff/AccountCardRoute.tsx
-msgid "Withdraw"
-msgstr "Intrekken"
-
 #: src/features/accounts/format.ts
 #: src/features/accounts/format.ts
-#: src/features/accounts/staff/AccountCardRoute.tsx
 msgid "Withdrawn"
 msgstr "Ingetrokken"
-
-#: src/features/accounts/staff/SupportAccess.tsx
-msgid "Workspace"
-msgstr "Werkruimte"
-
-#: src/features/accounts/staff/Questions.tsx
-msgid "Write a reply"
-msgstr "Schrijf een antwoord"
 
 #: src/features/accounts/customer/WhoSigns.tsx
 msgid "Yes"
@@ -3939,10 +1931,6 @@ msgstr "Je browser kon dit document niet tonen. Probeer het opnieuw, of open de 
 msgid "Your choice"
 msgstr "Uw keuze"
 
-#: src/features/accounts/staff/Questions.tsx
-msgid "Your earlier reply was sent. Send again to add this edit as a new reply."
-msgstr "Je eerdere reactie is verstuurd. Verstuur opnieuw om deze bewerking als nieuwe reactie toe te voegen."
-
 #: src/features/accounts/signing/SignatureCapture.tsx
 msgid "Your initials"
 msgstr "Je paraaf"
@@ -3962,10 +1950,6 @@ msgstr "Je naam is leeg."
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your organisation is empty."
 msgstr "Je organisatie is leeg."
-
-#: src/features/accounts/staff/EmailCustomerModal.tsx
-msgid "Your own line (optional)"
-msgstr "Je eigen regel (optioneel)"
 
 #: src/features/accounts/signing/SignRoute.tsx
 msgid "Your PO number is empty."

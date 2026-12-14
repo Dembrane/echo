@@ -4,6 +4,7 @@ import {
 	createLazyRoute,
 } from "./components/common/LazyRoute";
 import { Protected } from "./components/common/Protected";
+import { StaffRedirect } from "./components/common/StaffRedirect";
 import { ErrorPage } from "./components/error/ErrorPage";
 import { AuthLayout } from "./components/layout/AuthLayout";
 // Layout components - keep as regular imports since they're used frequently
@@ -184,10 +185,6 @@ const OrganisationRoute = createLazyNamedRoute(
 	() => import("./routes/organisation/OrganisationRoute"),
 	"OrganisationRoute",
 );
-const AdminSettingsRoute = createLazyNamedRoute(
-	() => import("./routes/admin/AdminSettingsRoute"),
-	"AdminSettingsRoute",
-);
 // Customer accounts (src/features/accounts). Dashboard only and lazy: pdf.js, the
 // signature pad and the cal.com step load with these screens, never with the shell or the
 // portal.
@@ -211,33 +208,9 @@ const SignGate = createLazyNamedRoute(
 	() => import("./features/accounts/signing/SignGate"),
 	"SignGate",
 );
-const AccountCardRoute = createLazyNamedRoute(
-	() => import("./features/accounts/staff/AccountCardRoute"),
-	"AccountCardRoute",
-);
-const NewDemoRoute = createLazyNamedRoute(
-	() => import("./features/accounts/staff/NewDemoRoute"),
-	"NewDemoRoute",
-);
-const DemoRoute = createLazyNamedRoute(
-	() => import("./features/accounts/staff/DemoRoute"),
-	"DemoRoute",
-);
-const DemoDraftRoute = createLazyNamedRoute(
-	() => import("./features/accounts/staff/DemoDraftRoute"),
-	"DemoDraftRoute",
-);
 const AccountPickerRoute = createLazyNamedRoute(
 	() => import("./features/accounts/customer/AccountPickerRoute"),
 	"AccountPickerRoute",
-);
-const StaffDocumentRoute = createLazyNamedRoute(
-	() => import("./features/accounts/staff/DocumentRoute"),
-	"DocumentRoute",
-);
-const FieldEditorRoute = createLazyNamedRoute(
-	() => import("./features/accounts/staff/FieldEditorRoute"),
-	"FieldEditorRoute",
 );
 // Project route children — shared between /projects and /w/:workspaceId/projects
 const projectRouteChildren = [
@@ -768,36 +741,20 @@ export const mainRouter = createBrowserRouter([
 				path: "support",
 			},
 			{
-				// Staff-only — billing rollup, at-risk watch, partners, upgrades.
-				// Client-side guard lives inside AdminSettingsRoute (reads
-				// meV2.is_staff); backend /v2/admin/* also gates on is_admin.
-				children: [
-					{ element: <Navigate to="usage-and-billing" replace />, index: true },
-					{ element: <AdminSettingsRoute />, path: ":tab" },
-					// The support inbox with a ticket open, inside the same admin page.
-					{ element: <AdminSettingsRoute />, path: "support/:ticketId" },
-					{ element: <NewDemoRoute />, path: "accounts/new-demo" },
-					{ element: <DemoRoute />, path: "accounts/demos/:demoId" },
-					{
-						element: <DemoDraftRoute />,
-						path: "accounts/demos/:demoId/draft/:deckLanguage",
-					},
-					{ element: <AccountCardRoute />, path: "accounts/:orgId" },
-					{
-						element: <StaffDocumentRoute />,
-						path: "accounts/:orgId/documents/:docId",
-					},
-					{
-						element: <FieldEditorRoute />,
-						path: "accounts/:orgId/documents/:docId/fields",
-					},
-				],
 				element: (
 					<Protected>
-						<BaseLayout />
+						<StaffRedirect />
 					</Protected>
 				),
-				path: "admin",
+				path: "admin/*",
+			},
+			{
+				element: (
+					<Protected>
+						<StaffRedirect />
+					</Protected>
+				),
+				path: "staff/*",
 			},
 			{
 				element: <ErrorPage />,
