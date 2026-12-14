@@ -1,9 +1,10 @@
 import { expect, test } from "bun:test";
 import { generateKeyPairSync, randomUUID } from "node:crypto";
-import { createDb, schema } from "@dembrane/db";
+import { connect, createDb, createTestDatabase, schema } from "@dembrane/db";
 import { readDirectory } from "../src/directory/export";
 import { decodeSnapshot, encodeSnapshot, type Snapshot, VERSION } from "../src/directory/protocol";
-import { admin, dropDatabase, freshDatabase } from "./helpers";
+
+const admin = process.env.TEST_DATABASE_ADMIN_URL;
 
 const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const audience = "https://staff.example.test";
@@ -39,7 +40,7 @@ test.skipIf(!admin)(
   "only the requested organisation, account summary and workspace names leave echo",
   async () => {
     const name = `echo_directory_${randomUUID().replaceAll("-", "")}`;
-    const db = createDb({ url: await freshDatabase(name), poolMax: 1 });
+    const db = createDb({ url: await createTestDatabase(admin as string, name), poolMax: 1 });
     try {
       const id = base.organisationId,
         other = randomUUID(),
@@ -76,6 +77,56 @@ test.skipIf(!admin)(
         accounts: [{ id: account, tier: "free" }],
         workspaces: [{ id: workspace, name: "Library" }],
       });
+      expect(out).not.toContain("seatsUsed");
+      const second = randomUUID(),
+        member = randomUUID(),
+        guest = randomUUID(),
+        p = randomUUID(),
+        sample = randomUUID();
+      await db.db
+        .insert(schema.workspace)
+        .values({ id: second, name: "Studio", billing_account_id: account, org_id: id });
+      await db.db.insert(schema.project).values(
+        [p, sample].map((projectId) => ({
+          id: projectId,
+          is_conversation_allowed: true,
+          is_sample: projectId === sample,
+          workspace_id: workspace,
+        })),
+      );
+      await db.db.insert(schema.conversation).values([
+        { id: randomUUID(), project_id: p, duration: 4500, merged_transcript: "excluded audio" },
+        { id: randomUUID(), project_id: p, duration: 800, deleted_at: new Date().toISOString() },
+        { id: randomUUID(), project_id: p, duration: 900, created_at: "2001-01-01T00:00:00Z" },
+        { id: randomUUID(), project_id: sample, duration: 9999 },
+      ]);
+      await db.db.insert(schema.app_user).values([
+        { id: member, email: "customer@example.test" },
+        { id: guest, email: "guest@dembrane.com" },
+      ]);
+      await db.db.insert(schema.workspace_membership).values([
+        { id: randomUUID(), workspace_id: workspace, user_id: member, role: "member" },
+        { id: randomUUID(), workspace_id: second, user_id: member, role: "external" },
+        { id: randomUUID(), workspace_id: workspace, user_id: guest, role: "admin" },
+      ]);
+      const metered = encodeSnapshot(await readDirectory(db.db, id, audience, true), privateKey);
+      for (const token of [p, sample, guest, member, "@", "excluded"])
+        expect(metered).not.toContain(token);
+      const measured = decodeSnapshot(metered, publicKey, audience, new Date()).data;
+      if (measured.state !== "active") throw new Error("Missing active entry");
+      expect(measured.accounts[0]?.seatsUsed).toBe(1);
+      expect(measured.workspaces.find((w) => w.id === workspace)?.usage).toEqual({
+        seconds: 4500,
+        members: 1,
+        externals: 0,
+        observers: 0,
+      });
+      expect(measured.workspaces.find((w) => w.id === second)?.usage).toEqual({
+        seconds: 0,
+        members: 0,
+        externals: 1,
+        observers: 0,
+      });
       await expect(readDirectory(db.db, randomUUID(), audience)).rejects.toThrow("Unknown");
       await db.client`update workspace set org_id=${other} where id=${workspace}`;
       expect(() =>
@@ -104,7 +155,12 @@ test.skipIf(!admin)(
       });
     } finally {
       await db.close();
-      await dropDatabase(name);
+      const pool = connect(admin as string, { max: 1, onnotice: () => {} });
+      try {
+        await pool`drop database if exists ${pool(name)} with (force)`;
+      } finally {
+        await pool.end();
+      }
     }
   },
   60000,

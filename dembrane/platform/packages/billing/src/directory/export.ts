@@ -3,6 +3,7 @@ import { createDb, type Db, schema } from "@dembrane/db";
 import { and, asc, count, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { encodeSnapshot, type Snapshot, VERSION } from "./protocol";
+import { readUsage } from "./usage";
 
 const { org, workspace, billing_account, org_membership } = schema;
 const instant = (value: string | null) => (value ? new Date(value).toISOString() : null);
@@ -13,6 +14,7 @@ export async function readDirectory(
   db: Db,
   organisationId: string,
   audience: string,
+  includeUsage = false,
 ): Promise<Snapshot> {
   z.uuid().parse(organisationId);
   return db.transaction(
@@ -45,6 +47,7 @@ export async function readDirectory(
           id: workspace.id,
           name: workspace.name,
           billingAccountId: workspace.billing_account_id,
+          payer: workspace.billed_to_team_id,
           createdAt: workspace.created_at,
         })
         .from(workspace)
@@ -70,6 +73,8 @@ export async function readDirectory(
           paymentMode: billing_account.payment_mode,
           period: billing_account.billing_period,
           seats: billing_account.provisioned_seats,
+          percentDiscount: billing_account.percent_discount,
+          discountType: billing_account.type_discount,
           expiresAt: billing_account.tier_expires_at,
           createdAt: billing_account.created_at,
         })
@@ -77,6 +82,13 @@ export async function readDirectory(
         .where(and(or(localAccounts, workspaceAccounts), isNull(billing_account.deleted_at)))
         .orderBy(asc(billing_account.id))
         .limit(501);
+      if (
+        workspaces.length > 500 ||
+        accounts.length > 500 ||
+        workspaces.some((w) => w.payer && w.payer !== organisationId)
+      )
+        throw new Error("Hold for scope review");
+      const usage = includeUsage ? await readUsage(tx, workspaces, frame.capturedAt) : undefined;
       return {
         ...frame,
         state: "active",
@@ -84,9 +96,16 @@ export async function readDirectory(
         partner: record.partner,
         createdAt: instant(record.createdAt),
         memberCount: members?.total ?? 0,
-        workspaces: workspaces.map((w) => ({ ...w, createdAt: instant(w.createdAt) })),
+        workspaces: workspaces.map((w) => ({
+          id: w.id,
+          name: w.name,
+          billingAccountId: w.billingAccountId,
+          createdAt: instant(w.createdAt),
+          usage: usage?.byWorkspace.get(w.id),
+        })),
         accounts: accounts.map((a) => ({
           ...a,
+          seatsUsed: usage ? (usage.pooled.get(a.id)?.size ?? 0) : undefined,
           expiresAt: instant(a.expiresAt),
           createdAt: instant(a.createdAt),
         })),
@@ -100,15 +119,23 @@ if (import.meta.main) {
   const url = process.env.DIRECTORY_READ_DATABASE_URL;
   const file = process.env.DIRECTORY_SIGNING_KEY_FILE;
   const origin = process.env.DIRECTORY_AUDIENCE;
-  const [id, ...rest] = process.argv.slice(2);
-  if (!url || !file || !origin || !id || rest.length || process.stdout.isTTY)
+  const [id, flag, ...rest] = process.argv.slice(2);
+  if (
+    !url ||
+    !file ||
+    !origin ||
+    !id ||
+    (flag !== undefined && flag !== "--with-usage") ||
+    rest.length ||
+    process.stdout.isTTY
+  )
     throw new Error(
       "Supply one organisation ID, a read-only database, a signing key file, an audience and a protected output pipe.",
     );
   const db = createDb({ url, poolMax: 1 });
   try {
     const key = createPrivateKey(await Bun.file(file).text());
-    const snapshot = await readDirectory(db.db, id, origin);
+    const snapshot = await readDirectory(db.db, id, origin, flag === "--with-usage");
     process.stdout.write(`${encodeSnapshot(snapshot, key)}\n`);
   } catch {
     process.stderr.write(

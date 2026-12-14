@@ -5,6 +5,13 @@ export const VERSION = "dembrane.directory.v1";
 const text = z.string().trim().min(1).max(255);
 const timestamp = z.iso.datetime();
 const id = z.uuid();
+const total = z.number().int().nonnegative().max(2147483647);
+const usage = z.strictObject({
+  seconds: z.number().nonnegative().finite(),
+  members: total,
+  externals: total,
+  observers: total,
+});
 const account = z.strictObject({
   id,
   workspaceId: id.nullable(),
@@ -12,7 +19,10 @@ const account = z.strictObject({
   status: text.nullable(),
   paymentMode: text,
   period: text.nullable(),
-  seats: z.number().int().nonnegative().nullable(),
+  seats: total.nullable(),
+  percentDiscount: z.number().int().min(0).max(100).nullable().optional(),
+  discountType: text.nullable().optional(),
+  seatsUsed: total.optional(),
   expiresAt: timestamp.nullable(),
   createdAt: timestamp.nullable(),
 });
@@ -20,6 +30,7 @@ const workspace = z.strictObject({
   id,
   name: text,
   billingAccountId: id,
+  usage: usage.optional(),
   createdAt: timestamp.nullable(),
 });
 const frame = {
@@ -55,7 +66,15 @@ function checked(input: unknown) {
   if (
     accounts.size !== data.accounts.length ||
     workspaces.size !== data.workspaces.length ||
-    data.workspaces.some((w) => !accounts.has(w.billingAccountId)) ||
+    data.workspaces.some((w) => {
+      const owner = accounts.get(w.billingAccountId);
+      return (
+        !owner ||
+        (owner.workspaceId && owner.workspaceId !== w.id) ||
+        (w.usage !== undefined) !== (owner.seatsUsed !== undefined) ||
+        (!!w.usage && w.usage.members + w.usage.externals > (owner.seatsUsed ?? 0))
+      );
+    }) ||
     data.accounts.some(
       (a) => a.workspaceId && workspaces.get(a.workspaceId)?.billingAccountId !== a.id,
     )
