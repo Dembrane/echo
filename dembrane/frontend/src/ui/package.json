@@ -1,0 +1,34 @@
+{
+	"name": "@dembrane/ui",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"exports": {
+		"./ActionButton": "./ActionButton.tsx",
+		"./ColumnHeaderMenu": "./ColumnHeaderMenu.tsx",
+		"./KanbanBoard": "./KanbanBoard.tsx",
+		"./PageContainer": "./PageContainer.tsx",
+		"./RecordPage": "./RecordPage.tsx",
+		"./RecordTable": "./RecordTable.tsx",
+		"./SplitDrawer": "./SplitDrawer.tsx",
+		"./TypedCells": "./TypedCells.tsx",
+		"./evaluate": "./evaluate.ts",
+		"./hasOwn": "./hasOwn.ts",
+		"./types": "./types.ts"
+	},
+	"peerDependencies": {
+		"react": "^19.0.0",
+		"react-router": "^7.18.1",
+		"@lingui/core": "^5.3.3",
+		"@lingui/react": "^5.3.3",
+		"@mantine/core": "^7.17.8",
+		"@phosphor-icons/react": "^2.1.10",
+		"@dnd-kit/core": "^6.3.1",
+		"@dnd-kit/sortable": "^10.0.0",
+		"@dnd-kit/utilities": "^3.2.2"
+	},
+	"devDependencies": {
+		"vitest": "^4.1.9",
+		"@testing-library/react": "^16.3.2"
+	}
+}

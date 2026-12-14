@@ -2452,6 +2452,7 @@ msgstr "Warte auf Verbindung: {sent} von {total, plural, one {# Teil} other {# T
 msgid "Away"
 msgstr "Abwesend"
 
+#: src/ui/RecordPage.tsx
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/project/CreateProjectRoute.tsx
@@ -2644,6 +2645,10 @@ msgstr "Buche eine zertifizierte Schulung, um dembrane weiterhin in Hochrisikobe
 #: src/components/results/ResultsList.tsx
 msgid "Both"
 msgstr "Beides"
+
+#: src/ui/RecordPage.tsx
+msgid "Breadcrumbs"
+msgstr "Navigationspfad"
 
 #. placeholder {0}: convUsage.active.length
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -3299,6 +3304,10 @@ msgstr "Schließen"
 #: src/components/release/ReleaseVideoModal.tsx
 msgid "Close and go to dembrane"
 msgstr "Schließen und zu dembrane"
+
+#: src/ui/SplitDrawer.tsx
+msgid "Close detail pane"
+msgstr "Detailbereich schließen"
 
 #: src/lib/tiers.ts
 msgid "Cloud Act Safe"
@@ -4505,6 +4514,10 @@ msgstr "Beschreibung"
 #: src/components/project/BulkMoveProjectsModal.tsx
 msgid "Destination workspace"
 msgstr "Ziel-Arbeitsbereich"
+
+#: src/ui/SplitDrawer.tsx
+msgid "Detail pane"
+msgstr "Detailbereich"
 
 #: src/features/support/SupportTicketRoute.tsx
 #: src/features/support/AskBox.tsx
@@ -6212,6 +6225,10 @@ msgstr "Verborgener Schatz"
 msgid "Hide"
 msgstr "Verstecken"
 
+#: src/ui/RecordPage.tsx
+msgid "Hide context"
+msgstr "Kontext ausblenden"
+
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Hide data"
 msgstr "Daten verbergen"
@@ -7587,6 +7604,11 @@ msgstr "Als gelöst markiert"
 msgid "max {maximum}"
 msgstr "max. {maximum}"
 
+#: src/ui/ActionButton.tsx
+#: src/ui/ActionButton.tsx
+msgid "May require a fresh verification code"
+msgstr "Eventuell ist ein neuer Bestätigungscode erforderlich"
+
 #: src/components/workspace/FeatureGate.tsx
 msgid "Maybe later"
 msgstr "Vielleicht später"
@@ -8116,6 +8138,10 @@ msgstr "Nächstes Bild"
 #: src/components/billing/BillingManager.tsx
 msgid "Next invoice"
 msgstr "Nächste Rechnung"
+
+#: src/ui/SplitDrawer.tsx
+msgid "Next item"
+msgstr "Nächstes Element"
 
 #: src/theme.tsx
 msgid "Next page"
@@ -9971,6 +9997,10 @@ msgstr "Zurück"
 msgid "Previous image"
 msgstr "Vorheriges Bild"
 
+#: src/ui/SplitDrawer.tsx
+msgid "Previous item"
+msgstr "Vorheriges Element"
+
 #: src/theme.tsx
 msgid "Previous page"
 msgstr "Vorherige Seite"
@@ -10544,9 +10574,17 @@ msgstr "Sprachnachricht aufnehmen"
 msgid "Record another conversation"
 msgstr "Ein weiteres Gespräch aufnehmen"
 
+#: src/ui/RecordPage.tsx
+msgid "Record details"
+msgstr "Details des Datensatzes"
+
 #: src/components/project/RecordingPausedNotice.tsx
 msgid "Record in every project"
 msgstr "In jedem Projekt aufnehmen"
+
+#: src/ui/RecordPage.tsx
+msgid "Record sections"
+msgstr "Abschnitte des Datensatzes"
 
 #: src/components/voice/VoiceRecordingBar.tsx
 #: src/components/conversation/StatePill.tsx
@@ -12278,6 +12316,10 @@ msgstr "Alle Gespräche anzeigen"
 msgid "Show audio player"
 msgstr "Audio-Player anzeigen"
 
+#: src/ui/RecordPage.tsx
+msgid "Show context"
+msgstr "Kontext anzeigen"
+
 #: src/components/map/MapPage.tsx
 msgid "Show current arguments"
 msgstr "Aktuelle Argumente anzeigen"
@@ -13045,6 +13087,7 @@ msgstr "Zusammenfassen"
 msgid "Summarize this interview into a shareable article"
 msgstr "Fass dieses Interview als teilbaren Artikel zusammen"
 
+#: src/ui/RecordPage.tsx
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Summary"

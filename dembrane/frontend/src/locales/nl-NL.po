@@ -2449,6 +2449,7 @@ msgstr "Wachten op verbinding: {sent} van {total, plural, one {# deel} other {# 
 msgid "Away"
 msgstr "Afwezig"
 
+#: src/ui/RecordPage.tsx
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/workspaces/CreateWorkspaceRoute.tsx
 #: src/routes/project/CreateProjectRoute.tsx
@@ -2641,6 +2642,10 @@ msgstr "Boek een gecertificeerde training om dembrane te blijven gebruiken in si
 #: src/components/results/ResultsList.tsx
 msgid "Both"
 msgstr "Allebei"
+
+#: src/ui/RecordPage.tsx
+msgid "Breadcrumbs"
+msgstr "Kruimelpad"
 
 #. placeholder {0}: convUsage.active.length
 #: src/components/project/ProjectUsageAndSharing.tsx
@@ -3296,6 +3301,10 @@ msgstr "Sluiten"
 #: src/components/release/ReleaseVideoModal.tsx
 msgid "Close and go to dembrane"
 msgstr "Sluiten en naar dembrane"
+
+#: src/ui/SplitDrawer.tsx
+msgid "Close detail pane"
+msgstr "Detailvenster sluiten"
 
 #: src/lib/tiers.ts
 msgid "Cloud Act Safe"
@@ -4502,6 +4511,10 @@ msgstr "Beschrijving"
 #: src/components/project/BulkMoveProjectsModal.tsx
 msgid "Destination workspace"
 msgstr "Doelwerkruimte"
+
+#: src/ui/SplitDrawer.tsx
+msgid "Detail pane"
+msgstr "Detailvenster"
 
 #: src/features/support/SupportTicketRoute.tsx
 #: src/features/support/AskBox.tsx
@@ -6209,6 +6222,10 @@ msgstr "Verborgen parel"
 msgid "Hide"
 msgstr "Verbergen"
 
+#: src/ui/RecordPage.tsx
+msgid "Hide context"
+msgstr "Context verbergen"
+
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Hide data"
 msgstr "Gegevens verbergen"
@@ -7584,6 +7601,11 @@ msgstr "Gemarkeerd als opgelost"
 msgid "max {maximum}"
 msgstr "max. {maximum}"
 
+#: src/ui/ActionButton.tsx
+#: src/ui/ActionButton.tsx
+msgid "May require a fresh verification code"
+msgstr "Een nieuwe verificatiecode kan nodig zijn"
+
 #: src/components/workspace/FeatureGate.tsx
 msgid "Maybe later"
 msgstr "Misschien later"
@@ -8113,6 +8135,10 @@ msgstr "Volgende afbeelding"
 #: src/components/billing/BillingManager.tsx
 msgid "Next invoice"
 msgstr "Volgende factuur"
+
+#: src/ui/SplitDrawer.tsx
+msgid "Next item"
+msgstr "Volgend item"
 
 #: src/theme.tsx
 msgid "Next page"
@@ -9968,6 +9994,10 @@ msgstr "Vorige"
 msgid "Previous image"
 msgstr "Vorige afbeelding"
 
+#: src/ui/SplitDrawer.tsx
+msgid "Previous item"
+msgstr "Vorig item"
+
 #: src/theme.tsx
 msgid "Previous page"
 msgstr "Vorige pagina"
@@ -10541,9 +10571,17 @@ msgstr "Spraakbericht opnemen"
 msgid "Record another conversation"
 msgstr "Neem nog een gesprek op"
 
+#: src/ui/RecordPage.tsx
+msgid "Record details"
+msgstr "Recorddetails"
+
 #: src/components/project/RecordingPausedNotice.tsx
 msgid "Record in every project"
 msgstr "Opnemen in elk project"
+
+#: src/ui/RecordPage.tsx
+msgid "Record sections"
+msgstr "Recordsecties"
 
 #: src/components/voice/VoiceRecordingBar.tsx
 #: src/components/conversation/StatePill.tsx
@@ -12275,6 +12313,10 @@ msgstr "Alle gesprekken tonen"
 msgid "Show audio player"
 msgstr "Toon audiospeler"
 
+#: src/ui/RecordPage.tsx
+msgid "Show context"
+msgstr "Context tonen"
+
 #: src/components/map/MapPage.tsx
 msgid "Show current arguments"
 msgstr "Huidige argumenten tonen"
@@ -13042,6 +13084,7 @@ msgstr "Samenvatten"
 msgid "Summarize this interview into a shareable article"
 msgstr "Vat dit interview samen in een artikel dat je kunt delen"
 
+#: src/ui/RecordPage.tsx
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Summary"
