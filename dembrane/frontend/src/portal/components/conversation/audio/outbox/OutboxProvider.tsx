@@ -366,19 +366,28 @@ export const OutboxProvider = ({
 				? null
 				: new BroadcastChannel(CHANNEL);
 		channelRef.current = channel;
-		const announce = () => channel?.postMessage("changed");
 		const oldChannel =
 			typeof BroadcastChannel === "undefined"
 				? null
 				: new BroadcastChannel(OLD_CHANNEL);
 		// Never stolen and never drained under: only a fence against old-build drainers.
+		let fenceHeld = false;
 		void navigator.locks
-			?.request?.(
-				OLD_DRAIN_LOCK,
-				{ signal: lockAbort.signal },
-				() => lockReleased,
-			)
+			?.request?.(OLD_DRAIN_LOCK, { signal: lockAbort.signal }, () => {
+				fenceHeld = true;
+				return lockReleased;
+			})
 			.catch(() => {});
+		/**
+		 * Also tells old-build pages, so one waiting to finish sees its audio
+		 * sent. Only while this tab holds the old lock: then no old-build
+		 * drainer exists for the message to wake.
+		 */
+		const post = (message: "changed" | NoticeMessage) => {
+			channel?.postMessage(message);
+			if (fenceHeld) oldChannel?.postMessage(message);
+		};
+		const announce = () => post("changed");
 
 		const onEvent = (event: OutboxEvent) => {
 			capture(event);
@@ -386,7 +395,7 @@ export const OutboxProvider = ({
 			if (message) {
 				notify(message);
 				// The screen recording this conversation may be in another tab.
-				channel?.postMessage(message);
+				post(message);
 			}
 			if (event.type === "delivered") {
 				const { conversationId } = event.item;

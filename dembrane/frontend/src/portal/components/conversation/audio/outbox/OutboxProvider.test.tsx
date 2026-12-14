@@ -579,6 +579,26 @@ describe("tabs and audio from the build before this one", () => {
 		);
 	});
 
+	it("tells old-build pages when it has sent their audio, so their finish completes", async () => {
+		render(tree());
+		await act(() => outbox.settled("conv-1"));
+		const heard: unknown[] = [];
+		const oldPage = new BroadcastChannel("portal-audio-outbox");
+		oldPage.onmessage = ({ data }) => heard.push(data);
+		await queueFromAnotherTab();
+
+		const oldTab = new BroadcastChannel("portal-audio-outbox");
+		oldTab.postMessage("changed");
+		oldTab.close();
+
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		// The first is the old tab's own announcement; the next comes from this tab.
+		await waitFor(() =>
+			expect(heard.filter((m) => m === "changed").length).toBeGreaterThan(1),
+		);
+		oldPage.close();
+	});
+
 	it("sends at once what an old-build tab queues and announces", async () => {
 		render(tree());
 		await act(() => outbox.settled("conv-1")); // this tab drains, and is idle
