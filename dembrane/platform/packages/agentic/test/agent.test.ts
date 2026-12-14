@@ -14,6 +14,12 @@ import type { ModelMessage } from "ai";
 import { createAgent, stepMessageId } from "../src/agent/agent";
 import type { AgentData, Json, TurnContext } from "../src/agent/data";
 import { createKnowledge, type Knowledge, NO_DOCS, safePattern } from "../src/agent/knowledge";
+import {
+  LOOKUP_ANSWER_CHARS,
+  LOOKUP_MAX_INPUT_TOKENS,
+  LOOKUP_MAX_STEPS,
+  lookupModelId,
+} from "../src/agent/lookup";
 import { systemPromptFor } from "../src/agent/prompt";
 import { condenseEarlierResults } from "../src/agent/reading";
 import {
@@ -727,6 +733,162 @@ describe("reading budget", () => {
       expect(m.doStreamCalls[0]?.tools).toHaveLength(46);
       expect(systemOf(m)).not.toContain(READING_BUDGET_NOTE);
     }
+  });
+});
+
+describe("lookup model", () => {
+  const search = call("s1", "findConversationsByKeywords", { keywords: "parking" });
+  const named = (modelId: string, ...turns: FakeStreamItem[][]) => {
+    const seen: LanguageModelV4CallOptions[] = [];
+    let n = 0;
+    const m = fakeLanguageModel({
+      modelId,
+      stream: () => {
+        const t = turns[n++];
+        if (!t) throw new Error("no turn scripted for this call");
+        return t;
+      },
+      calls: seen,
+    });
+    return Object.assign(m, { seen });
+  };
+  const texts = (events: StepEvent[]) =>
+    events.filter((e) => e.type === "text-delta").map((e) => (e as { delta: string }).delta);
+  const ended = (events: StepEvent[]) =>
+    events.find((e) => e.type === "model-end") as Extract<StepEvent, { type: "model-end" }>;
+
+  test("a step that calls a tool runs on the lookup model alone", async () => {
+    const main = named("glm", turn(...text("never")));
+    const lookup = named("flash", turn(search));
+    const { events, result } = await runStep({ model: main, lookupModel: lookup });
+    expect(main.seen).toHaveLength(0);
+    expect(lookup.seen).toHaveLength(1);
+    expect(ended(events).model).toBe("flash");
+    expect(ended(events).toolCalls.map((c) => c.name)).toEqual(["findConversationsByKeywords"]);
+    expect(result.done).toBe(false);
+  });
+
+  test("narration ahead of the tool call is shown, after the call is known", async () => {
+    const lookup = named("flash", turn(...text("Looking for parking talk"), search));
+    const { events } = await runStep({ model: named("glm"), lookupModel: lookup });
+    expect(texts(events).join("")).toBe("Looking for parking talk");
+    expect(events.findIndex((e) => e.type === "text-delta")).toBeLessThan(
+      events.findIndex((e) => e.type === "model-end"),
+    );
+  });
+
+  test("a lookup model that answers is discarded and the step runs again on the main model", async () => {
+    const main = named("glm", turn(...text("Parking worries residents")));
+    const lookup = named("flash", turn(...text("A draft answer from the lookup model")));
+    const { events, result } = await runStep({ model: main, lookupModel: lookup });
+    expect(lookup.seen).toHaveLength(1);
+    expect(main.seen).toHaveLength(1);
+    expect(texts(events).join("")).toBe("Parking worries residents");
+    expect(ended(events).model).toBe("glm");
+    expect(result.done).toBe(true);
+  });
+
+  test("a lookup step that starts writing a long answer is stopped and runs on the main model", async () => {
+    const long = Array.from({ length: LOOKUP_ANSWER_CHARS / 10 + 5 }, () => "ten chars ");
+    const main = named("glm", turn(...text("Short answer")));
+    const lookup = named("flash", turn(...long, search));
+    const { events, result } = await runStep({ model: main, lookupModel: lookup });
+    expect(main.seen).toHaveLength(1);
+    expect(texts(events).join("")).toBe("Short answer");
+    expect(ended(events).model).toBe("glm");
+    expect(result.done).toBe(true);
+  });
+
+  test("an empty lookup reply runs the step on the main model", async () => {
+    const main = named("glm", turn(search));
+    const { events } = await runStep({ model: main, lookupModel: named("flash", turn()) });
+    expect(main.seen).toHaveLength(1);
+    expect(ended(events).model).toBe("glm");
+  });
+
+  test("the step past the reading budget is written by the main model", async () => {
+    const big = "Westerkade residents talk about the rail yard and the night bus. ".repeat(400);
+    const main = named("glm", turn(...text("People want a park.")));
+    const lookup = named("flash", turn(search));
+    const { result } = await runStep(
+      {
+        model: main,
+        lookupModel: lookup,
+        stepIndex: 1,
+        messages: [
+          { role: "user", content: "What do people want?" },
+          ...stepOf("a", "listConversationFullTranscript", { conversation_id: "c1" }, big),
+        ],
+      },
+      undefined,
+      withoutDocs,
+      2_000,
+    );
+    expect(lookup.seen).toHaveLength(0);
+    expect(main.seen).toHaveLength(1);
+    expect(result.done).toBe(true);
+  });
+
+  test("the lookup model gets the same request as the main model would", async () => {
+    const main = named("glm", turn(search));
+    await runStep({ model: main });
+    const lookup = named("flash", turn(search));
+    await runStep({ model: named("glm"), lookupModel: lookup });
+    expect(lookup.seen[0]?.prompt).toEqual(main.seen[0]?.prompt);
+    expect(lookup.seen[0]?.tools).toEqual(main.seen[0]?.tools);
+  });
+
+  test("a lookup step runs with thinking off and the main model keeps its own setting", async () => {
+    const lookup = named("flash", turn(search));
+    await runStep({ model: named("glm"), lookupModel: lookup });
+    expect(lookup.seen[0]?.providerOptions).toEqual({
+      vertex: { thinkingConfig: { thinkingBudget: 0 } },
+    });
+    const main = named("glm", turn(search));
+    await runStep({ model: main });
+    expect(main.seen[0]?.providerOptions?.vertex).toBeUndefined();
+  });
+
+  test("a question that has taken many lookup steps runs the rest on the main model", async () => {
+    const steps = (n: number): ModelMessage[] => [
+      { role: "user", content: "What do people want?" },
+      ...Array.from({ length: n }, (_, i) => stepOf(`c${i}`, "getProjectTags", {}, "[]")).flat(),
+    ];
+    for (const [n, onLookup] of [
+      [LOOKUP_MAX_STEPS - 1, true],
+      [LOOKUP_MAX_STEPS, false],
+    ] as const) {
+      const main = named("glm", turn(search));
+      const lookup = named("flash", turn(search));
+      await runStep({ model: main, lookupModel: lookup, messages: steps(n), stepIndex: n });
+      expect(lookup.seen.length, `after ${n} steps`).toBe(onLookup ? 1 : 0);
+      expect(main.seen.length, `after ${n} steps`).toBe(onLookup ? 0 : 1);
+    }
+  });
+
+  test("a step whose request is large runs on the main model", async () => {
+    const page = "Westerkade residents talk about the rail yard and the night bus. ";
+    const messages = (copies: number): ModelMessage[] => [
+      { role: "user", content: "What do people want?" },
+      ...stepOf("a", "findConversationsByKeywords", { keywords: "bus" }, page.repeat(copies)),
+    ];
+    // The tool definitions and the prompt alone are about ten thousand tokens: this is under
+    // the limit, that over it and still under the reading budget.
+    for (const [copies, onLookup] of [
+      [100, true],
+      [1_500, false],
+    ] as const) {
+      const main = named("glm", turn(search));
+      const lookup = named("flash", turn(search));
+      await runStep({ model: main, lookupModel: lookup, messages: messages(copies), stepIndex: 1 });
+      expect(lookup.seen.length, `${copies} copies`).toBe(onLookup ? 1 : 0);
+    }
+  });
+
+  test("the setting names a model, or turns it off", () => {
+    expect(lookupModelId("deepseek-v4.1-flash-1017")).toBe("deepseek-v4.1-flash-1017");
+    for (const off of ["off", "OFF", " off ", "", "  ", undefined])
+      expect(lookupModelId(off)).toBeNull();
   });
 });
 

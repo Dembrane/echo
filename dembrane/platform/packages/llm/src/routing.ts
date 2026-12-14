@@ -137,11 +137,11 @@ export const chosenFor = (d: RouteDecision, group?: ModelGroup): string | null =
       ? (d.tiers?.[tierOfGroup(group)] ?? null)
       : null;
 
-const noteOf = (d: RouteDecision, group?: ModelGroup): RoutingNote => ({
+const noteOf = (d: RouteDecision, group?: ModelGroup, lead?: string): RoutingNote => ({
   organisationId: d.organisationId,
   provider: d.provider,
   job: d.job,
-  model: chosenFor(d, group),
+  model: lead ?? chosenFor(d, group),
   reason: d.reason,
   allowed: d.allowed,
   conversationId: d.conversationId ?? null,
@@ -151,8 +151,8 @@ const noteOf = (d: RouteDecision, group?: ModelGroup): RoutingNote => ({
  * Runs `fn` as the decision says: inside its routing note, so the call log records it. The
  * group the call asks for says which of an analysis decision's models the note names.
  */
-export const routed = <T>(d: RouteDecision, fn: () => T, group?: ModelGroup): T =>
-  withRouting(noteOf(d, group), fn);
+export const routed = <T>(d: RouteDecision, fn: () => T, group?: ModelGroup, lead?: string): T =>
+  withRouting(noteOf(d, group, lead), fn);
 
 /** The project of a call left its provider while the call was retrying; `rerouted` runs it again where it belongs now. */
 export class RouteMoved extends Error {
@@ -182,6 +182,7 @@ export async function rerouted<T>(
   decideNow: () => Promise<RouteDecision>,
   run: (decision: RouteDecision) => PromiseLike<T>,
   group?: ModelGroup,
+  lead?: (decision: RouteDecision) => string | undefined,
 ): Promise<T> {
   let at = first;
   for (let moves = 0; ; moves++) {
@@ -194,7 +195,7 @@ export async function rerouted<T>(
         }
       : null;
     try {
-      return await routed(here, () => watched(recheck, () => run(here)), group);
+      return await routed(here, () => watched(recheck, () => run(here)), group, lead?.(here));
     } catch (err) {
       if (!(err instanceof RouteMoved) || err.scope !== scope || moves >= MAX_MOVES) throw err;
       at = err.to;
@@ -254,11 +255,19 @@ const headsOf = (d: RouteDecision): Heads | null => {
 const within = <T extends { readonly standalone?: T | undefined; withModel?(heads: Heads): T }>(
   x: T,
   d: RouteDecision,
+  lead?: { readonly group: ModelGroup; readonly model: string },
 ): T => {
   const base = mayFallBack(d) ? x : (x.standalone ?? x);
-  const heads = headsOf(d);
+  const heads = led(headsOf(d), lead);
   return heads && base.withModel ? base.withModel(heads) : base;
 };
+
+/** The heads with one group's model replaced by the one a call asks to lead it. */
+const led = (
+  heads: Heads | null,
+  lead: { readonly group: ModelGroup; readonly model: string } | undefined,
+): Heads | null =>
+  lead ? { ...(typeof heads === "object" && heads ? heads : {}), [lead.group]: lead.model } : heads;
 
 type Registry = Readonly<Partial<Record<ProviderId, Models>>>;
 
@@ -277,8 +286,14 @@ class RoutingLanguageModel implements LanguageModelV4 {
     private readonly registry: Registry,
     private readonly policy: RoutingPolicy,
     private readonly resolver: ProviderResolver,
+    private readonly lead: Partial<Record<ProviderId, string>> = {},
   ) {
     this.modelId = group;
+  }
+
+  /** The model asked to lead on the provider a decision chose; only an analysis call takes one. */
+  private leadOf(d: RouteDecision): string | undefined {
+    return d.job === "analysis" ? this.lead[d.provider] : undefined;
   }
 
   get supportedUrls() {
@@ -290,7 +305,8 @@ class RoutingLanguageModel implements LanguageModelV4 {
   private of(d: RouteDecision): LanguageModelV4 {
     const models = this.registry[d.provider] ?? this.registry[this.policy.default];
     if (!models) throw new Error(`no models for provider ${d.provider}`);
-    return within(models, d).model(this.group);
+    const model = this.leadOf(d);
+    return within(models, d, model ? { group: this.group, model } : undefined).model(this.group);
   }
 
   async doGenerate(options: LanguageModelV4CallOptions): Promise<LanguageModelV4GenerateResult> {
@@ -302,6 +318,7 @@ class RoutingLanguageModel implements LanguageModelV4 {
       () => decide(this.resolver, this.policy, job, who),
       (at) => this.of(at).doGenerate(options),
       this.group,
+      (at) => this.leadOf(at),
     );
   }
 
@@ -314,6 +331,7 @@ class RoutingLanguageModel implements LanguageModelV4 {
       () => decide(this.resolver, this.policy, job, who),
       (at) => this.of(at).doStream(options),
       this.group,
+      (at) => this.leadOf(at),
     );
   }
 }
@@ -372,6 +390,13 @@ export function routingModels(
         groups.set(g, m);
       }
       return m;
+    },
+    leading: async (g, lead) => {
+      const d = await decide(resolver, policy, "analysis");
+      const model = lead[d.provider];
+      return model && model !== chosenFor(d, g)
+        ? new RoutingLanguageModel(g, registry, policy, resolver, lead)
+        : null;
     },
     // Decided as a call on the group would be: the same payer, the same provider and models.
     limits: async (g) => {

@@ -97,6 +97,48 @@ run("turn workflow on a fake model", () => {
     notified.length = 0;
   });
 
+  test("the lookup model reaches the agent only where the setting names one and the account has one", async () => {
+    const lookup = fakeLanguageModel({ modelId: "flash" });
+    const asked: unknown[] = [];
+    const modelsWith = (answer: typeof lookup | null): Models =>
+      ({
+        ...fakeModels(),
+        leading: async (group: string, lead: unknown) => {
+          asked.push([group, lead]);
+          return answer;
+        },
+      }) as unknown as Models;
+    const configWith = (lookupModel?: string) => ({
+      ...deps(fakeAgent()).config,
+      agentic: { modelGroup: "multi_modal_pro" as const, runTimeoutSeconds: 600, lookupModel },
+    });
+    const stepsSeen = async (models: Models, lookupModel?: string) => {
+      await seedRun(url);
+      const seen: Parameters<Agent["step"]>[0][] = [];
+      await runTurn(
+        deps(fakeAgent({ seen }), { models, config: configWith(lookupModel) }),
+        args,
+        direct,
+      );
+      return seen;
+    };
+    const on = await stepsSeen(modelsWith(lookup), "flash");
+    expect(on.length).toBeGreaterThan(0);
+    expect(on.every((s) => s.lookupModel === lookup)).toBe(true);
+    expect(asked[0]).toEqual(["multi_modal_pro", { scaleway: "flash" }]);
+    asked.length = 0;
+    // Switched off, or unset, the models are not even asked.
+    for (const setting of ["off", undefined]) {
+      const seen = await stepsSeen(modelsWith(lookup), setting);
+      expect(seen.every((s) => s.lookupModel === undefined)).toBe(true);
+    }
+    expect(asked).toEqual([]);
+    for (const models of [modelsWith(null), fakeModels()]) {
+      const seen = await stepsSeen(models, "flash");
+      expect(seen.every((s) => s.lookupModel === undefined)).toBe(true);
+    }
+  });
+
   test("a turn stores the dashboard's events, the chat messages and completes", async () => {
     await runTurn(deps(fakeAgent()), args, direct);
     const ev = await events();
