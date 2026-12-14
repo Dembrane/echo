@@ -27,6 +27,8 @@ export interface AuthOptions {
    */
   readonly cookiePrefix?: string | undefined;
   readonly secureCookies: boolean;
+  /** Keep product sessions off independently operated sibling sites. */
+  readonly isolateCookies?: boolean;
   readonly google?: { readonly clientId: string; readonly clientSecret: string } | undefined;
   /** Delivers the one-time sign-in code. */
   readonly sendCode: (email: string, code: string, purpose: string) => Promise<void>;
@@ -70,6 +72,8 @@ export const AUTH_CLIENT_IP_HEADER = "x-client-ip";
  * Passwords keep the argon2id hashes Directus wrote, so nobody resets at cutover.
  */
 export function createAuth(opts: AuthOptions) {
+  const isolate = opts.isolateCookies === true;
+  const hostPrefix = isolate && opts.secureCookies;
   const auth = betterAuth({
     appName: "dembrane",
     secret: opts.secret,
@@ -178,11 +182,17 @@ export function createAuth(opts: AuthOptions) {
       },
     },
     advanced: {
-      cookiePrefix: opts.cookiePrefix ?? "dembrane",
-      useSecureCookies: opts.secureCookies,
-      ...(opts.cookieDomain && {
-        crossSubDomainCookies: { enabled: true, domain: opts.cookieDomain },
+      // A new name prevents a still-present domain cookie from being selected
+      // during cutover. Let the browser enforce __Host- on secure deployments.
+      cookiePrefix: (hostPrefix ? "__Host-" : "") + (opts.cookiePrefix ?? "dembrane"),
+      useSecureCookies: !hostPrefix && opts.secureCookies,
+      ...(hostPrefix && {
+        defaultCookieAttributes: { secure: true, httpOnly: true, path: "/" },
       }),
+      ...(!isolate &&
+        opts.cookieDomain && {
+          crossSubDomainCookies: { enabled: true, domain: opts.cookieDomain },
+        }),
       database: { generateId: () => Bun.randomUUIDv7() },
       ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
     },

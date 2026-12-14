@@ -8,7 +8,11 @@ Inventory the jobs and integrations using local staff endpoints or keys. Move th
 
 ## Switch the API and dashboard together
 
-Set `STAFF_ACCESS_MODE=external` on every API instance. This disables local administration under `/api/v2/admin`, rejects legacy staff keys in the API session middleware and removes the administrator bypass from product requests. The existing active Administrator designation only makes a person eligible to see the link. Product access then depends on their customer memberships.
+Set `STAFF_ACCESS_MODE=external` on every API, dashboard and portal instance. Product authentication then uses a new host-only cookie. On staging and production both web clients call the public API origin directly. Confirm its certificate, origin allowlist and OAuth callbacks before switching. Test the portal, dashboard, iOS and emailed links. Customers must sign in again.
+
+A browser can still send an old parent-domain cookie to sibling hosts. Keep the new site closed until previously issued domain sessions are revoked or have expired. Filter cookies at its ingress to the new site's own names. Never log cookie headers.
+
+On the API, enable the new mode across the entire deployment. This disables local administration under `/api/v2/admin`, rejects legacy staff keys in the API session middleware and removes the administrator bypass from product requests. An active Administrator designation only makes a person eligible to see the link. Product access then depends on their customer memberships.
 
 Set `WEB_STAFF_ORIGIN` on the dashboard web service to the bare HTTPS origin of the separate service. Leave it empty to hide the link. The destination must use its own sign-in, host-only cookies, permission checks, credentials and database. Do not route it through the public asset server.
 

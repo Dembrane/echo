@@ -1,7 +1,7 @@
 import { loadSections } from "@dembrane/config";
 import { createLogger } from "@dembrane/observability";
 import { securityHeaders } from "./headers";
-import { createHandler, previewRuntime } from "./server";
+import { browserApiBase, createHandler, previewRuntime } from "./server";
 
 const { values: config } = loadSections(["app", "http", "web", "observability"]);
 const logger = createLogger({
@@ -31,8 +31,7 @@ const handle = createHandler({
   runtime: {
     env: FRONTEND_ENV[config.app.env],
     role: config.web.role,
-    // Same origin: the web server forwards /api, so the browser needs no API host.
-    apiBase: config.web.apiOrigin ? "/api" : `${config.http.publicUrl}/api`,
+    apiBase: browserApiBase(config.app.env, config.http, config.web.apiOrigin),
     dashboardUrl: config.http.dashboardUrl,
     portalUrl: config.http.portalUrl,
     ...(config.web.role === "dashboard" &&

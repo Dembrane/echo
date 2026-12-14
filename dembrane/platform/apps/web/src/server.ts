@@ -1,6 +1,17 @@
 import { join, normalize } from "node:path";
 import { CLIENT_IP_HEADER, PROXY_SECRET_HEADER, resolveClientIp } from "@dembrane/http/client-ip";
 
+/** When staff lives on its own host the portal, dashboard and OAuth callback
+ * need a single API host for their product session. Preview proxies stay local. */
+export function browserApiBase(
+  env: string,
+  http: { staffAccess: "external" | "local"; publicUrl: string },
+  apiOrigin?: string,
+) {
+  const dedicated = http.staffAccess === "external" && (env === "prod" || env === "staging");
+  return apiOrigin && !dedicated ? "/api" : `${http.publicUrl}/api`;
+}
+
 export interface WebOptions {
   readonly distDir: string;
   readonly headers: Record<string, string>;

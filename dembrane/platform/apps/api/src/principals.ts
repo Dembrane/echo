@@ -30,7 +30,7 @@ export function principalLookup(db: Db) {
     return {
       appUserId: row.appUserId,
       directusUserId: userId,
-      isStaff: row.roleName === STAFF_ROLE,
+      isStaff: row.status === "active" && row.roleName === STAFF_ROLE,
     };
   };
 }
