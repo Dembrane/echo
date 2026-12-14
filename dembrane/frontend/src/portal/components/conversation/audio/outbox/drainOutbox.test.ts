@@ -369,14 +369,19 @@ it("hands the confirm's answer to the delivered event", async () => {
 	);
 });
 
-it("drops items older than 7 days when it starts", async () => {
+it("keeps items for 30 days, and drops older ones when it starts", async () => {
 	await enqueueChunk("old");
-	now += 7 * DAY_MS + 1;
+	now += 10 * DAY_MS;
+	await enqueueChunk("weeks"); // 20 days old by the start below
+	now += 20 * DAY_MS + 1;
 	await enqueueChunk("new");
 
 	await drainer.start();
 
-	expect((await store.list()).map((i) => i.conversationId)).toEqual(["new"]);
+	expect((await store.list()).map((i) => i.conversationId)).toEqual([
+		"weeks",
+		"new",
+	]);
 	expect(events).toEqual([
 		expect.objectContaining({ reason: "expired", type: "dropped" }),
 	]);
@@ -481,8 +486,8 @@ describe("slices left behind by a tab that died mid-chunk", () => {
 		]);
 	});
 
-	it("discards a dead group that started over 7 days ago", async () => {
-		await appendSlices("ancient", [800, 800], now - 7 * DAY_MS - 1);
+	it("discards a dead group that started over 30 days ago", async () => {
+		await appendSlices("ancient", [800, 800], now - 30 * DAY_MS - 1);
 
 		await startWithLocksHeld();
 
@@ -523,4 +528,175 @@ it("retries straight away once told to, backoff or not", async () => {
 
 	expect(await drainer.drain()).toBeNull();
 	expect(api.upload).toHaveBeenCalledTimes(2);
+});
+
+describe("once stopped, because another tab took over", () => {
+	const deferred = <T>() => {
+		let resolve: (value: T) => void = () => {};
+		let reject: (error: unknown) => void = () => {};
+		const promise = new Promise<T>((res, rej) => {
+			resolve = res;
+			reject = rej;
+		});
+		return { promise, reject, resolve };
+	};
+
+	it("doesn't confirm or record an upload that finishes after the stop", async () => {
+		await enqueueChunk("conv-1");
+		const upload = deferred<{ chunk_id: string; file_url: string }>();
+		api.upload.mockReturnValueOnce(upload.promise);
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalled());
+
+		drainer.stop();
+		upload.resolve({ chunk_id: "c1", file_url: "https://s3/c1" });
+		await draining;
+
+		expect(api.confirm).not.toHaveBeenCalled();
+		const [item] = await store.list();
+		expect(item.uploaded).toBeUndefined();
+	});
+
+	it("leaves the chunk's record alone when a confirm fails after the stop", async () => {
+		const { seq } = await enqueueChunk("conv-1");
+		await store.markUploaded(seq, {
+			chunk_id: "c1",
+			file_url: "https://s3/c1",
+		});
+		const confirm = deferred<unknown>();
+		api.confirm.mockReturnValueOnce(confirm.promise);
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(api.confirm).toHaveBeenCalled());
+
+		drainer.stop();
+		confirm.reject(httpError(400)); // would clear the upload mark
+		await draining;
+
+		const [item] = await store.list();
+		expect(item.uploaded).toEqual({
+			chunk_id: "c1",
+			file_url: "https://s3/c1",
+		});
+		expect(item.parked).toBeUndefined();
+		expect(events).toEqual([]);
+	});
+
+	it("doesn't confirm an earlier upload once stopped", async () => {
+		const { seq } = await enqueueChunk("conv-1");
+		await store.markUploaded(seq, {
+			chunk_id: "c1",
+			file_url: "https://s3/c1",
+		});
+		const noted = deferred<void>();
+		let sending = false;
+		drainer = createDrainer({
+			api,
+			now: () => now,
+			store: {
+				...store,
+				noteAttempt: async (n) => {
+					sending = true;
+					await noted.promise;
+					return store.noteAttempt(n);
+				},
+			},
+		});
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(sending).toBe(true));
+
+		drainer.stop();
+		noted.resolve();
+		await draining;
+
+		expect(api.confirm).not.toHaveBeenCalled();
+	});
+
+	it("leaves the slices of a dead recording alone when stopped during startup", async () => {
+		await store.appendSlice({
+			audio: new Uint8Array(1500).buffer,
+			conversationId: "conv-1",
+			groupId: "dead",
+			index: 0,
+			mimeType: "audio/webm",
+			source: "PORTAL_AUDIO",
+			startedAt: new Date(now).toISOString(),
+		});
+		drainer = createDrainer({ api, heldLocks: async () => new Set(), store });
+		drainer.stop();
+
+		await drainer.start();
+
+		expect(await store.listSliceGroups()).toHaveLength(1);
+		expect(await store.list()).toEqual([]);
+	});
+
+	it("sends nothing more", async () => {
+		await enqueueChunk("conv-1");
+		drainer.stop();
+
+		await drainer.drain();
+
+		expect(api.upload).not.toHaveBeenCalled();
+	});
+});
+
+describe("two tabs sending the same chunk", () => {
+	const deferredUpload = () => {
+		let resolve: (u: { chunk_id: string; file_url: string }) => void = () => {};
+		const promise = new Promise<{ chunk_id: string; file_url: string }>((r) => {
+			resolve = r;
+		});
+		return { promise, resolve };
+	};
+	const otherTab = () =>
+		createDrainer({
+			api,
+			heldLocks: async () => new Set(),
+			now: () => now,
+			store,
+		});
+
+	it("doesn't confirm a second copy once the other tab sent it", async () => {
+		await enqueueChunk("conv-1");
+		// This tab's upload is held up, as in a tab frozen mid-upload.
+		const slow = deferredUpload();
+		api.upload.mockReturnValueOnce(slow.promise);
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalledTimes(1));
+
+		api.upload.mockResolvedValueOnce({
+			chunk_id: "b",
+			file_url: "https://s3/b",
+		});
+		await otherTab().drain(); // sends and removes it
+		slow.resolve({ chunk_id: "a", file_url: "https://s3/a" });
+		await draining;
+
+		expect(api.confirm.mock.calls.map(([, up]) => up.chunk_id)).toEqual(["b"]);
+	});
+
+	it("confirms the other tab's upload, not its own, when the other tab uploaded first", async () => {
+		await enqueueChunk("conv-1");
+		const mine = deferredUpload();
+		const theirs = deferredUpload();
+		api.upload
+			.mockReturnValueOnce(mine.promise)
+			.mockReturnValueOnce(theirs.promise);
+		api.confirm.mockImplementation(() => new Promise(() => {})); // both confirms in flight
+		void drainer.drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalledTimes(1));
+		void otherTab().drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalledTimes(2));
+
+		theirs.resolve({ chunk_id: "b", file_url: "https://s3/b" });
+		await vi.waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		mine.resolve({ chunk_id: "a", file_url: "https://s3/a" });
+		await vi.waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(2));
+
+		// One chunk_id: the server keeps one chunk for both confirms.
+		expect(api.confirm.mock.calls.map(([, up]) => up.chunk_id)).toEqual([
+			"b",
+			"b",
+		]);
+	});
 });
