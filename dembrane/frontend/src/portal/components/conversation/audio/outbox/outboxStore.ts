@@ -84,6 +84,15 @@ export type OutboxStore = {
 	/** Every queued chunk, oldest first. */
 	list: () => Promise<ChunkItem[]>;
 	markUploaded: (seq: number, uploaded: ChunkItem["uploaded"]) => Promise<void>;
+	/**
+	 * Records an upload unless the item already has one, and returns the one
+	 * kept, or null once the item is gone. Two tabs that both uploaded the
+	 * same chunk then confirm one chunk_id, which the server stores once.
+	 */
+	claimUpload: (
+		seq: number,
+		uploaded: NonNullable<ChunkItem["uploaded"]>,
+	) => Promise<NonNullable<ChunkItem["uploaded"]> | null>;
 	noteAttempt: (seq: number) => Promise<void>;
 	/** Marks a refused chunk to try again later. The server deleted any upload, so that's forgotten. */
 	park: (seq: number, parked: Parked) => Promise<void>;
@@ -132,7 +141,7 @@ const openDb = (name: string) =>
 		req.onerror = () => reject(req.error);
 	});
 
-/** How long an open may take before callers fall back to sending from memory. */
+/** How long a reopen may take before callers fall back to sending from memory. */
 const OPEN_TIMEOUT_MS = 10_000;
 
 /**
@@ -168,7 +177,9 @@ export const openOutboxStore = async ({
 	now?: () => number;
 	openTimeoutMs?: number;
 } = {}): Promise<OutboxStore> => {
-	let db = await openWithin(dbName, openTimeoutMs);
+	// No timeout here: the provider stops waiting for a slow first open on its
+	// own, and still uses the store once it lands.
+	let db = await openDb(dbName);
 	let closedByUs = false;
 	let reopening: Promise<IDBDatabase> | null = null;
 
@@ -239,6 +250,16 @@ export const openOutboxStore = async ({
 			const tx = await transaction(SLICES, "readwrite");
 			tx.objectStore(SLICES).put(slice);
 			await committed(tx);
+		},
+
+		claimUpload: async (seq, uploaded) => {
+			const tx = await transaction(OUTBOX, "readwrite");
+			const store = tx.objectStore(OUTBOX);
+			const item = await request<ChunkItem | undefined>(store.get(seq));
+			const kept = item ? (item.uploaded ?? uploaded) : null;
+			if (item && !item.uploaded) store.put({ ...item, uploaded });
+			await committed(tx);
+			return kept;
 		},
 
 		close: () => {

@@ -72,7 +72,10 @@ const lockWorld = () => {
 		}),
 		request: (name: string, ...args: unknown[]) =>
 			new Promise((resolve, reject) => {
-				const callback = args.at(-1) as () => Promise<unknown>;
+				const callback = args.at(-1) as (lock: {
+					name: string;
+					mode: string;
+				}) => Promise<unknown>;
 				const options = (args.length > 1 ? args[0] : {}) as {
 					signal?: AbortSignal;
 					steal?: boolean;
@@ -93,7 +96,7 @@ const lockWorld = () => {
 						let failure: unknown;
 						let failed = false;
 						try {
-							result = await callback();
+							result = await callback({ mode: "exclusive", name });
 						} catch (error) {
 							failed = true;
 							failure = error;
@@ -147,7 +150,7 @@ const lockWorld = () => {
 	};
 };
 
-const DRAIN_LOCK = "portal-audio-outbox";
+const DRAIN_LOCK = "portal-audio-outbox-v2";
 let locks: ReturnType<typeof lockWorld>;
 /** Another portal tab, sharing this tab's locks. */
 let otherTab: ReturnType<ReturnType<typeof lockWorld>["client"]>;
@@ -489,6 +492,51 @@ describe("the drain lock", () => {
 			expect.anything(),
 		);
 	});
+});
+
+it("settles at finish when the store can no longer be read", async () => {
+	const openStore = async () => ({
+		...(await openSameStore()),
+		list: async () => {
+			throw new Error("Reopening the outbox database timed out");
+		},
+	});
+	render(tree(openStore));
+
+	await act(() => outbox.settled("conv-1"));
+
+	expect(capture).toHaveBeenCalledWith(
+		"portal_outbox_store_failed",
+		expect.objectContaining({ stage: "list" }),
+	);
+});
+
+it("sends from memory while the store is slow to open, and uses the store once it's there", async () => {
+	let opened = () => {};
+	const openStore = async () => {
+		await new Promise<void>((resolve) => {
+			opened = resolve;
+		});
+		return openSameStore();
+	};
+	render(
+		<QueryClientProvider client={new QueryClient()}>
+			<OutboxProvider api={api} openStore={openStore} storeWaitMs={50}>
+				<Capture />
+			</OutboxProvider>
+		</QueryClientProvider>,
+	);
+
+	await act(() => recordChunk());
+	await waitFor(() => expect(fallbackUpload).toHaveBeenCalledTimes(1));
+	expect(api.upload).not.toHaveBeenCalled();
+
+	await act(async () => opened());
+	await act(() => recordChunk());
+	await act(() => outbox.settled("conv-1"));
+
+	expect(api.confirm).toHaveBeenCalledTimes(1);
+	expect(fallbackUpload).toHaveBeenCalledTimes(1);
 });
 
 it("tries again as soon as the browser is back online", async () => {

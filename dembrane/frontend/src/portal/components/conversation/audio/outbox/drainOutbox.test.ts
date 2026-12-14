@@ -606,6 +606,25 @@ describe("once stopped, because another tab took over", () => {
 		expect(api.confirm).not.toHaveBeenCalled();
 	});
 
+	it("leaves the slices of a dead recording alone when stopped during startup", async () => {
+		await store.appendSlice({
+			audio: new Uint8Array(1500).buffer,
+			conversationId: "conv-1",
+			groupId: "dead",
+			index: 0,
+			mimeType: "audio/webm",
+			source: "PORTAL_AUDIO",
+			startedAt: new Date(now).toISOString(),
+		});
+		drainer = createDrainer({ api, heldLocks: async () => new Set(), store });
+		drainer.stop();
+
+		await drainer.start();
+
+		expect(await store.listSliceGroups()).toHaveLength(1);
+		expect(await store.list()).toEqual([]);
+	});
+
 	it("sends nothing more", async () => {
 		await enqueueChunk("conv-1");
 		drainer.stop();
@@ -613,5 +632,66 @@ describe("once stopped, because another tab took over", () => {
 		await drainer.drain();
 
 		expect(api.upload).not.toHaveBeenCalled();
+	});
+});
+
+describe("two tabs sending the same chunk", () => {
+	const deferredUpload = () => {
+		let resolve: (u: { chunk_id: string; file_url: string }) => void = () => {};
+		const promise = new Promise<{ chunk_id: string; file_url: string }>((r) => {
+			resolve = r;
+		});
+		return { promise, resolve };
+	};
+	const otherTab = () =>
+		createDrainer({
+			api,
+			heldLocks: async () => new Set(),
+			now: () => now,
+			store,
+		});
+
+	it("doesn't confirm a second copy once the other tab sent it", async () => {
+		await enqueueChunk("conv-1");
+		// This tab's upload is held up, as in a tab frozen mid-upload.
+		const slow = deferredUpload();
+		api.upload.mockReturnValueOnce(slow.promise);
+		const draining = drainer.drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalledTimes(1));
+
+		api.upload.mockResolvedValueOnce({
+			chunk_id: "b",
+			file_url: "https://s3/b",
+		});
+		await otherTab().drain(); // sends and removes it
+		slow.resolve({ chunk_id: "a", file_url: "https://s3/a" });
+		await draining;
+
+		expect(api.confirm.mock.calls.map(([, up]) => up.chunk_id)).toEqual(["b"]);
+	});
+
+	it("confirms the other tab's upload, not its own, when the other tab uploaded first", async () => {
+		await enqueueChunk("conv-1");
+		const mine = deferredUpload();
+		const theirs = deferredUpload();
+		api.upload
+			.mockReturnValueOnce(mine.promise)
+			.mockReturnValueOnce(theirs.promise);
+		api.confirm.mockImplementation(() => new Promise(() => {})); // both confirms in flight
+		void drainer.drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalledTimes(1));
+		void otherTab().drain();
+		await vi.waitFor(() => expect(api.upload).toHaveBeenCalledTimes(2));
+
+		theirs.resolve({ chunk_id: "b", file_url: "https://s3/b" });
+		await vi.waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		mine.resolve({ chunk_id: "a", file_url: "https://s3/a" });
+		await vi.waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(2));
+
+		// One chunk_id: the server keeps one chunk for both confirms.
+		expect(api.confirm.mock.calls.map(([, up]) => up.chunk_id)).toEqual([
+			"b",
+			"b",
+		]);
 	});
 });

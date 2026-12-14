@@ -140,9 +140,13 @@ export const createDrainer = ({
 		let response: unknown;
 		try {
 			if (!uploaded) {
-				uploaded = await api.upload(item);
 				if (stopped) return;
-				await store.markUploaded(item.seq, uploaded);
+				const fresh = await api.upload(item);
+				if (stopped) return;
+				const kept = await store.claimUpload(item.seq, fresh);
+				// Gone: another tab sent it while this upload ran.
+				if (!kept) return;
+				uploaded = kept;
 			}
 			// Another tab may confirm this same upload: the server answers a repeated
 			// confirm of one chunk_id with the chunk it already has.
@@ -248,10 +252,14 @@ export const createDrainer = ({
 
 	/** Seals the slice groups of recordings that died mid-chunk, so they get sent. */
 	const recoverOrphans = async () => {
+		// Groups first, locks second: a recording takes its lock before its first
+		// slice is written, so every live group listed here shows up as held.
+		const groups = await store.listSliceGroups();
 		const held = await heldLocks();
 		// Without the lock list, a live recording looks the same as a dead one.
 		if (!held) return;
-		for (const group of await store.listSliceGroups()) {
+		for (const group of groups) {
+			if (stopped) return;
 			if (held.has(recordingLockName(group.groupId))) continue;
 			const reason =
 				Date.parse(group.startedAt) < now() - MAX_AGE_MS
@@ -271,6 +279,7 @@ export const createDrainer = ({
 
 	const start = async () => {
 		await recoverOrphans();
+		if (stopped) return;
 		const expired = await store.purgeOlderThan(now() - MAX_AGE_MS);
 		for (const item of expired)
 			onEvent({ item, reason: "expired", type: "dropped" });

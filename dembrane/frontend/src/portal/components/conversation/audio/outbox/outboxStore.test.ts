@@ -271,3 +271,15 @@ it("doesn't come back to life when it's closed while reopening", async () => {
 
 	await expect(writing).rejects.toThrow();
 });
+
+it("keeps the first upload of a chunk, and says when the chunk is gone", async () => {
+	const { seq } = await enqueueChunk("conv-1");
+	const first = { chunk_id: "a", file_url: "https://s3/a" };
+
+	expect(await store.claimUpload(seq, first)).toEqual(first);
+	expect(
+		await store.claimUpload(seq, { chunk_id: "b", file_url: "https://s3/b" }),
+	).toEqual(first);
+	await store.remove(seq);
+	expect(await store.claimUpload(seq, first)).toBeNull();
+});
