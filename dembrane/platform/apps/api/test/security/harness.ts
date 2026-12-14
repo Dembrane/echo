@@ -99,7 +99,11 @@ export async function startHarness(
     }
   }
   await a.end();
+  return openHarness(url, env);
+}
 
+/** Run the real API against a test database containing the fixture identities. */
+export async function openHarness(url: string, env: Record<string, string>): Promise<Harness> {
   const loaded = loadConfig({
     APP_ENV: "test",
     DATABASE_URL: url,
@@ -118,6 +122,7 @@ export async function startHarness(
     baseURL: config.http.publicUrl,
     trustedOrigins: [config.http.dashboardUrl, config.http.portalUrl],
     secureCookies: false,
+    isolateCookies: config.http.staffAccess === "external",
     codeSignInAllowed: codeSignInGate({ db: database.db, now: () => new Date() }),
     sendCode: async (email, code) => {
       await mailer.send({ to: email, subject: "code", text: code, html: code, tags: [] });
@@ -127,14 +132,9 @@ export async function startHarness(
   const root = mkdtempSync(join(tmpdir(), "echo-security-"));
   const files = new FilesystemStorage(join(root, "files"), config.http.publicUrl);
   const audio = new FilesystemStorage(join(root, "audio"), config.http.publicUrl, "/_local-audio");
-  const noModel = new Proxy(
-    {},
-    {
-      get() {
-        throw new Error("no model calls in the security suite");
-      },
-    },
-  );
+  function noModel(): never {
+    throw new Error("no model calls in the security suite");
+  }
   const deps: Deps = {
     config,
     publicConfig: publicValues(loaded),
@@ -146,7 +146,7 @@ export async function startHarness(
     principalFor: principalLookup(database.db),
     access: new Access(new DrizzleAccessStore(database.db)),
     db: database.db,
-    models: noModel as Models,
+    models: { model: noModel, embedding: noModel } satisfies Models,
     queue: { enqueue: async () => null } as unknown as Deps["queue"],
     deliverWebhook: async () => ({ status: 200, text: "" }),
     identity: identityAccount(auth, database.db),
