@@ -539,6 +539,59 @@ it("sends from memory while the store is slow to open, and uses the store once i
 	expect(fallbackUpload).toHaveBeenCalledTimes(1);
 });
 
+describe("tabs and audio from the build before this one", () => {
+	it("sends audio an earlier build left queued, keeping the upload it had made", async () => {
+		// Written by the earlier build: the same database and the same item shape.
+		const store = await openSameStore();
+		const { seq } = await store.enqueueChunk({
+			audio: new Uint8Array([1, 2, 3]).buffer,
+			conversationId: "conv-1",
+			mimeType: "audio/webm",
+			source: "PORTAL_AUDIO",
+			timestamp: STARTED_AT,
+		});
+		await store.markUploaded(seq, {
+			chunk_id: "old",
+			file_url: "https://s3/old",
+		});
+		store.close();
+
+		render(tree());
+
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+		expect(api.upload).not.toHaveBeenCalled();
+		expect(api.confirm.mock.calls[0][1]).toEqual({
+			chunk_id: "old",
+			file_url: "https://s3/old",
+		});
+	});
+
+	it("holds the earlier build's drain lock, so an old-build tab can't start draining beside it", async () => {
+		render(tree());
+
+		await waitFor(async () =>
+			expect((await navigator.locks.query()).held).toContainEqual(
+				expect.objectContaining({
+					clientId: "this-tab",
+					name: "portal-audio-outbox",
+				}),
+			),
+		);
+	});
+
+	it("sends at once what an old-build tab queues and announces", async () => {
+		render(tree());
+		await act(() => outbox.settled("conv-1")); // this tab drains, and is idle
+		await queueFromAnotherTab();
+
+		const oldTab = new BroadcastChannel("portal-audio-outbox");
+		oldTab.postMessage("changed");
+		oldTab.close();
+
+		await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
+	});
+});
+
 it("tries again as soon as the browser is back online", async () => {
 	api.upload.mockRejectedValueOnce(new Error("Network Error"));
 	render(tree());

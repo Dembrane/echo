@@ -369,14 +369,19 @@ it("hands the confirm's answer to the delivered event", async () => {
 	);
 });
 
-it("drops items older than 7 days when it starts", async () => {
+it("keeps items for 30 days, and drops older ones when it starts", async () => {
 	await enqueueChunk("old");
-	now += 7 * DAY_MS + 1;
+	now += 10 * DAY_MS;
+	await enqueueChunk("weeks"); // 20 days old by the start below
+	now += 20 * DAY_MS + 1;
 	await enqueueChunk("new");
 
 	await drainer.start();
 
-	expect((await store.list()).map((i) => i.conversationId)).toEqual(["new"]);
+	expect((await store.list()).map((i) => i.conversationId)).toEqual([
+		"weeks",
+		"new",
+	]);
 	expect(events).toEqual([
 		expect.objectContaining({ reason: "expired", type: "dropped" }),
 	]);
@@ -481,8 +486,8 @@ describe("slices left behind by a tab that died mid-chunk", () => {
 		]);
 	});
 
-	it("discards a dead group that started over 7 days ago", async () => {
-		await appendSlices("ancient", [800, 800], now - 7 * DAY_MS - 1);
+	it("discards a dead group that started over 30 days ago", async () => {
+		await appendSlices("ancient", [800, 800], now - 30 * DAY_MS - 1);
 
 		await startWithLocksHeld();
 

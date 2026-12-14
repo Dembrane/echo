@@ -5,7 +5,13 @@ import { recordingLockName } from "./recordingLock";
 
 const FIRST_BACKOFF_MS = 2_000;
 const MAX_BACKOFF_MS = 60_000;
-const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * How long audio waits on the device for a page that can send it. The server
+ * takes a chunk however late it comes (a late chunk reopens a finished
+ * conversation), so this only bounds what a device keeps: a participant who
+ * only opens the portal again weeks later still gets their recording in.
+ */
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 /** How often a tab left open tries a parked chunk again. Each new visit also tries once. */
 const PARKED_RETRY_MS = 60 * 60 * 1000;
 

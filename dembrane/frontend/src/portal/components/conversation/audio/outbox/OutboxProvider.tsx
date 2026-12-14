@@ -46,6 +46,14 @@ const CHANNEL = "portal-audio-outbox-v2";
  * memory instead. The open goes on, and later chunks use the store once it's there.
  */
 const STORE_WAIT_MS = 10_000;
+/**
+ * The lock and channel of the build before this one. This build holds the old
+ * lock, in turn, so an old-build tab never starts draining beside it, and
+ * listens on the old channel, so audio an old-build tab queues still goes out
+ * at once. It never posts there: that would wake an old drainer alongside it.
+ */
+const OLD_DRAIN_LOCK = "portal-audio-outbox";
+const OLD_CHANNEL = "portal-audio-outbox";
 /** If a drain pass itself fails (IndexedDB trouble), try again after this. */
 const DRAIN_ERROR_RETRY_MS = 60_000;
 
@@ -359,6 +367,18 @@ export const OutboxProvider = ({
 				: new BroadcastChannel(CHANNEL);
 		channelRef.current = channel;
 		const announce = () => channel?.postMessage("changed");
+		const oldChannel =
+			typeof BroadcastChannel === "undefined"
+				? null
+				: new BroadcastChannel(OLD_CHANNEL);
+		// Never stolen and never drained under: only a fence against old-build drainers.
+		void navigator.locks
+			?.request?.(
+				OLD_DRAIN_LOCK,
+				{ signal: lockAbort.signal },
+				() => lockReleased,
+			)
+			.catch(() => {});
 
 		const onEvent = (event: OutboxEvent) => {
 			capture(event);
@@ -581,6 +601,7 @@ export const OutboxProvider = ({
 		window.addEventListener("online", onOnline);
 		document.addEventListener("visibilitychange", onVisible);
 		channel?.addEventListener("message", onMessage);
+		oldChannel?.addEventListener("message", onMessage);
 
 		return () => {
 			cancelled = true;
@@ -592,6 +613,7 @@ export const OutboxProvider = ({
 			window.removeEventListener("online", onOnline);
 			document.removeEventListener("visibilitychange", onVisible);
 			channel?.close();
+			oldChannel?.close();
 			// Work still settling after unmount mustn't post to a closed channel.
 			channelRef.current = null;
 			lockAbort.abort();
