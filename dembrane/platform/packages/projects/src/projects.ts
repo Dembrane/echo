@@ -606,7 +606,11 @@ export async function setVisibility(
     if (!tierGate) throw new ForbiddenError("project.visibility_admin_only");
     const current = project.visibility || "workspace";
     if (current === visibility) return { status: "unchanged", visibility: current };
-    if (visibility === "private") throw new ForbiddenError("project.private_requires_tier");
+    if (visibility === "private") {
+      // The upgrade button links to this organisation's billing page; the page is under /w/.
+      const params = ws?.org_id ? { organisation_id: ws.org_id } : {};
+      throw new ForbiddenError("project.private_requires_tier", { params });
+    }
   }
   if (!ws) throw new NotFoundError("workspace.not_found");
   const current = project.visibility || "workspace";

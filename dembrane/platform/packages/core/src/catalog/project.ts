@@ -96,6 +96,7 @@ export const project = {
   "project.private_requires_tier": {
     action: "upgrade",
     detail: "Private projects require innovator tier or above.",
+    params: ["organisation_id"],
     description: "Private projects need the Innovator plan or above.",
   },
   "project.participant_email_off": {
