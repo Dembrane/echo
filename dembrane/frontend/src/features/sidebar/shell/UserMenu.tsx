@@ -53,7 +53,7 @@ export const UserMenu = () => {
 
 	const needsOnboarding = meV2?.onboarding_completed === false;
 	const hasPendingInvites = meV2?.has_pending_invites === true;
-	const staffLink = meV2?.is_staff === true && STAFF_ORIGIN;
+	const staffLink = meV2?.can_open_staff === true && STAFF_ORIGIN;
 
 	const handleLogout = async () => {
 		if (logoutMutation.isPending) return;

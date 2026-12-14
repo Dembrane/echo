@@ -63,7 +63,7 @@ export const UserHomeView = () => {
 	const showFirstOrgSetup =
 		!isLoading && meV2 != null && ownsNoOrg && workspaces.length === 0;
 	const [createOrgOpened, createOrgHandlers] = useDisclosure(false);
-	const staffLink = meV2?.is_staff === true && STAFF_ORIGIN;
+	const staffLink = meV2?.can_open_staff === true && STAFF_ORIGIN;
 	const needsOnboarding = meV2?.onboarding_completed === false;
 	const workspacesWithoutOrg = useMemo(
 		() => workspaces.filter((w) => !w.org_id),

@@ -79,6 +79,7 @@ const SCREENS: readonly (readonly [string, Leaf?])[] = [
   ["support/*", page("Support")],
   ["admin/accounts/*", page("Accounts")],
   ["admin/*", page("Admin")],
+  ["staff/*", page("Staff")],
   ["release-notes", page("Release notes")],
   ["account", page("Account tasks")],
   ["connect-agent", page("Connect an agent")],

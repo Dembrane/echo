@@ -22,6 +22,8 @@ export {
 /** A signed-in caller as routes see it. */
 export interface Signed extends Principal {
   readonly isStaff: boolean;
+  /** Show a separate sign-in link. Never grants access to the other service. */
+  readonly canOpenStaff?: boolean;
   /** Set for a staff API key: exactly the staff permissions it holds, instead of all of them. */
   readonly staffPolicies?: readonly StaffPolicy[];
 }

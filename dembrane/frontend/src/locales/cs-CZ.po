@@ -2719,7 +2719,6 @@ msgstr "C_Med: {0}"
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/lib/openConfirm.tsx
 #: src/features/support/AskBox.tsx
-#: src/components/workspace/SupportRequestNoteModal.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/training/RequestTrainingModal.tsx
 #: src/components/sharing/PresentButton.tsx
@@ -4813,10 +4812,6 @@ msgstr "e.g. Client onboarding interviews, Q1 product research"
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "e.g. Climate Listening, Q1 Research"
 msgstr "e.g. Climate Listening, Q1 Research"
-
-#: src/components/workspace/SupportRequestNoteModal.tsx
-msgid "e.g. investigating the report issue you emailed about"
-msgstr "např. prověření problému se zprávou, o kterém jste psali e-mailem"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "e.g. We are a research agency. Reports go to municipal clients, so keep summaries formal and in Dutch."
@@ -11097,18 +11092,6 @@ msgstr "Požádat o obnovení hesla | dembrane"
 msgid "Request sent"
 msgstr "Request sent"
 
-#: src/components/workspace/supportVisit.ts
-msgid "Request sent. The workspace admins were notified."
-msgstr "Žádost byla odeslána. Správci pracovního prostoru byli informováni."
-
-#: src/components/workspace/SupportRequestNoteModal.tsx
-msgid "Request support access"
-msgstr "Požádat o přístup pro podporu"
-
-#: src/components/workspace/supportVisit.ts
-msgid "Request withdrawn."
-msgstr "Žádost byla stažena."
-
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.alert.microphone.access.loading"
@@ -11998,7 +11981,6 @@ msgstr "Send invites"
 msgid "Send note"
 msgstr "Odeslat poznámku"
 
-#: src/components/workspace/SupportRequestNoteModal.tsx
 #: src/components/training/RequestTrainingModal.tsx
 msgid "Send request"
 msgstr "Odeslat žádost"
@@ -13128,18 +13110,6 @@ msgstr "Podpora"
 msgid "Support | dembrane"
 msgstr "Podpora | dembrane"
 
-#: src/components/workspace/supportVisit.ts
-msgid "Support access ended."
-msgstr "Přístup podpory skončil."
-
-#: src/components/workspace/supportVisit.ts
-msgid "Support access extended for another 24 hours."
-msgstr "Přístup podpory byl prodloužen o dalších 24 hodin."
-
-#: src/components/workspace/supportVisit.ts
-msgid "Support access granted. It ends automatically in 24 hours."
-msgstr "Přístup podpory byl udělen. Automaticky skončí za 24 hodin."
-
 #: src/components/workspace/SupportAccessRequestPrompt.tsx
 msgid "Support access request"
 msgstr "Žádost o přístup pro podporu"
@@ -13287,10 +13257,6 @@ msgstr "Dvojité klepnutí na Nahrávat už nevytváří duplicitní rozhovory."
 #: src/features/sidebar/views/org/OrgHomeView.tsx
 msgid "Tasks"
 msgstr "Úkoly"
-
-#: src/components/workspace/SupportRequestNoteModal.tsx
-msgid "Tell the admins of {workspaceName} what you need access for. This note is optional."
-msgstr "Sdělte správcům {workspaceName}, k čemu přístup potřebujete. Tato poznámka je nepovinná."
 
 #: src/features/support/AskBox.tsx
 msgid "Tell us more. What did you expect, what happened?"
@@ -16398,10 +16364,6 @@ msgstr "Ano"
 #: src/components/chat/BaseMessage.tsx
 msgid "You"
 msgstr "You"
-
-#: src/components/workspace/supportVisit.ts
-msgid "You already have access to this workspace."
-msgstr "K tomuto pracovnímu prostoru již máte přístup."
 
 #: src/components/feedback/ReportIssueModal.tsx
 msgid "You and dembrane can see this."

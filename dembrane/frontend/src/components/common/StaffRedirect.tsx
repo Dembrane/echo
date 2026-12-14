@@ -10,7 +10,7 @@ export function StaffRedirect() {
 	const { data: me, isPending } = useV2Me({});
 	const destination =
 		STAFF_ORIGIN !== window.location.origin
-			? staffLink(STAFF_ORIGIN, me?.is_staff === true, pathname)
+			? staffLink(STAFF_ORIGIN, me?.can_open_staff === true, pathname)
 			: null;
 	useEffect(() => {
 		if (destination) window.location.replace(destination);

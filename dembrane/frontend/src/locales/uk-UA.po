@@ -2719,7 +2719,6 @@ msgstr "C_Med: {0}"
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/lib/openConfirm.tsx
 #: src/features/support/AskBox.tsx
-#: src/components/workspace/SupportRequestNoteModal.tsx
 #: src/components/workspace/OrganisationProjectsTable.tsx
 #: src/components/training/RequestTrainingModal.tsx
 #: src/components/sharing/PresentButton.tsx
@@ -4813,10 +4812,6 @@ msgstr "наприклад, Інтерв'ю онбордингу клієнті�
 #: src/routes/project/CreateProjectRoute.tsx
 msgid "e.g. Climate Listening, Q1 Research"
 msgstr "наприклад, Кліматичні обговорення, Дослідження за Q1"
-
-#: src/components/workspace/SupportRequestNoteModal.tsx
-msgid "e.g. investigating the report issue you emailed about"
-msgstr "наприклад, дослідження проблеми зі звітом, про яку ви писали"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "e.g. We are a research agency. Reports go to municipal clients, so keep summaries formal and in Dutch."
@@ -11097,18 +11092,6 @@ msgstr "Запит на скидання пароля | dembrane"
 msgid "Request sent"
 msgstr "Запит надіслано"
 
-#: src/components/workspace/supportVisit.ts
-msgid "Request sent. The workspace admins were notified."
-msgstr "Запит надіслано. Адміністратори робочого простору отримали сповіщення."
-
-#: src/components/workspace/SupportRequestNoteModal.tsx
-msgid "Request support access"
-msgstr "Запросити доступ для підтримки"
-
-#: src/components/workspace/supportVisit.ts
-msgid "Request withdrawn."
-msgstr "Запит відкликано."
-
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.alert.microphone.access.loading"
@@ -11998,7 +11981,6 @@ msgstr "Надіслати запрошення"
 msgid "Send note"
 msgstr "Надіслати примітку"
 
-#: src/components/workspace/SupportRequestNoteModal.tsx
 #: src/components/training/RequestTrainingModal.tsx
 msgid "Send request"
 msgstr "Надіслати запит"
@@ -13128,18 +13110,6 @@ msgstr "Підтримка"
 msgid "Support | dembrane"
 msgstr "Підтримка | dembrane"
 
-#: src/components/workspace/supportVisit.ts
-msgid "Support access ended."
-msgstr "Доступ для підтримки завершено."
-
-#: src/components/workspace/supportVisit.ts
-msgid "Support access extended for another 24 hours."
-msgstr "Доступ для підтримки подовжено ще на 24 години."
-
-#: src/components/workspace/supportVisit.ts
-msgid "Support access granted. It ends automatically in 24 hours."
-msgstr "Доступ для підтримки надано. Він автоматично завершиться через 24 години."
-
 #: src/components/workspace/SupportAccessRequestPrompt.tsx
 msgid "Support access request"
 msgstr "Запит на доступ для підтримки"
@@ -13287,10 +13257,6 @@ msgstr "Подвійне натискання кнопки запису біль
 #: src/features/sidebar/views/org/OrgHomeView.tsx
 msgid "Tasks"
 msgstr "Завдання"
-
-#: src/components/workspace/SupportRequestNoteModal.tsx
-msgid "Tell the admins of {workspaceName} what you need access for. This note is optional."
-msgstr "Повідомте адміністраторам {workspaceName}, для чого вам потрібен доступ. Ця примітка необов'язкова."
 
 #: src/features/support/AskBox.tsx
 msgid "Tell us more. What did you expect, what happened?"
@@ -16398,10 +16364,6 @@ msgstr "Так"
 #: src/components/chat/BaseMessage.tsx
 msgid "You"
 msgstr "You"
-
-#: src/components/workspace/supportVisit.ts
-msgid "You already have access to this workspace."
-msgstr "Ви вже маєте доступ до цього робочого простору."
 
 #: src/components/feedback/ReportIssueModal.tsx
 msgid "You and dembrane can see this."

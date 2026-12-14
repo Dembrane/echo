@@ -20,6 +20,7 @@ export interface V2MeData {
 	// Gates internal-only UI (workspace tier-set, future audit controls).
 	// Derived from Directus Administrator role / JWT admin_access claim.
 	is_staff: boolean;
+	can_open_staff?: boolean;
 	// True if the user has projects from before workspaces existed. Drives
 	// the onboarding split: new users (false) see signup-time organisation name;
 	// legacy users (true) see the migration screen copy.

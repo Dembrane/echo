@@ -38,6 +38,10 @@ export const schema = defineSchema({
     }),
   },
   http: {
+    staffAccess: key("STAFF_ACCESS_MODE", z.enum(["local", "external"]).default("local"), {
+      description:
+        "External disables local staff privileges and staff API keys. Existing customer memberships remain in effect.",
+    }),
     port: key("PORT", int.min(1).max(65535).default(8080), {
       description: "Port the API listens on. Cloud Run sets it.",
     }),

@@ -11,7 +11,10 @@ import type { Deps, Env, Signed } from "../deps";
  * the blanket staff flag, so it reaches no customer data through staff bypasses.
  * It works only while its holder is staff.
  */
-export function session(deps: Deps): MiddlewareHandler<Env> {
+export function session(
+  deps: Deps,
+  staffAccess: Deps["config"]["http"]["staffAccess"] = "local",
+): MiddlewareHandler<Env> {
   return async (c, next) => {
     let principal: Signed | null = null;
     const found = await deps.auth.api.getSession({ headers: c.req.raw.headers }).catch(() => null);
@@ -24,7 +27,13 @@ export function session(deps: Deps): MiddlewareHandler<Env> {
     const key = found
       ? staffKeyClaims(found.session.userAgent, new Date(found.session.createdAt))
       : null;
-    if (principal && key)
+    if (principal && staffAccess === "external") {
+      // A staff key is never a customer session. A person keeps only the
+      // memberships they hold in the product. The link never acts as a grant.
+      principal = key
+        ? null
+        : { ...principal, canOpenStaff: principal.isStaff, isStaff: false, staffPolicies: [] };
+    } else if (principal && key)
       principal =
         principal.isStaff && key.until.getTime() > Date.now()
           ? { ...principal, isStaff: false, staffPolicies: key.scope }

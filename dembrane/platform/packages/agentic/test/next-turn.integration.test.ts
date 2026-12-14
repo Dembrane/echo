@@ -46,6 +46,7 @@ run("a message sent during a turn", () => {
           releaseStuck: false,
         },
         http: {
+          staffAccess: "local",
           port: 8080,
           publicUrl: "http://localhost:8080",
           dashboardUrl: "http://localhost:5173",
