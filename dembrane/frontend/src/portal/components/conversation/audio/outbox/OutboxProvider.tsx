@@ -29,12 +29,20 @@ const openOutboxStore = () =>
 	import("./outboxStore").then((m) => m.openOutboxStore());
 const loadOutboxApi = () => import("./outboxApi").then((m) => m.outboxApi);
 
-/** Only one tab sends at a time; the others queue and wait their turn. */
+/**
+ * Only one tab sends at a time; the others queue and wait their turn. The tab
+ * on screen or recording takes it over: a phone freezes a portal tab left in
+ * the background without releasing its lock, and the recording tab would
+ * otherwise hold all its audio until the participant finished.
+ */
 const DRAIN_LOCK = "portal-audio-outbox";
 /** Tells the other tabs the queue changed: wake up, recount. */
 const CHANNEL = "portal-audio-outbox";
 /** If a drain pass itself fails (IndexedDB trouble), try again after this. */
 const DRAIN_ERROR_RETRY_MS = 60_000;
+
+/** One stretch of holding the drain lock. */
+type DrainHold = { granted?: true; lost: boolean; stop: () => void };
 
 export type ChunkMeta = {
 	conversationId: string;
@@ -224,6 +232,8 @@ export const OutboxProvider = ({
 	const storeRef = useRef<Promise<OutboxStore | null> | null>(null);
 	const kickRef = useRef<() => void>(() => {});
 	const retryNowRef = useRef<() => void>(() => {});
+	/** Takes the drain lock over from whichever tab holds it. */
+	const claimRef = useRef<() => void>(() => {});
 	const channelRef = useRef<BroadcastChannel | null>(null);
 	const refreshRef = useRef<(alongside?: () => void) => Promise<void>>(
 		async () => {},
@@ -341,21 +351,23 @@ export const OutboxProvider = ({
 		};
 
 		// Only the tab holding the drain lock has a drainer; kicking elsewhere is a no-op.
-		const becomeDrainer = async (store: OutboxStore) => {
+		const becomeDrainer = async (store: OutboxStore, hold: DrainHold) => {
 			const [{ createDrainer }, drainApi] = await Promise.all([
 				import("./drainOutbox"),
 				api ?? loadOutboxApi(),
 			]);
-			if (cancelled) return;
+			if (cancelled || hold.lost) return;
 			const drainer = createDrainer({ api: drainApi, onEvent, store });
 			const kick = async () => {
 				clearTimeout(timer);
 				try {
 					const wait = await drainer.drain();
-					if (!cancelled && wait !== null) timer = setTimeout(kick, wait);
+					if (!cancelled && !hold.lost && wait !== null)
+						timer = setTimeout(kick, wait);
 				} catch (error) {
 					console.error("[Outbox] drain failed", error);
-					if (!cancelled) timer = setTimeout(kick, DRAIN_ERROR_RETRY_MS);
+					if (!cancelled && !hold.lost)
+						timer = setTimeout(kick, DRAIN_ERROR_RETRY_MS);
 				}
 			};
 			kickRef.current = () => void kick();
@@ -363,33 +375,87 @@ export const OutboxProvider = ({
 				drainer.retryNow();
 				void kick();
 			};
+			hold.stop = () => {
+				drainer.stop();
+				clearTimeout(timer);
+				kickRef.current = () => {};
+				retryNowRef.current = () => {};
+			};
 			await drainer.start();
+			if (hold.lost) return;
 			void refresh();
 			void kick();
+		};
+
+		let holding = false;
+		let waiting = false;
+		let claiming = false;
+		/**
+		 * Asks for the drain lock: in turn, or by taking it from the tab that
+		 * has it. A tab it's taken from stops sending and queues for it again.
+		 */
+		const requestDrainLock = (store: OutboxStore, steal: boolean) => {
+			if (cancelled || holding || (steal ? claiming : waiting)) return;
+			if (steal) claiming = true;
+			else waiting = true;
+			const hold: DrainHold = { lost: false, stop: () => {} };
+			let lost = () => {};
+			const lostLock = new Promise<void>((resolve) => {
+				lost = resolve;
+			});
+			navigator.locks
+				.request(
+					DRAIN_LOCK,
+					steal ? { steal: true } : { signal: lockAbort.signal },
+					async () => {
+						if (steal) claiming = false;
+						else waiting = false;
+						if (cancelled) return;
+						holding = true;
+						hold.granted = true;
+						await becomeDrainer(store, hold);
+						// Hold the lock until this provider goes away or another tab takes it.
+						await Promise.race([lockReleased, lostLock]);
+					},
+				)
+				.catch((error) => {
+					if (steal) claiming = false;
+					else waiting = false;
+					if (hold.granted) {
+						hold.lost = true;
+						holding = false;
+						hold.stop();
+						lost();
+					}
+					// AbortError: another tab took the lock (or this page went away).
+					// Anything else is a failed startup, and asking again would loop.
+					const taken =
+						error instanceof DOMException && error.name === "AbortError";
+					if (cancelled || !taken) return;
+					if (hold.granted)
+						posthog.capture("portal_outbox_drain_handed_over", {});
+					requestDrainLock(store, false);
+				});
 		};
 
 		void storePromise.then(async (store) => {
 			if (!store || cancelled) return;
 			void refresh();
 			if (!navigator.locks?.request) {
-				await becomeDrainer(store);
+				await becomeDrainer(store, { lost: false, stop: () => {} });
 				return;
 			}
-			navigator.locks
-				.request(DRAIN_LOCK, { signal: lockAbort.signal }, async () => {
-					if (cancelled) return;
-					await becomeDrainer(store);
-					// Hold the lock until this provider goes away.
-					await lockReleased;
-				})
-				.catch(() => {}); // aborted on unmount
+			claimRef.current = () => requestDrainLock(store, true);
+			requestDrainLock(store, document.visibilityState === "visible");
 		});
 
 		const wake = () => kickRef.current();
 		// Failures while offline say nothing about the server: try again now.
 		const onOnline = () => retryNowRef.current();
 		const onVisible = () => {
-			if (document.visibilityState === "visible") wake();
+			if (document.visibilityState !== "visible") return;
+			claimRef.current();
+			wake();
 		};
 		const onMessage = ({ data }: MessageEvent<"changed" | NoticeMessage>) => {
 			if (data !== "changed") {
@@ -408,6 +474,7 @@ export const OutboxProvider = ({
 			clearTimeout(timer);
 			kickRef.current = () => {};
 			retryNowRef.current = () => {};
+			claimRef.current = () => {};
 			window.removeEventListener("online", onOnline);
 			document.removeEventListener("visibilitychange", onVisible);
 			channel?.close();
@@ -494,6 +561,8 @@ export const OutboxProvider = ({
 			begin: (mimeType) => {
 				const { conversationId, source } = meta;
 				const groupId = crypto.randomUUID();
+				// This tab's audio is sent from this tab, not one the phone may have frozen.
+				claimRef.current();
 				const timestamp = new Date();
 				// The same slices in memory, sent the old way if the store fails.
 				const slices: Blob[] = [];

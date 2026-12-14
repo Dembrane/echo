@@ -38,37 +38,61 @@ vi.mock("../hooks/useUploadConversationChunk", () => ({
 
 /**
  * jsdom has no Web Locks: exclusive locks by name, granted in request order,
- * which is all the drain lock and the recording locks need.
+ * with `steal` taking a lock from its holder, which is all the drain lock and
+ * the recording locks need.
  */
 const fakeLockManager = () => {
-	const held = new Set<string>();
-	const queues = new Map<string, Promise<unknown>>();
+	const holders = new Map<string, { reject: (error: unknown) => void }>();
+	const queues = new Map<string, (() => void)[]>();
+	const abort = () => new DOMException("Aborted", "AbortError");
+	const next = (name: string) => queues.get(name)?.shift()?.();
 	return {
 		query: async () => ({
-			held: [...held].map((name) => ({ name })),
+			held: [...holders.keys()].map((name) => ({ name })),
 			pending: [],
 		}),
-		request: (name: string, ...args: unknown[]) => {
-			const callback = args.at(-1) as () => Promise<unknown>;
-			const options = (args.length > 1 ? args[0] : {}) as {
-				signal?: AbortSignal;
-			};
-			const granted = (queues.get(name) ?? Promise.resolve()).then(async () => {
-				if (options.signal?.aborted)
-					throw new DOMException("Aborted", "AbortError");
-				held.add(name);
-				try {
-					return await callback();
-				} finally {
-					held.delete(name);
+		request: (name: string, ...args: unknown[]) =>
+			new Promise((resolve, reject) => {
+				const callback = args.at(-1) as () => Promise<unknown>;
+				const options = (args.length > 1 ? args[0] : {}) as {
+					signal?: AbortSignal;
+					steal?: boolean;
+				};
+				const run = async () => {
+					const holder = { reject };
+					holders.set(name, holder);
+					try {
+						resolve(await callback());
+					} catch (error) {
+						reject(error);
+					} finally {
+						// A holder whose lock was stolen has nothing left to release.
+						if (holders.get(name) === holder) {
+							holders.delete(name);
+							next(name);
+						}
+					}
+				};
+				if (options.steal) {
+					holders.get(name)?.reject(abort());
+					void run();
+					return;
 				}
-			});
-			queues.set(
-				name,
-				granted.catch(() => {}),
-			);
-			return granted;
-		},
+				if (options.signal?.aborted) return reject(abort());
+				if (!holders.has(name)) {
+					void run();
+					return;
+				}
+				const queue = queues.get(name) ?? [];
+				queues.set(name, queue);
+				queue.push(run);
+				options.signal?.addEventListener("abort", () => {
+					const at = queue.indexOf(run);
+					if (at === -1) return;
+					queue.splice(at, 1);
+					reject(abort());
+				});
+			}),
 	};
 };
 
@@ -246,6 +270,60 @@ it("sends a chunk with its participant token after the tab that recorded it is g
 
 	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
 	expect(api.confirm.mock.calls[0][0].participantToken).toBe("p1.conv1.sig");
+});
+
+it("sends while recording when a frozen tab holds the drain lock", async () => {
+	// A portal tab the phone froze in the background: it holds the lock and never lets go.
+	let frozenLost = false;
+	void navigator.locks
+		.request("portal-audio-outbox", () => neverSettles())
+		.catch(() => {
+			frozenLost = true;
+		});
+	render(tree());
+
+	await act(() => recordChunk());
+	await act(() => outbox.settled("conv-1"));
+
+	expect(api.confirm).toHaveBeenCalledTimes(1);
+	expect(frozenLost).toBe(true);
+});
+
+it("stops sending when another tab takes the drain lock, and sends again once it's free", async () => {
+	render(tree());
+	await act(() => outbox.settled("conv-1")); // this tab's drainer has started
+	let releaseOther = () => {};
+	const taken = new Promise<void>((tookIt) => {
+		void navigator.locks.request(
+			"portal-audio-outbox",
+			{ steal: true },
+			() =>
+				new Promise<void>((resolve) => {
+					tookIt();
+					releaseOther = resolve;
+				}),
+		);
+	});
+	await act(() => taken);
+
+	const store = await openSameStore();
+	await store.enqueueChunk({
+		audio: new Uint8Array([1, 2, 3]).buffer,
+		conversationId: "conv-1",
+		mimeType: "audio/webm",
+		source: "PORTAL_AUDIO",
+		timestamp: STARTED_AT,
+	});
+	store.close();
+	act(() => {
+		window.dispatchEvent(new Event("online"));
+	});
+	await new Promise((resolve) => setTimeout(resolve, 50));
+	expect(api.upload).not.toHaveBeenCalled();
+
+	await act(async () => releaseOther());
+
+	await waitFor(() => expect(api.confirm).toHaveBeenCalledTimes(1));
 });
 
 it("tries again as soon as the browser is back online", async () => {

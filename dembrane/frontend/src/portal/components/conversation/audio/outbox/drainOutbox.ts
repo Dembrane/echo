@@ -79,6 +79,11 @@ export type Drainer = {
 	drain: () => Promise<number | null>;
 	/** Forgets every backoff, e.g. on coming back online, so the next drain tries all. */
 	retryNow: () => void;
+	/**
+	 * Sends nothing more: another tab took over. A send already under way
+	 * stops before its confirm, so the new drainer's confirm is the only one.
+	 */
+	stop: () => void;
 };
 
 const httpStatus = (error: unknown) =>
@@ -112,6 +117,7 @@ export const createDrainer = ({
 }): Drainer => {
 	// In memory only: after a reload, everything is tried straight away.
 	const backoff = new Map<string, { failures: number; retryAt: number }>();
+	let stopped = false;
 	// A chunk parked before this drainer existed gets one try on this visit.
 	const startedAt = now();
 	const parkedDue = (parked: Parked) =>
@@ -135,8 +141,10 @@ export const createDrainer = ({
 		try {
 			if (!uploaded) {
 				uploaded = await api.upload(item);
+				if (stopped) return;
 				await store.markUploaded(item.seq, uploaded);
 			}
+			if (stopped) return;
 			response = await api.confirm(item, uploaded);
 		} catch (error) {
 			const status = httpStatus(error);
@@ -183,6 +191,7 @@ export const createDrainer = ({
 	 */
 	const pass = async (): Promise<number | null> => {
 		while (true) {
+			if (stopped) return null;
 			const items = await store.list();
 			if (items.length === 0) return null;
 
@@ -263,5 +272,12 @@ export const createDrainer = ({
 			onEvent({ item, reason: "expired", type: "dropped" });
 	};
 
-	return { drain, retryNow: () => backoff.clear(), start };
+	return {
+		drain,
+		retryNow: () => backoff.clear(),
+		start,
+		stop: () => {
+			stopped = true;
+		},
+	};
 };

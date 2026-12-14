@@ -139,7 +139,44 @@ export const openOutboxStore = async ({
 	dbName?: string;
 	now?: () => number;
 } = {}): Promise<OutboxStore> => {
-	const db = await openDb(dbName);
+	let db = await openDb(dbName);
+	let closedByUs = false;
+	let reopening: Promise<IDBDatabase> | null = null;
+
+	// Another tab upgrading the schema needs this connection gone.
+	const watch = (conn: IDBDatabase) => {
+		conn.onversionchange = () => conn.close();
+	};
+	watch(db);
+
+	/**
+	 * A transaction on the current connection. The browser can close a live
+	 * connection under us (iOS Safari does, after a while in the background):
+	 * without a reopen, every write after that fails for the rest of the visit
+	 * and the recording loses its copy on the device.
+	 */
+	const transaction = async (
+		stores: string | string[],
+		mode: IDBTransactionMode,
+	) => {
+		try {
+			return db.transaction(stores, mode);
+		} catch (error) {
+			const closed =
+				error instanceof DOMException && error.name === "InvalidStateError";
+			if (!closed || closedByUs) throw error;
+			reopening ??= openDb(dbName)
+				.then((conn) => {
+					watch(conn);
+					db = conn;
+					return conn;
+				})
+				.finally(() => {
+					reopening = null;
+				});
+			return (await reopening).transaction(stores, mode);
+		}
+	};
 
 	// Within a transaction, only IDB requests are awaited: awaiting anything
 	// else lets the browser commit the transaction early.
@@ -155,7 +192,7 @@ export const openOutboxStore = async ({
 		seq: number,
 		change: (item: ChunkItem) => ChunkItem,
 	) => {
-		const tx = db.transaction(OUTBOX, "readwrite");
+		const tx = await transaction(OUTBOX, "readwrite");
 		const store = tx.objectStore(OUTBOX);
 		const item = await request<ChunkItem | undefined>(store.get(seq));
 		if (item) store.put(change(item));
@@ -164,21 +201,24 @@ export const openOutboxStore = async ({
 
 	return {
 		appendSlice: async (slice) => {
-			const tx = db.transaction(SLICES, "readwrite");
+			const tx = await transaction(SLICES, "readwrite");
 			tx.objectStore(SLICES).put(slice);
 			await committed(tx);
 		},
 
-		close: () => db.close(),
+		close: () => {
+			closedByUs = true;
+			db.close();
+		},
 
 		discardGroup: async (groupId) => {
-			const tx = db.transaction(SLICES, "readwrite");
+			const tx = await transaction(SLICES, "readwrite");
 			tx.objectStore(SLICES).delete(groupRange(groupId));
 			await committed(tx);
 		},
 
 		enqueueChunk: async (chunk) => {
-			const tx = db.transaction(OUTBOX, "readwrite");
+			const tx = await transaction(OUTBOX, "readwrite");
 			const item = await add(tx, {
 				...chunk,
 				attempts: 0,
@@ -190,12 +230,12 @@ export const openOutboxStore = async ({
 		},
 
 		list: async () => {
-			const tx = db.transaction(OUTBOX, "readonly");
+			const tx = await transaction(OUTBOX, "readonly");
 			return request<ChunkItem[]>(tx.objectStore(OUTBOX).getAll());
 		},
 
 		listSliceGroups: async () => {
-			const tx = db.transaction(SLICES, "readonly");
+			const tx = await transaction(SLICES, "readonly");
 			const all = await request<Slice[]>(tx.objectStore(SLICES).getAll());
 			const groups = new Map<string, SliceGroup>();
 			for (const s of all) {
@@ -223,7 +263,7 @@ export const openOutboxStore = async ({
 			update(seq, (item) => ({ ...item, parked, uploaded: undefined })),
 
 		purgeOlderThan: async (cutoff) => {
-			const tx = db.transaction(OUTBOX, "readwrite");
+			const tx = await transaction(OUTBOX, "readwrite");
 			const store = tx.objectStore(OUTBOX);
 			const all = await request<ChunkItem[]>(store.getAll());
 			const old = all.filter((item) => item.createdAt < cutoff);
@@ -233,13 +273,13 @@ export const openOutboxStore = async ({
 		},
 
 		remove: async (seq) => {
-			const tx = db.transaction(OUTBOX, "readwrite");
+			const tx = await transaction(OUTBOX, "readwrite");
 			tx.objectStore(OUTBOX).delete(seq);
 			await committed(tx);
 		},
 
 		sealGroup: async (groupId, { recovered } = {}) => {
-			const tx = db.transaction([SLICES, OUTBOX], "readwrite");
+			const tx = await transaction([SLICES, OUTBOX], "readwrite");
 			const slices = tx.objectStore(SLICES);
 			const found = await request<Slice[]>(slices.getAll(groupRange(groupId)));
 			if (found.length === 0) {

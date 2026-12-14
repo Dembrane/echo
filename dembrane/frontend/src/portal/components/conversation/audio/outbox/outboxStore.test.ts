@@ -218,3 +218,25 @@ it("keeps everything across a reopen, as after a reload", async () => {
 	]);
 	reopened.close();
 });
+
+it("opens the database again when the browser closes its connection", async () => {
+	// Deleting the database closes every connection to it, as iOS Safari's
+	// "The database connection is closing" does to a backgrounded page.
+	await new Promise((resolve, reject) => {
+		const req = indexedDB.deleteDatabase(dbName);
+		req.onsuccess = resolve;
+		req.onerror = () => reject(req.error);
+	});
+
+	await store.appendSlice(slice("g1", 0, bytes(1, 2)));
+	await store.sealGroup("g1");
+
+	const [item] = await store.list();
+	expect(asArray(item.audio)).toEqual([1, 2]);
+});
+
+it("stays closed once it's closed on purpose", async () => {
+	store.close();
+
+	await expect(enqueueChunk("conv-1")).rejects.toThrow();
+});
