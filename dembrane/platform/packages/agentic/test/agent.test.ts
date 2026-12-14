@@ -838,6 +838,17 @@ describe("lookup model", () => {
     expect(lookup.seen[0]?.tools).toEqual(main.seen[0]?.tools);
   });
 
+  test("a lookup step runs with thinking off and the main model keeps its own setting", async () => {
+    const lookup = named("flash", turn(search));
+    await runStep({ model: named("glm"), lookupModel: lookup });
+    expect(lookup.seen[0]?.providerOptions).toEqual({
+      vertex: { thinkingConfig: { thinkingBudget: 0 } },
+    });
+    const main = named("glm", turn(search));
+    await runStep({ model: main });
+    expect(main.seen[0]?.providerOptions?.vertex).toBeUndefined();
+  });
+
   test("a question that has taken many lookup steps runs the rest on the main model", async () => {
     const steps = (n: number): ModelMessage[] => [
       { role: "user", content: "What do people want?" },

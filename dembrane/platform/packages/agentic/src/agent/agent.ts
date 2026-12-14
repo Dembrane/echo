@@ -1,4 +1,5 @@
 import type { LanguageModelV4 } from "@ai-sdk/provider";
+import { THINKING_OFF } from "@dembrane/llm";
 import {
   type AssistantModelMessage,
   jsonSchema,
@@ -336,6 +337,9 @@ export function createAgent(opts: AgentOptions = {}): Agent {
       messages,
       // A call past the reading budget is offered no tools at all.
       ...(tools.length && { tools: toolSetOf(tools).set }),
+      // A lookup step only picks tools; thinking would cost reasoning tokens and seconds on every
+      // step whatever LLM_REASONING_EFFORT says, so it is always off there.
+      ...(lookup && { providerOptions: THINKING_OFF }),
       maxRetries: 0,
       abortSignal: lookup ? AbortSignal.any([input.signal, stop.signal]) : input.signal,
     });
