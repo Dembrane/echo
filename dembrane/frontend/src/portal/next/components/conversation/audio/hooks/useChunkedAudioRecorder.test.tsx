@@ -418,3 +418,92 @@ it("resolves stopRecording once the last chunk is handed over", async () => {
 
 	expect(log).toEqual(["begin", "append 2048", "seal", "stopped"]);
 });
+
+it("releases the mic when the screen closes while the mic prompt is pending", async () => {
+	const { stream, track: mic } = makeStream();
+	let grantAccess: (stream: MediaStream) => void = () => {};
+	getUserMedia.mockImplementation(
+		() =>
+			new Promise<MediaStream>((resolve) => {
+				grantAccess = resolve;
+			}),
+	);
+	const { log, sink } = loggingSink();
+	const { result, unmount } = renderHook(() =>
+		useChunkedAudioRecorder({ sink }),
+	);
+	act(() => {
+		result.current.startRecording();
+	});
+
+	unmount();
+	await act(async () => grantAccess(stream));
+
+	expect(mic.stop).toHaveBeenCalled();
+	expect(recorders).toHaveLength(0);
+	expect(log).toEqual([]);
+});
+
+it("keeps the last chunk and reports nothing when the screen closes while recording", async () => {
+	vi.useFakeTimers();
+	const { stream, track: mic } = makeStream();
+	getUserMedia.mockResolvedValue(stream);
+	const onRecordingInterrupted = vi.fn();
+	const { log, sink } = loggingSink();
+	const { result, unmount } = renderHook(() =>
+		useChunkedAudioRecorder({ onRecordingInterrupted, sink }),
+	);
+	await act(async () => {
+		await result.current.startRecording();
+	});
+	act(() => recorders.at(-1)?.ondataavailable?.(slice(2048)));
+
+	unmount();
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(120_000);
+	});
+	vi.useRealTimers();
+
+	expect(mic.stop).toHaveBeenCalled();
+	expect(log).toEqual(["begin", "append 2048", "seal"]);
+	expect(recorders.every((r) => r.state === "inactive")).toBe(true);
+	expect(onRecordingInterrupted).not.toHaveBeenCalled();
+});
+
+it.each(["OverconstrainedError", "NotFoundError"])(
+	"records with the default mic when the saved one is gone (%s)",
+	async (name) => {
+		const { stream } = makeStream();
+		getUserMedia
+			.mockRejectedValueOnce(new DOMException("gone", name))
+			.mockResolvedValue(stream);
+		const { result } = renderHook(() =>
+			useChunkedAudioRecorder({ deviceId: "unplugged", sink }),
+		);
+
+		await act(async () => {
+			await result.current.startRecording();
+		});
+
+		expect(getUserMedia).toHaveBeenLastCalledWith({ audio: true });
+		expect(result.current.isRecording).toBe(true);
+		expect(result.current.permissionError).toBeNull();
+		act(() => {
+			result.current.stopRecording();
+		});
+	},
+);
+
+it("still reports a refused permission, without asking twice", async () => {
+	getUserMedia.mockRejectedValue(new DOMException("no", "NotAllowedError"));
+	const { result } = renderHook(() =>
+		useChunkedAudioRecorder({ deviceId: "mic-1", sink }),
+	);
+
+	await act(async () => {
+		await result.current.startRecording();
+	});
+
+	expect(getUserMedia).toHaveBeenCalledTimes(1);
+	expect(result.current.permissionError).not.toBeNull();
+});

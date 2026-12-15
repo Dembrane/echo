@@ -80,11 +80,13 @@ afterEach(() => {
 	state.topics = ["gems", "actions"];
 });
 
-const renderPage = () =>
+const renderPage = (search = "") =>
 	render(
 		<I18nProvider i18n={i18n}>
 			<MantineProvider>
-				<MemoryRouter initialEntries={["/p-1/conversation/c-1/verify"]}>
+				<MemoryRouter
+					initialEntries={[`/p-1/conversation/c-1/verify${search}`]}
+				>
 					<Routes>
 						<Route
 							path="/:projectId/conversation/:conversationId/verify"
@@ -169,4 +171,21 @@ it("shows several topics as buttons with their label and one line each", () => {
 	fireEvent.click(tableCheck);
 	expect(tableCheck.getAttribute("aria-pressed")).toBe("true");
 	expect(state.mutateAsync).not.toHaveBeenCalled();
+});
+
+// The topic lives in memory, so a reload keeps the address but loses what it was for.
+it("returns to the topics when the instructions are reloaded", () => {
+	renderPage("?instructions=true");
+	expect(screen.getByTestId("portal-verify-topic-gems")).toBeTruthy();
+	pickAndContinue();
+	expect(state.mutateAsync).toHaveBeenCalledWith(
+		expect.objectContaining({ topicKey: "gems" }),
+	);
+});
+
+it("generates the single topic again when its instructions are reloaded", async () => {
+	state.topics = ["gems"];
+	state.mutateAsync.mockResolvedValue({ id: "a-1" });
+	renderPage("?instructions=true");
+	await vi.waitFor(() => expect(state.mutateAsync).toHaveBeenCalledTimes(1));
 });
