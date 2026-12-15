@@ -29,12 +29,14 @@ const GONE_STATUSES = [403, 404, 410];
  */
 const LIMIT_STATUS = 402;
 /**
- * The server refused the participant token. Parked too: a later visit may
- * carry a token that works, and retrying every minute only repeats the refusal.
+ * Refusals that can lift, so the chunk is parked, not dropped: a later visit
+ * may carry a token that works, and a closed portal (403) may open again.
+ * Retrying every minute would only repeat the refusal.
  */
-const TOKEN_REFUSALS = [
+const PARK_CODES = [
 	"participant.token_required",
 	"participant.token_invalid",
+	"conversation.not_open",
 ];
 
 type Uploaded = NonNullable<ChunkItem["uploaded"]>;
@@ -163,7 +165,7 @@ export const createDrainer = ({
 			if (stopped) return;
 			const status = httpStatus(error);
 			const code = readApiError(error).code;
-			if (status === LIMIT_STATUS || (code && TOKEN_REFUSALS.includes(code))) {
+			if (status === LIMIT_STATUS || (code && PARK_CODES.includes(code))) {
 				const at = now();
 				await store.park(item.seq, {
 					at,

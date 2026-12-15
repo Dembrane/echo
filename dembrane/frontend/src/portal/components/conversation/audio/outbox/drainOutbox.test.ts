@@ -320,6 +320,7 @@ describe("a chunk a recording limit refuses", () => {
 describe.each([
 	[401, "participant.token_required"],
 	[403, "participant.token_invalid"],
+	[403, "conversation.not_open"],
 ])("a chunk the server refuses with %i %s", (status, code) => {
 	beforeEach(async () => {
 		await enqueueChunk("conv-1", 1);
@@ -353,6 +354,18 @@ describe.each([
 		expect(await nextVisit.drain()).toBeNull();
 		expect(await store.list()).toEqual([]);
 	});
+});
+
+it("backs off on a 429 and keeps the chunk queued", async () => {
+	await enqueueChunk("conv-1");
+	api.upload.mockRejectedValueOnce(httpError(429, "rate_limit.exceeded"));
+
+	const wait = await drainer.drain();
+
+	expect(wait).toBe(2_000);
+	const [item] = await store.list();
+	expect(item.parked).toBeUndefined();
+	expect(events.map((e) => e.type)).toEqual(["retrying"]);
 });
 
 it("hands the confirm's answer to the delivered event", async () => {
