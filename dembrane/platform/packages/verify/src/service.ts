@@ -417,8 +417,8 @@ async function complete(
     // Never the error itself: the model SDK's errors carry the request body, which holds
     // the transcript. Its name and status say enough to find the call.
     ctx.d.logger.error({ error: modelErrorShape(err) }, "verify completion failed");
-    // A 500 with the text the old API sent when the model call failed.
-    throw new StatusError(500, "verify.generation_failed", { message: failure });
+    // A 502: the model provider failed, not this API. The text is the old API's.
+    throw new StatusError(502, "verify.generation_failed", { message: failure });
   }
 }
 
@@ -806,7 +806,7 @@ async function redactEdit(
   // Each check is a model call outside the AI allowance; cap them per conversation.
   await ctx.d.limiter.check(EDIT_REDACTION_LIMIT, conversationId);
   const fail = () =>
-    new StatusError(500, "verify.generation_failed", {
+    new StatusError(502, "verify.generation_failed", {
       message: "Failed to redact the edited verification artifact",
     });
   let out = regexRedactPii(text);

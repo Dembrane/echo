@@ -318,7 +318,7 @@ describe("manual Verify artifact edit PII redaction", () => {
     const { ctx, stored, lastWrite } = setup(true, fakeModels({ fail: new Error("model down") }));
 
     await expect(updateArtifact(ctx, ARTIFACT_ID, edit(EDIT), undefined)).rejects.toMatchObject({
-      status: 500,
+      status: 502,
       code: "verify.generation_failed",
     });
     expect(lastWrite()).toBeNull();
