@@ -279,7 +279,7 @@ under `src/portal/next/components`.
 1 and 3 were also seen in headless Chromium with a fake microphone and a stubbed API: today's
 portal leaves the mic on and stops recording, the next portal does neither.
 
-### Issue A: the microphone and the screen disagree
+### ECHO-1086: the microphone and the screen disagree
 
 | # | Reachable state | How | Test |
 | --- | --- | --- | --- |
@@ -293,7 +293,7 @@ portal leaves the mic on and stops recording, the next portal does neither.
 Cause: closing the screen, a limit and a mic change each did part of a stop, or none of it.
 Fix: each goes through `stopRecording`, which also cancels a start.
 
-### Issue B: one start makes two conversations, or loses answers
+### ECHO-1087: one start makes two conversations, or loses answers
 
 | # | Reachable state | How | Test |
 | --- | --- | --- | --- |
@@ -301,14 +301,14 @@ Fix: each goes through `stopRecording`, which also cancels a start.
 | 8 | The typed name is gone, and the retry goes without it | Starting fails | same file: keeps the typed name… |
 | 9 | Tags are sent that the picker doesn't show | Open a link with `?tags=` | same file: shows the tags the link preselected |
 
-### Issue C: dead ends after a reload
+### ECHO-1088: dead ends after a reload
 
 | # | Reachable state | How | Test |
 | --- | --- | --- | --- |
 | 10 | Explore and Verify disabled for good | Reload while Explore is replying | `…Audio.recorder`: offers Explore again… |
 | 11 | Verify's Continue disabled for good | Reload the instructions | `VerifySelection`: returns to the topics… |
 
-### Issue D: a finish acts after it was called off
+### ECHO-1089: a finish acts after it was called off
 
 | # | Reachable state | How | Test |
 | --- | --- | --- | --- |
