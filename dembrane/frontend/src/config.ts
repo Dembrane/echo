@@ -29,6 +29,8 @@ interface RuntimeConfig {
 	analytics?: boolean;
 	// Set on the EU deployment only: shows the EU marker under the logo and in the sign-in footer.
 	region?: "eu";
+	// WEB_PORTAL_NEXT: the portal serves src/portal/next. Absent means today's portal.
+	portalNext?: boolean;
 }
 const RUNTIME = (globalThis as { __ECHO_RUNTIME__?: RuntimeConfig })
 	.__ECHO_RUNTIME__;
@@ -113,6 +115,43 @@ export const USE_PARTICIPANT_ROUTER = RUNTIME
 			globalThis.window?.location.hostname.startsWith("portal.") ||
 				globalThis.window?.location.port === "5174",
 		);
+
+const PORTAL_VERSION_KEY = "portal_version";
+
+/**
+ * Which portal this tab runs: src/portal/next, or today's. The deployment decides
+ * (WEB_PORTAL_NEXT); `?portal=next` or `?portal=current` overrides it for the tab, so either
+ * can be tried on any environment without a deploy.
+ */
+export const isPortalNext = (
+	search: string,
+	tab: Pick<Storage, "getItem" | "setItem">,
+	deployed: boolean,
+): boolean => {
+	let choice = new URLSearchParams(search).get("portal");
+	try {
+		if (choice === "next" || choice === "current")
+			tab.setItem(PORTAL_VERSION_KEY, choice);
+		else choice = tab.getItem(PORTAL_VERSION_KEY);
+	} catch {
+		// Storage refused: the address still decides this load.
+	}
+	if (choice === "next") return true;
+	if (choice === "current") return false;
+	return deployed;
+};
+
+/** Read once, so a recording never changes portal partway. */
+export const PORTAL_NEXT =
+	USE_PARTICIPANT_ROUTER &&
+	isPortalNext(
+		window.location.search,
+		{
+			getItem: (key) => window.sessionStorage.getItem(key),
+			setItem: (key, value) => window.sessionStorage.setItem(key, value),
+		},
+		RUNTIME?.portalNext === true,
+	);
 
 /**
  * The name of the dashboard's portal preview frame (ECHO-1062). The portal starts its

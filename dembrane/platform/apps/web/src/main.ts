@@ -38,6 +38,7 @@ const handle = createHandler({
     release: config.app.release,
     ...(config.web.analytics === false && { analytics: false }),
     ...(config.web.region && { region: config.web.region }),
+    ...(config.web.portalNext && { portalNext: true }),
     ...previewRuntime(config.app.env, config.web),
   },
   analytics: config.web.analytics !== false,
