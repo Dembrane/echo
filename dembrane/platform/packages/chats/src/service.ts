@@ -1,18 +1,25 @@
-import { BadRequestError, NotFoundError, PaymentRequiredError } from "@dembrane/core";
+import {
+  BadRequestError,
+  NotFoundError,
+  PaymentRequiredError,
+  UnavailableError,
+} from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { chatFor, chatProjectId } from "./access";
+import { contentBudget, forModel, leastCost, summaryCost } from "./budget";
 import {
   type ChatContext,
   chatContext,
+  chatLimits,
   conversationTokenCount,
   conversationTokenCounts,
+  readSummaries,
 } from "./context";
 import type { ChatDeps, Suggestion } from "./deps";
 import type { ChatRow, Row } from "./storage";
 import { generateSuggestions } from "./suggestions";
 import { ensureConversationSummaries } from "./summaries";
 import { conversationIsLocked } from "./tiers";
-import { MAX_CHAT_CONTEXT_LENGTH } from "./tokens";
 
 /** Upper bound on one add-context batch, for select_all and for an explicit pick. */
 export const MAX_ADD_CONTEXT_CONVERSATIONS = 1000;
@@ -41,7 +48,47 @@ export async function deleteChat(d: ChatDeps, who: Signed, chatId: string) {
 
 export async function getContext(d: ChatDeps, who: Signed, chatId: string): Promise<ChatContext> {
   const { chat } = await chatFor(gate(d), who, chatId, { withUsed: true });
-  return chatContext(d, who, chat);
+  return chatContext(d, who, chat, await chatLimits(d));
+}
+
+/**
+ * What each conversation takes in a reply to the model: the least it can, which is its
+ * summary when that is shorter than reading it whole. A chat is full when these no longer
+ * fit the model's room: past that a reply would have to leave conversations out. A
+ * conversation without a summary counts whole.
+ */
+async function usedCost(
+  d: ChatDeps,
+  who: Signed,
+  chat: ChatRow,
+  limits: Awaited<ReturnType<typeof chatLimits>>,
+  projectId: string,
+) {
+  const ids = (chat.used_conversations ?? [])
+    .filter((l) => l.conversation_id?.id && !l.conversation_id.deleted_at)
+    .map((l) => l.conversation_id?.id as string);
+  if (!ids.length) return 0;
+  const have = await conversationTokenCounts(d, who, ids, projectId);
+  // Fail closed: a missing count would read as zero and let a conversation past the limit.
+  if (ids.some((id) => !have.has(id))) throw new UnavailableError("chat.context_size_unavailable");
+  let usage = 0;
+  for (const cost of (await leastCosts(d, limits, have)).values()) usage += cost;
+  return usage;
+}
+
+async function leastCosts(
+  d: ChatDeps,
+  limits: Awaited<ReturnType<typeof chatLimits>>,
+  counted: ReadonlyMap<string, number>,
+) {
+  const ids = [...counted.keys()];
+  const summaries = ids.length ? await readSummaries(d, ids) : new Map<string, string | null>();
+  return new Map(
+    ids.map((id) => [
+      id,
+      leastCost(forModel(counted.get(id) ?? 0), summaryCost(summaries.get(id))),
+    ]),
+  );
 }
 
 interface Result {
@@ -74,11 +121,10 @@ async function attachWithinBudget(
   const existing = new Set(
     (chat.used_conversations ?? []).map((l) => l.conversation_id?.id).filter(Boolean),
   );
+  const limits = await chatLimits(d);
+  const budget = contentBudget(limits);
   let usage = 0;
-  if (enforce) {
-    const ctx = await chatContext(d, who, chat);
-    usage = ctx.conversations.reduce((a, c) => a + c.token_usage, 0);
-  }
+  if (enforce) usage = await usedCost(d, who, chat, limits, projectId);
   const tier = await d.reads.projectTier(projectId);
   const ids = candidates.map((c) => c.id as string).filter(Boolean);
   const hasContent = await d.reads.withContent(ids);
@@ -95,6 +141,7 @@ async function attachWithinBudget(
       .map((c) => c.id as string);
     counts = await conversationTokenCounts(d, who, need, projectId);
   }
+  const least = enforce ? await leastCosts(d, limits, counts) : new Map<string, number>();
 
   let added: Result[] = [];
   const skipped: Result[] = [...extraSkipped];
@@ -126,17 +173,17 @@ async function attachWithinBudget(
         skipped.push(result(id, name, false, "error"));
         continue;
       }
-      if (tokens > MAX_CHAT_CONTEXT_LENGTH) {
+      const cost = least.get(id) ?? forModel(tokens);
+      if (cost > budget) {
         skipped.push(result(id, name, false, "too_long"));
         continue;
       }
-      const share = tokens / MAX_CHAT_CONTEXT_LENGTH;
-      if (usage + share > 1) {
+      if (usage + cost > budget) {
         limitReached = true;
         skipped.push(result(id, name, false, "context_limit_reached"));
         continue;
       }
-      usage += share;
+      usage += cost;
     }
     existing.add(id);
     toAttach.push(id);
@@ -251,12 +298,15 @@ export async function addContext(d: ChatDeps, who: Signed, chatId: string, body:
     if (existing.has(body.conversation_id))
       throw new BadRequestError("chat.conversation_already_added");
     if (chat.chat_mode !== "agentic") {
-      const tokens = await conversationTokenCount(d, body.conversation_id);
-      if (tokens > MAX_CHAT_CONTEXT_LENGTH) throw new BadRequestError("chat.conversation_too_long");
-      const ctx = await chatContext(d, who, chat);
-      const usage = ctx.conversations.reduce((a, c) => a + c.token_usage, 0);
-      if (usage + tokens / MAX_CHAT_CONTEXT_LENGTH > 1)
-        throw new BadRequestError("chat.context_full");
+      const limits = await chatLimits(d);
+      const budget = contentBudget(limits);
+      const mine = new Map([
+        [body.conversation_id, await conversationTokenCount(d, body.conversation_id)],
+      ]);
+      const cost = (await leastCosts(d, limits, mine)).get(body.conversation_id) as number;
+      if (cost > budget) throw new BadRequestError("chat.conversation_too_long");
+      const usage = await usedCost(d, who, chat, limits, projectId ?? "");
+      if (usage + cost > budget) throw new BadRequestError("chat.context_full");
     }
     await d.store.attachConversations(chat.id, [body.conversation_id]);
   }
