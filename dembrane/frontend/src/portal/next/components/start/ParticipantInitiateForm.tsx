@@ -101,7 +101,6 @@ export const ParticipantInitiateForm = ({
 		register,
 		setValue,
 		handleSubmit,
-		reset,
 		formState: { errors },
 	} = useForm<FormValues>({
 		defaultValues: useMemo(
@@ -115,7 +114,7 @@ export const ParticipantInitiateForm = ({
 		resolver: zodResolver(FormSchema),
 	});
 
-	const { isSuccess, isError, ...initiateConversationMutation } =
+	const { isSuccess, ...initiateConversationMutation } =
 		useInitiateConversationMutation();
 
 	// Re-entrancy latch: isPending flips too late to block a fast double click
@@ -124,9 +123,20 @@ export const ParticipantInitiateForm = ({
 
 	const { mutate: initiateConversation } = initiateConversationMutation;
 
+	const nothingToAsk = portalHasNothingToAsk(project);
+	const [autoStartError, setAutoStartError] = useState<unknown>(null);
+	// Start on arrival when the host asked to skip onboarding and the required
+	// fields are prefilled, or when there was never anything to ask. Once it has
+	// failed, only Continue starts a conversation.
+	const autoStarting =
+		(searchParams.get("skipOnboarding") === "1" || nothingToAsk) &&
+		(!project.default_conversation_ask_for_participant_name ||
+			defaultName !== "") &&
+		!autoStartError;
+
 	const startConversation = useCallback(
 		(data: FormValues) => {
-			if (hasInitiatedRef.current) return;
+			if (autoStarting || hasInitiatedRef.current) return;
 			hasInitiatedRef.current = true;
 
 			posthog.capture("conversation_started", {
@@ -153,11 +163,8 @@ export const ParticipantInitiateForm = ({
 				},
 			);
 		},
-		[consent, project.id, initiateConversation, portalSource],
+		[autoStarting, consent, project.id, initiateConversation, portalSource],
 	);
-
-	const nothingToAsk = portalHasNothingToAsk(project);
-	const [autoStartError, setAutoStartError] = useState<unknown>(null);
 
 	const goToConversation = useCallback(
 		(conversationId: string) => {
@@ -172,9 +179,6 @@ export const ParticipantInitiateForm = ({
 		[navigate, portalMode, project.id, searchParams],
 	);
 
-	// Start on arrival when the host asked to skip onboarding and the required
-	// fields are prefilled, or when there was never anything to ask.
-	//
 	// This deliberately bypasses the mutation hook. A component-scoped mutation
 	// loses its result if the component is torn down mid-flight, which happens
 	// on every mount under React's StrictMode and can happen in production
@@ -184,11 +188,7 @@ export const ParticipantInitiateForm = ({
 	// module instead, so a remounted form picks up the same request rather than
 	// firing a second one.
 	useEffect(() => {
-		const skipOnboarding = searchParams.get("skipOnboarding") === "1";
-		const hasRequiredName =
-			!project.default_conversation_ask_for_participant_name || defaultName;
-
-		if (!((skipOnboarding || nothingToAsk) && hasRequiredName)) return;
+		if (!autoStarting) return;
 
 		let cancelled = false;
 		let pending = autoStartedConversations.get(project.id);
@@ -217,7 +217,8 @@ export const ParticipantInitiateForm = ({
 				// flight, nothing longer. Coming back to this screen later (via
 				// "Record another conversation", say) has to start a new one.
 				autoStartedConversations.delete(project.id);
-				if (cancelled || !conversation?.id) return;
+				if (!conversation?.id) throw new Error("no conversation was created");
+				if (cancelled) return;
 				goToConversation(conversation.id);
 			})
 			.catch((error) => {
@@ -230,14 +231,12 @@ export const ParticipantInitiateForm = ({
 			cancelled = true;
 		};
 	}, [
+		autoStarting,
 		consent,
-		project.default_conversation_ask_for_participant_name,
 		project.id,
-		nothingToAsk,
 		defaultName,
 		defaultEmail,
 		defaultTagIdList,
-		searchParams,
 		goToConversation,
 		portalSource,
 	]);
@@ -249,16 +248,9 @@ export const ParticipantInitiateForm = ({
 			} else {
 				// release the latch so Continue works again
 				hasInitiatedRef.current = false;
-				reset();
 			}
 		}
-	}, [isSuccess, initiateConversationMutation.data, reset, goToConversation]);
-
-	useEffect(() => {
-		if (isError) {
-			reset();
-		}
-	}, [isError, reset]);
+	}, [isSuccess, initiateConversationMutation.data, goToConversation]);
 
 	const initiateError: unknown =
 		initiateConversationMutation.error ?? autoStartError;
@@ -324,6 +316,7 @@ export const ParticipantInitiateForm = ({
 								label: tag.text ?? "",
 								value: tag.id,
 							}))}
+						defaultValue={defaultTagIdList}
 						onChange={(value) => {
 							setValue("tagIdList", value);
 						}}
@@ -346,7 +339,7 @@ export const ParticipantInitiateForm = ({
 							variant="filled"
 							type="submit"
 							size="lg"
-							loading={initiateConversationMutation.isPending}
+							loading={autoStarting || initiateConversationMutation.isPending}
 							fullWidth
 							{...testId("portal-initiate-next-button")}
 						>
