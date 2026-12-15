@@ -50,6 +50,16 @@ import { PermissionErrorModal } from "@/portal/components/conversation/audio/Per
 import { deriveParticipantState } from "@/portal/components/conversation/audio/participantState";
 import { RecordingInterruptedModal } from "@/portal/components/conversation/audio/RecordingInterruptedModal";
 import { RefineInfoModal } from "@/portal/components/conversation/audio/RefineInfoModal";
+import {
+	displayTime,
+	initialRecordingSession,
+	isConfirmOpen,
+	isFinishing,
+	isHeld,
+	pausedAt,
+	recordingSessionReducer,
+	type WrapUpReason,
+} from "@/portal/components/conversation/audio/recordingSession";
 import { S3CheckModal } from "@/portal/components/conversation/audio/S3CheckModal";
 import { StopRecordingConfirmationModal } from "@/portal/components/conversation/audio/StopRecordingConfirmationModal";
 import { WrapUpModal } from "@/portal/components/conversation/audio/WrapUpModal";
@@ -63,16 +73,6 @@ import { useRefineActions } from "@/portal/components/refine/useRefineActions";
 import { ParticipantSettingsModal } from "@/portal/components/settings/ParticipantSettingsModal";
 import { useConversationArtefacts } from "@/portal/components/verify/hooks";
 import useChunkedAudioRecorder from "./hooks/useChunkedAudioRecorder";
-import {
-	displayTime,
-	initialRecordingSession,
-	isConfirmOpen,
-	isFinishing,
-	isHeld,
-	pausedAt,
-	recordingSessionReducer,
-	type WrapUpReason,
-} from "./recordingSession";
 
 const CONVERSATION_DELETION_STATUS_CODES = [404, 403, 410];
 const REFINE_BUTTON_THRESHOLD_SECONDS = 60;
@@ -86,10 +86,13 @@ const wrapUpReasonOf = (r: RecordingRefusal): WrapUpReason =>
 export const ParticipantConversationAudio = () => {
 	const { projectId, conversationId } = useParams();
 	const location = useLocation();
-	const [isRefineDisabled] = useLocalStorage({
+	const [isRefineDisabled, setIsRefineDisabled] = useLocalStorage({
 		defaultValue: false,
 		key: `refine_disabled_${conversationId}`,
 	});
+	// Held while a reply is written, which ends with this screen. A reload partway
+	// would otherwise leave it held for good.
+	useEffect(() => setIsRefineDisabled(false), [setIsRefineDisabled]);
 	const textModeUrl = `/${projectId}/conversation/${conversationId}/text`;
 	const finishUrl = `/${projectId}/conversation/${conversationId}/finish${location.search}`;
 
@@ -166,6 +169,14 @@ export const ParticipantConversationAudio = () => {
 		pendingAtStart: number;
 		startedAt: number;
 	} | null>(null);
+	// A finish still under way when the screen closes completes, but moves no one.
+	const leftRef = useRef(false);
+	useEffect(() => {
+		leftRef.current = false;
+		return () => {
+			leftRef.current = true;
+		};
+	}, []);
 
 	const [scrollTargetRef, isVisible] = useElementOnScreen({
 		root: null,
@@ -238,6 +249,7 @@ export const ParticipantConversationAudio = () => {
 
 	const {
 		startRecording,
+		restartRecording,
 		stopRecording,
 		isRecording,
 		isStarting,
@@ -279,15 +291,18 @@ export const ParticipantConversationAudio = () => {
 		isWakeLockSupported: wakeLock.isSupported,
 	});
 
+	// The settings promise to save the audio so far and restart the recording. Only a
+	// recording under way restarts; otherwise the next start picks the new mic up.
 	const handleMicrophoneDeviceChanged = async () => {
-		try {
-			stopRecording();
-		} catch (error) {
-			toast.error(
-				t`Failed to stop recording on device change. Please try again.`,
-			);
-			console.error("Failed to stop recording on device change:", error);
-		}
+		if (!isRecording && !isStarting) return;
+		const at = stoppedRecordingTime ?? recordingTime;
+		// Held at its time until the new mic is recording.
+		dispatch({ at, type: "stop" });
+		dispatch({ type: "resume" });
+		const started = await restartRecording(at, Cookies.get("micDeviceId"));
+		if (!started) return;
+		dispatch({ type: "recordingStarted" });
+		wakeLock.hold();
 	};
 
 	useWindowEvent("microphoneDeviceChanged", handleMicrophoneDeviceChanged);
@@ -408,7 +423,8 @@ export const ParticipantConversationAudio = () => {
 		const at = isRecording
 			? recordingTime
 			: (stoppedRecordingTime ?? recordingTime);
-		if (isRecording) stopRecording();
+		// Also calls off a start still waiting on the mic.
+		stopRecording();
 		wakeLock.release();
 		dispatch({ at, reason, type: "wrapUp" });
 		posthog.capture("portal_recording_wrapped_up", {
@@ -459,11 +475,12 @@ export const ParticipantConversationAudio = () => {
 			});
 			// Resumed while it was sending: stay. New audio reopens the
 			// conversation on the server.
-			if (finishAttemptRef.current !== attempt) return;
+			if (finishAttemptRef.current !== attempt || leftRef.current) return;
 			dispatch({ type: "finishSucceeded" });
 			navigate(finishUrl);
 		} catch (error) {
 			console.error("Error finishing conversation:", error);
+			if (finishAttemptRef.current !== attempt || leftRef.current) return;
 			toast.error(t`Failed to finish conversation. Please try again.`);
 			dispatch({ type: "finishFailed" });
 		} finally {

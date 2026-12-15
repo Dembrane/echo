@@ -37,7 +37,15 @@ type UseAudioRecorderOptions = {
 
 type UseAudioRecorderResult = {
 	/** Resolves true only when recording actually started. */
-	startRecording: (initialTime?: number) => Promise<boolean>;
+	startRecording: (initialTime?: number, deviceId?: string) => Promise<boolean>;
+	/**
+	 * Keeps the audio so far and goes on from `initialTime` on `deviceId`. Resolves false
+	 * when a stop lands in between, or the microphone can't be opened.
+	 */
+	restartRecording: (
+		initialTime: number,
+		deviceId?: string,
+	) => Promise<boolean>;
 	/** Resolves once the recorder has handed over its last chunk. */
 	stopRecording: () => Promise<void>;
 	pauseRecording: () => void;
@@ -80,6 +88,27 @@ export const getSupportedMimeType = () => {
 };
 
 const defaultMimeType = getSupportedMimeType();
+
+/** The browser has no such microphone: it was unplugged, or its saved id has gone stale. */
+const isMissingMic = (error: unknown): boolean => {
+	const name = (error as { name?: string } | null)?.name;
+	return name === "OverconstrainedError" || name === "NotFoundError";
+};
+
+/** The chosen microphone, or the default one when the chosen one is gone. */
+const openMicrophone = async (deviceId?: string): Promise<MediaStream> => {
+	if (deviceId) {
+		try {
+			return await navigator.mediaDevices.getUserMedia({
+				audio: { deviceId: { exact: deviceId } },
+			});
+		} catch (error) {
+			if (!isMissingMic(error)) throw error;
+		}
+	}
+	return navigator.mediaDevices.getUserMedia({ audio: true });
+};
+
 const useChunkedAudioRecorder = ({
 	sink,
 	onRecordingInterrupted,
@@ -182,33 +211,6 @@ const useChunkedAudioRecorder = ({
 			}
 		}, SAMPLE_MS);
 		return () => clearInterval(id);
-	}, []);
-
-	useEffect(() => {
-		return () => {
-			if (streamRef.current) {
-				streamRef.current.getTracks().forEach((track) => {
-					track.stop();
-				});
-			}
-			if (audioContextRef.current) {
-				audioContextRef.current.close();
-				audioContextRef.current = null;
-			}
-			meterSourceRef.current?.disconnect();
-			meterSourceRef.current = null;
-			if (meterCtxRef.current && meterCtxRef.current.state !== "closed") {
-				meterCtxRef.current.close();
-			}
-			meterCtxRef.current = null;
-			analyserRef.current = null;
-			meterBufferRef.current = null;
-			// Clean up audio alert element
-			if (audioAlertRef.current) {
-				audioAlertRef.current.pause();
-				audioAlertRef.current = null;
-			}
-		};
 	}, []);
 
 	const updateRecordingTime = useCallback(() => {
@@ -337,7 +339,10 @@ const useChunkedAudioRecorder = ({
 		};
 	}, [isRecording]);
 
-	const startRecording = async (initialTime = 0): Promise<boolean> => {
+	const startRecording = async (
+		initialTime = 0,
+		micId = deviceId,
+	): Promise<boolean> => {
 		if (startingRef.current || isRecordingRef.current) {
 			log("startRecording: already starting or recording, ignoring");
 			return false;
@@ -369,12 +374,7 @@ const useChunkedAudioRecorder = ({
 				audioAlertRef.current = audio;
 			}
 
-			const audioConstraint = deviceId
-				? { deviceId: { exact: deviceId } }
-				: true;
-			const stream = await navigator.mediaDevices.getUserMedia({
-				audio: audioConstraint,
-			});
+			const stream = await openMicrophone(micId);
 			acquiredStream = stream;
 
 			if (startToken !== startTokenRef.current) {
@@ -470,6 +470,8 @@ const useChunkedAudioRecorder = ({
 			intervalRef.current = setInterval(updateRecordingTime, 1000);
 			return true;
 		} catch (error) {
+			// Stopped while waiting: the recorder may already be on its next start.
+			if (startToken !== startTokenRef.current) return false;
 			console.error("Error accessing audio stream", error);
 			setPermissionError("Error accessing audio stream");
 			// the ref must be reset too: React batches true -> false into a no-op,
@@ -504,13 +506,17 @@ const useChunkedAudioRecorder = ({
 			meterBufferRef.current = null;
 			return false;
 		} finally {
-			startingRef.current = false;
-			setIsStarting(false);
+			if (startToken === startTokenRef.current) {
+				startingRef.current = false;
+				setIsStarting(false);
+			}
 		}
 	};
 
 	const stopRecording = () => {
 		startTokenRef.current += 1;
+		startingRef.current = false;
+		setIsStarting(false);
 		isRecordingRef.current = false;
 		const recorder = mediaRecorderRef.current;
 		if (recorder && recorder.state === "recording") {
@@ -557,6 +563,30 @@ const useChunkedAudioRecorder = ({
 		// A second stop while the first is still handing over waits on the same chunk.
 		return handedOverRef.current;
 	};
+
+	const restartRecording = async (
+		initialTime: number,
+		micId?: string,
+	): Promise<boolean> => {
+		const stopped = stopRecording();
+		const stopToken = startTokenRef.current;
+		await stopped;
+		if (stopToken !== startTokenRef.current) return false;
+		return startRecording(initialTime, micId);
+	};
+
+	// Closing the screen is a stop: it keeps the last chunk, and a start still waiting on
+	// the mic prompt gives the mic back.
+	const stopRecordingRef = useRef(stopRecording);
+	stopRecordingRef.current = stopRecording;
+	useEffect(
+		() => () => {
+			void stopRecordingRef.current();
+			audioAlertRef.current?.pause();
+			audioAlertRef.current = null;
+		},
+		[],
+	);
 
 	const pauseRecording = () => {
 		if (
@@ -625,6 +655,7 @@ const useChunkedAudioRecorder = ({
 		peekAudioLevel,
 		permissionError,
 		recordingTime,
+		restartRecording,
 		resumeRecording: userResumeRecording,
 		startRecording,
 		stopRecording,
