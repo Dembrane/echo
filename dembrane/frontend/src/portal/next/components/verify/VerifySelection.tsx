@@ -58,7 +58,10 @@ export const VerifySelection = () => {
 	const [instructionTopicKey, setInstructionTopicKey] = useState<string | null>(
 		null,
 	);
-	const showInstructions = searchParams.get("instructions") === "true";
+	// The address outlives the topic (a reload, or Back from the result). Without one
+	// there is nothing to instruct on, so the topics show again.
+	const showInstructions =
+		searchParams.get("instructions") === "true" && instructionTopicKey !== null;
 	const [generatedArtefactId, setGeneratedArtefactId] = useState<string | null>(
 		null,
 	);
