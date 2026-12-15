@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPortalPreview, PREVIEW_FRAME_NAME } from "./config";
+import { isPortalNext, isPortalPreview, PREVIEW_FRAME_NAME } from "./config";
 
 const top = {};
 const win = (
@@ -45,5 +45,38 @@ describe("isPortalPreview", () => {
 	it("only the participant portal has a preview", () => {
 		expect(isPortalPreview(win("/nl-NL/p1/preview"), false)).toBe(false);
 		expect(isPortalPreview(undefined, true)).toBe(false);
+	});
+});
+
+describe("isPortalNext", () => {
+	const tabStorage = () => {
+		const kept = new Map<string, string>();
+		return {
+			getItem: (key: string) => kept.get(key) ?? null,
+			setItem: (key: string, value: string) => void kept.set(key, value),
+		};
+	};
+
+	it("follows the deployment when nobody asked", () => {
+		expect(isPortalNext("", tabStorage(), false)).toBe(false);
+		expect(isPortalNext("?tags=a", tabStorage(), true)).toBe(true);
+		expect(isPortalNext("?portal=other", tabStorage(), false)).toBe(false);
+	});
+
+	it("keeps the tab's choice after the address loses it", () => {
+		const tab = tabStorage();
+		expect(isPortalNext("?portal=next", tab, false)).toBe(true);
+		expect(isPortalNext("", tab, false)).toBe(true);
+		expect(isPortalNext("?portal=current", tab, true)).toBe(false);
+		expect(isPortalNext("", tab, true)).toBe(false);
+	});
+
+	it("still reads the address when storage is refused", () => {
+		const refuse = () => {
+			throw new DOMException("denied", "SecurityError");
+		};
+		const tab = { getItem: refuse, setItem: refuse };
+		expect(isPortalNext("?portal=next", tab, false)).toBe(true);
+		expect(isPortalNext("", tab, true)).toBe(true);
 	});
 });
