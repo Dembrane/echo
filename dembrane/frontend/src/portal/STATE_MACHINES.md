@@ -276,6 +276,9 @@ the start page opens, the finish page is left, or the server answers
 Each failed as a test on an unchanged copy of today's code. Ranked by impact. Test files are
 under `src/portal/next/components`.
 
+1 and 3 were also seen in headless Chromium with a fake microphone and a stubbed API: today's
+portal leaves the mic on and stops recording, the next portal does neither.
+
 ### Issue A: the microphone and the screen disagree
 
 | # | Reachable state | How | Test |
