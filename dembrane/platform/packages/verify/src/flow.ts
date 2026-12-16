@@ -82,7 +82,11 @@ export function hostCards(description: string | null) {
       if (line.length >= 8 && line.endsWith("?")) {
         flush();
         cards.push(line);
-      } else if (line) prose.push(line);
+      } else if (line) {
+        // Match parseTalkCards: only standalone questions lose the marker in
+        // the saved card body. The browser fingerprints prose before rendering it.
+        prose.push(raw.trim());
+      }
     }
     flush();
   }

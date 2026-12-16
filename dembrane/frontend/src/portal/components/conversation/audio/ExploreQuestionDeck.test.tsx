@@ -174,6 +174,25 @@ it("keeps lists within a card and numbers in the question", () => {
 	expect(question()).toBe("How far is 2.5 km?");
 });
 
+it("hides the single marker after a legacy introduction but keeps the original visit text", () => {
+	const hostCards = parseTalkCards(
+		"Take your time.\n1. Name one place.\n2. What would help?\n3. Describe a moment.",
+	);
+	expect(hostCards.map((card) => card.body)).toEqual([
+		"Take your time.\n\n1. Name one place.",
+		"What would help?",
+		"3. Describe a moment.",
+	]);
+	render(page({ hostCards }));
+	expect(screen.getByText("Take your time.")).toBeTruthy();
+	expect(screen.getByText("Name one place.").tagName).toBe("P");
+	expect(screen.queryByRole("list")).toBeNull();
+	fireEvent.click(button("next"));
+	expect(question()).toBe("What would help?");
+	fireEvent.click(button("next"));
+	expect(question()).toBe("Describe a moment.");
+});
+
 it("shows swipe help beside the recording tip only on rateable cards and remembers dismissal", () => {
 	render(
 		page({

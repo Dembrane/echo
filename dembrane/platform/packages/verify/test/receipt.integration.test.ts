@@ -360,6 +360,40 @@ run("the receipt routes", () => {
     return { "x-app": person, "x-directus": directus };
   }
 
+  test("legacy prompt visits match the full host card before display formatting", async () => {
+    const { project, conversation } = await seed();
+    const owner = await host(project);
+    const token = tokens.issue({ conversationId: conversation, projectId: project });
+    const description =
+      "Take your time.\n1. Name one place.\n2. What would help?\n3. Describe a moment.";
+    await sql`update project set default_conversation_description=${description} where id=${project}`;
+    const cards = [
+      "Take your time.\n\n1. Name one place.",
+      "What would help?",
+      "3. Describe a moment.",
+    ];
+    const post = (text: string, n: number) =>
+      call(
+        "POST",
+        `/api/verify/flow/${conversation}/events`,
+        {
+          event_id: newId(),
+          at: at(n),
+          data: {
+            type: "explore",
+            source: "host",
+            fingerprint: createHash("sha256").update(text).digest("hex"),
+          },
+        },
+        { [PARTICIPANT_TOKEN_HEADER]: token },
+      );
+    for (const [i, text] of cards.entries()) expect((await post(text, 100 + i)).status).toBe(204);
+    expect((await post("Name one place.", 104)).status).toBe(400);
+    const read = await call("GET", `/api/v2/conversations/${conversation}/flow`, undefined, owner);
+    const body = (await read.json()) as { events: { text: string }[] };
+    expect(body.events.map((e) => e.text)).toEqual(cards);
+  });
+
   test("a host sees actual Explore visits in order, even with Verify off. Prefetch and a replay add nothing", async () => {
     const { project, conversation } = await seed();
     const owner = await host(project);

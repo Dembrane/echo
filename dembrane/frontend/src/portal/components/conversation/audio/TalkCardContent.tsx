@@ -12,10 +12,13 @@ import classes from "./TalkCardContent.module.css";
 
 // A standalone prompt already has a position in the deck. Keep the host's
 // original text for editing and visit matching, and leave lists within a card intact.
-const displayPrompt = (text: string) =>
-	text.includes("\n")
-		? text
-		: text.replace(/^(?:[-*+•]|\d{1,3}[.)])[ \t]+(?=\S)/, "");
+function displayPrompt(text: string) {
+	// Legacy cards can include an introduction before the numbered prompt.
+	const marker = /^(?:[-*+•]|\d{1,3}[.)])[ \t]+(?=\S)/gm;
+	if (text.match(marker)?.length !== 1 || /^ *(?:```|~~~)/m.test(text))
+		return text;
+	return text.replace(marker, "");
+}
 
 /** The prompt and its source, shared by the recorder and the host's preview. */
 export const TalkCardContent = ({
