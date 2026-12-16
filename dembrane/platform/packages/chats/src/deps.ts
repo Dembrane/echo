@@ -16,7 +16,7 @@ export interface ChatDeps {
   /** Throws the 402 `ai_budget` when the project's free account has used its AI budget. */
   readonly requireAiBudget: (projectId: string, now: Date, tier?: string | null) => Promise<void>;
   /** Language models by group; tests pass fakes. */
-  readonly models: Pick<Models, "model">;
+  readonly models: Pick<Models, "model" | "limits">;
   readonly limiter: Pick<RateLimiter, "check">;
   readonly capture: Capture;
   readonly logger: Logger;

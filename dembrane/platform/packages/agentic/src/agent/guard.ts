@@ -99,29 +99,59 @@ export interface GuardState {
   readonly seenKeys: Set<string>;
   skippedRepeats: number;
   readonly recentDigests: string[];
+  /**
+   * Calls whose results the model is sent only as a stand-in (reading.ts), with how often
+   * each ran this turn. Repeating one reads it again, up to REREADS_PER_CALL times.
+   */
+  readonly condensedOnly: Set<string>;
+  readonly runs: Map<string, number>;
+}
+
+/** Times one condensed call may be run again in a turn, so a model cannot loop on rereads. */
+export const REREADS_PER_CALL = 2;
+
+/** Whether a repeat of this call runs again, as a reread of a result the model cannot see. */
+export function mayReread(state: GuardState, key: string): boolean {
+  return state.condensedOnly.has(key) && (state.runs.get(key) ?? 0) <= REREADS_PER_CALL;
 }
 
 export const isSkippedRepeat = (text: string) =>
   text === REPEATED_CALL_MESSAGE || text === REPEATED_CALL_STOP_MESSAGE;
 
-export function guardState(messages: readonly ModelMessage[]): GuardState {
+export function guardState(
+  messages: readonly ModelMessage[],
+  condensedIds: ReadonlySet<string> = new Set(),
+): GuardState {
   const turn = messages.slice(turnStart(messages));
   const results = resultTexts(turn);
-  const state: GuardState = { seenKeys: new Set(), skippedRepeats: 0, recentDigests: [] };
+  const state: GuardState = {
+    seenKeys: new Set(),
+    skippedRepeats: 0,
+    recentDigests: [],
+    condensedOnly: new Set(),
+    runs: new Map(),
+  };
+  const visible = new Set<string>();
   const note = identicalResultsNote();
   for (const m of turn) {
     for (const call of toolCallsOf(m)) {
       if (HOST_UPDATE_TOOL_NAMES.has(call.name)) continue;
-      state.seenKeys.add(callKey(call.name, call.args));
+      const key = callKey(call.name, call.args);
+      state.seenKeys.add(key);
       const text = results.get(call.id);
       if (text === undefined) continue;
       if (isSkippedRepeat(text)) state.skippedRepeats++;
-      else
+      else {
+        state.runs.set(key, (state.runs.get(key) ?? 0) + 1);
+        if (condensedIds.has(call.id)) state.condensedOnly.add(key);
+        else visible.add(key);
         state.recentDigests.push(
           resultDigest(text.endsWith(note) ? text.slice(0, -note.length) : text),
         );
+      }
     }
   }
+  for (const key of visible) state.condensedOnly.delete(key);
   return state;
 }
 

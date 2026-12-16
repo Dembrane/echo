@@ -5,6 +5,7 @@ import {
   NotFoundError,
   newId,
   PaymentRequiredError,
+  RateLimitedError,
   StatusError,
 } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
@@ -64,9 +65,9 @@ export async function probeUrl(d: ConversationsDeps, conversationId: string): Pr
 }
 
 /**
- * get-upload-url: a presigned form upload for one new chunk. The Python wrapped the
- * whole handler in one except, so a closed project and the rate limit both reached the
- * portal as this 500; the portal treats every failure the same way, so that is kept.
+ * get-upload-url: a presigned form upload for one new chunk. The rate limit answers 429
+ * and a closed portal 403, so neither counts as a server error. The portal's outbox
+ * backs off on a 429 and keeps audio a closed portal refused, in case it reopens.
  */
 export async function uploadUrl(
   d: ConversationsDeps,
@@ -75,12 +76,9 @@ export async function uploadUrl(
   contentType: string,
 ) {
   try {
-    if (!(await d.limiter.allow(UPLOAD_URL_LIMIT, conversationId))) {
-      d.logger.warn({ conversationId }, "upload URL rate limit exceeded");
-      throw new StatusError(500, "upload.url_failed");
-    }
+    await d.limiter.check(UPLOAD_URL_LIMIT, conversationId);
     const { conv, open } = await openConversation(d, conversationId);
-    if (!open) throw new StatusError(500, "upload.url_failed");
+    if (!open) throw new ForbiddenError("conversation.not_open");
     // Initiate gated a live recording, so its chunks get the grace; other first audio is a start.
     if (conv.source === LIVE_SOURCE)
       await liveChunkCheck(d, conv, { home: !(await hasAudioChunk(d.db, conversationId)) });
@@ -101,7 +99,13 @@ export async function uploadUrl(
       file_url: d.audioUrls.fileUrl(key),
     };
   } catch (err) {
-    if (err instanceof NotFoundError || err instanceof PaymentRequiredError) throw err;
+    if (
+      err instanceof NotFoundError ||
+      err instanceof PaymentRequiredError ||
+      err instanceof RateLimitedError ||
+      err instanceof ForbiddenError
+    )
+      throw err;
     if (!(err instanceof StatusError)) d.logger.error({ err }, "generating an upload URL failed");
     throw new StatusError(500, "upload.url_failed");
   }
@@ -123,8 +127,9 @@ export async function confirmUpload(
   try {
     key = d.audioUrls.keyOf(input.fileUrl);
   } catch (err) {
-    d.logger.error({ err }, "confirm-upload got an unusable file_url");
-    throw new StatusError(500, "upload.confirm_failed");
+    // Not a URL this API issued: the caller's mistake, so a 400 and no error log.
+    d.logger.warn({ err }, "confirm-upload got an unusable file_url");
+    throw new BadRequestError("upload.wrong_conversation");
   }
   if (!key.startsWith(`conversation/${conversationId}/chunks/${input.chunkId}-`))
     throw new BadRequestError("upload.wrong_conversation");

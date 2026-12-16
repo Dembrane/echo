@@ -95,7 +95,12 @@ export function agenticWorker(deps: AgenticWorkerDeps): {
     logger: deps.logger,
     models: deps.models,
     config: deps.config,
-    agent: deps.agent ?? createAgent({ logger: deps.logger }),
+    agent:
+      deps.agent ??
+      createAgent({
+        logger: deps.logger,
+        readingBudgetTokens: deps.config.agentic.readingBudgetTokens,
+      }),
     bindData:
       deps.bindData ??
       ((who, ctx) =>
