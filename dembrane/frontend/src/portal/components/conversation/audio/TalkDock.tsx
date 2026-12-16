@@ -9,10 +9,7 @@ import { testId } from "@/lib/testUtils";
 import { Dock } from "../../frame/PortalFrame";
 import classes from "./TalkDock.module.css";
 
-/**
- * What the pill leads to: a question, another card, a question still on its way (the pill
- * waits), or nothing more (the pill is Check receipt with Verify on, else it waits).
- */
+/** A null next card ends the deck. A pending question only pauses navigation. */
 export type TalkNext = "question" | "card" | "waiting" | null;
 
 /**
@@ -54,16 +51,14 @@ export const TalkRate = ({
 	</Group>
 );
 
-/**
- * The Talk Dock, as Verify's: one row, Back on the left, the pill on the right, Next
- * question (or Next card). Past the last card the pill is Check receipt.
- */
+/** The last step offers Verify when enabled, or an explicit end to recording. */
 export const TalkDock = ({
 	name,
 	onBack,
 	next,
 	onNext,
 	onVerify,
+	onFinish,
 }: {
 	/** Test id prefix: `${name}-next-button` and so on. */
 	name: string;
@@ -73,8 +68,9 @@ export const TalkDock = ({
 	onNext: () => void;
 	/** Opens Verify; set when Verify is on. */
 	onVerify?: () => void;
+	onFinish: () => void;
 }) => {
-	const receiptPill = next === null && !!onVerify;
+	const action = next !== null ? "next" : onVerify ? "check-receipt" : "finish";
 	return (
 		<Dock>
 			<Group data-steps wrap="wrap" gap="xs" className={classes.row}>
@@ -92,15 +88,13 @@ export const TalkDock = ({
 					variant="filled"
 					size="md"
 					rightSection={<ArrowRightIcon size={16} weight="light" />}
-					disabled={!receiptPill && (next === null || next === "waiting")}
-					onClick={receiptPill ? onVerify : onNext}
-					{...testId(
-						receiptPill
-							? `${name}-check-receipt-button`
-							: `${name}-next-button`,
-					)}
+					disabled={next === "waiting"}
+					onClick={next === null ? (onVerify ?? onFinish) : onNext}
+					{...testId(`${name}-${action}-button`)}
 				>
-					{receiptPill ? (
+					{action === "finish" ? (
+						<Trans id="participant.receipt.finish">Finish recording</Trans>
+					) : action === "check-receipt" ? (
 						<Trans id="participant.talk.did_we_hear_right">
 							Did we hear you right?
 						</Trans>

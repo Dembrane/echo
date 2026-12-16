@@ -6798,6 +6798,7 @@ msgstr "Gesprek afronden"
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptDock.tsx
 #: src/portal/components/verify/ReceiptDeck.tsx
+#: src/portal/components/conversation/audio/TalkDock.tsx
 msgid "participant.receipt.finish"
 msgstr "Opname afronden"
 

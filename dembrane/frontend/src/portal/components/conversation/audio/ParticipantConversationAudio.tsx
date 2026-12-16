@@ -531,7 +531,7 @@ export const ParticipantConversationAudio = () => {
 		}
 	};
 
-	// Stop then Finish, for Verify's Finish. Idle (after a reload) it opens the confirm
+	// Stop then Finish, shared by Talk and Verify. Idle (after a reload) it opens the confirm
 	// first, so the session still reaches its finishing state; a second tap does nothing.
 	const finishRequestedRef = useRef(false);
 	const finishRecording = async () => {

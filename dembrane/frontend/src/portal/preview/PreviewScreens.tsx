@@ -229,6 +229,9 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	});
 	if (!project || !projectId) return null;
 	const anonymized = project.anonymize_transcripts ?? false;
+	// The preview has no live follow-ups. Reaching the end of the sample
+	// doesn't mean an Explore-enabled recording would be finished.
+	const nextCard = cards[current];
 	return (
 		<PreviewFrame lens="talk" paused={paused} setPaused={setPaused}>
 			{slots > 1 && (
@@ -325,13 +328,18 @@ This transcript will be anonymized and your host will not be able to listen to y
 						: () => setPaused(true)
 				}
 				next={
-					current >= slots - 1
-						? null
-						: cards[current].question
+					nextCard
+						? nextCard.question
 							? "question"
 							: "card"
+						: project.is_get_reply_enabled && !project.is_verify_enabled
+							? "waiting"
+							: null
 				}
 				onNext={() => toNext()}
+				onFinish={() =>
+					navigate(`/${projectId}/conversation/${conversationId}/finish`)
+				}
 				onVerify={
 					project.is_verify_enabled
 						? () =>

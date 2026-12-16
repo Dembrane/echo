@@ -212,6 +212,7 @@ const renderTalk = (
 	description: string,
 	verify: boolean,
 	followUp?: string,
+	explore = !!followUp,
 ) => {
 	const client = new QueryClient({
 		defaultOptions: {
@@ -227,6 +228,7 @@ const renderTalk = (
 		values: {
 			...portalDefaults({ id: "p1", language: "en" } as Project),
 			default_conversation_description: description,
+			is_get_reply_enabled: explore,
 			is_verify_enabled: verify,
 			is_verify_on_finish_enabled: verify,
 		},
@@ -250,6 +252,10 @@ const renderTalk = (
 							<Route
 								path="/:language/:projectId/conversation/:conversationId/verify"
 								element={<div data-testid="landed-verify" />}
+							/>
+							<Route
+								path="/:language/:projectId/conversation/:conversationId/finish"
+								element={<div data-testid="landed-finish" />}
 							/>
 						</Routes>
 					</MemoryRouter>
@@ -325,6 +331,27 @@ it("without Verify or host cards: no rail, only Card 1", async () => {
 	expect(screen.queryByTestId("portal-lens-rail")).toBeNull();
 	expect(screen.queryByTestId("portal-talk-rail")).toBeNull();
 	expect(screen.queryByTestId("portal-talk-check-receipt-button")).toBeNull();
+	expect(screen.getByTestId("portal-talk-finish-button")).toBeTruthy();
+});
+
+it("lets the host rate the last question and preview the finish screen independently", async () => {
+	renderTalk("5. What would help?\n---", false);
+	const good = await screen.findByTestId("portal-talk-good-button");
+	fireEvent.click(good);
+	expect(good.getAttribute("aria-pressed")).toBe("true");
+	expect(screen.queryByTestId("portal-talk-next-button")).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Finish recording" }));
+	expect(await screen.findByTestId("landed-finish")).toBeTruthy();
+});
+
+it("does not show Finish recording when the sample runs out with Explore on", async () => {
+	renderTalk("What would help?", false, undefined, true);
+	expect(
+		(await screen.findByTestId("portal-talk-next-button")).hasAttribute(
+			"disabled",
+		),
+	).toBe(true);
+	expect(screen.queryByTestId("portal-talk-finish-button")).toBeNull();
 });
 
 it("shows a sample AI follow-up after the host's cards, marked apart from them", async () => {

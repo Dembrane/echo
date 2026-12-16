@@ -33,6 +33,7 @@ const state = vi.hoisted(() => ({
 		| undefined,
 	chunks: [] as unknown[],
 	echoError: undefined as Error | undefined,
+	finishRecording: vi.fn(),
 	flushAudio: vi.fn(),
 	handleSubmit: vi.fn(),
 	messages: [] as { id: string; role: string; content: string }[],
@@ -110,6 +111,7 @@ afterEach(() => {
 	state.chatOptions = undefined;
 	state.chunks = [];
 	state.echoError = undefined;
+	state.finishRecording.mockReset();
 	state.handleSubmit.mockReset();
 	state.stop.mockReset();
 	state.flushAudio.mockReset();
@@ -139,6 +141,7 @@ const page = (path: string, chunksLanded = 0, isRecording = true) => (
 								<Outlet
 									context={{
 										chunksLanded,
+										finishRecording: state.finishRecording,
 										flushAudio: state.flushAudio,
 										isRecording,
 									}}
@@ -224,7 +227,7 @@ it("moves on to Card 2 the moment recording starts, and Previous goes back to Ca
 	expect(question()).toBe("What brought you here?");
 });
 
-it("rates a host question and moves on, and the last card leaves Next question waiting", async () => {
+it("offers the recorder's finish action after the last host prompt with Explore and Verify off", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.project = {
 		default_conversation_description: HOST_CARDS,
@@ -236,8 +239,10 @@ it("rates a host question and moves on, and the last card leaves Next question w
 	fireEvent.click(deckButton("good"));
 	expect(question()).toBe("Tell us about your street.");
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
-	// The last card, with Explore off and Verify off: nothing after it, so the pill waits.
-	expect(deckButton("next").disabled).toBe(true);
+	expect(state.finishRecording).not.toHaveBeenCalled();
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	fireEvent.click(deckButton("finish"));
+	expect(state.finishRecording).toHaveBeenCalledTimes(1);
 	expect(state.handleSubmit).not.toHaveBeenCalled();
 });
 

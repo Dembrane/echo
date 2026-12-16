@@ -36,8 +36,8 @@ export type ExploreDeckPosition = {
  * asks when Explore is on: the host's cards always come first. A question card is rated (a
  * swipe or a button) and a prompt card moves on; either way the next card shows. With
  * Explore on, a follow-up is requested when the participant moves beyond the last
- * available card. While recording, the
- * stage holds the ratings and the Dock Back and Next question (Check receipt past the end).
+ * available card. Ratings never end the recording. The last button opens Verify
+ * or finishes recording when no follow-up is available.
  */
 export const ExploreQuestionDeck = ({
 	conversationId,
@@ -57,6 +57,7 @@ export const ExploreQuestionDeck = ({
 	onAsk,
 	onPause,
 	onVerify,
+	onFinish,
 }: {
 	conversationId?: string;
 	/** Card 1: the welcome and the recording instructions. */
@@ -86,6 +87,7 @@ export const ExploreQuestionDeck = ({
 	onPause?: () => void;
 	/** Opens Verify; set when Verify is on. */
 	onVerify?: () => void;
+	onFinish: () => void;
 }) => {
 	const cards: Card[] = [
 		{ id: "welcome", question: false, source: "welcome", text: "" },
@@ -379,6 +381,7 @@ export const ExploreQuestionDeck = ({
 					}
 					onNext={() => next()}
 					onVerify={onVerify}
+					onFinish={onFinish}
 				/>
 			)}
 		</>

@@ -61,7 +61,7 @@ export const ParticipantConversationAudioContent = () => {
 	const navigate = useNavigate();
 	const { search } = useLocation();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const { chunksLanded, flushAudio, isRecording, pause } =
+	const { chunksLanded, finishRecording, flushAudio, isRecording, pause } =
 		useOutletContext<AudioOutletContext>();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 	const conversationQuery = useConversationQuery(projectId, conversationId);
@@ -353,6 +353,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 					}
 					onPause={pause}
 					onVerify={onVerify}
+					onFinish={finishRecording}
 				/>
 			</Suspense>
 		</ErrorBoundary>

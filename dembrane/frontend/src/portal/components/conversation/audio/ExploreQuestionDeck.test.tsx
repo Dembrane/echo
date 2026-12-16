@@ -81,6 +81,7 @@ const Deck = ({ start = 1, ...props }: Props) => {
 			position={position}
 			onPosition={setPosition}
 			onAsk={() => {}}
+			onFinish={() => {}}
 			{...props}
 		/>
 	);
@@ -140,8 +141,9 @@ it("moves on from Card 1 with a swipe either way, without rating it", () => {
 });
 
 it("leaves the Dock to Record while idle", () => {
-	render(page({ isRecording: false, onVerify: () => {} }));
+	render(page({ exploreOn: false, isRecording: false, start: 2 }));
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	expect(screen.queryByTestId("portal-explore-finish-button")).toBeNull();
 	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	expect(
 		screen.queryByTestId("portal-explore-check-receipt-button"),
@@ -276,14 +278,24 @@ it("keeps the host's cards first with saved follow-ups, and marks who each card 
 	expect(count()).toBe("Card 4 of 4");
 });
 
-it("has no follow-up slot with Explore off: the last host card is the end", () => {
-	render(page({ exploreOn: false, start: 2 }));
+it("keeps recording after the last rating or swipe until Finish recording is tapped", () => {
+	const onFinish = vi.fn();
+	render(page({ exploreOn: false, onFinish, start: 2 }));
 	expect(question()).toBe("What would you change?");
 	expect(count()).toBe("Card 3 of 3");
-	expect(button("next").disabled).toBe(true);
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	expect(button("finish").textContent).toBe("Finish recording");
 	fireEvent.click(button("good"));
+	swipe(-120);
+	expect(button("bad").getAttribute("aria-pressed")).toBe("true");
 	expect(question()).toBe("What would you change?");
 	expect(count()).toBe("Card 3 of 3");
+	fireEvent.click(button("previous"));
+	expect(screen.queryByTestId("portal-explore-finish-button")).toBeNull();
+	fireEvent.click(button("next"));
+	expect(onFinish).not.toHaveBeenCalled();
+	fireEvent.click(button("finish"));
+	expect(onFinish).toHaveBeenCalledTimes(1);
 });
 
 it("rates with the buttons, reports only the source and rating, and moves on", () => {
@@ -491,20 +503,32 @@ it("labels the pill Next card when a host prompt is next", () => {
 
 it("makes the pill Check receipt past the last card with Explore off", () => {
 	const onVerify = vi.fn();
-	render(page({ exploreOn: false, onVerify, start: 2 }));
+	const onFinish = vi.fn();
+	render(page({ exploreOn: false, onFinish, onVerify, start: 2 }));
 	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	expect(screen.queryByTestId("portal-explore-finish-button")).toBeNull();
 	expect(
 		screen.getAllByTestId("portal-explore-check-receipt-button"),
 	).toHaveLength(1);
 	expect(button("check-receipt").getAttribute("data-variant")).toBe("filled");
 	fireEvent.click(button("check-receipt"));
 	expect(onVerify).toHaveBeenCalledTimes(1);
+	expect(onFinish).not.toHaveBeenCalled();
 });
 
 it("keeps Next question waiting while the next follow-up is on its way", () => {
 	render(page({ hostCards: [], status: "submitted" }));
 	expect(screen.getByTestId("portal-explore-thinking")).toBeTruthy();
+	expect(screen.queryByTestId("portal-explore-finish-button")).toBeNull();
 	expect(button("next").disabled).toBe(true);
+});
+
+it("can finish from the welcome card when there are no host cards or follow-ups", () => {
+	const onFinish = vi.fn();
+	render(page({ exploreOn: false, hostCards: [], onFinish, start: 0 }));
+	expect(screen.getByTestId("welcome")).toBeTruthy();
+	fireEvent.click(button("finish"));
+	expect(onFinish).toHaveBeenCalledTimes(1);
 });
 
 it("keeps Check receipt on Card 1 when it is the only card", () => {
