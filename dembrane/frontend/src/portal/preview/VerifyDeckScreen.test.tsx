@@ -260,9 +260,13 @@ const renderTalk = (
 };
 
 it("shows Talk › Verify, opens on the host's first card, and leads to the receipt", async () => {
-	renderTalk("What works well?\n\n---\n\nThink of a place you like.", true);
+	renderTalk("1. What works well?\n\n---\n\nThink of a place you like.", true);
 	expect((await screen.findByTestId("portal-talk-question")).textContent).toBe(
 		"What works well?",
+	);
+	expect(screen.getByText(/Swipe right/)).toBeTruthy();
+	expect(screen.getByTestId("portal-talk-card").textContent).not.toContain(
+		"Swipe right",
 	);
 	const lenses = screen
 		.getByTestId("portal-lens-rail")
@@ -280,6 +284,7 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 
 	// Rating moves on to the next card; back goes to Card 1, how to record.
 	fireEvent.click(screen.getByTestId("portal-talk-good-button"));
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
 		"Think of a place you like.",
 	);

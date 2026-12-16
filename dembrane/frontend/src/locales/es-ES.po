@@ -7038,7 +7038,7 @@ msgid "From the transcript"
 msgstr "De la transcripción"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.host"
 msgstr "De tu anfitrión"
 
@@ -7144,7 +7144,7 @@ msgid "Generate tensions"
 msgstr "Generar tensiones"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.generated"
 msgstr "Generado"
 
@@ -15522,7 +15522,7 @@ msgid "Suggest key terms"
 msgstr "Sugerir términos clave"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.suggested"
 msgstr "Sugerido"
 
@@ -15725,7 +15725,7 @@ msgid "participant.receipt.onboarding.left_two_way"
 msgstr "Desliza a la izquierda para saltar o descartar."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.swipe_hint"
 msgstr "Desliza a la derecha si es una buena pregunta, a la izquierda si no ayudó."
 
@@ -15836,8 +15836,7 @@ msgid "participant.lens.talk"
 msgstr "Hablar"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.prompt"
 msgstr "Explica tu respuesta en voz alta mientras grabas."
 

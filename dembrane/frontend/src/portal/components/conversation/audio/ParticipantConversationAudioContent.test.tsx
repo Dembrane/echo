@@ -282,10 +282,12 @@ it("shows a streaming follow-up and enables ratings once the full question arriv
 	const { rerender } = await renderTalk();
 	expect(question()).toBe("A question");
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	state.status = "ready";
 	rerender(page(TALK, 1));
 	expect(deckButton("bad").textContent).toBe("Not helpful");
 	expect(deckButton("good").textContent).toBe("Good question");
+	expect(screen.getByText(/Swipe right/)).toBeTruthy();
 });
 
 it("records host questions, ratings, revisits and complete AI questions, never the prefetched question", async () => {

@@ -1,0 +1,29 @@
+.source {
+	display: flex;
+	align-items: center;
+	gap: var(--mantine-spacing-xs);
+	color: var(--mantine-color-text);
+}
+
+.source[data-source="ai"] {
+	color: var(--app-muted);
+}
+
+.generated {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	margin-inline-start: auto;
+	padding: 2px var(--mantine-spacing-xs);
+	border: var(--app-stroke) solid var(--app-rule-color);
+	font-size: var(--mantine-font-size-sm);
+}
+
+/* Keep Markdown paragraphs at the question size, including after a list import. */
+div.prompt {
+	color: var(--mantine-color-text);
+	font-size: var(--mantine-font-size-lg);
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}

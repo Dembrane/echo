@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Box, Stack, Text, Title } from "@mantine/core";
+import { Stack, Text, Title } from "@mantine/core";
 import {
 	createContext,
 	type ReactNode,
@@ -15,16 +15,18 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
 import { parseTalkCards } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
-import { TalkSource } from "../components/conversation/audio/ExploreQuestionDeck";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
+import {
+	TalkCardContent,
+	TalkTips,
+} from "../components/conversation/audio/TalkCardContent";
 import { TalkDock, TalkRate } from "../components/conversation/audio/TalkDock";
 import { DeckCard, type DeckExit, dealOff } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
 import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
-import { StageTip } from "../components/frame/StageTip";
 import { ParticipantSettingsModal } from "../components/settings/ParticipantSettingsModal";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
 import { useCardGestures } from "../components/verify/useCardGestures";
@@ -219,7 +221,9 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	};
 	useCardGestures(cardRef, {
 		card: String(current),
-		enabled: Boolean(project && projectId && current < slots - 1),
+		enabled: Boolean(
+			project && projectId && (card?.question || current < slots - 1),
+		),
 		onLeft: () => toNext("left", card?.question ? "bad" : undefined),
 		onRight: () => toNext("right", card?.question ? "good" : undefined),
 	});
@@ -252,7 +256,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 				/>
 			)}
 			<StageScroll>
-				<Stack gap="md">
+				<Stack gap="xs">
 					<DeckCard
 						key={current}
 						ref={cardRef}
@@ -262,6 +266,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 							card?.question && (
 								<TalkRate
 									name="portal-talk"
+									selected={rated[current]}
 									onRate={(rating) =>
 										toNext(rating === "good" ? "right" : "left", rating)
 									}
@@ -269,20 +274,15 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 							)
 						}
 						data-source={card?.source}
+						data-plain={card?.question ? undefined : ""}
 						{...testId("portal-conversation-description")}
 					>
 						{card ? (
-							<Stack gap="md" {...testId("portal-talk-card")}>
-								<TalkSource source={card.source} name="portal-talk" />
-								<Box
-									fz="lg"
-									lh={1.3}
-									className="whitespace-pre-line"
-									{...testId("portal-talk-question")}
-								>
-									{card.body}
-								</Box>
-							</Stack>
+							<TalkCardContent
+								name="portal-talk"
+								source={card.source}
+								text={card.body}
+							/>
 						) : (
 							<Stack gap="md" {...testId("portal-talk-instructions")}>
 								<Title order={2} {...testId("portal-conversation-title")}>
@@ -307,13 +307,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 							</Stack>
 						)}
 					</DeckCard>
-					{card && (
-						<StageTip storageKey="dembrane:tip:talk-answer">
-							<Trans id="participant.explore.prompt">
-								Talk through your answer out loud while recording.
-							</Trans>
-						</StageTip>
-					)}
+					{card && <TalkTips canRate={card.question} />}
 				</Stack>
 			</StageScroll>
 			<TalkDock

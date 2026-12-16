@@ -41,6 +41,7 @@ beforeAll(() => {
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	capture.mockReset();
 });
 
@@ -141,9 +142,59 @@ it("moves on from Card 1 with a swipe either way, without rating it", () => {
 it("leaves the Dock to Record while idle", () => {
 	render(page({ isRecording: false, onVerify: () => {} }));
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	expect(
 		screen.queryByTestId("portal-explore-check-receipt-button"),
 	).toBeNull();
+});
+
+it.each(["5.", "2)", "•", "*", "-", "+"])(
+	"hides a standalone %s marker without changing the saved host card",
+	(marker) => {
+		const body = `${marker} What **matters** to you?`;
+		const hostCards = parseTalkCards(`${body}\n---`);
+		render(page({ hostCards }));
+		expect(question()).toBe("What matters to you?");
+		expect(screen.getByText("matters").tagName).toBe("STRONG");
+		expect(screen.queryByRole("list")).toBeNull();
+		expect(hostCards[0].body).toBe(body);
+	},
+);
+
+it("keeps lists within a card and numbers in the question", () => {
+	render(
+		page({
+			hostCards: parseTalkCards("1. Walk\n2. Cycle\n---\nHow far is 2.5 km?"),
+		}),
+	);
+	expect(screen.getAllByRole("listitem")).toHaveLength(2);
+	fireEvent.click(button("next"));
+	expect(question()).toBe("How far is 2.5 km?");
+});
+
+it("shows swipe help beside the recording tip only on rateable cards and remembers dismissal", () => {
+	render(
+		page({
+			hostCards: parseTalkCards("Think of a place.\n---\nWhere?\n---\nWhy?"),
+		}),
+	);
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
+	fireEvent.click(button("next"));
+	const answer = screen.getByText(/Talk through your answer/);
+	const swipeTip = screen.getByText(/Swipe right/);
+	expect(screen.getByTestId("portal-explore-card").contains(swipeTip)).toBe(
+		false,
+	);
+	expect(swipeTip.parentElement?.previousElementSibling).toBe(
+		answer.parentElement,
+	);
+	fireEvent.click(screen.getAllByRole("button", { name: "Dismiss" })[1]);
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
+	expect(screen.getByText(/Talk through your answer/)).toBeTruthy();
+	fireEvent.click(button("previous"));
+	fireEvent.click(button("next"));
+	expect(screen.queryByText(/Swipe right/)).toBeNull();
+	expect(button("good")).toBeTruthy();
 });
 
 it("moves a host prompt on with Next card or a swipe, never rating it", () => {

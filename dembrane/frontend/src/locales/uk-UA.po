@@ -7038,7 +7038,7 @@ msgid "From the transcript"
 msgstr "З транскрипту"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.host"
 msgstr "Від ведучого"
 
@@ -7144,7 +7144,7 @@ msgid "Generate tensions"
 msgstr "Згенерувати точки напруги"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.generated"
 msgstr "Згенеровано"
 
@@ -15522,7 +15522,7 @@ msgid "Suggest key terms"
 msgstr "Запропонувати ключові терміни"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.suggested"
 msgstr "Пропозиція"
 
@@ -15725,7 +15725,7 @@ msgid "participant.receipt.onboarding.left_two_way"
 msgstr "Свайпніть ліворуч, щоб пропустити чи не додавати."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.swipe_hint"
 msgstr "Свайпніть праворуч для гарного запитання, ліворуч: якщо не допомогло."
 
@@ -15836,8 +15836,7 @@ msgid "participant.lens.talk"
 msgstr "Говоріть"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.prompt"
 msgstr "Відповідайте вголос, поки триває запис."
 

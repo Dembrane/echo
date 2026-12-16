@@ -7038,7 +7038,7 @@ msgid "From the transcript"
 msgstr "From the transcript"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.host"
 msgstr "From your host"
 
@@ -7144,7 +7144,7 @@ msgid "Generate tensions"
 msgstr "Generate tensions"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.generated"
 msgstr "Generated"
 
@@ -15522,7 +15522,7 @@ msgid "Suggest key terms"
 msgstr "Suggest key terms"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.suggested"
 msgstr "Suggested"
 
@@ -15725,7 +15725,7 @@ msgid "participant.receipt.onboarding.left_two_way"
 msgstr "Swipe left to skip or leave it out."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.swipe_hint"
 msgstr "Swipe right for a good question, left if it did not help."
 
@@ -15836,8 +15836,7 @@ msgid "participant.lens.talk"
 msgstr "Talk"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.prompt"
 msgstr "Talk through your answer out loud while recording."
 

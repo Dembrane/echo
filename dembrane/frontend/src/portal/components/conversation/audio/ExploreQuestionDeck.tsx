@@ -1,14 +1,8 @@
 import type { Message } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
-import { Box, Button, Group, Stack, Text } from "@mantine/core";
-import {
-	ChatCircleDotsIcon,
-	SparkleIcon,
-	UserIcon,
-} from "@phosphor-icons/react";
+import { Button, Stack, Text } from "@mantine/core";
 import posthog from "posthog-js";
 import { type ReactNode, useEffect, useRef } from "react";
-import { Markdown } from "@/components/common/Markdown";
 import type { TalkCard } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
@@ -16,10 +10,9 @@ import { AiUnavailableText, isAiUnavailableError } from "../../AiUnavailable";
 import { DeckCard, type DeckExit, dealOff } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
-import { StageTip } from "../../frame/StageTip";
 import { useCardGestures } from "../../verify/useCardGestures";
 import { EchoErrorAlert } from "./EchoErrorAlert";
-import classes from "./ExploreQuestionDeck.module.css";
+import { TalkCardContent, TalkTips } from "./TalkCardContent";
 import { TalkDock, TalkRate } from "./TalkDock";
 
 type Card = {
@@ -36,61 +29,6 @@ export type ExploreDeckPosition = {
 	index: number;
 	rated: Record<string, Rating>;
 };
-
-/**
- * Who a Talk card comes from, above its text: the host, or a generated follow-up, with a
- * quiet Generated mark in the corner. The live deck and the host's preview both show it.
- */
-export const TalkSource = ({
-	source,
-	name,
-}: {
-	source: "starter" | "ai";
-	name: string;
-}) =>
-	source === "ai" ? (
-		<Group
-			justify="space-between"
-			align="flex-start"
-			wrap="nowrap"
-			data-source="ai"
-			{...testId(`${name}-kicker`)}
-		>
-			<Text size="md" className={classes.suggested}>
-				<ChatCircleDotsIcon
-					size={20}
-					weight="light"
-					aria-hidden
-					className="mt-0.5 flex-none"
-				/>
-				<Trans id="participant.talk.suggested">Suggested</Trans>
-			</Text>
-			<Text size="sm" className={classes.generated}>
-				<SparkleIcon
-					size={16}
-					weight="light"
-					aria-hidden
-					className="flex-none"
-				/>
-				<Trans id="participant.talk.source.generated">Generated</Trans>
-			</Text>
-		</Group>
-	) : (
-		<Text
-			size="md"
-			className={classes.host}
-			data-source="starter"
-			{...testId(`${name}-kicker`)}
-		>
-			<UserIcon
-				size={20}
-				weight="light"
-				aria-hidden
-				className="mt-0.5 flex-none"
-			/>
-			<Trans id="participant.talk.source.host">From your host</Trans>
-		</Text>
-	);
 
 /**
  * The Talk lens: a deck of cards to answer out loud. Card 1 is the welcome and the
@@ -177,6 +115,7 @@ export const ExploreQuestionDeck = ({
 		card.source === "ai" &&
 		current === cards.length - 1 &&
 		(streaming || !card.text.trim());
+	const canRate = isRecording && !!card?.question && !incomplete;
 	const visit = useCardVisit(
 		conversationId,
 		card?.id ?? null,
@@ -328,8 +267,7 @@ export const ExploreQuestionDeck = ({
 			)}
 			<StageScroll>
 				<Stack
-					gap="md"
-					py="md"
+					gap="xs"
 					aria-live="polite"
 					{...testId("portal-explore-messages-container")}
 				>
@@ -341,9 +279,7 @@ export const ExploreQuestionDeck = ({
 								hasNext={current < slots - 1}
 								enter={enter}
 								footer={
-									isRecording &&
-									card.question &&
-									!incomplete && (
+									canRate && (
 										<TalkRate
 											name="portal-explore"
 											onRate={rate}
@@ -355,43 +291,18 @@ export const ExploreQuestionDeck = ({
 								data-plain={card.question ? undefined : ""}
 								{...testId("portal-explore-card")}
 							>
-								<Stack gap="md">
-									{card.source === "welcome" ? (
-										welcome
-									) : (
-										<>
-											<TalkSource source={card.source} name="portal-explore" />
-											<Box
-												fz="lg"
-												lh={1.3}
-												className={
-													streaming && current === cards.length - 1
-														? "animate-pulse"
-														: undefined
-												}
-												{...testId("portal-explore-question")}
-											>
-												<Markdown content={card.text} />
-											</Box>
-											{card.question && !incomplete && (
-												<Text size="sm" c="dimmed">
-													<Trans id="participant.explore.swipe_hint">
-														Swipe right for a good question, left if it did not
-														help.
-													</Trans>
-												</Text>
-											)}
-										</>
-									)}
-								</Stack>
+								{card.source === "welcome" ? (
+									welcome
+								) : (
+									<TalkCardContent
+										name="portal-explore"
+										source={card.source}
+										text={card.text}
+										streaming={incomplete}
+									/>
+								)}
 							</DeckCard>
-							{card.source !== "welcome" && (
-								<StageTip storageKey="dembrane:tip:talk-answer">
-									<Trans id="participant.explore.prompt">
-										Talk through your answer out loud while recording.
-									</Trans>
-								</StageTip>
-							)}
+							{card.source !== "welcome" && <TalkTips canRate={canRate} />}
 						</>
 					) : showError ? (
 						<Stack gap="sm" role="status">

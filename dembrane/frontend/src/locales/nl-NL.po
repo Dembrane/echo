@@ -7035,7 +7035,7 @@ msgid "From the transcript"
 msgstr "Uit het transcript"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.host"
 msgstr "Van je host"
 
@@ -7141,7 +7141,7 @@ msgid "Generate tensions"
 msgstr "Spanningen genereren"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.source.generated"
 msgstr "Gegenereerd"
 
@@ -15519,7 +15519,7 @@ msgid "Suggest key terms"
 msgstr "Kernbegrippen voorstellen"
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.talk.suggested"
 msgstr "Aanbevolen"
 
@@ -15722,7 +15722,7 @@ msgid "participant.receipt.onboarding.left_two_way"
 msgstr "Swipe naar links om over te slaan of weg te laten."
 
 #. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.swipe_hint"
 msgstr "Swipe naar rechts voor een goede vraag, naar links als het niet hielp."
 
@@ -15833,8 +15833,7 @@ msgid "participant.lens.talk"
 msgstr "Praten"
 
 #. js-lingui-explicit-id
-#: src/portal/preview/PreviewScreens.tsx
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.prompt"
 msgstr "Bespreek je antwoord hardop terwijl je opneemt."
 
