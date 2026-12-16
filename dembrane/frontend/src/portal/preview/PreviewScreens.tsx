@@ -259,7 +259,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 				/>
 			)}
 			<StageScroll>
-				<Stack gap="xs">
+				<Stack gap="sm">
 					<DeckCard
 						key={current}
 						ref={cardRef}

@@ -269,7 +269,7 @@ export const ExploreQuestionDeck = ({
 			)}
 			<StageScroll>
 				<Stack
-					gap="xs"
+					gap="sm"
 					aria-live="polite"
 					{...testId("portal-explore-messages-container")}
 				>

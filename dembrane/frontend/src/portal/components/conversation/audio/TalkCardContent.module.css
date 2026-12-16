@@ -1,7 +1,7 @@
 .source {
 	display: flex;
 	align-items: center;
-	gap: var(--mantine-spacing-xs);
+	gap: var(--mantine-spacing-sm);
 	color: var(--mantine-color-text);
 }
 

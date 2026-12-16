@@ -1,6 +1,6 @@
 /* The Talk Dock's two rows, as Verify's: a button keeps its words on one
  * line, and a row too narrow for its buttons wraps rather than cutting a
- * label. The two ratings share their row equally. Tokens only. */
+ * label. Ratings share the row equally where their labels fit. */
 
 .row {
 	row-gap: var(--mantine-spacing-xs);
@@ -15,8 +15,17 @@
 	overflow: visible;
 }
 
-.row .rate {
+.row :global(.mantine-Button-root).rate {
 	flex: 1 0 0;
+	min-inline-size: max-content;
+	padding-inline: var(--mantine-spacing-xs);
+}
+
+/* Leave room for translated finish labels without reducing the tap height. */
+@media (max-width: 22rem) {
+	.row[data-steps] :global(.mantine-Button-root) {
+		padding-inline: var(--mantine-spacing-sm);
+	}
 }
 
 .bad :global(.mantine-Button-section) {
