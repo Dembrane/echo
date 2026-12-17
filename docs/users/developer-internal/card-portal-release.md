@@ -12,6 +12,10 @@ until its host has checked the questions and chosen to upgrade.
 
 ## Deploy and roll back
 
+Only promote a staging build that includes migration `0076` and both recorder paths.
+The earlier receipt and map changes alone would switch existing projects to the new
+portal without the host’s approval.
+
 1. Apply migrations through `0076_expand_card_portal` before deploying the new API and
    workers. Migration 0074 adds receipts. Migration 0075 adds passage references and flow
    events. Migration 0076 gives existing projects `is_card_portal_enabled = false` before
@@ -92,6 +96,13 @@ database commit. Reconcile the selected version before offering a retry. The ord
 follows the current public report. A frame requests only its pinned version. Reload the frame
 after withdrawal and confirm it shows no report. A private or multi-project map must never
 be publicly readable.
+
+Open the same report as an observer and as an external editor. Both can read and copy a
+published link. An observer cannot generate or withdraw a report. An external editor can
+generate a private version, change the portal link or withdraw a report. Publishing a
+replacement requires `report:publish`. Check individual grants and restricted support
+sessions too. An older client cannot add points to a public map without publication
+rights. A queued update must stop if its target changed from private to public or back.
 
 ## Related
 

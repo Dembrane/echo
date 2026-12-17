@@ -89,6 +89,10 @@ If **Report map** is available, open it to see the points groups approved. Choos
 **Version history** to open an earlier map. **Generate again** creates a separate
 private version. The current public report stays live while you review the new one.
 
+Anyone who can read the map can copy its public link once it has been published.
+With the External role, you can prepare a private version for a member or admin to
+publish. Observers can read the map and its history.
+
 1. Check what the map says, including different views and any personal details in the
    wording. The public map leaves out source quotes, transcripts and participant details.
 2. Choose **Share** and then **Publish**. Publishing replaces the project’s public
