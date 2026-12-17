@@ -982,6 +982,31 @@ it("keeps a guide intact until the host chooses which lines start new cards", as
 	expect(payload).not.toHaveProperty("get_reply_prompt");
 });
 
+it("offers breaks on indented list items and keeps the remaining lines together", async () => {
+	const source =
+		"Read together.\r\n\u00a0 - Choose a place.\r\n    Give a reason.\r\n   \r\n\t- Name a second place.\r\n\r\n---";
+	renderPage("explore", "description", {
+		default_conversation_description: source,
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-split-card"));
+	const last = await screen.findByTestId("portal-editor-split-line-3");
+	expect(screen.queryByTestId("portal-editor-split-line-4")).toBeNull();
+	fireEvent.click(last);
+	fireEvent.click(screen.getByTestId("portal-editor-split-line-1"));
+	fireEvent.click(screen.getByTestId("portal-editor-split-confirm"));
+	const field = (i: number) =>
+		(
+			screen.getByTestId(
+				`portal-editor-talk-card-input-${i}`,
+			) as HTMLTextAreaElement
+		).value;
+	expect([field(0), field(1), field(2)]).toEqual([
+		"Read together.",
+		"- Choose a place.\n    Give a reason.",
+		"- Name a second place.",
+	]);
+});
+
 it("limits new breaks to the available host cards, leaving imported text in place", async () => {
 	const source = [
 		"A\nB\nC",

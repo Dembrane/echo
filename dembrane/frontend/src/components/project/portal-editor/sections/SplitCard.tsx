@@ -18,11 +18,13 @@ export function SplitCard({
 	onSplit: (parts: string[]) => void;
 }) {
 	const [starts, setStarts] = useState<number[] | null>(null);
-	if (available < 1 || !body.includes("\n")) return null;
+	if (available < 1 || !/[\r\n]/.test(body)) return null;
+	// Offer every non-empty line, including lists indented with spaces copied
+	// from a document. Keep blank lines with the preceding text.
 	const lines = body
 		.trim()
-		.replace(/\r\n/g, "\n")
-		.split(/\n(?=\S)/);
+		.replace(/\r\n?/g, "\n")
+		.split(/\n(?=[^\S\n]*\S)/);
 	if (lines.length < 2) return null;
 	const close = () => setStarts(null);
 	const apply = () => {
