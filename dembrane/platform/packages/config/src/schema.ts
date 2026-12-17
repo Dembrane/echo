@@ -555,6 +555,14 @@ export const schema = defineSchema({
     turnConcurrency: key("AGENTIC_TURN_CONCURRENCY", int.min(1).default(8), {
       description: "Assistant turns one worker instance runs at once.",
     }),
+    lookupModel: key("AGENTIC_LOOKUP_MODEL", z.string().default("deepseek-v4.1-flash-1017"), {
+      description:
+        "The Scaleway model that runs the assistant steps which only choose and call tools (searches and transcript reads), where the account's provider is Scaleway. The step that writes the answer runs on the account's smart model, and so does any step this model answers instead of calling a tool. Other providers are not affected. The id needs a price in packages/metering/prices/overrides.json. off runs every step on the smart model.",
+    }),
+    readingBudgetTokens: key("AGENTIC_READING_BUDGET_TOKENS", int.min(0).default(60_000), {
+      description:
+        "Input tokens one assistant model call may carry once the question has looked something up, by the local estimate. Past it, that call is told to answer with what it has and is offered no tools, so a question that keeps opening transcripts ends with an answer instead of resending them all at every step. 0 turns it off.",
+    }),
     releaseStuck: key("RELEASE_STUCK_AGENT_RUNS", bool.default(false), {
       description:
         "Lets the ten-minute sweep end assistant runs left queued or running with nothing working on them, as failed. Off: it only counts and logs them.",

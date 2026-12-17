@@ -14,6 +14,11 @@ export interface StepInput {
   readonly data: AgentData;
   readonly model: LanguageModelV4;
   /**
+   * A cheaper model for steps that only choose and call tools. A step starts on it, and runs
+   * again on `model` when it answered instead. Absent: every step runs on `model`.
+   */
+  readonly lookupModel?: LanguageModelV4 | undefined;
+  /**
    * The conversation so far, without the system prompt: earlier turns as text, this
    * turn's user message, then the response messages of this turn's finished steps.
    */

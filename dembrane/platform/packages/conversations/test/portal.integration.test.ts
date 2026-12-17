@@ -455,6 +455,52 @@ run("portal uploads and audio routes", () => {
     expect(originalArtifacts.map((row) => row.key)).toEqual(["legacy", "receipt"]);
   });
 
+  describe("refusals answer with what happened, not a server error", () => {
+    const askUrl = (cid: string) =>
+      post(`/api/participant/conversations/${cid}/get-upload-url`, {
+        filename: "rec.webm",
+        content_type: "audio/webm",
+        conversation_id: cid,
+      });
+
+    test("a closed portal answers 403 conversation.not_open", async () => {
+      const closed = newId();
+      const cid = newId();
+      await sql`insert into project (id, name, language, is_conversation_allowed)
+        values (${closed}, 'Closed', 'en', false)`;
+      await sql`insert into conversation (id, project_id, participant_name, source, created_at, updated_at)
+        values (${cid}, ${closed}, 'Tester', 'PORTAL_AUDIO', now(), now())`;
+
+      const res = await askUrl(cid);
+
+      expect(res.status).toBe(403);
+    });
+
+    test("the upload URL rate limit answers 429 with the wait", async () => {
+      const cid = newId();
+      await seed(sql, cid);
+      for (let i = 0; i < 40; i++) expect((await askUrl(cid)).status).toBe(200);
+
+      const res = await askUrl(cid);
+
+      expect(res.status).toBe(429);
+      expect(await res.json()).toEqual({ detail: "Too many requests. Try again later." });
+    });
+
+    test("a confirm with a file URL this API never issued answers 400", async () => {
+      const cid = newId();
+      await seed(sql, cid);
+
+      const res = await post(`/api/participant/conversations/${cid}/confirm-upload`, {
+        chunk_id: newId(),
+        file_url: "not a url",
+        timestamp: new Date().toISOString(),
+      });
+
+      expect(res.status).toBe(400);
+    });
+  });
+
   test("a chunk the free limit refused serves no audio", async () => {
     const cid = newId();
     await seed(sql, cid);
