@@ -37,6 +37,20 @@ it("removes the share token from a heatmap's page-URL key", () => {
 	});
 });
 
+it("also strips a re-encoded receipt or project handoff key from relative URLs", () => {
+	const event = {
+		event: "$pageview",
+		properties: {
+			handoff: "/start/%72eceipt?k=r1.secret&p=p-1&k=r1.another",
+			link: "/nl-NL/p-1/Receipt?view=map&%6B=r1.secret#here",
+		},
+	} as unknown as CaptureResult;
+	expect(stripShareToken(event)?.properties).toEqual({
+		handoff: "/start/%72eceipt?p=p-1",
+		link: "/nl-NL/p-1/Receipt?view=map#here",
+	});
+});
+
 it("leaves other URLs and values as they are", () => {
 	const keep = "https://portal.dembrane.com/en-US/p-1/start?k=1";
 	const event = {

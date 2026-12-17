@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { securityHeaders } from "../src/headers";
@@ -243,6 +243,48 @@ const portal = createHandler({
     dashboardUrl: "https://dash.example",
   },
   headers: securityHeaders({ own: ["https://dash.example"], storage: [] }),
+});
+
+test("receipt links and handoffs keep the key out of referrers and the widget", async () => {
+  const withWidget = mkdtempSync(join(tmpdir(), "echo-receipt-"));
+  const html = '<head>\n<script src="https://tally.so/widgets/embed.js"></script>\n</head>';
+  writeFileSync(join(withWidget, "index.html"), html);
+  writeFileSync(join(withWidget, "index.html.br"), "br-with-widget");
+  try {
+    for (const [role, path] of [
+      ["portal", `/nl-NL/${PID}/receipt?k=r1.example&view=map`],
+      ["portal", `/${PID}/receipt/?k=r1.example`],
+      ["dashboard", `/en-US/start/receipt?p=${PID}&k=r1.example`],
+    ] as const) {
+      const serve = createHandler({
+        distDir: withWidget,
+        release: "r1",
+        runtime: { role },
+        headers: securityHeaders({ own: [], storage: [] }),
+      });
+      const response = await serve(
+        new Request(`https://example.test${path}`, {
+          headers: { "accept-encoding": "br" },
+        }),
+      );
+      expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(response.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+      expect(await response.text()).toBe("<head>\n</head>");
+    }
+  } finally {
+    rmSync(withWidget, { recursive: true, force: true });
+  }
+});
+
+test("navigating from recording to the map sends only the origin as a referrer", async () => {
+  for (const path of [`/${PID}/start`, `/nl-NL/${PID}/conversation/${PID}/finish`]) {
+    const response = await portal(new Request(`https://portal.example${path}`));
+    expect(response.headers.get("referrer-policy")).toBe("strict-origin");
+  }
+  expect((await get("/projects")).headers.get("referrer-policy")).toBe(
+    "strict-origin-when-cross-origin",
+  );
 });
 
 test("only the portal's exact public report embed allows an HTTPS frame", async () => {

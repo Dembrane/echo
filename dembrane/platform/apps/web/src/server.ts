@@ -124,17 +124,23 @@ export function createHandler(opts: WebOptions) {
       target.search = url.search;
       return withHeaders(new Response(null, { status: 302, headers: { Location: target.href } }));
     }
-    // Without analytics the page is rewritten, so the precompressed copies (which still carry
-    // the Tally script) are not used for it.
-    const embed = opts.runtime.role === "portal" && REPORT_EMBED_PATH.test(url.pathname);
+    const participant = opts.runtime.role === "portal";
+    const embed = participant && REPORT_EMBED_PATH.test(url.pathname);
+    // Both the public receipt and the dashboard's /start/receipt handoff carry an
+    // access key. Never load the form widget on those links, even from a compressed copy.
+    const receipt = /\/receipt\/*$/i.test(path) && url.searchParams.has("k");
     const response = withHeaders(
-      opts.analytics === false || embed
+      opts.analytics === false || embed || receipt
         ? new Response(withoutTally(await Bun.file(indexPath).text()), {
             headers: { "content-type": "text/html; charset=utf-8" },
           })
         : await serveFile(req, indexPath, "text/html; charset=utf-8"),
-      { "Cache-Control": "no-cache" },
+      { "Cache-Control": receipt ? "no-store" : "no-cache" },
     );
+    // The portal can enter the map through client-side navigation. Set the policy
+    // on its initial HTML too, so same-origin requests never repeat a receipt URL.
+    if (receipt || embed) response.headers.set("Referrer-Policy", "no-referrer");
+    else if (participant) response.headers.set("Referrer-Policy", "strict-origin");
     if (embed) {
       // Only a published map can render here. Keep our normal resource policy and
       // disable capture even if the embedding site explicitly grants permission.
@@ -148,7 +154,6 @@ export function createHandler(opts: WebOptions) {
         headers.delete("X-Frame-Options");
       }
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-      headers.set("Referrer-Policy", "no-referrer");
     }
     return response;
   };
