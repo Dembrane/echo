@@ -54,8 +54,11 @@ export const PortalEditorRoute = () => {
 		section === "about" ||
 		(section === "welcome" && option === "description")
 	) {
-		const next = section === "about" ? "welcome" : "explore";
-		return <Navigate to={`../${next}/${option ?? "ask-name"}`} replace />;
+		const path =
+			section === "about"
+				? `welcome/${option && ["tags", "ask-email", "auto-titles", "title-prompt"].includes(option) ? option : "ask-name"}`
+				: "explore/description";
+		return <Navigate to={`../${path}`} replace />;
 	}
 	if (!isSectionKey(section)) return <Navigate to="../welcome" replace />;
 

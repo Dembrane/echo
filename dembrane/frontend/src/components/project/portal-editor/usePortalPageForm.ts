@@ -86,7 +86,12 @@ export function usePortalPageForm({
 			// Keep dormant prompts, missing modes and a classic project's template intact.
 			if (project.is_card_portal_enabled === false)
 				delete payload.receipt_template;
-			for (const key of ["get_reply_mode", "get_reply_prompt"] as const) {
+			for (const key of [
+				"get_reply_mode",
+				"get_reply_prompt",
+				"enable_ai_title_and_tags",
+				"conversation_title_prompt",
+			] as const) {
 				if (payload[key] === savedValuesRef.current[key]) delete payload[key];
 			}
 			// Do not write defaults back over saved guidance when a host only moves Explore.

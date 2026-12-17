@@ -129,8 +129,8 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				screen: "recording",
 			},
 		],
-		// The thank-you page, then the receipt the deck builds on its own step.
-		screens: ["verify-deck", "finish", "receipt", "recording"],
+		// The thank-you page includes the receipt.
+		screens: ["verify-deck", "finish", "recording"],
 	},
 	welcome: {
 		options: [
@@ -139,6 +139,18 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 			{ highlight: "title", key: "title", screen: "recording" },
 			{ highlight: "name", key: "ask-name", screen: "form" },
 			{ highlight: "tags", key: "tags", screen: "form" },
+			{
+				applies: (_v, flags) => !!flags.classic,
+				highlight: null,
+				key: "auto-titles",
+				screen: "form",
+			},
+			{
+				applies: (v, flags) => !!flags.classic && v.enable_ai_title_and_tags,
+				highlight: null,
+				key: "title-prompt",
+				screen: "form",
+			},
 			{
 				applies: (_v, f) => f.showAskForEmail,
 				highlight: "notifications",

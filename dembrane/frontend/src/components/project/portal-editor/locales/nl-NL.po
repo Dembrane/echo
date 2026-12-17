@@ -141,8 +141,8 @@ msgstr "Er moet minstens één onderwerp zijn geselecteerd om Verifiëren aan te
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
-#~ msgid "Auto-generate titles"
-#~ msgstr "Automatisch titels genereren"
+msgid "Auto-generate titles"
+msgstr "Automatisch titels genereren"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Automatically generate a short topic-based title for each conversation after summarization. The title describes what was discussed, not who participated. The participant's original name is preserved separately, if they provided one."
@@ -243,8 +243,8 @@ msgstr "Aangepast"
 
 #: src/components/project/portal-editor/sections/about.tsx
 #: src/components/project/portal-editor/sections/about.tsx
-#~ msgid "Custom title prompt"
-#~ msgstr "Aangepaste titelprompt"
+msgid "Custom title prompt"
+msgstr "Aangepaste titelprompt"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Czech (only ECHO features, transcription and summaries)"
@@ -255,6 +255,7 @@ msgstr "Tsjechisch (alleen ECHO-functies, transcriptie en samenvattingen)"
 #~ msgstr "Besluit"
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Default"
 msgstr "Standaard"
 
@@ -287,6 +288,10 @@ msgstr "dembrane stelt één vraag op basis van wat de groep tot nu toe heeft ge
 msgid "dembrane event invitation"
 msgstr "dembrane event-uitnodiging"
 
+#: src/components/project/portal-editor/sections/about.tsx
+msgid "Describe how the title should capture the topic of the conversation."
+msgstr "Beschrijf hoe de titel het onderwerp van het gesprek moet weergeven."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "Distinction"
 #~ msgstr "Onderscheid"
@@ -300,8 +305,8 @@ msgid "Dutch"
 msgstr "Nederlands"
 
 #: src/components/project/portal-editor/sections/about.tsx
-#~ msgid "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
-#~ msgstr "bijvoorbeeld \"Gebruik korte zinnen als 'Stedelijke Groene Ruimtes' of 'Jeugdwerkgelegenheid'. Vermijd algemene titels.\""
+msgid "e.g. \"Use short noun phrases like 'Urban Green Spaces' or 'Youth Employment'. Avoid generic titles.\""
+msgstr "bijvoorbeeld \"Gebruik korte zinnen als 'Stedelijke Groene Ruimtes' of 'Jeugdwerkgelegenheid'. Vermijd algemene titels.\""
 
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Each Popcorn captures one point from the conversation. Choose which types participants can review. A quote appears when the transcript supports it."
@@ -386,6 +391,10 @@ msgstr "Bijvoorbeeld: noem de straat of de besproken plek."
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "French"
 msgstr "Frans"
+
+#: src/components/project/portal-editor/sections/about.tsx
+msgid "Generate a short title from each conversation summary. Any name the participant entered stays separate."
+msgstr "Maak op basis van elke gesprekssamenvatting een korte titel. De naam die de deelnemer heeft ingevuld, blijft apart bewaard."
 
 #: src/components/project/portal-editor/sectionLabels.ts
 #~ msgid "Generated follow-up questions that appear after your own cards, shaped by what the group just said."
@@ -606,6 +615,7 @@ msgstr "Deelnemers melden wanneer een rapport wordt gepubliceerd."
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "Off"
 msgstr "Uit"
 
@@ -616,6 +626,7 @@ msgstr "Uit"
 #: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
+#: src/components/project/portal-editor/sections/about.tsx
 msgid "On"
 msgstr "Aan"
 

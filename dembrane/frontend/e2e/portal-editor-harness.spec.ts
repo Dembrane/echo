@@ -2,7 +2,7 @@ import { appendFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { grammarAudit } from "./grammar-checks";
 
-// ECHO-1060: Brief, the portal editor's six pages, one option at a time, each with the
+// ECHO-1060: Brief, the portal editor's five pages, one option at a time, each with the
 // participant screen it changes in the preview phone (on a phone behind "Preview"), the
 // preview's own screens, and Manage's Advanced tab, at desktop and phone width, in English
 // and Dutch. The preview frame loads the participant dev server on port 5174
@@ -48,6 +48,7 @@ const project = (nl: boolean) => ({
 	get_reply_mode: "summarize",
 	get_reply_prompt: "",
 	id: "p1",
+	is_card_portal_enabled: true,
 	is_dembrane_event_cta_enabled: true,
 	is_get_reply_cross_pollination_enabled: true,
 	is_get_reply_enabled: true,
@@ -67,7 +68,7 @@ const project = (nl: boolean) => ({
 	workspace_id: "w1",
 });
 
-async function answerApi(page: Page, nl: boolean) {
+async function answerApi(page: Page, nl: boolean, settings = project(nl)) {
 	await page.route("http://localhost:5173/api/**", (route) => {
 		const url = route.request().url();
 		if (route.request().method() !== "GET") return route.fulfill({ json: {} });
@@ -92,7 +93,7 @@ async function answerApi(page: Page, nl: boolean) {
 						privacy_policy_url: null,
 					},
 				});
-			return route.fulfill({ json: project(nl) });
+			return route.fulfill({ json: settings });
 		}
 		if (url.includes("/verify/topics/p1"))
 			return route.fulfill({
@@ -118,28 +119,96 @@ async function answerApi(page: Page, nl: boolean) {
 	});
 }
 
+test("an existing project keeps its questions and custom prompt until the host upgrades", async ({
+	page,
+}) => {
+	await page.setViewportSize({ height: 990, width: 1280 });
+	const settings = {
+		...project(false),
+		conversation_title_prompt: "Mention the neighbourhood.",
+		default_conversation_description:
+			"- Where do you meet your neighbours?\n- Which route feels unsafe?",
+		get_reply_mode: "custom",
+		get_reply_prompt: "Ask about the walk home.",
+		is_card_portal_enabled: false,
+	};
+	await answerApi(page, false, settings);
+	const writes: unknown[] = [];
+	await page.route("**/api/v2/bff/projects/p1", (route) => {
+		const request = route.request();
+		if (request.method() !== "PATCH") return route.fallback();
+		const update = request.postDataJSON();
+		writes.push(update);
+		Object.assign(settings, update);
+		return route.fulfill({ json: settings });
+	});
+	const open = (option: string) =>
+		page.goto(
+			`/e2e/portal-editor-harness.html?path=/en-US/w/w1/projects/p1/portal/${option}`,
+		);
+	await open("about/title-prompt");
+	await expect(
+		page.getByTestId("portal-editor-title-prompt-textarea"),
+	).toHaveValue(settings.conversation_title_prompt);
+	await open("welcome/description");
+	await expect(page.getByTestId("portal-editor-page-explore")).toBeVisible();
+	const review = page.getByTestId("portal-upgrade-review");
+	await review.click();
+	const dialog = page.getByRole("dialog");
+	await expect(
+		dialog.getByText("Where do you meet your neighbours?", { exact: true }),
+	).toBeVisible();
+	await expect(
+		dialog.getByText("Which route feels unsafe?", { exact: true }),
+	).toBeVisible();
+	await expect(
+		dialog.getByText(settings.get_reply_prompt, { exact: true }),
+	).toBeVisible();
+	await dialog.getByRole("button", { name: "Keep current portal" }).click();
+	await expect(dialog).toHaveCount(0);
+	expect(writes).toEqual([]);
+	await review.click();
+	const confirm = page.getByTestId("portal-upgrade-confirm");
+	await expect(confirm).toBeVisible();
+	if (shots)
+		await dialog.screenshot({
+			animations: "disabled",
+			path: `${shots}/upgrade-review.png`,
+		});
+	await confirm.click();
+	await expect(review).toHaveCount(0);
+	await expect(page.getByTestId("portal-editor-talk-card-input-0")).toHaveValue(
+		"Where do you meet your neighbours?",
+	);
+	await expect(page.getByTestId("portal-editor-talk-card-input-1")).toHaveValue(
+		"Which route feels unsafe?",
+	);
+	await expect(page.getByTestId("portal-editor-explore-step-2")).toBeVisible();
+	await expect(page.getByTestId("portal-option-prompt-summary")).toContainText(
+		settings.get_reply_prompt,
+	);
+	expect(writes).toEqual([{ is_card_portal_enabled: true }]);
+});
+
 // Every page, its options in order, and the preview screens it can pick.
 const PAGES: { section: string; options: string[]; screens?: string[] }[] = [
 	{
-		options: ["language", "title", "description", "tutorial"],
-		screens: ["landing", "tutorial", "recording"],
+		options: [
+			"language",
+			"tutorial",
+			"title",
+			"ask-name",
+			"tags",
+			"ask-email",
+			"instructions",
+		],
+		screens: ["landing", "tutorial", "form", "recording", "finish"],
 		section: "welcome",
 	},
 	{ options: ["legal-basis", "anonymise"], section: "privacy" },
 	{
-		options: [
-			"ask-name",
-			"name-label",
-			"tags",
-			"auto-titles",
-			"title-prompt",
-			"ask-email",
-		],
-		section: "about",
-	},
-	{
-		options: ["enabled", "mode", "other-conversations"],
-		screens: ["explore", "recording"],
+		options: ["description", "enabled", "mode", "other-conversations"],
+		screens: ["recording", "explore"],
 		section: "explore",
 	},
 	{
@@ -151,12 +220,11 @@ const PAGES: { section: string; options: string[]; screens?: string[] }[] = [
 			"who",
 			"moments",
 			"remind",
-			"key-terms",
 		],
-		screens: ["verify-deck"],
+		screens: ["verify-deck", "finish"],
 		section: "verify",
 	},
-	{ options: ["text", "notifications", "event"], section: "finish" },
+	{ options: ["text", "notifications", "event", "invite"], section: "finish" },
 ];
 
 async function audit(page: Page, name: string, phone: boolean) {
@@ -524,19 +592,22 @@ for (const size of sizes)
 					.fill(nl ? "Tafel 3" : "Table 3");
 				await phoneShot("form");
 				await phoneFrame.getByTestId("portal-initiate-next-button").click();
-				// The recording screen in its frame: Talk, and the lenses the project has on,
-				// which do nothing in the preview.
+				// Talk and Verify are both interactive. The preview never opens a microphone.
 				await expect(phoneFrame.getByTestId("portal-lens-talk")).toBeVisible({
 					timeout: 15_000,
 				});
 				await expect(
 					phoneFrame.getByTestId("portal-lens-talk"),
 				).toHaveAttribute("aria-selected", "true");
+				await phoneShot("recording");
 				await phoneFrame.getByTestId("portal-lens-verify").click();
 				await expect(
-					phoneFrame.getByTestId("portal-lens-talk"),
+					phoneFrame.getByTestId("portal-lens-verify"),
 				).toHaveAttribute("aria-selected", "true");
-				await phoneShot("recording");
+				await expect(
+					phoneFrame.getByTestId("portal-receipt-instructions"),
+				).toBeVisible();
+				await phoneShot("checking");
 
 				// Opening another option brings the phone back to that option's screen, the
 				// start cards, even though the host had clicked on to the recording screen.

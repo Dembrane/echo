@@ -538,6 +538,45 @@ describe("portal editor pages: conversation label", () => {
 	});
 });
 
+it("keeps classic title guidance editable and out of unrelated welcome saves", async () => {
+	vi.useFakeTimers();
+	const settings = {
+		conversation_title_prompt: "Use the village name.",
+		enable_ai_title_and_tags: true,
+		is_card_portal_enabled: false,
+	};
+	renderPage("welcome", "title-prompt", settings);
+	const input = screen.getByTestId(
+		"portal-editor-title-prompt-textarea",
+	) as HTMLTextAreaElement;
+	expect(input.value).toBe(settings.conversation_title_prompt);
+	fireEvent.change(input, { target: { value: "Use the street name." } });
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledWith(
+		expect.objectContaining({
+			payload: expect.objectContaining({
+				conversation_title_prompt: "Use the street name.",
+			}),
+		}),
+	);
+	cleanup();
+	renderPage("welcome", "title", settings);
+	fireEvent.change(screen.getByTestId("portal-editor-page-title-input"), {
+		target: { value: "Our square" },
+	});
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(2);
+	const { payload } = (
+		updateMutateAsync.mock.calls.at(-1) as unknown as [{ payload: object }]
+	)[0];
+	expect(payload).not.toHaveProperty("conversation_title_prompt");
+	expect(payload).not.toHaveProperty("enable_ai_title_and_tags");
+});
+
 // Spec 7.1: the receipt's cards, saved whole as receipt_template in the project PATCH.
 describe("portal editor pages: receipt cards", () => {
 	const saved = () =>
