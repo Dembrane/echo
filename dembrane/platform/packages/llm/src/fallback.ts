@@ -6,6 +6,7 @@ import type {
   LanguageModelV4StreamResult,
 } from "@ai-sdk/provider";
 import { routing } from "@dembrane/observability";
+import { ContextTooLongError } from "./limits";
 import {
   type CallMeta,
   failedCall,
@@ -222,6 +223,8 @@ export class FallbackModel implements LanguageModelV4 {
           last = err;
           // The same prompt is refused the same way: no retry here, the next deployment gets it.
           if (err instanceof Refused) break;
+          // Too long for this model, which is no fault of the deployment: a later one may take more.
+          if (err instanceof ContextTooLongError) break;
           if (!isRetryable(err)) throw err;
           this.recordFailure(d.label);
           if (attempt + 1 < this.opts.attemptsPerDeployment)

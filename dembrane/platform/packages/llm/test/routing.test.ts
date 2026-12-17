@@ -895,6 +895,54 @@ describe("the account's model leads its provider's groups", () => {
     );
     expect(compatModels(wire.seen.compat)).toEqual(["glm-5.3"]);
   });
+
+  const leader = async (kit: ReturnType<typeof kitOn>["kit"], project: string, model: string) => {
+    const lead = await inProject(project, () =>
+      kit.models.leading?.("multi_modal_pro", { scaleway: model }),
+    );
+    return lead ?? null;
+  };
+
+  test("a model asked to lead leads on the provider named, with the group behind it", async () => {
+    const { wire, calls, kit } = kitOn(tiered("scaleway", "glm-5.3", "glm-5.3"), {
+      compatStatusFor: (r) => (r.body.includes('"model":"qwen-x"') ? 503 : undefined),
+    });
+    const lead = await leader(kit, SCALEWAY_PROJECT, "qwen-x");
+    if (!lead) throw new Error("no lead for a Scaleway account");
+    const out = await inProject(SCALEWAY_PROJECT, () =>
+      generateText({ model: lead, prompt: "hi", maxRetries: 0 }),
+    );
+    expect(out.text).toBe("stub answer");
+    // qwen-x is tried, refuses, and the smart model answers: nothing is lost when the lead fails.
+    expect(compatModels(wire.seen.compat)).toEqual(["qwen-x", "glm-5.3"]);
+    // The row says the call was meant for the lead, so the answer by glm reads as a fallback.
+    expect(calls.at(-1)).toMatchObject({ model: "glm-5.3", routing: { model: "qwen-x" } });
+    // Asked for plainly, the same group still runs the smart model only.
+    await inProject(SCALEWAY_PROJECT, () =>
+      generateText({ model: kit.models.model("multi_modal_pro"), prompt: "hi" }),
+    );
+    expect(compatModels(wire.seen.compat).at(-1)).toBe("glm-5.3");
+    expect(calls.at(-1)?.routing?.model).toBe("glm-5.3");
+  });
+
+  test("an account that is not on the provider named, or already runs the lead, has none", async () => {
+    const google = kitOn(tiered("google", "gemini-c", "gemini-a"));
+    expect(await leader(google.kit, GOOGLE_PROJECT, "qwen-x")).toBeNull();
+    const own = kitOn(tiered("scaleway", "glm-5.3", "qwen-x"));
+    expect(await leader(own.kit, SCALEWAY_PROJECT, "qwen-x")).toBeNull();
+    expect(await leader(own.kit, SCALEWAY_PROJECT, "glm-5.3")).not.toBeNull();
+  });
+
+  test("a lead never reaches the fast groups of the same call", async () => {
+    const { wire, kit } = kitOn(tiered("scaleway", "qwen-x", "glm-5.3"));
+    const lead = await leader(kit, SCALEWAY_PROJECT, "mistral-y");
+    if (!lead) throw new Error("no lead for a Scaleway account");
+    await inProject(SCALEWAY_PROJECT, async () => {
+      await generateText({ model: lead, prompt: "hi" });
+      await generateText({ model: kit.models.model("text_fast"), prompt: "hi" });
+    });
+    expect(compatModels(wire.seen.compat)).toEqual(["mistral-y", "qwen-x"]);
+  });
 });
 
 const completerIdentityOf = (c: { identityOf?: (g: "multi_modal_fast") => Promise<string> }) =>

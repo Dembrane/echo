@@ -1,4 +1,5 @@
-{% if is_overview_mode %}CONVERSATION SUMMARIES:{% else %}CONVERSATION TRANSCRIPTS:{% endif %}
+{% if is_overview_mode %}CONVERSATION SUMMARIES:{% else %}CONVERSATION TRANSCRIPTS:{% endif %}{% if has_summaries %}
+Some conversations did not fit in full, so they are given as summaries in <summary> tags. You do not have their exact words, so do not quote them.{% endif %}
 {% if conversations|length == 0 %}
 No conversations added by the user yet. Gently nudge them to add some by selecting conversations from the sidebar.
 {% else %}

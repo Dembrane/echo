@@ -1,4 +1,5 @@
-{% if is_overview_mode %}RÉSUMÉS DES CONVERSATIONS:{% else %}TRANSCRIPTIONS DES CONVERSATIONS:{% endif %}
+{% if is_overview_mode %}RÉSUMÉS DES CONVERSATIONS:{% else %}TRANSCRIPTIONS DES CONVERSATIONS:{% endif %}{% if has_summaries %}
+Certaines conversations ne tenaient pas en entier : elles sont données sous forme de résumé dans des balises <summary>. Vous n'avez pas leurs mots exacts, ne les citez donc pas.{% endif %}
 {% if conversations|length == 0 %}
 Aucune conversation n'a encore été ajoutée par l'utilisateur. Encouragez-les doucement à en ajouter en sélectionnant des conversations dans la barre latérale.
 {% else %}
