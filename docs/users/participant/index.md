@@ -17,8 +17,8 @@ words.
 - [What to expect](./what-to-expect.md): the steps, from the link to the thank-you page.
 - [Recording your conversation](./recording-your-conversation.md): record, stop, type instead,
   and what to do when something goes wrong.
-- [Refining & verifying](./refining-and-verifying.md): the "ECHO" button, if your host switched
-  it on.
+- [Checking your conversation](./refining-and-verifying.md) explains the questions, Verify
+  and what goes on your receipt.
 - [Your privacy & your data](./your-privacy-and-data.md): what the portal tells you before you
   record, and the choices you have.
 - [Your report](./your-report.md): the report your host may publish afterwards.

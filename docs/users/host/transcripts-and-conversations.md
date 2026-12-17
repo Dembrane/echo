@@ -68,17 +68,23 @@ the participant entered, otherwise as "Untitled conversation".
 
 ## Read a conversation
 
-Open one to see, from top to bottom:
+Open a conversation to see its title, label, date and tags. Use the section links when
+available.
 
-- The title, the participant's name, the start date and time, and the tags.
-- "Summary": written by a language model. Copy it, or press "Regenerate summary" for a new
-  one. That replaces the current summary.
-- "Outcomes": what the participant approved, when your portal uses Verify.
-- "Transcript": one block for each piece of audio, with its clock time. "Show audio player"
-  puts a player under each block, so you can check a passage against the recording.
-- At the bottom: "Move to another project", "Download audio" and "Delete conversation".
+- **Overview** shows the automatic summary. The group’s approved receipt follows when available.
+  **Regenerate summary** replaces the automatic summary only. The abridged transcript
+  follows the group’s original words in order. An ellipsis (…) marks a gap.
+- **Activity** shows what was on screen and what the group said. Follow **Timeline** to
+  see the questions and returns to earlier cards. **Questions** shows Explore replies.
+  Open an item in **Outcomes** to check its wording, what the group said about each
+  version and which version they approved. You can also see skipped items. Older
+  conversations may have gaps.
+- **Transcript** shows each recording clip with its time. **Show audio player** adds
+  playback when audio is available. If a clip started before a card appeared, read the
+  neighbouring clips before attributing a remark to that card.
 
-A summary is a place to start. When a point matters, read the transcript.
+The controls to move the conversation, download audio and delete the conversation are
+at the bottom of the page.
 
 ## Edit a conversation
 

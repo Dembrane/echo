@@ -68,6 +68,7 @@ works.
 - [Getting started](./users/host/getting-started.md)
 - [Creating a project](./users/host/creating-a-project.md)
 - [Setting up the portal](./users/host/portal-editor.md)
+- [A walkthrough of the participant portal](./users/host/portal-walkthrough.md)
 - [Collecting conversations](./users/host/collecting-conversations.md)
 - [Transcripts & conversations](./users/host/transcripts-and-conversations.md)
 - [Troubleshooting transcripts & summaries](./users/host/troubleshooting-transcripts-and-summaries.md)
@@ -128,4 +129,5 @@ works.
 - [Local development](./users/developer-internal/local-development.md)
 - [Deployment and releases](./users/developer-internal/deployment-and-releases.md)
 - [Releasing support ticketing](./users/developer-internal/support-ticketing-release.md)
+- [Releasing the card portal](./users/developer-internal/card-portal-release.md)
 - [Maintaining the docs](./users/developer-internal/maintaining-docs.md)

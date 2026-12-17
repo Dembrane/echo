@@ -1,26 +1,31 @@
 ---
 title: Setting up the portal
-description: Every setting of the portal editor, page by page, in the order participants meet them. Welcome, Privacy, About, Explore, Verify and Finish, with a live preview.
+description: Set up Welcome, Privacy, Conversation cards, Verify and Finish, and check a project before switching portals.
 audience: host
 ---
 
 # Setting up the portal
 
-The portal editor decides what participants see and what happens to their recording. Open
-"Portal editor" in the project sidebar. Your changes save by themselves. For a first session,
-three things are worth five minutes: the "Language", the "Page title" with its "Page content",
-and the "Key terms", which you set in "Brief".
+Open **Portal editor** in your project. The five pages are **Welcome**, **Privacy**,
+**Conversation cards**, **Verify** and **Finish**. Changes save automatically. Observers
+can review the settings.
 
-The editor has its own menu, one page per part of the portal: "Welcome", "Privacy",
-"About", "Explore", "Verify" and "Finish". Each page shows its options one at a time: the
-open one has its field, the others show their value in one line. "Next" takes you to the
-next option, and after the last one to the next page.
+On desktop, the phone beside the options shows your changes. On a phone, tap **Preview**.
+You can try the screens without recording. The link and QR code are in **Overview** under
+**Take part**.
 
-Next to the options, a phone shows what participants see, with your changes before they
-are saved. On a phone, press "Preview" under the options. The QR code and the link are not here.
-They are on the project's "Overview", in the "Take part" card.
+## Check which portal the project uses
 
-With the "Observer" role you can read the settings and not change them.
+New projects start with cards. On an existing project, the banner **This project uses the
+original portal** means participants still see that version. The phone previews the new
+experience. **Review upgrade** shows how the existing text will appear and whether your
+custom Explore prompt is active.
+
+Check the introduction, repeated questions and any long paragraphs. The preview keeps the
+order and recognises most questions written on separate lines. **Keep current portal** leaves the project
+as it is. **Upgrade this project** switches new conversations to cards and keeps the original
+source text and participant link. Edit the cards after switching if you want to regroup
+them. See [a walkthrough with two questions](./portal-walkthrough.md).
 
 ## "Welcome"
 
@@ -46,12 +51,30 @@ Choose from English, Dutch, German, Spanish, French, Italian, Ukrainian and Czec
 For a room of first-time users, "Advanced" says what you would otherwise have to say
 yourself.
 
-### "Page title" and "Page content"
+### Page title and conversation label
 
-"Page title" sits at the top of the recording screen; "Page content" under it, for as long as
-participants record. You can format the text. Put your question in "Page content". It stays on
-the screen while people talk, and dembrane reads the title and the content when it writes
-summaries.
+The page title appears in the recording instructions. Use **Conversation label** to ask
+groups to label their conversation. For example, ask for a table number. You can change
+the wording above the field. If the project asks for neither a label nor tags, the portal
+skips that form.
+
+If **Ask for email?** is on, participants can leave addresses when they finish. Look for
+**Participant email** under **Edit conversation**.
+
+### "Tags"
+
+Type a tag and press "Add tag". Separate several with commas to add them in one go. Drag tags
+to put them in order. Participants pick from them on the start screen, and you can filter the
+conversation list and group the Monitor by tag. A tag for each table or each session is a
+good start.
+
+Deleting a tag removes it from the conversations that carry it.
+
+### Automatic titles in the original portal
+
+**Auto-generate titles** creates a short title after summarisation. **Custom title prompt**
+guides the wording. The label the participant entered stays separate. In a project with
+cards, set the title participants check under **Verify**.
 
 ## "Privacy"
 
@@ -85,66 +108,44 @@ emails, phone numbers, addresses) replaced with placeholders such as `<redacted_
 - It cannot be undone for conversations that were already processed. Switch it on before the
   session starts.
 
-## "About"
+## Conversation cards
 
-### "Ask for name?" and "Ask for email?"
+Card 1 explains how to record. Choose **Add card** to write a question or instruction.
+Choose **Add Explore** for a follow-up based on the conversation so far. The arrows move
+either type into place. You can add up to twelve host cards and five Explore steps.
+Longer imported guides keep their existing cards.
 
-"Ask for name?" is on in a new project. A participant then has to fill in "Session name"
-before recording. Tell people what to enter: a table number or a group name works as well as
-a person's name. With the name off and no tags, the portal has nothing to ask and starts the
-conversation right after the cards.
+If Explore was already on, the portal places one follow-up after the existing questions.
+Move it or add more to suit your session. After the last step, participants can review
+what they shared or finish recording, depending on Verify.
 
-With "Ask for email?" on, the thank you page asks "Do you want to stay in the loop?" and
-people can leave one or more addresses. You see them in "Edit conversation" under
-"Participant email", behind "Show".
+- **One question** asks about a point the group just made.
+- **Brainstorm ideas** invites new possibilities.
+- **Custom** uses your **Reply prompt**. Switching modes keeps that text for later.
+- **Cross-pollination** allows context from other conversations in the project. Turn it
+  off to keep follow-ups and the participant map within the group’s own conversation.
 
-### "Tags"
+In the original portal, **Page content** still holds the full text. Participants request
+Explore themselves.
 
-Type a tag and press "Add tag". Separate several with commas to add them in one go. Drag tags
-to put them in order. Participants pick from them on the start screen, and you can filter the
-conversation list and group the Monitor by tag. A tag for each table or each session is a
-good start.
+## Verify
 
-Deleting a tag removes it from the conversations that carry it.
+With **Enable Verify** on, choose which cards participants check. The default receipt
+contains a title and a summary.
 
-### "Auto-generate titles" (Beta)
+| Option | What the group checks |
+|---|---|
+| Title | A short title. You can give instructions for writing it. |
+| Summary | One summary guided by the topics you select. Add your own under **Your own topics**. |
+| Who took part | Answers to the fields you chose. This card stays off the shared receipt. |
+| Popcorns | Individual points, such as a need, suggestion or decision. Choose the types you want to collect. |
 
-Gives each conversation a short title about its topic once the summary is written. The name
-the participant entered is kept separately. With the switch on, dembrane also gives the
-conversation up to three of the project's existing tags. "Custom title prompt" lets you steer
-how titles are written.
+Use **Remind at finish** to offer review when a group stops early. Tell the group before
+recording that the host can read the cards, feedback and earlier versions in **Activity**,
+including points they leave off their receipt.
 
-## "Explore"
-
-### "Explore" (Beta)
-
-Switch on "Enable Explore" and participants get a button labelled "ECHO" while they record.
-After 60 seconds of recording they can ask dembrane for a written reply that helps them go
-deeper. A language model writes it from what they said so far, your project context and
-summaries of the project's other conversations ("Cross-pollination", on by default: switch it
-off to keep each reply to the participant's own conversation). Recording continues in the
-meantime. After a reply, Explore is unavailable for 2 minutes.
-
-"Mode" sets the kind of reply: "Default", "Brainstorm ideas" or "Custom". "Custom" adds a
-"Reply prompt" in which you describe the reply you want.
-
-## "Verify"
-
-### "Verify" (Beta)
-
-Switch on "Enable Verify" and participants can turn what they said into a short written
-outcome, revise it and approve it. It sits behind the same "ECHO" button.
-
-- "Verify topics": tick the topics participants can choose from. At least one stays ticked.
-  The built-in topics are "What we actually agreed on", "Hidden gems", "Painful truths",
-  "Breakthrough moments", "What we think should happen" and "Moments we agreed to disagree".
-- "Add topic" makes a topic of your own, with a label and a prompt for the language model.
-- "Remind users to verify before finishing" asks people who have not verified yet to verify
-  or skip when they press "Finish".
-
-You see approved outcomes only. They are on the conversation's page under "Outcomes", and
-dembrane uses them when it writes the summary. The participant's side is in
-[refining and verifying](../participant/refining-and-verifying.md).
+On the original portal, participants choose a topic and can approve an outcome.
+[Checking your conversation](../participant/refining-and-verifying.md) covers both versions.
 
 ## "Finish"
 
@@ -164,9 +165,15 @@ replaced by the real values. That helps when you link to a follow-up form.
 participants to run their own event with dembrane. "Show the invitation" is on by default. On
 the free plan you cannot switch it off: "Switching it off comes with a paid plan."
 
+### Start a project from a receipt
+
+This invitation is off by default. With Verify on, use **Invite participants to
+start their own project** to add a link in the sharing menu and at the end of the map. The approved shareable points give the
+new project context. This setting is separate from the event invitation.
+
 ## Key terms
 
-Key terms are in "Brief" in the project sidebar; the "Verify" page shows them read-only.
+Key terms are in "Brief" in the project sidebar. The "Verify" page shows them read-only.
 The names, places, organisations and jargon you expect to hear. Press Enter after each term.
 Key terms tell transcription how to spell words it does not know, and they also reach
 summaries and Explore replies. Fill them in before the session: they apply to audio
@@ -174,12 +181,11 @@ transcribed from then on.
 
 ## A good first setup
 
-1. Set the "Language" to the one people will speak.
-2. Write a "Page title" and put your question in "Page content".
-3. Add your "Key terms".
-4. Leave "Ask for name?" on and tell people what to enter.
-5. Add a tag for each table or session if you want to compare them later.
-6. Open the preview, read it as a participant would, then share the code from "Overview".
+1. Set the language and page title in **Welcome**. Choose a table label and any tags.
+2. Add your key terms in **Brief**.
+3. Put your questions in **Conversation cards**. Read the last step.
+4. Choose what participants will check under **Verify**.
+5. Try the phone preview, then share the code from **Overview**.
 
 ## Related
 

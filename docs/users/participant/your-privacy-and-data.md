@@ -44,14 +44,20 @@ dembrane is ISO 27001 certified.
 
 ## Who can see what you share
 
-- A language model (Gemini, on Google Vertex AI) turns your recording into text.
+- Speech recognition turns your recording into text.
 - Your host, and the people they work with in dembrane, can read that text and listen to the
   recording.
 - If your host switched on anonymisation (Beta), the recording screen says: "This transcript will
   be anonymized and your host will not be able to listen to your recording." Names, email
   addresses, phone numbers and addresses in the text are replaced with placeholders.
-- A report your host publishes can be read by anyone who has the link. It contains no
-  transcripts.
+- If you check cards, your host can see the earlier versions, your feedback and what
+  you skipped. Skipping a card keeps it off the shared receipt. Your recorded words
+  remain in the conversation.
+- Anyone with your receipt link can read the approved title, summary and individual
+  points, including any quotes. The link leaves out **Who took part**, feedback and
+  transcripts. Check your wording for names and personal details before sharing.
+- Anyone with a public report link can read the report your host published. The link
+  does not open your conversation history.
 
 ## Your choices
 

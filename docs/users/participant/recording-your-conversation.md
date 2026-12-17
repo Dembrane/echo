@@ -6,8 +6,8 @@ audience: participant
 
 # Recording your conversation
 
-Press "Record", talk, press "Stop", then "Finish". The rest of this page is for when you want
-more control or something goes wrong.
+Press **Record** to start talking. Keep this page open until you see the thank-you
+message.
 
 ## Before you press "Record"
 
@@ -18,13 +18,23 @@ more control or something goes wrong.
 
 ## Record, stop, finish
 
-- "Record" starts. A level meter moves when the portal hears you, and a timer counts up.
-- "Stop" pauses. A window titled "Recording paused" offers "Resume" and "Finish". Closing the
-  window also resumes.
-- "Finish" ends the conversation and opens the thank-you page.
+A moving level meter shows when the portal hears you. The timer shows how long you
+have recorded.
 
-Your audio is sent while you talk, in pieces of 30 seconds. Wait for the thank-you page before
-you close the tab. Audio that was not sent yet is lost when the tab closes.
+If you see numbered cards, **Next card** or **Next question** moves on and **Back**
+returns to an earlier card. After the last one, tap **Did we hear you right?** to
+[check your contribution](./refining-and-verifying.md). The microphone stays on
+while you check. If there is no review, tap **Finish recording**.
+
+To pause, tap **Stop**. **Keep talking** resumes. If you see **Review what you shared**,
+you can review now or choose **Skip to the results** to finish without checking.
+Otherwise, **Finish and see results** ends the conversation.
+
+In the original portal, **Stop** opens **Recording paused**. Choose **Resume** to keep
+talking or **Finish** to end the conversation.
+
+Audio is sent in pieces while you talk. If you see a message about unsent audio, stay
+on the page and check your connection.
 
 ## Test your microphone
 

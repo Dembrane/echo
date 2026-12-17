@@ -19,6 +19,7 @@ worth reading. The judgement stays with you and the people in the room.
 - [Getting started](./getting-started.md): account, organisation, first project, first recording.
 - [Creating a project](./creating-a-project.md): the four steps, and where to rename, clone, move or delete.
 - [Setting up the portal](./portal-editor.md): what participants see and are asked.
+- [A walkthrough of the participant portal](./portal-walkthrough.md) shows a group checking its receipt.
 - [Collecting conversations](./collecting-conversations.md): the QR code and link, the checklist for participants, the Monitor, uploading audio.
 - [Using dembrane Go on mobile](./using-dembrane-go-mobile.md): the iOS app cannot sign in. Use the portal in a phone browser.
 

@@ -18,8 +18,11 @@ Here is each step, in order. Your host decides which ones you get, so yours may 
    Then press "Continue". If they ask for neither, the portal skips this step.
 5. Press "Record" and talk. Your browser asks to use the microphone. Allow it. If you would
    rather write, tap the text icon.
-6. Press "Stop", then "Finish". The thank-you page says: "Your response has been recorded. You
-   may now close this tab."
+6. If you see numbered cards, follow the questions. On the last card, choose **Did we
+   hear you right?** to check your contribution or **Finish recording** if there is no
+   review. In the original portal, press **Stop** and then **Finish**.
+7. Wait for the thank-you page. If you checked cards, you can edit, share or save your
+   receipt here.
 
 ## Good to know
 
@@ -30,7 +33,8 @@ Here is each step, in order. Your host decides which ones you get, so yours may 
 
 ## What your host may add
 
-- An "ECHO" button while you record. See [refining & verifying](./refining-and-verifying.md).
+- Follow-up questions and a chance to correct the wording. In the original portal, look
+  for **ECHO**. See [checking your conversation](./refining-and-verifying.md).
 - A question on the thank-you page: "Do you want to stay in the loop?". Leave an email address
   there if you want to hear when a [report](./your-report.md) is published.
 

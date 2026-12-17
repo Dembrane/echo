@@ -6,10 +6,9 @@ audience: host
 
 # Reports for hosts
 
-A report is one written article made from the conversations in your project: an introduction,
-a set of questions and answers, and a conclusion. You generate it, edit it if you want, and
-share it with a link. It is the quickest way to hand a session back to the people who took
-part, and to those who could not be there.
+**Report** creates an article from the conversations in your project. You can edit it
+and share it with a link. If your sidebar also shows **Report map**, you can [publish a
+map of approved points](#report-map). The project has one public report link.
 
 ## Generate a report
 
@@ -83,6 +82,26 @@ is on in the [portal editor](./portal-editor.md).
   nothing is sent until you press "Publish".
 - The email has the subject "A report featuring your input is ready", a "View report" button
   and a link to unsubscribe.
+
+## Report map
+
+If **Report map** is available, open it to see the points groups approved. Choose
+**Version history** to open an earlier map. **Generate again** creates a separate
+private version. The current public report stays live while you review the new one.
+
+1. Check what the map says, including different views and any personal details in the
+   wording. The public map leaves out source quotes, transcripts and participant details.
+2. Choose **Share** and then **Publish**. Publishing replaces the project’s public
+   report and can send subscribers an email.
+3. **Copy link** gives you the address that follows the current public report.
+   **Copy embed code** gives you an iframe to paste into an HTTPS page. It shows this
+   version only.
+4. Choose **Unpublish** to withdraw the map. A withdrawn or replaced version stops
+   appearing in the iframe the next time it loads. Copy fresh embed code when you want
+   to show a different version.
+
+If you lose the connection while publishing, reopen **Version history** and check
+which version is published before trying again.
 
 ## Who can do what
 
