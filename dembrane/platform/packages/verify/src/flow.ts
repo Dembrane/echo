@@ -20,6 +20,7 @@ import {
 } from "@dembrane/db";
 import type { Signed } from "@dembrane/http";
 import { withPayer } from "@dembrane/observability";
+import { publicPortalCards } from "@dembrane/projects";
 import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { conversationHistory, type FlowEntry } from "./flow-model";
@@ -164,9 +165,13 @@ export async function recordVisit(ctx: Ctx, id: string, token: string | undefine
     const digest = data.fingerprint ?? (data.text && fingerprint(data.text));
     if (!digest) throw invalid();
     if (data.source === "host") {
-      const text = hostCards(found.project.default_conversation_description).find(
-        (q) => fingerprint(q) === digest,
-      );
+      // An image-only visit uses its saved description. As with other cards,
+      // never store text supplied by an unauthenticated participant.
+      const images = publicPortalCards(found.project.portal_card_settings)?.hostImages ?? [];
+      const text = [
+        ...hostCards(found.project.default_conversation_description),
+        ...images.filter((h) => h.imageOnly).map((h) => h.image.alt.trim() || "Image"),
+      ].find((q) => fingerprint(q) === digest);
       if (!text) throw invalid();
       payload = { type: "explore", source: "host", text };
     } else {

@@ -364,17 +364,24 @@ run("the receipt routes", () => {
     return { "x-app": person, "x-directus": directus };
   }
 
-  test("legacy prompt visits match the full host card before display formatting", async () => {
+  test("host visits match the original text or the saved image description", async () => {
     const { project, conversation } = await seed();
     const owner = await host(project);
     const token = tokens.issue({ conversationId: conversation, projectId: project });
     const description =
       "Take your time.\n1. Name one place.\n2. What would help?\n3. Describe a moment.";
-    await sql`update project set default_conversation_description=${description} where id=${project}`;
+    const cardsWithImage = {
+      explore: [],
+      hostImages: [
+        { index: 3, imageOnly: true, image: { id: newId(), alt: "  Map of the square  " } },
+      ],
+    };
+    await sql`update project set default_conversation_description=${description}, portal_card_settings=${sql.json(cardsWithImage)} where id=${project}`;
     const cards = [
       "Take your time.\n\n1. Name one place.",
       "What would help?",
       "3. Describe a moment.",
+      "Map of the square",
     ];
     const post = (text: string, n: number) =>
       call(
