@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import {
 	ActionIcon,
 	Box,
@@ -16,8 +16,8 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
-	BookmarkSimple,
 	ArrowUpRightIcon,
+	BookmarkSimple,
 	ChatsIcon,
 	FileTextIcon,
 } from "@phosphor-icons/react";
@@ -35,9 +35,11 @@ import { ConversationLinks } from "@/components/conversation/ConversationLinks";
 import type { ResponseFeedback } from "@/components/feedback/hooks";
 import { ResponseFeedbackControls } from "@/components/feedback/ResponseFeedbackControls";
 import { PARTICIPANT_BASE_URL } from "@/config";
+import { testId } from "@/lib/testUtils";
 import { cn } from "@/lib/utils";
 import { ReferencesIconButton } from "../common/ReferencesIconButton";
 import { type CitationData, decodeCitationHref } from "./agenticCitations";
+import { type ContextNote, contextNoteOf } from "./contextNote";
 import { References } from "./References";
 import { Sources } from "./Sources";
 import SourcesSearched from "./SourcesSearched";
@@ -495,6 +497,15 @@ export const ChatHistoryMessage = ({
 				</Box>
 			);
 		}
+		const note = contextNoteOf(message.content);
+		if (note) {
+			return (
+				// biome-ignore lint/a11y/useValidAriaRole: role is a component prop for styling, not an ARIA attribute
+				<ChatMessage key={message.id} role="dembrane" section={section}>
+					<ContextNoteText note={note} />
+				</ChatMessage>
+			);
+		}
 	}
 	if (message?._original?.added_conversations?.length > 0) {
 		const conversations = message?._original?.added_conversations
@@ -523,3 +534,32 @@ export const ChatHistoryMessage = ({
 
 	return null;
 };
+
+/** Said when a reply was sent with less than the whole chat, so the host can weigh the answer. */
+const ContextNoteText = ({ note }: { note: ContextNote }) => (
+	<Stack gap={2} {...testId("chat-context-note")}>
+		{note.summarized > 0 && (
+			<Text size="xs" c="dimmed">
+				<Plural
+					value={note.summarized}
+					one="To fit this chat, # conversation was read as a summary, without its exact words."
+					other="To fit this chat, # conversations were read as summaries, without their exact words."
+				/>
+			</Text>
+		)}
+		{note.omitted > 0 && (
+			<Text size="xs" c="dimmed">
+				<Plural
+					value={note.omitted}
+					one="# conversation did not fit and was left out."
+					other="# conversations did not fit and were left out."
+				/>
+			</Text>
+		)}
+		{note.earlier > 0 && (
+			<Text size="xs" c="dimmed">
+				<Trans>Only the latest messages of this chat were read.</Trans>
+			</Text>
+		)}
+	</Stack>
+);

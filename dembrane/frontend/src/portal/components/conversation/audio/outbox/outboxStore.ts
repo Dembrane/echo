@@ -84,6 +84,15 @@ export type OutboxStore = {
 	/** Every queued chunk, oldest first. */
 	list: () => Promise<ChunkItem[]>;
 	markUploaded: (seq: number, uploaded: ChunkItem["uploaded"]) => Promise<void>;
+	/**
+	 * Records an upload unless the item already has one, and returns the one
+	 * kept, or null once the item is gone. Two tabs that both uploaded the
+	 * same chunk then confirm one chunk_id, which the server stores once.
+	 */
+	claimUpload: (
+		seq: number,
+		uploaded: NonNullable<ChunkItem["uploaded"]>,
+	) => Promise<NonNullable<ChunkItem["uploaded"]> | null>;
 	noteAttempt: (seq: number) => Promise<void>;
 	/** Marks a refused chunk to try again later. The server deleted any upload, so that's forgotten. */
 	park: (seq: number, parked: Parked) => Promise<void>;
@@ -132,14 +141,88 @@ const openDb = (name: string) =>
 		req.onerror = () => reject(req.error);
 	});
 
+/** How long a reopen may take before callers fall back to sending from memory. */
+const OPEN_TIMEOUT_MS = 10_000;
+
+/**
+ * A connection, or an error within the timeout: an open that never answers
+ * would otherwise hang every write, and the recording's finish with it.
+ */
+const openWithin = (name: string, ms: number) =>
+	new Promise<IDBDatabase>((resolve, reject) => {
+		let late = false;
+		const timeout = setTimeout(() => {
+			late = true;
+			reject(new Error("Opening the outbox database timed out"));
+		}, ms);
+		openDb(name).then(
+			(conn) => {
+				clearTimeout(timeout);
+				if (late) conn.close();
+				else resolve(conn);
+			},
+			(error) => {
+				clearTimeout(timeout);
+				reject(error);
+			},
+		);
+	});
+
 export const openOutboxStore = async ({
 	dbName = DEFAULT_DB_NAME,
 	now = Date.now,
+	openTimeoutMs = OPEN_TIMEOUT_MS,
 }: {
 	dbName?: string;
 	now?: () => number;
+	openTimeoutMs?: number;
 } = {}): Promise<OutboxStore> => {
-	const db = await openDb(dbName);
+	// No timeout here: the provider stops waiting for a slow first open on its
+	// own, and still uses the store once it lands.
+	let db = await openDb(dbName);
+	let closedByUs = false;
+	let reopening: Promise<IDBDatabase> | null = null;
+
+	// Another tab upgrading the schema needs this connection gone.
+	const watch = (conn: IDBDatabase) => {
+		conn.onversionchange = () => conn.close();
+	};
+	watch(db);
+
+	const reopen = async () => {
+		const conn = await openWithin(dbName, openTimeoutMs);
+		// Closed on purpose meanwhile: nobody else would close this one.
+		if (closedByUs) {
+			conn.close();
+			throw new Error("Outbox store closed");
+		}
+		watch(conn);
+		db = conn;
+		return conn;
+	};
+
+	/**
+	 * A transaction on the current connection. The browser can close a live
+	 * connection under us (iOS Safari does, after a while in the background):
+	 * without a reopen, every write after that fails for the rest of the visit
+	 * and the recording loses its copy on the device.
+	 */
+	const transaction = async (
+		stores: string | string[],
+		mode: IDBTransactionMode,
+	) => {
+		try {
+			return db.transaction(stores, mode);
+		} catch (error) {
+			const closed =
+				error instanceof DOMException && error.name === "InvalidStateError";
+			if (!closed || closedByUs) throw error;
+			reopening ??= reopen().finally(() => {
+				reopening = null;
+			});
+			return (await reopening).transaction(stores, mode);
+		}
+	};
 
 	// Within a transaction, only IDB requests are awaited: awaiting anything
 	// else lets the browser commit the transaction early.
@@ -155,7 +238,7 @@ export const openOutboxStore = async ({
 		seq: number,
 		change: (item: ChunkItem) => ChunkItem,
 	) => {
-		const tx = db.transaction(OUTBOX, "readwrite");
+		const tx = await transaction(OUTBOX, "readwrite");
 		const store = tx.objectStore(OUTBOX);
 		const item = await request<ChunkItem | undefined>(store.get(seq));
 		if (item) store.put(change(item));
@@ -164,21 +247,34 @@ export const openOutboxStore = async ({
 
 	return {
 		appendSlice: async (slice) => {
-			const tx = db.transaction(SLICES, "readwrite");
+			const tx = await transaction(SLICES, "readwrite");
 			tx.objectStore(SLICES).put(slice);
 			await committed(tx);
 		},
 
-		close: () => db.close(),
+		claimUpload: async (seq, uploaded) => {
+			const tx = await transaction(OUTBOX, "readwrite");
+			const store = tx.objectStore(OUTBOX);
+			const item = await request<ChunkItem | undefined>(store.get(seq));
+			const kept = item ? (item.uploaded ?? uploaded) : null;
+			if (item && !item.uploaded) store.put({ ...item, uploaded });
+			await committed(tx);
+			return kept;
+		},
+
+		close: () => {
+			closedByUs = true;
+			db.close();
+		},
 
 		discardGroup: async (groupId) => {
-			const tx = db.transaction(SLICES, "readwrite");
+			const tx = await transaction(SLICES, "readwrite");
 			tx.objectStore(SLICES).delete(groupRange(groupId));
 			await committed(tx);
 		},
 
 		enqueueChunk: async (chunk) => {
-			const tx = db.transaction(OUTBOX, "readwrite");
+			const tx = await transaction(OUTBOX, "readwrite");
 			const item = await add(tx, {
 				...chunk,
 				attempts: 0,
@@ -190,12 +286,12 @@ export const openOutboxStore = async ({
 		},
 
 		list: async () => {
-			const tx = db.transaction(OUTBOX, "readonly");
+			const tx = await transaction(OUTBOX, "readonly");
 			return request<ChunkItem[]>(tx.objectStore(OUTBOX).getAll());
 		},
 
 		listSliceGroups: async () => {
-			const tx = db.transaction(SLICES, "readonly");
+			const tx = await transaction(SLICES, "readonly");
 			const all = await request<Slice[]>(tx.objectStore(SLICES).getAll());
 			const groups = new Map<string, SliceGroup>();
 			for (const s of all) {
@@ -223,7 +319,7 @@ export const openOutboxStore = async ({
 			update(seq, (item) => ({ ...item, parked, uploaded: undefined })),
 
 		purgeOlderThan: async (cutoff) => {
-			const tx = db.transaction(OUTBOX, "readwrite");
+			const tx = await transaction(OUTBOX, "readwrite");
 			const store = tx.objectStore(OUTBOX);
 			const all = await request<ChunkItem[]>(store.getAll());
 			const old = all.filter((item) => item.createdAt < cutoff);
@@ -233,13 +329,13 @@ export const openOutboxStore = async ({
 		},
 
 		remove: async (seq) => {
-			const tx = db.transaction(OUTBOX, "readwrite");
+			const tx = await transaction(OUTBOX, "readwrite");
 			tx.objectStore(OUTBOX).delete(seq);
 			await committed(tx);
 		},
 
 		sealGroup: async (groupId, { recovered } = {}) => {
-			const tx = db.transaction([SLICES, OUTBOX], "readwrite");
+			const tx = await transaction([SLICES, OUTBOX], "readwrite");
 			const slices = tx.objectStore(SLICES);
 			const found = await request<Slice[]>(slices.getAll(groupRange(groupId)));
 			if (found.length === 0) {

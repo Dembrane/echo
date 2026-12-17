@@ -1,0 +1,166 @@
+Vai alla home del progetto
+Vai al report
+Vai alle impostazioni
+Vai alla pagina di caricamento
+Obiettivo
+Obiettivo salvato
+Buona intuizione
+Buona risposta
+Ho capito
+Hai trovato la risposta?
+Assegna licenze
+Gruppo 1, Tavolo 3, ecc.
+Raggruppa per
+Guida la stesura del report con le tue istruzioni.
+Guide the report
+Guidato
+Has verified artifacts
+Hai completato una formazione?
+Aiuto
+Aiuto per configurare il tuo progetto.
+Ciao
+Ciao {firstName}
+Hidden
+Nascosto dal filtro Oggetti
+Nascosto ai membri dell'organizzazione. Gli amministratori dell'organizzazione possono comunque trovarlo e partecipare.
+nascosto da questa presentazione
+Perla nascosta
+Hide
+Hide data
+Nascondi dettagli
+Nascondi da questa presentazione
+Nascondi gli argomenti mancanti
+Nascondi progetti
+Hide revision data
+Nascondi passaggi
+Nascondi le modifiche
+Nascondere l'invito agli eventi dembrane è incluso nei piani a pagamento
+Nascondere l'invito agli eventi dembrane fa parte di un piano a pagamento.
+I messaggi di traffico elevato spiegano le attese più lunghe per le risposte.
+In evidenza
+Highlight specific Concept
+cronologia
+Cronologia / dettagli
+Nota storica
+Mantiene la posizione
+Home
+Organizzatore
+guida per l'host
+Guida per l'host
+Le guide per l'host vengono salvate con il progetto e stampate con sfondo bianco.
+Commento dell'organizzatore
+Gli host possono abilitare le risposte e personalizzare il prompt nelle impostazioni del portale.
+Ore
+Ore da adesso
+Come funziona Chiedi e cosa può fare.
+Come dembrane migliora la tua trascrizione
+How it works:
+Quante registrazioni prevedi nel tuo primo anno?
+Che tono dovrebbero avere le frasi?
+Come preferisci: una data, una stagione, o anche che non lo sai ancora.
+https://www.youtube.com/watch?v=XSFAF3uSvMg
+Ho applicato il canvas.
+Ho applicato l'obiettivo.
+Ho molti grandi eventi in programma
+Ho letto e accetto i <0>termini</0>
+Ho bisogno che sia supportata una lingua specifica
+Ho bisogno di garanzie rigorose sulla privacy
+Ho capito
+Ho capito
+Comprendo che {0} e il suo fornitore riceveranno questi dati
+Lo saprò tra una o due settimane
+IBAN
+ID
+Idea
+Le idee e le loro connessioni
+Idee citate solo di sfuggita che potrebbero contare.
+Inattivo
+Se esiste un account per <0>{0}</0>, abbiamo inviato un link per reimpostare la password. Controlla la posta in arrivo e lo spam.
+Se hai notato dati visibili a persone sbagliate, qualcuno con un accesso che non dovrebbe avere, o una possibile vulnerabilità di sicurezza, usa il nostro <0>modulo di segnalazione di sicurezza</0>. Arriva a un altro team con un percorso più rapido. Per le urgenze, scrivi a <1>privacy@dembrane.com</1>
+Clicca su "Approva" quando ti sembra che "{objectLabel}" rifletta quello che hai detto.
+Se hai esigenze diverse, prepareremo una proposta su misura per il tuo caso d'uso.
+Se ti aspettavi l'accesso, chiedi alla persona che ti ha invitato di inviarlo di nuovo.
+If you're not sure, you probably don't need it yet. Webhooks are an advanced feature typically used by developers or teams with custom integrations. You can always set them up later.
+If you're setting up webhook integrations, we'd love to learn about your use case. We're also building observability features including audit logs and delivery tracking.
+Se stai cercando di unirti a un'organizzazione esistente, non dovresti crearne una nuova. Ecco alcuni motivi per cui potresti trovarti qui:
+Stile dell'immagine
+Le immagini devono pesare meno di {MAX_FILE_MB} MB
+Importante
+Importato
+Importato da un'analisi precedente
+Importato da un'analisi precedente, {day}
+Migliora la mia configurazione
+Migliorata
+Miglioramenti
+Miglioramenti e correzioni di bug
+In corso
+Nell'analisi
+In uso
+In quali organizzazioni
+Con parole tue
+Inattivo
+Posta in arrivo
+incl. {deleted} da account rimossi
+Include portal link
+Incluso
+Ore incluse esaurite
+Ore incluse esaurite questo mese
+Incluso nel tuo piano
+Non conclusivo
+Sbagliato o inventato
+Dedotto
+ereditato dall'organizzazione
+Iniziale
+Innovator o superiore
+Input e istruzioni
+Input: {inputRevisions}
+insight {0}
+Guarda gli argomenti mancanti
+Instructions for generating the verification outcome
+Interno
+Nota interna
+Ticket interno, nessun cliente lo vede.
+intervista
+Intro
+Ecco Popcorn
+Sottotitolo dell’introduzione
+Titolo dell’introduzione
+Invalid code. Please request a new one.
+Invalid credentials.
+Email non valida
+Link di invito non valido
+PIN o email non validi. Riprova.
+Inviti in attesa. Accetta per iniziare.
+Invita
+Invito rifiutato
+Invita collaboratori esterni e osservatori con ruoli di accesso dedicati.
+Invita membri a collaborare a progetti e conversazioni in questo spazio di lavoro.
+Solo su invito
+Invita persone
+Invita persone in {orgName}
+Invito reinviato
+Invito revocato
+Invito inviato
+Invito inviato.
+Invito inviato. Il progetto viene condiviso quando entra.
+Invita in uno spazio di lavoro o solo nell'organizzazione.
+Invita in questo spazio di lavoro o solo nell'organizzazione.
+Invita il tuo team
+Spazio di lavoro solo su invito
+invitato da {0}
+Gli inviti scadono dopo 7 giorni. Chiedi a {inviterName} di inviartene uno nuovo.
+Importo fattura, EUR
+Fattura registrata come pagata.
+Fatturato offline, nessun mandato Mollie.
+Fatture
+Fatturazione
+Indirizzo IP
+È per l'uso interno della tua organizzazione o per un'organizzazione esterna?
+Questo spazio di lavoro è per l'uso interno della tua organizzazione o per un'organizzazione esterna proprietaria dei propri dati?
+Emetti fattura
+Genera link di pagamento
+Ha un piano e posti propri, non il piano condiviso di {0}. Le modifiche apportate qui riguardano solo questo spazio di lavoro.
+Richiede di
+Sembra che la conversazione sia stata eliminata mentre registravi. Abbiamo interrotto la registrazione per evitare problemi. Puoi iniziarne una nuova in qualsiasi momento.
+Non siamo riusciti a caricare questo risultato. Potrebbe essere un problema temporaneo. Puoi ricaricare la pagina o tornare indietro e scegliere un altro tema.
+It looks like you don't have a report for this project yet. Generate one to get an overview of your conversation
