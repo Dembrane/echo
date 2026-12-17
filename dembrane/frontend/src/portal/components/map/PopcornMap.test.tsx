@@ -9,6 +9,7 @@ import {
 	fireEvent,
 	render,
 	screen,
+	within,
 } from "@testing-library/react";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
@@ -185,22 +186,93 @@ describe("PopcornMap", () => {
 		expect(requests[0]?.params).toEqual({ project_id: PROJECT });
 	});
 
-	it("opens on the overview: icons only, the own copy, and Next", async () => {
+	it("opens with direct navigation and a shortcut to the participant’s own points", async () => {
 		renderMap({ own: true });
 		const world = await screen.findByTestId("portal-map-world");
-		expect(world.dataset.tier).toBe("icon");
+		expect(world.dataset.tier).toBe("phrase");
 		expect(world.dataset.step).toBe("overview");
-		expect(screen.getByTestId("portal-map-copy").textContent).toBe(
+		expect(screen.getByTestId("portal-map-copy").textContent).toContain(
 			"Here you can see your contributions and how they relate to others.",
 		);
 		expect(screen.getByTestId("portal-map-next")).toBeTruthy();
 		expect(screen.queryByTestId("portal-map-start-project")).toBeNull();
-		expect(screen.queryByTestId("portal-map-zoom-in")).toBeNull();
+		expect(screen.getByTestId("portal-map-zoom-in")).toBeTruthy();
+		expect(screen.getByTestId("portal-map-next").textContent).toBe(
+			"Find my points",
+		);
+		expect(screen.getByTestId("portal-map-stage").dataset.gestures).toBe("on");
 		// The mine node is marked for the coloured chip; the others are not.
 		expect(world.querySelectorAll("[data-mine]").length).toBeGreaterThan(0);
 		expect(
 			world.querySelector('[data-node="b"]')?.hasAttribute("data-mine"),
 		).toBe(false);
+	});
+
+	it("drags, taps and zooms without stepping through a tour, then recenters", async () => {
+		renderMap({ own: true });
+		const world = await screen.findByTestId("portal-map-world");
+		const stage = screen.getByTestId("portal-map-stage");
+		const before = world.style.transform;
+		const at = (x: number, y: number, id = 1) => ({
+			clientX: x,
+			clientY: y,
+			pointerId: id,
+		});
+		fireEvent.pointerDown(stage, at(30, 40));
+		fireEvent.pointerMove(stage, at(60, 40));
+		fireEvent.pointerUp(stage, at(60, 40));
+		const dragged = world.style.transform;
+		expect(dragged).not.toBe(before);
+		fireEvent.pointerDown(stage, at(100, 120));
+		fireEvent.pointerDown(stage, at(120, 120, 2));
+		fireEvent.pointerMove(stage, at(180, 120, 2));
+		fireEvent.pointerUp(stage, at(180, 120, 2));
+		fireEvent.pointerUp(stage, at(100, 120));
+		expect(world.style.transform).not.toBe(dragged);
+		const card = world.querySelector('[data-node="b"]') as Element;
+		fireEvent.pointerDown(card, at(25, 70));
+		fireEvent.pointerUp(stage, at(25, 70));
+		expect(world.dataset.tier).toBe("detail");
+		fireEvent.click(screen.getByTestId("portal-map-fit"));
+		expect(world.style.transform).toBe(before);
+		fireEvent.keyDown(stage, { key: "ArrowRight" });
+		expect(world.style.transform).not.toBe(before);
+	});
+
+	it("uses the same project cards by category and centers the chosen one on the map", async () => {
+		renderMap({
+			view: {
+				...mixed,
+				nodes: mixed.nodes.map((n) =>
+					n.id === "c" ? { ...n, kind: "objection" } : n,
+				),
+			},
+		});
+		const world = await screen.findByTestId("portal-map-world");
+		fireEvent.click(screen.getByTestId("portal-category-view"));
+		const grid = within(screen.getByTestId("portal-map-categories"));
+		expect(grid.getByRole("heading", { name: "Idea (2)" })).toBeTruthy();
+		expect(grid.getByRole("heading", { name: "Objection (1)" })).toBeTruthy();
+		expect(grid.getByText("This receipt")).toBeTruthy();
+		expect(grid.getAllByTestId("portal-map-category-card")).toHaveLength(3);
+		fireEvent.change(grid.getByRole("combobox"), {
+			target: { value: "objection" },
+		});
+		expect(grid.getAllByTestId("portal-map-category-card")).toHaveLength(1);
+		expect(grid.queryByText(/Quote/)).toBeNull();
+		fireEvent.click(grid.getByText("Phrase c"));
+		expect(
+			screen.getByTestId("portal-map-view").getAttribute("aria-pressed"),
+		).toBe("true");
+		expect(world.dataset.tier).toBe("detail");
+		expect(document.activeElement).toBe(screen.getByTestId("portal-map-stage"));
+		const focused = world.style.transform;
+		resize({ h: 590, w: 360 });
+		expect(world.style.transform).toBe(focused);
+		fireEvent.click(screen.getByTestId("portal-category-view"));
+		expect(grid.getAllByTestId("portal-map-category-card")).toHaveLength(1);
+		expect(grid.getByText("Phrase c")).toBeTruthy();
+		expect(requests).toHaveLength(1);
 	});
 
 	it("fits the whole map, re-fits on the overview, and keeps a later camera through a resize", async () => {
@@ -227,7 +299,9 @@ describe("PopcornMap", () => {
 
 	it("reads the neutral copy without state.own", async () => {
 		renderMap();
-		expect((await screen.findByTestId("portal-map-copy")).textContent).toBe(
+		expect(
+			(await screen.findByTestId("portal-map-copy")).textContent,
+		).toContain(
 			"Here you can see this receipt's contributions and how they relate to others.",
 		);
 	});
@@ -246,8 +320,8 @@ describe("PopcornMap", () => {
 		// Focus: zoomed to a card, with the controls, and See everyone instead of the start.
 		expect(world.dataset.step).toBe("focus");
 		expect(world.dataset.tier).toBe("phrase");
-		expect(screen.getByTestId("portal-map-copy").textContent).toBe(
-			"Zoom in further for the quote and date, or pan around your neighbours.",
+		expect(screen.getByTestId("portal-map-copy").textContent).toContain(
+			"Tap a point to read it. Drag to move or pinch to zoom.",
 		);
 		expect(screen.getByTestId("portal-map-zoom-in")).toBeTruthy();
 		expect(screen.getByTestId("portal-map-back-to-receipt")).toBeTruthy();
@@ -258,8 +332,8 @@ describe("PopcornMap", () => {
 		fireEvent.click(screen.getByTestId("portal-map-see-everyone"));
 		expect(world.dataset.step).toBe("everyone");
 		expect(k()).toBeCloseTo(fitK);
-		expect(screen.getByTestId("portal-map-copy").textContent).toBe(
-			"This is everyone in the room so far. Pinch and pan to explore, or start your own.",
+		expect(screen.getByTestId("portal-map-copy").textContent).toContain(
+			"These are the contributions shared so far.",
 		);
 		expect(screen.getByTestId("portal-map-stage").dataset.gestures).toBe("on");
 		expect(screen.getByTestId("portal-map-zoom-in")).toBeTruthy();
@@ -314,14 +388,18 @@ describe("PopcornMap", () => {
 			own: true,
 			view: { ...mixed, nodes: mixed.nodes.map((n) => ({ ...n, mine: true })) },
 		});
-		expect((await screen.findByTestId("portal-map-copy")).textContent).toBe(
+		expect(
+			(await screen.findByTestId("portal-map-copy")).textContent,
+		).toContain(
 			"You are the first on this map. Others appear here as they add theirs.",
 		);
 	});
 
 	it("shows the each-other copy when the host keeps tables apart", async () => {
 		renderMap({ own: true, view: { ...mixed, scope: "own" } });
-		expect((await screen.findByTestId("portal-map-copy")).textContent).toBe(
+		expect(
+			(await screen.findByTestId("portal-map-copy")).textContent,
+		).toContain(
 			"Here you can see your contributions and how they relate to each other.",
 		);
 	});

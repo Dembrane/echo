@@ -10,6 +10,8 @@ import {
 export interface PanZoomOptions {
 	/** Gestures on or off; programmatic moves work either way. */
 	enabled: boolean;
+	/** A direct camera move takes precedence over auto-fitting on resize. */
+	onMove?: () => void;
 	min: number;
 	max: number;
 	/** Every camera change, once per frame at most. Write it to the DOM, not to state. */
@@ -97,6 +99,7 @@ export function usePanZoom(
 			frame.current = requestAnimationFrame(step);
 		};
 		const zoomBy = (factor: number) => {
+			opts.current.onMove?.();
 			const { w, h } = size();
 			const { min, max } = opts.current;
 			animateTo(zoomAround(cam.current, factor, w / 2, h / 2, min, max), 200);
@@ -136,6 +139,7 @@ export function usePanZoom(
 		const move = (e: PointerEvent) => {
 			const prev = pointers.get(e.pointerId);
 			if (!prev || !opts.current.enabled) return;
+			opts.current.onMove?.();
 			const p = local(e);
 			if (pointers.size === 1) {
 				if (
@@ -194,6 +198,7 @@ export function usePanZoom(
 				now - lastTap.at < DOUBLE_TAP_MS &&
 				Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < DOUBLE_TAP_SLOP;
 			if (second && !handled) {
+				opts.current.onMove?.();
 				const { min, max } = opts.current;
 				api.animateTo(
 					zoomAround(cam.current, DOUBLE_TAP_ZOOM, tap.x, tap.y, min, max),
@@ -213,6 +218,7 @@ export function usePanZoom(
 		const wheel = (e: WheelEvent) => {
 			if (!opts.current.enabled) return;
 			e.preventDefault();
+			opts.current.onMove?.();
 			api.stop();
 			const p = local(e);
 			const { min, max } = opts.current;
@@ -223,8 +229,10 @@ export function usePanZoom(
 		const key = (e: KeyboardEvent) => {
 			if (!opts.current.enabled || e.target !== el) return;
 			const c = cam.current;
-			const pan = (dx: number, dy: number) =>
+			const pan = (dx: number, dy: number) => {
+				opts.current.onMove?.();
 				api.animateTo({ k: c.k, x: c.x + dx, y: c.y + dy }, 150);
+			};
 			switch (e.key) {
 				case "+":
 				case "=":

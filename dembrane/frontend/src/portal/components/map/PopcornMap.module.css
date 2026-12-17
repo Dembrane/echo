@@ -3,10 +3,11 @@
  * closer zoom only gives a card more room. data-tier on the world picks what a card shows. */
 
 .stage {
-	inset: 0;
+	flex: 1;
+	min-height: 0;
 	overflow: hidden;
 	overscroll-behavior: contain;
-	position: absolute;
+	position: relative;
 	touch-action: none;
 	user-select: none;
 	-webkit-touch-callout: none;
@@ -185,12 +186,61 @@
 }
 
 .controls {
-	bottom: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 4px 8px;
+}
+.stage:active {
+	cursor: grabbing;
+}
+.node {
+	cursor: pointer;
+}
+.phrase,
+.quote {
+	overflow-wrap: anywhere;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+	gap: 12px;
+}
+.entry {
+	background: var(--app-background);
+	border: 1px solid var(--app-rule-color);
+	border-radius: var(--mantine-radius-md);
+	color: var(--app-text);
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	position: absolute;
-	right: 8px;
+	gap: 8px;
+	padding: 16px;
+	min-width: 0;
+	text-align: start;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+.entry[data-mine] {
+	background: var(--app-action-tint);
+	border-color: var(--app-action);
+}
+.entry:focus-visible,
+.entry:hover {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+@media (max-height: 480px) {
+	.hint {
+		display: none;
+	}
+	.controls {
+		position: absolute;
+		right: 8px;
+		bottom: 0;
+		background: var(--app-background);
+		border-radius: var(--mantine-radius-md);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

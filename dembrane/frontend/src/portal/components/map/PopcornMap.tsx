@@ -16,7 +16,9 @@ import {
 	type Icon,
 	MagnifyingGlassMinusIcon,
 	MagnifyingGlassPlusIcon,
+	MapTrifoldIcon,
 	PopcornIcon,
+	SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -35,6 +37,7 @@ import { testId } from "@/lib/testUtils";
 import { KIND_ICON, kindLabel } from "@/portal/components/verify/receiptLabels";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { getPopcornMap } from "./api";
+import { Categories } from "./Categories";
 import {
 	type Camera,
 	centreAt,
@@ -83,6 +86,7 @@ const BackToReceipt = ({ onClick }: { onClick: () => void }) => (
 		size="sm"
 		px="xs"
 		className="shrink-0"
+		{...WRAP}
 		onClick={onClick}
 		{...testId("portal-map-back-to-receipt")}
 	>
@@ -145,10 +149,10 @@ const FinishPill = ({
 const Bar = ({ children }: { children: ReactNode }) => (
 	<Box
 		bg="var(--app-background)"
-		className="border-t px-4 py-2"
+		className="shrink-0 border-t px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
 		style={{ borderColor: "var(--app-rule-color)" }}
 	>
-		<Group data-steps wrap="nowrap" gap="sm">
+		<Group data-steps justify="space-between" gap="xs">
 			{children}
 		</Group>
 	</Box>
@@ -236,6 +240,8 @@ const OverviewCopy = ({
 	view: PopcornMapView;
 	own: boolean;
 }) => {
+	if (!own && (view.scope === "own" || view.nodes.every((n) => n.mine)))
+		return <Trans>This map shows the contributions from this receipt.</Trans>;
 	if (view.scope === "own")
 		return (
 			<Trans>
@@ -276,8 +282,11 @@ const MapView = ({
 	const stageRef = useRef<HTMLElement>(null);
 	const worldRef = useRef<HTMLDivElement>(null);
 	const [step, setStep] = useState<Step>("overview");
-	const stepRef = useRef<Step>("overview");
-	stepRef.current = step;
+	// Mount the long list only on first use, then keep the filter and scroll position.
+	const [mode, setMode] = useState<"initial" | "map" | "categories">("initial");
+	const byCategory = mode === "categories";
+	const target = useRef<string | null>(null);
+	const autoFit = useRef(true);
 	const tierRef = useRef<Tier>("icon");
 	const [size, setSize] = useState<Size>({ h: 0, w: 0 });
 
@@ -308,8 +317,7 @@ const MapView = ({
 			"--lines",
 			String(Math.max(1, Math.floor((132 * cam.k - 48) / 20))),
 		);
-		const tier =
-			stepRef.current === "overview" ? "icon" : tierOf(cam.k, tierRef.current);
+		const tier = tierOf(cam.k, tierRef.current);
 		tierRef.current = tier;
 		el.dataset.tier = tier;
 	}, []);
@@ -320,15 +328,19 @@ const MapView = ({
 			?.getAttribute("data-node");
 		const p = id ? positions.get(id) : undefined;
 		if (!p) return false;
+		autoFit.current = false;
 		pz.animateTo(centreAt(p, TAP_K, size));
 		return true;
 	};
 
 	const pz = usePanZoom(stageRef, {
-		enabled: step !== "overview",
+		enabled: !byCategory,
 		max: range.max,
 		min: range.min,
 		onChange: write,
+		onMove: () => {
+			autoFit.current = false;
+		},
 		onTap: tap,
 	});
 
@@ -348,10 +360,10 @@ const MapView = ({
 		return () => observer.disconnect();
 	}, []);
 
-	// The overview shows the whole map, re-fitted when the stage changes size. Later steps
-	// leave the camera where the person put it.
+	// Keep the full view fitted until someone takes control of the camera.
 	useLayoutEffect(() => {
-		if (size.w === 0 || size.h === 0 || stepRef.current !== "overview") return;
+		if (size.w === 0 || size.h === 0 || !autoFit.current) return;
+		pz.stop();
 		pz.set(fit);
 	}, [fit, pz, size.w, size.h]);
 
@@ -362,6 +374,7 @@ const MapView = ({
 	useLayoutEffect(() => {
 		if (shownStep.current === step) return;
 		shownStep.current = step;
+		autoFit.current = step !== "focus";
 		const stage = {
 			h: stageRef.current?.clientHeight ?? 0,
 			w: stageRef.current?.clientWidth ?? 0,
@@ -395,24 +408,75 @@ const MapView = ({
 	const mine = new Set(view.nodes.filter((n) => n.mine).map((n) => n.id));
 	// Nobody else on the map: the focus step goes straight to the last pill.
 	const onlyMine = view.scope === "own" || mine.size === view.nodes.length;
-	const gestures = step !== "overview";
+	// Switch views without unmounting the pan/zoom surface. When the user
+	// chose a card, wait for the viewport to be visible before centring it.
+	useLayoutEffect(() => {
+		if (byCategory || !target.current) return;
+		const point = positions.get(target.current);
+		target.current = null;
+		const stage = stageRef.current;
+		if (!point || !stage) return;
+		stage.focus({ preventScroll: true });
+		pz.animateTo(
+			centreAt(point, TAP_K, { h: stage.clientHeight, w: stage.clientWidth }),
+		);
+	}, [positions, pz, byCategory]);
 
 	return (
 		<Page>
-			<Stack gap={4} className="px-4 py-2" aria-live="polite">
-				<Text size="md" {...testId("portal-map-copy")}>
-					{step === "overview" ? (
-						<OverviewCopy view={view} own={own} />
+			<Stack gap={6} className="px-4 py-2">
+				<Button.Group className="mx-auto w-full max-w-sm">
+					<Button
+						size="sm"
+						h={44}
+						className="flex-1"
+						px="xs"
+						variant={byCategory ? "default" : "filled"}
+						aria-pressed={!byCategory}
+						onClick={() => setMode("map")}
+						leftSection={<MapTrifoldIcon size={18} />}
+						{...testId("portal-map-view")}
+					>
+						<Trans>Map</Trans>
+					</Button>
+					<Button
+						size="sm"
+						h={44}
+						className="flex-1"
+						px="xs"
+						variant={byCategory ? "filled" : "default"}
+						aria-pressed={byCategory}
+						onClick={() => {
+							pz.stop();
+							setMode("categories");
+						}}
+						leftSection={<SquaresFourIcon size={18} />}
+						{...testId("portal-category-view")}
+					>
+						<Trans>Categories</Trans>
+					</Button>
+				</Button.Group>
+				<Text
+					size="sm"
+					className={classes.hint}
+					aria-live="polite"
+					{...testId("portal-map-copy")}
+				>
+					{byCategory ? (
+						<Trans>Choose a card to find it on the map.</Trans>
+					) : step === "overview" ? (
+						<>
+							<OverviewCopy view={view} own={own} />{" "}
+							<Trans>
+								Tap a point to read it. Drag to move or pinch to zoom.
+							</Trans>
+						</>
 					) : step === "focus" ? (
 						<Trans>
-							Zoom in further for the quote and date, or pan around your
-							neighbours.
+							Tap a point to read it. Drag to move or pinch to zoom.
 						</Trans>
 					) : (
-						<Trans>
-							This is everyone in the room so far. Pinch and pan to explore, or
-							start your own.
-						</Trans>
+						<Trans>These are the contributions shared so far.</Trans>
 					)}
 				</Text>
 				{view.capped && (
@@ -421,93 +485,119 @@ const MapView = ({
 					</Text>
 				)}
 			</Stack>
-			<div className="relative flex-1">
-				<section
-					ref={stageRef}
-					className={classes.stage}
-					data-gestures={gestures ? "on" : "off"}
-					tabIndex={gestures ? 0 : -1}
-					aria-label={t`Popcorn map`}
-					{...testId("portal-map-stage")}
-				>
+			<div className="relative min-h-0 flex-1">
+				{mode !== "initial" && (
 					<div
-						ref={worldRef}
-						className={classes.world}
-						data-step={step}
-						aria-hidden
-						{...testId("portal-map-world")}
+						className={
+							byCategory ? "absolute inset-0" : "invisible absolute inset-0"
+						}
+						aria-hidden={!byCategory}
 					>
-						<svg className={classes.edges} role="presentation">
-							{view.edges.map((e) => {
-								const a = positions.get(e.source);
-								const b = positions.get(e.target);
-								if (!a || !b) return null;
+						<Categories
+							nodes={view.nodes}
+							own={own}
+							formatDate={formatDate}
+							onSelect={(id) => {
+								target.current = id;
+								autoFit.current = false;
+								setMode("map");
+							}}
+						/>
+					</div>
+				)}
+				<div
+					className={`absolute inset-0 flex flex-col ${byCategory ? "invisible" : ""}`}
+					aria-hidden={byCategory}
+				>
+					<section
+						ref={stageRef}
+						className={classes.stage}
+						data-gestures={byCategory ? "off" : "on"}
+						tabIndex={byCategory ? -1 : 0}
+						aria-label={t`Popcorn map`}
+						{...testId("portal-map-stage")}
+					>
+						<div
+							ref={worldRef}
+							className={classes.world}
+							data-step={step}
+							aria-hidden
+							{...testId("portal-map-world")}
+						>
+							<svg className={classes.edges} role="presentation">
+								{view.edges.map((e) => {
+									const a = positions.get(e.source);
+									const b = positions.get(e.target);
+									if (!a || !b) return null;
+									return (
+										<line
+											key={`${e.source}-${e.target}`}
+											className={classes.edge}
+											data-mine={
+												mine.has(e.source) || mine.has(e.target) || undefined
+											}
+											x1={a.x}
+											y1={a.y}
+											x2={b.x}
+											y2={b.y}
+										/>
+									);
+								})}
+							</svg>
+							{view.nodes.map((node) => {
+								const p = positions.get(node.id);
+								if (!p) return null;
+								const KindIcon = kindIcon(node.kind);
+								const date = node.date ? formatDate(node.date) : null;
 								return (
-									<line
-										key={`${e.source}-${e.target}`}
-										className={classes.edge}
-										data-mine={
-											mine.has(e.source) || mine.has(e.target) || undefined
-										}
-										x1={a.x}
-										y1={a.y}
-										x2={b.x}
-										y2={b.y}
-									/>
-								);
-							})}
-						</svg>
-						{view.nodes.map((node) => {
-							const p = positions.get(node.id);
-							if (!p) return null;
-							const KindIcon = kindIcon(node.kind);
-							const date = node.date ? formatDate(node.date) : null;
-							return (
-								<div
-									key={node.id}
-									className={classes.node}
-									data-node={node.id}
-									data-mine={node.mine || undefined}
-									style={{ left: p.x, top: p.y }}
-								>
-									<div className={classes.content}>
-										<span className={classes.chip}>
-											<KindIcon size={16} weight="light" />
-										</span>
-										<div className={classes.card}>
-											<span className={classes.kind}>
+									<div
+										key={node.id}
+										className={classes.node}
+										data-node={node.id}
+										data-mine={node.mine || undefined}
+										style={{ left: p.x, top: p.y }}
+									>
+										<div className={classes.content}>
+											<span className={classes.chip}>
 												<KindIcon size={16} weight="light" />
-												<Text component="span" size="sm" c="dimmed">
-													{kindLabel(node.kind)}
-												</Text>
 											</span>
-											<Text size="sm" className={classes.phrase}>
-												{node.phrase}
-											</Text>
-											<div className={classes.detail}>
-												{node.quote && (
-													<Text size="xs" c="dimmed" className={classes.quote}>
-														“{node.quote}”
+											<div className={classes.card}>
+												<span className={classes.kind}>
+													<KindIcon size={16} weight="light" />
+													<Text component="span" size="sm" c="dimmed">
+														{kindLabel(node.kind)}
 													</Text>
-												)}
-												{date && (
-													<Text size="xs" c="dimmed">
-														{date}
-													</Text>
-												)}
+												</span>
+												<Text size="sm" className={classes.phrase}>
+													{node.phrase}
+												</Text>
+												<div className={classes.detail}>
+													{node.quote && (
+														<Text
+															size="xs"
+															c="dimmed"
+															className={classes.quote}
+														>
+															“{node.quote}”
+														</Text>
+													)}
+													{date && (
+														<Text size="xs" c="dimmed">
+															{date}
+														</Text>
+													)}
+												</div>
 											</div>
 										</div>
 									</div>
-								</div>
-							);
-						})}
-					</div>
-				</section>
-				{gestures && (
+								);
+							})}
+						</div>
+					</section>
 					<div className={classes.controls}>
 						<ActionIcon
-							variant="subtle"
-							size="lg"
+							variant="default"
+							size={44}
 							aria-label={t`Zoom in`}
 							onClick={() => pz.zoomBy(1.5)}
 							{...testId("portal-map-zoom-in")}
@@ -515,51 +605,66 @@ const MapView = ({
 							<MagnifyingGlassPlusIcon size={20} weight="light" />
 						</ActionIcon>
 						<ActionIcon
-							variant="subtle"
-							size="lg"
+							variant="default"
+							size={44}
 							aria-label={t`Zoom out`}
 							onClick={() => pz.zoomBy(1 / 1.5)}
 							{...testId("portal-map-zoom-out")}
 						>
 							<MagnifyingGlassMinusIcon size={20} weight="light" />
 						</ActionIcon>
-						<ActionIcon
-							variant="subtle"
-							size="lg"
-							aria-label={t`Show the whole map`}
-							onClick={() => pz.animateTo(fit)}
+						<Button
+							size="sm"
+							h={44}
+							px="sm"
+							variant="default"
+							leftSection={<CornersOutIcon size={19} weight="light" />}
+							onClick={() => {
+								autoFit.current = true;
+								pz.animateTo(fit);
+							}}
 							{...testId("portal-map-fit")}
 						>
-							<CornersOutIcon size={20} weight="light" />
-						</ActionIcon>
+							<Trans>Recenter</Trans>
+						</Button>
 					</div>
-				)}
-				<ul className="sr-only">
-					{view.nodes.map((node) => (
-						<li key={node.id}>
-							{kindLabel(node.kind)}: {node.phrase}
-							{node.mine ? `, ${t`yours`}` : ""}
-						</li>
-					))}
-				</ul>
+					<ul className="sr-only">
+						{view.nodes.map((node) => (
+							<li key={node.id}>
+								{kindLabel(node.kind)}: {node.phrase}
+								{node.mine ? `, ${own ? t`yours` : t`This receipt`}` : ""}
+							</li>
+						))}
+					</ul>
+				</div>
 			</div>
 			<Bar>
 				<BackToReceipt onClick={nav.receipt} />
-				{step === "overview" ? (
+				{byCategory ? (
+					<FinishPill projectId={projectId} token={token} own={own} />
+				) : step === "overview" ? (
 					<Button
 						variant="filled"
 						size="md"
 						rightSection={<ArrowRightIcon size={16} weight="light" />}
+						{...WRAP}
 						onClick={() => setStep("focus")}
 						{...testId("portal-map-next")}
 					>
-						<Trans>Next</Trans>
+						{!view.focus ? (
+							<Trans>Zoom in</Trans>
+						) : own ? (
+							<Trans>Find my points</Trans>
+						) : (
+							<Trans>Find this receipt</Trans>
+						)}
 					</Button>
 				) : step === "focus" && !onlyMine ? (
 					<Button
 						variant="filled"
 						size="md"
 						rightSection={<ArrowRightIcon size={16} weight="light" />}
+						{...WRAP}
 						onClick={() => setStep("everyone")}
 						{...testId("portal-map-see-everyone")}
 					>

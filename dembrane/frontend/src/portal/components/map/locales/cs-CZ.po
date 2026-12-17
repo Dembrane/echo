@@ -17,6 +17,10 @@ msgstr ""
 msgid "After you open the map, this receipt is read-only."
 msgstr "Po otevření mapy už toto potvrzení nepůjde upravit."
 
+#: src/portal/components/map/Categories.tsx
+msgid "All categories"
+msgstr "Všechny kategorie"
+
 #: src/portal/components/map/PopcornMap.tsx
 #~ msgid "Back"
 #~ msgstr "Zpět"
@@ -24,6 +28,23 @@ msgstr "Po otevření mapy už toto potvrzení nepůjde upravit."
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Back to receipt"
 msgstr "Zpět na stvrzenku"
+
+#: src/portal/components/map/PopcornMap.tsx
+#: src/portal/components/map/Categories.tsx
+msgid "Categories"
+msgstr "Kategorie"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Choose a card to find it on the map."
+msgstr "Vyberte kartu a najděte ji na mapě."
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Find my points"
+msgstr "Moje příspěvky"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Find this receipt"
+msgstr "Najít toto potvrzení"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Here you can see this receipt's contributions and how they relate to others."
@@ -38,8 +59,12 @@ msgid "Here you can see your contributions and how they relate to others."
 msgstr "Zde vidíte své příspěvky a jejich souvislosti s ostatními."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Next"
-msgstr "Další"
+msgid "Map"
+msgstr "Mapa"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Next"
+#~ msgstr "Další"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "No Popcorns on this map yet."
@@ -52,6 +77,10 @@ msgstr "Na této mapě zatím nejsou žádné Popcorns."
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Popcorn map"
 msgstr "Popcorn mapa"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Recenter"
+msgstr "Vycentrovat"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Record another"
@@ -69,9 +98,13 @@ msgstr "Zobrazit všechny"
 msgid "See the map"
 msgstr "Zobrazit mapu"
 
+#: src/portal/components/map/Categories.tsx
+msgid "Show on map"
+msgstr "Zobrazit na mapě"
+
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Show the whole map"
-msgstr "Zobrazit celou mapu"
+#~ msgid "Show the whole map"
+#~ msgstr "Zobrazit celou mapu"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Showing the 300 newest Popcorns."
@@ -97,12 +130,30 @@ msgid "portal.map.start_own_project"
 msgstr "Založte si vlastní projekt"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
-msgstr "Tohle jsou zatím všichni v místnosti. Prozkoumávejte přiblížením a posouváním, nebo si založte vlastní."
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Tap a point to read it. Drag to move or pinch to zoom."
+msgstr "Klepnutím na bod si ho přečtete. Tažením mapu posunete, dvěma prsty ji přiblížíte."
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "These are the contributions shared so far."
+msgstr "Toto jsou zatím sdílené příspěvky."
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
+#~ msgstr "Tohle jsou zatím všichni v místnosti. Prozkoumávejte přiblížením a posouváním, nebo si založte vlastní."
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "This map is not available."
 msgstr "Tato mapa není k dispozici."
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "This map shows the contributions from this receipt."
+msgstr "Mapa zobrazuje příspěvky z tohoto potvrzení."
+
+#: src/portal/components/map/PopcornMap.tsx
+#: src/portal/components/map/Categories.tsx
+msgid "This receipt"
+msgstr "Toto potvrzení"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "You are the first on this map. Others appear here as they add theirs."
@@ -112,13 +163,18 @@ msgstr "Jste na této mapě první. Ostatní se zde objeví, jakmile přidají s
 msgid "yours"
 msgstr "vaše"
 
+#: src/portal/components/map/Categories.tsx
+msgid "Yours"
+msgstr "Váš příspěvek"
+
+#: src/portal/components/map/PopcornMap.tsx
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Zoom in"
 msgstr "Přiblížit"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Zoom in further for the quote and date, or pan around your neighbours."
-msgstr "Přibližte si mapu pro citaci a datum, nebo se posouvejte mezi sousedy."
+#~ msgid "Zoom in further for the quote and date, or pan around your neighbours."
+#~ msgstr "Přibližte si mapu pro citaci a datum, nebo se posouvejte mezi sousedy."
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Zoom out"
