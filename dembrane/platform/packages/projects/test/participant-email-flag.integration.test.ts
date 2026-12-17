@@ -161,6 +161,137 @@ run("participant email flag and cross-pollination", () => {
     expect(await stored(id)).toMatchObject({ notify: false });
   });
 
+  test("Explore slots keep their own instructions, bounds and timing on save", async () => {
+    const id = await project();
+    const card = {
+      id: newId(),
+      mode: "custom",
+      prompt: "Ask about rent.",
+      rounds: 3,
+      endsAt: null,
+      crossPollination: false,
+    };
+    const timed = {
+      ...card,
+      id: newId(),
+      mode: "brainstorm",
+      prompt: "",
+      rounds: 1,
+      crossPollination: true,
+      endsAt: "2027-03-19T13:00:00.000Z",
+    };
+    const settings = { explore: [card, timed], hostImages: [] };
+    const result = await patch("off", id, {
+      is_get_reply_enabled: true,
+      explore_card_positions: [0, 0],
+      portal_card_settings: settings,
+    });
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ portal_card_settings: settings });
+    for (const bad of [
+      { ...card, id: timed.id },
+      { ...card, mode: "unknown" },
+      { ...card, rounds: 0 },
+      { ...card, rounds: 6 },
+      { ...card, rounds: 1.5 },
+      { ...card, endsAt: "12:00" },
+      { ...card, prompt: "a".repeat(20001) },
+      { ...card, crossPollination: "true" },
+    ]) {
+      expect(
+        (await patch("off", id, { portal_card_settings: { ...settings, explore: [bad, timed] } }))
+          .status,
+      ).toBe(422);
+    }
+    expect((await patch("off", id, { explore_card_positions: [0] })).status).toBe(422);
+    expect(
+      (await sql`select portal_card_settings from project where id=${id}`)[0]?.portal_card_settings,
+    ).toEqual(settings);
+  });
+
+  test("card pictures are scoped to a project's open portal, survive a copy and leave on removal", async () => {
+    const id = await project();
+    const other = await project();
+    const pixel = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDvWmAAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    const data = await new Bun.Image(pixel).jpeg().dataurl();
+    const image = { id: newId(), alt: "Bus stop" };
+    const explore = {
+      id: newId(),
+      mode: "summarize",
+      prompt: "",
+      rounds: 1,
+      endsAt: null,
+      crossPollination: false,
+      image: { id: newId(), alt: "Shelter" },
+    };
+    const settings = { hostImages: [{ index: 0, imageOnly: true, image }], explore: [explore] };
+    const payload = {
+      portal_card_settings: settings,
+      explore_card_positions: [1],
+      is_get_reply_enabled: true,
+    };
+    const withBytes = (data: string) => ({
+      ...payload,
+      portal_card_settings: {
+        explore: [{ ...explore, image: { ...explore.image, data } }],
+        hostImages: [{ index: 0, imageOnly: true, image: { ...image, data } }],
+      },
+    });
+    for (const bad of [
+      "https://example.org/a",
+      "data:image/svg+xml;base64,QQ==",
+      "data:image/jpeg;base64,AA==",
+      `data:image/jpeg;base64,${"b".repeat(450000)}`,
+    ]) {
+      expect((await patch("off", id, withBytes(bad))).status).toBe(422);
+    }
+    const saved = await patch("off", id, withBytes(data));
+    expect(saved.status).toBe(200);
+    expect(
+      ((await saved.json()) as { portal_card_settings: unknown }).portal_card_settings,
+    ).toEqual(settings);
+    expect((await patch("off", id, payload)).status).toBe(200);
+    const get = (p: string, i = image.id) =>
+      apps.off.request(`/api/participant/projects/${p}/card-images/${i}`);
+    const pic = await get(id);
+    expect(pic.status).toBe(200);
+    expect(pic.headers.get("content-type")).toBe("image/webp");
+    expect(await new Bun.Image(await pic.arrayBuffer()).metadata()).toEqual({
+      format: "webp",
+      width: 1,
+      height: 1,
+    });
+    expect((await get(id, explore.image.id)).status).toBe(200);
+    expect((await get(other)).status).toBe(404);
+    expect((await patch("off", other, payload)).status).toBe(422);
+    expect(
+      (await sql`select portal_card_settings from project where id=${other}`)[0]
+        ?.portal_card_settings,
+    ).toBeNull();
+    const headers = { "x-app": owner.appUserId, "x-directus": owner.directusUserId };
+    const copy = await apps.off.request(`/api/projects/${id}/clone`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json" },
+      body: JSON.stringify({ name: "Copy" }),
+    });
+    expect(copy.status).toBe(200);
+    const cid = (await copy.json()) as string;
+    await sql`update project set is_share_gate_pending=true where id=${id}`;
+    expect((await get(id)).status).toBe(404);
+    await sql`update project set is_conversation_allowed=false,is_share_gate_pending=false where id=${id}`;
+    expect((await get(id)).status).toBe(404);
+    expect(
+      (await apps.off.request(`/api/v2/projects/${id}/card-images/${image.id}`, { headers }))
+        .status,
+    ).toBe(200);
+    expect((await patch("off", id, { portal_card_settings: null })).status).toBe(200);
+    expect(await sql`select id from project_card_image where project_id=${id}`).toHaveLength(0);
+    expect(await sql`select id from project_card_image where project_id=${cid}`).toHaveLength(2);
+  });
+
   test("flag off: the editor's save of everything else still works with both settings off", async () => {
     const id = await project();
     const res = await patch("off", id, {

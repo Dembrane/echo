@@ -56,7 +56,7 @@ run("Explore cross-pollination", () => {
     await a.end();
   });
 
-  async function reply(): Promise<string> {
+  async function reply(slot?: { id: string; round: number }): Promise<string> {
     calls.length = 0;
     const d = {
       db: database.db,
@@ -68,7 +68,7 @@ run("Explore cross-pollination", () => {
     };
     const lines: string[] = [];
     await withPayer({ ref: "conversation", id: current }, async () => {
-      for await (const l of replyProtocol(d, current, "en")) lines.push(l);
+      for await (const l of replyProtocol(d, current, "en", slot)) lines.push(l);
     });
     expect(lines.join("")).toContain("What would change");
     expect(calls).toHaveLength(1);
@@ -136,6 +136,46 @@ run("Explore cross-pollination", () => {
     expect(payload).toContain("Ask the group one open question, at most 25 words");
     expect(payload).not.toContain("1-3 sentences");
     expect(payload).not.toContain("we/our");
+  });
+
+  test("each card chooses its own prompt, mode and access to other groups even after reordering", async () => {
+    const mine = {
+      id: "cc56eaee-ddf1-4803-9c70-4c5ed0081cbe",
+      mode: "custom",
+      prompt: "Ask about bus lanes.",
+      crossPollination: false,
+      rounds: 2,
+      endsAt: null,
+    };
+    const peers = {
+      ...mine,
+      id: "8c7c40e5-5f34-4dd9-9cb4-ee2c290dbf31",
+      mode: "summarize",
+      prompt: "",
+      crossPollination: true,
+      endsAt: "2026-11-10T12:15:00Z",
+    };
+    const save = async (reorder = false) => {
+      const cards = { explore: reorder ? [peers, mine] : [mine, peers], hostImages: [] };
+      await sql`update project set portal_card_settings=${sql.json(cards)},explore_card_positions=ARRAY[0,1] where id=${project}`;
+    };
+    await save();
+    try {
+      const payload = await reply({ id: mine.id, round: 1 });
+      expect(payload).toContain(mine.prompt);
+      expect(payload).not.toContain(SAID_THERE);
+      await save(true);
+      const next = await reply({ id: peers.id, round: 1 });
+      expect(next).toContain("Ask the group one open question");
+      expect(next).toContain(SAID_THERE);
+      expect(next).not.toContain(mine.prompt);
+      noPeople(next);
+      const again = await reply({ id: mine.id, round: 2 });
+      expect(again).toContain(mine.prompt);
+      expect(again).not.toContain(SAID_THERE);
+    } finally {
+      await sql`update project set portal_card_settings=null,explore_card_positions=null where id=${project}`;
+    }
   });
 
   test("a custom prompt keeps the wrapper it had", async () => {

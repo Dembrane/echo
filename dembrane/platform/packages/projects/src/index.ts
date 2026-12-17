@@ -15,6 +15,7 @@ export {
   SHARE_GATE_ON,
   shareGateHeld,
 } from "./legal";
+export { type ExploreCard, publicPortalCards, readPortalCards } from "./portal-cards";
 export { REPORT_PROGRESS_CHANNEL } from "./progress";
 export {
   applyOverrides,

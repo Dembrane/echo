@@ -3,7 +3,12 @@ import { ForbiddenError, NotFoundError, newId } from "@dembrane/core";
 import { schema } from "@dembrane/db";
 import { directusTime } from "@dembrane/http";
 import { pydanticIso } from "@dembrane/legacy-shape";
-import { admitsParticipants, effectiveLegalBasis, organiserName } from "@dembrane/projects";
+import {
+  admitsParticipants,
+  effectiveLegalBasis,
+  organiserName,
+  publicPortalCards,
+} from "@dembrane/projects";
 import { enqueueConversationEvent, webhooksStorage } from "@dembrane/webhooks";
 import { and, eq, inArray } from "drizzle-orm";
 import { createChunk, deleteChunk, type NewChunk } from "../chunks";
@@ -245,6 +250,9 @@ export async function publicProject(d: PortalDeps, projectId: string) {
     is_card_portal_enabled: project.is_card_portal_enabled,
     anonymize_transcripts: Boolean(project.anonymize_transcripts),
     explore_card_positions: project.explore_card_positions,
+    portal_card_plan: project.is_card_portal_enabled
+      ? publicPortalCards(project.portal_card_settings)
+      : null,
     is_project_invite_enabled: project.is_project_invite_enabled,
     is_verify_enabled: project.is_verify_enabled,
     is_verify_on_finish_enabled: project.is_verify_on_finish_enabled,

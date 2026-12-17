@@ -13,6 +13,7 @@ import {
   inArray,
   isNull,
   ne,
+  notInArray,
   or,
   type SQL,
   sql,
@@ -22,6 +23,7 @@ import type postgres from "postgres";
 
 const {
   project,
+  project_card_image,
   project_tag,
   conversation,
   conversation_chunk,
@@ -165,6 +167,52 @@ export function projectsStorage(db: Db) {
 
     async insertProject(values: typeof project.$inferInsert) {
       await db.insert(project).values(values);
+    },
+
+    async cardImage(projectId: string, id: string) {
+      if (!isUuid(id)) return null;
+      const [row] = await db
+        .select({ content: project_card_image.content })
+        .from(project_card_image)
+        .where(and(eq(project_card_image.project_id, projectId), eq(project_card_image.id, id)));
+      return row?.content ?? null;
+    },
+
+    /** Called under the project update lock. No staging files or orphaned images.
+     * A stale tab cannot attach another project's image by guessing its ID. */
+    async syncCardImages(
+      projectId: string,
+      ids: string[],
+      uploads: { id: string; content: string }[],
+    ) {
+      const owned = eq(project_card_image.project_id, projectId);
+      if (uploads.length) {
+        await db
+          .insert(project_card_image)
+          .values(uploads.map((upload) => ({ ...upload, project_id: projectId })))
+          .onConflictDoNothing();
+      }
+      await db
+        .delete(project_card_image)
+        .where(ids.length ? and(owned, notInArray(project_card_image.id, ids)) : owned);
+      if (!ids.length) return true;
+      const [kept] = await db.select({ total: count() }).from(project_card_image).where(owned);
+      return kept?.total === ids.length;
+    },
+
+    async copyCardImages(sourceId: string, projectId: string, ids: string[]) {
+      if (!ids.length) return true;
+      const rows = await db
+        .select({ id: project_card_image.id, content: project_card_image.content })
+        .from(project_card_image)
+        .where(
+          and(eq(project_card_image.project_id, sourceId), inArray(project_card_image.id, ids)),
+        );
+      if (rows.length !== ids.length) return false;
+      await db
+        .insert(project_card_image)
+        .values(rows.map((row) => ({ ...row, project_id: projectId })));
+      return true;
     },
 
     async projectsInWorkspaces(

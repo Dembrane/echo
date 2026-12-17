@@ -147,6 +147,25 @@ run("portal uploads and audio routes", () => {
     expect(await mode((await start(true)).id)).toBe(true);
   });
 
+  test("the portal receives card timings and images without private Explore instructions", async () => {
+    const projectId = newId(),
+      id = newId(),
+      image = { id: newId(), alt: "A flooded street" };
+    const card = { id, rounds: 3, endsAt: null, image };
+    const settings = {
+      hostImages: [],
+      explore: [
+        { ...card, mode: "custom", prompt: "A private instruction", crossPollination: false },
+      ],
+    };
+    await sql`insert into project (id, name, language, is_conversation_allowed, is_get_reply_enabled, explore_card_positions, portal_card_settings)
+      values (${projectId}, 'Privacy', 'en', true, true, ARRAY[0], ${sql.json(settings)})`;
+    const res = await app.request(`/api/participant/projects/${projectId}`);
+    const value = (await res.json()) as { portal_card_plan: unknown };
+    expect(value.portal_card_plan).toEqual({ hostImages: [], explore: [card] });
+    expect(JSON.stringify(value)).not.toContain("A private instruction");
+  });
+
   test("initiate with a tag the participant picked links the tag to the conversation", async () => {
     await seed(sql, newId());
     const tag = newId();

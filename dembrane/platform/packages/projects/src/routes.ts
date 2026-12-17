@@ -48,7 +48,7 @@ const updateShape = Object.fromEntries(
     const kind =
       f === "explore_card_positions"
         ? list(int({ ge: 0 }))
-        : f === "host_guide" || f === "receipt_template"
+        : f === "host_guide" || f === "receipt_template" || f === "portal_card_settings"
           ? dict()
           : f === "conversation_ask_for_participant_name_label"
             ? str({ max: NAME_LABEL_MAX })
@@ -369,6 +369,31 @@ export function projectRoutes(deps: ProjectRoutesDeps) {
     });
     const { workspace_id: workspaceId, ...rest } = query;
     return c.json(await projects.listMyProjects(d, who, { ...rest, workspaceId }));
+  });
+
+  app.get("/api/v2/projects/:project_id/card-images/:image_id", async (c) => {
+    const data = await projects.cardImage(
+      d,
+      requireUser(c),
+      c.req.param("project_id"),
+      c.req.param("image_id"),
+    );
+    c.header("Cache-Control", "private, no-store");
+    return c.json({ data: `data:image/webp;base64,${data}` });
+  });
+
+  app.get("/api/participant/projects/:project_id/card-images/:image_id", async (c) => {
+    const data = await projects.cardImage(
+      d,
+      null,
+      c.req.param("project_id"),
+      c.req.param("image_id"),
+    );
+    return c.body(Buffer.from(data, "base64"), 200, {
+      "Content-Type": "image/webp",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, no-store",
+    });
   });
 
   app.patch("/api/v2/bff/projects/:project_id", async (c) => {

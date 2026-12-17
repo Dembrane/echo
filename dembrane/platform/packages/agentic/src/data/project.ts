@@ -38,6 +38,7 @@ export async function projectSettings(d: DataDeps, who: Signed, projectId: strin
     "receipt_template",
     "is_card_portal_enabled",
     "explore_card_positions",
+    "portal_card_settings",
     "is_project_invite_enabled",
     ...(d.participantEmail ? [] : PARTICIPANT_EMAIL_FIELDS.filter((f) => project[f] !== true)),
   ]);

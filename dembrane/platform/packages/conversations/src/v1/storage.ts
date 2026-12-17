@@ -327,14 +327,40 @@ export function v1Store(db: Db) {
       return { chunks, replies: [] };
     },
 
-    async storeReply(conversationId: string, content: string, now: Date) {
-      await db.insert(conversation_reply).values({
-        id: newId(),
-        conversation_id: conversationId,
-        content_text: content,
-        type: "assistant_reply",
-        date_created: now.toISOString(),
-      });
+    // Independent of the bounded prompt history, which may have dropped earlier rounds.
+    async replyAt(conversationId: string, cardId: string, round: number) {
+      const [row] = await db
+        .select({ content: conversation_reply.content_text })
+        .from(conversation_reply)
+        .where(
+          and(
+            eq(conversation_reply.conversation_id, conversationId),
+            eq(conversation_reply.explore_card_id, cardId),
+            eq(conversation_reply.explore_round, round),
+            eq(conversation_reply.type, "assistant_reply"),
+          ),
+        );
+      return row?.content ?? null;
+    },
+
+    async storeReply(
+      conversationId: string,
+      content: string,
+      now: Date,
+      slot?: { id: string; round: number },
+    ) {
+      await db
+        .insert(conversation_reply)
+        .values({
+          explore_card_id: slot?.id,
+          explore_round: slot?.round,
+          id: newId(),
+          conversation_id: conversationId,
+          content_text: content,
+          type: "assistant_reply",
+          date_created: now.toISOString(),
+        })
+        .onConflictDoNothing();
     },
   };
 }

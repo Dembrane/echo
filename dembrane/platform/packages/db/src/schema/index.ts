@@ -1465,6 +1465,9 @@ export const conversation_reply = pgTable(
   "conversation_reply",
   {
     content_text: text(),
+    // Legacy replies have no slot. New ones resume on the same card after reload.
+    explore_card_id: uuid(),
+    explore_round: integer(),
     conversation_id: varchar({ length: 255 }).default(sql`NULL`),
     date_created: timestamp({ withTimezone: true, mode: "string" }),
     id: uuid().primaryKey().notNull(),
@@ -1478,6 +1481,9 @@ export const conversation_reply = pgTable(
       foreignColumns: [conversation.id],
       name: "conversation_reply_reply_foreign",
     }).onDelete("set null"),
+    uniqueIndex("conversation_reply_explore_slot")
+      .on(table.conversation_id, table.explore_card_id, table.explore_round)
+      .where(sql`${table.explore_card_id} is not null`),
   ],
 );
 
@@ -2875,6 +2881,8 @@ export const project = pgTable(
     // Each number is the number of host cards preceding an Explore step.
     // Null means one follow-up at the end when Explore is enabled.
     explore_card_positions: integer().array(),
+    // Ordered Explore instructions and references to separately stored card images.
+    portal_card_settings: jsonb(),
     is_project_invite_enabled: boolean().notNull().default(false),
     is_enhanced_audio_processing_enabled: boolean().default(false),
     is_get_reply_enabled: boolean().default(false),
@@ -2943,6 +2951,25 @@ export const project = pgTable(
       foreignColumns: [workspace.id],
       name: "project_workspace_id_foreign",
     }).onDelete("set null"),
+  ],
+);
+
+/** Public only while attached to an open portal. Store normalized, bounded WebP
+ * separately so project lists and model contexts never load the image bytes. */
+export const project_card_image = pgTable(
+  "project_card_image",
+  {
+    project_id: uuid().notNull(),
+    id: uuid().notNull(),
+    content: text().notNull(),
+  },
+  (t): PgTableExtraConfigValue[] => [
+    primaryKey({ columns: [t.project_id, t.id] }),
+    foreignKey({
+      columns: [t.project_id],
+      foreignColumns: [project.id],
+      name: "project_card_image_project_foreign",
+    }).onDelete("cascade"),
   ],
 );
 

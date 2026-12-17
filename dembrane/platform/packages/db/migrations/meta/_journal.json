@@ -547,6 +547,13 @@
       "when": 1797523391796,
       "tag": "0077_expand_incognito_default",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797524287013,
+      "tag": "0078_expand_portal_cards",
+      "breakpoints": true
     }
   ]
 }

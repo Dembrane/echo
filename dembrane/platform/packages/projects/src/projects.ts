@@ -20,6 +20,7 @@ import { directusRow, pythonIso } from "@dembrane/legacy-shape";
 import { PROJECT_PROVIDER_EVENT } from "@dembrane/llm";
 import type { JobSink } from "@dembrane/queue";
 import {
+  admitsParticipants,
   isExternalClient,
   legalBlock,
   legalWrite,
@@ -27,6 +28,7 @@ import {
   shareGateHeld,
   workspaceNamesOrganiser,
 } from "./legal";
+import { imagesOf, preparePortalCards, readPortalCards } from "./portal-cards";
 import { parseReceiptTemplate } from "./receipt-template";
 import { type ProjectsStorage, projectsStorage, type Row } from "./storage";
 
@@ -156,6 +158,7 @@ async function writeClone(
     is_enhanced_audio_processing_enabled: src.is_enhanced_audio_processing_enabled,
     is_get_reply_enabled: src.is_get_reply_enabled,
     explore_card_positions: src.explore_card_positions,
+    portal_card_settings: src.portal_card_settings,
     is_project_invite_enabled: src.is_project_invite_enabled,
     is_get_reply_cross_pollination_enabled: src.is_get_reply_cross_pollination_enabled,
     get_reply_mode: src.get_reply_mode,
@@ -177,6 +180,9 @@ async function writeClone(
     ...(src.workspace_id && { workspace_id: src.workspace_id }),
     created_at: now,
   });
+  const imageIds = imagesOf(readPortalCards(src.portal_card_settings)).map((image) => image.id);
+  if (imageIds.length && !(await store.copyCardImages(src.id, id, imageIds)))
+    throw new ValidationError("request.invalid");
   for (const { topic, labels } of topics)
     await store.insertCustomTopic(
       {
@@ -734,6 +740,7 @@ export const PROJECT_UPDATE_FIELDS = [
   "is_get_reply_enabled",
   "is_card_portal_enabled",
   "explore_card_positions",
+  "portal_card_settings",
   "is_project_invite_enabled",
   "is_get_reply_cross_pollination_enabled",
   "is_verify_enabled",
@@ -811,6 +818,17 @@ async function resolveAuthorizedLegalWrite(
   return legal;
 }
 
+/** The editor can show its draft on a closed portal. Participant reads must
+ * pass the same admission gate as the portal itself, even with an old link. */
+export async function cardImage(d: ProjectDeps, who: Signed | null, projectId: string, id: string) {
+  const project = await liveProject(d.store, projectId);
+  if (who) await projectFor(d.access, who, projectId, "project:read");
+  else if (!admitsParticipants(project) || !project.is_card_portal_enabled) throw notFound();
+  const data = await d.store.cardImage(projectId, id);
+  if (!data) throw notFound();
+  return data;
+}
+
 export async function updateProject(
   d: ProjectDeps,
   who: Signed,
@@ -837,6 +855,9 @@ export async function updateProject(
       ))
   )
     throw new ValidationError("request.invalid");
+  const changesCards = fieldsSet.has("portal_card_settings");
+  const change = changesCards ? await preparePortalCards(payload.portal_card_settings) : null;
+  if (change) payload.portal_card_settings = change.cards;
   if (payload.receipt_template != null) {
     const template = parseReceiptTemplate(payload.receipt_template);
     if (!template) throw new ValidationError("project.receipt_template_invalid");
@@ -874,6 +895,15 @@ export async function updateProject(
   const nowIso = d.now().toISOString();
   await d.store.transaction(async ({ store }) => {
     await store.updateProject(projectId, { ...payload, updated_at: nowIso });
+    if (change || fieldsSet.has("explore_card_positions")) {
+      // Validate the final state under the row lock, including concurrent edits.
+      const saved = await liveProject(store, projectId);
+      const cards = readPortalCards(saved.portal_card_settings);
+      if (cards && cards.explore.length !== (saved.explore_card_positions?.length ?? 0))
+        throw new ValidationError("request.invalid");
+      if (change && !(await store.syncCardImages(projectId, change.ids, change.uploads)))
+        throw new ValidationError("request.invalid");
+    }
     if (legal) await refreshShareGates(store, { projectIds: [projectId] }, nowIso);
   });
   return (await d.store.projectItem(projectId)) ?? {};

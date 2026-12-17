@@ -1,7 +1,8 @@
-import { contextForPrompt } from "@dembrane/core";
+import { contextForPrompt, ValidationError } from "@dembrane/core";
 import { usesAcceptedText } from "@dembrane/db";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { type Models, modelErrorShape, speechHint } from "@dembrane/llm";
+import { readPortalCards } from "@dembrane/projects";
 import { renderPrompt } from "@dembrane/prompts";
 import { pythonJson } from "@dembrane/webhooks";
 import { type FilePart, streamText, type TextPart } from "ai";
@@ -189,6 +190,34 @@ export function replyPrompt(i: {
   });
 }
 
+export interface ExploreSlot {
+  id: string;
+  round: number;
+}
+
+// The client names a slot, never a prompt or a permission. Treat a removed
+// card as stale instead of falling back to another card's peer access.
+export function exploreCardFor(
+  project: { is_card_portal_enabled: boolean; portal_card_settings: unknown },
+  slot: ExploreSlot | undefined,
+  now: Date,
+) {
+  const settings = project.is_card_portal_enabled
+    ? readPortalCards(project.portal_card_settings)
+    : null;
+  if (!settings?.explore.length && !slot) return null;
+  const card = settings?.explore.find((c) => c.id === slot?.id);
+  if (
+    !slot ||
+    !card ||
+    !Number.isSafeInteger(slot.round) ||
+    slot.round < 1 ||
+    (card.endsAt ? Date.parse(card.endsAt) <= now.getTime() : slot.round > card.rounds)
+  )
+    throw new ValidationError("request.invalid");
+  return card;
+}
+
 /**
  * The reply text as it streams. Throws before the first part when the conversation is
  * missing or the project has replies off, as generate_reply_for_conversation did.
@@ -197,15 +226,34 @@ export async function* generateReply(
   d: ReplyDeps,
   conversationId: string,
   language: string,
+  slot?: ExploreSlot,
 ): AsyncGenerator<string> {
   const store = v1Store(d.db);
   const conv = await store.conversation(conversationId);
   if (!conv || conv.deleted_at) throw new Error(`Conversation ${conversationId} not found`);
   const settings = await store.liveProject(conv.project_id);
   if (!settings) throw new Error(`Conversation ${conversationId} not found`);
-  const project = conv.is_anonymized ? { ...settings, anonymize_transcripts: true } : settings;
-  if (project.is_get_reply_enabled === false)
-    throw new Error(`Echo is not enabled for project ${project.id}`);
+  if (settings.is_get_reply_enabled === false)
+    throw new Error(`Echo is not enabled for project ${settings.id}`);
+  const card = exploreCardFor(settings, slot, d.now());
+  const project = {
+    ...settings,
+    ...(conv.is_anonymized && { anonymize_transcripts: true }),
+    ...(card && {
+      get_reply_mode: card.mode,
+      get_reply_prompt: card.prompt,
+      is_get_reply_cross_pollination_enabled: card.crossPollination,
+    }),
+  };
+  if (slot) {
+    const saved = await store.replyAt(conversationId, slot.id, slot.round);
+    if (saved) {
+      yield saved;
+      return;
+    }
+    if (slot.round > 1 && !(await store.replyAt(conversationId, slot.id, slot.round - 1)))
+      throw new ValidationError("request.invalid");
+  }
 
   const ctx = await store.replyContext(conversationId);
   const current: Conv = {
@@ -274,7 +322,7 @@ export async function* generateReply(
     answer += text;
     yield text;
   }
-  if (answer.trim()) await store.storeReply(conversationId, answer.trim(), d.now());
+  if (answer.trim()) await store.storeReply(conversationId, answer.trim(), d.now(), slot);
 }
 
 /**
@@ -363,9 +411,14 @@ export async function* withStatus(
 }
 
 /** The AI SDK data protocol lines the portal parses: "0:" text, "3:" an error. */
-export async function* replyProtocol(d: ReplyDeps, conversationId: string, language: string) {
+export async function* replyProtocol(
+  d: ReplyDeps,
+  conversationId: string,
+  language: string,
+  slot?: ExploreSlot,
+) {
   try {
-    for await (const text of generateReply(d, conversationId, language))
+    for await (const text of generateReply(d, conversationId, language, slot))
       yield `0:${pythonJson(text)}\n`;
   } catch (err) {
     // Not the error itself: the model SDK's errors carry the request body (the transcript).
