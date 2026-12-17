@@ -119,6 +119,11 @@ If Explore was already on, the portal places one follow-up after the existing qu
 Move it or add more to suit your session. After the last step, participants can review
 what they shared or finish recording, depending on Verify.
 
+If a long introduction and several prompts share a card, choose **Split card**. Tick
+the lines that should start new cards. **Cancel** leaves the text untouched. Choose
+**Split card** to save. The words stay in order and Explore follows the same text as
+before.
+
 - **One question** asks about a point the group just made.
 - **Brainstorm ideas** invites new possibilities.
 - **Custom** uses your **Reply prompt**. Switching modes keeps that text for later.

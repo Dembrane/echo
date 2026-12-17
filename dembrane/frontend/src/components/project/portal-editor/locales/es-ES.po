@@ -172,6 +172,10 @@ msgstr "Beta"
 msgid "Brainstorm ideas"
 msgstr "Lluvia de ideas"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Cancel"
+msgstr "Cancelar"
+
 #. placeholder {0}: i + 2
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Card {0}"
@@ -790,6 +794,10 @@ msgstr "Mira la pregunta que dan tus ajustes, en una conversación de ejemplo co
 msgid "Select at least one other topic before deleting this one"
 msgstr "Selecciona al menos un otro tema antes de eliminar este"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Select each line that should start a new card. The wording and order stay the same."
+msgstr "Selecciona las líneas con las que quieres empezar una tarjeta nueva. Se mantienen el texto y el orden."
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Select the instructions that will be shown to participants when they start a conversation"
 msgstr "Selecciona las instrucciones que se mostrarán a los participantes cuando inicien una conversación"
@@ -832,6 +840,12 @@ msgstr "Se muestra arriba en la pantalla de grabación. Déjalo vacío para most
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Español"
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Split card"
+msgstr "Dividir tarjeta"
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Start a project from a receipt"
@@ -1063,6 +1077,10 @@ msgstr "Quiénes participaron"
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "You have used every try for this hour. Try again later."
 msgstr "Has usado todos los intentos de esta hora. Vuelve a probar más tarde."
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "You’ve reached the limit of {MAX_TALK_CARDS} host cards."
+msgstr "Has llegado al límite de {MAX_TALK_CARDS} tarjetas del anfitrión."
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Your custom prompt stays active."

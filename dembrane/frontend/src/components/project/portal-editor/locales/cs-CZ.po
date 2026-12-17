@@ -172,6 +172,10 @@ msgstr "Beta"
 msgid "Brainstorm ideas"
 msgstr "Brainstorming nápadů"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Cancel"
+msgstr "Zrušit"
+
 #. placeholder {0}: i + 2
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Card {0}"
@@ -790,6 +794,10 @@ msgstr "Podívejte se na otázku, kterou vaše nastavení dá, na krátkém uká
 msgid "Select at least one other topic before deleting this one"
 msgstr "Před odstraněním tohoto tématu vyberte alespoň jedno jiné téma"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Select each line that should start a new card. The wording and order stay the same."
+msgstr "Vyberte řádky, kterými má začínat nová karta. Znění i pořadí zůstanou stejné."
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Select the instructions that will be shown to participants when they start a conversation"
 msgstr "Select the instructions that will be shown to participants when they start a conversation"
@@ -832,6 +840,12 @@ msgstr "Zobrazuje se v horní části obrazovky nahrávání. Pokud necháte pol
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanish"
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Split card"
+msgstr "Rozdělit kartu"
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Start a project from a receipt"
@@ -1063,6 +1077,10 @@ msgstr "Kdo se zúčastnil"
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "You have used every try for this hour. Try again later."
 msgstr "Vyčerpali jste všechny pokusy na tuto hodinu. Zkuste to později."
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "You’ve reached the limit of {MAX_TALK_CARDS} host cards."
+msgstr "Dosáhli jste limitu {MAX_TALK_CARDS} karet pořadatele."
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Your custom prompt stays active."

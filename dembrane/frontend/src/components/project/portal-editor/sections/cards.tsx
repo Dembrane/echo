@@ -29,6 +29,7 @@ import {
 	talkSteps,
 } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
+import { SplitCard } from "./SplitCard";
 import { type OptionContent, plainLine, type SectionProps } from "./types";
 
 const MemoizedMarkdownWYSIWYG = memo(MarkdownWYSIWYG);
@@ -157,6 +158,17 @@ const TalkCardsBuilder = ({
 									update(rows.map((r, j) => (j === i ? { ...r, body } : r)));
 								}}
 								{...testId(`portal-editor-talk-card-input-${i}`)}
+							/>
+						)}
+						{!readOnly && row.body && (
+							<SplitCard
+								body={row.body}
+								available={MAX_TALK_CARDS - (rows.length - followUps)}
+								onSplit={(parts) => {
+									const next = [...rows];
+									next.splice(i, 1, ...parts.map(newRow));
+									update(next);
+								}}
 							/>
 						)}
 						{row.body?.trim() && !row.body.includes("?") && (

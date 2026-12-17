@@ -172,6 +172,10 @@ msgstr "Beta"
 msgid "Brainstorm ideas"
 msgstr "Ideen brainstormen"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Cancel"
+msgstr "Abbrechen"
+
 #. placeholder {0}: i + 2
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Card {0}"
@@ -790,6 +794,10 @@ msgstr "Sieh dir die Frage an, die deine Einstellungen ergeben, an einem kurzen 
 msgid "Select at least one other topic before deleting this one"
 msgstr "Mindestens ein anderes Thema auswählen, bevor dieses gelöscht wird"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Select each line that should start a new card. The wording and order stay the same."
+msgstr "Wähle die Zeilen aus, mit denen eine neue Karte beginnen soll. Wortlaut und Reihenfolge bleiben gleich."
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Select the instructions that will be shown to participants when they start a conversation"
 msgstr "Wähle die Anweisungen aus, die den Teilnehmern beim Starten eines Gesprächs angezeigt werden"
@@ -832,6 +840,12 @@ msgstr "Wird oben auf dem Aufnahmebildschirm angezeigt. Leer lassen, um \"Willko
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanisch"
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Split card"
+msgstr "Karte aufteilen"
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Start a project from a receipt"
@@ -1063,6 +1077,10 @@ msgstr "Wer teilgenommen hat"
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "You have used every try for this hour. Try again later."
 msgstr "Du hast alle Versuche für diese Stunde verbraucht. Versuch es später noch einmal."
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "You’ve reached the limit of {MAX_TALK_CARDS} host cards."
+msgstr "Du hast die Höchstzahl von {MAX_TALK_CARDS} eigenen Karten erreicht."
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Your custom prompt stays active."

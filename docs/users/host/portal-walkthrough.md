@@ -24,8 +24,10 @@ current tab. New projects start with cards, so they skip this step.
 
 ## Put a follow-up between two questions
 
-In **Conversation cards**, use the up arrow beside **Explore** to move it between your two
-questions. Card 1 always explains how to record. The last line shows how the session ends.
+In **Conversation cards**, check how your questions are grouped. If two prompts share
+a card, put each on its own line. Choose **Split card**, tick the second prompt and
+confirm. Use the up arrow beside **Explore** to move it between the two questions.
+Card 1 always explains how to record. The last line shows how the session ends.
 
 ![The host puts Explore between two questions about the journey and what passengers would change.](../../assets/portal-order.png)
 

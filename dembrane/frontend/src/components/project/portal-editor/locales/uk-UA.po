@@ -172,6 +172,10 @@ msgstr "Beta"
 msgid "Brainstorm ideas"
 msgstr "Генерувати ідеї"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Cancel"
+msgstr "Скасувати"
+
 #. placeholder {0}: i + 2
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Card {0}"
@@ -790,6 +794,10 @@ msgstr "Подивіться запитання, яке дають ваші на
 msgid "Select at least one other topic before deleting this one"
 msgstr "Перш ніж видаляти цю тему, виберіть хоча б одну іншу"
 
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Select each line that should start a new card. The wording and order stay the same."
+msgstr "Виберіть рядки, з яких мають починатися нові картки. Текст і порядок залишаться без змін."
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Select the instructions that will be shown to participants when they start a conversation"
 msgstr "Select the instructions that will be shown to participants when they start a conversation"
@@ -832,6 +840,12 @@ msgstr "Відображається вгорі екрана запису. За�
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanish"
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "Split card"
+msgstr "Розділити картку"
 
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Start a project from a receipt"
@@ -1063,6 +1077,10 @@ msgstr "Хто брав участь"
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "You have used every try for this hour. Try again later."
 msgstr "Ви використали всі спроби на цю годину. Спробуйте пізніше."
+
+#: src/components/project/portal-editor/sections/SplitCard.tsx
+msgid "You’ve reached the limit of {MAX_TALK_CARDS} host cards."
+msgstr "Ви досягли обмеження в {MAX_TALK_CARDS} карток організатора."
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Your custom prompt stays active."

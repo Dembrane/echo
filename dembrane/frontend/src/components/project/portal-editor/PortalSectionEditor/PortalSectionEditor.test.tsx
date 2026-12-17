@@ -936,3 +936,85 @@ it("adds and removes the last Explore step without leaving generation enabled", 
 	).toBe(false);
 	expect(screen.queryByTestId("portal-editor-explore-step-1")).toBeNull();
 });
+
+it("keeps a guide intact until the host chooses which lines start new cards", async () => {
+	const source =
+		"Read together.\n\n1. Name one place.\n\n2. Describe it.\n\n3. Describe it.";
+	renderPage("explore", "description", {
+		default_conversation_description: source,
+		explore_card_positions: [1],
+		is_get_reply_enabled: true,
+	});
+	const split = () =>
+		fireEvent.click(screen.getByTestId("portal-editor-split-card"));
+	const select = (index: number) =>
+		fireEvent.click(screen.getByTestId(`portal-editor-split-line-${index}`));
+	split();
+	await screen.findByTestId("portal-editor-split-confirm");
+	expect(
+		(screen.getByTestId("portal-editor-split-confirm") as HTMLButtonElement)
+			.disabled,
+	).toBe(true);
+	select(1);
+	fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+	expect(
+		(
+			screen.getByTestId(
+				"portal-editor-talk-card-input-0",
+			) as HTMLTextAreaElement
+		).value,
+	).toBe(source);
+	expect(updateMutateAsync).not.toHaveBeenCalled();
+	split();
+	await screen.findByTestId("portal-editor-split-confirm");
+	vi.useFakeTimers();
+	select(3);
+	select(1);
+	fireEvent.click(screen.getByTestId("portal-editor-split-confirm"));
+	expect(screen.getByTestId("portal-editor-explore-step-3")).toBeTruthy();
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	const { payload } = (
+		updateMutateAsync.mock.calls[0] as unknown as [
+			{ payload: Partial<Project> },
+		]
+	)[0];
+	expect(payload.default_conversation_description).toBe(
+		"Read together.\n\n---\n\n1. Name one place.\n\n2. Describe it.\n\n---\n\n3. Describe it.",
+	);
+	expect(payload.explore_card_positions).toEqual([3]);
+	expect(payload).not.toHaveProperty("get_reply_prompt");
+});
+
+it("limits new breaks to the available host cards, leaving imported text in place", async () => {
+	const source = [
+		"A\nB\nC",
+		...Array.from({ length: 10 }, (_, i) => `Card ${i}`),
+	].join("\n---\n");
+	renderPage("explore", "description", {
+		default_conversation_description: source,
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-split-card"));
+	const first = (await screen.findByTestId(
+		"portal-editor-split-line-1",
+	)) as HTMLInputElement;
+	const second = screen.getByTestId(
+		"portal-editor-split-line-2",
+	) as HTMLInputElement;
+	fireEvent.click(first);
+	expect(second.disabled).toBe(true);
+	fireEvent.click(first);
+	expect(second.disabled).toBe(false);
+	fireEvent.click(second);
+	fireEvent.click(screen.getByTestId("portal-editor-split-confirm"));
+	expect(screen.queryByTestId("portal-editor-split-card")).toBeNull();
+	expect(
+		(
+			screen.getByTestId(
+				"portal-editor-talk-card-input-0",
+			) as HTMLTextAreaElement
+		).value,
+	).toBe("A\nB");
+});

@@ -36,6 +36,7 @@ only until the page reloads. Preserve receipt and activity data for a later upgr
 | Check | Expected behaviour |
 |---|---|
 | Upgrade a guide with an introduction, repeated questions and custom Explore instructions. | Review and cancel send no writes. Confirmation changes the flag only. Original wording, order and saved prompt survive. |
+| Split a long guide at two lines in reverse order. | Cancel leaves the guide intact. Saving retains all the words in source order. Explore still follows the same passage after reload. |
 | Put Explore between two host questions. Go back, then forward. | The same follow-up reappears. The next host question still follows it. The final action opens Verify or finishes recording. |
 | Start a recording and switch the project setting in another tab. | The original recorder stays mounted. An unavailable project query must not pin the wrong version. |
 | Move between cards, revisit one and request a rewrite. | Activity shows the order of visits, versions and feedback. A clip crossing a boundary carries a warning. A missing boundary must not be presented as precise. |
