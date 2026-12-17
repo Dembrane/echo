@@ -1907,6 +1907,8 @@ export type ReceiptView = {
 	share_token: string;
 	/** The approved markdown, as stored. */
 	markdown: string;
+	/** Shareable download without demographics when the private version includes them. */
+	share_markdown?: string;
 };
 
 /** One approved card as a read-only share shows it. */
@@ -2003,6 +2005,24 @@ export const decideReceiptItem = (
 		`${receiptItemPath(conversationId, itemId)}/decision`,
 		body,
 		{ timeout: 10_000, ...participantTokenConfig(conversationId) },
+	);
+
+export type ReceiptChange = {
+	id: string;
+	rev: number;
+	from: ReceiptItemStatus;
+	status: ReceiptItemStatus;
+	edit?: Omit<ReceiptItemEditBody, "rev" | "approve">;
+};
+
+export const editReceipt = (conversationId: string, changes: ReceiptChange[]) =>
+	apiNoAuth.put<unknown, ReceiptView>(
+		`${receiptPath(conversationId)}/items`,
+		{ changes },
+		{
+			timeout: RECEIPT_MODEL_TIMEOUT_MS,
+			...participantTokenConfig(conversationId),
+		},
 	);
 
 export const editReceiptItem = (

@@ -24,7 +24,7 @@ vi.mock("@/config", async (importOriginal) => ({
 
 vi.mock("@/portal/hooks/useParticipantProjectById", () => ({
 	useParticipantProjectById: () => ({
-		data: { id: "p-1", is_dembrane_event_cta_enabled: state.offer },
+		data: { id: "p-1", is_project_invite_enabled: state.offer },
 		isLoading: false,
 	}),
 }));

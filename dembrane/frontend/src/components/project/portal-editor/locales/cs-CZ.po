@@ -412,6 +412,7 @@ msgstr "Skupiny nejdřív uvidí pokyny k nahrávání a potom tyto karty v uved
 #~ msgstr "Určuje, jak dembrane formuluje každou vygenerovanou doplňující otázku. Upravte si ho, abyste podpořili požadovanou hloubku nebo úhel pohledu."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -442,6 +443,10 @@ msgstr "Jsem Maria Jansen z Lipové 12. Zavolejte mi na 601 234 567 kvůli nám�
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Pokyny"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Pozvat účastníky k založení vlastního projektu"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Název setkání"
 #~ msgstr "Krátké fráze z rozhovoru, každá s citací: potřeby, nápady, otázky a další."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Zobrazit odkaz v nabídce sdílení a na konci mapy. Schválené karty poskytnou kontext novému projektu."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Zobrazit pozvánku"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Zobrazeno"
@@ -811,6 +821,10 @@ msgstr "Zobrazuje se v horní části obrazovky nahrávání. Pokud necháte pol
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanish"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Založit projekt z potvrzení"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"

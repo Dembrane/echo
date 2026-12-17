@@ -14,7 +14,12 @@ import {
 import { type ReactNode, StrictMode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { editReceiptItem, getReceipt, type ReceiptView } from "@/lib/api";
+import {
+	editReceipt,
+	getReceipt,
+	type ReceiptChange,
+	type ReceiptView,
+} from "@/lib/api";
 import {
 	clearAllParticipantTokens,
 	getParticipantToken,
@@ -31,6 +36,7 @@ const projectState = vi.hoisted(() => ({
 		default_conversation_finish_text: null,
 		id: "p-1",
 		is_dembrane_event_cta_enabled: false,
+		is_project_invite_enabled: false,
 		is_project_notification_subscription_allowed: false,
 		is_verify_enabled: true as boolean,
 		language: "en",
@@ -96,9 +102,10 @@ const server = vi.hoisted(() => {
 		finish_unlocked: true,
 		items: s.items.map((i) => ({ ...i })),
 		landscape_status: null,
-		markdown: "# Market day\n\nWe spoke about the market.\n",
+		markdown: "Participant details",
 		plan: [],
 		seq: s.seq,
+		share_markdown: "# Market day\n\nWe spoke about the market.\n",
 		share_token: "share-token",
 		title_max: 60,
 		upgrade: { due: false, state: null },
@@ -126,22 +133,21 @@ vi.mock("@/lib/api", async (importOriginal) => ({
 			return server.bump();
 		},
 	),
-	editReceiptItem: vi.fn(
-		async (
-			_c: string,
-			id: string,
-			body: { text?: string; approve?: boolean },
-		) => {
-			server.s.calls.push(`edit ${id} ${body.text} ${body.approve}`);
-			const item = server.s.items.find((i) => i.id === id);
-			if (item) {
-				item.text = body.text;
-				item.last_source = "manual_edit";
-				if (body.approve) item.status = "approved";
-			}
-			return server.bump();
-		},
-	),
+	editReceipt: vi.fn(async (_id: string, changes: ReceiptChange[]) => {
+		server.s.calls.push("save");
+		for (const change of changes) {
+			const card = server.s.items.find((i) => i.id === change.id);
+			if (!card || card.rev !== change.rev || card.status !== change.from)
+				throw { response: { status: 409 } };
+			if (change.edit)
+				Object.assign(card, change.edit, {
+					last_source: "manual_edit",
+					rev: change.rev + 1,
+				});
+			card.status = change.status;
+		}
+		return server.bump();
+	}),
 	getReceipt: vi.fn(async () => {
 		if (!server.s.exists)
 			throw {
@@ -204,6 +210,7 @@ beforeAll(() => {
 afterEach(() => {
 	cleanup();
 	server.reset();
+	vi.mocked(editReceipt).mockClear();
 	sessionStorage.clear();
 	clearAllParticipantTokens();
 	projectState.data = {
@@ -211,6 +218,7 @@ afterEach(() => {
 		default_conversation_finish_text: null,
 		id: "p-1",
 		is_dembrane_event_cta_enabled: false,
+		is_project_invite_enabled: false,
 		is_project_notification_subscription_allowed: false,
 		is_verify_enabled: true,
 		language: "en",
@@ -327,87 +335,62 @@ it("shows decided items above and pending ones under Not checked yet", async () 
 const startEditing = () =>
 	fireEvent.click(screen.getByTestId("portal-finish-edit-button"));
 
-it("reads as a document until Edit, which shows every item's controls until Done", async () => {
-	server.s.exists = true;
-	renderFinish(RECEIPT);
-	await screen.findByTestId("portal-receipt-section");
+const done = () =>
+	fireEvent.click(screen.getByTestId("portal-finish-done-button"));
+const editText = (id: string, value: string) =>
+	fireEvent.change(within(item(id)).getByTestId("portal-receipt-edit-field"), {
+		target: { value },
+	});
 
-	expect(screen.queryAllByTestId("portal-receipt-edit-button")).toHaveLength(0);
-	expect(
-		screen.queryAllByTestId("portal-receipt-leave-out-button"),
-	).toHaveLength(0);
-	// A pending item still offers Keep.
+it("one Edit opens all fields including participant details and a no-op Done writes nothing", async () => {
+	server.s.exists = true;
+	renderFinish();
+	await screen.findByTestId("portal-receipt-section");
+	expect(screen.queryByTestId("portal-receipt-edit-field")).toBeNull();
 	expect(
 		within(item("p2")).getByTestId("portal-receipt-keep-button"),
 	).toBeTruthy();
-	expect(
-		within(item("p1")).queryByTestId("portal-receipt-keep-button"),
-	).toBeNull();
-
-	const edit = screen.getByTestId("portal-finish-edit-button");
-	expect(edit.textContent).toBe("Edit");
 	startEditing();
-	expect(edit.getAttribute("aria-pressed")).toBe("true");
-	expect(edit.textContent).toBe("Done");
-	for (const id of ["title", "summary:gems", "p1", "demographics", "p2"])
+	for (const id of ["title", "summary:gems", "p1", "p2"])
 		expect(
-			within(item(id)).getByTestId("portal-receipt-edit-button"),
+			within(item(id)).getByTestId("portal-receipt-edit-field"),
 		).toBeTruthy();
 	expect(
-		within(item("p1")).getByTestId("portal-receipt-leave-out-button"),
+		within(item("demographics")).getByDisplayValue("Utrecht"),
 	).toBeTruthy();
-
-	fireEvent.click(edit);
-	expect(screen.queryAllByTestId("portal-receipt-edit-button")).toHaveLength(0);
-	expect(edit.textContent).toBe("Edit");
-});
-
-it("with a receipt, opens on the thank-you and shows the receipt on its own step", async () => {
-	server.s.exists = true;
-	renderFinish();
-	const view = await screen.findByTestId("portal-finish-view-receipt-button");
-	expect(
-		screen.getByRole("heading", {
-			level: 2,
-			name: "Thank you for participating!",
-		}),
-	).toBeTruthy();
-	expect(screen.getByTestId("portal-finish-recorded").textContent).toBe(
-		"Your response has been recorded.",
-	);
-	expect(screen.queryByTestId("portal-receipt-section")).toBeNull();
+	expect(screen.queryByTestId("portal-receipt-edit-button")).toBeNull();
 	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
-	expect(screen.queryByTestId("portal-finish-edit-button")).toBeNull();
-	const bar = screen.getByTestId("portal-finish-bar");
-	expect(
-		within(bar).getByTestId("portal-finish-record-another-button").dataset
-			.variant,
-	).toBe("subtle");
-	expect(view.dataset.variant).toBe("filled");
-
-	fireEvent.click(view);
-	const section = await screen.findByTestId("portal-receipt-section");
-	expect(
-		within(section).getByRole("heading", { level: 2, name: "Your receipt" }),
-	).toBeTruthy();
-	expect(screen.queryByText("Thank you for participating!")).toBeNull();
-	expect(screen.queryByTestId("portal-finish-recorded")).toBeNull();
-	expect(within(bar).getByTestId("portal-finish-share-button")).toBeTruthy();
-
-	fireEvent.click(screen.getByTestId("portal-finish-back-button"));
-	await screen.findByTestId("portal-finish-view-receipt-button");
-	expect(screen.queryByTestId("portal-receipt-section")).toBeNull();
+	expect(screen.queryByTestId("portal-map-entry-button")).toBeNull();
+	editText("title", "New");
+	editText("title", "Market day");
+	done();
+	await screen.findByText("Market day");
+	expect(server.s.calls).toEqual([]);
 });
 
-it("opens on the receipt, with no Back, when the link says so", async () => {
-	server.s.exists = true;
-	renderFinish(`${FINISH}?view=receipt`);
-	// The thank-you never shows while the receipt loads.
-	expect(screen.queryByText("Thank you for participating!")).toBeNull();
-	await screen.findByTestId("portal-receipt-section");
-	expect(screen.queryByText("Thank you for participating!")).toBeNull();
-	expect(screen.queryByTestId("portal-finish-back-button")).toBeNull();
-});
+it.each([FINISH, RECEIPT, `${FINISH}?view=receipt`])(
+	"puts thanks and the receipt on a single screen at %s",
+	async (path) => {
+		server.s.exists = true;
+		renderFinish(path);
+		const section = await screen.findByTestId("portal-receipt-section");
+		expect(
+			screen.getByRole("heading", { name: "Thank you for participating!" }),
+		).toBeTruthy();
+		expect(screen.getByTestId("portal-finish-recorded").textContent).toBe(
+			"Your response has been recorded.",
+		);
+		expect(
+			within(section)
+				.getByRole("heading", { name: "Your receipt" })
+				.closest(".border-dashed"),
+		).toBeTruthy();
+		expect(
+			screen.queryByTestId("portal-finish-view-receipt-button"),
+		).toBeNull();
+		expect(screen.queryByTestId("portal-finish-back-button")).toBeNull();
+	},
+);
 
 it("reads the receipt as one document: a header with the date, then ruled parts", async () => {
 	server.s.exists = true;
@@ -428,52 +411,27 @@ it("reads the receipt as one document: a header with the date, then ruled parts"
 	).toContain("border-t");
 });
 
-it("the receipt dock gives Share, Save and Edit equal room, each with its label", async () => {
+it("keeps edit and sharing on the receipt and separates the event link from navigation", async () => {
 	server.s.exists = true;
-	renderFinish(RECEIPT);
-	const bar = await screen.findByTestId("portal-finish-bar");
-	await within(bar).findByTestId("portal-finish-share-button");
-	for (const [id, label] of [
-		["portal-finish-share-button", "Share"],
-		["portal-finish-save-button", "Save"],
-		["portal-finish-edit-button", "Edit"],
-	]) {
-		const button = within(bar).getByTestId(id);
-		expect(button.className).toContain("flex-1");
-		const text = within(button).getByText(label);
-		expect(text.className).not.toContain("sr-only");
-	}
-	// The approved Popcorn makes the map the pill; Record another steps aside.
+	projectState.data.is_dembrane_event_cta_enabled = true;
+	renderFinish();
+	const section = await screen.findByTestId("portal-receipt-section");
+	expect(within(section).getByText("Edit")).toBeTruthy();
+	expect(within(section).getByText("Share or save")).toBeTruthy();
+	const bar = screen.getByTestId("portal-finish-bar");
+	expect(within(bar).queryByTestId("portal-finish-event-cta")).toBeNull();
+	const link = screen.getByTestId("portal-finish-event-cta");
+	expect(link.getAttribute("target")).toBe("_blank");
+	expect(link.textContent).toBe("dembrane at your event?");
+	expect(screen.queryByTestId("event-cta-card")).toBeNull();
+	expect(
+		(await within(bar).findByTestId("portal-map-entry-button")).dataset.variant,
+	).toBe("filled");
 	expect(
 		within(bar).getByTestId("portal-finish-record-another-button").dataset
 			.variant,
 	).toBe("subtle");
-	expect(
-		(await within(bar).findByTestId("portal-map-entry-button")).dataset.variant,
-	).toBe("filled");
-});
-
-it("with a receipt, the event offer is a quiet link under the dock's buttons", async () => {
-	server.s.exists = true;
-	projectState.data.is_dembrane_event_cta_enabled = true;
-	renderFinish();
-	const pill = await screen.findByTestId("portal-finish-view-receipt-button");
-	const bar = screen.getByTestId("portal-finish-bar");
-	const link = within(bar).getByTestId("portal-finish-event-cta");
-	expect(link.tagName).toBe("A");
-	expect(link.className).not.toContain("mantine-Button");
-	expect(link.getAttribute("target")).toBe("_blank");
-	expect(link.textContent).toBe("dembrane at your event?");
-	expect(
-		pill.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
-	).toBeTruthy();
-	expect(screen.getByTestId("portal-finish-event-cta-art")).toBeTruthy();
-	expect(screen.queryByTestId("event-cta-card")).toBeNull();
-
-	fireEvent.click(pill);
-	await screen.findByTestId("portal-receipt-section");
-	expect(screen.queryByTestId("portal-finish-event-cta-art")).toBeNull();
-	expect(within(bar).getByTestId("portal-finish-event-cta")).toBeTruthy();
+	expect(within(bar).getAllByRole("button")).toHaveLength(1);
 });
 
 it("without a receipt, keeps the event card", async () => {
@@ -497,61 +455,70 @@ it("without a receipt, keeps the full thank-you", async () => {
 	expect(screen.queryByTestId("portal-finish-recorded")).toBeNull();
 });
 
-it("leaves a popcorn out and puts it back", async () => {
+it("can undo leaving out a popcorn and cancel all edits without a write", async () => {
 	server.s.exists = true;
-	renderFinish(RECEIPT);
+	renderFinish();
 	await screen.findByTestId("portal-receipt-section");
 	startEditing();
-
+	editText("title", "Market morning");
 	fireEvent.click(
 		within(item("p1")).getByTestId("portal-receipt-leave-out-button"),
 	);
-	const putBack = await within(item("p1")).findByTestId(
-		"portal-receipt-put-back-button",
-	);
 	expect(
 		within(item("p1"))
 			.getByText("More benches")
 			.closest("[style*='line-through']"),
 	).toBeTruthy();
-
-	fireEvent.click(putBack);
-	await waitFor(() =>
-		expect(
-			within(item("p1")).queryByTestId("portal-receipt-put-back-button"),
-		).toBeNull(),
+	fireEvent.click(
+		within(item("p1")).getByTestId("portal-receipt-put-back-button"),
 	);
-	expect(server.s.calls).toEqual(["decide p1 dropped", "decide p1 approved"]);
-	expect(
-		within(screen.getByTestId("portal-receipt-popcorns")).getByText(
-			"More benches",
-		),
-	).toBeTruthy();
-	expect(
-		within(item("p1"))
-			.getByText("More benches")
-			.closest("[style*='line-through']"),
-	).toBeNull();
+	expect(within(item("p1")).getByDisplayValue("More benches")).toBeTruthy();
+	fireEvent.click(within(item("p2")).getByTestId("portal-receipt-keep-button"));
+	fireEvent.click(screen.getByTestId("portal-finish-cancel-button"));
+	expect(screen.getByText("Market day")).toBeTruthy();
+	expect(screen.getByTestId("portal-receipt-not-checked")).toBeTruthy();
+	expect(server.s.calls).toEqual([]);
 });
 
-it("edits an item and saves it", async () => {
+it("Done sends changed fields and decisions together and keeps unchecked edits out of the public copy", async () => {
 	server.s.exists = true;
-	renderFinish(RECEIPT);
+	renderFinish();
 	await screen.findByTestId("portal-receipt-section");
 	startEditing();
-
+	editText("title", " ");
+	expect(
+		screen.getByTestId("portal-finish-done-button").hasAttribute("disabled"),
+	).toBe(true);
+	editText("title", "Market morning");
 	fireEvent.click(
-		within(item("title")).getByTestId("portal-receipt-edit-button"),
+		within(item("p1")).getByTestId("portal-receipt-leave-out-button"),
 	);
-	fireEvent.change(
-		within(item("title")).getByTestId("portal-receipt-edit-field"),
-		{ target: { value: "Market morning" } },
-	);
-	fireEvent.click(
-		within(item("title")).getByTestId("portal-receipt-save-button"),
-	);
+	editText("p2", "Try Sunday");
+	done();
 	await screen.findByText("Market morning");
-	expect(server.s.calls).toEqual(["edit title Market morning true"]);
+	expect(vi.mocked(editReceipt)).toHaveBeenCalledWith("c-1", [
+		{
+			edit: { text: "Market morning" },
+			from: "approved",
+			id: "title",
+			rev: 1,
+			status: "approved",
+		},
+		{ from: "approved", id: "p1", rev: 1, status: "dropped" },
+		{
+			edit: { phrase: "Try Sunday" },
+			from: "pending",
+			id: "p2",
+			rev: 1,
+			status: "pending",
+		},
+	]);
+	expect(
+		within(screen.getByTestId("portal-receipt-not-checked")).getByText(
+			"Try Sunday",
+		),
+	).toBeTruthy();
+	expect(server.s.calls).toEqual(["save"]);
 });
 
 it("without a receipt, the bar offers the session QR and record another", async () => {
@@ -568,17 +535,13 @@ it("without a receipt, the bar offers the session QR and record another", async 
 	expect(within(bar).queryByTestId("portal-finish-edit-button")).toBeNull();
 });
 
-it("with an approved card, the bar offers Share, Save and Edit in place of the session QR", async () => {
+it("offers no read-only link when only participant details are approved", async () => {
 	server.s.exists = true;
-	renderFinish(RECEIPT);
-	await screen.findByTestId("portal-finish-share-button");
-	const bar = screen.getByTestId("portal-finish-bar");
-	expect(within(bar).getByTestId("portal-finish-save-button")).toBeTruthy();
-	expect(within(bar).getByTestId("portal-finish-edit-button")).toBeTruthy();
-	expect(within(bar).queryByTestId("portal-finish-show-qr-button")).toBeNull();
-	expect(
-		within(bar).getByTestId("portal-finish-record-another-button"),
-	).toBeTruthy();
+	server.s.items = server.s.items.filter((i) => i.block === "demographics");
+	renderFinish();
+	await screen.findByTestId("portal-receipt-section");
+	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
+	expect(screen.getByTestId("portal-finish-show-qr-button")).toBeTruthy();
 });
 
 it("offers neither Share nor Save when nothing is approved", async () => {
@@ -607,7 +570,24 @@ it("the share tray's link carries the share token, not the conversation id", asy
 	expect(screen.getByTestId("portal-receipt-read-only")).toBeTruthy();
 });
 
-it("Save downloads the receipt's markdown", async () => {
+it("opens only the safe copy in a fresh tab for bookmarking", async () => {
+	server.s.exists = true;
+	const open = vi.spyOn(window, "open").mockReturnValue(null);
+	try {
+		renderFinish();
+		fireEvent.click(await screen.findByTestId("portal-finish-share-button"));
+		fireEvent.click(await screen.findByTestId("portal-receipt-bookmark"));
+		expect(open).toHaveBeenCalledWith(
+			expect.stringMatching(/p-1\/receipt\?k=share-token$/),
+			"_blank",
+			"noopener,noreferrer",
+		);
+	} finally {
+		open.mockRestore();
+	}
+});
+
+it("the sharing menu downloads only the shareable markdown", async () => {
 	server.s.exists = true;
 	let saved: Blob | null = null;
 	const create = vi.fn((blob: Blob) => {
@@ -621,9 +601,13 @@ it("Save downloads the receipt's markdown", async () => {
 			expect(this.download).toBe("market-day.md");
 		});
 	renderFinish(RECEIPT);
+	expect(screen.queryByTestId("portal-finish-save-button")).toBeNull();
+	fireEvent.click(await screen.findByTestId("portal-finish-share-button"));
 	fireEvent.click(await screen.findByTestId("portal-finish-save-button"));
 	await waitFor(() => expect(click).toHaveBeenCalled());
-	expect(await (saved as unknown as Blob).text()).toBe(server.view().markdown);
+	expect(await (saved as unknown as Blob).text()).toBe(
+		server.view().share_markdown,
+	);
 	click.mockRestore();
 });
 
@@ -698,32 +682,29 @@ it("with an approved Popcorn, the receipt's pill opens the map as the participan
 	expect(probe.dataset.own).toBe("true");
 });
 
-it("without a Popcorn, the receipt step keeps Record another and offers the quiet start link", async () => {
-	server.s.exists = true;
-	projectState.data.is_dembrane_event_cta_enabled = true;
-	server.s.items = server.s.items.filter((i) => i.block !== "popcorn");
-	renderFinish(RECEIPT);
-	const bar = await screen.findByTestId("portal-finish-bar");
-	const link = await within(bar).findByTestId("portal-start-project-link");
-	expect(link.tagName).toBe("BUTTON");
-	expect(link.textContent).toBe("Start your own project");
-	expect(within(bar).getByTestId("portal-finish-event-cta")).toBeTruthy();
-	expect(
-		within(bar).getByTestId("portal-finish-record-another-button").dataset
-			.variant,
-	).toBe("filled");
-	expect(within(bar).queryByTestId("portal-map-entry-button")).toBeNull();
-});
-
-it("the quiet start link follows the host's dembrane offer switch", async () => {
-	server.s.exists = true;
-	server.s.items = server.s.items.filter((i) => i.block !== "popcorn");
-	renderFinish(RECEIPT);
-	await screen.findByTestId("portal-finish-share-button");
-	await new Promise((r) => setTimeout(r, 0));
-	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
-	expect(screen.queryByTestId("portal-finish-event-cta")).toBeNull();
-});
+it.each([false, true])(
+	"the host's opt-in controls the invitation in Share or save (%s)",
+	async (enabled) => {
+		server.s.exists = true;
+		projectState.data.is_project_invite_enabled = enabled;
+		projectState.data.is_dembrane_event_cta_enabled = !enabled;
+		server.s.items = server.s.items.filter((i) => i.block !== "popcorn");
+		renderFinish();
+		const bar = await screen.findByTestId("portal-finish-bar");
+		expect(
+			within(bar).getByTestId("portal-finish-record-another-button").dataset
+				.variant,
+		).toBe("filled");
+		expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
+		fireEvent.click(screen.getByTestId("portal-finish-share-button"));
+		await screen.findByTestId("portal-receipt-share-qr");
+		if (enabled)
+			expect(
+				(await screen.findByTestId("portal-start-project-link")).textContent,
+			).toBe("Start your own project");
+		else expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
+	},
+);
 
 it("offers the recording device a private abridgement beside the summary and only sends a rating and IDs", async () => {
 	setParticipantToken("c-1", "p1.recording.sig");
@@ -792,15 +773,38 @@ it("keeps an edit available for retry on the finish page after a failed request"
 	await screen.findByTestId("portal-receipt-section");
 	startEditing();
 	const title = within(item("title"));
-	fireEvent.click(title.getByTestId("portal-receipt-edit-button"));
+
 	const text = title.getByTestId(
 		"portal-receipt-edit-field",
 	) as HTMLInputElement;
 	fireEvent.change(text, { target: { value: "A wet morning" } });
-	vi.mocked(editReceiptItem).mockRejectedValueOnce(new Error("not saved"));
-	fireEvent.click(title.getByTestId("portal-receipt-save-button"));
-	await waitFor(() => expect(text.closest("fieldset")?.disabled).toBe(false));
+	vi.mocked(editReceipt).mockRejectedValueOnce(new Error("not saved"));
+	done();
+	await screen.findByText("Your change was not saved. Try again.");
+	expect(text.closest("fieldset")?.disabled).toBe(false);
 	expect(text.value).toBe("A wet morning");
-	fireEvent.click(title.getByTestId("portal-receipt-save-button"));
+	done();
 	expect(await screen.findByText("A wet morning")).toBeTruthy();
+});
+
+it("reconciles an intervening revision before saving, keeping the other draft intact", async () => {
+	server.s.exists = true;
+	renderFinish();
+	await screen.findByTestId("portal-receipt-section");
+	startEditing();
+	editText("title", "Market morning");
+	editText("summary:gems", "We want a market.");
+	Object.assign(server.s.items[0], { rev: 2, text: "Market at noon" });
+	server.bump();
+	done();
+	await screen.findByText("Market at noon");
+	expect(screen.getByDisplayValue("Market morning")).toBeTruthy();
+	expect(
+		screen.getByTestId("portal-finish-done-button").hasAttribute("disabled"),
+	).toBe(true);
+	fireEvent.click(screen.getByText("Use latest version"));
+	expect(screen.getByDisplayValue("Market at noon")).toBeTruthy();
+	done();
+	expect(await screen.findByText("We want a market.")).toBeTruthy();
+	expect(vi.mocked(editReceipt).mock.calls.at(-1)?.[1]).toHaveLength(1);
 });

@@ -39,6 +39,21 @@ msgstr "Vítejte zpět"
 #~ msgid "participant.modal.interruption.uploading"
 #~ msgstr "Uploading audio..."
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx
+#~ msgid "participant.receipt.share"
+#~ msgstr "Sdílet"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "participant.receipt.share.title"
+#~ msgstr "Sdílet tento souhrn"
+
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx
+#~ msgid "participant.finish.view_receipt"
+#~ msgstr "Zobrazit váš přehled"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -2485,6 +2500,14 @@ msgstr "Tento pracovní prostor může najít kdokoli z vaší organizace. Sprá
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Kdokoli s odkazem si ji může přečíst. Bez přihlášení a bez přepisů."
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Anyone with the link can read the approved title, summaries and popcorns. The link leaves out the transcript and the “Who took part” card."
+msgstr "Každý s odkazem si může přečíst schválený název, shrnutí a popcorns. Přepis ani karta „Kdo se zúčastnil“ se nesdílí."
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "Anyone with the link can see the approved cards. Participant details and the transcript stay private."
+#~ msgstr ""
+
 #: src/components/popcorn/PopcornShare.tsx
 msgid "Anyone with the link can watch. No login, and no transcripts."
 msgstr "Sledovat může kdokoli s odkazem. Bez přihlášení a bez přepisů."
@@ -3001,7 +3024,6 @@ msgstr "Back"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantSharedReceipt.tsx
-#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "participant.finish.back"
 msgstr "Zpět"
 
@@ -3361,7 +3383,7 @@ msgid "Cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/verify/ReceiptDock.tsx
 msgid "participant.receipt.action.cancel"
 msgstr "Zrušit"
@@ -4602,6 +4624,7 @@ msgstr "Kopírovat odkaz"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptShareTray.tsx
+#: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.copy_link"
 msgstr "Kopírovat odkaz"
 
@@ -4617,6 +4640,10 @@ msgstr "Copy secret"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Copy summary"
 msgstr "Kopírovat shrnutí"
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Copy this link"
+msgstr "Zkopírovat tento odkaz"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/conversation/CopyConversationTranscript.tsx
@@ -5646,6 +5673,10 @@ msgstr "Stáhnout PDF"
 msgid "Download QR code"
 msgstr "Download QR code"
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Download receipt"
+msgstr "Stáhnout potvrzení"
+
 #: src/components/conversation/DownloadConversationTranscript.tsx
 msgid "Download transcript"
 msgstr "Download transcript"
@@ -5793,7 +5824,6 @@ msgid "Easier-to-read transcripts"
 msgstr "Čitelnější přepisy"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
-#: src/portal/components/verify/ReceiptItem.tsx
 #: src/portal/components/verify/ReceiptDock.tsx
 #: src/portal/classic/VerifyArtefact.tsx
 #: src/components/results/curate/RowTools.tsx
@@ -5924,6 +5954,10 @@ msgstr "Napsat e-mail: {name}"
 #: src/routes/auth/Register.tsx
 msgid "Email address"
 msgstr "Email address"
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Email link"
+msgstr "Poslat odkaz e-mailem"
 
 #: src/routes/auth/Login.tsx
 msgid "Email me a code"
@@ -6603,6 +6637,10 @@ msgstr "Filename from uploaded file"
 #: src/lib/uploadPrecheck.ts
 msgid "Files can be at most {max} long on the free plan."
 msgstr "Soubory v bezplatném tarifu Free mohou mít maximálně {max}."
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Fill in the empty fields before saving."
+msgstr "Před uložením vyplňte prázdná pole."
 
 #: src/components/map/panels/MapSettingsMenu.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -8175,6 +8213,10 @@ msgstr "Keep it"
 msgid "Keep license"
 msgstr "Ponechat licenci"
 
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "Keep my edit"
+msgstr "Ponechat moji úpravu"
+
 #: src/components/billing/BillingManager.tsx
 msgid "Keep my plan"
 msgstr "Ponechat si tarif"
@@ -8510,6 +8552,7 @@ msgid "Link"
 msgstr "Link"
 
 #. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx
 #: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.copied"
 msgstr "Odkaz zkopírován"
@@ -10889,6 +10932,10 @@ msgstr "Otevřít prezentaci"
 #: src/components/popcorn/PopcornActions.tsx
 msgid "Open presenter view"
 msgstr "Otevřít zobrazení pro prezentujícího"
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Open read-only copy"
+msgstr "Otevřít kopii jen pro čtení"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Open replay"
@@ -13502,6 +13549,10 @@ msgstr "Zkontrolujte nastavení mého projektu a navrhněte vylepšení."
 msgid "Review results"
 msgstr "Zkontrolovat výsledky"
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Review the changed cards before saving."
+msgstr "Před uložením zkontrolujte změněné karty."
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.now_paused.review"
@@ -13686,12 +13737,10 @@ msgstr "Save"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantSharedReceipt.tsx
-#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "participant.receipt.save"
 msgstr "Uložit"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx
 #: src/portal/components/verify/ReceiptDock.tsx
 msgid "participant.receipt.action.save"
 msgstr "Uložit"
@@ -14358,7 +14407,6 @@ msgstr "Název setkání"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantPostConversation.tsx
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.session_qr"
 msgstr "QR kód relace"
@@ -14512,11 +14560,6 @@ msgstr "Setup"
 msgid "Shape how participants verify outcomes"
 msgstr "Urči, jak účastníci ověřují výsledky"
 
-#. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx
-msgid "participant.receipt.share"
-msgstr "Sdílet"
-
 #: src/components/sharing/Share.tsx
 #: src/components/sharing/Share.tsx
 #: src/components/project/ProjectSharingModal.tsx
@@ -14533,6 +14576,11 @@ msgstr "Sdílejte zvací odkazy namísto pozvánek e-mailem."
 msgid "participant.receipt.share.share_link"
 msgstr "Sdílet odkaz"
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Share or save"
+msgstr "Sdílet nebo uložit"
+
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/classic/ParticipantHeader.tsx
@@ -14543,11 +14591,6 @@ msgstr "Sdílet portál"
 #: src/routes/project/ProjectHomeRoute.tsx
 msgid "Share the project, watch live activity, and jump into the main tools from one place."
 msgstr "Share the project, watch live activity, and jump into the main tools from one place."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptShareTray.tsx
-msgid "participant.receipt.share.title"
-msgstr "Sdílet tento souhrn"
 
 #. placeholder {0}: validChips.length
 #: src/components/project/ProjectSharingModal.tsx
@@ -16656,6 +16699,7 @@ msgstr "This can happen when a VPN or firewall is blocking the connection. Try d
 msgid "This canvas could not update."
 msgstr "Toto plátno se nepodařilo aktualizovat."
 
+#: src/portal/components/verify/ReceiptItem.tsx
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "This card changed. Compare the latest wording below before saving your edit."
 msgstr "Tato karta se změnila. Před uložením porovnejte svou úpravu s nejnovějším zněním níže."
@@ -16728,6 +16772,10 @@ msgstr "This feature will be available in {remainingTime} seconds."
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This field already holds the proposed value."
 msgstr "Toto pole již navrženou hodnotu obsahuje."
+
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "This field is required."
+msgstr "Toto pole je povinné."
 
 #: src/lib/uploadPrecheck.ts
 msgid "This file is {file} long. Files can be at most {limit} long on the free plan."
@@ -17276,6 +17324,10 @@ msgstr "Komu"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "Chcete-li přiřadit nový štítek, vytvořte jej nejprve v nastavení portálu."
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "To bookmark your receipt, open the link in your browser and add it to your bookmarks."
+#~ msgstr ""
+
 #: src/lib/receiptKind.ts
 msgid "To do"
 msgstr "K vyřešení"
@@ -17640,6 +17692,7 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
@@ -17820,6 +17873,7 @@ msgstr "Pod vaší organizací"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx
 #: src/routes/project/chat/NewChatRoute.tsx
+#: src/portal/components/verify/ReceiptItem.tsx
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultRow.tsx
 #: src/components/chat/AgenticChatPanel.tsx
@@ -18274,6 +18328,10 @@ msgstr "Používejte italštinu pro chat, zprávy, přepis a karty pro onboardin
 msgid "Use latest results"
 msgstr "Použít nejnovější výsledky"
 
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "Use latest version"
+msgstr "Použít nejnovější verzi"
+
 #: src/routes/auth/Login.tsx
 msgid "Use my password instead"
 msgstr "Místo toho použít heslo"
@@ -18526,11 +18584,6 @@ msgstr "Zobrazit postupy"
 msgid "View results"
 msgstr "Zobrazit výsledky"
 
-#. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx
-msgid "participant.finish.view_receipt"
-msgstr "Zobrazit váš přehled"
-
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/portal/classic/ConversationMessages.tsx
 msgid "View your responses"
@@ -18742,6 +18795,10 @@ msgstr "We couldn't load your organisations. Check your connection and try again
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "We couldn't load your pending invites. Try again in a moment."
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "We couldn’t load your receipt."
+msgstr "Potvrzení se nepodařilo načíst."
 
 #: src/portal/components/conversation/audio/EchoErrorAlert.tsx
 msgid "We couldn’t make a question about this part. You can keep talking or go back."
@@ -19573,6 +19630,10 @@ msgstr "Využíváte tarif Free. Zatím není třeba spravovat žádné platby."
 msgid "You are the data owner"
 msgstr "Jste vlastníkem dat"
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "You can bookmark this copy in your browser."
+msgstr "Tuto kopii si můžete v prohlížeči přidat do záložek."
+
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 msgid "You can change this anytime in settings."
@@ -19974,8 +20035,9 @@ msgstr "váš prohlížeč"
 msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Váš prohlížeč blokuje mikrofon. Povolte k němu přístup a zkuste to znovu."
 
-#: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/verify/ReceiptDeck.tsx
+#: src/portal/components/verify/hooks/useReceiptEditor.ts
 msgid "Your change was not saved. Try again."
 msgstr "Vaše změna se neuložila. Zkuste to znovu."
 

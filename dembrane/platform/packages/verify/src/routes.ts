@@ -6,6 +6,7 @@ import { makeAbridgement, readFlow, readPrivateOutcome, recordVisit } from "./fl
 import {
   decideItem,
   editItem,
+  editReceipt,
   generateBlock,
   getPopcornMap,
   getReceipt,
@@ -87,8 +88,7 @@ const receiptDecisionBody = model({
   status: required(literal("approved", "dropped", "pending")),
   rev: required(int({ ge: 1 })),
 });
-const receiptEditBody = model({
-  rev: required(int({ ge: 1 })),
+const receiptEditFields = {
   text: optional(nullable(str({ max: 4_000 })), null),
   // A transport cap like `text`: a long phrase is cut after redaction, never refused.
   phrase: optional(nullable(str({ max: 1_000 })), null),
@@ -104,7 +104,27 @@ const receiptEditBody = model({
     ),
     null,
   ),
+};
+const receiptEditBody = model({
+  rev: required(int({ ge: 1 })),
+  ...receiptEditFields,
   approve: optional(bool(), false),
+});
+const receiptEditsBody = model({
+  changes: required(
+    list(
+      nested(
+        model({
+          id: required(str({ min: 1, max: 300 })),
+          rev: required(int({ ge: 1 })),
+          from: required(literal("approved", "dropped", "pending")),
+          status: required(literal("approved", "dropped", "pending")),
+          edit: optional(nullable(nested(model(receiptEditFields))), null),
+        }),
+      ),
+      { min: 1, max: 64 },
+    ),
+  ),
 });
 const receiptReviseBody = model({
   card_shown_at: required(datetime()),
@@ -248,6 +268,11 @@ export function verifyRoutes(d: VerifyDeps) {
   app.post(`${receipt}/items/:item_id/decision`, async (c) => {
     const { body } = await p.validate(c.req, { body: receiptDecisionBody });
     return c.json(await decideItem(ctx, cid(c), c.req.param("item_id"), body.data, token(c)));
+  });
+
+  app.put(`${receipt}/items`, async (c) => {
+    const { body } = await p.validate(c.req, { body: receiptEditsBody });
+    return c.json(await editReceipt(ctx, cid(c), body.data.changes, token(c)));
   });
 
   app.put(`${receipt}/items/:item_id`, async (c) => {

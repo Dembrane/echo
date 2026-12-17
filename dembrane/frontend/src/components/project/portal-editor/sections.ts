@@ -73,6 +73,12 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				screen: "finish",
 			},
 			{ highlight: "event-cta", key: "event", screen: "finish" },
+			{
+				applies: (values, flags) => !flags.classic && verifyOn(values),
+				highlight: null,
+				key: "invite",
+				screen: "finish",
+			},
 		],
 		screens: ["finish"],
 	},

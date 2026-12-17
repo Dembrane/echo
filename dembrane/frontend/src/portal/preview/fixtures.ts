@@ -4,6 +4,7 @@ import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import {
 	api,
 	apiNoAuth,
+	type ReceiptChange,
 	type ReceiptItemView,
 	type ReceiptKind,
 	type ReceiptPlanEntry,
@@ -412,6 +413,19 @@ function receiptAnswer(
 			/^\/blocks\/[^/]+\/generate$/.test(rest))
 	)
 		return view;
+	if (method === "put" && rest === "/items" && Array.isArray(body.changes)) {
+		let next = view;
+		for (const change of body.changes as ReceiptChange[]) {
+			const path = `/items/${encodeURIComponent(change.id)}`;
+			if (change.edit)
+				next = receiptAnswer(next, "put", path, change.edit) ?? next;
+			next =
+				receiptAnswer(next, "post", `${path}/decision`, {
+					status: change.status,
+				}) ?? next;
+		}
+		return { ...next, seq: view.seq + 1 };
+	}
 	const item = /^\/items\/([^/]+)(\/decision)?$/.exec(rest);
 	if (!item) return undefined;
 	const id = decodeURIComponent(item[1]);

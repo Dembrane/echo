@@ -144,7 +144,7 @@ const renderMap = (
 	project = {
 		id: PROJECT,
 		is_conversation_allowed: true,
-		is_dembrane_event_cta_enabled: opts.offer ?? true,
+		is_project_invite_enabled: opts.offer ?? true,
 	};
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false } },

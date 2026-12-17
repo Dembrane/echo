@@ -1,25 +1,15 @@
-import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ActionIcon, Box, Button, Group, Stack, Text } from "@mantine/core";
-import { PencilSimpleIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { Markdown } from "@/components/common/Markdown";
-import type { ReceiptItemView } from "@/lib/api";
+import type { ReceiptItemView, ReceiptKind } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import {
 	PopcornBody,
 	popcornIcon,
 	popcornKicker,
 } from "@/portal/routes/ParticipantSharedReceipt";
-import {
-	type Draft,
-	draftOf,
-	EditFields,
-	emptyDraft,
-	headingItem,
-	KindInfo,
-} from "./ReceiptCard";
-import type { ReceiptItemProps } from "./receiptItemTypes";
+import type { ReceiptEditor } from "./hooks/useReceiptEditor";
+import { EditFields, emptyDraft, headingItem, KindInfo } from "./ReceiptCard";
 import { receiptItemLabel } from "./receiptLabels";
 
 const Heading = ({
@@ -105,148 +95,120 @@ const Wording = ({
 	}
 };
 
-/**
- * One line of the receipt page. It reads as a finished document: only a pending item
- * offers Keep. In edit mode every item offers its edit, Leave out and Put back. An edit
- * opened in edit mode keeps its Save and Cancel after the page leaves edit mode.
- */
+/** One Edit opens all fields. A dropped card stays crossed out until Put back. */
 export const ReceiptItem = ({
 	item,
 	kinds,
-	busy: parentBusy = false,
-	editMode = false,
-	onDecide,
-	onSave,
-}: ReceiptItemProps & {
-	/** The page's Edit is on: show every item's own controls. */
-	editMode?: boolean;
+	field,
+}: {
+	item: ReceiptItemView;
+	kinds?: readonly ReceiptKind[];
+	field: ReturnType<ReceiptEditor["field"]>;
 }) => {
-	const [draft, setDraft] = useState<Draft | null>(null);
-	const [startedOn, setStartedOn] = useState(item.rev);
-	const [sending, setSending] = useState(false);
-	const busy = parentBusy || sending;
-	const isPopcorn = item.block === "popcorn";
+	const { draft, disabled, status, choose } = field;
+	const dropped = status === "dropped";
 	const heading = headingItem(item, draft);
-	const pending = item.status === "pending";
-
-	const save = async () => {
-		if (busy || !draft || emptyDraft(draft)) return;
-		setSending(true);
-		try {
-			if (await onSave(draft)) setDraft(null);
-		} finally {
-			setSending(false);
-		}
-	};
-	const decide = async (choice: Parameters<typeof onDecide>[0]) => {
-		if (busy) return;
-		setSending(true);
-		try {
-			await onDecide(choice);
-		} finally {
-			setSending(false);
-		}
-	};
-
+	const pending = status === "pending";
 	return (
 		<Stack gap="xs" {...testId(`portal-receipt-item-${item.id}`)}>
 			<Heading item={heading} label={receiptKicker(heading)} />
-			{draft ? (
-				<EditFields
-					item={item}
-					kinds={kinds}
-					draft={draft}
-					saving={busy}
-					startedOn={startedOn}
-					onChange={setDraft}
-				/>
+			{draft && !dropped ? (
+				<>
+					<EditFields
+						item={item}
+						kinds={kinds}
+						draft={draft}
+						saving={disabled}
+						onChange={field.change}
+					/>
+					{emptyDraft(draft) && (
+						<Text size="sm" c="red" role="alert">
+							<Trans>This field is required.</Trans>
+						</Text>
+					)}
+				</>
 			) : (
-				<Wording item={item} struck={item.status === "dropped"} />
+				<Wording item={item} struck={dropped} />
 			)}
-			{(draft || editMode || pending) && (
-				<Group gap="sm" align="center">
-					{draft ? (
-						<>
-							<Button
-								size="sm"
-								variant="filled"
-								onClick={save}
-								loading={busy}
-								disabled={busy || emptyDraft(draft)}
-								{...testId("portal-receipt-save-button")}
-							>
-								<Trans id="participant.receipt.action.save">Save</Trans>
-							</Button>
+			{field.conflict && (
+				<Stack gap="xs" role="alert" className="border-s-2 ps-3">
+					<Text size="sm">
+						<Trans>
+							This card changed. Compare the latest wording below before saving
+							your edit.
+						</Trans>
+					</Text>
+					<Wording item={item} struck={item.status === "dropped"} />
+					<Group gap="xs">
+						<Button size="sm" disabled={disabled} onClick={field.restore}>
+							<Trans>Use latest version</Trans>
+						</Button>
+						<Button
+							size="sm"
+							variant="subtle"
+							disabled={disabled}
+							onClick={field.keepMine}
+						>
+							<Trans>Keep my edit</Trans>
+						</Button>
+					</Group>
+				</Stack>
+			)}
+			{(pending || draft) && (
+				<Group gap="sm" className="empty:hidden">
+					{pending && (
+						<Button
+							size="sm"
+							variant="filled"
+							onClick={() => void choose("approved")}
+							disabled={disabled}
+							{...testId("portal-receipt-keep-button")}
+						>
+							<Trans id="participant.receipt.action.keep">Keep</Trans>
+						</Button>
+					)}
+					{draft &&
+						(dropped ? (
 							<Button
 								size="sm"
 								variant="subtle"
 								color="gray"
-								onClick={() => setDraft(null)}
-								disabled={busy}
-								{...testId("portal-receipt-cancel-button")}
+								onClick={() =>
+									void choose(
+										item.status === "pending" ? "pending" : "approved",
+									)
+								}
+								disabled={disabled}
+								{...testId("portal-receipt-put-back-button")}
 							>
-								<Trans id="participant.receipt.action.cancel">Cancel</Trans>
+								<Trans id="participant.receipt.action.put_back">Put back</Trans>
 							</Button>
-						</>
-					) : (
-						<>
-							{pending && (
-								<Button
-									size="sm"
-									variant="filled"
-									onClick={() => decide("approved")}
-									disabled={busy}
-									{...testId("portal-receipt-keep-button")}
-								>
-									<Trans id="participant.receipt.action.keep">Keep</Trans>
-								</Button>
-							)}
-							{!editMode ? null : item.status === "dropped" ? (
+						) : item.status === "pending" && !pending ? (
+							<Button
+								size="sm"
+								variant="subtle"
+								color="gray"
+								onClick={() => void choose("pending")}
+								disabled={disabled}
+							>
+								<Trans>Undo</Trans>
+							</Button>
+						) : (
+							(pending || item.block === "popcorn") && (
 								<Button
 									size="sm"
 									variant="subtle"
 									color="gray"
-									onClick={() => decide("approved")}
-									disabled={busy}
-									{...testId("portal-receipt-put-back-button")}
+									onClick={() => void choose("dropped")}
+									disabled={disabled}
+									{...testId("portal-receipt-leave-out-button")}
 								>
-									<Trans id="participant.receipt.action.put_back">
-										Put back
+									<Trans id="participant.receipt.action.leave_out">
+										Leave out
 									</Trans>
 								</Button>
-							) : (
-								(pending || isPopcorn) && (
-									<Button
-										size="sm"
-										variant="subtle"
-										color="gray"
-										onClick={() => decide("dropped")}
-										disabled={busy}
-										{...testId("portal-receipt-leave-out-button")}
-									>
-										<Trans id="participant.receipt.action.leave_out">
-											Leave out
-										</Trans>
-									</Button>
-								)
-							)}
-							{editMode && item.status !== "dropped" && (
-								<ActionIcon
-									variant="subtle"
-									color="gray"
-									onClick={() => {
-										setStartedOn(item.rev);
-										setDraft(draftOf(item));
-									}}
-									disabled={busy}
-									aria-label={t`Edit`}
-									{...testId("portal-receipt-edit-button")}
-								>
-									<PencilSimpleIcon size={20} weight="light" />
-								</ActionIcon>
-							)}
-						</>
-					)}
+							)
+						))}
 				</Group>
 			)}
 		</Stack>

@@ -36,6 +36,17 @@ describe("portal editor sections", () => {
 		expect(keys("finish")).toEqual(["text", "event"]);
 	});
 
+	it("offers the separate project invitation only for new receipts and defaults to off", () => {
+		const v = { ...values, is_verify_enabled: true };
+		expect(v.is_project_invite_enabled).toBe(false);
+		expect(keys("finish", v)).toEqual(["text", "event", "invite"]);
+		expect(
+			applicableOptions("finish", v, { ...flags, classic: true }).map(
+				(o) => o.key,
+			),
+		).not.toContain("invite");
+	});
+
 	it("shows a conditional option only while it applies", () => {
 		// The label's box sits inside "ask-name"; titles are set on Verify's title card.
 		expect(keys("welcome")).toContain("tags");

@@ -412,6 +412,7 @@ msgstr "I gruppi vedranno le istruzioni per la registrazione e poi queste schede
 #~ msgstr "Guida il modo in cui dembrane formula ogni domanda generata. Personalizzalo per impostare la profondità o la prospettiva che preferisci."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -442,6 +443,10 @@ msgstr "Sono Maria Jansen, di via dei Tigli 12. Chiamami al 333 123 4567 per la 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Istruzioni"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Invita i partecipanti ad avviare un proprio progetto"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Nome della sessione"
 #~ msgstr "Brevi frasi dalla conversazione, ciascuna con una citazione: bisogni, idee, domande e altro."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Mostra un link nel menu di condivisione e alla fine della mappa. Le schede approvate forniscono il contesto per il nuovo progetto."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Mostra l'invito"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Mostrato"
@@ -811,6 +821,10 @@ msgstr "Mostrato in cima alla schermata di registrazione. Lascialo vuoto per mos
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanish"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Avvia un progetto da una ricevuta"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"

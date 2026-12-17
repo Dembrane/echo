@@ -412,6 +412,7 @@ msgstr "Los grupos verán primero las instrucciones de grabación y luego estas 
 #~ msgstr "Guía cómo dembrane redacta cada pregunta de seguimiento generada. Personalízala para definir la profundidad o el enfoque que quieras fomentar."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Oculto"
 
@@ -442,6 +443,10 @@ msgstr "Soy Maria Jansen, de la calle Tilos 12. Llámame al 612 345 678 por lo d
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Instrucciones"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Invitar a los participantes a iniciar su propio proyecto"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Nombre de la sesión"
 #~ msgstr "Frases cortas de la conversación, cada una con una cita: necesidades, ideas, preguntas y más."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Muestra un enlace en el menú para compartir y al final del mapa. Las tarjetas aprobadas aportan contexto al nuevo proyecto."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Mostrar la invitación"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Visible"
@@ -811,6 +821,10 @@ msgstr "Se muestra arriba en la pantalla de grabación. Déjalo vacío para most
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Español"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Iniciar un proyecto a partir de un comprobante"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"

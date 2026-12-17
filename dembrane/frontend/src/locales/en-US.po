@@ -39,6 +39,21 @@ msgstr "Welcome back"
 #~ msgid "participant.modal.interruption.uploading"
 #~ msgstr "Uploading audio..."
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx
+#~ msgid "participant.receipt.share"
+#~ msgstr "Share"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "participant.receipt.share.title"
+#~ msgstr "Share this receipt"
+
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantPostConversation.tsx
+#~ msgid "participant.finish.view_receipt"
+#~ msgstr "View your receipt"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr " · {heldBack} held back"
@@ -2485,6 +2500,14 @@ msgstr "Anyone in your organisation can find this workspace. Admins can join; me
 msgid "Anyone with the link can read it. No login, and no transcripts."
 msgstr "Anyone with the link can read it. No login, and no transcripts."
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Anyone with the link can read the approved title, summaries and popcorns. The link leaves out the transcript and the “Who took part” card."
+msgstr "Anyone with the link can read the approved title, summaries and popcorns. The link leaves out the transcript and the “Who took part” card."
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "Anyone with the link can see the approved cards. Participant details and the transcript stay private."
+#~ msgstr "Anyone with the link can see the approved cards. Participant details and the transcript stay private."
+
 #: src/components/popcorn/PopcornShare.tsx
 msgid "Anyone with the link can watch. No login, and no transcripts."
 msgstr "Anyone with the link can watch. No login, and no transcripts."
@@ -3001,7 +3024,6 @@ msgstr "Back"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantSharedReceipt.tsx
-#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "participant.finish.back"
 msgstr "Back"
 
@@ -3361,7 +3383,7 @@ msgid "Cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/verify/ReceiptDock.tsx
 msgid "participant.receipt.action.cancel"
 msgstr "Cancel"
@@ -4602,6 +4624,7 @@ msgstr "Copy link"
 
 #. js-lingui-explicit-id
 #: src/portal/components/verify/ReceiptShareTray.tsx
+#: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.copy_link"
 msgstr "Copy link"
 
@@ -4617,6 +4640,10 @@ msgstr "Copy secret"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Copy summary"
 msgstr "Copy summary"
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Copy this link"
+msgstr "Copy this link"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 #: src/components/conversation/CopyConversationTranscript.tsx
@@ -5646,6 +5673,10 @@ msgstr "Download PDF"
 msgid "Download QR code"
 msgstr "Download QR code"
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Download receipt"
+msgstr "Download receipt"
+
 #: src/components/conversation/DownloadConversationTranscript.tsx
 msgid "Download transcript"
 msgstr "Download transcript"
@@ -5793,7 +5824,6 @@ msgid "Easier-to-read transcripts"
 msgstr "Easier-to-read transcripts"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
-#: src/portal/components/verify/ReceiptItem.tsx
 #: src/portal/components/verify/ReceiptDock.tsx
 #: src/portal/classic/VerifyArtefact.tsx
 #: src/components/results/curate/RowTools.tsx
@@ -5924,6 +5954,10 @@ msgstr "Email {name}"
 #: src/routes/auth/Register.tsx
 msgid "Email address"
 msgstr "Email address"
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Email link"
+msgstr "Email link"
 
 #: src/routes/auth/Login.tsx
 msgid "Email me a code"
@@ -6603,6 +6637,10 @@ msgstr "Filename from uploaded file"
 #: src/lib/uploadPrecheck.ts
 msgid "Files can be at most {max} long on the free plan."
 msgstr "Files can be at most {max} long on the free plan."
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Fill in the empty fields before saving."
+msgstr "Fill in the empty fields before saving."
 
 #: src/components/map/panels/MapSettingsMenu.tsx
 #: src/components/map/panels/MapSettingsMenu.tsx
@@ -8175,6 +8213,10 @@ msgstr "Keep it"
 msgid "Keep license"
 msgstr "Keep license"
 
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "Keep my edit"
+msgstr "Keep my edit"
+
 #: src/components/billing/BillingManager.tsx
 msgid "Keep my plan"
 msgstr "Keep my plan"
@@ -8510,6 +8552,7 @@ msgid "Link"
 msgstr "Link"
 
 #. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx
 #: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.copied"
 msgstr "Link copied"
@@ -10889,6 +10932,10 @@ msgstr "Open presentation"
 #: src/components/popcorn/PopcornActions.tsx
 msgid "Open presenter view"
 msgstr "Open presenter view"
+
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Open read-only copy"
+msgstr "Open read-only copy"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Open replay"
@@ -13502,6 +13549,10 @@ msgstr "Review my project settings and suggest improvements."
 msgid "Review results"
 msgstr "Review results"
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "Review the changed cards before saving."
+msgstr "Review the changed cards before saving."
+
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.now_paused.review"
@@ -13686,12 +13737,10 @@ msgstr "Save"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantSharedReceipt.tsx
-#: src/portal/routes/ParticipantPostConversation.tsx
 msgid "participant.receipt.save"
 msgstr "Save"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptItem.tsx
 #: src/portal/components/verify/ReceiptDock.tsx
 msgid "participant.receipt.action.save"
 msgstr "Save"
@@ -14358,7 +14407,6 @@ msgstr "Session name"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantPostConversation.tsx
-#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.session_qr"
 msgstr "Session QR"
@@ -14512,11 +14560,6 @@ msgstr "Setup"
 msgid "Shape how participants verify outcomes"
 msgstr "Shape how participants verify outcomes"
 
-#. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx
-msgid "participant.receipt.share"
-msgstr "Share"
-
 #: src/components/sharing/Share.tsx
 #: src/components/sharing/Share.tsx
 #: src/components/project/ProjectSharingModal.tsx
@@ -14533,6 +14576,11 @@ msgstr "Share invite links as an alternative to email invitations."
 msgid "participant.receipt.share.share_link"
 msgstr "Share link"
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "Share or save"
+msgstr "Share or save"
+
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/classic/ParticipantHeader.tsx
@@ -14543,11 +14591,6 @@ msgstr "Share portal"
 #: src/routes/project/ProjectHomeRoute.tsx
 msgid "Share the project, watch live activity, and jump into the main tools from one place."
 msgstr "Share the project, watch live activity, and jump into the main tools from one place."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptShareTray.tsx
-msgid "participant.receipt.share.title"
-msgstr "Share this receipt"
 
 #. placeholder {0}: validChips.length
 #: src/components/project/ProjectSharingModal.tsx
@@ -16656,6 +16699,7 @@ msgstr "This can happen when a VPN or firewall is blocking the connection. Try d
 msgid "This canvas could not update."
 msgstr "This canvas could not update."
 
+#: src/portal/components/verify/ReceiptItem.tsx
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "This card changed. Compare the latest wording below before saving your edit."
 msgstr "This card changed. Compare the latest wording below before saving your edit."
@@ -16728,6 +16772,10 @@ msgstr "This feature will be available in {remainingTime} seconds."
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This field already holds the proposed value."
 msgstr "This field already holds the proposed value."
+
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "This field is required."
+msgstr "This field is required."
 
 #: src/lib/uploadPrecheck.ts
 msgid "This file is {file} long. Files can be at most {limit} long on the free plan."
@@ -17276,6 +17324,10 @@ msgstr "To"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "To assign a new tag, please create it first in the portal settings."
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "To bookmark your receipt, open the link in your browser and add it to your bookmarks."
+#~ msgstr "To bookmark your receipt, open the link in your browser and add it to your bookmarks."
+
 #: src/lib/receiptKind.ts
 msgid "To do"
 msgstr "To do"
@@ -17640,6 +17692,7 @@ msgstr "Trouble logging in? Contact support@dembrane.com."
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/invite/MyInvitesRoute.tsx
 #: src/routes/invite/AcceptInviteRoute.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/features/support/AskBox.tsx
 #: src/features/support/staff/parts.tsx
@@ -17820,6 +17873,7 @@ msgstr "Under your organisation"
 
 #: src/routes/project/chat/ProjectChatRoute.tsx
 #: src/routes/project/chat/NewChatRoute.tsx
+#: src/portal/components/verify/ReceiptItem.tsx
 #: src/components/results/resultEditing.tsx
 #: src/components/results/ResultRow.tsx
 #: src/components/chat/AgenticChatPanel.tsx
@@ -18274,6 +18328,10 @@ msgstr "Use Italian for chat, reports, transcription and participant onboarding 
 msgid "Use latest results"
 msgstr "Use latest results"
 
+#: src/portal/components/verify/ReceiptItem.tsx
+msgid "Use latest version"
+msgstr "Use latest version"
+
 #: src/routes/auth/Login.tsx
 msgid "Use my password instead"
 msgstr "Use my password instead"
@@ -18526,11 +18584,6 @@ msgstr "View recipes"
 msgid "View results"
 msgstr "View results"
 
-#. js-lingui-explicit-id
-#: src/portal/routes/ParticipantPostConversation.tsx
-msgid "participant.finish.view_receipt"
-msgstr "View your receipt"
-
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/portal/classic/ConversationMessages.tsx
 msgid "View your responses"
@@ -18742,6 +18795,10 @@ msgstr "We couldn't load your organisations. Check your connection and try again
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "We couldn't load your pending invites. Try again in a moment."
+
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "We couldn’t load your receipt."
+msgstr "We couldn’t load your receipt."
 
 #: src/portal/components/conversation/audio/EchoErrorAlert.tsx
 msgid "We couldn’t make a question about this part. You can keep talking or go back."
@@ -19573,6 +19630,10 @@ msgstr "You are on the free plan. There is no payment to manage yet."
 msgid "You are the data owner"
 msgstr "You are the data owner"
 
+#: src/portal/components/verify/ReceiptShareTray.tsx
+msgid "You can bookmark this copy in your browser."
+msgstr "You can bookmark this copy in your browser."
+
 #: src/routes/onboarding/OnboardingRoute.tsx
 #: src/components/organisation/CreateOrganisationModal.tsx
 msgid "You can change this anytime in settings."
@@ -19974,8 +20035,9 @@ msgstr "your browser"
 msgid "Your browser is blocking the microphone. Allow access, then try again."
 msgstr "Your browser is blocking the microphone. Allow access, then try again."
 
-#: src/portal/components/verify/ReceiptSection.tsx
+#: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/verify/ReceiptDeck.tsx
+#: src/portal/components/verify/hooks/useReceiptEditor.ts
 msgid "Your change was not saved. Try again."
 msgstr "Your change was not saved. Try again."
 

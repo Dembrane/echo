@@ -412,6 +412,7 @@ msgstr "Groepen zien eerst de opname-instructies en daarna deze kaarten in deze 
 #~ msgstr "Bepaalt hoe dembrane elke gegenereerde vervolgvraag formuleert. Pas dit aan om de diepgang of invalshoek te sturen die je wilt stimuleren."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Verborgen"
 
@@ -442,6 +443,10 @@ msgstr "Ik ben Maria Jansen van de Lindenstraat 12. Bel me op 06 1234 5678 over 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Instructies"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Nodig deelnemers uit om een eigen project te starten"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Sessienaam"
 #~ msgstr "Korte zinnen uit het gesprek, elk met een citaat: behoeften, ideeën, vragen en meer."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Toon een link in het deelmenu en aan het einde van de kaart. De goedgekeurde kaarten vormen de context voor het nieuwe project."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Toon de uitnodiging"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Getoond"
@@ -811,6 +821,10 @@ msgstr "Wordt bovenaan het opnamescherm getoond. Laat leeg om \"Welkom\" te tone
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spaans"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Een project starten vanuit een overzicht"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"

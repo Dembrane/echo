@@ -18,7 +18,7 @@ const project = vi.hoisted(() => ({
 	data: {
 		id: "p-1",
 		is_conversation_allowed: true,
-		is_dembrane_event_cta_enabled: true,
+		is_project_invite_enabled: true,
 	},
 }));
 
@@ -104,7 +104,7 @@ afterEach(() => {
 	project.data = {
 		id: "p-1",
 		is_conversation_allowed: true,
-		is_dembrane_event_cta_enabled: true,
+		is_project_invite_enabled: true,
 	};
 });
 
@@ -302,7 +302,7 @@ it("without a Popcorn, the bar is as before and the quiet start link reads from 
 
 it("the quiet start link follows the host's dembrane offer switch", async () => {
 	answer = withoutPopcorns();
-	project.data.is_dembrane_event_cta_enabled = false;
+	project.data.is_project_invite_enabled = false;
 	renderShared();
 	await screen.findByText("Market day");
 	await new Promise((r) => setTimeout(r, 0));

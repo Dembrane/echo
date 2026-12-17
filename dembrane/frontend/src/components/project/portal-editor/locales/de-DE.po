@@ -412,6 +412,7 @@ msgstr "Gruppen sehen zuerst die Aufnahmehinweise und dann diese Karten in der g
 #~ msgstr "Bestimmt, wie dembrane jede generierte Folgefrage formuliert. Passen Sie die Anweisung an, um Tiefe oder Richtung gezielt zu steuern."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Verborgen"
 
@@ -442,6 +443,10 @@ msgstr "Ich bin Maria Jansen aus der Lindenstraße 12. Ruf mich unter 0151 1234 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Anweisungen"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Teilnehmende einladen, ein eigenes Projekt zu starten"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Sitzungsname"
 #~ msgstr "Kurze Aussagen aus dem Gespräch, jeweils mit Zitat: Bedürfnisse, Ideen, Fragen und mehr."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Zeigen Sie einen Link im Teilen-Menü und am Ende der Kartenansicht. Die bestätigten Karten liefern den Kontext für das neue Projekt."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Einladung anzeigen"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Angezeigt"
@@ -811,6 +821,10 @@ msgstr "Wird oben auf dem Aufnahmebildschirm angezeigt. Leer lassen, um \"Willko
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanisch"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Projekt aus einem Beleg starten"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"

@@ -113,6 +113,28 @@ export const useFinishOptions = ({
 				),
 				title: t`dembrane event invitation`,
 			},
+			invite: {
+				body: (
+					<Controller
+						name="is_project_invite_enabled"
+						control={control}
+						render={({ field }) => (
+							<Switch
+								label={t`Invite participants to start their own project`}
+								description={t`Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project.`}
+								disabled={readOnly}
+								checked={field.value}
+								onChange={(event) =>
+									field.onChange(event.currentTarget.checked)
+								}
+								{...testId("portal-editor-project-invite-switch")}
+							/>
+						)}
+					/>
+				),
+				summary: onOff(v.is_project_invite_enabled, t`Shown`, t`Hidden`),
+				title: t`Start a project from a receipt`,
+			},
 			notifications: {
 				body: (
 					<Stack gap="md" {...testId("portal-editor-report-notifications")}>

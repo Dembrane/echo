@@ -63,6 +63,7 @@ import {
   keptQuote,
   kindWithin,
   LEFT_OUT_MARK,
+  landscapeTextOf,
   mergePopcorns,
   newDemographicsItem,
   newSummaryItem,
@@ -147,6 +148,7 @@ export interface OwnerReceiptView extends ReceiptView {
   share_token: string;
   /** The approved markdown, as stored. */
   markdown: string;
+  share_markdown?: string;
 }
 
 const viewOf = (
@@ -168,6 +170,13 @@ const viewOf = (
   ),
   share_token: ctx.d.tokens.issueShare(conv.id),
   markdown: row.content ?? "",
+  // Downloads in the Share menu must match the read-only link, even when
+  // the approved receipt contains identifying demographic answers.
+  ...((row.receipt as Receipt).items.some(
+    (i) => i.block === "demographics" && i.status === "approved",
+  )
+    ? { share_markdown: landscapeTextOf(row.receipt as Receipt, translator(project.language)) }
+    : {}),
 });
 
 async function existing(ctx: ReceiptCtx, conversationId: string) {
@@ -1224,7 +1233,7 @@ async function editedSnapshot(
   project: Project,
   conversationId: string,
   item: ReceiptItem,
-  body: EditBody,
+  body: Omit<EditBody, "rev" | "approve">,
 ): Promise<Snapshot> {
   if (body.kind != null && item.block !== "popcorn") throw new BadRequestError("request.invalid");
   const anonymised = project.anonymize_transcripts === true;
@@ -1283,6 +1292,76 @@ async function editedSnapshot(
       return { rows: item.rows.map((r) => ({ ...r, value: values.get(r.key) ?? "" })) };
     }
   }
+}
+
+export interface ReceiptEdit {
+  readonly id: string;
+  readonly rev: number;
+  readonly from: ReceiptItem["status"];
+  readonly status: ReceiptItem["status"];
+  readonly edit: Omit<EditBody, "rev" | "approve"> | null;
+}
+
+/** Decisions do not increment the wording revision. Check both before redaction
+ * and again under the write lock so a second device cannot undo a decision. */
+function editable(receipt: Receipt, change: ReceiptEdit, now: Date) {
+  const { item, index } = findItem(receipt, change.id);
+  if (item.rev !== change.rev || item.status !== change.from || revisingNow(item.revising_at, now))
+    throw itemChanged();
+  return { item, index };
+}
+
+/** A single Done on the receipt. No model call under the lock and no partial saves. */
+export async function editReceipt(
+  ctx: ReceiptCtx,
+  conversationId: string,
+  changes: readonly ReceiptEdit[],
+  token?: string,
+) {
+  const { conversation: conv, project } = await open(ctx, conversationId, token);
+  const { receipt } = await existing(ctx, conversationId);
+  if (new Set(changes.map((c) => c.id)).size !== changes.length)
+    throw new BadRequestError("request.invalid");
+  const checked = changes.map((change) => ({
+    change,
+    item: editable(receipt, change, ctx.d.now()).item,
+  }));
+  const snapshots = new Map<string, Snapshot>();
+  for (const { change, item } of checked) {
+    if (change.edit)
+      snapshots.set(
+        change.id,
+        await editedSnapshot(ctx, project, conversationId, item, change.edit),
+      );
+  }
+
+  const row = await mutate(ctx, conversationId, project, (r, at) => {
+    const stamp = at.toISOString();
+    let result: ReceiptChange = { receipt: r };
+    for (const change of changes) {
+      const { item, index } = editable(r, change, at);
+      const snapshot = snapshots.get(item.id);
+      const next =
+        snapshot && !sameSnapshot(snapshotOf(item), snapshot)
+          ? applyVersion(item, "manual_edit", snapshot as never, stamp)
+          : item;
+      if (next === item && change.status === item.status) continue;
+      const updated = withItem(
+        result.receipt,
+        index,
+        {
+          ...next,
+          status: change.status,
+          shown_at: next.shown_at ?? stamp,
+          decided_at: change.status === "pending" ? null : stamp,
+        },
+        item,
+      );
+      result = { ...result, ...updated };
+    }
+    return result.receipt === r ? null : result;
+  });
+  return viewOf(ctx, row, conv, project, ctx.d.now());
 }
 
 /** PUT items/:item_id: a typed edit, stored as `manual_edit`, optionally approving too. */

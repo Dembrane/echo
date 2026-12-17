@@ -70,6 +70,7 @@ export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
 		"default_conversation_finish_text",
 		"is_project_notification_subscription_allowed",
 		"is_dembrane_event_cta_enabled",
+		"is_project_invite_enabled",
 	],
 	privacy: ["anonymize_transcripts"],
 	verify: [

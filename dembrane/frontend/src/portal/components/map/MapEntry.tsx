@@ -53,8 +53,8 @@ export function MapEntryButton({
 }
 
 /**
- * The quiet "Start your own project" link, for a receipt without a map. Hidden when the
- * host switched dembrane's offers off; does nothing in the host's preview.
+ * Only hosts who enable the invitation have a project link in the share menu.
+ * The separate event enquiry is controlled by the workspace plan.
  */
 export function StartProjectLink({
 	projectId,
@@ -68,11 +68,7 @@ export function StartProjectLink({
 	const ready = usePortalMapCatalog();
 	const project = useParticipantProjectById(projectId);
 	const { language } = useLanguage();
-	if (
-		!ready ||
-		!project.data ||
-		project.data.is_dembrane_event_cta_enabled === false
-	)
+	if (!ready || !project.data || !project.data.is_project_invite_enabled)
 		return null;
 	return (
 		<Anchor

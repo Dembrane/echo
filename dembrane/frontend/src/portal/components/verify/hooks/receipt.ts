@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	decideReceiptItem,
+	editReceipt,
 	editReceiptItem,
 	generateReceiptBlock,
 	getReceipt,
 	markReceiptSeen,
+	type ReceiptChange,
 	type ReceiptItemEditBody,
 	type ReceiptItemStatus,
 	type ReceiptView,
@@ -121,6 +123,11 @@ export const useDecideReceiptItem = (conversationId: string) =>
 			}),
 		(failureCount, error) =>
 			failureCount < DECISION_RETRIES && readApiError(error).network,
+	);
+
+export const useEditReceipt = (conversationId: string) =>
+	useReceiptWrite(conversationId, (changes: ReceiptChange[]) =>
+		editReceipt(conversationId, changes),
 	);
 
 export const useEditReceiptItem = (conversationId: string) =>

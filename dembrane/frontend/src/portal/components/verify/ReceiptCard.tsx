@@ -314,6 +314,7 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 					<TextInput
 						key={row.key}
 						label={row.label}
+						maxLength={500}
 						value={draft.rows[index]?.value ?? ""}
 						onChange={(e) => {
 							const value = e.currentTarget.value.replace(/\n/g, " ");
@@ -382,6 +383,7 @@ const Inputs = ({ item, draft, onChange, kinds = [] }: EditProps) => {
 				value={draft.text}
 				autosize
 				minRows={4}
+				maxLength={4000}
 				onChange={(e) => onChange({ text: e.currentTarget.value })}
 				{...testId("portal-receipt-edit-field")}
 			/>

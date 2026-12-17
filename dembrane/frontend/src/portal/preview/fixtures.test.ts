@@ -121,6 +121,29 @@ describe("answerRequests", () => {
 		).rejects.toThrow("sends nothing");
 	});
 
+	it("saves a batch on the example receipt without leaving the frame", async () => {
+		undo = answerRequests(seeded("finish"), "p1");
+		const path = `/verify/receipt/${PREVIEW_CONVERSATION_ID}`;
+		const view = (await apiNoAuth.put(`${path}/items`, {
+			changes: [
+				{
+					edit: { text: "One market" },
+					from: "approved",
+					id: "title",
+					rev: 1,
+					status: "approved",
+				},
+				{ from: "approved", id: "p1", rev: 1, status: "dropped" },
+			],
+		})) as ReceiptView;
+		expect(view.seq).toBe(2);
+		expect(view.items.find((i) => i.id === "title")).toMatchObject({
+			rev: 2,
+			text: "One market",
+		});
+		expect(view.items.find((i) => i.id === "p1")?.status).toBe("dropped");
+	});
+
 	it("unlocks Finish once min(3, cards) are decided, an undo included", async () => {
 		const client = seeded();
 		undo = answerRequests(client, "p1");

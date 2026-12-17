@@ -91,8 +91,7 @@ const BackToReceipt = ({ onClick }: { onClick: () => void }) => (
 );
 
 /**
- * The map's last pill: start your own dembrane project, or, where the host turned
- * dembrane's offers off, record another conversation.
+ * The map ends with another recording unless the host opted into project invitations.
  */
 const FinishPill = ({
 	projectId,
@@ -108,7 +107,7 @@ const FinishPill = ({
 	const nav = useMapNav(projectId, token);
 	if (!project.data) return null;
 	const arrow = <ArrowRightIcon size={16} weight="light" />;
-	if (project.data.is_dembrane_event_cta_enabled !== false)
+	if (project.data.is_project_invite_enabled === true)
 		return (
 			<Button
 				variant="filled"

@@ -412,6 +412,7 @@ msgstr "Спочатку групи побачать інструкції із �
 #~ msgstr "Визначає, як dembrane формулює кожне згенероване додаткове запитання. Налаштуйте, щоб задати бажану глибину або ракурс."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -442,6 +443,10 @@ msgstr "Я Марія Янсен з вулиці Липової, 12. Телеф�
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Інструкції"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Запросити учасників створити власний проєкт"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Назва сесії"
 #~ msgstr "Короткі фрази з розмови з цитатами: потреби, ідеї, запитання тощо."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Показати посилання в меню поширення та наприкінці перегляду мапи. Схвалені картки стануть контекстом нового проєкту."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Показувати запрошення"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Показано"
@@ -811,6 +821,10 @@ msgstr "Відображається вгорі екрана запису. За�
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanish"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Створити проєкт на основі підсумку"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"

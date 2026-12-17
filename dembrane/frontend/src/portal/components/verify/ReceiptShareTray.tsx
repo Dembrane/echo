@@ -1,18 +1,26 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Drawer, Group, Stack, Text } from "@mantine/core";
+import { Button, Drawer, Group, Stack, Text, TextInput } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import {
 	CheckIcon,
 	CopyIcon,
+	DownloadSimpleIcon,
+	EnvelopeSimpleIcon,
 	QrCodeIcon,
 	ShareNetworkIcon,
 } from "@phosphor-icons/react";
 import posthog from "posthog-js";
+import { useState } from "react";
 import { QRCode } from "@/components/common/QRCode";
 import { useProjectSharingLink } from "@/components/project/useProjectSharingLink";
+import { IS_PORTAL_PREVIEW } from "@/config";
 import { testId } from "@/lib/testUtils";
-import { ReadOnlyBadge } from "@/portal/routes/ParticipantSharedReceipt";
+import {
+	ReadOnlyBadge,
+	StartProjectLink,
+	saveReceipt,
+} from "@/portal/routes/ParticipantSharedReceipt";
 
 /** The read-only link: the portal's start link with its path set to `receipt?k=<token>`. */
 export const receiptShareLink = (startLink: string, shareToken: string) => {
@@ -28,6 +36,7 @@ export const ReceiptShareTray = ({
 	onClose,
 	project,
 	shareToken,
+	markdown,
 	title,
 	onSessionQr,
 }: {
@@ -35,6 +44,7 @@ export const ReceiptShareTray = ({
 	onClose: () => void;
 	project?: Project;
 	shareToken: string;
+	markdown?: string;
 	/** The approved title, when there is one. */
 	title: string | null;
 	/** Closes the tray and opens the session QR, for a new recording. */
@@ -43,7 +53,9 @@ export const ReceiptShareTray = ({
 	const startLink = useProjectSharingLink(project, "portal");
 	const link = startLink ? receiptShareLink(startLink, shareToken) : null;
 	const clipboard = useClipboard({ timeout: 2000 });
-	const native = typeof navigator !== "undefined" && "share" in navigator;
+	const native =
+		typeof navigator !== "undefined" && typeof navigator.share === "function";
+	const [nativeFailed, setNativeFailed] = useState(false);
 
 	// The link and the token never go to analytics.
 	const track = (method: "native" | "copy") =>
@@ -54,7 +66,7 @@ export const ReceiptShareTray = ({
 
 	const share = async () => {
 		if (!link) return;
-		if (!native) {
+		if (!native || nativeFailed) {
 			track("copy");
 			clipboard.copy(link);
 			return;
@@ -64,7 +76,7 @@ export const ReceiptShareTray = ({
 			await navigator.share({ title: title ?? undefined, url: link });
 		} catch (error) {
 			if (error instanceof DOMException && error.name === "AbortError") return;
-			console.error("Could not open the share menu", error);
+			setNativeFailed(true);
 		}
 	};
 
@@ -74,55 +86,132 @@ export const ReceiptShareTray = ({
 			onClose={onClose}
 			position="bottom"
 			size="auto"
-			title={t({
-				id: "participant.receipt.share.title",
-				message: "Share this receipt",
-			})}
+			title={t`Share or save`}
+			className="ph-no-capture"
+			styles={{ content: { maxHeight: "95dvh", overflowY: "auto" } }}
 			{...testId("portal-receipt-share-tray")}
 		>
-			<Stack gap="md" align="center">
-				{link && (
-					<QRCode
-						value={link}
-						className="w-[min(70vw,40dvh)]"
-						{...testId("portal-receipt-share-qr")}
-					/>
-				)}
+			<Stack gap="sm" align="center" className="mx-auto max-w-md pb-4">
 				{title && (
-					<Text size="lg" ta="center">
+					<Text size="lg" ta="center" className="max-w-full break-words">
 						{title}
 					</Text>
 				)}
 				<ReadOnlyBadge />
 				{link && (
-					<Button
-						variant="filled"
-						size="md"
-						fullWidth
-						onClick={() => void share()}
-						leftSection={
-							native ? (
-								<ShareNetworkIcon size={16} weight="light" />
-							) : clipboard.copied ? (
-								<CheckIcon size={16} weight="light" />
-							) : (
-								<CopyIcon size={16} weight="light" />
-							)
-						}
-						{...testId("portal-receipt-share-link-button")}
-					>
-						{native ? (
-							<Trans id="participant.receipt.share.share_link">
-								Share link
+					<>
+						<Text size="sm" ta="center" c="dimmed">
+							<Trans>
+								Anyone with the link can read the approved title, summaries and
+								popcorns. The link leaves out the transcript and the “Who took
+								part” card.
 							</Trans>
-						) : clipboard.copied ? (
-							<Trans id="participant.receipt.share.copied">Link copied</Trans>
-						) : (
-							<Trans id="participant.receipt.share.copy_link">Copy link</Trans>
+						</Text>
+						<QRCode
+							value={link}
+							className="w-[min(50vw,24dvh)]"
+							{...testId("portal-receipt-share-qr")}
+						/>
+						<Button
+							variant="filled"
+							disabled={IS_PORTAL_PREVIEW}
+							size="md"
+							fullWidth
+							onClick={() => void share()}
+							leftSection={
+								native && !nativeFailed ? (
+									<ShareNetworkIcon size={18} />
+								) : clipboard.copied ? (
+									<CheckIcon size={18} />
+								) : (
+									<CopyIcon size={18} />
+								)
+							}
+							{...testId("portal-receipt-share-link-button")}
+						>
+							{native && !nativeFailed ? (
+								<Trans id="participant.receipt.share.share_link">
+									Share link
+								</Trans>
+							) : clipboard.copied ? (
+								<Trans id="participant.receipt.share.copied">Link copied</Trans>
+							) : (
+								<Trans id="participant.receipt.share.copy_link">
+									Copy link
+								</Trans>
+							)}
+						</Button>
+						<Group gap="xs" justify="center">
+							{native && !nativeFailed && (
+								<Button
+									variant="light"
+									disabled={IS_PORTAL_PREVIEW}
+									leftSection={<CopyIcon size={16} />}
+									onClick={() => {
+										track("copy");
+										clipboard.copy(link);
+									}}
+								>
+									{clipboard.copied ? (
+										<Trans id="participant.receipt.share.copied">
+											Link copied
+										</Trans>
+									) : (
+										<Trans id="participant.receipt.share.copy_link">
+											Copy link
+										</Trans>
+									)}
+								</Button>
+							)}
+							<Button
+								variant="light"
+								disabled={IS_PORTAL_PREVIEW}
+								leftSection={<EnvelopeSimpleIcon size={16} />}
+								onClick={() => {
+									window.location.href = `mailto:?body=${encodeURIComponent(link)}`;
+								}}
+							>
+								<Trans>Email link</Trans>
+							</Button>
+							{markdown && (
+								<Button
+									variant="light"
+									disabled={IS_PORTAL_PREVIEW}
+									leftSection={<DownloadSimpleIcon size={16} />}
+									onClick={() => void saveReceipt(markdown, title)}
+									{...testId("portal-finish-save-button")}
+								>
+									<Trans>Download receipt</Trans>
+								</Button>
+							)}
+						</Group>
+						{clipboard.error && (
+							<TextInput
+								className="w-full"
+								readOnly
+								value={link}
+								onFocus={(e) => e.currentTarget.select()}
+								label={t`Copy this link`}
+							/>
 						)}
-					</Button>
+						<Stack gap={2} align="center">
+							<Button
+								variant="subtle"
+								disabled={IS_PORTAL_PREVIEW}
+								onClick={() =>
+									window.open(link, "_blank", "noopener,noreferrer")
+								}
+								{...testId("portal-receipt-bookmark")}
+							>
+								<Trans>Open read-only copy</Trans>
+							</Button>
+							<Text size="sm" ta="center" c="dimmed">
+								<Trans>You can bookmark this copy in your browser.</Trans>
+							</Text>
+						</Stack>
+					</>
 				)}
-				<Group gap="xs" wrap="nowrap" align="center" className="w-full">
+				<Group gap="xs" justify="center" className="w-full border-t pt-3">
 					<Text size="sm" c="dimmed">
 						<Trans id="participant.receipt.share.blank_table">
 							Need a blank table to record?
@@ -130,14 +219,17 @@ export const ReceiptShareTray = ({
 					</Text>
 					<Button
 						variant="subtle"
-						size="compact-sm"
-						leftSection={<QrCodeIcon size={16} weight="light" />}
+						size="sm"
+						leftSection={<QrCodeIcon size={16} />}
 						onClick={onSessionQr}
 						{...testId("portal-receipt-share-session-qr-button")}
 					>
 						<Trans id="participant.receipt.share.session_qr">Session QR</Trans>
 					</Button>
 				</Group>
+				{project?.is_project_invite_enabled && (
+					<StartProjectLink projectId={project.id} token={shareToken} own />
+				)}
 			</Stack>
 		</Drawer>
 	);

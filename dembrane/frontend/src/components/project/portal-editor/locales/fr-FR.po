@@ -412,6 +412,7 @@ msgstr "Les groupes verront les consignes d’enregistrement, puis ces cartes da
 #~ msgstr "Oriente la façon dont dembrane formule chaque question de relance générée. Personnalisez-le pour encourager la profondeur ou l'angle souhaité."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Masqué"
 
@@ -442,6 +443,10 @@ msgstr "Je suis Maria Jansen, du 12 rue des Tilleuls. Appelez-moi au 06 12 34 56
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Consignes"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Inviter les participants à lancer leur propre projet"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Nom de la séance"
 #~ msgstr "Courtes phrases tirées de la conversation, accompagnées d'une citation : besoins, idées, questions, et plus encore."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Afficher un lien dans le menu de partage et à la fin de la carte. Les fiches validées fournissent le contexte du nouveau projet."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Afficher l'invitation"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Affichée"
@@ -811,6 +821,10 @@ msgstr "Affiché en haut de l'écran d'enregistrement. Laissez vide pour affiche
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Espagnol"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Créer un projet à partir d’un récapitulatif"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"

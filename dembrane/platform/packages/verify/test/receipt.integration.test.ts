@@ -1025,6 +1025,29 @@ run("the receipt routes", () => {
     expect((await stored(conversation)).receipt).toEqual(before.receipt);
   });
 
+  test("Done commits every changed card together, including redaction and the title", async () => {
+    const { conversation } = await written({ anonymize: true });
+    const path = `${base(conversation)}/items`;
+    const before = await stored(conversation);
+    const change = { rev: 1, from: "pending", status: "approved" };
+    const changes = [
+      { ...change, id: "title", edit: { text: "Market benches" } },
+      { ...change, id: "summary", edit: { text: "Jan de Vries wants benches." } },
+      { ...change, id: "p1", status: "dropped" },
+    ];
+    script.spans = [{ text: "Jan de Vries", kind: "name" }];
+    expect((await call("PUT", path, { changes: [] })).status).toBe(422);
+    const after = await ok(call("PUT", path, { changes }));
+    expect(after.seq).toBe(before.receipt.seq + 1);
+    expect((await conversationRow(conversation))?.title).toBe("Market benches");
+    expect((await stored(conversation)).content).toContain("<redacted_name> wants benches.");
+    expect(after.items.find((i) => i.id === "p1")?.status).toBe("dropped");
+    const saved = await stored(conversation);
+    expect(JSON.stringify(saved)).not.toContain("Jan de Vries");
+    expect((await call("PUT", path, { changes })).status).toBe(409);
+    expect(await stored(conversation)).toEqual(saved);
+  });
+
   test("an edit on an anonymised project stores only the redacted text", async () => {
     const { conversation } = await written({ anonymize: true });
     script.spans = [{ text: "Jan de Vries", kind: "name" }];
@@ -1615,6 +1638,14 @@ run("the receipt routes", () => {
         reader(),
       );
       expect(res.status).toBe(403);
+      const batch = await call(
+        "PUT",
+        `${base(conversation)}/items`,
+        { changes: [{ id: "title", rev: 1, from: "pending", status: "approved" }] },
+        { [PARTICIPANT_TOKEN_HEADER]: share_token },
+        reader(),
+      );
+      expect(batch.status).toBe(403);
       expect((await itemOf(conversation, "title"))?.status).toBe("pending");
     });
   }

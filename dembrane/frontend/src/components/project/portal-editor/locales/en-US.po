@@ -412,6 +412,7 @@ msgstr "Groups will see recording instructions first, followed by these cards in
 #~ msgstr "Guides how dembrane writes each generated follow-up question. Customize it to shape the depth or angle you want to encourage."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+#: src/components/project/portal-editor/sections/finish.tsx
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -442,6 +443,10 @@ msgstr "I'm Maria Jansen from Lindenstraat 12. Call me on 06 1234 5678 about the
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Instructions"
 msgstr "Instructions"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Invite participants to start their own project"
+msgstr "Invite participants to start their own project"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Italian (only ECHO features, transcription and summaries)"
@@ -796,10 +801,15 @@ msgstr "Session name"
 #~ msgstr "Short phrases from the conversation, each with a quote: needs, ideas, questions and more."
 
 #: src/components/project/portal-editor/sections/finish.tsx
+msgid "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+msgstr "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
+
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Show the invitation"
 msgstr "Show the invitation"
 
+#: src/components/project/portal-editor/sections/finish.tsx
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Shown"
 msgstr "Shown"
@@ -811,6 +821,10 @@ msgstr "Shown at the top of the recording screen. Leave it empty to show \"Welco
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Spanish"
 msgstr "Spanish"
+
+#: src/components/project/portal-editor/sections/finish.tsx
+msgid "Start a project from a receipt"
+msgstr "Start a project from a receipt"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Start screen"
