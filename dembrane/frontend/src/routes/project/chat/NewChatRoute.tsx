@@ -52,6 +52,7 @@ import {
 	useProjectChatSearch,
 	useProjectChatsCount,
 } from "@/components/chat/hooks";
+import { isTooLong, MessageLengthHint } from "@/components/chat/messageLimit";
 import { consumeChatPrefill } from "@/components/chat/prefill";
 import { BaseSkeleton } from "@/components/common/BaseSkeleton";
 import { NavigationButton } from "@/components/common/NavigationButton";
@@ -556,12 +557,12 @@ export const NewChatRoute = () => {
 		initializeModeMutation.isPending;
 
 	const startChat = () => {
-		if (isPending) return;
+		if (isPending || isTooLong(draft)) return;
 		void handleModeSelected(modeToStart, draft.trim() || undefined);
 	};
 
 	const startAgentic = () => {
-		if (isPending) return;
+		if (isPending || isTooLong(draft)) return;
 		void handleModeSelected("agentic", draft.trim() || undefined);
 	};
 
@@ -649,7 +650,9 @@ export const NewChatRoute = () => {
 											<PaperPlaneRightIcon size={20} />
 										)
 									}
-									disabled={isPending || draft.trim().length === 0}
+									disabled={
+										isPending || draft.trim().length === 0 || isTooLong(draft)
+									}
 									onClick={startChat}
 									{...testId("ask-home-send-button")}
 								>
@@ -684,6 +687,7 @@ export const NewChatRoute = () => {
 								{...testId("ask-home-input")}
 							/>
 						</ChatComposerShell>
+						<MessageLengthHint input={draft} />
 						<Group gap="xs" align="center">
 							<Button
 								variant="subtle"

@@ -18,7 +18,9 @@ import {
 } from "./compat";
 import { GroundingUnavailableError } from "./complete";
 import { type Deployment, FallbackModel, type FallbackOptions } from "./fallback";
+import { LimitedModel, limitsOf, type ModelLimits } from "./limits";
 import { observedEmbedding, observeSafely, speechCall } from "./observe";
+import type { ProviderId } from "./providers";
 import { type SpeechGate, type SpeechPriority, speechGateFor } from "./speech-gate";
 
 /** The model groups callers ask for by purpose, never by vendor model name. */
@@ -105,13 +107,36 @@ export function headed(
   };
 }
 
+/** The limits a call on a group is sized for: those of the group's first model for the current payer. */
+export interface GroupLimits extends ModelLimits {
+  readonly model: string;
+  /** The answer length a call that names none is sent with; undefined lets the provider decide. */
+  readonly defaultOutput: number | undefined;
+}
+
 export interface Models {
   model(group: ModelGroup): LanguageModelV4;
+  /**
+   * The limits of the model a call on `group` goes to first, for the payer in scope. A call is
+   * sized for these; should it fall back to a model that takes less, that model's guard
+   * shortens the answer or refuses the call rather than send more than it takes.
+   */
+  limits?(group: ModelGroup): Promise<GroupLimits>;
   /**
    * The same models with the given heads leading their groups and the group's own models
    * behind them as fallback: what an account's chosen models run as. Built on first use and kept.
    */
   withModel?(heads: Heads): Models;
+  /**
+   * The group's model with another model leading it, for the account of the call in scope: the
+   * model named for its provider runs first and the group's own models behind it as fallback.
+   * Null where the provider has no model named, or the account's own model is that one already:
+   * the call has nothing to lead with. Absent where the models are not routed per account.
+   */
+  leading?(
+    group: ModelGroup,
+    lead: Partial<Record<ProviderId, string>>,
+  ): Promise<LanguageModelV4 | null>;
   /**
    * The same models without the fallback to the other provider's, for a call whose account
    * has not enabled that provider for the call's job. Absent when the models have no such tail.
@@ -185,10 +210,18 @@ export function createModels(
   const tailCompat =
     !compat && cfg.fallbackTo ? compatEndpoint(cfg.fallbackTo.openaiCompatible, opts) : null;
   const tailChat = tailCompat && chatClient(tailCompat);
+  // Every deployment is kept inside its model's limits (limits.ts), whichever caller asks.
   const build = (id: string): LanguageModelV4 =>
     chat && compat
-      ? new CompatLanguageModel(chat.languageModel(id) as LanguageModelV4, compat)
-      : new LabelledVertexModel((vertex as NonNullable<typeof vertex>)(id) as LanguageModelV4);
+      ? new LimitedModel(
+          new CompatLanguageModel(chat.languageModel(id) as LanguageModelV4, compat),
+          limitsOf(id),
+          compat.maxOutputTokens,
+        )
+      : new LimitedModel(
+          new LabelledVertexModel((vertex as NonNullable<typeof vertex>)(id) as LanguageModelV4),
+          limitsOf(id),
+        );
   const provider = compat ? "openai-compatible" : "vertex";
   const deployments = (group: ModelGroup): Deployment[] => [
     ...cfg.groups[group].map((id, i) => ({
@@ -201,7 +234,11 @@ export function createModels(
           label: `${group}[scaleway ${i}]:${id}`,
           provider: "openai-compatible",
           model: new UngroundedModel(
-            new CompatLanguageModel(tailChat.languageModel(id) as LanguageModelV4, tailCompat),
+            new LimitedModel(
+              new CompatLanguageModel(tailChat.languageModel(id) as LanguageModelV4, tailCompat),
+              limitsOf(id),
+              tailCompat.maxOutputTokens,
+            ),
           ),
         }))
       : []),
@@ -239,6 +276,14 @@ export function createModels(
   const tuned = new Map<string, Models>();
   return {
     model: (g) => built[g],
+    limits: async (g) => {
+      const head = cfg.groups[g][0] ?? cfg.groups.multi_modal_pro[0] ?? "";
+      return {
+        model: head,
+        ...limitsOf(head),
+        defaultOutput: compat ? compat.maxOutputTokens : undefined,
+      };
+    },
     withModel: (heads) => {
       const key = headsKey(heads);
       let m = tuned.get(key);

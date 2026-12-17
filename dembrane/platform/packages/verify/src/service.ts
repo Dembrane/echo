@@ -412,7 +412,7 @@ export async function audioParts(
 export interface CompleteRequest<T> {
   readonly system: string;
   readonly content: (TextPart | FilePart)[];
-  /** The message of the 500 when the call fails. */
+  /** The message returned when the model call fails. */
   readonly failure: string;
   readonly language?: string;
   /** multi_modal_pro with a thinking budget of 2048 unless said otherwise. */
@@ -424,7 +424,7 @@ export interface CompleteRequest<T> {
   readonly signal?: AbortSignal;
 }
 
-/** A stalled model call fails as a 500 before the portal's 90s request timeout. */
+/** A stalled model call fails before the portal's 90s request timeout. */
 const COMPLETE_TIMEOUT_MS = 75_000;
 
 export async function complete<T = string>(
@@ -451,8 +451,8 @@ export async function complete<T = string>(
     // Never the error itself: the model SDK's errors carry the request body, which holds
     // the transcript. Its name and status say enough to find the call.
     ctx.d.logger.error({ error: modelErrorShape(err) }, "verify completion failed");
-    // A 500 with the text the old API sent when the model call failed.
-    throw new StatusError(500, "verify.generation_failed", { message: req.failure });
+    // Keep the existing message when the model provider fails.
+    throw new StatusError(502, "verify.generation_failed", { message: req.failure });
   }
 }
 
@@ -841,7 +841,7 @@ export async function redactEdit(
   // Each check is a model call outside the AI allowance; cap them per conversation.
   await ctx.d.limiter.check(limit, conversationId);
   const fail = () =>
-    new StatusError(500, "verify.generation_failed", {
+    new StatusError(502, "verify.generation_failed", {
       message: "Failed to redact the edited verification artifact",
     });
   let out = regexRedactPii(text);

@@ -5,7 +5,13 @@ import { recordingLockName } from "./recordingLock";
 
 const FIRST_BACKOFF_MS = 2_000;
 const MAX_BACKOFF_MS = 60_000;
-const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * How long audio waits on the device for a page that can send it. The server
+ * takes a chunk however late it comes (a late chunk reopens a finished
+ * conversation), so this only bounds what a device keeps: a participant who
+ * only opens the portal again weeks later still gets their recording in.
+ */
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 /** How often a tab left open tries a parked chunk again. Each new visit also tries once. */
 const PARKED_RETRY_MS = 60 * 60 * 1000;
 
@@ -23,12 +29,14 @@ const GONE_STATUSES = [403, 404, 410];
  */
 const LIMIT_STATUS = 402;
 /**
- * The server refused the participant token. Parked too: a later visit may
- * carry a token that works, and retrying every minute only repeats the refusal.
+ * Refusals that can lift, so the chunk is parked, not dropped: a later visit
+ * may carry a token that works, and a closed portal (403) may open again.
+ * Retrying every minute would only repeat the refusal.
  */
-const TOKEN_REFUSALS = [
+const PARK_CODES = [
 	"participant.token_required",
 	"participant.token_invalid",
+	"conversation.not_open",
 ];
 
 type Uploaded = NonNullable<ChunkItem["uploaded"]>;
@@ -79,6 +87,11 @@ export type Drainer = {
 	drain: () => Promise<number | null>;
 	/** Forgets every backoff, e.g. on coming back online, so the next drain tries all. */
 	retryNow: () => void;
+	/**
+	 * Sends nothing more: another tab took over. A send already under way
+	 * stops before its confirm, so the new drainer's confirm is the only one.
+	 */
+	stop: () => void;
 };
 
 const httpStatus = (error: unknown) =>
@@ -112,6 +125,7 @@ export const createDrainer = ({
 }): Drainer => {
 	// In memory only: after a reload, everything is tried straight away.
 	const backoff = new Map<string, { failures: number; retryAt: number }>();
+	let stopped = false;
 	// A chunk parked before this drainer existed gets one try on this visit.
 	const startedAt = now();
 	const parkedDue = (parked: Parked) =>
@@ -134,14 +148,24 @@ export const createDrainer = ({
 		let response: unknown;
 		try {
 			if (!uploaded) {
-				uploaded = await api.upload(item);
-				await store.markUploaded(item.seq, uploaded);
+				if (stopped) return;
+				const fresh = await api.upload(item);
+				if (stopped) return;
+				const kept = await store.claimUpload(item.seq, fresh);
+				// Gone: another tab sent it while this upload ran.
+				if (!kept) return;
+				uploaded = kept;
 			}
+			// Another tab may confirm this same upload: the server answers a repeated
+			// confirm of one chunk_id with the chunk it already has.
+			if (stopped) return;
 			response = await api.confirm(item, uploaded);
 		} catch (error) {
+			// The item belongs to the tab that took over now: leave its record alone.
+			if (stopped) return;
 			const status = httpStatus(error);
 			const code = readApiError(error).code;
-			if (status === LIMIT_STATUS || (code && TOKEN_REFUSALS.includes(code))) {
+			if (status === LIMIT_STATUS || (code && PARK_CODES.includes(code))) {
 				const at = now();
 				await store.park(item.seq, {
 					at,
@@ -183,6 +207,7 @@ export const createDrainer = ({
 	 */
 	const pass = async (): Promise<number | null> => {
 		while (true) {
+			if (stopped) return null;
 			const items = await store.list();
 			if (items.length === 0) return null;
 
@@ -235,10 +260,14 @@ export const createDrainer = ({
 
 	/** Seals the slice groups of recordings that died mid-chunk, so they get sent. */
 	const recoverOrphans = async () => {
+		// Groups first, locks second: a recording takes its lock before its first
+		// slice is written, so every live group listed here shows up as held.
+		const groups = await store.listSliceGroups();
 		const held = await heldLocks();
 		// Without the lock list, a live recording looks the same as a dead one.
 		if (!held) return;
-		for (const group of await store.listSliceGroups()) {
+		for (const group of groups) {
+			if (stopped) return;
 			if (held.has(recordingLockName(group.groupId))) continue;
 			const reason =
 				Date.parse(group.startedAt) < now() - MAX_AGE_MS
@@ -258,10 +287,18 @@ export const createDrainer = ({
 
 	const start = async () => {
 		await recoverOrphans();
+		if (stopped) return;
 		const expired = await store.purgeOlderThan(now() - MAX_AGE_MS);
 		for (const item of expired)
 			onEvent({ item, reason: "expired", type: "dropped" });
 	};
 
-	return { drain, retryNow: () => backoff.clear(), start };
+	return {
+		drain,
+		retryNow: () => backoff.clear(),
+		start,
+		stop: () => {
+			stopped = true;
+		},
+	};
 };

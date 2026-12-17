@@ -1,0 +1,200 @@
+projekty, rozhovory a zprávy. Nemůže chatovat ani generovat zprávy.
+tření
+Z {quoteCount, plural, one {# citace} few {# citací} many {# citace} other {# citací}} v {conversationCount, plural, one {# rozhovoru} few {# rozhovorech} many {# rozhovoru} other {# rozhovorech}}
+Od dembrane
+Od mého týmu
+Od šablony k návrhu
+Z přepisu
+Celá obrazovka
+Full transcript (when available)
+Fullscreen
+V tomto prohlížeči není celá obrazovka k dispozici.
+General
+Celková odpudivá síla: {0}
+Celková odpudivost: {0}
+Generate
+vygenerovat mapu
+Generate a new report
+vygenerovat shrnutí
+Generate a summary first
+vygenerovat název
+Generovat názvy rozhovorů automaticky s možností tuto funkci vypnout.
+Vygenerovat mapu
+Generate now
+Generate now instead
+Vygenerovat Popcorn
+Generate secret
+Vygenerovat zúčastněné strany
+Vygenerovat shrnutí
+Vygenerovat třecí plochy
+Vygenerováno
+Vygenerované názvy rozhovorů obsahují jeden název místo seznamu návrhů.
+Vygenerováno z přepisu. Můžete ho upravit.
+Generuje se
+Generating report...
+Generating the summary. Please wait...
+Generating your report...
+Dostaňte otázku, která vás posune hlouběji
+Dostaňte otázku, která vás posune hlouběji.
+Získej odpověď během rozhovoru
+Get started
+get started.
+Udělit uživateli {0} z dembrane přístup správce k tomuto pracovnímu prostoru na 24 hodin? Přístup skončí automaticky.
+Ohodnoťte odpovědi v chatu palcem nahoru nebo dolů.
+Dát zpětnou vazbu
+Pojmenujte relaci
+Go back
+Celá obrazovka
+Go home
+Go to billing
+Přejít na chaty
+Přejít na rozhovory
+Go to dashboard
+Přejít na průvodce pro hostitele
+Přejít do knihovny
+Přejít na monitor
+Go to new conversation
+Přejít na přehled
+Přejít do editoru portálu
+Přejít na domovskou stránku projektu
+Přejít na zprávu
+Přejít do nastavení
+Přejít na stránku nahrávání souborů
+Cíl
+Cíl uložen
+Dobrý poznatek
+Dobrá odpověď
+Rozumím
+Máte svou odpověď?
+Udělit licence
+Skupina 1, Stůl 3 atd.
+Seskupit podle
+Usnadněte si psaní zpráv vlastními pokyny.
+Guide the report
+Guided
+Has verified artifacts
+Absolvovali jste školení?
+Help
+Pomoc s nastavením projektu.
+Hi
+Hi {firstName}
+Hidden
+Skryto filtrem objektů
+Skryto před členy organizace. Správci organizace mohou prostor stále najít a připojit se.
+skryto z této prezentace
+Hidden gem
+Hide
+Hide data
+Hide detail
+Skrýt z této prezentace
+Skrýt chybějící argumenty
+Hide projects
+Hide revision data
+Skrýt kroky
+Skrýt změny
+Skrytí pozvánky na akci dembrane je součástí placeného tarifu
+Skrytí pozvánky na akci dembrane je součástí placeného plánu.
+Zprávy při vysokém vytížení vysvětlují delší čekání na odpovědi.
+Za pozornost
+Highlight specific Concept
+historie
+Historie / podrobnosti
+Poznámka k historii
+Drží pozici
+Home
+Hostitel
+průvodce pro hostitele
+Host guide
+Průvodci pro hostitele se ukládají k projektu a tisknou se na bílém pozadí.
+Zpětná vazba od hostitele
+Hostitelé mohou v nastavení portálu povolit odpovědi a upravit jejich výzvu.
+Hours
+Hodin od této chvíle
+Jak funguje Ask a co všechno dokáže.
+Jak dembrane vylepšuje váš přepis
+How it works:
+Kolik nahrávek očekáváte během prvního roku?
+Jak by měly fráze vyznít?
+Napište to vlastními slovy. Datum, roční období nebo že zatím nevíte.
+https://www.youtube.com/watch?v=XSFAF3uSvMg
+Plátno bylo použito.
+Cíl byl použit.
+Čeká mě spousta velkých akcí
+Přečetl(a) jsem si <0>podmínky</0> a souhlasím s nimi
+Potřebuji podporu konkrétního jazyka
+Požaduji přísné záruky ochrany soukromí
+I understand
+Rozumím
+Rozumím tomu, že {0} a jeho poskytovatel obdrží tato data
+Budu to vědět za týden nebo dva
+IBAN
+ID
+Nápad
+Myšlenky a jejich souvislosti
+Nápady zmíněné jen krátce, na kterých může záležet.
+Neaktivní
+Pokud účet pro <0>{0}</0> existuje, poslali jsme na něj odkaz pro obnovení hesla. Zkontrolujte doručenou poštu i složku se spamem.
+Pokud jste narazili na data viditelná pro nepovolané osoby, na někoho s přístupem, který by mít neměl, nebo na možnou bezpečnostní zranitelnost, použijte prosím náš <0>formulář pro hlášení bezpečnostních problémů</0>. Dostane se k jinému týmu rychlejší cestou. V naléhavých případech napište na <1>privacy@dembrane.com</1>
+If you are happy with the {objectLabel} click "Approve" to show you feel heard.
+Pokud potřebujete něco jiného, rádi vám připravíme nabídku na míru.
+If you were expecting access, please ask the person who invited you to send it again.
+If you're not sure, you probably don't need it yet. Webhooks are an advanced feature typically used by developers or teams with custom integrations. You can always set them up later.
+If you're setting up webhook integrations, we'd love to learn about your use case. We're also building observability features including audit logs and delivery tracking.
+Pokud se snažíte připojit k existující organizaci, nevytvářejte novou. Sem jste se mohli omylem dostat například z těchto důvodů:
+Styl obrázku
+Obrázky musí být menší než {MAX_FILE_MB} MB
+Důležité
+Importováno
+Importováno z dřívější analýzy
+Importováno z dřívější analýzy, {day}
+Vylepšit nastavení
+Vylepšený
+Vylepšení
+Vylepšení a opravy chyb
+Probíhá
+V analýze
+Používá se
+Ve kterých organizacích
+Vlastními slovy
+Inactive
+Inbox
+vč. {deleted} ze smazaných účtů
+Include portal link
+V ceně
+Included hours used up
+Included hours used up this month
+Zahrnuto ve vašem tarifu
+Neprůkazné
+Nesprávné nebo vymyšlené
+Odvozeno
+inherited from organisation
+Výchozí
+Innovator or higher
+Vstupy a pokyny
+Vstupy: {inputRevisions}
+poznatek {0}
+Zobrazit chybějící argumenty
+Instructions for generating the verification outcome
+Interní
+Interní poznámka
+Interní požadavek, žádný zákazník jej neuvidí.
+rozhovor
+Úvod
+Představujeme Popcorn
+Podnadpis úvodu
+Nadpis úvodu
+Invalid code. Please request a new one.
+Invalid credentials.
+Invalid email
+Invalid invite link
+Neplatný PIN nebo e-mail. Zkuste to prosím znovu.
+Invitations waiting for you. Accept to get started.
+Pozvat
+Invite declined
+Pozvěte externí spolupracovníky a pozorovatele s vlastními rolemi přístupu.
+Invite members to collaborate on projects and conversations in this workspace.
+Jen na pozvání
+Invite people
+Invite people to {orgName}
+Invite resent
+Invi

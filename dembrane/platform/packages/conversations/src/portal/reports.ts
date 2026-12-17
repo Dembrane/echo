@@ -1,4 +1,4 @@
-import { BadRequestError, NotFoundError, newId, StatusError } from "@dembrane/core";
+import { BadRequestError, NotFoundError, newId } from "@dembrane/core";
 import { clientIp, type Env } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import { Hono } from "hono";
@@ -136,7 +136,7 @@ export function publicReportRoutes(d: ConversationsDeps) {
       body: model({ token: required(str()), email_opt_in: required(bool()) }),
     });
     const rows = await store.subscribersByToken(c.req.param("project_id"), body.data.token);
-    if (!rows.length) throw new StatusError(500, "participant.unsubscribe_link_unknown");
+    if (!rows.length) throw new NotFoundError("participant.unsubscribe_link_unknown");
     for (const r of rows) await store.setOptIn(r.id, body.data.email_opt_in, d.now());
     return c.json({ success: true });
   });
