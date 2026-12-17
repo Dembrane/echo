@@ -145,6 +145,54 @@ const useChunkedAudioRecorder = ({
 	const instantLevelRef = useRef(0);
 	const speechMsRef = useRef(0);
 
+	// WebKit can suspend the analyser independently of MediaRecorder. Never wait
+	// for resume to settle: a refusal or a blocked gesture must not block capture.
+	const resumeMeter = useCallback(() => {
+		const ctx = meterCtxRef.current;
+		if (
+			!ctx ||
+			document.hidden ||
+			ctx.state === "running" ||
+			ctx.state === "closed"
+		)
+			return;
+		try {
+			void ctx.resume().catch(() => {});
+		} catch {
+			/* The meter is optional. */
+		}
+	}, []);
+	const closeMeter = useCallback(() => {
+		meterSourceRef.current?.disconnect();
+		meterSourceRef.current = null;
+		const ctx = meterCtxRef.current;
+		if (ctx && ctx.state !== "closed")
+			void Promise.resolve(ctx.close()).catch(() => {});
+		meterCtxRef.current = null;
+		analyserRef.current = null;
+		meterBufferRef.current = null;
+		frequencyBufferRef.current = null;
+		voiceBandRef.current = null;
+		peakLevelRef.current = 0;
+		instantLevelRef.current = 0;
+	}, []);
+
+	useEffect(() => {
+		if (!isRecording || isPaused) return;
+		const wake = () => resumeMeter();
+		document.addEventListener("visibilitychange", wake);
+		window.addEventListener("pageshow", wake);
+		// If returning to the tab was insufficient, the next tap is a user gesture.
+		document.addEventListener("pointerdown", wake, true);
+		document.addEventListener("keydown", wake, true);
+		return () => {
+			document.removeEventListener("visibilitychange", wake);
+			window.removeEventListener("pageshow", wake);
+			document.removeEventListener("pointerdown", wake, true);
+			document.removeEventListener("keydown", wake, true);
+		};
+	}, [isRecording, isPaused, resumeMeter]);
+
 	// Flush: when the running chunk started, who waits for the next cut, and a cut put off
 	// until the chunk is MIN_FLUSH_AGE_MS old.
 	const chunkStartedAtRef = useRef(0);
@@ -184,6 +232,7 @@ const useChunkedAudioRecorder = ({
 			const buffer = meterBufferRef.current;
 			if (
 				!analyser ||
+				meterCtxRef.current?.state !== "running" ||
 				!buffer ||
 				!isRecordingRef.current ||
 				isPausedRef.current
@@ -213,6 +262,7 @@ const useChunkedAudioRecorder = ({
 
 	useEffect(() => {
 		return () => {
+			startTokenRef.current += 1;
 			if (streamRef.current) {
 				streamRef.current.getTracks().forEach((track) => {
 					track.stop();
@@ -222,23 +272,14 @@ const useChunkedAudioRecorder = ({
 				audioContextRef.current.close();
 				audioContextRef.current = null;
 			}
-			meterSourceRef.current?.disconnect();
-			meterSourceRef.current = null;
-			if (meterCtxRef.current && meterCtxRef.current.state !== "closed") {
-				meterCtxRef.current.close();
-			}
-			meterCtxRef.current = null;
-			analyserRef.current = null;
-			meterBufferRef.current = null;
-			frequencyBufferRef.current = null;
-			voiceBandRef.current = null;
+			closeMeter();
 			// Clean up audio alert element
 			if (audioAlertRef.current) {
 				audioAlertRef.current.pause();
 				audioAlertRef.current = null;
 			}
 		};
-	}, []);
+	}, [closeMeter]);
 
 	const updateRecordingTime = useCallback(() => {
 		setRecordingTime((prev) => prev + 1);
@@ -438,6 +479,21 @@ const useChunkedAudioRecorder = ({
 				audioAlertRef.current = audio;
 			}
 
+			// Create and unlock Web Audio in the original tap, before the async
+			// permission prompt consumes the browser's user activation.
+			try {
+				const AudioCtx =
+					window.AudioContext ||
+					(window as unknown as { webkitAudioContext?: typeof AudioContext })
+						.webkitAudioContext;
+				if (AudioCtx) {
+					meterCtxRef.current = new AudioCtx();
+					resumeMeter();
+				}
+			} catch (error) {
+				log("VU meter unavailable", error);
+			}
+
 			const audioConstraint = deviceId
 				? { deviceId: { exact: deviceId } }
 				: true;
@@ -474,22 +530,15 @@ const useChunkedAudioRecorder = ({
 			streamRef.current = stream;
 			log("Access to microphone granted.", { stream });
 
-			// Set up the passive VU meter on the captured stream (see refs above).
-			// Created here, inside the user gesture, so the AudioContext starts
-			// "running" (important on iOS). Best-effort: if Web Audio is missing
-			// the recorder works unchanged and the monitor just shows no level.
+			// The analyser only observes the stream and has no path to the speakers.
 			try {
-				const AudioCtx =
-					window.AudioContext ||
-					(window as unknown as { webkitAudioContext?: typeof AudioContext })
-						.webkitAudioContext;
-				if (AudioCtx) {
-					const meterCtx = new AudioCtx();
+				const meterCtx = meterCtxRef.current;
+				if (meterCtx) {
+					resumeMeter();
 					const source = meterCtx.createMediaStreamSource(stream);
 					const analyser = meterCtx.createAnalyser();
 					analyser.fftSize = 256;
 					source.connect(analyser);
-					meterCtxRef.current = meterCtx;
 					meterSourceRef.current = source;
 					analyserRef.current = analyser;
 					meterBufferRef.current = new Uint8Array(analyser.frequencyBinCount);
@@ -502,6 +551,7 @@ const useChunkedAudioRecorder = ({
 					);
 				}
 			} catch (error) {
+				closeMeter();
 				log("VU meter setup failed (non-fatal)", error);
 			}
 
@@ -551,16 +601,7 @@ const useChunkedAudioRecorder = ({
 				}
 				mediaRecorderRef.current = null;
 			}
-			// close the VU meter opened by this attempt, so repeated failures
-			// don't exhaust the browser's AudioContext limit
-			meterSourceRef.current?.disconnect();
-			meterSourceRef.current = null;
-			if (meterCtxRef.current && meterCtxRef.current.state !== "closed") {
-				meterCtxRef.current.close();
-			}
-			meterCtxRef.current = null;
-			analyserRef.current = null;
-			meterBufferRef.current = null;
+			closeMeter();
 			return false;
 		} finally {
 			startingRef.current = false;
@@ -588,15 +629,7 @@ const useChunkedAudioRecorder = ({
 		// close the audio context
 		audioContextRef.current?.close();
 		audioContextRef.current = null;
-		// tear down the VU meter tap
-		meterSourceRef.current?.disconnect();
-		meterSourceRef.current = null;
-		if (meterCtxRef.current && meterCtxRef.current.state !== "closed") {
-			meterCtxRef.current.close();
-		}
-		meterCtxRef.current = null;
-		analyserRef.current = null;
-		meterBufferRef.current = null;
+		closeMeter();
 		streamRef.current?.getTracks().forEach((track) => {
 			track.stop();
 		});
@@ -628,6 +661,7 @@ const useChunkedAudioRecorder = ({
 			mediaRecorderRef.current &&
 			mediaRecorderRef.current.state === "paused"
 		) {
+			resumeMeter();
 			mediaRecorderRef.current.resume();
 			if (intervalRef.current) {
 				clearInterval(intervalRef.current);
@@ -664,6 +698,7 @@ const useChunkedAudioRecorder = ({
 		const spectrum = frequencyBufferRef.current;
 		if (
 			!analyser ||
+			meterCtxRef.current?.state !== "running" ||
 			!spectrum ||
 			!isRecordingRef.current ||
 			isPausedRef.current
@@ -678,7 +713,10 @@ const useChunkedAudioRecorder = ({
 	}, []);
 
 	const speechMs = useCallback(
-		(): number | null => (analyserRef.current ? speechMsRef.current : null),
+		(): number | null =>
+			analyserRef.current && meterCtxRef.current?.state === "running"
+				? speechMsRef.current
+				: null,
 		[],
 	);
 

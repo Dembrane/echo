@@ -64,3 +64,9 @@ it("with no meter it reports nothing", () => {
 	advance(20000);
 	expect(result.current).toBe(false);
 });
+
+it("never labels an interrupted meter as a muted microphone", () => {
+	const { result } = renderHook(() => useMicSilence(() => null, false));
+	advance(20000);
+	expect(result.current).toBe(false);
+});

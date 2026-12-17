@@ -307,7 +307,13 @@ export const ParticipantConversationAudio = () => {
 	const serverReachable = connectionHealthy && !refetchFailedWhileRecording;
 
 	// A pause resets the count and is never silence.
-	const micSilent = useMicSilence(audioRecorder.peekAudioLevel, !isRecording);
+	const micSilent = useMicSilence(
+		() =>
+			audioRecorder.speechMs?.() === null
+				? null
+				: audioRecorder.peekAudioLevel(),
+		!isRecording,
+	);
 
 	// What colour the live line runs in. A run that was interrupted, or a dead
 	// microphone, is the recording itself failing, so it outranks a connection
