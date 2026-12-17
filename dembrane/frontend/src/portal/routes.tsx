@@ -1,10 +1,6 @@
 import { Navigate, type RouteObject } from "react-router";
 import { createLazyNamedRoute } from "@/components/common/LazyRoute";
 import { ParticipantConversationAudio } from "./components/conversation/audio/ParticipantConversationAudio";
-import {
-	ExploreToTalk,
-	ParticipantConversationAudioContent,
-} from "./components/conversation/audio/ParticipantConversationAudioContent";
 import { ParticipantConversationText } from "./components/conversation/text/ParticipantConversationText";
 import { openLaterScreen } from "./laterScreens";
 import { ParticipantErrorPage } from "./layout/ParticipantErrorPage";
@@ -12,6 +8,14 @@ import { ParticipantLayout } from "./layout/ParticipantLayout";
 import { VersionedScreen } from "./PortalVersion";
 import { ParticipantStartRoute } from "./routes/ParticipantStart";
 
+const ParticipantConversationAudioContent = createLazyNamedRoute(
+	() => openLaterScreen("talk"),
+	"ParticipantConversationAudioContent",
+);
+const ExploreToTalk = createLazyNamedRoute(
+	() => openLaterScreen("talk"),
+	"ExploreToTalk",
+);
 const ClassicAudio = createLazyNamedRoute(
 	() => openLaterScreen("classicAudio"),
 	"ParticipantConversationAudio",
@@ -58,10 +62,9 @@ const ProjectUnsubscribe = createLazyNamedRoute(
 );
 
 /**
- * The participant portal's routes. The start screen and conversation are
- * imported eagerly so they land in the first load (scripts/check-portal-bundle
- * keeps that load small); the rest are lazy, and the screens of a conversation
- * under way are prefetched once the portal is idle (laterScreens.ts).
+ * The start screen and recorder load up front. The portal prefetches the project's
+ * own conversation screens on idle, keeping the chat client and unused portal
+ * version out of a participant's first download.
  */
 export const participantRoutes: RouteObject[] = [
 	{

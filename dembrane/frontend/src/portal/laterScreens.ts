@@ -9,9 +9,13 @@ export const laterScreens = {
 	classicRefine: () => import("./classic/RefineSelection"),
 	classicTalk: () => import("./classic/ParticipantConversationAudioContent"),
 	classicVerify: () => import("./classic/VerifySelection"),
-
 	finish: () => import("./routes/ParticipantPostConversation"),
 	receiptDeck: () => import("./components/verify/ReceiptDeck"),
+
+	talk: () =>
+		import(
+			"./components/conversation/audio/ParticipantConversationAudioContent"
+		),
 };
 
 type LaterScreen = keyof typeof laterScreens;
