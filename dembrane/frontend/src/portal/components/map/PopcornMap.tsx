@@ -51,7 +51,7 @@ import {
 	zoomRange,
 } from "./camera";
 import { usePortalMapCatalog } from "./i18n";
-import { settleLayout } from "./layout";
+import { type Point, settleLayout } from "./layout";
 import classes from "./PopcornMap.module.css";
 import { startProjectFromReceipt } from "./paths";
 import type { PopcornMapView } from "./types";
@@ -63,6 +63,7 @@ type Step = "overview" | "focus" | "everyone";
 /** A wrapping label, so the long pill fits a phone in every language. */
 const WRAP = {
 	h: "auto",
+	mih: 44,
 	py: "xs",
 	styles: { label: { whiteSpace: "normal" as const } },
 } as const;
@@ -320,11 +321,27 @@ const MapView = ({
 		el.dataset.tier = tier;
 	}, []);
 
-	const tap = (target: EventTarget | null) => {
+	const tap = (target: EventTarget | null, point: Point) => {
 		const id = (target as Element | null)
 			?.closest?.("[data-node]")
 			?.getAttribute("data-node");
-		const p = id ? positions.get(id) : undefined;
+		let p = id ? positions.get(id) : undefined;
+		// At a distance a chip can be just a few pixels wide. Give it a 44px
+		// touch target and choose the closest centre where targets overlap.
+		if (!p && tierRef.current === "icon") {
+			const cam = pz.camera();
+			let radius = 22;
+			for (const candidate of positions.values()) {
+				const distance = Math.hypot(
+					candidate.x * cam.k + cam.x - point.x,
+					candidate.y * cam.k + cam.y - point.y,
+				);
+				if (distance <= radius) {
+					p = candidate;
+					radius = distance;
+				}
+			}
+		}
 		if (!p) return false;
 		autoFit.current = false;
 		pz.animateTo(centreAt(p, TAP_K, size));

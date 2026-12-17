@@ -186,6 +186,28 @@ describe("PopcornMap", () => {
 		expect(requests[0]?.params).toEqual({ project_id: PROJECT });
 	});
 
+	it("accepts taps beside a tiny chip and leaves distant blank space alone", async () => {
+		renderMap();
+		const world = await screen.findByTestId("portal-map-world");
+		const stage = screen.getByTestId("portal-map-stage");
+		resize({ h: 350, w: 168 });
+		expect(world.dataset.tier).toBe("icon");
+		const positions = settleLayout(mixed.nodes, mixed.edges);
+		const camera = fitTransform(positions.values(), box, 24);
+		const centre = positions.get("b");
+		if (!centre) throw new Error("Missing test point");
+		const tap = (clientX: number, clientY: number) => {
+			const at = { clientX, clientY, pointerId: 1 };
+			fireEvent.pointerDown(stage, at);
+			fireEvent.pointerUp(stage, at);
+		};
+		const original = world.style.transform;
+		tap(1, 1);
+		expect(world.style.transform).toBe(original);
+		tap(centre.x * camera.k + camera.x + 19, centre.y * camera.k + camera.y);
+		expect(world.dataset.tier).toBe("detail");
+	});
+
 	it("opens with direct navigation and a shortcut to the participant’s own points", async () => {
 		renderMap({ own: true });
 		const world = await screen.findByTestId("portal-map-world");

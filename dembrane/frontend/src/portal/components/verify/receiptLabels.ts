@@ -34,7 +34,7 @@ export const KIND_ICON: Record<ReceiptKind, Icon> = {
 };
 
 export const popcornIcon = (kind: ReceiptKind): Icon =>
-	Object.hasOwn(KIND_ICON, kind) ? KIND_ICON[kind] : PopcornIcon;
+	Object.keys(KIND_ICON).includes(kind) ? KIND_ICON[kind] : PopcornIcon;
 
 export { kindLabel } from "@/lib/receiptKind";
 
