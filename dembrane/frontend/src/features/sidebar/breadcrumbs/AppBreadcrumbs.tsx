@@ -75,8 +75,7 @@ const PROJECT_SECTION_LABELS: Record<string, string> = {
 
 // The portal editor's pages (ECHO-1060), one label for each of SECTION_KEYS.
 const PORTAL_PAGE_LABELS: Record<SectionKey, string> = {
-	about: "About",
-	explore: "Explore",
+	explore: "Conversation cards",
 	finish: "Finish",
 	privacy: "Privacy",
 	verify: "Verify",

@@ -49,6 +49,14 @@ export const PortalEditorRoute = () => {
 		],
 	);
 
+	// Keep saved editor links working after moving the controls.
+	if (
+		section === "about" ||
+		(section === "welcome" && option === "description")
+	) {
+		const next = section === "about" ? "welcome" : "explore";
+		return <Navigate to={`../${next}/${option ?? "ask-name"}`} replace />;
+	}
 	if (!isSectionKey(section)) return <Navigate to="../welcome" replace />;
 
 	const loading =

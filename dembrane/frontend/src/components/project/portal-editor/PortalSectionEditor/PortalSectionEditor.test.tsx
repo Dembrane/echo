@@ -209,7 +209,7 @@ describe("portal editor pages: permissions and saving", () => {
 	it("observer gets a read-only page that never saves", () => {
 		vi.useFakeTimers();
 		role.current = "observer";
-		renderPage("welcome", "description");
+		renderPage("explore", "description");
 		expect(screen.getByTestId("portal-editor-form").hasAttribute("inert")).toBe(
 			true,
 		);
@@ -229,7 +229,7 @@ describe("portal editor pages: permissions and saving", () => {
 		async (r) => {
 			vi.useFakeTimers();
 			role.current = r;
-			renderPage("welcome", "description");
+			renderPage("explore", "description");
 			expect(
 				screen.getByTestId("portal-editor-form").hasAttribute("inert"),
 			).toBe(false);
@@ -246,8 +246,8 @@ describe("portal editor pages: permissions and saving", () => {
 			expect(Object.keys(payload).sort()).toEqual(
 				[
 					"default_conversation_description",
-					"default_conversation_title",
-					"default_conversation_tutorial_slug",
+					"is_get_reply_enabled",
+					"is_get_reply_cross_pollination_enabled",
 				].sort(),
 			);
 			// One card ends on `---`, so its lines read back as one card.
@@ -267,7 +267,7 @@ describe("portal editor pages: permissions and saving", () => {
 	it("an edit to one Talk card keeps every line of an older description", async () => {
 		vi.useFakeTimers();
 		role.current = "owner";
-		renderPage("welcome", "description", {
+		renderPage("explore", "description", {
 			default_conversation_description:
 				"Share your honest experience.\n\n1. What is hard to hear today?\n\n2. What gets lost in workshops?",
 		});
@@ -442,7 +442,7 @@ describe("portal editor pages: Verify and Explore", () => {
 
 describe("portal editor pages: participant email flag", () => {
 	it("off: hides asking for email and report notifications", () => {
-		renderPage("about", "ask-email");
+		renderPage("welcome", "ask-email");
 		expect(screen.queryByTestId("portal-editor-ask-email-checkbox")).toBeNull();
 		cleanup();
 		renderPage("finish", "notifications");
@@ -456,7 +456,7 @@ describe("portal editor pages: participant email flag", () => {
 			default_conversation_ask_for_participant_email: true,
 			is_project_notification_subscription_allowed: true,
 		};
-		renderPage("about", "ask-email", on);
+		renderPage("welcome", "ask-email", on);
 		expect(screen.getByTestId("portal-editor-ask-email-checkbox")).toBeTruthy();
 		cleanup();
 		renderPage("finish", "notifications", on);
@@ -467,7 +467,7 @@ describe("portal editor pages: participant email flag", () => {
 
 	it("on: shows both as before", () => {
 		emailFlag.on = true;
-		renderPage("about", "ask-email");
+		renderPage("welcome", "ask-email");
 		expect(screen.getByTestId("portal-editor-ask-email-checkbox")).toBeTruthy();
 		cleanup();
 		renderPage("finish", "notifications");
@@ -478,7 +478,7 @@ describe("portal editor pages: participant email flag", () => {
 
 	it("switching email off also switches report notifications off", () => {
 		vi.useFakeTimers();
-		renderPage("about", "ask-email", {
+		renderPage("welcome", "ask-email", {
 			default_conversation_ask_for_participant_email: true,
 			is_project_notification_subscription_allowed: true,
 		});
@@ -500,7 +500,7 @@ describe("portal editor pages: participant email flag", () => {
 // ECHO-1053: the label box, inside the "Conversation label" option.
 describe("portal editor pages: conversation label", () => {
 	it("shows the label box only while asking for a label, with the default as placeholder", () => {
-		renderPage("about", "ask-name", {
+		renderPage("welcome", "ask-name", {
 			conversation_ask_for_participant_name_label: "Table name or number",
 		});
 		const input = screen.getByTestId(
@@ -510,7 +510,7 @@ describe("portal editor pages: conversation label", () => {
 		expect(input.placeholder).toBe("Session name");
 		expect(input.maxLength).toBe(80);
 		cleanup();
-		renderPage("about", "ask-name", {
+		renderPage("welcome", "ask-name", {
 			default_conversation_ask_for_participant_name: false,
 		});
 		expect(screen.getByTestId("portal-editor-ask-name-checkbox")).toBeTruthy();
@@ -519,7 +519,7 @@ describe("portal editor pages: conversation label", () => {
 
 	it("saves what the host types", () => {
 		vi.useFakeTimers();
-		renderPage("about", "ask-name", {
+		renderPage("welcome", "ask-name", {
 			conversation_ask_for_participant_name_label: null,
 		});
 		const input = screen.getByTestId("portal-editor-name-label-input");
@@ -820,7 +820,7 @@ describe("portal editor pages: Try it", () => {
 });
 
 it("previews the original text and custom prompt, writing only on explicit upgrade", async () => {
-	renderPage("welcome", "description", {
+	renderPage("explore", "description", {
 		default_conversation_description:
 			"Welcome.\n1. What do you need?\n2. What do you need?",
 		get_reply_mode: null,
@@ -831,7 +831,9 @@ it("previews the original text and custom prompt, writing only on explicit upgra
 	expect(screen.queryByTestId("portal-editor-talk-card-add")).toBeNull();
 	fireEvent.click(screen.getByTestId("portal-upgrade-review"));
 	expect(await screen.findAllByText("What do you need?")).toHaveLength(2);
-	expect(screen.getByText("Ask about the last mile.")).toBeTruthy();
+	expect(screen.getByRole("dialog").textContent).toContain(
+		"Ask about the last mile.",
+	);
 	expect(screen.getByText("Your custom prompt stays active.")).toBeTruthy();
 	expect(updateMutateAsync).not.toHaveBeenCalled();
 	fireEvent.click(screen.getByTestId("portal-upgrade-confirm"));
@@ -848,4 +850,50 @@ it("observers can inspect the upgrade without switching the project", async () =
 	expect(await screen.findByText("Review the new portal")).toBeTruthy();
 	expect(screen.queryByTestId("portal-upgrade-confirm")).toBeNull();
 	expect(updateMutateAsync).not.toHaveBeenCalled();
+});
+
+it("can move Explore between host cards without rewriting the guide or the custom prompt", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description", {
+		default_conversation_description: "1. Where are you?\n2. Who is with you?",
+		get_reply_mode: null,
+		get_reply_prompt: "Use our terms.",
+		is_get_reply_enabled: true,
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-up-2"));
+	expect(screen.getByTestId("portal-editor-explore-step-1")).toBeTruthy();
+	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	const { payload } = (
+		updateMutateAsync.mock.calls[0] as unknown as [
+			{ payload: Partial<Project> },
+		]
+	)[0];
+	expect(payload.explore_card_positions).toEqual([1, 2]);
+	expect(payload).not.toHaveProperty("default_conversation_description");
+	expect(payload).not.toHaveProperty("get_reply_mode");
+	expect(payload).not.toHaveProperty("get_reply_prompt");
+	expect(
+		(lastMessage.current as PreviewMessage).project.explore_card_positions,
+	).toEqual([1, 2]);
+});
+
+it("adds and removes the last Explore step without leaving generation enabled", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description");
+	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+	expect(
+		(lastMessage.current as PreviewMessage).project.is_get_reply_enabled,
+	).toBe(true);
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-remove-1"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(
+		(lastMessage.current as PreviewMessage).project.is_get_reply_enabled,
+	).toBe(false);
+	expect(screen.queryByTestId("portal-editor-explore-step-1")).toBeNull();
 });

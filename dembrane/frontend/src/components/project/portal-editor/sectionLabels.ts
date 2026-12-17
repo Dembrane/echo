@@ -7,10 +7,8 @@ export const sectionTitle = (section: SectionKey): string => {
 			return t`Welcome`;
 		case "privacy":
 			return t`Privacy`;
-		case "about":
-			return t`About`;
 		case "explore":
-			return t`Explore`;
+			return t`Conversation cards`;
 		case "verify":
 			return t({ id: "dashboard.dembrane.verify.title", message: "Verify" });
 		case "finish":
@@ -22,13 +20,11 @@ export const sectionTitle = (section: SectionKey): string => {
 export const sectionDescription = (section: SectionKey): string => {
 	switch (section) {
 		case "welcome":
-			return t`The portal's language, what participants read first and the tutorial cards.`;
+			return t`Choose the language, welcome, conversation label and tags.`;
 		case "privacy":
 			return t`Who is responsible for the data, and whether transcripts are anonymised.`;
-		case "about":
-			return t`What the start screen asks, and how conversations get their titles.`;
 		case "explore":
-			return t`Generated follow-up questions that appear after your own cards, shaped by what the group just said.`;
+			return t`Arrange your cards and Explore questions in the order groups will see them.`;
 		case "verify":
 			return t`A short draft participants check and approve before they finish.`;
 		case "finish":

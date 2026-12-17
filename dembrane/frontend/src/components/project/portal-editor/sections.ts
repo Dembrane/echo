@@ -35,24 +35,12 @@ const verifyOn = (v: PortalFormValues) => v.is_verify_enabled;
 
 /**
  * The portal editor's pages and their options, in order (ECHO-1060), as the product owner
- * set them: Welcome, Privacy, About, Explore, Verify, Finish.
+ * set them: Welcome, Privacy, Conversation cards, Verify, Finish.
  */
 export const SECTIONS: Record<SectionKey, SectionDef> = {
-	about: {
-		options: [
-			{ highlight: "name", key: "ask-name", screen: "form" },
-			{ highlight: "tags", key: "tags", screen: "form" },
-			{
-				applies: (_v, f) => f.showAskForEmail,
-				highlight: "notifications",
-				key: "ask-email",
-				screen: "finish",
-			},
-		],
-		screens: ["form", "finish"],
-	},
 	explore: {
 		options: [
+			{ highlight: "description", key: "description", screen: "recording" },
 			{ highlight: null, key: "enabled", screen: "recording" },
 			{
 				applies: exploreOn,
@@ -73,7 +61,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				screen: "explore",
 			},
 		],
-		screens: ["explore", "recording"],
+		screens: ["recording", "explore"],
 	},
 	finish: {
 		options: [
@@ -143,10 +131,17 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 			{ highlight: null, key: "language", screen: "landing" },
 			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
 			{ highlight: "title", key: "title", screen: "recording" },
-			{ highlight: "description", key: "description", screen: "recording" },
+			{ highlight: "name", key: "ask-name", screen: "form" },
+			{ highlight: "tags", key: "tags", screen: "form" },
+			{
+				applies: (_v, f) => f.showAskForEmail,
+				highlight: "notifications",
+				key: "ask-email",
+				screen: "finish",
+			},
 			{ highlight: "instructions", key: "instructions", screen: "recording" },
 		],
-		screens: ["landing", "tutorial", "recording"],
+		screens: ["landing", "tutorial", "form", "recording", "finish"],
 	},
 };
 

@@ -51,8 +51,7 @@ export const ExploreToTalk = () => {
 };
 
 /**
- * The Talk lens: Card 1 (the welcome and how to record), the host's cards, then the AI's
- * follow-ups when Explore is on. It holds the Explore chat, and moves on to Card 2 as
+ * The Talk lens: Card 1 (the welcome and how to record), the host’s ordered cards and Explore steps. It holds the Explore chat, and moves on to Card 2 as
  * recording starts when there is a Card 2 to show.
  */
 export const ParticipantConversationAudioContent = () => {
@@ -329,6 +328,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 					conversationId={conversationId}
 					welcome={welcome}
 					hostCards={hostCards}
+					explorePositions={project?.explore_card_positions}
 					exploreOn={exploreOn}
 					isRecording={isRecording}
 					messages={echoMessages}

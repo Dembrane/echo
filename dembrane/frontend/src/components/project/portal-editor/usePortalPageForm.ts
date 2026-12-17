@@ -89,6 +89,19 @@ export function usePortalPageForm({
 			for (const key of ["get_reply_mode", "get_reply_prompt"] as const) {
 				if (payload[key] === savedValuesRef.current[key]) delete payload[key];
 			}
+			// Do not write defaults back over saved guidance when a host only moves Explore.
+			if (section === "explore") {
+				if (
+					payload.default_conversation_description ===
+					savedValuesRef.current.default_conversation_description
+				)
+					delete payload.default_conversation_description;
+				if (
+					JSON.stringify(payload.explore_card_positions) ===
+					JSON.stringify(savedValuesRef.current.explore_card_positions)
+				)
+					delete payload.explore_card_positions;
+			}
 			if (fields.includes("language")) {
 				const languageUpdate = projectLanguageForUpdate(
 					language,
@@ -111,7 +124,7 @@ export function usePortalPageForm({
 			// Report notifications need the email box: with it off they are off, as the
 			// one-page editor's form made them.
 			if (
-				(section === "about" || section === "finish") &&
+				(section === "welcome" || section === "finish") &&
 				!all.default_conversation_ask_for_participant_email &&
 				(project.is_project_notification_subscription_allowed ||
 					all.is_project_notification_subscription_allowed)

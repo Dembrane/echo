@@ -13,7 +13,7 @@ import { Outlet, useParams, useSearchParams } from "react-router";
 import { Markdown } from "@/components/common/Markdown";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import type { PreviewResult } from "@/lib/portalPreview/protocol";
-import { parseTalkCards } from "@/lib/talkCards";
+import { parseTalkCards, talkSteps } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
@@ -182,17 +182,25 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	// generated card after the host's, and the deck opens on it.
 	const explore = searchParams.get("echo") === "1";
 	const reply = useContext(ExploreReplyContext)?.text;
-	const generated = followUp ?? (explore ? reply : undefined);
-	const cards = [
-		...parseTalkCards(project?.default_conversation_description).map((c) => ({
-			body: c.body,
-			question: c.isQuestion,
-			source: "starter" as const,
-		})),
-		...(generated
-			? [{ body: generated, question: true, source: "ai" as const }]
-			: []),
-	];
+	const generated = followUp ?? reply;
+	const cards = talkSteps(
+		parseTalkCards(project?.default_conversation_description),
+		!!project?.is_get_reply_enabled || !!followUp,
+		project?.explore_card_positions,
+	).map((step) =>
+		step.type === "host"
+			? {
+					body: step.card.body,
+					question: step.card.isQuestion,
+					source: "starter" as const,
+				}
+			: {
+					body: generated || t`What would make that easier?`,
+					question: true,
+					source: "ai" as const,
+				},
+	);
+	const firstExplore = cards.findIndex((c) => c.source === "ai");
 	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
 	const [rated, setRated] = useState<Record<number, "good" | "bad">>({});
@@ -204,8 +212,8 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	// Card 1 is index 0; the host's cards follow.
 	const current = Math.min(
 		index ??
-			(explore && generated
-				? cards.length
+			(explore && firstExplore >= 0
+				? firstExplore + 1
 				: cards.length > 0 && !onWelcome
 					? 1
 					: 0),
@@ -229,8 +237,6 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	});
 	if (!project || !projectId) return null;
 	const anonymized = project.anonymize_transcripts ?? false;
-	// The preview has no live follow-ups. Reaching the end of the sample
-	// doesn't mean an Explore-enabled recording would be finished.
 	const nextCard = cards[current];
 	return (
 		<PreviewFrame lens="talk" paused={paused} setPaused={setPaused}>
@@ -327,15 +333,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 							}
 						: () => setPaused(true)
 				}
-				next={
-					nextCard
-						? nextCard.question
-							? "question"
-							: "card"
-						: project.is_get_reply_enabled && !project.is_verify_enabled
-							? "waiting"
-							: null
-				}
+				next={nextCard ? (nextCard.question ? "question" : "card") : null}
 				onNext={() => toNext()}
 				onFinish={() =>
 					navigate(`/${projectId}/conversation/${conversationId}/finish`)

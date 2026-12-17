@@ -2,8 +2,8 @@ import type { Message } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
 import { Button, Stack, Text } from "@mantine/core";
 import posthog from "posthog-js";
-import { type ReactNode, useEffect, useRef } from "react";
-import type { TalkCard } from "@/lib/talkCards";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type TalkCard, talkSteps } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { AiUnavailableText, isAiUnavailableError } from "../../AiUnavailable";
@@ -30,19 +30,12 @@ export type ExploreDeckPosition = {
 	rated: Record<string, Rating>;
 };
 
-/**
- * The Talk lens: a deck of cards to answer out loud. Card 1 is the welcome and the
- * recording instructions, then the host's cards in their order, then each follow-up the AI
- * asks when Explore is on: the host's cards always come first. A question card is rated (a
- * swipe or a button) and a prompt card moves on; either way the next card shows. With
- * Explore on, a follow-up is requested when the participant moves beyond the last
- * available card. Ratings never end the recording. The last button opens Verify
- * or finishes recording when no follow-up is available.
- */
+/** One slot per configured step, whether a follow-up is pending, saved or still to come. */
 export const ExploreQuestionDeck = ({
 	conversationId,
 	welcome,
 	hostCards,
+	explorePositions,
 	exploreOn,
 	isRecording,
 	messages,
@@ -64,7 +57,7 @@ export const ExploreQuestionDeck = ({
 	welcome: ReactNode;
 	/** The host's own cards, from the portal description. */
 	hostCards: TalkCard[];
-	/** AI follow-ups may come after the host's cards. */
+	explorePositions?: number[] | null;
 	exploreOn: boolean;
 	/** The Dock is the deck's only while recording; idle, it holds Record. */
 	isRecording: boolean;
@@ -89,34 +82,40 @@ export const ExploreQuestionDeck = ({
 	onVerify?: () => void;
 	onFinish: () => void;
 }) => {
-	const cards: Card[] = [
+	const [skipRemaining, setSkipRemaining] = useState(false);
+	const replies = messages.filter(
+		(m) => m.role === "assistant" && m.content.trim(),
+	);
+	const steps = talkSteps(hostCards, exploreOn, explorePositions);
+	const cards: (Card | undefined)[] = [
 		{ id: "welcome", question: false, source: "welcome", text: "" },
-		...hostCards.map((c) => ({
-			id: c.id,
-			question: c.isQuestion,
-			source: "starter" as const,
-			text: c.body,
-		})),
-		...(exploreOn ? messages : [])
-			.filter((m) => m.role === "assistant" && m.content.trim())
-			.map((m) => ({
-				id: m.id,
-				question: true,
-				source: "ai" as const,
-				text: m.content,
-			})),
 	];
+	for (const step of steps) {
+		if (step.type === "host") {
+			const c = step.card;
+			cards.push({
+				id: c.id,
+				question: c.isQuestion,
+				source: "starter",
+				text: c.body,
+			});
+		} else {
+			const m = replies[step.index];
+			if (m)
+				cards.push({ id: m.id, question: true, source: "ai", text: m.content });
+			else if (!skipRemaining) cards.push(undefined);
+		}
+	}
 	const pending = status === "submitted";
 	const streaming = status === "streaming";
-	// With Explore on, one place past the last card holds the next question on its way.
-	const last = exploreOn ? cards.length : cards.length - 1;
+	const last = cards.length - 1;
 	const current = Math.max(0, Math.min(position.index, last));
 	const card = cards[current];
 	const incomplete =
 		!!card &&
 		card.source === "ai" &&
-		current === cards.length - 1 &&
-		(streaming || !card.text.trim());
+		card.id === replies.at(-1)?.id &&
+		streaming;
 	const canRate = isRecording && !!card?.question && !incomplete;
 	const visit = useCardVisit(
 		conversationId,
@@ -129,16 +128,12 @@ export const ExploreQuestionDeck = ({
 				}
 			: null,
 	);
-	const slots = cards.length + (exploreOn && (pending || !card) ? 1 : 0);
-
-	// Wait for the participant to move past the last available card, including
-	// the last host prompt. Otherwise the request misses their final answer and
-	// spends tokens even when they go directly to Verify.
-	const triggerIndex = cards.length;
-	// Request each next card once. A failed or empty result needs an explicit
-	// retry. A cooldown, reconnect or focus change never submits it a second time.
+	const slots = cards.length;
+	// Never buy a question before the group has finished the preceding card.
+	// Back and forward reuse the stored answer even in consecutive Explore slots.
+	const triggerIndex = cards.indexOf(undefined);
 	const asked = useRef<string | null>(null);
-	const slot = `${conversationId}/${cards.length}/${cards.at(-1)?.id}`;
+	const slot = `${conversationId}/${triggerIndex}`;
 	const failed = !!error || status === "error";
 	const busy = pending || streaming;
 	const blocked =
@@ -155,7 +150,7 @@ export const ExploreQuestionDeck = ({
 			busy ||
 			failed ||
 			!isRecording ||
-			current < triggerIndex ||
+			current !== triggerIndex ||
 			asked.current === slot
 		)
 			return;
@@ -166,6 +161,10 @@ export const ExploreQuestionDeck = ({
 		!card && !busy && !cooldownTime && canAsk && asked.current === slot;
 	const showError = !card && !busy && !aiUnavailable && (failed || empty);
 
+	const canSkip = !card && !busy && (showError || waiting || !!cooldownTime);
+	const moreHosts = cards
+		.slice(current + 1)
+		.some((c) => c?.source === "starter");
 	const cardRef = useRef<HTMLDivElement>(null);
 
 	const next = (exit: DeckExit = "up") => {
@@ -176,7 +175,7 @@ export const ExploreQuestionDeck = ({
 
 	const rate = (rating: Rating) => {
 		if (!card || incomplete) return;
-		// On the last card with Explore off the deck stays where it is.
+		// On the last card the deck stays where it is.
 		if (current < last)
 			dealOff(cardRef.current, rating === "good" ? "right" : "left");
 		const previous = position.rated[card.id];
@@ -243,7 +242,7 @@ export const ExploreQuestionDeck = ({
 					pips={Array.from({ length: slots }, (_, i) => {
 						const id = cards[i]?.id;
 						return {
-							id: id ?? "next",
+							id: id ?? `next-${i}`,
 							state:
 								i === current
 									? "current"
@@ -361,6 +360,15 @@ export const ExploreQuestionDeck = ({
 							</Stack>
 						</DeckCard>
 					)}
+					{canSkip && isRecording && moreHosts && (
+						<Button
+							variant="light"
+							onClick={() => setSkipRemaining(true)}
+							{...testId("portal-explore-skip")}
+						>
+							<Trans>Continue with the host’s cards</Trans>
+						</Button>
+					)}
 					{isRecording && aiUnavailable && <AiUnavailableText />}
 				</Stack>
 			</StageScroll>
@@ -369,7 +377,7 @@ export const ExploreQuestionDeck = ({
 					name="portal-explore"
 					onBack={current > 0 ? back : onPause}
 					next={
-						!card && showError && onVerify
+						canSkip && !moreHosts
 							? null
 							: !card || incomplete
 								? "waiting"

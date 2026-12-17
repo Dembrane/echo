@@ -28,7 +28,8 @@ describe("portal editor sections", () => {
 			"language",
 			"tutorial",
 			"title",
-			"description",
+			"ask-name",
+			"tags",
 			"instructions",
 		]);
 		expect(keys("privacy")).toEqual(["legal-basis", "anonymise"]);
@@ -37,10 +38,10 @@ describe("portal editor sections", () => {
 
 	it("shows a conditional option only while it applies", () => {
 		// The label's box sits inside "ask-name"; titles are set on Verify's title card.
-		expect(keys("about")).toEqual(["ask-name", "tags"]);
+		expect(keys("welcome")).toContain("tags");
 		expect(
 			keys(
-				"about",
+				"welcome",
 				{
 					...values,
 					default_conversation_ask_for_participant_name: true,
@@ -48,9 +49,10 @@ describe("portal editor sections", () => {
 				},
 				{ ...flags, showAskForEmail: true },
 			),
-		).toEqual(["ask-name", "tags", "ask-email"]);
-		expect(keys("explore")).toEqual(["enabled"]);
+		).toContain("ask-email");
+		expect(keys("explore")).toEqual(["description", "enabled"]);
 		expect(keys("explore", { ...values, is_get_reply_enabled: true })).toEqual([
+			"description",
 			"enabled",
 			"mode",
 			"other-conversations",
@@ -61,7 +63,13 @@ describe("portal editor sections", () => {
 				get_reply_mode: "custom",
 				is_get_reply_enabled: true,
 			}),
-		).toEqual(["enabled", "mode", "prompt", "other-conversations"]);
+		).toEqual([
+			"description",
+			"enabled",
+			"mode",
+			"prompt",
+			"other-conversations",
+		]);
 		expect(keys("verify")).toEqual(["enabled"]);
 		expect(keys("verify", { ...values, is_verify_enabled: true })).toEqual([
 			"enabled",
@@ -89,9 +97,9 @@ describe("portal editor sections", () => {
 				{ ...values, is_get_reply_enabled: true },
 				flags,
 			).key,
-		).toBe("enabled");
-		expect(resolveOption("about", undefined, values, flags).key).toBe(
-			"ask-name",
+		).toBe("description");
+		expect(resolveOption("welcome", undefined, values, flags).key).toBe(
+			"language",
 		);
 	});
 

@@ -1417,7 +1417,6 @@ msgstr "uno spazio di lavoro"
 #: src/features/support/AboutPicker.tsx
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
-#: src/features/sidebar/views/project/ProjectPortalView.tsx
 msgid "About"
 msgstr "Informazioni"
 
@@ -4371,6 +4370,10 @@ msgstr "Continua"
 msgid "Continue on dembrane.com"
 msgstr "Continua su dembrane.com"
 
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Continue with the host’s cards"
+msgstr "Continua con le schede dell’organizzatore"
+
 #: src/components/map/renderers/LocalMapGraph.tsx
 msgid "Controls how far charge forces act (higher = more global)"
 msgstr "Controlla il raggio delle forze di carica (più alto = più globale)"
@@ -4411,6 +4414,10 @@ msgstr "Svolgimento della conversazione"
 #: src/components/conversation/hooks/index.ts
 msgid "Conversation added to chat"
 msgstr "Conversation added to chat"
+
+#: src/features/sidebar/views/project/ProjectPortalView.tsx
+msgid "Conversation cards"
+msgstr "Schede di conversazione"
 
 #: src/components/release/releaseHistory.ts
 msgid "Conversation citations appear together under one Sources heading."
@@ -6280,7 +6287,6 @@ msgstr "Esplora"
 msgid "participant.button.refine.explore"
 msgstr "Esplora"
 
-#: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Explore"
 msgstr "Explore"
@@ -19056,6 +19062,10 @@ msgstr "Cosa vi aiuterebbe adesso?"
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "What would improve this format?"
 msgstr "Come miglioreresti questo formato?"
+
+#: src/portal/preview/PreviewScreens.tsx
+msgid "What would make that easier?"
+msgstr "Cosa lo renderebbe più facile?"
 
 #: src/components/results/ResultItem.tsx
 #: src/components/results/curate/TensionsTab.tsx

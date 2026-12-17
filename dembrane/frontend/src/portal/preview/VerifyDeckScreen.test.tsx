@@ -344,14 +344,11 @@ it("lets the host rate the last question and preview the finish screen independe
 	expect(await screen.findByTestId("landed-finish")).toBeTruthy();
 });
 
-it("does not show Finish recording when the sample runs out with Explore on", async () => {
+it("previews the configured follow-up and ends with Finish recording", async () => {
 	renderTalk("What would help?", false, undefined, true);
-	expect(
-		(await screen.findByTestId("portal-talk-next-button")).hasAttribute(
-			"disabled",
-		),
-	).toBe(true);
-	expect(screen.queryByTestId("portal-talk-finish-button")).toBeNull();
+	fireEvent.click(await screen.findByTestId("portal-talk-next-button"));
+	expect(screen.getByTestId("portal-talk-finish-button")).toBeTruthy();
+	expect(screen.queryByTestId("portal-talk-next-button")).toBeNull();
 });
 
 it("shows a sample AI follow-up after the host's cards, marked apart from them", async () => {

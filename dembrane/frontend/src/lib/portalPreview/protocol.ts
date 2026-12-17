@@ -84,6 +84,8 @@ export interface PreviewProject {
 	is_project_notification_subscription_allowed: boolean;
 	is_dembrane_event_cta_enabled: boolean;
 	is_get_reply_enabled: boolean;
+	explore_card_positions?: number[] | null;
+	is_project_invite_enabled?: boolean;
 	is_verify_enabled: boolean;
 	is_verify_on_finish_enabled: boolean;
 	anonymize_transcripts: boolean;
@@ -266,6 +268,22 @@ function parseProject(v: unknown): PreviewProject | null {
 		if (typeof v[key] !== "boolean") return null;
 		booleans[key] = v[key] as boolean;
 	}
+	const positions = v.explore_card_positions;
+	if (
+		positions != null &&
+		(!Array.isArray(positions) ||
+			positions.length > 5 ||
+			positions.some(
+				(n, i) =>
+					!Number.isSafeInteger(n) || n < 0 || (i > 0 && n < positions[i - 1]),
+			))
+	)
+		return null;
+	if (
+		v.is_project_invite_enabled !== undefined &&
+		typeof v.is_project_invite_enabled !== "boolean"
+	)
+		return null;
 	const receiptTemplate = parseReceiptTemplate(v.receipt_template);
 	if (!receiptTemplate) return null;
 	if (!Array.isArray(v.tags) || v.tags.length > LIMITS.tags) return null;
@@ -289,6 +307,10 @@ function parseProject(v: unknown): PreviewProject | null {
 		organiser_name: organiser,
 		privacy_policy_url: policy,
 		receipt_template: receiptTemplate,
+		...(positions !== undefined ? { explore_card_positions: positions } : {}),
+		...(v.is_project_invite_enabled !== undefined
+			? { is_project_invite_enabled: v.is_project_invite_enabled }
+			: {}),
 		tags,
 	};
 }

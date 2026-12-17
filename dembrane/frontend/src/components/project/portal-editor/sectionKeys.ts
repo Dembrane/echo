@@ -6,7 +6,6 @@
 export const SECTION_KEYS = [
 	"welcome",
 	"privacy",
-	"about",
 	"explore",
 	"verify",
 	"finish",

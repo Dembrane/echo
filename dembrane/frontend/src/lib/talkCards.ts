@@ -94,3 +94,29 @@ export function serializeTalkCards(bodies: readonly string[]): string {
 	// One card ends on `---` too, or its lines would be read back as separate cards.
 	return kept.length === 1 ? `${kept[0]}\n\n---` : kept.join("\n\n---\n\n");
 }
+
+/** The host editor, participant and preview must agree about exactly where Talk ends.
+ * Store only the number of preceding host cards. Equal positions are consecutive
+ * follow-ups. A shorter guide keeps all of its follow-ups at the new end. */
+export function talkSteps<T>(
+	hosts: readonly T[],
+	enabled: boolean,
+	positions?: readonly number[] | null,
+) {
+	const steps: Array<
+		{ type: "host"; card: T } | { type: "explore"; index: number }
+	> = [];
+	const at = enabled
+		? positions?.length
+			? positions.slice(0, MAX_EXPLORE_STEPS)
+			: [hosts.length]
+		: [];
+	let i = 0;
+	for (let n = 0; n <= hosts.length; n++) {
+		while (i < at.length && (n === hosts.length || at[i] <= n)) {
+			steps.push({ index: i++, type: "explore" });
+		}
+		if (n < hosts.length) steps.push({ card: hosts[n], type: "host" });
+	}
+	return steps;
+}

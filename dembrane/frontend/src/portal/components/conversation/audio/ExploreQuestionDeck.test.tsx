@@ -120,7 +120,7 @@ const swipe = (dx: number) => {
 it("opens on Card 1 with the welcome and a Next question that leads to the host's first question", () => {
 	render(page({ start: 0 }));
 	expect(screen.getByTestId("welcome")).toBeTruthy();
-	expect(count()).toBe("Card 1 of 3");
+	expect(count()).toBe("Card 1 of 4");
 	expect(button("previous").disabled).toBe(true);
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
 	expect(button("next").textContent).toBe("Next question");
@@ -129,7 +129,7 @@ it("opens on Card 1 with the welcome and a Next question that leads to the host'
 	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
 		"From your host",
 	);
-	expect(count()).toBe("Card 2 of 3");
+	expect(count()).toBe("Card 2 of 4");
 	expect(capture).not.toHaveBeenCalled();
 });
 
@@ -347,7 +347,12 @@ it("rates with the buttons, reports only the source and rating, and moves on", (
 });
 
 it("brings a card back from the side it left on, and sets a passed card back down", () => {
-	render(page({ messages: [ai("a1", "And why is that?")] }));
+	render(
+		page({
+			explorePositions: [2, 2],
+			messages: [ai("a1", "And why is that?")],
+		}),
+	);
 	const enter = () =>
 		screen.getByTestId("portal-explore-card").parentElement?.dataset.enter;
 	expect(enter()).toBe("next");
@@ -571,4 +576,49 @@ it("keeps Verify reachable when a question fails", () => {
 	render(page({ error: new Error("Server error"), hostCards: [], onVerify }));
 	fireEvent.click(button("check-receipt"));
 	expect(onVerify).toHaveBeenCalledTimes(1);
+});
+
+it("alternates host and Explore steps, reuses replies on Back and ends in Verify", () => {
+	const onAsk = vi.fn();
+	const onVerify = vi.fn();
+	const props = { canAsk: true, explorePositions: [1, 2], onAsk, onVerify };
+	const { rerender } = render(page(props));
+	expect(count()).toBe("Card 2 of 5");
+	fireEvent.click(button("next"));
+	expect(onAsk).toHaveBeenCalledTimes(1);
+	const first = ai("a1", "Why now?");
+	rerender(page({ ...props, messages: [first] }));
+	expect(question()).toBe("Why now?");
+	fireEvent.click(button("next"));
+	expect(question()).toBe("What would you change?");
+	fireEvent.click(button("previous"));
+	expect(question()).toBe("Why now?");
+	fireEvent.click(button("next"));
+	expect(onAsk).toHaveBeenCalledTimes(1);
+	fireEvent.click(button("next"));
+	expect(onAsk).toHaveBeenCalledTimes(2);
+	rerender(page({ ...props, messages: [first, ai("a2", "What is missing?")] }));
+	expect(count()).toBe("Card 5 of 5");
+	fireEvent.click(button("good"));
+	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
+	expect(onAsk).toHaveBeenCalledTimes(2);
+	expect(onVerify).not.toHaveBeenCalled();
+	fireEvent.click(button("check-receipt"));
+	expect(onVerify).toHaveBeenCalledTimes(1);
+});
+
+it("does not strand the group or discard later host cards when Explore fails", () => {
+	const onFinish = vi.fn();
+	render(
+		page({
+			error: new Error("Server error"),
+			explorePositions: [1, 1],
+			onFinish,
+		}),
+	);
+	fireEvent.click(button("next"));
+	fireEvent.click(screen.getByTestId("portal-explore-skip"));
+	expect(question()).toBe("What would you change?");
+	fireEvent.click(button("finish"));
+	expect(onFinish).toHaveBeenCalledTimes(1);
 });

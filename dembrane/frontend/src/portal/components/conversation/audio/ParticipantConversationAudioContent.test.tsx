@@ -46,6 +46,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@ai-sdk/react", () => ({
 	useChat: (options: {
+		initialMessages?: typeof state.messages;
 		headers?: Record<string, string>;
 		onError?: (error: Error) => void;
 	}) => {
@@ -55,7 +56,9 @@ vi.mock("@ai-sdk/react", () => ({
 			error: state.echoError,
 			handleSubmit: state.handleSubmit,
 			isLoading: false,
-			messages: state.messages,
+			messages: state.messages.length
+				? state.messages
+				: (options.initialMessages ?? []),
 			status: state.echoError ? "error" : state.status,
 			stop: state.stop,
 		};
@@ -195,7 +198,7 @@ it("opens idle on Card 1, the welcome and how to record, with the host's cards w
 	expect(document.body.textContent).toContain("Please keep this screen lit up");
 	expect(screen.getByTestId("verified-list")).toBeTruthy();
 	// The welcome and the host's two cards; a follow-up slot shows once one is on its way.
-	expect(count()).toBe("Card 1 of 3");
+	expect(count()).toBe("Card 1 of 4");
 	// Idle, the Dock is Record's (the recording screen's), not the deck's.
 	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
@@ -219,7 +222,7 @@ it("moves on to Card 2 the moment recording starts, and Previous goes back to Ca
 
 	rerender(page(TALK, 0, true));
 	expect(question()).toBe("What brought you here?");
-	expect(count()).toBe("Card 2 of 3");
+	expect(count()).toBe("Card 2 of 4");
 
 	fireEvent.click(deckButton("previous"));
 	expect(screen.getByTestId("portal-talk-welcome")).toBeTruthy();
@@ -342,6 +345,7 @@ it("records host questions, ratings, revisits and complete AI questions, never t
 });
 
 it("asks for a new follow-up only after moving past the last generated card and starts the 10-second cooldown", async () => {
+	state.project = { explore_card_positions: [0, 0] };
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	await renderTalk();
@@ -380,6 +384,7 @@ it("does not queue another follow-up while one streams", async () => {
 });
 
 it("queues the next follow-up once the 10-second cooldown is over after advancing past a generated card", async () => {
+	state.project = { explore_card_positions: [0, 0] };
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	localStorage.setItem("cooldown_c-1_echo", String(Date.now() - 9_000));
@@ -510,4 +515,34 @@ it("cancels the stream when the participant leaves Talk", async () => {
 	expect(state.stop).not.toHaveBeenCalled();
 	unmount();
 	expect(state.stop).toHaveBeenCalledTimes(1);
+});
+
+it("restores past Explore slots after a history refetch without asking again", async () => {
+	state.chunks = [{ id: "ch-1" }];
+	state.project = {
+		default_conversation_description: "A host card",
+		explore_card_positions: [0, 1],
+	};
+	state.replies = { data: [], isFetching: true };
+	const view = await renderTalk();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	state.replies = {
+		data: [
+			{ content_text: "First saved question?", id: 1, type: "assistant_reply" },
+			{
+				content_text: "Second saved question?",
+				id: 2,
+				type: "assistant_reply",
+			},
+		],
+		isFetching: false,
+	};
+	view.rerender(page(TALK, 1));
+	expect(question()).toBe("First saved question?");
+	fireEvent.click(deckButton("next"));
+	expect(question()).toBe("A host card");
+	fireEvent.click(deckButton("next"));
+	expect(question()).toBe("Second saved question?");
+	expect(deckButton("finish")).toBeTruthy();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
 });

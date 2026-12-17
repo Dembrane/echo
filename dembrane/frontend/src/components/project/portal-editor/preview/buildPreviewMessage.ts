@@ -102,8 +102,10 @@ export function buildPreviewMessage({
 			LIMITS.title,
 		),
 		default_conversation_tutorial_slug: tutorial ?? "none",
+		explore_card_positions: values.explore_card_positions,
 		is_dembrane_event_cta_enabled: values.is_dembrane_event_cta_enabled,
 		is_get_reply_enabled: values.is_get_reply_enabled,
+		is_project_invite_enabled: values.is_project_invite_enabled,
 		is_project_notification_subscription_allowed:
 			values.is_project_notification_subscription_allowed,
 		is_verify_enabled: values.is_verify_enabled,

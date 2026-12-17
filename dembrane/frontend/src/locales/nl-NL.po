@@ -1417,7 +1417,6 @@ msgstr "een werkruimte"
 #: src/features/support/AboutPicker.tsx
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
-#: src/features/sidebar/views/project/ProjectPortalView.tsx
 msgid "About"
 msgstr "Over"
 
@@ -4368,6 +4367,10 @@ msgstr "Doorgaan"
 msgid "Continue on dembrane.com"
 msgstr "Verder op dembrane.com"
 
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Continue with the host’s cards"
+msgstr "Verder met de kaarten van de organisator"
+
 #: src/components/map/renderers/LocalMapGraph.tsx
 msgid "Controls how far charge forces act (higher = more global)"
 msgstr "Bepaalt het bereik van ladingskrachten (hoger = globaler)"
@@ -4408,6 +4411,10 @@ msgstr "Gespreksverloop"
 #: src/components/conversation/hooks/index.ts
 msgid "Conversation added to chat"
 msgstr "Gesprek toegevoegd aan chat"
+
+#: src/features/sidebar/views/project/ProjectPortalView.tsx
+msgid "Conversation cards"
+msgstr "Gesprekskaarten"
 
 #: src/components/release/releaseHistory.ts
 msgid "Conversation citations appear together under one Sources heading."
@@ -6277,7 +6284,6 @@ msgstr "Verkennen"
 msgid "participant.button.refine.explore"
 msgstr "Verkennen"
 
-#: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Explore"
 msgstr "Verkennen"
@@ -19051,6 +19057,10 @@ msgstr "Wat helpt jullie nu?"
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "What would improve this format?"
 msgstr "Wat zou deze vorm beter maken?"
+
+#: src/portal/preview/PreviewScreens.tsx
+msgid "What would make that easier?"
+msgstr "Wat zou dat makkelijker maken?"
 
 #: src/components/results/ResultItem.tsx
 #: src/components/results/curate/TensionsTab.tsx

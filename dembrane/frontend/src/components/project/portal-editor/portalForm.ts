@@ -30,11 +30,16 @@ export const PortalFormSchema = z.object({
 	default_conversation_title: z.string(),
 	default_conversation_tutorial_slug: z.string(),
 	enable_ai_title_and_tags: z.boolean(),
+	explore_card_positions: z
+		.array(z.number().int().nonnegative())
+		.max(5)
+		.nullable(),
 	get_reply_mode: z.string(),
 	get_reply_prompt: z.string(),
 	is_dembrane_event_cta_enabled: z.boolean(),
 	is_get_reply_cross_pollination_enabled: z.boolean(),
 	is_get_reply_enabled: z.boolean(),
+	is_project_invite_enabled: z.boolean(),
 	is_project_notification_subscription_allowed: z.boolean(),
 	is_verify_enabled: z.boolean(),
 	is_verify_on_finish_enabled: z.boolean(),
@@ -53,14 +58,9 @@ export { isSectionKey, SECTION_KEYS, type SectionKey } from "./sectionKeys";
 
 /** The values each page saves. Legal basis and tags save themselves, as before. */
 export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
-	about: [
-		"default_conversation_ask_for_participant_name",
-		"conversation_ask_for_participant_name_label",
-		"enable_ai_title_and_tags",
-		"conversation_title_prompt",
-		"default_conversation_ask_for_participant_email",
-	],
 	explore: [
+		"default_conversation_description",
+		"explore_card_positions",
 		"is_get_reply_enabled",
 		"get_reply_mode",
 		"get_reply_prompt",
@@ -81,7 +81,11 @@ export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
 	welcome: [
 		"language",
 		"default_conversation_title",
-		"default_conversation_description",
+		"default_conversation_ask_for_participant_name",
+		"conversation_ask_for_participant_name_label",
+		"enable_ai_title_and_tags",
+		"conversation_title_prompt",
+		"default_conversation_ask_for_participant_email",
 		"default_conversation_tutorial_slug",
 	],
 };
@@ -118,6 +122,7 @@ export function portalDefaults(
 			? rawTutorialSlug
 			: "none",
 		enable_ai_title_and_tags: project.enable_ai_title_and_tags ?? false,
+		explore_card_positions: project.explore_card_positions ?? null,
 		get_reply_mode:
 			project.get_reply_mode ??
 			(project.get_reply_prompt?.trim() ? "custom" : "summarize"),
@@ -127,6 +132,7 @@ export function portalDefaults(
 		is_get_reply_cross_pollination_enabled:
 			project.is_get_reply_cross_pollination_enabled ?? true,
 		is_get_reply_enabled: project.is_get_reply_enabled ?? false,
+		is_project_invite_enabled: project.is_project_invite_enabled ?? false,
 		is_project_notification_subscription_allowed:
 			project.is_project_notification_subscription_allowed ?? false,
 		is_verify_enabled: project.is_verify_enabled ?? false,

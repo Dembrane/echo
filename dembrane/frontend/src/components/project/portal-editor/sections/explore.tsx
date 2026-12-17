@@ -12,6 +12,7 @@ import { useMediaQuery } from "@mantine/hooks";
 import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
 import { testId } from "@/lib/testUtils";
+import { cardsOption } from "./cards";
 import { onOff, type SectionContent, type SectionProps } from "./types";
 
 export const exploreModeLabel = (mode: string) =>
@@ -22,23 +23,30 @@ export const exploreModeLabel = (mode: string) =>
 			: t({ id: "dashboard.explore.mode.question", message: "One question" });
 
 /** Explore: on or off, its mode, the custom prompt, and looking at other conversations. */
-export const useExploreOptions = ({ page }: SectionProps): SectionContent => {
+export const useExploreOptions = (props: SectionProps): SectionContent => {
+	const { page, project } = props;
 	const { control, formState } = page.form;
 	const v = page.values;
 	// Three modes side by side do not fit a phone in every language: stacked there.
 	const narrow = useMediaQuery("(max-width: 36em)");
 	return {
 		options: {
+			description: cardsOption(props),
 			enabled: {
 				beta: true,
 				body: (
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
-							<Trans>
-								After participants move through your own cards, dembrane
-								generates tailored follow-up questions from what they just said.
-								A short cooldown applies between generated questions.
-							</Trans>
+							{project.is_card_portal_enabled === false ? (
+								<Trans>
+									Participants can request a follow-up while recording.
+								</Trans>
+							) : (
+								<Trans>
+									Turn on Explore to add a follow-up. Move it among your cards
+									or add more above.
+								</Trans>
+							)}
 						</Text>
 						<Controller
 							name="is_get_reply_enabled"

@@ -43,7 +43,6 @@ import {
 	resolveOption,
 	SECTIONS,
 } from "../sections";
-import { useAboutOptions } from "../sections/about";
 import { useExploreOptions } from "../sections/explore";
 import { useFinishOptions } from "../sections/finish";
 import { usePrivacyOptions } from "../sections/privacy";
@@ -75,7 +74,6 @@ const sectionOptions = (
 };
 
 const OPTIONS: Record<SectionKey, ComponentType<SectionOptionsProps>> = {
-	about: sectionOptions(useAboutOptions),
 	explore: sectionOptions(useExploreOptions),
 	finish: sectionOptions(useFinishOptions),
 	privacy: sectionOptions(usePrivacyOptions),

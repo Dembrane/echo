@@ -6,7 +6,6 @@ import {
 	type Icon,
 	SealCheckIcon,
 	ShieldCheckIcon,
-	UserCircleIcon,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router";
@@ -18,8 +17,10 @@ import { BackButton } from "../../primitives/BackButton";
 import { NavItem } from "../../primitives/NavItem";
 
 const PAGES: Record<SectionKey, { label: ReactNode; icon: Icon }> = {
-	about: { icon: UserCircleIcon, label: <Trans>About</Trans> },
-	explore: { icon: ChatCircleDotsIcon, label: <Trans>Explore</Trans> },
+	explore: {
+		icon: ChatCircleDotsIcon,
+		label: <Trans>Conversation cards</Trans>,
+	},
 	finish: { icon: FlagCheckeredIcon, label: <Trans>Finish</Trans> },
 	privacy: { icon: ShieldCheckIcon, label: <Trans>Privacy</Trans> },
 	verify: {
