@@ -339,7 +339,7 @@ test("a draft, a full pass and a correction apply the same evidence tests for co
   expect(receiptBlockSystem(blockInput("summary"))).toContain("even when mentioned once");
 });
 
-test("receipt titles and summaries lead with substance, and shortening edits are applied", () => {
+test("receipt titles and summaries lead with substance and ask for the requested number of points", () => {
   expect(receiptBlockSystem(blockInput("title"))).toContain("Omit card numbers");
   const summary = receiptBlockSystem(blockInput("summary"));
   expect(summary).toContain("at most 80 words");
@@ -347,12 +347,16 @@ test("receipt titles and summaries lead with substance, and shortening edits are
   const prompt = receiptReviseSystem({
     project: project("en"),
     item: newSummaryItem("summary", "", "Summary", "- Shade.", "ai_fast", "t"),
-    transcript: "Benches need shade.",
-    feedback: "Make it shorter.",
+    transcript: "Shade was proposed. We did not decide. A canopy could obstruct the view.",
+    feedback: "Cut it to two short points. Keep the objection.",
     clips: [],
     cardShownAt: "2026-12-01T10:00:50.000Z",
     kinds: ["need"],
   });
+  expect(prompt).toContain("Cut it to two short points. Keep the objection.");
+  expect(prompt).toContain("Keep a proposal and its decision status on the same line");
+  expect(prompt).toContain("Never exceed a requested number");
+  expect(prompt).not.toContain("An edit changes only the claim it addresses");
   expect(prompt).toContain("Never include editing directions");
   expect(prompt).toContain("keeping material objections");
   expect(prompt).toContain("Never copy an earlier draft");
