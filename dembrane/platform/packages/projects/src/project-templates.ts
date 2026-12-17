@@ -27,7 +27,7 @@ import type { ProjectsStorage } from "./storage";
  * picker), the table check ("agreements") by default; two topics only where the purpose
  * needs both. Cross-pollination is on only where hearing other groups is the point.
  *
- * Never preset: anonymize_transcripts (it removes the audio for good), legal_basis and
+ * Never preset: anonymize_transcripts (Incognito mode is on for all new projects), legal_basis and
  * privacy_policy_url (an admin's call with their data protection officer), asking for the
  * participant's email (ECHO-1052), and is_dembrane_event_cta_enabled (switching it off is
  * paid; the default stays).

@@ -87,6 +87,20 @@ run("clone project", () => {
     await database.close();
   });
 
+  test("a new copy uses Incognito mode without changing a source that opted out", async () => {
+    await sql`update project set anonymize_transcripts = false where id = ${src}`;
+    try {
+      const id = await cloneProject(d, owner, src, { name: "Privacy", language: null });
+      const read = async (pid: string) =>
+        (await sql`select anonymize_transcripts from project where id = ${pid}`)[0]
+          ?.anonymize_transcripts;
+      expect(await read(id)).toBe(true);
+      expect(await read(src)).toBe(false);
+    } finally {
+      await sql`update project set anonymize_transcripts = true where id = ${src}`;
+    }
+  });
+
   test("the clone keeps every setting", async () => {
     const id = await cloneProject(d, owner, src, { name: "Copy", language: null });
     const [row] = await sql`select * from project where id = ${id}`;

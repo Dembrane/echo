@@ -84,7 +84,7 @@ async function fetchProjectLegal(projectId: string): Promise<ProjectLegal> {
 	);
 	url.searchParams.set("include_tags", "false");
 	url.searchParams.set("include_legal", "true");
-	url.searchParams.set("fields", "legal_basis,privacy_policy_url");
+	url.searchParams.set("fields", "legal_basis,privacy_policy_url,anonymize_transcripts");
 	const res = await fetch(url.toString(), { credentials: "include" });
 	if (!res.ok) {
 		const data = await res.json().catch(() => ({}));

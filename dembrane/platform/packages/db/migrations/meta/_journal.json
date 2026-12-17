@@ -540,6 +540,13 @@
       "when": 1797500490754,
       "tag": "0076_expand_card_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797523391796,
+      "tag": "0077_expand_incognito_default",
+      "breakpoints": true
     }
   ]
 }

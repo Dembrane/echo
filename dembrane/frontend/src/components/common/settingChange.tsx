@@ -11,7 +11,7 @@ import { Text } from "@mantine/core";
 
 // Hosts see the portal editor's language, not backend field names.
 export const FIELD_LABELS: Record<string, () => string> = {
-	anonymize_transcripts: () => t`Anonymise transcripts`,
+	anonymize_transcripts: () => t`Incognito mode`,
 	context: () => t`Project context`,
 	conversation_ask_for_participant_name_label: () =>
 		t`What the name box asks for`,

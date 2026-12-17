@@ -211,7 +211,7 @@ it("says Welcome without a title, and that the transcript is anonymized when it 
 		"Welcome",
 	);
 	expect(document.body.textContent).toContain(
-		"This transcript will be anonymized",
+		"Incognito mode replaces detected personal details",
 	);
 });
 

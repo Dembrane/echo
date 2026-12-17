@@ -27,7 +27,8 @@ export const PortalFrame = ({
 	return (
 		<DockContext.Provider value={dock}>
 			<Box
-				className="mx-auto flex h-dvh w-full max-w-2xl flex-col overflow-hidden"
+				className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden"
+				style={{ height: "calc(100dvh - var(--portal-notice-height, 0px))" }}
 				data-portal-frame
 			>
 				{channel}

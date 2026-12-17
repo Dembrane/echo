@@ -6,11 +6,13 @@ import { useWhitelabelLogo } from "@/hooks/useWhitelabelLogo";
 import { logoUrl } from "@/lib/avatar";
 import { OutboxProvider } from "@/portal/components/conversation/audio/outbox/OutboxProvider";
 import { ConversationErrorView } from "@/portal/components/conversation/ConversationErrorView";
+import { useConversationQuery } from "@/portal/components/conversation/queries";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { Toaster } from "../../components/common/Toaster";
 import { I18nProvider } from "../../components/layout/I18nProvider";
 import { prefetchLaterScreens } from "../laterScreens";
 import { PortalVersion, VersionedScreen } from "../PortalVersion";
+import { IncognitoFrame } from "./IncognitoFrame";
 import { ParticipantHeader } from "./ParticipantHeader";
 
 const ClassicHeader = createLazyNamedRoute(
@@ -31,6 +33,15 @@ export const ParticipantLayout = () => {
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 
 	const ready = !!projectQuery.data;
+	const session = useConversationQuery(
+		ready ? projectId : undefined,
+		conversationId,
+	);
+	// A later project edit cannot change the promise made for an existing recording.
+	const incognito = conversationId
+		? session.data?.is_anonymized === true
+		: /\/start(?:\/|$)/.test(pathname) &&
+			projectQuery.data?.anonymize_transcripts === true;
 	const cards = projectQuery.data?.is_card_portal_enabled === true;
 	useEffect(() => {
 		if (ready && canRecord) return prefetchLaterScreens(!cards);
@@ -72,7 +83,7 @@ export const ParticipantLayout = () => {
 		<OutboxProvider>
 			<I18nProvider>
 				<Toaster />
-				<main className="relative !h-dvh overflow-y-auto">
+				<IncognitoFrame active={incognito}>
 					{!conversationId ? (
 						content
 					) : projectQuery.isPending ? (
@@ -91,7 +102,7 @@ export const ParticipantLayout = () => {
 							{content}
 						</PortalVersion>
 					)}
-				</main>
+				</IncognitoFrame>
 			</I18nProvider>
 		</OutboxProvider>
 	);

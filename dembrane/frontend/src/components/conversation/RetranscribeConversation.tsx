@@ -44,8 +44,7 @@ export const retranscribeUnavailableReason = ({
 	readOnly: boolean;
 }): string | null => {
 	if (readOnly) return t`Observers can't retranscribe conversations`;
-	if (isAnonymized)
-		return t`Retranscription not available for anonymized conversations`;
+	if (isAnonymized) return t`Retranscription is unavailable in Incognito mode`;
 	switch (blocked) {
 		case "typed":
 			return t`This conversation is text only, so there is no audio to transcribe`;
@@ -245,7 +244,7 @@ export const RetranscribeConversationModal = ({
 						{...testId("transcript-retranscribe-name-input")}
 					/>
 					<Switch
-						label={t`Anonymize transcript`}
+						label={t`Use Incognito mode for the copy`}
 						description={
 							projectAnonymize
 								? t`Project default: enabled. Personal information will be replaced with placeholders. Audio playback, download, and retranscription will be disabled for the new conversation.`
@@ -260,7 +259,7 @@ export const RetranscribeConversationModal = ({
 							label={t`Attach verified artifacts`}
 							description={
 								usePiiRedaction
-									? t`Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy.`
+									? t`Approved outcomes can contain names. They stay with the original conversation when you make a copy in Incognito mode.`
 									: t`Copy approved outcomes to the new conversation so they aren't lost when the original is deleted.`
 							}
 							disabled={usePiiRedaction}

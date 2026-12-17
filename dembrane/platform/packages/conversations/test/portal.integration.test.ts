@@ -120,6 +120,33 @@ run("portal uploads and audio routes", () => {
     expect(forged.status).toBe(403);
   });
 
+  test("a new project's privacy setting is visible before recording and sticks to each conversation", async () => {
+    const projectId = newId();
+    await sql`insert into project (id, name, language, is_conversation_allowed) values (${projectId}, 'Privacy', 'en', true)`;
+    const path = `/api/participant/projects/${projectId}`;
+    const project = async () =>
+      (await app.request(path)).json() as Promise<{ anonymize_transcripts: boolean }>;
+    const start = async (incognito?: boolean) =>
+      (
+        await post(`${path}/conversations/initiate`, {
+          incognito,
+          name: "Test",
+          pin: "",
+          source: "PORTAL_AUDIO",
+        })
+      ).json() as Promise<{ id: string }>;
+    expect((await project()).anonymize_transcripts).toBe(true);
+    const first = await start(false);
+    await sql`update project set anonymize_transcripts = false where id = ${projectId}`;
+    expect((await project()).anonymize_transcripts).toBe(false);
+    const second = await start();
+    const mode = async (id: string) =>
+      (await sql`select is_anonymized from conversation where id=${id}`)[0]?.is_anonymized;
+    expect(await mode(first.id)).toBe(true);
+    expect(await mode(second.id)).toBe(false);
+    expect(await mode((await start(true)).id)).toBe(true);
+  });
+
   test("initiate with a tag the participant picked links the tag to the conversation", async () => {
     await seed(sql, newId());
     const tag = newId();

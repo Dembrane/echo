@@ -256,10 +256,7 @@ it.each([
 		{ blocked: "over_free_limit" as const },
 		"This conversation's audio went over the free plan's recording limit",
 	],
-	[
-		{ isAnonymized: true },
-		"Retranscription not available for anonymized conversations",
-	],
+	[{ isAnonymized: true }, "Retranscription is unavailable in Incognito mode"],
 ])("is unavailable with its reason for %o", async (props, reason) => {
 	renderIcon(props);
 	const button = screen.getByTestId("transcript-retranscribe-button");

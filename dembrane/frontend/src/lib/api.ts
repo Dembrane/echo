@@ -180,12 +180,14 @@ export const initiateConversation = async (payload: {
 	tagIdList: string[];
 	visitorId?: string;
 	consent?: InitiateConsentPayload;
+	incognito?: boolean;
 }) => {
 	return apiNoAuth.post<unknown, TConversation>(
 		`/participant/projects/${payload.projectId}/conversations/initiate`,
 		{
 			consent: payload.consent,
 			email: payload.email ?? undefined,
+			incognito: payload.incognito,
 			name: payload.name,
 			pin: payload.pin,
 			source: payload.source,

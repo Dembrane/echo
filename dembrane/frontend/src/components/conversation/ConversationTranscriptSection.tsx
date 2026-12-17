@@ -367,7 +367,7 @@ export const ConversationTranscriptSection = ({
 					)}
 					{!hasFinal && (
 						<Tooltip
-							label={t`Audio playback not available for anonymized conversations`}
+							label={t`Audio playback is unavailable in Incognito mode`}
 							disabled={!isAnonymized}
 							refProp="rootRef"
 						>

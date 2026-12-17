@@ -164,13 +164,13 @@ export const ConversationMessages = ({
 							mode === "text"
 								? isAnonymized
 									? t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.
-This transcript will be anonymized.`
+Incognito mode replaces detected personal details in the transcript.`
 									: t`Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.`
 								: isAnonymized
 									? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
-This transcript will be anonymized and your host will not be able to listen to your recording.`
+Incognito mode replaces detected personal details in the transcript. Your host cannot play this recording.`
 									: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`

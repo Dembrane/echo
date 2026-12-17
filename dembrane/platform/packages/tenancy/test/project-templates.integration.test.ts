@@ -173,7 +173,7 @@ run("project templates", () => {
           expect(r.template_version).toBe(t.version);
           expect(await tags(id)).toEqual(t.preset.tags.map((tag) => tag[language as "en" | "nl"]));
           // Never preset, whatever the template: the database defaults stay.
-          expect(r.anonymize_transcripts).toBe(false);
+          expect(r.anonymize_transcripts).toBe(true);
           expect(r.legal_basis).toBeNull();
           expect(r.privacy_policy_url).toBeNull();
           expect(r.is_dembrane_event_cta_enabled).toBe(true);

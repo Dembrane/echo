@@ -37,6 +37,7 @@ export const InitiateBody = model({
   tag_id_list: optional(nullable(list(str())), [] as string[]),
   source: optional(nullable(str()), null),
   visitor_id: optional(nullable(str()), null),
+  incognito: optional(bool(), false),
   consent: optional(nullable(nested(InitiateConsentBody)), null),
 });
 
@@ -81,6 +82,7 @@ export function portalRoutes(d: ConversationsDeps) {
       tagIds: b.tag_id_list ?? [],
       source: b.source,
       consent: b.consent,
+      incognito: b.incognito,
       principal: c.get("principal") ?? null,
     });
     const live = liveServices(d);

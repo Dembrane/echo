@@ -2850,7 +2850,7 @@ export const project_report_metric = pgTable(
 export const project = pgTable(
   "project",
   {
-    anonymize_transcripts: boolean().default(false),
+    anonymize_transcripts: boolean().default(true),
     context: text(),
     conversation_ask_for_participant_name_label: varchar({ length: 255 }).default(sql`NULL`),
     conversation_title_prompt: text(),

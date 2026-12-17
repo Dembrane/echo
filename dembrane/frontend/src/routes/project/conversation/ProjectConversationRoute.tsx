@@ -354,12 +354,12 @@ export const ProjectConversationRoute = () => {
 						</Tooltip>
 					)}
 					{isAnonymized && (
-						<Tooltip label={t`Anonymized conversation`}>
+						<Tooltip label={t`Incognito mode`}>
 							<ThemeIcon
 								variant="subtle"
 								color="gray"
 								size={22}
-								aria-label={t`Anonymized conversation`}
+								aria-label={t`Incognito mode`}
 							>
 								<DetectiveIcon size={20} />
 							</ThemeIcon>

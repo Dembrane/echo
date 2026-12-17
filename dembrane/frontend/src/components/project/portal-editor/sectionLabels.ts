@@ -22,7 +22,7 @@ export const sectionDescription = (section: SectionKey): string => {
 		case "welcome":
 			return t`Choose the language, welcome, conversation label and tags.`;
 		case "privacy":
-			return t`Who is responsible for the data, and whether transcripts are anonymised.`;
+			return t`Who is responsible for the data and how Incognito mode protects transcripts.`;
 		case "explore":
 			return t`Arrange your cards and Explore questions in the order groups will see them.`;
 		case "verify":

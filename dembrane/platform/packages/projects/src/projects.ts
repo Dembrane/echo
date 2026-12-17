@@ -166,7 +166,7 @@ async function writeClone(
     selected_verification_key_list: selected,
     is_canvas_enabled: src.is_canvas_enabled,
     is_dembrane_event_cta_enabled: tier === "free" || src.is_dembrane_event_cta_enabled,
-    anonymize_transcripts: src.anonymize_transcripts,
+    // A copy is a new project. Start in Incognito mode even when its source opted out.
     enable_ai_title_and_tags: src.enable_ai_title_and_tags,
     conversation_title_prompt: src.conversation_title_prompt,
     host_guide: src.host_guide,

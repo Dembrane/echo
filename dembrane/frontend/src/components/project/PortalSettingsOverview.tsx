@@ -132,7 +132,7 @@ export const PortalSettingsOverview = ({
 						</SettingSection>
 
 						<SettingSection title={SECTIONS[2].title}>
-							<SettingRow label={<Trans>Anonymize transcripts</Trans>}>
+							<SettingRow label={<Trans>Incognito mode</Trans>}>
 								<StatusBadge on={!!project.anonymize_transcripts} />
 							</SettingRow>
 							<SettingRow label={<Trans>dembrane event invitation</Trans>}>

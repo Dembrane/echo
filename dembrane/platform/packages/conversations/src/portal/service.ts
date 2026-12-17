@@ -74,6 +74,7 @@ export interface InitiateInput {
   readonly tagIds: readonly string[];
   readonly source: string | null;
   readonly consent?: InitiateConsentInput | null;
+  readonly incognito?: boolean;
   readonly principal?: Principal | null;
 }
 
@@ -159,7 +160,9 @@ export async function initiate(d: PortalDeps, projectId: string, input: Initiate
         participant_email: input.email,
         participant_user_agent: input.userAgent && clip(input.userAgent, 255),
         source: input.source,
-        is_anonymized: Boolean(project.anonymize_transcripts),
+        // Honour the notice seen at onboarding if the host switched it off in
+        // the meantime. A client can request more protection, never less.
+        is_anonymized: Boolean(project.anonymize_transcripts || input.incognito),
         ...consentCols,
         created_at: now,
         updated_at: now,
@@ -240,6 +243,7 @@ export async function publicProject(d: PortalDeps, projectId: string) {
     is_conversation_allowed: project.is_conversation_allowed,
     is_get_reply_enabled: project.is_get_reply_enabled,
     is_card_portal_enabled: project.is_card_portal_enabled,
+    anonymize_transcripts: Boolean(project.anonymize_transcripts),
     explore_card_positions: project.explore_card_positions,
     is_project_invite_enabled: project.is_project_invite_enabled,
     is_verify_enabled: project.is_verify_enabled,

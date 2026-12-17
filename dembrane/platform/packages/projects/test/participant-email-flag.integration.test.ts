@@ -117,13 +117,14 @@ run("participant email flag and cross-pollination", () => {
     const id = await project();
     const read = async () =>
       (
-        await sql`select is_card_portal_enabled, is_project_invite_enabled, get_reply_mode, get_reply_prompt, default_conversation_description, explore_card_positions from project where id = ${id}`
+        await sql`select is_card_portal_enabled, is_project_invite_enabled, anonymize_transcripts, get_reply_mode, get_reply_prompt, default_conversation_description, explore_card_positions from project where id = ${id}`
       )[0];
     expect(await read()).toMatchObject({
       is_card_portal_enabled: true,
+      anonymize_transcripts: true,
       is_project_invite_enabled: false,
     });
-    await sql`update project set is_card_portal_enabled = false, get_reply_mode = 'custom', get_reply_prompt = 'Preserve exactly.', default_conversation_description = 'Our guide' where id = ${id}`;
+    await sql`update project set is_card_portal_enabled = false, anonymize_transcripts = false, get_reply_mode = 'custom', get_reply_prompt = 'Preserve exactly.', default_conversation_description = 'Our guide' where id = ${id}`;
     const before = await read();
     expect((await patch("off", id, { is_card_portal_enabled: true })).status).toBe(200);
     expect(await read()).toEqual({ ...before, is_card_portal_enabled: true });
