@@ -94,6 +94,9 @@ export const flows: Record<string, Flow> = {
 		skip: "read-only shared receipt: needs a share link token in ?k=",
 	},
 	"/:projectId/report": { params: { projectId: "$project" } },
+	"/:projectId/report/embed/:reportId": {
+		skip: "Requires a published map. The embed test supplies a public version and checks withdrawal.",
+	},
 	"/:projectId/start": { params: { projectId: "$project" } },
 	"/:projectId/unsubscribe": { params: { projectId: "$project" } },
 	"/*": { auth: false, params: { "*": "no-such-page" } },

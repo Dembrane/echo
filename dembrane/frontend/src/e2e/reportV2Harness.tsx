@@ -5,11 +5,13 @@ import { MantineProvider } from "@mantine/core";
 import { IconContext } from "@phosphor-icons/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { I18nProvider } from "@/components/layout/I18nProvider";
 import {
 	ENTITY_MODES,
 	type ViewSpec,
 } from "@/features/report-v2/contract/contract.gen";
+import { ReportV2Route } from "@/features/report-v2/routes/ReportV2Route";
 import type { AnyArtifact, EntityMode } from "@/features/report-v2/types";
 import { ReportV2 } from "@/features/report-v2/ui/ReportV2";
 import { storeLanguage } from "@/lib/language";
@@ -18,7 +20,7 @@ import { cssVariablesResolver, theme } from "@/theme";
 // Report v2 outside the app shell, with no backend and no login, for screenshots and for
 // clicking through with HMR: http://localhost:5174/e2e/report-v2-harness.html under
 // `pnpm participant:dev`. ?data= (alias ?fixture=) picks the fixture (front-door, large, multi, tiny),
-// ?view= the reader (host, public), ?ai=off drops explored views, their measures and chapters,
+// ?view= the reader (host, public) or editor with mocked API responses, ?ai=off drops explored views, their measures and chapters,
 // and all generated text, ?layout= any view id, ?chapter= a chapter index, ?mode= the building
 // block, ?lang= the language; #node=<code> opens a node.
 const params = new URLSearchParams(window.location.search);
@@ -159,7 +161,20 @@ function renderTranscriptStub(conversationDbId: string) {
 	);
 }
 
-loadArtifact().then((artifact) => {
+const editor =
+	params.get("view") === "editor"
+		? createMemoryRouter(
+				[
+					{
+						element: <ReportV2Route />,
+						path: "/:language/projects/:projectId/report-v2",
+					},
+				],
+				{ initialEntries: ["/en-US/projects/p1/report-v2"] },
+			)
+		: null;
+
+(editor ? Promise.resolve(null) : loadArtifact()).then((artifact) => {
 	createRoot(document.getElementById("root") as HTMLElement).render(
 		<QueryClientProvider client={queryClient}>
 			<MantineProvider
@@ -168,17 +183,23 @@ loadArtifact().then((artifact) => {
 			>
 				<IconContext.Provider value={{ weight: "light" }}>
 					<I18nProvider>
-						<ReportV2
-							artifact={artifact}
-							initialChapter={parsedChapter}
-							initialEntityMode={initialEntityMode}
-							initialViewId={initialViewId}
-							portalHref={view === "public" ? "#add-your-voice" : null}
-							renderTranscript={
-								view === "host" ? renderTranscriptStub : undefined
-							}
-							reportKey="harness"
-						/>
+						{editor ? (
+							<RouterProvider router={editor} />
+						) : (
+							artifact && (
+								<ReportV2
+									artifact={artifact}
+									initialChapter={parsedChapter}
+									initialEntityMode={initialEntityMode}
+									initialViewId={initialViewId}
+									portalHref={view === "public" ? "#add-your-voice" : null}
+									renderTranscript={
+										view === "host" ? renderTranscriptStub : undefined
+									}
+									reportKey="harness"
+								/>
+							)
+						)}
 					</I18nProvider>
 				</IconContext.Provider>
 			</MantineProvider>
