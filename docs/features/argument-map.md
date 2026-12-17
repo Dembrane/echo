@@ -2,6 +2,7 @@
 title: Map
 description: Map (Beta) reads a project's transcripts, finds the arguments people make and places related arguments close together, with quotes, colours, filters and fact-checks.
 audience: host
+generated_by: docs generator
 ---
 
 # Map
@@ -102,8 +103,9 @@ and in "Review results" and "Analysis", each with its two sides and a line "To r
 
 ## Edits made elsewhere change the map
 
-The Map page has no edit controls. You edit a finding under "Review results" on
-[Present](./present.md) or under "Results" on [Analysis](./analysis.md), and the map follows.
+The Map page has no edit controls. You edit a finding under "Review results" (in the
+"Arguments" tab) on [Present](./present.md), or under "Results" on [Analysis](./analysis.md),
+and the map follows.
 
 | Edit | Effect on the map |
 |---|---|
@@ -130,4 +132,4 @@ Observers see the map without the "Generate map" button. See
 - [Analysis](./analysis.md): reword or withdraw an argument, and read its history.
 - [Conversations & transcripts](./conversations-and-transcripts.md): the source of every
   quote.
-- [Present and Map for hosts](../users/host/present-and-map.md): the walkthrough.
+- [Explore the Map](../users/host/explore-argument-map.md): the host walkthrough.

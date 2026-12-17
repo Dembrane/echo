@@ -1,113 +1,85 @@
 ---
-title: Problemen met transcripten & samenvattingen oplossen
-description: Wat je doet als een transcript fouten bevat, een samenvatting de kern mist, of een gesprek geen tekst, een fout of een slot laat zien.
+title: Ontbrekende of onjuiste transcripten en samenvattingen oplossen
+description: Wat je doet als een transcript spelfouten heeft, een samenvatting de kern mist, of een gesprek geen tekst of een fout toont.
 audience: host
+generated_by: docs generator
+source_hash: sha256:772a0d78c107c97d58a62113233fc0dfa4aa6f9fa68df2a25f04aed9baf79aa7
 ---
 
-# Problemen met transcripten & samenvattingen oplossen
+# Ontbrekende of onjuiste transcripten en samenvattingen oplossen
 
-Bijna elk probleem is een van deze drie: het transcript bevat fouten, de samenvatting mist de
-kern, of er is helemaal geen tekst. Zoek hieronder dat van jou.
+Bijna elk probleem met een transcript of samenvatting valt in een van drie gevallen: het transcript bevat fouten, de samenvatting mist de kern, of er is helemaal geen tekst. Zoek hieronder het jouwe.
 
 | Wat je ziet | Ga naar |
 |---|---|
-| Namen of vaktermen zijn verkeerd gespeld, of stukken lezen slecht | 1. Het transcript bevat fouten |
-| De samenvatting is vaag, gaat over iets anders of staat in de verkeerde taal | 2. De samenvatting mist de kern |
-| "Wordt getranscribeerd", "Leeg", "Transcriptiefout", "Vergrendeld", of helemaal niets | 3. Er is geen transcript of samenvatting |
+| Namen of vaktaal zijn verkeerd gespeld, of stukken lezen slecht | 1. Fouten in een transcript verbeteren |
+| De samenvatting is vaag, gaat over iets anders of staat in de verkeerde taal | 2. Een samenvatting verbeteren |
+| "Wordt getranscribeerd", "Leeg", "Transcriptiefout" of helemaal niets | 3. Ontbrekende transcripten of samenvattingen oplossen |
 
-## 1. Het transcript bevat fouten
+## 1. Fouten in een transcript verbeteren
 
-Je kunt de tekst van een transcript niet bewerken. Je geeft dembrane betere informatie en
-laat het gesprek opnieuw transcriberen.
+Je kunt de tekst van een transcript niet direct bewerken. Geef dembrane in plaats daarvan betere context en transcribeer de audio opnieuw.
 
-1. Voeg kernbegrippen toe. Open "Portaalbewerker", "Geavanceerde instellingen",
-   "Kernbegrippen", of klik op "Kernbegrippen instellen" in het "Overzicht". Voeg de namen
-   van mensen, plaatsen en organisaties toe, en het jargon dat verkeerd is uitgeschreven.
-   Druk na elk begrip op Enter.
-2. Controleer de taal. "Taal" onder "Basisinstellingen" in de portaalbewerker is een hint
-   voor de transcriptie. dembrane schrijft op wat er gezegd wordt, en de hint helpt waar de
-   audio ruimte laat voor twijfel.
-3. Transcribeer opnieuw. Open het gesprek en klik op de ronde pijl naast de kop
-   "Transcriptie", "Hertranscriptie gesprek". Vul "Nieuwe gespreksnaam" in en klik op
-   "Hertranscriptie".
+1. Voeg kernbegrippen toe: open "Projectbriefing" in de zijbalk van het project (of druk op "Kernbegrippen instellen" op "Overzicht") en voeg onder "Kernbegrippen" de namen van mensen, plaatsen, organisaties en vaktaal toe die fout gingen. Druk na elke term op Enter.
+2. Controleer de taal: open "Portaalbewerker", "Welkom" en kijk bij "Taal". De taal dient als hint voor de transcriptie als de audio ruimte laat voor twijfel.
+3. Transcribeer opnieuw: open het gesprek, klik op de ronde pijl naast de kop "Transcriptie" ("Hertranscriptie gesprek"), vul een "Nieuwe gespreksnaam" in en druk op "Hertranscriptie".
 
-Kernbegrippen toevoegen verandert bestaande transcripten niet. Opnieuw transcriberen wel.
+Kernbegrippen toevoegen verandert bestaande transcripten niet. Opnieuw transcriberen maakt een nieuw transcript met je bijgewerkte kernbegrippen.
 
 ### Wat opnieuw transcriberen doet
 
-- Het maakt een nieuw gesprek van dezelfde audio, met een vers transcript. Het origineel
-  blijft zoals het is, en de twee verwijzen naar elkaar. Verwijder het oude gesprek zelf als
-  het nieuwe goed is.
-- Je ziet "Hertranscriptie gestart. Nieuw gesprek wordt binnenkort beschikbaar." Klik op "Ga
-  naar nieuw gesprek".
-- "Transcript anonimiseren" staat eerst op de instelling van het project. Staat het aan, dan
-  kun je van het nieuwe gesprek de audio niet afspelen of downloaden, en kun je het niet nog
-  een keer opnieuw transcriberen.
-- "Geverifieerde artefacten toevoegen" zie je als het origineel goedgekeurde resultaten
-  heeft. Zet het aan om ze naar het nieuwe gesprek te kopiëren.
-- Het nieuwe gesprek telt mee voor je audio-uren, net als elk ander gesprek. In het gratis
-  plan gaat er dus opnieuw een deel van je uur af.
+- Het maakt een nieuw gesprek van dezelfde audio, met een nieuw transcript. Het origineel blijft intact en beide gesprekken verwijzen naar elkaar. Verwijder het origineel zodra je tevreden bent met het nieuwe.
+- Je ziet "Hertranscriptie gestart. Nieuw gesprek wordt binnenkort beschikbaar." Druk op "Ga naar nieuw gesprek".
+- "Transcript anonimiseren" staat standaard zoals de projectinstelling. Staat het aan, dan heeft het nieuwe gesprek geen audio-afspelen en geen audiodownload, en kan het niet nog eens opnieuw worden getranscribeerd.
+- "Geverifieerde artefacten toevoegen" verschijnt als het origineel goedgekeurde resultaten van Verifiëren heeft. Zet het aan om die mee te kopiëren.
+- Op het gratis abonnement kost opnieuw transcriberen geen van je 5 audio-uren per maand, maar het telt wel mee voor het maandtegoed voor functies met een taalmodel. Is dat tegoed op, dan opent "Hertranscriptie" tot de 1e van de volgende maand een vraag om te upgraden.
 - Een geanonimiseerd gesprek kun je niet opnieuw transcriberen.
 
-### Tekens die je in een transcript kunt tegenkomen
+### Markeringen die je in een transcript kunt zien
 
-| Teken | Betekenis |
+| Markering | Betekenis |
 |---|---|
-| `[unclear]` of `[crosstalk]` | Woorden die dembrane niet kon verstaan. dembrane laat liever een stuk weg dan dat het gokt. |
-| `[Nothing to transcribe]` | In dat stuk audio werd niets gezegd. Dit is geen fout. |
-| `<redacted_name>` en vergelijkbare tekens | Het gesprek is geanonimiseerd en persoonsgegevens zijn vervangen. Namen die je als kernbegrip hebt opgegeven worden ook vervangen. |
-| "Kan dit fragment niet verwerken" | Dat stuk audio is mislukt. Zie deel 3. |
+| `[unclear]` of `[crosstalk]` | Woorden die dembrane niet kon verstaan. Het laat een stuk liever weg dan te gokken. |
+| `[Nothing to transcribe]` | Dat stuk audio bevatte geen spraak. Dit is geen fout. |
+| `<redacted_name>` en vergelijkbaar | Het gesprek is geanonimiseerd en persoonsgegevens zijn vervangen (namen in je kernbegrippen worden ook vervangen). |
+| "Kan dit fragment niet verwerken" | Dat stuk audio kon niet worden getranscribeerd. Zie deel 3. |
 
-Voor de volgende sessie: houd de telefoon dicht bij de mensen die praten en weg van
-achtergrondgeluid.
+Houd bij volgende sessies de telefoon dicht bij de sprekers en uit de buurt van hard achtergrondgeluid.
 
-## 2. De samenvatting mist de kern
+## 2. Een samenvatting verbeteren
 
-Een taalmodel schrijft de samenvatting op basis van het transcript, de naam en de
-"Projectcontext" van het project, de kernbegrippen, de "Paginatitel" en "Pagina-inhoud" van
-het portaal, en de resultaten die een deelnemer heeft goedgekeurd. De samenvatting staat in
-de taal van het project.
+Een taalmodel schrijft de samenvatting op basis van het transcript, de naam en de "Projectcontext" van het project, je kernbegrippen, de "Paginatitel" en "Pagina-inhoud" van de portal, en eventuele goedgekeurde resultaten van Verifiëren. Het schrijft in de taal van het project.
 
-1. Zorg eerst dat het transcript klopt (deel 1). Een samenvatting kan niet beter zijn dan de
-   tekst eronder.
-2. Scherp de "Projectcontext" aan. Open "Beheren", "Algemeen", of klik op "Projectcontext
-   instellen" in het "Overzicht". Schrijf waar het project over gaat en wat je wilt leren.
-3. Open het gesprek en klik naast "Samenvatting" op "Samenvatting opnieuw genereren", en dan
-   op "Opnieuw genereren". De nieuwe samenvatting vervangt de huidige, en die ben je kwijt.
+1. Verbeter eerst het transcript (deel 1). Een samenvatting is nooit beter dan het transcript eronder.
+2. Scherp de "Projectcontext" aan: open "Projectbriefing" in de zijbalk (of druk op "Projectcontext instellen" op "Overzicht") en beschrijf duidelijk waar het project over gaat en wat je wilt leren.
+3. Open het gesprek, druk op "Samenvatting opnieuw genereren" naast "Samenvatting" en bevestig met "Opnieuw genereren". De nieuwe samenvatting vervangt de vorige.
 
-Verder goed om te weten:
+Andere mogelijkheden:
 
-- Staat "Automatisch titels genereren" aan, dan wordt ook de titel opnieuw geschreven en
-  kunnen er trefwoorden bij komen.
-- Je kunt de samenvatting zelf schrijven. Klik op "Beheren" in de rij van het gesprek om
-  "Gesprek bewerken" te openen en typ over de tekst heen.
-- Een samenvatting in de verkeerde taal volgt de "Taal" van het project. Pas die aan in de
-  portaalbewerker en genereer de samenvatting opnieuw.
-- Staat er `[No transcript available]` als samenvatting, dan heeft het gesprek geen tekst.
-  Zie deel 3.
+- Staat "Automatisch titels genereren" aan, dan herschrijft opnieuw genereren ook de titel en kan het tags toevoegen.
+- Wil je de samenvatting zelf schrijven of aanpassen, druk dan op "Beheren" bij de rij van het gesprek om "Gesprek bewerken" te openen en typ over de tekst heen.
+- Staat de samenvatting in de verkeerde taal, wijzig dan "Taal" op "Welkom" in de portaalbewerker en genereer opnieuw.
+- Staat er in een samenvatting `[No transcript available]`, dan heeft het gesprek geen transcripttekst. Zie deel 3.
 
-## 3. Er is geen transcript of samenvatting
+## 3. Ontbrekende transcripten of samenvattingen oplossen
 
 | Wat je ziet | Wat het betekent | Wat je doet |
 |---|---|---|
-| "Wordt getranscribeerd" in de lijst, of "Transcriptie wordt uitgevoerd..." bij een stuk | dembrane is ermee bezig. | Wacht. Een stuk dat mislukt wordt ongeveer 15 minuten lang opnieuw geprobeerd voordat dembrane het opgeeft. |
-| "Er is nog geen transcript beschikbaar voor dit gesprek. Controleer later opnieuw." | Er is geen stuk audio binnengekomen. | Tijdens een opname: wacht, het eerste stuk komt na 30 seconden binnen. Bij een afgerond gesprek: zie "Leeg". |
-| "Leeg" | In de lijst: er is geen audio binnengekomen. Op de pagina van het gesprek: het gesprek is afgerond en heeft geen tekst. | Een opname die net is begonnen vult zich vanzelf. Bij een afgerond gesprek zonder audio valt er niets terug te halen, dus vraag de deelnemer om opnieuw op te nemen. Zie je ook "Transcriptiefout", volg dan de volgende rij. |
-| "Transcriptiefout", en "Kan dit fragment niet verwerken" in het transcript | Een deel van de audio kon niet worden getranscribeerd. De rest is getranscribeerd en samengevat, en de opname is bewaard. | Transcribeer opnieuw, dan krijgt de hele opname een nieuwe beurt. Mislukt hetzelfde deel weer, laat het ons dan weten via "Feedback geven". |
-| "Samenvatting genereren" is grijs | Voor een samenvatting is eerst transcripttekst nodig. | Wacht op het transcript en klik dan op "Samenvatting genereren". |
-| Een afgerond gesprek heeft nog geen samenvatting | De samenvatting is nog niet geschreven, of de poging is mislukt. | dembrane probeert het elke 5 minuten opnieuw. Je kunt ook op "Samenvatting genereren" klikken. |
-| "Vergrendeld", met "Je hebt je transcriptielimiet bereikt" | Het ene uur audio van het gratis plan was op voordat dit gesprek werd afgerond. | Er is niets verloren. Het gesprek gaat open zodra de werkruimte een betaald abonnement heeft. Zie [tiers, facturering en gebruik](./tiers-billing-and-usage.md). |
+| "Wordt getranscribeerd" in de lijst, of "Transcriptie wordt uitgevoerd..." bij een blok | dembrane verwerkt de audio nog. | Wacht. Een stuk dat mislukt, wordt ongeveer 15 minuten opnieuw geprobeerd voordat dembrane stopt. |
+| "Er is nog geen transcript beschikbaar voor dit gesprek. Controleer later opnieuw." | Er is nog geen stuk audio binnen. | Wacht tijdens een opname minstens 30 seconden op het eerste stuk. Bij een afgerond gesprek: zie "Leeg". |
+| "Leeg" | In de lijst: er is geen audio binnengekomen. Op de gesprekspagina: het gesprek is afgerond zonder tekst. | Een opname die net is begonnen, vult zich vanzelf. Een afgerond gesprek zonder audio heeft niets om terug te halen. Vraag de deelnemer om opnieuw op te nemen. Staat er ook "Transcriptiefout", zie dan de volgende rij. |
+| "Transcriptiefout", en "Kan dit fragment niet verwerken" | Een deel van de audio kon niet worden getranscribeerd. De rest is getranscribeerd en samengevat, en de opname is bewaard. | Transcribeer opnieuw om de hele opname een nieuwe ronde te geven. Mislukt hetzelfde deel weer, laat het ons dan weten via "Feedback geven". |
+| "Samenvatting genereren" is grijs | Een samenvatting heeft eerst transcripttekst nodig. | Wacht tot het transcript klaar is en druk dan op "Samenvatting genereren". |
+| Een afgerond gesprek heeft nog geen samenvatting | De samenvatting staat nog in de wachtrij of de eerste poging is mislukt. | dembrane probeert het elke 5 minuten opnieuw, of druk zelf op "Samenvatting genereren". |
 
 ## Kom je er niet uit?
 
-Open het gesprek en klik op "Feedback geven" onder "Help", onderaan de zijbalk. Je huidige
-pagina wordt meegestuurd, zodat het team van dembrane het gesprek kan terugvinden. Andere
-manieren om ons te bereiken staan in [hulp krijgen](./getting-help.md).
+Open het gesprek en druk op "Feedback geven" onder "Help" onderaan de zijbalk. Je huidige pagina gaat mee, zodat het dembrane-team precies het goede gesprek vindt. Je kunt ook een supportticket openen via "Ondersteuning" in hetzelfde menu. Zie [hulp krijgen](./getting-help.nl-NL.md).
 
 ## Gerelateerd
 
-- [Transcripten & gesprekken](./transcripts-and-conversations.md)
-- [Het portaal instellen](./portal-editor.md)
-- [Gesprekken verzamelen](./collecting-conversations.md)
-- [Tiers, facturering en gebruik](./tiers-billing-and-usage.md)
-- [Hulp krijgen](./getting-help.md)
+- [Transcripten bekijken, bewerken en exporteren](./transcripts-and-conversations.nl-NL.md)
+- [Het deelnemersportaal aanpassen](./portal-editor.nl-NL.md)
+- [Opnames, uploads en tekst verzamelen](./collecting-conversations.nl-NL.md)
+- [Abonnementen, facturatie en gebruik](./tiers-billing-and-usage.nl-NL.md)
+- [Hulp krijgen](./getting-help.nl-NL.md)
