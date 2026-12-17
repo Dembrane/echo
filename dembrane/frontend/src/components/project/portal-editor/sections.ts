@@ -157,7 +157,6 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				key: "ask-email",
 				screen: "finish",
 			},
-			{ highlight: "instructions", key: "instructions", screen: "recording" },
 		],
 		screens: ["landing", "tutorial", "form", "recording", "finish"],
 	},
@@ -172,8 +171,8 @@ export const applicableOptions = (
 	SECTIONS[section].options.filter((o) => {
 		if (
 			flags.classic &&
-			(o.key === "instructions" ||
-				(section === "verify" && ["title", "who", "moments"].includes(o.key)))
+			section === "verify" &&
+			["title", "who", "moments"].includes(o.key)
 		)
 			return false;
 		return !o.applies || o.applies(values, flags);

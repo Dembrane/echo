@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { InputDescription, NativeSelect, TextInput } from "@mantine/core";
+import { NativeSelect, TextInput } from "@mantine/core";
 import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
 import { testId } from "@/lib/testUtils";
@@ -47,15 +47,6 @@ export const useWelcomeOptions = (props: SectionProps): SectionContent => {
 	return {
 		options: {
 			...about.options,
-			instructions: {
-				body: (
-					<InputDescription {...testId("portal-editor-instructions-note")}>
-						{t`Card 1 always shows how to record, including keeping the screen lit so the phone does not pause recording.`}
-					</InputDescription>
-				),
-				summary: t`Always shown on Card 1`,
-				title: t`Instructions`,
-			},
 			language: {
 				body: (
 					<Controller

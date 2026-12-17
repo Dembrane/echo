@@ -193,15 +193,7 @@ test("an existing project keeps its questions and custom prompt until the host u
 // Every page, its options in order, and the preview screens it can pick.
 const PAGES: { section: string; options: string[]; screens?: string[] }[] = [
 	{
-		options: [
-			"language",
-			"tutorial",
-			"title",
-			"ask-name",
-			"tags",
-			"ask-email",
-			"instructions",
-		],
+		options: ["language", "tutorial", "title", "ask-name", "tags", "ask-email"],
 		screens: ["landing", "tutorial", "form", "recording", "finish"],
 		section: "welcome",
 	},

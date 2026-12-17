@@ -30,7 +30,6 @@ describe("portal editor sections", () => {
 			"title",
 			"ask-name",
 			"tags",
-			"instructions",
 		]);
 		expect(keys("privacy")).toEqual(["legal-basis", "anonymise"]);
 		expect(keys("finish")).toEqual(["text", "event"]);

@@ -79,12 +79,17 @@ export const ProjectHomeView = () => {
 				label={<Trans>Overview</Trans>}
 				icon={AppWindowIcon}
 			/>
-			{/* The project's setup sits beside the work it shapes (ECHO-1062): what it is
-			    about under Overview, what participants see after Conversations. */}
 			<NavItem
 				to={`${base}/brief`}
 				label={<Trans>Project brief</Trans>}
 				icon={NotePencilIcon}
+			/>
+			<NavItem
+				to={`${base}/portal/welcome`}
+				label={<Trans>Portal editor</Trans>}
+				icon={DeviceMobileIcon}
+				active={portalActive}
+				pushes
 			/>
 			{!isObserver && (
 				<NavItem
@@ -101,13 +106,6 @@ export const ProjectHomeView = () => {
 				process={{ status: processes.conversations, tool: "conversations" }}
 				icon={ChatCircleTextIcon}
 				badge={conversationsCountQuery.data || undefined}
-			/>
-			<NavItem
-				to={`${base}/portal/welcome`}
-				label={<Trans>Portal editor</Trans>}
-				icon={DeviceMobileIcon}
-				active={portalActive}
-				pushes
 			/>
 			<div className="mt-2 flex flex-col gap-0.5">
 				{ENABLE_MONITOR && (

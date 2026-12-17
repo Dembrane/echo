@@ -228,6 +228,12 @@ export const ProjectLegalBasisSection = ({
 										showDembraneOption={isDembraneUser}
 										isSaving={mutation.isPending}
 										onSave={(payload) => mutation.mutate(payload)}
+										onCancel={
+											overrideFormOpen &&
+											data._legal.effective.source !== "project"
+												? () => setOverrideFormOpen(false)
+												: undefined
+										}
 										onClear={
 											canEditOverride && data.legal_basis !== null
 												? openRemoveModal
@@ -248,14 +254,6 @@ export const ProjectLegalBasisSection = ({
 											>
 												<Trans>Override for this project</Trans>
 											</Button>
-										) : overrideFormOpen &&
-											data._legal.effective.source !== "project" ? (
-											<Anchor
-												size="sm"
-												onClick={() => setOverrideFormOpen(false)}
-											>
-												<Trans>Cancel override</Trans>
-											</Anchor>
 										) : null}
 										<Anchor
 											size="sm"
