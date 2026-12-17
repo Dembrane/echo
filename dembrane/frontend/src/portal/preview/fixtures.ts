@@ -344,6 +344,8 @@ export function seedPreview(
 		conversation_limit_seconds: null,
 		id: projectId,
 		is_ai_available: true,
+		// A host can preview the upgrade without switching the live project.
+		is_card_portal_enabled: true,
 		is_taking_recordings: true,
 		selected_verification_key_list: topics.map((t) => t.key).join(","),
 		whitelabel_logo_url: null,

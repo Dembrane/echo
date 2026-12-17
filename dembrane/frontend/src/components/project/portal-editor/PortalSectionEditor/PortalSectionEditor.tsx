@@ -17,6 +17,7 @@ import {
 	useCallback,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { SaveStatus } from "@/components/form/SaveStatus";
@@ -110,6 +111,7 @@ export const PortalSectionEditor = ({
 	const navigate = useI18nNavigate();
 	const wide = useMediaQuery("(min-width: 62em)", true);
 	const [previewOpen, preview] = useDisclosure(false);
+	const mobilePreview = useRef<HTMLDivElement>(null);
 	const page = usePortalPageForm({
 		isVerificationTopicsLoading,
 		project,
@@ -237,9 +239,12 @@ export const PortalSectionEditor = ({
 	const tried = tryIt.result;
 	// A new result is shown on the screen it belongs to.
 	useEffect(() => {
-		if (tried)
-			if (tried.kind === "explore") showScreen("explore");
-			else showScreen("verify-deck", "verify-summary");
+		if (!tried) return;
+		if (tried.kind === "explore") showScreen("explore");
+		else showScreen("verify-deck", "verify-summary");
+		// On a phone the result is below the form. A frame outside the viewport
+		// can also have its card animation suspended until it scrolls into view.
+		mobilePreview.current?.scrollIntoView({ block: "start" });
 	}, [tried, showScreen]);
 
 	const legal = useProjectLegalQuery(project.id);
@@ -426,7 +431,13 @@ export const PortalSectionEditor = ({
 										)}
 									</Button>
 								</Box>
-								<Collapse in={previewOpen}>{previewOpen && frame}</Collapse>
+								<Collapse in={previewOpen}>
+									{previewOpen && (
+										<div ref={mobilePreview} className="scroll-mt-12">
+											{frame}
+										</div>
+									)}
+								</Collapse>
 							</Stack>
 						)}
 					</div>

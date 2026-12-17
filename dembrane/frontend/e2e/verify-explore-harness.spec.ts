@@ -107,6 +107,10 @@ for (const lang of ["en-US", "nl-NL"]) {
 		).toHaveAttribute("data-source", "ai");
 		if (!nl) await expect(kicker).toContainText("Generated");
 		await shot("talk-ai-follow-up");
+		await expect(page.getByTestId("portal-talk-next-button")).toHaveCount(0);
+		await expect(
+			page.getByTestId("portal-talk-check-receipt-button"),
+		).toBeVisible();
 
 		// Verify: the deck in the frame, one card at a time, opened on the summary.
 		await open(page, "deck", lang);
@@ -196,7 +200,7 @@ for (const lang of ["en-US", "nl-NL"]) {
 		const errors: string[] = [];
 		page.on("pageerror", (e) => errors.push(e.message));
 		await page.setViewportSize({ height: 900, width: 1280 });
-		await open(page, "editor&section=welcome&option=description", lang);
+		await open(page, "editor&section=explore&option=description", lang);
 		const input = (i: number) =>
 			page.getByTestId(`portal-editor-talk-card-input-${i}`);
 		const question = page
@@ -221,11 +225,19 @@ for (const lang of ["en-US", "nl-NL"]) {
 		await expect(question).toHaveText(second);
 		await page.getByTestId("portal-editor-talk-card-up-1").click();
 		await expect(question).toHaveText("Which place do you love?");
+		// The existing follow-up is the fourth row. Move it between host questions.
+		await expect(
+			page.getByTestId("portal-editor-explore-step-3"),
+		).toBeVisible();
+		await page.getByTestId("portal-editor-talk-card-up-3").click();
+		await expect(
+			page.getByTestId("portal-editor-explore-step-2"),
+		).toBeVisible();
 		// Add a card, then remove it again.
 		await page.getByTestId("portal-editor-talk-card-add").click();
-		await expect(input(3)).toBeVisible();
-		await page.getByTestId("portal-editor-talk-card-remove-3").click();
-		await expect(input(3)).toHaveCount(0);
+		await expect(input(4)).toBeVisible();
+		await page.getByTestId("portal-editor-talk-card-remove-4").click();
+		await expect(input(4)).toHaveCount(0);
 		expect(errors).toEqual([]);
 	});
 }

@@ -42,7 +42,7 @@ import { cssVariablesResolver, theme } from "@/theme";
 // The participant's recording frame (Talk › Verify), Verify deck and Now paused menu, and
 // the portal editor's Verify and Explore sections (ECHO-1052), outside the app shell, for
 // screenshots and for clicking through with HMR. ?view= picks the state (frame, deck,
-// reminder, editor, history), ?section= the editor's page (welcome, privacy, about, explore, verify,
+// reminder, editor, history), ?section= the editor's page (welcome, privacy, explore, verify,
 // finish; verify by default) and ?option= its open option, ?modes=
 // the project's Explore and Verify switches for the frame (both, verify, explore, none),
 // ?card=popcorn opens the deck on a popcorn instead of the summary, and ?lang= the
@@ -175,6 +175,7 @@ const editorProject = {
 	get_reply_mode: "summarize",
 	get_reply_prompt: "",
 	id: "p1",
+	is_card_portal_enabled: true,
 	is_get_reply_cross_pollination_enabled: true,
 	is_get_reply_enabled: true,
 	is_project_notification_subscription_allowed: false,

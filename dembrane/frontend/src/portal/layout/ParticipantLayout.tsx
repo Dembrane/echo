@@ -5,6 +5,7 @@ import { createLazyNamedRoute } from "@/components/common/LazyRoute";
 import { useWhitelabelLogo } from "@/hooks/useWhitelabelLogo";
 import { logoUrl } from "@/lib/avatar";
 import { OutboxProvider } from "@/portal/components/conversation/audio/outbox/OutboxProvider";
+import { ConversationErrorView } from "@/portal/components/conversation/ConversationErrorView";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { Toaster } from "../../components/common/Toaster";
 import { I18nProvider } from "../../components/layout/I18nProvider";
@@ -22,6 +23,7 @@ export const ParticipantLayout = () => {
 	const { pathname } = useLocation();
 	const { projectId, conversationId } = useParams();
 	const isReportPage = pathname.includes("report");
+	const canRecord = !isReportPage && !/\/receipt\/?$/.test(pathname);
 
 	// Resolve the whitelabel logo here, not in ParticipantHeader: the report
 	// page renders without the header and Logo spins until the context resolves.
@@ -31,8 +33,8 @@ export const ParticipantLayout = () => {
 	const ready = !!projectQuery.data;
 	const cards = projectQuery.data?.is_card_portal_enabled === true;
 	useEffect(() => {
-		if (ready && !isReportPage) return prefetchLaterScreens(!cards);
-	}, [ready, isReportPage, cards]);
+		if (ready && canRecord) return prefetchLaterScreens(!cards);
+	}, [ready, canRecord, cards]);
 
 	useEffect(() => {
 		// A file id, or an absolute URL on older workspace rows. No project (loading, or a
@@ -75,6 +77,11 @@ export const ParticipantLayout = () => {
 						content
 					) : projectQuery.isPending ? (
 						<BeautifulLoading />
+					) : !ready ? (
+						<ConversationErrorView
+							conversationDeletedDuringRecording={false}
+							newConversationLink={null}
+						/>
 					) : (
 						<PortalVersion
 							key={conversationId}

@@ -479,6 +479,10 @@ for (const size of sizes)
 					"data-screen",
 					"verify-deck",
 				);
+				if (phone)
+					await expect(page.getByTestId("portal-preview-frame")).toBeInViewport(
+						{ ratio: 0.6 },
+					);
 				await expect(
 					phoneFrame.getByText(nl ? "zandbak" : "sandpit", { exact: false }),
 				).toBeVisible({ timeout: 15_000 });

@@ -80,6 +80,12 @@ describe("answerRequests", () => {
 		expect(xhr).not.toHaveBeenCalled();
 	});
 
+	it("previews the new participant frame even before an upgrade", () => {
+		expect(seeded().getQueryData(["participantProject", "p1"])).toMatchObject({
+			is_card_portal_enabled: true,
+		});
+	});
+
 	it("shows the thank-you screen's receipt as checked", () => {
 		const view = seeded("finish").getQueryData([
 			"verify",
