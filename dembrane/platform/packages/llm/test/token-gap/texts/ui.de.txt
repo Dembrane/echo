@@ -1,0 +1,155 @@
+rt?
+Lizenzen vergeben
+Gruppe 1, Tisch 3 usw.
+Gruppieren nach
+Steuere die Berichterstellung mit eigenen Anweisungen.
+Bericht anleiten
+Angeleitet
+Hat verifizierte Artefakte
+Hast du an einer Schulung teilgenommen?
+Hilfe
+Hilfe beim Einrichten deines Projekts.
+Hallo
+Hallo {firstName}
+Verborgen
+Durch den Objekte-Filter ausgeblendet
+Für Organisationsmitglieder ausgeblendet. Organisations-Administratoren können es weiterhin finden und beitreten.
+in dieser Präsentation ausgeblendet
+Verborgener Schatz
+Verstecken
+Daten verbergen
+Details ausblenden
+In dieser Präsentation ausblenden
+Fehlende Argumente ausblenden
+Projekte ausblenden
+Revisionsdaten verbergen
+Schritte ausblenden
+Änderungen ausblenden
+Das Ausblenden der dembrane Event-Einladung ist in kostenpflichtigen Tarifen enthalten
+Das Ausblenden der dembrane Event-Einladung ist Teil eines bezahlten Plans.
+Hinweise bei hoher Auslastung erklären längere Wartezeiten auf Antworten.
+Highlight
+Bestimmtes Konzept hervorheben
+Verlauf
+Verlauf / Details
+Verlaufsnotiz
+Behält Position bei
+Startseite
+Host
+Host-Leitfaden
+Host-Leitfaden
+Host-Leitfäden werden beim Projekt gespeichert und mit weißem Hintergrund gedruckt.
+Feedback des Hosts
+Hosts können in den Portal-Einstellungen Antworten aktivieren und ihren Prompt anpassen.
+Stunden
+Stunden ab jetzt
+Wie Fragen funktioniert und was es kann.
+Wie dembrane dein Transkript verbessert
+Wie es funktioniert:
+Wie viele Aufnahmen erwartest du in deinem ersten Jahr?
+Wie sollen die Sätze klingen?
+Ganz wie du möchtest. Ein Datum, eine Jahreszeit oder dass du es noch nicht weißt.
+https://www.youtube.com/watch?v=XSFAF3uSvMg
+Ich habe das Canvas angewendet.
+Ich habe das Ziel übernommen.
+Ich habe viele große Veranstaltungen vor mir
+Ich habe die <0>Nutzungsbedingungen</0> gelesen und akzeptiere sie
+Ich benötige Unterstützung für eine bestimmte Sprache
+Ich benötige strenge Datenschutzgarantien
+Ich verstehe
+Ich verstehe
+Ich verstehe, dass {0} und dessen Anbieter diese Daten erhalten
+Ich weiß es in ein oder zwei Wochen
+IBAN
+ID
+Idee
+Ideen und wie sie zusammenhängen
+Ideen, die nur kurz erwähnt wurden, aber wichtig sein könnten.
+Inaktiv
+Falls ein Konto für <0>{0}</0> existiert, haben wir einen Link zum Zurücksetzen deines Passworts gesendet. Prüfe deinen Posteingang und Spam-Ordner.
+Wenn du etwas entdeckt hast, bei dem Daten für Unbefugte sichtbar sind, jemand Zugriff hat, den er nicht haben sollte, oder eine mögliche Sicherheitslücke, nutze bitte stattdessen unser <0>Meldeformular für Sicherheitsprobleme</0>. Es erreicht ein anderes Team auf einem schnelleren Weg. In dringenden Fällen sendest du eine E-Mail an <1>privacy@dembrane.com</1>
+Wenn du mit {objectLabel} zufrieden bist, klicke auf "Genehmigen", um zu zeigen, dass du dich gehört fühlst.
+Wenn du etwas anderes benötigst, erstellen wir dir gerne ein individuelles Angebot.
+Wenn du Zugriff erwartet hast, bitte die einladende Person, die Einladung erneut zu senden.
+Wenn du nicht sicher bist, möchtest du es wahrscheinlich noch nicht. Webhooks sind eine fortgeschrittene Funktion, die typischerweise von Entwicklern oder Teams mit benutzerdefinierten Integrationen verwendet wird. Du kannst sie jederzeit später einrichten.
+Wenn du Webhook-Integrationen einrichtest, würden wir uns sehr freuen, dein Anwendungsfall kennen zu lernen. Wir entwickeln auch Observability-Funktionen, einschließlich Audit-Protokolle und Lieferungstracking.
+Wenn du einer bestehenden Organisation beitreten möchtest, solltest du keine neue erstellen. Mögliche Gründe, warum du hier gelandet bist:
+Bildstil
+Bilder dürfen höchstens {MAX_FILE_MB}MB groß sein
+Wichtig
+Importiert
+Aus einer früheren Analyse importiert
+Aus einer früheren Analyse importiert, {day}
+Mein Setup verbessern
+Verbessert
+Verbesserungen
+Verbesserungen und Fehlerbehebungen
+In Bearbeitung
+In der Analyse
+In Verwendung
+In welchen Organisationen
+In deinen eigenen Worten
+Inaktiv
+Posteingang
+inkl. {deleted} von entfernten Konten
+Portal-Link einschließen
+Inbegriffen
+Enthaltene Stunden aufgebraucht
+Enthaltene Stunden in diesem Monat aufgebraucht
+In Ihrem Tarif enthalten
+Nicht eindeutig
+Falsch oder erfunden
+Abgeleitet
+von der Organisation geerbt
+Initial
+Innovator oder höher
+Eingaben und Anweisungen
+Eingaben: {inputRevisions}
+Erkenntnis {0}
+Fehlende Argumente ansehen
+Anweisungen für die Generierung des Verifizierungsergebnisses
+Intern
+Interne Notiz
+Internes Ticket, kein Kunde sieht es.
+Interview
+Intro
+Neu: Popcorn
+Untertitel der Einführung
+Titel der Einführung
+Ungültiger Code. Bitte fordere einen neuen an.
+Ungültige Anmeldedaten.
+Ungültige E-Mail
+Ungültiger Einladungslink
+Ungültige PIN oder E-Mail. Bitte versuche es erneut.
+Ausstehende Einladungen. Nimm an, um loszulegen.
+Einladen
+Einladung abgelehnt
+Lade externe Mitwirkende und Beobachter mit individuellen Zugriffsrollen ein.
+Lade Mitglieder ein, um an Projekten und Gesprächen in diesem Arbeitsbereich mitzuwirken.
+Nur auf Einladung
+Personen einladen
+Personen zu {orgName} einladen
+Einladung erneut gesendet
+Einladung widerrufen
+Einladung gesendet
+Einladung gesendet.
+Einladung gesendet. Das Projekt wird beim Beitritt geteilt.
+In einen Arbeitsbereich oder nur in die Organisation einladen.
+In diesen Arbeitsbereich oder nur in die Organisation einladen.
+Lade dein Team ein
+Arbeitsbereich nur mit Einladung
+eingeladen von {0}
+Einladungen verfallen nach 7 Tagen. Bitte {inviterName}, eine neue zu senden.
+Rechnungsbetrag, EUR
+Rechnung als bezahlt erfasst.
+Offline abgerechnet, kein Mollie-Mandat.
+Rechnungen
+Abrechnung
+IP-Adresse
+Ist dies für die interne Nutzung deiner Organisation oder für eine externe Organisation gedacht?
+Ist dieser Arbeitsbereich für die interne Nutzung deiner Organisation gedacht oder für eine externe Organisation, die ihre Daten selbst besitzt?
+Rechnung ausstellen
+Zahlungslink ausstellen
+Er hat einen eigenen Tarif und Plätze, nicht den geteilten Tarif von {0}. Änderungen hier betreffen nur diesen Arbeitsbereich.
+Anfrage für Folgendes:
+Das Gespräch wurde während der Aufnahme gelöscht. Wir haben die Aufnahme 

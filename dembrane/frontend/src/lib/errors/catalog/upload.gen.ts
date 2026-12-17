@@ -33,7 +33,7 @@ export const upload = {
     action: "retry",
     detail: "Failed to generate upload URL",
     description:
-      "The portal could not get a presigned upload URL for a recording chunk (storage away or the chunk row failed); sent as a 500.",
+      "The portal could not get a presigned upload URL for a recording chunk (storage away or the chunk row failed); sent as a 500. The rate limit and a closed portal have their own codes.",
   },
   "upload.probe_url_failed": {
     action: "retry",
@@ -62,7 +62,8 @@ export const upload = {
     action: "none",
     detail: "File does not belong to this conversation",
     audience: "developer",
-    description: "A confirm named a storage key outside the conversation's own prefix.",
+    description:
+      "A confirm named a storage key outside the conversation's own prefix, or a file URL this API did not issue.",
   },
   "upload.unsupported_purpose": {
     action: "fix_input",

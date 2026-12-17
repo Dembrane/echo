@@ -223,7 +223,7 @@ run("security holes (critical and high) against the whole API", () => {
       token: crypto.randomUUID(),
       email_opt_in: false,
     });
-    expect(unsub.status).toBeGreaterThanOrEqual(400);
+    expect(unsub.status).toBe(404);
     const row = await one<{ email_opt_in: boolean }>(
       "select email_opt_in from project_report_notification_participants where email = 'subscriber.c7@example.com'",
     );

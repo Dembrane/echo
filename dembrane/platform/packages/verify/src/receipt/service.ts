@@ -198,7 +198,7 @@ const noChunks = () =>
 const itemChanged = () => new StatusError(409, "verify.receipt_item_changed");
 
 const generationFailed = (message = "Failed to generate verification artifact") =>
-  new StatusError(500, "verify.generation_failed", { message });
+  new StatusError(502, "verify.generation_failed", { message });
 
 /** A budget or limit refusal: what a refresh answers with the unchanged view. */
 const isRefusal = (err: unknown) =>

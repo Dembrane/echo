@@ -1069,7 +1069,7 @@ run("the receipt routes", () => {
     expect((await itemOf(conversation, "title"))?.revising_at).toBeNull();
     expect((await itemOf(conversation, "title"))?.shown_at).not.toBeNull();
 
-    // The model fails: 500.
+    // A provider failure must still release the revision lock.
     await addChunk(conversation, { text: "Call it Shade first.", at: 145 });
     failing = true;
     const fail = await revise(conversation, "title", {
@@ -1077,7 +1077,8 @@ run("the receipt routes", () => {
       until: at(150),
       rev: 1,
     });
-    expect(fail.status).toBe(500);
+    expect(fail.status).toBe(502);
+    expect(((await fail.json()) as { code: string }).code).toBe("verify.generation_failed");
     expect((await itemOf(conversation, "title"))?.revising_at).toBeNull();
     failing = false;
 
