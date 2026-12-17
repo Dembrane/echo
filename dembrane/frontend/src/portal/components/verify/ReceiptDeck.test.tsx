@@ -448,7 +448,11 @@ it("redirects the old approve address to the deck", async () => {
 	const verify = conversation?.children?.find((r) => r.path === "verify");
 	const approve = verify?.children?.find((r) => r.path === "approve");
 	expect(
-		(approve?.element as { props: { to: string; replace: boolean } }).props,
+		(
+			approve?.element as {
+				props: { children: { props: { to: string; replace: boolean } } };
+			}
+		).props.children.props,
 	).toMatchObject({ replace: true, to: ".." });
 	expect(verify?.children?.find((r) => r.index)).toBeTruthy();
 });
@@ -852,12 +856,15 @@ it("lists what the Summary left out under it, and not while editing", async () =
 	expect(
 		[...leftOut.querySelectorAll("li")].map((li) => li.textContent),
 	).toEqual(["Parking near the square", "The bus timetable"]);
-	expect(leftOut.textContent).toContain(
+	const hint = screen.getByTestId("portal-receipt-left-out-tip");
+	expect(card.contains(hint)).toBe(false);
+	expect(hint.textContent).toContain(
 		"Want any of these kept? Say it out loud and tap Rewrite this.",
 	);
 
 	fireEvent.click(screen.getByTestId("portal-receipt-edit-button"));
 	expect(screen.queryByTestId("portal-receipt-left-out")).toBeNull();
+	expect(screen.queryByTestId("portal-receipt-left-out-tip")).toBeNull();
 	fireEvent.click(screen.getByTestId("portal-receipt-cancel-button"));
 	expect(await screen.findByTestId("portal-receipt-left-out")).toBeTruthy();
 });
@@ -1019,4 +1026,19 @@ it("offers the enabled Popcorn types and saves the corrected type with the wordi
 			rev: 1,
 		}),
 	);
+});
+
+it("sets up Verify while the stopped recording uploads, without drafting early or cutting feedback", async () => {
+	let complete!: () => void;
+	const stoppedAudio = new Promise<void>((resolve) => {
+		complete = resolve;
+	});
+	const ctx = { ...outlet(), chunksLanded: 1, stoppedAudio };
+	renderDeck(ctx, true);
+	await waitFor(() => expect(server.s.calls).toContain("start"));
+	expect(server.s.calls.filter((c) => c.startsWith("generate"))).toEqual([]);
+	expect(ctx.flushAudio).not.toHaveBeenCalled();
+	await act(async () => complete());
+	await waitFor(() => expect(server.s.calls).toContain("generate summary"));
+	expect(server.s.calls.filter((c) => c === "start")).toHaveLength(1);
 });

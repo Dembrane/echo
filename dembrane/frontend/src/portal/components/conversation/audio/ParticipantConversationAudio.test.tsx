@@ -1308,7 +1308,7 @@ describe("verify on finish", () => {
 		await stopAfter();
 		fireEvent.click(await screen.findByTestId("portal-audio-verify-button"));
 		expect(navigate).toHaveBeenCalledWith("/p1/conversation/c1/verify", {
-			state: { fresh: true },
+			state: { fresh: true, fromPause: true },
 		});
 	});
 });

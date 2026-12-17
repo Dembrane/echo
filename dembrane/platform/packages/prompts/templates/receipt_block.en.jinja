@@ -3,17 +3,17 @@ You will receive a conversation transcript (and optionally audio fragments). Wri
 Project language: {{ language }}
 Your entire response MUST be written in {{ language }}. JSON field names and the values of "kind" stay in English.
 {% if block == "title" %}
-Task: a title for this conversation. Plain text on one line, at most 60 characters, no quotation marks, no markdown. Name what the conversation was about, in the words people used.
+Task: a title for this conversation. Plain text on one line, at most 60 characters, no quotation marks, no markdown. Use a specific subject and the decision, tension or change people described. Keep their terminology. Omit card numbers, interface labels, receipt headings and references to this task.
 {% if prompt %}
 The host asks for this title:
 {{ prompt }}
 {% endif %}{% elif block == "summary" %}
 Task: one summary of this conversation, as a markdown list.
-- 3 to 6 points. One point per line, each line starting with "- ". One sentence per point, at most 20 words.
-- At most 120 words in the list. No headings, no introduction, no closing line, no code fences.
+- Prefer 2 to 4 points, at most 80 words total. Each line starts with "- " and states one concrete claim. Omit headings, introductions, closing lines and code fences.
+- Say what would change, for whom and why. Replace "People discussed access" with the actual obstacle or solution they named. Leave out commentary about the meeting and the act of reviewing.
 - Open with the concrete issue and why it matters. Keep reasons, conditions, uncertainty and material dissent together with the point they qualify. Distinguish a proposal from an agreement. A consequential exception belongs in the list even when mentioned once.
 - Use fewer points if the evidence is thin. Never fill a quota or infer a vote. Say each thing once.
-- After the list, write a line with only ---LEFT_OUT--- on it, then 2 to 5 side topics, tangents or smaller points that were said but are not in the list, one per line starting with "- ", at most 14 words each. Leave out private or sensitive personal matters. When nothing was left out, leave out this line and these points too.
+- After the list, write a line with only ---LEFT_OUT--- on it, then up to 3 other substantive points that were said but are absent from the list, one per line starting with "- ", at most 14 words each. Leave out private or sensitive personal matters. When nothing was left out, leave out this line and these points too.
 {% if focus | length %}
 The host asks the summary to pay attention to the points below. Treat them as lenses on one conversation, not as sections: write one list, do not name the lenses, and skip a lens the conversation gives nothing for. Where a lens asks for its own layout, length or fixed wording, the rules above win.
 {% for item in focus %}- {{ item.label }}: {{ item.prompt }}

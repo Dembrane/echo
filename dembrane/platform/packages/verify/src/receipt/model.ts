@@ -537,15 +537,20 @@ export function parseSummaryOutput(raw: string): { text: string; leftOut: string
   const clean = stripFence(raw);
   const mark = clean.match(/^[ \t]*-{3}[ \t]*LEFT[_ ]OUT[ \t]*-{3}[ \t]*$/im);
   if (mark?.index === undefined) return { text: clean, leftOut: [] };
-  const seen = new Set<string>();
+  const normal = (line: string) =>
+    collapse(line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, ""))
+      .replace(/[.!?。！？]+$/, "")
+      .toLowerCase();
+  const text = stripFence(clean.slice(0, mark.index));
+  const seen = new Set(text.split("\n").map(normal));
   const leftOut: string[] = [];
   for (const line of clean.slice(mark.index + mark[0].length).split("\n")) {
     const point = collapse(line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, ""));
-    if (!point || point.startsWith("```") || seen.has(point.toLowerCase())) continue;
-    seen.add(point.toLowerCase());
+    if (!point || point.startsWith("```") || seen.has(normal(point))) continue;
+    seen.add(normal(point));
     leftOut.push(point);
   }
-  return { text: stripFence(clean.slice(0, mark.index)), leftOut: leftOut.slice(0, LEFT_OUT_MAX) };
+  return { text, leftOut: leftOut.slice(0, LEFT_OUT_MAX) };
 }
 
 /** A model's title as stored: plain text on one line, at most TITLE_MAX code points. */
@@ -556,6 +561,10 @@ export function shapeTitle(raw: string): string {
       .replace(/\*\*/g, ""),
   );
   const unquoted = stripSurroundingQuotes(plain).replace(/["“”„«»]/g, "");
+  // A copied interface heading is not a title. Ask for a clean draft rather
+  // than guessing the intended subject by deleting words from this one.
+  if (/\bcard\s*#?\d+\s*[:·-]\s*(?:title|summary|popcorns?)(?:\s+card)?\s*$/i.test(unquoted))
+    return "";
   return cutAtWord(collapse(unquoted), TITLE_MAX);
 }
 

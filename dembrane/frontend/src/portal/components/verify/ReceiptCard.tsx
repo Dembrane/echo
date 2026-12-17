@@ -416,11 +416,6 @@ const LeftOut = ({ items }: { items: string[] }) => (
 				</Text>
 			))}
 		</Box>
-		<Text size="sm" c="dimmed">
-			<Trans id="participant.receipt.card.left_out_hint">
-				Want any of these kept? Say it out loud and tap Rewrite this.
-			</Trans>
-		</Text>
 	</Stack>
 );
 
@@ -618,10 +613,20 @@ export const ReceiptCard = ({
 					)}
 				</Stack>
 			</DeckCard>
+			{leftOut.length > 0 && !editing && canRevise && !reviseHint && (
+				<StageTip
+					storageKey="dembrane:tip:verify-left-out"
+					name="portal-receipt-left-out-tip"
+				>
+					<Trans id="participant.receipt.card.left_out_hint">
+						Want any of these kept? Say it out loud and tap Rewrite this.
+					</Trans>
+				</StageTip>
+			)}
 			{conversationId && item.block === "summary" && !editing && (
 				<PrivateAbridgement conversationId={conversationId} />
 			)}
-			{guide && (
+			{guide && !leftOut.length && (
 				<StageTip
 					storageKey="dembrane:tip:verify-guide"
 					name="portal-receipt-card-guide"

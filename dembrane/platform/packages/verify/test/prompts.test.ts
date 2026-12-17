@@ -338,3 +338,22 @@ test("a draft, a full pass and a correction apply the same evidence tests for co
   expect(correction).toContain("Preserve uncertainty");
   expect(receiptBlockSystem(blockInput("summary"))).toContain("even when mentioned once");
 });
+
+test("receipt titles and summaries lead with substance, and shortening edits are applied", () => {
+  expect(receiptBlockSystem(blockInput("title"))).toContain("Omit card numbers");
+  const summary = receiptBlockSystem(blockInput("summary"));
+  expect(summary).toContain("at most 80 words");
+  expect(summary).toContain("the actual obstacle or solution");
+  const prompt = receiptReviseSystem({
+    project: project("en"),
+    item: newSummaryItem("summary", "", "Summary", "- Shade.", "ai_fast", "t"),
+    transcript: "Benches need shade.",
+    feedback: "Make it shorter.",
+    clips: [],
+    cardShownAt: "2026-12-01T10:00:50.000Z",
+    kinds: ["need"],
+  });
+  expect(prompt).toContain("Never include editing directions");
+  expect(prompt).toContain("keeping material objections");
+  expect(prompt).toContain("Never copy an earlier draft");
+});

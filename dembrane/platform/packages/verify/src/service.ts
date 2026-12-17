@@ -16,13 +16,13 @@ import {
 } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
 import { directusRow, isoTimestamp } from "@dembrane/legacy-shape";
-import { type ModelGroup, modelErrorShape, speechHint } from "@dembrane/llm";
+import { attemptTimeout, type ModelGroup, modelErrorShape, speechHint } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { PROJECT_TEMPLATES } from "@dembrane/projects";
 import { renderPrompt } from "@dembrane/prompts";
 import type { Limit } from "@dembrane/ratelimit";
 import { regexRedactPii } from "@dembrane/transcription";
-import { type FilePart, generateText, Output, type TextPart } from "ai";
+import { type FilePart, generateText, NoObjectGeneratedError, Output, type TextPart } from "ai";
 import type { z } from "zod";
 import { DEFAULT_TOPIC_KEY, defaultTopicPrompt } from "./defaults";
 import { RECEIPT_KEY } from "./receipt/model";
@@ -418,6 +418,8 @@ export async function audioParts(
 }
 
 export interface CompleteRequest<T> {
+  /** Live receipt calls may repair a malformed answer once. Transport retries belong to the model. */
+  readonly draft?: { readonly acceptText?: (text: string) => boolean };
   readonly system: string;
   readonly content: (TextPart | FilePart)[];
   /** The message returned when the model call fails. */
@@ -436,28 +438,52 @@ export interface CompleteRequest<T> {
 /** A stalled model call fails before the portal's 90s request timeout. */
 const COMPLETE_TIMEOUT_MS = 75_000;
 
+class InvalidDraft extends Error {}
+
 export async function complete<T = string>(
   ctx: { readonly d: Pick<VerifyDeps, "models" | "logger"> },
   req: CompleteRequest<T>,
 ): Promise<T> {
-  try {
+  const deadline = AbortSignal.timeout(COMPLETE_TIMEOUT_MS);
+  const signal = req.signal ? AbortSignal.any([req.signal, deadline]) : deadline;
+  // Keep the same overall deadline, metering and model route across both attempts.
+  // Never send the bad answer back or retry a refusal.
+  const attempt = async (repair: boolean) => {
     const res = await generateText({
       model: ctx.d.models.model(req.group ?? "multi_modal_pro"),
-      system: req.system,
+      system: repair
+        ? `${req.system}\nReturn only the requested answer in the specified format. Omit interface labels and instructions.`
+        : req.system,
       maxRetries: 0,
       ...(req.maxOutputTokens && { maxOutputTokens: req.maxOutputTokens }),
       messages: [{ role: "user", content: req.content }],
       providerOptions: {
         vertex: { thinkingConfig: { thinkingBudget: req.thinking ?? 2048 } },
         ...speechHint(ctx.d.models, req.language),
+        ...(req.draft && attemptTimeout(25_000, COMPLETE_TIMEOUT_MS)),
       },
       ...(req.schema && { output: Output.object({ schema: req.schema }) }),
-      abortSignal: req.signal
-        ? AbortSignal.any([req.signal, AbortSignal.timeout(COMPLETE_TIMEOUT_MS)])
-        : AbortSignal.timeout(COMPLETE_TIMEOUT_MS),
+      abortSignal: signal,
     });
-    // Read inside the try: a structured answer is parsed here and can fail here.
+    if (req.draft && res.finishReason === "content-filter") throw new Error("Filtered draft");
+    if (
+      req.draft &&
+      !req.schema &&
+      (!res.text.trim() || req.draft.acceptText?.(res.text) === false)
+    )
+      throw new InvalidDraft();
     return (req.schema ? res.output : res.text) as T;
+  };
+  try {
+    try {
+      return await attempt(false);
+    } catch (error) {
+      const malformed =
+        error instanceof InvalidDraft ||
+        (NoObjectGeneratedError.isInstance(error) && error.finishReason !== "content-filter");
+      if (!req.draft || signal.aborted || !malformed) throw error;
+      return await attempt(true);
+    }
   } catch (err) {
     // Never the error itself: the model SDK's errors carry the request body, which holds
     // the transcript. Its name and status say enough to find the call.

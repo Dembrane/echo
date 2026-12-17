@@ -29,6 +29,7 @@ import { useVideoWakeLockFallback } from "@/hooks/useVideoWakeLockFallback";
 import type { RecordingRefusal } from "@/lib/freeTier";
 import { testId } from "@/lib/testUtils";
 import { useResumeVisits } from "@/portal/hooks/useCardVisit";
+import { openLaterScreen } from "@/portal/laterScreens";
 import { ChannelAlert } from "../../frame/ChannelAlert";
 import { type Lens, LensRail } from "../../frame/LensRail";
 import { PortalChannel } from "../../frame/PortalChannel";
@@ -450,10 +451,19 @@ export const ParticipantConversationAudio = () => {
 		!verified;
 
 	// Handlers
+	const stoppedAudio = useRef<Promise<void> | undefined>(undefined);
 	const handleStopRecording = () => {
 		if (isRecording) {
 			dispatch({ at: recordingTime, type: "stop" }); // Capture time before stopping
-			stopRecording(); // Actually stop to trigger final chunk upload immediately
+			// Upload the last answer and warm Verify while the group chooses.
+			// A pause alone never starts a receipt or a paid model call.
+			const stopped = stopRecording();
+			if (shouldVerifyOnFinish) {
+				void openLaterScreen("receiptDeck").catch(() => {});
+				stoppedAudio.current = Promise.resolve(stopped)
+					.then(() => lastChunkRef.current?.landed)
+					.catch(() => undefined);
+			}
 			// Release wakelock and disable auto-reacquire when stopping
 			wakeLock.release();
 		}
@@ -581,7 +591,7 @@ export const ParticipantConversationAudio = () => {
 		dispatch({ type: "resume" });
 		handleResumeRecording();
 		navigate(`${conversationUrl}/verify${location.search}`, {
-			state: { fresh: true },
+			state: { fresh: true, fromPause: true },
 		});
 	};
 
@@ -832,6 +842,9 @@ export const ParticipantConversationAudio = () => {
 							pause: handleStopRecording,
 							recordingTime,
 							speechMs: audioRecorder.speechMs,
+							stoppedAudio: location.state?.fromPause
+								? stoppedAudio.current
+								: undefined,
 							toTalk: () => selectLens("talk"),
 						} satisfies AudioOutletContext
 					}

@@ -438,6 +438,16 @@ describe("the composed summary", () => {
 });
 
 describe("left-out points on the summary", () => {
+  test("does not list an included point as missing, even with different bullets or punctuation", () => {
+    expect(
+      parseSummaryOutput(
+        "- Keep the library open.\n---LEFT_OUT---\n* keep the library open\n- Open it on Sunday.",
+      ),
+    ).toEqual({
+      text: "- Keep the library open.",
+      leftOut: ["Open it on Sunday."],
+    });
+  });
   test("parseSummaryOutput splits the list from the points below the mark", () => {
     expect(
       parseSummaryOutput(

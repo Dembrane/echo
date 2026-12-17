@@ -467,6 +467,12 @@ async function writeSummaryParts(
   const audio = i.live?.audio ?? [];
   const selection = i.live?.selection;
   const raw = await complete(ctx, {
+    ...(i.live && {
+      draft: {
+        acceptText: (raw: string) =>
+          !!parseSummaryOutput(selection?.split(raw).summary ?? raw).text,
+      },
+    }),
     system:
       receiptBlockSystem({
         project: i.project,
@@ -785,6 +791,7 @@ async function writeBlock(
     schema?: z.ZodType<T>,
   ) =>
     complete<T>(ctx, {
+      draft: block === "title" ? { acceptText: (text) => !!shapeTitle(text) } : {},
       system: receiptBlockSystem({ ...base, ...extra, block, prompt }),
       content: [
         {
@@ -1374,6 +1381,10 @@ async function rewrite(
     }),
   );
   const request = {
+    draft: {
+      acceptText: (text: string) =>
+        item.block === "title" ? !!shapeTitle(text) : !!parseSummaryOutput(text).text,
+    },
     system: receiptReviseSystem({
       project,
       item,

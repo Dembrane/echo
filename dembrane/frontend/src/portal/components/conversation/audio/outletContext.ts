@@ -10,6 +10,8 @@ export interface AudioOutletContext {
 	 * settles when the server has the chunk. Null when nothing was cut.
 	 */
 	flushAudio: () => Promise<{ until: string; landed: Promise<void> } | null>;
+	/** Last chunk from Stop, before the recorder restarts for spoken feedback. */
+	stoppedAudio?: Promise<void>;
 	/** Milliseconds of sound above the speech threshold since the recorder started. */
 	speechMs: () => number | null;
 	/** Stop then Finish, the same path as the buttons. */

@@ -94,7 +94,10 @@ const systemOf = (o: LanguageModelV4CallOptions) =>
     .join("\n");
 const promptText = (o: LanguageModelV4CallOptions) => JSON.stringify(o.prompt);
 
+const faultyOutputs: string[] = [];
 function answer(o: LanguageModelV4CallOptions): string {
+  const faulty = faultyOutputs.shift();
+  if (faulty !== undefined) return faulty;
   const system = systemOf(o);
   if (system.includes("You find personal details")) return JSON.stringify({ spans: script.spans });
   if (system.includes("Rewrite the card so it says what they asked for"))
@@ -224,6 +227,7 @@ run("the receipt routes", () => {
     script = baseScript();
     clock = new Date(T0 + 120_000);
     failing = false;
+    faultyOutputs.length = 0;
     calls.length = 0;
     takeUnscopedFakeCalls();
     invalidateFreeLimits();
@@ -591,6 +595,30 @@ run("the receipt routes", () => {
     expect(JSON.stringify(view)).not.toContain("history");
     // Every write raised seq: start is 1, then one per block.
     expect(view.seq).toBe(5);
+  });
+
+  test("repairs only a malformed block, once, without storing the rejected answer", async () => {
+    const { conversation } = await seed();
+    await start(conversation);
+    faultyOutputs.push("Receipt Card Review for Features Card 1: Title Card");
+    const title = await ok(generate(conversation, "title"));
+    expect(title.items[0]).toMatchObject({ text: script.title, rev: 1 });
+    expect(calls).toHaveLength(2);
+    expect(promptText(calls[1]!)).not.toContain("Receipt Card Review");
+    faultyOutputs.push("{invalid");
+    const next = await ok(generate(conversation, "popcorns"));
+    expect(next.items.filter((i) => i.block === "popcorn")).toHaveLength(2);
+    expect(calls).toHaveLength(4);
+    expect(next.items[0]?.rev).toBe(1);
+    faultyOutputs.push("  ", "  ");
+    const failed = await generate(conversation, "summary");
+    expect(failed.status).toBe(502);
+    expect(calls).toHaveLength(6);
+    expect((await stored(conversation)).receipt.items.map((i) => i.id)).toEqual([
+      "title",
+      "p1",
+      "p2",
+    ]);
   });
 
   test("the summary is one card steered by every selected topic, its fence removed", async () => {

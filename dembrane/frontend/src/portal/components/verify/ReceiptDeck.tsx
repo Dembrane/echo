@@ -352,11 +352,31 @@ export const ReceiptDeck = () => {
 			if (fresh.current) {
 				if (!flushed.current) {
 					flushed.current = true;
-					const cut = await flushWithin(outletRef.current).catch(() => null);
-					if (cut)
-						await Promise.race([cut.landed, sleep(ENTER_LAND_MS)]).catch(
-							() => {},
-						);
+					const audio = outletRef.current;
+					const land = async () => {
+						const pending =
+							audio.stoppedAudio ??
+							(await flushWithin(audio).catch(() => null))?.landed;
+						if (!pending) return;
+						let timer: ReturnType<typeof setTimeout> | undefined;
+						try {
+							await Promise.race([
+								pending,
+								new Promise<void>((resolve) => {
+									timer = setTimeout(resolve, ENTER_LAND_MS);
+								}),
+							]);
+						} catch {
+							// The receipt can still use audio that has already arrived.
+						} finally {
+							clearTimeout(timer);
+						}
+					};
+					// Setting up a receipt reads the plan, not the answers. Overlap that
+					// round trip with the final upload, but never generate before it lands.
+					if (audio.chunksLanded > 0) {
+						[v] = await Promise.all([start.mutateAsync(), land()]);
+					} else await land();
 				}
 			} else {
 				v = await getReceipt(conversationId).catch((error) => {
