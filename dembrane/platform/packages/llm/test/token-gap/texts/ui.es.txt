@@ -1,0 +1,178 @@
+cibe una respuesta durante una conversación
+Empezar
+empezar.
+¿Dar a {0} de dembrane acceso de administrador a este espacio de trabajo durante 24 horas? El acceso terminará automáticamente.
+Vota las respuestas del chat con un pulgar arriba o abajo.
+Dar tu opinión
+Ponle un título a la sesión
+Volver
+Pantalla completa
+Ir al inicio
+Ir a facturación
+Ir a los chats
+Ir a las conversaciones
+Ir al panel
+Ir a la guía de facilitación
+Ir a la biblioteca
+Ir al monitor
+Ir a la nueva conversación
+Ir al resumen
+Ir al editor del portal
+Ir al inicio del proyecto
+Ir al informe
+Ir a ajustes
+Ir a la página de subida
+Objetivo
+Objetivo guardado
+Buen hallazgo
+Buena respuesta
+Entendido
+¿Tienes tu respuesta?
+Otorgar licencias
+Grupo 1, Mesa 3, etc.
+Agrupar por
+Guía la redacción de informes con tus propias instrucciones.
+Guiar el informe
+Guiado
+Tiene artefactos verificados
+¿Has completado una formación?
+Ayuda
+Ayuda para configurar tu proyecto.
+Hola
+Hola, {firstName}
+Oculto
+Oculto por el filtro de objetos
+Oculto para los miembros de la organización. Los administradores de la organización aún pueden encontrarlo y unirse.
+oculto en esta presentación
+Joya oculta
+Ocultar
+Ocultar datos
+Ocultar detalle
+Ocultar en esta presentación
+Ocultar argumentos sin ubicar
+Ocultar proyectos
+Ocultar datos de revisión
+Ocultar pasos
+Ocultar los cambios
+Ocultar la invitación a eventos dembrane está incluido en los planes de pago
+Ocultar la invitación a eventos dembrane forma parte de un plan de pago.
+Los mensajes de alta demanda explican las esperas más largas en las respuestas.
+Destacado
+Concepto específico resaltado
+historial
+Historial / detalles
+Nota del historial
+Mantiene la postura
+Inicio
+Anfitrión
+guía del anfitrión
+Guía del anfitrión
+Las guías del anfitrión se guardan con el proyecto y se imprimen con fondo blanco.
+Comentarios del anfitrión
+Los anfitriones pueden activar las respuestas y personalizar su indicación en los ajustes del portal.
+Horas
+Horas a partir de ahora
+Cómo funciona Preguntar y qué puede hacer.
+Cómo mejora dembrane tu transcripción
+Cómo funciona:
+¿Cuántas grabaciones prevés durante el primer año?
+¿Cómo deberían sonar las frases?
+Como prefieras decirlo: una fecha, una época o que aún no lo sabes.
+https://www.youtube.com/watch?v=XSFAF3uSvMg
+He aplicado el lienzo.
+He aplicado el objetivo.
+Tengo previstos muchos eventos grandes
+He leído y acepto los <0>términos</0>
+Necesito que sea compatible con un idioma específico
+Necesito garantías estrictas de privacidad
+Entiendo
+Entendido
+Entiendo que {0} y su proveedor recibirán estos datos
+Lo sabré en una o dos semanas
+IBAN
+ID
+Idea
+Las ideas y cómo se conectan
+Ideas mencionadas solo de pasada que podrían importar.
+Inactivo
+Si existe una cuenta para <0>{0}</0>, le hemos enviado un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y la carpeta de spam.
+Si lo que has detectado implica datos visibles para personas equivocadas, alguien con un acceso que no debería tener, o una posible vulnerabilidad de seguridad, utiliza nuestro <0>formulario de notificación de seguridad</0>. Llega a otro equipo por una vía más rápida. Para cualquier urgencia, escribe a <1>privacy@dembrane.com</1>
+Si está satisfecho con {objectLabel}, haga clic en "Aprobar" para mostrar que se siente escuchado.
+Si necesitas algo diferente, prepararemos una propuesta para tu caso.
+Si esperabas tener acceso, pídele a la persona que te invitó que te lo envíe de nuevo.
+Si no estás seguro, probablemente no lo necesites todavía. Los webhooks son una característica avanzada típicamente utilizada por desarrolladores o equipos con integraciones personalizadas. Puedes configurarlas siempre más tarde.
+Si estás configurando integraciones de webhook, nos encantaría conocer tu caso de uso. También estamos construyendo características de observabilidad, incluyendo registros de auditoría y seguimiento de entrega.
+Si estás intentando unirte a una organización existente, no deberías crear una nueva. Algunas razones por las que puedes haber acabado aquí:
+Estilo de imagen
+Las imágenes deben pesar menos de {MAX_FILE_MB} MB
+Importante
+Importado
+Importado de un análisis anterior
+Importado de un análisis anterior, {day}
+Mejorar mi configuración
+Mejorada
+Mejoras
+Mejoras y correcciones de errores
+En curso
+En el análisis
+En uso
+En qué organizaciones
+En tus propias palabras
+Inactivo
+Bandeja de entrada
+incl. {deleted} de cuentas eliminadas
+Incluir enlace del portal
+Incluido
+Horas incluidas agotadas
+Horas incluidas agotadas este mes
+Incluido en tu plan
+No concluyente
+Incorrecto o inventado
+Inferido
+heredado de la organización
+Inicial
+Innovator o superior
+Entradas e instrucciones
+Entradas: {inputRevisions}
+insight {0}
+Ver argumentos sin ubicar
+Instrucciones para generar el resultado de la verificación
+Interno
+Nota interna
+Ticket interno, ningún cliente lo ve.
+entrevista
+Intro
+Presentamos Popcorn
+Subtítulo de la introducción
+Título de la introducción
+Código inválido. Por favor solicita uno nuevo.
+Credenciales inválidas.
+Correo no válido
+Enlace de invitación no válido
+PIN o correo electrónico no válido. Inténtalo de nuevo.
+Invitaciones esperándote. Acepta para empezar.
+Invitar
+Invitación rechazada
+Invita a colaboradores y observadores externos con sus propios roles de acceso.
+Invita a miembros a colaborar en proyectos y conversaciones en este espacio de trabajo.
+Solo con invitación
+Invitar a personas
+Invitar a personas a {orgName}
+Invitación reenviada
+Invitación revocada
+Invitación enviada
+Invitación enviada.
+Invitación enviada. El proyecto se comparte cuando se una.
+Invita a un espacio de trabajo, o solo a la organización.
+Invita a este espacio de trabajo, o solo a la organización.
+Invita a tu equipo
+Espacio de trabajo solo por invitación
+invitación de {0}
+Las invitaciones caducan a los 7 días. Pídele a {inviterName} que te envíe una nueva.
+Importe de la factura, EUR
+Factura marcada como pagada.
+Facturado fuera de línea, sin mandato de Mollie.
+Facturas
+Facturación
+Dirección IP
+¿Es para uso interno de tu organización o para una or

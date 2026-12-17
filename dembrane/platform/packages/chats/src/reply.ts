@@ -1,11 +1,13 @@
 import { BadRequestError } from "@dembrane/core";
 import type { Signed } from "@dembrane/http";
+import { limitsOf } from "@dembrane/llm";
 import { streamText } from "ai";
 import { chatFor, chatProjectId } from "./access";
+import { type ContextNote, contextNoteText, MAX_CHAT_MESSAGE_LENGTH } from "./budget";
 import { chatContext } from "./context";
 import type { ChatDeps } from "./deps";
 import { generateTitle } from "./llm";
-import { systemMessagesForChat } from "./prompt";
+import { buildChatPrompt, type ChatMessage, ChatTooLongError } from "./prompt";
 
 export interface ReplyBody {
   messages: { role: "user" | "assistant" | "dembrane"; content: string }[];
@@ -56,6 +58,11 @@ export async function reply(
 
   const last = body.messages[body.messages.length - 1];
   if (!last) throw new Error("list index out of range");
+  // The dashboard stops a longer message before it is sent; this holds for any caller.
+  if (last.content.length > MAX_CHAT_MESSAGE_LENGTH)
+    throw new BadRequestError("chat.message_too_long", {
+      params: { max: MAX_CHAT_MESSAGE_LENGTH },
+    });
   const messageId = d.newId();
   const turn = {
     projectId,
@@ -68,12 +75,17 @@ export async function reply(
   // chatFor read the chat as live and in this project.
   const admitted = await d.freeChats.admitTurn(turn, { chatChecked: true, tier: access.tier });
 
-  let formatted: { role: "system" | "user" | "assistant"; content: string }[];
+  let formatted: ChatMessage[];
+  let maxOutputTokens: number | undefined;
+  let note: ContextNote | null = null;
   try {
-    const [history, ctx, title] = await Promise.all([
+    const [history, ctx, title, limits] = await Promise.all([
       d.store.messages(chatId, { withRelations: false, order: "asc" }),
       chatContext(d, who, chat),
       chat.name ? Promise.resolve(null) : generateTitle(d.models, last.content, language),
+      // The limits of the model this payer's reply goes to; a fake without any is sized as unknown.
+      d.models.limits?.("multi_modal_pro") ??
+        Promise.resolve({ model: "", ...limitsOf(""), defaultOutput: undefined }),
     ]);
     if (title) await d.store.setChatName(chatId, title, d.now());
     // Blank turns are dropped: Vertex refuses a prompt with an empty message in it.
@@ -92,17 +104,41 @@ export async function reply(
       convo[n - 2]?.content === convo[n - 1]?.content
     )
       convo = convo.slice(0, -1);
-    const system = await systemMessagesForChat(
-      d,
-      ctx.conversation_id_list,
+    const prompt = await buildChatPrompt(d, {
+      lockedIds: ctx.conversation_id_list,
       language,
       projectId,
-      ctx.chat_mode,
-    );
-    formatted = [...system.map((content) => ({ role: "system" as const, content })), ...convo];
+      chatMode: ctx.chat_mode,
+      history: convo,
+      limits,
+    });
+    formatted = prompt.messages;
+    maxOutputTokens = prompt.maxOutputTokens;
+    note = prompt.note;
   } catch (err) {
     await d.freeChats.undoTurn(turn, admitted);
+    if (err instanceof ChatTooLongError) throw new BadRequestError("chat.too_long_to_answer");
     throw err;
+  }
+
+  // Said before the reply, so the dashboard shows it between the question and the answer.
+  let noteId: string | null = null;
+  if (note) {
+    noteId = d.newId();
+    try {
+      await d.store.createMessage({
+        id: noteId,
+        chatId,
+        from: "dembrane",
+        text: contextNoteText(note),
+        templateKey: null,
+        now: d.now(),
+      });
+    } catch (err) {
+      noteId = null;
+      d.logger.warn({ err, chatId }, "context note not stored");
+    }
+    d.logger.info({ chatId, ...note, maxOutputTokens }, "chat reply sent with a cut context");
   }
 
   const distinctId = await distinctIdFor(d.reads, who.directusUserId);
@@ -130,6 +166,7 @@ export async function reply(
         const res = streamText({
           model: d.models.model("multi_modal_pro"),
           messages: formatted,
+          ...(maxOutputTokens !== undefined && { maxOutputTokens }),
           allowSystemInMessages: true,
           timeout: 300_000,
           abortSignal: stop.signal,
@@ -163,6 +200,7 @@ export async function reply(
           mode: "context",
         });
         await d.freeChats.undoTurn(turn, admitted).catch(() => {});
+        if (noteId) await d.store.deleteMessage(noteId).catch(() => {});
         first = true;
         // The dashboard turns chat.no_answer into "try rewording it".
         send(

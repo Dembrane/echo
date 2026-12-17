@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { type OutboxStore, openOutboxStore } from "./outboxStore";
 
 let dbName: string;
@@ -217,4 +217,69 @@ it("keeps everything across a reopen, as after a reload", async () => {
 		"g1",
 	]);
 	reopened.close();
+});
+
+it("opens the database again when the browser closes its connection", async () => {
+	// Deleting the database closes every connection to it, as iOS Safari's
+	// "The database connection is closing" does to a backgrounded page.
+	await new Promise((resolve, reject) => {
+		const req = indexedDB.deleteDatabase(dbName);
+		req.onsuccess = resolve;
+		req.onerror = () => reject(req.error);
+	});
+
+	await store.appendSlice(slice("g1", 0, bytes(1, 2)));
+	await store.sealGroup("g1");
+
+	const [item] = await store.list();
+	expect(asArray(item.audio)).toEqual([1, 2]);
+});
+
+it("stays closed once it's closed on purpose", async () => {
+	store.close();
+
+	await expect(enqueueChunk("conv-1")).rejects.toThrow();
+});
+
+const closeEveryConnection = () =>
+	new Promise((resolve, reject) => {
+		const req = indexedDB.deleteDatabase(dbName);
+		req.onsuccess = resolve;
+		req.onerror = () => reject(req.error);
+	});
+
+it("gives up on a reopen that never answers, so callers can fall back", async () => {
+	store = await openOutboxStore({ dbName, openTimeoutMs: 50 });
+	await closeEveryConnection();
+	// An open that never fires, as a wedged iOS IndexedDB does.
+	const open = vi
+		.spyOn(indexedDB, "open")
+		.mockImplementation(() => ({}) as IDBOpenDBRequest);
+	try {
+		await expect(store.appendSlice(slice("g1", 0, bytes(1)))).rejects.toThrow(
+			/timed out/,
+		);
+	} finally {
+		open.mockRestore();
+	}
+});
+
+it("doesn't come back to life when it's closed while reopening", async () => {
+	await closeEveryConnection();
+	const writing = store.appendSlice(slice("g1", 0, bytes(1)));
+	store.close();
+
+	await expect(writing).rejects.toThrow();
+});
+
+it("keeps the first upload of a chunk, and says when the chunk is gone", async () => {
+	const { seq } = await enqueueChunk("conv-1");
+	const first = { chunk_id: "a", file_url: "https://s3/a" };
+
+	expect(await store.claimUpload(seq, first)).toEqual(first);
+	expect(
+		await store.claimUpload(seq, { chunk_id: "b", file_url: "https://s3/b" }),
+	).toEqual(first);
+	await store.remove(seq);
+	expect(await store.claimUpload(seq, first)).toBeNull();
 });

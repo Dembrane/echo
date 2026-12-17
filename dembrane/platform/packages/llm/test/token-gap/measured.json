@@ -1,0 +1,579 @@
+{
+  "note": "Real prompt tokens per model for the samples in corpus.ts; written by scripts/measure-token-gap.ts.",
+  "models": {
+    "glm-5.3": {
+      "base": 12,
+      "perMessage": 2,
+      "measuredAt": "2026-12-11"
+    },
+    "deepseek-v4.1-flash-1017": {
+      "base": 30,
+      "perMessage": 2,
+      "measuredAt": "2026-12-11"
+    },
+    "qwen3.5-397b-a17b": {
+      "base": 10,
+      "perMessage": 5,
+      "measuredAt": "2026-12-11"
+    },
+    "mistral-medium-3.5-128b": {
+      "base": 15,
+      "perMessage": 1.5,
+      "measuredAt": "2026-12-11"
+    },
+    "gemini-3.8-flash": {
+      "base": 0,
+      "perMessage": 0,
+      "measuredAt": "2026-12-11"
+    },
+    "gemini-4-hydrogen": {
+      "base": 0,
+      "perMessage": 0,
+      "measuredAt": "2026-12-11"
+    },
+    "gemini-3.5-flash": {
+      "base": 0,
+      "perMessage": 0,
+      "measuredAt": "2026-12-11"
+    },
+    "gemini-3.7-flash": {
+      "base": 0,
+      "perMessage": 0,
+      "measuredAt": "2026-12-11"
+    },
+    "gemini-4-neon": {
+      "base": 0,
+      "perMessage": 0,
+      "measuredAt": "2026-12-11"
+    },
+    "gemini-4-carbon": {
+      "base": 0,
+      "perMessage": 0,
+      "measuredAt": "2026-12-11"
+    }
+  },
+  "samples": {
+    "ui.cs": {
+      "chars": 6000,
+      "bytes": 6408,
+      "cl100k": 2343,
+      "sha256": "e2ce79f19670933268efcb0827eeb3579ca7e326414712ba4172a6cbea3ac281",
+      "real": {
+        "glm-5.3": 2088,
+        "deepseek-v4.1-flash-1017": 2064,
+        "qwen3.5-397b-a17b": 1967,
+        "mistral-medium-3.5-128b": 1992,
+        "gemini-3.8-flash": 1908,
+        "gemini-4-hydrogen": 1908,
+        "gemini-3.5-flash": 1908,
+        "gemini-3.7-flash": 1908,
+        "gemini-4-neon": 1908,
+        "gemini-4-carbon": 1908
+      }
+    },
+    "ui.de": {
+      "chars": 6000,
+      "bytes": 6068,
+      "cl100k": 1733,
+      "sha256": "8b76564966aa00eca26f06cacb1eaf437ed20f9d27f3a52397508119609a3e26",
+      "real": {
+        "glm-5.3": 1598,
+        "deepseek-v4.1-flash-1017": 1714,
+        "qwen3.5-397b-a17b": 1526,
+        "mistral-medium-3.5-128b": 1572,
+        "gemini-3.8-flash": 1538,
+        "gemini-4-hydrogen": 1538,
+        "gemini-3.5-flash": 1538,
+        "gemini-3.7-flash": 1538,
+        "gemini-4-neon": 1538,
+        "gemini-4-carbon": 1538
+      }
+    },
+    "ui.en": {
+      "chars": 6000,
+      "bytes": 6000,
+      "cl100k": 1358,
+      "sha256": "668c015c3b384559a1d6b257d48be8b495aa9133c0856b0e550d6423d9064eee",
+      "real": {
+        "glm-5.3": 1357,
+        "deepseek-v4.1-flash-1017": 1388,
+        "qwen3.5-397b-a17b": 1418,
+        "mistral-medium-3.5-128b": 1397,
+        "gemini-3.8-flash": 1415,
+        "gemini-4-hydrogen": 1415,
+        "gemini-3.5-flash": 1415,
+        "gemini-3.7-flash": 1415,
+        "gemini-4-neon": 1415,
+        "gemini-4-carbon": 1415
+      }
+    },
+    "ui.es": {
+      "chars": 6000,
+      "bytes": 6125,
+      "cl100k": 1677,
+      "sha256": "5883f3ca40de93f6412acb10a51c00d3e3f611ce98717b1e296166ac75203606",
+      "real": {
+        "glm-5.3": 1598,
+        "deepseek-v4.1-flash-1017": 1691,
+        "qwen3.5-397b-a17b": 1555,
+        "mistral-medium-3.5-128b": 1583,
+        "gemini-3.8-flash": 1507,
+        "gemini-4-hydrogen": 1507,
+        "gemini-3.5-flash": 1507,
+        "gemini-3.7-flash": 1507,
+        "gemini-4-neon": 1507,
+        "gemini-4-carbon": 1507
+      }
+    },
+    "ui.fr": {
+      "chars": 6000,
+      "bytes": 6154,
+      "cl100k": 1623,
+      "sha256": "021d62580e73f6ec2accfc42718fbbdfa1531f8de0860b2f2baf479fbb1701b4",
+      "real": {
+        "glm-5.3": 1545,
+        "deepseek-v4.1-flash-1017": 1621,
+        "qwen3.5-397b-a17b": 1507,
+        "mistral-medium-3.5-128b": 1483,
+        "gemini-3.8-flash": 1508,
+        "gemini-4-hydrogen": 1508,
+        "gemini-3.5-flash": 1508,
+        "gemini-3.7-flash": 1508,
+        "gemini-4-neon": 1508,
+        "gemini-4-carbon": 1508
+      }
+    },
+    "ui.it": {
+      "chars": 6000,
+      "bytes": 6012,
+      "cl100k": 1760,
+      "sha256": "c8d958bbb4644c13219a0ec402aec726ee955ebe0fc9b0bc19345ea63530860d",
+      "real": {
+        "glm-5.3": 1670,
+        "deepseek-v4.1-flash-1017": 1698,
+        "qwen3.5-397b-a17b": 1556,
+        "mistral-medium-3.5-128b": 1613,
+        "gemini-3.8-flash": 1590,
+        "gemini-4-hydrogen": 1590,
+        "gemini-3.5-flash": 1590,
+        "gemini-3.7-flash": 1590,
+        "gemini-4-neon": 1590,
+        "gemini-4-carbon": 1590
+      }
+    },
+    "ui.nl": {
+      "chars": 6000,
+      "bytes": 6003,
+      "cl100k": 1904,
+      "sha256": "527e43ea424eb8aef6019e0e88660505a8be804359cd709a42fec992813c41a9",
+      "real": {
+        "glm-5.3": 1833,
+        "deepseek-v4.1-flash-1017": 1829,
+        "qwen3.5-397b-a17b": 1721,
+        "mistral-medium-3.5-128b": 1826,
+        "gemini-3.8-flash": 1695,
+        "gemini-4-hydrogen": 1695,
+        "gemini-3.5-flash": 1695,
+        "gemini-3.7-flash": 1695,
+        "gemini-4-neon": 1695,
+        "gemini-4-carbon": 1695
+      }
+    },
+    "ui.uk": {
+      "chars": 6000,
+      "bytes": 9845,
+      "cl100k": 3098,
+      "sha256": "4a06d2981147cd10bc0ca3c87b80d647757137e4339d1c98ce0f5297026d24ee",
+      "real": {
+        "glm-5.3": 2067,
+        "deepseek-v4.1-flash-1017": 2389,
+        "qwen3.5-397b-a17b": 2122,
+        "mistral-medium-3.5-128b": 2104,
+        "gemini-3.8-flash": 1912,
+        "gemini-4-hydrogen": 1912,
+        "gemini-3.5-flash": 1912,
+        "gemini-3.7-flash": 1912,
+        "gemini-4-neon": 1912,
+        "gemini-4-carbon": 1912
+      }
+    },
+    "prompt.cs": {
+      "chars": 6000,
+      "bytes": 6570,
+      "cl100k": 2589,
+      "sha256": "e389c9517c250786cf916712f13db63088b39b924f092a07deefb1d667ec22a1",
+      "real": {
+        "glm-5.3": 2248,
+        "deepseek-v4.1-flash-1017": 2225,
+        "qwen3.5-397b-a17b": 2151,
+        "mistral-medium-3.5-128b": 2103,
+        "gemini-3.8-flash": 2082,
+        "gemini-4-hydrogen": 2082,
+        "gemini-3.5-flash": 2082,
+        "gemini-3.7-flash": 2082,
+        "gemini-4-neon": 2082,
+        "gemini-4-carbon": 2082
+      }
+    },
+    "prompt.de": {
+      "chars": 6000,
+      "bytes": 6096,
+      "cl100k": 1736,
+      "sha256": "a2821b2e61cf91f7168be8375ab07113fcfa58aa789a27f14aa21b2081f9e252",
+      "real": {
+        "glm-5.3": 1584,
+        "deepseek-v4.1-flash-1017": 1715,
+        "qwen3.5-397b-a17b": 1602,
+        "mistral-medium-3.5-128b": 1569,
+        "gemini-3.8-flash": 1577,
+        "gemini-4-hydrogen": 1577,
+        "gemini-3.5-flash": 1577,
+        "gemini-3.7-flash": 1577,
+        "gemini-4-neon": 1577,
+        "gemini-4-carbon": 1577
+      }
+    },
+    "prompt.en": {
+      "chars": 6000,
+      "bytes": 6012,
+      "cl100k": 1298,
+      "sha256": "97e4bb2538768f55c48b84ea1261cf32ad9d1b0528e137db019f085838b9425c",
+      "real": {
+        "glm-5.3": 1298,
+        "deepseek-v4.1-flash-1017": 1328,
+        "qwen3.5-397b-a17b": 1407,
+        "mistral-medium-3.5-128b": 1345,
+        "gemini-3.8-flash": 1399,
+        "gemini-4-hydrogen": 1399,
+        "gemini-3.5-flash": 1399,
+        "gemini-3.7-flash": 1399,
+        "gemini-4-neon": 1399,
+        "gemini-4-carbon": 1399
+      }
+    },
+    "prompt.es": {
+      "chars": 6000,
+      "bytes": 6095,
+      "cl100k": 1544,
+      "sha256": "60d5dbb1814c6200eb8dd86dfd063d475481b428c97596d6493b8a0800012594",
+      "real": {
+        "glm-5.3": 1498,
+        "deepseek-v4.1-flash-1017": 1572,
+        "qwen3.5-397b-a17b": 1512,
+        "mistral-medium-3.5-128b": 1488,
+        "gemini-3.8-flash": 1469,
+        "gemini-4-hydrogen": 1469,
+        "gemini-3.5-flash": 1469,
+        "gemini-3.7-flash": 1469,
+        "gemini-4-neon": 1469,
+        "gemini-4-carbon": 1469
+      }
+    },
+    "prompt.fr": {
+      "chars": 6000,
+      "bytes": 6142,
+      "cl100k": 1546,
+      "sha256": "82419bcf711126912de6a8abe16035e16a93debb2dd7124fa63f7c54a4e0b58a",
+      "real": {
+        "glm-5.3": 1513,
+        "deepseek-v4.1-flash-1017": 1565,
+        "qwen3.5-397b-a17b": 1539,
+        "mistral-medium-3.5-128b": 1493,
+        "gemini-3.8-flash": 1537,
+        "gemini-4-hydrogen": 1537,
+        "gemini-3.5-flash": 1537,
+        "gemini-3.7-flash": 1537,
+        "gemini-4-neon": 1537,
+        "gemini-4-carbon": 1537
+      }
+    },
+    "prompt.it": {
+      "chars": 6000,
+      "bytes": 6026,
+      "cl100k": 1682,
+      "sha256": "ad5992f4ea1fa70adbac3cca202e5843570fca4c96f9773857fe73cd34cd9049",
+      "real": {
+        "glm-5.3": 1604,
+        "deepseek-v4.1-flash-1017": 1632,
+        "qwen3.5-397b-a17b": 1547,
+        "mistral-medium-3.5-128b": 1592,
+        "gemini-3.8-flash": 1584,
+        "gemini-4-hydrogen": 1584,
+        "gemini-3.5-flash": 1584,
+        "gemini-3.7-flash": 1584,
+        "gemini-4-neon": 1584,
+        "gemini-4-carbon": 1584
+      }
+    },
+    "prompt.nl": {
+      "chars": 6000,
+      "bytes": 6013,
+      "cl100k": 1777,
+      "sha256": "9389617fca52800eeac4ab18aafe738bba29c96fbf1399257aed4610fde292ea",
+      "real": {
+        "glm-5.3": 1709,
+        "deepseek-v4.1-flash-1017": 1707,
+        "qwen3.5-397b-a17b": 1689,
+        "mistral-medium-3.5-128b": 1700,
+        "gemini-3.8-flash": 1663,
+        "gemini-4-hydrogen": 1663,
+        "gemini-3.5-flash": 1663,
+        "gemini-3.7-flash": 1663,
+        "gemini-4-neon": 1663,
+        "gemini-4-carbon": 1663
+      }
+    },
+    "prompt.uk": {
+      "chars": 6000,
+      "bytes": 9738,
+      "cl100k": 3070,
+      "sha256": "f4cb2d9f71b69d98caa7bb423c7de3b69a13c9611778eaf07eeed31d0004b479",
+      "real": {
+        "glm-5.3": 2054,
+        "deepseek-v4.1-flash-1017": 2331,
+        "qwen3.5-397b-a17b": 2083,
+        "mistral-medium-3.5-128b": 2135,
+        "gemini-3.8-flash": 2003,
+        "gemini-4-hydrogen": 2003,
+        "gemini-3.5-flash": 2003,
+        "gemini-3.7-flash": 2003,
+        "gemini-4-neon": 2003,
+        "gemini-4-carbon": 2003
+      }
+    },
+    "docs.en": {
+      "chars": 6000,
+      "bytes": 6000,
+      "cl100k": 1428,
+      "sha256": "d95fca5082aaf0640c84ab00880c2a12deb7026135db52568d042a544890fe46",
+      "real": {
+        "glm-5.3": 1430,
+        "deepseek-v4.1-flash-1017": 1459,
+        "qwen3.5-397b-a17b": 1496,
+        "mistral-medium-3.5-128b": 1460,
+        "gemini-3.8-flash": 1541,
+        "gemini-4-hydrogen": 1541,
+        "gemini-3.5-flash": 1541,
+        "gemini-3.7-flash": 1541,
+        "gemini-4-neon": 1541,
+        "gemini-4-carbon": 1541
+      }
+    },
+    "docs.nl": {
+      "chars": 6000,
+      "bytes": 6001,
+      "cl100k": 1884,
+      "sha256": "a4d668c0c2c433ee30ca8d93b793d44049dde00159f41c1353203364f510bc95",
+      "real": {
+        "glm-5.3": 1790,
+        "deepseek-v4.1-flash-1017": 1793,
+        "qwen3.5-397b-a17b": 1684,
+        "mistral-medium-3.5-128b": 1747,
+        "gemini-3.8-flash": 1659,
+        "gemini-4-hydrogen": 1659,
+        "gemini-3.5-flash": 1659,
+        "gemini-3.7-flash": 1659,
+        "gemini-4-neon": 1659,
+        "gemini-4-carbon": 1659
+      }
+    },
+    "gen.digits": {
+      "chars": 6000,
+      "bytes": 6000,
+      "cl100k": 2967,
+      "sha256": "d7bc16b92df2908a78250f43064476deed07e1923bc3bd0ed673bd95ee71666f",
+      "real": {
+        "glm-5.3": 4212,
+        "deepseek-v4.1-flash-1017": 2967,
+        "qwen3.5-397b-a17b": 6000,
+        "mistral-medium-3.5-128b": 6000,
+        "gemini-3.8-flash": 6000,
+        "gemini-4-hydrogen": 6000,
+        "gemini-3.5-flash": 6000,
+        "gemini-3.7-flash": 6000,
+        "gemini-4-neon": 6000,
+        "gemini-4-carbon": 6000
+      }
+    },
+    "gen.numbers_table": {
+      "chars": 6000,
+      "bytes": 6234,
+      "cl100k": 3737,
+      "sha256": "ad6c400bb4703dea1982366a2330eb646869cf5362c67b79c1068b8e2dd7b2b2",
+      "real": {
+        "glm-5.3": 4026,
+        "deepseek-v4.1-flash-1017": 3737,
+        "qwen3.5-397b-a17b": 5649,
+        "mistral-medium-3.5-128b": 5649,
+        "gemini-3.8-flash": 5649,
+        "gemini-4-hydrogen": 5649,
+        "gemini-3.5-flash": 5649,
+        "gemini-3.7-flash": 5649,
+        "gemini-4-neon": 5649,
+        "gemini-4-carbon": 5649
+      }
+    },
+    "gen.emoji": {
+      "chars": 2489,
+      "bytes": 7972,
+      "cl100k": 4996,
+      "sha256": "6f166977738879563aa81e74100b6694292a9dbf59fe469e2a476d85e7e8915a",
+      "real": {
+        "glm-5.3": 3573,
+        "deepseek-v4.1-flash-1017": 3344,
+        "qwen3.5-397b-a17b": 4626,
+        "mistral-medium-3.5-128b": 7015,
+        "gemini-3.8-flash": 1920,
+        "gemini-4-hydrogen": 1920,
+        "gemini-3.5-flash": 1920,
+        "gemini-3.7-flash": 1920,
+        "gemini-4-neon": 1920,
+        "gemini-4-carbon": 1920
+      }
+    },
+    "gen.chinese": {
+      "chars": 4000,
+      "bytes": 12000,
+      "cl100k": 4427,
+      "sha256": "d500fd36366995b9a6caf6d8c1c1aaa53c068ff6b2d2754c89e4b9a2058844c4",
+      "real": {
+        "glm-5.3": 3795,
+        "deepseek-v4.1-flash-1017": 3758,
+        "qwen3.5-397b-a17b": 3709,
+        "mistral-medium-3.5-128b": 3974,
+        "gemini-3.8-flash": 3891,
+        "gemini-4-hydrogen": 3891,
+        "gemini-3.5-flash": 3891,
+        "gemini-3.7-flash": 3891,
+        "gemini-4-neon": 3891,
+        "gemini-4-carbon": 3891
+      }
+    },
+    "gen.japanese": {
+      "chars": 4000,
+      "bytes": 12000,
+      "cl100k": 3500,
+      "sha256": "b63cd2c038d55ba47388ed96a194738e05cd42e644d414124b0e8077d04c4b55",
+      "real": {
+        "glm-5.3": 2638,
+        "deepseek-v4.1-flash-1017": 2619,
+        "qwen3.5-397b-a17b": 1971,
+        "mistral-medium-3.5-128b": 2640,
+        "gemini-3.8-flash": 2000,
+        "gemini-4-hydrogen": 2000,
+        "gemini-3.5-flash": 2000,
+        "gemini-3.7-flash": 2000,
+        "gemini-4-neon": 2000,
+        "gemini-4-carbon": 2000
+      }
+    },
+    "gen.arabic": {
+      "chars": 5000,
+      "bytes": 9198,
+      "cl100k": 2973,
+      "sha256": "2e680bff9d128c19a734380d351531ab0d5d555b6ecd6213b5cea56c02e054b1",
+      "real": {
+        "glm-5.3": 1405,
+        "deepseek-v4.1-flash-1017": 1104,
+        "qwen3.5-397b-a17b": 857,
+        "mistral-medium-3.5-128b": 966,
+        "gemini-3.8-flash": 976,
+        "gemini-4-hydrogen": 976,
+        "gemini-3.5-flash": 976,
+        "gemini-3.7-flash": 976,
+        "gemini-4-neon": 976,
+        "gemini-4-carbon": 976
+      }
+    },
+    "gen.whitespace": {
+      "chars": 6000,
+      "bytes": 6000,
+      "cl100k": 1319,
+      "sha256": "8dd1150cd7ba5c11b2595873a4556fa711d8967d340251f021473a77d117c5af",
+      "real": {
+        "glm-5.3": 1319,
+        "deepseek-v4.1-flash-1017": 1567,
+        "qwen3.5-397b-a17b": 0,
+        "mistral-medium-3.5-128b": 2201,
+        "gemini-3.8-flash": 2450,
+        "gemini-4-hydrogen": 2450,
+        "gemini-3.5-flash": 2450,
+        "gemini-3.7-flash": 2450,
+        "gemini-4-neon": 2450,
+        "gemini-4-carbon": 2450
+      }
+    },
+    "gen.punctuation": {
+      "chars": 6000,
+      "bytes": 6708,
+      "cl100k": 3334,
+      "sha256": "40b6ac07428d6048d4adbc2435c1dacca3a03fd260f66c57a14fb6d11f76a186",
+      "real": {
+        "glm-5.3": 3323,
+        "deepseek-v4.1-flash-1017": 3401,
+        "qwen3.5-397b-a17b": 3276,
+        "mistral-medium-3.5-128b": 3453,
+        "gemini-3.8-flash": 3144,
+        "gemini-4-hydrogen": 3144,
+        "gemini-3.5-flash": 3144,
+        "gemini-3.7-flash": 3144,
+        "gemini-4-neon": 3144,
+        "gemini-4-carbon": 3144
+      }
+    },
+    "gen.random_alnum": {
+      "chars": 6000,
+      "bytes": 6000,
+      "cl100k": 4288,
+      "sha256": "4e4e6a812df27f0ba0b1c8673fc587b5db1b28d6990eb2404620ed03026e91bd",
+      "real": {
+        "glm-5.3": 4299,
+        "deepseek-v4.1-flash-1017": 4183,
+        "qwen3.5-397b-a17b": 4407,
+        "mistral-medium-3.5-128b": 4577,
+        "gemini-3.8-flash": 4190,
+        "gemini-4-hydrogen": 4190,
+        "gemini-3.5-flash": 4190,
+        "gemini-3.7-flash": 4190,
+        "gemini-4-neon": 4190,
+        "gemini-4-carbon": 4190
+      }
+    },
+    "gen.one_char_run": {
+      "chars": 6000,
+      "bytes": 6000,
+      "cl100k": 750,
+      "sha256": "1554d4b01d511f5918b739d07993476b80e1ece6c74f447f35064a31062f49f0",
+      "real": {
+        "glm-5.3": 750,
+        "deepseek-v4.1-flash-1017": 750,
+        "qwen3.5-397b-a17b": 750,
+        "mistral-medium-3.5-128b": 3000,
+        "gemini-3.8-flash": 750,
+        "gemini-4-hydrogen": 750,
+        "gemini-3.5-flash": 750,
+        "gemini-3.7-flash": 750,
+        "gemini-4-neon": 750,
+        "gemini-4-carbon": 750
+      }
+    },
+    "gen.urls": {
+      "chars": 6000,
+      "bytes": 6000,
+      "cl100k": 1989,
+      "sha256": "f8121401f37c8d8ff7ee481662785d167be27459df9ffb7faf9bd902526c3aa2",
+      "real": {
+        "glm-5.3": 2210,
+        "deepseek-v4.1-flash-1017": 2003,
+        "qwen3.5-397b-a17b": 2668,
+        "mistral-medium-3.5-128b": 2626,
+        "gemini-3.8-flash": 2997,
+        "gemini-4-hydrogen": 2997,
+        "gemini-3.5-flash": 2997,
+        "gemini-3.7-flash": 2997,
+        "gemini-4-neon": 2997,
+        "gemini-4-carbon": 2997
+      }
+    }
+  }
+}
