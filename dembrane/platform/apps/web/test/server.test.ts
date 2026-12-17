@@ -242,7 +242,37 @@ const portal = createHandler({
     apiBase: "/api",
     dashboardUrl: "https://dash.example",
   },
-  headers: {},
+  headers: securityHeaders({ own: ["https://dash.example"], storage: [] }),
+});
+
+test("only the portal's exact public report embed allows an HTTPS frame", async () => {
+  const page = `/nl-NL/${PID}/report/embed/42`;
+  const embedded = await portal(new Request(`https://portal.example${page}?view=themes`));
+  expect(embedded.status).toBe(200);
+  expect(embedded.headers.get("x-frame-options")).toBeNull();
+  expect(embedded.headers.get("content-security-policy")).toContain(
+    "frame-ancestors 'self' https:;",
+  );
+  expect(embedded.headers.get("content-security-policy")).toContain("base-uri 'self'");
+  expect(embedded.headers.get("permissions-policy")).toContain("microphone=()");
+  expect(embedded.headers.get("referrer-policy")).toBe("no-referrer");
+  for (const path of [
+    `/nl-NL/${PID}/report`,
+    `/nl-NL/${PID}/start?next=${page}`,
+    `/nl-NL/${PID}/conversation/${PID}/finish`,
+    `${page}/start`,
+    `${page}/`,
+    `${page}xyz`,
+    page.replace("42", "0"),
+    page.replace("/embed/", "/%65mbed/"),
+  ]) {
+    const ordinary = await portal(new Request(`https://portal.example${path}`));
+    expect(ordinary.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+    expect(ordinary.headers.get("content-security-policy")).not.toContain(
+      "frame-ancestors 'self' https:;",
+    );
+  }
+  expect((await get(page)).headers.get("x-frame-options")).toBe("SAMEORIGIN");
 });
 const location = async (path: string) => {
   const res = await portal(new Request(`https://portal.example${path}`));

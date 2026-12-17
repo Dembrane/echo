@@ -214,7 +214,7 @@ describe("report-v2 api functions", () => {
 
 	it("patches and deletes via the reused v1 report endpoints", async () => {
 		apiMocks.api.patch.mockResolvedValueOnce({
-			id: 12,
+			id: "12",
 			show_portal_link: false,
 			status: "published",
 		});
@@ -234,6 +234,7 @@ describe("report-v2 api functions", () => {
 			"/projects/proj-1/reports/12",
 		);
 		expect(updated.status).toBe("published");
+		expect(updated.id).toBe(12);
 		expect(deleted.deleted).toBe(true);
 	});
 
@@ -360,7 +361,7 @@ describe("report-v2 query and mutation hooks", () => {
 			});
 		});
 		expect(invalidateSpy).toHaveBeenCalledWith({
-			queryKey: reportV2Keys.detail("proj-1", 5),
+			queryKey: reportV2Keys.all("proj-1"),
 		});
 
 		apiMocks.api.delete.mockResolvedValueOnce({ deleted: true });

@@ -200,8 +200,12 @@ msgid "{title} splits the map into {buckets} groups. The largest is {largest}, w
 msgstr "{title} ділить мапу на {buckets} груп. Найбільша: {largest}, із {largestCount} Popcorns."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
-msgstr "{unfinished, plural, one {# розмова все ще записується або ще не перевірена. Якщо створити звіт зараз, її Popcorns не увійдуть. Ви зможете додати їх пізніше.} few {# розмови все ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} many {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} other {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.}}"
+msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. Generate another version later to include them.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. Generate another version later to include them.}}"
+msgstr "{unfinished, plural, one {# розмова все ще записується або ще не перевірена. Якщо створити звіт зараз, її Popcorns не увійдуть. Щоб включити їх, створіть нову версію пізніше.} few {# розмови все ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Щоб включити їх, створіть нову версію пізніше.} many {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Щоб включити їх, створіть нову версію пізніше.} other {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Щоб включити їх, створіть нову версію пізніше.}}"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+#~ msgid "{unfinished, plural, one {# conversation is still recording or not verified yet. A report made now leaves its Popcorns out. You can add them afterwards.} other {# conversations are still recording or not verified yet. A report made now leaves their Popcorns out. You can add them afterwards.}}"
+#~ msgstr "{unfinished, plural, one {# розмова все ще записується або ще не перевірена. Якщо створити звіт зараз, її Popcorns не увійдуть. Ви зможете додати їх пізніше.} few {# розмови все ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} many {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.} other {# розмов усе ще записуються або ще не перевірені. Якщо створити звіт зараз, їхні Popcorns не увійдуть. Ви зможете додати їх пізніше.}}"
 
 #: src/features/report-v2/ui/rail/ReportCover.tsx
 msgid "{verifiedPoints} of {points} key points"
@@ -250,16 +254,16 @@ msgid "Across two tensions"
 msgstr "Між двома напруженнями"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Add new Popcorns"
-msgstr "Додати нові Popcorns"
+#~ msgid "Add new Popcorns"
+#~ msgstr "Додати нові Popcorns"
 
 #: src/features/report-v2/ui/TopBar.tsx
 msgid "Add your voice"
 msgstr "Додайте свій голос"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Adding"
-msgstr "Додавання"
+#~ msgid "Adding"
+#~ msgstr "Додавання"
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -278,8 +282,8 @@ msgid "Also from this conversation"
 msgstr "Також із цієї розмови"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
-msgstr "Кожен, хто має це посилання, може досліджувати опубліковану карту звіту. Цитати, демографічні дані та розшифровки залишаються приватними."
+#~ msgid "Anyone with this link can explore the published report map. Quotes, demographics, and transcripts stay private."
+#~ msgstr "Кожен, хто має це посилання, може досліджувати опубліковану карту звіту. Цитати, демографічні дані та розшифровки залишаються приватними."
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Arrange matches"
@@ -326,6 +330,7 @@ msgid "Building your report map"
 msgstr "Створення вашої карти звіту"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -406,12 +411,16 @@ msgstr "Розмови"
 #~ msgid "Conversations mapped between {left} and {right}, and between {bottom} and {top}."
 #~ msgstr "Розмови зіставлено між {left} і {right}, а також між {bottom} і {top}."
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Copied"
 msgstr "Скопійовано"
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Copy embed code"
+msgstr "Копіювати код вбудовування"
+
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Copy link"
 msgstr "Скопіювати посилання"
 
@@ -441,6 +450,10 @@ msgstr "Кожен фрейм містить одну з {conversations} роз�
 msgid "Echoes across conversations"
 msgstr "Відлуння в розмовах"
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Embed this version"
+msgstr "Вбудувати цю версію"
+
 #: src/features/report-v2/ui/rail/ThemeRail.tsx
 msgid "Evidence in this theme"
 msgstr "Свідчення в цій темі"
@@ -448,6 +461,10 @@ msgstr "Свідчення в цій темі"
 #: src/features/report-v2/ui/labels.ts
 msgid "Explore the map"
 msgstr "Дослідити карту"
+
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Failed"
+msgstr "Помилка"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #~ msgid "Finding tensions"
@@ -484,6 +501,10 @@ msgstr "Згенерувати знову"
 msgid "Generate report"
 msgstr "Створити звіт"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Generating"
+msgstr "Створення"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "Grouped by kind"
 msgstr "Згруповано за типом"
@@ -516,7 +537,7 @@ msgstr "За"
 msgid "Include other projects"
 msgstr "Додати інші проєкти"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Include portal link"
 msgstr "Додати посилання на портал"
 
@@ -634,6 +655,10 @@ msgstr "Меню"
 msgid "Need"
 msgstr "Потреба"
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "New version"
+msgstr "Нова версія"
+
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 msgid "Next chapter"
 msgstr "Наступний розділ"
@@ -688,16 +713,24 @@ msgstr "Один Popcorn зблизька"
 msgid "Only a selection of the evidence was assessed. Other positions may be missing."
 msgstr "Проаналізовано лише частину матеріалів. Деякі позиції можуть бути відсутні."
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Only approved points appear in the public map. Quotes, participant details and transcripts stay private."
+msgstr "На загальнодоступній карті з’являються лише схвалені пункти. Цитати, дані учасників і стенограми залишаються приватними."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Open"
 msgstr "Відкрити"
 
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
 msgid "Open conversation"
 msgstr "Відкрити розмову"
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "Open latest version"
+msgstr "Відкрити останню версію"
 
 #: src/features/report-v2/ui/rail/ThemeEvidence.tsx
 msgid "Opposition in a majority of conversations"
@@ -791,6 +824,10 @@ msgstr "Практика"
 msgid "Previous chapter"
 msgstr "Попередній розділ"
 
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Private"
+msgstr "Приватна"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Project"
 msgstr "Проєкт"
@@ -801,6 +838,18 @@ msgstr "Проєкт"
 #: src/features/report-v2/ui/EntityToggle.tsx
 msgid "Projects"
 msgstr "Проєкти"
+
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Publish"
+msgstr "Опублікувати"
+
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Published"
+msgstr "Опубліковано"
+
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "Publishing replaces the current public report and may email subscribers. Previous versions stay in your history."
+msgstr "Публікація замінить поточний публічний звіт. Підписники можуть отримати електронного листа. Попередні версії залишаться в історії."
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
@@ -824,6 +873,7 @@ msgstr "Не вдалося згенерувати звіт"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Мапа звіту"
 
@@ -866,7 +916,7 @@ msgstr "Обрана тема: {0}"
 msgid "Share"
 msgstr "Поділитися"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Share report map"
 msgstr "Поділитися мапою звіту"
 
@@ -875,7 +925,7 @@ msgstr "Поділитися мапою звіту"
 msgid "Show all"
 msgstr "Показати всі"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Show an Add your voice link on the published report."
 msgstr "Показувати посилання «Додайте свій голос» в опублікованому звіті."
 
@@ -955,6 +1005,10 @@ msgstr "{popcorns} Popcorns поділяються на {themes} тем, кож�
 msgid "The {popcorns} Popcorns span {kinds} kinds, from observations and needs to ideas and objections."
 msgstr "{popcorns} Popcorns охоплюють {kinds} типів: від спостережень і потреб до ідей і заперечень."
 
+#: src/features/report-v2/routes/ReportShare.tsx
+msgid "The link follows the current public report. The embed works only while this version is published."
+msgstr "Посилання відкриває поточний публічний звіт. Вбудована карта працює лише поки цю версію опубліковано."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "The map laid out across {bins} time steps."
 msgstr "Карта, розгорнута на {bins} часових кроків."
@@ -993,6 +1047,10 @@ msgstr "Ця гілка об'єднує {popcorns} Popcorns із {conversations}
 #~ msgid "This conversation shares its verified text only."
 #~ msgstr "Ця розмова містить лише верифікований текст."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This creates a private version and keeps the current report. Participant edits and withdrawals still apply to past versions."
+msgstr "Буде створено приватну версію зі збереженням поточного звіту. Зміни та відкликання внесків учасниками також діють у попередніх версіях."
+
 #: src/features/report-v2/ui/labels.ts
 msgid "This map brings together {popcorns} Popcorns from {conversations} conversations across {themes} themes."
 msgstr "Ця мапа об'єднує {popcorns} Popcorns із {conversations} розмов у {themes} темах."
@@ -1028,6 +1086,10 @@ msgstr "Цю стенограму заблоковано."
 #: src/features/report-v2/routes/HostPassage.tsx
 #~ msgid "This transcript is not anonymised, so it is not shown here."
 #~ msgstr "Цей транскрипт не анонімізовано, тому він тут не відображається."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This version is unavailable."
+msgstr "Ця версія недоступна."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Three pulls"
@@ -1073,8 +1135,7 @@ msgstr "Два Popcorns із різних тем перегукуються мі
 msgid "Two tensions"
 msgstr "Два протиріччя"
 
-#: src/features/report-v2/routes/ReportV2Route.tsx
-#: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportShare.tsx
 msgid "Unpublish"
 msgstr "Скасувати публікацію"
 
@@ -1093,6 +1154,11 @@ msgstr "Підтверджено учасником"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Verified Popcorns only"
 msgstr "Лише перевірені Popcorns"
+
+#: src/features/report-v2/routes/ReportHistory.tsx
+#: src/features/report-v2/routes/ReportHistory.tsx
+msgid "Version history"
+msgstr "Історія версій"
 
 #: src/features/report-v2/ui/TopBar.tsx
 msgid "View"

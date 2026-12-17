@@ -41,7 +41,10 @@ const enqueuedCalls: { job: string; payload: unknown; opts: unknown }[] = [];
 
 function buildApp(opts: { enableReportV2?: boolean } = {}) {
   const access = {
-    project: async () => ({ id: projectId }),
+    project: async (_who: unknown, id: string) => {
+      if (id !== projectId) throw new NotFoundError("project.not_found");
+      return { project: { id, workspaceId: "workspace" } };
+    },
   } as unknown as Access;
   const queue: JobSink = {
     enqueue: async (def, payload, enqueueOpts) => {
@@ -223,10 +226,35 @@ describe("reportV2Routes", () => {
     ]);
   });
 
+  test("history and extension recheck access to every source of a private map", async () => {
+    const app = buildApp();
+    storedRow = makeArchivedRow({
+      ...tinySpec,
+      projects: [
+        { id: "aaaaaaaaaaaa", code: "P1", name: "First" },
+        { id: "bbbbbbbbbbbb", code: "P2", name: "Second" },
+      ],
+      host: {
+        ...tinySpec.host,
+        projectIds: {
+          aaaaaaaaaaaa: projectId,
+          bbbbbbbbbbbb: "00000000-0000-4000-8000-000000000002",
+        },
+      },
+    });
+    const path = `/api/v2/projects/${projectId}/reports-v2/42`;
+    expect((await app.request(path)).status).toBe(404);
+    expect((await app.request(`${path}/add-popcorns`, { method: "POST" })).status).toBe(404);
+    expect(enqueuedCalls).toHaveLength(0);
+    publicRow = { ...publicRow!, content: storedRow.content };
+    expect((await app.request(`/api/participant/${projectId}/report-v2/42`)).status).toBe(404);
+  });
+
   test("GET public report-v2 hydrates spec and projects to public artifact", async () => {
     const app = buildApp();
     const res = await app.request(`/api/participant/${projectId}/report-v2/42`);
     expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
     const body = (await res.json()) as { id: number; artifact: Record<string, unknown> };
     expect(body.id).toBe(42);
     expect("host" in body.artifact).toBe(false);

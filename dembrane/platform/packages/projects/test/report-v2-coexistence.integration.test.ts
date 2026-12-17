@@ -119,6 +119,8 @@ run("Report v2 coexistence in projects", () => {
       status: "published",
     });
     expect(published.status).toBe("published");
+    // The reused v1 PATCH serializes bigint IDs as decimal strings.
+    expect(published.id).toBe(String(v2?.id));
     expect(enqueued).toEqual([
       {
         name: "reports.notify-subscribers",
@@ -143,6 +145,18 @@ run("Report v2 coexistence in projects", () => {
       status: "archived",
     });
     expect(unpublished.status).toBe("archived");
+  });
+
+  test("two publishers selecting different versions leave only one public copy", async () => {
+    const rows =
+      await sql`insert into project_report(project_id,status,language,kind,content,date_created)
+        values (${project},'archived','en','report_v2','{}',now()),(${project},'archived','en','report_v2','{}',now()) returning id::int`;
+    await Promise.all(
+      rows.map((row) => updateReport(d, owner, project, row.id, { ...edit, status: "published" })),
+    );
+    const publicRows =
+      await sql`select id from project_report where project_id=${project} and status='published'`;
+    expect(publicRows).toHaveLength(1);
   });
 
   test("a report_v2 map of several projects cannot be published (decision B)", async () => {

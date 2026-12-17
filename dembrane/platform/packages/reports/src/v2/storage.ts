@@ -1,6 +1,8 @@
 import { clientOf } from "@dembrane/analysis";
+import { ConflictError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import type { JobSink } from "@dembrane/queue";
+import type postgres from "postgres";
 import { isUuid } from "../storage";
 import { REPORT_V2_KIND, type StoryFrom } from "./contract";
 import { generateReportV2 } from "./jobs";
@@ -34,13 +36,12 @@ export function toIsoOrNull(value: Date | string | null | undefined): string | n
   return null;
 }
 
-export function reportV2Storage(db: Db) {
-  const sql = clientOf(db);
-
-  return {
-    async hasActiveDraft(projectId: string): Promise<boolean> {
-      if (!isUuid(projectId)) return false;
-      const rows = await sql<{ id: number }[]>`
+async function hasActiveDraft(
+  sql: postgres.Sql | postgres.TransactionSql,
+  projectId: string,
+): Promise<boolean> {
+  if (!isUuid(projectId)) return false;
+  const rows = await sql<{ id: number }[]>`
         SELECT id::int AS id
           FROM project_report
          WHERE project_id = ${projectId}
@@ -48,8 +49,14 @@ export function reportV2Storage(db: Db) {
            AND status = 'draft'
            AND deleted_at IS NULL
          LIMIT 1`;
-      return rows.length > 0;
-    },
+  return rows.length > 0;
+}
+
+export function reportV2Storage(db: Db) {
+  const sql = clientOf(db);
+
+  return {
+    hasActiveDraft: (projectId: string) => hasActiveDraft(sql, projectId),
 
     async projectLanguage(projectId: string): Promise<string | null> {
       if (!isUuid(projectId)) return null;
@@ -76,6 +83,12 @@ export function reportV2Storage(db: Db) {
       queue: JobSink,
     ): Promise<{ id: number; status: "draft" }> {
       return (await sql.begin(async (txSql) => {
+        // Two tabs may both pass the route's early check. Only one should pay
+        // for generation. The lock is scoped to the project's draft insertion.
+        await txSql`SELECT pg_advisory_xact_lock(hashtext(${`report-v2:start:${input.projectId.toLowerCase()}`}))`;
+        if (await hasActiveDraft(txSql, input.projectId)) {
+          throw new ConflictError("report.already_generating");
+        }
         const [created] = await txSql<{ id: number }[]>`
           INSERT INTO project_report (
             project_id, kind, status, content, show_portal_link,

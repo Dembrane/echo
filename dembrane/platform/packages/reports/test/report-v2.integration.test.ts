@@ -31,6 +31,7 @@ import {
   generateReportV2Workflow,
 } from "../src/v2/jobs";
 import { readLiveSnapshot, readSourceSnapshot } from "../src/v2/source";
+import { reportV2Storage } from "../src/v2/storage";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
@@ -475,6 +476,37 @@ run("Report v2.1 end-to-end runtime and API", () => {
     await a.end();
   });
 
+  test("two hosts requesting a new version together create one draft and one job", async () => {
+    const storage = reportV2Storage(database.db);
+    let queued = 0;
+    const create = () =>
+      storage.createDraftAndEnqueue(
+        {
+          projectId: frontDoorProjectId,
+          language: "en",
+          userInstructions: null,
+          userCreated: owner.directusUserId ?? null,
+          nowIso: new Date().toISOString(),
+        },
+        {
+          enqueue: async () => {
+            queued++;
+            return "test-only";
+          },
+        },
+      );
+    try {
+      const pair = await Promise.allSettled([create(), create()]);
+      expect(pair.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      expect(pair.find((r) => r.status === "rejected")?.reason.code).toBe(
+        "report.already_generating",
+      );
+      expect(queued).toBe(1);
+    } finally {
+      await sql`delete from project_report where project_id = ${frontDoorProjectId} and kind = 'report_v2' and status = 'draft'`;
+    }
+  });
+
   test("with flag off POST /reports-v2 answers 404", async () => {
     const app = makeTestApp({
       db: database.db,
@@ -743,6 +775,15 @@ ${user}`);
     const pubBody = PublicReportV2.parse(await pubRes.json());
     expect(pubBody.artifact.version).toBe(2);
     expect(pubBody.artifact.meta.verifyEnabled).toBe(true);
+    await sql`update project_report set status = 'archived' where id = ${v1ReportId}`;
+    const embed = await app.request(
+      `/api/participant/${frontDoorProjectId}/report-v2/${v1ReportId}`,
+    );
+    expect(embed.status).toBe(404);
+    const history = await app.request(
+      `/api/v2/projects/${frontDoorProjectId}/reports-v2/${v1ReportId}`,
+    );
+    expect(history.status).toBe(200);
   });
 
   test("a report cannot claim verification for a project that had Verify off", async () => {

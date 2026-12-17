@@ -226,6 +226,10 @@ export async function updateReport(
 
   return d.store.transaction(async ({ store, sql }) => {
     const stamp = now.toISOString();
+    // A project has one public report, shared by classic reports and maps.
+    // Two hosts can pick different rows, so locking only the selected row is insufficient.
+    if (payload.status === "published")
+      await sql`select pg_advisory_xact_lock(hashtext(${`report:publish:${projectId}`}))`;
     // Locked, so of two publishes at once only the first emails the subscribers, and a
     // delete or a status change that lands first is the one that is judged.
     const [before] =

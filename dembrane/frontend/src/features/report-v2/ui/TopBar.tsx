@@ -77,6 +77,8 @@ export function TopBar({
 					component="a"
 					data-testid="report-v2-add-voice"
 					href={portalHref}
+					target={window.self !== window.top ? "_blank" : undefined}
+					rel="noopener noreferrer"
 					size="sm"
 					variant="filled"
 				>

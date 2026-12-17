@@ -1,6 +1,11 @@
 import { join, normalize } from "node:path";
 import { CLIENT_IP_HEADER, PROXY_SECRET_HEADER, resolveClientIp } from "@dembrane/http/client-ip";
 
+// Shared with IS_REPORT_EMBED in the portal. Never relax framing for a dashboard,
+// a recording, or a link that can select another report via query parameters.
+const REPORT_EMBED_PATH =
+  /^\/[a-z]{2}-[A-Z]{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/report\/embed\/[1-9]\d{0,14}$/i;
+
 export interface WebOptions {
   readonly distDir: string;
   readonly headers: Record<string, string>;
@@ -121,14 +126,31 @@ export function createHandler(opts: WebOptions) {
     }
     // Without analytics the page is rewritten, so the precompressed copies (which still carry
     // the Tally script) are not used for it.
-    return withHeaders(
-      opts.analytics === false
+    const embed = opts.runtime.role === "portal" && REPORT_EMBED_PATH.test(url.pathname);
+    const response = withHeaders(
+      opts.analytics === false || embed
         ? new Response(withoutTally(await Bun.file(indexPath).text()), {
             headers: { "content-type": "text/html; charset=utf-8" },
           })
         : await serveFile(req, indexPath, "text/html; charset=utf-8"),
       { "Cache-Control": "no-cache" },
     );
+    if (embed) {
+      // Only a published map can render here. Keep our normal resource policy and
+      // disable capture even if the embedding site explicitly grants permission.
+      const headers = response.headers;
+      const policy = headers.get("Content-Security-Policy");
+      if (policy) {
+        headers.set(
+          "Content-Security-Policy",
+          policy.replace(/(^|; )frame-ancestors [^;]+/, "$1frame-ancestors 'self' https:"),
+        );
+        headers.delete("X-Frame-Options");
+      }
+      headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+      headers.set("Referrer-Policy", "no-referrer");
+    }
+    return response;
   };
 }
 

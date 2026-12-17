@@ -1,7 +1,7 @@
-import type { Access } from "@dembrane/access";
+import type { Access, ProjectAccess } from "@dembrane/access";
 import { BadRequestError, ConflictError, NotFoundError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
-import { clientIp, type Env, projectFor, requireUser } from "@dembrane/http";
+import { clientIp, type Env, projectFor, requireUser, type Signed } from "@dembrane/http";
 import { p } from "@dembrane/legacy-shape";
 import type { JobSink } from "@dembrane/queue";
 import type { RateLimiter } from "@dembrane/ratelimit";
@@ -66,6 +66,22 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
   const now = d.now ?? (() => new Date());
   const app = new Hono<Env>();
 
+  // History can outlive a workspace membership or a project move. Check every
+  // source again before returning content or scheduling work on a saved map.
+  async function checkSources(
+    who: Signed,
+    owner: ProjectAccess,
+    ids: readonly string[],
+    policy: "report:view" | "report:generate",
+  ) {
+    for (const id of ids) {
+      const other = await projectFor(d.access, who, id, policy);
+      if (other.project.workspaceId !== owner.project.workspaceId) {
+        throw new NotFoundError("project.not_found");
+      }
+    }
+  }
+
   app.post("/api/v2/projects/:project_id/reports-v2", async (c) => {
     const who = requireUser(c);
     if (!d.enableReportV2) throw new NotFoundError("report.not_found");
@@ -84,12 +100,7 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     if (others.length > PROJECT_MAX - 1) {
       throw new BadRequestError("request.invalid");
     }
-    for (const id of others) {
-      const other = await projectFor(d.access, who, id, "report:generate");
-      if (other.project.workspaceId !== owner.project.workspaceId) {
-        throw new NotFoundError("project.not_found");
-      }
-    }
+    await checkSources(who, owner, others, "report:generate");
     if (await store.hasActiveDraft(projectId)) {
       throw new ConflictError("report.already_generating");
     }
@@ -151,7 +162,7 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     const { path } = await p.validate(c.req, {
       path: { project_id: required(str()), report_id: required(int()) },
     });
-    await projectFor(d.access, who, path.project_id, "report:view");
+    const owner = await projectFor(d.access, who, path.project_id, "report:view");
     const row = await store.detailInProject(path.project_id, path.report_id);
     if (!row) throw new NotFoundError("report.not_found");
 
@@ -166,11 +177,9 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     if (row.status === "archived" || row.status === "published") {
       const spec = parseStored(row.content);
       if (spec) {
-        const live = await getLiveSnapshot(
-          d.db,
-          path.project_id,
-          otherProjectIds(spec, path.project_id),
-        );
+        const others = otherProjectIds(spec, path.project_id);
+        await checkSources(who, owner, others, "report:view");
+        const live = await getLiveSnapshot(d.db, path.project_id, others);
         const hydrated = hydrate(spec, live);
         artifact = hydrated.artifact;
         revoked = hydrated.withdrawn;
@@ -207,7 +216,7 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     const { path } = await p.validate(c.req, {
       path: { project_id: required(str()), report_id: required(int()) },
     });
-    await projectFor(d.access, who, path.project_id, "report:generate");
+    const owner = await projectFor(d.access, who, path.project_id, "report:generate");
     const row = await store.detailInProject(path.project_id, path.report_id);
     if (!row || (row.status !== "archived" && row.status !== "published")) {
       throw new NotFoundError("report.not_found");
@@ -221,11 +230,9 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
       throw new ConflictError("report.v2_report_full");
     }
 
-    const live = await getLiveSnapshot(
-      d.db,
-      path.project_id,
-      otherProjectIds(spec, path.project_id),
-    );
+    const others = otherProjectIds(spec, path.project_id);
+    await checkSources(who, owner, others, "report:generate");
+    const live = await getLiveSnapshot(d.db, path.project_id, others);
     const hydrated = hydrate(spec, live);
     if (hydrated.newPopcorns === 0) {
       throw new ConflictError("report.v2_nothing_to_add");
@@ -267,6 +274,8 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     const hydrated = hydrate(spec, verifiedLive(live));
     const publicArtifact = toPublic(hydrated.artifact);
 
+    // Every load must apply the current publication and consent checks.
+    c.header("Cache-Control", "private, no-store");
     const payload: PublicReportV2 = {
       id: Number(row.id),
       project_id: row.project_id,

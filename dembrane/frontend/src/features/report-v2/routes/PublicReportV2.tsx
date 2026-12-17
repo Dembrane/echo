@@ -3,10 +3,22 @@ import { Stack, Text } from "@mantine/core";
 import { useParams, useSearchParams } from "react-router";
 import { BeautifulLoading } from "@/components/common/BeautifulLoading";
 import { Logo } from "@/components/common/Logo";
+import { I18nProvider } from "@/components/layout/I18nProvider";
 import { testId } from "@/lib/testUtils";
 import { usePublicReportV2 } from "../api";
 import { useReportV2Catalog } from "../i18n";
 import { ReportV2 } from "../ui/ReportV2";
+
+export function ReportEmbed() {
+	const { reportId = "" } = useParams<{ reportId: string }>();
+	return (
+		<I18nProvider>
+			<PublicReportV2
+				reportId={/^[1-9]\d{0,14}$/.test(reportId) ? Number(reportId) : 0}
+			/>
+		</I18nProvider>
+	);
+}
 
 export interface PublicReportV2Props {
 	language?: string;
@@ -44,7 +56,7 @@ export function PublicReportV2({
 				{...testId("public-report-not-available")}
 			>
 				<a href="https://dembrane.com">
-					<Logo hideEnvBadge />
+					<Logo alwaysDembrane hideEnvBadge />
 				</a>
 
 				<Text size="sm" c="dimmed">
