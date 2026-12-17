@@ -5,6 +5,7 @@ FROM node:24-slim AS frontend
 WORKDIR /f
 RUN corepack enable && corepack prepare pnpm@10 --activate
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+COPY frontend/src/ui/package.json ./src/ui/package.json
 # The pnpm store survives between builds, so only changed packages are downloaded.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY frontend/ ./

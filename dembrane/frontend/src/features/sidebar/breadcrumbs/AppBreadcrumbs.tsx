@@ -33,16 +33,6 @@ const truncateMiddle = (text: string, maxLength = MAX_CRUMB_LABEL_LENGTH) => {
 	return `${text.slice(0, head)}${ellipsis}${text.slice(text.length - tail)}`;
 };
 
-const ADMIN_TAB_LABELS: Record<string, string> = {
-	accounts: "Accounts",
-	"ai-costs": "AI costs",
-	"free-tier-limits": "Free tier limits",
-	partners: "Partners",
-	support: "Support",
-	upgrades: "Upgrades",
-	"usage-and-billing": "Usage and billing",
-};
-
 const WORKSPACE_SETTINGS_LABELS: Record<string, string> = {
 	billing: "Billing",
 	danger: "Danger zone",
@@ -214,17 +204,6 @@ export const AppBreadcrumbs = () => {
 				const section = params.section;
 				if (section && USER_SETTINGS_LABELS[section]) {
 					out.push({ label: USER_SETTINGS_LABELS[section] });
-				}
-				return out;
-			}
-			case "admin-home": {
-				out.push({
-					href: "/admin/usage-and-billing",
-					label: "Admin dashboard",
-				});
-				const section = params.section ?? "usage-and-billing";
-				if (ADMIN_TAB_LABELS[section]) {
-					out.push({ label: ADMIN_TAB_LABELS[section] });
 				}
 				return out;
 			}

@@ -3,7 +3,6 @@
 // after which its admin moves analysis there.
 import type { AiChange, OrgAiProviders } from "@/components/ai-provider/hooks";
 import * as fx from "@/features/accounts/contract/fixtures.gen";
-import type { StaffAiProviders } from "@/features/accounts/staff/AiProviderSection";
 import { costs } from "./aiProviderCosts.gen";
 
 export const IDS = {
@@ -167,19 +166,4 @@ export const orgNoUse: OrgAiProviders = {
 export const memberView: OrgAiProviders = {
 	...orgChosen,
 	can_change: false,
-};
-
-export const staffDefault: StaffAiProviders = {
-	...SETTING,
-	ai_budget_percent: 64,
-	basis: {},
-};
-
-/** An account already on Google Cloud for analysis, as staff read it. */
-export const staffChosen: StaffAiProviders = {
-	...staffDefault,
-	basis: { google: "DPA annex signed 13 Dec" },
-	chosen_models: orgChosen.chosen_models,
-	defaults: orgChosen.defaults,
-	enabled: BOTH,
 };

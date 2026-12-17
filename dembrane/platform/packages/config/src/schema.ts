@@ -38,6 +38,10 @@ export const schema = defineSchema({
     }),
   },
   http: {
+    staffAccess: key("STAFF_ACCESS_MODE", z.enum(["local", "external"]).default("local"), {
+      description:
+        "External disables local staff privileges and staff API keys. Existing customer memberships remain in effect.",
+    }),
     port: key("PORT", int.min(1).max(65535).default(8080), {
       description: "Port the API listens on. Cloud Run sets it.",
     }),
@@ -116,6 +120,20 @@ export const schema = defineSchema({
         "Which app a web server instance serves: the dashboard for hosts, or the portal for participants.",
       public: true,
     }),
+    staffOrigin: key(
+      "WEB_STAFF_ORIGIN",
+      z
+        .url()
+        .refine((value) => {
+          const url = URL.parse(value);
+          return url?.protocol === "https:" && value === url.origin;
+        }, "Use a bare HTTPS origin without a trailing slash.")
+        .optional(),
+      {
+        description:
+          "Optional staff application origin. Leave unset for an installation without a staff service.",
+      },
+    ),
     apiOrigin: key("WEB_API_ORIGIN", z.url().optional(), {
       description:
         "Where the web server forwards /api. Same-origin keeps sign-in cookies first-party on any host.",

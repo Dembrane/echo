@@ -17,7 +17,6 @@ import { SidebarHeader } from "./shell/SidebarHeader";
 import { SidebarShell } from "./shell/SidebarShell";
 import { UserMenu } from "./shell/UserMenu";
 import { useSidebarWhitelabelLogo } from "./shell/useSidebarWhitelabelLogo";
-import { AdminHomeView } from "./views/admin/AdminHomeView";
 import { HelpView } from "./views/HelpView";
 import { OrgAiModelsView } from "./views/org/OrgAiModelsView";
 import { OrgHomeView } from "./views/org/OrgHomeView";
@@ -59,8 +58,6 @@ export const AppSidebar = () => {
 				return <ProjectSettingsView />;
 			case "project-portal":
 				return <ProjectPortalView />;
-			case "admin-home":
-				return <AdminHomeView />;
 		}
 	})();
 

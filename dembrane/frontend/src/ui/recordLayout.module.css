@@ -1,0 +1,78 @@
+.pane {
+	container-type: inline-size;
+}
+
+.previewHeader {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	max-height: 48dvh;
+	overflow-y: auto;
+	padding: 1.5rem;
+	border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.previewTitle {
+	flex: 1 1 14rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.previewControls {
+	margin-left: auto;
+	max-width: 100%;
+}
+.previewBody {
+	min-height: 0;
+	flex: 1;
+	overflow-y: auto;
+	padding: 1.5rem;
+}
+@container (max-width: 34rem) {
+	.previewHeader,
+	.previewBody {
+		padding: 1rem;
+	}
+	.previewHeader {
+		gap: 0.6rem;
+	}
+	.previewTitle {
+		flex-basis: 100%;
+	}
+	.previewTitle > :first-child {
+		font-size: 1.25rem;
+		line-height: 1.3;
+	}
+	.previewControls {
+		flex: 1;
+	}
+}
+
+.page {
+	overflow-wrap: anywhere;
+}
+.page [role="tab"]:focus-visible {
+	outline: 2px solid var(--app-action);
+	outline-offset: -2px;
+}
+
+@media (width < 48em) {
+	.page.page {
+		padding: 1rem;
+	}
+	.page .heading {
+		font-size: 1.375rem;
+	}
+	.page .currentCrumb,
+	.page .collapsed {
+		display: none;
+	}
+	.page .controls {
+		min-width: 0;
+		max-width: 100%;
+	}
+	.controls > * {
+		max-width: 100%;
+	}
+}

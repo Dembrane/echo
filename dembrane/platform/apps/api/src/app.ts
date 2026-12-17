@@ -134,7 +134,11 @@ export function buildApp(deps: Deps) {
     headers.set(AUTH_CLIENT_IP_HEADER, c.get("clientIp"));
     return deps.auth.handler(new Request(c.req.raw, { headers }));
   });
-  app.use("/api/*", session(deps));
+  if (deps.config.http.staffAccess === "external") {
+    app.all("/api/v2/admin", (c) => c.notFound());
+    app.all("/api/v2/admin/*", (c) => c.notFound());
+  }
+  app.use("/api/*", session(deps, deps.config.http.staffAccess));
   // Account events, project webhooks and MCP tool requests take sam's inbox only when it is
   // set and SAM_INBOX_SCOPE is all; support requests go there from the worker either way.
   const inboxAll = Boolean(deps.config.samInbox.url) && deps.config.samInbox.scope === "all";

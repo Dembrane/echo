@@ -16,7 +16,7 @@ export interface TrainingStatus {
  */
 export async function getMe(
   store: AccountStorage,
-  who: { directusUserId: string; isStaff: boolean },
+  who: { directusUserId: string; isStaff: boolean; canOpenStaff?: boolean },
   now: Date,
 ) {
   const [appUser, profile, hasLegacyProjects] = await Promise.all([
@@ -32,6 +32,7 @@ export async function getMe(
     has_pending_invites: false,
     is_invited: false,
     is_staff: who.isStaff,
+    ...(who.canOpenStaff === true ? { can_open_staff: true } : {}),
     has_legacy_projects: false,
     onboarding_answer_json: null as Record<string, unknown> | null,
     training_status: {

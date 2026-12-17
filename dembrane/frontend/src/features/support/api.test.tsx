@@ -4,7 +4,6 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useMyTicket, useMyTickets, useUnreadReplies } from "./api";
-import { useStaffTicket } from "./staff/api";
 import { fakeApi, ticket } from "./testing";
 
 afterEach(() => {
@@ -51,16 +50,14 @@ it("the ticket list is asked again when the unread count goes up", async () => {
 	expect(lists()).toBe(2);
 });
 
-it("a ticket that answers 404 is not asked again, the customer's or staff's", async () => {
+it("a missing customer ticket is not requested again", async () => {
 	vi.useFakeTimers({ shouldAdvanceTime: true });
 	const calls = fakeApi(() => missing());
 	const id = "0199a1bd-0000-7000-8000-0000000000a9";
-	const { result } = renderHook(
-		() => ({ mine: useMyTicket(id), staff: useStaffTicket(id) }),
-		{ wrapper: wrapper() },
-	);
+	const { result } = renderHook(() => ({ mine: useMyTicket(id) }), {
+		wrapper: wrapper(),
+	});
 	await waitFor(() => expect(result.current.mine.isError).toBe(true));
-	await waitFor(() => expect(result.current.staff.isError).toBe(true));
 	const before = calls.length;
 	await act(() => vi.advanceTimersByTimeAsync(95_000));
 	expect(calls.length).toBe(before);

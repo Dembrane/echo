@@ -1,4 +1,4 @@
-export type SidebarScope = "user" | "org" | "workspace" | "project" | "admin";
+export type SidebarScope = "user" | "org" | "workspace" | "project";
 
 export type SidebarViewId =
 	| "inbox"
@@ -12,8 +12,7 @@ export type SidebarViewId =
 	| "workspace-settings"
 	| "project-home"
 	| "project-settings"
-	| "project-portal"
-	| "admin-home";
+	| "project-portal";
 
 export interface ResolvedSidebarView {
 	view: SidebarViewId;

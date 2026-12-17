@@ -15,6 +15,9 @@ importers:
       '@ai-sdk/react':
         specifier: ^1.2.12
         version: 1.2.12(react@19.0.0)(zod@3.24.2)
+      '@dembrane/ui':
+        specifier: link:./src/ui
+        version: link:src/ui
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0)

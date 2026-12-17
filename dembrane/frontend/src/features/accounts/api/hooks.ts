@@ -13,18 +13,12 @@ import {
 } from "./client";
 
 /**
- * React Query over the accounts client. One key space: a customer write refreshes the
- * customer page and any open document, a staff write refreshes the card and the list.
+ * Customer writes refresh the account page and any open documents.
  */
 export const accountKeys = {
 	all: ["accounts"] as const,
-	card: (orgId: string) => ["accounts", "staff", "card", orgId] as const,
-	doc: (orgId: string, docId: string, staff: boolean) =>
-		["accounts", "doc", orgId, docId, staff ? "staff" : "member"] as const,
-	fields: (orgId: string, docId: string) =>
-		["accounts", "fields", orgId, docId] as const,
-	list: (stage: string | null) =>
-		["accounts", "staff", "list", stage ?? "all"] as const,
+	doc: (orgId: string, docId: string) =>
+		["accounts", "doc", orgId, docId, "member"] as const,
 	page: (orgId: string) => ["accounts", "page", orgId] as const,
 	room: (orgId: string) => ["accounts", "room", orgId] as const,
 };
@@ -52,44 +46,16 @@ export const useRoom = (orgId: string | undefined, enabled = true) =>
 export const useDocument = (
 	orgId: string | undefined,
 	docId: string | undefined,
-	staff = false,
 ) =>
 	useQuery({
 		enabled: Boolean(orgId && docId),
 		queryFn: () =>
-			call(staff ? "staffReadDocument" : "readDocument", {
+			call("readDocument", {
 				params: { docId: docId as string, orgId: orgId as string },
 			}),
-		queryKey: accountKeys.doc(orgId ?? "", docId ?? "", staff),
+		queryKey: accountKeys.doc(orgId ?? "", docId ?? ""),
 	});
 
-export const useAccountList = (dealStage: string | null, q = "") =>
-	useQuery({
-		// Keeps the rows while a new search loads, so the table does not flash empty.
-		placeholderData: (previous) => previous,
-		queryFn: () =>
-			call("listAccounts", {
-				query: {
-					deal_stage: dealStage ?? undefined,
-					limit: 200,
-					q: q || undefined,
-				},
-			}),
-		queryKey: [...accountKeys.list(dealStage), q],
-	});
-
-export const useAccountCard = (orgId: string | undefined) =>
-	useQuery({
-		enabled: Boolean(orgId),
-		queryFn: () => call("accountCard", { params: { orgId: orgId as string } }),
-		queryKey: accountKeys.card(orgId ?? ""),
-	});
-
-/**
- * A mutation over one route. Everything under ["accounts"] is refreshed after it: the
- * page, the card and the list are small, and a stale task list after a sign is the one
- * thing this screen must never show.
- */
 export function useAccountsMutation<N extends RouteName>(
 	name: N,
 	params: Record<string, string> = {},

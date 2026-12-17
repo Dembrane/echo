@@ -26,6 +26,7 @@ import { CreateOrganisationModal } from "@/components/organisation/CreateOrganis
 import { ColorSchemeControl } from "@/components/settings/ColorSchemeSettingsCard";
 import { wallPopoverLine } from "@/components/workspace/gateWalls";
 import { UnavailableInfo } from "@/components/workspace/UnavailableInfo";
+import { STAFF_ORIGIN } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useManagedFreeOrg } from "@/hooks/useManagedFreeOrg";
 import { useV2Me } from "@/hooks/useV2Me";
@@ -52,7 +53,7 @@ export const UserMenu = () => {
 
 	const needsOnboarding = meV2?.onboarding_completed === false;
 	const hasPendingInvites = meV2?.has_pending_invites === true;
-	const isStaff = meV2?.is_staff === true;
+	const staffLink = meV2?.can_open_staff === true && STAFF_ORIGIN;
 
 	const handleLogout = async () => {
 		if (logoutMutation.isPending) return;
@@ -164,10 +165,12 @@ export const UserMenu = () => {
 
 					<Menu.Divider my="xs" />
 
-					{isStaff && (
+					{staffLink && (
 						<Menu.Item
 							leftSection={<ShieldStar size={16} />}
-							onClick={() => navigate("/admin")}
+							component="a"
+							href={staffLink}
+							referrerPolicy="no-referrer"
 						>
 							<Trans>Staff</Trans>
 						</Menu.Item>

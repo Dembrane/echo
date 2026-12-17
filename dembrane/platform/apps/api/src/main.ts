@@ -93,6 +93,7 @@ const auth = createAuth({
   baseURL: config.http.publicUrl,
   trustedOrigins: [config.http.dashboardUrl, config.http.portalUrl],
   cookieDomain: config.auth.cookieDomain,
+  isolateCookies: config.http.staffAccess === "external",
   cookiePrefix: config.auth.cookiePrefix,
   secureCookies: config.app.env !== "local" && config.app.env !== "test",
   google:
