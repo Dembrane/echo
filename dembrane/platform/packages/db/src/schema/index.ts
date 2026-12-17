@@ -2870,6 +2870,12 @@ export const project = pgTable(
     id: uuid().primaryKey().notNull(),
     image_generation_model: varchar({ length: 255 }).default("PLACEHOLDER"),
     is_conversation_allowed: boolean().notNull(),
+    // The rollout migration keeps existing projects on their original portal.
+    is_card_portal_enabled: boolean().notNull().default(true),
+    // Each number is the number of host cards preceding an Explore step.
+    // Null means one follow-up at the end when Explore is enabled.
+    explore_card_positions: integer().array(),
+    is_project_invite_enabled: boolean().notNull().default(false),
     is_enhanced_audio_processing_enabled: boolean().default(false),
     is_get_reply_enabled: boolean().default(false),
     /** Explore may read the project's other conversations, without names (ECHO-1052). */

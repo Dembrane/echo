@@ -164,6 +164,11 @@ msgstr "Beta"
 msgid "Brainstorm ideas"
 msgstr "Lluvia de ideas"
 
+#. placeholder {0}: i + 2
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Card {0}"
+msgstr "Tarjeta {0}"
+
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "Card {n}"
@@ -201,6 +206,10 @@ msgstr "Tarjetas de conversación"
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Conversation label"
 msgstr "Etiqueta de conversación"
+
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Could not upgrade this project. Please try again."
+msgstr "No se ha podido actualizar este proyecto. Inténtalo de nuevo."
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
@@ -316,6 +325,7 @@ msgid "Example: a made-up conversation, to show the shape. Real replies are buil
 msgstr "Ejemplo: una conversación inventada, para mostrar la forma. Las respuestas reales salen de lo que dicen los participantes."
 
 #: src/components/project/portal-editor/sectionLabels.ts
+#: src/components/project/portal-editor/PortalUpgrade.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "Explore"
 msgstr "Explorar"
@@ -359,6 +369,14 @@ msgstr "Preguntas de seguimiento generadas que aparecen después de tus tarjetas
 #: src/components/project/portal-editor/sections/welcome.tsx
 msgid "German"
 msgstr "Alemán"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Groups can choose a topic, review the draft and approve it."
+msgstr "Los grupos pueden elegir un tema, revisar el borrador y aprobarlo."
+
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Groups will see recording instructions first, followed by these cards in order. Your original text stays saved."
+msgstr "Los grupos verán primero las instrucciones de grabación y luego estas tarjetas en este orden. Se conserva el texto original."
 
 #: src/components/project/portal-editor/sections/about.tsx
 #~ msgid "Guide how titles are generated. Titles describe the topic of the conversation, not the participant."
@@ -412,6 +430,10 @@ msgstr "Mantén al menos una tarjeta en el comprobante."
 msgid "Keep at least one kind of popcorn."
 msgstr "Mantén al menos un tipo de Popcorn."
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Keep current portal"
+msgstr "Mantener el portal actual"
+
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Keep it to {NAME_LABEL_MAX} characters."
 msgstr "Máximo {NAME_LABEL_MAX} caracteres."
@@ -462,6 +484,10 @@ msgstr "Nombre y etiquetas"
 #~ msgid "Need"
 #~ msgstr "Necesidad"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "New conversations will use the new portal. Groups already recording in this tab can finish as before."
+msgstr "Las conversaciones nuevas usarán el portal nuevo. Los grupos que ya estén grabando en esta pestaña podrán terminar como antes."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "New field"
 msgstr "Nuevo campo"
@@ -487,6 +513,10 @@ msgstr "Aún no hay tarjetas."
 msgid "No fields yet"
 msgstr "Aún no hay campos"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "No host questions are set."
+msgstr "El anfitrión no ha configurado preguntas."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "No key terms yet."
@@ -510,6 +540,7 @@ msgstr "Ninguno"
 msgid "Not asked"
 msgstr "No se pregunta"
 
+#: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Nothing yet"
@@ -550,6 +581,10 @@ msgstr "Desactivado"
 msgid "On"
 msgstr "Activado"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "One follow-up comes after your cards. You can move it or add more after upgrading."
+msgstr "Tras tus tarjetas habrá una pregunta de seguimiento. Después de actualizar, podrás moverla o añadir más."
+
 #. js-lingui-explicit-id
 #: src/components/project/portal-editor/sections/explore.tsx
 msgid "dashboard.explore.mode.question"
@@ -577,8 +612,8 @@ msgstr "Campo opcional en la página de agradecimientos"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "Page content"
-#~ msgstr "Contenido de la página"
+msgid "Page content"
+msgstr "Contenido de la página"
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/sections/welcome.tsx
@@ -588,6 +623,10 @@ msgstr "Título de la página"
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Participants can check, correct and approve each part of their receipt. Open the conversation to see which version they approved and what they changed."
 msgstr "Los participantes pueden revisar, corregir y aprobar cada parte de su comprobante. Abre la conversación para ver qué versión aprobaron y qué cambiaron."
+
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Participants choose a topic to check."
+msgstr "Los participantes eligen un tema para revisar."
 
 #: src/components/project/portal-editor/sections/about.tsx
 msgid "Participants label their conversation on the start page, for example Table 3 or Room B."
@@ -669,6 +708,14 @@ msgstr "Notificaciones de informes"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Requires \"Ask for email?\" to be enabled"
 msgstr "Requiere que «¿Pedir el correo electrónico?» esté activado"
+
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Review the new portal"
+msgstr "Revisar el nuevo portal"
+
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Review upgrade"
+msgstr "Revisar actualización"
 
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Running your settings on a sample conversation…"
@@ -774,6 +821,10 @@ msgstr "Contenido de la página de agradecimiento"
 msgid "The portal's language, what participants read first and the tutorial cards."
 msgstr "El idioma del portal, lo que los participantes leen primero y las tarjetas del tutorial."
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "The preview shows the new portal. Your participant link stays the same when you switch."
+msgstr "La vista previa muestra el portal nuevo. El enlace para participantes seguirá siendo el mismo."
+
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "The preview shows the result for your settings."
 msgstr "La vista previa muestra el resultado de tus ajustes."
@@ -795,12 +846,16 @@ msgid "This page is shown after the participant has completed the conversation."
 msgstr "Esta página se muestra después de que el participante haya completado la conversación."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
-#~ msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
-#~ msgstr "Esta página se muestra a los participantes cuando inician una conversación después de completar correctamente el tutorial."
+msgid "This page is shown to participants when they start a conversation after they successfully complete the tutorial."
+msgstr "Esta página se muestra a los participantes cuando inician una conversación después de completar correctamente el tutorial."
 
 #: src/components/project/brief/ReceiptOriginLink.tsx
 msgid "This project started from a receipt."
 msgstr "Este proyecto empezó a partir de un recibo."
+
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "This project uses the original portal"
+msgstr "Este proyecto usa el portal original"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #~ msgid "This prompt guides how the AI responds to participants. Customize it to shape the type of feedback or engagement you want to encourage."
@@ -822,6 +877,11 @@ msgstr "Título"
 #: src/components/project/portal-editor/sections/verify.tsx
 #~ msgid "To do"
 #~ msgstr "Tarea pendiente"
+
+#: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/verify.tsx
+msgid "Topics"
+msgstr "Temas"
 
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Try again"
@@ -854,17 +914,29 @@ msgstr "Tarjetas del tutorial"
 msgid "Ukrainian (only ECHO features, transcription and summaries)"
 msgstr "Ucraniano (solo funciones de ECHO, transcripción y resúmenes)"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Upgrade this project"
+msgstr "Actualizar este proyecto"
+
 #. js-lingui-explicit-id
 #: src/components/project/portal-editor/sectionLabels.ts
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "dashboard.dembrane.verify.title"
 msgstr "Verificar"
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Verify stays off. Groups can finish after the last card."
+msgstr "La verificación seguirá desactivada. Los grupos podrán terminar tras la última tarjeta."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 #~ msgid "Verify topics"
 #~ msgstr "Verificar temas"
+
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Verify will use your selected topics in one summary. Groups can check and edit their receipt."
+msgstr "La verificación reunirá los temas elegidos en un solo resumen. Los grupos podrán revisar y editar su comprobante."
 
 #: src/components/project/advanced/ProjectAdvancedRoute.tsx
 msgid "Webhooks"
@@ -926,9 +998,17 @@ msgstr "Quiénes participaron"
 msgid "You have used every try for this hour. Try again later."
 msgstr "Has usado todos los intentos de esta hora. Vuelve a probar más tarde."
 
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Your custom prompt stays active."
+msgstr "Tus instrucciones personalizadas seguirán activas."
+
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Your own topics"
 msgstr "Tus propios temas"
+
+#: src/components/project/portal-editor/PortalUpgrade.tsx
+msgid "Your saved prompt stays available. It is not the active mode."
+msgstr "Tus instrucciones guardadas seguirán disponibles. Ahora no están activas."
 
 #: src/components/project/portal-editor/try-it/TryItAction.tsx
 msgid "Your settings changed. The preview shows the result of the earlier ones."

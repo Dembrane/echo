@@ -67,6 +67,7 @@ vi.mock("@/components/project/hooks", () => ({
 	}),
 	useUpdateProjectByIdMutation: () => ({
 		isPending: false,
+		mutate: updateMutateAsync,
 		mutateAsync: updateMutateAsync,
 	}),
 }));
@@ -816,4 +817,35 @@ describe("portal editor pages: Try it", () => {
 		renderPage("welcome", "title");
 		expect(screen.queryByTestId("portal-try")).toBeNull();
 	});
+});
+
+it("previews the original text and custom prompt, writing only on explicit upgrade", async () => {
+	renderPage("welcome", "description", {
+		default_conversation_description:
+			"Welcome.\n1. What do you need?\n2. What do you need?",
+		get_reply_mode: null,
+		get_reply_prompt: "Ask about the last mile.",
+		is_card_portal_enabled: false,
+		is_get_reply_enabled: true,
+	});
+	expect(screen.queryByTestId("portal-editor-talk-card-add")).toBeNull();
+	fireEvent.click(screen.getByTestId("portal-upgrade-review"));
+	expect(await screen.findAllByText("What do you need?")).toHaveLength(2);
+	expect(screen.getByText("Ask about the last mile.")).toBeTruthy();
+	expect(screen.getByText("Your custom prompt stays active.")).toBeTruthy();
+	expect(updateMutateAsync).not.toHaveBeenCalled();
+	fireEvent.click(screen.getByTestId("portal-upgrade-confirm"));
+	expect(updateMutateAsync).toHaveBeenCalledWith(
+		{ id: "p1", payload: { is_card_portal_enabled: true } },
+		expect.anything(),
+	);
+});
+
+it("observers can inspect the upgrade without switching the project", async () => {
+	role.current = "observer";
+	renderPage("welcome", "language", { is_card_portal_enabled: false });
+	fireEvent.click(screen.getByTestId("portal-upgrade-review"));
+	expect(await screen.findByText("Review the new portal")).toBeTruthy();
+	expect(screen.queryByTestId("portal-upgrade-confirm")).toBeNull();
+	expect(updateMutateAsync).not.toHaveBeenCalled();
 });

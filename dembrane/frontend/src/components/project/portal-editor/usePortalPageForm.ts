@@ -83,6 +83,12 @@ export function usePortalPageForm({
 			const payload: Partial<Project> & Record<string, unknown> = {
 				...(projectPayload as Partial<Project>),
 			};
+			// Keep dormant prompts, missing modes and a classic project's template intact.
+			if (project.is_card_portal_enabled === false)
+				delete payload.receipt_template;
+			for (const key of ["get_reply_mode", "get_reply_prompt"] as const) {
+				if (payload[key] === savedValuesRef.current[key]) delete payload[key];
+			}
 			if (fields.includes("language")) {
 				const languageUpdate = projectLanguageForUpdate(
 					language,
@@ -151,6 +157,7 @@ export function usePortalPageForm({
 			fields,
 			section,
 			project.id,
+			project.is_card_portal_enabled,
 			project.is_project_notification_subscription_allowed,
 			updateProjectMutation,
 			queryClient,

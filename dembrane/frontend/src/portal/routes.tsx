@@ -9,8 +9,33 @@ import { ParticipantConversationText } from "./components/conversation/text/Part
 import { openLaterScreen } from "./laterScreens";
 import { ParticipantErrorPage } from "./layout/ParticipantErrorPage";
 import { ParticipantLayout } from "./layout/ParticipantLayout";
+import { VersionedScreen } from "./PortalVersion";
 import { ParticipantStartRoute } from "./routes/ParticipantStart";
 
+const ClassicAudio = createLazyNamedRoute(
+	() => openLaterScreen("classicAudio"),
+	"ParticipantConversationAudio",
+);
+const ClassicTalk = createLazyNamedRoute(
+	() => openLaterScreen("classicTalk"),
+	"ParticipantConversationAudioContent",
+);
+const ClassicFinish = createLazyNamedRoute(
+	() => openLaterScreen("classicFinish"),
+	"ParticipantPostConversation",
+);
+const ClassicVerify = createLazyNamedRoute(
+	() => openLaterScreen("classicVerify"),
+	"VerifySelection",
+);
+const ClassicApprove = createLazyNamedRoute(
+	() => openLaterScreen("classicApprove"),
+	"VerifyArtefact",
+);
+const ClassicRefine = createLazyNamedRoute(
+	() => openLaterScreen("classicRefine"),
+	"RefineSelection",
+);
 const ReceiptDeck = createLazyNamedRoute(
 	() => openLaterScreen("receiptDeck"),
 	"ReceiptDeck",
@@ -60,7 +85,11 @@ export const participantRoutes: RouteObject[] = [
 				children: [
 					{
 						// Talk: the card deck, with the AI's follow-ups when Explore is on.
-						element: <ParticipantConversationAudioContent />,
+						element: (
+							<VersionedScreen classic={<ClassicTalk />}>
+								<ParticipantConversationAudioContent />
+							</VersionedScreen>
+						),
 						index: true,
 					},
 					{
@@ -70,25 +99,41 @@ export const participantRoutes: RouteObject[] = [
 					},
 					{
 						// The retired refine screen's address, from portal bundles and bookmarks.
-						element: <Navigate to=".." replace />,
+						element: (
+							<VersionedScreen classic={<ClassicRefine />}>
+								<Navigate to=".." replace />
+							</VersionedScreen>
+						),
 						path: "refine",
 					},
 					{
 						children: [
 							{
-								element: <ReceiptDeck />,
+								element: (
+									<VersionedScreen classic={<ClassicVerify />}>
+										<ReceiptDeck />
+									</VersionedScreen>
+								),
 								index: true,
 							},
 							{
 								// The old approve screen's address, from portal bundles still open.
-								element: <Navigate to=".." replace />,
+								element: (
+									<VersionedScreen classic={<ClassicApprove />}>
+										<Navigate to=".." replace />
+									</VersionedScreen>
+								),
 								path: "approve",
 							},
 						],
 						path: "verify",
 					},
 				],
-				element: <ParticipantConversationAudio />,
+				element: (
+					<VersionedScreen classic={<ClassicAudio />}>
+						<ParticipantConversationAudio />
+					</VersionedScreen>
+				),
 				path: "conversation/:conversationId",
 			},
 			{
@@ -96,7 +141,11 @@ export const participantRoutes: RouteObject[] = [
 				path: "conversation/:conversationId/text",
 			},
 			{
-				element: <ParticipantPostConversation />,
+				element: (
+					<VersionedScreen classic={<ClassicFinish />}>
+						<ParticipantPostConversation />
+					</VersionedScreen>
+				),
 				path: "conversation/:conversationId/finish",
 			},
 			{

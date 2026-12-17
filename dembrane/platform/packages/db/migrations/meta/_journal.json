@@ -533,6 +533,13 @@
       "when": 1797068957118,
       "tag": "0075_expand_conversation_flow",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797500490754,
+      "tag": "0076_expand_card_portal",
+      "breakpoints": true
     }
   ]
 }

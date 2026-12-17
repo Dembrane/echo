@@ -90,15 +90,7 @@ export function hostCards(description: string | null) {
     }
     flush();
   }
-  const seen = new Set<string>();
-  return cards
-    .filter((c) => {
-      const key = c.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .slice(0, 12);
+  return cards;
 }
 
 const replyScope = (id: string) =>

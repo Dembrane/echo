@@ -3,6 +3,13 @@
 // and prefetched once the portal is idle so a tap mid-session, often on a poor
 // network, doesn't wait on a download.
 export const laterScreens = {
+	classicApprove: () => import("./classic/VerifyArtefact"),
+	classicAudio: () => import("./classic/ParticipantConversationAudio"),
+	classicFinish: () => import("./classic/ParticipantPostConversation"),
+	classicRefine: () => import("./classic/RefineSelection"),
+	classicTalk: () => import("./classic/ParticipantConversationAudioContent"),
+	classicVerify: () => import("./classic/VerifySelection"),
+
 	finish: () => import("./routes/ParticipantPostConversation"),
 	receiptDeck: () => import("./components/verify/ReceiptDeck"),
 };
@@ -40,9 +47,10 @@ const reloadOnce = (): boolean => {
 export const openLaterScreen = <K extends LaterScreen>(
 	screen: K,
 ): ReturnType<(typeof laterScreens)[K]> =>
-	loadWithRetry(laterScreens[screen], screen === "finish") as ReturnType<
-		(typeof laterScreens)[K]
-	>;
+	loadWithRetry(
+		laterScreens[screen],
+		screen === "finish" || screen === "classicFinish",
+	) as ReturnType<(typeof laterScreens)[K]>;
 
 const loadWithRetry = async (
 	load: () => Promise<unknown>,
@@ -65,9 +73,10 @@ const loadWithRetry = async (
 };
 
 /** Fetches every later screen in the background, after the first render settles. */
-export const prefetchLaterScreens = (): (() => void) => {
+export const prefetchLaterScreens = (classic = false): (() => void) => {
 	const prefetch = () => {
-		for (const load of Object.values(laterScreens)) {
+		for (const [key, load] of Object.entries(laterScreens)) {
+			if (key.startsWith("classic") !== classic) continue;
 			// A failure here is retried by openLaterScreen when the screen opens.
 			load().catch(() => {});
 		}

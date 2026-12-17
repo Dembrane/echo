@@ -46,18 +46,20 @@ const reportPath = { project_id: required(str()), report_id: required(int()) };
 const updateShape = Object.fromEntries(
   PROJECT_UPDATE_FIELDS.map((f) => {
     const kind =
-      f === "host_guide" || f === "receipt_template"
-        ? dict()
-        : f === "conversation_ask_for_participant_name_label"
-          ? str({ max: NAME_LABEL_MAX })
-          : f === "legal_basis"
-            ? literal("client-managed", "consent", "dembrane-events")
-            : f.startsWith("is_") ||
-                f.startsWith("default_conversation_ask") ||
-                f === "anonymize_transcripts" ||
-                f === "enable_ai_title_and_tags"
-              ? bool()
-              : str();
+      f === "explore_card_positions"
+        ? list(int({ ge: 0 }))
+        : f === "host_guide" || f === "receipt_template"
+          ? dict()
+          : f === "conversation_ask_for_participant_name_label"
+            ? str({ max: NAME_LABEL_MAX })
+            : f === "legal_basis"
+              ? literal("client-managed", "consent", "dembrane-events")
+              : f.startsWith("is_") ||
+                  f.startsWith("default_conversation_ask") ||
+                  f === "anonymize_transcripts" ||
+                  f === "enable_ai_title_and_tags"
+                ? bool()
+                : str();
     return [f, optional(nullable(kind as p.Type<unknown>), null)];
   }),
 );

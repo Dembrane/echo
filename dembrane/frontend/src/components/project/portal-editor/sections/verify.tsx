@@ -105,6 +105,7 @@ export const useVerifyOptions = ({
 }: SectionProps): SectionContent => {
 	const { control, formState, setValue, getValues } = page.form;
 	const v = page.values;
+	const classic = project.is_card_portal_enabled === false;
 	const rows = useTopicRows(verificationTopics, v.language);
 	const custom = rows.filter((r) => r.is_custom);
 	const selected = v.verification_topics ?? [];
@@ -196,15 +197,19 @@ export const useVerifyOptions = ({
 			render={({ field }) => (
 				<Stack gap="xs">
 					<FormLabel
-						label={t`Summary focus`}
+						label={classic ? t`Topics` : t`Summary focus`}
 						isDirty={!!formState.dirtyFields.verification_topics}
 						error={formState.errors.verification_topics?.message}
 					/>
 					<Text size="sm" c="dimmed">
-						<Trans>
-							Pick what the summary should pay attention to. Everything you pick
-							shapes one summary.
-						</Trans>
+						{classic ? (
+							<Trans>Participants choose a topic to check.</Trans>
+						) : (
+							<Trans>
+								Pick what the summary should pay attention to. Everything you
+								pick shapes one summary.
+							</Trans>
+						)}
 					</Text>
 					{isVerificationTopicsLoading ? (
 						<Text size="sm" c="dimmed">
@@ -541,11 +546,17 @@ export const useVerifyOptions = ({
 				body: (
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
-							<Trans>
-								Participants can check, correct and approve each part of their
-								receipt. Open the conversation to see which version they
-								approved and what they changed.
-							</Trans>
+							{classic ? (
+								<Trans>
+									Groups can choose a topic, review the draft and approve it.
+								</Trans>
+							) : (
+								<Trans>
+									Participants can check, correct and approve each part of their
+									receipt. Open the conversation to see which version they
+									approved and what they changed.
+								</Trans>
+							)}
 						</Text>
 						<Controller
 							name="is_verify_enabled"
@@ -654,7 +665,9 @@ export const useVerifyOptions = ({
 				title: t`Title`,
 			},
 			topics: {
-				body: (
+				body: classic ? (
+					topicsList
+				) : (
 					<Stack gap="md">
 						{blockSwitch(
 							"summary",
@@ -664,13 +677,14 @@ export const useVerifyOptions = ({
 						{receipt.summary.on && topicsList}
 					</Stack>
 				),
-				summary: receipt.summary.on
-					? rows
-							.filter((r) => selected.includes(r.key))
-							.map((r) => r.label)
-							.join(", ") || t`None`
-					: t`Off`,
-				title: t`Summary`,
+				summary:
+					classic || receipt.summary.on
+						? rows
+								.filter((r) => selected.includes(r.key))
+								.map((r) => r.label)
+								.join(", ") || t`None`
+						: t`Off`,
+				title: classic ? t`Topics` : t`Summary`,
 			},
 			who: {
 				body: (

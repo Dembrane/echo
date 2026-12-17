@@ -239,6 +239,9 @@ export async function publicProject(d: PortalDeps, projectId: string) {
     tags: tags.map((t) => ({ id: t.id, text: t.text })),
     is_conversation_allowed: project.is_conversation_allowed,
     is_get_reply_enabled: project.is_get_reply_enabled,
+    is_card_portal_enabled: project.is_card_portal_enabled,
+    explore_card_positions: project.explore_card_positions,
+    is_project_invite_enabled: project.is_project_invite_enabled,
     is_verify_enabled: project.is_verify_enabled,
     is_verify_on_finish_enabled: project.is_verify_on_finish_enabled,
     is_project_notification_subscription_allowed:

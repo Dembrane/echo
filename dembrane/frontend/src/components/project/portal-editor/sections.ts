@@ -7,6 +7,7 @@ import { SECTION_KEYS, type SectionKey } from "./sectionKeys";
 
 /** What decides whether an option applies, beyond the page's own values. */
 export interface OptionFlags {
+	classic?: boolean;
 	/** Asking for email shows (ENABLE_PARTICIPANT_EMAIL, or the project has it on). */
 	showAskForEmail: boolean;
 	/** Report notifications show (the same flag, or the project has them on). */
@@ -155,9 +156,15 @@ export const applicableOptions = (
 	values: PortalFormValues,
 	flags: OptionFlags,
 ): OptionDef[] =>
-	SECTIONS[section].options.filter(
-		(o) => !o.applies || o.applies(values, flags),
-	);
+	SECTIONS[section].options.filter((o) => {
+		if (
+			flags.classic &&
+			(o.key === "instructions" ||
+				(section === "verify" && ["title", "who", "moments"].includes(o.key)))
+		)
+			return false;
+		return !o.applies || o.applies(values, flags);
+	});
 
 /** The option the address names when it applies, else the first. */
 export const resolveOption = (

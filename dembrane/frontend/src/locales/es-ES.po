@@ -39,217 +39,6 @@ msgstr "¡De nuevo por aquí!"
 #~ msgid "participant.modal.interruption.uploading"
 #~ msgstr "Subiendo audio..."
 
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "participant.modal.refine.info.title.both"
-#~ msgstr "\"ECHO\" disponible pronto"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "participant.modal.echo.info.title.go.deeper"
-#~ msgstr "\"Explorar\" disponible pronto"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "participant.modal.echo.info.title.concrete"
-#~ msgstr "\"Verificar\" disponible pronto"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "participant.concrete.action.button.approve"
-#~ msgstr "aprobar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.modal.verify_reminder.title"
-#~ msgstr "Antes de terminar"
-
-#. js-lingui-explicit-id
-#: src/portal/layout/ParticipantHeader.tsx
-#~ msgid "participant.concrete.instructions.button.cancel"
-#~ msgstr "cancelar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "participant.concrete.action.button.cancel"
-#~ msgstr "cancelar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx
-#~ msgid "participant.refine.verify.line"
-#~ msgstr "Revisad lo que hemos recogido juntos"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.modal.verify_reminder.description"
-#~ msgstr "¿Revisar lo que hemos recogido juntos? Lleva más o menos un minuto."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifySelection.tsx
-#~ msgid "participant.verify.selection.button.next"
-#~ msgstr "Continuar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-#~ msgid "participant.verify.instructions.button.next"
-#~ msgstr "Continuar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx
-#: src/portal/components/refine/RefineSelection.tsx
-#~ msgid "participant.refine.cooling.down"
-#~ msgstr "Enfriándose. Disponible en {0}"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx
-#~ msgid "participant.echo.explore"
-#~ msgstr "Explorar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineButtonLabel.tsx
-#~ msgid "participant.button.refine.explore"
-#~ msgstr "Explorar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "participant.modal.echo.info.title"
-#~ msgstr "Función disponible pronto"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.button.stop.finish"
-#~ msgstr "Finalizar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx
-#~ msgid "participant.refine.explore.line"
-#~ msgstr "Recibid una pregunta para profundizar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "participant.button.i.understand"
-#~ msgstr "Entiendo"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-#~ msgid "participant.verify.instructions.approve.artefact"
-#~ msgstr "Si está satisfecho con {objectLabel}, haga clic en \"Aprobar\" para mostrar que se siente escuchado."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefactLoading.tsx
-#~ msgid "participant.concrete.loading.artefact"
-#~ msgstr "Cargando artefacto"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-#~ msgid "participant.verify.instructions.revise.artefact"
-#~ msgstr "Una vez que haya discutido, presione \"revisar\" para que {objectLabel} cambie y refleje su discusión."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-#~ msgid "participant.verify.instructions.read.aloud"
-#~ msgstr "Una vez que reciba {objectLabel}, léalo en voz alta y comparta en voz alta lo que desea cambiar, si es necesario."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.modal.pause.title"
-#~ msgstr "Grabación pausada"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "participant.regenerating.outcome"
-#~ msgstr "Regenerando el resultado"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.button.stop.resume"
-#~ msgstr "Reanudar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "participant.concrete.action.button.revise"
-#~ msgstr "revisar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "participant.concrete.action.button.save"
-#~ msgstr "guardar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.button.verify_prompt.skip"
-#~ msgstr "Omitir"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "participant.modal.refine.info.available.in"
-#~ msgstr "Esta función estará disponible en {remainingTime} segundos."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "participant.concrete.regenerating.artefact.description"
-#~ msgstr "Esto solo tomará unos momentos"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyArtefactLoading.tsx
-#~ msgid "participant.concrete.loading.artefact.description"
-#~ msgstr "Esto solo tomará un momento"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
-#~ msgid "participant.banner.verification_required"
-#~ msgstr "Verificación requerida"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx
-#~ msgid "participant.echo.verify"
-#~ msgstr "Verificar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineButtonLabel.tsx
-#~ msgid "participant.button.refine.verify"
-#~ msgstr "Verificar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
-#~ msgid "participant.button.verify_prompt.verify"
-#~ msgstr "Verificar"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "participant.modal.refine.info.reason"
-#~ msgstr "Primero necesitamos un poco más de vuestra conversación. Seguid grabando."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifySelection.tsx
-#~ msgid "participant.verify.selection.title"
-#~ msgstr "¿Qué desea verificar?"
-
-#. js-lingui-explicit-id
-#: src/portal/components/refine/RefineSelection.tsx
-#~ msgid "participant.refine.choice.title"
-#~ msgstr "¿Qué os ayudaría ahora?"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-#~ msgid "participant.verify.instructions.receive.artefact"
-#~ msgstr "Pronto recibirá {objectLabel} para verificar."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/VerifyInstructions.tsx
-#~ msgid "participant.verify.instructions.approval.helps"
-#~ msgstr "¡Su aprobación nos ayuda a comprender lo que realmente piensa!"
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-#~ msgid "participant.explore.generic.error.message"
-#~ msgstr "Algo salió mal. Inténtelo de nuevo presionando el botón <0>Explorar</0>, o contacte con soporte si el problema continúa."
-
-#. js-lingui-explicit-id
-#: src/portal/components/conversation/audio/EchoErrorAlert.tsx
-#~ msgid "participant.go.deeper.content.policy.violation.error.message"
-#~ msgstr "Lo sentimos, no podemos procesar esta solicitud debido a la política de contenido del proveedor de LLM."
-
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} retenidas"
@@ -262,9 +51,24 @@ msgstr "· con error"
 #~ msgid "· suggested: {suggested}"
 #~ msgstr "· sugerido: {suggested}"
 
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "participant.modal.refine.info.title.both"
+msgstr "\"ECHO\" disponible pronto"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "participant.modal.echo.info.title.go.deeper"
+msgstr "\"Explorar\" disponible pronto"
+
 #: src/components/popcorn/PopcornScreenSettings.tsx
 msgid "\"made with dembrane\" stays on the screen."
 msgstr "\"hecho con dembrane\" permanece en pantalla."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "participant.modal.echo.info.title.concrete"
+msgstr "\"Verificar\" disponible pronto"
 
 #: src/components/settings/MyAccessCard.tsx
 msgid "(direct workspace access)"
@@ -1861,6 +1665,7 @@ msgstr "Actividad"
 #: src/routes/organisation/OrganisationRoute.tsx
 #: src/routes/organisation/OrganisationRoute.tsx
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 #: src/components/chat/TagsUpdateSuggestionCard.tsx
 #: src/components/billing/BillingManager.tsx
 msgid "Add"
@@ -2057,6 +1862,7 @@ msgid "Added by a host"
 msgstr "Añadido por un host"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Added emails"
 msgstr "E-mails añadidos"
 
@@ -2746,6 +2552,11 @@ msgstr "Acercándose a un límite este mes"
 msgid "Approaching limit: {0} / 32,000 characters"
 msgstr "Cerca del límite: {0} / 32.000 caracteres"
 
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "participant.concrete.action.button.approve"
+msgstr "aprobar"
+
 #: src/components/workspace/SupportAccessSection.tsx
 #: src/components/workspace/AccessRequestsList.tsx
 msgid "Approve"
@@ -3163,6 +2974,7 @@ msgstr "Distancia media de baja dimensión (por defecto: 10)"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "participant.modal.upload_awaiting_connection"
 msgstr "Esperando conexión: {sent} de {total, plural, one {# parte enviada} other {# partes enviadas}}"
 
@@ -3203,6 +3015,7 @@ msgstr "Volver"
 #: src/portal/components/verify/ReceiptDock.tsx
 #: src/portal/components/start/ParticipantOnboardingCards.tsx
 #: src/portal/components/conversation/audio/TalkDock.tsx
+#: src/portal/classic/ParticipantHeader.tsx
 msgid "participant.button.back"
 msgstr "Volver"
 
@@ -3273,6 +3086,11 @@ msgstr "Antes de este historial de versiones"
 #: src/components/agent-access/AgentRiskNotice.tsx
 msgid "Before you connect an agent"
 msgstr "Antes de conectar un agente"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
+msgid "participant.modal.verify_reminder.title"
+msgstr "Antes de terminar"
 
 #: src/features/support/AskBox.tsx
 #~ msgid "Before you send"
@@ -3558,6 +3376,16 @@ msgstr "Cancelar"
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 msgid "participant.button.finish.cancel.text.mode"
 msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "participant.concrete.action.button.cancel"
+msgstr "cancelar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/ParticipantHeader.tsx
+msgid "participant.concrete.instructions.button.cancel"
+msgstr "cancelar"
 
 #. js-lingui-explicit-id
 #: src/components/conversation/SelectAllConfirmationModal.tsx
@@ -3946,13 +3774,23 @@ msgstr "Verificar acceso al micrófono"
 msgid "Check the text and images, then try again"
 msgstr "Revise el texto y las imágenes e inténtelo de nuevo"
 
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "Check what we captured together, or get a question to go deeper."
-#~ msgstr "Revisad lo que hemos recogido juntos o recibid una pregunta para profundizar."
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineSelection.tsx
+msgid "participant.refine.verify.line"
+msgstr "Revisad lo que hemos recogido juntos"
 
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "Check what we captured together."
-#~ msgstr "Revisad lo que hemos recogido juntos."
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "Check what we captured together, or get a question to go deeper."
+msgstr "Revisad lo que hemos recogido juntos o recibid una pregunta para profundizar."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
+msgid "participant.modal.verify_reminder.description"
+msgstr "¿Revisar lo que hemos recogido juntos? Lleva más o menos un minuto."
+
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "Check what we captured together."
+msgstr "Revisad lo que hemos recogido juntos."
 
 #: src/routes/auth/Register.tsx
 #: src/routes/auth/CheckYourEmail.tsx
@@ -4421,6 +4259,7 @@ msgid "Connection lost. Reload for the answer."
 msgstr "Conexión perdida. Recarga para ver la respuesta."
 
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "Connection lost. Your audio will continue to be saved on device."
 msgstr "Conexión perdida. Tu audio se seguirá guardando en tu dispositivo."
 
@@ -4516,6 +4355,16 @@ msgstr "Continuar"
 #. js-lingui-explicit-id
 #: src/portal/components/settings/MicrophoneCheck.tsx
 msgid "participant.button.continue"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifySelection.tsx
+msgid "participant.verify.selection.button.next"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyInstructions.tsx
+msgid "participant.verify.instructions.button.next"
 msgstr "Continuar"
 
 #: src/components/workspace/FeatureGate.tsx
@@ -4674,6 +4523,14 @@ msgstr "Las conversaciones usan el canal de transcripción actualizado Dembrane-
 #: src/components/report/ReportTimeline.tsx
 msgid "Conversations: {0}"
 msgstr "Conversaciones: {0}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: actions.cooldown.verify.formattedTime
+#. placeholder {0}: actions.cooldown.echo.formattedTime
+#: src/portal/classic/RefineSelection.tsx
+#: src/portal/classic/RefineSelection.tsx
+msgid "participant.refine.cooling.down"
+msgstr "Enfriándose. Disponible en {0}"
 
 #: src/routes/project/report/ProjectReportRoute.tsx
 #: src/portal/components/ParticipantShareModal.tsx
@@ -5689,6 +5546,7 @@ msgid "Do you plan to use dembrane in health, education, recruitment, critical i
 msgstr "¿Planeas usar dembrane en contextos de salud, educación, selección de personal, gestión de infraestructuras críticas, orden público o justicia?"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Do you want to stay in the loop?"
 msgstr "¿Quieres estar en el bucle?"
 
@@ -5930,6 +5788,7 @@ msgstr "Transcripciones más fáciles de leer"
 #: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/components/verify/ReceiptItem.tsx
 #: src/portal/components/verify/ReceiptDock.tsx
+#: src/portal/classic/VerifyArtefact.tsx
 #: src/components/results/curate/RowTools.tsx
 #: src/components/results/curate/RowTools.tsx
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
@@ -6082,6 +5941,7 @@ msgid "error.action.contact_admin"
 msgstr "Escribe a tu administrador"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "email@work.com"
 msgstr "email@trabajo.com"
 
@@ -6410,6 +6270,16 @@ msgstr "Caduca"
 msgid "Expiring soon"
 msgstr "Caduca pronto"
 
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineSelection.tsx
+msgid "participant.echo.explore"
+msgstr "Explorar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineButtonLabel.tsx
+msgid "participant.button.refine.explore"
+msgstr "Explorar"
+
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 #: src/components/project/PortalSettingsOverview.tsx
 msgid "Explore"
@@ -6555,12 +6425,13 @@ msgstr "Error al eliminar la respuesta"
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
+#: src/portal/classic/ParticipantConversationAudio.tsx
 msgid "Failed to finish conversation. Please try again."
 msgstr "Error al finalizar la conversación. Por favor, inténtalo de nuevo."
 
-#: src/portal/components/verify/VerifySelection.tsx
-#~ msgid "Failed to generate {label}. Please try again."
-#~ msgstr "Error al generar {label}. Por favor, inténtalo de nuevo."
+#: src/portal/classic/VerifySelection.tsx
+msgid "Failed to generate {label}. Please try again."
+msgstr "Error al generar {label}. Por favor, inténtalo de nuevo."
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Failed to generate the summary. Please try again later."
@@ -6597,9 +6468,9 @@ msgstr "Error al marcar el anuncio como no leído"
 msgid "Failed to regenerate the summary. Please try again later."
 msgstr "Error al regenerar el resumen. Por favor, inténtalo de nuevo más tarde."
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Failed to reload. Please try again."
-#~ msgstr "Error al recargar. Por favor, inténtalo de nuevo."
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Failed to reload. Please try again."
+msgstr "Error al recargar. Por favor, inténtalo de nuevo."
 
 #: src/components/settings/AccountSettingsCard.tsx
 msgid "Failed to remove avatar"
@@ -6618,6 +6489,7 @@ msgid "Failed to retranscribe conversation. Please try again."
 msgstr "Error al retranscribir la conversación. Por favor, inténtalo de nuevo."
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
+#: src/portal/classic/ParticipantConversationAudio.tsx
 msgid "Failed to stop recording on device change. Please try again."
 msgstr "Error al detener la grabación al cambiar el dispositivo. Por favor, inténtalo de nuevo."
 
@@ -6658,6 +6530,11 @@ msgstr "Repulsión de pares lejanos: {0}"
 #: src/components/ai-provider/hooks.ts
 msgid "Fast model"
 msgstr "Modelo rápido"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "participant.modal.echo.info.title"
+msgstr "Función disponible pronto"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Feedback on"
@@ -6792,7 +6669,13 @@ msgstr "Finalizar"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
+#: src/portal/classic/ParticipantConversationAudio.tsx
 msgid "participant.button.finish"
+msgstr "Finalizar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
+msgid "participant.button.stop.finish"
 msgstr "Finalizar"
 
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
@@ -7188,9 +7071,14 @@ msgstr "Generando el resumen. Espera..."
 msgid "Generating your report..."
 msgstr "Generando tu informe..."
 
-#: src/portal/components/conversation/audio/RefineInfoModal.tsx
-#~ msgid "Get a question to go deeper."
-#~ msgstr "Recibid una pregunta para profundizar."
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineSelection.tsx
+msgid "participant.refine.explore.line"
+msgstr "Recibid una pregunta para profundizar"
+
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "Get a question to go deeper."
+msgstr "Recibid una pregunta para profundizar."
 
 #: src/components/release/releaseHistory.ts
 msgid "Get a reply during a conversation"
@@ -7417,9 +7305,9 @@ msgstr "Oculto para los miembros de la organización. Los administradores de la 
 msgid "hidden from this presentation"
 msgstr "oculto en esta presentación"
 
-#: src/portal/components/verify/VerifySelection.tsx
-#~ msgid "Hidden gem"
-#~ msgstr "Joya oculta"
+#: src/portal/classic/VerifySelection.tsx
+msgid "Hidden gem"
+msgstr "Joya oculta"
 
 #: src/components/results/ResultRow.tsx
 #: src/components/results/ResultRow.tsx
@@ -7615,6 +7503,11 @@ msgstr "Necesito que sea compatible con un idioma específico"
 msgid "I need strict privacy guarantees"
 msgstr "Necesito garantías estrictas de privacidad"
 
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "participant.button.i.understand"
+msgstr "Entiendo"
+
 #: src/components/agent-access/AgentAccessSection.tsx
 msgid "I understand"
 msgstr "Entendido"
@@ -7665,6 +7558,11 @@ msgstr "Si existe una cuenta para <0>{0}</0>, le hemos enviado un enlace para re
 #: src/components/common/FeedbackPortalModal.tsx
 msgid "If what you've spotted involves data visible to the wrong people, someone having access they shouldn't, or a possible security vulnerability, please use our <0>security reporting form</0> instead. It reaches a different team on a faster track. For anything urgent, email <1>privacy@dembrane.com</1>"
 msgstr "Si lo que has detectado implica datos visibles para personas equivocadas, alguien con un acceso que no debería tener, o una posible vulnerabilidad de seguridad, utiliza nuestro <0>formulario de notificación de seguridad</0>. Llega a otro equipo por una vía más rápida. Para cualquier urgencia, escribe a <1>privacy@dembrane.com</1>"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyInstructions.tsx
+msgid "participant.verify.instructions.approve.artefact"
+msgstr "Si está satisfecho con {objectLabel}, haga clic en \"Aprobar\" para mostrar que se siente escuchado."
 
 #: src/components/billing/BillingManager.tsx
 msgid "If you need something different, we will draft an offer for your use case."
@@ -8720,6 +8618,11 @@ msgstr "Cargando"
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Loading actions..."
 msgstr "Cargando acciones..."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefactLoading.tsx
+msgid "participant.concrete.loading.artefact"
+msgstr "Cargando artefacto"
 
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Loading collections..."
@@ -10038,9 +9941,9 @@ msgstr "No había ningún micrófono disponible. Comprueba que haya uno conectad
 msgid "No name"
 msgstr "Sin nombre"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "No new feedback detected yet. Please continue your discussion and try again soon."
-#~ msgstr "No se han detectado nuevos comentarios aún. Por favor, continúa tu discusión y vuelve a intentarlo pronto."
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "No new feedback detected yet. Please continue your discussion and try again soon."
+msgstr "No se han detectado nuevos comentarios aún. Por favor, continúa tu discusión y vuelve a intentarlo pronto."
 
 #: src/components/invite/InviteModal.tsx
 msgid "No new invites needed. Check the list below."
@@ -10300,9 +10203,9 @@ msgstr "Aún no hay uso en este ciclo."
 msgid "No valid audio files were selected. Please select audio files only (MP3, WAV, OGG, etc)."
 msgstr "No se seleccionaron archivos de audio válidos. Por favor, selecciona solo archivos de audio (MP3, WAV, OGG, etc)."
 
-#: src/portal/components/verify/VerifySelection.tsx
-#~ msgid "No verification topics are configured for this project."
-#~ msgstr "No hay temas de verificación configurados para este proyecto."
+#: src/portal/classic/VerifySelection.tsx
+msgid "No verification topics are configured for this project."
+msgstr "No hay temas de verificación configurados para este proyecto."
 
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/library/LibraryRoute.tsx
@@ -10725,6 +10628,16 @@ msgstr "En el plan Free, solo un proyecto permite grabar"
 #: src/components/project/RecordingPausedNotice.tsx
 msgid "On the free plan, uploads go to {name}."
 msgstr "En el plan Free, las subidas van a {name}."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyInstructions.tsx
+msgid "participant.verify.instructions.revise.artefact"
+msgstr "Una vez que haya discutido, presione \"revisar\" para que {objectLabel} cambie y refleje su discusión."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyInstructions.tsx
+msgid "participant.verify.instructions.read.aloud"
+msgstr "Una vez que reciba {objectLabel}, léalo en voz alta y comparta en voz alta lo que desea cambiar, si es necesario."
 
 #: src/components/map/panels/MapToolbar.tsx
 msgid "One at a time"
@@ -11286,21 +11199,21 @@ msgstr "Nuestra primera versión principal"
 msgid "Outcome"
 msgstr "Resultado"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Outcome approved successfully!"
-#~ msgstr "Resultado aprobado correctamente!"
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Outcome approved successfully!"
+msgstr "Resultado aprobado correctamente!"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Outcome reloaded successfully!"
-#~ msgstr "Resultado recargado correctamente!"
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Outcome reloaded successfully!"
+msgstr "Resultado recargado correctamente!"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Outcome revised successfully!"
-#~ msgstr "Resultado revisado correctamente!"
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Outcome revised successfully!"
+msgstr "Resultado revisado correctamente!"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Outcome updated!"
-#~ msgstr "Resultado actualizado!"
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Outcome updated!"
+msgstr "Resultado actualizado!"
 
 #: src/components/conversation/VerifiedArtefactsSection.tsx
 msgid "outcomes"
@@ -11516,9 +11429,9 @@ msgstr "Las contraseñas no coinciden"
 msgid "Pause physics"
 msgstr "Pausar física"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Pause reading"
-#~ msgstr "Pausar lectura"
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Pause reading"
+msgstr "Pausar lectura"
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Pause updates"
@@ -11782,6 +11695,7 @@ msgid "Please enable participation to enable sharing"
 msgstr "Por favor, habilite la participación para habilitar el uso compartido"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Please enter a valid email."
 msgstr "Por favor, ingrese un correo electrónico válido."
 
@@ -11792,6 +11706,7 @@ msgstr "Inicia sesión para continuar."
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11804,6 +11719,7 @@ msgstr ""
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
@@ -11816,10 +11732,12 @@ msgstr ""
 "Esta transcripción será anonimizada y su anfitrión no podrá escuchar su grabación."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon."
 msgstr "Escribe tu respuesta en el cuadro de abajo. También puedes grabarla pulsando el icono del micrófono."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid ""
 "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.\n"
 "This transcript will be anonymized."
@@ -12532,9 +12450,9 @@ msgstr "Reactivar plan"
 msgid "Read after {name} finished"
 msgstr "Leído cuando terminó {name}"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Read aloud"
-#~ msgstr "Leer en voz alta"
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Read aloud"
+msgstr "Leer en voz alta"
 
 #: src/components/release/releaseHistory.ts
 msgid "Read assistant answers as they arrive."
@@ -12724,6 +12642,7 @@ msgstr "Reconectando"
 #. js-lingui-explicit-id
 #: src/portal/components/frame/PortalChannel.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
+#: src/portal/classic/ParticipantConversationAudio.tsx
 msgid "participant.button.record"
 msgstr "Grabar"
 
@@ -12738,9 +12657,9 @@ msgstr "Grabar un mensaje de voz"
 msgid "participant.finish.record_another"
 msgstr "Grabar otra"
 
-#: src/portal/routes/ParticipantPostConversation.tsx
-#~ msgid "Record another conversation"
-#~ msgstr "Registrar otra conversación"
+#: src/portal/classic/ParticipantPostConversation.tsx
+msgid "Record another conversation"
+msgstr "Registrar otra conversación"
 
 #: src/components/project/RecordingPausedNotice.tsx
 msgid "Record in every project"
@@ -12807,6 +12726,11 @@ msgstr "Los enlaces de grabación pueden rellenar previamente el título, las et
 #: src/components/conversation/LiveFunnelSection.tsx
 msgid "Recording page"
 msgstr "Página de grabación"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
+msgid "participant.modal.pause.title"
+msgstr "Grabación pausada"
 
 #: src/components/conversation/ConversationEdit.tsx
 msgid "Recording started"
@@ -12897,6 +12821,11 @@ msgstr "¿Regenerar Popcorn?"
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Regenerate summary"
 msgstr "Regenerar resumen"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "participant.regenerating.outcome"
+msgstr "Regenerando el resultado"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 msgid "Regenerating the summary. Please wait..."
@@ -13007,6 +12936,7 @@ msgid "Remove avatar"
 msgstr "Eliminar avatar"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Remove email"
 msgstr "Eliminar correo electrónico"
 
@@ -13469,6 +13399,11 @@ msgstr "Resultados en todos los tickets, abiertos y resueltos."
 msgid "Results show in the language people spoke. Choose a language to translate every popcorn, quote, tension and stakeholder for this presentation; the originals are kept."
 msgstr "Los resultados se muestran en el idioma en que habló la gente. Elige un idioma para traducir cada popcorn, cita, tensión y parte interesada para esta presentación; se conservarán los originales."
 
+#. js-lingui-explicit-id
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
+msgid "participant.button.stop.resume"
+msgstr "Reanudar"
+
 #: src/components/map/renderers/LocalMapGraph.tsx
 #: src/components/map/panels/MapToolbar.tsx
 msgid "Resume physics"
@@ -13569,6 +13504,11 @@ msgstr "Revisar lo que has compartido"
 #: src/components/conversation/ProjectConversationsPanel.tsx
 msgid "Review, edit, and open every conversation in this project."
 msgstr "Revisa, edita y abre todas las conversaciones de este proyecto."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "participant.concrete.action.button.revise"
+msgstr "revisar"
 
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Revised from feedback"
@@ -13749,6 +13689,11 @@ msgstr "Guardar"
 #: src/portal/components/verify/ReceiptDock.tsx
 msgid "participant.receipt.action.save"
 msgstr "Guardar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "participant.concrete.action.button.save"
+msgstr "guardar"
 
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "Save access"
@@ -14518,6 +14463,8 @@ msgstr "Configurando"
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/components/frame/PortalChannel.tsx
 #: src/portal/components/frame/PortalChannel.tsx
+#: src/portal/classic/ParticipantHeader.tsx
+#: src/portal/classic/ParticipantHeader.tsx
 #: src/features/sidebar/views/workspace/WorkspaceSettingsView.tsx
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/user/UserSettingsView.tsx
@@ -14582,6 +14529,8 @@ msgstr "Compartir enlace"
 
 #: src/portal/layout/ParticipantHeader.tsx
 #: src/portal/layout/ParticipantHeader.tsx
+#: src/portal/classic/ParticipantHeader.tsx
+#: src/portal/classic/ParticipantHeader.tsx
 msgid "Share portal"
 msgstr "Compartir portal"
 
@@ -14612,6 +14561,7 @@ msgid "Share with workspace"
 msgstr "Compartir con el espacio de trabajo"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Share your details here"
 msgstr "Comparte tus detalles aquí"
 
@@ -14800,9 +14750,9 @@ msgstr "Muestra popcorn en hasta tres idiomas adicionales a la vez."
 msgid "Show projects"
 msgstr "Mostrar proyectos"
 
-#: src/portal/routes/ParticipantPostConversation.tsx
-#~ msgid "Show QR code"
-#~ msgstr "Mostrar código QR"
+#: src/portal/classic/ParticipantPostConversation.tsx
+msgid "Show QR code"
+msgstr "Mostrar código QR"
 
 #: src/components/common/ReferencesIconButton.tsx
 #: src/components/common/ReferencesIconButton.tsx
@@ -14956,6 +14906,11 @@ msgstr "Omitir"
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "participant.receipt.action.skip"
 msgstr "Saltar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
+msgid "participant.button.verify_prompt.skip"
+msgstr "Omitir"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
@@ -15128,9 +15083,14 @@ msgstr "Algo salió mal al transcribir. Vuelve a intentarlo."
 msgid "Something went wrong. Please open the link from your email again, or <0>start over</0>."
 msgstr "Algo ha fallado. Vuelve a abrir el enlace de tu correo o <0>empieza de nuevo</0>."
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Something went wrong. Please try again."
-#~ msgstr "Algo salió mal. Por favor, inténtalo de nuevo."
+#. js-lingui-explicit-id
+#: src/portal/classic/EchoErrorAlert.tsx
+msgid "participant.explore.generic.error.message"
+msgstr "Algo salió mal. Inténtelo de nuevo presionando el botón <0>Explorar</0>, o contacte con soporte si el problema continúa."
+
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Something went wrong. Please try again."
+msgstr "Algo salió mal. Por favor, inténtalo de nuevo."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts
@@ -15144,6 +15104,11 @@ msgstr "Algo salió mal. Vuelve a intentarlo y contacta con soporte si sigue ocu
 #: src/features/support/labels.ts
 #~ msgid "Something's wrong"
 #~ msgstr "Algo va mal"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/EchoErrorAlert.tsx
+msgid "participant.go.deeper.content.policy.violation.error.message"
+msgstr "Lo sentimos, no podemos procesar esta solicitud debido a la política de contenido del proveedor de LLM."
 
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ConversationsMiniList.tsx
@@ -15428,6 +15393,7 @@ msgstr "Detener"
 
 #. js-lingui-explicit-id
 #: src/portal/components/frame/PortalChannel.tsx
+#: src/portal/classic/ParticipantConversationAudio.tsx
 msgid "participant.button.stop"
 msgstr "Detener"
 
@@ -15506,6 +15472,7 @@ msgid "Subject"
 msgstr "Asunto"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Submit"
 msgstr "Enviar"
 
@@ -15765,11 +15732,13 @@ msgid "Switch to self-serve billing"
 msgstr "Cambiar a facturación de autoservicio"
 
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
+#: src/portal/classic/ParticipantConversationAudio.tsx
 msgid "Switch to text"
 msgstr "Cambiar a texto"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "participant.link.switch.text"
 msgstr "Cambiar a entrada de texto"
 
@@ -15976,10 +15945,12 @@ msgid "Text contributions and follow-up forms."
 msgstr "Aportaciones de texto y formularios de seguimiento."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you for participating!"
 msgstr "¡Gracias por participar!"
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Thank you!"
 msgstr "¡Gracias!"
 
@@ -16638,6 +16609,7 @@ msgid "Things like: A call with your DPO or CISO, a security review or custom DP
 msgstr "Por ejemplo: una llamada con tu DPO o CISO, una revisión de seguridad o una DPIA personalizada."
 
 #: src/portal/components/conversation/audio/ParticipantEchoMessages.tsx
+#: src/portal/classic/ParticipantEchoMessages.tsx
 msgid "Thinking..."
 msgstr "Pensando..."
 
@@ -16738,8 +16710,14 @@ msgid "This deployment shows up to {applied} nodes."
 msgstr "Este despliegue muestra hasta {applied} nodos."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "This email is already in the list."
 msgstr "Este correo electrónico ya está en la lista."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "participant.modal.refine.info.available.in"
+msgstr "Esta función estará disponible en {remainingTime} segundos."
 
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "This field already holds the proposed value."
@@ -17116,6 +17094,16 @@ msgstr "Esto creará una nueva conversación con el mismo audio pero una transcr
 msgid "add.tag.filter.modal.info"
 msgstr "Esto filtrará la lista de conversaciones para mostrar conversaciones con esta etiqueta."
 
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "participant.concrete.regenerating.artefact.description"
+msgstr "Esto solo tomará unos momentos"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyArtefactLoading.tsx
+msgid "participant.concrete.loading.artefact.description"
+msgstr "Esto solo tomará un momento"
+
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "this workspace"
 msgstr "este espacio de trabajo"
@@ -17233,6 +17221,7 @@ msgid "Timestamps and duration"
 msgstr "Marcas de tiempo y duración"
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid "Tip"
 msgstr "Consejo"
 
@@ -17783,9 +17772,9 @@ msgstr "Escribiendo"
 msgid "participant.outcome.error.title"
 msgstr "No se pudo cargar el resultado"
 
-#: src/portal/components/verify/VerifyArtefact.tsx
-#~ msgid "Unable to load the generated outcome. Please try again."
-#~ msgstr "No se pudo cargar el resultado generado. Por favor, inténtalo de nuevo."
+#: src/portal/classic/VerifyArtefact.tsx
+msgid "Unable to load the generated outcome. Please try again."
+msgstr "No se pudo cargar el resultado generado. Por favor, inténtalo de nuevo."
 
 #: src/components/conversation/ConversationChunkAudioTranscript.tsx
 msgid "Unable to process this chunk"
@@ -18131,6 +18120,7 @@ msgstr "Subida completada"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "participant.modal.upload_complete"
 msgstr "Subida completada: {sent} de {total, plural, one {# parte enviada} other {# partes enviadas}}"
 
@@ -18167,6 +18157,7 @@ msgstr "Subiendo archivos de audio"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
 msgid "participant.modal.upload_in_progress"
 msgstr "Subiendo audio: {sent} de {total, plural, one {# parte enviada} other {# partes enviadas}}"
 
@@ -18392,6 +18383,11 @@ msgstr "Los resultados de la verificación usan el idioma del proyecto."
 msgid "Verification prompts allow 10,000 characters, and verified outcomes have a copy button."
 msgstr "Las instrucciones de verificación admiten hasta 10.000 caracteres, y los resultados verificados tienen un botón para copiar."
 
+#. js-lingui-explicit-id
+#: src/portal/classic/ParticipantConversationAudioContent.tsx
+msgid "participant.banner.verification_required"
+msgstr "Verificación requerida"
+
 #: src/components/conversation/ConversationActivity.tsx
 msgid "Verification started"
 msgstr "Verificación iniciada"
@@ -18435,6 +18431,21 @@ msgstr "Artefactos verificados"
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
 msgid "participant.lens.verify"
 msgstr "Verify"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/StopRecordingConfirmationModal.tsx
+msgid "participant.button.verify_prompt.verify"
+msgstr "Verificar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineSelection.tsx
+msgid "participant.echo.verify"
+msgstr "Verificar"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineButtonLabel.tsx
+msgid "participant.button.refine.verify"
+msgstr "Verificar"
 
 #. js-lingui-explicit-id
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
@@ -18515,6 +18526,7 @@ msgid "participant.finish.view_receipt"
 msgstr "Ver tu comprobante"
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid "View your responses"
 msgstr "Ver tus respuestas"
 
@@ -18757,6 +18769,11 @@ msgstr "Ya recibimos tu versión anterior de este ticket. Vuelve a enviar para m
 msgid "We keep it in my shed and pass the key around."
 msgstr "Lo guardamos en mi cobertizo y nos pasamos la llave."
 
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineInfoModal.tsx
+msgid "participant.modal.refine.info.reason"
+msgstr "Primero necesitamos un poco más de vuestra conversación. Seguid grabando."
+
 #: src/features/support/labels.ts
 msgid "We replied"
 msgstr "Hemos respondido"
@@ -18794,6 +18811,7 @@ msgid "We still couldn't charge your method. Update it and try again."
 msgstr "Seguimos sin poder cobrar a tu método de pago. Actualízalo e inténtalo de nuevo."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "We will only send you a message if your host generates a report, we never share your details with anyone. You can opt out at any time."
 msgstr "Solo te enviaremos un mensaje si tu host genera un informe, nunca compartimos tus detalles con nadie. Puedes optar por no recibir más mensajes en cualquier momento."
 
@@ -18815,6 +18833,7 @@ msgid "participant.test.microphone.description"
 msgstr "Vamos a probar tu micrófono para asegurarnos de que todos tengan la mejor experiencia en la sesión."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid "We're having trouble reaching our server, but keep going: your audio is saved on this device and will send once we reconnect."
 msgstr "Tenemos problemas para conectar con nuestro servidor, pero sigue adelante: tu audio se guarda en este dispositivo y se enviará en cuanto volvamos a conectar."
 
@@ -18865,6 +18884,7 @@ msgstr "Los webhooks están incluidos en un plan de pago."
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+#: src/portal/classic/ConversationMessages.tsx
 #: src/features/sidebar/views/project/ProjectPortalView.tsx
 msgid "Welcome"
 msgstr "Bienvenido"
@@ -18923,6 +18943,11 @@ msgstr "¿Para qué planeas usar dembrane?"
 #: src/components/pricing/questions.ts
 msgid "What do you want to use dembrane for?"
 msgstr "¿Para qué quieres usar dembrane?"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifySelection.tsx
+msgid "participant.verify.selection.title"
+msgstr "¿Qué desea verificar?"
 
 #: src/portal/components/verify/ReceiptCard.tsx
 msgid "What does this type mean?"
@@ -19022,6 +19047,11 @@ msgstr "¿Qué ha fallado?"
 #: src/components/chat/ChatModeSelector.tsx
 msgid "What were the key moments in this conversation?"
 msgstr "¿Cuáles fueron los momentos clave de esta conversación?"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/RefineSelection.tsx
+msgid "participant.refine.choice.title"
+msgstr "¿Qué os ayudaría ahora?"
 
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "What would improve this format?"
@@ -19705,10 +19735,12 @@ msgid "You need support access to this workspace to open it."
 msgstr "Necesitas acceso de soporte a este espacio de trabajo para abrirlo."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid "You seem to be offline, but keep going: your audio is saved on this device and will send once you're back online."
 msgstr "Pareces estar desconectado, pero sigue adelante: tu audio se guarda en este dispositivo y se enviará en cuanto vuelvas a estar en línea."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid "You seem to be offline, please check your internet connection"
 msgstr "Pareces estar desconectado, por favor verifica tu conexión a internet"
 
@@ -19765,6 +19797,11 @@ msgstr "Perderás el acceso a este espacio de trabajo."
 #: src/routes/workspaces/WorkspaceSettingsRoute.tsx
 msgid "You'll lose access to this workspace. Projects you created stay; your role here is removed."
 msgstr "Perderás el acceso a este espacio de trabajo. Los proyectos que hayas creado se quedan; se elimina tu rol aquí."
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyInstructions.tsx
+msgid "participant.verify.instructions.receive.artefact"
+msgstr "Pronto recibirá {objectLabel} para verificar."
 
 #: src/components/billing/BillingManager.tsx
 msgid "You'll verify your new payment method on the next screen. You won't be charged, it just confirms the new card."
@@ -19913,6 +19950,11 @@ msgstr "Tu respuesta"
 #: src/features/processes/copy.ts
 msgid "Your answer is ready"
 msgstr "Tu respuesta está lista"
+
+#. js-lingui-explicit-id
+#: src/portal/classic/VerifyInstructions.tsx
+msgid "participant.verify.instructions.approval.helps"
+msgstr "¡Su aprobación nos ayuda a comprender lo que realmente piensa!"
 
 #: src/features/support/SentAlong.tsx
 msgid "your browser"
@@ -20157,10 +20199,12 @@ msgid "participant.finish.recorded"
 msgstr "Tu respuesta ha sido registrada."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
+#: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Your response has been recorded. You may now close this tab. You may also share the QR code so others can contribute, or record another conversation."
 msgstr "Tu respuesta ha sido registrada. Puedes cerrar esta pestaña ahora. También puedes compartir el código QR para que otras personas puedan contribuir, o registrar otra conversación."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
 msgid "Your responses"
 msgstr "Tus respuestas"
 

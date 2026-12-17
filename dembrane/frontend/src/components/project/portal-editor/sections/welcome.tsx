@@ -19,9 +19,10 @@ import {
 	PlusIcon,
 	TrashIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
+import { MarkdownWYSIWYG } from "@/components/form/MarkdownWYSIWYG/MarkdownWYSIWYG";
 import {
 	MAX_TALK_CARDS,
 	parseTalkCards,
@@ -29,6 +30,8 @@ import {
 } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { plainLine, type SectionContent, type SectionProps } from "./types";
+
+const MemoizedMarkdownWYSIWYG = memo(MarkdownWYSIWYG);
 
 let lastRowId = 0;
 const newRow = (body: string) => ({ body, id: ++lastRowId });
@@ -75,9 +78,7 @@ const TalkCardsBuilder = ({
 						{...testId(`portal-editor-talk-card-${i}`)}
 					>
 						<Group justify="space-between" wrap="nowrap" gap="sm">
-							<Text size="sm">
-								{t`Card ${n}`}
-							</Text>
+							<Text size="sm">{t`Card ${n}`}</Text>
 							{!readOnly && (
 								<Group gap={0} wrap="nowrap">
 									<ActionIcon
@@ -198,6 +199,7 @@ const tutorialOptions = () => [
 
 /** Welcome: the portal's language, the tutorial cards, the recording screen's title, the host's Talk cards and the recording instructions. */
 export const useWelcomeOptions = ({
+	project,
 	page,
 	readOnly,
 }: SectionProps): SectionContent => {
@@ -205,35 +207,76 @@ export const useWelcomeOptions = ({
 	const v = page.values;
 	const languages = languageOptions();
 	const tutorials = tutorialOptions();
+	const nothing = t`Nothing yet`;
 	return {
 		options: {
-			description: {
-				body: (
-					<Stack gap="xs">
-						<FormLabel
-							label={t`Conversation cards`}
-							isDirty={formState.dirtyFields.default_conversation_description}
-							error={formState.errors.default_conversation_description?.message}
-						/>
-						<InputDescription>
-							{t`Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next.`}
-						</InputDescription>
-						<Controller
-							name="default_conversation_description"
-							control={control}
-							render={({ field }) => (
-								<TalkCardsBuilder
-									value={field.value}
-									onChange={field.onChange}
-									readOnly={readOnly}
-								/>
-							)}
-						/>
-					</Stack>
-				),
-				summary: cardsSummary(v.default_conversation_description ?? ""),
-				title: t`Conversation cards`,
-			},
+			description:
+				project.is_card_portal_enabled === false
+					? {
+							body: (
+								<Stack gap="xs">
+									<FormLabel
+										label={t`Page content`}
+										isDirty={
+											formState.dirtyFields.default_conversation_description
+										}
+										error={
+											formState.errors.default_conversation_description?.message
+										}
+									/>
+									<InputDescription>
+										{t`This page is shown to participants when they start a conversation after they successfully complete the tutorial.`}
+									</InputDescription>
+									<Controller
+										name="default_conversation_description"
+										control={control}
+										render={({ field }) => (
+											<Box {...testId("portal-editor-page-content-editor")}>
+												<MemoizedMarkdownWYSIWYG
+													markdown={field.value}
+													onChange={field.onChange}
+													readOnly={readOnly}
+												/>
+											</Box>
+										)}
+									/>
+								</Stack>
+							),
+							summary:
+								plainLine(v.default_conversation_description ?? "") || nothing,
+							title: t`Page content`,
+						}
+					: {
+							body: (
+								<Stack gap="xs">
+									<FormLabel
+										label={t`Conversation cards`}
+										isDirty={
+											formState.dirtyFields.default_conversation_description
+										}
+										error={
+											formState.errors.default_conversation_description?.message
+										}
+									/>
+									<InputDescription>
+										{t`Card 1 is always your welcome and recording instructions. Add the questions or prompts you want groups to talk through next.`}
+									</InputDescription>
+									<Controller
+										name="default_conversation_description"
+										control={control}
+										render={({ field }) => (
+											<TalkCardsBuilder
+												value={field.value}
+												onChange={field.onChange}
+												readOnly={readOnly}
+											/>
+										)}
+									/>
+								</Stack>
+							),
+							summary: cardsSummary(v.default_conversation_description ?? ""),
+							title: t`Conversation cards`,
+						},
 			instructions: {
 				body: (
 					<InputDescription {...testId("portal-editor-instructions-note")}>

@@ -113,6 +113,37 @@ run("participant email flag and cross-pollination", () => {
     return r;
   };
 
+  test("new projects start on cards, upgrading an existing project keeps its prompts", async () => {
+    const id = await project();
+    const read = async () =>
+      (
+        await sql`select is_card_portal_enabled, is_project_invite_enabled, get_reply_mode, get_reply_prompt, default_conversation_description, explore_card_positions from project where id = ${id}`
+      )[0];
+    expect(await read()).toMatchObject({
+      is_card_portal_enabled: true,
+      is_project_invite_enabled: false,
+    });
+    await sql`update project set is_card_portal_enabled = false, get_reply_mode = 'custom', get_reply_prompt = 'Preserve exactly.', default_conversation_description = 'Our guide' where id = ${id}`;
+    const before = await read();
+    expect((await patch("off", id, { is_card_portal_enabled: true })).status).toBe(200);
+    expect(await read()).toEqual({ ...before, is_card_portal_enabled: true });
+    expect(
+      (
+        await patch("off", id, {
+          explore_card_positions: [0, 1, 1],
+          is_project_invite_enabled: true,
+        })
+      ).status,
+    ).toBe(200);
+    for (const input of [[], [-1], [1, 0], [1, 2, 3, 4, 5, 6], [2147483648]]) {
+      expect((await patch("off", id, { explore_card_positions: input })).status).toBe(422);
+    }
+    expect(await read()).toMatchObject({
+      explore_card_positions: [0, 1, 1],
+      is_project_invite_enabled: true,
+    });
+  });
+
   test("flag off: asking for email cannot be switched on, with a proper code", async () => {
     const id = await project();
     const res = await patch("off", id, { default_conversation_ask_for_participant_email: true });

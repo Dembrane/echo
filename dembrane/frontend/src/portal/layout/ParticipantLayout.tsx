@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useLocation, useParams } from "react-router";
+import { BeautifulLoading } from "@/components/common/BeautifulLoading";
+import { createLazyNamedRoute } from "@/components/common/LazyRoute";
 import { useWhitelabelLogo } from "@/hooks/useWhitelabelLogo";
 import { logoUrl } from "@/lib/avatar";
 import { OutboxProvider } from "@/portal/components/conversation/audio/outbox/OutboxProvider";
@@ -7,11 +9,18 @@ import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectB
 import { Toaster } from "../../components/common/Toaster";
 import { I18nProvider } from "../../components/layout/I18nProvider";
 import { prefetchLaterScreens } from "../laterScreens";
+import { PortalVersion, VersionedScreen } from "../PortalVersion";
 import { ParticipantHeader } from "./ParticipantHeader";
+
+const ClassicHeader = createLazyNamedRoute(
+	() => import("../classic/ParticipantHeader"),
+	"ParticipantHeader",
+	() => null,
+);
 
 export const ParticipantLayout = () => {
 	const { pathname } = useLocation();
-	const { projectId } = useParams();
+	const { projectId, conversationId } = useParams();
 	const isReportPage = pathname.includes("report");
 
 	// Resolve the whitelabel logo here, not in ParticipantHeader: the report
@@ -19,7 +28,11 @@ export const ParticipantLayout = () => {
 	const { setLogoUrl } = useWhitelabelLogo();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 
-	useEffect(() => prefetchLaterScreens(), []);
+	const ready = !!projectQuery.data;
+	const cards = projectQuery.data?.is_card_portal_enabled === true;
+	useEffect(() => {
+		if (ready && !isReportPage) return prefetchLaterScreens(!cards);
+	}, [ready, isReportPage, cards]);
 
 	useEffect(() => {
 		// A file id, or an absolute URL on older workspace rows. No project (loading, or a
@@ -42,17 +55,35 @@ export const ParticipantLayout = () => {
 		);
 	}
 
+	const content = (
+		<div className="flex h-full flex-col">
+			<VersionedScreen classic={<ClassicHeader />}>
+				<ParticipantHeader />
+			</VersionedScreen>
+			<main className="relative grow">
+				<Outlet />
+			</main>
+		</div>
+	);
+
 	return (
 		<OutboxProvider>
 			<I18nProvider>
 				<Toaster />
 				<main className="relative !h-dvh overflow-y-auto">
-					<div className="flex h-full flex-col">
-						<ParticipantHeader />
-						<main className="relative grow">
-							<Outlet />
-						</main>
-					</div>
+					{!conversationId ? (
+						content
+					) : projectQuery.isPending ? (
+						<BeautifulLoading />
+					) : (
+						<PortalVersion
+							key={conversationId}
+							conversationId={conversationId}
+							cards={cards}
+						>
+							{content}
+						</PortalVersion>
+					)}
 				</main>
 			</I18nProvider>
 		</OutboxProvider>

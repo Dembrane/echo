@@ -7,7 +7,9 @@ export interface TalkCard {
 
 // A `---` line between cards; one at the very end marks a single card, so its lines stay together.
 const CARD_SEPARATOR = /\r?\n[ \t]*---[ \t]*(?=\r?\n|$)/;
+// Only limits adding rows. Imported guides must never lose repeated or later questions.
 export const MAX_TALK_CARDS = 12;
+export const MAX_EXPLORE_STEPS = 5;
 
 function cleanCardBody(raw: string): string {
 	return raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim();
@@ -37,18 +39,13 @@ export function parseTalkCards(
 			.split(CARD_SEPARATOR)
 			.map((part) => part.trim())
 			.filter(Boolean);
-		const seen = new Set<string>();
 		const cards: TalkCard[] = [];
 		for (const body of rawParts) {
-			const key = body.toLowerCase();
-			if (seen.has(key)) continue;
-			seen.add(key);
 			cards.push({
 				body,
 				id: `host-${cards.length + 1}`,
 				isQuestion: isQuestionText(body),
 			});
-			if (cards.length >= MAX_TALK_CARDS) break;
 		}
 		return cards;
 	}
@@ -61,11 +58,8 @@ export function parseTalkCards(
 	// Questions become a card each; the prose around them stays, in order, as cards of
 	// its own, so loading a legacy description into the builder loses no text.
 	const cards: TalkCard[] = [];
-	const seen = new Set<string>();
 	const push = (body: string) => {
-		const key = body.toLowerCase();
-		if (!body || seen.has(key) || cards.length >= MAX_TALK_CARDS) return;
-		seen.add(key);
+		if (!body) return;
 		cards.push({
 			body,
 			id: `host-${cards.length + 1}`,

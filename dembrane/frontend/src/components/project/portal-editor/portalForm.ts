@@ -118,7 +118,9 @@ export function portalDefaults(
 			? rawTutorialSlug
 			: "none",
 		enable_ai_title_and_tags: project.enable_ai_title_and_tags ?? false,
-		get_reply_mode: project.get_reply_mode ?? "summarize",
+		get_reply_mode:
+			project.get_reply_mode ??
+			(project.get_reply_prompt?.trim() ? "custom" : "summarize"),
 		get_reply_prompt: project.get_reply_prompt ?? "",
 		is_dembrane_event_cta_enabled:
 			project.is_dembrane_event_cta_enabled ?? true,
@@ -147,6 +149,9 @@ export const pick = <K extends PortalField>(
 
 /** The project fields the portal editor reads, for its one project query. */
 export const PORTAL_PROJECT_FIELDS = [
+	"is_card_portal_enabled",
+	"is_project_invite_enabled",
+	"explore_card_positions",
 	"id",
 	"updated_at",
 	"language",

@@ -155,6 +155,8 @@ async function writeClone(
     image_generation_model: src.image_generation_model,
     is_enhanced_audio_processing_enabled: src.is_enhanced_audio_processing_enabled,
     is_get_reply_enabled: src.is_get_reply_enabled,
+    explore_card_positions: src.explore_card_positions,
+    is_project_invite_enabled: src.is_project_invite_enabled,
     is_get_reply_cross_pollination_enabled: src.is_get_reply_cross_pollination_enabled,
     get_reply_mode: src.get_reply_mode,
     get_reply_prompt: src.get_reply_prompt,
@@ -730,6 +732,9 @@ export const PROJECT_UPDATE_FIELDS = [
   "get_reply_mode",
   "get_reply_prompt",
   "is_get_reply_enabled",
+  "is_card_portal_enabled",
+  "explore_card_positions",
+  "is_project_invite_enabled",
   "is_get_reply_cross_pollination_enabled",
   "is_verify_enabled",
   "is_verify_on_finish_enabled",
@@ -818,6 +823,20 @@ export async function updateProject(
   const payload: Record<string, unknown> = {};
   for (const k of PROJECT_UPDATE_FIELDS) if (fieldsSet.has(k)) payload[k] = body[k];
   if (!Object.keys(payload).length) throw new BadRequestError("request.nothing_to_update");
+  if (payload.is_card_portal_enabled === null || payload.is_project_invite_enabled === null)
+    throw new ValidationError("request.invalid");
+  const positions = payload.explore_card_positions;
+  if (
+    positions != null &&
+    (!Array.isArray(positions) ||
+      positions.length === 0 ||
+      positions.length > 5 ||
+      positions.some(
+        (n, i) =>
+          !Number.isSafeInteger(n) || n < 0 || n > 2147483647 || (i > 0 && n < positions[i - 1]),
+      ))
+  )
+    throw new ValidationError("request.invalid");
   if (payload.receipt_template != null) {
     const template = parseReceiptTemplate(payload.receipt_template);
     if (!template) throw new ValidationError("project.receipt_template_invalid");

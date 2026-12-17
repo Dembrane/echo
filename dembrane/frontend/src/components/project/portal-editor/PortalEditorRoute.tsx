@@ -42,7 +42,11 @@ export const PortalEditorRoute = () => {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a stable project per id and save, as the one-page editor kept it
 	const project = useMemo(
 		() => projectQuery.data,
-		[projectQuery.data?.id, projectQuery.data?.updated_at],
+		[
+			projectQuery.data?.id,
+			projectQuery.data?.updated_at,
+			projectQuery.data?.is_card_portal_enabled,
+		],
 	);
 
 	if (!isSectionKey(section)) return <Navigate to="../welcome" replace />;
@@ -60,7 +64,7 @@ export const PortalEditorRoute = () => {
 				)}
 				{!loading && project && (!wantsTopics || topicsQuery.data) && (
 					<PortalSectionEditor
-						key={section}
+						key={`${project.id}/${section}/${project.is_card_portal_enabled}`}
 						project={project}
 						section={section}
 						option={option}

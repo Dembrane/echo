@@ -31,6 +31,7 @@ import type {
 } from "@/lib/portalPreview/protocol";
 import { testId } from "@/lib/testUtils";
 import { OptionStepper, type StepVia } from "../OptionStepper/OptionStepper";
+import { PortalUpgrade } from "../PortalUpgrade";
 import type { SectionKey } from "../portalForm";
 import { buildPreviewMessage } from "../preview/buildPreviewMessage";
 import { PortalPreviewFrame } from "../preview/PortalPreviewFrame";
@@ -121,6 +122,7 @@ export const PortalSectionEditor = ({
 	// Asking for email sits behind ENABLE_PARTICIPANT_EMAIL (ECHO-1052). Off, the settings
 	// show only where a project already has them on, so its host can switch them off.
 	const flags: OptionFlags = {
+		classic: project.is_card_portal_enabled === false,
 		showAskForEmail:
 			ENABLE_PARTICIPANT_EMAIL ||
 			!!project.default_conversation_ask_for_participant_email,
@@ -350,6 +352,18 @@ export const PortalSectionEditor = ({
 								</Group>
 								<Text size="sm">{sectionDescription(section)}</Text>
 							</Stack>
+							{flags.classic && (
+								<PortalUpgrade
+									id={project.id}
+									values={page.values}
+									readOnly={readOnly}
+									saving={
+										page.autoSave.isSaving ||
+										page.autoSave.isPendingSave ||
+										page.autoSave.isError
+									}
+								/>
+							)}
 							{/* Read-only: the fieldset disables native controls, inert blocks the custom ones. */}
 							<fieldset
 								disabled={readOnly}
