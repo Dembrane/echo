@@ -84,13 +84,28 @@ export const reportV2Keys = {
 		["conversations", conversationId, "final-transcript"] as const,
 };
 
-export async function listReportsV2(
-	projectId: string,
-): Promise<ReportV2Summary[]> {
+const reportHistory = z.union([
+	z.object({
+		permissions: z.object({
+			generate: z.boolean(),
+			manage: z.boolean(),
+			publish: z.boolean(),
+		}),
+		reports: ReportV2SummaryList,
+	}),
+	// A server from before the permissions field can still show history.
+	ReportV2SummaryList.transform((reports) => ({
+		permissions: { generate: false, manage: false, publish: false },
+		reports,
+	})),
+]);
+
+export async function listReportsV2(projectId: string) {
 	const data = await api.get<unknown, unknown>(
 		`/v2/projects/${projectId}/reports-v2`,
+		{ params: { include: "permissions" } },
 	);
-	return ReportV2SummaryList.parse(data);
+	return reportHistory.parse(data);
 }
 
 export async function getReportV2Detail(
@@ -207,7 +222,7 @@ export function useReportsV2(
 		queryFn: () => listReportsV2(projectId ?? ""),
 		queryKey: reportV2Keys.all(projectId ?? ""),
 		refetchInterval: (query) =>
-			query.state.data?.some((report) => report.status === "draft")
+			query.state.data?.reports.some((report) => report.status === "draft")
 				? 5000
 				: false,
 	});

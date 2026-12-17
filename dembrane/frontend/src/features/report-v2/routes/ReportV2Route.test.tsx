@@ -161,6 +161,13 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+function historyFor(
+	reports: ReportV2Summary[],
+	permissions = { generate: true, manage: true, publish: true },
+) {
+	return { permissions, reports };
+}
+
 function makeReadiness(unfinished: number): ReportV2Readiness {
 	return {
 		conversations: {
@@ -257,7 +264,8 @@ describe("ReportV2Route", () => {
 
 	it("renders empty state with hidden readiness notice when unfinished is 0", async () => {
 		apiMocks.api.get.mockImplementation((url: string) => {
-			if (url === "/v2/projects/proj-1/reports-v2") return Promise.resolve([]);
+			if (url === "/v2/projects/proj-1/reports-v2")
+				return Promise.resolve(historyFor([]));
 			if (url === "/v2/projects/proj-1/reports-v2/readiness") {
 				return Promise.resolve(makeReadiness(0));
 			}
@@ -289,7 +297,8 @@ describe("ReportV2Route", () => {
 
 	it("renders readiness notice above Generate report in empty state when unfinished > 0 and keeps button enabled", async () => {
 		apiMocks.api.get.mockImplementation((url: string) => {
-			if (url === "/v2/projects/proj-1/reports-v2") return Promise.resolve([]);
+			if (url === "/v2/projects/proj-1/reports-v2")
+				return Promise.resolve(historyFor([]));
 			if (url === "/v2/projects/proj-1/reports-v2/readiness") {
 				return Promise.resolve(makeReadiness(3));
 			}
@@ -307,16 +316,18 @@ describe("ReportV2Route", () => {
 	});
 
 	it("renders generating state with all seven steps, formatted step details, and ordered checking feed", async () => {
-		apiMocks.api.get.mockResolvedValueOnce([
-			{
-				date_created: "2026-12-01T10:00:00.000Z",
-				date_updated: "2026-12-01T10:00:00.000Z",
-				error_code: null,
-				id: 11,
-				language: "en-US",
-				status: "draft",
-			},
-		]);
+		apiMocks.api.get.mockResolvedValueOnce(
+			historyFor([
+				{
+					date_created: "2026-12-01T10:00:00.000Z",
+					date_updated: "2026-12-01T10:00:00.000Z",
+					error_code: null,
+					id: 11,
+					language: "en-US",
+					status: "draft",
+				},
+			]),
+		);
 
 		renderRoute();
 
@@ -443,7 +454,7 @@ describe("ReportV2Route", () => {
 		]);
 
 		// Completing triggers a list refetch.
-		apiMocks.api.get.mockResolvedValueOnce([]);
+		apiMocks.api.get.mockResolvedValueOnce(historyFor([]));
 		act(() => {
 			es.emit("progress", { type: "completed" });
 		});
@@ -451,16 +462,18 @@ describe("ReportV2Route", () => {
 	});
 
 	it("renders error state with Try again for a failed report", async () => {
-		apiMocks.api.get.mockResolvedValueOnce([
-			{
-				date_created: "2026-12-01T10:00:00.000Z",
-				date_updated: "2026-12-01T10:00:00.000Z",
-				error_code: "report.v2_too_few_popcorns",
-				id: 12,
-				language: "en-US",
-				status: "error",
-			},
-		]);
+		apiMocks.api.get.mockResolvedValueOnce(
+			historyFor([
+				{
+					date_created: "2026-12-01T10:00:00.000Z",
+					date_updated: "2026-12-01T10:00:00.000Z",
+					error_code: "report.v2_too_few_popcorns",
+					id: 12,
+					language: "en-US",
+					status: "error",
+				},
+			]),
+		);
 
 		renderRoute();
 
@@ -472,7 +485,7 @@ describe("ReportV2Route", () => {
 		const detail = makeDetail();
 		apiMocks.api.get.mockImplementation((url: string) => {
 			if (url === "/v2/projects/proj-1/reports-v2") {
-				return Promise.resolve([toSummary(detail)]);
+				return Promise.resolve(historyFor([toSummary(detail)]));
 			}
 			if (url === "/v2/projects/proj-1/reports-v2/5") {
 				return Promise.resolve(detail);
@@ -556,7 +569,7 @@ describe("ReportV2Route", () => {
 
 		apiMocks.api.get.mockImplementation((url: string) => {
 			if (url === "/v2/projects/proj-1/reports-v2") {
-				return Promise.resolve([toSummary(detail)]);
+				return Promise.resolve(historyFor([toSummary(detail)]));
 			}
 			if (url === "/v2/projects/proj-1/reports-v2/5") {
 				return Promise.resolve(detail);
@@ -594,7 +607,7 @@ describe("ReportV2Route", () => {
 		const rows = [toSummary(existing)];
 		apiMocks.api.get.mockImplementation(async (url: string) => {
 			if (url.endsWith("/readiness")) return makeReadiness(0);
-			if (url.endsWith("/reports-v2")) return [...rows];
+			if (url.endsWith("/reports-v2")) return historyFor([...rows]);
 			if (url.endsWith("/5")) return existing;
 			throw new Error(url);
 		});
@@ -645,7 +658,7 @@ describe("ReportV2Route", () => {
 		});
 		apiMocks.api.get.mockImplementation(async (url: string) =>
 			url.endsWith("/reports-v2")
-				? [toSummary(failed), toSummary(earlier)]
+				? historyFor([toSummary(failed), toSummary(earlier)])
 				: earlier,
 		);
 		renderRoute("/projects/proj-1/report-v2?version=5");
@@ -681,7 +694,7 @@ describe("ReportV2Route", () => {
 		});
 		apiMocks.api.get.mockImplementation((url: string) => {
 			if (url === "/v2/projects/proj-1/reports-v2") {
-				return Promise.resolve([toSummary(cappedDetail)]);
+				return Promise.resolve(historyFor([toSummary(cappedDetail)]));
 			}
 			if (url === "/v2/projects/proj-1/reports-v2/5") {
 				return Promise.resolve(cappedDetail);
@@ -694,18 +707,88 @@ describe("ReportV2Route", () => {
 
 		const notice = await screen.findByTestId("report-v2-new-popcorns-notice");
 		expect(notice.textContent).toContain(
-			"This report has reached its size limit. You cannot add more Popcorns.",
+			"This version shows the maximum number of key points.",
 		);
 		expect(
 			screen.queryByRole("button", { name: "Add new Popcorns" }),
 		).toBeNull();
 	});
 
+	it("shows a first-time observer an empty state without asking for generation settings", async () => {
+		apiMocks.api.get.mockResolvedValueOnce(
+			historyFor([], { generate: false, manage: false, publish: false }),
+		);
+		renderRoute();
+		await screen.findByTestId("report-v2-empty");
+		expect(screen.queryByText("Generate report")).toBeNull();
+		expect(screen.queryByLabelText("Instructions (optional)")).toBeNull();
+		expect(apiMocks.api.get).toHaveBeenCalledTimes(1);
+	});
+
+	it("lets a draft author generate another map without offering publication", async () => {
+		state.renderTranscript = false;
+		const detail = makeDetail({ status: "archived" });
+		apiMocks.api.get.mockImplementation(async (url: string) =>
+			url.endsWith("/reports-v2")
+				? historyFor([toSummary(detail)], {
+						generate: true,
+						manage: true,
+						publish: false,
+					})
+				: detail,
+		);
+		renderRoute();
+		await screen.findByTestId("mock-report-v2");
+		expect(screen.getByText("Generate again")).toBeDefined();
+		expect(screen.queryByTestId("report-v2-share")).toBeNull();
+	});
+
+	it("lets a project editor withdraw a live map but keeps the replacement private", async () => {
+		state.renderTranscript = false;
+		const detail = makeDetail({ status: "published" });
+		apiMocks.api.get.mockImplementation(async (url: string) =>
+			url.endsWith("/reports-v2")
+				? historyFor([toSummary(detail)], {
+						generate: true,
+						manage: true,
+						publish: false,
+					})
+				: detail,
+		);
+		renderRoute();
+		fireEvent.click(await screen.findByTestId("report-v2-share"));
+		expect(await screen.findByText("Unpublish")).toBeDefined();
+		expect(screen.getByText("Include portal link")).toBeDefined();
+		expect(screen.queryByTestId("report-v2-publish")).toBeNull();
+	});
+
+	it("lets observers copy a published embed without editing, unpublishing or generating", async () => {
+		state.renderTranscript = false;
+		const detail = makeDetail({ new_popcorns: 2, status: "published" });
+		apiMocks.api.get.mockImplementation(async (url: string) =>
+			url.endsWith("/reports-v2")
+				? historyFor([toSummary(detail)], {
+						generate: false,
+						manage: false,
+						publish: false,
+					})
+				: detail,
+		);
+		renderRoute();
+		fireEvent.click(await screen.findByTestId("report-v2-share"));
+		await screen.findByTestId("report-v2-embed-code");
+		expect(screen.queryByText("Generate again")).toBeNull();
+		expect(screen.queryByText("New version")).toBeNull();
+		expect(screen.queryByText("Unpublish")).toBeNull();
+		expect(screen.queryByText("Include portal link")).toBeNull();
+		expect(apiMocks.api.patch).not.toHaveBeenCalled();
+	});
+
 	it("requires explicit publication before offering a live link or embed, then removes both on unpublish", async () => {
 		state.renderTranscript = false;
 		let detail = makeDetail({ status: "archived" });
 		apiMocks.api.get.mockImplementation(async (url: string) =>
-			url.endsWith("/reports-v2") ? [toSummary(detail)] : detail,
+			url.endsWith("/reports-v2") ? historyFor([toSummary(detail)]) : detail,
 		);
 		apiMocks.api.patch.mockImplementation(
 			async (_url: string, payload: Partial<ReportV2Detail>) => {
@@ -744,7 +827,7 @@ describe("ReportV2Route", () => {
 		state.renderTranscript = false;
 		const detail = makeDetail({ status: "archived" });
 		apiMocks.api.get.mockImplementation(async (url: string) =>
-			url.endsWith("/reports-v2") ? [toSummary(detail)] : detail,
+			url.endsWith("/reports-v2") ? historyFor([toSummary(detail)]) : detail,
 		);
 		apiMocks.api.patch.mockRejectedValueOnce({
 			isAxiosError: true,
@@ -770,7 +853,7 @@ describe("ReportV2Route", () => {
 		state.renderTranscript = false;
 		let detail = makeDetail({ status: "archived" });
 		apiMocks.api.get.mockImplementation(async (url: string) =>
-			url.endsWith("/reports-v2") ? [toSummary(detail)] : detail,
+			url.endsWith("/reports-v2") ? historyFor([toSummary(detail)]) : detail,
 		);
 		apiMocks.api.patch.mockImplementationOnce(async () => {
 			detail = makeDetail({ status: "published" });
@@ -798,7 +881,7 @@ describe("ReportV2Route", () => {
 		});
 		apiMocks.api.get.mockImplementation((url: string) => {
 			if (url === "/v2/projects/proj-1/reports-v2") {
-				return Promise.resolve([toSummary(detail)]);
+				return Promise.resolve(historyFor([toSummary(detail)]));
 			}
 			if (url === "/v2/projects/proj-1/reports-v2/5") {
 				return Promise.resolve(detail);

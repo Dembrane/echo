@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import type { Access, Principal } from "@dembrane/access";
-import { ConflictError, NotFoundError } from "@dembrane/core";
+import { type Access, type Policy, type Principal, roleHas } from "@dembrane/access";
+import { ConflictError, ForbiddenError, NotFoundError } from "@dembrane/core";
 import type { Env } from "@dembrane/http";
 import type { JobSink } from "@dembrane/queue";
 import { Hono } from "hono";
@@ -39,11 +39,21 @@ let mockHydrated: HydratedReport = {
 };
 const enqueuedCalls: { job: string; payload: unknown; opts: unknown }[] = [];
 
-function buildApp(opts: { enableReportV2?: boolean } = {}) {
+function buildApp(
+  opts: {
+    enableReportV2?: boolean;
+    role?: "observer" | "external" | "member" | "admin";
+    extra?: Policy[];
+    limitedTo?: Set<Policy>;
+  } = {},
+) {
   const access = {
-    project: async (_who: unknown, id: string) => {
+    project: async (_who: unknown, id: string, policy: Policy) => {
       if (id !== projectId) throw new NotFoundError("project.not_found");
-      return { project: { id, workspaceId: "workspace" } };
+      const { role = "member", extra = [], limitedTo } = opts;
+      if ((limitedTo && !limitedTo.has(policy)) || !roleHas(role, policy, extra))
+        throw new ForbiddenError("access.forbidden");
+      return { project: { id, workspaceId: "workspace" }, role, extra, limitedTo };
     },
   } as unknown as Access;
   const queue: JobSink = {
@@ -79,6 +89,7 @@ function buildApp(opts: { enableReportV2?: boolean } = {}) {
     await next();
   });
   app.onError((err, c) => {
+    if (err instanceof ForbiddenError) return c.json({ error: err.code }, 403);
     if (err instanceof NotFoundError) return c.json({ error: err.code }, 404);
     if (err instanceof ConflictError) return c.json({ error: err.code }, 409);
     return c.json({ error: String(err) }, 500);
@@ -177,6 +188,57 @@ describe("reportV2Routes", () => {
     expect(await res.json()).toEqual(mockReadiness);
   });
 
+  test("the editor can ask for effective project permissions even before the first map", async () => {
+    storedRow = null;
+    const url = `/api/v2/projects/${projectId}/reports-v2`;
+    const external = buildApp({ role: "external" });
+    expect(await (await external.request(url)).json()).toEqual([]);
+    const permissions = async (app: ReturnType<typeof buildApp>) =>
+      ((await (await app.request(`${url}?include=permissions`)).json()) as { permissions: unknown })
+        .permissions;
+    expect(await permissions(external)).toEqual({ generate: true, publish: false, manage: true });
+    expect(await permissions(buildApp({ role: "external", extra: ["report:publish"] }))).toEqual({
+      generate: true,
+      publish: true,
+      manage: true,
+    });
+    expect(
+      await permissions(buildApp({ role: "admin", limitedTo: new Set(["report:view"]) })),
+    ).toEqual({ generate: false, publish: false, manage: false });
+    expect(await permissions(buildApp({ role: "observer" }))).toEqual({
+      generate: false,
+      publish: false,
+      manage: false,
+    });
+    expect(await permissions(buildApp({ enableReportV2: false }))).toEqual({
+      generate: false,
+      publish: true,
+      manage: true,
+    });
+  });
+
+  test("a private draft author cannot extend a public map in place", async () => {
+    storedRow = { ...makeArchivedRow(tinySpec), status: "published" };
+    const url = `/api/v2/projects/${projectId}/reports-v2/42/add-popcorns`;
+    const author = buildApp({ role: "external" });
+    const submit = (app: ReturnType<typeof buildApp>) => app.request(url, { method: "POST" });
+    expect((await submit(author)).status).toBe(403);
+    expect(enqueuedCalls).toHaveLength(0);
+    expect((await submit(buildApp())).status).toBe(202);
+    expect(enqueuedCalls[0]?.payload).toEqual({
+      projectId,
+      reportId: 42,
+      targetStatus: "published",
+    });
+    storedRow = makeArchivedRow(tinySpec);
+    expect((await submit(author)).status).toBe(202);
+    expect(enqueuedCalls[1]?.payload).toEqual({
+      projectId,
+      reportId: 42,
+      targetStatus: "archived",
+    });
+  });
+
   test("GET detail returns hydrated counters and can_add", async () => {
     const app = buildApp();
     const res = await app.request(`/api/v2/projects/${projectId}/reports-v2/42`);
@@ -220,7 +282,7 @@ describe("reportV2Routes", () => {
     expect(enqueuedCalls).toEqual([
       {
         job: "reports.extend-v2",
-        payload: { projectId, reportId: 42 },
+        payload: { projectId, reportId: 42, targetStatus: "archived" },
         opts: { singletonKey: "42" },
       },
     ]);

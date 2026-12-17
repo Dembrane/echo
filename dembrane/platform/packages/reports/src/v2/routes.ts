@@ -1,4 +1,4 @@
-import type { Access, ProjectAccess } from "@dembrane/access";
+import { type Access, type ProjectAccess, roleHas } from "@dembrane/access";
 import { BadRequestError, ConflictError, NotFoundError } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { clientIp, type Env, projectFor, requireUser, type Signed } from "@dembrane/http";
@@ -135,7 +135,7 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
   app.get("/api/v2/projects/:project_id/reports-v2", async (c) => {
     const who = requireUser(c);
     const projectId = c.req.param("project_id");
-    await projectFor(d.access, who, projectId, "report:view");
+    const access = await projectFor(d.access, who, projectId, "report:view");
     const rows = await store.listByProject(projectId);
     const summaries: ReportV2Summary[] = rows.map((r) => ({
       id: Number(r.id),
@@ -145,7 +145,21 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
       language: r.language ?? null,
       error_code: r.error_code ?? null,
     }));
-    return c.json(summaries);
+    // Older clients expect an array. The editor asks for the resolved project
+    // permissions in the same request, including when there are no reports.
+    if (c.req.query("include") !== "permissions") return c.json(summaries);
+    const allows = (policy: "report:generate" | "report:publish" | "project:update") =>
+      (!access.limitedTo || access.limitedTo.has(policy)) &&
+      roleHas(access.role, policy, access.extra);
+    const publish = allows("report:publish");
+    return c.json({
+      reports: summaries,
+      permissions: {
+        generate: !!d.enableReportV2 && allows("report:generate"),
+        publish,
+        manage: allows("project:update"),
+      },
+    });
   });
 
   // Registered before /reports-v2/:report_id so "readiness" does not fail the integer check.
@@ -222,6 +236,10 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
       throw new NotFoundError("report.not_found");
     }
 
+    // The old extension action changes a version in place. A draft author
+    // needs publication rights before that change can reach a live map.
+    if (row.status === "published")
+      await projectFor(d.access, who, path.project_id, "report:publish");
     const spec = parseStored(row.content);
     if (!spec) throw new NotFoundError("report.not_found");
 
@@ -243,7 +261,7 @@ export function reportV2Routes(d: ReportV2RoutesDeps) {
     }
     await d.queue.enqueue(
       extendReportV2,
-      { projectId: path.project_id, reportId: path.report_id },
+      { projectId: path.project_id, reportId: path.report_id, targetStatus: row.status },
       { singletonKey: String(path.report_id) },
     );
     return c.json({ id: path.report_id }, 202);

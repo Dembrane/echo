@@ -70,11 +70,17 @@ for (const width of [390, 1280]) {
 			language: "en-US",
 		}));
 		const changes: unknown[] = [];
+		let permissions = { generate: true, manage: true, publish: true };
 		await page.route("**/api/**", (route) => {
 			const request = route.request();
 			const path = new URL(request.url()).pathname;
-			if (path === "/api/v2/projects/p1/reports-v2")
-				return route.fulfill({ json: maps });
+			if (path === "/api/v2/projects/p1/reports-v2") {
+				const include = new URL(request.url()).searchParams.get("include");
+				return route.fulfill({
+					json:
+						include === "permissions" ? { permissions, reports: maps } : maps,
+				});
+			}
 			const current = maps.find((m) => path.endsWith(`/${m.id}`));
 			if (!current) return route.fulfill({ json: {}, status: 404 });
 			if (request.method() === "PATCH") {
@@ -136,6 +142,17 @@ for (const width of [390, 1280]) {
 		);
 		await page.getByRole("button", { name: "Unpublish" }).click();
 		await expect(publish).toBeVisible();
+		// People with view access keep the version selector, without write actions.
+		permissions = { generate: false, manage: false, publish: false };
+		await page.reload();
+		await show();
+		await expect(page.getByTestId("report-v2-share")).toHaveCount(0);
+		await expect(
+			page.getByRole("button", { name: "Generate again" }),
+		).toHaveCount(0);
+		await history.selectOption("17");
+		await show();
+		await expect(history).toHaveValue("17");
 		expect(changes).toEqual([{ status: "published" }, { status: "archived" }]);
 	});
 }

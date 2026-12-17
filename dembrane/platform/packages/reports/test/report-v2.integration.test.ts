@@ -883,6 +883,24 @@ ${user}`);
     });
   });
 
+  test("an extension cannot overwrite a version published or withdrawn while it was generating", async () => {
+    const store = reportV2Storage(database.db);
+    const [row] = await sql`
+      insert into project_report(project_id,status,language,kind,content,date_created)
+      values (${frontDoorProjectId}, 'archived', 'en', 'report_v2', '{}', now()) returning id::int`;
+    const id = Number(row!.id);
+    const now = new Date().toISOString();
+    try {
+      expect(await store.saveExtended(id, "bad", now, "published")).toBe(false);
+      await sql`update project_report set status='published' where id=${id}`;
+      expect(await store.saveExtended(id, "bad", now, "archived")).toBe(false);
+      const [current] = await sql`select content from project_report where id=${id}`;
+      expect(current?.content).toBe("{}");
+    } finally {
+      await sql`delete from project_report where id=${id}`;
+    }
+  });
+
   test("add-popcorns places a new Popcorn, keeps date_created, answers 409 when nothing to add, and deduplicates concurrent clicks", async () => {
     activeCompleter = makeHappyCompleter({ capturedPrompts: allCapturedPrompts });
 

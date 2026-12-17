@@ -336,11 +336,15 @@ function ReportV2Dashboard() {
 		searchParams.get("view") ?? searchParams.get("layout") ?? undefined;
 
 	const {
-		data: reports,
+		data: reportList,
 		error: listError,
 		isLoading: listLoading,
 		refetch: refetchList,
 	} = useReportsV2(projectId);
+	const reports = reportList?.reports;
+	const canGenerate = reportList?.permissions.generate === true;
+	const canPublish = reportList?.permissions.publish === true;
+	const canManage = reportList?.permissions.manage === true;
 
 	const version = searchParams.get("version");
 	const selected =
@@ -386,6 +390,7 @@ function ReportV2Dashboard() {
 	});
 
 	const needsReadiness =
+		canGenerate &&
 		Boolean(projectId) &&
 		((reports !== undefined && !selected) || regenerateOpened);
 	const { data: readiness } = useReportV2Readiness(projectId, {
@@ -395,7 +400,8 @@ function ReportV2Dashboard() {
 
 	const createMutation = useCreateReportV2Mutation();
 	const handleGenerate = useCallback(() => {
-		if (!projectId || generating || createMutation.isPending) return;
+		if (!canGenerate || !projectId || generating || createMutation.isPending)
+			return;
 		createMutation.mutate(
 			{
 				language,
@@ -410,6 +416,7 @@ function ReportV2Dashboard() {
 		);
 	}, [
 		selectVersion,
+		canGenerate,
 		generating,
 		createMutation,
 		instructions,
@@ -468,6 +475,20 @@ function ReportV2Dashboard() {
 					<Button variant="filled" onClick={() => selectVersion(selected.id)}>
 						<Trans>Open latest version</Trans>
 					</Button>
+				</Stack>
+			</div>
+		);
+	}
+	if (!selected && !canGenerate) {
+		return (
+			<div className={classes.shell} {...testId("report-v2-empty")}>
+				<Stack className={classes.card}>
+					<Title order={2}>
+						<Trans>Report map</Trans>
+					</Title>
+					<Text>
+						<Trans>This report is not yet available.</Trans>
+					</Text>
 				</Stack>
 			</div>
 		);
@@ -546,16 +567,18 @@ function ReportV2Dashboard() {
 						{createMutation.error && (
 							<ErrorNotice error={createMutation.error} />
 						)}
-						<Group>
-							<Button
-								variant="filled"
-								loading={createMutation.isPending}
-								disabled={generating}
-								onClick={handleGenerate}
-							>
-								<Trans>Try again</Trans>
-							</Button>
-						</Group>
+						{canGenerate && (
+							<Group>
+								<Button
+									variant="filled"
+									loading={createMutation.isPending}
+									disabled={generating}
+									onClick={handleGenerate}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</Group>
+						)}
 					</Stack>
 				</div>
 			</div>
@@ -578,16 +601,18 @@ function ReportV2Dashboard() {
 						<ErrorNotice
 							error={detailError ?? { action: "none", code: null }}
 						/>
-						<Group>
-							<Button
-								variant="filled"
-								onClick={() =>
-									detailError ? void refetchDetail() : handleGenerate()
-								}
-							>
-								<Trans>Try again</Trans>
-							</Button>
-						</Group>
+						{(detailError != null || canGenerate) && (
+							<Group>
+								<Button
+									variant="filled"
+									onClick={() =>
+										detailError ? void refetchDetail() : handleGenerate()
+									}
+								>
+									<Trans>Try again</Trans>
+								</Button>
+							</Group>
+						)}
 					</Stack>
 				</div>
 			</div>
@@ -643,15 +668,14 @@ function ReportV2Dashboard() {
 						<Text size="sm">
 							{showCappedNotice ? (
 								<Trans>
-									This report has reached its size limit. You cannot add more
-									Popcorns.
+									This version shows the maximum number of key points.
 								</Trans>
 							) : (
 								newPopcornsMessage
 							)}
 						</Text>
 					</div>
-					{showNewPopcornsNotice && (
+					{showNewPopcornsNotice && canGenerate && (
 						<Button
 							variant="default"
 							size="xs"
@@ -751,6 +775,7 @@ function ReportV2Dashboard() {
 
 	// Decision B: who may read a map of several projects in public is not decided yet.
 	const coversSeveralProjects = !!detail.artifact.projects;
+	const canShare = detail.status === "published" || canPublish;
 	const shareButton = (
 		<Button
 			variant="filled"
@@ -765,22 +790,25 @@ function ReportV2Dashboard() {
 	const topBarActions = (
 		<Group gap="xs" className="max-w-full">
 			{history}
-			{coversSeveralProjects ? (
-				<Tooltip label={t`A map of several projects cannot be shared yet.`}>
-					<span>{shareButton}</span>
-				</Tooltip>
-			) : (
-				shareButton
+			{canShare &&
+				(coversSeveralProjects ? (
+					<Tooltip label={t`A map of several projects cannot be shared yet.`}>
+						<span>{shareButton}</span>
+					</Tooltip>
+				) : (
+					shareButton
+				))}
+			{canGenerate && (
+				<Button
+					variant="default"
+					leftSection={<ArrowClockwiseIcon size={16} />}
+					loading={createMutation.isPending}
+					disabled={generating}
+					onClick={openRegenerate}
+				>
+					<Trans>Generate again</Trans>
+				</Button>
 			)}
-			<Button
-				variant="default"
-				leftSection={<ArrowClockwiseIcon size={16} />}
-				loading={createMutation.isPending}
-				disabled={generating}
-				onClick={openRegenerate}
-			>
-				<Trans>Generate again</Trans>
-			</Button>
 		</Group>
 	);
 
@@ -796,8 +824,9 @@ function ReportV2Dashboard() {
 				notice={notice}
 			/>
 
-			{sharingId === detail.id && !coversSeveralProjects && (
+			{canShare && sharingId === detail.id && !coversSeveralProjects && (
 				<ReportShare
+					canManage={canManage}
 					key={detail.id}
 					onClose={() => setSharingId(null)}
 					detail={detail}
@@ -806,7 +835,7 @@ function ReportV2Dashboard() {
 				/>
 			)}
 			<Modal
-				opened={regenerateOpened}
+				opened={regenerateOpened && canGenerate}
 				onClose={closeRegenerate}
 				title={t`Generate again`}
 				centered

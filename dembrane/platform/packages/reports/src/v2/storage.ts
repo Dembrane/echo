@@ -151,14 +151,20 @@ export function reportV2Storage(db: Db) {
      * Saves an extended Report v2 spec onto an existing archived or published row without
      * touching `date_created` (spec 4.8).
      */
-    async saveExtended(id: number, content: string, at: string): Promise<boolean> {
+    async saveExtended(
+      id: number,
+      content: string,
+      at: string,
+      targetStatus: "archived" | "published",
+    ): Promise<boolean> {
+      // The version may have been published or withdrawn during generation.
       const rows = await sql<{ id: number }[]>`
         UPDATE project_report
            SET content = ${content},
                date_updated = ${at}
          WHERE id = ${id}
            AND kind = ${REPORT_V2_KIND}
-           AND status IN ('archived', 'published')
+           AND status = ${targetStatus}
            AND deleted_at IS NULL
          RETURNING id::int AS id`;
       return rows.length > 0;

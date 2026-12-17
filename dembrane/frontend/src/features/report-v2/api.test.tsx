@@ -113,14 +113,21 @@ describe("report-v2 api functions", () => {
 				status: "published",
 			},
 		];
-		apiMocks.api.get.mockResolvedValueOnce(rows);
+		const permissions = { generate: true, manage: false, publish: false };
+		apiMocks.api.get.mockResolvedValueOnce({ permissions, reports: rows });
 
 		const result = await listReportsV2("proj-1");
 
 		expect(apiMocks.api.get).toHaveBeenCalledWith(
 			"/v2/projects/proj-1/reports-v2",
+			{ params: { include: "permissions" } },
 		);
-		expect(result).toEqual(rows);
+		expect(result).toEqual({ permissions, reports: rows });
+		apiMocks.api.get.mockResolvedValueOnce(rows);
+		expect(await listReportsV2("proj-1")).toEqual({
+			permissions: { generate: false, manage: false, publish: false },
+			reports: rows,
+		});
 	});
 
 	it("gets a v2.1 report detail with artifact and hydration counters", async () => {

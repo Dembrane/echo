@@ -873,6 +873,7 @@ msgstr "Échec de la génération du rapport"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Carte du rapport"
@@ -1064,9 +1065,10 @@ msgid "This map groups similar words. People using the same words may disagree."
 msgstr "Cette carte regroupe les mots proches. On peut employer les mêmes mots sans être d’accord."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "This report has reached its size limit. You cannot add more Popcorns."
-msgstr "Ce rapport a atteint sa taille maximale. Vous ne pouvez plus ajouter de Popcorns."
+#~ msgid "This report has reached its size limit. You cannot add more Popcorns."
+#~ msgstr "Ce rapport a atteint sa taille maximale. Vous ne pouvez plus ajouter de Popcorns."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "This report is not yet available."
 msgstr "Ce rapport n'est pas encore disponible."
@@ -1090,6 +1092,10 @@ msgstr "Cette transcription est verrouillée."
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This version is unavailable."
 msgstr "Cette version n’est pas disponible."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This version shows the maximum number of key points."
+msgstr "Cette version affiche le nombre maximal de points clés."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Three pulls"

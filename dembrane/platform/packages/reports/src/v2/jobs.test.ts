@@ -688,7 +688,13 @@ describe("generateReportV2Workflow and extendReportV2Workflow", () => {
     };
 
     const run = extendReportV2Workflow(makeDeps({ completer, live, storedSpec }));
+    // An older job or one queued for a private map must stop before any model calls.
     await run({ projectId, reportId: 7 });
+    await run({ projectId, reportId: 7, targetStatus: "archived" });
+    expect(executedSteps).toEqual(["guard", "guard"]);
+    expect(extendedContent).toBeNull();
+    executedSteps = [];
+    await run({ projectId, reportId: 7, targetStatus: "published" });
 
     expect(executedSteps).toEqual([
       "guard",

@@ -40,11 +40,13 @@ function Copy({ value, label }: { value: string; label: string }) {
 /** The ordinary link follows the project's public report. The frame only
  * ever reads this one map through the public, verified-only endpoint. */
 export function ReportShare({
+	canManage,
 	detail,
 	projectId,
 	language,
 	onClose,
 }: {
+	canManage: boolean;
 	detail: ReportV2Detail;
 	projectId: string;
 	language: string;
@@ -129,15 +131,17 @@ export function ReportShare({
 								</Button>
 							</Group>
 						</div>
-						<Switch
-							label={t`Include portal link`}
-							description={t`Show an Add your voice link on the published report.`}
-							checked={detail.show_portal_link}
-							disabled={mutation.isPending}
-							onChange={(event) =>
-								update({ show_portal_link: event.currentTarget.checked })
-							}
-						/>
+						{canManage && (
+							<Switch
+								label={t`Include portal link`}
+								description={t`Show an Add your voice link on the published report.`}
+								checked={detail.show_portal_link}
+								disabled={mutation.isPending}
+								onChange={(event) =>
+									update({ show_portal_link: event.currentTarget.checked })
+								}
+							/>
+						)}
 						<Textarea
 							label={t`Embed this version`}
 							readOnly
@@ -149,13 +153,15 @@ export function ReportShare({
 						/>
 						<Group justify="space-between">
 							<Copy label={t`Copy embed code`} value={frame} />
-							<Button
-								variant="subtle"
-								disabled={mutation.isPending}
-								onClick={() => update({ status: "archived" })}
-							>
-								<Trans>Unpublish</Trans>
-							</Button>
+							{canManage && (
+								<Button
+									variant="subtle"
+									disabled={mutation.isPending}
+									onClick={() => update({ status: "archived" })}
+								>
+									<Trans>Unpublish</Trans>
+								</Button>
+							)}
 						</Group>
 					</>
 				)}

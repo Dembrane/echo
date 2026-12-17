@@ -873,6 +873,7 @@ msgstr "Rapport genereren mislukt"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportV2Route.tsx
+#: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/ReportShare.tsx
 msgid "Report map"
 msgstr "Rapportkaart"
@@ -1064,9 +1065,10 @@ msgid "This map groups similar words. People using the same words may disagree."
 msgstr "Deze kaart groepeert vergelijkbare woorden. Mensen die dezelfde woorden gebruiken, kunnen van mening verschillen."
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
-msgid "This report has reached its size limit. You cannot add more Popcorns."
-msgstr "Dit rapport heeft de maximale grootte bereikt. Je kunt geen Popcorns meer toevoegen."
+#~ msgid "This report has reached its size limit. You cannot add more Popcorns."
+#~ msgstr "Dit rapport heeft de maximale grootte bereikt. Je kunt geen Popcorns meer toevoegen."
 
+#: src/features/report-v2/routes/ReportV2Route.tsx
 #: src/features/report-v2/routes/PublicReportV2.tsx
 msgid "This report is not yet available."
 msgstr "Dit rapport is nog niet beschikbaar."
@@ -1090,6 +1092,10 @@ msgstr "Dit transcript is vergrendeld."
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "This version is unavailable."
 msgstr "Deze versie is niet beschikbaar."
+
+#: src/features/report-v2/routes/ReportV2Route.tsx
+msgid "This version shows the maximum number of key points."
+msgstr "Deze versie toont het maximale aantal kernpunten."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "Three pulls"
