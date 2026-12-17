@@ -243,15 +243,8 @@ describe("portal editor pages: permissions and saving", () => {
 			const { payload } = (
 				updateMutateAsync.mock.calls[0] as unknown as [{ payload: object }]
 			)[0];
-			expect(Object.keys(payload).sort()).toEqual(
-				[
-					"default_conversation_description",
-					"is_get_reply_enabled",
-					"is_get_reply_cross_pollination_enabled",
-				].sort(),
-			);
 			// One card ends on `---`, so its lines read back as one card.
-			expect(payload).toMatchObject({
+			expect(payload).toEqual({
 				default_conversation_description: "typed\n\n---",
 			});
 			expect(tracked).toContainEqual([
@@ -608,13 +601,14 @@ describe("portal editor pages: receipt cards", () => {
 		renderPage("verify", "who", { is_verify_enabled: true });
 		fireEvent.click(screen.getByTestId("portal-editor-receipt-who-switch"));
 		await settle();
-		// On without a field yet: the rest of the page saves, the template waits.
-		expect("receipt_template" in saved()).toBe(false);
+		// No complete change yet. The editor must not overwrite the project’s topics.
+		expect(updateMutateAsync).not.toHaveBeenCalled();
 		fireEvent.change(screen.getByTestId("portal-editor-receipt-field-new"), {
 			target: { value: "Age group" },
 		});
 		fireEvent.click(screen.getByTestId("portal-editor-receipt-field-add"));
 		await settle();
+		expect(Object.keys(saved())).toEqual(["receipt_template"]);
 		expect(saved().receipt_template).toMatchObject({
 			demographics: {
 				fields: [{ key: "age_group", label: "Age group" }],
@@ -911,7 +905,7 @@ it("can move Explore between host cards without rewriting the guide or the custo
 			{ payload: Partial<Project> },
 		]
 	)[0];
-	expect(payload.explore_card_positions).toEqual([1, 2]);
+	expect(payload).toEqual({ explore_card_positions: [1, 2] });
 	expect(payload).not.toHaveProperty("default_conversation_description");
 	expect(payload).not.toHaveProperty("get_reply_mode");
 	expect(payload).not.toHaveProperty("get_reply_prompt");
@@ -1017,4 +1011,99 @@ it("limits new breaks to the available host cards, leaving imported text in plac
 			) as HTMLTextAreaElement
 		).value,
 	).toBe("A\nB");
+});
+
+it("queues a second move until the first is confirmed, even when it restores the initial order", async () => {
+	vi.useFakeTimers();
+	let finish!: () => void;
+	updateMutateAsync.mockImplementationOnce(
+		() =>
+			new Promise<Record<string, never>>((resolve) => {
+				finish = () => resolve({});
+			}),
+	);
+	renderPage("explore", "description", {
+		default_conversation_description: "A question for the group?",
+		explore_card_positions: [1],
+		is_get_reply_cross_pollination_enabled: false,
+		is_get_reply_enabled: true,
+	});
+	const advance = async () =>
+		act(async () => {
+			await vi.advanceTimersByTimeAsync(1500);
+		});
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-up-1"));
+	await advance();
+	expect(updateMutateAsync).toHaveBeenNthCalledWith(1, {
+		id: "p1",
+		payload: { explore_card_positions: [0] },
+	});
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-down-0"));
+	await advance();
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	await act(async () => {
+		finish();
+	});
+	expect(updateMutateAsync).toHaveBeenNthCalledWith(2, {
+		id: "p1",
+		payload: { explore_card_positions: [1] },
+	});
+});
+
+it("leaves all Explore settings alone when changes are undone before autosave", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description");
+	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-remove-1"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).not.toHaveBeenCalled();
+});
+
+it("leaves a host’s unsorted topics and reminder alone when changing the receipt title", async () => {
+	vi.useFakeTimers();
+	renderPage(
+		"verify",
+		"title",
+		{ is_verify_enabled: true, is_verify_on_finish_enabled: true },
+		{
+			available_topics: [topic("heard", "Heard"), topic("actions", "Actions")],
+			selected_topics: ["heard", "actions"],
+		},
+	);
+	fireEvent.click(screen.getByTestId("portal-editor-receipt-title-switch"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	expect(updateMutateAsync).toHaveBeenCalledWith({
+		id: "p1",
+		payload: {
+			receipt_template: expect.objectContaining({
+				title: expect.objectContaining({ on: false }),
+			}),
+		},
+	});
+});
+
+it("persists an explicit change to the original portal’s topics without creating a receipt template", async () => {
+	vi.useFakeTimers();
+	renderPage(
+		"verify",
+		"topics",
+		{ is_card_portal_enabled: false, is_verify_enabled: true },
+		{
+			available_topics: [topic("heard", "Heard"), topic("actions", "Actions")],
+			selected_topics: ["heard"],
+		},
+	);
+	fireEvent.click(screen.getByTestId("portal-editor-verify-topic-actions"));
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledWith({
+		id: "p1",
+		payload: { selected_verification_key_list: "actions,heard" },
+	});
 });
