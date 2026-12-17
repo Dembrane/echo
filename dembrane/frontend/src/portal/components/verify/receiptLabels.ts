@@ -8,6 +8,7 @@ import {
 	HandshakeIcon,
 	type Icon,
 	LightbulbIcon,
+	PopcornIcon,
 	QuestionIcon,
 	SignpostIcon,
 } from "@phosphor-icons/react";
@@ -31,6 +32,9 @@ export const KIND_ICON: Record<ReceiptKind, Icon> = {
 	question: QuestionIcon,
 	todo: CheckSquareIcon,
 };
+
+export const popcornIcon = (kind: ReceiptKind): Icon =>
+	Object.hasOwn(KIND_ICON, kind) ? KIND_ICON[kind] : PopcornIcon;
 
 export { kindLabel } from "@/lib/receiptKind";
 

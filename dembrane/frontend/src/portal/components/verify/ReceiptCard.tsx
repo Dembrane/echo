@@ -37,7 +37,7 @@ import { StageTip } from "../frame/StageTip";
 import { PrivateAbridgement } from "./PrivateAbridgement";
 import classes from "./ReceiptCard.module.css";
 import type { ReceiptItemEdit, ReceiptItemNote } from "./receiptItemTypes";
-import { KIND_ICON, kindLabel, receiptItemLabel } from "./receiptLabels";
+import { kindLabel, popcornIcon, receiptItemLabel } from "./receiptLabels";
 import { changed, diffRows } from "./summaryDiff";
 import { type CardIntent, useCardGestures } from "./useCardGestures";
 
@@ -131,7 +131,7 @@ export const KindInfo = ({ kind }: { kind: ReceiptKind }) => (
 /** The card's name with its icon: Title, Summary, Who took part, or Popcorn · its kind. */
 const Kicker = ({ item }: { item: ReceiptItemView }) => {
 	const KindIcon =
-		item.block === "popcorn" ? KIND_ICON[item.kind] : BLOCK_ICON[item.block];
+		item.block === "popcorn" ? popcornIcon(item.kind) : BLOCK_ICON[item.block];
 	const kind = item.block === "popcorn" ? kindLabel(item.kind) : "";
 	return (
 		<Group gap="xs" wrap="nowrap">

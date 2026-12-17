@@ -13,11 +13,9 @@ import {
 import {
 	ArrowRightIcon,
 	CornersOutIcon,
-	type Icon,
 	MagnifyingGlassMinusIcon,
 	MagnifyingGlassPlusIcon,
 	MapTrifoldIcon,
-	PopcornIcon,
 	SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -32,9 +30,12 @@ import {
 import { useLocation } from "react-router";
 import { findGraphCenter } from "@/components/map/graph/mst";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
-import type { ReceiptKind } from "@/lib/api";
+
 import { testId } from "@/lib/testUtils";
-import { KIND_ICON, kindLabel } from "@/portal/components/verify/receiptLabels";
+import {
+	kindLabel,
+	popcornIcon,
+} from "@/portal/components/verify/receiptLabels";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { getPopcornMap } from "./api";
 import { Categories } from "./Categories";
@@ -58,9 +59,6 @@ import { usePanZoom } from "./usePanZoom";
 
 /** The walkthrough: the whole map, one of yours up close, then everyone lit up. */
 type Step = "overview" | "focus" | "everyone";
-
-const kindIcon = (kind: ReceiptKind): Icon =>
-	(KIND_ICON as Partial<Record<string, Icon>>)[kind] ?? PopcornIcon;
 
 /** A wrapping label, so the long pill fits a phone in every language. */
 const WRAP = {
@@ -547,7 +545,7 @@ const MapView = ({
 							{view.nodes.map((node) => {
 								const p = positions.get(node.id);
 								if (!p) return null;
-								const KindIcon = kindIcon(node.kind);
+								const KindIcon = popcornIcon(node.kind);
 								const date = node.date ? formatDate(node.date) : null;
 								return (
 									<div

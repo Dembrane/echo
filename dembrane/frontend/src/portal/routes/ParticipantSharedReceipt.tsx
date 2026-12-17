@@ -5,39 +5,22 @@ import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
 	DownloadSimpleIcon,
-	type Icon,
 	LockIcon,
-	PopcornIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import {
-	type ComponentProps,
-	type ComponentType,
-	lazy,
-	type ReactNode,
-	Suspense,
-} from "react";
+import { type ComponentProps, type ComponentType, lazy, Suspense } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
 import { toast } from "@/components/common/Toaster";
-import {
-	getSharedReceipt,
-	type ReceiptKind,
-	type SharedReceiptItem,
-} from "@/lib/api";
+import { getSharedReceipt, type SharedReceiptItem } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import { mapPath } from "@/portal/components/map/paths";
-import { KIND_ICON, kindLabel } from "@/portal/components/verify/receiptLabels";
+import {
+	kindLabel,
+	popcornIcon,
+} from "@/portal/components/verify/receiptLabels";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
-
-/** A popcorn's kind icon; a kind this build does not know yet gets the plain popcorn. */
-export const popcornIcon = (kind: ReceiptKind): Icon =>
-	(KIND_ICON as Partial<Record<string, Icon>>)[kind] ?? PopcornIcon;
-
-/** A popcorn's kind ("Need"), or "Popcorn" for a kind this build does not know yet. */
-export const popcornKicker = (raw: ReceiptKind): string =>
-	(kindLabel as (k: string) => string | undefined)(raw) ?? t`Popcorn`;
 
 /**
  * A popcorn's phrase on its highlight and its quote. The quote takes the highlight's
@@ -133,7 +116,7 @@ const Item = ({ item }: { item: SharedReceiptItem }) => {
 			);
 		case "popcorn": {
 			const KindIcon = popcornIcon(item.kind);
-			const kicker = popcornKicker(item.kind);
+			const kicker = kindLabel(item.kind);
 			return (
 				<Stack gap="xs">
 					<Group gap="xs" wrap="nowrap" align="center">
@@ -151,15 +134,11 @@ const Item = ({ item }: { item: SharedReceiptItem }) => {
 
 // Map code and strings stay out of the portal's first load: every piece is a lazy chunk.
 
-/**
- * A chunk that fails to load leaves the bar as it was before the map: the button shows
- * its `fallback` (today's pill), the quiet link shows nothing.
- */
-const Fallback = ({ fallback }: { fallback?: ReactNode }) => <>{fallback}</>;
+// If the map chunk fails, the existing recording action still works.
 const LazyMapEntryButton = lazy(() =>
 	import("@/portal/components/map/MapEntry")
 		.then((m) => ({ default: m.MapEntryButton }))
-		.catch(() => ({ default: Fallback })),
+		.catch(() => ({ default: () => null })),
 );
 const LazyStartProjectLink = lazy(() =>
 	import("@/portal/components/map/MapEntry")
@@ -340,10 +319,7 @@ export const ParticipantSharedReceipt = () => {
 					<Group data-steps gap="sm">
 						{save}
 						{record && recordOwn("subtle")}
-						<MapEntryButton
-							to={mapPath(projectId ?? "", token)}
-							fallback={record && recordOwn("filled")}
-						/>
+						<MapEntryButton to={mapPath(projectId ?? "", token)} />
 					</Group>
 				) : record ? (
 					<Group data-steps wrap="nowrap" gap="sm">

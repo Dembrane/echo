@@ -11817,8 +11817,8 @@ msgstr "Poor response"
 #: src/routes/project/present/blockLabel.ts
 #: src/routes/project/library/LibraryRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
-#: src/portal/routes/ParticipantSharedReceipt.tsx
 #: src/portal/components/verify/ReceiptCard.tsx
+#: src/lib/receiptKind.ts
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/components/results/ResultsList.tsx
 #: src/components/results/curate/CurateTabs.tsx

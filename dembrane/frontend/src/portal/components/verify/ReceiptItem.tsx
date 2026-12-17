@@ -3,14 +3,10 @@ import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { Markdown } from "@/components/common/Markdown";
 import type { ReceiptItemView, ReceiptKind } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
-import {
-	PopcornBody,
-	popcornIcon,
-	popcornKicker,
-} from "@/portal/routes/ParticipantSharedReceipt";
+import { PopcornBody } from "@/portal/routes/ParticipantSharedReceipt";
 import type { ReceiptEditor } from "./hooks/useReceiptEditor";
 import { EditFields, emptyDraft, headingItem, KindInfo } from "./ReceiptCard";
-import { receiptItemLabel } from "./receiptLabels";
+import { popcornIcon, receiptItemLabel } from "./receiptLabels";
 
 const Heading = ({
 	item,
@@ -30,10 +26,6 @@ const Heading = ({
 		</Group>
 	);
 };
-
-/** The receipt page's kicker: a popcorn reads its kind ("Need"), the rest as on the deck. */
-const receiptKicker = (item: ReceiptItemView): string =>
-	item.block === "popcorn" ? popcornKicker(item.kind) : receiptItemLabel(item);
 
 /** The item's wording as it reads. */
 const Wording = ({
@@ -111,7 +103,7 @@ export const ReceiptItem = ({
 	const pending = status === "pending";
 	return (
 		<Stack gap="xs" {...testId(`portal-receipt-item-${item.id}`)}>
-			<Heading item={heading} label={receiptKicker(heading)} />
+			<Heading item={heading} />
 			{draft && !dropped ? (
 				<>
 					<EditFields

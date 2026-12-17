@@ -5,7 +5,6 @@ import {
 	Box,
 	Button,
 	Chip,
-	Divider,
 	Group,
 	Loader,
 	Paper,
@@ -221,8 +220,9 @@ const Finish = () => {
 			color={variant === "subtle" ? "gray" : undefined}
 			size="md"
 			h={h}
-			mih="var(--button-height)"
-			className={className ?? (variant === "subtle" ? "app-flush" : undefined)}
+			mih="max(44px, var(--button-height))"
+			px={variant === "subtle" ? 0 : undefined}
+			className={className}
 			rightSection={
 				variant === "filled" && <ArrowRightIcon size={16} weight="light" />
 			}
@@ -256,25 +256,22 @@ const Finish = () => {
 					}}
 				/>
 			)}
-			<Stack className="px-4 pt-8 pb-8">
-				{!!text && text !== "" ? (
-					<>
-						<div {...testId("portal-finish-custom-message")}>
-							{/* The host's headings read at the app's light heading weight. */}
-							<Markdown
-								content={text}
-								className="prose-headings:[font-weight:var(--app-heading-font-weight)]"
-							/>
-						</div>
-						<Divider />
-					</>
+			<Stack gap="sm" className="px-4 py-4">
+				{text ? (
+					<div {...testId("portal-finish-custom-message")}>
+						{/* The host's headings read at the app's light heading weight. */}
+						<Markdown
+							content={text}
+							className="prose-headings:[font-weight:var(--app-heading-font-weight)]"
+						/>
+					</div>
 				) : (
 					<Title order={2}>
 						<Trans>Thank you for participating!</Trans>
 					</Title>
 				)}
 				{hasReceipt || receiptLoading || receiptError ? (
-					<Text size="lg" {...testId("portal-finish-recorded")}>
+					<Text size="sm" c="dimmed" {...testId("portal-finish-recorded")}>
 						<Trans id="participant.finish.recorded">
 							Your response has been recorded.
 						</Trans>
@@ -306,9 +303,11 @@ const Finish = () => {
 						editor={editor}
 						actions={
 							!editor.editing && (
-								<Group gap="xs" mb="md">
+								<Group gap="xs" mb="sm">
 									<Button
 										size="md"
+										px="xs"
+										mih={44}
 										variant="default"
 										disabled={editor.busy}
 										leftSection={<PencilSimpleIcon size={18} />}
@@ -320,6 +319,8 @@ const Finish = () => {
 									{canShare && (
 										<Button
 											size="md"
+											px="xs"
+											mih={44}
 											variant="light"
 											disabled={editor.busy}
 											leftSection={<ShareNetworkIcon size={18} />}
@@ -519,11 +520,7 @@ const Finish = () => {
 							{next.kind === "map" ? (
 								<>
 									{recordAnother("subtle")}
-									<MapEntryButton
-										to={next.to}
-										own
-										fallback={recordAnother("filled")}
-									/>
+									<MapEntryButton to={next.to} own />
 								</>
 							) : (
 								recordAnother("filled", "auto", canShare ? "flex-1" : undefined)

@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Anchor, Button, Text } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import { type ReactNode, useId } from "react";
+import { useId } from "react";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { useLanguage } from "@/hooks/useLanguage";
 import { testId } from "@/lib/testUtils";
@@ -11,7 +11,6 @@ import { startProjectFromReceipt } from "./paths";
 
 /**
  * "See the map": a button (the address holds the share token, so never an `href`).
- * `fallback` is today's pill, shown by the page's lazy import when this chunk fails to load.
  */
 export function MapEntryButton({
 	to,
@@ -19,7 +18,6 @@ export function MapEntryButton({
 }: {
 	to: string;
 	own?: boolean;
-	fallback?: ReactNode;
 }) {
 	const ready = usePortalMapCatalog();
 	const navigate = useI18nNavigate();
@@ -41,6 +39,8 @@ export function MapEntryButton({
 			<Button
 				variant="filled"
 				size="md"
+				px="sm"
+				mih={44}
 				aria-describedby={own ? noticeId : undefined}
 				rightSection={<ArrowRightIcon size={16} weight="light" />}
 				onClick={() => navigate(to, { state: { own } })}

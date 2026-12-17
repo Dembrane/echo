@@ -22,6 +22,8 @@ export const kindLabel = (kind: ReceiptKind): string => {
 		case "todo":
 			return t`To do`;
 	}
+	// A receipt may come from a newer server with more kinds.
+	return t`Popcorn`;
 };
 
 /** The distinctions used on the project settings page and the participant's card. */
@@ -46,4 +48,5 @@ export function kindDescription(kind: ReceiptKind): string {
 		case "todo":
 			return t`A specific next step someone agreed to take.`;
 	}
+	return "";
 }

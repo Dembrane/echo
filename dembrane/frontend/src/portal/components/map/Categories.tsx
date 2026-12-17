@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { ReceiptKind } from "@/lib/api";
 import { kindDescription, kindLabel } from "@/lib/receiptKind";
 import { testId } from "@/lib/testUtils";
-import { KIND_ICON } from "@/portal/components/verify/receiptLabels";
+import { popcornIcon } from "@/portal/components/verify/receiptLabels";
 import classes from "./PopcornMap.module.css";
 import type { PopcornMapNode } from "./types";
 
@@ -59,18 +59,21 @@ export function Categories({
 				<Stack gap="xl">
 					{Array.from(groups, ([kind, entries]) => {
 						if (active && active !== kind) return null;
-						const Icon = KIND_ICON[kind];
+						const Icon = popcornIcon(kind);
+						const description = kindDescription(kind);
 						return (
 							<section key={kind}>
 								<Group gap="xs" align="center">
-									{Icon && <Icon aria-hidden size={22} weight="light" />}
+									<Icon aria-hidden size={22} weight="light" />
 									<Title order={3}>
 										{kindLabel(kind)} ({entries.length})
 									</Title>
 								</Group>
-								<Text size="sm" c="dimmed" mb="sm">
-									{kindDescription(kind)}
-								</Text>
+								{description && (
+									<Text size="sm" c="dimmed" mb="sm">
+										{description}
+									</Text>
+								)}
 								<div className={classes.grid}>
 									{entries
 										.sort((a, b) => Number(b.mine) - Number(a.mine))

@@ -239,6 +239,23 @@ describe("PopcornMap", () => {
 		expect(world.style.transform).not.toBe(before);
 	});
 
+	it("shows a newer category as Popcorn without dropping any cards", async () => {
+		renderMap({
+			view: {
+				...mixed,
+				nodes: mixed.nodes.map((n) =>
+					n.id === "c" ? { ...n, kind: "future" as typeof n.kind } : n,
+				),
+			},
+		});
+		await screen.findByTestId("portal-map-world");
+		fireEvent.click(screen.getByTestId("portal-category-view"));
+		const grid = within(screen.getByTestId("portal-map-categories"));
+		expect(grid.getByRole("option", { name: "Popcorn (1)" })).toBeTruthy();
+		expect(grid.getByRole("heading", { name: "Popcorn (1)" })).toBeTruthy();
+		expect(grid.getAllByTestId("portal-map-category-card")).toHaveLength(3);
+	});
+
 	it("uses the same project cards by category and centers the chosen one on the map", async () => {
 		renderMap({
 			view: {
