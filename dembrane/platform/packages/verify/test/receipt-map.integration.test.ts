@@ -253,6 +253,18 @@ run("the popcorn map routes", () => {
       expect(v.nodes.map((n) => [n.phrase, n.mine])).toEqual([["Ours", true]]);
     });
 
+    test(`a map audience is independent of Explore, including on shared receipts (${label})`, async () => {
+      const p = await project({ crossPollination: true });
+      const a = await conversation(p, [{ phrase: "Ours" }]);
+      await conversation(p, [{ phrase: "Theirs" }]);
+      await sql`update project set is_receipt_map_shared=false where id=${p}`;
+      expect((await ok(participant(on(), p, a, strict))).scope).toBe("own");
+      expect((await ok(shared(on(), p, tokens.issueShare(a)))).scope).toBe("own");
+      await sql`update project set is_receipt_map_shared=true,is_get_reply_cross_pollination_enabled=false where id=${p}`;
+      expect((await ok(participant(on(), p, a, strict))).scope).toBe("project");
+      expect((await ok(shared(on(), p, tokens.issueShare(a)))).scope).toBe("project");
+    });
+
     test(`the share route gives the participant route's view (${label})`, async () => {
       const p = await project();
       const a = await conversation(p, [{ phrase: "Benches" }, { phrase: "Bins" }]);

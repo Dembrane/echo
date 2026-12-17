@@ -2888,6 +2888,8 @@ export const project = pgTable(
     is_get_reply_enabled: boolean().default(false),
     /** Explore may read the project's other conversations, without names (ECHO-1052). */
     is_get_reply_cross_pollination_enabled: boolean().default(true).notNull(),
+    // Null preserves the existing map audience until the host sets one separately.
+    is_receipt_map_shared: boolean(),
     is_project_notification_subscription_allowed: boolean().default(false),
     is_verify_enabled: boolean().default(false),
     is_verify_on_finish_enabled: boolean().default(false),

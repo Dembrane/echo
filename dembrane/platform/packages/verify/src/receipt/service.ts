@@ -720,9 +720,14 @@ async function vectorsFor(
 async function popcornMap(
   ctx: MapCtx,
   conversation: { readonly id: string },
-  project: { readonly id: string; readonly is_get_reply_cross_pollination_enabled: boolean },
+  project: {
+    readonly id: string;
+    readonly is_get_reply_cross_pollination_enabled: boolean;
+    readonly is_receipt_map_shared: boolean | null;
+  },
 ): Promise<PopcornMapView> {
-  const scope = project.is_get_reply_cross_pollination_enabled ? "project" : "own";
+  const shared = project.is_receipt_map_shared ?? project.is_get_reply_cross_pollination_enabled;
+  const scope = shared ? "project" : "own";
   const rows = await ctx.store.projectPopcorns(
     project.id,
     conversation.id,
