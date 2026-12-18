@@ -2,6 +2,7 @@
 title: The staff console
 description: Where the dembrane staff console is, what each section is for, how the actions on an account and a workspace are laid out, and what is recorded.
 audience: staff
+generated_by: docs generator
 ---
 
 # The staff console
@@ -20,6 +21,7 @@ employees by dembrane's engineers, and no screen in the product can grant it.
 | "Usage and billing" | See every billing account for a month: tier, hours, seats and forecast. Open the actions on an account or a workspace. | [Usage, billing and payments](./usage-and-billing-rollup.md) |
 | "Payments" | Follow recent card and direct debit payments across all accounts. | [Usage, billing and payments](./usage-and-billing-rollup.md#payments) |
 | "Accounts" | Run a customer account: the demo, the offer, documents to sign, tasks and questions. | [Customer accounts](./customer-accounts.md) |
+| "Support" | Work the staff support inbox (`/admin/support`): triage tickets, assign owners, leave internal notes and resolve requests. | [Support tickets](./support-tickets.md) |
 | "Training" | Schedule trainings and grant licences. | [Trainings and licences](./trainings-and-licences.md) |
 | "Free tier limits" | Change what every free account gets: audio, projects, the popcorn interval, the monthly AI budget (EUR 5 by default) and the AI budget off switch. | [Tiers and discounts](./discounts-trials-and-tiers.md#free-tier-limits) |
 | "AI costs" | See what AI cost per billing account this month or last month, on every tier, with the free accounts' budgets. | [Usage, billing and payments](./usage-and-billing-rollup.md#ai-costs) |

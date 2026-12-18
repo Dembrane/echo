@@ -2,6 +2,7 @@
 title: The participant portal
 description: The page people record on, screen by screen. The start cards and privacy card, recording, typing, Explore and Verify, the thank you page and the report page.
 audience: participant
+generated_by: docs generator
 ---
 
 # The participant portal
@@ -16,14 +17,14 @@ What the portal asks and shows is set by the host in the [portal editor](./porta
 The portal opens in the project's language, because the link and the QR code carry it.
 There is no language picker inside the portal.
 
-The interface exists in English, Dutch, German, French, Spanish, Italian, Ukrainian and
-Czech. The tutorial and privacy cards are written in the first six. A Ukrainian or Czech
-portal shows those cards in English.
+The interface supports eight languages: English, Dutch, German, French, Spanish, Italian,
+Ukrainian and Czech. Tutorial and privacy cards are translated in the first six; Ukrainian
+and Czech portals show those cards in English.
 
 ## 1. Start
 
 The participant first goes through cards, one button press each. The host chooses how many
-with "Select tutorial":
+with "Tutorial cards" in the [portal editor](./portal-editor.md):
 
 | Tutorial | Cards |
 |---|---|
@@ -73,17 +74,17 @@ What happens on a bad connection is described on [recording](./recording.md).
 
 ## 3. Explore and Verify
 
-When the host switched on "Explore" or "Verify" (both Beta), a button labelled "ECHO"
-appears while recording. It works after 60 seconds of recording. It opens a choice of two
-cards:
+When the host switches on "Explore" or "Verify" (both Beta), participants can open them
+during a recording after 60 seconds of audio:
 
 - "Explore" gives an immediate reply from dembrane to help the group go deeper. A language
-  model writes it from the conversation so far and the project's context. Recording
-  continues.
-- "Verify" writes an outcome on a topic the participant picks, for example "What we
-  actually agreed on". They read it, talk about what should change, choose "Revise" to have
-  it rewritten from what was said since, and choose "Approve" when it is right. The host
-  sees approved outcomes only.
+  model writes it from the conversation so far and the project's context in
+  "[Project brief](./project-brief.md)". Recording continues.
+- "Verify" writes an outcome on a topic the participant picks, for example "Table
+  check", using the project's key terms from
+  "[Project brief](./project-brief.md)". They read it, talk about what should change, choose
+  "Revise" to have it rewritten from what was said since, and choose "Approve" when it is
+  right. The host sees approved outcomes only.
 
 After use, each card cools down for 2 minutes.
 
