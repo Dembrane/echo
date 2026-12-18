@@ -2,6 +2,7 @@
 title: Authentication
 description: The three credentials dembrane accepts (a signed-in session, an OAuth token for agents, the participant token) and what none of them is, an API key.
 audience: developer-external
+generated_by: docs generator
 ---
 
 # Authentication
@@ -56,6 +57,9 @@ The scopes are `read` and `write`. The agent sends the access token as `Authoriz
 A participant has no account and no session. The call that starts a conversation returns a token in the response header `x-participant-token`. Its format is `p1.<body>.<signature>`.
 
 Store it and send it back in the `x-participant-token` request header on every call that touches that conversation. A call with a wrong token is refused with `403` and the code `participant.token_invalid`.
+
+- dembrane's portal stores the token in `sessionStorage` (`portal:token:<conversationId>`, with an in-memory fallback) and saves it beside queued offline audio chunks so background uploads authenticate after a reload or reconnect.
+- Newer participant routes enforce strict token verification (`ParticipantTokens.require`) even when `PARTICIPANT_TOKEN_REQUIRED` is off (returning `401` on a missing header and `403` on an invalid or mismatched token), while existing recording routes keep the lenient check.
 
 ## Errors
 

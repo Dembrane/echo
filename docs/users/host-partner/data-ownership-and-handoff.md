@@ -1,15 +1,16 @@
 ---
-title: Data ownership & handoff
-description: Where a workspace's data owner is set, what the data owner can do, why projects stay in their workspace, and what handing work over means today.
+title: Manage client data ownership and handoff
+description: Where a workspace's data owner is set, what the data owner can do, why projects stay in their workspace, and how to hand work over to a client.
 audience: host-partner
+generated_by: docs generator
 ---
 
-# Data ownership & handoff
+# Manage client data ownership and handoff
 
 A workspace is either "For internal use" or "For an external organisation". The second one names
 the organisation that owns the data and one person there: the data owner. You choose this when
-you [create the workspace](./external-client-workspaces.md), and you can change it in workspace
-settings.
+you [set up a workspace for a client](./external-client-workspaces.md), and you can change it in
+workspace settings.
 
 ## What the data owner gets
 
@@ -57,22 +58,20 @@ data owner. Pick another workspace."
 
 Create a client's projects in the client's workspace from the start.
 
-## Handing work over
+## Hand work over to your client
 
-The create screen says a workspace for an external organisation "can be handed off to that
-organisation later with no data movement." The dashboard has no control for that handoff today.
+To transfer a workspace to your client's organisation, contact support@dembrane.com.
 
-What you can do now:
+You can also hand over outputs directly from the workspace:
 
-- Give the client their data. The data owner can download the transcripts themselves, and you
-  can share a report with its "Public page" switch.
+- Give the client their data. The data owner can download all transcripts themselves from the
+  project's "Export" page, and you can share a report with its "Public page" switch.
 - Give the client hands-on access. Remove them as observer and invite them again as "External".
-- For anything beyond that, write to support@dembrane.com.
 
 ## Related
 
-- [External-client workspaces](./external-client-workspaces.md)
-- [Observer & external collaborators](./observer-and-external-collaborators.md)
+- [Set up a workspace for a client](./external-client-workspaces.md)
+- [Invite clients and outside collaborators](./observer-and-external-collaborators.md)
 - [Data ownership & compliance](../../features/data-ownership-and-compliance.md)
 - [Export & data portability](../../features/export-and-data-portability.md)
 - [Projects](../../features/projects.md)

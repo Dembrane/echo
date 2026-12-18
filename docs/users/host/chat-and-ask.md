@@ -1,174 +1,151 @@
 ---
-title: Chat & Ask for hosts
-description: What Ask can do in a project, from the default Specific Details chat to the Beta Agentic assistant, with templates and good first questions.
+title: Ask questions about your conversations
+description: How to query your project's conversations on the Ask screen, use templates, switch to the Agentic assistant and check sources.
 audience: host
+generated_by: docs generator
 ---
 
-# Chat & Ask for hosts
+# Ask questions about your conversations
 
-"Ask" is the chat screen of a project. You pick conversations, type a question, and a language
-model answers from what people said in them. It does not replace reading the transcripts. It
-helps you find what is worth reading.
+"Ask" is the chat screen of a project. Pick conversations, ask a question, and a language model
+answers from what people said in them. It does not replace reading the transcripts. It helps
+you find what is worth reading.
 
-## What Ask can do
+![The Ask screen showing template chips, the conversation picker and the Agentic option](../../assets/screenshots/host-chat.png)
 
 | You want to… | Use |
 |---|---|
-| Find quotes, details and summaries in conversations you pick | "Specific Details", the default chat |
-| Work through a bigger question across many conversations, step by step | "Agentic", the assistant |
-| Get help setting up your project | "Agentic", the assistant |
-| Ask the same thing of many conversations and get the same format back | "Templates" |
+| Find quotes, details and summaries in conversations you pick | The default chat (Specific Details mode) |
+| Work through a larger question across many conversations, step by step | "Try Agentic instead" (Beta) |
+| Ask the same thing of many conversations in a fixed format | Templates |
 
-Ask does not write a report, generate a map or change a presentation. Those have their own
-pages: [reports](./reports.md) and [Present and Map](./present-and-map.md).
+Ask does not write a report, generate a map or edit a presentation. Use
+[generate and publish a report](./reports.md),
+[present live results to a room](./present-results.md) and
+[explore themes and claims on the Map](./explore-argument-map.md) for those.
 
 People with the "Admin", "Member" or "External" role can use Ask. Observers do not see it in
 the sidebar.
 
 ## Start a chat
 
-1. Open your project and choose "Ask" in the sidebar.
-2. Press "Select conversations" and tick the ones you want to ask about. "Select all visible"
-   ticks the whole list.
-3. Type your question and press "Send" or Enter. Shift + Enter adds a line.
+1. Open your project and choose "Ask" in the sidebar. The screen opens with "Where would you
+   like to start?".
+2. Press "Select conversations", tick the ones you want to ask about (or use "Select all
+   visible"), and close the modal with the "Close" (`X`) button to return to the question box.
+3. Type your question and press "Send" or Enter. Shift + Enter adds a line. Once the chat
+   starts, the heading changes to "Chat" and the box reads "Type a message or press / for
+   templates...".
 
-There are two more ways in: "Start a chat" on the project's "Overview" page, and "Ask about
-these" on the "Conversations" page after you tick conversations there.
+You can also start from "Start a chat" on the project's "Overview" page, or tick conversations
+on "Conversations" and press "Ask about these".
 
-This starts a "Specific Details" chat. Good to know:
+The default chat runs in Specific Details mode (even though that mode name is not printed on
+the entry box). Good to know:
 
-- Nothing is selected for you. The chat answers only from the conversations you attached. With
-  none attached it shows "Select a conversation to continue", and your question waits in the box.
-- The language model gets the full transcripts of those conversations, the outcomes
+- Nothing is selected for you. The chat answers only from the conversations you attached.
+- The language model reads the full transcripts of those conversations, any outcomes
   participants approved during verification, and your project's name, language, context and key
-  terms. Clear [project context](./creating-a-project.md) makes every answer sharper.
+  terms. Clear context in "Project brief" makes every answer sharper.
 - A chat holds a limited amount of transcript. The bar above the box shows how much each
-  conversation takes. A conversation that no longer fits is skipped, and so is an empty one. In
-  a large project, attach the conversations that matter for the question.
-- You can add conversations later in the same chat. The ones a chat has used stay with it. For
-  a different set, start a new chat.
-- Replies are plain text with no list of sources. Ask for quotes, then check them in the
-  [transcript](./transcripts-and-conversations.md). The screen says it too: "dembrane can make
-  mistakes. Please double-check responses."
-- Stay on the page until the reply is complete. A reply is saved when it finishes, so leaving
-  earlier loses it. "Stop" keeps the part already written.
+  conversation takes. In a large project, attach the conversations that matter for your
+  question.
+- You can add more conversations later in the same chat. For a different set, start a new chat.
+- Replies are plain text without source links. Ask for quotes and verify them in the
+  [transcript](./transcripts-and-conversations.md). The notice under the box puts it plainly:
+  "dembrane uses AI and can make mistakes. Please double-check responses with participants."
+- Stay on the page until the reply finishes. Leaving earlier loses an unfinished reply. "Stop"
+  keeps what has already been written.
 
-Your chats are listed under "Chats", with a "Search chats" field. Each chat gets a name from
-your first question. The chat's menu has "Rename" and "Delete".
+Your chats appear under "Chats", with a "Search chats" field. Each chat takes its title from
+your first question, and its menu lets you "Rename" or "Delete" it.
 
 ## Good first questions
 
-Start broad, zoom in, then ask for evidence:
+Start broad, narrow down, then ask for evidence:
 
 1. "What are the main themes?"
 2. "What concerns came up about the bus route?"
 3. "Show me the quotes."
 
-This works well for comparing viewpoints, finding quotes and testing a hunch. After each reply,
-up to three follow-up questions appear above the box under "Suggested:".
+After each reply, up to three follow-up questions appear above the box under "Suggested:".
 
-## Templates
+## Use templates
 
-A template is a saved prompt that you drop into the question box.
+A template is a saved prompt you drop into the question box.
 
-- The row above the box shows suggestions and your pinned templates. "Manage templates" opens
-  the "Templates" window. Typing "/" in an empty box opens it too.
-- Built in for "Specific Details": "Summarize", "Compare & Contrast", "Meeting Notes" and
-  "Strategic Planning". The first three start out pinned. You can pin up to five.
-- "Create template" asks for a "Template name" and a "Prompt". "Save as template" on a question
-  you already sent does the same job.
-- "Share with workspace" makes your template visible to everyone in the workspace. You need the
-  "Member" or "Admin" role to share. Leave it off to keep the template personal.
-- After you pick a template the screen shows "Template applied" with "Undo".
+- Above the box, pinned template chips start with "Summarize", "Compare & Contrast" and
+  "Meeting Notes". Press the gear icon beside them (or type `/` in an empty box) to manage
+  templates and pin up to five.
+- "Create template" asks for a "Template name" and a "Prompt". You can also choose "Save as
+  template" on a question you already sent.
+- Switch on "Share with workspace" (requires "Member" or "Admin") to make a template available
+  to everyone in the workspace.
+- Picking a template shows "Template applied" with "Undo".
 
-A good template gives the language model a structure to fill, so many conversations come back
-in the same format and are easy to compare. Put what you expect in square brackets:
+Give the language model a short structure in square brackets so answers across conversations
+stay comparable:
 
-```
+```text
 For each conversation, give me:
 [Title]
 [Description, max 100 words]
 [One quote taken directly from the transcript, in the original language, with an English translation]
 ```
 
-Start small. Chat tends to give more than you asked for, and a short template keeps it on
-track.
+## Use the Agentic assistant
 
-## The assistant
+For questions that span a large project, press "Try Agentic instead" (Beta) under the question
+box, then "Start a new chat".
 
-"Agentic" is a second chat mode, marked Beta. The interface calls it the assistant. To try it,
-press "Try Agentic instead" under the question box on the Ask screen, then "Start a new chat".
+How it differs from the default chat:
 
-What is different from "Specific Details":
+- It builds a "Plan" of up to six steps and ticks them off as it works.
+- It reads across the whole project without the default chat's transcript limit, using any
+  conversations you selected as a focus. It can also read summaries, reports, tags, settings
+  and earlier chats.
+- It keeps working if you close the page and sends a notice to your "Inbox" when done.
+- Claims carry numbered source links. Click a number, then "Open conversation", to jump to the
+  cited part of the transcript.
+- Any proposed change to project settings, tags, verification prompts or the project goal arrives
+  as a card. Nothing changes until you press "Accept" or "Apply".
+- You can dictate a prompt with the voice button (up to five minutes, transcribed into the box
+  for you to review before sending).
 
-- It plans. It shows a "Plan" of up to six steps and ticks them off while it works.
-- It reads for itself. The conversations you select are a focus, not a fixed set, and the
-  transcript limit of the default chat does not apply. It can also read summaries, reports, the
-  project's settings and tags, and earlier chats.
-- It keeps working when you leave. The plan says "You can close this page. We'll notify you
-  when it's done." The notice lands in your "Inbox".
-- It shows its sources. A claim carries a numbered source. Click it, then "Open conversation",
-  to land on the cited part of the transcript.
-- It proposes and you decide. Changes to project settings, tags, verification prompts and the
-  project goal arrive as a card. Nothing changes until you press "Accept" or "Apply". "Dismiss"
-  leaves everything as it was.
-- You can speak. "Record a voice message" turns up to five minutes of speech into text in the
-  box, for you to check before you send it. It shows in the workspace's recorded hours. On the
-  free plan it does not count toward the monthly hours, and it uses the monthly AI allowance.
-
-An empty assistant chat offers three starters: "List my conversations", "What themes came up?"
-and "Improve my setup". Its built-in templates include "Project Meta Summary", "Narratives
-(English)" and "Narratieven (Nederlands)".
-
-"Cancel" stops a run. One request can run for up to ten minutes. Only the person who asked can
-follow, continue or stop it.
-
-A chat keeps the mode it started in. Old chats in the retired "Overview" mode still open, but
-you cannot start a new one.
+An empty Agentic chat offers starters ("List my conversations", "What themes came up?",
+"Improve my setup") and built-in templates such as "Project Meta Summary". Press "Cancel" to
+stop a run.
 
 ### What the assistant remembers
 
-The assistant saves short notes across chats, without asking first, in three places:
+The assistant saves short notes across chats in three places:
 
 | Notes about | Where you see them | Who sees them |
 |---|---|---|
-| You | Your user settings, "Assistant" | Only you |
-| The project | The project's "Brief", "Assistant memory" | Everyone who chats in the project |
+| You | User settings, "Assistant" | Only you |
+| The project | "Project brief", "Assistant memory" | Everyone who chats in the project |
 | The workspace | Workspace settings, "Assistant memory" | Everyone in the workspace |
 
-You cannot write or edit a note. "Remove" makes the assistant forget it in every future chat.
-Workspace admins can also give it
-[standing context](./managing-your-workspace.md#give-the-assistant-standing-context).
+You cannot edit a note, only "Remove" it so the assistant stops using it. Workspace admins can
+also add [standing context](./managing-your-workspace.md#give-the-assistant-standing-context).
 
-With "Living canvas and popcorn" switched on for a project (in "Manage", "Advanced",
-"Experimental"), the assistant can also propose a [canvas](../../features/canvas.md): a live
-page built from recent conversations.
+## Limits and privacy
 
-## Limits
+Both chat modes are available on every plan. On the free plan, chat and the assistant draw from
+your account's monthly allowance (see [check usage, plans and invoices](./tiers-billing-and-usage.md)).
 
-- Free plan: chat and the assistant use the account's monthly AI allowance, with no count of
-  chats or questions. From 80% a banner on new chat shows how much is used. When it is used
-  up, sending opens the upgrade popup ("This month's AI is used up"), and an assistant
-  run that is going on stops before its next step. A reply that has started always finishes.
-  See [tiers, billing and usage](./tiers-billing-and-usage.md).
-- Free plan, sample projects: the chats of a sample project take 10 questions in all, then
-  show "Upgrade to continue": "You've used this sample project's 10 questions." Its popup
-  says "Sample projects allow 10 questions" and "Create your own project to keep going.", and
-  offers to continue on dembrane.com. They use none of the AI allowance.
-- No paid plan is needed for either chat mode.
+Answers in both modes come from Gemini language models served through Google Vertex AI's EU
+data residency endpoint.
 
-Answers in both modes come from Gemini language models served from an EU endpoint.
-
-## Rate an answer
-
-Every reply has "Good response" and "Poor response". A thumbs down asks what went wrong, with
-room for a note. Your feedback and the reply go to the dembrane team.
+Every reply has "Good response" and "Poor response" buttons to send quality feedback to the
+dembrane team.
 
 ## Related
 
-- [Chat & Ask feature reference](../../features/chat-and-ask.md): every detail of both modes.
-- [Reports](./reports.md): one written article from the whole project.
-- [Present and Map](./present-and-map.md): show results to a room, explore the arguments.
-- [Transcripts and conversations](./transcripts-and-conversations.md): where to check a quote.
-- [Managing your workspace](./managing-your-workspace.md): standing context for the assistant.
-- [Getting help](./getting-help.md): feedback, bug reports and support.
+- [Chat & Ask feature reference](../../features/chat-and-ask.md): full reference for both modes and limits.
+- [How language models work in dembrane](../../explanation/how-language-models-work.md): choosing between Ask, Agentic, Present, Map and Reports.
+- [Generate and publish a report](./reports.md): turn the whole project into a written article.
+- [Present live results to a room](./present-results.md): show live outcomes on a big screen.
+- [Explore themes and claims on the Map](./explore-argument-map.md): inspect arguments and quotes visually.
+- [Transcripts and conversations](./transcripts-and-conversations.md): check quotes in full context.
+- [Contact support and manage support access](./getting-help.md): report an issue or ask for help.

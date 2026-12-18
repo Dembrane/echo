@@ -2,6 +2,7 @@
 title: Tiers & billing
 description: The dembrane plans, what the free plan includes, what needs a paid plan, how seats are counted, how you get a paid plan, and what the billing pages show.
 audience: all
+generated_by: docs generator
 ---
 
 # Tiers & billing
@@ -29,11 +30,11 @@ Changemaker.
 | | On the free plan |
 |---|---|
 | Recorded audio | 5 hours a month, and at most 1 hour per conversation. Deleted conversations still count |
-| Projects | 1. Sample projects do not count. Deleting the project frees the place |
+| Projects | 1. Deleting the project frees the place |
 | Recording | One project takes recordings and uploads. You choose which one |
 | Organisations | 1. A person who owns or runs a free organisation cannot create another |
 | Workspaces | 1 on your organisation's plan. A workspace for an external organisation is not counted |
-| AI | A monthly AI allowance, shown as a percentage used. It covers every AI feature, see below |
+| Language-model allowance | A monthly allowance (shown as "AI this month"), as a percentage used. Covers transcription, summaries, chat, reports, maps and live analysis; see below |
 | Popcorn | Live analysis runs at most every 5 minutes |
 | [Agent (MCP)](./mcp-and-bring-your-own-llm.md) tool calls | 1,000 each calendar month for the whole organisation |
 | People | No limit. The free plan is not limited to one user |
@@ -47,34 +48,34 @@ current ones.
 - An account that moves down to Free gets the full allowance from that moment.
 - Nothing is ever locked. Every transcript, summary, report and map stays readable.
 
-### The AI allowance
+### The monthly language-model allowance
 
-Every AI feature uses the same monthly AI allowance:
+Every language-model feature draws from the same monthly allowance (labelled "AI this
+month" in usage settings):
 
 - chat and the assistant, including chat titles, summaries and suggestions
 - reports
 - maps: generating, titles, groups and fact-checks
 - the analysis page, popcorn and canvas
 - Verify and Explore in the portal
-- the AI work on recordings: transcripts, summaries, titles and tags, and "Retranscribe"
+- processing recordings: transcripts, summaries, titles and tags, and "Retranscribe"
 - voice input in chat, in "Give feedback" and in "Tell us what you need"
 
-Voice input does not count toward the hours of audio. Sample projects use none of it.
-AI that has started always finishes: a chat reply, a report or an analysis is never cut
-off halfway, so the last one can take the allowance a little past 100%.
+Voice input does not count toward the hours of audio. Work that has already started always
+finishes: a chat reply, a report or an analysis is never cut off halfway, so the last one
+can take the allowance a little past 100%.
 
 From 80% a banner shows on new chat, the report form, the map page and the allowance
 card: "You've used {percent}% of this month's AI. When it runs out, AI features and new
 recordings stop until {date}."
 
-When the month's AI is used up:
+When the monthly allowance is used up:
 
-- An AI action opens the upgrade popup instead, titled "This month's AI is used up". It
-  names what you tried and the reset day, such as "You were trying to ask in chat. AI
-  features and new recordings are paused until {date}.", and offers to continue on
-  dembrane.com. Regenerating a
-  conversation's summary or title is an AI action too, and so is clearing a summary, which
-  would have it written again.
+- Starting a language-model action opens the upgrade popup instead, titled "This month's AI
+  is used up". It names what you tried and the reset day, such as "You were trying to ask in
+  chat. AI features and new recordings are paused until {date}.", and offers to continue on
+  dembrane.com. Regenerating a conversation's summary or title counts too, and so does
+  clearing a summary, which triggers a new one.
 - The banner reads "This month's AI is used up. AI features and new recordings are paused
   until {date}."
 - New recordings and uploads stop, as when the hours run out (below). A recording that is
@@ -98,8 +99,6 @@ When the month's AI is used up:
 - "Give feedback" keeps working, voice included.
 - The account's owners and admins get a notice and the email "{name} has used this month's
   AI budget".
-- While staff have turned the AI budget check off, nothing stops and no banner warns about
-  it.
 
 When the month's hours are used up:
 
@@ -111,13 +110,14 @@ When the month's hours are used up:
 - The account's owners and admins get a notice and the email "{name} has used this month's
   recording hours".
 
-The microphone in chat works on the free plan. It uses the AI allowance, not the hours.
+The microphone in chat works on the free plan. It draws from the monthly allowance, not the
+recording hours.
 
 ## What needs a paid plan
 
 | Feature | Plan | Who can use it |
 |---|---|---|
-| More audio, projects, workspaces and AI than the free plan includes | any paid plan | |
+| More audio, projects, workspaces and monthly language-model allowance than the free plan includes | any paid plan | |
 | Recording in every project | any paid plan | |
 | Agent (MCP) tool calls that are not counted | any paid plan, on at least one workspace of the organisation | |
 | Hide the dembrane event invitation in the portal | any paid plan | anyone who can edit the project |
@@ -125,7 +125,7 @@ The microphone in chat works on the free plan. It uses the AI allowance, not the
 | A private project, and sharing it | Innovator or above | workspace admins |
 | A public page for a [presentation](./present.md) (Beta) | Innovator or above | workspace admins |
 | A custom workspace logo | Changemaker or above | workspace admins |
-| Webhooks, on the project's "Automation" page (Beta) | Changemaker or above | workspace admins |
+| Webhooks, under "Manage", "Advanced" | Changemaker or above | workspace admins |
 | Taking "made with dembrane" off a presentation | Changemaker or above | |
 
 Going back is always free: making a project visible to the workspace again, or setting a
@@ -133,8 +133,8 @@ workspace back to "Everyone in your organisation", needs no plan.
 
 A feature your plan does not include shows the badge "Available on a paid plan". A control
 you cannot use opens one short line, such as "The free plan includes a limited number of projects.", with
-the link "Tell us what you need". An AI action at a used-up allowance opens the upgrade
-popup directly.
+the link "Tell us what you need". Starting a language-model action when the allowance is
+used up opens the upgrade popup directly.
 
 ## How you get a paid plan
 
@@ -145,9 +145,7 @@ popup directly.
    "Continue on dembrane.com", or "Maybe later" to close it.
 3. The pricing calculator on dembrane.com opens in a new tab, in Dutch if your dashboard is
    in Dutch and in English otherwise. It asks how you use dembrane, which takes about two
-   minutes, and you can book a short call with the dembrane team at the end. The dashboard
-   saves a row for your account and gives the website only that row's random id, never
-   your email, so what you fill in there within a week is linked back to your account.
+   minutes, and you can book a short call with the dembrane team at the end.
 4. dembrane sends your organisation an offer. You sign it in the dashboard and fill in your
    billing details. See [offers & invoices](./offers-and-invoices.md).
 5. dembrane puts your account on the plan. Signing the offer does not switch the plan by
@@ -185,7 +183,7 @@ Every workspace is paid for by one billing account, and the plan sits on that ac
   "Billed separately, not part of the organisation's plan." Someone who is in that
   workspace and in your internal workspaces holds a seat on each account. While both your
   organisation and that workspace are on Free, the workspace uses your organisation's free
-  allowance. See [the partner program](./partner-program.md).
+  allowance. See [the partner programme](./partner-program.md).
 
 ## Where you see usage and billing
 
@@ -252,5 +250,5 @@ provider Mollie, each year or each month. Your billing page then shows "Current 
 - [Roles & permissions](./roles-and-permissions.md): which roles take a seat and who sees billing.
 - [Invites & access](./invites-and-access.md): what happens when you add people.
 - [Organisations & workspaces](./organisations-and-workspaces.md): which workspaces share an account.
-- [The partner program](./partner-program.md): workspaces with their own billing.
+- [The partner programme](./partner-program.md): workspaces with their own billing.
 - [Tiers, billing and usage for hosts](../users/host/tiers-billing-and-usage.md): the same, as a host.

@@ -2,6 +2,7 @@
 title: Conversations & transcripts
 description: Find, read, summarise, edit, move, download and delete the conversations in a project, and what each status and badge means.
 audience: host
+generated_by: docs generator
 ---
 
 # Conversations & transcripts
@@ -89,7 +90,7 @@ under "Participant email", behind "Show".
 ## Move and delete
 
 - "Move to another project" moves one conversation at a time. You need to be able to edit
-  the target project, and it must share the same billing and data ownership. Tags, chats
+  the destination project, and it must share the same billing and data ownership. Tags, chats
   and outcomes stay attached.
 - "Delete conversation" cannot be undone. The conversation leaves every list. Its hours
   stay in the project's usage, under "Deleted".
