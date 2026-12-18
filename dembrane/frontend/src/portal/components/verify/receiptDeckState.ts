@@ -8,7 +8,7 @@ import type { ReceiptItemNote } from "./receiptItemTypes";
  */
 export interface DeckState {
 	phase: "instructions" | "deck";
-	/** Item id on screen, "wait" or "done". Null before "Start checking". */
+	/** Item id on screen, "wait" or "done". Null while the receipt is loading. */
 	current: string | null;
 	/**
 	 * Portal clock when the current card appeared. Null while the current item waits for
@@ -344,7 +344,7 @@ export const skippedCount = (state: DeckState, view: ReceiptView): number =>
 
 /**
  * The cards to stamp: the current card and the one after it, those without `shown_at`.
- * Before "Start checking", the first card. Stamping one ahead keeps the wait invisible.
+ * While the deck loads, stamp the first available card so it opens immediately.
  */
 export const toStamp = (state: DeckState, view: ReceiptView): string[] => {
 	const current =

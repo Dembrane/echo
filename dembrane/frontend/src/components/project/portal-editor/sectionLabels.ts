@@ -20,11 +20,11 @@ export const sectionTitle = (section: SectionKey): string => {
 export const sectionDescription = (section: SectionKey): string => {
 	switch (section) {
 		case "welcome":
-			return t`Choose the language, welcome, conversation label and tags.`;
+			return t`Choose the language, tutorial, conversation label and tags.`;
 		case "privacy":
 			return t`Who is responsible for the data and how Incognito mode protects transcripts.`;
 		case "explore":
-			return t`Arrange your cards and Explore questions in the order groups will see them.`;
+			return t`Write your own cards or add Explore to generate follow-ups as the group talks.`;
 		case "verify":
 			return t`A short draft participants check and approve before they finish.`;
 		case "finish":

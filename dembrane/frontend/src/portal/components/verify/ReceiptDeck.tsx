@@ -9,7 +9,7 @@ import {
 	Text,
 	Transition,
 } from "@mantine/core";
-import { useLocalStorage, useReducedMotion } from "@mantine/hooks";
+import { useReducedMotion } from "@mantine/hooks";
 import {
 	ArrowLeftIcon,
 	MicrophoneIcon,
@@ -42,6 +42,7 @@ import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { dealOff } from "../frame/DeckCard";
 import { DeckRail } from "../frame/DeckRail";
 import { StageScroll } from "../frame/PortalFrame";
+import { useSwipeHint } from "../frame/useSwipeHint";
 import {
 	receiptQueryKey,
 	useDecideReceiptItem,
@@ -66,9 +67,7 @@ import {
 	EditDock,
 	ExplainerDock,
 	FinishDock,
-	StartDock,
 } from "./ReceiptDock";
-import { ReceiptOnboarding } from "./ReceiptOnboarding";
 import {
 	allFailed,
 	canUndo,
@@ -96,7 +95,6 @@ const FINISH_WAIT_MS = 10_000;
 const SEEN_RETRY_MS = 3000;
 /** While no audio is on the server: how often entering is tried again. */
 const NEEDS_AUDIO_RETRY_MS = 8000;
-const ONBOARDED_KEY = "portal_verify_onboarded";
 const EXPLAINED_KEY = "portal_verify_revise_explained";
 
 const sleep = (ms: number) =>
@@ -252,15 +250,6 @@ export const ReceiptDeck = () => {
 		setQuiet((ids) => (ids.includes(id) ? ids : [...ids, id]));
 	/** The item whose rewrite the explainer names. */
 	const [explainer, setExplainer] = useState<string | null>(null);
-	/** undefined: no demo; null: the next card plays it; an id: that card plays it. */
-	const [demoCard, setDemoCard] = useState<string | null | undefined>();
-	const [onboarded, setOnboarded] = useLocalStorage({
-		defaultValue: false,
-		getInitialValueInEffect: false,
-		key: ONBOARDED_KEY,
-	});
-	const onboarding = !onboarded && outlet.skipInstructions !== true;
-
 	// The query waits for entry, so the screen does not read a receipt before `start`.
 	const receiptQuery = useReceipt(conversationId, entered);
 	const view = entered ? (receiptQuery.data ?? null) : null;
@@ -443,12 +432,12 @@ export const ReceiptDeck = () => {
 		return () => clearInterval(timer);
 	}, [needsAudio, outlet.isRecording]);
 
-	// The deck starts once there is a view: at once, or after the onboarding card's button.
+	// Open as soon as the receipt is ready.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: speech() reads a ref
 	useEffect(() => {
-		if (onboarding || deck.phase !== "instructions" || !view) return;
+		if (deck.phase !== "instructions" || !view) return;
 		dispatch({ at: Date.now(), speech: speech(), type: "start", view });
-	}, [onboarding, deck.phase, view]);
+	}, [deck.phase, view]);
 
 	// The view changed or a block settled: fill the waiting card, note a card's stamp.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a settled block changes the next card; speech() reads a ref
@@ -502,12 +491,7 @@ export const ReceiptDeck = () => {
 		if (!cardId) shownId.current = null;
 	}, [cardId]);
 
-	// The demo plays on the first card shown after "Start checking".
-	useEffect(() => {
-		if (demoCard === null && cardId) setDemoCard(cardId);
-		// Another card is open: the demo has been shown.
-		else if (demoCard && cardId && cardId !== demoCard) setDemoCard(undefined);
-	}, [demoCard, cardId]);
+	const swipeHint = useSwipeHint("verify", conversationId, cardId);
 
 	const backToRecording = () =>
 		navigate(`/${projectId}/conversation/${conversationId}${location.search}`, {
@@ -722,6 +706,7 @@ export const ReceiptDeck = () => {
 		return (
 			<StageScroll>
 				<VerifyArtefactError
+					receipt
 					isReloading={start.isPending || generate.isPending}
 					onGoBack={backToRecording}
 					onReload={() => {
@@ -759,17 +744,7 @@ export const ReceiptDeck = () => {
 
 	let body: ReactNode;
 	let dock: ReactNode = null;
-	if (onboarding) {
-		body = <ReceiptOnboarding />;
-		dock = (
-			<StartDock
-				onStart={() => {
-					setOnboarded(true);
-					setDemoCard(null);
-				}}
-			/>
-		);
-	} else if (explainerItem) {
+	if (explainerItem) {
 		body = (
 			<CardStage key="explainer">
 				<Stack gap="md" {...testId("portal-receipt-revise-explainer")}>
@@ -845,7 +820,7 @@ export const ReceiptDeck = () => {
 					startedOn={draft?.rev}
 					canRevise={outlet.isRecording}
 					reviseHint={hintFor === item.id}
-					demo={demoCard === item.id}
+					swipeHint={swipeHint}
 					enter={
 						shownId.current === item.id
 							? undefined

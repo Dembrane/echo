@@ -143,7 +143,7 @@
 	animation: deck-back-up 300ms var(--deck-glide) backwards;
 }
 
-/* The first Verify card shows the two swipes once it has landed. Only a card
+/* The first rateable question and the first Verify card hint both swipes. Only a card
  * that rose off the stack does: one brought back, or drawn again, does not. */
 .stack[data-enter="next"][data-hint] > .card {
 	animation:

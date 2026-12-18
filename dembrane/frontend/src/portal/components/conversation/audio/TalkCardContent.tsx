@@ -6,6 +6,8 @@ import {
 	UserIcon,
 } from "@phosphor-icons/react";
 import { Markdown } from "@/components/common/Markdown";
+import { API_BASE_URL } from "@/config";
+import type { CardImage } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { StageTip } from "../../frame/StageTip";
 import classes from "./TalkCardContent.module.css";
@@ -22,16 +24,27 @@ function displayPrompt(text: string) {
 
 /** The prompt and its source, shared by the recorder and the host's preview. */
 export const TalkCardContent = ({
+	fallback,
 	name,
 	source,
 	text,
 	streaming,
+	image,
+	projectId,
 }: {
+	fallback?: boolean;
 	name: string;
 	source: "starter" | "ai";
 	text: string;
 	streaming?: boolean;
+	image?: CardImage;
+	projectId?: string;
 }) => {
+	const picture =
+		image?.data ??
+		(image && projectId
+			? `${API_BASE_URL}/participant/projects/${encodeURIComponent(projectId)}/card-images/${encodeURIComponent(image.id)}`
+			: undefined);
 	const fromHost = source === "starter";
 	const Icon = fromHost ? UserIcon : ChatCircleDotsIcon;
 	return (
@@ -49,13 +62,22 @@ export const TalkCardContent = ({
 						<Trans id="participant.talk.suggested">Suggested</Trans>
 					)}
 				</Text>
-				{!fromHost && (
+				{!fromHost && !fallback && (
 					<span className={classes.generated}>
 						<SparkleIcon size={16} weight="light" aria-hidden />
 						<Trans id="participant.talk.source.generated">Generated</Trans>
 					</span>
 				)}
 			</div>
+			{image && picture && (
+				<img
+					src={picture}
+					alt={image.alt}
+					draggable={false}
+					className="max-h-[min(30dvh,18rem)] w-full rounded-md object-contain"
+					{...testId(`${name}-image`)}
+				/>
+			)}
 			<div
 				className={streaming ? "animate-pulse" : undefined}
 				{...testId(`${name}-question`)}
@@ -69,20 +91,25 @@ export const TalkCardContent = ({
 	);
 };
 
-/** Keep instructions off the draggable card. Each tip can be dismissed independently. */
-export const TalkTips = ({ canRate }: { canRate: boolean }) => (
-	<>
-		<StageTip storageKey="dembrane:tip:talk-answer">
+/** One instruction at a time, outside the draggable card. */
+export const TalkTips = ({ swipe }: { swipe: boolean }) => {
+	const answer = (
+		<StageTip storageKey="dembrane:tip:talk-answer" key="answer">
 			<Trans id="participant.explore.prompt">
 				Talk through your answer out loud while recording.
 			</Trans>
 		</StageTip>
-		{canRate && (
-			<StageTip storageKey="dembrane:tip:talk-swipe">
-				<Trans id="participant.explore.swipe_hint">
-					Swipe right for a good question, left if it did not help.
-				</Trans>
-			</StageTip>
-		)}
-	</>
-);
+	);
+	if (!swipe) return answer;
+	return (
+		<StageTip
+			storageKey="dembrane:tip:talk-swipe"
+			key="swipe"
+			fallback={answer}
+		>
+			<Trans id="participant.explore.swipe_hint">
+				Swipe right for a good question, left if it did not help.
+			</Trans>
+		</StageTip>
+	);
+};

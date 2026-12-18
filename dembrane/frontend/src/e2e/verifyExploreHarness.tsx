@@ -311,7 +311,7 @@ if (view === "frame" || view === "deck") {
 	answerRequests(queryClient, "p1");
 }
 const Deck = () => (
-	<VerifyDeckContext.Provider value={{ key: "deck", open: true }}>
+	<VerifyDeckContext.Provider value={{ key: "deck" }}>
 		<VerifyDeckScreen />
 	</VerifyDeckContext.Provider>
 );

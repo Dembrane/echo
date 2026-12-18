@@ -19,16 +19,18 @@ const dismissed = (key: string) => {
  */
 export const StageTip = ({
 	storageKey,
+	fallback = null,
 	name,
 	children,
 }: {
 	storageKey: string;
+	fallback?: ReactNode;
 	/** Test id of the tip's text. */
 	name?: string;
 	children: ReactNode;
 }) => {
 	const [hidden, setHidden] = useState(() => dismissed(storageKey));
-	if (hidden) return null;
+	if (hidden) return fallback;
 	return (
 		<Group
 			gap="xs"

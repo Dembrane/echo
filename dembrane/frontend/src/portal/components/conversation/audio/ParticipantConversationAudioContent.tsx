@@ -22,7 +22,7 @@ import {
 	isParticipantTokenRejection,
 	participantTokenHeaders,
 } from "@/lib/participantToken";
-import { parseTalkCards } from "@/lib/talkCards";
+import { type ExploreSlot, hostCardsOf } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import {
 	useConversationChunksQuery,
@@ -35,6 +35,7 @@ import { useRefineSelectionCooldown } from "../../refine/hooks/useRefineSelectio
 import { VerifiedArtefactsList } from "../../verify/VerifiedArtefactsList";
 import type { ExploreDeckPosition } from "./ExploreQuestionDeck";
 import type { AudioOutletContext } from "./outletContext";
+import type { ExploreReply } from "./talkRounds";
 
 // The deck is its own chunk, so the recording screen's first load stays small. It is
 // fetched once the recording screen is up. Card 1 is drawn here, so the recording
@@ -77,12 +78,18 @@ export const ParticipantConversationAudioContent = () => {
 	const getReplyOn = !!project?.is_get_reply_enabled;
 	const exploreOn = getReplyOn && !aiUnavailable;
 	const verifyOn = !!project?.is_verify_enabled && !aiUnavailable;
-	const hostCards = parseTalkCards(project?.default_conversation_description);
+	const plan = project?.portal_card_plan;
+	const hostCards = hostCardsOf(
+		project?.default_conversation_description,
+		plan,
+	);
 	const hasMore = hostCards.length > 0 || exploreOn;
 	const hasAudio =
 		(chunksLanded ?? 0) > 0 || (chunksQuery.data?.length ?? 0) > 0;
 
 	const beforeRequest = useRef<Message[] | null>(null);
+	const pendingSlot = useRef<ExploreSlot | undefined>(undefined);
+	const [completed, setCompleted] = useState<ExploreReply[]>([]);
 	const {
 		setMessages,
 		messages: echoMessages,
@@ -96,19 +103,23 @@ export const ParticipantConversationAudioContent = () => {
 		api: `${API_BASE_URL}/conversations/${conversationId}/get-reply`,
 		body: { language: iso639_1 },
 		experimental_prepareRequestBody() {
+			const slot = pendingSlot.current;
 			return {
 				language: iso639_1,
+				...(slot && { explore_card_id: slot.id, explore_round: slot.round }),
 			};
 		},
 		headers: participantTokenHeaders(conversationId),
 		initialMessages:
 			repliesQuery.data?.map((msg) => ({
+				annotations: msg.fallback ? ["explore_fallback"] : [],
 				content: msg.content_text ?? "",
 				id: String(msg.id),
 				role: msg.type === "assistant_reply" ? "assistant" : "user",
 			})) ?? [],
 		keepLastMessageOnError: false,
 		onError: (error) => {
+			pendingSlot.current = undefined;
 			// An interrupted stream is not a question the participant can rate.
 			if (beforeRequest.current) {
 				setMessages(beforeRequest.current);
@@ -118,10 +129,45 @@ export const ParticipantConversationAudioContent = () => {
 				clearParticipantToken(conversationId);
 			}
 		},
-		onFinish: () => {
+		onFinish: (message) => {
+			const slot = pendingSlot.current;
+			if (slot && message.content.trim())
+				setCompleted((prev) => [...prev, { ...message, slot }]);
+			pendingSlot.current = undefined;
 			beforeRequest.current = null;
 		},
 	});
+
+	// A paused trip through Verify or a refresh can land before history has fetched.
+	// Use server slot IDs, not the ordinal of a reply: a timed card can be skipped entirely.
+	const replies: ExploreReply[] = plan?.explore.length
+		? [
+				...(repliesQuery.data ?? []).flatMap((m) =>
+					m.explore_card_id && m.explore_round && m.type === "assistant_reply"
+						? [
+								{
+									annotations: m.fallback ? ["explore_fallback"] : [],
+									content: m.content_text ?? "",
+									id: m.id,
+									role: "assistant" as const,
+									slot: { id: m.explore_card_id, round: m.explore_round },
+								},
+							]
+						: [],
+				),
+				...completed,
+			]
+		: echoMessages;
+	const lastMessage = echoMessages.at(-1);
+	if (
+		plan?.explore.length &&
+		pendingSlot.current &&
+		echoStatus === "streaming" &&
+		lastMessage?.role === "assistant" &&
+		echoMessages.length > (beforeRequest.current?.length ?? 0)
+	) {
+		replies.push({ ...lastMessage, slot: pendingSlot.current });
+	}
 
 	// Handle load status notifications (shows toast when backend reports high load)
 	const hasEchoContent =
@@ -155,7 +201,19 @@ export const ParticipantConversationAudioContent = () => {
 			request.current = null;
 		};
 	}, [conversationId, isRecording, exploreOn]);
-	const ask = () => {
+	const cancelAsk = () => {
+		request.current?.abort();
+		request.current = null;
+		pendingSlot.current = undefined;
+		stopStreaming?.();
+		setFlushing(false);
+		setAudioError(undefined);
+		if (beforeRequest.current) {
+			setMessages(beforeRequest.current);
+			beforeRequest.current = null;
+		}
+	};
+	const ask = (slot?: ExploreSlot) => {
 		if (request.current || busy || flushing || !isRecording || !exploreOn)
 			return;
 		const active = new AbortController();
@@ -177,6 +235,7 @@ export const ParticipantConversationAudioContent = () => {
 					}),
 				]);
 				if (active.signal.aborted) return;
+				pendingSlot.current = slot;
 				beforeRequest.current = echoMessages;
 				cooldown.startEchoCooldown();
 				handleSubmit(undefined, { allowEmptySubmit: true });
@@ -249,7 +308,7 @@ export const ParticipantConversationAudioContent = () => {
 							? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
-Incognito mode replaces detected personal details in the transcript. Your host cannot play this recording.`
+Incognito mode replaces detected personal details in the transcript. No one can listen back to the recording in dembrane.`
 							: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`
@@ -328,10 +387,15 @@ Incognito mode replaces detected personal details in the transcript. Your host c
 					conversationId={conversationId}
 					welcome={welcome}
 					hostCards={hostCards}
+					projectId={projectId}
+					exploreCards={plan?.explore}
+					recordingStartedAt={conversationQuery.data?.recording_started_at}
+					savedReplies={repliesQuery.data}
+					onCancelAsk={cancelAsk}
 					explorePositions={project?.explore_card_positions}
 					exploreOn={exploreOn}
 					isRecording={isRecording}
-					messages={echoMessages}
+					messages={replies}
 					status={flushing ? "submitted" : echoStatus}
 					error={
 						historyFailed ? new Error("history") : (audioError ?? echoError)

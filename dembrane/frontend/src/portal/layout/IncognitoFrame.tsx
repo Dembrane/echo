@@ -17,9 +17,12 @@ export function IncognitoFrame({
 	const { i18n } = useLingui();
 	return (
 		<div className={classes.frame} data-incognito={active || undefined}>
+			<main className="relative min-h-0 flex-1 overflow-y-auto">
+				{children}
+			</main>
 			{active && (
 				<Popover
-					position="bottom"
+					position="top"
 					width="min(21rem, calc(100vw - 24px))"
 					withArrow
 					shadow="md"
@@ -43,9 +46,6 @@ export function IncognitoFrame({
 					</Popover.Dropdown>
 				</Popover>
 			)}
-			<main className="relative min-h-0 flex-1 overflow-y-auto">
-				{children}
-			</main>
 		</div>
 	);
 }

@@ -5,6 +5,7 @@ import {
 	createContext,
 	type ReactNode,
 	useContext,
+	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -12,8 +13,11 @@ import {
 import { Outlet, useParams, useSearchParams } from "react-router";
 import { Markdown } from "@/components/common/Markdown";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
-import type { PreviewResult } from "@/lib/portalPreview/protocol";
-import { parseTalkCards, talkSteps } from "@/lib/talkCards";
+import type {
+	PreviewMessage,
+	PreviewResult,
+} from "@/lib/portalPreview/protocol";
+import { hostCardsOf, talkSteps } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import type { AudioOutletContext } from "../components/conversation/audio/outletContext";
 import { StopRecordingConfirmationModal } from "../components/conversation/audio/StopRecordingConfirmationModal";
@@ -22,11 +26,17 @@ import {
 	TalkTips,
 } from "../components/conversation/audio/TalkCardContent";
 import { TalkDock, TalkRate } from "../components/conversation/audio/TalkDock";
+import {
+	hasEnded,
+	useExploreTimers,
+	useRoundClock,
+} from "../components/conversation/audio/talkRounds";
 import { DeckCard, type DeckExit, dealOff } from "../components/frame/DeckCard";
 import { DeckRail } from "../components/frame/DeckRail";
 import { type Lens, LensRail } from "../components/frame/LensRail";
 import { PortalChannel } from "../components/frame/PortalChannel";
 import { PortalFrame, StageScroll } from "../components/frame/PortalFrame";
+import { useSwipeHint } from "../components/frame/useSwipeHint";
 import { ParticipantSettingsModal } from "../components/settings/ParticipantSettingsModal";
 import ParticipantOnboardingCards from "../components/start/ParticipantOnboardingCards";
 import { useCardGestures } from "../components/verify/useCardGestures";
@@ -34,6 +44,9 @@ import { useParticipantProjectById } from "../hooks/useParticipantProjectById";
 import { ParticipantPostConversation } from "../routes/ParticipantPostConversation";
 
 /** The Explore reply the recording screen shows: the dashboard's example or a tried result. */
+export const CardPreviewContext = createContext<
+	Pick<PreviewMessage, "cardStep" | "cardRound" | "cardExamples">
+>({});
 export const ExploreReplyContext = createContext<PreviewResult | null>(null);
 /** The recording screen opens on Card 1, where the title is, instead of the host's first card. */
 export const OpenOnWelcomeContext = createContext(false);
@@ -181,29 +194,47 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	// With ?echo=1 (the Explore page) the dashboard's example or tried reply is the
 	// generated card after the host's, and the deck opens on it.
 	const explore = searchParams.get("echo") === "1";
-	const reply = useContext(ExploreReplyContext)?.text;
-	const generated = followUp ?? reply;
+	const example = useContext(ExploreReplyContext);
+	const reply = example?.text;
+	const { cardStep, cardRound, cardExamples } = useContext(CardPreviewContext);
+	// Follow the selected generated card until the host steps through the phone.
+	const [pickedRound, setRound] = useState<number | null>(null);
+	const round = pickedRound ?? cardRound ?? 1;
+	const plan = project?.portal_card_plan;
+	const { cards: timed, open } = useExploreTimers(plan?.explore, true);
 	const cards = talkSteps(
-		parseTalkCards(project?.default_conversation_description),
+		hostCardsOf(project?.default_conversation_description, plan),
 		!!project?.is_get_reply_enabled || !!followUp,
 		project?.explore_card_positions,
-	).map((step) =>
-		step.type === "host"
-			? {
-					body: step.card.body,
-					question: step.card.isQuestion,
-					source: "starter" as const,
-				}
-			: {
-					body: generated || t`What would make that easier?`,
-					question: true,
-					source: "ai" as const,
-				},
-	);
+	).map((step, i) => {
+		if (step.type === "host")
+			return {
+				body: step.card.body,
+				image: step.card.image,
+				question: step.card.isQuestion,
+				source: "starter" as const,
+			};
+		const config = timed?.[step.index];
+		const examples = cardExamples?.[step.index];
+		const target =
+			cardStep === undefined ? step.index === 0 : cardStep === i + 1;
+		return {
+			body:
+				(target && round === (cardRound ?? 1)
+					? (followUp ?? reply)
+					: examples?.length
+						? examples[(round - 1) % examples.length]
+						: undefined) || t`What would make that easier?`,
+			config,
+			image: config?.image,
+			question: true,
+			source: "ai" as const,
+		};
+	});
 	const firstExplore = cards.findIndex((c) => c.source === "ai");
 	const onWelcome = useContext(OpenOnWelcomeContext);
 	const [index, setIndex] = useState<number | null>(null);
-	const [rated, setRated] = useState<Record<number, "good" | "bad">>({});
+	const [rated, setRated] = useState<Record<string, "good" | "bad">>({});
 	const [paused, setPaused] = useState(false);
 	const cardRef = useRef<HTMLDivElement>(null);
 	// Back sets the last card back down; every other move lifts the next one off the stack.
@@ -212,6 +243,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 	// Card 1 is index 0; the host's cards follow.
 	const current = Math.min(
 		index ??
+			(onWelcome ? 0 : cardStep) ??
 			(explore && firstExplore >= 0
 				? firstExplore + 1
 				: cards.length > 0 && !onWelcome
@@ -220,15 +252,42 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 		slots - 1,
 	);
 	const card = current > 0 ? cards[current - 1] : undefined;
+	const config = card?.config;
+	useEffect(() => {
+		if (config?.duration?.from === "open" && !config.endsAt) open(config.id);
+	}, [config?.duration?.from, config?.id, config?.endsAt, open]);
+	const now = useRoundClock(timed, (at) => {
+		if (!config || hasEnded(config, now) || !hasEnded(config, at)) return;
+		if (current < slots - 1) {
+			setIndex(current + 1);
+			setRound(1);
+		} else if (project?.is_verify_enabled)
+			navigate(`/${projectId}/conversation/${conversationId}/verify`);
+		else setPaused(true);
+	});
+	const ended = hasEnded(config, now);
+	const more =
+		!!config &&
+		(config.endsAt || config.duration ? !ended : round < config.rounds);
 	const toNext = (exit: DeckExit = "up", rating?: "good" | "bad") => {
-		if (rating) setRated((prev) => ({ ...prev, [current]: rating }));
-		if (current >= slots - 1) return;
+		if (rating)
+			setRated((prev) => ({ ...prev, [`${current}/${round}`]: rating }));
+		if (!more && current >= slots - 1) return;
 		dealOff(cardRef.current, exit);
 		setEnter("next");
-		setIndex(current + 1);
+		if (more) setRound(round + 1);
+		else {
+			setIndex(current + 1);
+			setRound(1);
+		}
 	};
+	const swipeHint = useSwipeHint(
+		"talk",
+		conversationId,
+		card?.question ? `${current}/${round}` : null,
+	);
 	useCardGestures(cardRef, {
-		card: String(current),
+		card: `${current}/${round}`,
 		enabled: Boolean(
 			project && projectId && (card?.question || current < slots - 1),
 		),
@@ -247,16 +306,20 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 						state:
 							i === current
 								? "current"
-								: rated[i] === "good"
+								: rated[`${i}/1`] === "good"
 									? "approved"
-									: rated[i] === "bad"
+									: rated[`${i}/1`] === "bad"
 										? "skipped"
 										: "pending",
 					}))}
 					count={
-						<Trans id="participant.talk.count">
-							Card {current + 1} of {slots}
-						</Trans>
+						current === 0 ? (
+							<Trans>Title</Trans>
+						) : card?.source === "starter" ? (
+							<Trans>Host question</Trans>
+						) : (
+							<Trans>Explore</Trans>
+						)
 					}
 					name={{
 						count: "portal-talk-count",
@@ -267,15 +330,16 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 			<StageScroll>
 				<Stack gap="sm">
 					<DeckCard
-						key={current}
+						key={`${current}/${round}`}
+						hint={swipeHint}
 						ref={cardRef}
-						hasNext={current < slots - 1}
+						hasNext={more || current < slots - 1}
 						enter={enter}
 						footer={
 							card?.question && (
 								<TalkRate
 									name="portal-talk"
-									selected={rated[current]}
+									selected={rated[`${current}/${round}`]}
 									onRate={(rating) =>
 										toNext(rating === "good" ? "right" : "left", rating)
 									}
@@ -289,8 +353,10 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 						{card ? (
 							<TalkCardContent
 								name="portal-talk"
+								fallback={example?.source === "example" && card.body === reply}
 								source={card.source}
 								text={card.body}
+								image={card.image}
 							/>
 						) : (
 							<Stack gap="md" {...testId("portal-talk-instructions")}>
@@ -306,7 +372,7 @@ export const RecordingScreen = ({ followUp }: { followUp?: string }) => {
 												? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
-Incognito mode replaces detected personal details in the transcript. Your host cannot play this recording.`
+Incognito mode replaces detected personal details in the transcript. No one can listen back to the recording in dembrane.`
 												: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`
@@ -316,7 +382,7 @@ Incognito mode replaces detected personal details in the transcript. Your host c
 							</Stack>
 						)}
 					</DeckCard>
-					{card && <TalkTips canRate={card.question} />}
+					{card && <TalkTips swipe={swipeHint} />}
 				</Stack>
 			</StageScroll>
 			<TalkDock
@@ -324,16 +390,29 @@ Incognito mode replaces detected personal details in the transcript. Your host c
 				onBack={
 					current > 0
 						? () => {
-								const prev = rated[current - 1];
+								const prev = rated[`${current - 1}/1`];
 								dealOff(cardRef.current, "under");
 								setEnter(
 									prev === "good" ? "right" : prev === "bad" ? "left" : "up",
 								);
-								setIndex(current - 1);
+								if (round > 1) setRound(round - 1);
+								else {
+									setIndex(current - 1);
+									const previous = cards[current - 2]?.config;
+									setRound(previous?.endsAt ? 1 : (previous?.rounds ?? 1));
+								}
 							}
 						: () => setPaused(true)
 				}
-				next={nextCard ? (nextCard.question ? "question" : "card") : null}
+				next={
+					more
+						? "round"
+						: nextCard
+							? nextCard.question
+								? "question"
+								: "card"
+							: null
+				}
 				onNext={() => toNext()}
 				onFinish={() =>
 					navigate(`/${projectId}/conversation/${conversationId}/finish`)
@@ -349,14 +428,8 @@ Incognito mode replaces detected personal details in the transcript. Your host c
 	);
 };
 
-/**
- * Opens the deck on the card the open option changes, past "Start checking"; a key that
- * changes with the cards (the option, or a card switched on or off) starts the deck again.
- */
-export const VerifyDeckContext = createContext<{
-	key: string;
-	open: boolean;
-}>({ key: "", open: false });
+/** Reset the deck when the host changes the focused outcome or the plan. */
+export const VerifyDeckContext = createContext<{ key: string }>({ key: "" });
 
 /**
  * Verify: the real deck (ReceiptDeck, the route's child) in the recording screen's frame,
@@ -380,11 +453,10 @@ export const VerifyDeckScreen = () => {
 			isRecording: false,
 			pause: () => setPaused(true),
 			recordingTime: 0,
-			skipInstructions: deck.open,
 			speechMs: () => null,
 			toTalk: () => navigate(`/${projectId}/conversation/${conversationId}`),
 		}),
-		[navigate, projectId, conversationId, deck.open],
+		[navigate, projectId, conversationId],
 	);
 	return (
 		<PreviewFrame lens="verify" paused={paused} setPaused={setPaused}>

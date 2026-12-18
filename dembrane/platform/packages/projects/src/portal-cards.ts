@@ -10,13 +10,23 @@ const image = z.strictObject({
   data: z.string().max(450_000).optional(),
 });
 
-const explore = z.strictObject({
-  id: z.uuid(),
+const behavior = z.strictObject({
   mode: z.enum(["summarize", "brainstorm", "custom"]),
   prompt: z.string().max(20_000),
   crossPollination: z.boolean(),
+});
+
+const explore = behavior.extend({
+  id: z.uuid(),
+  overrides: z.record(z.string().regex(/^[1-5]$/), behavior.partial()).optional(),
   rounds: z.int().min(1).max(5),
   endsAt: z.iso.datetime().nullable(),
+  duration: z
+    .strictObject({
+      minutes: z.int().min(1).max(1440),
+      from: z.enum(["recording", "open"]),
+    })
+    .optional(),
   image: image.optional(),
 });
 
@@ -36,6 +46,7 @@ const settings = z
   .refine(
     ({ explore, hostImages }) =>
       new Set(explore.map((c) => c.id)).size === explore.length &&
+      explore.every((c) => !(c.endsAt && c.duration)) &&
       hostImages.every((h, i) => h.index > (hostImages[i - 1]?.index ?? -1)),
   );
 
@@ -57,10 +68,11 @@ export function publicPortalCards(input: unknown) {
   if (!cards) return null;
   const ref = ({ id, alt }: z.infer<typeof image>) => ({ id, alt });
   return {
-    explore: cards.explore.map(({ id, rounds, endsAt, image }) => ({
+    explore: cards.explore.map(({ id, rounds, endsAt, duration, image }) => ({
       id,
       rounds,
       endsAt,
+      ...(duration && { duration }),
       ...(image && { image: ref(image) }),
     })),
     hostImages: cards.hostImages.map(({ index, imageOnly, image }) => ({

@@ -58,7 +58,7 @@ run("portal AI and retranscribe at the AI budget", () => {
           return "run";
         },
       } as unknown as ConversationsDeps["jobs"],
-      models: fakeModels("Tell me more about the chargers.").models,
+      models: fakeModels("Where would you put the chargers?").models,
       media: {} as Media,
       transcriber: new FakeTranscriber(),
       hub: null,
@@ -155,7 +155,12 @@ run("portal AI and retranscribe at the AI budget", () => {
     expect(first).toContain("chargers");
     expect(await ask(1)).toContain("chargers");
     expect(fakeCalls()).toHaveLength(1);
-    expect(await ask(2)).toContain("chargers");
+    // The test model repeats its first question. The second round still costs
+    // one call and gets a different, reusable prompt.
+    const second = await ask(2);
+    expect(second).toContain('8:["explore_fallback"]');
+    expect(second).not.toContain("chargers");
+    expect(await ask(2)).toBe(second);
     expect(fakeCalls()).toHaveLength(2);
     const rows =
       await sql`select explore_round from conversation_reply where conversation_id=${conversation} and explore_card_id=${card.id} order by explore_round`;

@@ -288,7 +288,9 @@ export function previewMap({ project }: PreviewMessage): PopcornMapView {
 	const others = [1, 2, 4, 5, 7, 8, 10, 11].map((n, o) =>
 		node(n, MAP_KINDS[o % MAP_KINDS.length], false),
 	);
-	const nodes = [...mine, ...others].sort((a, b) => a.id.localeCompare(b.id));
+	const nodes = project.is_receipt_map_shared
+		? [...mine, ...others].sort((a, b) => a.id.localeCompare(b.id))
+		: mine;
 	return {
 		capped: false,
 		// A binary tree over the ids: n - 1 edges, distances spread over 0.15 to 0.6.
@@ -299,7 +301,7 @@ export function previewMap({ project }: PreviewMessage): PopcornMapView {
 		})),
 		focus: mine[0].id,
 		nodes,
-		scope: "project",
+		scope: project.is_receipt_map_shared ? "project" : "own",
 	};
 }
 

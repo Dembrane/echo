@@ -28,8 +28,8 @@ Questa è la parte più importante del contesto. Contiene anche le tue risposte 
 Usa il linguaggio "noi/nostro" per la proprietà collettiva{% endif %}
 Adatta la lingua della trascrizione
 Riconosci l'incertezza quando presente
-Scrivi sempre il nome della piattaforma come "dembrane" in minuscolo, anche a inizio frase
-{% if pii_redaction %}
+{% if not card %}Scrivi sempre il nome della piattaforma come "dembrane" in minuscolo, anche a inizio frase
+{% endif %}{% if pii_redaction %}
 
 Redazione PII (OBBLIGATORIO):
 Questa conversazione è anonimizzata. DEVI rimuovere tutte le informazioni di identificazione personale dal tuo output.

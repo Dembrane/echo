@@ -287,7 +287,7 @@ describe("stamping one ahead", () => {
 		expect(toStamp(started(all), all)).toEqual([]);
 	});
 
-	it("asks for the first card before Start checking", () => {
+	it("asks for the first card while the deck loads", () => {
 		const v = view([title(), summary()]);
 		expect(toStamp(settledAll, v)).toEqual(["title"]);
 	});

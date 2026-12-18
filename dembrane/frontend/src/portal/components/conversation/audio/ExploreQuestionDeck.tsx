@@ -1,21 +1,38 @@
-import type { Message } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
 import { Button, Stack, Text } from "@mantine/core";
 import posthog from "posthog-js";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { type TalkCard, talkSteps } from "@/lib/talkCards";
+import { readApiError } from "@/lib/errors/read";
+import { isParticipantTokenRejection } from "@/lib/participantToken";
+import {
+	type CardImage,
+	type ExploreSlot,
+	type ExploreStep,
+	type TalkCard,
+	talkSteps,
+} from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { AiUnavailableText, isAiUnavailableError } from "../../AiUnavailable";
 import { DeckCard, type DeckExit, dealOff } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
+import { useSwipeHint } from "../../frame/useSwipeHint";
 import { useCardGestures } from "../../verify/useCardGestures";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 import { TalkCardContent, TalkTips } from "./TalkCardContent";
 import { TalkDock, TalkRate } from "./TalkDock";
+import {
+	type ExploreReply,
+	hasEnded,
+	roundReplies,
+	useExploreTimers,
+	useRoundClock,
+} from "./talkRounds";
 
 type Card = {
+	fallback?: boolean;
+	image?: CardImage;
 	id: string;
 	source: "welcome" | "starter" | "ai";
 	text: string;
@@ -26,6 +43,7 @@ type Rating = "good" | "bad";
 
 /** The card shown and the cards already rated, with their rating. */
 export type ExploreDeckPosition = {
+	round?: number;
 	index: number;
 	rated: Record<string, Rating>;
 };
@@ -36,6 +54,11 @@ export const ExploreQuestionDeck = ({
 	welcome,
 	hostCards,
 	explorePositions,
+	exploreCards: configuredCards,
+	recordingStartedAt,
+	savedReplies,
+	projectId,
+	onCancelAsk,
 	exploreOn,
 	isRecording,
 	messages,
@@ -58,10 +81,15 @@ export const ExploreQuestionDeck = ({
 	/** The host's own cards, from the portal description. */
 	hostCards: TalkCard[];
 	explorePositions?: number[] | null;
+	exploreCards?: ExploreStep[];
+	recordingStartedAt?: string | null;
+	savedReplies?: Parameters<typeof useExploreTimers>[4];
+	projectId?: string;
+	onCancelAsk?: () => void;
 	exploreOn: boolean;
 	/** The Dock is the deck's only while recording; idle, it holds Record. */
 	isRecording: boolean;
-	messages: Message[];
+	messages: ExploreReply[];
 	status: string;
 	error: Error | undefined;
 	/** No audio on the server yet, so there is nothing to ask about. */
@@ -75,7 +103,7 @@ export const ExploreQuestionDeck = ({
 	/** Kept by the parent, so it can move on to Card 2 as recording starts. */
 	position: ExploreDeckPosition;
 	onPosition: (position: ExploreDeckPosition) => void;
-	onAsk: () => void;
+	onAsk: (slot?: ExploreSlot) => void;
 	/** Back on Card 1: starting to record was the last step, so it opens the Now paused menu. */
 	onPause?: () => void;
 	/** Opens Verify; set when Verify is on. */
@@ -83,47 +111,125 @@ export const ExploreQuestionDeck = ({
 	onFinish: () => void;
 }) => {
 	const [skipRemaining, setSkipRemaining] = useState(false);
-	const replies = messages.filter(
-		(m) => m.role === "assistant" && m.content.trim(),
+	const replies = roundReplies(messages);
+	const { cards: exploreCards, open } = useExploreTimers(
+		configuredCards,
+		isRecording,
+		conversationId,
+		recordingStartedAt,
+		savedReplies,
+	);
+	const now = useRoundClock(
+		exploreOn ? exploreCards : undefined,
+		advanceAtDeadline,
 	);
 	const steps = talkSteps(hostCards, exploreOn, explorePositions);
-	const cards: (Card | undefined)[] = [
-		{ id: "welcome", question: false, source: "welcome", text: "" },
+	const groups: {
+		card?: Card;
+		config?: ExploreStep;
+		answered: number;
+		round: number;
+	}[] = [
+		{
+			answered: 0,
+			card: { id: "welcome", question: false, source: "welcome", text: "" },
+			round: 1,
+		},
 	];
 	for (const step of steps) {
 		if (step.type === "host") {
 			const c = step.card;
-			cards.push({
-				id: c.id,
-				question: c.isQuestion,
-				source: "starter",
-				text: c.body,
+			groups.push({
+				answered: 0,
+				card: {
+					id: c.id,
+					image: c.image,
+					question: c.isQuestion,
+					source: "starter",
+					text: c.body,
+				},
+				round: 1,
 			});
-		} else {
-			const m = replies[step.index];
-			if (m)
-				cards.push({ id: m.id, question: true, source: "ai", text: m.content });
-			else if (!skipRemaining) cards.push(undefined);
+			continue;
 		}
+		const config = exploreCards?.[step.index];
+		const saved = config ? replies.byCard.get(config.id) : undefined;
+		const answered = saved?.size ?? 0;
+		const expired = hasEnded(config, now);
+		if (expired && !answered) continue;
+		const requested =
+			groups.length === position.index
+				? (position.round ?? 1)
+				: Math.max(1, answered);
+		const round = Math.min(
+			requested,
+			config?.endsAt || config?.duration
+				? answered + (expired ? 0 : 1)
+				: (config?.rounds ?? 1),
+		);
+		const m = config ? saved?.get(round) : replies.legacy[step.index];
+		if (!m && skipRemaining) continue;
+		const card: Card | undefined = m
+			? {
+					fallback: m.annotations?.includes("explore_fallback"),
+					id: m.id,
+					image: config?.image,
+					question: true,
+					source: "ai",
+					text: m.content,
+				}
+			: undefined;
+		groups.push({ answered, card, config, round });
 	}
+	const cards = groups.map((g) => g.card);
 	const pending = status === "submitted";
 	const streaming = status === "streaming";
 	const last = cards.length - 1;
 	const current = Math.max(0, Math.min(position.index, last));
-	const card = cards[current];
+	const { card, config, round, answered } = groups[current];
+	useEffect(() => {
+		if (isRecording && config?.duration?.from === "open" && !config.endsAt)
+			open(config.id);
+	}, [config?.duration?.from, config?.id, config?.endsAt, isRecording, open]);
+	const expired = hasEnded(config, now);
+	const moreRounds =
+		!!config &&
+		(config.endsAt || config.duration
+			? !expired || round < answered
+			: round < config.rounds);
+	const hasNext = current < last || moreRounds;
 	const incomplete =
 		!!card &&
 		card.source === "ai" &&
-		card.id === replies.at(-1)?.id &&
+		card.id === messages.at(-1)?.id &&
 		streaming;
 	const canRate = isRecording && !!card?.question && !incomplete;
+	const swipeHint = useSwipeHint(
+		"talk",
+		conversationId,
+		canRate && card ? card.id : null,
+	);
+
+	function advanceAtDeadline(at: number) {
+		if (!config || expired || !hasEnded(config, at)) return;
+		onCancelAsk?.();
+		// Expired unanswered steps disappear, while previous answers stay readable with Back.
+		const kept = groups.filter((g) => g.answered || !hasEnded(g.config, at));
+		const following = groups.slice(current + 1).find((g) => kept.includes(g));
+		if (following) {
+			onPosition({ ...position, index: kept.indexOf(following), round: 1 });
+		} else if (isRecording) {
+			if (onVerify && !waiting) onVerify();
+			else onPause?.();
+		}
+	}
 	const visit = useCardVisit(
 		conversationId,
 		card?.id ?? null,
 		card && card.source !== "welcome" && !incomplete
 			? {
 					source: card.source === "starter" ? "host" : "ai",
-					text: card.text,
+					text: card.text || card.image?.alt.trim() || "Image",
 					type: "explore",
 				}
 			: null,
@@ -133,16 +239,16 @@ export const ExploreQuestionDeck = ({
 	// Back and forward reuse the stored answer even in consecutive Explore slots.
 	const triggerIndex = cards.indexOf(undefined);
 	const asked = useRef<string | null>(null);
-	const slot = `${conversationId}/${triggerIndex}`;
+	const slot = `${conversationId}/${config?.id ?? triggerIndex}/${round}`;
 	const failed = !!error || status === "error";
 	const busy = pending || streaming;
 	const blocked =
 		isAiUnavailableError(error) ||
 		error?.message?.includes("CONTENT_POLICY_VIOLATION");
 	const tryAgain = () => {
-		if (!canAsk || busy || blocked) return;
+		if (!canAsk || busy || blocked || hasEnded(config, Date.now())) return;
 		asked.current = error?.message === "history" ? null : slot;
-		onAsk();
+		onAsk(config ? { id: config.id, round } : undefined);
 	};
 	useEffect(() => {
 		if (
@@ -151,15 +257,37 @@ export const ExploreQuestionDeck = ({
 			failed ||
 			!isRecording ||
 			current !== triggerIndex ||
+			hasEnded(config, Date.now()) ||
 			asked.current === slot
 		)
 			return;
 		asked.current = slot;
-		onAsk();
-	}, [canAsk, busy, failed, isRecording, current, triggerIndex, slot, onAsk]);
+		onAsk(config ? { id: config.id, round } : undefined);
+	}, [
+		canAsk,
+		busy,
+		failed,
+		isRecording,
+		current,
+		triggerIndex,
+		slot,
+		onAsk,
+		config,
+		round,
+	]);
 	const empty =
 		!card && !busy && !cooldownTime && canAsk && asked.current === slot;
 	const showError = !card && !busy && !aiUnavailable && (failed || empty);
+	// A temporary prompt while the service itself is unreachable. It has no
+	// saved round, so keep retry and skip available and don't offer ratings.
+	const requestError = readApiError(error);
+	const canPrompt =
+		!blocked &&
+		!isParticipantTokenRejection(error) &&
+		(!error ||
+			error instanceof TypeError ||
+			requestError.network ||
+			(requestError.status ?? 0) >= 500);
 
 	const canSkip = !card && !busy && (showError || waiting || !!cooldownTime);
 	const moreHosts = cards
@@ -168,16 +296,19 @@ export const ExploreQuestionDeck = ({
 	const cardRef = useRef<HTMLDivElement>(null);
 
 	const next = (exit: DeckExit = "up") => {
-		if (current >= last || incomplete) return;
+		if (!hasNext || incomplete) return;
 		dealOff(cardRef.current, exit);
-		onPosition({ ...position, index: current + 1 });
+		onPosition({
+			...position,
+			index: moreRounds ? current : current + 1,
+			round: moreRounds ? round + 1 : 1,
+		});
 	};
 
 	const rate = (rating: Rating) => {
 		if (!card || incomplete) return;
 		// On the last card the deck stays where it is.
-		if (current < last)
-			dealOff(cardRef.current, rating === "good" ? "right" : "left");
+		if (hasNext) dealOff(cardRef.current, rating === "good" ? "right" : "left");
 		const previous = position.rated[card.id];
 		visit(rating);
 		if (!previous) {
@@ -187,17 +318,23 @@ export const ExploreQuestionDeck = ({
 			});
 		}
 		onPosition({
-			index: Math.min(last, current + 1),
+			index: moreRounds ? current : Math.min(last, current + 1),
 			rated:
 				previous === rating
 					? position.rated
 					: { ...position.rated, [card.id]: rating },
+			round: moreRounds ? round + 1 : hasNext ? 1 : round,
 		});
 	};
 
 	const back = () => {
 		dealOff(cardRef.current, "under");
-		onPosition({ ...position, index: current - 1 });
+		onPosition({
+			...position,
+			index: round > 1 ? current : current - 1,
+			round:
+				round > 1 ? round - 1 : Math.max(1, groups[current - 1]?.answered ?? 0),
+		});
 	};
 
 	// A question is rated by its swipe; any other card moves on the way it was sent.
@@ -256,9 +393,13 @@ export const ExploreQuestionDeck = ({
 						};
 					})}
 					count={
-						<Trans id="participant.talk.count">
-							Card {current + 1} of {slots}
-						</Trans>
+						current === 0 ? (
+							<Trans>Title</Trans>
+						) : card?.source === "starter" ? (
+							<Trans>Host question</Trans>
+						) : (
+							<Trans>Explore</Trans>
+						)
 					}
 					name={{
 						count: "portal-explore-count",
@@ -276,8 +417,9 @@ export const ExploreQuestionDeck = ({
 						<>
 							<DeckCard
 								key={card.id}
+								hint={swipeHint}
 								ref={cardRef}
-								hasNext={current < slots - 1}
+								hasNext={hasNext}
 								enter={enter}
 								footer={
 									canRate && (
@@ -297,17 +439,30 @@ export const ExploreQuestionDeck = ({
 								) : (
 									<TalkCardContent
 										name="portal-explore"
+										fallback={card.fallback}
 										source={card.source}
 										text={card.text}
+										image={card.image}
+										projectId={projectId}
 										streaming={incomplete}
 									/>
 								)}
 							</DeckCard>
-							{card.source !== "welcome" && <TalkTips canRate={canRate} />}
+							{card.source !== "welcome" && <TalkTips swipe={swipeHint} />}
 						</>
 					) : showError ? (
 						<Stack gap="sm" role="status">
-							<EchoErrorAlert error={error} />
+							{canPrompt ? (
+								<DeckCard enter="next" {...testId("portal-explore-offline")}>
+									<Text size="xl">
+										<Trans id="participant.review.reflect">
+											What should people remember from this conversation?
+										</Trans>
+									</Text>
+								</DeckCard>
+							) : (
+								<EchoErrorAlert error={error} />
+							)}
 							{isRecording && !blocked && (
 								<Button
 									disabled={!canAsk}
@@ -381,11 +536,13 @@ export const ExploreQuestionDeck = ({
 							? null
 							: !card || incomplete
 								? "waiting"
-								: current >= last
+								: !hasNext
 									? null
-									: cards[current + 1]?.question === false
-										? "card"
-										: "question"
+									: moreRounds
+										? "round"
+										: cards[current + 1]?.question === false
+											? "card"
+											: "question"
 					}
 					onNext={() => next()}
 					onVerify={onVerify}

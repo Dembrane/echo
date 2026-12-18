@@ -106,8 +106,13 @@ export const getParticipantConversationChunks = async (
 
 export type ParticipantConversationReply = Pick<
 	ConversationReply,
-	"id" | "content_text" | "date_created" | "type"
->;
+	| "id"
+	| "content_text"
+	| "date_created"
+	| "type"
+	| "explore_card_id"
+	| "explore_round"
+> & { fallback?: boolean };
 
 export const getParticipantConversationReplies = async (
 	projectId: string,

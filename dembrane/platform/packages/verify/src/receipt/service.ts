@@ -27,6 +27,7 @@ import { renderPrompt } from "@dembrane/prompts";
 import type { Limit } from "@dembrane/ratelimit";
 import type { FilePart, TextPart } from "ai";
 import { z } from "zod";
+import { shippedTopic } from "../defaults";
 import {
   audioChunks,
   audioParts,
@@ -37,7 +38,6 @@ import {
   selected,
   type TopicView,
   time,
-  topicPromptOf,
   topicsFor,
   transcriptText,
   type VerifyDeps,
@@ -288,7 +288,7 @@ export function settleStale(receipt: Receipt, now: Date): Receipt | null {
 
 // ── prompts ──────────────────────────────────────────────────────────
 
-/** One topic that steers the summary: its label and its prompt in the project language. */
+/** A translated topic label and its focus for the combined receipt summary. */
 export interface SummaryFocus {
   readonly label: string;
   readonly prompt: string;
@@ -305,7 +305,8 @@ export function focusOf(
     const topic = topics.find((t) => t.key === key);
     if (!topic) return [];
     const label = topic.translations[locale]?.label || topic.translations["en-US"]?.label || key;
-    return [{ label, prompt: topicPromptOf(topic, language) }];
+    const builtin = topic.is_custom ? undefined : shippedTopic(key, topic.prompt);
+    return [{ label, prompt: builtin?.focus ?? topic.prompt ?? "" }];
   });
 }
 

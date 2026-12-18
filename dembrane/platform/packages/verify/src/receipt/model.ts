@@ -534,7 +534,13 @@ export function stripFence(text: string): string {
  * LEFT_OUT_MAX). Without the mark, the whole answer is the list and nothing was left out.
  */
 export function parseSummaryOutput(raw: string): { text: string; leftOut: string[] } {
-  const clean = stripFence(raw);
+  // Some models add a Markdown divider around the marker. Only the explicit
+  // marker moves points off the summary card.
+  const clean = stripFence(raw)
+    .split("\n")
+    .filter((line) => line.trim() !== "---")
+    .join("\n")
+    .trim();
   const mark = clean.match(/^[ \t]*-{3}[ \t]*LEFT[_ ]OUT[ \t]*-{3}[ \t]*$/im);
   if (mark?.index === undefined) return { text: clean, leftOut: [] };
   const normal = (line: string) =>
@@ -557,13 +563,17 @@ export function parseSummaryOutput(raw: string): { text: string; leftOut: string
 export function shapeTitle(raw: string): string {
   const plain = collapse(
     stripFence(raw)
+      .replace(/\bdembrane\b/giu, "dembrane")
       .replace(/^\s*#+\s*/, "")
       .replace(/\*\*/g, ""),
   );
   const unquoted = stripSurroundingQuotes(plain).replace(/["“”„«»]/g, "");
   // A copied interface heading is not a title. Ask for a clean draft rather
   // than guessing the intended subject by deleting words from this one.
-  if (/\bcard\s*#?\d+\s*[:·-]\s*(?:title|summary|popcorns?)(?:\s+card)?\s*$/i.test(unquoted))
+  if (
+    /^(?:(?:check|review|verify|title)\s+)?card\s*#?\d+\s*[:·-]/i.test(unquoted) ||
+    /\bcard\s*#?\d+\s*[:·-]\s*(?:title|summary|popcorns?)(?:\s+card)?\s*$/i.test(unquoted)
+  )
     return "";
   return cutAtWord(collapse(unquoted), TITLE_MAX);
 }

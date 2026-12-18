@@ -21,7 +21,7 @@ import {
 import type { Signed } from "@dembrane/http";
 import { withPayer } from "@dembrane/observability";
 import { publicPortalCards } from "@dembrane/projects";
-import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { conversationHistory, type FlowEntry } from "./flow-model";
 import { RECEIPT_KEY, type Receipt } from "./receipt/model";
@@ -96,7 +96,10 @@ export function hostCards(description: string | null) {
 
 const replyScope = (id: string) =>
   or(
-    and(eq(reply.conversation_id, id), eq(reply.type, "assistant_reply")),
+    and(
+      eq(reply.conversation_id, id),
+      inArray(reply.type, ["assistant_reply", "fallback_question"]),
+    ),
     and(isNull(reply.conversation_id), eq(reply.reply, id), eq(reply.type, "assistant_reply")),
   );
 

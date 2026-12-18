@@ -20,6 +20,7 @@ import {
 } from "./fixtures";
 import { PreviewHighlight } from "./PreviewHighlight";
 import {
+	CardPreviewContext,
 	ExploreReplyContext,
 	FinishScreen,
 	OnboardingScreen,
@@ -174,7 +175,6 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 				message?.highlight,
 				...(message ? previewPlan(message).map((p) => p.id) : []),
 			].join(","),
-			open: !!message?.highlight?.startsWith("verify-"),
 		}),
 		[message],
 	);
@@ -193,22 +193,24 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 					touched.current = true;
 				}}
 			>
-				<ExploreReplyContext.Provider value={message.explore}>
-					<OpenOnWelcomeContext.Provider
-						value={
-							message.highlight === "title" ||
-							message.highlight === "instructions"
-						}
-					>
-						<VerifyDeckContext.Provider value={deck}>
-							{/* Keyed: a router provider reads its router's state once. */}
-							<RouterProvider
-								key={`${screen}-${language}-${run}`}
-								router={router}
-							/>
-						</VerifyDeckContext.Provider>
-					</OpenOnWelcomeContext.Provider>
-				</ExploreReplyContext.Provider>
+				<CardPreviewContext.Provider value={message}>
+					<ExploreReplyContext.Provider value={message.explore}>
+						<OpenOnWelcomeContext.Provider
+							value={
+								message.highlight === "title" ||
+								message.highlight === "instructions"
+							}
+						>
+							<VerifyDeckContext.Provider value={deck}>
+								{/* Keyed: a router provider reads its router's state once. */}
+								<RouterProvider
+									key={`${screen}-${language}-${run}`}
+									router={router}
+								/>
+							</VerifyDeckContext.Provider>
+						</OpenOnWelcomeContext.Provider>
+					</ExploreReplyContext.Provider>
+				</CardPreviewContext.Provider>
 			</div>
 			<PreviewHighlight
 				key={run}

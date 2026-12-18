@@ -104,9 +104,7 @@ const renderDeck = (highlight: PreviewHighlight | null) => {
 		<QueryClientProvider client={client}>
 			<MantineProvider>
 				<I18nProvider i18n={i18n}>
-					<VerifyDeckContext.Provider
-						value={{ key: String(highlight), open: !!highlight }}
-					>
+					<VerifyDeckContext.Provider value={{ key: String(highlight) }}>
 						<MemoryRouter
 							initialEntries={[
 								`/en-US/p1/conversation/${PREVIEW_CONVERSATION_ID}/verify`,
@@ -192,9 +190,10 @@ it("opens on the highlighted card, and checking it works inside the frame", asyn
 	expect(send).not.toHaveBeenCalled();
 });
 
-it("without a highlight the deck opens on Start checking", async () => {
+it("opens directly on the title without a highlight", async () => {
 	renderDeck(null);
-	expect(await screen.findByTestId("portal-receipt-start-button")).toBeTruthy();
+	expect(await screen.findByTestId("portal-receipt-card-title")).toBeTruthy();
+	expect(screen.queryByTestId("portal-receipt-start-button")).toBeNull();
 });
 
 it("draws the recording screen's frame on the Verify lens", async () => {
@@ -282,7 +281,7 @@ it("shows Talk › Verify, opens on the host's first card, and leads to the rece
 		"portal-lens-verify",
 	]);
 	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
-		"Card 2 of 3",
+		"Host question",
 	);
 	expect(screen.getByTestId("portal-talk-kicker").textContent).toBe(
 		"From your host",
@@ -371,9 +370,7 @@ it("shows a sample AI follow-up after the host's cards, marked apart from them",
 	expect(screen.getByTestId("portal-talk-question").textContent).toBe(
 		"Why there?",
 	);
-	expect(screen.getByTestId("portal-talk-count").textContent).toBe(
-		"Card 4 of 4",
-	);
+	expect(screen.getByTestId("portal-talk-count").textContent).toBe("Explore");
 	expect(kicker().textContent).toBe("SuggestedGenerated");
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");

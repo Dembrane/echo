@@ -439,7 +439,7 @@ export const ReceiptCard = ({
 	reviseHint,
 	cardRef,
 	onShown,
-	demo,
+	swipeHint,
 	enter,
 	footer,
 	moves,
@@ -461,8 +461,7 @@ export const ReceiptCard = ({
 	cardRef: RefObject<HTMLDivElement | null>;
 	/** Called once the card is on the page, which can be a frame after the deck rendered it. */
 	onShown: () => void;
-	/** Play the swipe demo once. */
-	demo: boolean;
+	swipeHint: boolean;
 	/** How the card comes in: lifted off the stack, or back from the side it left on. Not set: it is the same card again. */
 	enter?: "next" | "left" | "right";
 	/** The card's own buttons; hidden while editing. */
@@ -524,8 +523,7 @@ export const ReceiptCard = ({
 				// A summary screen always follows the last card.
 				hasNext
 				enter={enter}
-				// The swipe demo plays once the card has landed.
-				hint={demo}
+				hint={swipeHint && !editing}
 				footer={editing ? undefined : footer}
 				className={classes.card}
 				style={{
@@ -615,7 +613,7 @@ export const ReceiptCard = ({
 					)}
 				</Stack>
 			</DeckCard>
-			{leftOut.length > 0 && !editing && canRevise && !reviseHint && (
+			{guide && leftOut.length > 0 && (
 				<StageTip
 					storageKey="dembrane:tip:verify-left-out"
 					name="portal-receipt-left-out-tip"

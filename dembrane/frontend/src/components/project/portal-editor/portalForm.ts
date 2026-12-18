@@ -4,6 +4,7 @@ import {
 	type ReceiptTemplate,
 	resolveReceiptTemplate,
 } from "@/lib/receiptTemplate";
+import type { PortalCardSettings } from "@/lib/talkCards";
 import {
 	PROJECT_LANGUAGE_CODES,
 	type ProjectLanguageCode,
@@ -41,11 +42,13 @@ export const PortalFormSchema = z.object({
 	is_get_reply_enabled: z.boolean(),
 	is_project_invite_enabled: z.boolean(),
 	is_project_notification_subscription_allowed: z.boolean(),
+	is_receipt_map_shared: z.boolean(),
 	is_verify_enabled: z.boolean(),
 	is_verify_on_finish_enabled: z.boolean(),
 	language: z.enum(
 		PROJECT_LANGUAGE_CODES as [ProjectLanguageCode, ...ProjectLanguageCode[]],
 	),
+	portal_card_settings: z.custom<PortalCardSettings>().nullish(),
 	// The receipt's cards (spec 7.1), saved whole; null on the project shows the default.
 	receipt_template: z.custom<ReceiptTemplate>(),
 	verification_topics: z.array(z.string()),
@@ -59,8 +62,10 @@ export { isSectionKey, SECTION_KEYS, type SectionKey } from "./sectionKeys";
 /** The values each page saves. Legal basis and tags save themselves, as before. */
 export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
 	explore: [
+		"default_conversation_title",
 		"default_conversation_description",
 		"explore_card_positions",
+		"portal_card_settings",
 		"is_get_reply_enabled",
 		"get_reply_mode",
 		"get_reply_prompt",
@@ -71,6 +76,7 @@ export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
 		"is_project_notification_subscription_allowed",
 		"is_dembrane_event_cta_enabled",
 		"is_project_invite_enabled",
+		"is_receipt_map_shared",
 	],
 	privacy: ["anonymize_transcripts"],
 	verify: [
@@ -136,9 +142,14 @@ export function portalDefaults(
 		is_project_invite_enabled: project.is_project_invite_enabled ?? false,
 		is_project_notification_subscription_allowed:
 			project.is_project_notification_subscription_allowed ?? false,
+		is_receipt_map_shared:
+			project.is_receipt_map_shared ??
+			project.is_get_reply_cross_pollination_enabled ??
+			true,
 		is_verify_enabled: project.is_verify_enabled ?? false,
 		is_verify_on_finish_enabled: project.is_verify_on_finish_enabled ?? false,
 		language: projectLanguageForForm(project.language),
+		portal_card_settings: project.portal_card_settings ?? null,
 		receipt_template: resolveReceiptTemplate(project.receipt_template),
 		verification_topics: selectedTopics,
 	};
@@ -158,7 +169,9 @@ export const pick = <K extends PortalField>(
 export const PORTAL_PROJECT_FIELDS = [
 	"is_card_portal_enabled",
 	"is_project_invite_enabled",
+	"is_receipt_map_shared",
 	"explore_card_positions",
+	"portal_card_settings",
 	"id",
 	"updated_at",
 	"language",

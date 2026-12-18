@@ -76,6 +76,12 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 			{
 				applies: (values, flags) => !flags.classic && verifyOn(values),
 				highlight: null,
+				key: "map",
+				screen: "finish",
+			},
+			{
+				applies: (values, flags) => !flags.classic && verifyOn(values),
+				highlight: null,
 				key: "invite",
 				screen: "finish",
 			},
@@ -136,7 +142,12 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 		options: [
 			{ highlight: null, key: "language", screen: "landing" },
 			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
-			{ highlight: "title", key: "title", screen: "recording" },
+			{
+				applies: (_v, flags) => !!flags.classic,
+				highlight: "title",
+				key: "title",
+				screen: "recording",
+			},
 			{ highlight: "name", key: "ask-name", screen: "form" },
 			{ highlight: "tags", key: "tags", screen: "form" },
 			{
@@ -169,6 +180,7 @@ export const applicableOptions = (
 	flags: OptionFlags,
 ): OptionDef[] =>
 	SECTIONS[section].options.filter((o) => {
+		if (!flags.classic && section === "explore") return o.key === "description";
 		if (
 			flags.classic &&
 			section === "verify" &&

@@ -175,6 +175,6 @@ it("attaches the extra version only after the group sees the Incognito explanati
 	fireEvent.click(screen.getByTestId("portal-onboarding-next-button"));
 	expect(initiateProps.lastConsent).toEqual({
 		accepted: false,
-		version: "2026-11-30-incognito-1",
+		version: "2026-11-30-incognito-2",
 	});
 });

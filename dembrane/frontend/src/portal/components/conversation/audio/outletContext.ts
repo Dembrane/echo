@@ -22,6 +22,4 @@ export interface AudioOutletContext {
 	pause?: () => void;
 	/** Back to the Talk lens. Back in Verify when there is nothing to undo. */
 	toTalk?: () => void;
-	/** The deck opens on its first card, past "Start checking" (the host's preview). */
-	skipInstructions?: boolean;
 }

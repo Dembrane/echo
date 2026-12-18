@@ -81,6 +81,7 @@ vi.mock("./PreviewScreens", async () => {
 	};
 	const screens = { finish: screen("finish") };
 	return {
+		CardPreviewContext: createContext({}),
 		ExploreReplyContext: createContext(null),
 		// With the way the real receipt screen's "See the map" leaves it: its share link.
 		FinishScreen: () => {
@@ -105,7 +106,7 @@ vi.mock("./PreviewScreens", async () => {
 		),
 		OpenOnWelcomeContext: createContext(false),
 		RecordingScreen: screen("recording"),
-		VerifyDeckContext: createContext({ key: "", open: false }),
+		VerifyDeckContext: createContext({ key: "" }),
 		VerifyDeckScreen: () => <Outlet />,
 	};
 });

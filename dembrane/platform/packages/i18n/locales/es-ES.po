@@ -1245,3 +1245,27 @@ msgstr "Decisión"
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"
 msgstr "Por hacer"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.moment"
+msgstr "¿En qué momento se volvió real para ti?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.perspective"
+msgstr "¿Quién podría verlo de otra manera y por qué?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.week"
+msgstr "Si solo tuvieras una semana, ¿qué probarías primero?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.unspoken"
+msgstr "¿Qué falta por tratar en esta conversación?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.outside"
+msgstr "¿Qué te gustaría que entendiera alguien de fuera del grupo?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.rethink"
+msgstr "¿Qué te haría cambiar de opinión?"

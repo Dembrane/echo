@@ -296,6 +296,30 @@ export function grammarAudit(opts: AuditOptions): AuditResult {
 		controlText(el, [14, 16], "control");
 	for (const el of all(".mantine-Badge-root")) controlText(el, [14], "tag");
 
+	// Inline fields share a height, including native selects beside numeric inputs.
+	const fields = all(
+		':is(input, select).mantine-Input-input:not([data-variant="unstyled"])',
+	);
+	for (let i = 1; i < fields.length; i++) {
+		const prev = fields[i - 1];
+		const field = fields[i];
+		if (prev.closest("form") !== field.closest("form")) continue;
+		const a = prev.getBoundingClientRect();
+		const b = field.getBoundingClientRect();
+		const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+		if (
+			(a.left < b.right && b.left < a.right) ||
+			overlap < Math.min(a.height, b.height) / 2
+		)
+			continue;
+		if (!near(a.height, b.height, 0.5))
+			fail(
+				"rule02.inline",
+				field,
+				`Inline fields differ in height (${a.height}px and ${b.height}px)`,
+			);
+	}
+
 	// ---------- rule 06: disabled keeps its shape ----------
 	for (const el of all(
 		".mantine-ActionIcon-root:disabled, .mantine-ActionIcon-root[data-disabled]",

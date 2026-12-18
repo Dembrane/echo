@@ -54,6 +54,47 @@ msgstr "Welkom terug"
 #~ msgid "participant.finish.view_receipt"
 #~ msgstr "Bekijk je overzicht"
 
+#. js-lingui-explicit-id
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#~ msgid "participant.talk.count"
+#~ msgstr "Kaart {0} van {slots}"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+#~ msgid "participant.receipt.onboarding.kicker"
+#~ msgstr "Hoe controleren werkt"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+#~ msgid "participant.receipt.onboarding.buttons"
+#~ msgstr "Of gebruik de bijbehorende knoppen onderaan."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptDock.tsx
+#~ msgid "participant.receipt.onboarding.start"
+#~ msgstr "Beginnen met controleren"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+#~ msgid "participant.receipt.onboarding.title_two_way"
+#~ msgstr "Swipe een kaart naar rechts of links"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+#~ msgid "participant.receipt.onboarding.left_two_way"
+#~ msgstr "Swipe naar links om over te slaan of weg te laten."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+#~ msgid "participant.receipt.onboarding.right_two_way"
+#~ msgstr "Swipe naar rechts als het klopt (of tik op Klopt of Behouden)."
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptOnboarding.tsx
+#~ msgid "participant.receipt.onboarding.rewrite"
+#~ msgstr "Wil je iets veranderen? Zeg het hardop en tik op Herschrijf dit."
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} tegengehouden"
@@ -1364,8 +1405,12 @@ msgid "A screen before the countdown that says what the room is looking at."
 msgstr "Een scherm voor het aftellen dat zegt waar de zaal naar kijkt."
 
 #: src/components/popcorn/PopcornOpeningSettings.tsx
-msgid "A screen that explains, step by step, what happens to the recordings. Its words follow this project's anonymization and legal basis."
-msgstr "Een scherm dat stap voor stap uitlegt wat er met de opnames gebeurt. De tekst volgt de anonimisering en rechtsgrond van dit project."
+#~ msgid "A screen that explains, step by step, what happens to the recordings. Its words follow this project's anonymization and legal basis."
+#~ msgstr "Een scherm dat stap voor stap uitlegt wat er met de opnames gebeurt. De tekst volgt de anonimisering en rechtsgrond van dit project."
+
+#: src/components/popcorn/PopcornOpeningSettings.tsx
+msgid "A screen that explains, step by step, what happens to the recordings. Its words follow this project's Incognito mode and legal basis settings."
+msgstr "Dit scherm legt stap voor stap uit wat er met de opnamen gebeurt. De tekst hangt af van de incognitomodus en de rechtsgrond van dit project."
 
 #: src/components/billing/BillingManager.tsx
 msgid "A seat is one member. Add or remove members in each workspace's People tab; your next charge follows automatically."
@@ -2423,32 +2468,32 @@ msgid "Anonymise personal information in transcripts. Anonymised conversations d
 msgstr "Anonimiseer persoonsgegevens in transcripties. Bij geanonimiseerde gesprekken zijn audio afspelen en downloaden uitgeschakeld."
 
 #: src/components/common/settingChange.tsx
-msgid "Anonymise transcripts"
-msgstr "Transcripten anonimiseren"
+#~ msgid "Anonymise transcripts"
+#~ msgstr "Transcripten anonimiseren"
 
 #: src/components/release/releaseHistory.ts
 msgid "Anonymised transcripts have clearer labels."
 msgstr "Geanonimiseerde transcripties hebben duidelijkere labels."
 
 #: src/components/conversation/RetranscribeConversation.tsx
-msgid "Anonymize transcript"
-msgstr "Transcript anonimiseren"
+#~ msgid "Anonymize transcript"
+#~ msgstr "Transcript anonimiseren"
 
 #: src/components/project/PortalSettingsOverview.tsx
-msgid "Anonymize transcripts"
-msgstr "Transcripten anoniem maken"
+#~ msgid "Anonymize transcripts"
+#~ msgstr "Transcripten anoniem maken"
 
 #: src/components/conversation/ConversationAccordion.tsx
-msgid "anonymized conversation"
-msgstr "anoniem gesprek"
+#~ msgid "anonymized conversation"
+#~ msgstr "anoniem gesprek"
 
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ProjectConversationsPanel.tsx
 #: src/components/conversation/ConversationAccordion.tsx
-msgid "Anonymized conversation"
-msgstr "Anoniem gesprek"
+#~ msgid "Anonymized conversation"
+#~ msgstr "Anoniem gesprek"
 
 #: src/components/conversation/FunnelCanvas.tsx
 msgid "Anonymous"
@@ -2608,8 +2653,12 @@ msgid "Approved outcomes · {approved} of {total}"
 msgstr "Goedgekeurde resultaten · {approved} van {total}"
 
 #: src/components/conversation/RetranscribeConversation.tsx
-msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
-msgstr "Goedgekeurde uitkomsten kunnen namen bevatten. Als je de kopie anonimiseert, blijven ze bij het oorspronkelijke gesprek."
+#~ msgid "Approved outcomes can contain names. They stay with the original conversation when you anonymize the copy."
+#~ msgstr "Goedgekeurde uitkomsten kunnen namen bevatten. Als je de kopie anonimiseert, blijven ze bij het oorspronkelijke gesprek."
+
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Approved outcomes can contain names. They stay with the original conversation when you make a copy in Incognito mode."
+msgstr "Goedgekeurde resultaten kunnen namen bevatten. Als je een kopie in de incognitomodus maakt, blijven de resultaten bij het oorspronkelijke gesprek."
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -2874,8 +2923,12 @@ msgid "Audio and text uploads feed into conversation analysis."
 msgstr "Audio- en tekstuploads worden meegenomen in gespreksanalyse."
 
 #: src/components/conversation/ConversationDangerZone.tsx
-msgid "Audio download not available for anonymized conversations"
-msgstr "Audio-download niet beschikbaar voor anonieme gesprekken"
+msgid "Audio download is unavailable in Incognito mode"
+msgstr "In de incognitomodus kun je geen audio downloaden"
+
+#: src/components/conversation/ConversationDangerZone.tsx
+#~ msgid "Audio download not available for anonymized conversations"
+#~ msgstr "Audio-download niet beschikbaar voor anonieme gesprekken"
 
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Audio is coming in"
@@ -2890,8 +2943,12 @@ msgid "Audio per month"
 msgstr "Audio per maand"
 
 #: src/components/conversation/ConversationTranscriptSection.tsx
-msgid "Audio playback not available for anonymized conversations"
-msgstr "Audio-afspelen niet beschikbaar voor anonieme gesprekken"
+msgid "Audio playback is unavailable in Incognito mode"
+msgstr "In de incognitomodus kun je geen audio afspelen"
+
+#: src/components/conversation/ConversationTranscriptSection.tsx
+#~ msgid "Audio playback not available for anonymized conversations"
+#~ msgstr "Audio-afspelen niet beschikbaar voor anonieme gesprekken"
 
 #: src/components/release/releaseHistory.ts
 msgid "Audio playback, transcription and automatic conversation selection are improved."
@@ -3423,7 +3480,7 @@ msgstr "Annuleer wanneer je wilt. Je houdt toegang tot het einde van de periode.
 msgid "Cancel current run"
 msgstr "Huidige run stoppen"
 
-#: src/components/project/ProjectLegalBasisSection.tsx
+#: src/components/settings/LegalBasisCard.tsx
 msgid "Cancel override"
 msgstr "Overschrijving annuleren"
 
@@ -3510,12 +3567,9 @@ msgstr "ontbrekende mogelijkheid"
 msgid "Card"
 msgstr "Kaart"
 
-#. js-lingui-explicit-id
-#. placeholder {0}: current + 1
-#: src/portal/preview/PreviewScreens.tsx
-#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
-msgid "participant.talk.count"
-msgstr "Kaart {0} van {slots}"
+#: src/portal/components/conversation/audio/RoundProgress.tsx
+#~ msgid "Card {round} · Until {when}"
+#~ msgstr ""
 
 #. placeholder {0}: catchUpLabel(summary.catch_up_eta_seconds)
 #: src/components/conversation/LiveMonitorSection.tsx
@@ -6308,6 +6362,12 @@ msgstr "Verloopt"
 msgid "Expiring soon"
 msgstr "Verloopt binnenkort"
 
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#: src/components/project/PortalSettingsOverview.tsx
+msgid "Explore"
+msgstr "Verkennen"
+
 #. js-lingui-explicit-id
 #: src/portal/classic/RefineSelection.tsx
 msgid "participant.echo.explore"
@@ -6318,13 +6378,21 @@ msgstr "Verkennen"
 msgid "participant.button.refine.explore"
 msgstr "Verkennen"
 
-#: src/components/project/PortalSettingsOverview.tsx
-msgid "Explore"
-msgstr "Verkennen"
+#: src/portal/components/conversation/audio/RoundProgress.tsx
+#~ msgid "Explore · Card {round} of {0}"
+#~ msgstr ""
+
+#: src/portal/components/conversation/audio/RoundProgress.tsx
+#~ msgid "Explore {round} · Until {when}"
+#~ msgstr ""
 
 #: src/components/release/releases.ts
 msgid "Explore can draw on other groups in the project. Turn it off under Cross-pollination."
 msgstr "Verkennen kan putten uit andere groepen in het project. Zet het uit onder Kruisbestuiving."
+
+#: src/portal/components/conversation/audio/RoundProgress.tsx
+#~ msgid "Explore ended at {when}"
+#~ msgstr ""
 
 #: src/components/ai-provider/hooks.ts
 msgid "Explore in the portal"
@@ -7452,9 +7520,10 @@ msgstr "Hostgids"
 msgid "Host guides are saved with the project and print with a white background."
 msgstr "Hostgidsen worden bij het project opgeslagen en met een witte achtergrond afgedrukt."
 
-#: src/components/conversation/ConversationActivity.tsx
-#~ msgid "Host question"
-#~ msgstr "Vraag van de gespreksleider"
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "Host question"
+msgstr "Vraag van de gespreksleider"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
@@ -7478,11 +7547,6 @@ msgstr "Uren vanaf nu"
 #: src/components/chat/ChatHistoryMessage.tsx
 msgid "How Ask works and what it can do."
 msgstr "Hoe Vragen werkt en wat je ermee kunt."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptOnboarding.tsx
-msgid "participant.receipt.onboarding.kicker"
-msgstr "Hoe controleren werkt"
 
 #: src/components/conversation/ConversationTranscriptSection.tsx
 msgid "How dembrane improves your transcript"
@@ -7733,6 +7797,18 @@ msgstr "Inbegrepen uren deze maand opgebruikt"
 #: src/components/ai-provider/Overview.tsx
 msgid "Included in your plan"
 msgstr "Inbegrepen in je abonnement"
+
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+#: src/portal/layout/IncognitoFrame.tsx
+#: src/components/project/PortalSettingsOverview.tsx
+#: src/components/conversation/ProjectConversationsPanel.tsx
+#: src/components/conversation/ProjectConversationsPanel.tsx
+#: src/components/conversation/ConversationAccordion.tsx
+#: src/components/conversation/ConversationAccordion.tsx
+#: src/components/common/settingChange.tsx
+msgid "Incognito mode"
+msgstr "Incognitomodus"
 
 #: src/components/map/attributes.ts
 msgid "Inconclusive"
@@ -9671,6 +9747,7 @@ msgstr "Volgende"
 
 #. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/TalkDock.tsx
+#: src/portal/components/conversation/audio/TalkDock.tsx
 msgid "participant.talk.next"
 msgstr "Volgende kaart"
 
@@ -9699,6 +9776,10 @@ msgstr "Volgende vraag"
 #: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 msgid "participant.explore.next_in"
 msgstr "Volgende vraag over {cooldownTime}"
+
+#: src/portal/components/conversation/audio/TalkDock.tsx
+#~ msgid "Next round"
+#~ msgstr ""
 
 #: src/features/support/staff/TicketPanes.tsx
 msgid "Next ticket"
@@ -11102,11 +11183,6 @@ msgstr "Of kies een tijd"
 msgid "Or prefer to chat directly?"
 msgstr "Of liever direct chatten?"
 
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptOnboarding.tsx
-msgid "participant.receipt.onboarding.buttons"
-msgstr "Of gebruik de bijbehorende knoppen onderaan."
-
 #: src/components/report/ReportFocusSelector.tsx
 msgid "Or write your own"
 msgstr "Of schrijf uw eigen"
@@ -11774,12 +11850,38 @@ msgid ""
 "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
 "**Please keep this screen lit up**\n"
 "(locked screen = not recording).\n"
-"This transcript will be anonymized and your host will not be able to listen to your recording."
+"Incognito mode replaces detected personal details in the transcript. No one can listen back to the recording in dembrane."
 msgstr ""
-"Neem je reactie op door op de knop \"Record\" hieronder te klikken. Je kunt ook in tekst reageren door op het teksticoon te klikken.\n"
-"**Houd dit scherm verlicht**\n"
-"(vergrendeld scherm = geen opname).\n"
-"Je transcriptie wordt geanonimiseerd en je host kan niet naar je opname luisteren."
+"Tik hieronder op ‘Opnemen’ om je antwoord op te nemen. Je kunt ook op het teksticoon tikken om te typen.\n"
+"**Houd dit scherm aan**\n"
+"(als je het scherm vergrendelt, stopt de opname).\n"
+"De incognitomodus vervangt herkende persoonsgegevens in het transcript. Niemand kan de opname in dembrane terugluisteren."
+
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+#: src/portal/classic/ConversationMessages.tsx
+#~ msgid ""
+#~ "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
+#~ "**Please keep this screen lit up**\n"
+#~ "(locked screen = not recording).\n"
+#~ "Incognito mode replaces detected personal details in the transcript. Your host cannot play this recording."
+#~ msgstr ""
+
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/components/conversation/audio/ParticipantConversationAudioContent.tsx
+#: src/portal/classic/ConversationMessages.tsx
+#~ msgid ""
+#~ "Please record your response by clicking the \"Record\" button below. You may also choose to respond in text by clicking the text icon.\n"
+#~ "**Please keep this screen lit up**\n"
+#~ "(locked screen = not recording).\n"
+#~ "This transcript will be anonymized and your host will not be able to listen to your recording."
+#~ msgstr ""
+#~ "Neem je reactie op door op de knop \"Record\" hieronder te klikken. Je kunt ook in tekst reageren door op het teksticoon te klikken.\n"
+#~ "**Houd dit scherm verlicht**\n"
+#~ "(vergrendeld scherm = geen opname).\n"
+#~ "Je transcriptie wordt geanonimiseerd en je host kan niet naar je opname luisteren."
 
 #: src/portal/components/conversation/ConversationMessages.tsx
 #: src/portal/classic/ConversationMessages.tsx
@@ -11790,10 +11892,19 @@ msgstr "Typ je reactie in het vak hieronder. Je kunt je reactie ook opnemen door
 #: src/portal/classic/ConversationMessages.tsx
 msgid ""
 "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.\n"
-"This transcript will be anonymized."
+"Incognito mode replaces detected personal details in the transcript."
 msgstr ""
-"Typ je reactie in het vak hieronder. Je kunt je reactie ook opnemen door op het microfoonicoon te klikken.\n"
-"Dit transcript wordt geanonimiseerd."
+"Typ je antwoord in het vak hieronder. Je kunt ook op het microfoonicoon tikken om je antwoord op te nemen.\n"
+"De incognitomodus vervangt herkende persoonsgegevens in het transcript."
+
+#: src/portal/components/conversation/ConversationMessages.tsx
+#: src/portal/classic/ConversationMessages.tsx
+#~ msgid ""
+#~ "Please type your response in the box below. You may also choose to record your response by clicking the microphone icon.\n"
+#~ "This transcript will be anonymized."
+#~ msgstr ""
+#~ "Typ je reactie in het vak hieronder. Je kunt je reactie ook opnemen door op het microfoonicoon te klikken.\n"
+#~ "Dit transcript wordt geanonimiseerd."
 
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Please wait while we process your retranscription request. You will be redirected to the new conversation when ready."
@@ -12350,6 +12461,10 @@ msgstr "Provider: {provider}"
 #: src/components/ai-provider/Overview.tsx
 msgid "Providers"
 msgstr "Providers"
+
+#: src/portal/layout/IncognitoFrame.tsx
+msgid "Pseudonymized transcripts"
+msgstr "Gepseudonimiseerde transcripten"
 
 #: src/components/sharing/StatusLine.tsx
 #: src/components/sharing/Share.tsx
@@ -13494,8 +13609,12 @@ msgid "Retranscribe conversation"
 msgstr "Hertranscriptie gesprek"
 
 #: src/components/conversation/RetranscribeConversation.tsx
-msgid "Retranscription not available for anonymized conversations"
-msgstr "Hertranscriptie niet beschikbaar voor anonieme gesprekken"
+msgid "Retranscription is unavailable in Incognito mode"
+msgstr "In de incognitomodus kun je opnamen niet opnieuw transcriberen"
+
+#: src/components/conversation/RetranscribeConversation.tsx
+#~ msgid "Retranscription not available for anonymized conversations"
+#~ msgstr "Hertranscriptie niet beschikbaar voor anonieme gesprekken"
 
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Retranscription started. New conversation will be available soon."
@@ -13656,6 +13775,14 @@ msgstr "Rol bijgewerkt"
 #: src/components/conversation/LiveMonitorSection.tsx
 msgid "Rough estimate to finish transcribing the backlog"
 msgstr "Ruwe schatting om de achterstand aan transcripties weg te werken"
+
+#: src/portal/components/conversation/audio/RoundProgress.tsx
+#~ msgid "Round {round} · Until {when}"
+#~ msgstr ""
+
+#: src/portal/components/conversation/audio/RoundProgress.tsx
+#~ msgid "Round {round} of {0}"
+#~ msgstr ""
 
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Rows per page"
@@ -15302,11 +15429,6 @@ msgstr "Start een nieuwe chat"
 msgid "Start again from your agent. It will open a fresh request here."
 msgstr "Begin opnieuw vanuit je agent. Het zal hier een nieuw verzoek openen."
 
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptDock.tsx
-msgid "participant.receipt.onboarding.start"
-msgstr "Beginnen met controleren"
-
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Start fresh"
 msgstr "Beginnen vanaf nul"
@@ -15413,6 +15535,11 @@ msgstr "Blijft actueel tot {0}"
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Stays up to date until tomorrow {0}"
 msgstr "Blijft actueel tot morgen {0}"
+
+#: src/portal/preview/PreviewScreens.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+#~ msgid "Step {0} of {slots}"
+#~ msgstr ""
 
 #: src/components/common/FlowProgress/FlowProgress.tsx
 msgid "Step {shown} of {total}"
@@ -15745,24 +15872,9 @@ msgid "Supports pole B"
 msgstr "Ondersteunt pool B"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptOnboarding.tsx
-msgid "participant.receipt.onboarding.title_two_way"
-msgstr "Swipe een kaart naar rechts of links"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptOnboarding.tsx
-msgid "participant.receipt.onboarding.left_two_way"
-msgstr "Swipe naar links om over te slaan of weg te laten."
-
-#. js-lingui-explicit-id
 #: src/portal/components/conversation/audio/TalkCardContent.tsx
 msgid "participant.explore.swipe_hint"
 msgstr "Swipe naar rechts voor een goede vraag, naar links als het niet hielp."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptOnboarding.tsx
-msgid "participant.receipt.onboarding.right_two_way"
-msgstr "Swipe naar rechts als het klopt (of tik op Klopt of Behouden)."
 
 #: src/portal/components/conversation/text/ParticipantConversationText.tsx
 msgid "Switch to audio"
@@ -16756,6 +16868,10 @@ msgstr "Deze implementatie toont maximaal {applied} randen."
 msgid "This deployment shows up to {applied} nodes."
 msgstr "Deze implementatie toont maximaal {applied} knooppunten."
 
+#: src/components/common/RedactedText.tsx
+msgid "This detail was replaced with a placeholder"
+msgstr "Dit gegeven is vervangen door een aanduiding"
+
 #: src/portal/routes/ParticipantPostConversation.tsx
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "This email is already in the list."
@@ -16783,8 +16899,8 @@ msgid "This file is {file} long. You have {left} of recording left this month."
 msgstr "Dit bestand is {file} lang. Je hebt deze maand nog {left} aan opnames over."
 
 #: src/components/common/RedactedText.tsx
-msgid "This information is anonymized"
-msgstr "Deze informatie is anoniem"
+#~ msgid "This information is anonymized"
+#~ msgstr "Deze informatie is anoniem"
 
 #: src/components/chat/InsightNoteCard.tsx
 msgid "This insight has been deleted"
@@ -17284,8 +17400,10 @@ msgstr "Tip: Gebruik de afspeelknop (▶) om een testpayload naar je webhook te 
 msgid "Tip: You can also create a template from any chat message you send, or duplicate an existing template."
 msgstr "Tip: U kunt ook een sjabloon maken van elk chatbericht dat u verstuurt, of een bestaand sjabloon dupliceren."
 
+#: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/verify/receiptLabels.ts
 #: src/portal/components/verify/receiptLabels.ts
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
 #: src/components/popcorn/PopcornVoiceSection.tsx
 #: src/components/conversation/ConversationEdit.tsx
 #: src/components/conversation/ConversationActivity.tsx
@@ -17706,6 +17824,7 @@ msgid "Try again"
 msgstr "Opnieuw proberen"
 
 #. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyArtefactError.tsx
 #: src/portal/components/verify/ReceiptDeck.tsx
 msgid "participant.receipt.block.try_again"
 msgstr "Probeer het opnieuw"
@@ -18311,6 +18430,10 @@ msgstr "Gebruik dembrane in het Tsjechisch."
 msgid "Use improved question templates and updated transcription options."
 msgstr "Gebruik verbeterde vraagtemplates en vernieuwde transcriptieopties."
 
+#: src/components/conversation/RetranscribeConversation.tsx
+msgid "Use Incognito mode for the copy"
+msgstr "Incognitomodus gebruiken voor de kopie"
+
 #: src/components/settings/LegalBasisCard.tsx
 msgid "Use inherited default"
 msgstr "Overgenomen standaard gebruiken"
@@ -18708,11 +18831,6 @@ msgstr "Loopt de installatie met je door en stelt volgende stappen voor."
 msgid "participant.receipt.card.left_out_hint"
 msgstr "Wil je hier iets van bewaren? Zeg het hardop en tik op Herschrijf dit."
 
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptOnboarding.tsx
-msgid "participant.receipt.onboarding.rewrite"
-msgstr "Wil je iets veranderen? Zeg het hardop en tik op Herschrijf dit."
-
 #: src/routes/project/ProjectMonitorRoute.tsx
 msgid "Watch live recordings, transcription progress, and errors across this project as they happen."
 msgstr "Volg live opnames, transcriptievoortgang en fouten in dit project terwijl ze gebeuren."
@@ -19051,6 +19169,12 @@ msgstr "Wat zou hieraan anders moeten zijn?"
 #: src/components/chat/TemplatesModal.tsx
 msgid "What should ECHO analyse or generate from the conversations?"
 msgstr "Wat moet ECHO analyseren of genereren uit de gesprekken?"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyArtefactError.tsx
+#: src/portal/components/conversation/audio/ExploreQuestionDeck.tsx
+msgid "participant.review.reflect"
+msgstr "Wat moeten mensen onthouden van dit gesprek?"
 
 #: src/components/feedback/ReportIssueModal.tsx
 msgid "What should we know? Paste a screenshot here to attach it"
@@ -20099,7 +20223,6 @@ msgid "Your free plan includes a monthly AI allowance"
 msgstr "Je Free-abonnement bevat een maandelijks AI-budget"
 
 #: src/portal/components/verify/ReceiptSection.tsx
-#: src/portal/components/verify/ReceiptOnboarding.tsx
 msgid "Your host can see earlier versions, your feedback and cards you skip or leave out."
 msgstr "De organisator ziet eerdere versies, je feedback en de kaarten die je overslaat of weglaat."
 
@@ -20274,6 +20397,11 @@ msgstr "Je antwoord is opgeslagen. Je kunt dit tabblad sluiten. Je kunt ook de Q
 #: src/portal/classic/ConversationMessages.tsx
 msgid "Your responses"
 msgstr "Je reacties"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/VerifyArtefactError.tsx
+msgid "participant.review.wait"
+msgstr "De kaarten om na te kijken zijn nog niet klaar. Probeer het opnieuw of ga terug naar het gesprek."
 
 #. js-lingui-explicit-id
 #: src/lib/errors/present.ts

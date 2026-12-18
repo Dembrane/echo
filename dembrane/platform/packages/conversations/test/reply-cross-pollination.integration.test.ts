@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDb } from "@dembrane/db";
-import { fakeModels } from "@dembrane/llm";
+import { fakeModels, ModelRefusalError } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
 import { FilesystemStorage } from "@dembrane/storage";
 import postgres from "postgres";
@@ -36,9 +36,9 @@ run("Explore cross-pollination", () => {
     const url = await freshDatabase(DB);
     database = createDb({ url, poolMax: 2 });
     sql = postgres(url, { max: 1, onnotice: () => {} });
-    await sql`insert into project (id, name, language, is_conversation_allowed, is_get_reply_enabled,
+    await sql`insert into project (id, name, language, is_conversation_allowed, is_get_reply_enabled, is_card_portal_enabled,
         get_reply_mode, context, default_conversation_transcript_prompt)
-      values (${project}, 'Getting around', 'en', true, true, 'summarize',
+      values (${project}, 'Getting around', 'en', true, true, false, 'summarize',
         'How people in the north of town get around.', 'Noorderkade')`;
     await sql`insert into conversation (id, project_id, participant_name, participant_email)
       values (${current}, ${project}, 'Willa Brightmoor', 'willa@example.org')`;
@@ -56,11 +56,14 @@ run("Explore cross-pollination", () => {
     await a.end();
   });
 
-  async function reply(slot?: { id: string; round: number }): Promise<string> {
-    calls.length = 0;
+  let sequence = 0;
+  async function linesFor(
+    slot: { id: string; round: number } | undefined,
+    models: ReturnType<typeof fakeModels>,
+  ) {
     const d = {
       db: database.db,
-      models: fakeModels({ text: "What would change if it did not flood?", calls: calls as never }),
+      models,
       audio: new FilesystemStorage(mkdtempSync(join(tmpdir(), "reply-cross-")), "http://t"),
       audioUrls: new AudioUrls("http://t", "local"),
       logger: quiet,
@@ -70,7 +73,19 @@ run("Explore cross-pollination", () => {
     await withPayer({ ref: "conversation", id: current }, async () => {
       for await (const l of replyProtocol(d, current, "en", slot)) lines.push(l);
     });
-    expect(lines.join("")).toContain("What would change");
+    return lines.join("");
+  }
+
+  async function reply(slot?: { id: string; round: number }): Promise<string> {
+    calls.length = 0;
+    const lines = await linesFor(
+      slot,
+      fakeModels({
+        text: `What would change if it did not flood for ${++sequence} days?`,
+        calls: calls as never,
+      }),
+    );
+    expect(lines).toContain("What would change");
     expect(calls).toHaveLength(1);
     return JSON.stringify(calls);
   }
@@ -157,7 +172,7 @@ run("Explore cross-pollination", () => {
     };
     const save = async (reorder = false) => {
       const cards = { explore: reorder ? [peers, mine] : [mine, peers], hostImages: [] };
-      await sql`update project set portal_card_settings=${sql.json(cards)},explore_card_positions=ARRAY[0,1] where id=${project}`;
+      await sql`update project set is_card_portal_enabled=true,portal_card_settings=${sql.json(cards)},explore_card_positions=ARRAY[0,1] where id=${project}`;
     };
     await save();
     try {
@@ -166,7 +181,7 @@ run("Explore cross-pollination", () => {
       expect(payload).not.toContain(SAID_THERE);
       await save(true);
       const next = await reply({ id: peers.id, round: 1 });
-      expect(next).toContain("Ask the group one open question");
+      expect(next).toContain("Ask one open question that helps the group go deeper");
       expect(next).toContain(SAID_THERE);
       expect(next).not.toContain(mine.prompt);
       noPeople(next);
@@ -174,7 +189,45 @@ run("Explore cross-pollination", () => {
       expect(again).toContain(mine.prompt);
       expect(again).not.toContain(SAID_THERE);
     } finally {
-      await sql`update project set portal_card_settings=null,explore_card_positions=null where id=${project}`;
+      await sql`update project set is_card_portal_enabled=false,portal_card_settings=null,explore_card_positions=null where id=${project}`;
+    }
+  });
+
+  test("saves fallback questions in their round, reuses them on Back, and recovers", async () => {
+    const card = {
+      id: "db3482eb-606c-43fa-b06a-1e4fbd668374",
+      mode: "custom",
+      prompt: "Ask why.",
+      crossPollination: false,
+      rounds: 5,
+      endsAt: null,
+    };
+    const plan = { explore: [card], hostImages: [] };
+    await sql`update project set is_card_portal_enabled=true, portal_card_settings=${sql.json(plan)},explore_card_positions=ARRAY[0] where id=${project}`;
+    try {
+      const slot = (round: number) => ({ id: card.id, round });
+      const offline = fakeModels({ fail: new Error("network unavailable") });
+      const healthy = fakeModels({ text: "What would a dry crossing mean for the school?" });
+      const first = await linesFor(slot(1), offline);
+      expect(first).toContain('8:["explore_fallback"]');
+      expect(first).toContain("one moment");
+      expect(await linesFor(slot(1), healthy)).toBe(first);
+      expect(await linesFor(slot(2), fakeModels({ text: " " }))).toContain("see this differently");
+      expect(await linesFor(slot(3), fakeModels({ text: "Here is an incomplete" }))).toContain(
+        "one week",
+      );
+      expect(await linesFor(slot(4), healthy)).toContain("a dry crossing");
+      expect(await linesFor(slot(5), fakeModels({ text: () => null }))).toContain(
+        "CONTENT_POLICY_VIOLATION",
+      );
+      const refused = fakeModels({ fail: new ModelRefusalError("text_fast", "safety") });
+      expect(await linesFor(slot(5), refused)).toContain("CONTENT_POLICY_VIOLATION");
+      expect(await linesFor(slot(6), offline)).toContain("3:");
+      const rows =
+        await sql`select explore_round from conversation_reply where explore_card_id=${card.id} order by explore_round`;
+      expect(rows.map((r) => r.explore_round)).toEqual([1, 2, 3, 4]);
+    } finally {
+      await sql`update project set is_card_portal_enabled=false,portal_card_settings=null,explore_card_positions=null where id=${project}`;
     }
   });
 

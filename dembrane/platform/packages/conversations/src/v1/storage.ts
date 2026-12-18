@@ -21,6 +21,11 @@ const verifiedTitle = (conversationId: string) =>
     where a.conversation_id = ${conversationId} and a.key = 'receipt'
       and a.receipt @> '{"items":[{"id":"title","status":"approved"}]}'::jsonb)`;
 
+export interface ExploreAnswer {
+  text: string;
+  fallback?: true;
+}
+
 /** The queries behind the v1 conversation routes, in the Directus queries' shapes and limits. */
 export function v1Store(db: Db) {
   return {
@@ -226,7 +231,7 @@ export function v1Store(db: Db) {
             or(
               and(
                 eq(conversation_reply.conversation_id, conversationId),
-                eq(conversation_reply.type, "assistant_reply"),
+                inArray(conversation_reply.type, ["assistant_reply", "fallback_question"]),
               ),
               and(
                 isNull(conversation_reply.conversation_id),
@@ -328,39 +333,63 @@ export function v1Store(db: Db) {
     },
 
     // Independent of the bounded prompt history, which may have dropped earlier rounds.
-    async replyAt(conversationId: string, cardId: string, round: number) {
+    async firstExploreReplyAt(conversationId: string, cardId: string) {
       const [row] = await db
-        .select({ content: conversation_reply.content_text })
+        .select({ at: conversation_reply.date_created })
+        .from(conversation_reply)
+        .where(
+          and(
+            eq(conversation_reply.conversation_id, conversationId),
+            eq(conversation_reply.explore_card_id, cardId),
+            eq(conversation_reply.explore_round, 1),
+          ),
+        );
+      return row?.at ?? null;
+    },
+    async replyAt(
+      conversationId: string,
+      cardId: string,
+      round: number,
+    ): Promise<ExploreAnswer | null> {
+      const [row] = await db
+        .select({ content: conversation_reply.content_text, type: conversation_reply.type })
         .from(conversation_reply)
         .where(
           and(
             eq(conversation_reply.conversation_id, conversationId),
             eq(conversation_reply.explore_card_id, cardId),
             eq(conversation_reply.explore_round, round),
-            eq(conversation_reply.type, "assistant_reply"),
+            inArray(conversation_reply.type, ["assistant_reply", "fallback_question"]),
           ),
         );
-      return row?.content ?? null;
+      if (!row?.content) return null;
+      return { text: row.content, ...(row.type === "fallback_question" && { fallback: true }) };
     },
 
     async storeReply(
       conversationId: string,
-      content: string,
+      answer: ExploreAnswer,
       now: Date,
       slot?: { id: string; round: number },
     ) {
-      await db
+      const [saved] = await db
         .insert(conversation_reply)
         .values({
           explore_card_id: slot?.id,
           explore_round: slot?.round,
           id: newId(),
           conversation_id: conversationId,
-          content_text: content,
-          type: "assistant_reply",
+          content_text: answer.text,
+          type: answer.fallback ? "fallback_question" : "assistant_reply",
           date_created: now.toISOString(),
         })
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .returning({ id: conversation_reply.id });
+      if (saved) return answer;
+      // Concurrent retries for the same round must show the winning question.
+      const existing = slot && (await this.replyAt(conversationId, slot.id, slot.round));
+      if (!existing) throw new Error("Could not save Explore question");
+      return existing;
     },
   };
 }

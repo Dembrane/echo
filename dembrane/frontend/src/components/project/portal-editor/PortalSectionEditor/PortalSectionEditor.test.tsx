@@ -10,6 +10,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -188,7 +189,7 @@ const renderPage = (
 	render(
 		<QueryClientProvider client={new QueryClient()}>
 			<I18nProvider i18n={i18n}>
-				<MantineProvider>
+				<MantineProvider env="test">
 					<MemoryRouter>
 						<PortalSectionEditor
 							project={{ ...project, ...overrides } as unknown as Project}
@@ -211,7 +212,7 @@ describe("portal editor pages: permissions and saving", () => {
 		role.current = "observer";
 		renderPage("explore", "description");
 		expect(screen.getByTestId("portal-editor-form").hasAttribute("inert")).toBe(
-			true,
+			false,
 		);
 		// The Talk cards read only, with no buttons to add, move or delete one.
 		const card = screen.getByTestId("portal-editor-talk-card-input-0");
@@ -425,12 +426,14 @@ describe("portal editor pages: Verify and Explore", () => {
 		).toBeTruthy();
 		expect(
 			screen.getByText(
-				"Explore can draw on a sample of other conversations in this project. Turn it off to use only this conversation.",
+				"Allow this card to draw on other groups’ conversations in this project.",
 			),
 		).toBeTruthy();
-		expect(screen.getByTestId("portal-option-mode-summary").textContent).toBe(
-			"One question",
-		);
+		expect(screen.queryByTestId("portal-option-mode-row")).toBeNull();
+		expect(
+			screen.getByTestId("portal-editor-explore-toggle-3").textContent,
+		).toContain("One question");
+		expect(screen.queryByTestId("portal-editor-go-deeper-switch")).toBeNull();
 	});
 });
 
@@ -703,19 +706,19 @@ describe("portal editor pages: Try it", () => {
 	const status = () => screen.getByTestId("portal-try").dataset.status;
 
 	it("runs Explore's unsaved settings and shows the real reply in the preview", async () => {
-		const fetch = answer(200, result("explore", "brainstorm"));
+		const fetch = answer(200, result("explore", "custom"));
 		renderPage("explore", "mode", { is_get_reply_enabled: true });
 		expect((lastMessage.current as PreviewMessage).explore?.source).toBe(
 			"example",
 		);
-		fireEvent.click(screen.getByTestId("portal-editor-reply-mode-brainstorm"));
+		fireEvent.click(screen.getByTestId("portal-editor-suggest-brainstorm"));
 		await press();
 
 		const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
 		expect(url).toContain("/v2/projects/p1/portal-editor/try");
 		expect(JSON.parse(init.body as string)).toEqual({
-			get_reply_mode: "brainstorm",
-			get_reply_prompt: null,
+			get_reply_mode: "custom",
+			get_reply_prompt: expect.stringContaining("what if"),
 			kind: "explore",
 			language: "en",
 			source: "sample",
@@ -723,7 +726,7 @@ describe("portal editor pages: Try it", () => {
 		const message = lastMessage.current as PreviewMessage;
 		expect(message.screen).toBe("explore");
 		expect(message.explore).toEqual({
-			key: "brainstorm",
+			key: "custom",
 			source: "model",
 			text: "What would make the evening feel safe?",
 		});
@@ -733,8 +736,8 @@ describe("portal editor pages: Try it", () => {
 		// Events name the mode and the outcome, never the text.
 		const events = tracked.filter(([e]) => e.startsWith("portal_editor_try"));
 		expect(events.map(([e, p]) => [e, p.key, p.outcome])).toEqual([
-			["portal_editor_try_started", "brainstorm", undefined],
-			["portal_editor_try_finished", "brainstorm", "result"],
+			["portal_editor_try_started", "custom", undefined],
+			["portal_editor_try_finished", "custom", "result"],
 		]);
 		expect(JSON.stringify(events)).not.toContain("evening");
 	});
@@ -748,7 +751,7 @@ describe("portal editor pages: Try it", () => {
 		expect(screen.getByTestId("portal-try-info-tip").textContent).toContain(
 			"The preview shows the result for your settings.",
 		);
-		fireEvent.click(screen.getByTestId("portal-editor-reply-mode-brainstorm"));
+		fireEvent.click(screen.getByTestId("portal-editor-suggest-brainstorm"));
 		expect(screen.getByTestId("portal-try-status").textContent).toBe(
 			"Your settings changed. The preview shows the result of the earlier ones.",
 		);
@@ -886,6 +889,11 @@ it("observers can inspect the upgrade without switching the project", async () =
 	expect(updateMutateAsync).not.toHaveBeenCalled();
 });
 
+const addExploreStep = () => {
+	fireEvent.click(screen.getByTestId("portal-editor-add-step"));
+	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+};
+
 it("can move Explore between host cards without rewriting the guide or the custom prompt", async () => {
 	vi.useFakeTimers();
 	renderPage("explore", "description", {
@@ -896,7 +904,7 @@ it("can move Explore between host cards without rewriting the guide or the custo
 	});
 	fireEvent.click(screen.getByTestId("portal-editor-talk-card-up-2"));
 	expect(screen.getByTestId("portal-editor-explore-step-1")).toBeTruthy();
-	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+	addExploreStep();
 	await act(async () => {
 		await vi.advanceTimersByTimeAsync(2000);
 	});
@@ -906,7 +914,26 @@ it("can move Explore between host cards without rewriting the guide or the custo
 			{ payload: Partial<Project> },
 		]
 	)[0];
-	expect(payload).toEqual({ explore_card_positions: [1, 2] });
+	expect(payload).toMatchObject({
+		explore_card_positions: [1, 2],
+		portal_card_settings: {
+			explore: [
+				{
+					crossPollination: true,
+					mode: "custom",
+					prompt: "Use our terms.",
+					rounds: 1,
+				},
+				{
+					crossPollination: false,
+					mode: "custom",
+					prompt: expect.stringContaining("one open question"),
+					rounds: 1,
+				},
+			],
+		},
+	});
+	expect(JSON.stringify(lastMessage.current)).not.toContain("Use our terms.");
 	expect(payload).not.toHaveProperty("default_conversation_description");
 	expect(payload).not.toHaveProperty("get_reply_mode");
 	expect(payload).not.toHaveProperty("get_reply_prompt");
@@ -915,10 +942,84 @@ it("can move Explore between host cards without rewriting the guide or the custo
 	).toEqual([1, 2]);
 });
 
+it("edits two different Explore cards and keeps the selected one in the phone when reordered", async () => {
+	vi.useFakeTimers();
+	renderPage("explore", "description", { is_verify_enabled: true });
+	const add = addExploreStep;
+	const step = (index: number) =>
+		within(screen.getByTestId(`portal-editor-explore-step-${index}`));
+	add();
+
+	fireEvent.change(step(1).getByTestId("portal-editor-reply-prompt-textarea"), {
+		target: { value: "Look for an overlooked alternative." },
+	});
+	fireEvent.click(
+		step(1).getByTestId("portal-editor-cross-pollination-switch"),
+	);
+	fireEvent.change(step(1).getByTestId("portal-editor-rounds"), {
+		target: { value: "3" },
+	});
+	add();
+	fireEvent.click(step(2).getByTestId("portal-editor-suggest-brainstorm"));
+	fireEvent.change(step(2).getByTestId("portal-editor-rounds"), {
+		target: { value: "time" },
+	});
+	const deadline = "2099-12-17T17:30";
+	fireEvent.change(step(2).getByTestId("portal-editor-ends-at"), {
+		target: { value: deadline },
+	});
+	const preview = () => lastMessage.current as PreviewMessage;
+	const before = preview().project.portal_card_plan?.explore;
+	expect(before).toMatchObject([
+		{ endsAt: null, rounds: 3 },
+		{ endsAt: new Date(deadline).toISOString(), rounds: 1 },
+	]);
+	expect(preview().cardStep).toBe(3);
+	fireEvent.click(screen.getByTestId("portal-editor-talk-card-up-2"));
+	expect(preview().cardStep).toBe(2);
+	expect(preview().project.portal_card_plan?.explore).toEqual([
+		before?.[1],
+		before?.[0],
+	]);
+	expect(JSON.stringify(preview())).not.toContain("overlooked alternative");
+	expect(JSON.stringify(preview())).not.toContain("crossPollination");
+	expect(
+		step(2).getByTestId("portal-editor-reply-prompt-textarea"),
+	).toHaveProperty("value", "Look for an overlooked alternative.");
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(2000);
+	});
+	expect(updateMutateAsync).toHaveBeenCalledTimes(1);
+	expect(updateMutateAsync).toHaveBeenCalledWith({
+		id: "p1",
+		payload: expect.objectContaining({
+			portal_card_settings: {
+				explore: [
+					expect.objectContaining({
+						crossPollination: false,
+						endsAt: new Date(deadline).toISOString(),
+						id: before?.[1].id,
+						mode: "custom",
+						prompt: expect.stringContaining("what if"),
+					}),
+					expect.objectContaining({
+						crossPollination: true,
+						id: before?.[0].id,
+						mode: "custom",
+						prompt: "Look for an overlooked alternative.",
+						rounds: 3,
+					}),
+				],
+				hostImages: [],
+			},
+		}),
+	});
+});
+
 it("adds and removes the last Explore step without leaving generation enabled", async () => {
 	vi.useFakeTimers();
 	renderPage("explore", "description");
-	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+	addExploreStep();
 	expect(
 		(lastMessage.current as PreviewMessage).project.is_get_reply_enabled,
 	).toBe(true);
@@ -1079,7 +1180,7 @@ it("queues a second move until the first is confirmed, even when it restores the
 it("leaves all Explore settings alone when changes are undone before autosave", async () => {
 	vi.useFakeTimers();
 	renderPage("explore", "description");
-	fireEvent.click(screen.getByTestId("portal-editor-explore-add"));
+	addExploreStep();
 	fireEvent.click(screen.getByTestId("portal-editor-talk-card-remove-1"));
 	await act(async () => {
 		await vi.advanceTimersByTimeAsync(2000);

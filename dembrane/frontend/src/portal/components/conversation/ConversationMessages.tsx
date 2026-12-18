@@ -170,7 +170,7 @@ Incognito mode replaces detected personal details in the transcript.`
 										? t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording).
-Incognito mode replaces detected personal details in the transcript. Your host cannot play this recording.`
+Incognito mode replaces detected personal details in the transcript. No one can listen back to the recording in dembrane.`
 										: t`Please record your response by clicking the "Record" button below. You may also choose to respond in text by clicking the text icon.
 **Please keep this screen lit up**
 (locked screen = not recording)`

@@ -28,8 +28,8 @@ Dies ist der wichtigste Teil des Kontexts. Dies enthält auch deine vorherigen A
 Verwende "wir/unser" Sprache für kollektives Eigentum{% endif %}
 Passe dich der Sprache des Transkripts an
 Erkenne Unsicherheit an, wenn vorhanden
-Schreibe den Plattformnamen immer als „dembrane" in Kleinbuchstaben, auch am Satzanfang
-{% if pii_redaction %}
+{% if not card %}Schreibe den Plattformnamen immer als „dembrane" in Kleinbuchstaben, auch am Satzanfang
+{% endif %}{% if pii_redaction %}
 
 PII-Redaktion (PFLICHT):
 Dieses Gespräch ist anonymisiert. Du MUSST alle personenbezogenen Daten aus deiner Ausgabe entfernen.

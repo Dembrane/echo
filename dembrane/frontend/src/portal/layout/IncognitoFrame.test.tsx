@@ -32,9 +32,13 @@ it("shows the notice on demand without replacing an active recorder", async () =
 	const recorder = screen.getByRole("button", { name: "Record" });
 	expect(screen.queryByText("Incognito mode")).toBeNull();
 	rerender(frame(true));
-	fireEvent.click(screen.getByRole("button", { name: "Incognito mode" }));
+	const notice = screen.getByRole("button", { name: "Incognito mode" });
+	expect(screen.getByRole("main").nextElementSibling).toBe(notice);
+	fireEvent.click(notice);
 	expect(await screen.findByText("Pseudonymized transcripts")).toBeTruthy();
-	expect(screen.getByText(/cannot play the recording/)).toBeTruthy();
+	expect(
+		screen.getByText(/No one can listen back to the recording in dembrane/),
+	).toBeTruthy();
 	expect(screen.getByText("Record")).toBe(recorder);
 	rerender(frame(false));
 	expect(screen.queryByText("Incognito mode")).toBeNull();

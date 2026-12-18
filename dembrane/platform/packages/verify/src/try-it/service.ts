@@ -59,6 +59,7 @@ export interface TryItResponse {
   /** The Explore mode, or "summary" for Verify, as the preview's result names it. */
   readonly key: string;
   readonly text: string;
+  readonly fallback?: true;
   readonly source: TrySource["kind"];
   /** The sample's language: the request's, or English for one without a sample. */
   readonly language: SampleLanguage;
@@ -117,16 +118,17 @@ export async function tryPortalSettings(
   await requireAiRequest(ctx.d, { limit: TRY_IT_LIMIT, userId: who.directusUserId, payer });
 
   const sample = transcriptOf({ kind: body.source }, body.language);
-  const run = async (): Promise<{ key: string; text: string }> => {
+  type Result = Pick<TryItResponse, "key" | "text" | "fallback">;
+  const run = async (): Promise<Result> => {
     if (body.kind === "explore") {
       const replyProject = exploreProject(project, body);
       return {
         key: replyProject.get_reply_mode ?? "summarize",
-        text: await sampleReply(ctx.d.models, {
-          project: replyProject,
+        ...(await sampleReply(ctx.d, {
+          project: { ...replyProject, is_card_portal_enabled: project.is_card_portal_enabled },
           language: sample.language,
           transcript: sample.transcript,
-        }),
+        })),
       };
     }
     // The topics named in the editor, else the one topic, else the saved selection.
@@ -155,7 +157,7 @@ export async function tryPortalSettings(
     };
   };
 
-  let result: { key: string; text: string };
+  let result: Result;
   try {
     result = await withPayer(payer, run);
     if (!result.text.trim()) throw new Error("empty result");
@@ -171,6 +173,7 @@ export async function tryPortalSettings(
   return {
     kind: body.kind,
     key: result.key,
+    ...(result.fallback && { fallback: true }),
     text: boundResult(result.text),
     source: body.source,
     language: sample.language,

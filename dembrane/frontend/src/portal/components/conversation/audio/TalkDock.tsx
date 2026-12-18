@@ -10,7 +10,7 @@ import { Dock } from "../../frame/PortalFrame";
 import classes from "./TalkDock.module.css";
 
 /** A null next card ends the deck. A pending question only pauses navigation. */
-export type TalkNext = "question" | "card" | "waiting" | null;
+export type TalkNext = "round" | "question" | "card" | "waiting" | null;
 
 /**
  * A question card's footer: Not helpful and Good question, which rate it and move on.
@@ -98,6 +98,8 @@ export const TalkDock = ({
 						<Trans id="participant.talk.did_we_hear_right">
 							Did we hear you right?
 						</Trans>
+					) : next === "round" ? (
+						<Trans id="participant.talk.next">Next card</Trans>
 					) : next === "card" ? (
 						<Trans id="participant.talk.next">Next card</Trans>
 					) : (

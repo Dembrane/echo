@@ -1245,3 +1245,27 @@ msgstr "Рішення"
 #. js-lingui-explicit-id
 msgid "verify.receipt.kind.todo"
 msgstr "Зробити"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.moment"
+msgstr "Коли ви відчули, що це стосується вас особисто?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.perspective"
+msgstr "Хто міг би подивитися на це інакше й чому?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.week"
+msgstr "Що б ви спробували насамперед, якби мали лише тиждень?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.unspoken"
+msgstr "Чого поки що бракує в цій розмові?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.outside"
+msgstr "Що, на вашу думку, варто зрозуміти людям за межами цієї групи?"
+
+#. js-lingui-explicit-id
+msgid "explore.fallback.rethink"
+msgstr "Що могло б змінити вашу думку?"

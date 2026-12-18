@@ -6,72 +6,75 @@ import {
 	Button,
 	Group,
 	InputDescription,
+	Menu,
 	Stack,
 	Text,
 	Textarea,
+	TextInput,
 } from "@mantine/core";
 import {
 	ArrowDownIcon,
 	ArrowUpIcon,
+	CaretDownIcon,
+	ChatCircleTextIcon,
 	LightbulbIcon,
 	PlusIcon,
+	SparkleIcon,
 	TrashIcon,
 } from "@phosphor-icons/react";
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
 import { MarkdownWYSIWYG } from "@/components/form/MarkdownWYSIWYG/MarkdownWYSIWYG";
 import {
+	type CardImage,
+	hostCardsOf,
 	MAX_EXPLORE_STEPS,
 	MAX_TALK_CARDS,
-	parseTalkCards,
-	serializeTalkCards,
 	talkSteps,
 } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
+import { CardImageField } from "./CardImageField";
+import {
+	type CardRow,
+	cardFields,
+	editorRows,
+	exploreRow,
+	hasContent,
+	hostRow,
+} from "./cardRows";
+import { ExploreCardSettings } from "./ExploreCardSettings";
+import { ExploreCardTry } from "./ExploreCardTry";
 import { SplitCard } from "./SplitCard";
 import { type OptionContent, plainLine, type SectionProps } from "./types";
 
 const MemoizedMarkdownWYSIWYG = memo(MarkdownWYSIWYG);
 
-let lastRowId = 0;
-const newRow = (body: string | null) => ({ body, id: ++lastRowId });
-
-// A null body marks Explore. Blank host rows only exist while editing.
-// Save the sequence as a unit so a reorder never overwrites the custom prompt.
 const TalkCardsBuilder = ({
 	page,
+	project,
 	readOnly,
-}: Pick<SectionProps, "page" | "readOnly">) => {
+	cardPreview,
+}: Pick<SectionProps, "page" | "project" | "readOnly" | "cardPreview">) => {
 	const v = page.values;
-	const [rows, setRows] = useState(() =>
-		talkSteps(
-			parseTalkCards(v.default_conversation_description),
-			v.is_get_reply_enabled,
-			v.explore_card_positions,
-		).map((step) => newRow(step.type === "host" ? step.card.body : null)),
-	);
+	const focusNew = useRef<string | null>(null);
+	const [rows, setRows] = useState(() => editorRows(v, cardPreview?.openFirst));
 	const followUps = rows.filter((r) => r.body === null).length;
-	const update = (next: typeof rows) => {
+	const select = (list: CardRow[], index: number, round = 0) => {
+		const row = list[index];
+		cardPreview?.select({
+			id: row ? `${row.id}/${round}` : "title",
+			mode: row?.explore?.overrides?.[round]?.mode ?? row?.explore?.mode,
+			round: round || undefined,
+			step: list.slice(0, index + 1).filter(hasContent).length,
+		});
+	};
+	const update = (next: CardRow[], focus: number, round = 0) => {
+		if (readOnly) return;
 		setRows(next);
-		const bodies: string[] = [];
-		const positions: number[] = [];
-		for (const { body } of next) {
-			if (body === null) positions.push(bodies.length);
-			else if (body.trim()) bodies.push(body.trim());
-		}
+		select(next, Math.min(focus, next.length - 1), round);
 		const saved = page.form.getValues();
-		const existing = parseTalkCards(saved.default_conversation_description);
-		const description =
-			existing.length === bodies.length &&
-			existing.every((c, i) => c.body === bodies[i])
-				? saved.default_conversation_description
-				: serializeTalkCards(bodies);
-		const fields = {
-			default_conversation_description: description,
-			explore_card_positions: positions.length ? positions : null,
-			is_get_reply_enabled: positions.length > 0,
-		};
+		const fields = cardFields(next, saved);
 		for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
 			page.form.setValue(key, fields[key], { shouldDirty: true });
 		}
@@ -80,85 +83,151 @@ const TalkCardsBuilder = ({
 	const move = (i: number, by: -1 | 1) => {
 		const next = [...rows];
 		[next[i], next[i + by]] = [next[i + by], next[i]];
-		update(next);
+		update(next, i + by);
 	};
 	return (
-		<Stack gap="lg" {...testId("portal-editor-page-content-editor")}>
-			{rows.length === 0 && (
-				<Text size="sm" c="dimmed">
-					<Trans>No cards yet.</Trans>
-				</Text>
-			)}
+		<Stack gap="md" {...testId("portal-editor-page-content-editor")}>
+			<Controller
+				name="default_conversation_title"
+				control={page.form.control}
+				render={({ field }) => (
+					<TextInput
+						label={t`Title`}
+						placeholder={t`Welcome`}
+						readOnly={readOnly}
+						description={t`Shown above the recording instructions.`}
+						{...field}
+						onFocus={() => select(rows, -1)}
+						{...testId("portal-editor-page-title-input")}
+					/>
+				)}
+			/>
 			{rows.map((row, i) => {
-				const n = i + 2;
+				const n = 2 + rows.slice(0, i).filter((r) => r.body !== null).length;
+				const patch = (value: CardRow, round = 0) =>
+					update(
+						rows.map((r) => (r.id === row.id ? value : r)),
+						i,
+						round,
+					);
+				const choose = (round = 0) => select(rows, i, round);
+				const actions = !readOnly && (
+					<Group gap={2} wrap="nowrap">
+						<ActionIcon
+							size="lg"
+							variant="subtle"
+							color="gray"
+							aria-label={
+								row.explore ? t`Move Explore up` : t`Move host question up`
+							}
+							disabled={i === 0}
+							onClick={() => move(i, -1)}
+							{...testId(`portal-editor-talk-card-up-${i}`)}
+						>
+							<ArrowUpIcon size={16} />
+						</ActionIcon>
+						<ActionIcon
+							size="lg"
+							variant="subtle"
+							color="gray"
+							aria-label={
+								row.explore ? t`Move Explore down` : t`Move host question down`
+							}
+							disabled={i === rows.length - 1}
+							onClick={() => move(i, 1)}
+							{...testId(`portal-editor-talk-card-down-${i}`)}
+						>
+							<ArrowDownIcon size={16} />
+						</ActionIcon>
+						<ActionIcon
+							size="lg"
+							variant="subtle"
+							color="gray"
+							aria-label={
+								row.explore ? t`Delete Explore` : t`Delete host question`
+							}
+							onClick={() =>
+								update(
+									rows.filter((_, j) => j !== i),
+									i,
+								)
+							}
+							{...testId(`portal-editor-talk-card-remove-${i}`)}
+						>
+							<TrashIcon size={16} />
+						</ActionIcon>
+					</Group>
+				);
 				return (
 					<Stack
 						key={row.id}
-						gap="xs"
+						gap={4}
 						{...testId(`portal-editor-talk-card-${i}`)}
 					>
-						<Group justify="space-between" wrap="nowrap" gap="sm">
-							<Text size="sm">
-								{row.body === null ? t`Card ${n} · Explore` : t`Card ${n}`}
-							</Text>
-							{!readOnly && (
-								<Group gap={0} wrap="nowrap">
-									<ActionIcon
-										variant="transparent"
-										aria-label={t`Move card ${n} up`}
-										disabled={i === 0}
-										onClick={() => move(i, -1)}
-										{...testId(`portal-editor-talk-card-up-${i}`)}
-									>
-										<ArrowUpIcon size={16} />
-									</ActionIcon>
-									<ActionIcon
-										variant="transparent"
-										aria-label={t`Move card ${n} down`}
-										disabled={i === rows.length - 1}
-										onClick={() => move(i, 1)}
-										{...testId(`portal-editor-talk-card-down-${i}`)}
-									>
-										<ArrowDownIcon size={16} />
-									</ActionIcon>
-									<ActionIcon
-										variant="transparent"
-										aria-label={t`Delete card ${n}`}
-										onClick={() => update(rows.filter((_, j) => j !== i))}
-										{...testId(`portal-editor-talk-card-remove-${i}`)}
-									>
-										<TrashIcon size={16} />
-									</ActionIcon>
-								</Group>
-							)}
-						</Group>
 						{row.body === null ? (
-							<Box
-								p="sm"
-								bg="var(--app-action-tint)"
-								style={{ borderRadius: "var(--mantine-radius-md)" }}
-								{...testId(`portal-editor-explore-step-${i}`)}
-							>
-								<Text size="sm">
-									<Trans>
-										dembrane asks one question based on what the group has said
-										so far.
-									</Trans>
-								</Text>
+							<Box {...testId(`portal-editor-explore-step-${i}`)}>
+								<ExploreCardSettings
+									cardNumber={i + 2}
+									actions={actions}
+									defaultOpen={row.open}
+									onSelect={choose}
+									value={row.explore}
+									onChange={(explore, round) =>
+										patch({ ...row, explore, inherited: false }, round)
+									}
+									readOnly={readOnly}
+									last={!rows.slice(i + 1).some(hasContent)}
+									verify={v.is_verify_enabled}
+									tryAction={
+										cardPreview && !readOnly
+											? (settings, round) => (
+													<ExploreCardTry
+														key={round}
+														projectId={project.id}
+														id={`${row.id}/${round}`}
+														language={v.language}
+														settings={settings}
+														preview={cardPreview}
+														onSelect={() => choose(round)}
+													/>
+												)
+											: null
+									}
+								/>
 							</Box>
 						) : (
-							<Textarea
-								aria-label={t`Card ${n}`}
-								autosize
-								minRows={2}
+							<CardImageField
+								cardNumber={n}
+								actions={actions}
+								image={row.image}
 								readOnly={readOnly}
-								value={row.body}
-								onChange={(e) => {
-									const body = e.currentTarget.value;
-									update(rows.map((r, j) => (j === i ? { ...r, body } : r)));
-								}}
-								{...testId(`portal-editor-talk-card-input-${i}`)}
-							/>
+								source={
+									row.image ? cardPreview?.images[row.image.id] : undefined
+								}
+								onChange={(image: CardImage | undefined) =>
+									patch({ ...row, image })
+								}
+							>
+								<Textarea
+									ref={(el) => {
+										if (el && focusNew.current === row.id) {
+											focusNew.current = null;
+											requestAnimationFrame(() => el.focus());
+										}
+									}}
+									aria-label={t`Host question`}
+									placeholder={t`Write a question or add an image`}
+									autosize
+									minRows={1}
+									readOnly={readOnly}
+									value={row.body}
+									onFocus={() => choose()}
+									onChange={(e) =>
+										patch({ ...row, body: e.currentTarget.value })
+									}
+									{...testId(`portal-editor-talk-card-input-${i}`)}
+								/>
+							</CardImageField>
 						)}
 						{!readOnly && row.body && (
 							<SplitCard
@@ -166,8 +235,14 @@ const TalkCardsBuilder = ({
 								available={MAX_TALK_CARDS - (rows.length - followUps)}
 								onSplit={(parts) => {
 									const next = [...rows];
-									next.splice(i, 1, ...parts.map(newRow));
-									update(next);
+									next.splice(
+										i,
+										1,
+										...parts.map((body, j) =>
+											j === 0 ? { ...row, body } : hostRow(body),
+										),
+									);
+									update(next, i);
 								}}
 							/>
 						)}
@@ -193,37 +268,70 @@ const TalkCardsBuilder = ({
 					</Stack>
 				);
 			})}
-			{!readOnly && (
-				<Group gap="xs">
-					{rows.length - followUps < MAX_TALK_CARDS && (
-						<Button
-							variant="outline"
-							leftSection={<PlusIcon size={20} />}
-							onClick={() => setRows([...rows, newRow("")])}
-							{...testId("portal-editor-talk-card-add")}
-						>
-							<Trans>Add card</Trans>
-						</Button>
-					)}
-					{followUps < MAX_EXPLORE_STEPS && (
-						<Button
-							variant="light"
-							leftSection={<PlusIcon size={20} />}
-							onClick={() => update([...rows, newRow(null)])}
-							{...testId("portal-editor-explore-add")}
-						>
-							<Trans>Add Explore</Trans>
-						</Button>
-					)}
-				</Group>
-			)}
-			<Text size="sm" fw={500}>
-				{v.is_verify_enabled ? (
-					<Trans>Last step · Review what you shared</Trans>
-				) : (
-					<Trans>Last step · Finish recording</Trans>
+			{!readOnly &&
+				(rows.length - followUps < MAX_TALK_CARDS ||
+					followUps < MAX_EXPLORE_STEPS) && (
+					<Group>
+						<Menu position="bottom-start" width={276} shadow="md" withinPortal>
+							<Menu.Target>
+								<Button
+									variant="light"
+									leftSection={<PlusIcon size={17} />}
+									rightSection={<CaretDownIcon size={14} />}
+									{...testId("portal-editor-add-step")}
+								>
+									<Trans>Add step</Trans>
+								</Button>
+							</Menu.Target>
+							<Menu.Dropdown>
+								{rows.length - followUps < MAX_TALK_CARDS && (
+									<Menu.Item
+										leftSection={<ChatCircleTextIcon size={20} />}
+										onClick={() => {
+											const newRow = hostRow("");
+											focusNew.current = newRow.id;
+											setRows([...rows, newRow]);
+										}}
+										{...testId("portal-editor-talk-card-add")}
+									>
+										<Text size="sm" fw={500}>
+											<Trans>Host question</Trans>
+										</Text>
+										<Text size="xs" c="dimmed">
+											<Trans>Write a question or add an image.</Trans>
+										</Text>
+									</Menu.Item>
+								)}
+								{followUps < MAX_EXPLORE_STEPS && (
+									<Menu.Item
+										leftSection={<SparkleIcon size={20} />}
+										onClick={() =>
+											update(
+												[
+													...rows,
+													exploreRow(
+														v,
+														followUps === 0 && !!v.get_reply_prompt,
+														true,
+													),
+												],
+												rows.length,
+											)
+										}
+										{...testId("portal-editor-explore-add")}
+									>
+										<Text size="sm" fw={500}>
+											Explore
+										</Text>
+										<Text size="xs" c="dimmed">
+											<Trans>Generate follow-up questions.</Trans>
+										</Text>
+									</Menu.Item>
+								)}
+							</Menu.Dropdown>
+						</Menu>
+					</Group>
 				)}
-			</Text>
 		</Stack>
 	);
 };
@@ -231,19 +339,20 @@ const TalkCardsBuilder = ({
 /** The host's cards in one line: none, the only one, or how many. */
 const cardsSummary = (v: SectionProps["page"]["values"]) => {
 	const cards = talkSteps(
-		parseTalkCards(v.default_conversation_description),
+		hostCardsOf(v.default_conversation_description, v.portal_card_settings),
 		v.is_get_reply_enabled,
 		v.explore_card_positions,
 	);
 	if (cards.length === 0) return t`No cards yet`;
 	if (cards.length === 1)
 		return cards[0].type === "host"
-			? plainLine(cards[0].card.body)
+			? plainLine(cards[0].card.body) || t`Image`
 			: t`Explore`;
-	return plural(cards.length, { one: "# card", other: "# cards" });
+	return plural(cards.length, { one: "# step", other: "# steps" });
 };
 
 export const cardsOption = ({
+	cardPreview,
 	project,
 	page,
 	readOnly,
@@ -283,17 +392,12 @@ export const cardsOption = ({
 			}
 		: {
 				body: (
-					<Stack gap="xs">
-						<FormLabel
-							label={t`Conversation cards`}
-							isDirty={formState.dirtyFields.default_conversation_description}
-							error={formState.errors.default_conversation_description?.message}
-						/>
-						<InputDescription>
-							{t`Card 1 explains how to record. Add your own cards and up to five Explore questions in the order you want.`}
-						</InputDescription>
-						<TalkCardsBuilder page={page} readOnly={readOnly} />
-					</Stack>
+					<TalkCardsBuilder
+						project={project}
+						page={page}
+						readOnly={readOnly}
+						cardPreview={cardPreview}
+					/>
 				),
 				summary: cardsSummary(v),
 				title: t`Conversation cards`,

@@ -7,7 +7,12 @@ import {
   newSummaryItem,
   RECEIPT_KINDS,
 } from "../src/receipt/model";
-import { receiptBlockSystem, receiptBlockText, receiptReviseSystem } from "../src/receipt/service";
+import {
+  focusOf,
+  receiptBlockSystem,
+  receiptBlockText,
+  receiptReviseSystem,
+} from "../src/receipt/service";
 import { audienceOf, generationInput, keyTermList, revisionSystem, selected } from "../src/service";
 
 // ECHO-1052: the rendered Verify prompts, per built-in topic and language, with the project
@@ -163,7 +168,14 @@ for (const block of ["title", "summary", "demographics", "popcorns"] as const)
     const system = receiptBlockSystem({ ...blockInput(block), kinds: ["need", "idea"] });
     expect(system).toMatchSnapshot();
     expect(system).toContain("Project language: nl");
-    expect(system).toContain('JSON field names and the values of "kind" stay in English.');
+    if (block === "title") {
+      expect(system).toContain("Write only a short headline");
+      expect(system).not.toContain("check card by card");
+      expect(system).not.toContain("When referring to the platform");
+      expect(system).not.toContain("JSON field names");
+    } else {
+      expect(system).toContain('JSON field names and the values of "kind" stay in English.');
+    }
     expect(system).toContain("<key_terms>\nLindenpad, Lindenwijk\n</key_terms>");
     expect(system).not.toContain("Draft for this table to correct.");
     expect(system).not.toContain("—");
@@ -245,7 +257,30 @@ test("the summary is one list that names each focus once, not one section per to
     expect(system).toContain(`- ${f.label}: ${f.prompt}`);
   }
   const bare = receiptBlockSystem({ ...blockInput("summary"), focus: [] });
-  expect(bare).not.toContain("The host asks the summary to pay attention");
+  expect(bare).not.toContain("Focus on these topics");
+});
+
+test("receipt topics guide one summary and preserve edited instructions", () => {
+  const topics = DEFAULT_TOPICS.map(({ key, prompt, labels, icon, sort }) => ({
+    key,
+    prompt,
+    icon,
+    sort,
+    is_custom: false,
+    translations: { "en-US": { label: labels["en-US"] }, "nl-NL": { label: labels["nl-NL"] } },
+  }));
+  const table = topics.find((topic) => topic.key === "agreements");
+  if (!table) throw new Error("Missing table check");
+  const focus = focusOf(topics, ["agreements"], "nl");
+  expect(focus[0]?.label).toBe("Tafelcheck");
+  const system = receiptBlockSystem({ ...blockInput("summary"), focus });
+  expect(system).toContain("Preserve explicit counts");
+  expect(system).toContain("Keep an objection with its condition");
+  expect(system).not.toMatch(/Also heard:|Ook gehoord:|3 to 5 main points/);
+  const own = { ...table, prompt: "Keep both proposals." };
+  for (const topic of [own, { ...table, is_custom: true }]) {
+    expect(focusOf([topic], ["agreements"], "nl")[0]?.prompt).toBe(topic.prompt);
+  }
 });
 
 test("the summary asks for left-out points after a mark, and a rewrite can move one in", () => {

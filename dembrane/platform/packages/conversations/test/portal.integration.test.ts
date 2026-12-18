@@ -496,6 +496,21 @@ run("portal uploads and audio routes", () => {
     const anonCopied =
       await sql`select key from conversation_artifact where conversation_id = ${anonBody.new_conversation_id}`;
     expect(anonCopied).toHaveLength(0);
+    // The host can read the transcript. A direct playback request or another
+    // transcription must not turn a protected copy back into playable audio.
+    const incognito = anonBody.new_conversation_id;
+    const [clip] =
+      await sql`select id from conversation_chunk where conversation_id = ${incognito} limit 1`;
+    expect(clip?.id).toBeTruthy();
+    const base = `/api/conversations/${incognito}`;
+    expect((await app.request(`${base}/content?return_url=true`)).status).toBe(404);
+    expect((await app.request(`${base}/chunks/${clip?.id}/content`)).status).toBe(404);
+    const attempt = await post(`${base}/retranscribe`, {
+      new_conversation_name: "New copy",
+      use_pii_redaction: false,
+      attach_verified_artifacts: false,
+    });
+    expect(await attempt.json()).toMatchObject({ status: "error" });
     const originalArtifacts =
       await sql`select key from conversation_artifact where conversation_id = ${cid} order by key`;
     expect(originalArtifacts.map((row) => row.key)).toEqual(["legacy", "receipt"]);

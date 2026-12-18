@@ -14,6 +14,7 @@ interface TryItActionProps {
 	status: TryStatus;
 	/** A result is shown in the preview. */
 	hasResult: boolean;
+	fallback?: boolean;
 	/** That result was made with other settings than the page has now. */
 	stale: boolean;
 	/** Why the last try failed, when it did. */
@@ -35,6 +36,7 @@ export const TryItAction = ({
 	section,
 	status,
 	hasResult,
+	fallback,
 	stale,
 	error,
 	unavailable,
@@ -53,6 +55,12 @@ export const TryItAction = ({
 			<Trans>You have used every try for this hour. Try again later.</Trans>
 		);
 	else if (status === "failed") line = presentErrorNow(error, i18n).message;
+	else if (fallback)
+		line = (
+			<Trans id="portal.try.generic">
+				Showing a general question. Try again to test your prompt.
+			</Trans>
+		);
 	else if (unavailable) line = <Trans>Choose a topic first.</Trans>;
 	else if (stale)
 		line = (
@@ -78,7 +86,7 @@ export const TryItAction = ({
 				<InfoTip label={t`About Try it`} testId="portal-try-info">
 					<Stack gap="xs" component="span">
 						<Text component="span" inherit>
-							{hasResult ? (
+							{hasResult && !fallback ? (
 								<Trans>The preview shows the result for your settings.</Trans>
 							) : section === "explore" ? (
 								<Trans>
@@ -109,6 +117,7 @@ export const TryItAction = ({
 				role="status"
 				style={status === "failed" ? { color: "var(--app-danger)" } : undefined}
 				className={status === "failed" ? undefined : "app-muted"}
+				hidden={!line}
 				{...testId("portal-try-status")}
 			>
 				{line}

@@ -43,6 +43,7 @@ afterEach(() => {
 	cleanup();
 	sessionStorage.clear();
 	capture.mockReset();
+	vi.useRealTimers();
 });
 
 const STARTERS = parseTalkCards(
@@ -120,7 +121,7 @@ const swipe = (dx: number) => {
 it("opens on Card 1 with the welcome and a Next question that leads to the host's first question", () => {
 	render(page({ start: 0 }));
 	expect(screen.getByTestId("welcome")).toBeTruthy();
-	expect(count()).toBe("Card 1 of 4");
+	expect(count()).toBe("Title");
 	expect(button("previous").disabled).toBe(true);
 	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
 	expect(button("next").textContent).toBe("Next question");
@@ -129,7 +130,7 @@ it("opens on Card 1 with the welcome and a Next question that leads to the host'
 	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
 		"From your host",
 	);
-	expect(count()).toBe("Card 2 of 4");
+	expect(count()).toBe("Host question");
 	expect(capture).not.toHaveBeenCalled();
 });
 
@@ -193,27 +194,29 @@ it("hides the single marker after a legacy introduction but keeps the original v
 	expect(question()).toBe("Describe a moment.");
 });
 
-it("shows swipe help beside the recording tip only on rateable cards and remembers dismissal", () => {
+it("shows a single tip and hints only the first question that can be rated", () => {
 	render(
 		page({
 			hostCards: parseTalkCards("Think of a place.\n---\nWhere?\n---\nWhy?"),
 		}),
 	);
-	expect(screen.queryByText(/Swipe right/)).toBeNull();
+	const hint = () =>
+		screen
+			.getByTestId("portal-explore-card")
+			.parentElement?.hasAttribute("data-hint");
+	expect(hint()).toBe(false);
+	expect(screen.getByText(/Talk through your answer/)).toBeTruthy();
 	fireEvent.click(button("next"));
-	const answer = screen.getByText(/Talk through your answer/);
-	const swipeTip = screen.getByText(/Swipe right/);
-	expect(screen.getByTestId("portal-explore-card").contains(swipeTip)).toBe(
-		false,
-	);
-	expect(swipeTip.parentElement?.previousElementSibling).toBe(
-		answer.parentElement,
-	);
-	fireEvent.click(screen.getAllByRole("button", { name: "Dismiss" })[1]);
+	expect(hint()).toBe(true);
+	expect(screen.queryByText(/Talk through your answer/)).toBeNull();
+	expect(screen.getByText(/Swipe right/)).toBeTruthy();
+	fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
 	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	expect(screen.getByText(/Talk through your answer/)).toBeTruthy();
-	fireEvent.click(button("previous"));
 	fireEvent.click(button("next"));
+	expect(hint()).toBe(false);
+	fireEvent.click(button("previous"));
+	expect(hint()).toBe(false);
 	expect(screen.queryByText(/Swipe right/)).toBeNull();
 	expect(button("good")).toBeTruthy();
 });
@@ -294,21 +297,21 @@ it("keeps the host's cards first with saved follow-ups, and marks who each card 
 	expect(kicker().textContent).toBe("SuggestedGenerated");
 	expect(kicker().getAttribute("data-source")).toBe("ai");
 	expect(card().getAttribute("data-source")).toBe("ai");
-	expect(count()).toBe("Card 4 of 4");
+	expect(count()).toBe("Explore");
 });
 
 it("keeps recording after the last rating or swipe until Finish recording is tapped", () => {
 	const onFinish = vi.fn();
 	render(page({ exploreOn: false, onFinish, start: 2 }));
 	expect(question()).toBe("What would you change?");
-	expect(count()).toBe("Card 3 of 3");
+	expect(count()).toBe("Host question");
 	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
 	expect(button("finish").textContent).toBe("Finish recording");
 	fireEvent.click(button("good"));
 	swipe(-120);
 	expect(button("bad").getAttribute("aria-pressed")).toBe("true");
 	expect(question()).toBe("What would you change?");
-	expect(count()).toBe("Card 3 of 3");
+	expect(count()).toBe("Host question");
 	fireEvent.click(button("previous"));
 	expect(screen.queryByTestId("portal-explore-finish-button")).toBeNull();
 	fireEvent.click(button("next"));
@@ -401,7 +404,7 @@ it("requests a single follow-up after the last answer and lands on it as it arri
 	rerender(page({ canAsk: true, onAsk }));
 	expect(onAsk).toHaveBeenCalledTimes(1);
 	rerender(page({ onAsk, status: "submitted" }));
-	expect(count()).toBe("Card 4 of 4");
+	expect(count()).toBe("Explore");
 	expect(screen.getByTestId("portal-explore-thinking").textContent).toBe(
 		"Finding the next question...",
 	);
@@ -414,7 +417,7 @@ it("requests a single follow-up after the last answer and lands on it as it arri
 		}),
 	);
 	expect(question()).toBe("What did that cost you?");
-	expect(count()).toBe("Card 4 of 4");
+	expect(count()).toBe("Explore");
 });
 
 it("requires a deliberate retry after a failed or empty response", () => {
@@ -441,6 +444,27 @@ it("requires a deliberate retry after a failed or empty response", () => {
 	expect(screen.getByTestId("portal-explore-retry")).toBeTruthy();
 	expect(onAsk).toHaveBeenCalledTimes(2);
 });
+it("offers a discussion prompt on a dropped connection without marking it as generated", () => {
+	render(page({ error: new TypeError("Failed to fetch"), hostCards: [] }));
+	expect(screen.getByTestId("portal-explore-offline").textContent).toContain(
+		"remember",
+	);
+	expect(screen.queryByText("Generated")).toBeNull();
+	expect(screen.getByTestId("portal-explore-retry")).toBeTruthy();
+});
+
+it("keeps an actual fallback in the deck without a Generated badge", () => {
+	const message = {
+		...ai("q", "What would change your mind?"),
+		annotations: ["explore_fallback"],
+	};
+	render(page({ hostCards: [], messages: [message] }));
+	expect(question()).toBe("What would change your mind?");
+	expect(screen.getByTestId("portal-explore-kicker").textContent).toBe(
+		"Suggested",
+	);
+});
+
 it("does not automatically submit or offer to retry a refused question", () => {
 	const onAsk = vi.fn();
 	render(
@@ -583,7 +607,7 @@ it("alternates host and Explore steps, reuses replies on Back and ends in Verify
 	const onVerify = vi.fn();
 	const props = { canAsk: true, explorePositions: [1, 2], onAsk, onVerify };
 	const { rerender } = render(page(props));
-	expect(count()).toBe("Card 2 of 5");
+	expect(count()).toBe("Host question");
 	fireEvent.click(button("next"));
 	expect(onAsk).toHaveBeenCalledTimes(1);
 	const first = ai("a1", "Why now?");
@@ -598,7 +622,7 @@ it("alternates host and Explore steps, reuses replies on Back and ends in Verify
 	fireEvent.click(button("next"));
 	expect(onAsk).toHaveBeenCalledTimes(2);
 	rerender(page({ ...props, messages: [first, ai("a2", "What is missing?")] }));
-	expect(count()).toBe("Card 5 of 5");
+	expect(count()).toBe("Explore");
 	fireEvent.click(button("good"));
 	expect(screen.queryByTestId("portal-explore-next-button")).toBeNull();
 	expect(onAsk).toHaveBeenCalledTimes(2);
@@ -621,4 +645,184 @@ it("does not strand the group or discard later host cards when Explore fails", (
 	expect(question()).toBe("What would you change?");
 	fireEvent.click(button("finish"));
 	expect(onFinish).toHaveBeenCalledTimes(1);
+});
+
+const followUp = {
+	endsAt: null,
+	id: "f4aa0686-f63a-4b28-a413-75b4b1f40148",
+	rounds: 3,
+};
+const fromRound = (round: number, card = followUp.id) => ({
+	...ai(`${card}/${round}`, `Question ${round}`),
+	slot: { id: card, round },
+});
+
+it("labels each of three rounds as Explore and reuses a previous answer", () => {
+	const onAsk = vi.fn();
+	const onVerify = vi.fn();
+	const props = {
+		canAsk: true,
+		exploreCards: [followUp],
+		hostCards: [],
+		onAsk,
+		onVerify,
+	};
+	const { rerender } = render(page(props));
+	expect(onAsk.mock.calls).toEqual([[{ id: followUp.id, round: 1 }]]);
+	const replies = [];
+	for (const n of [1, 2, 3]) {
+		replies.push(fromRound(n));
+		rerender(page({ ...props, messages: [...replies] }));
+		expect(count()).toBe("Explore");
+		expect(screen.queryByTestId("portal-explore-round")).toBeNull();
+		expect(question()).toBe(`Question ${n}`);
+		if (n < 3) {
+			expect(button("next").textContent).toBe("Next card");
+			fireEvent.click(button("next"));
+			expect(onAsk).toHaveBeenLastCalledWith({ id: followUp.id, round: n + 1 });
+		}
+	}
+	fireEvent.click(button("previous"));
+	expect(question()).toBe("Question 2");
+	fireEvent.click(button("good"));
+	expect(question()).toBe("Question 3");
+	expect(onAsk).toHaveBeenCalledTimes(3);
+	expect(onVerify).not.toHaveBeenCalled();
+	fireEvent.click(button("check-receipt"));
+	expect(onVerify).toHaveBeenCalledOnce();
+});
+
+it("uses the last completed round when going back across a card boundary", () => {
+	render(
+		page({
+			exploreCards: [followUp],
+			explorePositions: [0],
+			messages: [1, 2, 3].map((n) => fromRound(n)),
+			start: 2,
+		}),
+	);
+	fireEvent.click(button("previous"));
+	expect(question()).toBe("Question 3");
+	fireEvent.click(button("next"));
+	expect(question()).toBe("What brought you here?");
+});
+
+it("skips an already expired slot and attaches the right image to the following question", () => {
+	const onAsk = vi.fn();
+	const current = {
+		...followUp,
+		id: "second",
+		image: { alt: "A flooded bus stop", id: "image" },
+		rounds: 1,
+	};
+	render(
+		page({
+			canAsk: true,
+			exploreCards: [{ ...followUp, endsAt: "2001-01-01T10:00:00Z" }, current],
+			explorePositions: [0, 0],
+			hostCards: [],
+			messages: [fromRound(1, current.id)],
+			onAsk,
+			projectId: "my-project",
+		}),
+	);
+	expect(question()).toBe("Question 1");
+	expect(count()).toBe("Explore");
+	expect(
+		screen.getByAltText("A flooded bus stop").getAttribute("src"),
+	).toContain("/participant/projects/my-project/card-images/image");
+	expect(onAsk).not.toHaveBeenCalled();
+	expect(button("finish")).toBeTruthy();
+});
+
+it("moves to review just once at the deadline, even when waiting for a model", () => {
+	vi.useFakeTimers();
+	const onAsk = vi.fn();
+	const onVerify = vi.fn();
+	const onCancelAsk = vi.fn();
+	const onFinish = vi.fn();
+	const timed = {
+		...followUp,
+		endsAt: new Date(Date.now() + 60_000).toISOString(),
+	};
+	render(
+		page({
+			canAsk: true,
+			exploreCards: [timed],
+			hostCards: [],
+			onAsk,
+			onCancelAsk,
+			onFinish,
+			onVerify,
+		}),
+	);
+	expect(onAsk).toHaveBeenCalledOnce();
+	act(() => {
+		vi.advanceTimersByTime(59_999);
+	});
+	expect(onVerify).not.toHaveBeenCalled();
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	act(() => {
+		window.dispatchEvent(new Event("pageshow"));
+	});
+	expect(onCancelAsk).toHaveBeenCalledOnce();
+	expect(onVerify).toHaveBeenCalledOnce();
+	expect(onFinish).not.toHaveBeenCalled();
+	expect(onAsk).toHaveBeenCalledOnce();
+});
+
+it("on waking, skips elapsed cards and keeps the response available on Back", () => {
+	vi.useFakeTimers();
+	const onAsk = vi.fn();
+	const onVerify = vi.fn();
+	const end = new Date(Date.now() + 5_000);
+	const timed = { ...followUp, endsAt: end.toISOString() };
+	render(
+		page({
+			canAsk: true,
+			exploreCards: [timed, { ...timed, id: "expired" }],
+			explorePositions: [0, 0],
+			messages: [fromRound(1)],
+			onAsk,
+			onVerify,
+		}),
+	);
+	expect(question()).toBe("Question 1");
+	expect(button("next").textContent).toBe("Next card");
+	vi.setSystemTime(new Date(end.getTime() + 10_000));
+	act(() => {
+		document.dispatchEvent(new Event("visibilitychange"));
+	});
+	expect(question()).toBe("What brought you here?");
+	fireEvent.click(button("previous"));
+	expect(question()).toBe("Question 1");
+	expect(screen.queryByText(/Explore ended at/)).toBeNull();
+	fireEvent.click(button("next"));
+	expect(question()).toBe("What brought you here?");
+	expect(onVerify).not.toHaveBeenCalled();
+	expect(onAsk).not.toHaveBeenCalled();
+});
+
+it("never submits on a timer when review is disabled", () => {
+	vi.useFakeTimers();
+	const onPause = vi.fn();
+	const onFinish = vi.fn();
+	render(
+		page({
+			exploreCards: [
+				{ ...followUp, endsAt: new Date(Date.now() + 1000).toISOString() },
+			],
+			hostCards: [],
+			messages: [fromRound(1)],
+			onFinish,
+			onPause,
+		}),
+	);
+	act(() => {
+		vi.advanceTimersByTime(1000);
+	});
+	expect(onPause).toHaveBeenCalledOnce();
+	expect(onFinish).not.toHaveBeenCalled();
 });

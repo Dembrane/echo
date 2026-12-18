@@ -135,6 +135,30 @@ export const useFinishOptions = ({
 				summary: onOff(v.is_project_invite_enabled, t`Shown`, t`Hidden`),
 				title: t`Start a project from a receipt`,
 			},
+			map: {
+				body: (
+					<Controller
+						name="is_receipt_map_shared"
+						control={control}
+						render={({ field }) => (
+							<Switch
+								label={t`Include other groups’ approved points`}
+								description={t`This also applies to shared receipts. Turn it off to show only the group’s own points. Explore cards have their own settings.`}
+								checked={field.value}
+								disabled={readOnly}
+								onChange={(e) => field.onChange(e.currentTarget.checked)}
+								{...testId("portal-editor-map-scope-switch")}
+							/>
+						)}
+					/>
+				),
+				summary: onOff(
+					v.is_receipt_map_shared,
+					t`All groups`,
+					t`This group only`,
+				),
+				title: t`Receipt map`,
+			},
 			notifications: {
 				body: (
 					<Stack gap="md" {...testId("portal-editor-report-notifications")}>

@@ -31,6 +31,7 @@ export interface TryRequestBody {
 }
 
 export interface TryResponse {
+	fallback?: true;
 	kind: TrySection;
 	key: string;
 	text: string;
@@ -87,6 +88,6 @@ export const sameSettings = (
 /** The result as the preview shows it, in place of the hand-written example. */
 export const previewResultOf = (r: TryResponse): PreviewResult => ({
 	key: r.key,
-	source: "model",
+	source: r.fallback ? "example" : "model",
 	text: r.text,
 });

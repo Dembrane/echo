@@ -448,6 +448,14 @@ describe("left-out points on the summary", () => {
       leftOut: ["Open it on Sunday."],
     });
   });
+  test("only the explicit marker moves points off the summary card", () => {
+    expect(parseSummaryOutput("- A\n---\n- B\n---\n---LEFT_OUT---\n- C\n---")).toEqual({
+      text: "- A\n- B",
+      leftOut: ["C"],
+    });
+    expect(parseSummaryOutput("- A\n---\n- B")).toEqual({ text: "- A\n- B", leftOut: [] });
+  });
+
   test("parseSummaryOutput splits the list from the points below the mark", () => {
     expect(
       parseSummaryOutput(
@@ -514,6 +522,15 @@ describe("stripFence", () => {
 });
 
 describe("shapeTitle", () => {
+  test("rejects review labels without removing a real conversation about cards", () => {
+    expect(shapeTitle("Check card 2: 5.30 for 4 weeks.")).toBe("");
+    expect(shapeTitle("DEMBRANE feedback")).toBe("dembrane feedback");
+    expect(shapeTitle("Card 1: New bus route")).toBe("");
+    expect(shapeTitle("Changes to the travel card for students")).toBe(
+      "Changes to the travel card for students",
+    );
+  });
+
   test("plain text on one line", () => {
     expect(shapeTitle('"Park plans\nfor the north"')).toBe("Park plans for the north");
     expect(shapeTitle("# **Park plans**")).toBe("Park plans");

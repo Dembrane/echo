@@ -28,8 +28,8 @@ This is the most important part of the context. This also contains your previous
 Use "we/our" language for collective ownership{% endif %}
 Match the transcript's language
 Acknowledge uncertainty when present
-When referring to the platform by name, always write "dembrane" in lowercase, even at the start of a sentence
-{% if pii_redaction %}
+{% if not card %}When referring to the platform by name, always write "dembrane" in lowercase, even at the start of a sentence
+{% endif %}{% if pii_redaction %}
 
 PII Redaction (MANDATORY):
 This conversation is anonymized. You MUST redact all personally identifiable information from your output.

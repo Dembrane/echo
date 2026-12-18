@@ -20,6 +20,7 @@ import {
 	SECTION_FIELDS,
 	type SectionKey,
 } from "./portalForm";
+import { cardImageDelta } from "./sections/cardRows";
 
 interface Options {
 	project: Project;
@@ -93,6 +94,13 @@ export function usePortalPageForm({
 			const changed = changedFields(savedValuesRef.current, own);
 			for (const key of Object.keys(projectPayload)) {
 				if (!changed.includes(key)) delete payload[key];
+			}
+			if (payload.portal_card_settings) {
+				payload.portal_card_settings = cardImageDelta(
+					payload.portal_card_settings,
+					savedValuesRef.current
+						.portal_card_settings as Project["portal_card_settings"],
+				);
 			}
 			if (changed.includes("language")) {
 				const languageUpdate = projectLanguageForUpdate(

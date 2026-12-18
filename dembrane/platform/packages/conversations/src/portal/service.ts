@@ -52,6 +52,7 @@ export function publicConversation(c: ConversationRow) {
     participant_email: c.participant_email,
     participant_name: c.participant_name,
     is_anonymized: c.is_anonymized,
+    recording_started_at: pydanticIso(c.recording_started_at),
   };
 }
 
@@ -315,7 +316,12 @@ export async function participantReplies(d: PortalDeps, projectId: string, id: s
   const conv = await conversationStore(d.db).conversation(id);
   if (!conv || conv.project_id !== projectId) throw new NotFoundError("conversation.not_found");
   const rows = await portalStore(d.db).replies(conv.id);
-  return rows.map((r) => ({ ...r, date_created: directusTime(r.date_created) }));
+  return rows.map((r) => ({
+    ...r,
+    // Older clients already know how to display an assistant reply.
+    ...(r.type === "fallback_question" && { type: "assistant_reply", fallback: true }),
+    date_created: directusTime(r.date_created),
+  }));
 }
 
 /**

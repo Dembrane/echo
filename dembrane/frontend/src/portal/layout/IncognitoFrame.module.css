@@ -6,8 +6,8 @@
 }
 
 .frame[data-incognito] {
-	--portal-notice-height: calc(2.125rem + env(safe-area-inset-top, 0px));
-	--incognito-line: #e988b4;
+	--portal-notice-height: calc(2.125rem + env(safe-area-inset-bottom, 0px));
+	--incognito-line: var(--mantine-color-mauve-6);
 }
 
 .frame[data-incognito]::after {
@@ -25,13 +25,12 @@
 	justify-content: center;
 	gap: 0.375rem;
 	flex: 0 0 var(--portal-notice-height);
-	padding-top: env(safe-area-inset-top, 0px);
+	padding-bottom: env(safe-area-inset-bottom, 0px);
 	font-weight: 600;
 	font-size: 0.8125rem;
 	cursor: pointer;
-	background: light-dark(#fff0f6, #412237);
-	color: light-dark(#94234f, #ffc5df);
-	border-bottom: 1px solid var(--incognito-line);
+	background: var(--incognito-line);
+	color: var(--mantine-color-graphite-6);
 }
 
 .bar:focus-visible {

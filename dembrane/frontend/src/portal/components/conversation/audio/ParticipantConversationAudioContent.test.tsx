@@ -3,6 +3,7 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { MantineProvider } from "@mantine/core";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -28,6 +29,12 @@ const state = vi.hoisted(() => ({
 	chatOptions: undefined as
 		| {
 				headers?: Record<string, string>;
+				experimental_prepareRequestBody?: () => Record<string, unknown>;
+				onFinish?: (message: {
+					id: string;
+					role: string;
+					content: string;
+				}) => void;
 				onError?: (error: Error) => void;
 		  }
 		| undefined,
@@ -545,4 +552,32 @@ it("restores past Explore slots after a history refetch without asking again", a
 	expect(question()).toBe("Second saved question?");
 	expect(deckButton("finish")).toBeTruthy();
 	expect(state.handleSubmit).not.toHaveBeenCalled();
+});
+
+it("requests only the card ID and round, then displays the completed reply", async () => {
+	const id = "17e18f72-47ae-4844-bdb7-443b75467684";
+	state.project = {
+		explore_card_positions: [0],
+		portal_card_plan: {
+			explore: [{ endsAt: null, id, rounds: 3 }],
+			hostImages: [],
+		},
+	};
+	state.chunks = [{ id: "first" }];
+	await renderTalk();
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledOnce());
+	expect(state.chatOptions?.experimental_prepareRequestBody?.()).toEqual({
+		explore_card_id: id,
+		explore_round: 1,
+		language: "en",
+	});
+	act(() => {
+		state.chatOptions?.onFinish?.({
+			content: "Which bus do you take?",
+			id: "message",
+			role: "assistant",
+		});
+	});
+	expect(screen.getByText("Which bus do you take?")).toBeTruthy();
+	expect(screen.getByText("Round 1 of 3")).toBeTruthy();
 });

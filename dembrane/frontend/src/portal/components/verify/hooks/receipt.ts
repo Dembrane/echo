@@ -98,8 +98,20 @@ export const useStartReceipt = (conversationId: string) =>
 	useReceiptWrite<void>(conversationId, () => startReceipt(conversationId));
 
 export const useGenerateReceiptBlock = (conversationId: string) =>
-	useReceiptWrite(conversationId, (blockId: string) =>
-		generateReceiptBlock(conversationId, blockId),
+	useReceiptWrite(
+		conversationId,
+		(blockId: string) => generateReceiptBlock(conversationId, blockId),
+		// Generation is idempotent for the same recording. Retry one interrupted draft,
+		// never a refusal, an exhausted allowance or a participant's own edit.
+		(count, error) => {
+			const { network, status, code } = readApiError(error);
+			return (
+				count === 0 &&
+				code !== "portal.ai_unavailable" &&
+				code !== "verify.generation_failed" &&
+				(network || (status ?? 0) >= 500)
+			);
+		},
 	);
 
 export const useUpgradeReceiptPopcorns = (conversationId: string) =>

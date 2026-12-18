@@ -13,22 +13,19 @@ import { Controller } from "react-hook-form";
 import { FormLabel } from "@/components/form/FormLabel";
 import { testId } from "@/lib/testUtils";
 import { cardsOption } from "./cards";
+import { exploreModeLabel } from "./exploreModeLabel";
 import { onOff, type SectionContent, type SectionProps } from "./types";
-
-export const exploreModeLabel = (mode: string) =>
-	mode === "brainstorm"
-		? t`Brainstorm ideas`
-		: mode === "custom"
-			? t`Custom`
-			: t({ id: "dashboard.explore.mode.question", message: "One question" });
+export { exploreModeLabel };
 
 /** Explore: on or off, its mode, the custom prompt, and looking at other conversations. */
 export const useExploreOptions = (props: SectionProps): SectionContent => {
-	const { page, project } = props;
+	const { page } = props;
 	const { control, formState } = page.form;
 	const v = page.values;
 	// Three modes side by side do not fit a phone in every language: stacked there.
 	const narrow = useMediaQuery("(max-width: 36em)");
+	if (!props.flags.classic)
+		return { options: { description: cardsOption(props) } };
 	return {
 		options: {
 			description: cardsOption(props),
@@ -37,16 +34,9 @@ export const useExploreOptions = (props: SectionProps): SectionContent => {
 				body: (
 					<Stack gap="md">
 						<Text size="sm" c="dimmed">
-							{project.is_card_portal_enabled === false ? (
-								<Trans>
-									Participants can request a follow-up while recording.
-								</Trans>
-							) : (
-								<Trans>
-									Turn on Explore to add a follow-up. Move it among your cards
-									or add more above.
-								</Trans>
-							)}
+							<Trans>
+								Participants can request a follow-up while recording.
+							</Trans>
 						</Text>
 						<Controller
 							name="is_get_reply_enabled"

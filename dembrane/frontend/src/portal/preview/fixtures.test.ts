@@ -19,7 +19,10 @@ vi.mock("@/components/common/Toaster", () => ({
 	toast: { error: vi.fn(), success: vi.fn() },
 }));
 
-const seeded = (screen: "verify-deck" | "finish" = "verify-deck") => {
+const seeded = (
+	screen: "verify-deck" | "finish" = "verify-deck",
+	shared = true,
+) => {
 	const client = new QueryClient();
 	const message = buildPreviewMessage({
 		highlight: null,
@@ -38,6 +41,7 @@ const seeded = (screen: "verify-deck" | "finish" = "verify-deck") => {
 				"actions",
 				"agreements",
 			]),
+			is_receipt_map_shared: shared,
 			is_verify_enabled: true,
 			// Popcorns are off by default; the edit below is of a popcorn.
 			receipt_template: {
@@ -211,6 +215,14 @@ describe("the map in the preview", () => {
 		client.getQueryData(["verify", "receipt-map", "p1", PREVIEW_SHARE_TOKEN]) as
 			| PopcornMapView
 			| undefined;
+
+	it("only shows this group's points when the host turns off the project map", () => {
+		const map = mapOf(seeded("finish", false));
+		expect(map?.scope).toBe("own");
+		expect(map?.nodes).toHaveLength(4);
+		expect(map?.nodes.every((n) => n.mine)).toBe(true);
+		expect(map?.edges).toHaveLength(3);
+	});
 
 	it("seeds a dozen Popcorns, four of them the receipt's, on one tree", () => {
 		const map = mapOf(seeded("finish"));

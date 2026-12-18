@@ -1,4 +1,12 @@
+export interface CardImage {
+	id: string;
+	alt: string;
+	/** Local drafts and the offline editor preview only. */
+	data?: string;
+}
+
 export interface TalkCard {
+	image?: CardImage;
 	id: string;
 	body: string;
 	/** True when the card asks a question (ends with `?`). */
@@ -10,6 +18,64 @@ const CARD_SEPARATOR = /\r?\n[ \t]*---[ \t]*(?=\r?\n|$)/;
 // Only limits adding rows. Imported guides must never lose repeated or later questions.
 export const MAX_TALK_CARDS = 12;
 export const MAX_EXPLORE_STEPS = 5;
+export const MAX_EXPLORE_ROUNDS = 5;
+
+/** A deadline replaces the round count. Store the instant so all groups finish together. */
+export interface ExploreBehavior {
+	mode: "summarize" | "brainstorm" | "custom";
+	prompt: string;
+	crossPollination: boolean;
+}
+
+export interface ExploreDuration {
+	minutes: number;
+	from: "recording" | "open";
+}
+
+export interface ExploreSettings extends ExploreBehavior {
+	overrides?: Record<number, Partial<ExploreBehavior>>;
+	rounds: number;
+	endsAt: string | null;
+	duration?: ExploreDuration;
+}
+
+export interface ExploreStep {
+	id: string;
+	rounds: number;
+	endsAt: string | null;
+	duration?: ExploreDuration;
+	image?: CardImage;
+}
+
+export interface PortalCardPlan {
+	hostImages: Array<{ index: number; imageOnly: boolean; image: CardImage }>;
+	explore: ExploreStep[];
+}
+
+/** Private to the dashboard. The participant plan omits prompts and peer access. */
+export interface PortalCardSettings extends PortalCardPlan {
+	explore: Array<ExploreStep & ExploreSettings>;
+}
+
+export interface ExploreSlot {
+	id: string;
+	round: number;
+}
+
+/** Blank text is meaningful for a picture-only card. Preserve the old guide as
+ * text so an upgrade, a new picture or an Explore edit never rewrites it. */
+export function hostCardsOf(
+	description: string | null | undefined,
+	plan?: PortalCardPlan | null,
+) {
+	const hosts = parseTalkCards(description);
+	for (const { index, image, imageOnly } of plan?.hostImages ?? []) {
+		if (imageOnly)
+			hosts.splice(index, 0, { body: "", id: "", image, isQuestion: false });
+		else if (hosts[index]) hosts[index].image = image;
+	}
+	return hosts.map((card, index) => ({ ...card, id: `host-${index + 1}` }));
+}
 
 function cleanCardBody(raw: string): string {
 	return raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim();

@@ -44,14 +44,24 @@ import {
 	resolveOption,
 	SECTIONS,
 } from "../sections";
+import { useCardImages } from "../sections/CardImageField";
 import { useExploreOptions } from "../sections/explore";
 import { useFinishOptions } from "../sections/finish";
 import { usePrivacyOptions } from "../sections/privacy";
-import type { SectionContent, SectionProps } from "../sections/types";
+import type {
+	CardSelection,
+	SectionContent,
+	SectionProps,
+} from "../sections/types";
 import { useVerifyOptions } from "../sections/verify";
 import { useWelcomeOptions } from "../sections/welcome";
 import { TryItAction } from "../try-it/TryItAction";
-import { previewResultOf, type TrySection, tryRequest } from "../try-it/tryIt";
+import {
+	previewResultOf,
+	type TryResponse,
+	type TrySection,
+	tryRequest,
+} from "../try-it/tryIt";
 import { useTryIt } from "../try-it/useTryIt";
 import { usePortalPageForm } from "../usePortalPageForm";
 
@@ -130,7 +140,33 @@ export const PortalSectionEditor = ({
 			ENABLE_PARTICIPANT_EMAIL ||
 			!!project.is_project_notification_subscription_allowed,
 	};
+	const cardEditor = section === "explore" && !flags.classic;
+	const [selection, selectCard] = useState<CardSelection>();
+	const [results, setResults] = useState<Record<string, TryResponse>>({});
+	const images = useCardImages(
+		project.id,
+		flags.classic ? null : page.values.portal_card_settings,
+	);
 	const props: SectionProps = {
+		cardPreview: cardEditor
+			? {
+					finishTry: (id, result) =>
+						setResults((prev) => ({ ...prev, [id]: result })),
+					images,
+					openFirst:
+						!!option &&
+						["mode", "prompt", "other-conversations", "enabled"].includes(
+							option,
+						),
+					select: (selection) => {
+						selectCard(selection);
+						showScreen(selection.mode ? "explore" : "recording");
+					},
+					startTry: () => {
+						if (!wide) preview.open();
+					},
+				}
+			: undefined,
 		flags,
 		isVerificationTopicsLoading,
 		page,
@@ -187,11 +223,17 @@ export const PortalSectionEditor = ({
 	);
 	// An edit is a change in what the page holds: a save that keeps the values is not one.
 	const edited = useMemo(
-		() => JSON.stringify([page.values, tags]),
+		() =>
+			JSON.stringify([page.values, tags], (key, value) =>
+				key === "data" ? undefined : value,
+			),
 		[page.values, tags],
 	);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the open option and an edit are the moments, not their values
-	useEffect(() => showScreen(null), [open?.key, edited, showScreen]);
+	useEffect(
+		() => showScreen(cardEditor && selection?.mode ? "explore" : null),
+		[open?.key, edited, cardEditor, selection?.mode, showScreen],
+	);
 	const screen = pickedScreen ?? open?.screen ?? SECTIONS[section].screens[0];
 	const screens = useMemo(() => {
 		const list = [...SECTIONS[section].screens];
@@ -201,7 +243,9 @@ export const PortalSectionEditor = ({
 
 	// "Try it" on Explore and Verify (ECHO-1061): the real result replaces the example.
 	const trySection: TrySection | null =
-		section === "explore" || section === "verify" ? section : null;
+		(section === "explore" && !cardEditor) || section === "verify"
+			? section
+			: null;
 	const { language, get_reply_mode, get_reply_prompt, verification_topics } =
 		page.values;
 	const tryBody = useMemo(
@@ -236,7 +280,8 @@ export const PortalSectionEditor = ({
 		request: tryBody,
 		section: trySection ?? "explore",
 	});
-	const tried = tryIt.result;
+	const tried =
+		cardEditor && selection?.mode ? results[selection.id] : tryIt.result;
 	// A new result is shown on the screen it belongs to.
 	useEffect(() => {
 		if (!tried) return;
@@ -251,9 +296,15 @@ export const PortalSectionEditor = ({
 	const message = useMemo(
 		() =>
 			buildPreviewMessage({
+				card: cardEditor ? selection : undefined,
 				highlight:
 					pickedHighlight ??
-					(open?.screen === screen ? (open?.highlight ?? null) : null),
+					(cardEditor && selection?.step === 0 && screen === "recording"
+						? "title"
+						: open?.screen === screen
+							? (open?.highlight ?? null)
+							: null),
+				images,
 				legal: legal.data?._legal
 					? {
 							legal_basis: legal.data._legal.effective?.legal_basis,
@@ -283,6 +334,9 @@ export const PortalSectionEditor = ({
 			}),
 		[
 			section,
+			selection,
+			cardEditor,
+			images,
 			page.values,
 			legal.data,
 			screen,
@@ -301,6 +355,7 @@ export const PortalSectionEditor = ({
 			message={message}
 			screens={screens}
 			onScreen={(s) => {
+				selectCard(undefined);
 				showScreen(s);
 				track("portal_editor_preview_used", {
 					action: "screen_changed",
@@ -367,30 +422,43 @@ export const PortalSectionEditor = ({
 									}
 								/>
 							)}
-							{/* Read-only: the fieldset disables native controls, inert blocks the custom ones. */}
+							{/* Card settings stay expandable for observers. Their edit controls are disabled individually. */}
 							<fieldset
-								disabled={readOnly}
-								inert={readOnly}
+								disabled={readOnly && !cardEditor}
+								inert={readOnly && !cardEditor}
 								className="m-0 min-w-0 border-0 p-0"
 								{...testId("portal-editor-form")}
 							>
-								<OptionStepper
-									options={defs.map((def) => ({
-										beta: content.options[def.key]?.beta,
-										body: content.options[def.key]?.body,
-										key: def.key,
-										summary: content.options[def.key]?.summary,
-										title: content.options[def.key]?.title ?? def.key,
-									}))}
-									openKey={open?.key ?? null}
-									onOpen={onOpen}
-									nextLabel={
-										after ? t`Next: ${sectionTitle(after)}` : undefined
-									}
-									onNextPage={
-										after ? () => navigate(`${base}/${after}`) : undefined
-									}
-								/>
+								{cardEditor ? (
+									<Stack gap="lg" {...testId("portal-option-description-body")}>
+										{content.options.description?.body}
+										{after && (
+											<Group justify="flex-end">
+												<Button
+													onClick={() => navigate(`${base}/${after}`)}
+												>{t`Next: ${sectionTitle(after)}`}</Button>
+											</Group>
+										)}
+									</Stack>
+								) : (
+									<OptionStepper
+										options={defs.map((def) => ({
+											beta: content.options[def.key]?.beta,
+											body: content.options[def.key]?.body,
+											key: def.key,
+											summary: content.options[def.key]?.summary,
+											title: content.options[def.key]?.title ?? def.key,
+										}))}
+										openKey={open?.key ?? null}
+										onOpen={onOpen}
+										nextLabel={
+											after ? t`Next: ${sectionTitle(after)}` : undefined
+										}
+										onNextPage={
+											after ? () => navigate(`${base}/${after}`) : undefined
+										}
+									/>
+								)}
 							</fieldset>
 							{tryAction}
 						</Stack>

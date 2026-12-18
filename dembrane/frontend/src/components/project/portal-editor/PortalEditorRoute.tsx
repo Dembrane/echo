@@ -52,7 +52,9 @@ export const PortalEditorRoute = () => {
 	// Keep saved editor links working after moving the controls.
 	if (
 		section === "about" ||
-		(section === "welcome" && option === "description")
+		(section === "welcome" &&
+			(option === "description" ||
+				(option === "title" && project?.is_card_portal_enabled === true)))
 	) {
 		const path =
 			section === "about"

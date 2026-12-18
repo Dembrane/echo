@@ -9,6 +9,7 @@
  * which renders no raw HTML).
  */
 
+import { z } from "zod";
 import {
 	PROJECT_LANGUAGE_CODES,
 	type ProjectLanguageCode,
@@ -20,6 +21,7 @@ import {
 	RECEIPT_PROMPT_MAX,
 	type ReceiptTemplate,
 } from "@/lib/receiptTemplate";
+import type { PortalCardPlan } from "@/lib/talkCards";
 
 export const PREVIEW_MESSAGE = "dembrane:portal-preview";
 export const PREVIEW_READY = "dembrane:portal-preview-ready";
@@ -85,10 +87,12 @@ export interface PreviewProject {
 	is_dembrane_event_cta_enabled: boolean;
 	is_get_reply_enabled: boolean;
 	explore_card_positions?: number[] | null;
+	portal_card_plan?: PortalCardPlan;
 	is_project_invite_enabled?: boolean;
 	is_verify_enabled: boolean;
 	is_verify_on_finish_enabled: boolean;
 	anonymize_transcripts: boolean;
+	is_receipt_map_shared: boolean;
 	legal_basis: (typeof LEGAL_BASES)[number];
 	privacy_policy_url: string | null;
 	organiser_name: string | null;
@@ -126,6 +130,9 @@ export interface PreviewMessage {
 	 * the host can click through to either (ECHO-1062).
 	 */
 	explore: PreviewResult | null;
+	cardStep?: number;
+	cardRound?: number;
+	cardExamples?: string[][];
 	verify: PreviewResult | null;
 	highlight: PreviewHighlight | null;
 	/**
@@ -182,6 +189,7 @@ const BOOLEAN_FIELDS = [
 	"is_verify_enabled",
 	"is_verify_on_finish_enabled",
 	"anonymize_transcripts",
+	"is_receipt_map_shared",
 ] as const;
 
 /**
@@ -234,6 +242,52 @@ function parseReceiptTemplate(v: unknown): ReceiptTemplate | null {
 	};
 }
 
+const previewImage = z
+	.object({
+		alt: z.string().max(500),
+		data: z
+			.string()
+			.max(690_000)
+			.regex(/^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+=*$/)
+			.optional(),
+		id: z.string().uuid(),
+	})
+	.strict();
+const cardPlan = z
+	.object({
+		explore: z
+			.array(
+				z
+					.object({
+						duration: z
+							.object({
+								from: z.enum(["recording", "open"]),
+								minutes: z.number().int().min(1).max(1440),
+							})
+							.strict()
+							.optional(),
+						endsAt: z.string().datetime().nullable(),
+						id: z.string().uuid(),
+						image: previewImage.optional(),
+						rounds: z.number().int().min(1).max(5),
+					})
+					.strict(),
+			)
+			.max(5),
+		hostImages: z
+			.array(
+				z
+					.object({
+						image: previewImage,
+						imageOnly: z.boolean(),
+						index: z.number().int().min(0).max(10_000),
+					})
+					.strict(),
+			)
+			.max(12),
+	})
+	.strict();
+
 function parseProject(v: unknown): PreviewProject | null {
 	if (!isRecord(v)) return null;
 	const language = oneOf(v.language, PREVIEW_LANGUAGES);
@@ -268,6 +322,8 @@ function parseProject(v: unknown): PreviewProject | null {
 		if (typeof v[key] !== "boolean") return null;
 		booleans[key] = v[key] as boolean;
 	}
+	const plan = cardPlan.optional().safeParse(v.portal_card_plan);
+	if (!plan.success) return null;
 	const positions = v.explore_card_positions;
 	if (
 		positions != null &&
@@ -307,6 +363,7 @@ function parseProject(v: unknown): PreviewProject | null {
 		organiser_name: organiser,
 		privacy_policy_url: policy,
 		receipt_template: receiptTemplate,
+		...(plan.data && { portal_card_plan: plan.data }),
 		...(positions !== undefined ? { explore_card_positions: positions } : {}),
 		...(v.is_project_invite_enabled !== undefined
 			? { is_project_invite_enabled: v.is_project_invite_enabled }
@@ -346,6 +403,26 @@ export function parsePreviewMessage(data: unknown): PreviewMessage | null {
 	const screen = oneOf(data.screen, PREVIEW_SCREENS);
 	const project = parseProject(data.project);
 	const topics = parseTopics(data.topics);
+	const cardStep = z
+		.number()
+		.int()
+		.min(0)
+		.max(10_006)
+		.optional()
+		.safeParse(data.cardStep);
+	const cardRound = z
+		.number()
+		.int()
+		.min(1)
+		.max(5)
+		.optional()
+		.safeParse(data.cardRound);
+	const examples = z
+		.array(z.array(z.string().max(LIMITS.longText)).max(5))
+		.max(5)
+		.optional()
+		.safeParse(data.cardExamples);
+	if (!cardStep.success || !cardRound.success || !examples.success) return null;
 	const explore = parseResult(data.explore);
 	const verify = parseResult(data.verify);
 	const highlight =
@@ -357,6 +434,9 @@ export function parsePreviewMessage(data: unknown): PreviewMessage | null {
 		return null;
 	return {
 		explore,
+		...(cardStep.data !== undefined && { cardStep: cardStep.data }),
+		...(cardRound.data && { cardRound: cardRound.data }),
+		...(examples.data && { cardExamples: examples.data }),
 		highlight,
 		project,
 		reset: data.reset as number,

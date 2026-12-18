@@ -154,21 +154,6 @@ export const EditDock = ({
 	</Dock>
 );
 
-/** The onboarding card's one button. */
-export const StartDock = ({ onStart }: { onStart: () => void }) => (
-	<Dock>
-		<Button
-			variant="filled"
-			size="md"
-			fullWidth
-			onClick={onStart}
-			{...testId("portal-receipt-start-button")}
-		>
-			<Trans id="participant.receipt.onboarding.start">Start checking</Trans>
-		</Button>
-	</Dock>
-);
-
 /** The Rewrite this explainer card's one button: back to the deck. */
 export const ExplainerDock = ({ onDismiss }: { onDismiss: () => void }) => (
 	<Dock>
