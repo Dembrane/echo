@@ -806,11 +806,12 @@ async function popcornMap(
   conversation: { readonly id: string },
   project: {
     readonly id: string;
-    readonly is_get_reply_cross_pollination_enabled: boolean;
     readonly is_receipt_map_shared: boolean | null;
   },
 ): Promise<PopcornMapView> {
-  const shared = project.is_receipt_map_shared ?? project.is_get_reply_cross_pollination_enabled;
+  // Legacy Explore access allowed follow-up questions. It never granted
+  // permission to publish another conversation's points on a receipt link.
+  const shared = project.is_receipt_map_shared === true;
   const scope = shared ? "project" : "own";
   const rows = await ctx.store.projectPopcorns(
     project.id,

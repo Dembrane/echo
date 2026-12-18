@@ -59,8 +59,9 @@ the review history in "Activity".
 
 ## Decide who sees the map
 
-Enable "Map" with Verify and Popcorns on. Choose whether participants can see approved
-points from other conversations. This setting is separate from Explore. Finish editing
+Enable "Map" with Verify and Popcorns on. Only the participants’ own points appear by
+default, including after an upgrade. To show other conversations on the map and in
+shared links, turn on "Include other groups’ approved points". Finish editing
 before opening the map. The receipt becomes read-only when you open it.
 
 Search for “late train service” in the sample below. The timeline shows only the two days

@@ -60,8 +60,9 @@ in staan. De host ziet de eerdere versies bij "Activiteit".
 
 ## Bepalen wie de kaart ziet
 
-Zet de kaart aan met Verifiëren en Popcorns ingeschakeld. Kies of deelnemers goedgekeurde
-punten uit andere gesprekken mogen zien. Deze keuze staat los van Verkennen. Rond de
+Zet de kaart aan met Verifiëren en Popcorns ingeschakeld. Standaard zien deelnemers
+alleen hun eigen punten, ook na een upgrade. Je kunt goedgekeurde punten uit andere
+gesprekken toevoegen. Dit geldt ook voor gedeelde links. Rond de
 bewerkingen af voordat je de kaart opent. Daarna kun je het overzicht alleen nog lezen.
 
 In het voorbeeld levert de zoekopdracht “late train service” resultaten op twee dagen op.

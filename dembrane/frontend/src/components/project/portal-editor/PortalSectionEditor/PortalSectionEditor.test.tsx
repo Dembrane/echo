@@ -1261,6 +1261,29 @@ describe("Playlist", () => {
 		expect((lastMessage.current as PreviewMessage).screen).toBe("receipt");
 		expect(updateMutateAsync).not.toHaveBeenCalled();
 	});
+	it("keeps an upgraded map private until the host includes other conversations", () => {
+		renderPage("explore", "description", {
+			is_get_reply_cross_pollination_enabled: true,
+			is_receipt_map_shared: null,
+			is_verify_enabled: true,
+			portal_card_settings: {
+				explore: [],
+				hostImages: [],
+				journey: { map: true, order: [], receipt: true },
+			},
+			receipt_template: {
+				...DEFAULT_RECEIPT_TEMPLATE,
+				popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+			},
+		});
+		open("map");
+		const scope = screen.getByTestId("portal-editor-map-scope-switch");
+		const preview = () => (lastMessage.current as PreviewMessage).project;
+		expect(preview().is_receipt_map_shared).toBe(false);
+		expect(updateMutateAsync).not.toHaveBeenCalled();
+		fireEvent.click(scope);
+		expect(preview().is_receipt_map_shared).toBe(true);
+	});
 	it("follows the map switch independently of the choice to include other participants", () => {
 		renderPage("explore", "description", {
 			is_receipt_map_shared: true,

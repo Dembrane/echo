@@ -151,10 +151,7 @@ export function portalDefaults(
 		is_project_invite_enabled: project.is_project_invite_enabled ?? false,
 		is_project_notification_subscription_allowed:
 			project.is_project_notification_subscription_allowed ?? false,
-		is_receipt_map_shared:
-			project.is_receipt_map_shared ??
-			project.is_get_reply_cross_pollination_enabled ??
-			true,
+		is_receipt_map_shared: project.is_receipt_map_shared === true,
 		is_verify_enabled: project.is_verify_enabled ?? false,
 		is_verify_on_finish_enabled: project.is_verify_on_finish_enabled ?? false,
 		language: projectLanguageForForm(project.language),

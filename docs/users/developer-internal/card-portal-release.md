@@ -23,7 +23,7 @@ top of the stack needs the schema through `0079_expand_receipt_map_scope`.
 | `0076` | Existing projects have `is_card_portal_enabled = false`. New inserts default to true. |
 | `0077` | New projects start with Incognito mode on. Existing transcript settings do not change. |
 | `0078` | Card images are scoped to a project. A retried Explore round cannot create a second reply in the same slot. |
-| `0079` | The map audience is independent of Explore. Test a new project with sharing off and an upgraded project with an unset value. |
+| `0079` | With sharing off or unset, both receipt links show only their own points, even when Explore can draw on other conversations. |
 
 1. Apply migrations in order before deploying the API and workers. Use the migration runner.
    The concurrent indexes in `0074` and `0078` must run outside a transaction.
