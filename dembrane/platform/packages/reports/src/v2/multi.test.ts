@@ -9,7 +9,7 @@ import type { Env } from "@dembrane/http";
 import type { Completer, CompletionRequest } from "@dembrane/llm";
 import type { JobSink } from "@dembrane/queue";
 import { Hono } from "hono";
-import { ABRIDGE_MAX, abridgeCandidates } from "./abridge";
+import { ABRIDGE_MAX, abridgeCandidates, abridgeConversation } from "./abridge";
 import { CONVERSATION_MAX, type ReportV2Spec } from "./contract";
 import { multiArtifact, multiSpec } from "./fixtures/multi";
 import { tinyArtifact, tinyPublicArtifact } from "./fixtures/tiny";
@@ -101,7 +101,7 @@ describe("a map across two projects", () => {
         prompts.push({ system: String(req.system), user: String(req.user) });
         if (req.system?.includes("You shorten one conversation transcript")) {
           return {
-            text: JSON.stringify({ pieces: ["the path by the pond is pitch dark after four"] }),
+            text: JSON.stringify({ passages: [1] }),
             finishReason: "stop",
             usage: { total_tokens: 10 },
             sources: [],
@@ -150,9 +150,11 @@ describe("a map across two projects", () => {
           expect(others).toEqual([B]);
           return twoProjectSource();
         },
-        readAbridgeTranscripts: async (_db, projectIds, ids) => {
+        reportAbridgement: async (_db, projectIds, id, code, ctx) => {
           abridgeReads.push([...projectIds]);
-          return new Map(ids.filter((id) => id === b1).map((id) => [id, B_TRANSCRIPT]));
+          if (id !== b1) return { answer: null, usage: { calls: 0, tokens: 0 } };
+          const { answer, usage } = await abridgeConversation(B_TRANSCRIPT, code, ctx);
+          return { answer: answer?.text ?? null, usage };
         },
       },
     });
@@ -191,7 +193,7 @@ describe("a map across two projects", () => {
     expect(
       themeWriter.some((p) =>
         p.user.includes(
-          `- ${bConvCode} (2026-11-04, Park renewal): the path by the pond is pitch dark after four`,
+          `- ${bConvCode} (2026-11-04, Park renewal): Well, um, the path by the pond is pitch dark after four`,
         ),
       ),
     ).toBe(true);

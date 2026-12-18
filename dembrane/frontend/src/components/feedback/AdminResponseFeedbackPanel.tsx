@@ -36,7 +36,12 @@ import {
 	type FeedbackRating,
 	useAdminResponseFeedback,
 } from "./hooks";
-import { REASON_KEYS, type ReasonKey, reasonLabel } from "./reasons";
+import {
+	ABRIDGEMENT_REASONS,
+	REASON_KEYS,
+	type ReasonKey,
+	reasonLabel,
+} from "./reasons";
 
 const PAGE_SIZE = 50;
 
@@ -63,6 +68,10 @@ const RatingIcon = ({ rating }: { rating: FeedbackRating }) =>
 	);
 
 export const AdminResponseFeedbackPanel = () => {
+	const [target, setTarget] = useState<"chat_message" | "abridged_transcript">(
+		"chat_message",
+	);
+	const format = target === "abridged_transcript";
 	const [page, setPage] = useState(1);
 	const [rating, setRating] = useState<FeedbackRating | undefined>();
 	const [reason, setReason] = useState<ReasonKey | undefined>();
@@ -80,7 +89,7 @@ export const AdminResponseFeedbackPanel = () => {
 		page,
 		rating,
 		reason,
-		targetType: "chat_message",
+		targetType: target,
 	});
 	const items = query.data?.items ?? [];
 	const total = query.data?.total ?? 0;
@@ -96,6 +105,24 @@ export const AdminResponseFeedbackPanel = () => {
 	return (
 		<Stack gap="md">
 			<Group gap="sm">
+				<Select
+					size="sm"
+					aria-label={t`Feedback on`}
+					allowDeselect={false}
+					data={[
+						{ label: t`Chat`, value: "chat_message" },
+						{ label: t`Abridged transcript`, value: "abridged_transcript" },
+					]}
+					value={target}
+					onChange={(v) => {
+						if (v !== "chat_message" && v !== "abridged_transcript") return;
+						setTarget(v);
+						setChatMode(undefined);
+						setReason(undefined);
+						setPage(1);
+						setSelectedId(null);
+					}}
+				/>
 				<Select
 					size="sm"
 					clearable
@@ -114,7 +141,7 @@ export const AdminResponseFeedbackPanel = () => {
 					size="sm"
 					clearable
 					placeholder={t`Reason`}
-					data={REASON_KEYS.map((key) => ({
+					data={(format ? ABRIDGEMENT_REASONS : REASON_KEYS).map((key) => ({
 						label: reasonLabel(key),
 						value: key,
 					}))}
@@ -127,6 +154,7 @@ export const AdminResponseFeedbackPanel = () => {
 				<Select
 					size="sm"
 					clearable
+					disabled={format}
 					placeholder={t`Mode`}
 					data={(["deep_dive", "agentic"] as ChatMode[]).map((mode) => ({
 						label: chatModeLabel(mode),
@@ -344,7 +372,13 @@ const metaCellStyle = (index: number): React.CSSProperties => ({
 
 const MetaGrid = ({ row }: { row: AdminResponseFeedbackRow }) => {
 	const cells: { label: string; value: React.ReactNode }[] = [
-		{ label: t`Mode`, value: chatModeLabel(row.context.chat_mode) },
+		{
+			label: t`Mode`,
+			value:
+				row.target_type === "abridged_transcript"
+					? t`Abridged transcript`
+					: chatModeLabel(row.context.chat_mode),
+		},
 		{ label: t`Organisation`, value: row.org_name },
 		{ label: t`Workspace / Project`, value: scopeOf(row) },
 		{ label: t`Host`, value: row.user_name },
@@ -426,26 +460,28 @@ const FeedbackDetail = ({ row }: { row: AdminResponseFeedbackRow }) => {
 					</Text>
 				</Stack>
 			) : null}
-			<Stack gap="xs">
-				<SectionLabel>
-					<Trans>Conversation</Trans>
-				</SectionLabel>
-				<Stack gap="md" data-testid="response-feedback-exchange">
-					{row.context.prompt ? (
-						<ChatMessage role={SPEAKER.host} chatMode={chatMode}>
-							<Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
-								{row.context.prompt}
-							</Text>
+			{row.target_type === "chat_message" && (
+				<Stack gap="xs">
+					<SectionLabel>
+						<Trans>Conversation</Trans>
+					</SectionLabel>
+					<Stack gap="md" data-testid="response-feedback-exchange">
+						{row.context.prompt ? (
+							<ChatMessage role={SPEAKER.host} chatMode={chatMode}>
+								<Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
+									{row.context.prompt}
+								</Text>
+							</ChatMessage>
+						) : null}
+						<ChatMessage role={SPEAKER.assistant} chatMode={chatMode}>
+							<Markdown
+								className="prose-sm"
+								content={row.response_snapshot ?? ""}
+							/>
 						</ChatMessage>
-					) : null}
-					<ChatMessage role={SPEAKER.assistant} chatMode={chatMode}>
-						<Markdown
-							className="prose-sm"
-							content={row.response_snapshot ?? ""}
-						/>
-					</ChatMessage>
+					</Stack>
 				</Stack>
-			</Stack>
+			)}
 		</Stack>
 	);
 };

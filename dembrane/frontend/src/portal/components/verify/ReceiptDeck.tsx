@@ -36,6 +36,7 @@ import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { getReceipt, type ReceiptItemView, type ReceiptView } from "@/lib/api";
 import { errorCode, readApiError } from "@/lib/errors/read";
 import { testId } from "@/lib/testUtils";
+import { recordVisit } from "@/portal/hooks/useCardVisit";
 import { AiUnavailableText, isAiUnavailableError } from "../AiUnavailable";
 import type { AudioOutletContext } from "../conversation/audio/outletContext";
 import { dealOff } from "../frame/DeckCard";
@@ -498,6 +499,11 @@ export const ReceiptDeck = () => {
 		const m = moment();
 		if (!m) return;
 		hush(item.id);
+		recordVisit(conversationId, {
+			item_id: item.id,
+			rev: item.rev,
+			type: "skipped",
+		});
 		dispatch({ id: item.id, type: "skipped", ...m });
 	};
 
@@ -758,6 +764,7 @@ export const ReceiptDeck = () => {
 		body = (
 			<CardStage key="card">
 				<ReceiptCard
+					conversationId={conversationId}
 					key={`${item.id}-${item.rev}`}
 					cardRef={cardRef}
 					onShown={() => onShown(item.id)}

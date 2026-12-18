@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { popcornShared } from "@dembrane/analysis";
 import { translator } from "@dembrane/i18n";
 import { DEFAULT_RECEIPT_TEMPLATE, type ReceiptTemplate } from "@dembrane/projects";
+import { conversationHistory, type FlowEntry, receiptChanges } from "../src/flow-model";
 import {
   applyUnlock,
   applyVersion,
@@ -133,6 +134,27 @@ describe("applyVersion", () => {
     expect(item.history.at(-1)?.rev).toBe(item.rev);
     const revs = item.history.map((v) => v.rev);
     expect(revs).toEqual([...revs].sort((a, b) => a - b));
+  });
+
+  test("the host can read every revision after the active receipt drops old snapshots", () => {
+    let item = newTitleItem("v1", "ai_fast", T0);
+    const log: FlowEntry[] = [];
+    for (let n = 2; n <= HISTORY_MAX + 10; n++) {
+      const updated = applyVersion(item, "manual_edit", { text: `v${n}` }, T1);
+      log.push(...receiptChanges(receiptOf([item]), receiptOf([updated])));
+      item = updated;
+    }
+    const host = conversationHistory(
+      receiptOf([item]),
+      log.map((payload, i) => ({ payload, occurred_at: T1, event_id: String(i) })),
+      [],
+      new Map(),
+    );
+    expect(log).toHaveLength(10);
+    expect(host.outcomes[0]?.versions.map((v) => v.rev)).toEqual(
+      Array.from({ length: HISTORY_MAX + 10 }, (_, i) => i + 1),
+    );
+    expect(host.events.filter((e) => e.type === "shown")).toHaveLength(0);
   });
 
   test("rows replace rows", () => {

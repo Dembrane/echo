@@ -6,7 +6,7 @@ import {
   newId,
   safeReplayUrl,
 } from "@dembrane/core";
-import type { Db } from "@dembrane/db";
+import { type Db, readAbridgementSource } from "@dembrane/db";
 import { type Env, requireUser, type Signed, v } from "@dembrane/http";
 import { directusTime } from "@dembrane/legacy-shape";
 import type { Limit, RateLimiter } from "@dembrane/ratelimit";
@@ -15,7 +15,7 @@ import { type AdminFilter, type FeedbackRowDb, feedbackStorage } from "./storage
 
 /**
  * Thumbs up or down on language model output (feedback_responses.py). Generic over
- * target types; only chat messages are rateable today.
+ * target types. Transcript format feedback never copies a recording into the staff inbox.
  */
 const RATING_VALUES = ["up", "down"];
 const REASON_KEYS = [
@@ -26,9 +26,16 @@ const REASON_KEYS = [
   "wrong_language_or_tone",
   "other",
 ];
-const TARGET_TYPES = ["chat_message", "report", "conversation_summary", "transcript"];
+const ABRIDGEMENT_REASONS = ["missing_context", "changed_meaning", "too_long_or_unclear", "other"];
+const TARGET_TYPES = [
+  "abridged_transcript",
+  "chat_message",
+  "report",
+  "conversation_summary",
+  "transcript",
+];
 const CHAT_MODES = ["overview", "deep_dive", "agentic"];
-const IMPLEMENTED_TARGET_TYPES = ["chat_message"];
+const IMPLEMENTED_TARGET_TYPES = ["chat_message", "abridged_transcript"];
 const MAX_SNAPSHOT_LENGTH = 20000;
 const MAX_PROMPT_LENGTH = 4000;
 const MAX_LIST_IDS = 500;
@@ -90,6 +97,37 @@ export function responseRoutes(deps: ResponseDeps) {
     return { msg, chat };
   }
 
+  async function resolveTarget(who: Signed, type: string, id: string) {
+    if (type === "abridged_transcript") {
+      const row = UUID.test(id) ? await store.abridgement(id) : null;
+      if (!row) throw new NotFoundError("conversation.not_found");
+      await deps.access.project(who, row.projectId, "conversation:read");
+      const source = await readAbridgementSource(
+        deps.db,
+        row.conversationId,
+        [row.projectId],
+        "host",
+      );
+      if (source?.outcome?.id !== id) throw new NotFoundError("conversation.not_found");
+      return { project_id: row.projectId, chat_mode: null, response_snapshot: null, context: {} };
+    }
+    const { msg, chat } = await resolveChatMessage(who, id);
+    if (String(msg.message_from ?? "").toLowerCase() !== "assistant")
+      throw new BadRequestError("feedback.not_assistant_message");
+    const context: Record<string, unknown> = {
+      project_chat_id: chat.id,
+      chat_mode: chat.chat_mode,
+    };
+    const prompt = await store.precedingUserMessage(chat.id, msg.date_created);
+    if (prompt) context.prompt = cut(prompt, MAX_PROMPT_LENGTH);
+    return {
+      project_id: chat.project_id,
+      chat_mode: chat.chat_mode,
+      response_snapshot: cut(String(msg.text ?? ""), MAX_SNAPSHOT_LENGTH),
+      context,
+    };
+  }
+
   return new Hono<Env>()
     .put("/api/v2/feedback/responses", async (c) => {
       const raw = await v.rawRequest(c.req);
@@ -109,22 +147,16 @@ export function responseRoutes(deps: ResponseDeps) {
         throw new BadRequestError("feedback.target_unknown");
       if (!RATING_VALUES.includes(body.rating))
         throw new BadRequestError("feedback.rating_invalid");
-      const unknown = body.reasons.find((r) => !REASON_KEYS.includes(r));
+      const keys = body.target_type === "abridged_transcript" ? ABRIDGEMENT_REASONS : REASON_KEYS;
+      const unknown = body.reasons.find((r) => !keys.includes(r));
       if (unknown !== undefined)
         throw new BadRequestError("feedback.reason_unknown", { params: { reason: unknown } });
       const reasons = body.rating === "up" ? [] : [...new Set(body.reasons)];
       const comment = (body.comment ?? "").trim() || null;
 
-      const { msg, chat } = await resolveChatMessage(who, body.target_id);
-      if (String(msg.message_from ?? "").toLowerCase() !== "assistant")
-        throw new BadRequestError("feedback.not_assistant_message");
-      const context: Record<string, unknown> = {
-        project_chat_id: chat.id,
-        chat_mode: chat.chat_mode,
-      };
-      const prompt = await store.precedingUserMessage(chat.id, msg.date_created);
-      if (prompt) context.prompt = cut(prompt, MAX_PROMPT_LENGTH);
-      const replay = safeReplayUrl(body.session_replay_url);
+      const target = await resolveTarget(who, body.target_type, body.target_id);
+      const replay =
+        body.target_type === "chat_message" ? safeReplayUrl(body.session_replay_url) : null;
       const now = new Date().toISOString();
 
       const patch = { rating: body.rating, reasons, reason: reasons[0] ?? null, comment };
@@ -138,10 +170,8 @@ export function responseRoutes(deps: ResponseDeps) {
             target_type: body.target_type,
             target_id: body.target_id,
             ...patch,
-            chat_mode: chat.chat_mode,
-            response_snapshot: cut(String(msg.text ?? ""), MAX_SNAPSHOT_LENGTH),
-            context: { ...context, ...(replay && { session_replay_url: replay }) },
-            project_id: chat.project_id,
+            ...target,
+            context: { ...target.context, ...(replay && { session_replay_url: replay }) },
             user_id: who.directusUserId,
             date_created: now,
           });
@@ -205,7 +235,7 @@ export function responseRoutes(deps: ResponseDeps) {
         f.target_type = query.target_type;
       }
       if (query.reason) {
-        if (!REASON_KEYS.includes(query.reason))
+        if (!REASON_KEYS.includes(query.reason) && !ABRIDGEMENT_REASONS.includes(query.reason))
           throw new BadRequestError("feedback.filter_invalid", { params: { filter: "reason" } });
         f.reason = query.reason;
       }

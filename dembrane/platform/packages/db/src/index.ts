@@ -1,3 +1,5 @@
+export * from "./abridgement";
+
 import { drizzle } from "drizzle-orm/postgres-js";
 import { connect } from "./connection";
 import * as schema from "./schema";

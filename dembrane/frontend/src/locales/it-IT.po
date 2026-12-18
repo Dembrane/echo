@@ -1620,6 +1620,12 @@ msgstr "Chi sei"
 #~ msgid "About: Nothing specific"
 #~ msgstr "Riguardo a: Niente in particolare"
 
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Abridged transcript"
+msgstr "Trascrizione abbreviata"
+
 #: src/components/chat/ProjectUpdateSuggestionCard.tsx
 msgid "Accept"
 msgstr "Accetta"
@@ -1801,6 +1807,7 @@ msgstr "Attivo · {0}"
 msgid "select.all.modal.loading.filters"
 msgstr "Active filters"
 
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/components/agent-access/OrgAgentAccessPanel.tsx
 msgid "Activity"
 msgstr "Attività"
@@ -2188,6 +2195,10 @@ msgstr "Budget IA esaurito"
 msgid "AI costs"
 msgstr "Costi IA"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "AI draft"
+msgstr "Bozza dell’IA"
+
 #: src/components/workspace/gateWalls.ts
 msgid "AI features and new recordings are paused until {resetDay}."
 msgstr "Le funzioni IA e le nuove registrazioni sono in pausa fino a {resetDay}."
@@ -2202,6 +2213,14 @@ msgstr "Le funzioni IA e le nuove registrazioni sono in pausa fino al prossimo m
 #: src/components/ai-provider/Overview.tsx
 msgid "AI models"
 msgstr "Modelli di IA"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "AI question"
+msgstr "Domanda dell’IA"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "AI review"
+msgstr "Revisione dell’IA"
 
 #: src/components/workspace/FreeAllowanceCard.tsx
 msgid "AI this month"
@@ -2705,6 +2724,10 @@ msgstr "Approva l'accesso per l'assistenza"
 #: src/components/conversation/VerifiedArtefactsSection.tsx
 msgid "conversation.verified.approved"
 msgstr "Approved"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Approved"
+msgstr "Approvato"
 
 #: src/components/sharing/StatusLine.tsx
 msgid "Archived"
@@ -3701,6 +3724,10 @@ msgstr "Modifica la tua password dalle impostazioni senza contattare l'assistenz
 msgid "Changed by"
 msgstr "Modificato da"
 
+#: src/components/feedback/reasons.ts
+msgid "Changed the meaning"
+msgstr "Il significato è cambiato"
+
 #: src/components/popcorn/PopcornScreenSettings.tsx
 msgid "Changemaker plan takes it off"
 msgstr "Il piano Changemaker lo rimuove"
@@ -3745,6 +3772,7 @@ msgstr "Addebitato agli account"
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/chat/AgenticChatPanel.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -4475,6 +4503,10 @@ msgstr "Conversazione {0}"
 msgid "Conversation {name}"
 msgstr "Conversazione {name}"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Conversation activity"
+msgstr "Svolgimento della conversazione"
+
 #: src/components/conversation/hooks/index.ts
 msgid "Conversation added to chat"
 msgstr "Conversation added to chat"
@@ -4507,6 +4539,10 @@ msgstr "Le pagine delle conversazioni e il caricamento dei dati sono stati ottim
 #: src/components/conversation/hooks/index.ts
 msgid "Conversation removed from chat"
 msgstr "Conversation removed from chat"
+
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+msgid "Conversation sections"
+msgstr "Sezioni della conversazione"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Conversation started"
@@ -4618,6 +4654,10 @@ msgstr "copy"
 #: src/components/common/CopyIconButton.tsx
 msgid "Copy"
 msgstr "Copia"
+
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Copy abridged transcript"
+msgstr "Copia la trascrizione abbreviata"
 
 #: src/components/conversation/RetranscribeConversation.tsx
 msgid "Copy approved outcomes to the new conversation so they aren't lost when the original is deleted."
@@ -4860,6 +4900,10 @@ msgstr "Impossibile caricare i ricordi. Ricarica per riprovare."
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Couldn't load organisation members. Try refreshing, and if it keeps failing, contact support."
 msgstr "Impossibile caricare i membri dell'organizzazione. Prova a ricaricare; se l'errore persiste, contatta l'assistenza."
+
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+msgid "Couldn’t load the conversation activity and outcomes."
+msgstr "Impossibile caricare lo svolgimento e i risultati della conversazione."
 
 #: src/components/invite/InviteModal.tsx
 msgid "Couldn't load workspaces. Close and reopen to try again."
@@ -5140,7 +5184,7 @@ msgstr "Intervallo di date"
 msgid "Dates that work, context, anything else"
 msgstr "Date disponibili, contesto, qualsiasi altra informazione"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Decision"
 msgstr "Decisione"
 
@@ -5570,13 +5614,17 @@ msgstr "Collegamenti dissimili: {0}"
 msgid "Distilling core idea…"
 msgstr "Distillazione dell’idea centrale…"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Distinction"
 msgstr "Distinzione"
 
 #: src/components/project/webhooks/WebhookSettingsCard.tsx
 msgid "Do I need this?"
 msgstr "Do I need this?"
+
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Do you like this format?"
+msgstr "Ti piace questo formato?"
 
 #: src/routes/onboarding/OnboardingRoute.tsx
 msgid "Do you plan to use dembrane in health, education, recruitment, critical infrastructure management, law enforcement or justice contexts?"
@@ -5914,6 +5962,10 @@ msgstr "Edited {0}"
 #: src/components/results/ResultItem.tsx
 msgid "Edited by {editedBy}, {editedOn}"
 msgstr "Modificato da {editedBy}, {editedOn}"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Edited by participant"
+msgstr "Modificato da un partecipante"
 
 #: src/components/release/releaseHistory.ts
 msgid "Editing a conversation no longer triggers the affected save error."
@@ -6545,6 +6597,10 @@ msgstr "Repulsione coppie distanti: {0}"
 msgid "Fast model"
 msgstr "Modello veloce"
 
+#: src/components/feedback/AdminResponseFeedbackPanel.tsx
+msgid "Feedback on"
+msgstr "Feedback su"
+
 #: src/components/common/FeedbackPortalModal.tsx
 msgid "Feedback portal"
 msgstr "Feedback portal"
@@ -6992,6 +7048,10 @@ msgstr "Generate a summary first"
 msgid "generate a title"
 msgstr "generare un titolo"
 
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Generate abridged transcript"
+msgstr "Genera trascrizione abbreviata"
+
 #: src/components/release/releaseHistory.ts
 msgid "Generate conversation titles automatically, with an option to turn this off."
 msgstr "Genera automaticamente i titoli delle conversazioni, con l'opzione di disattivare la funzione."
@@ -7395,6 +7455,10 @@ msgstr "Guida per l'host"
 msgid "Host guides are saved with the project and print with a white background."
 msgstr "Le guide per l'host vengono salvate con il progetto e stampate con sfondo bianco."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Host question"
+msgstr "Domanda del moderatore"
+
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Host's feedback"
 msgstr "Commento dell'organizzatore"
@@ -7459,6 +7523,10 @@ msgstr "Ho applicato l'obiettivo."
 msgid "I do not want to lose the trees for cars."
 msgstr "Non voglio perdere gli alberi per fare spazio alle auto."
 
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "I don’t like this format"
+msgstr "Questo formato non mi piace"
+
 #: src/components/pricing/questions.ts
 msgid "I have lots of big events coming up"
 msgstr "Ho molti grandi eventi in programma"
@@ -7466,6 +7534,10 @@ msgstr "Ho molti grandi eventi in programma"
 #: src/routes/auth/Register.tsx
 msgid "I have read and accept the <0>terms</0>"
 msgstr "Ho letto e accetto i <0>termini</0>"
+
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "I like this format"
+msgstr "Questo formato mi piace"
 
 #: src/components/pricing/questions.ts
 msgid "I need a specific language to be supported"
@@ -7496,7 +7568,7 @@ msgstr "IBAN"
 msgid "ID"
 msgstr "ID"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 #: src/features/support/parts.tsx
 msgid "Idea"
 msgstr "Idea"
@@ -8343,6 +8415,14 @@ msgstr "Lascia lo spazio di lavoro"
 msgid "Left"
 msgstr "Uscito"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Left out"
+msgstr "Escluso"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Left out of this summary"
+msgstr "Escluso da questa sintesi"
+
 #: src/components/settings/LegalBasisCard.tsx
 #: src/components/project/ShareGateModal.tsx
 #: src/components/project/ProjectLegalBasisSection.tsx
@@ -8572,6 +8652,10 @@ msgstr "Loading actions..."
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Loading collections..."
 msgstr "Loading collections..."
+
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
+msgid "Loading conversation activity…"
+msgstr "Caricamento della cronologia della conversazione…"
 
 #: src/routes/project/present/PresentRoute.tsx
 msgid "Loading draft"
@@ -9124,6 +9208,10 @@ msgstr "Intervallo minimo Popcorn"
 msgid "Missed the question"
 msgstr "Non risponde alla domanda"
 
+#: src/components/feedback/reasons.ts
+msgid "Missing context"
+msgstr "Manca il contesto"
+
 #: src/components/billing/BillingManager.tsx
 msgid "Missing features I need"
 msgstr "Mancano funzionalità di cui ho bisogno"
@@ -9413,7 +9501,7 @@ msgstr "Nomi sulla legenda"
 msgid "Narratives (English)"
 msgstr "Narrative (inglese)"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Need"
 msgstr "Bisogno"
 
@@ -9605,6 +9693,10 @@ msgstr "Ottimo lavoro, la tua ricevuta è pronta"
 msgid "No"
 msgstr "No"
 
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "No abridged transcript yet."
+msgstr "Non è ancora disponibile una trascrizione abbreviata."
+
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "No access"
 msgstr "Nessun accesso"
@@ -9779,6 +9871,10 @@ msgstr "nessuna scadenza"
 #: src/components/project/ProjectUsageAndSharing.tsx
 msgid "No explicit shares. Workspace admins still have access."
 msgstr "Nessuna condivisione esplicita. Gli amministratori dello spazio di lavoro hanno comunque accesso."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "No Explore or Verify activity was recorded."
+msgstr "Non sono state registrate attività in Explore o Verify."
 
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "No external-led organisations yet."
@@ -10110,6 +10206,10 @@ msgstr "Ancora nessuna formazione."
 #: src/components/conversation/ConversationTranscriptSection.tsx
 msgid "No transcript exists for this conversation yet. Please check back later."
 msgstr "No transcript exists for this conversation yet. Please check back later."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "No transcript for this part of the recording."
+msgstr "Nessuna trascrizione per questa parte della registrazione."
 
 #: src/components/popcorn/PopcornStart.tsx
 msgid "No transcripts yet. You can run popcorn now; the screen fills as conversations land."
@@ -10445,11 +10545,11 @@ msgstr "In pausa"
 msgid "Number, subject, organisation, email"
 msgstr "Numero, oggetto, organizzazione, email"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Objection"
 msgstr "Obiezione"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Observation"
 msgstr "Osservazione"
 
@@ -10716,6 +10816,10 @@ msgstr "Apri {label}"
 #: src/routes/admin/AdminSettingsRoute.tsx
 msgid "Open account actions"
 msgstr "Apri azioni account"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Open an item to see its wording and feedback. Older recordings may have gaps."
+msgstr "Apri un elemento per leggerne il testo e i commenti. Le registrazioni meno recenti potrebbero essere incomplete."
 
 #: src/features/processes/copy.ts
 msgid "Open chat"
@@ -11103,6 +11207,10 @@ msgstr "Altro, ovvero"
 msgid "Our first major release"
 msgstr "La nostra prima versione principale"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Outcome"
+msgstr "Risultato"
+
 #: src/portal/components/verify/VerifyArtefact.tsx
 #~ msgid "Outcome approved successfully!"
 #~ msgstr "Risultato approvato!"
@@ -11125,6 +11233,7 @@ msgstr "outcomes"
 
 #: src/routes/project/present/PresentRoute.tsx
 #: src/components/conversation/VerifiedArtefactsSection.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Outcomes"
 msgstr "Outcomes"
 
@@ -11144,6 +11253,7 @@ msgstr "Sostituita per questo progetto"
 msgid "Override for this project"
 msgstr "Sostituisci per questo progetto"
 
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/features/sidebar/views/workspace/WorkspaceHomeView.tsx
 #: src/features/sidebar/views/project/ProjectHomeView.tsx
 #: src/features/sidebar/views/org/OrgHomeView.tsx
@@ -11669,6 +11779,7 @@ msgstr "Risposta scadente"
 #: src/components/popcorn/PopcornIntroModal.tsx
 #: src/components/map/attributes.ts
 #: src/components/map/attributes.ts
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/ai-provider/hooks.ts
 msgid "Popcorn"
 msgstr "Popcorn"
@@ -11774,7 +11885,7 @@ msgstr "Codice postale"
 msgid "PR #{number}"
 msgstr "PR #{number}"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "Practice"
 msgstr "Pratica"
 
@@ -12227,10 +12338,18 @@ msgstr "Ripristina"
 msgid "QR code"
 msgstr "Codice QR"
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Question"
 msgstr "Domanda"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Question no longer available"
+msgstr "Domanda non più disponibile"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Questions"
+msgstr "Domande"
 
 #: src/components/chat/AgenticIntroModal.tsx
 msgid "Questions about how dembrane works, not only about your data."
@@ -12291,6 +12410,14 @@ msgstr "Eseguiti {0} passaggi insieme"
 #: src/components/invite/InviteResultsList.tsx
 msgid "Rate limited"
 msgstr "Limite di richieste raggiunto"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rated helpful"
+msgstr "Valutata utile"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Rated unhelpful"
+msgstr "Valutata non utile"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
@@ -12878,9 +13005,17 @@ msgstr "Rinnovo"
 msgid "Reopen"
 msgstr "Riapri"
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Reopened"
+msgstr "Riaperto"
+
 #: src/components/results/ResultRow.tsx
 msgid "repeats another finding"
 msgstr "ripete un altro risultato"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Replaced"
+msgstr "Sostituito"
 
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
 msgid "Replay"
@@ -13349,6 +13484,10 @@ msgstr "Rivedi cosa hai condiviso"
 #: src/components/conversation/ProjectConversationsPanel.tsx
 msgid "Review, edit, and open every conversation in this project."
 msgstr "Rivedi, modifica e apri ogni conversazione in questo progetto."
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Revised from feedback"
+msgstr "Modificato in base ai commenti"
 
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Revision #{revisionNumber}"
@@ -14069,6 +14208,10 @@ msgstr "File selezionati ({0}/{MAX_FILES})"
 msgid "participant.selected.microphone"
 msgstr "Microfono selezionato:"
 
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "Selected passages in the speakers’ own words. An ellipsis (…) marks a gap."
+msgstr "Passaggi selezionati con le parole di chi ha parlato. I puntini di sospensione (…) indicano un’omissione."
+
 #: src/components/conversation/SelectAllConfirmationModal.tsx
 msgid "Selection too large"
 msgstr "Selection too large"
@@ -14536,6 +14679,7 @@ msgstr "Show less"
 #: src/components/workspace/SupportAccessSection.tsx
 #: src/components/inbox/Inbox.tsx
 #: src/components/feedback/AdminResponseFeedbackPanel.tsx
+#: src/components/conversation/ConversationActivity.tsx
 #: src/components/chat/CanvasSuggestionCard.tsx
 #: src/components/announcement/AnnouncementItem.tsx
 msgid "Show more"
@@ -14722,6 +14866,10 @@ msgstr "Salta"
 #: src/portal/components/conversation/audio/StopRecordingConfirmationModal.tsx
 msgid "participant.button.now_paused.skip"
 msgstr "Vai direttamente ai risultati"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Skipped"
+msgstr "Saltato"
 
 #. js-lingui-explicit-id
 #: src/components/conversation/SelectAllConfirmationModal.tsx
@@ -14969,6 +15117,10 @@ msgstr "La chat Dettagli specifici rispetta la selezione manuale delle conversaz
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Spend"
 msgstr "Spesa"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Spoken feedback on version {rev}"
+msgstr "Commento vocale sulla versione {rev}"
 
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/SpotlightPanel.tsx
@@ -15371,6 +15523,7 @@ msgstr "Summarize this interview into a shareable article"
 #: src/portal/components/verify/receiptLabels.ts
 #: src/portal/components/verify/receiptLabels.ts
 #: src/components/conversation/ConversationEdit.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Summary"
 msgstr "Summary"
 
@@ -16951,6 +17104,7 @@ msgstr "Ora non registrata"
 
 #: src/components/conversation/LiveFunnelSection.tsx
 #: src/components/conversation/ConversationDrilldownModal.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Timeline"
 msgstr "Cronologia"
 
@@ -16978,6 +17132,7 @@ msgstr "Tip: You can also create a template from any chat message you send, or d
 #: src/portal/components/verify/receiptLabels.ts
 #: src/components/popcorn/PopcornVoiceSection.tsx
 #: src/components/conversation/ConversationEdit.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Title"
 msgstr "Title"
 
@@ -17010,7 +17165,7 @@ msgstr "A"
 msgid "To assign a new tag, please create it first in the portal settings."
 msgstr "Per assegnare un nuovo tag, crealo prima nelle impostazioni del portale."
 
-#: src/portal/components/verify/receiptLabels.ts
+#: src/lib/receiptKind.ts
 msgid "To do"
 msgstr "Da fare"
 
@@ -17213,6 +17368,7 @@ msgstr "Transcribing..."
 msgid "transcript"
 msgstr "trascrizione"
 
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
 #: src/features/sidebar/hooks/useSearchHits.ts
@@ -17367,6 +17523,7 @@ msgstr "Problemi di accesso? Contatta support@dembrane.com."
 
 #: src/routes/project/present/PresentRoute.tsx
 #: src/routes/project/present/PresentResultsPanel.tsx
+#: src/routes/project/conversation/ProjectConversationRoute.tsx
 #: src/routes/project/chat/ProjectChatRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
@@ -17381,6 +17538,7 @@ msgstr "Problemi di accesso? Contatta support@dembrane.com."
 #: src/components/map/panels/SpotlightPanel.tsx
 #: src/components/map/panels/HistoryPanel.tsx
 #: src/components/dropzone/UploadConversationDropzone.tsx
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
 #: src/components/common/FetchErrorPanel.tsx
 #: src/components/billing/BillingManager.tsx
@@ -17523,6 +17681,10 @@ msgstr "Non assegnato"
 #: src/routes/admin/AiCostsPanel.tsx
 msgid "Unattributed"
 msgstr "Non attribuito"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Undecided"
+msgstr "Da decidere"
 
 #: src/components/ai-provider/hooks.ts
 msgid "Under {price} at last month's usage"
@@ -18109,6 +18271,10 @@ msgstr "I risultati della verifica usano la lingua del progetto."
 msgid "Verification prompts allow 10,000 characters, and verified outcomes have a copy button."
 msgstr "I prompt di verifica consentono 10.000 caratteri e i risultati verificati hanno un pulsante Copia."
 
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Verification started"
+msgstr "Verifica avviata"
+
 #: src/components/common/settingChange.tsx
 msgid "Verification topics"
 msgstr "Argomenti di verifica"
@@ -18181,8 +18347,15 @@ msgstr "Verifica del tuo indirizzo email in corso."
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 #: src/components/popcorn/PopcornHistory.tsx
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Version"
 msgstr "Versione"
+
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Version {rev}"
+msgstr "Versione {rev}"
 
 #: src/routes/project/canvas/CanvasRoute.tsx
 msgid "Versions"
@@ -18221,6 +18394,10 @@ msgstr "Vedi la tua ricevuta"
 #: src/portal/components/conversation/ConversationMessages.tsx
 msgid "View your responses"
 msgstr "Visualizza le tue risposte"
+
+#: src/components/conversation/ConversationActivity.tsx
+msgid "Viewed"
+msgstr "Visualizzato"
 
 #. placeholder {0}: generationLabel(selected)
 #: src/routes/project/canvas/CanvasRoute.tsx
@@ -18423,6 +18600,10 @@ msgstr "Non siamo riusciti a caricare le tue organizzazioni. Controlla la tua co
 #: src/routes/invite/MyInvitesRoute.tsx
 msgid "We couldn't load your pending invites. Try again in a moment."
 msgstr "Non siamo riusciti a caricare i tuoi inviti in sospeso. Riprova tra un attimo."
+
+#: src/components/conversation/AbridgedTranscriptPanel.tsx
+msgid "We couldn’t select passages. The full transcript is still available below."
+msgstr "Non è stato possibile selezionare i passaggi. La trascrizione completa è ancora disponibile qui sotto."
 
 #: src/components/billing/BillingManager.tsx
 msgid "We couldn't update your payment method. Your old one is still active. Please try again."
@@ -18706,6 +18887,10 @@ msgstr "Cosa non ha funzionato?"
 msgid "What were the key moments in this conversation?"
 msgstr "What were the key moments in this conversation?"
 
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "What would improve this format?"
+msgstr "Come miglioreresti questo formato?"
+
 #: src/components/results/ResultItem.tsx
 #: src/components/results/curate/TensionsTab.tsx
 msgid "What would resolve this tension"
@@ -18890,6 +19075,7 @@ msgstr "Chi nel tuo team possiede una licenza di formazione attiva. Prenota una 
 
 #: src/portal/components/verify/receiptLabels.ts
 #: src/portal/components/verify/receiptLabels.ts
+#: src/components/conversation/ConversationActivity.tsx
 msgid "Who took part"
 msgstr "Chi ha partecipato"
 
@@ -19657,6 +19843,10 @@ msgstr "Il tuo feedback"
 #: src/components/feedback/ResponseFeedbackControls.tsx
 msgid "Your feedback and this response go to the dembrane team."
 msgstr "Il tuo commento e questa risposta arrivano al team dembrane."
+
+#: src/components/feedback/ResponseFeedbackControls.tsx
+msgid "Your feedback goes to the dembrane team without the transcript. Leave out names and personal details."
+msgstr "Il team di dembrane riceve il tuo feedback senza la trascrizione. Ometti nomi e dati personali."
 
 #: src/components/workspace/gateWalls.ts
 msgid "Your free plan includes a monthly AI allowance"

@@ -1,8 +1,9 @@
-import { isUuid } from "@dembrane/core";
+import { isUuid, newId } from "@dembrane/core";
 import type { Db } from "@dembrane/db";
 import { inRoomSql, schema } from "@dembrane/db";
 import type { Translate } from "@dembrane/i18n";
 import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { receiptChanges } from "./flow-model";
 import type { PopcornRow } from "./receipt/map";
 import { applyUnlock, RECEIPT_KEY, type Receipt, renderReceipt } from "./receipt/model";
 
@@ -309,6 +310,16 @@ export function verifyStorage(db: Db) {
         const change = fn(row.receipt as Receipt);
         if (!change) return { row, changed: false };
         const sealed = sealReceipt(change.receipt, row.approved_at, now, t);
+        const changes = receiptChanges(row.receipt as Receipt, sealed.receipt);
+        if (changes.length)
+          await tx.insert(schema.conversation_flow_event).values(
+            changes.map((payload) => ({
+              conversation_id: conversationId,
+              event_id: newId(),
+              occurred_at: now.toISOString(),
+              payload,
+            })),
+          );
         const [written] = await tx
           .update(conversation_artifact)
           .set(sealed)

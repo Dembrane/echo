@@ -9,9 +9,8 @@ import type { ReportsStorage } from "../storage";
 import {
   ABRIDGE_CONCURRENCY,
   abridgeCandidates,
-  abridgeConversation,
   abridgedHomes,
-  readAbridgeTranscripts,
+  reportAbridgement,
 } from "./abridge";
 import { buildSkeleton, embeddingTexts } from "./build";
 import { CLUSTER_MIN_POPCORNS, clusterPopcorns } from "./cluster";
@@ -144,7 +143,7 @@ export interface GenerateV2Ops {
   readonly composeStory?: typeof composeStory;
   readonly hydrateReportV2?: typeof hydrateReportV2;
   readonly placeNewNodes?: typeof placeNewNodes;
-  readonly readAbridgeTranscripts?: typeof readAbridgeTranscripts;
+  readonly reportAbridgement?: typeof reportAbridgement;
 }
 
 export interface GenerateV2Deps {
@@ -415,7 +414,7 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
   const doKindScope = d.ops?.kindScope ?? kindScope;
   const doChapterScope = d.ops?.chapterScope ?? chapterScope;
   const doComposeStory = d.ops?.composeStory ?? composeStory;
-  const doReadAbridge = d.ops?.readAbridgeTranscripts ?? readAbridgeTranscripts;
+  const doReadAbridge = d.ops?.reportAbridgement ?? reportAbridgement;
 
   return async (p: GenerateV2Payload): Promise<void> => {
     const started = await runStep("guard", async () => {
@@ -829,9 +828,7 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
               stepName,
               async () => {
                 if (d.pause) await d.pause(stepName);
-                const text = (await doReadAbridge(d.db, sourceProjectIds, [id])).get(id);
-                if (!text) return { answer: null, usage: { calls: 0, tokens: 0 } };
-                return abridgeConversation(text, code, abridgeIds.length, exploreCtx);
+                return doReadAbridge(d.db, sourceProjectIds, id, code, exploreCtx);
               },
               WRITE_STEP_OPTIONS,
             );
@@ -847,7 +844,7 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
             if (id && outcome.value.answer) abridged.set(id, outcome.value.answer);
           } else {
             d.logger.warn(
-              { err: outcome.reason, reportId: p.reportId, conversationId: id },
+              { reportId: p.reportId },
               "report v2 abridge failed; writing without that transcript",
             );
           }

@@ -1,40 +1,6 @@
-import { describe, expect, test } from "bun:test";
-import { abridgedHomes, abridgeTargetWords, alignPieces } from "./abridge";
+import { expect, test } from "bun:test";
+import { abridgedHomes, abridgeTargetWords } from "./abridge";
 import type { ReportV2Spec } from "./contract";
-
-const transcript =
-  "Um, so, I think the last bus, it leaves way too early. Like at eleven! " +
-  "Anyway. We measured it: forty people wait at the stop after midnight.";
-
-describe("alignPieces", () => {
-  test("keeps the transcript's own characters and marks cuts", () => {
-    const out = alignPieces(transcript, [
-      "I think the last bus",
-      "leaves way too early",
-      "forty people wait at the stop",
-    ]);
-    expect(out).toBe(
-      "I think the last bus … leaves way too early. … forty people wait at the stop",
-    );
-  });
-
-  test("ignores case, punctuation and spacing when matching, and joins adjacent pieces with a space", () => {
-    expect(alignPieces(transcript, ["WE MEASURED IT", "forty people"])).toBe(
-      "We measured it: forty people",
-    );
-  });
-
-  test("drops a piece that is not in the transcript or comes before the previous one", () => {
-    expect(
-      alignPieces(transcript, ["forty people", "the night bus is great", "the last bus"]),
-    ).toBe("forty people");
-  });
-
-  test("matches whole words only and stops at the word limit", () => {
-    expect(alignPieces(transcript, ["ast bus"])).toBe("");
-    expect(alignPieces(transcript, ["the last bus", "forty people wait"], 4)).toBe("the last bus");
-  });
-});
 
 test("abridgeTargetWords is an eighth of the transcript, within 40 to 400 and the report share", () => {
   expect(abridgeTargetWords(8000, 10)).toBe(400);

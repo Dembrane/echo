@@ -15,10 +15,11 @@ import { format } from "date-fns";
 import { CopyRichTextIconButton } from "@/components/common/CopyRichTextIconButton";
 import { Markdown } from "@/components/common/Markdown";
 import { useVerificationTopicsQuery } from "@/components/project/hooks";
-import { getVerificationArtefacts } from "@/lib/api";
+import { getVerificationArtefacts, type VerificationArtifact } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 
 type VerifiedArtefactsSectionProps = {
+	artifacts?: VerificationArtifact[];
 	conversationId: string;
 	projectId: string;
 	projectLanguage?: string | null;
@@ -46,17 +47,19 @@ const LANGUAGE_TO_LOCALE: Record<string, string> = {
 };
 
 export const VerifiedArtefactsSection = ({
+	artifacts,
 	conversationId,
 	projectId,
 	projectLanguage,
 }: VerifiedArtefactsSectionProps) => {
 	// Fetch all artefacts with content for display
-	const { data: artefacts, isLoading } = useQuery({
-		enabled: !!conversationId,
+	const { data: fetched, isLoading } = useQuery({
+		enabled: !artifacts && !!conversationId,
 		queryFn: () => getVerificationArtefacts(conversationId),
 		queryKey: ["verify", "conversation_artifacts", conversationId],
 	});
 
+	const artefacts = artifacts ?? fetched;
 	const topicsQuery = useVerificationTopicsQuery(projectId);
 	const locale =
 		LANGUAGE_TO_LOCALE[projectLanguage ?? "en"] ?? LANGUAGE_TO_LOCALE.en;

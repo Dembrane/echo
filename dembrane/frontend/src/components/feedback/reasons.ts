@@ -9,10 +9,22 @@ export const REASON_KEYS = [
 	"other",
 ] as const;
 
-export type ReasonKey = (typeof REASON_KEYS)[number];
+export const ABRIDGEMENT_REASONS = [
+	"missing_context",
+	"changed_meaning",
+	"too_long_or_unclear",
+	"other",
+] as const;
+export type ReasonKey =
+	| (typeof REASON_KEYS)[number]
+	| (typeof ABRIDGEMENT_REASONS)[number];
 
 export const reasonLabel = (key: ReasonKey): string => {
 	switch (key) {
+		case "missing_context":
+			return t`Missing context`;
+		case "changed_meaning":
+			return t`Changed the meaning`;
 		case "incorrect":
 			return t`Incorrect or made up`;
 		case "missed_question":

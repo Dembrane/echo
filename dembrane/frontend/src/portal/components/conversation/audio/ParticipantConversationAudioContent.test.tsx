@@ -264,14 +264,60 @@ it("goes from Card 1 to the first follow-up with Explore on and no host cards, o
 	expect(localStorage.getItem("cooldown_c-1_echo")).not.toBeNull();
 });
 
-it("shows the follow-up question, rated in words", async () => {
+it("shows a streaming follow-up and enables ratings once the full question arrives", async () => {
 	state.chunks = [{ id: "ch-1" }];
 	state.messages = [aReply];
 	state.status = "streaming";
-	await renderTalk();
+	const { rerender } = await renderTalk();
 	expect(question()).toBe("A question");
+	expect(screen.queryByTestId("portal-explore-good-button")).toBeNull();
+	state.status = "ready";
+	rerender(page(TALK, 1));
 	expect(deckButton("bad").textContent).toBe("Not helpful");
 	expect(deckButton("good").textContent).toBe("Good question");
+});
+
+it("records host questions, ratings, revisits and complete AI questions, never the prefetched question", async () => {
+	const writes: { event_id: string; data: Record<string, string> }[] = [];
+	const send = vi
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async (_url, init) => {
+			const headers = init?.headers as Record<string, string>;
+			if (headers[PARTICIPANT_TOKEN_HEADER] === "p1.visit.sig")
+				writes.push(JSON.parse(String(init?.body)));
+			return new Response(null, { status: 204 });
+		});
+	try {
+		setParticipantToken("c-1", "p1.visit.sig");
+		state.chunks = [{ id: "ch-1" }];
+		state.project = { default_conversation_description: "Who can join?" };
+		state.status = "streaming";
+		state.messages = [aReply];
+		const { rerender } = await renderTalk();
+		expect(question()).toBe("Who can join?");
+		await waitFor(() => expect(writes).toHaveLength(1));
+		fireEvent.click(deckButton("good"));
+		await waitFor(() => expect(writes).toHaveLength(2));
+		expect(writes[1].data).toEqual({
+			rating: "good",
+			type: "rating",
+			visit: writes[0].event_id,
+		});
+		state.status = "ready";
+		rerender(page(TALK, 1));
+		await waitFor(() => expect(writes).toHaveLength(3));
+		expect(writes[2].data).toEqual({
+			source: "ai",
+			text: "A question",
+			type: "explore",
+		});
+		fireEvent.click(deckButton("previous"));
+		await waitFor(() => expect(writes).toHaveLength(4));
+		expect(writes[3].data).toEqual(writes[0].data);
+		expect(writes[3].event_id).not.toEqual(writes[0].event_id);
+	} finally {
+		send.mockRestore();
+	}
 });
 
 it("asks for a new follow-up only after moving past the last generated card and starts the 10-second cooldown", async () => {

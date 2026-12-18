@@ -15,7 +15,8 @@ export type FeedbackTargetType =
 	| "chat_message"
 	| "report"
 	| "conversation_summary"
-	| "transcript";
+	| "transcript"
+	| "abridged_transcript";
 export type FeedbackRating = "up" | "down";
 
 export interface ResponseFeedback {
@@ -135,7 +136,10 @@ const setResponseFeedback = async (
 			rating: input.rating,
 			reasons: input.reasons ?? [],
 			session_replay_url:
-				posthog.get_session_replay_url?.({ withTimestamp: true }) ?? undefined,
+				input.targetType === "chat_message"
+					? (posthog.get_session_replay_url?.({ withTimestamp: true }) ??
+						undefined)
+					: undefined,
 			target_id: input.targetId,
 			target_type: input.targetType,
 		}),

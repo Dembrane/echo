@@ -12,6 +12,7 @@ import {
 	SignpostIcon,
 } from "@phosphor-icons/react";
 import type { ReceiptItemView, ReceiptKind, ReceiptPlanEntry } from "@/lib/api";
+import { kindLabel } from "@/lib/receiptKind";
 
 /**
  * The names of receipt cards and kinds. The deck, the receipt page and the shared receipt
@@ -31,28 +32,7 @@ export const KIND_ICON: Record<ReceiptKind, Icon> = {
 	todo: CheckSquareIcon,
 };
 
-export const kindLabel = (kind: ReceiptKind): string => {
-	switch (kind) {
-		case "need":
-			return t`Need`;
-		case "observation":
-			return t`Observation`;
-		case "distinction":
-			return t`Distinction`;
-		case "practice":
-			return t`Practice`;
-		case "idea":
-			return t`Idea`;
-		case "objection":
-			return t`Objection`;
-		case "question":
-			return t`Question`;
-		case "decision":
-			return t`Decision`;
-		case "todo":
-			return t`To do`;
-	}
-};
+export { kindLabel } from "@/lib/receiptKind";
 
 /**
  * A card's heading: Title; Summary for the composed summary, or a summary's own label on a

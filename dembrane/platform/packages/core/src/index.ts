@@ -1,3 +1,4 @@
+export * from "./abridgement";
 export { assetPath, bootAssets, configureAssets, isCompiled, missingAssets } from "./assets";
 export * from "./catalog";
 export { type Actor, type OperationContext, userId } from "./context";

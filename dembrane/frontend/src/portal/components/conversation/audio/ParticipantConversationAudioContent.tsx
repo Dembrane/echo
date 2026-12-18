@@ -271,6 +271,7 @@ This transcript will be anonymized and your host will not be able to listen to y
 				}
 			>
 				<ExploreStage
+					conversationId={conversationId}
 					welcome={welcome}
 					hostCards={hostCards}
 					exploreOn={exploreOn}

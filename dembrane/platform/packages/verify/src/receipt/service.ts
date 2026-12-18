@@ -1124,7 +1124,8 @@ export async function decideItem(
   const { conversation: conv, project } = await open(ctx, conversationId, token);
   const row = await mutate(ctx, conversationId, project, (r, at) => {
     const { item, index } = findItem(r, itemId);
-    if (item.rev !== body.rev) throw itemChanged();
+    if (item.rev !== body.rev || revisingNow(item.revising_at, at)) throw itemChanged();
+    if (item.status === body.status) return null;
     const stamp = at.toISOString();
     const next: ReceiptItem = {
       ...item,
@@ -1234,6 +1235,8 @@ export async function editItem(
       : applyVersion(current, "manual_edit", snapshot as never, stamp);
     next = { ...next, shown_at: next.shown_at ?? stamp };
     if (body.approve) next = { ...next, status: "approved", decided_at: stamp };
+    else if (next.rev !== current.rev && current.status === "approved")
+      next = { ...next, decided_at: stamp };
     return withItem(r, index, next, current);
   });
   return viewOf(ctx, row, conv, ctx.d.now());

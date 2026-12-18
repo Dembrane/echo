@@ -193,13 +193,15 @@ export const ParticipantConversationAudio = () => {
 				return {
 					...writer,
 					seal: () => {
-						const until = writer.recordedAt ?? new Date().toISOString();
+						// Verify selects feedback by the end of each recording interval.
+						const cutAt = new Date();
+						const until = cutAt.toISOString();
 						const landed = new Promise<void>((resolve, reject) => {
 							landingsRef.current.set(until, { reject, resolve });
 						});
 						landed.catch(() => {});
 						lastChunkRef.current = { landed, until };
-						return writer.seal().catch(() => settleLanding(until, false));
+						return writer.seal(cutAt).catch(() => settleLanding(until, false));
 					},
 				};
 			},
