@@ -13,8 +13,8 @@ import {
 } from "@mantine/core";
 import {
 	CaretDownIcon,
-	ChecksIcon,
 	PlusIcon,
+	SealCheckIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -203,7 +203,7 @@ export function HostAnswerSettings({
 					variant={checked ? "light" : "subtle"}
 					color={checked ? undefined : "gray"}
 					aria-label={label}
-					leftSection={<ChecksIcon size={17} />}
+					leftSection={<SealCheckIcon size={17} />}
 					rightSection={<CaretDownIcon size={12} />}
 				>
 					{checked && !structured

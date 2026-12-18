@@ -24,6 +24,7 @@ import { SaveStatus } from "@/components/form/SaveStatus";
 import { useProjectLegalQuery } from "@/components/project/ProjectLegalBasisSection";
 import { ENABLE_PARTICIPANT_EMAIL } from "@/config";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { track } from "@/lib/analytics/events";
 import type { VerificationTopicsResponse } from "@/lib/api";
 import type {
@@ -119,6 +120,7 @@ export const PortalSectionEditor = ({
 	isVerificationTopicsLoading,
 }: PortalSectionEditorProps) => {
 	const navigate = useI18nNavigate();
+	const eventRequired = useWorkspace().workspace?.tier === "free";
 	const wide = useMediaQuery("(min-width: 62em)", true);
 	const [previewOpen, preview] = useDisclosure(false);
 	const mobilePreview = useRef<HTMLDivElement>(null);
@@ -251,13 +253,23 @@ export const PortalSectionEditor = ({
 			showScreen,
 		],
 	);
-	const screen = pickedScreen ?? open?.screen ?? SECTIONS[section].screens[0];
+	const mapEnabled =
+		page.values.is_verify_enabled &&
+		page.values.receipt_template.popcorns.on &&
+		page.values.portal_card_settings?.journey?.map !== false;
+	const requestedScreen =
+		pickedScreen ?? open?.screen ?? SECTIONS[section].screens[0];
+	const screen =
+		requestedScreen === "map" && !mapEnabled ? "receipt" : requestedScreen;
 	const screens = useMemo(() => {
 		const list = [...SECTIONS[section].screens];
 		if (open && !list.includes(open.screen)) list.unshift(open.screen);
-		if (cardEditor) list.push("verify-deck", "receipt", "map");
+		if (cardEditor) {
+			list.push("verify-deck", "receipt");
+			if (mapEnabled) list.push("map");
+		}
 		return list;
-	}, [section, open, cardEditor]);
+	}, [section, open, cardEditor, mapEnabled]);
 
 	// "Try it" on Explore and Verify (ECHO-1061): the real result replaces the example.
 	const trySection: TrySection | null = cardEditor
@@ -320,6 +332,7 @@ export const PortalSectionEditor = ({
 		() =>
 			buildPreviewMessage({
 				card: cardEditor ? selection : undefined,
+				eventRequired,
 				highlight:
 					pickedHighlight ??
 					(cardEditor && selection?.step === 0 && screen === "recording"
@@ -356,6 +369,7 @@ export const PortalSectionEditor = ({
 			}),
 		[
 			section,
+			eventRequired,
 			selection,
 			cardEditor,
 			images,

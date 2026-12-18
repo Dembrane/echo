@@ -260,6 +260,41 @@ describe("the map in the preview", () => {
 		expect(map.nodes).toHaveLength(12);
 	});
 
+	it("removes the previous map when its step is switched off, keeping the receipt", () => {
+		const client = seeded("finish");
+		expect(mapOf(client)).toBeDefined();
+		const message = buildPreviewMessage({
+			highlight: null,
+			legal: null,
+			screen: "map",
+			tags: [],
+			topics: undefined,
+			values: {
+				...portalDefaults({ id: "p1", language: "en" } as Project),
+				is_verify_enabled: true,
+				portal_card_settings: {
+					explore: [],
+					hostImages: [],
+					journey: { map: false, order: [], receipt: true },
+				},
+				receipt_template: {
+					...DEFAULT_RECEIPT_TEMPLATE,
+					popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+				},
+			},
+		});
+		seedPreview(client, "p1", message);
+		expect(mapOf(client)).toBeUndefined();
+		expect(
+			client.getQueryData([
+				"verify",
+				"receipt-shared",
+				"p1",
+				PREVIEW_SHARE_TOKEN,
+			]),
+		).toMatchObject({ map_enabled: false });
+	});
+
 	it("has no map while Popcorns are off", () => {
 		const client = new QueryClient();
 		seedPreview(

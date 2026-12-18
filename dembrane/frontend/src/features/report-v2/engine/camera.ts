@@ -42,6 +42,10 @@ export {
 	type Tier,
 };
 
+/** Marker maps use the card face for the phrase as soon as four short
+ * lines fit. The normal report cards also have a heading and need more room. */
+export const MARKER_TEXT_MIN_PX = 88;
+
 /** Motion timing constants (architecture 7.3 & DDW capabilities). */
 export const MORPH_TOTAL_MS = 1180;
 export const MORPH_STAGGER_MAX_MS = 180;
@@ -487,7 +491,10 @@ export function resolveChapterCamera(
 		// In marker mode the point details are already open in a sheet. Keep
 		// the selected dot and its neighbours in the area above the sheet.
 		if (view.markers && view.selectedId === target.id) {
-			const k = Math.min(0.7, stage.w / (box.w * 3));
+			const k = Math.min(
+				(MARKER_TEXT_MIN_PX - 4) / box.w,
+				stage.w / (box.w * 3),
+			);
 			return centreAt(node, k, { h: stage.h * 0.68, w: stage.w });
 		}
 		const fitOneK = Math.min(

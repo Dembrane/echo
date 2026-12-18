@@ -17,10 +17,6 @@ import {
 	ArrowUpIcon,
 	CaretDownIcon,
 	CaretRightIcon,
-	ChecksIcon,
-	MapTrifoldIcon,
-	PlusCircleIcon,
-	ReceiptIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { RECEIPT_KINDS, type ReceiptTemplate } from "@/lib/receiptTemplate";
@@ -30,6 +26,7 @@ import type { PortalFormValues } from "../portalForm";
 import type { CardRow } from "./cardRows";
 import styles from "./ExploreCardSettings.module.css";
 import { useFinishOptions } from "./finish";
+import { PlaylistStep, type StepKind } from "./PlaylistStep";
 import type { CardSelection, SectionProps } from "./types";
 import { useVerifyOptions } from "./verify";
 
@@ -111,7 +108,6 @@ type EndScreen = NonNullable<CardSelection["screen"]>;
 
 function EndStep({
 	label,
-	icon,
 	checked,
 	onChange,
 	disabled,
@@ -123,48 +119,32 @@ function EndStep({
 	onExpand,
 }: {
 	label: string;
-	icon: ReactNode;
 	checked?: boolean;
 	disabled?: boolean;
 	onChange?: (on: boolean) => void;
 	children?: ReactNode;
 	description: string;
 	select: () => void;
-	name: string;
+	name: StepKind;
 	open?: boolean;
 	onExpand?: () => void;
 }) {
 	const expandable = !!onExpand && checked !== false;
-	const Caret = open ? CaretDownIcon : CaretRightIcon;
 	return (
-		<Box
+		<PlaylistStep
 			id={name}
-			data-open={(expandable && open) || undefined}
-			className={styles.module}
-			{...testId(`portal-editor-journey-${name}`)}
-		>
-			<Group gap="xs" pr="sm" wrap="nowrap" align="flex-start">
-				<UnstyledButton
-					className={styles.summary}
-					data-journey
-					aria-expanded={expandable ? !!open : undefined}
-					onClick={() => {
-						select();
-						if (expandable) onExpand?.();
-					}}
-				>
-					{icon}
-					<Stack gap={2} miw={0} flex={1}>
-						<Text size="sm">{label}</Text>
-						<Text size="xs" c="dimmed">
-							{description}
-						</Text>
-					</Stack>
-					{expandable && <Caret size={16} aria-hidden />}
-				</UnstyledButton>
-				{onChange && (
+			kind={name}
+			label={label}
+			description={description}
+			expanded={expandable ? !!open : undefined}
+			testId={`portal-editor-journey-${name}`}
+			onSelect={() => {
+				select();
+				if (expandable) onExpand?.();
+			}}
+			actions={
+				onChange && (
 					<Switch
-						mt={12}
 						checked={checked}
 						aria-label={label}
 						disabled={disabled}
@@ -175,10 +155,11 @@ function EndStep({
 							select();
 						}}
 					/>
-				)}
-			</Group>
+				)
+			}
+		>
 			{expandable && open && <Box className={styles.content}>{children}</Box>}
-		</Box>
+		</PlaylistStep>
 	);
 }
 
@@ -231,7 +212,6 @@ export function JourneyEnd({
 		order: [],
 		receipt: true,
 	};
-	const included = verify && journey.receipt;
 	const items = reviewRows(rows, template, journey.order);
 	const move = (index: number, delta: number) => {
 		const order = items.map((i) => i.id);
@@ -261,7 +241,7 @@ export function JourneyEnd({
 	const linked = active.length - builtins.length;
 	const selection = builtins.map((i) => i.label);
 	if (linked) selection.push(`+${linked}`);
-	const mapAllowed = included && template.popcorns.on;
+	const mapAllowed = verify && template.popcorns.on;
 
 	// Old editor bookmarks arrive at the matching playlist step.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: open the bookmarked step only on arrival.
@@ -284,7 +264,6 @@ export function JourneyEnd({
 			<EndStep
 				name="verify"
 				label={t`Verify`}
-				icon={<ChecksIcon size={20} />}
 				checked={verify}
 				disabled={readOnly}
 				select={() => select("verify-deck")}
@@ -409,7 +388,6 @@ export function JourneyEnd({
 			<EndStep
 				name="receipt"
 				label={t`Receipt`}
-				icon={<ReceiptIcon size={20} />}
 				description={t`Thank you message and closing actions`}
 				select={() => select("receipt")}
 				open={open === "receipt"}
@@ -481,23 +459,6 @@ export function JourneyEnd({
 								})
 							}
 						/>
-						{verify && (
-							<Switch
-								label={t`Show approved cards`}
-								checked={included}
-								onChange={(event) => {
-									const on = event.currentTarget.checked;
-									onChange({
-										journey: {
-											...journey,
-											map: on && journey.map,
-											receipt: on,
-										},
-										...(!on && { is_project_invite_enabled: false }),
-									});
-								}}
-							/>
-						)}
 						{props.flags.showReportNotifications &&
 							finish.options.notifications.body}
 						{finish.options.event.body}
@@ -507,7 +468,6 @@ export function JourneyEnd({
 			<EndStep
 				name="map"
 				label={t`Map`}
-				icon={<MapTrifoldIcon size={20} />}
 				checked={mapAllowed && journey.map}
 				disabled={readOnly || !mapAllowed}
 				open={open === "map"}
@@ -515,23 +475,22 @@ export function JourneyEnd({
 				description={
 					mapAllowed
 						? t`Show approved popcorns on a map.`
-						: t`Show approved cards on the receipt and enable popcorns in Verify.`
+						: t`Enable Verify and Popcorns to show the map.`
 				}
 				onChange={(on) => onChange({ journey: { ...journey, map: on } })}
 				select={() => select("map")}
 			>
-				{finish.options.map.body}
+				<Box className={styles.panel}>{finish.options.map.body}</Box>
 			</EndStep>
 			<EndStep
 				name="invite"
 				label={t`Create a dembrane portal`}
-				icon={<PlusCircleIcon size={20} />}
-				checked={included && v.is_project_invite_enabled}
-				disabled={readOnly || !included}
+				checked={verify && v.is_project_invite_enabled}
+				disabled={readOnly || !verify}
 				description={
-					included
+					verify
 						? t`Invite participants to start a project from their approved cards.`
-						: t`Show approved cards on the receipt to enable this step.`
+						: t`Enable Verify to offer this step.`
 				}
 				onChange={(on) => onChange({ is_project_invite_enabled: on })}
 				select={() => select(mapAllowed && journey.map ? "map" : "receipt")}

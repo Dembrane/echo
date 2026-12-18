@@ -4109,6 +4109,7 @@ msgstr "Projekt klonen"
 
 #: src/theme.tsx
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
+#: src/portal/components/verify/ReceiptShareTray.tsx
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/TicketPanes.tsx
 #: src/features/support/staff/InboxPanel.tsx
@@ -4713,7 +4714,6 @@ msgid "Copy link"
 msgstr "Link kopieren"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptShareTray.tsx
 #: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.copy_link"
 msgstr "Link kopieren"
@@ -8693,7 +8693,6 @@ msgid "Link"
 msgstr "Link"
 
 #. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptShareTray.tsx
 #: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.copied"
 msgstr "Link kopiert"

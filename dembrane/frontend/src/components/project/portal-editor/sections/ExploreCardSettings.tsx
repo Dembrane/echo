@@ -2,7 +2,6 @@ import { plural, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import {
-	Box,
 	Button,
 	Group,
 	NativeSelect,
@@ -14,11 +13,6 @@ import {
 	TextInput,
 	UnstyledButton,
 } from "@mantine/core";
-import {
-	CaretDownIcon,
-	CaretRightIcon,
-	SparkleIcon,
-} from "@phosphor-icons/react";
 import { format } from "date-fns";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { InfoTip } from "@/components/common/InfoTip";
@@ -30,6 +24,7 @@ import {
 import { testId } from "@/lib/testUtils";
 import classes from "./ExploreCardSettings.module.css";
 import { asCustom, promptOf, promptSuggestions } from "./explorePrompts";
+import { PlaylistStep } from "./PlaylistStep";
 
 interface ExploreCardSettingsProps {
 	cardNumber: number;
@@ -155,55 +150,45 @@ export function ExploreCardSettings({
 	const title = suggestions.find((s) => s.prompt === promptOf(value))?.label;
 	const applyPrompt = (prompt: string) => edit({ mode: "custom", prompt });
 	const tabIds = Array.from({ length: value.rounds + 1 }, (_, n) => n);
-	const Caret = open ? CaretDownIcon : CaretRightIcon;
 	const generate = Array.from({ length: MAX_EXPLORE_ROUNDS }, (_, i) => ({
 		label: countLabel(i + 1),
 		value: String(i + 1),
 	}));
 	return (
-		<Box
-			className={classes.module}
-			data-open={open || undefined}
-			{...testId(`portal-editor-explore-settings-${cardNumber}`)}
+		<PlaylistStep
+			kind="explore"
+			label="Explore"
+			expanded={open}
+			controls={id}
+			testId={`portal-editor-explore-settings-${cardNumber}`}
+			triggerId={`portal-editor-explore-toggle-${cardNumber}`}
+			onSelect={() => {
+				if (!open) onSelect?.(round);
+				setOpen(!open);
+			}}
+			actions={actions}
+			description={
+				!open && (
+					<span
+						style={
+							expired
+								? { color: "var(--mantine-color-orange-text)" }
+								: undefined
+						}
+					>
+						{count}
+						{hasCustom ? (
+							<>
+								{" "}
+								· <Trans>Mixed settings</Trans>
+							</>
+						) : title ? (
+							<> · {title}</>
+						) : null}
+					</span>
+				)
+			}
 		>
-			<Group gap={4} wrap="nowrap" pr={6} align="flex-start">
-				<UnstyledButton
-					type="button"
-					className={classes.summary}
-					aria-controls={id}
-					aria-expanded={open}
-					onClick={() => {
-						if (!open) onSelect?.(round);
-						setOpen(!open);
-					}}
-					{...testId(`portal-editor-explore-toggle-${cardNumber}`)}
-				>
-					<Caret size={14} aria-hidden />
-					<SparkleIcon size={18} weight="duotone" aria-hidden />
-					<Text component="span" size="sm">
-						Explore
-					</Text>
-					{!open && (
-						<Text
-							component="span"
-							size="sm"
-							c={expired ? "orange" : "dimmed"}
-							className={classes.details}
-						>
-							{count}
-							{hasCustom ? (
-								<>
-									{" "}
-									· <Trans>Mixed settings</Trans>
-								</>
-							) : title ? (
-								<> · {title}</>
-							) : null}
-						</Text>
-					)}
-				</UnstyledButton>
-				{actions && <Box mt={5}>{actions}</Box>}
-			</Group>
 			<section
 				hidden={!open}
 				id={id}
@@ -505,6 +490,6 @@ export function ExploreCardSettings({
 					</div>
 				)}
 			</section>
-		</Box>
+		</PlaylistStep>
 	);
 }

@@ -59,20 +59,22 @@ const host = z.discriminatedUnion("kind", [
 
 // The map and project invitation have independent permission checks. A step
 // here controls navigation only and can never grant access to another group.
-const journey = z
-  .strictObject({
-    receipt: z.boolean(),
-    map: z.boolean(),
-    thankYouTitle: z.string().max(180).optional(),
-    thankYouSubtitle: z.string().max(1000).optional(),
-    recordAnother: z.boolean().optional(),
-    sessionQr: z.boolean().optional(),
-    order: z
-      .array(z.union([z.enum(["title", "summary", "popcorns", "demographics"]), z.uuid()]))
-      .max(16)
-      .refine((ids) => new Set(ids).size === ids.length),
-  })
-  .refine((v) => !v.map || v.receipt);
+const journey = z.strictObject({
+  // Older playlists persisted an optional display choice. Approved cards now always appear.
+  receipt: z
+    .boolean()
+    .default(true)
+    .transform(() => true),
+  map: z.boolean(),
+  thankYouTitle: z.string().max(180).optional(),
+  thankYouSubtitle: z.string().max(1000).optional(),
+  recordAnother: z.boolean().optional(),
+  sessionQr: z.boolean().optional(),
+  order: z
+    .array(z.union([z.enum(["title", "summary", "popcorns", "demographics"]), z.uuid()]))
+    .max(16)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
 
 const settings = z
   .strictObject({

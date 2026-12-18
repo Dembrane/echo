@@ -13,7 +13,7 @@ import {
 	XIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useDeferredValue, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { useReportV2Catalog } from "@/features/report-v2/i18n";
 import type {
@@ -143,7 +143,7 @@ function MapView({
 	own,
 }: Route & { view: PopcornMapView }) {
 	const { i18n } = useLingui();
-	const index = useMemo(() => receiptMapIndex(view), [view]);
+	const fullIndex = useMemo(() => receiptMapIndex(view), [view]);
 	const [viewId, setViewId] = useState("mst");
 	const [search, setSearch] = useState("");
 	const [mine, setMine] = useState(false);
@@ -164,49 +164,63 @@ function MapView({
 		() => new Set(view.nodes.filter((n) => n.mine).map((n) => n.id)),
 		[view],
 	);
+	const texts = useMemo(
+		() =>
+			view.nodes.map((n) =>
+				searchKey(
+					[
+						n.phrase,
+						kindLabel(n.kind),
+						n.quote,
+						n.date,
+						n.date && formatDate(n.date),
+					].join(" "),
+					i18n.locale,
+				),
+			),
+		[view, i18n.locale, formatDate],
+	);
+	const query = useDeferredValue(searchKey(search, i18n.locale));
 	const results = useMemo(() => {
-		const terms = searchKey(search, i18n.locale).split(/\s+/).filter(Boolean);
-		if (!terms.length) return view.nodes;
-		return view.nodes.filter((n) => {
-			const text = searchKey(
-				[
-					n.phrase,
-					kindLabel(n.kind),
-					n.quote,
-					n.date,
-					n.date && formatDate(n.date),
-				].join(" "),
-				i18n.locale,
-			);
-			return terms.every((term) => text.includes(term));
-		});
-	}, [search, view, i18n.locale, formatDate]);
+		if (!query) return view.nodes;
+		const terms = query.split(/\s+/);
+		return view.nodes.filter((_, i) =>
+			terms.every((term) => texts[i].includes(term)),
+		);
+	}, [query, texts, view]);
 	const mineCount = results.filter((n) => n.mine).length;
 	const visible = useMemo(
 		() => (mine ? results.filter((n) => n.mine) : results),
 		[mine, results],
 	);
+	// Rebuild all three layouts from the same subset. Returning to the full
+	// map reuses the original index and its cached layouts.
+	const index = useMemo(
+		() =>
+			visible.length === view.nodes.length || visible.length === 0
+				? fullIndex
+				: receiptMapIndex(view, visible),
+		[visible, fullIndex, view],
+	);
 	const selected = visible.find((n) => n.id === selectedId);
 
-	const mapView = useMemo<EngineView>(() => {
-		const ids =
-			visible === view.nodes ? null : new Set(visible.map((n) => n.id));
-		return {
+	const mapView = useMemo<EngineView>(
+		() => ({
 			arrangeIds: null,
 			belowHorizon: "dim",
 			colorBy: "none",
 			entityMode: "popcorns",
 			focusIds: null,
-			hideUnmatched: true,
 			highlightEdges: [],
-			highlightIds: ids ?? new Set<string>(),
+			highlightIds: new Set<string>(),
 			markers,
-			matchIds: ids,
+			matchIds: null,
 			selectedId,
 			spotlightIds: [],
 			viewId,
-		};
-	}, [viewId, markers, visible, view.nodes, selectedId]);
+		}),
+		[viewId, markers, selectedId],
+	);
 	const camera = useMemo<ChapterCamera>(() => {
 		if (selectedId) return { id: selectedId, type: "closeup" };
 		// When the whole map belongs to this receipt, focus its lead point.
@@ -215,16 +229,8 @@ function MapView({
 				id: visible.find((n) => n.id === view.focus)?.id ?? visible[0].id,
 				type: "closeup",
 			};
-		return { type: mapView.matchIds?.size ? "fit_focus" : "fit_all" };
-	}, [
-		selectedId,
-		mine,
-		mineCount,
-		results.length,
-		visible,
-		view.focus,
-		mapView.matchIds,
-	]);
+		return { type: "fit_all" };
+	}, [selectedId, mine, mineCount, results.length, visible, view.focus]);
 
 	const resetSelection = () => {
 		setSelectedId(null);
@@ -313,7 +319,7 @@ function MapView({
 				/>
 				{view.capped && (
 					<Text size="xs" c="dimmed">
-						<Trans>Showing the 300 newest Popcorns.</Trans>
+						<Trans>Map and search are limited to 300 contributions.</Trans>
 					</Text>
 				)}
 			</div>
@@ -323,20 +329,22 @@ function MapView({
 				aria-label={t`Popcorn map`}
 				{...testId("portal-map-stage")}
 			>
-				<MapCanvas
-					index={index}
-					view={mapView}
-					camera={moved ? undefined : camera}
-					label={t`Tap a point to read it. Drag to move or pinch to zoom.`}
-					onMove={() => {
-						setMoved(true);
-						setSelectedId(null);
-					}}
-					onSelect={(id) => {
-						setSelectedId(id);
-						if (id) setMoved(false);
-					}}
-				/>
+				{visible.length > 0 && (
+					<MapCanvas
+						index={index}
+						view={mapView}
+						camera={moved ? undefined : camera}
+						label={t`Tap a point to read it. Drag to move or pinch to zoom.`}
+						onMove={() => {
+							setMoved(true);
+							setSelectedId(null);
+						}}
+						onSelect={(id) => {
+							setSelectedId(id);
+							if (id) setMoved(false);
+						}}
+					/>
+				)}
 				{!visible.length && (
 					<Text className={classes.empty} role="status">
 						<Trans>No matching contributions</Trans>

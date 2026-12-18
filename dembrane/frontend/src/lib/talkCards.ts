@@ -18,6 +18,7 @@ export interface JourneySettings {
 	thankYouSubtitle?: string;
 	recordAnother?: boolean;
 	sessionQr?: boolean;
+	/** Legacy wire field. Approved cards are always part of the receipt. */
 	receipt: boolean;
 	map: boolean;
 	/** Review blocks, identified by built-in name or persistent host ID. */

@@ -169,6 +169,9 @@ run("participant email flag and cross-pollination", () => {
         portal_card_settings: { explore: [], hostImages: [], journey: { ...journey, ...changes } },
       });
     const copy = { thankYouTitle: "Thank you", thankYouSubtitle: "Your response was recorded." };
+    const legacy = await save({ receipt: false });
+    expect(legacy.status).toBe(200);
+    expect(await legacy.json()).toMatchObject({ portal_card_settings: { journey } });
     expect((await save({})).status).toBe(200);
     const saved = await save(copy);
     expect(saved.status).toBe(200);

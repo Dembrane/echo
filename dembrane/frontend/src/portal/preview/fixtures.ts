@@ -421,15 +421,16 @@ export function seedPreview(
 	// With Popcorns on, the receipt screen offers "See the map": its read-only receipt and
 	// its map are the made-up receipt's.
 	if (
-		message.screen === "map" ||
-		(project.is_verify_enabled &&
-			previewPlan(message).some((p) => p.block === "popcorns"))
+		project.is_verify_enabled &&
+		previewPlan(message).some((p) => p.block === "popcorns")
 	) {
 		client.setQueryData(sharedKey(projectId), previewSharedReceipt(message));
-		client.setQueryData(mapKey(projectId), previewMap(message));
-	} else
-		for (const queryKey of [sharedKey(projectId), mapKey(projectId)])
-			client.removeQueries({ exact: true, queryKey });
+		if (project.portal_card_plan?.journey?.map !== false) {
+			client.setQueryData(mapKey(projectId), previewMap(message));
+			return;
+		}
+	} else client.removeQueries({ exact: true, queryKey: sharedKey(projectId) });
+	client.removeQueries({ exact: true, queryKey: mapKey(projectId) });
 }
 
 /**

@@ -661,7 +661,6 @@ export async function getSharedReceipt(
     throw notFound();
   if (!project.is_verify_enabled) throw new ForbiddenError("verify.not_enabled");
   const journey = readPortalCards(project.portal_card_settings)?.journey;
-  if (journey && !journey.receipt) throw notFound();
   const row = await ctx.store.receipt(conversationId);
   if (!row?.receipt) throw notFound();
   const view = toSharedView(
@@ -823,12 +822,12 @@ async function popcornMap(
   if (!entries.length) return { nodes: [], edges: [], focus: null, capped: false, scope };
   const phrases = [...new Set(entries.map((e) => e.row.phrase))];
   const have = await vectorsFor(ctx, project.id, conversation.id, phrases);
-  const edges = memoTree(
+  const tree = memoTree(
     project.id,
     entries,
     entries.map((e) => have.get(e.row.phrase) ?? null),
   );
-  return toMapView(entries, { conversationId: conversation.id, capped, scope, edges });
+  return toMapView(entries, { conversationId: conversation.id, capped, scope, ...tree });
 }
 
 // ── the fast pass ────────────────────────────────────────────────────

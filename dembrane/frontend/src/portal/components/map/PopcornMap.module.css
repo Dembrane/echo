@@ -24,15 +24,16 @@
 }
 .search {
 	background: var(--app-surface);
-	border: 1px solid var(--app-rule-color);
-	border-radius: 999px;
+	border-inline: 1px solid var(--app-control-rule);
 	color: var(--app-muted);
 	min-height: 46px;
 	padding-inline: 16px 4px;
 }
 .search:focus-within {
-	outline: 2px solid var(--app-control-rule);
-	outline-offset: 1px;
+	border-color: var(--app-text);
+	box-shadow:
+		inset 1px 0 var(--app-text),
+		inset -1px 0 var(--app-text);
 }
 .search input {
 	color: var(--app-text);
@@ -60,7 +61,6 @@
 	place-items: center;
 	width: 44px;
 	height: 44px;
-	border-radius: 50%;
 	color: inherit;
 	cursor: pointer;
 }
@@ -132,10 +132,9 @@
 }
 .legend {
 	border: 1px solid var(--app-rule-color);
-	border-radius: 999px;
 	background: var(--app-surface);
 	font-size: 14px;
-	min-height: 42px;
+	min-height: 44px;
 	padding: 6px 16px;
 	color: var(--app-text);
 	cursor: pointer;
@@ -158,7 +157,7 @@
 .locate {
 	border: 1px solid var(--app-rule-color);
 	background: var(--app-surface);
-	margin-left: auto;
+	margin-inline-start: auto;
 }
 .locate:disabled {
 	opacity: 0.45;

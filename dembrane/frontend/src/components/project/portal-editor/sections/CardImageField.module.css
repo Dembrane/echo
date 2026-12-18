@@ -1,20 +1,13 @@
-.step {
-	border-block: 1px solid var(--app-rule-color);
-	background: color-mix(in srgb, var(--app-text) 3%, transparent);
-	padding: 10px 12px 14px;
-	min-width: 0;
+.fields {
+	padding: 0 12px 12px;
 }
-.step:focus-within {
-	border-block-color: var(--app-control-rule);
-}
-.step svg {
-	flex: none;
-}
-.step :global(.mantine-Input-input) {
+.fields :global(.mantine-Input-input) {
 	resize: none;
 }
-.host {
-	container-type: inline-size;
+@container (max-width: 480px) {
+	.fields {
+		padding: 0 8px 8px;
+	}
 }
 .attachment {
 	min-width: 0;
@@ -48,5 +41,13 @@
 	}
 	.attachment[data-editing] > img {
 		grid-column: 1 / -1;
+	}
+}
+@container (max-width: 340px) {
+	.toolbar {
+		width: 100%;
+	}
+	.toolbar > :last-child {
+		margin-inline-start: auto;
 	}
 }

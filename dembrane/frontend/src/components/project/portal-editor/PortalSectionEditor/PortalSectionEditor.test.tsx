@@ -1253,19 +1253,49 @@ describe("Playlist", () => {
 			]
 		)[0].payload;
 	};
-	it("opens the map without enabling it or changing the project", () => {
+	it("keeps a disabled map out of the preview without editing the project", () => {
 		renderPage("explore", "description");
 		expect(screen.getByRole("heading", { name: "Playlist" })).toBeTruthy();
 		expect(screen.queryByTestId("portal-question-feedback")).toBeNull();
 		open("map");
-		expect((lastMessage.current as PreviewMessage).screen).toBe("map");
+		expect((lastMessage.current as PreviewMessage).screen).toBe("receipt");
 		expect(updateMutateAsync).not.toHaveBeenCalled();
 	});
+	it("follows the map switch independently of the choice to include other participants", () => {
+		renderPage("explore", "description", {
+			is_receipt_map_shared: true,
+			is_verify_enabled: true,
+			portal_card_settings: {
+				explore: [],
+				hostImages: [],
+				journey: { map: true, order: [], receipt: true },
+			},
+			receipt_template: {
+				...DEFAULT_RECEIPT_TEMPLATE,
+				popcorns: { ...DEFAULT_RECEIPT_TEMPLATE.popcorns, on: true },
+			},
+		});
+		const preview = () => lastMessage.current as PreviewMessage;
+		open("map");
+		expect(preview().screen).toBe("map");
+		fireEvent.click(screen.getByTestId("portal-editor-map-scope-switch"));
+		expect(preview().project.is_receipt_map_shared).toBe(false);
+		expect(preview().screen).toBe("map");
+		const toggle = screen.getByRole("switch", { name: "Map" });
+		fireEvent.click(toggle);
+		expect(preview().screen).toBe("receipt");
+		expect(preview().project.portal_card_plan?.journey?.map).toBe(false);
+		fireEvent.click(toggle);
+		expect(preview().screen).toBe("map");
+		expect(preview().project.is_receipt_map_shared).toBe(false);
+	});
+
 	it("saves the thank-you text and actions on the receipt without changing the review template", async () => {
 		vi.useFakeTimers();
 		renderPage("explore", "description", { is_verify_enabled: true });
 		open("receipt");
 		expect(screen.queryByTestId("portal-editor-journey-finish")).toBeNull();
+		expect(screen.queryByText("Show approved cards")).toBeNull();
 		const subtitle = screen.getByTestId(
 			"portal-editor-receipt-subtitle",
 		) as HTMLTextAreaElement;

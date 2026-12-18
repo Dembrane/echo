@@ -25,7 +25,7 @@ export const ParticipantLayout = () => {
 	const { pathname } = useLocation();
 	const { projectId, conversationId } = useParams();
 	const isReportPage = pathname.includes("report");
-	const canRecord = !isReportPage && !/\/receipt\/?$/.test(pathname);
+	const canRecord = !isReportPage && !/\/(?:receipt|finish)\/?$/.test(pathname);
 
 	// Resolve the whitelabel logo here, not in ParticipantHeader: the report
 	// page renders without the header and Logo spins until the context resolves.
@@ -83,7 +83,7 @@ export const ParticipantLayout = () => {
 		<OutboxProvider>
 			<I18nProvider>
 				<Toaster />
-				<IncognitoFrame active={incognito}>
+				<IncognitoFrame active={canRecord && incognito}>
 					{!conversationId ? (
 						content
 					) : projectQuery.isPending ? (

@@ -118,8 +118,7 @@ const Finish = () => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const { mutate, isPending } = useSubmitNotificationParticipant();
 	const journey = project.data?.portal_card_plan?.journey;
-	const verifyOn =
-		Boolean(project.data?.is_verify_enabled) && journey?.receipt !== false;
+	const verifyOn = Boolean(project.data?.is_verify_enabled);
 	const {
 		data: available,
 		isLoading: receiptLoading,

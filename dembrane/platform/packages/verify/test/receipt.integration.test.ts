@@ -394,7 +394,8 @@ run("the receipt routes", () => {
       hostImages: [],
       explore: [],
       journey: {
-        receipt: true,
+        // Older projects could hide their approved cards. Their map remains off.
+        receipt: false,
         map: false,
         order: ["title", one, "summary", two, privateId, "popcorns"],
       },

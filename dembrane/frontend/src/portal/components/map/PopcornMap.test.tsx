@@ -219,6 +219,62 @@ describe("PopcornMap", () => {
 		expect(point("kinds", "a").y).not.toBe(point("kinds", "c").y);
 	});
 
+	it("reconnects matches by their own distances and removes empty days and categories", async () => {
+		// The server's receipt-map test packs four points whose full tree is
+		// a star around b. Removing b must connect a and c via d.
+		const view: PopcornMapView = {
+			...mixed,
+			edges: [
+				{ distance: 0.1853, source: "b", target: "d" },
+				{ distance: 0.4226, source: "a", target: "b" },
+				{ distance: 0.4226, source: "b", target: "c" },
+			],
+			nodes: [
+				{ ...node("a", true), date: "2026-12-01", phrase: "Bus stops" },
+				{
+					...node("b", false),
+					date: "2026-12-02",
+					kind: "need",
+					phrase: "Bikes",
+				},
+				{ ...node("c", false), date: "2026-12-03", phrase: "Bus routes" },
+				{ ...node("d", true), date: "2026-12-03", phrase: "Bus seats" },
+			],
+			pairs: "AQb0HAACCEIBBAhCAAYocAIG3H4ABECc",
+		};
+		const data = vi.spyOn(CanvasMapEngine.prototype, "setData");
+		renderMap({ view });
+		const input = await screen.findByRole("searchbox");
+		fireEvent.change(input, { target: { value: "bus" } });
+		const shown = data.mock.calls.at(-1);
+		if (!shown) throw new Error("Missing filtered map");
+		const [index, layouts] = shown;
+		expect([...index.popcorns.keys()]).toEqual(["a", "c", "d"]);
+		expect(index.popcornEdges).toEqual([
+			{ a: "a", b: "d", distance: 0.7178 },
+			{ a: "c", b: "d", distance: 0.8119 },
+		]);
+		expect(layouts.get("timeline")?.popcorns?.guides).toMatchObject([
+			{ timeKey: "2026-12-01" },
+			{ timeKey: "2026-12-03" },
+		]);
+		expect(layouts.get("kinds")?.popcorns?.guides).toHaveLength(1);
+		expect(JSON.stringify(index.artifact)).not.toContain(view.pairs);
+		fireEvent.click(screen.getByTestId("portal-map-mine"));
+		expect(data.mock.calls.at(-1)?.[0].popcornEdges).toEqual([
+			{ a: "a", b: "d", distance: 0.7178 },
+		]);
+		fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+		expect(data.mock.calls.at(-1)?.[0].popcorns.size).toBe(4);
+		expect(requests).toHaveLength(1);
+	});
+
+	it("keeps older maps connected across a removed bridge, without assigning a similarity", () => {
+		const subset = receiptMapIndex(mixed, [mixed.nodes[0], mixed.nodes[2]]);
+		expect(subset.popcornEdges).toEqual([{ a: "a", b: "c", distance: 1 }]);
+		expect(receiptMapIndex(mixed, [mixed.nodes[1]]).popcornEdges).toEqual([]);
+	});
+
 	it("gives a busy event day more space without inventing time bins", () => {
 		const nodes = Array.from({ length: 300 }, (_, i) => node(`n${i}`, false));
 		const index = receiptMapIndex({ ...mixed, edges: [], focus: null, nodes });
@@ -293,7 +349,7 @@ describe("PopcornMap", () => {
 		fireEvent.click(fit);
 		expect(filter.getAttribute("aria-pressed")).toBe("true");
 		expect(screen.getAllByRole("listitem")).toHaveLength(1);
-		expect(setView.mock.calls.at(-1)?.[1]?.camera?.type).toBe("fit_focus");
+		expect(setView.mock.calls.at(-1)?.[1]?.camera?.type).toBe("fit_all");
 		fireEvent.click(
 			screen.getByRole("button", { name: "Show all contributions" }),
 		);
@@ -379,7 +435,9 @@ describe("PopcornMap", () => {
 	it("says when the map is capped", async () => {
 		renderMap({ view: { ...mixed, capped: true } });
 		expect(
-			await screen.findByText("Showing the 300 newest Popcorns."),
+			await screen.findByText(
+				"Map and search are limited to 300 contributions.",
+			),
 		).toBeTruthy();
 	});
 

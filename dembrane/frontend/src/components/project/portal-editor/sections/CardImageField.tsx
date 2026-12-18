@@ -11,11 +11,9 @@ import {
 	Tooltip,
 } from "@mantine/core";
 import {
-	ChatCircleTextIcon,
 	CheckIcon,
 	ImageIcon,
 	PencilSimpleIcon,
-	UsersIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { useQueries } from "@tanstack/react-query";
@@ -24,6 +22,7 @@ import { apiJson } from "@/lib/apiJson";
 import type { CardImage, PortalCardSettings } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import styles from "./CardImageField.module.css";
+import { PlaylistStep } from "./PlaylistStep";
 
 // The preview has no network access. Fetch only the editor's saved images,
 // with the host's session, and pass their pixels to the phone.
@@ -101,6 +100,7 @@ export function CardImageField({
 	actions,
 	source,
 	cardNumber,
+	onSelect,
 	title,
 	readOnly,
 	onChange,
@@ -111,6 +111,7 @@ export function CardImageField({
 	image?: CardImage;
 	source?: string | null;
 	cardNumber: number;
+	onSelect?: () => void;
 	title?: string;
 	readOnly: boolean;
 	onChange: (image: CardImage | undefined) => void;
@@ -148,17 +149,15 @@ export function CardImageField({
 	};
 
 	const src = image?.data ?? source;
-	const Kind = title ? UsersIcon : ChatCircleTextIcon;
 	const label = image
 		? t`Replace host question image`
 		: t`Add image to host question`;
 	return (
-		<Stack gap={5} miw={0} className={styles.host}>
-			<Group justify="space-between" gap={4}>
-				<Group gap={8} wrap="nowrap" align="flex-start">
-					<Kind aria-hidden size={18} />
-					<Text size="sm">{title ?? t`Host question`}</Text>
-				</Group>
+		<PlaylistStep
+			kind={title ? "demographics" : "question"}
+			label={title ?? t`Host question`}
+			onSelect={onSelect}
+			actions={
 				<Group gap={2} ml="auto" className={styles.toolbar} wrap="nowrap">
 					{verification}
 					{!readOnly && (
@@ -189,114 +188,119 @@ export function CardImageField({
 					)}
 					{actions}
 				</Group>
-			</Group>
-			{children}
-			{image && (
-				<Group
-					align="flex-start"
-					gap="xs"
-					wrap="nowrap"
-					mt={2}
-					className={styles.attachment}
-					data-editing={editing || undefined}
-				>
-					{src ? (
-						<img
-							src={src}
-							alt={image.alt}
-							style={{
-								flexShrink: 0,
-								height: 56,
-								objectFit: "cover",
-								width: 84,
-							}}
-						/>
-					) : (
-						<Text size="xs" c="dimmed" role="status">
-							{src === null ? t`Could not load this image.` : t`Loading image…`}
-						</Text>
-					)}
-					{editing && !readOnly ? (
-						<Group flex={1} miw={0} gap={4} wrap="nowrap" align="flex-start">
-							<Textarea
-								autosize
-								autoFocus
-								flex={1}
-								miw={0}
-								aria-label={t`Image description`}
-								placeholder={t`Image description`}
-								description={t`Describe what matters for someone who cannot see the image.`}
-								inputWrapperOrder={["input", "description"]}
-								maxLength={500}
-								value={image.alt}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" || e.key === "Escape") {
-										e.preventDefault();
-										setEditing(false);
-									}
+			}
+		>
+			<Stack gap={5} miw={0} className={styles.fields}>
+				{children}
+				{image && (
+					<Group
+						align="flex-start"
+						gap="xs"
+						wrap="nowrap"
+						mt={2}
+						className={styles.attachment}
+						data-editing={editing || undefined}
+					>
+						{src ? (
+							<img
+								src={src}
+								alt={image.alt}
+								style={{
+									flexShrink: 0,
+									height: 56,
+									objectFit: "cover",
+									width: 84,
 								}}
-								onChange={(e) =>
-									onChange({
-										...image,
-										alt: e.currentTarget.value.replace(/\n/g, " "),
-									})
-								}
-								{...testId(`portal-editor-image-alt-${cardNumber}`)}
 							/>
-							<ActionIcon
-								type="button"
-								size="lg"
-								variant="subtle"
-								aria-label={t`Done`}
-								onClick={() => setEditing(false)}
-							>
-								<CheckIcon size={18} />
-							</ActionIcon>
-						</Group>
-					) : (
-						!readOnly && (
-							<Button
-								size="compact-sm"
-								type="button"
-								variant="subtle"
-								color={image.alt ? "gray" : undefined}
-								my="auto"
-								leftSection={<PencilSimpleIcon size={15} />}
-								onClick={() => setEditing(true)}
-							>
-								{image.alt ? t`Edit description` : t`Add description`}
-							</Button>
-						)
-					)}
-					{!readOnly && (
-						<Tooltip label={t`Remove image`}>
-							<ActionIcon
-								type="button"
-								color="gray"
-								ml={0}
-								my={editing ? 0 : "auto"}
-								aria-label={t`Remove image`}
-								size="lg"
-								variant="subtle"
-								disabled={busy}
-								onClick={() => {
-									setError(false);
-									setEditing(false);
-									onChange(undefined);
-								}}
-								{...testId(`portal-editor-image-remove-${cardNumber}`)}
-							>
-								<XIcon size={17} />
-							</ActionIcon>
-						</Tooltip>
-					)}
-				</Group>
-			)}
-			{error && (
-				<Text size="sm" c="red" role="alert">
-					<Trans>Choose a JPG, PNG or WebP image up to 10 MB.</Trans>
-				</Text>
-			)}
-		</Stack>
+						) : (
+							<Text size="xs" c="dimmed" role="status">
+								{src === null
+									? t`Could not load this image.`
+									: t`Loading image…`}
+							</Text>
+						)}
+						{editing && !readOnly ? (
+							<Group flex={1} miw={0} gap={4} wrap="nowrap" align="flex-start">
+								<Textarea
+									autosize
+									autoFocus
+									flex={1}
+									miw={0}
+									aria-label={t`Image description`}
+									placeholder={t`Image description`}
+									description={t`Describe what matters for someone who cannot see the image.`}
+									inputWrapperOrder={["input", "description"]}
+									maxLength={500}
+									value={image.alt}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" || e.key === "Escape") {
+											e.preventDefault();
+											setEditing(false);
+										}
+									}}
+									onChange={(e) =>
+										onChange({
+											...image,
+											alt: e.currentTarget.value.replace(/\n/g, " "),
+										})
+									}
+									{...testId(`portal-editor-image-alt-${cardNumber}`)}
+								/>
+								<ActionIcon
+									type="button"
+									size="lg"
+									variant="subtle"
+									aria-label={t`Done`}
+									onClick={() => setEditing(false)}
+								>
+									<CheckIcon size={18} />
+								</ActionIcon>
+							</Group>
+						) : (
+							!readOnly && (
+								<Button
+									size="compact-sm"
+									type="button"
+									variant="subtle"
+									color={image.alt ? "gray" : undefined}
+									my="auto"
+									leftSection={<PencilSimpleIcon size={15} />}
+									onClick={() => setEditing(true)}
+								>
+									{image.alt ? t`Edit description` : t`Add description`}
+								</Button>
+							)
+						)}
+						{!readOnly && (
+							<Tooltip label={t`Remove image`}>
+								<ActionIcon
+									type="button"
+									color="gray"
+									ml={0}
+									my={editing ? 0 : "auto"}
+									aria-label={t`Remove image`}
+									size="lg"
+									variant="subtle"
+									disabled={busy}
+									onClick={() => {
+										setError(false);
+										setEditing(false);
+										onChange(undefined);
+									}}
+									{...testId(`portal-editor-image-remove-${cardNumber}`)}
+								>
+									<XIcon size={17} />
+								</ActionIcon>
+							</Tooltip>
+						)}
+					</Group>
+				)}
+				{error && (
+					<Text size="sm" c="red" role="alert">
+						<Trans>Choose a JPG, PNG or WebP image up to 10 MB.</Trans>
+					</Text>
+				)}
+			</Stack>
+		</PlaylistStep>
 	);
 }

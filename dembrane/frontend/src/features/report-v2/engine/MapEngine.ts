@@ -20,6 +20,7 @@ import {
 	easeCinematic,
 	fitLayout,
 	interpolate,
+	MARKER_TEXT_MIN_PX,
 	MAX_K,
 	MORPH_NODE_MS,
 	MORPH_STAGGER_MAX_MS,
@@ -37,7 +38,6 @@ import { createEdgeBuckets, drawEdges, type EdgePoint } from "./draw/edges";
 import { drawGuides } from "./draw/guides";
 import {
 	buildConversationTints,
-	CARD_TITLE_MIN_PX,
 	CardBitmapCache,
 	createNodeBuckets,
 	type DrawnCard,
@@ -396,6 +396,9 @@ export class CanvasMapEngine implements MapEngine {
 	}
 
 	setData(index: MapIndex, layouts: Layouts, labels: EngineLabels): void {
+		// A search can replace the points during a transition. Never finish
+		// a morph into a layout belonging to the previous set of points.
+		if (index !== this.index) this.morph = null;
 		this.index = index;
 		this.layouts = layouts;
 		this.labels = labels;
@@ -671,7 +674,7 @@ export class CanvasMapEngine implements MapEngine {
 		const wy = (py - this.cam.y) / this.cam.k;
 		if (
 			this.view?.markers &&
-			this.cam.k * this.boxes.popcorn.w < CARD_TITLE_MIN_PX
+			this.cam.k * this.boxes.popcorn.w < MARKER_TEXT_MIN_PX
 		) {
 			// Use the nearest visible dot within a 44px touch target.
 			let distance = 22 / this.cam.k;
@@ -1091,13 +1094,12 @@ export class CanvasMapEngine implements MapEngine {
 
 		// Sync edge point map from current renderNodes.
 		this.edgePoints.clear();
-		const visible = this.view.hideUnmatched ? this.view.matchIds : null;
 		const spot =
 			this.morph === null && this.spotlightMap.size > 0
 				? this.spotlightMap
 				: null;
 		for (const [id, rn] of this.renderNodes) {
-			if ((hideBelow && rn.below) || (visible && !visible.has(id))) continue;
+			if (hideBelow && rn.below) continue;
 			const p = spot?.get(id);
 			this.edgePoints.set(id, p ? { alpha: rn.alpha, x: p.x, y: p.y } : rn);
 		}

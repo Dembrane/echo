@@ -361,10 +361,17 @@ run("the popcorn map routes", () => {
       ];
     expect(n).toBe(3);
     expect(first.edges.every((e) => e.distance < 1)).toBe(true);
+    expect(Buffer.from(first.pairs ?? "", "base64")).toHaveLength(3 * 4);
     texts.length = 0;
     const second = await ok(shared(app, p, tokens.issueShare(a)));
     expect(texts).toEqual([]);
     expect(second).toEqual(first);
+    // When the host restricts the map, the cached pair data must shrink with it.
+    await sql`update project set is_receipt_map_shared = false where id = ${p}`;
+    const own = await ok(shared(app, p, tokens.issueShare(a)));
+    expect(own.nodes).toHaveLength(2);
+    expect(own.pairs).toBeUndefined();
+    expect(texts).toEqual([]);
   });
 
   test("vectors: a failing embed still answers 200 with one connected tree", async () => {

@@ -1,0 +1,105 @@
+.step {
+	--edge: var(--app-rule-color);
+	--paper: var(--mantine-color-body);
+	--active: var(--app-text);
+	--accent: var(--app-text);
+	--inset: 12px;
+	min-width: 0;
+	container-type: inline-size;
+	background: color-mix(in srgb, var(--accent) 3%, transparent);
+	border-block: 1px solid var(--edge);
+}
+.step:is([data-kind="explore"], [data-kind="verify"]) {
+	--accent: var(--mantine-primary-color-filled);
+	--active: var(--mantine-primary-color-light-color);
+	--edge: color-mix(
+		in srgb,
+		var(--accent) 25%,
+		var(--mantine-color-default-border)
+	);
+}
+.step:is([data-kind="map"], [data-kind="invite"], [data-kind="receipt"])
+	:global(.mantine-Switch-root) {
+	--app-action-fill: var(--app-text);
+	--app-on-fill: var(--app-surface);
+}
+.step[data-expanded],
+.step:focus-within {
+	border-color: color-mix(in srgb, var(--accent) 42%, var(--edge));
+}
+.header {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding-inline: var(--inset);
+}
+.title {
+	display: flex;
+	align-items: flex-start;
+	flex: 1;
+	min-width: 0;
+	gap: 9px;
+	padding-block: 14px;
+	color: var(--active);
+	font-size: var(--mantine-font-size-sm);
+	line-height: 22px;
+	text-align: start;
+}
+button.title {
+	cursor: pointer;
+}
+button.title:focus:not(:focus-visible) {
+	outline: none;
+}
+button.title:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
+.title svg {
+	flex: none;
+	height: 22px;
+}
+.copy {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.description {
+	margin-inline-start: 10px;
+	color: var(--mantine-color-dimmed);
+}
+.actions {
+	display: flex;
+	align-items: center;
+	min-height: 50px;
+}
+@container (max-width: 480px) {
+	.header {
+		--inset: 8px;
+		gap: 4px;
+	}
+	.title {
+		gap: 6px;
+	}
+	.description {
+		display: block;
+		font-size: var(--mantine-font-size-xs);
+		line-height: 1.4;
+		margin: 2px 0 0;
+	}
+}
+@container (max-width: 340px) {
+	.header:has(.reorder) {
+		display: block;
+		padding-bottom: 6px;
+	}
+	.header:has(.reorder) .title {
+		width: 100%;
+		min-height: 44px;
+		padding-block: 10px 6px;
+	}
+	.reorder {
+		min-height: 36px;
+		justify-content: flex-end;
+	}
+}

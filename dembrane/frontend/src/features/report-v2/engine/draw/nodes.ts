@@ -22,7 +22,13 @@ import type {
 	ReportProject,
 	SpotlightPlacement,
 } from "../../types";
-import { type Camera, DETAIL_K, type Size, type Tier } from "../camera";
+import {
+	type Camera,
+	DETAIL_K,
+	MARKER_TEXT_MIN_PX,
+	type Size,
+	type Tier,
+} from "../camera";
 import { spotlightContentTier } from "../spotlight";
 import type { KindSpriteCache } from "../sprites";
 import { type CanvasTokens, mixColor } from "../tokens";
@@ -63,10 +69,16 @@ const TITLE_MIN_PX = 10;
 const TITLE_LINE_RATIO = 1.28;
 
 /** What a card shows: a plain block, its icon, its title, or its title with detail. */
-export type CardContent = "block" | Tier;
+export type CardContent = "block" | "compact" | Tier;
 
 /** The band of a card `sw` CSS px wide on screen, the camera's tier choosing detail. */
-export function cardContent(tier: Tier, sw: number): CardContent {
+export function cardContent(
+	tier: Tier,
+	sw: number,
+	marker = false,
+): CardContent {
+	if (marker && sw >= MARKER_TEXT_MIN_PX && sw < CARD_TITLE_MIN_PX)
+		return "compact";
 	if (sw < CARD_ICON_MIN_PX) return "block";
 	if (sw < CARD_TITLE_MIN_PX) return "icon";
 	return tier === "detail" ? "detail" : "phrase";
@@ -411,6 +423,19 @@ function drawPopcornContent(
 			ctx.textBaseline = "middle";
 			ctx.fillText(pop.code, cx, cy);
 		}
+		return;
+	}
+
+	if (content === "compact") {
+		// Leave the entire face to the participant's words. A tap opens the
+		// full text, kind, day and (when available) the original quote.
+		const pad = 6;
+		const w = sw - pad * 2;
+		const h = sh - pad * 2;
+		const phrase =
+			fitPhrase(ctx, pop, w, h, 14, 11, tokens, wrapCache) ??
+			floorPhrase(ctx, pop, w, h, 11, tokens, wrapCache);
+		drawPhrase(ctx, phrase, left + pad, top + pad, tokens);
 		return;
 	}
 
@@ -988,7 +1013,11 @@ function paintCardBody(
 				wrapCache,
 			);
 		}
-	} else if (node.type === "project") {
+		return;
+	}
+	// Only the participant map's popcorn markers have a compact face.
+	if (content === "compact") return;
+	if (node.type === "project") {
 		const project = index.projects.get(node.id);
 		if (project) {
 			drawProjectContent(
@@ -1046,6 +1075,7 @@ function drawCard(
 	bitmaps: CardBitmapCache | null,
 	bucketAlpha: number,
 	outlineWidth: number,
+	marker = false,
 ): void {
 	const alpha = Math.max(0, Math.min(1, bucketAlpha * node.alpha));
 	if (alpha <= 0.01) return;
@@ -1055,7 +1085,7 @@ function drawCard(
 	const sh = box.h * effectiveK;
 	const left = drawX * cam.k + cam.x - sw * 0.5;
 	const top = drawY * cam.k + cam.y - sh * 0.5;
-	const content = cardContent(cardTier, sw);
+	const content = cardContent(cardTier, sw, marker);
 
 	if (bitmaps) {
 		const key = cardBitmapKey(node.id, content, dim, colorBy, scale);
@@ -1168,7 +1198,6 @@ export function drawNodes(
 
 	for (const node of renderNodes) {
 		if (node.alpha <= 0.01) continue;
-		if (view.hideUnmatched && filterSet && !filterSet.has(node.id)) continue;
 		if (hideBelow && node.below) continue;
 		const box = node.type === "popcorn" ? boxes.popcorn : boxes.conversation;
 		const placement = spotlights?.get(node.id);
@@ -1239,7 +1268,7 @@ export function drawNodes(
 			const y = moved ? moved.y : node.y;
 			const isMarker = view.markers && node.type === "popcorn";
 			const marked = view.markers?.has(node.id);
-			if (isMarker && box.w * cam.k < CARD_TITLE_MIN_PX) {
+			if (isMarker && box.w * cam.k < MARKER_TEXT_MIN_PX) {
 				const sx = x * cam.k + cam.x;
 				const sy = y * cam.k + cam.y;
 				const radius = Math.max(3, Math.min(18, box.h * cam.k * 0.43));
@@ -1295,6 +1324,7 @@ export function drawNodes(
 					bitmaps,
 					bucketAlpha,
 					marked ? Math.max(3, outlineWidth) : outlineWidth,
+					isMarker,
 				);
 			}
 			drawnOut.push({

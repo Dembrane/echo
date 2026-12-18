@@ -100,7 +100,13 @@ export const PortalPreviewApp = ({ projectId }: { projectId: string }) => {
 	}, [message, queryClient, projectId]);
 
 	const language = message?.project.language;
-	const screen = message?.screen;
+	const screen =
+		message?.screen === "map" &&
+		(!message.project.is_verify_enabled ||
+			!message.project.receipt_template.popcorns.on ||
+			message.project.portal_card_plan?.journey?.map === false)
+			? "receipt"
+			: message?.screen;
 	const reset = message?.reset;
 	// Clicked or typed in since the screen last started.
 	const touched = useRef(false);

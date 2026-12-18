@@ -127,6 +127,7 @@ export function cardFields(
 		settings.journey = {
 			...journey,
 			order: journey.order.filter((id) => retain.has(id)),
+			receipt: true,
 		};
 	}
 	const existing = parseTalkCards(values.default_conversation_description);

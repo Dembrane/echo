@@ -298,8 +298,6 @@ export interface EngineLabels {
 export interface EngineView {
 	/** Draw dots at overview zoom and accent this set consistently across views. */
 	markers?: ReadonlySet<string>;
-	/** Omit non-matching points instead of dimming them. */
-	hideUnmatched?: boolean;
 	entityMode: EntityMode;
 	/** Types of card the building block places but the reader switched off. */
 	hiddenTypes?: readonly NodeType[];

@@ -27,7 +27,11 @@
 	margin-block: 6px;
 }
 .actions :global(.mantine-Button-root) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	flex: 1 1 auto;
+	align-self: stretch;
 }
 .popcorn {
 	display: flex;

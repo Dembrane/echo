@@ -478,6 +478,16 @@ it("leaves no empty footer or session invitation when both are disabled", async 
 	expect(screen.queryByTestId("portal-finish-bar")).toBeNull();
 });
 
+it("always shows approved cards on older receipts without switching on the map", async () => {
+	server.s.exists = true;
+	projectState.data.portal_card_plan = {
+		journey: { map: false, receipt: false },
+	};
+	renderFinish();
+	await screen.findByTestId("portal-finish-share-button");
+	expect(screen.queryByTestId("portal-map-entry-button")).toBeNull();
+});
+
 it("can keep a map and share link without inviting a new recording", async () => {
 	server.s.exists = true;
 	projectState.data.portal_card_plan = {

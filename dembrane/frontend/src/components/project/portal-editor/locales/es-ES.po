@@ -586,6 +586,14 @@ msgstr "Activar notificaciones de informes"
 msgid "Enable Verify"
 msgstr "Habilitar Verificar"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Enable Verify and Popcorns to show the map."
+msgstr "Activa Verify y Popcorns para mostrar el mapa."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Enable Verify to offer this step."
+msgstr "Activa Verify para ofrecer este paso."
+
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 msgid "End date and time"
 msgstr "Fecha y hora de fin"
@@ -1410,16 +1418,16 @@ msgid "Show a link in the sharing menu and at the end of the map. The approved c
 msgstr "Muestra un enlace en el menú para compartir y al final del mapa. Las tarjetas aprobadas aportan contexto al nuevo proyecto."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Show approved cards"
-msgstr "Mostrar tarjetas aprobadas"
+#~ msgid "Show approved cards"
+#~ msgstr "Mostrar tarjetas aprobadas"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Show approved cards on the receipt and enable popcorns in Verify."
-msgstr "Muestra las tarjetas aprobadas en el recibo y activa los popcorns en Verify."
+#~ msgid "Show approved cards on the receipt and enable popcorns in Verify."
+#~ msgstr "Muestra las tarjetas aprobadas en el recibo y activa los popcorns en Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Show approved cards on the receipt to enable this step."
-msgstr "Muestra las tarjetas aprobadas en el recibo para activar este paso."
+#~ msgid "Show approved cards on the receipt to enable this step."
+#~ msgstr "Muestra las tarjetas aprobadas en el recibo para activar este paso."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Show approved popcorns on a map."
@@ -1627,6 +1635,7 @@ msgstr "Consejo: terminar con una pregunta abierta ayuda a que la mesa debata en
 
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
+#: src/components/project/portal-editor/sections/cards.tsx
 #: src/components/project/portal-editor/sections/cards.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Title"

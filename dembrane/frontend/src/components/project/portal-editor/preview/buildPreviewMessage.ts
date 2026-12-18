@@ -39,6 +39,7 @@ export interface PreviewLegal {
 }
 
 interface Input {
+	eventRequired?: boolean;
 	card?: CardSelection;
 	images?: Record<string, string | null | undefined>;
 	values: PortalFormValues;
@@ -99,6 +100,7 @@ export function buildPreviewMessage({
 	legal,
 	topics,
 	screen,
+	eventRequired,
 	highlight,
 	tried,
 	reset = 0,
@@ -147,7 +149,8 @@ export function buildPreviewMessage({
 		...(values.portal_card_settings && {
 			portal_card_plan: previewPlan(values.portal_card_settings, images),
 		}),
-		is_dembrane_event_cta_enabled: values.is_dembrane_event_cta_enabled,
+		is_dembrane_event_cta_enabled:
+			eventRequired || values.is_dembrane_event_cta_enabled,
 		is_get_reply_enabled: values.is_get_reply_enabled,
 		is_project_invite_enabled: values.is_project_invite_enabled,
 		is_project_notification_subscription_allowed:

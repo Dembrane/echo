@@ -1,8 +1,9 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, Drawer, Group, Stack, Text, TextInput } from "@mantine/core";
+import { Drawer, TextInput } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import {
+	ArrowSquareOutIcon,
 	CheckIcon,
 	CopyIcon,
 	DownloadSimpleIcon,
@@ -19,6 +20,8 @@ import {
 	ReadOnlyBadge,
 	saveReceipt,
 } from "@/portal/routes/ParticipantSharedReceipt";
+import receipt from "./ReceiptSection.module.css";
+import classes from "./ReceiptShareTray.module.css";
 
 /** The read-only link: the portal's start link with its path set to `receipt?k=<token>`. */
 export const receiptShareLink = (startLink: string, shareToken: string) => {
@@ -48,9 +51,11 @@ export const ReceiptShareTray = ({
 	const startLink = useProjectSharingLink(project, "portal");
 	const link = startLink ? receiptShareLink(startLink, shareToken) : null;
 	const clipboard = useClipboard({ timeout: 2000 });
-	const native =
-		typeof navigator !== "undefined" && typeof navigator.share === "function";
 	const [nativeFailed, setNativeFailed] = useState(false);
+	const native =
+		!nativeFailed &&
+		typeof navigator !== "undefined" &&
+		typeof navigator.share === "function";
 
 	// The link and the token never go to analytics.
 	const track = (method: "native" | "copy") =>
@@ -61,17 +66,13 @@ export const ReceiptShareTray = ({
 
 	const share = async () => {
 		if (!link) return;
-		if (!native || nativeFailed) {
-			track("copy");
-			clipboard.copy(link);
-			return;
-		}
 		track("native");
 		try {
 			await navigator.share({ title: title ?? undefined, url: link });
 		} catch (error) {
 			if (error instanceof DOMException && error.name === "AbortError") return;
 			setNativeFailed(true);
+			clipboard.copy(link);
 		}
 	};
 
@@ -83,130 +84,131 @@ export const ReceiptShareTray = ({
 			size="auto"
 			title={t`Share or save`}
 			className="ph-no-capture"
-			styles={{ content: { maxHeight: "95dvh", overflowY: "auto" } }}
+			closeButtonProps={{ "aria-label": t`Close` }}
+			classNames={{ body: classes.body, header: classes.header }}
+			styles={{
+				content: {
+					height: "fit-content",
+					marginInline: "auto",
+					maxHeight: "95dvh",
+					maxWidth: "32rem",
+				},
+			}}
 			{...testId("portal-receipt-share-tray")}
 		>
-			<Stack gap="sm" align="center" className="mx-auto max-w-md pb-4">
-				{title && (
-					<Text size="lg" ta="center" className="max-w-full break-words">
-						{title}
-					</Text>
-				)}
-				<ReadOnlyBadge />
-				{link && (
-					<>
-						<Text size="sm" ta="center" c="dimmed">
-							<Trans>
-								Anyone with the link can read the approved title, summaries and
-								popcorns. The link leaves out the transcript and the “Who took
-								part” card.
-							</Trans>
-						</Text>
+			{title && <div className={classes.title}>{title}</div>}
+			{link && (
+				<>
+					<div className={classes.summary}>
 						<QRCode
 							value={link}
-							className="w-[min(50vw,24dvh)]"
+							inverted={false}
+							className={classes.qr}
 							{...testId("portal-receipt-share-qr")}
 						/>
-						<Button
-							variant="filled"
-							disabled={IS_PORTAL_PREVIEW}
-							size="md"
-							fullWidth
-							onClick={() => void share()}
-							leftSection={
-								native && !nativeFailed ? (
-									<ShareNetworkIcon size={18} />
-								) : clipboard.copied ? (
-									<CheckIcon size={18} />
-								) : (
-									<CopyIcon size={18} />
-								)
-							}
-							{...testId("portal-receipt-share-link-button")}
-						>
-							{native && !nativeFailed ? (
+						<div className={classes.details}>
+							<ReadOnlyBadge />
+							<p>
+								<Trans>
+									Anyone with the link can read the approved title, summaries
+									and popcorns. The link leaves out the transcript and the “Who
+									took part” card.
+								</Trans>
+							</p>
+						</div>
+					</div>
+					<div className={receipt.tear} aria-hidden />
+					<div className={classes.actions}>
+						{native && (
+							<button
+								type="button"
+								disabled={IS_PORTAL_PREVIEW}
+								onClick={() => void share()}
+								{...testId("portal-receipt-share-link-button")}
+							>
+								<ShareNetworkIcon size={20} aria-hidden />
 								<Trans id="participant.receipt.share.share_link">
 									Share link
 								</Trans>
-							) : clipboard.copied ? (
-								<Trans id="participant.receipt.share.copied">Link copied</Trans>
+							</button>
+						)}
+						<button
+							type="button"
+							disabled={IS_PORTAL_PREVIEW}
+							onClick={() => {
+								track("copy");
+								clipboard.copy(link);
+							}}
+							aria-live="polite"
+							{...testId(
+								native
+									? "portal-receipt-copy-button"
+									: "portal-receipt-share-link-button",
+							)}
+						>
+							{clipboard.copied ? (
+								<>
+									<CheckIcon size={20} aria-hidden />
+									<Trans id="participant.receipt.share.copied">
+										Link copied
+									</Trans>
+								</>
 							) : (
-								<Trans id="participant.receipt.share.copy_link">
-									Copy link
-								</Trans>
+								<>
+									<CopyIcon size={20} aria-hidden />
+									<Trans id="participant.receipt.share.copy_link">
+										Copy link
+									</Trans>
+								</>
 							)}
-						</Button>
-						<Group gap="xs" justify="center">
-							{native && !nativeFailed && (
-								<Button
-									variant="light"
-									disabled={IS_PORTAL_PREVIEW}
-									leftSection={<CopyIcon size={16} />}
-									onClick={() => {
-										track("copy");
-										clipboard.copy(link);
-									}}
-								>
-									{clipboard.copied ? (
-										<Trans id="participant.receipt.share.copied">
-											Link copied
-										</Trans>
-									) : (
-										<Trans id="participant.receipt.share.copy_link">
-											Copy link
-										</Trans>
-									)}
-								</Button>
-							)}
-							<Button
-								variant="light"
-								disabled={IS_PORTAL_PREVIEW}
-								leftSection={<EnvelopeSimpleIcon size={16} />}
-								onClick={() => {
-									window.location.href = `mailto:?body=${encodeURIComponent(link)}`;
-								}}
-							>
-								<Trans>Email link</Trans>
-							</Button>
-							{markdown && (
-								<Button
-									variant="light"
-									disabled={IS_PORTAL_PREVIEW}
-									leftSection={<DownloadSimpleIcon size={16} />}
-									onClick={() => void saveReceipt(markdown, title)}
-									{...testId("portal-finish-save-button")}
-								>
-									<Trans>Download receipt</Trans>
-								</Button>
-							)}
-						</Group>
+						</button>
 						{clipboard.error && (
 							<TextInput
-								className="w-full"
 								readOnly
 								value={link}
 								onFocus={(e) => e.currentTarget.select()}
 								label={t`Copy this link`}
 							/>
 						)}
-						<Stack gap={2} align="center">
-							<Button
-								variant="subtle"
+						<button
+							type="button"
+							disabled={IS_PORTAL_PREVIEW}
+							onClick={() => {
+								window.location.href = `mailto:?body=${encodeURIComponent(link)}`;
+							}}
+						>
+							<EnvelopeSimpleIcon size={20} aria-hidden />
+							<Trans>Email link</Trans>
+						</button>
+						{markdown && (
+							<button
+								type="button"
 								disabled={IS_PORTAL_PREVIEW}
-								onClick={() =>
-									window.open(link, "_blank", "noopener,noreferrer")
-								}
-								{...testId("portal-receipt-bookmark")}
+								onClick={() => void saveReceipt(markdown, title)}
+								{...testId("portal-finish-save-button")}
 							>
+								<DownloadSimpleIcon size={20} aria-hidden />
+								<Trans>Download receipt</Trans>
+								<span className={classes.format}>.md</span>
+							</button>
+						)}
+						<button
+							type="button"
+							disabled={IS_PORTAL_PREVIEW}
+							onClick={() => window.open(link, "_blank", "noopener,noreferrer")}
+							{...testId("portal-receipt-bookmark")}
+						>
+							<ArrowSquareOutIcon size={20} aria-hidden />
+							<span>
 								<Trans>Open read-only copy</Trans>
-							</Button>
-							<Text size="sm" ta="center" c="dimmed">
-								<Trans>You can bookmark this copy in your browser.</Trans>
-							</Text>
-						</Stack>
-					</>
-				)}
-			</Stack>
+								<span className={classes.hint}>
+									<Trans>You can bookmark this copy in your browser.</Trans>
+								</span>
+							</span>
+						</button>
+					</div>
+				</>
+			)}
 		</Drawer>
 	);
 };

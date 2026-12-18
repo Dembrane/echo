@@ -1,0 +1,83 @@
+.header {
+	background: var(--app-surface);
+	border-bottom: 1px solid var(--app-rule-color);
+	padding: 10px 20px;
+}
+.header button {
+	min-height: 40px;
+	min-width: 40px;
+	margin-inline-end: -10px;
+}
+.body {
+	padding: 18px 20px max(16px, env(safe-area-inset-bottom));
+}
+.title {
+	font-size: var(--mantine-font-size-xl);
+	line-height: 1.28;
+	overflow-wrap: anywhere;
+	margin-bottom: 14px;
+}
+.summary {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+}
+.qr {
+	width: clamp(132px, 38vw, 170px);
+	aspect-ratio: 1;
+	padding: 5px;
+	background-color: white;
+}
+.details {
+	flex: 1 1 143px;
+	font-size: var(--mantine-font-size-sm);
+	line-height: 1.45;
+}
+.details p {
+	margin: 6px 0 0;
+}
+.actions {
+	display: grid;
+	margin-top: 6px;
+}
+.actions button {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	text-align: start;
+	line-height: 22px;
+	min-height: 50px;
+	padding-block: 14px;
+	color: var(--app-text);
+}
+.actions button + button {
+	border-top: 1px solid var(--app-rule-color);
+}
+.actions svg {
+	flex: none;
+	height: 22px;
+}
+.actions button:enabled {
+	cursor: pointer;
+}
+.actions button:enabled:is(:hover, :focus-visible) {
+	color: var(--mantine-primary-color-light-color);
+}
+.actions button:disabled {
+	cursor: not-allowed;
+}
+.format,
+.hint {
+	color: var(--mantine-color-dimmed);
+	font-size: var(--mantine-font-size-sm);
+}
+.format {
+	margin-inline-start: auto;
+}
+.hint {
+	display: block;
+	line-height: 1.4;
+	margin-top: 2px;
+}

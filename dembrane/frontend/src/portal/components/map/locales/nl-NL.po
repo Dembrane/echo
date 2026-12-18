@@ -83,6 +83,10 @@ msgid "Map"
 msgstr "Kaart"
 
 #: src/portal/components/map/PopcornMap.tsx
+msgid "Map and search are limited to 300 contributions."
+msgstr "De kaart en zoekresultaten zijn beperkt tot 300 bijdragen."
+
+#: src/portal/components/map/PopcornMap.tsx
 #~ msgid "Next"
 #~ msgstr "Volgende"
 
@@ -140,8 +144,8 @@ msgstr "Alle bijdragen tonen"
 #~ msgstr "Toon de hele kaart"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Showing the 300 newest Popcorns."
-msgstr "De 300 nieuwste Popcorns worden weergegeven."
+#~ msgid "Showing the 300 newest Popcorns."
+#~ msgstr "De 300 nieuwste Popcorns worden weergegeven."
 
 #: src/portal/components/map/PopcornMap.tsx
 #: src/portal/components/map/MapEntry.tsx

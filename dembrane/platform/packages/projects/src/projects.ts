@@ -159,7 +159,8 @@ async function writeClone(
     is_get_reply_enabled: src.is_get_reply_enabled,
     explore_card_positions: src.explore_card_positions,
     portal_card_settings: src.portal_card_settings,
-    is_project_invite_enabled: src.is_project_invite_enabled,
+    // Starting another portal from a receipt is an opt-in for each new project.
+    is_project_invite_enabled: false,
     is_receipt_map_shared: src.is_receipt_map_shared,
     is_get_reply_cross_pollination_enabled: src.is_get_reply_cross_pollination_enabled,
     get_reply_mode: src.get_reply_mode,

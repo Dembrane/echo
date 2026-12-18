@@ -17,10 +17,9 @@ import {
 	ArrowUpIcon,
 	CaretDownIcon,
 	ChatCircleTextIcon,
+	CompassIcon,
 	LightbulbIcon,
 	PlusIcon,
-	SparkleIcon,
-	TextTIcon,
 	TrashIcon,
 	UsersIcon,
 } from "@phosphor-icons/react";
@@ -54,6 +53,7 @@ import {
 	HostAnswerSettings,
 } from "./HostAnswerSettings";
 import { type JourneyChange, JourneyEnd } from "./JourneyEnd";
+import { PlaylistStep } from "./PlaylistStep";
 
 import { SplitCard } from "./SplitCard";
 import { type OptionContent, plainLine, type SectionProps } from "./types";
@@ -113,22 +113,23 @@ const TalkCardsBuilder = (props: SectionProps) => {
 				name="default_conversation_title"
 				control={page.form.control}
 				render={({ field }) => (
-					<Box className={styles.step}>
-						<TextInput
-							label={
-								<Group gap={8} wrap="nowrap" align="flex-start">
-									<TextTIcon size={18} aria-hidden />
-									<Trans>Title</Trans>
-								</Group>
-							}
-							placeholder={t`Welcome`}
-							readOnly={readOnly}
-							description={t`Shown above the recording instructions.`}
-							{...field}
-							onFocus={() => select(rows, -1)}
-							{...testId("portal-editor-page-title-input")}
-						/>
-					</Box>
+					<PlaylistStep
+						kind="title"
+						label={t`Title`}
+						description={t`Shown above the recording instructions.`}
+						onSelect={() => select(rows, -1)}
+					>
+						<Box className={styles.fields}>
+							<TextInput
+								aria-label={t`Title`}
+								placeholder={t`Welcome`}
+								readOnly={readOnly}
+								{...field}
+								onFocus={() => select(rows, -1)}
+								{...testId("portal-editor-page-title-input")}
+							/>
+						</Box>
+					</PlaylistStep>
 				)}
 			/>
 			{rows.map((row, i) => {
@@ -190,7 +191,6 @@ const TalkCardsBuilder = (props: SectionProps) => {
 				return (
 					<Stack
 						key={row.id}
-						className={row.body === null ? undefined : styles.step}
 						gap={4}
 						{...testId(`portal-editor-talk-card-${i}`)}
 					>
@@ -227,6 +227,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 							</Box>
 						) : (
 							<CardImageField
+								onSelect={() => choose()}
 								verification={
 									<HostAnswerSettings
 										onSelect={() => choose()}
@@ -296,43 +297,43 @@ const TalkCardsBuilder = (props: SectionProps) => {
 										onChange={(host) => patch({ ...row, host })}
 									/>
 								)}
+								{!readOnly && row.body && row.host?.kind !== "demographics" && (
+									<SplitCard
+										body={row.body}
+										available={MAX_TALK_CARDS - (rows.length - followUps)}
+										onSplit={(parts) => {
+											const next = [...rows];
+											next.splice(
+												i,
+												1,
+												...parts.map((body, j) =>
+													j === 0 ? { ...row, body } : hostRow(body),
+												),
+											);
+											update(next, i);
+										}}
+									/>
+								)}
+								{row.body?.trim() && !row.body.includes("?") && (
+									<Text
+										size="sm"
+										c="dimmed"
+										className="flex items-start gap-1"
+										{...testId(`portal-editor-talk-card-tip-${i}`)}
+									>
+										<LightbulbIcon
+											size={16}
+											weight="light"
+											aria-hidden
+											className="mt-0.5 flex-none"
+										/>
+										<Trans>
+											Tip: ending with an open question helps the table talk
+											together.
+										</Trans>
+									</Text>
+								)}
 							</CardImageField>
-						)}
-						{!readOnly && row.body && row.host?.kind !== "demographics" && (
-							<SplitCard
-								body={row.body}
-								available={MAX_TALK_CARDS - (rows.length - followUps)}
-								onSplit={(parts) => {
-									const next = [...rows];
-									next.splice(
-										i,
-										1,
-										...parts.map((body, j) =>
-											j === 0 ? { ...row, body } : hostRow(body),
-										),
-									);
-									update(next, i);
-								}}
-							/>
-						)}
-						{row.body?.trim() && !row.body.includes("?") && (
-							<Text
-								size="sm"
-								c="dimmed"
-								className="flex items-start gap-1"
-								{...testId(`portal-editor-talk-card-tip-${i}`)}
-							>
-								<LightbulbIcon
-									size={16}
-									weight="light"
-									aria-hidden
-									className="mt-0.5 flex-none"
-								/>
-								<Trans>
-									Tip: ending with an open question helps the table talk
-									together.
-								</Trans>
-							</Text>
 						)}
 					</Stack>
 				);
@@ -398,7 +399,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 								)}
 								{followUps < MAX_EXPLORE_STEPS && (
 									<Menu.Item
-										leftSection={<SparkleIcon size={20} />}
+										leftSection={<CompassIcon size={20} />}
 										onClick={() =>
 											update(
 												[
