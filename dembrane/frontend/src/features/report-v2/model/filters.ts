@@ -1,9 +1,9 @@
 import type {
 	ConversationNode,
 	Filters,
+	MapIndex,
 	PopcornNode,
 	ReceiptKind,
-	ReportIndex,
 	ReportProject,
 	Theme,
 	Verification,
@@ -26,14 +26,14 @@ export const EMPTY_FILTERS: Filters = {
  * readers do not see the distinction, so everything there is "verified".
  */
 export function popcornVerification(
-	index: ReportIndex,
+	index: MapIndex,
 	popcorn: PopcornNode,
 ): Verification {
 	return index.isHost && !popcorn.verified ? "unverified" : "verified";
 }
 
 export function conversationVerification(
-	index: ReportIndex,
+	index: MapIndex,
 	conversation: ConversationNode,
 ): Verification {
 	return index.isHost && conversation.provenance === "host"
@@ -90,7 +90,7 @@ function groupBucketsByMeasure(
 function nodeMatchesBuckets(
 	nodeId: string,
 	bucketGroups: ReadonlyMap<string, ReadonlySet<string>>,
-	index: ReportIndex,
+	index: MapIndex,
 ): boolean {
 	for (const [measureId, allowed] of bucketGroups) {
 		const measure = index.measures.get(measureId);
@@ -105,7 +105,7 @@ function popcornMatchesNonQuery(
 	popcorn: PopcornNode,
 	filters: Filters,
 	bucketGroups: ReadonlyMap<string, ReadonlySet<string>>,
-	index: ReportIndex,
+	index: MapIndex,
 ): boolean {
 	if (
 		filters.themeIds.length > 0 &&
@@ -154,7 +154,7 @@ function popcornMatchesNonQuery(
 function popcornMatchesQuery(
 	popcorn: PopcornNode,
 	query: string,
-	index: ReportIndex,
+	index: MapIndex,
 ): boolean {
 	const conv = index.conversations.get(popcorn.conversationId);
 	const parts = [
@@ -183,7 +183,7 @@ function conversationMatchesQuery(
  * Returns null when no filter is active.
  */
 export function matchFilters(
-	index: ReportIndex,
+	index: MapIndex,
 	filters: Filters,
 ): FilterMatchResult | null {
 	if (!hasActiveFilters(filters)) return null;
@@ -288,9 +288,7 @@ export function matchFilters(
  * Returns the choosable values for each filter facet.
  * A facet with nothing to choose (empty, or only 1 partition for mandatory fields) is empty.
  */
-export function availableFilterFacets(
-	index: ReportIndex,
-): AvailableFilterFacets {
+export function availableFilterFacets(index: MapIndex): AvailableFilterFacets {
 	const tagSet = new Set<string>();
 	for (const conversation of index.artifact.conversations) {
 		for (const tag of conversation.tags) tagSet.add(tag);

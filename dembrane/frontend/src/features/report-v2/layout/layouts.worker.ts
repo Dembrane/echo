@@ -3,12 +3,12 @@
  * Only the newest request waiting is laid out; useLayouts drops answers to older ones.
  */
 import { buildIndex } from "../model/index";
-import type { AnyArtifact, Layouts } from "../types";
+import type { Layouts, MapSource } from "../types";
 import { computeLayouts } from "./compute";
 
 export interface LayoutsRequest {
 	id: number;
-	artifact: AnyArtifact;
+	artifact: MapSource;
 }
 export interface LayoutsAnswer {
 	id: number;

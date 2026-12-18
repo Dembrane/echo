@@ -16,14 +16,73 @@
 .popcornEditor :global(.mantine-Input-input) {
 	background-color: var(--app-background);
 }
+.intro {
+	overflow-wrap: anywhere;
+}
+.intro p {
+	white-space: pre-line;
+}
+.page .actions {
+	gap: 8px;
+	margin-block: 6px;
+}
+.actions :global(.mantine-Button-root) {
+	flex: 1 1 auto;
+}
 .popcorn {
 	display: flex;
-	gap: 10px;
+	gap: 8px;
+	justify-content: space-between;
 	align-items: flex-start;
+	font: inherit;
+	font-size: var(--mantine-font-size-lg);
+	line-height: 1.48;
+	text-align: start;
+	width: 100%;
+	overflow-wrap: anywhere;
 }
-.popcorn svg {
+button.popcorn {
+	min-height: 44px;
+	cursor: pointer;
+	color: inherit;
+	padding-block: 4px;
+}
+.popcorn > svg {
 	flex: none;
-	margin-top: 3px;
+	margin-top: 5px;
+	color: var(--mantine-color-dimmed);
+	transition: transform 150ms;
+}
+.popcorn[aria-expanded="true"] > svg {
+	transform: rotate(180deg);
+}
+.highlight {
+	padding: 2px 6px;
+	background: var(--app-success-tint);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+.popcornKind {
+	display: inline-flex;
+	vertical-align: -0.22em;
+	margin-inline-end: 7px;
+}
+.quote {
+	border-inline-start: 2px solid var(--app-control-rule);
+	padding: 2px 12px;
+	margin: 8px 0 0 12px;
+	font-size: var(--mantine-font-size-md);
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.next {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	background: var(--app-background);
+	border-top: 1px solid var(--app-rule-color);
+	margin-top: auto;
+	padding: 12px 16px max(12px, env(safe-area-inset-bottom));
 }
 
 /* Keep the label in the straight part of the pill, even with a trailing icon.
@@ -34,12 +93,16 @@
 	max-width: 100%;
 	padding: 9px 16px;
 }
+.page :global(.mantine-Button-root[data-variant="default"]) {
+	color: var(--app-text);
+}
 .page :global(.mantine-Button-root[data-variant="filled"]) {
 	padding-inline: 24px;
 }
 .page :global(.mantine-Button-inner) {
 	height: auto;
 	align-items: center;
+	justify-content: center;
 }
 .page :global(.mantine-Button-label) {
 	height: auto;
@@ -50,19 +113,37 @@
 .page .event {
 	display: flex;
 	align-items: center;
-	gap: 16px;
-	width: 100%;
-	color: var(--app-action);
-	border-block: 1px solid var(--app-rule-color);
+	justify-content: center;
+	gap: clamp(12px, 5vw, 28px);
 	padding: 12px 16px;
-	background-color: var(--app-surface);
+	border-block: 1px solid var(--app-rule-color);
+	background: color-mix(in srgb, var(--app-text) 3%, transparent);
+	color: var(--app-text);
+	font-size: var(--mantine-font-size-md);
+	line-height: 1.35;
+}
+.page .event:hover {
+	text-decoration: none;
 }
 .event img {
-	width: 64px;
-	height: 56px;
-	object-fit: contain;
-}
-.event svg {
 	flex: none;
-	margin-inline-start: auto;
+	width: clamp(82px, 30vw, 136px);
+	height: auto;
+}
+.eventHint {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-top: 6px;
+	font-size: var(--mantine-font-size-sm);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.eventHint svg {
+	flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.popcorn > svg {
+		transition: none;
+	}
 }

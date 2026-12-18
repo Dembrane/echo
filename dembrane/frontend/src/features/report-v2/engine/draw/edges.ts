@@ -1,4 +1,4 @@
-import type { EngineView, IndexEdge, ReportIndex } from "../../types";
+import type { EngineView, IndexEdge, MapIndex } from "../../types";
 import type { Camera, Size } from "../camera";
 import type { CanvasTokens } from "../tokens";
 
@@ -87,7 +87,7 @@ function strokeBatch(
 }
 
 function buildTreeEdgeKeySet(
-	index: ReportIndex,
+	index: MapIndex,
 	entityMode: EngineView["entityMode"],
 ): Set<string> {
 	const keys = new Set<string>();
@@ -114,7 +114,7 @@ export function drawEdges(
 	positions: ReadonlyMap<string, EdgePoint>,
 	view: EngineView,
 	hoveredId: string | null,
-	index: ReportIndex,
+	index: MapIndex,
 	cam: Camera,
 	stage: Size,
 	tokens: CanvasTokens,
@@ -361,8 +361,8 @@ export function drawEdges(
 			ctx,
 			buckets.normal,
 			tokens.controlRule,
-			1.3 * invK,
-			0.62 * edgesAlpha,
+			(view.markers ? 1.8 : 1.3) * invK,
+			(view.markers ? 0.9 : 0.62) * edgesAlpha,
 		);
 		strokeBatch(
 			ctx,

@@ -110,6 +110,21 @@ msgstr "Vítejte zpět"
 #~ msgid "participant.explore.swipe_hint"
 #~ msgstr "Přejeďte doprava pro dobrou otázku, doleva, pokud nepomohla."
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+#~ msgid "participant.receipt.read_only"
+#~ msgstr "Zkontrolováno stolem · Jen pro čtení"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "participant.receipt.share.blank_table"
+#~ msgstr "Potřebujete k nahrávání prázdný stůl?"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptSection.tsx
+#~ msgid "participant.receipt.section.title"
+#~ msgstr "Vaše potvrzení"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} pozastaveno"
@@ -3907,11 +3922,6 @@ msgstr "Zkontrolováno {checkedAgo}. První aktualizace se zobrazí, jakmile bud
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Zkontrolováno {checkedAgo}. Od vašeho posledního rozhovoru nic nového. Aktualizováno {updatedAgo}."
 
-#. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx
-msgid "participant.receipt.read_only"
-msgstr "Zkontrolováno stolem · Jen pro čtení"
-
 #: src/components/chat/agenticToolActivity.ts
 msgid "Checking live conversations"
 msgstr "Kontrola probíhajících rozhovorů"
@@ -4481,6 +4491,8 @@ msgstr "Určuje, jak daleko působí nábojové síly (vyšší = globálnějš�
 msgid "conversation"
 msgstr "conversation"
 
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+#: src/portal/components/verify/ReceiptSection.tsx
 #: src/features/support/SupportTicketRoute.tsx
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
@@ -7492,6 +7504,10 @@ msgstr "Skrýt chybějící argumenty"
 msgid "Hide projects"
 msgstr "Hide projects"
 
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Hide quote"
+msgstr "Skrýt citaci"
+
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Hide revision data"
 msgstr "Hide revision data"
@@ -8019,8 +8035,8 @@ msgid "Invite sent. The project is shared once they join."
 msgstr "Pozvánka odeslána. Projekt se nasdílí, jakmile se připojí."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
-msgid "Invite someone else to join this project."
-msgstr "Pozvěte do projektu další osobu."
+#~ msgid "Invite someone else to join this project."
+#~ msgstr "Pozvěte do projektu další osobu."
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Invite to a workspace, or just the organisation."
@@ -9657,11 +9673,6 @@ msgstr "Vyprávění (anglicky)"
 #: src/lib/receiptKind.ts
 msgid "Need"
 msgstr "Potřeba"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptShareTray.tsx
-msgid "participant.receipt.share.blank_table"
-msgstr "Potřebujete k nahrávání prázdný stůl?"
 
 #: src/routes/organisation/OrganisationExternalView.tsx
 msgid "Need more access? Ask the person who invited you to add you to the organisation or another workspace."
@@ -12732,6 +12743,10 @@ msgstr "Přečtěte si to společně nahlas. Pokud se má něco změnit, řekně
 msgid "Read-only"
 msgstr "Read-only"
 
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+msgid "Read-only copy"
+msgstr "Kopie jen pro čtení"
+
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "Read-only steps"
 msgstr "Kroky pouze pro čtení"
@@ -12888,6 +12903,7 @@ msgid "Record a voice message"
 msgstr "Nahrát hlasovou zprávu"
 
 #. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "participant.finish.record_another"
 msgstr "Nahrát další"
@@ -14332,6 +14348,10 @@ msgstr "Secret copied"
 msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Zobrazte si ukazatele kvality zvuku pro šum, ticho a překrývající se řeč."
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "See how it works"
+msgstr "Jak to funguje"
+
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts
 msgid "error.action.upgrade"
@@ -14613,7 +14633,6 @@ msgstr "Název setkání"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantPostConversation.tsx
-#: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.session_qr"
 msgstr "QR kód relace"
 
@@ -15008,6 +15027,10 @@ msgstr "Show projects"
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Show QR code"
 msgstr "Zobrazit QR kód"
+
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Show quote"
+msgstr "Zobrazit citaci"
 
 #: src/components/common/ReferencesIconButton.tsx
 #: src/components/common/ReferencesIconButton.tsx
@@ -18710,6 +18733,10 @@ msgstr "verified artifacts"
 msgid "Verified artifacts"
 msgstr "Ověřené výsledky"
 
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Verified by participants"
+msgstr "Ověřeno účastníky"
+
 #. js-lingui-explicit-id
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
@@ -20482,11 +20509,6 @@ msgstr "Kontext vašeho projektu je dlouhý, proto návrhy čtou jeho prvních 2
 #: src/routes/project/ProjectsHome.tsx
 msgid "Your projects will appear here. A project holds everything for one topic: the link participants record on, their conversations, and what dembrane makes of them."
 msgstr "Zde se objeví vaše projekty. Projekt obsahuje vše k jednomu tématu: odkaz, přes který účastníci nahrávají, jejich rozhovory a to, co z nich dembrane vytvoří."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptSection.tsx
-msgid "participant.receipt.section.title"
-msgstr "Vaše potvrzení"
 
 #. placeholder {0}: formatElapsed(pending?.durationMs ?? 0)
 #: src/components/pricing/PricingTextInput.tsx

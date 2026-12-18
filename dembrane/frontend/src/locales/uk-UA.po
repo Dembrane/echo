@@ -110,6 +110,21 @@ msgstr "З поверненням"
 #~ msgid "participant.explore.swipe_hint"
 #~ msgstr "Свайпніть праворуч для гарного запитання, ліворуч: якщо не допомогло."
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+#~ msgid "participant.receipt.read_only"
+#~ msgstr "Перевірено за столом · Лише перегляд"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "participant.receipt.share.blank_table"
+#~ msgstr "Потрібен вільний стіл для запису?"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptSection.tsx
+#~ msgid "participant.receipt.section.title"
+#~ msgstr "Ваш підсумок"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} затримано"
@@ -3907,11 +3922,6 @@ msgstr "Перевірено {checkedAgo}. Перше оновлення з’я
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Перевірено {checkedAgo}. Нічого нового з часу вашої останньої розмови. Оновлено {updatedAgo}."
 
-#. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx
-msgid "participant.receipt.read_only"
-msgstr "Перевірено за столом · Лише перегляд"
-
 #: src/components/chat/agenticToolActivity.ts
 msgid "Checking live conversations"
 msgstr "Перевірка активних розмов"
@@ -4481,6 +4491,8 @@ msgstr "Визначає радіус дії сил заряду (більше �
 msgid "conversation"
 msgstr "conversation"
 
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+#: src/portal/components/verify/ReceiptSection.tsx
 #: src/features/support/SupportTicketRoute.tsx
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
@@ -7492,6 +7504,10 @@ msgstr "Сховати відсутні аргументи"
 msgid "Hide projects"
 msgstr "Сховати проєкти"
 
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Hide quote"
+msgstr "Сховати цитату"
+
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Hide revision data"
 msgstr "Hide revision data"
@@ -8019,8 +8035,8 @@ msgid "Invite sent. The project is shared once they join."
 msgstr "Запрошення надіслано. Доступ до проєкту відкриється, щойно користувач приєднається."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
-msgid "Invite someone else to join this project."
-msgstr "Запросіть іншу людину долучитися до проєкту."
+#~ msgid "Invite someone else to join this project."
+#~ msgstr "Запросіть іншу людину долучитися до проєкту."
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Invite to a workspace, or just the organisation."
@@ -9657,11 +9673,6 @@ msgstr "Оповіді (англійська)"
 #: src/lib/receiptKind.ts
 msgid "Need"
 msgstr "Потреба"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptShareTray.tsx
-msgid "participant.receipt.share.blank_table"
-msgstr "Потрібен вільний стіл для запису?"
 
 #: src/routes/organisation/OrganisationExternalView.tsx
 msgid "Need more access? Ask the person who invited you to add you to the organisation or another workspace."
@@ -12732,6 +12743,10 @@ msgstr "Прочитайте це вголос разом. Якщо треба �
 msgid "Read-only"
 msgstr "Лише читання"
 
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+msgid "Read-only copy"
+msgstr "Копія лише для читання"
+
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "Read-only steps"
 msgstr "Кроки лише для читання"
@@ -12888,6 +12903,7 @@ msgid "Record a voice message"
 msgstr "Записати голосове повідомлення"
 
 #. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "participant.finish.record_another"
 msgstr "Записати ще одну"
@@ -14332,6 +14348,10 @@ msgstr "Secret copied"
 msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Переглядайте індикатори якості звуку: шум, тишу та накладання голосів."
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "See how it works"
+msgstr "Як це працює"
+
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts
 msgid "error.action.upgrade"
@@ -14613,7 +14633,6 @@ msgstr "Назва сесії"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantPostConversation.tsx
-#: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.session_qr"
 msgstr "QR сесії"
 
@@ -15008,6 +15027,10 @@ msgstr "Показати проєкти"
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Show QR code"
 msgstr "Показати QR-код"
+
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Show quote"
+msgstr "Показати цитату"
 
 #: src/components/common/ReferencesIconButton.tsx
 #: src/components/common/ReferencesIconButton.tsx
@@ -18710,6 +18733,10 @@ msgstr "verified artifacts"
 msgid "Verified artifacts"
 msgstr "Перевірені артефакти"
 
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Verified by participants"
+msgstr "Перевірено учасниками"
+
 #. js-lingui-explicit-id
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
@@ -20482,11 +20509,6 @@ msgstr "Контекст вашого проєкту довгий, тому пр
 #: src/routes/project/ProjectsHome.tsx
 msgid "Your projects will appear here. A project holds everything for one topic: the link participants record on, their conversations, and what dembrane makes of them."
 msgstr "Тут з’являться ваші проєкти. Проєкт містить усе для однієї теми: посилання, за яким учасники записують, їхні розмови та те, що з них робить dembrane."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptSection.tsx
-msgid "participant.receipt.section.title"
-msgstr "Ваш підсумок"
 
 #. placeholder {0}: formatElapsed(pending?.durationMs ?? 0)
 #: src/components/pricing/PricingTextInput.tsx

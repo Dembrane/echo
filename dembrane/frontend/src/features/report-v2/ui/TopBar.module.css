@@ -103,6 +103,27 @@
 	outline-offset: -2px;
 }
 
+.layoutList[data-pills] {
+	gap: 6px;
+}
+.layoutList[data-pills] .layoutButton {
+	height: 40px;
+	gap: 5px;
+	padding-inline: 12px;
+	font-size: var(--app-font-size-sm);
+	border: 1px solid var(--app-rule-color);
+	border-radius: 999px;
+	color: var(--app-text);
+}
+.layoutList[data-pills] .layoutButton[data-active="true"] {
+	color: var(--app-background);
+	background: var(--app-text);
+	border-color: var(--app-text);
+}
+.layoutList[data-pills] .layoutButton:focus-visible {
+	outline-offset: -4px;
+}
+
 .actions {
 	align-items: center;
 	display: inline-flex;

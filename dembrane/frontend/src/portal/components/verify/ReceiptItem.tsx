@@ -3,9 +3,9 @@ import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { Markdown } from "@/components/common/Markdown";
 import type { ReceiptItemView, ReceiptKind } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
-import { PopcornBody } from "@/portal/routes/ParticipantSharedReceipt";
 import type { ReceiptEditor } from "./hooks/useReceiptEditor";
 import { EditFields, emptyDraft } from "./ReceiptCard";
+import { PopcornBody } from "./ReceiptDetails";
 import classes from "./ReceiptSection.module.css";
 import { receiptItemLabel } from "./receiptLabels";
 
@@ -61,7 +61,14 @@ const Wording = ({
 				</Stack>
 			);
 		case "popcorn":
-			return <PopcornBody kind={item.kind} phrase={item.phrase} td={td} />;
+			return (
+				<PopcornBody
+					kind={item.kind}
+					phrase={item.phrase}
+					quote={item.quote}
+					td={td}
+				/>
+			);
 	}
 };
 

@@ -4,9 +4,9 @@ import type {
 	EntityMode,
 	Group,
 	Guide,
+	MapIndex,
 	MapPoint,
 	PopcornNode,
-	ReportIndex,
 } from "../types";
 import { BUCKET_GAP, BUCKET_PAD, bucketColumns } from "./axis";
 import {
@@ -114,7 +114,7 @@ function placeBoxGrid(
 }
 
 function groupCounts(
-	index: ReportIndex,
+	index: MapIndex,
 	popIds: readonly string[],
 	convIds: readonly string[],
 ): { popcorns: number; conversations: number } {
@@ -149,7 +149,7 @@ function headerMeta(group: Group) {
  * - Conversations sit in the cell that most of their Popcorns are in.
  */
 export function computeMatrix(
-	index: ReportIndex,
+	index: MapIndex,
 	xGroups: readonly Group[],
 	yGroups: readonly Group[],
 	mode: EntityMode,

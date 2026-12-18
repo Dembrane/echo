@@ -69,9 +69,25 @@ export interface IndexEdge {
 	distance: number;
 }
 
-/** Lookups built once per artifact by `buildIndex` (model/index.ts). Pure data. */
-export interface ReportIndex {
+/** MapCanvas needs the nodes and views, independently of any report or chapters. */
+export type MapSource = Pick<
+	AnyArtifact,
+	"popcorns" | "conversations" | "themes" | "measures" | "projects" | "views"
+> & {
+	/** Stack groups side by side, starting another column under the same heading after this many points. */
+	maxRowsPerColumn?: number;
+	/** Direct time-bin membership when the source provides days without linking people or conversations. */
+	timeMembers?: ReadonlyMap<string, readonly string[]>;
+};
+
+/** Reports also have the full artifact for their story, rail and authoring tools. */
+export interface ReportIndex extends MapIndex {
 	artifact: AnyArtifact;
+}
+
+/** Lookups built once by `buildIndex` (model/index.ts). Safe to send to a layout worker. */
+export interface MapIndex {
+	artifact: MapSource;
 	/** True when the artifact carries host-only material (`host` is present). */
 	isHost: boolean;
 	popcorns: ReadonlyMap<string, PopcornNode>;
@@ -280,6 +296,10 @@ export interface EngineLabels {
 
 /** What the engine shows; set by the UI on every change (7.3). */
 export interface EngineView {
+	/** Draw dots at overview zoom and accent this set consistently across views. */
+	markers?: ReadonlySet<string>;
+	/** Omit non-matching points instead of dimming them. */
+	hideUnmatched?: boolean;
 	entityMode: EntityMode;
 	/** Types of card the building block places but the reader switched off. */
 	hiddenTypes?: readonly NodeType[];
@@ -313,7 +333,7 @@ export interface EngineView {
 export interface MapEngine {
 	mount(canvas: HTMLCanvasElement, iconHost: HTMLElement): void;
 	destroy(): void;
-	setData(index: ReportIndex, layouts: Layouts, labels: EngineLabels): void;
+	setData(index: MapIndex, layouts: Layouts, labels: EngineLabels): void;
 	setView(
 		view: EngineView,
 		opts?: { animate?: boolean; camera?: ChapterCamera },
@@ -332,7 +352,9 @@ export interface MapEngine {
 
 /** Props of `ui/MapCanvas.tsx`: the React wrapper around one `MapEngine`. */
 export interface MapCanvasProps {
-	index: ReportIndex;
+	/** User panning or zooming, excluding programmed camera moves. */
+	onMove?: () => void;
+	index: MapIndex;
 	view: EngineView;
 	/** Applied with the next view change; a chapter's camera. */
 	camera?: ChapterCamera;

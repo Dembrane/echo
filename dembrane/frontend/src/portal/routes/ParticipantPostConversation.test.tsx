@@ -33,7 +33,8 @@ import {
 const projectState = vi.hoisted(() => ({
 	data: {
 		default_conversation_ask_for_participant_email: false,
-		default_conversation_finish_text: null,
+		default_conversation_finish_text: null as string | null,
+		default_conversation_title: null as string | null,
 		id: "p-1",
 		is_dembrane_event_cta_enabled: false,
 		is_project_invite_enabled: false,
@@ -44,6 +45,9 @@ const projectState = vi.hoisted(() => ({
 			| {
 					journey: {
 						recordAnother?: boolean;
+						thankYouTitle?: string;
+						thankYouSubtitle?: string;
+						receipt?: boolean;
 						sessionQr?: boolean;
 						map?: boolean;
 					};
@@ -220,7 +224,8 @@ afterEach(() => {
 	clearAllParticipantTokens();
 	projectState.data = {
 		default_conversation_ask_for_participant_email: false,
-		default_conversation_finish_text: null,
+		default_conversation_finish_text: null as string | null,
+		default_conversation_title: null as string | null,
 		id: "p-1",
 		is_dembrane_event_cta_enabled: false,
 		is_project_invite_enabled: false,
@@ -429,15 +434,24 @@ it("keeps edit and sharing on the receipt and separates the event link from navi
 	expect(within(bar).queryByTestId("portal-finish-event-cta")).toBeNull();
 	const link = screen.getByTestId("portal-finish-event-cta");
 	expect(link.getAttribute("target")).toBe("_blank");
-	expect(link.textContent).toBe("dembrane at your event?");
+	expect(link.textContent).toContain("dembrane at your event?");
+	expect(link.textContent).toContain("See how it works");
 	expect(link.querySelector("img")).toBeTruthy();
 	expect(
 		(await within(bar).findByTestId("portal-map-entry-button")).dataset.variant,
 	).toBe("filled");
+	const actions = screen.getByTestId("portal-finish-actions");
 	expect(
-		within(bar).getByTestId("portal-finish-record-another-button").dataset
+		within(actions).getByTestId("portal-finish-record-another-button").dataset
 			.variant,
-	).toBe("subtle");
+	).toBe("default");
+	expect(
+		within(actions).getByTestId("portal-finish-show-qr-button"),
+	).toBeTruthy();
+	expect(
+		actions.compareDocumentPosition(screen.getByTestId("portal-receipt-tear")) &
+			Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
 	expect(within(bar).getAllByRole("button")).toHaveLength(1);
 });
 
@@ -446,11 +460,12 @@ it("keeps the same event invitation below the content without a receipt", async 
 	renderFinish();
 	const invitation = await screen.findByTestId("portal-finish-event-cta");
 	expect(invitation.getAttribute("target")).toBe("_blank");
+	expect(screen.queryByTestId("portal-finish-bar")).toBeNull();
 	expect(
-		within(screen.getByTestId("portal-finish-bar")).queryByTestId(
-			"portal-finish-event-cta",
-		),
-	).toBeNull();
+		screen
+			.getByTestId("portal-finish-actions")
+			.compareDocumentPosition(invitation) & Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
 });
 
 it("leaves no empty footer or session invitation when both are disabled", async () => {
@@ -484,7 +499,8 @@ it("only uses approved titles as the heading", async () => {
 	server.s.exists = true;
 	server.s.items[0].status = "pending";
 	renderFinish();
-	await screen.findByRole("heading", { name: "Your receipt" });
+	await screen.findByRole("heading", { name: "Conversation" });
+	expect(screen.queryByRole("heading", { name: "Market day" })).toBeNull();
 	expect(
 		within(screen.getByTestId("portal-receipt-not-checked")).getByText(
 			"Market day",
@@ -519,7 +535,7 @@ it("without a receipt, keeps the full thank-you", async () => {
 			name: "Thank you for participating!",
 		}),
 	).toBeTruthy();
-	expect(screen.getByText("You can close this tab.")).toBeTruthy();
+	expect(await screen.findByText("You can close this tab.")).toBeTruthy();
 	expect(screen.getByTestId("portal-finish-recorded")).toBeTruthy();
 });
 
@@ -589,19 +605,64 @@ it("Done sends changed fields and decisions together and keeps unchecked edits o
 	expect(server.s.calls).toEqual(["save"]);
 });
 
-it("without a receipt, the session QR stays out of the recording bar", async () => {
+it("keeps the session QR and recording together above the tear even with no approved cards", async () => {
 	renderFinish();
-	const bar = await screen.findByTestId("portal-finish-bar");
-	expect(screen.getByTestId("portal-finish-show-qr-button")).toBeTruthy();
-	expect(within(bar).queryByTestId("portal-finish-show-qr-button")).toBeNull();
+	const body = await screen.findByTestId("portal-confirmation");
+	const actions = screen.getByTestId("portal-finish-actions");
 	expect(
-		within(bar)
+		actions.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+	expect(
+		within(actions).getByTestId("portal-finish-show-qr-button"),
+	).toBeTruthy();
+	expect(
+		within(actions)
 			.getByTestId("portal-finish-record-another-button")
 			.getAttribute("href"),
 	).toContain("/p-1/start");
-	expect(within(bar).queryByTestId("portal-finish-share-button")).toBeNull();
-	expect(within(bar).queryByTestId("portal-finish-save-button")).toBeNull();
-	expect(within(bar).queryByTestId("portal-finish-edit-button")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-bar")).toBeNull();
+	expect(screen.queryByTestId("portal-finish-share-button")).toBeNull();
+});
+
+it("uses the host's public opening when the approved cards have no title", async () => {
+	server.s.exists = true;
+	server.s.items = server.s.items.filter((i) => i.block !== "title");
+	projectState.data.default_conversation_title = "A better bus ride";
+	renderFinish();
+	expect(
+		await screen.findByRole("heading", { name: "A better bus ride" }),
+	).toBeTruthy();
+});
+
+it("edits the two thank-you lines separately and renders them as plain text", async () => {
+	projectState.data.default_conversation_finish_text = "Old message";
+	projectState.data.portal_card_plan = {
+		journey: {
+			thankYouSubtitle: "**Recorded** for {{CONVERSATION_ID}}",
+			thankYouTitle: "Thank you {{PROJECT_ID}}",
+		},
+	};
+	renderFinish();
+	expect(
+		await screen.findByRole("heading", { name: "Thank you p-1" }),
+	).toBeTruthy();
+	expect(screen.getByTestId("portal-finish-recorded").textContent).toBe(
+		"**Recorded** for c-1",
+	);
+	expect(screen.queryByText("Old message")).toBeNull();
+});
+
+it("preserves a legacy finish message and its links until edited", async () => {
+	projectState.data.default_conversation_finish_text =
+		"Thank you. [Read more](https://example.com/{{PROJECT_ID}})";
+	renderFinish();
+	const message = await screen.findByTestId("portal-finish-custom-message");
+	expect(
+		within(message)
+			.getByRole("link", { name: "Read more" })
+			.getAttribute("href"),
+	).toBe("https://example.com/p-1");
+	expect(screen.getByTestId("portal-finish-recorded")).toBeTruthy();
 });
 
 it("offers no read-only link when only participant details are approved", async () => {
@@ -697,7 +758,14 @@ it("shows the kind icon and approved phrase without repeating the source quote",
 	renderFinish(RECEIPT);
 	await screen.findByTestId("portal-receipt-section");
 	const phrase = within(item("p1")).getByText("More benches");
-	expect(phrase).toBeTruthy();
+	expect(phrase.querySelector("svg")).toBeTruthy();
+	const toggle = within(item("p1")).getByRole("button", {
+		name: /More benches/,
+	});
+	fireEvent.click(toggle);
+	expect(within(item("p1")).getByText("We need somewhere to sit")).toBeTruthy();
+	expect(toggle.getAttribute("aria-expanded")).toBe("true");
+	fireEvent.click(toggle);
 	expect(item("p1").querySelector("svg")).toBeTruthy();
 	expect(within(item("p1")).queryByText(/somewhere to sit/)).toBeNull();
 	expect(
@@ -711,8 +779,7 @@ it("receiptNextStep offers the map only for an approved Popcorn with a share tok
 		"items" | "share_token"
 	>;
 	expect(receiptNextStep("p-1")).toEqual({
-		kind: "record_another",
-		to: "/p-1/start",
+		kind: "end",
 	});
 	expect(receiptNextStep("p-1", view)).toEqual({
 		kind: "map",
@@ -724,10 +791,8 @@ it("receiptNextStep offers the map only for an approved Popcorn with a share tok
 			(i) => i.block !== "popcorn" || i.status !== "approved",
 		),
 	};
-	expect(receiptNextStep("p-1", pending).kind).toBe("record_another");
-	expect(receiptNextStep("p-1", { ...view, share_token: "" }).kind).toBe(
-		"record_another",
-	);
+	expect(receiptNextStep("p-1", pending).kind).toBe("end");
+	expect(receiptNextStep("p-1", { ...view, share_token: "" }).kind).toBe("end");
 });
 
 it("with an approved Popcorn, the receipt's pill opens the map as the participant's own", async () => {
@@ -739,7 +804,7 @@ it("with an approved Popcorn, the receipt's pill opens the map as the participan
 	// The address holds the share token: a button, never an href.
 	expect(pill.tagName).toBe("BUTTON");
 	expect(pill.getAttribute("href")).toBeNull();
-	const record = within(bar).getByTestId("portal-finish-record-another-button");
+	const record = screen.getByTestId("portal-finish-record-another-button");
 	expect(record.getAttribute("href")).toContain("/p-1/start");
 	expect(
 		record.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -755,26 +820,29 @@ it("with an approved Popcorn, the receipt's pill opens the map as the participan
 });
 
 it.each([false, true])(
-	"the host's opt-in controls the invitation in Share or save (%s)",
+	"the host's opt-in controls the last action when there is no map (%s)",
 	async (enabled) => {
 		server.s.exists = true;
 		projectState.data.is_project_invite_enabled = enabled;
 		projectState.data.is_dembrane_event_cta_enabled = !enabled;
 		server.s.items = server.s.items.filter((i) => i.block !== "popcorn");
 		renderFinish();
-		const bar = await screen.findByTestId("portal-finish-bar");
+		await screen.findByTestId("portal-receipt-section");
 		expect(
-			within(bar).getByTestId("portal-finish-record-another-button").dataset
-				.variant,
-		).toBe("filled");
-		expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
+			screen.getByTestId("portal-finish-record-another-button").dataset.variant,
+		).toBe("default");
+		if (enabled) {
+			const bar = screen.getByTestId("portal-finish-bar");
+			expect(
+				(await within(bar).findByTestId("portal-start-project-link"))
+					.textContent,
+			).toBe("Create a dembrane portal");
+		} else expect(screen.queryByTestId("portal-finish-bar")).toBeNull();
 		fireEvent.click(screen.getByTestId("portal-finish-share-button"));
 		await screen.findByTestId("portal-receipt-share-qr");
-		if (enabled)
-			expect(
-				(await screen.findByTestId("portal-start-project-link")).textContent,
-			).toBe("Start your own project");
-		else expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
+		expect(screen.queryAllByTestId("portal-start-project-link")).toHaveLength(
+			enabled ? 1 : 0,
+		);
 	},
 );
 

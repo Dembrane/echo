@@ -20,6 +20,7 @@ import {
 	LightbulbIcon,
 	PlusIcon,
 	SparkleIcon,
+	TextTIcon,
 	TrashIcon,
 	UsersIcon,
 } from "@phosphor-icons/react";
@@ -36,6 +37,7 @@ import {
 } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { CardImageField } from "./CardImageField";
+import styles from "./CardImageField.module.css";
 import {
 	type CardRow,
 	cardFields,
@@ -106,20 +108,27 @@ const TalkCardsBuilder = (props: SectionProps) => {
 		update(next, i + by);
 	};
 	return (
-		<Stack gap="md" {...testId("portal-editor-page-content-editor")}>
+		<Stack gap="lg" {...testId("portal-editor-page-content-editor")}>
 			<Controller
 				name="default_conversation_title"
 				control={page.form.control}
 				render={({ field }) => (
-					<TextInput
-						label={t`Title`}
-						placeholder={t`Welcome`}
-						readOnly={readOnly}
-						description={t`Shown above the recording instructions.`}
-						{...field}
-						onFocus={() => select(rows, -1)}
-						{...testId("portal-editor-page-title-input")}
-					/>
+					<Box className={styles.step}>
+						<TextInput
+							label={
+								<Group gap={8} wrap="nowrap" align="flex-start">
+									<TextTIcon size={18} aria-hidden />
+									<Trans>Title</Trans>
+								</Group>
+							}
+							placeholder={t`Welcome`}
+							readOnly={readOnly}
+							description={t`Shown above the recording instructions.`}
+							{...field}
+							onFocus={() => select(rows, -1)}
+							{...testId("portal-editor-page-title-input")}
+						/>
+					</Box>
 				)}
 			/>
 			{rows.map((row, i) => {
@@ -181,6 +190,7 @@ const TalkCardsBuilder = (props: SectionProps) => {
 				return (
 					<Stack
 						key={row.id}
+						className={row.body === null ? undefined : styles.step}
 						gap={4}
 						{...testId(`portal-editor-talk-card-${i}`)}
 					>

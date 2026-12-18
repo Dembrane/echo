@@ -161,6 +161,31 @@ run("participant email flag and cross-pollination", () => {
     expect(await stored(id)).toMatchObject({ notify: false });
   });
 
+  test("receipt copy is optional, bounded and preserved with its navigation settings", async () => {
+    const id = await project();
+    const journey = { receipt: true, map: false, order: ["title", "summary"] };
+    const save = (changes: Record<string, unknown>) =>
+      patch("off", id, {
+        portal_card_settings: { explore: [], hostImages: [], journey: { ...journey, ...changes } },
+      });
+    const copy = { thankYouTitle: "Thank you", thankYouSubtitle: "Your response was recorded." };
+    expect((await save({})).status).toBe(200);
+    const saved = await save(copy);
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({
+      portal_card_settings: { journey: { ...journey, ...copy } },
+    });
+    for (const bad of [
+      { thankYouTitle: "a".repeat(181) },
+      { thankYouSubtitle: "a".repeat(1001) },
+      { thankYouTitle: false },
+    ]) {
+      expect((await save(bad)).status).toBe(422);
+    }
+    const [row] = await sql`select portal_card_settings from project where id = ${id}`;
+    expect(row?.portal_card_settings.journey).toEqual({ ...journey, ...copy });
+  });
+
   test("Explore slots keep their own instructions, bounds and timing on save", async () => {
     const id = await project();
     const card = {

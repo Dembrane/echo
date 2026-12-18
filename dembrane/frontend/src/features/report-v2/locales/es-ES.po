@@ -784,6 +784,10 @@ msgstr "Planificando la historia en torno a {views}"
 msgid "Please check back later or contact the project owner for more information."
 msgstr "Vuelve a consultar más tarde o contacta con el responsable del proyecto para más información."
 
+#: src/features/report-v2/ui/MapCanvas.tsx
+msgid "Popcorn"
+msgstr "Popcorn"
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Popcorn kinds"
@@ -1170,7 +1174,7 @@ msgstr "Historial de versiones"
 msgid "View"
 msgstr "Vista"
 
-#: src/features/report-v2/ui/TopBar.tsx
+#: src/features/report-v2/ui/MapViewSwitcher.tsx
 msgid "Views"
 msgstr "Vistas"
 

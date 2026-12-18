@@ -70,7 +70,9 @@ export const PortalEditorRoute = () => {
 		const part =
 			section === "finish" && (option === "map" || option === "invite")
 				? option
-				: section;
+				: section === "finish"
+					? "receipt"
+					: section;
 		return <Navigate to={`../explore/description#${part}`} replace />;
 	}
 	if (!isSectionKey(section)) return <Navigate to="../welcome" replace />;

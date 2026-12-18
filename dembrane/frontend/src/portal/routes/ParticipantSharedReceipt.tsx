@@ -3,61 +3,25 @@ import { Trans } from "@lingui/react/macro";
 import { Box, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import {
 	ArrowLeftIcon,
-	ArrowRightIcon,
 	DownloadSimpleIcon,
 	LockIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { type ComponentProps, type ComponentType, lazy, Suspense } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { useLocation, useParams, useSearchParams } from "react-router";
 import { I18nLink } from "@/components/common/i18nLink";
 import { Markdown } from "@/components/common/Markdown";
 import { toast } from "@/components/common/Toaster";
-import {
-	getSharedReceipt,
-	type ReceiptKind,
-	type SharedReceiptItem,
-} from "@/lib/api";
+import { getSharedReceipt, type SharedReceiptItem } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import { mapPath } from "@/portal/components/map/paths";
-import classes from "@/portal/components/verify/ReceiptSection.module.css";
 import {
-	kindLabel,
-	popcornIcon,
-} from "@/portal/components/verify/receiptLabels";
+	PopcornBody,
+	VerifiedAt,
+} from "@/portal/components/verify/ReceiptDetails";
+import classes from "@/portal/components/verify/ReceiptSection.module.css";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 
-/** Keep the source quote in Verify. The receipt carries the approved point. */
-export const PopcornBody = ({
-	phrase,
-	kind,
-	td,
-}: {
-	phrase: string;
-	kind: ReceiptKind;
-	td?: "line-through";
-}) => {
-	const KindIcon = popcornIcon(kind);
-	const label = kindLabel(kind);
-	return (
-		<div className={classes.popcorn}>
-			<span title={label}>
-				<KindIcon size={22} weight="light" aria-hidden />
-				<span className="sr-only">{label}</span>
-			</span>
-			<Text size="lg" td={td}>
-				<Box
-					component="span"
-					className="bg-[var(--app-success-tint)] box-decoration-clone px-2"
-				>
-					{phrase}
-				</Box>
-			</Text>
-		</div>
-	);
-};
-
-/** "Checked by table · Read-only", with its lock. On the share tray and the shared page. */
 export const ReadOnlyBadge = () => (
 	<Group
 		gap="xs"
@@ -67,9 +31,7 @@ export const ReadOnlyBadge = () => (
 	>
 		<LockIcon size={16} weight="light" aria-hidden />
 		<Text size="sm" c="dimmed">
-			<Trans id="participant.receipt.read_only">
-				Checked by table · Read-only
-			</Trans>
+			<Trans>Read-only copy</Trans>
 		</Text>
 	</Group>
 );
@@ -120,7 +82,9 @@ const Item = ({ item }: { item: SharedReceiptItem }) => {
 				</Stack>
 			);
 		case "popcorn":
-			return <PopcornBody kind={item.kind} phrase={item.phrase} />;
+			return (
+				<PopcornBody kind={item.kind} phrase={item.phrase} quote={item.quote} />
+			);
 	}
 };
 
@@ -132,9 +96,9 @@ const LazyMapEntryButton = lazy(() =>
 		.then((m) => ({ default: m.MapEntryButton }))
 		.catch(() => ({ default: () => null })),
 );
-const LazyStartProjectLink = lazy(() =>
+const LazyCreatePortalButton = lazy(() =>
 	import("@/portal/components/map/MapEntry")
-		.then((m) => ({ default: m.StartProjectLink }))
+		.then((m) => ({ default: m.CreatePortalButton }))
 		.catch(() => ({ default: () => null })),
 );
 
@@ -147,12 +111,12 @@ export const MapEntryButton = (
 	</Suspense>
 );
 
-/** The quiet "Start a dembrane project from ..." link, mounted lazily. */
-export const StartProjectLink = (
-	props: ComponentProps<typeof LazyStartProjectLink>,
+/** Only load the creation handoff when the invitation is enabled. */
+export const CreatePortalButton = (
+	props: ComponentProps<typeof LazyCreatePortalButton>,
 ) => (
 	<Suspense fallback={null}>
-		<LazyStartProjectLink {...props} />
+		<LazyCreatePortalButton {...props} />
 	</Suspense>
 );
 
@@ -209,6 +173,7 @@ export const ParticipantSharedReceipt = () => {
 	const { projectId } = useParams();
 	const [params] = useSearchParams();
 	const token = params.get("k") ?? "";
+	const own = useLocation().state?.own === true;
 	const project = useParticipantProjectById(projectId ?? "");
 	// The map is a view of this route (?view=map), drawn with the same share token.
 	const onMap = params.get("view") === "map" && token !== "" && !!projectId;
@@ -250,21 +215,11 @@ export const ParticipantSharedReceipt = () => {
 	const record =
 		project.data?.is_conversation_allowed &&
 		project.data?.portal_card_plan?.journey?.recordAnother !== false;
-	const recordOwn = (variant: "filled" | "subtle") => (
-		<Button
-			component={I18nLink}
-			to={`/${projectId}/start`}
-			variant={variant}
-			color={variant === "subtle" ? "gray" : undefined}
-			size="md"
-			rightSection={
-				variant === "filled" && <ArrowRightIcon size={16} weight="light" />
-			}
-			{...testId("portal-receipt-shared-record-button")}
-		>
-			<Trans id="participant.receipt.shared.record_own">Record your own</Trans>
-		</Button>
-	);
+	const showMap = popcorns.length > 0 && view.map_enabled !== false;
+	const heading =
+		title?.block === "title"
+			? title.text
+			: project.data?.default_conversation_title?.trim() || t`Conversation`;
 	const save = (
 		<Button
 			variant="subtle"
@@ -289,9 +244,35 @@ export const ParticipantSharedReceipt = () => {
 			{...testId("portal-receipt-shared")}
 		>
 			<Stack gap="lg" className="flex-1 px-4 pt-8 pb-8">
-				<ReadOnlyBadge />
+				<Stack gap={6}>
+					<Title order={2}>{heading}</Title>
+					<VerifiedAt at={view.checked_at} />
+					<ReadOnlyBadge />
+				</Stack>
+				<Group gap="xs">
+					{save}
+					{record && (
+						<Button
+							component={I18nLink}
+							to={`/${projectId}/start`}
+							variant="default"
+							size="sm"
+							{...testId("portal-receipt-shared-record-button")}
+						>
+							{own ? (
+								<Trans id="participant.finish.record_another">
+									Record another
+								</Trans>
+							) : (
+								<Trans id="participant.receipt.shared.record_own">
+									Record your own
+								</Trans>
+							)}
+						</Button>
+					)}
+				</Group>
 				{view.items
-					.filter((i) => i.block !== "popcorn")
+					.filter((i) => i.block === "summary")
 					.map((item) => (
 						<Item key={item.id} item={item} />
 					))}
@@ -304,33 +285,19 @@ export const ParticipantSharedReceipt = () => {
 					</Stack>
 				)}
 			</Stack>
-			<Box
-				bg="var(--app-background)"
-				className="sticky bottom-0 border-t px-4 py-2"
-				style={{ borderColor: "var(--app-rule-color)" }}
-			>
-				{popcorns.length > 0 && view.map_enabled !== false ? (
-					<Group data-steps gap="sm">
-						{save}
-						{record && recordOwn("subtle")}
-						<MapEntryButton to={mapPath(projectId ?? "", token)} />
-					</Group>
-				) : record ? (
-					<Group data-steps gap="sm">
-						{save}
-						{recordOwn("filled")}
-					</Group>
-				) : (
-					<Group wrap="nowrap" gap="sm">
-						{save}
-					</Group>
-				)}
-				{(popcorns.length === 0 || view.map_enabled === false) && (
-					<Group justify="center" mt="xs" className="empty:hidden">
-						<StartProjectLink projectId={projectId ?? ""} token={token} />
-					</Group>
-				)}
-			</Box>
+			{(showMap || project.data?.is_project_invite_enabled) && (
+				<Box className={classes.next}>
+					{showMap ? (
+						<MapEntryButton
+							to={mapPath(projectId ?? "", token)}
+							own={own}
+							readOnly
+						/>
+					) : (
+						<CreatePortalButton projectId={projectId ?? ""} token={token} />
+					)}
+				</Box>
+			)}
 		</div>
 	);
 };

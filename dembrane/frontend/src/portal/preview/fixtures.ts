@@ -297,14 +297,16 @@ const MAP_KINDS = Object.keys(EXAMPLE_POPCORNS) as ReceiptKind[];
 export function previewMap({ project }: PreviewMessage): PopcornMapView {
 	const selected = project.receipt_template.popcorns.kinds;
 	const kinds = selected.length ? selected : MAP_KINDS;
-	const date = new Date().toISOString().slice(0, 10);
+	const now = Date.now();
 	const used = new Set<string>();
 	const node = (n: number, kind: ReceiptKind, mine: boolean) => {
 		const example = examplePopcorn(kind);
 		const phrase = used.has(example.phrase) ? example.quote : example.phrase;
 		used.add(phrase);
 		return {
-			date,
+			date: new Date(now - (mine ? 0 : (1 + (n % 4)) * 86_400_000))
+				.toISOString()
+				.slice(0, 10),
 			id: `n${String(n).padStart(2, "0")}`,
 			kind,
 			mine,

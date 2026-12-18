@@ -1,3 +1,18 @@
+.step {
+	border-block: 1px solid var(--app-rule-color);
+	background: color-mix(in srgb, var(--app-text) 3%, transparent);
+	padding: 10px 12px 14px;
+	min-width: 0;
+}
+.step:focus-within {
+	border-block-color: var(--app-control-rule);
+}
+.step svg {
+	flex: none;
+}
+.step :global(.mantine-Input-input) {
+	resize: none;
+}
 .host {
 	container-type: inline-size;
 }

@@ -11,9 +11,11 @@ import {
 	Tooltip,
 } from "@mantine/core";
 import {
+	ChatCircleTextIcon,
 	CheckIcon,
 	ImageIcon,
 	PencilSimpleIcon,
+	UsersIcon,
 	XIcon,
 } from "@phosphor-icons/react";
 import { useQueries } from "@tanstack/react-query";
@@ -146,13 +148,17 @@ export function CardImageField({
 	};
 
 	const src = image?.data ?? source;
+	const Kind = title ? UsersIcon : ChatCircleTextIcon;
 	const label = image
 		? t`Replace host question image`
 		: t`Add image to host question`;
 	return (
 		<Stack gap={5} miw={0} className={styles.host}>
 			<Group justify="space-between" gap={4}>
-				<Text size="sm">{title ?? t`Host question`}</Text>
+				<Group gap={8} wrap="nowrap" align="flex-start">
+					<Kind aria-hidden size={18} />
+					<Text size="sm">{title ?? t`Host question`}</Text>
+				</Group>
 				<Group gap={2} ml="auto" className={styles.toolbar} wrap="nowrap">
 					{verification}
 					{!readOnly && (

@@ -110,6 +110,21 @@ msgstr "Ravi de vous revoir"
 #~ msgid "participant.explore.swipe_hint"
 #~ msgstr "Balayez vers la droite si la question est bonne, vers la gauche si elle n'a pas aidé."
 
+#. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+#~ msgid "participant.receipt.read_only"
+#~ msgstr "Vérifié par la table · Lecture seule"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptShareTray.tsx
+#~ msgid "participant.receipt.share.blank_table"
+#~ msgstr "Besoin d'une table vierge pour enregistrer ?"
+
+#. js-lingui-explicit-id
+#: src/portal/components/verify/ReceiptSection.tsx
+#~ msgid "participant.receipt.section.title"
+#~ msgstr "Votre récapitulatif"
+
 #: src/components/popcorn/PopcornStatus.tsx
 msgid " · {heldBack} held back"
 msgstr "· {heldBack} retenus"
@@ -3907,11 +3922,6 @@ msgstr "Vérifié {checkedAgo}. Une première mise à jour apparaîtra dès qu'i
 msgid "Checked {checkedAgo}. Nothing new since your last conversation. Updated {updatedAgo}."
 msgstr "Vérifié {checkedAgo}. Rien de nouveau depuis votre dernière conversation. Mis à jour {updatedAgo}."
 
-#. js-lingui-explicit-id
-#: src/portal/routes/ParticipantSharedReceipt.tsx
-msgid "participant.receipt.read_only"
-msgstr "Vérifié par la table · Lecture seule"
-
 #: src/components/chat/agenticToolActivity.ts
 msgid "Checking live conversations"
 msgstr "Vérification des conversations en direct"
@@ -4481,6 +4491,8 @@ msgstr "Contrôle la portée des forces de charge (plus élevé = plus global)"
 msgid "conversation"
 msgstr "conversation"
 
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+#: src/portal/components/verify/ReceiptSection.tsx
 #: src/features/support/SupportTicketRoute.tsx
 #: src/features/support/staff/copyContext.ts
 #: src/features/support/staff/TicketPanes.tsx
@@ -7492,6 +7504,10 @@ msgstr "Masquer les arguments manquants"
 msgid "Hide projects"
 msgstr "Masquer les projets"
 
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Hide quote"
+msgstr "Masquer la citation"
+
 #: src/components/settings/AuditLogsCard.tsx
 msgid "Hide revision data"
 msgstr "Masquer les données de révision"
@@ -8019,8 +8035,8 @@ msgid "Invite sent. The project is shared once they join."
 msgstr "Invitation envoyée. Le projet sera partagé dès qu'elle rejoint l'espace de travail."
 
 #: src/portal/routes/ParticipantPostConversation.tsx
-msgid "Invite someone else to join this project."
-msgstr "Invitez une autre personne à participer à ce projet."
+#~ msgid "Invite someone else to join this project."
+#~ msgstr "Invitez une autre personne à participer à ce projet."
 
 #: src/routes/organisation/OrganisationRoute.tsx
 msgid "Invite to a workspace, or just the organisation."
@@ -9657,11 +9673,6 @@ msgstr "Récits (anglais)"
 #: src/lib/receiptKind.ts
 msgid "Need"
 msgstr "Besoin"
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptShareTray.tsx
-msgid "participant.receipt.share.blank_table"
-msgstr "Besoin d'une table vierge pour enregistrer ?"
 
 #: src/routes/organisation/OrganisationExternalView.tsx
 msgid "Need more access? Ask the person who invited you to add you to the organisation or another workspace."
@@ -12732,6 +12743,10 @@ msgstr "Lisez ceci à voix haute ensemble. Si quelque chose doit changer, dites-
 msgid "Read-only"
 msgstr "Lecture seule"
 
+#: src/portal/routes/ParticipantSharedReceipt.tsx
+msgid "Read-only copy"
+msgstr "Copie en lecture seule"
+
 #: src/routes/project/analysis/ProjectAnalysisRoute.tsx
 msgid "Read-only steps"
 msgstr "Étapes en lecture seule"
@@ -12888,6 +12903,7 @@ msgid "Record a voice message"
 msgstr "Enregistrer un message vocal"
 
 #. js-lingui-explicit-id
+#: src/portal/routes/ParticipantSharedReceipt.tsx
 #: src/portal/routes/ParticipantPostConversation.tsx
 msgid "participant.finish.record_another"
 msgstr "Enregistrer une autre"
@@ -14332,6 +14348,10 @@ msgstr "Secret copié"
 msgid "See audio quality indicators for noise, silence and overlapping speech."
 msgstr "Visualisez les indicateurs de qualité audio pour le bruit, le silence et les chevauchements de voix."
 
+#: src/portal/routes/ParticipantPostConversation.tsx
+msgid "See how it works"
+msgstr "Voir comment ça marche"
+
 #. js-lingui-explicit-id
 #: src/components/error/actions.ts
 msgid "error.action.upgrade"
@@ -14613,7 +14633,6 @@ msgstr "Nom de la séance"
 
 #. js-lingui-explicit-id
 #: src/portal/routes/ParticipantPostConversation.tsx
-#: src/portal/components/verify/ReceiptShareTray.tsx
 msgid "participant.receipt.share.session_qr"
 msgstr "QR de la session"
 
@@ -15008,6 +15027,10 @@ msgstr "Afficher les projets"
 #: src/portal/classic/ParticipantPostConversation.tsx
 msgid "Show QR code"
 msgstr "Afficher le QR code"
+
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Show quote"
+msgstr "Afficher la citation"
 
 #: src/components/common/ReferencesIconButton.tsx
 #: src/components/common/ReferencesIconButton.tsx
@@ -18707,6 +18730,10 @@ msgstr "artefacts vérifiés"
 msgid "Verified artifacts"
 msgstr "Artéfacts vérifiés"
 
+#: src/portal/components/verify/ReceiptDetails.tsx
+msgid "Verified by participants"
+msgstr "Vérifié par les participants"
+
 #. js-lingui-explicit-id
 #: src/portal/preview/PreviewScreens.tsx
 #: src/portal/components/conversation/audio/ParticipantConversationAudio.tsx
@@ -20479,11 +20506,6 @@ msgstr "Le contexte de votre projet est long : les suggestions en lisent les 20 
 #: src/routes/project/ProjectsHome.tsx
 msgid "Your projects will appear here. A project holds everything for one topic: the link participants record on, their conversations, and what dembrane makes of them."
 msgstr "Vos projets apparaîtront ici. Un projet réunit tout ce qui concerne un sujet : le lien sur lequel les participants enregistrent, leurs conversations et ce que dembrane en tire."
-
-#. js-lingui-explicit-id
-#: src/portal/components/verify/ReceiptSection.tsx
-msgid "participant.receipt.section.title"
-msgstr "Votre récapitulatif"
 
 #. placeholder {0}: formatElapsed(pending?.durationMs ?? 0)
 #: src/components/pricing/PricingTextInput.tsx

@@ -19,6 +19,7 @@ import {
 	ArrowRightIcon,
 	CheckIcon,
 	EnvelopeSimpleIcon,
+	MicrophoneIcon,
 	PencilSimpleIcon,
 	QrCodeIcon,
 	ShareNetworkIcon,
@@ -44,8 +45,8 @@ import { ReceiptShareTray } from "@/portal/components/verify/ReceiptShareTray";
 import { useResumeVisits } from "@/portal/hooks/useCardVisit";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import {
+	CreatePortalButton,
 	MapEntryButton,
-	StartProjectLink,
 } from "@/portal/routes/ParticipantSharedReceipt";
 import { useSubmitNotificationParticipant } from "@/portal/routes/useSubmitNotificationParticipant";
 
@@ -69,14 +70,17 @@ const EventLink = ({ projectId }: { projectId: string }) => {
 			<img
 				src={PaulineUnderstandArt}
 				alt=""
-				width={64}
-				height={56}
+				width={112}
+				height={96}
 				loading="lazy"
 			/>
 			<span>
 				<Trans>dembrane at your event?</Trans>
+				<span className={classes.eventHint}>
+					<Trans>See how it works</Trans>{" "}
+					<ArrowRightIcon size={16} aria-hidden />
+				</span>
 			</span>
-			<ArrowRightIcon size={18} weight="light" aria-hidden />
 		</Anchor>
 	);
 };
@@ -85,11 +89,11 @@ const EventLink = ({ projectId }: { projectId: string }) => {
 export const receiptNextStep = (
 	projectId: string,
 	receipt?: Pick<ReceiptView, "items" | "share_token"> | null,
-): { kind: "map"; to: string } | { kind: "record_another"; to: string } =>
+): { kind: "map"; to: string } | { kind: "end" } =>
 	receipt?.share_token &&
 	receipt.items.some((i) => i.block === "popcorn" && i.status === "approved")
 		? { kind: "map", to: mapPath(projectId, receipt.share_token) }
-		: { kind: "record_another", to: `/${projectId}/start` };
+		: { kind: "end" };
 
 // Pending token clears per conversation, so a remount of the same one cancels only its own.
 const leaving = new Map<string, ReturnType<typeof setTimeout>>();
@@ -131,7 +135,9 @@ const Finish = () => {
 		projectId ?? "",
 		journey?.map === false ? null : receipt,
 	);
-	const showRecord = journey?.recordAnother !== false;
+	const showRecord =
+		journey?.recordAnother !== false &&
+		project.data?.is_conversation_allowed !== false;
 	const showQr = journey?.sessionQr !== false;
 	const recordTo = `/${projectId}/start`;
 	const eventCta =
@@ -141,6 +147,7 @@ const Finish = () => {
 	const canShare =
 		receipt?.share_token &&
 		approved.some((item) => item.block !== "demographics");
+	const invite = Boolean(canShare && project.data?.is_project_invite_enabled);
 	const download = approved.some((i) => i.block === "demographics")
 		? receipt?.share_markdown
 		: receipt?.markdown;
@@ -162,18 +169,22 @@ const Finish = () => {
 		};
 	}, [conversationId]);
 
-	const variables = {
-		"{{CONVERSATION_ID}}": conversationId ?? "null",
-		"{{PROJECT_ID}}": projectId ?? "null",
-	};
-
-	const text =
-		project.data?.default_conversation_finish_text?.replace(
-			/{{CONVERSATION_ID}}|{{PROJECT_ID}}/g,
-			// @ts-expect-error variables is not typed
-			(match) => variables[match],
-		) ?? null;
-
+	const personalize = (value?: string | null) =>
+		value
+			?.trim()
+			.replace(
+				/{{CONVERSATION_ID}}|{{PROJECT_ID}}/g,
+				(key) =>
+					(key === "{{CONVERSATION_ID}}" ? conversationId : projectId) ??
+					"null",
+			);
+	const heading = personalize(journey?.thankYouTitle);
+	const subtitle = personalize(journey?.thankYouSubtitle);
+	// An existing rich message keeps its links until its host replaces it with plain text.
+	const legacy =
+		journey?.thankYouSubtitle == null &&
+		personalize(project.data?.default_conversation_finish_text);
+	const opening = project.data?.default_conversation_title?.trim();
 	const handleSubscribe = () => {
 		if (!projectId) return;
 
@@ -228,24 +239,6 @@ const Finish = () => {
 		setEmails(emails.filter((e) => e !== email));
 	};
 
-	const recordAnother = (variant: "filled" | "subtle") =>
-		showRecord && (
-			<Button
-				component={I18nLink}
-				to={recordTo}
-				variant={variant}
-				color={variant === "subtle" ? "gray" : undefined}
-				size="md"
-				fullWidth={variant === "filled"}
-				rightSection={
-					variant === "filled" && <ArrowRightIcon size={16} weight="light" />
-				}
-				{...testId("portal-finish-record-another-button")}
-			>
-				<Trans id="participant.finish.record_another">Record another</Trans>
-			</Button>
-		);
-
 	return (
 		<div
 			className={`container mx-auto flex min-h-full max-w-2xl flex-col ${classes.page}`}
@@ -264,42 +257,77 @@ const Finish = () => {
 					shareToken={receipt.share_token}
 					title={receiptTitle}
 					markdown={download}
-					onSessionQr={
-						showQr
-							? () => {
-									closeTray();
-									openShare();
-								}
-							: undefined
-					}
 				/>
 			)}
 			<Stack gap="sm" className="px-4 py-4">
-				{text ? (
-					<div {...testId("portal-finish-custom-message")}>
-						{/* The host's headings read at the app's light heading weight. */}
-						<Markdown
-							content={text}
-							className="prose-headings:[font-weight:var(--app-heading-font-weight)]"
-						/>
-					</div>
-				) : (
-					<Title order={2}>
-						<Trans>Thank you for participating!</Trans>
-					</Title>
+				<Stack gap={6} className={classes.intro}>
+					{(!legacy || heading) && (
+						<Title order={2} {...testId("portal-finish-heading")}>
+							{heading || <Trans>Thank you for participating!</Trans>}
+						</Title>
+					)}
+					{legacy && (
+						<div {...testId("portal-finish-custom-message")}>
+							<Markdown
+								content={legacy}
+								className="prose-headings:[font-weight:var(--app-heading-font-weight)]"
+							/>
+						</div>
+					)}
+					<Text size="md" c="dimmed" {...testId("portal-finish-recorded")}>
+						{subtitle || (
+							<Trans id="participant.finish.recorded">
+								Your response has been recorded.
+							</Trans>
+						)}
+					</Text>
+				</Stack>
+				{!project.isLoading && !editor.editing && (showRecord || showQr) && (
+					<Group
+						gap="xs"
+						className={classes.actions}
+						{...testId("portal-finish-actions")}
+					>
+						{showRecord && (
+							<Button
+								component={I18nLink}
+								to={recordTo}
+								variant="default"
+								size="sm"
+								leftSection={<MicrophoneIcon size={17} aria-hidden />}
+								{...testId("portal-finish-record-another-button")}
+							>
+								<Trans id="participant.finish.record_another">
+									Record another
+								</Trans>
+							</Button>
+						)}
+						{showQr && (
+							<Button
+								variant="default"
+								size="sm"
+								leftSection={<QrCodeIcon size={17} aria-hidden />}
+								onClick={openShare}
+								{...testId("portal-finish-show-qr-button")}
+							>
+								<Trans id="participant.receipt.share.session_qr">
+									Session QR
+								</Trans>
+							</Button>
+						)}
+					</Group>
 				)}
-				<Text size="sm" c="dimmed" {...testId("portal-finish-recorded")}>
-					<Trans id="participant.finish.recorded">
-						Your response has been recorded.
-					</Trans>
-				</Text>
 				{!hasReceipt &&
 					!receiptLoading &&
 					!receiptError &&
 					!project.isLoading && (
-						<Text size="sm">
-							<Trans>You can close this tab.</Trans>
-						</Text>
+						<Stack gap="sm" {...testId("portal-confirmation")}>
+							<div className={classes.tear} aria-hidden="true" />
+							{opening && <Title order={2}>{opening}</Title>}
+							<Text size="sm">
+								<Trans>You can close this tab.</Trans>
+							</Text>
+						</Stack>
 					)}
 				{(project.isLoading || receiptLoading) && <Loader size="sm" />}
 				{receiptError && !receipt && (
@@ -307,13 +335,14 @@ const Finish = () => {
 						<Text>
 							<Trans>We couldn’t load your receipt.</Trans>
 						</Text>
-						<Button variant="light" onClick={() => void refetch()}>
+						<Button variant="default" onClick={() => void refetch()}>
 							<Trans>Try again</Trans>
 						</Button>
 					</Stack>
 				)}
 				{hasReceipt && receipt && conversationId && (
 					<ReceiptSection
+						fallbackTitle={opening}
 						conversationId={conversationId}
 						view={receipt}
 						editor={editor}
@@ -335,7 +364,8 @@ const Finish = () => {
 										<Button
 											size="md"
 											mih={44}
-											variant="light"
+											variant="subtle"
+											color="gray"
 											disabled={editor.busy}
 											leftSection={<ShareNetworkIcon size={18} />}
 											onClick={openTray}
@@ -462,55 +492,18 @@ const Finish = () => {
 						</Stack>
 					)}
 				</Box>
-				{canShare &&
-					!trayOpened &&
-					receipt &&
-					next.kind !== "map" &&
-					!editor.editing &&
-					project.data?.is_project_invite_enabled && (
-						<Group justify="center" py="sm">
-							<StartProjectLink
-								projectId={projectId ?? ""}
-								token={receipt.share_token}
-								own
-							/>
-						</Group>
-					)}
-				{showQr &&
-					!canShare &&
-					!receiptLoading &&
-					!project.isLoading &&
-					!editor.editing && (
-						<Group gap="xs" align="center" justify="space-between" py="sm">
-							<Text size="sm" className="min-w-40 flex-1">
-								<Trans>Invite someone else to join this project.</Trans>
-							</Text>
-							<Button
-								variant="default"
-								size="md"
-								leftSection={<QrCodeIcon size={18} weight="light" />}
-								onClick={openShare}
-								{...testId("portal-finish-show-qr-button")}
-							>
-								<Trans id="participant.receipt.share.session_qr">
-									Session QR
-								</Trans>
-							</Button>
-						</Group>
-					)}
 			</Stack>
 			{eventCta && !editor.editing && !receiptLoading && (
-				<Box mt="auto" p="md">
+				<Box mx="md" mb="xl">
 					<EventLink projectId={projectId ?? ""} />
 				</Box>
 			)}
 			{!receiptLoading &&
 				!project.isLoading &&
-				(editor.editing || showRecord || next.kind === "map") && (
+				(editor.editing || invite || next.kind === "map") && (
 					<Box
 						bg="var(--app-background)"
-						className={`sticky bottom-0 z-10 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${!eventCta || editor.editing ? "mt-auto" : ""}`}
-						style={{ borderColor: "var(--app-rule-color)" }}
+						className={classes.next}
 						{...testId("portal-finish-bar")}
 					>
 						{editor.editing && hasReceipt ? (
@@ -550,17 +543,15 @@ const Finish = () => {
 									</Button>
 								</Group>
 							</Stack>
+						) : next.kind === "map" ? (
+							<MapEntryButton to={next.to} own />
 						) : (
-							<Group data-steps gap="sm" justify="space-between">
-								{next.kind === "map" ? (
-									<>
-										{recordAnother("subtle")}
-										<MapEntryButton to={next.to} own />
-									</>
-								) : (
-									recordAnother("filled")
-								)}
-							</Group>
+							receipt && (
+								<CreatePortalButton
+									projectId={projectId ?? ""}
+									token={receipt.share_token}
+								/>
+							)
 						)}
 					</Box>
 				)}

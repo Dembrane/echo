@@ -1261,25 +1261,35 @@ describe("Playlist", () => {
 		expect((lastMessage.current as PreviewMessage).screen).toBe("map");
 		expect(updateMutateAsync).not.toHaveBeenCalled();
 	});
-	it("saves the finish actions without touching the review template", async () => {
+	it("saves the thank-you text and actions on the receipt without changing the review template", async () => {
 		vi.useFakeTimers();
 		renderPage("explore", "description", { is_verify_enabled: true });
-		open("finish");
+		open("receipt");
+		expect(screen.queryByTestId("portal-editor-journey-finish")).toBeNull();
+		const subtitle = screen.getByTestId(
+			"portal-editor-receipt-subtitle",
+		) as HTMLTextAreaElement;
+		expect(subtitle.value).toBe("Thanks");
+		fireEvent.change(screen.getByTestId("portal-editor-receipt-heading"), {
+			target: { value: "Thank you, neighbours" },
+		});
+		fireEvent.change(subtitle, { target: { value: "We saved your ideas." } });
 		fireEvent.click(screen.getByLabelText("Record another"));
 		fireEvent.click(screen.getByRole("switch", { name: /Session QR/ }));
-		fireEvent.click(screen.getByTestId("mdx-type"));
 		const payload = await save();
-		expect(payload.default_conversation_finish_text).toBe("typed");
 		expect(payload.receipt_template).toBeUndefined();
-		expect(payload.portal_card_settings?.journey).toMatchObject({
+		const journey = {
 			receipt: true,
 			recordAnother: false,
 			sessionQr: false,
-		});
+			thankYouSubtitle: "We saved your ideas.",
+			thankYouTitle: "Thank you, neighbours",
+		};
+		expect(payload.portal_card_settings?.journey).toMatchObject(journey);
 		expect(
 			parsePreviewMessage(lastMessage.current)?.project.portal_card_plan
 				?.journey,
-		).toMatchObject({ recordAnother: false, sessionQr: false });
+		).toMatchObject(journey);
 	});
 	it("keeps the summary focus, prompt and selected popcorn types on the same form", async () => {
 		vi.useFakeTimers();

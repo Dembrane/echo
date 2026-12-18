@@ -1,13 +1,12 @@
-import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Box, Group, Stack, Text, Title } from "@mantine/core";
-import { SealCheckIcon } from "@phosphor-icons/react";
+import { Box, Stack, Text, Title } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
 import type { ReceiptItemView, ReceiptView } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
 import type { ReceiptEditor } from "./hooks/useReceiptEditor";
 import { PrivateAbridgement } from "./PrivateAbridgement";
+import { VerifiedAt } from "./ReceiptDetails";
 import { ReceiptItem } from "./ReceiptItem";
 import classes from "./ReceiptSection.module.css";
 
@@ -23,11 +22,13 @@ const Part = ({ children, id }: { children: ReactNode; id?: string }) => (
 /** Decisions and the private abridgement stay on the recording device's screen. */
 export const ReceiptSection = ({
 	conversationId,
+	fallbackTitle,
 	view,
 	editor,
 	actions,
 }: {
 	conversationId: string;
+	fallbackTitle?: string | null;
 	view: ReceiptView;
 	editor: ReceiptEditor;
 	actions: ReactNode;
@@ -58,6 +59,7 @@ export const ReceiptSection = ({
 	const pending = view.items.filter((i) => i.status === "pending");
 
 	const checkedAt = decided
+		.filter((item) => item.status === "approved")
 		.map((i) => i.decided_at)
 		.filter((d): d is string => !!d)
 		.sort()
@@ -84,27 +86,9 @@ export const ReceiptSection = ({
 						</Title>
 					)
 				) : (
-					<Title order={2}>
-						<Trans id="participant.receipt.section.title">Your receipt</Trans>
-					</Title>
+					<Title order={2}>{fallbackTitle?.trim() || t`Conversation`}</Title>
 				)}
-				{checkedAt && (
-					<Group
-						gap={6}
-						wrap="nowrap"
-						align="flex-start"
-						{...testId("portal-receipt-checked")}
-					>
-						<SealCheckIcon size={16} weight="light" aria-hidden />
-						<Text size="sm" c="dimmed">
-							{new Date(checkedAt).toLocaleDateString(i18n.locale, {
-								day: "numeric",
-								month: "long",
-								year: "numeric",
-							})}
-						</Text>
-					</Group>
-				)}
+				<VerifiedAt at={checkedAt} />
 			</Stack>
 			{actions}
 			{decided

@@ -379,8 +379,8 @@ msgstr "Choose the language, tutorial, conversation label and tags."
 #~ msgstr "Choose the language, welcome, conversation label and tags."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Closing message and actions"
-msgstr "Closing message and actions"
+#~ msgid "Closing message and actions"
+#~ msgstr "Closing message and actions"
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "Conversation cards"
@@ -403,8 +403,12 @@ msgstr "Could not upgrade this project. Please try again."
 #~ msgstr "Counts show how many conversations included an explicit comment about a question. Silence is never counted. A group can mention more than one issue."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Create your own project"
-msgstr "Create your own project"
+msgid "Create a dembrane portal"
+msgstr "Create a dembrane portal"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#~ msgid "Create your own project"
+#~ msgstr "Create your own project"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
@@ -1316,12 +1320,12 @@ msgstr "Requires \"Ask for email?\" to be enabled"
 #~ msgstr "Requires a receipt and key points in Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt and popcorns in Verify."
-msgstr "Requires a receipt and popcorns in Verify."
+#~ msgid "Requires a receipt and popcorns in Verify."
+#~ msgstr "Requires a receipt and popcorns in Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt."
-msgstr "Requires a receipt."
+#~ msgid "Requires a receipt."
+#~ msgstr "Requires a receipt."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Review answers together before recording ends."
@@ -1336,8 +1340,8 @@ msgid "Review upgrade"
 msgstr "Review upgrade"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Review, edit and share approved contributions."
-msgstr "Review, edit and share approved contributions."
+#~ msgid "Review, edit and share approved contributions."
+#~ msgstr "Review, edit and share approved contributions."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Rounds"
@@ -1406,6 +1410,18 @@ msgid "Show a link in the sharing menu and at the end of the map. The approved c
 msgstr "Show a link in the sharing menu and at the end of the map. The approved cards become context for the new project."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards"
+msgstr "Show approved cards"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards on the receipt and enable popcorns in Verify."
+msgstr "Show approved cards on the receipt and enable popcorns in Verify."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards on the receipt to enable this step."
+msgstr "Show approved cards on the receipt to enable this step."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Show approved popcorns on a map."
 msgstr "Show approved popcorns on a map."
 
@@ -1462,6 +1478,10 @@ msgstr "Start screen"
 msgid "Start timer from"
 msgstr "Start timer from"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Subtitle"
+msgstr "Subtitle"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
@@ -1489,8 +1509,16 @@ msgid "Tell dembrane which popcorns matter most to you."
 msgstr "Tell dembrane which popcorns matter most to you."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Thank you"
-msgstr "Thank you"
+#~ msgid "Thank you"
+#~ msgstr "Thank you"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you for participating!"
+msgstr "Thank you for participating!"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you message and closing actions"
+msgstr "Thank you message and closing actions"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"
@@ -1500,6 +1528,10 @@ msgstr "Thank you page"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Thank you page content"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you title"
+msgstr "Thank you title"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #~ msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
@@ -1643,8 +1675,8 @@ msgstr "Turn off Incognito mode?"
 #~ msgstr "Turn on Explore to add a follow-up. Move it among your cards or add more above."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Turn on Verify to offer a receipt."
-msgstr "Turn on Verify to offer a receipt."
+#~ msgid "Turn on Verify to offer a receipt."
+#~ msgstr "Turn on Verify to offer a receipt."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
@@ -1829,6 +1861,10 @@ msgstr "Your custom prompt stays active."
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Your own topics"
 msgstr "Your own topics"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Your response has been recorded."
+msgstr "Your response has been recorded."
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Your saved prompt stays available. It is not the active mode."

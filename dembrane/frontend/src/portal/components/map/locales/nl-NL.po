@@ -13,50 +13,70 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#. js-lingui-explicit-id
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "portal.map.start_own_project"
+#~ msgstr "Start je eigen project"
+
 #: src/portal/components/map/MapEntry.tsx
 msgid "After you open the map, this receipt is read-only."
 msgstr "Zodra je de kaart opent, kun je dit overzicht niet meer bewerken."
 
 #: src/portal/components/map/Categories.tsx
-msgid "All categories"
-msgstr "Alle categorieën"
+#~ msgid "All categories"
+#~ msgstr "Alle categorieën"
 
 #: src/portal/components/map/PopcornMap.tsx
-#~ msgid "Back"
-#~ msgstr "Terug"
+msgid "Back"
+msgstr "Terug"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Back to receipt"
-msgstr "Terug naar overzicht"
+#~ msgid "Back to receipt"
+#~ msgstr "Terug naar overzicht"
 
 #: src/portal/components/map/PopcornMap.tsx
-#: src/portal/components/map/Categories.tsx
 msgid "Categories"
 msgstr "Categorieën"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Choose a card to find it on the map."
-msgstr "Kies een kaart om het punt op de kaart te vinden."
+#~ msgid "Choose a card to find it on the map."
+#~ msgstr "Kies een kaart om het punt op de kaart te vinden."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Find my points"
-msgstr "Mijn punten"
+msgid "Clear search"
+msgstr "Zoekopdracht wissen"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Close"
+msgstr "Sluiten"
+
+#: src/portal/components/map/MapEntry.tsx
+msgid "Create a dembrane portal"
+msgstr "Maak een dembrane-portaal"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Find my contributions"
+msgstr "Mijn bijdragen vinden"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "Find my points"
+#~ msgstr "Mijn punten"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Find this receipt"
 msgstr "Dit overzicht zoeken"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Here you can see this receipt's contributions and how they relate to others."
-msgstr "Hier zie je de bijdragen van dit overzicht en hoe ze zich verhouden tot andere."
+#~ msgid "Here you can see this receipt's contributions and how they relate to others."
+#~ msgstr "Hier zie je de bijdragen van dit overzicht en hoe ze zich verhouden tot andere."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Here you can see your contributions and how they relate to each other."
-msgstr "Hier zie je je bijdragen en hoe ze zich tot elkaar verhouden."
+#~ msgid "Here you can see your contributions and how they relate to each other."
+#~ msgstr "Hier zie je je bijdragen en hoe ze zich tot elkaar verhouden."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Here you can see your contributions and how they relate to others."
-msgstr "Hier zie je jouw bijdragen en hoe ze zich verhouden tot die van anderen."
+#~ msgid "Here you can see your contributions and how they relate to others."
+#~ msgstr "Hier zie je jouw bijdragen en hoe ze zich verhouden tot die van anderen."
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Map"
@@ -65,6 +85,10 @@ msgstr "Kaart"
 #: src/portal/components/map/PopcornMap.tsx
 #~ msgid "Next"
 #~ msgstr "Volgende"
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "No matching contributions"
+msgstr "Geen bijpassende bijdragen"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "No Popcorns on this map yet."
@@ -83,24 +107,33 @@ msgid "Recenter"
 msgstr "Centreren"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Record another"
-msgstr "Nog een opnemen"
+#~ msgid "Record another"
+#~ msgstr "Nog een opnemen"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Record your own"
-msgstr "Neem zelf op"
+#~ msgid "Record your own"
+#~ msgstr "Neem zelf op"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "See everyone"
-msgstr "Bekijk iedereen"
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Search contributions"
+msgstr "Bijdragen zoeken"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "See everyone"
+#~ msgstr "Bekijk iedereen"
 
 #: src/portal/components/map/MapEntry.tsx
 msgid "See the map"
 msgstr "Bekijk de kaart"
 
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Show all contributions"
+msgstr "Alle bijdragen tonen"
+
 #: src/portal/components/map/Categories.tsx
-msgid "Show on map"
-msgstr "Toon op de kaart"
+#~ msgid "Show on map"
+#~ msgstr "Toon op de kaart"
 
 #: src/portal/components/map/PopcornMap.tsx
 #~ msgid "Show the whole map"
@@ -123,20 +156,13 @@ msgstr "De 300 nieuwste Popcorns worden weergegeven."
 #~ msgid "Start a dembrane project from your receipt"
 #~ msgstr "Start een dembrane-project vanuit jouw overzicht"
 
-#. js-lingui-explicit-id
-#: src/portal/components/map/PopcornMap.tsx
-#: src/portal/components/map/MapEntry.tsx
-msgid "portal.map.start_own_project"
-msgstr "Start je eigen project"
-
-#: src/portal/components/map/PopcornMap.tsx
 #: src/portal/components/map/PopcornMap.tsx
 msgid "Tap a point to read it. Drag to move or pinch to zoom."
 msgstr "Tik op een punt om het te lezen. Versleep de kaart of zoom met twee vingers."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "These are the contributions shared so far."
-msgstr "Dit zijn de bijdragen die tot nu toe zijn gedeeld."
+#~ msgid "These are the contributions shared so far."
+#~ msgstr "Dit zijn de bijdragen die tot nu toe zijn gedeeld."
 
 #: src/portal/components/map/PopcornMap.tsx
 #~ msgid "This is everyone in the room so far. Pinch and pan to explore, or start your own."
@@ -147,35 +173,43 @@ msgid "This map is not available."
 msgstr "Deze kaart is niet beschikbaar."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "This map shows the contributions from this receipt."
-msgstr "Deze kaart toont de bijdragen uit dit overzicht."
+#~ msgid "This map shows the contributions from this receipt."
+#~ msgstr "Deze kaart toont de bijdragen uit dit overzicht."
 
 #: src/portal/components/map/PopcornMap.tsx
-#: src/portal/components/map/Categories.tsx
+#: src/portal/components/map/PopcornMap.tsx
 msgid "This receipt"
 msgstr "Dit overzicht"
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "You are the first on this map. Others appear here as they add theirs."
-msgstr "Je bent de eerste op deze kaart. Anderen verschijnen hier zodra zij iets toevoegen."
+msgid "Timeline"
+msgstr "Tijdlijn"
+
+#: src/portal/components/map/PopcornMap.tsx
+#~ msgid "You are the first on this map. Others appear here as they add theirs."
+#~ msgstr "Je bent de eerste op deze kaart. Anderen verschijnen hier zodra zij iets toevoegen."
+
+#: src/portal/components/map/PopcornMap.tsx
+msgid "Your contributions"
+msgstr "Jouw bijdragen"
 
 #: src/portal/components/map/PopcornMap.tsx
 msgid "yours"
 msgstr "van jou"
 
 #: src/portal/components/map/Categories.tsx
-msgid "Yours"
-msgstr "Van jou"
+#~ msgid "Yours"
+#~ msgstr "Van jou"
 
 #: src/portal/components/map/PopcornMap.tsx
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Zoom in"
-msgstr "Inzoomen"
+#~ msgid "Zoom in"
+#~ msgstr "Inzoomen"
 
 #: src/portal/components/map/PopcornMap.tsx
 #~ msgid "Zoom in further for the quote and date, or pan around your neighbours."
 #~ msgstr "Zoom verder in voor het citaat en de datum, of kijk rond bij je buren."
 
 #: src/portal/components/map/PopcornMap.tsx
-msgid "Zoom out"
-msgstr "Uitzoomen"
+#~ msgid "Zoom out"
+#~ msgstr "Uitzoomen"

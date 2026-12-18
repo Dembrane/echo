@@ -1,9 +1,9 @@
 import type {
 	AnyArtifact,
 	EntityMode,
+	MapIndex,
 	NodeType,
 	PopcornNode,
-	ReportIndex,
 } from "../types";
 import type { FilterMatchResult } from "./filters";
 
@@ -45,7 +45,7 @@ const MODE_ORDER: readonly EntityMode[] = [
 
 /** Cards of each type after the filters (all of them when no filter is on). */
 export function layerCounts(
-	index: ReportIndex,
+	index: MapIndex,
 	match: FilterMatchResult | null,
 ): LayerCounts {
 	if (!match) {
@@ -162,7 +162,7 @@ export function toggleLayer(
  * the filter's matches while Popcorns are shown, and none while they are not; null means all.
  */
 export function mapPopcornIds(
-	index: ReportIndex,
+	index: MapIndex,
 	match: FilterMatchResult | null,
 	shown: readonly NodeType[] | null,
 ): ReadonlySet<string> | null {
@@ -176,10 +176,7 @@ const NONE: ReadonlySet<string> = new Set();
  * Where an id is on a map that holds fewer Popcorns than the report: a Popcorn the map does not
  * hold stands for its conversation, so a close-up, a chapter's focus or a selection still lands.
  */
-export function onMap(
-	full: ReportIndex,
-	map: ReportIndex,
-): (id: string) => string {
+export function onMap(full: MapIndex, map: MapIndex): (id: string) => string {
 	if (full === map) return (id) => id;
 	return (id) =>
 		map.typeOf.has(id) ? id : (full.popcorns.get(id)?.conversationId ?? id);

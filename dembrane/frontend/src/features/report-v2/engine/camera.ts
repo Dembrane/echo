@@ -22,7 +22,7 @@ import type {
 	EngineView,
 	Guide,
 	LaidOut,
-	ReportIndex,
+	MapIndex,
 } from "../types";
 
 export {
@@ -467,7 +467,7 @@ export function resolveChapterCamera(
 	target: ChapterCamera,
 	view: EngineView,
 	laidOut: LaidOut,
-	index: ReportIndex,
+	index: MapIndex,
 	stage: Size,
 	boxes: CardBoxes,
 ): Camera {
@@ -484,6 +484,12 @@ export function resolveChapterCamera(
 			return fitAll();
 		}
 		const box = node.type === "popcorn" ? boxes.popcorn : boxes.conversation;
+		// In marker mode the point details are already open in a sheet. Keep
+		// the selected dot and its neighbours in the area above the sheet.
+		if (view.markers && view.selectedId === target.id) {
+			const k = Math.min(0.7, stage.w / (box.w * 3));
+			return centreAt(node, k, { h: stage.h * 0.68, w: stage.w });
+		}
 		const fitOneK = Math.min(
 			(stage.w * 0.52) / box.w,
 			(stage.h * 0.52) / box.h,

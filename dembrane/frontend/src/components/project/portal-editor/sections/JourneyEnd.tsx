@@ -8,6 +8,8 @@ import {
 	Stack,
 	Switch,
 	Text,
+	Textarea,
+	TextInput,
 	UnstyledButton,
 } from "@mantine/core";
 import {
@@ -16,7 +18,6 @@ import {
 	CaretDownIcon,
 	CaretRightIcon,
 	ChecksIcon,
-	FlagCheckeredIcon,
 	MapTrifoldIcon,
 	PlusCircleIcon,
 	ReceiptIcon,
@@ -230,7 +231,7 @@ export function JourneyEnd({
 		order: [],
 		receipt: true,
 	};
-	const receipt = verify && journey.receipt;
+	const included = verify && journey.receipt;
 	const items = reviewRows(rows, template, journey.order);
 	const move = (index: number, delta: number) => {
 		const order = items.map((i) => i.id);
@@ -260,22 +261,17 @@ export function JourneyEnd({
 	const linked = active.length - builtins.length;
 	const selection = builtins.map((i) => i.label);
 	if (linked) selection.push(`+${linked}`);
-	const mapAllowed = receipt && template.popcorns.on;
+	const mapAllowed = included && template.popcorns.on;
 
 	// Old editor bookmarks arrive at the matching playlist step.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: open the bookmarked step only on arrival.
 	useEffect(() => {
-		const name = window.location.hash.slice(1);
-		if (!["verify", "finish", "map", "invite"].includes(name)) return;
+		const hash = window.location.hash.slice(1);
+		const name = hash === "finish" ? "receipt" : hash;
+		if (!["verify", "receipt", "map", "invite"].includes(name)) return;
 		setOpen(name);
 		select(
-			name === "verify"
-				? "verify-deck"
-				: name === "map"
-					? "map"
-					: name === "invite"
-						? "receipt"
-						: "finish",
+			name === "verify" ? "verify-deck" : name === "map" ? "map" : "receipt",
 		);
 		const frame = requestAnimationFrame(() =>
 			document.getElementById(name)?.scrollIntoView?.({ block: "start" }),
@@ -284,7 +280,7 @@ export function JourneyEnd({
 	}, []);
 
 	return (
-		<Stack gap="xs">
+		<Stack gap="lg">
 			<EndStep
 				name="verify"
 				label={t`Verify`}
@@ -411,17 +407,53 @@ export function JourneyEnd({
 				<Trans>Recording ends here</Trans>
 			</Text>
 			<EndStep
-				name="finish"
-				label={t`Thank you`}
-				icon={<FlagCheckeredIcon size={20} />}
-				description={t`Closing message and actions`}
-				select={() => select("finish")}
-				open={open === "finish"}
-				onExpand={expand("finish")}
+				name="receipt"
+				label={t`Receipt`}
+				icon={<ReceiptIcon size={20} />}
+				description={t`Thank you message and closing actions`}
+				select={() => select("receipt")}
+				open={open === "receipt"}
+				onExpand={expand("receipt")}
 			>
 				<Box className={styles.panel}>
 					<Settings readOnly={readOnly}>
-						{finish.options.text.body}
+						<TextInput
+							label={t`Thank you title`}
+							placeholder={t`Thank you for participating!`}
+							maxLength={180}
+							value={journey.thankYouTitle ?? ""}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										thankYouTitle: event.currentTarget.value,
+									},
+								})
+							}
+							{...testId("portal-editor-receipt-heading")}
+						/>
+						<Textarea
+							label={t`Subtitle`}
+							placeholder={t`Your response has been recorded.`}
+							autosize
+							minRows={1}
+							maxRows={6}
+							maxLength={1000}
+							value={
+								journey.thankYouSubtitle ??
+								v.default_conversation_finish_text ??
+								""
+							}
+							onChange={(event) =>
+								onChange({
+									journey: {
+										...journey,
+										thankYouSubtitle: event.currentTarget.value,
+									},
+								})
+							}
+							{...testId("portal-editor-receipt-subtitle")}
+						/>
 						<Switch
 							label={t`Record another`}
 							checked={journey.recordAnother !== false}
@@ -449,31 +481,29 @@ export function JourneyEnd({
 								})
 							}
 						/>
+						{verify && (
+							<Switch
+								label={t`Show approved cards`}
+								checked={included}
+								onChange={(event) => {
+									const on = event.currentTarget.checked;
+									onChange({
+										journey: {
+											...journey,
+											map: on && journey.map,
+											receipt: on,
+										},
+										...(!on && { is_project_invite_enabled: false }),
+									});
+								}}
+							/>
+						)}
 						{props.flags.showReportNotifications &&
 							finish.options.notifications.body}
 						{finish.options.event.body}
 					</Settings>
 				</Box>
 			</EndStep>
-			<EndStep
-				name="receipt"
-				label={t`Receipt`}
-				icon={<ReceiptIcon size={20} />}
-				checked={receipt}
-				disabled={readOnly || !verify}
-				description={
-					verify
-						? t`Review, edit and share approved contributions.`
-						: t`Turn on Verify to offer a receipt.`
-				}
-				onChange={(on) =>
-					onChange({
-						journey: { ...journey, map: on && journey.map, receipt: on },
-						...(!on && { is_project_invite_enabled: false }),
-					})
-				}
-				select={() => select("receipt")}
-			/>
 			<EndStep
 				name="map"
 				label={t`Map`}
@@ -485,7 +515,7 @@ export function JourneyEnd({
 				description={
 					mapAllowed
 						? t`Show approved popcorns on a map.`
-						: t`Requires a receipt and popcorns in Verify.`
+						: t`Show approved cards on the receipt and enable popcorns in Verify.`
 				}
 				onChange={(on) => onChange({ journey: { ...journey, map: on } })}
 				select={() => select("map")}
@@ -494,19 +524,19 @@ export function JourneyEnd({
 			</EndStep>
 			<EndStep
 				name="invite"
-				label={t`Create your own project`}
+				label={t`Create a dembrane portal`}
 				icon={<PlusCircleIcon size={20} />}
-				checked={receipt && v.is_project_invite_enabled}
-				disabled={readOnly || !receipt}
+				checked={included && v.is_project_invite_enabled}
+				disabled={readOnly || !included}
 				description={
-					receipt
+					included
 						? t`Invite participants to start a project from their approved cards.`
-						: t`Requires a receipt.`
+						: t`Show approved cards on the receipt to enable this step.`
 				}
 				onChange={(on) => onChange({ is_project_invite_enabled: on })}
-				select={() => select("receipt")}
+				select={() => select(mapAllowed && journey.map ? "map" : "receipt")}
 			/>
-			{open === "finish" && finish.extra}
+			{open === "receipt" && finish.extra}
 			{open === "verify" && review.extra}
 		</Stack>
 	);

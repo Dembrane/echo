@@ -14,6 +14,8 @@ export type HostSettings = { id: string; index: number } & (
 	  }
 );
 export interface JourneySettings {
+	thankYouTitle?: string;
+	thankYouSubtitle?: string;
 	recordAnother?: boolean;
 	sessionQr?: boolean;
 	receipt: boolean;

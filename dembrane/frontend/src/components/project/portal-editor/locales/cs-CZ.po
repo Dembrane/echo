@@ -379,8 +379,8 @@ msgstr "Vyberte jazyk, návod, označení rozhovoru a štítky."
 #~ msgstr "Vyberte jazyk, uvítání, označení konverzace a štítky."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Closing message and actions"
-msgstr "Závěrečná zpráva a akce"
+#~ msgid "Closing message and actions"
+#~ msgstr "Závěrečná zpráva a akce"
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "Conversation cards"
@@ -403,8 +403,12 @@ msgstr "Projekt se nepodařilo aktualizovat. Zkuste to znovu."
 #~ msgstr "Čísla udávají, v kolika rozhovorech někdo výslovně komentoval otázku. Mlčení se nepočítá. Skupina může zmínit více věcí."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Create your own project"
-msgstr "Vytvořit vlastní projekt"
+msgid "Create a dembrane portal"
+msgstr "Vytvořit portál dembrane"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#~ msgid "Create your own project"
+#~ msgstr "Vytvořit vlastní projekt"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
@@ -1316,12 +1320,12 @@ msgstr "Vyžaduje zapnutou možnost „Požádat o e-mail?“"
 #~ msgstr "Vyžaduje přehled a hlavní body ve Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt and popcorns in Verify."
-msgstr "Vyžaduje stvrzenku a popcorny ve Verify."
+#~ msgid "Requires a receipt and popcorns in Verify."
+#~ msgstr "Vyžaduje stvrzenku a popcorny ve Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt."
-msgstr "Vyžaduje přehled."
+#~ msgid "Requires a receipt."
+#~ msgstr "Vyžaduje přehled."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Review answers together before recording ends."
@@ -1336,8 +1340,8 @@ msgid "Review upgrade"
 msgstr "Prohlédnout změny"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Review, edit and share approved contributions."
-msgstr "Zkontrolovat, upravit a sdílet schválené příspěvky."
+#~ msgid "Review, edit and share approved contributions."
+#~ msgstr "Zkontrolovat, upravit a sdílet schválené příspěvky."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Rounds"
@@ -1406,6 +1410,18 @@ msgid "Show a link in the sharing menu and at the end of the map. The approved c
 msgstr "Zobrazit odkaz v nabídce sdílení a na konci mapy. Schválené karty poskytnou kontext novému projektu."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards"
+msgstr "Zobrazit schválené karty"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards on the receipt and enable popcorns in Verify."
+msgstr "Zobrazte schválené karty na stvrzence a zapněte popcorny ve Verify."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards on the receipt to enable this step."
+msgstr "Tento krok zapnete zobrazením schválených karet na stvrzence."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Show approved popcorns on a map."
 msgstr "Zobrazte schválené popcorny na mapě."
 
@@ -1462,6 +1478,10 @@ msgstr "Úvodní obrazovka"
 msgid "Start timer from"
 msgstr "Spustit časovač od"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Subtitle"
+msgstr "Podnadpis"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
@@ -1489,8 +1509,16 @@ msgid "Tell dembrane which popcorns matter most to you."
 msgstr "Řekněte dembrane, které Popcorns jsou pro vás nejdůležitější."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Thank you"
-msgstr "Děkujeme"
+#~ msgid "Thank you"
+#~ msgstr "Děkujeme"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you for participating!"
+msgstr "Děkujeme za účast!"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you message and closing actions"
+msgstr "Poděkování a závěrečné akce"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"
@@ -1500,6 +1528,10 @@ msgstr "Děkovná stránka"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Obsah děkovací stránky"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you title"
+msgstr "Nadpis poděkování"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #~ msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
@@ -1643,8 +1675,8 @@ msgstr "Vypnout režim inkognito?"
 #~ msgstr "Zapnutím průzkumu přidáte doplňující otázku. Nahoře ji můžete přesunout nebo přidat další."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Turn on Verify to offer a receipt."
-msgstr "Chcete-li nabídnout přehled, zapněte Verify."
+#~ msgid "Turn on Verify to offer a receipt."
+#~ msgstr "Chcete-li nabídnout přehled, zapněte Verify."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
@@ -1829,6 +1861,10 @@ msgstr "Vaše vlastní zadání zůstane aktivní."
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Your own topics"
 msgstr "Vlastní témata"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Your response has been recorded."
+msgstr "Vaše odpověď byla zaznamenána."
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Your saved prompt stays available. It is not the active mode."

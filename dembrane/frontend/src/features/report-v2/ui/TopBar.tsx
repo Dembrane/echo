@@ -1,12 +1,12 @@
 import { t } from "@lingui/core/macro";
 import { Button, Popover } from "@mantine/core";
 import { ListIcon } from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Logo } from "@/components/common/Logo";
 import type { ViewSpec } from "../contract/contract.gen";
 import { useReportV2Catalog } from "../i18n";
 import type { ViewId } from "../types";
-import { viewLabel } from "./labels";
+import { MapViewSwitcher } from "./MapViewSwitcher";
 import classes from "./TopBar.module.css";
 
 export interface TopBarProps {
@@ -28,45 +28,16 @@ export function TopBar({
 }: TopBarProps) {
 	useReportV2Catalog();
 	const [menuOpen, setMenuOpen] = useState(false);
-	const viewListRef = useRef<HTMLElement | null>(null);
-
-	// The open view stays in sight when the row of views scrolls.
-	useEffect(() => {
-		const active = viewListRef.current?.querySelector<HTMLElement>(
-			`[data-view-id="${viewId}"]`,
-		);
-		active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-	}, [viewId]);
-
 	const renderViewSwitcher = (inMenu = false) => (
-		<nav
-			aria-label={t`Views`}
-			className={classes.layoutList}
-			ref={inMenu ? undefined : viewListRef}
-		>
-			{views.map((view) => {
-				const label = viewLabel(view);
-				return (
-					<button
-						aria-pressed={viewId === view.id}
-						className={classes.layoutButton}
-						data-active={viewId === view.id}
-						data-autofocus={inMenu && viewId === view.id ? true : undefined}
-						data-testid={`report-v2-layout-${view.id}`}
-						data-view-id={view.id}
-						key={view.id}
-						onClick={() => {
-							onViewChange(view.id);
-							setMenuOpen(false);
-						}}
-						title={label}
-						type="button"
-					>
-						<span className={classes.layoutButtonLabel}>{label}</span>
-					</button>
-				);
-			})}
-		</nav>
+		<MapViewSwitcher
+			views={views}
+			viewId={viewId}
+			inMenu={inMenu}
+			onViewChange={(id) => {
+				onViewChange(id);
+				setMenuOpen(false);
+			}}
+		/>
 	);
 
 	const renderActions = () => (

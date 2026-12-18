@@ -328,6 +328,8 @@ const cardPlan = z
 				receipt: z.boolean(),
 				recordAnother: z.boolean().optional(),
 				sessionQr: z.boolean().optional(),
+				thankYouSubtitle: z.string().max(1000).optional(),
+				thankYouTitle: z.string().max(180).optional(),
 			})
 			.strict()
 			.optional(),

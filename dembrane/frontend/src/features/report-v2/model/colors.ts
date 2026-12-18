@@ -4,7 +4,7 @@ import {
 	THEME_COLOR_TOKENS,
 	type ThemeColorToken,
 } from "../contract/contract.gen";
-import type { ColorBy, ReportIndex } from "../types";
+import type { ColorBy, MapIndex } from "../types";
 
 /** The seven theme tints, then five blends of neighbours: twelve tones from echo tokens. */
 const TONES: readonly (readonly [ThemeColorToken, ThemeColorToken | null])[] = [
@@ -33,7 +33,7 @@ export type NodeColorSpec =
  * in CSS). Conversations are numbered in code order, so the tone is stable per artifact.
  */
 export function conversationTone(
-	index: ReportIndex,
+	index: MapIndex,
 	conversationId: string,
 ): { a: ThemeColorToken; b: ThemeColorToken | null } {
 	const codes = [...index.conversations.values()]
@@ -47,7 +47,7 @@ export function conversationTone(
 
 /** A project's tone for "Colour by: Project", by its place in the artifact's project list. */
 export function projectTone(
-	index: ReportIndex,
+	index: MapIndex,
 	projectId: string,
 ): { a: ThemeColorToken; b: ThemeColorToken | null } {
 	const i = Math.max(0, [...index.projects.keys()].indexOf(projectId));
@@ -57,7 +57,7 @@ export function projectTone(
 
 /** The project of a Popcorn, a conversation or a project node; undefined on a one-project map. */
 export function projectOfNode(
-	index: ReportIndex,
+	index: MapIndex,
 	nodeId: string,
 ): string | undefined {
 	if (index.projects.has(nodeId)) return nodeId;
@@ -80,7 +80,7 @@ export function bucketColorToken(bucketIndex: number): ThemeColorToken {
 
 /** Tag token for a node under `colorBy = "category:<measureId>"`; unassigned nodes get `"neutral"`. */
 export function categoryColorToken(
-	index: ReportIndex,
+	index: MapIndex,
 	measureId: string,
 	nodeId: string,
 ): ThemeColorToken | "neutral" {
@@ -95,7 +95,7 @@ export function categoryColorToken(
 
 /** Resolves a node's fill spec for any `ColorBy` mode (theme, conversation, kind, category:<id>, none). */
 export function resolveNodeColorSpec(
-	index: ReportIndex,
+	index: MapIndex,
 	nodeId: string,
 	colorBy: ColorBy,
 ): NodeColorSpec {

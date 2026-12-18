@@ -255,7 +255,7 @@ export const PortalSectionEditor = ({
 	const screens = useMemo(() => {
 		const list = [...SECTIONS[section].screens];
 		if (open && !list.includes(open.screen)) list.unshift(open.screen);
-		if (cardEditor) list.push("verify-deck", "receipt", "map", "finish");
+		if (cardEditor) list.push("verify-deck", "receipt", "map");
 		return list;
 	}, [section, open, cardEditor]);
 

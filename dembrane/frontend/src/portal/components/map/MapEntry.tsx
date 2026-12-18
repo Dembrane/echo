@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Anchor, Button, Text } from "@mantine/core";
+import { Button, Text } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { useI18nNavigate } from "@/hooks/useI18nNavigate";
@@ -15,24 +15,21 @@ import { startProjectFromReceipt } from "./paths";
 export function MapEntryButton({
 	to,
 	own = false,
+	readOnly = false,
 }: {
 	to: string;
 	own?: boolean;
+	readOnly?: boolean;
 }) {
 	const ready = usePortalMapCatalog();
 	const navigate = useI18nNavigate();
 	const noticeId = useId();
+	const warn = own && !readOnly;
 	if (!ready) return null;
 	return (
 		<>
-			{own && (
-				<Text
-					id={noticeId}
-					size="sm"
-					ta="center"
-					c="dimmed"
-					className="order-first basis-full"
-				>
+			{warn && (
+				<Text id={noticeId} size="sm" ta="center" c="dimmed" mb="xs">
 					<Trans>After you open the map, this receipt is read-only.</Trans>
 				</Text>
 			)}
@@ -41,7 +38,8 @@ export function MapEntryButton({
 				size="md"
 				px={24}
 				mih={44}
-				aria-describedby={own ? noticeId : undefined}
+				fullWidth
+				aria-describedby={warn ? noticeId : undefined}
 				rightSection={<ArrowRightIcon size={16} weight="light" />}
 				onClick={() => navigate(to, { state: { own } })}
 				{...testId("portal-map-entry-button")}
@@ -52,18 +50,15 @@ export function MapEntryButton({
 	);
 }
 
-/**
- * Only hosts who enable the invitation have a project link in the share menu.
- * The separate event enquiry is controlled by the workspace plan.
- */
-export function StartProjectLink({
+/** The only forward action when the host ends the playlist with a project invitation. */
+export function CreatePortalButton({
 	projectId,
 	token,
+	surface = "receipt",
 }: {
 	projectId: string;
 	token: string;
-	/** Kept for callers; the label is the same for a participant and a reader. */
-	own?: boolean;
+	surface?: "receipt" | "map";
 }) {
 	const ready = usePortalMapCatalog();
 	const project = useParticipantProjectById(projectId);
@@ -71,24 +66,40 @@ export function StartProjectLink({
 	if (!ready || !project.data || !project.data.is_project_invite_enabled)
 		return null;
 	return (
-		<Anchor
-			component="button"
+		<Button
 			type="button"
-			size="sm"
-			underline="always"
-			className="inline-flex items-center gap-1 py-2"
+			variant="filled"
+			size="md"
+			fullWidth={surface === "receipt"}
+			mih={44}
+			h="auto"
+			px={24}
+			py={9}
+			styles={{
+				inner: { height: "auto" },
+				label: {
+					height: "auto",
+					lineHeight: 1.35,
+					overflowWrap: "anywhere",
+					whiteSpace: "normal",
+				},
+			}}
+			rightSection={<ArrowRightIcon size={16} weight="light" aria-hidden />}
 			onClick={() =>
 				startProjectFromReceipt({
 					language,
 					projectId,
-					surface: "receipt",
+					surface,
 					token,
 				})
 			}
-			{...testId("portal-start-project-link")}
+			{...testId(
+				surface === "map"
+					? "portal-map-start-project"
+					: "portal-start-project-link",
+			)}
 		>
-			<Trans id="portal.map.start_own_project">Start your own project</Trans>
-			<ArrowRightIcon size={16} weight="light" aria-hidden />
-		</Anchor>
+			<Trans>Create a dembrane portal</Trans>
+		</Button>
 	);
 }

@@ -63,6 +63,8 @@ const journey = z
   .strictObject({
     receipt: z.boolean(),
     map: z.boolean(),
+    thankYouTitle: z.string().max(180).optional(),
+    thankYouSubtitle: z.string().max(1000).optional(),
     recordAnother: z.boolean().optional(),
     sessionQr: z.boolean().optional(),
     order: z

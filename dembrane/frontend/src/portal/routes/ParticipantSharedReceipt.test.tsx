@@ -152,7 +152,12 @@ it("renders the approved items with the read-only badge", async () => {
 	expect(screen.getByText("Popcorns")).toBeTruthy();
 	expect(screen.getByText("More benches")).toBeTruthy();
 	expect(screen.queryByText(/somewhere to sit/)).toBeNull();
-	expect(screen.getByText("Checked by table · Read-only")).toBeTruthy();
+	expect(screen.getByText("Read-only copy")).toBeTruthy();
+	const stamp = screen.getByTestId("portal-receipt-checked");
+	expect(stamp.textContent).toContain("Verified by participants");
+	expect(stamp.querySelector("time")?.dateTime).toBe(
+		"2026-12-03T10:00:00.000Z",
+	);
 });
 
 it("gives the popcorn icon its accessible kind without repeating a quote", async () => {
@@ -160,7 +165,12 @@ it("gives the popcorn icon its accessible kind without repeating a quote", async
 	const phrase = await screen.findByText("More benches");
 	expect(screen.getByText("Need")).toBeTruthy();
 	expect(screen.queryByText(/Popcorn ·/)).toBeNull();
-	expect(phrase.className).toContain("px-2");
+	expect(phrase.querySelector("svg")).toBeTruthy();
+	const toggle = screen.getByRole("button", { name: /More benches/ });
+	fireEvent.click(toggle);
+	expect(screen.getByText("We need somewhere to sit")).toBeTruthy();
+	fireEvent.click(toggle);
+	expect(screen.queryByText(/somewhere to sit/)).toBeNull();
 	expect(
 		screen.getByText("Need").parentElement?.querySelector("svg"),
 	).toBeTruthy();
@@ -259,7 +269,7 @@ it("with a Popcorn, the pill opens the map, as a reader's and not as the partici
 	expect(pill.tagName).toBe("BUTTON");
 	expect(pill.getAttribute("href")).toBeNull();
 	const record = screen.getByTestId("portal-receipt-shared-record-button");
-	expect(record.dataset.variant).toBe("subtle");
+	expect(record.dataset.variant).toBe("default");
 	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
 
 	fireEvent.click(pill);
@@ -287,20 +297,20 @@ it("?view=map without a token is the receipt page's unavailable view", async () 
 	expect(screen.queryByTestId("popcorn-map")).toBeNull();
 });
 
-it("without a Popcorn, the bar is as before and the quiet start link reads from this receipt", async () => {
+it("without a Popcorn, the invitation is the next step", async () => {
 	answer = withoutPopcorns();
 	renderShared();
 	const link = await screen.findByTestId("portal-start-project-link");
 	expect(link.tagName).toBe("BUTTON");
 	expect(link.getAttribute("href")).toBeNull();
-	expect(link.textContent).toBe("Start your own project");
+	expect(link.textContent).toBe("Create a dembrane portal");
 	expect(
 		screen.getByTestId("portal-receipt-shared-record-button").dataset.variant,
-	).toBe("filled");
+	).toBe("default");
 	expect(screen.queryByTestId("portal-map-entry-button")).toBeNull();
 });
 
-it("the quiet start link follows the host's dembrane offer switch", async () => {
+it("the final invitation follows the host's dembrane offer switch", async () => {
 	answer = withoutPopcorns();
 	project.data.is_project_invite_enabled = false;
 	renderShared();

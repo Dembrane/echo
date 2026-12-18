@@ -379,8 +379,8 @@ msgstr "Виберіть мову, інструкцію, назву розмов
 #~ msgstr "Виберіть мову, привітання, назву розмови та теги."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Closing message and actions"
-msgstr "Завершальне повідомлення та дії"
+#~ msgid "Closing message and actions"
+#~ msgstr "Завершальне повідомлення та дії"
 
 #: src/components/project/portal-editor/sectionLabels.ts
 msgid "Conversation cards"
@@ -403,8 +403,12 @@ msgstr "Не вдалося оновити проєкт. Спробуйте ще
 #~ msgstr "Числа показують, у скількох розмовах учасники прямо прокоментували запитання. Мовчання не враховується. Група може згадати кілька аспектів."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Create your own project"
-msgstr "Створити власний проєкт"
+msgid "Create a dembrane portal"
+msgstr "Створити портал dembrane"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+#~ msgid "Create your own project"
+#~ msgstr "Створити власний проєкт"
 
 #: src/components/project/portal-editor/sections/explore.tsx
 #: src/components/project/portal-editor/sections/explore.tsx
@@ -1316,12 +1320,12 @@ msgstr "Потрібно ввімкнути «Запитувати електр�
 #~ msgstr "Потрібні підсумок і ключові моменти у Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt and popcorns in Verify."
-msgstr "Потрібні квитанція та попкорни у Verify."
+#~ msgid "Requires a receipt and popcorns in Verify."
+#~ msgstr "Потрібні квитанція та попкорни у Verify."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Requires a receipt."
-msgstr "Потрібен підсумок."
+#~ msgid "Requires a receipt."
+#~ msgstr "Потрібен підсумок."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Review answers together before recording ends."
@@ -1336,8 +1340,8 @@ msgid "Review upgrade"
 msgstr "Переглянути зміни"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Review, edit and share approved contributions."
-msgstr "Переглядати, редагувати й поширювати схвалені пропозиції."
+#~ msgid "Review, edit and share approved contributions."
+#~ msgstr "Переглядати, редагувати й поширювати схвалені пропозиції."
 
 #: src/components/project/portal-editor/sections/ExploreCardSettings.tsx
 #~ msgid "Rounds"
@@ -1406,6 +1410,18 @@ msgid "Show a link in the sharing menu and at the end of the map. The approved c
 msgstr "Показати посилання в меню поширення та наприкінці перегляду мапи. Схвалені картки стануть контекстом нового проєкту."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards"
+msgstr "Показувати схвалені картки"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards on the receipt and enable popcorns in Verify."
+msgstr "Покажіть схвалені картки у квитанції та ввімкніть попкорни у Verify."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Show approved cards on the receipt to enable this step."
+msgstr "Щоб увімкнути цей крок, покажіть схвалені картки у квитанції."
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
 msgid "Show approved popcorns on a map."
 msgstr "Показати схвалені попкорни на мапі."
 
@@ -1462,6 +1478,10 @@ msgstr "Стартовий екран"
 msgid "Start timer from"
 msgstr "Запустити таймер від"
 
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Subtitle"
+msgstr "Підзаголовок"
+
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/verify.tsx
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
@@ -1489,8 +1509,16 @@ msgid "Tell dembrane which popcorns matter most to you."
 msgstr "Вкажіть dembrane, які Popcorns для вас найважливіші."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Thank you"
-msgstr "Дякуємо"
+#~ msgid "Thank you"
+#~ msgstr "Дякуємо"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you for participating!"
+msgstr "Дякуємо за участь!"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you message and closing actions"
+msgstr "Подяка та завершальні дії"
 
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
 msgid "Thank you page"
@@ -1500,6 +1528,10 @@ msgstr "Сторінка подяки"
 #: src/components/project/portal-editor/sections/finish.tsx
 msgid "Thank you page content"
 msgstr "Вміст сторінки подяки"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Thank you title"
+msgstr "Заголовок подяки"
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
 #~ msgid "The defaults work for most conversations. Linked answers appear here when you select them on a question."
@@ -1643,8 +1675,8 @@ msgstr "Вимкнути режим інкогніто?"
 #~ msgstr "Увімкніть уточнення, щоб додати запитання. Вище його можна перемістити або додати інші."
 
 #: src/components/project/portal-editor/sections/JourneyEnd.tsx
-msgid "Turn on Verify to offer a receipt."
-msgstr "Увімкніть Verify, щоб запропонувати підсумок."
+#~ msgid "Turn on Verify to offer a receipt."
+#~ msgstr "Увімкніть Verify, щоб запропонувати підсумок."
 
 #: src/components/project/portal-editor/sections/welcome.tsx
 #: src/components/project/portal-editor/preview/PortalPreviewFrame.tsx
@@ -1829,6 +1861,10 @@ msgstr "Ваші власні інструкції залишаться акти
 #: src/components/project/portal-editor/sections/verify.tsx
 msgid "Your own topics"
 msgstr "Власні теми"
+
+#: src/components/project/portal-editor/sections/JourneyEnd.tsx
+msgid "Your response has been recorded."
+msgstr "Вашу відповідь записано."
 
 #: src/components/project/portal-editor/PortalUpgrade.tsx
 msgid "Your saved prompt stays available. It is not the active mode."
