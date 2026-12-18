@@ -10,6 +10,7 @@ import { frontDoorSpec } from "./fixtures/front-door";
 import frontDoorV1 from "./fixtures/v1/front-door.json";
 import tinyV1 from "./fixtures/v1/tiny.json";
 import { hydrateReportV2, pruneTree } from "./hydrate";
+import { toPublicArtifact } from "./public";
 import { parseStored } from "./stored";
 import { validateSpec } from "./validate";
 
@@ -307,4 +308,39 @@ describe("hydrateReportV2", () => {
     expect(pruned.get("c")?.map((n) => n.id)).toEqual(["a"]);
     expect(pruned.get("d")?.map((n) => n.id)).toEqual(["a"]);
   });
+});
+
+test("edited, unconfirmed or withdrawn evidence never produces a new majority from an old assessment", () => {
+  const spec: ReportV2Spec = structuredClone(frontDoorSpec);
+  const theme = spec.themes.find(
+    (t) =>
+      t.author === "ai" &&
+      new Set(spec.popcorns.filter((p) => t.popcornIds.includes(p.id)).map((p) => p.conversationId))
+        .size >= 2,
+  )!;
+  const first = spec.popcorns.find((p) => theme.popcornIds.includes(p.id))!;
+  const second = spec.popcorns.find(
+    (p) => theme.popcornIds.includes(p.id) && p.conversationId !== first.conversationId,
+  )!;
+  theme.sourcePopcornIds = [...theme.popcornIds];
+  theme.position = { support: [first.id], oppose: [second.id], complete: true };
+  expect(validateSpec(spec).errors).toEqual([]);
+  const source = loadFrontDoorSource();
+  for (const p of source.popcorns) p.verified = true;
+  const live = liveSnapshotFromSource(source);
+  const get = () => hydrateReportV2(spec, live).artifact;
+  expect(get().themes.find((t) => t.id === theme.id)?.position).toEqual(theme.position);
+  expect(toPublicArtifact(get()).themes.find((t) => t.id === theme.id)?.position).toEqual(
+    theme.position,
+  );
+  const item = live.popcorns.get(second.id)!;
+  live.popcorns.set(second.id, { ...item, verified: false });
+  expect(get().themes.find((t) => t.id === theme.id)?.position).toBeUndefined();
+  live.popcorns.set(second.id, { ...item, rev: item.rev + 1 });
+  expect(get().themes.find((t) => t.id === theme.id)?.position).toBeUndefined();
+  live.popcorns.set(second.id, item);
+  live.conversations.delete(spec.conversations.find((c) => !c.themeIds.includes(theme.id))!.id);
+  expect(get().themes.find((t) => t.id === theme.id)?.position).toBeUndefined();
+  theme.position.oppose.push(first.id);
+  expect(validateSpec(spec).errors.some((e) => e.includes("invalid position evidence"))).toBe(true);
 });

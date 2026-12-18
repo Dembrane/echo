@@ -12,7 +12,6 @@ import {
   type Measure,
   type Neighbor,
   POPCORN_MAX,
-  type ReportV2Spec,
   type SpecConversation,
   type SpecPopcorn,
   TRIANGLE_POSITIONS,
@@ -352,7 +351,10 @@ export const placeNewNodes: PlaceNewNodes = (spec, live, vectors, labels) => {
   }
   const finalThemes = spec.themes.map((t) => {
     const added = newPopcornsByTheme.get(t.id);
-    return added ? { ...t, popcornIds: [...t.popcornIds, ...added] } : { ...t };
+    // New evidence was never assessed against this theme's proposition.
+    if (!added) return { ...t };
+    const { position: _position, ...base } = t;
+    return { ...base, popcornIds: [...t.popcornIds, ...added] };
   });
 
   // Update views (frames.order, time bins, group orders).

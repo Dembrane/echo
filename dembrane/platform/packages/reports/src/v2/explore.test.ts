@@ -1,6 +1,7 @@
 /// <reference path="../text-modules.d.ts" />
 import { describe, expect, test } from "bun:test";
 import type { Completer, CompletionRequest } from "@dembrane/llm";
+import { POPCORN_RUBRIC } from "@dembrane/projects";
 import {
   buildPlanUserPrompt,
   buildProposeUserPrompt,
@@ -18,6 +19,7 @@ import {
 } from "./explore";
 import { tinySpec } from "./fixtures/tiny";
 import { conversationNodeId, popcornNodeId } from "./keys";
+import { withoutHeadcounts } from "./positions";
 import type { MeasuredCandidate, PlanSeeds, Scope, SourceSnapshot } from "./types";
 
 const quietLogger = {
@@ -360,6 +362,8 @@ describe("explore prompt privacy and read/write limits", () => {
       "",
     );
     expect(kindUser).toContain("01.1");
+    expect(kindUser).toContain(POPCORN_RUBRIC.need);
+    expect(kindUser).not.toContain(POPCORN_RUBRIC.idea);
     expect(kindUser).not.toContain("02.1");
     expect(kindUser).not.toContain("CONVERSATIONS");
     expect(kindUser).not.toContain(SECRET_SUMMARY);
@@ -422,7 +426,8 @@ describe("explore model groups, thinkingBudget, timeouts and usage", () => {
     expect(res.answer?.tensions).toHaveLength(1);
     expect(res.usage).toEqual({ calls: 1, tokens: 250 });
     expect(requests[0]?.group).toBe("multi_modal_pro");
-    expect(requests[0]?.thinkingBudget).toBeUndefined();
+    expect(requests[0]?.thinkingBudget).toBe(1024);
+    expect(requests[0]?.maxTokens).toBe(6144);
     expect(requests[0]?.timeoutMs).toBe(180_000);
   });
 
@@ -627,5 +632,131 @@ describe("plan answer format", () => {
       expect(res.answer).toBeNull();
     }
     expect(levels).toEqual(["error", "warn"]);
+  });
+});
+
+describe("one claim per theme backed by verified sources", () => {
+  function fixture() {
+    const source = makeSourceForTinySpec();
+    const spec = makeAlignedSpec(source);
+    // All three belong to the same theme. 01.2 is not a position on the night bus.
+    const popcornIds = spec.popcorns.map((p) => p.id);
+    spec.popcorns[2]!.themeId = "t1";
+    spec.themes[0]!.popcornIds = [...popcornIds];
+    source.popcorns[2]!.phrase = "Keep the last bus at 11pm so daytime routes can run";
+    const scope = {
+      popcornIds,
+      conversationIds: spec.conversations.map((c) => c.id),
+      withSummaries: true,
+    };
+    const position = { support: ["01.1", "01.1"], oppose: ["02.1"] };
+    const { completer, requests } = fakeCompleter(() =>
+      JSON.stringify({
+        position,
+        title: "Night buses",
+        lead: "Most participants agree. The night shift ends after the last bus.",
+        synthesis: "The majority supports the change. [[02.1|Daytime routes]] could be cut.",
+      }),
+    );
+    const ctx = {
+      completer,
+      logger: quietLogger,
+      reportId: 1,
+      language: "en",
+      userInstructions: "",
+    };
+    return { spec, source, scope, position, requests, ctx };
+  }
+  test("ties the proposition to its exact source, keeps the counterexample and removes invented majorities", async () => {
+    const { spec, source, scope, requests, ctx } = fixture();
+    const read = async () => (await writeTheme(spec, source, "t1", scope, ctx)).answer;
+    const answer = await read();
+    expect(answer?.lead).toBe("The night shift ends after the last bus.");
+    expect(answer?.synthesis).toBe("[[02.1|Daytime routes]] could be cut.");
+    expect(answer?.position).toEqual({
+      support: [scope.popcornIds[0]!],
+      oppose: [scope.popcornIds[2]!],
+      complete: true,
+    });
+    expect(requests[0]?.maxTokens).toBe(2048);
+    expect(requests[0]?.system).toContain("even if it appears once");
+    expect(requests[0]?.system).toContain("the clearest self-contained formulation");
+    source.capped = true;
+    expect((await read())?.position?.complete).toBe(false);
+    source.capped = false;
+    scope.popcornIds.splice(1, 1);
+    expect((await read())?.position?.complete).toBe(false);
+    expect(
+      (await writeTheme(spec, source, "t1", scope, { ...ctx, storyFrom: "unchecked" })).answer
+        ?.position,
+    ).toBeUndefined();
+  });
+
+  test("rejects citations on both sides, the wrong kind, unchecked or outside the theme or prompt", async () => {
+    const { spec, source, scope, position, ctx } = fixture();
+    const read = async () => (await writeTheme(spec, source, "t1", scope, ctx)).answer?.position;
+    position.oppose = ["01.1", "02.1"];
+    expect(await read()).toBeUndefined();
+    position.oppose = ["99.9"];
+    expect(await read()).toBeUndefined();
+    position.oppose = ["01.2"];
+    expect(await read()).toBeUndefined(); // Only one conversation.
+    position.oppose = ["02.1"];
+    source.popcorns[2]!.kind = "question";
+    expect(await read()).toBeUndefined();
+    source.popcorns[2]!.kind = "objection";
+    source.popcorns[2]!.verified = false;
+    expect(await read()).toBeUndefined();
+    source.popcorns[2]!.verified = true;
+    const last = scope.popcornIds.pop()!;
+    expect(await read()).toBeUndefined();
+    scope.popcornIds.push(last);
+    spec.themes[0]!.popcornIds.pop();
+    expect(await read()).toBeUndefined();
+  });
+
+  test("limits long text, avoids duplicate summaries, and never sends an abridgement or host summary to a verified writer", () => {
+    const { spec, source, scope } = fixture();
+    const cid = scope.conversationIds[0]!;
+    source.conversations[0]!.abridged = `Opening ${"evidence ".repeat(6000)}Closing`;
+    source.conversations[0]!.provenance = "host";
+    source.popcorns[0]!.verified = false;
+    const input = { ...scope, abridgedIds: [cid] };
+    const user = buildWriteThemeUserPrompt(spec, source, "t1", input, "en", "");
+    expect(user.length).toBeLessThan(14000);
+    expect(user).toContain("Opening evidence");
+    expect(user).toContain(" … ");
+    expect(user).toContain("Closing");
+    expect(user).not.toContain(SECRET_SUMMARY);
+    const verified = buildWriteThemeUserPrompt(spec, source, "t1", input, "en", "", "verified");
+    expect(verified).not.toContain("Opening");
+    expect(verified).not.toContain("ABRIDGED_TRANSCRIPTS");
+    expect(verified).not.toContain(SECRET_SUMMARY);
+    expect(verified).not.toContain(source.conversations[0]!.title);
+    expect(verified).not.toContain(source.popcorns[0]!.phrase);
+    expect(verified).toContain("Summary two");
+  });
+
+  test("blocks claims of an unsupported headcount across the eight locales without dropping the actual issue", () => {
+    for (const claim of [
+      "More than half agreed.",
+      "Most of the participants support action.",
+      "Most conversations agreed.",
+      "All conversations support it.",
+      "90% of participants agree.",
+      "Support was 77%.",
+      "3 participants opposed this.",
+      "De meerderheid is voor.",
+      "Die meisten Gruppen stimmen zu.",
+      "La majorité est pour.",
+      "La mayoría está de acuerdo.",
+      "La maggioranza è favorevole.",
+      "Většina souhlasí.",
+      "Більшість підтримує.",
+    ]) {
+      expect(withoutHeadcounts(`${claim} The most difficult part costs 30% more.`)).toBe(
+        "The most difficult part costs 30% more.",
+      );
+    }
   });
 });

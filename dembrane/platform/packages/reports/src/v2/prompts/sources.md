@@ -1,0 +1,1 @@
+Cite a conversation as `[[04|evening shift]]` or a supplied theme as `[[t1|public transport]]`. In abridged text, an ellipsis (…) marks a cut. Quote only consecutive words inside one passage. Protect identities. Attribute differences across projects when relevant and cite the source conversations. Follow dates. If a later decision changes an earlier one, say when and how.

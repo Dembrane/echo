@@ -693,6 +693,17 @@ function makeImportanceComparator(
   };
 }
 
+/** Include both ends of a long project, even when there are more groups than
+ * places. Keep small groups intact and preserve chronological source order. */
+function spreadAcross<T>(values: readonly T[], limit: number): readonly T[] {
+  if (values.length <= limit) return values;
+  if (limit <= 1) return values.slice(0, Math.max(0, limit));
+  const selected = new Set(
+    Array.from({ length: limit }, (_, i) => Math.round((i * (values.length - 1)) / (limit - 1))),
+  );
+  return values.filter((_, i) => selected.has(i));
+}
+
 function roundRobinTake(
   groups: readonly (readonly string[])[],
   limit: number,
@@ -700,6 +711,7 @@ function roundRobinTake(
 ): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
+  groups = spreadAcross(groups, limit);
   const cursors = groups.map(() => 0);
   const takenPerGroup = groups.map(() => 0);
 
@@ -747,6 +759,27 @@ export const themeScope: ThemeScope = (spec, source, themeId) => {
   }
 
   const popcornIds = roundRobinTake(byConv, MAX_THEME_SCOPE_POPCORNS);
+  // A single, low-ranked objection can disappear when a busy theme is
+  // sampled. Prefer a confirmed one and retain its conversation as a source.
+  const objections = byConv
+    .flat()
+    .filter((id) => sourcePopcornByNodeId.get(id)?.kind === "objection");
+  const objection =
+    objections.find((id) => sourcePopcornByNodeId.get(id)?.verified) ?? objections[0];
+  if (
+    objection &&
+    popcornIds.length === MAX_THEME_SCOPE_POPCORNS &&
+    !popcornIds.some(
+      (id) =>
+        sourcePopcornByNodeId.get(id)?.kind === "objection" &&
+        (!sourcePopcornByNodeId.get(objection)?.verified ||
+          sourcePopcornByNodeId.get(id)?.verified),
+    )
+  ) {
+    const same = byConv.find((ids) => ids.includes(objection));
+    const replacement = popcornIds.findLastIndex((id) => same?.includes(id) ?? false);
+    popcornIds[replacement >= 0 ? replacement : popcornIds.length - 2] = objection;
+  }
   const popcornById = new Map(spec.popcorns.map((p) => [p.id, p]));
   const convSet = new Set<string>();
   for (const pid of popcornIds) {
@@ -954,7 +987,9 @@ export const chapterScope: ChapterScope = (spec, source, chapter) => {
     if (cid) convSet.add(cid);
   }
   if (chapter.template === "conversations") {
-    for (const c of spec.conversations) convSet.add(c.id);
+    const others = spec.conversations.filter((c) => !convSet.has(c.id));
+    for (const c of spreadAcross(others, MAX_THEME_SCOPE_POPCORNS - convSet.size))
+      convSet.add(c.id);
   }
   const conversationIds = spec.conversations.filter((c) => convSet.has(c.id)).map((c) => c.id);
 
@@ -977,11 +1012,13 @@ export const composeStory: ComposeStory = (spec, chapters, prose) => {
     const synthesis = sanitiseProse(entry.synthesis, spec, 2400, entry.scope);
     if (!title) return { ...t };
 
+    const { position: _old, ...base } = t;
     return {
-      ...t,
+      ...base,
       title,
       lead: lead || null,
       synthesis: synthesis || null,
+      ...(entry.position && { position: entry.position }),
       author: "ai" as const,
       sourcePopcornIds: [...entry.scope.popcornIds],
       sourceConversationIds: [...entry.scope.conversationIds],

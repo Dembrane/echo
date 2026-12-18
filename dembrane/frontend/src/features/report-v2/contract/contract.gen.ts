@@ -316,7 +316,17 @@ export const SpecConversation = z.object({
   similar: z.array(Neighbor).max(3),
 });
 
+/** Optional for older reports. The first supporting Popcorn is the proposal.
+ * All ids are verified evidence in this theme. Counts are never model output. */
+export const ThemePosition = z.object({
+  support: z.array(NodeId).min(1).max(60),
+  oppose: z.array(NodeId).max(60),
+  complete: z.boolean(),
+});
+export type ThemePosition = z.infer<typeof ThemePosition>;
+
 export const SpecTheme = z.object({
+  position: ThemePosition.optional(),
   id: ThemeId,
   colorToken: z.enum(THEME_COLOR_TOKENS),
   popcornIds: z.array(NodeId).min(1),
@@ -469,6 +479,7 @@ export const ConversationNode = z.object({
 });
 
 export const Theme = z.object({
+  position: ThemePosition.optional(),
   id: ThemeId,
   title: z.string().min(1).max(80),
   /** One sentence. Null without AI. */

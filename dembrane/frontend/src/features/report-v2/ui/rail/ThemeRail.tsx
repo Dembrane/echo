@@ -20,6 +20,7 @@ import {
 import { RichText } from "../RichText";
 import { PopcornRow } from "./PopcornRow";
 import classes from "./Rail.module.css";
+import { ThemeEvidence } from "./ThemeEvidence";
 
 type ThemeTab = "popcorns" | "conversations";
 
@@ -140,6 +141,12 @@ export function ThemeRail({
 				</div>
 			) : null}
 
+			<ThemeEvidence
+				index={index}
+				theme={theme}
+				onSelect={onSelect}
+				onHoverNode={onHoverNode}
+			/>
 			{theme.synthesis ? (
 				<div className={classes.section}>
 					<RichText

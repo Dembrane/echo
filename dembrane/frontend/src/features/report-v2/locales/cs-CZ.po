@@ -212,6 +212,10 @@ msgstr "Hlavní větev"
 msgid "A map of several projects cannot be shared yet."
 msgstr "Mapu více projektů zatím nelze sdílet."
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Across all {total} conversations"
+msgstr "Celkem {total} rozhovorů"
+
 #: src/features/report-v2/ui/labels.ts
 msgid "Across two tensions"
 msgstr "Přes dvě napětí"
@@ -227,6 +231,10 @@ msgstr "Přidejte svůj hlas"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Adding"
 msgstr "Přidávání"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "AI grouped confirmed Popcorns by position. Each conversation counts once, regardless of how many people spoke."
+msgstr "AI seskupila potvrzené Popcorny podle postojů. Každý rozhovor se počítá jednou bez ohledu na počet mluvčích."
 
 #: src/features/report-v2/ui/labels.ts
 msgid "All {popcorns} Popcorns and {conversations} conversations are open to explore. Pick a theme below, or let the map surprise you."
@@ -280,6 +288,10 @@ msgstr "Mezi {themeA} a {themeB}"
 #~ msgid "Both"
 #~ msgstr "Obojí"
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Both positions"
+msgstr "Oba postoje"
+
 #: src/features/report-v2/ui/TopBar.tsx
 #~ msgid "Building block"
 #~ msgstr "Stavební kámen"
@@ -299,6 +311,10 @@ msgstr "Zrušit"
 #: src/features/report-v2/ui/labels.ts
 msgid "Categories"
 msgstr "Kategorie"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Check the evidence"
+msgstr "Ověřit podklady"
 
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "Checking views"
@@ -373,6 +389,10 @@ msgstr "Zkopírováno"
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Copy link"
 msgstr "Kopírovat odkaz"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Counterpoint"
+msgstr "Protinázor"
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
@@ -456,6 +476,16 @@ msgstr "Skupiny"
 #: src/features/report-v2/ui/MapCanvas.tsx
 msgid "Idea"
 msgstr "Nápad"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "In opposition"
+msgstr "Proti"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "In support"
+msgstr "Pro"
 
 #: src/features/report-v2/routes/ReportV2Route.tsx
 msgid "Include other projects"
@@ -583,6 +613,10 @@ msgstr "Další kapitola"
 #~ msgid "No passage found for this Popcorn."
 #~ msgstr "Pro tento Popcorn nebyla nalezena žádná pasáž."
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "No position identified"
+msgstr "Postoj nezjištěn"
+
 #: src/features/report-v2/ui/TopBar.tsx
 #~ msgid "Not available in this view"
 #~ msgstr "V tomto zobrazení není k dispozici"
@@ -621,6 +655,10 @@ msgstr "Jeden Popcorn a {echoes} ECHO propojených napříč mapou."
 msgid "One Popcorn up close"
 msgstr "Jeden Popcorn zblízka"
 
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Only a selection of the evidence was assessed. Other positions may be missing."
+msgstr "Hodnotila se jen část podkladů. Některé postoje mohou chybět."
+
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
 #: src/features/report-v2/ui/LegendFilter.tsx
@@ -631,6 +669,14 @@ msgstr "Otevřít"
 #: src/features/report-v2/ui/rail/PopcornRail.tsx
 msgid "Open conversation"
 msgstr "Otevřít rozhovor"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Opposition in a majority of conversations"
+msgstr "Nesouhlas ve většině rozhovorů"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Opposition only"
+msgstr "Pouze proti"
 
 #: src/features/report-v2/ui/LegendFilter.tsx
 msgid "Original positions"
@@ -694,6 +740,10 @@ msgstr "Popcorns umístěné podél jednoho rozporu. Položky pod čarou leží 
 #: src/features/report-v2/ui/labels.ts
 msgid "Popcorns placed from {left} on the left to {right} on the right. Items below the line sit outside this tension."
 msgstr "Popcorns seřazené od {left} vlevo po {right} vpravo. Položky pod čarou leží mimo tento rozpor."
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Positions in the report"
+msgstr "Postoje ve zprávě"
 
 #: src/features/report-v2/ui/labels.ts
 #: src/features/report-v2/ui/MapCanvas.tsx
@@ -826,6 +876,14 @@ msgstr "Příběh"
 #: src/features/report-v2/routes/progressFormat.tsx
 msgid "strongest cell {rounded} times the expected"
 msgstr "nejsilnější buňka {rounded}krát převyšuje očekávání"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Support in a majority of conversations"
+msgstr "Podpora ve většině rozhovorů"
+
+#: src/features/report-v2/ui/rail/ThemeEvidence.tsx
+msgid "Support only"
+msgstr "Pouze pro"
 
 #: src/features/report-v2/ui/rail/StoryRail.tsx
 #: src/features/report-v2/ui/rail/PopcornRail.tsx

@@ -790,7 +790,13 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
 
       const proseThemes = new Map<
         string,
-        { title: string; lead: string; synthesis: string; scope: Scope }
+        {
+          title: string;
+          lead: string;
+          synthesis: string;
+          scope: Scope;
+          position?: import("./contract").ThemePosition;
+        }
       >();
       const proseChapters = new Map<string, { title: string; body: string; scope: Scope }>();
       const proseKinds = new Map<ReceiptKind, { lead: string; synthesis: string; scope: Scope }>();
@@ -864,10 +870,38 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
         const verifiedIds = new Set(
           source.popcorns.filter((sp) => sp.verified).map((sp) => sourcePopcornNodeId(source, sp)),
         );
+        const verifiedConversations = new Set(
+          source.conversations
+            .filter((c) => c.provenance === "verified")
+            .map((c) => sourceConversationNodeId(source, c)),
+        );
+        // Filter before sampling. Unchecked cards must never use up the
+        // writer's budget and crowd out a late confirmed contribution.
+        const writingSpec =
+          p.storyFrom === "verified"
+            ? {
+                ...withViews,
+                popcorns: withViews.popcorns.filter((pc) => verifiedIds.has(pc.id)),
+                conversations: withViews.conversations.map((c) => ({
+                  ...c,
+                  popcornIds: c.popcornIds.filter((id) => verifiedIds.has(id)),
+                })),
+                themes: withViews.themes.map((t) => ({
+                  ...t,
+                  popcornIds: t.popcornIds.filter((id) => verifiedIds.has(id)),
+                })),
+              }
+            : withViews;
         const forWriting = (key: string, base: Scope): Scope => {
           const scope =
             p.storyFrom === "verified"
-              ? { ...base, popcornIds: base.popcornIds.filter((id) => verifiedIds.has(id)) }
+              ? {
+                  ...base,
+                  popcornIds: base.popcornIds.filter((id) => verifiedIds.has(id)),
+                  conversationIds: base.conversationIds.filter((id) =>
+                    verifiedConversations.has(id),
+                  ),
+                }
               : base;
           const ids = homes.get(key);
           if (!ids) return scope;
@@ -881,16 +915,25 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
         const themeTasks = withViews.themes
           .map((theme) => ({
             themeId: theme.id,
-            scope: forWriting(`theme:${theme.id}`, doThemeScope(withViews, source, theme.id)),
+            scope: forWriting(`theme:${theme.id}`, doThemeScope(writingSpec, source, theme.id)),
           }))
           .filter((task) => task.scope.popcornIds.length > 0);
         const kindTasks = withViews.kindSummaries
           .map((k) => ({
             kind: k.kind,
-            scope: forWriting(`kind:${k.kind}`, doKindScope(withViews, source, k.kind)),
+            scope: forWriting(`kind:${k.kind}`, doKindScope(writingSpec, source, k.kind)),
           }))
           .filter((task) => task.scope.popcornIds.length > 0);
-        const totalWrites = themeTasks.length + kindTasks.length + writableChapters.length;
+        const chapterTasks = writableChapters
+          .map((chapter) => ({
+            chapter,
+            scope: forWriting(
+              `chapter:${chapter.id}`,
+              doChapterScope(writingSpec, source, chapter),
+            ),
+          }))
+          .filter(({ scope }) => scope.popcornIds.length + scope.conversationIds.length > 0);
+        const totalWrites = themeTasks.length + kindTasks.length + chapterTasks.length;
 
         const themeSettled = await runInWaves(
           themeTasks,
@@ -980,11 +1023,6 @@ export function generateReportV2Workflow(d: GenerateV2Deps) {
             );
           }
         }
-
-        const chapterTasks = writableChapters.map((chapter) => ({
-          chapter,
-          scope: forWriting(`chapter:${chapter.id}`, doChapterScope(withViews, source, chapter)),
-        }));
 
         const chapterSettled = await runInWaves(
           chapterTasks,

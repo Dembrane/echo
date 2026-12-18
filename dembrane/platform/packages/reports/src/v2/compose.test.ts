@@ -153,3 +153,31 @@ describe("compose", () => {
     }
   });
 });
+
+test("a crowded theme samples the full period and keeps a lone objection without growing the budget", () => {
+  const base = loadLargeSource();
+  const conversations = Array.from({ length: 105 }, (_, i) => ({
+    ...base.conversations[0]!,
+    conversationId: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+    title: `Group ${i}`,
+  }));
+  const popcorns = conversations.map((c, i) => ({
+    ...base.popcorns[0]!,
+    popcornId: `op-${i}`,
+    conversationId: c.conversationId,
+    kind: i === 1 ? ("objection" as const) : ("idea" as const),
+    verified: true,
+  }));
+  const source = { ...base, conversations, popcorns };
+  const spec = buildSkeleton(source, null, LARGE_REFERENCE_DATE);
+  spec.themes = [
+    { ...frontDoorSpec.themes[0]!, id: "t1", popcornIds: spec.popcorns.map((p) => p.id) },
+  ];
+  const scope = themeScope(spec, source, "t1");
+  expect(scope.popcornIds.length).toBe(60);
+  expect(new Set(scope.conversationIds).size).toBe(60);
+  expect(scope.popcornIds).toContain(spec.popcorns[0]!.id);
+  expect(scope.popcornIds).toContain(spec.popcorns[1]!.id);
+  expect(scope.popcornIds).toContain(spec.popcorns.at(-1)!.id);
+  expect(scope).toEqual(themeScope(spec, source, "t1"));
+});
