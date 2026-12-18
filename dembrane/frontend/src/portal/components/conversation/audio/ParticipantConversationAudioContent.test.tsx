@@ -33,6 +33,7 @@ const state = vi.hoisted(() => ({
 		| undefined,
 	chunks: [] as unknown[],
 	echoError: undefined as Error | undefined,
+	flushAudio: vi.fn(),
 	handleSubmit: vi.fn(),
 	messages: [] as { id: string; role: string; content: string }[],
 	project: {} as Record<string, unknown>,
@@ -108,6 +109,7 @@ afterEach(() => {
 	state.chunks = [];
 	state.echoError = undefined;
 	state.handleSubmit.mockReset();
+	state.flushAudio.mockReset();
 	state.messages = [];
 	state.project = {};
 	state.projectLoading = false;
@@ -131,7 +133,13 @@ const page = (path: string, chunksLanded = 0, isRecording = true) => (
 						path="/:projectId/conversation/:conversationId"
 						element={
 							<PortalFrame channel={null}>
-								<Outlet context={{ chunksLanded, isRecording }} />
+								<Outlet
+									context={{
+										chunksLanded,
+										flushAudio: state.flushAudio,
+										isRecording,
+									}}
+								/>
 								<Where />
 							</PortalFrame>
 						}
@@ -428,7 +436,7 @@ it("shows the line, not the generic error, when Explore is refused", async () =>
 it("keeps the generic error for other Explore failures", async () => {
 	state.echoError = new Error("Internal Server Error");
 	await renderTalk();
-	expect(screen.getByText(/Something went wrong/)).toBeTruthy();
+	expect(screen.getByText(/The next question didn’t load/)).toBeTruthy();
 	expect(screen.queryByText("Not available right now")).toBeNull();
 });
 
@@ -453,4 +461,28 @@ it("clears the stored token when Explore fails with participant.token_invalid", 
 		new Error(JSON.stringify({ code: "participant.token_invalid" })),
 	);
 	expect(getParticipantToken("c-1")).toBeNull();
+});
+
+it("never asks from stale audio when the latest response fails to upload", async () => {
+	state.chunks = [{ id: "initial" }];
+	state.flushAudio.mockRejectedValueOnce(new Error("not uploaded"));
+	await renderTalk();
+	expect(await screen.findByTestId("portal-explore-retry")).toBeTruthy();
+	expect(state.handleSubmit).not.toHaveBeenCalled();
+	fireEvent.click(screen.getByTestId("portal-explore-retry"));
+	await waitFor(() => expect(state.handleSubmit).toHaveBeenCalledTimes(1));
+});
+it("never buys a follow-up when leaving Talk while an upload is in flight", async () => {
+	state.chunks = [{ id: "initial" }];
+	let land = () => {};
+	const landed = new Promise<void>((resolve) => {
+		land = resolve;
+	});
+	state.flushAudio.mockResolvedValue({ landed });
+	const { unmount } = await renderTalk();
+	await waitFor(() => expect(state.flushAudio).toHaveBeenCalledTimes(1));
+	unmount();
+	land();
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	expect(state.handleSubmit).not.toHaveBeenCalled();
 });

@@ -1,6 +1,6 @@
 import { newId } from "@dembrane/core";
 import { type Db, inRoomSql, schema, usesAcceptedText } from "@dembrane/db";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { isUuid } from "../storage";
 
 const {
@@ -201,7 +201,8 @@ export function v1Store(db: Db) {
         .where(eq(conversation.id, id));
     },
 
-    /** Chunks and replies of the reply's conversation, oldest first. */
+    /** Read the newest material even on long recordings. The v1 writer uses conversation_id.
+     * Only fall back to the legacy relation when that key is absent. */
     async replyContext(conversationId: string) {
       const [chunks, replies, tags] = await Promise.all([
         db
@@ -213,20 +214,35 @@ export function v1Store(db: Db) {
           })
           .from(conversation_chunk)
           .where(eq(conversation_chunk.conversation_id, conversationId))
-          .orderBy(asc(conversation_chunk.timestamp), asc(conversation_chunk.id))
-          .limit(10000),
+          .orderBy(desc(conversation_chunk.timestamp), desc(conversation_chunk.id))
+          .limit(500),
         db
           .select({
             date_created: conversation_reply.date_created,
             content_text: conversation_reply.content_text,
           })
           .from(conversation_reply)
-          .where(eq(conversation_reply.reply, conversationId))
-          .orderBy(asc(conversation_reply.date_created), asc(conversation_reply.id))
-          .limit(1000),
+          .where(
+            or(
+              and(
+                eq(conversation_reply.conversation_id, conversationId),
+                eq(conversation_reply.type, "assistant_reply"),
+              ),
+              and(
+                isNull(conversation_reply.conversation_id),
+                eq(conversation_reply.reply, conversationId),
+              ),
+            ),
+          )
+          .orderBy(desc(conversation_reply.date_created), desc(conversation_reply.id))
+          .limit(8),
         this.tagTexts([conversationId]),
       ]);
-      return { chunks, replies, tags: tags.get(conversationId) ?? [] };
+      return {
+        chunks: chunks.reverse(),
+        replies: replies.reverse(),
+        tags: tags.get(conversationId) ?? [],
+      };
     },
 
     /** Tag texts per conversation, as `tags.project_tag_id.text` expanded them. */
@@ -254,9 +270,6 @@ export function v1Store(db: Db) {
       return db
         .select({
           id: conversation.id,
-          participant_name: sql<
-            string | null
-          >`CASE WHEN ${conversation.landscape_status} IS NULL THEN ${conversation.participant_name} ELSE NULL END`,
           summary: sql<
             string | null
           >`CASE WHEN ${conversation.landscape_status} IS NULL THEN ${conversation.summary} ELSE ${conversation.landscape_text} END`,
@@ -276,7 +289,7 @@ export function v1Store(db: Db) {
         .limit(100);
     },
 
-    /** Latest chunks and replies of adjacent conversations, newest first (deep sort). */
+    /** Only recent speech from eligible adjacent conversations. */
     async adjacentContent(conversationId: string) {
       const [conv] = await db
         .select({
@@ -301,27 +314,17 @@ export function v1Store(db: Db) {
           replies: [],
         };
       }
-      const [chunks, replies] = await Promise.all([
-        db
-          .select({
-            timestamp: conversation_chunk.timestamp,
-            transcript: conversation_chunk.transcript,
-          })
-          .from(conversation_chunk)
-          .where(eq(conversation_chunk.conversation_id, conversationId))
-          .orderBy(desc(conversation_chunk.timestamp))
-          .limit(1000),
-        db
-          .select({
-            date_created: conversation_reply.date_created,
-            content_text: conversation_reply.content_text,
-          })
-          .from(conversation_reply)
-          .where(eq(conversation_reply.reply, conversationId))
-          .orderBy(desc(conversation_reply.date_created))
-          .limit(1000),
-      ]);
-      return { chunks, replies };
+      // A question generated for another group is not evidence of what they said.
+      const chunks = await db
+        .select({
+          timestamp: conversation_chunk.timestamp,
+          transcript: conversation_chunk.transcript,
+        })
+        .from(conversation_chunk)
+        .where(eq(conversation_chunk.conversation_id, conversationId))
+        .orderBy(desc(conversation_chunk.timestamp), desc(conversation_chunk.id))
+        .limit(12);
+      return { chunks, replies: [] };
     },
 
     async storeReply(conversationId: string, content: string, now: Date) {

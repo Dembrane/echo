@@ -1,6 +1,6 @@
 import type { Message } from "@ai-sdk/react";
 import { Trans } from "@lingui/react/macro";
-import { Box, Group, Stack, Text } from "@mantine/core";
+import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import {
 	ChatCircleDotsIcon,
 	SparkleIcon,
@@ -12,7 +12,7 @@ import { Markdown } from "@/components/common/Markdown";
 import type { TalkCard } from "@/lib/talkCards";
 import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
-import { AiUnavailableText } from "../../AiUnavailable";
+import { AiUnavailableText, isAiUnavailableError } from "../../AiUnavailable";
 import { DeckCard, type DeckExit, dealOff } from "../../frame/DeckCard";
 import { DeckRail } from "../../frame/DeckRail";
 import { StageScroll } from "../../frame/PortalFrame";
@@ -21,9 +21,6 @@ import { useCardGestures } from "../../verify/useCardGestures";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 import classes from "./ExploreQuestionDeck.module.css";
 import { TalkDock, TalkRate } from "./TalkDock";
-
-/** Requests for one next question before the deck stops asking by itself. */
-const MAX_TRIES = 3;
 
 type Card = {
 	id: string;
@@ -100,8 +97,8 @@ export const TalkSource = ({
  * recording instructions, then the host's cards in their order, then each follow-up the AI
  * asks when Explore is on: the host's cards always come first. A question card is rated (a
  * swipe or a button) and a prompt card moves on; either way the next card shows. With
- * Explore on, the next follow-up is asked for while the participant is on the last card, so
- * never before the last host card, and there is always one coming. While recording, the
+ * Explore on, the first follow-up is prepared on the last host card. Later ones wait for
+ * the participant to move on. While recording, the
  * stage holds the ratings and the Dock Back and Next question (Check receipt past the end).
  */
 export const ExploreQuestionDeck = ({
@@ -161,7 +158,7 @@ export const ExploreQuestionDeck = ({
 			text: c.body,
 		})),
 		...(exploreOn ? messages : [])
-			.filter((m) => m.role === "assistant")
+			.filter((m) => m.role === "assistant" && m.content.trim())
 			.map((m) => ({
 				id: m.id,
 				question: true,
@@ -198,21 +195,36 @@ export const ExploreQuestionDeck = ({
 	// so everything spoken during that question is flushed and used for the next one.
 	const lastIsGenerated = cards[cards.length - 1]?.source === "ai";
 	const triggerIndex = lastIsGenerated ? cards.length : cards.length - 1;
-	const asked = useRef({ at: -1, live: false, tries: 0 });
-	// biome-ignore lint/correctness/useExhaustiveDependencies: fires on the condition only
-	useEffect(() => {
-		const a = asked.current;
-		if (!canAsk) {
-			a.live = false;
-			return;
-		}
-		if (a.live || current < triggerIndex) return;
-		if (a.at !== cards.length) Object.assign(a, { at: cards.length, tries: 0 });
-		if (a.tries >= MAX_TRIES) return;
-		a.tries += 1;
-		a.live = true;
+	// Request each next card once. A failed or empty result needs an explicit
+	// retry. A cooldown, reconnect or focus change never submits it a second time.
+	const asked = useRef<string | null>(null);
+	const slot = `${conversationId}/${cards.length}/${cards.at(-1)?.id}`;
+	const failed = !!error || status === "error";
+	const busy = pending || streaming;
+	const blocked =
+		isAiUnavailableError(error) ||
+		error?.message?.includes("CONTENT_POLICY_VIOLATION");
+	const tryAgain = () => {
+		if (!canAsk || busy || blocked) return;
+		asked.current = error?.message === "history" ? null : slot;
 		onAsk();
-	}, [canAsk, current, triggerIndex, cards.length]);
+	};
+	useEffect(() => {
+		if (
+			!canAsk ||
+			busy ||
+			failed ||
+			!isRecording ||
+			current < triggerIndex ||
+			asked.current === slot
+		)
+			return;
+		asked.current = slot;
+		onAsk();
+	}, [canAsk, busy, failed, isRecording, current, triggerIndex, slot, onAsk]);
+	const empty =
+		!card && !busy && !cooldownTime && canAsk && asked.current === slot;
+	const showError = !card && !busy && !aiUnavailable && (failed || empty);
 
 	const cardRef = useRef<HTMLDivElement>(null);
 
@@ -375,6 +387,23 @@ export const ExploreQuestionDeck = ({
 								</StageTip>
 							)}
 						</>
+					) : showError ? (
+						<Stack gap="sm" role="status">
+							<EchoErrorAlert error={error} />
+							{isRecording && !blocked && (
+								<Button
+									disabled={!canAsk}
+									onClick={tryAgain}
+									{...testId("portal-explore-retry")}
+								>
+									{cooldownTime ? (
+										<Trans>Try again in {cooldownTime}</Trans>
+									) : (
+										<Trans>Try again</Trans>
+									)}
+								</Button>
+							)}
+						</Stack>
 					) : waiting ? (
 						<Text
 							size="md"
@@ -386,7 +415,7 @@ export const ExploreQuestionDeck = ({
 								automatically.
 							</Trans>
 						</Text>
-					) : aiUnavailable || error ? null : (
+					) : aiUnavailable ? null : (
 						<DeckCard enter="next" data-exit="under">
 							<Stack gap="xs">
 								<Text
@@ -413,7 +442,6 @@ export const ExploreQuestionDeck = ({
 							</Stack>
 						</DeckCard>
 					)}
-					{error && <EchoErrorAlert error={error} />}
 					{isRecording && aiUnavailable && <AiUnavailableText />}
 				</Stack>
 			</StageScroll>

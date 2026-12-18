@@ -24,7 +24,7 @@ export async function readAbridgementSource(
       id: c.id,
       projectId: c.project_id,
       transcript: sql<string | null>`coalesce(
-      (select nullif(btrim(r.text),'') from conversation_record_transcript r where r.conversation_id = ${c.id}),
+      (select btrim(r.text) from conversation_record_transcript r where r.conversation_id = ${c.id}),
       (select string_agg(btrim(k.transcript), E'\\n' order by k.timestamp nulls last, k.id)
        from conversation_chunk k where k.conversation_id = ${c.id} and nullif(btrim(k.transcript),'') is not null)
     )`,

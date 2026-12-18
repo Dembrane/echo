@@ -6,7 +6,7 @@
  */
 import { aiBudgetForProject } from "@dembrane/allowance";
 import { popcornShared } from "@dembrane/analysis";
-import { requirePortalAi } from "@dembrane/conversations";
+import { conversationExcerpt, requirePortalAi } from "@dembrane/conversations";
 import {
   BadRequestError,
   ForbiddenError,
@@ -14,12 +14,14 @@ import {
   newId,
   PlatformError,
   StatusError,
+  summarySelection,
 } from "@dembrane/core";
+import { readAbridgementSource, saveAbridgement } from "@dembrane/db";
 import { resolveLocale, translator } from "@dembrane/i18n";
 import { isoTimestamp } from "@dembrane/legacy-shape";
 import { type ModelGroup, modelErrorShape } from "@dembrane/llm";
 import { withPayer } from "@dembrane/observability";
-import { resolveReceiptTemplate } from "@dembrane/projects";
+import { POPCORN_RUBRIC, resolveReceiptTemplate } from "@dembrane/projects";
 import { renderPrompt } from "@dembrane/prompts";
 import type { Limit } from "@dembrane/ratelimit";
 import type { FilePart, TextPart } from "ai";
@@ -111,7 +113,7 @@ export const RECEIPT_MAP_PROJECT_LIMIT: Limit = {
 
 /** Audio parts are the newest chunks with a path and no transcript, at most this many. */
 const AUDIO_CHUNKS_MAX = 6;
-const PRO_THINKING = 2048;
+const PRO_THINKING = 1024;
 
 // ── context ──────────────────────────────────────────────────────────
 
@@ -329,7 +331,7 @@ export function receiptBlockSystem(i: BlockPromptInput): string {
     tier: i.tier,
     prompt: i.prompt,
     focus: (i.focus ?? []).map((f) => ({ label: f.label, prompt: f.prompt })),
-    kinds: [...i.kinds],
+    kinds: i.kinds.map((key) => ({ key, test: POPCORN_RUBRIC[key] })),
     fields: i.fields.map((f) => ({ key: f.key, label: f.label })),
     locked: i.locked.map((p) => ({ id: p.id, phrase: p.phrase })),
     open: i.open.map((p) => ({ id: p.id, phrase: p.phrase })),
@@ -392,7 +394,7 @@ export function receiptReviseSystem(i: RevisePromptInput): string {
     feedback: i.feedback || "No transcribed feedback; listen to the clips.",
     clips: i.clips.map((c) => ({ from: c.from, until: c.until })),
     card_shown_at: i.cardShownAt,
-    kinds: [...i.kinds],
+    kinds: i.kinds.map((key) => ({ key, test: POPCORN_RUBRIC[key] })),
   });
 }
 
@@ -449,13 +451,18 @@ async function writeSummaryParts(
     project: VerifyProject;
     focus: readonly SummaryFocus[];
     transcript: string;
-    live?: { conversationId: string; audio: Chunk[] };
+    live?: {
+      conversationId: string;
+      audio: Chunk[];
+      selection?: ReturnType<typeof summarySelection>;
+    };
   },
-): Promise<{ text: string; leftOut: string[] }> {
+): Promise<{ text: string; leftOut: string[]; passages: number[] }> {
   const audio = i.live?.audio ?? [];
-  const parts = parseSummaryOutput(
-    await complete(ctx, {
-      system: receiptBlockSystem({
+  const selection = i.live?.selection;
+  const raw = await complete(ctx, {
+    system:
+      receiptBlockSystem({
         project: i.project,
         block: "summary",
         tier: "fast",
@@ -465,19 +472,21 @@ async function writeSummaryParts(
         fields: [],
         locked: [],
         open: [],
-      }),
-      content: [
-        { type: "text", text: receiptBlockText(i.transcript, audio) },
-        ...(i.live ? await audioParts(ctx, i.live.conversationId, i.project, audio) : []),
-      ],
-      failure: "Failed to generate verification artifact",
-      language: i.project.language || "en",
-      group: fastGroup(audio),
-      thinking: 0,
-    }),
-  );
+      }) + (selection ? `\n${selection.instructions}` : ""),
+    content: [
+      { type: "text", text: receiptBlockText(selection?.transcript ?? i.transcript, audio) },
+      ...(i.live ? await audioParts(ctx, i.live.conversationId, i.project, audio) : []),
+    ],
+    failure: "Failed to generate verification artifact",
+    language: i.project.language || "en",
+    group: fastGroup(audio),
+    maxOutputTokens: 1536,
+    thinking: 0,
+  });
+  const result = selection?.split(raw);
+  const parts = parseSummaryOutput(result?.summary ?? raw);
   if (!parts.text) throw generationFailed();
-  return parts;
+  return { ...parts, passages: result?.passages ?? [] };
 }
 
 // ── start and read ───────────────────────────────────────────────────
@@ -714,6 +723,7 @@ async function popcornMap(
 // ── the fast pass ────────────────────────────────────────────────────
 
 type Merge = (receipt: Receipt, now: Date) => Receipt;
+const writing = new WeakMap<ReceiptCtx, Map<string, Promise<OwnerReceiptView>>>();
 
 /** Whether a pass for this entry would change nothing (3.5, step 2). */
 function nothingToWrite(receipt: Receipt, entry: PlanEntry, newest: number | null): boolean {
@@ -771,12 +781,23 @@ async function writeBlock(
     complete<T>(ctx, {
       system: receiptBlockSystem({ ...base, ...extra, block, prompt }),
       content: [
-        { type: "text", text: receiptBlockText(transcript, audio) },
+        {
+          type: "text",
+          text: receiptBlockText(
+            block === "title"
+              ? conversationExcerpt(transcript, 2400)
+              : block === "popcorns"
+                ? conversationExcerpt(transcript, 4800)
+                : transcript,
+            audio,
+          ),
+        },
         ...(await audioParts(ctx, conversationId, project, audio)),
       ] as (TextPart | FilePart)[],
       failure: "Failed to generate verification artifact",
       language,
       group: fastGroup(audio),
+      maxOutputTokens: block === "title" ? 192 : block === "popcorns" ? 3072 : 1536,
       thinking: 0,
       ...(schema && { schema }),
     });
@@ -791,12 +812,26 @@ async function writeBlock(
     }
     case "summary": {
       const key = entry.topic_key ?? "";
-      const { text, leftOut } = await writeSummaryParts(ctx, {
+      // Source passages are a private reading aid. They never enter a card,
+      // its approved markdown or the shared receipt.
+      const source =
+        !key && transcript
+          ? await readAbridgementSource(ctx.d.db, conversationId, [project.id], "host")
+          : null;
+      const selection = summarySelection(
+        source?.transcript === transcript && !source.outcome ? source.plan : null,
+      );
+      const { text, leftOut, passages } = await writeSummaryParts(ctx, {
         project,
         focus: await summaryFocus(ctx, project, key || undefined),
         transcript,
-        live: { conversationId, audio: newestAudio(chunks) },
+        live: { conversationId, audio: newestAudio(chunks), selection },
       });
+      if (source && passages.length) {
+        await saveAbridgement(ctx.d.db, source, passages).catch(() =>
+          ctx.d.logger.warn({ conversationId }, "could not save abridged transcript"),
+        );
+      }
       const label = entry.label || translator(project.language)("verify.receipt.summary");
       return (r, now) =>
         mergeSingle(
@@ -852,56 +887,70 @@ export async function generateBlock(
   token?: string,
 ) {
   const { conversation: conv, project } = await open(ctx, conversationId, token);
-  const { row, receipt: stored } = await existing(ctx, conversationId);
-  const entry = stored.plan.find((e) => e.id === blockId);
-  if (!entry) throw new NotFoundError("verify.receipt_block_unknown");
-  const now = ctx.d.now();
-  const unchanged = () => viewOf(ctx, row, conv, now);
-
   const chunks = await ctx.store.chunks(conversationId);
   const last = chunks.at(-1);
   const newest = last ? (iso(last.timestamp) as string) : null;
   const newestMs = newest ? time(newest) : null;
-  const first = !(entry.id in stored.blocks);
-  // A refresh may rewrite a card that was seen but not decided (2.12). nothingToWrite tests
-  // the 20 s first, so under it nothing is written, released or not.
-  const receipt = first ? stored : releaseSeen(stored, entry.id);
-  if (nothingToWrite(receipt, entry, newestMs)) return unchanged();
-  if (!transcriptText(chunks) && !audioChunks(chunks, null).length) throw noChunks();
+  // Every caller has passed its own access checks. Claim this recording before
+  // reading the receipt. Otherwise the first write can finish and release the
+  // claim while a second request still holds an earlier, unwritten receipt.
+  // An additional chunk gets a separate pass. The merge below protects edits
+  // made in the meantime, including when another worker wins the write.
+  const active = writing.get(ctx) ?? new Map<string, Promise<OwnerReceiptView>>();
+  writing.set(ctx, active);
+  const key = JSON.stringify([conversationId, blockId, last?.id, newest]);
+  const pending = active.get(key);
+  if (pending) return pending;
+  const task = (async () => {
+    const { row, receipt: stored } = await existing(ctx, conversationId);
+    const entry = stored.plan.find((e) => e.id === blockId);
+    if (!entry) throw new NotFoundError("verify.receipt_block_unknown");
+    const now = ctx.d.now();
+    const unchanged = () => viewOf(ctx, row, conv, now);
 
-  try {
-    await requirePortalAi(ctx.d.db, project.id, now);
-    await ctx.d.limiter.check(RECEIPT_GENERATE_LIMIT, conversationId);
-  } catch (err) {
-    if (first || !isRefusal(err)) throw err;
-    return unchanged();
-  }
+    const first = !(entry.id in stored.blocks);
+    // A refresh may rewrite a card that was seen but not decided (2.12). nothingToWrite tests
+    // the 20 s first, so under it nothing is written, released or not.
+    const receipt = first ? stored : releaseSeen(stored, entry.id);
+    if (nothingToWrite(receipt, entry, newestMs)) return unchanged();
+    if (!transcriptText(chunks) && !audioChunks(chunks, null).length) throw noChunks();
 
-  let merge: Merge;
-  try {
-    merge = await withPayer(payer(conversationId), () =>
-      writeBlock(ctx, conversationId, project, entry, receipt, chunks),
-    );
-  } catch (err) {
-    if (first) throw err;
-    ctx.d.logger.warn({ conversationId, block: entry.id }, "receipt refresh failed");
-    return unchanged();
-  }
+    try {
+      await requirePortalAi(ctx.d.db, project.id, now);
+      await ctx.d.limiter.check(RECEIPT_GENERATE_LIMIT, conversationId);
+    } catch (err) {
+      if (first || !isRefusal(err)) throw err;
+      return unchanged();
+    }
 
-  const written = await mutate(ctx, conversationId, project, (r, at) => {
-    const prior = r.blocks[entry.id];
-    const priorMs = prior ? time(prior.last_chunk_at) : null;
-    // A pass that read the same audio or newer landed first: this one is older.
-    if (prior && priorMs !== null && newestMs !== null && priorMs >= newestMs) return null;
-    const merged = merge(prior ? releaseSeen(r, entry.id) : r, at);
-    return {
-      receipt: {
-        ...merged,
-        blocks: { ...merged.blocks, [entry.id]: { at: at.toISOString(), last_chunk_at: newest } },
-      },
-    };
-  });
-  return viewOf(ctx, written, conv, ctx.d.now());
+    let merge: Merge;
+    try {
+      merge = await withPayer(payer(conversationId), () =>
+        writeBlock(ctx, conversationId, project, entry, receipt, chunks),
+      );
+    } catch (err) {
+      if (first) throw err;
+      ctx.d.logger.warn({ conversationId, block: entry.id }, "receipt refresh failed");
+      return unchanged();
+    }
+
+    const written = await mutate(ctx, conversationId, project, (r, at) => {
+      const prior = r.blocks[entry.id];
+      const priorMs = prior ? time(prior.last_chunk_at) : null;
+      // A pass that read the same audio or newer landed first: this one is older.
+      if (prior && priorMs !== null && newestMs !== null && priorMs >= newestMs) return null;
+      const merged = merge(prior ? releaseSeen(r, entry.id) : r, at);
+      return {
+        receipt: {
+          ...merged,
+          blocks: { ...merged.blocks, [entry.id]: { at: at.toISOString(), last_chunk_at: newest } },
+        },
+      };
+    });
+    return viewOf(ctx, written, conv, ctx.d.now());
+  })().finally(() => active.delete(key));
+  active.set(key, task);
+  return task;
 }
 
 // ── the popcorn upgrade ──────────────────────────────────────────────
@@ -1086,6 +1135,7 @@ async function upgradeCall(
     language: project.language || "en",
     group: "multi_modal_pro",
     thinking: PRO_THINKING,
+    maxOutputTokens: 10240,
     schema: popcornsSchema,
   });
   return shapeReceiptPopcorns(answer.items, transcript, template.popcorns.kinds);
@@ -1296,12 +1346,22 @@ async function rewrite(
       },
     });
   const template = resolveReceiptTemplate(project.receipt_template);
-  const transcript = transcriptText(chunks);
+  // Only the context before this card can inform the correction. Later speech
+  // belongs to the next card. The feedback window itself is supplied exactly once.
+  const transcript = transcriptText(
+    chunks.filter((c) => {
+      const t = time(c.timestamp);
+      return t !== null && t <= body.card_shown_at.getTime();
+    }),
+  );
   const request = {
     system: receiptReviseSystem({
       project,
       item,
-      transcript,
+      transcript:
+        item.block === "demographics"
+          ? transcript
+          : conversationExcerpt(transcript, item.block === "summary" ? 4096 : 1800),
       feedback,
       clips: windows,
       cardShownAt: body.card_shown_at.toISOString(),
@@ -1317,6 +1377,7 @@ async function rewrite(
     failure: "Failed to revise verification artifact",
     language: project.language || "en",
     group: fastGroup(clips),
+    maxOutputTokens: item.block === "summary" || item.block === "demographics" ? 1536 : 384,
     thinking: 0,
   };
   switch (item.block) {
@@ -1333,11 +1394,14 @@ async function rewrite(
     case "popcorn": {
       const answer = await complete(ctx, { ...request, schema: popcornSchema });
       const phrase = shapePhrase(answer.phrase);
-      if (phrase === null) throw generationFailed("Failed to revise verification artifact");
+      const kind = kindWithin(answer.kind, template.popcorns.kinds);
+      if (phrase === null || !kind)
+        throw generationFailed("Failed to revise verification artifact");
       return {
         phrase,
-        kind: kindWithin(answer.kind, template.popcorns.kinds),
-        quote: keptQuote(item.quote, transcript),
+        kind,
+        quote:
+          phrase === item.phrase && kind === item.kind ? keptQuote(item.quote, transcript) : null,
       };
     }
     case "demographics": {

@@ -724,3 +724,64 @@ it("the quiet start link follows the host's dembrane offer switch", async () => 
 	expect(screen.queryByTestId("portal-start-project-link")).toBeNull();
 	expect(screen.queryByTestId("portal-finish-event-cta")).toBeNull();
 });
+
+it("offers the recording device a private abridgement beside the summary and only sends a rating and IDs", async () => {
+	setParticipantToken("c-1", "p1.recording.sig");
+	server.s.exists = true;
+	const requests = vi
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async (_url, init) =>
+			init?.method === "POST"
+				? new Response(null, { status: 204 })
+				: Response.json({
+						outcome: { id: "reading-1", text: "Our words … only." },
+						rating: null,
+					}),
+		);
+	try {
+		renderFinish(RECEIPT);
+		const heading = await screen.findByText("Abridged transcript");
+		fireEvent.click(heading);
+		expect(screen.getByText("Our words … only.")).toBeTruthy();
+		expect(
+			screen.getByText(/These passages stay off the shared receipt/),
+		).toBeTruthy();
+		const up = screen.getByLabelText("I like this format");
+		fireEvent.click(up);
+		await waitFor(() => expect(up.getAttribute("aria-pressed")).toBe("true"));
+		const [url, init] =
+			requests.mock.calls.find(([, init]) => init?.method === "POST") ?? [];
+		expect(String(url)).toContain("/verify/flow/c-1/events");
+		expect(init?.headers).toMatchObject({
+			"X-Participant-Token": "p1.recording.sig",
+		});
+		const body = String(init?.body);
+		expect(body).not.toContain("Our words");
+		expect(JSON.parse(body).data).toEqual({
+			outcome_id: "reading-1",
+			rating: "up",
+			type: "format_feedback",
+		});
+		fireEvent.click(up);
+		await waitFor(() => expect(up.getAttribute("aria-pressed")).toBe("false"));
+	} finally {
+		requests.mockRestore();
+	}
+});
+
+it("never loads the private transcript on a tokenless finish screen", async () => {
+	server.s.exists = true;
+	const requests = vi.spyOn(globalThis, "fetch");
+	try {
+		renderFinish(RECEIPT);
+		await screen.findByTestId("portal-receipt-section");
+		expect(screen.queryByText("Abridged transcript")).toBeNull();
+		expect(
+			requests.mock.calls.some(([url]) =>
+				String(url).includes("/abridged-transcript"),
+			),
+		).toBe(false);
+	} finally {
+		requests.mockRestore();
+	}
+});

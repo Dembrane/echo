@@ -1,3 +1,4 @@
+import type { summarySelection } from "@dembrane/core";
 import {
   inOutputLanguage,
   keepToLanguage,
@@ -35,27 +36,41 @@ async function complete(
 }
 
 export async function generateSummary(
+  ...args: Parameters<typeof generateSummaryParts>
+): Promise<string> {
+  return (await generateSummaryParts(...args)).summary;
+}
+
+export async function generateSummaryParts(
   models: Models,
   transcript: string,
   language: string | null,
   projectContext: string | null,
   verifiedArtifacts: readonly Record<string, unknown>[],
   conversationTitle: string | null,
-): Promise<string> {
+  selection?: ReturnType<typeof summarySelection>,
+) {
   const prompt = renderPrompt("generate_conversation_summary", templateLanguage(language), {
-    quote_text_joined: transcript,
+    quote_text_joined: selection?.transcript ?? transcript,
     project_context: projectContext,
     verified_artifacts: verifiedArtifacts,
     conversation_title: conversationTitle,
   });
-  const summary = await complete(
+  const output = await complete(
     models,
     "multi_modal_pro",
-    inOutputLanguage(prompt, "summary", language),
+    inOutputLanguage(
+      selection ? `${prompt}\n\n${selection.instructions}` : prompt,
+      "summary",
+      language,
+    ),
   );
-  return keepToLanguage(summary, "summary", language, (r) =>
+  // Language repair, titles and tags only see the public-facing prose.
+  const parts = selection?.split(output) ?? { summary: output, passages: [] };
+  const summary = await keepToLanguage(parts.summary, "summary", language, (r) =>
     complete(models, "multi_modal_pro", r),
   );
+  return { summary, passages: parts.passages };
 }
 
 /**

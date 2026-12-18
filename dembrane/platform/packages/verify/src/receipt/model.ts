@@ -577,11 +577,10 @@ export interface ShapedPopcorn {
   replaces: string | null;
 }
 
-/** The kind a model's kind becomes under the template's kinds. */
-export function kindWithin(raw: string, kinds: readonly ReceiptKind[]): ReceiptKind {
-  if (isReceiptKind(raw) && kinds.includes(raw)) return raw;
-  if (kinds.includes("observation")) return "observation";
-  return kinds[0] ?? "observation";
+/** Never turn an unknown label into a commitment by picking the first enabled kind. */
+export function kindWithin(raw: string, kinds: readonly ReceiptKind[]): ReceiptKind | null {
+  const key = raw.trim().toLowerCase();
+  return isReceiptKind(key) && kinds.includes(key) ? key : null;
 }
 
 /** A popcorn phrase as stored, or null when the gates skip it. */
@@ -606,7 +605,7 @@ export function keptQuote(raw: string | null | undefined, transcript: string): s
  * The model's popcorns through the gates: whitespace collapsed, surrounding quotes and a
  * final `.`, `!`, `;` or `:` stripped; empty, too long, quoted and repeated phrases
  * skipped; a quote kept only when the transcript holds it; a kind outside the template's
- * mapped; sorted by importance, highest first, keeping the model's order among equals.
+ * skipped; sorted by importance, highest first, keeping the model's order among equals.
  */
 export function shapeReceiptPopcorns(
   items: readonly ModelPopcorn[],
@@ -617,15 +616,18 @@ export function shapeReceiptPopcorns(
   const out: ShapedPopcorn[] = [];
   for (const item of items) {
     const phrase = shapePhrase(item.phrase);
-    if (phrase === null) continue;
+    const kind = kindWithin(item.kind, kinds);
+    if (phrase === null || !kind) continue;
     const key = phrase.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     out.push({
       phrase,
-      kind: kindWithin(item.kind, kinds),
+      kind,
       quote: keptQuote(item.quote, transcript),
-      importance: Number.isFinite(item.importance) ? item.importance : 0,
+      importance: Number.isFinite(item.importance)
+        ? Math.min(5, Math.max(1, Math.round(item.importance)))
+        : 1,
       replaces: item.replaces || null,
     });
   }

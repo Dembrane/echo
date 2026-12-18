@@ -21,6 +21,30 @@ export function countTokens(text: string): number {
 }
 
 /**
+ * A short opening for context and a longer tail for recent speech. The gap
+ * is explicit. Never decode a split Unicode character into the prompt.
+ * This is an input budget estimate, independent of the project's provider.
+ */
+export function conversationExcerpt(text: string, limit: number): string {
+  if (limit < 32) return "";
+  if (text.length * 3 + MESSAGE_OVERHEAD <= limit) return text;
+  encoder ??= new Tiktoken(cl100k);
+  // Bound the tokenizer's own work on pasted books and single unbroken tokens.
+  const window = limit * 6;
+  const body =
+    text.length > window * 2
+      ? `${text.slice(0, window).replace(/[\uD800-\uDBFF]$/u, "")}\n[…]\n${text.slice(-window).replace(/^[\uDC00-\uDFFF]/u, "")}`
+      : text;
+  const tokens = encoder.encode(body, [], []);
+  if (tokens.length + MESSAGE_OVERHEAD <= limit) return body;
+  const available = limit - MESSAGE_OVERHEAD - 9;
+  const head = Math.floor(available / 4);
+  const open = encoder.decode(tokens.slice(0, head)).replace(/\uFFFD+$/u, "");
+  const recent = encoder.decode(tokens.slice(-(available - head))).replace(/^\uFFFD+/u, "");
+  return `${open.trimEnd()}\n[…]\n${recent.trimStart()}`;
+}
+
+/**
  * The token-count route's work after access: the stored count when there is one,
  * otherwise the count of the transcript, persisted only while the conversation still
  * reads as fully transcribed (a new chunk clears the column and the flag, and a stale

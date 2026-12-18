@@ -1,9 +1,9 @@
-import { useChat } from "@ai-sdk/react";
+import { type Message, useChat } from "@ai-sdk/react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Button, Stack, Text, Title } from "@mantine/core";
 import { ArrowRightIcon, HandWavingIcon } from "@phosphor-icons/react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
 	Navigate,
 	useLocation,
@@ -83,7 +83,9 @@ export const ParticipantConversationAudioContent = () => {
 	const hasAudio =
 		(chunksLanded ?? 0) > 0 || (chunksQuery.data?.length ?? 0) > 0;
 
+	const beforeRequest = useRef<Message[] | null>(null);
 	const {
+		setMessages,
 		messages: echoMessages,
 		isLoading: echoIsLoading,
 		status: echoStatus,
@@ -105,11 +107,19 @@ export const ParticipantConversationAudioContent = () => {
 				id: String(msg.id),
 				role: msg.type === "assistant_reply" ? "assistant" : "user",
 			})) ?? [],
+		keepLastMessageOnError: false,
 		onError: (error) => {
+			// An interrupted stream is not a question the participant can rate.
+			if (beforeRequest.current) {
+				setMessages(beforeRequest.current);
+				beforeRequest.current = null;
+			}
 			if (isParticipantTokenRejection(error)) {
 				clearParticipantToken(conversationId);
 			}
-			console.error("onError", error);
+		},
+		onFinish: () => {
+			beforeRequest.current = null;
 		},
 	});
 
@@ -126,25 +136,51 @@ export const ParticipantConversationAudioContent = () => {
 	const busy = echoStatus === "submitted" || echoStatus === "streaming";
 	const [flushing, setFlushing] = useState(false);
 
-	const ask = () => {
-		if (flushing) return;
-		cooldown.startEchoCooldown();
-		setFlushing(true);
-		const submit = () => {
-			setFlushing(false);
-			handleSubmit(undefined, { allowEmptySubmit: true });
+	const [audioError, setAudioError] = useState<Error>();
+	const request = useRef<AbortController | null>(null);
+	// A late delivery from Talk must never start a model call in Verify or another recording.
+	useEffect(() => {
+		if (!conversationId || !isRecording || !exploreOn) setFlushing(false);
+		return () => {
+			request.current?.abort();
+			request.current = null;
 		};
-		(flushAudio ? flushAudio() : Promise.resolve(null))
-			.then((cut) =>
-				cut
-					? Promise.race([
-							cut.landed.catch(() => {}),
-							new Promise<void>((r) => setTimeout(r, 4000)),
-						])
-					: undefined,
-			)
-			.catch(() => {})
-			.finally(submit);
+	}, [conversationId, isRecording, exploreOn]);
+	const ask = () => {
+		if (request.current || busy || flushing || !isRecording || !exploreOn)
+			return;
+		const active = new AbortController();
+		request.current = active;
+		setFlushing(true);
+		setAudioError(undefined);
+		void (async () => {
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			try {
+				// Keep the latest response in the input. If it is still queued, let the
+				// participant retry instead of quietly buying a question about older audio.
+				await Promise.race([
+					(async () => {
+						const cut = await flushAudio?.();
+						await cut?.landed;
+					})(),
+					new Promise<never>((_, reject) => {
+						timer = setTimeout(() => reject(new Error("audio pending")), 8000);
+					}),
+				]);
+				if (active.signal.aborted) return;
+				beforeRequest.current = echoMessages;
+				cooldown.startEchoCooldown();
+				handleSubmit(undefined, { allowEmptySubmit: true });
+			} catch {
+				if (!active.signal.aborted) setAudioError(new Error("audio pending"));
+			} finally {
+				clearTimeout(timer);
+				if (request.current === active) {
+					request.current = null;
+					setFlushing(false);
+				}
+			}
+		})();
 	};
 
 	// Old links: `?echo=1` asked for a reply on the recording screen. Talk asks by itself.
@@ -170,6 +206,7 @@ export const ParticipantConversationAudioContent = () => {
 	// card. It may while recording with audio on the server, once the project (with its
 	// cards) and the stored replies have loaded fresh: coming back from Verify, the cache
 	// can still say none while a reply from before is already saved.
+	const historyFailed = repliesQuery.isError && !repliesQuery.data;
 	const canAsk =
 		exploreOn &&
 		isRecording &&
@@ -177,7 +214,7 @@ export const ParticipantConversationAudioContent = () => {
 		!busy &&
 		!flushing &&
 		!cooldown.echo.isActive &&
-		!!repliesQuery.data &&
+		(!!repliesQuery.data || historyFailed) &&
 		!repliesQuery.isFetching;
 
 	const isAnonymized = conversationQuery.data?.is_anonymized ?? false;
@@ -210,6 +247,14 @@ This transcript will be anonymized and your host will not be able to listen to y
 					}
 				/>
 			</Text>
+			{(hasMore || verifyOn) && (
+				<Text size="sm" c="dimmed">
+					<Trans>
+						Your host can see which questions you open, your ratings, what you
+						change and what you say while reviewing.
+					</Trans>
+				</Text>
+			)}
 			{project && (
 				<VerifiedArtefactsList
 					conversationId={conversationId ?? ""}
@@ -278,7 +323,9 @@ This transcript will be anonymized and your host will not be able to listen to y
 					isRecording={isRecording}
 					messages={echoMessages}
 					status={flushing ? "submitted" : echoStatus}
-					error={echoError}
+					error={
+						historyFailed ? new Error("history") : (audioError ?? echoError)
+					}
 					waiting={!hasAudio}
 					aiUnavailable={getReplyOn && aiUnavailable}
 					canAsk={canAsk}
@@ -287,7 +334,13 @@ This transcript will be anonymized and your host will not be able to listen to y
 					}
 					position={deckPosition}
 					onPosition={setDeckPosition}
-					onAsk={ask}
+					onAsk={
+						historyFailed
+							? () => {
+									void repliesQuery.refetch();
+								}
+							: ask
+					}
 					onPause={pause}
 					onVerify={onVerify}
 				/>

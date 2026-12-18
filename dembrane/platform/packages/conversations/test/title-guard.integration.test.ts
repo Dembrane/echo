@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { newId } from "@dembrane/core";
-import { createDb } from "@dembrane/db";
+import { createDb, readAbridgementSource } from "@dembrane/db";
 import { withPayer } from "@dembrane/observability";
 import postgres from "postgres";
 import { v1Store } from "../src/v1/storage";
@@ -58,6 +58,20 @@ run("summarizeAndStore and a verified receipt title", () => {
     return cid;
   }
 
+  test("the summary call can produce both outcomes without putting IDs in a title or a summary", async () => {
+    const cid = await conversationWith("Our priority", "approved");
+    await sql`update project set enable_ai_title_and_tags=false where id=${PROJECT}`;
+    const model = fakeModels("Better transport.\n---PASSAGES---\n1");
+    const out = await withPayer({ ref: "conversation", id: cid }, () =>
+      summarizeAndStore({ ...deps(), models: model.models }, cid),
+    );
+    expect(out.summary).toBe("Better transport.");
+    expect((await readAbridgementSource(db, cid, [PROJECT], "host"))?.outcome?.text).toBe(
+      "we want buses",
+    );
+    const [saved] = await sql`select summary from conversation where id=${cid}`;
+    expect(saved?.summary).toBe("Better transport.");
+  });
   test("an approved receipt title survives a summarise run with AI titles on", async () => {
     const cid = await conversationWith("Buses for the north", "approved");
     const out = await summarize(cid);

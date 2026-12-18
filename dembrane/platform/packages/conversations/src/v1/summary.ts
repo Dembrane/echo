@@ -3,10 +3,12 @@ import {
   contextForPrompt,
   NotFoundError,
   PaymentRequiredError,
+  summarySelection,
 } from "@dembrane/core";
+import { readAbridgementSource, saveAbridgement } from "@dembrane/db";
 import type { ConversationsDeps } from "../deps";
 import { isConversationLocked, resolveProjectTier } from "../tiers";
-import { generateConversationTagIds, generateConversationTitle, generateSummary } from "./llm";
+import { generateConversationTagIds, generateConversationTitle, generateSummaryParts } from "./llm";
 import { type V1Store, v1Store } from "./storage";
 
 type SummaryDeps = Pick<ConversationsDeps, "db" | "models" | "logger" | "now">;
@@ -76,11 +78,12 @@ export async function summarizeAndStore(
   const project = await store.projectAny(conv.project_id);
   const title = conv.title ?? null;
 
-  const [transcript, context, artifacts] = await Promise.all([
-    conversationTranscript(store, conversationId),
+  const [source, context, artifacts] = await Promise.all([
+    readAbridgementSource(d.db, conversationId, [conv.project_id], "host"),
     projectContext(store, conv.project_id),
     store.verifiedArtifacts(conversationId),
   ]);
+  const transcript = source?.transcript ?? "";
   const language = project?.language ?? null;
 
   if (transcript === "") {
@@ -89,7 +92,21 @@ export async function summarizeAndStore(
     return { status: "success", message: "Transcript is empty, so no summary was generated" };
   }
 
-  const summary = await generateSummary(d.models, transcript, language, context, artifacts, title);
+  const { summary, passages } = await generateSummaryParts(
+    d.models,
+    transcript,
+    language,
+    context,
+    artifacts,
+    title,
+    summarySelection(source && !source.outcome ? source.plan : null),
+  );
+  if (source && passages.length) {
+    // An optional selection must never cause a successful summary to be billed again.
+    await saveAbridgement(d.db, source, passages).catch(() =>
+      d.logger.warn({ conversationId }, "could not save abridged transcript"),
+    );
+  }
   let newTitle: string | null = null;
   let assigned: string[] = [];
 

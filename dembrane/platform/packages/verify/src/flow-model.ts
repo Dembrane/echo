@@ -11,7 +11,9 @@ type Ref = { item_id: string; rev: number };
 type Kind = ReceiptItem["block"];
 type Version = ItemVersion<Snapshot>;
 type Rating = "good" | "bad";
+type FormatReaction = { type: "format_feedback"; outcome_id: string; rating: "up" | "down" | null };
 export type FlowEntry =
+  | FormatReaction
   | { type: "explore"; source: "host"; text: string }
   | { type: "explore"; source: "ai"; reply_id: string }
   | { type: "rating"; visit: string; rating: Rating }
@@ -23,6 +25,7 @@ type Timed = { at: string };
 type TimelineEntry = Timed &
   (
     | { type: "explore"; source: "host" | "ai"; text: string | null; rating: Rating | null }
+    | FormatReaction
     | { type: "verify_started" }
     | ({ type: "shown" | "skipped" | "version" } & Ref)
     | ({ type: "decision"; status: ItemStatus } & Ref)
@@ -151,6 +154,8 @@ export function conversationHistory(
         at,
         rating: ratings.get(event_id) ?? null,
       });
+    } else if (p.type === "format_feedback") {
+      events.push({ ...p, at });
     } else if (p.type === "shown" || p.type === "skipped" || p.type === "decision") {
       if (p.type === "decision") decisions.add(key(p.item_id, p.rev, p.status));
       events.push({ ...p, at });

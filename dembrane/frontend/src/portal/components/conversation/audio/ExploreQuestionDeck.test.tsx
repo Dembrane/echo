@@ -323,18 +323,42 @@ it("asks for the next follow-up on the last card, once, and lands on it as it ar
 	expect(count()).toBe("Card 4 of 4");
 });
 
-it("asks again after a failed request, up to three times, without a pulsing wait beside the error", () => {
+it("requires a deliberate retry after a failed or empty response", () => {
 	const onAsk = vi.fn();
 	const props = { hostCards: parseTalkCards("One question?"), onAsk };
 	const { rerender } = render(page({ ...props, canAsk: true }));
 	expect(onAsk).toHaveBeenCalledTimes(1);
 	fireEvent.click(button("good"));
-	for (const tries of [2, 3, 3]) {
-		rerender(page({ ...props, error: new Error("Internal Server Error") }));
-		expect(screen.queryByTestId("portal-explore-thinking")).toBeNull();
-		rerender(page({ ...props, canAsk: true }));
-		expect(onAsk).toHaveBeenCalledTimes(tries);
-	}
+	rerender(page({ ...props, status: "submitted" }));
+	rerender(
+		page({ ...props, cooldownTime: "0:05", error: new Error("Server error") }),
+	);
+	expect(screen.queryByTestId("portal-explore-thinking")).toBeNull();
+	expect(
+		screen.getByTestId("portal-explore-retry").hasAttribute("disabled"),
+	).toBe(true);
+	rerender(page({ ...props, canAsk: true, error: new Error("Server error") }));
+	expect(onAsk).toHaveBeenCalledTimes(1);
+	fireEvent.click(screen.getByTestId("portal-explore-retry"));
+	expect(onAsk).toHaveBeenCalledTimes(2);
+	rerender(page({ ...props, status: "submitted" }));
+	rerender(page({ ...props, canAsk: true, messages: [ai("empty", "  ")] }));
+	expect(screen.getByTestId("portal-explore-retry")).toBeTruthy();
+	expect(onAsk).toHaveBeenCalledTimes(2);
+});
+it("does not automatically submit or offer to retry a refused question", () => {
+	const onAsk = vi.fn();
+	render(
+		page({
+			canAsk: true,
+			error: new Error("CONTENT_POLICY_VIOLATION"),
+			hostCards: [],
+			onAsk,
+		}),
+	);
+	expect(onAsk).not.toHaveBeenCalled();
+	expect(screen.queryByTestId("portal-explore-retry")).toBeNull();
+	expect(screen.getByText(/keep talking or go back/)).toBeTruthy();
 });
 
 it("shows the cooldown while the next question waits for it", () => {

@@ -18,6 +18,25 @@ export const RECEIPT_KINDS = [
 ] as const;
 export type ReceiptKind = (typeof RECEIPT_KINDS)[number];
 
+/** Evidence tests shared by extraction, correction and report writing. */
+export const POPCORN_RUBRIC: Readonly<Record<ReceiptKind, string>> = {
+  need: "A condition, value or unmet requirement. What must be possible? Keep a proposed solution separate.",
+  observation:
+    "A concrete experience, fact or perception as described. Keep its limits and uncertainty. No inference about everyone else.",
+  distinction:
+    "An explicit contrast between two things that might be confused. Name both sides and the difference that matters.",
+  practice:
+    "A way of working someone already uses or has tried. Keep where it works and any limits they named.",
+  idea: "A proposed way to change something. A suggestion, including ‘we should’, stays a proposal until someone commits.",
+  objection:
+    "A challenge to a particular proposal or assumption. Keep the target and the reason or harm, even when voiced only once.",
+  question:
+    "A genuine unresolved request for information or clarification. A rhetorical proposal belongs with ideas.",
+  decision:
+    "An explicit choice or agreement to act. Require words confirming the choice. Silence, interest and repeated suggestions do not count.",
+  todo: "A concrete next action someone accepted. Keep the owner or deadline only when stated. An unassigned wish is still an idea.",
+};
+
 export interface ReceiptTemplateField {
   key: string;
   label: string;

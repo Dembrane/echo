@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	ActionIcon,
 	Button,
 	Chip,
 	Group,
@@ -9,10 +8,8 @@ import {
 	Stack,
 	Text,
 	Textarea,
-	Tooltip,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { ThumbsDown, ThumbsUp } from "@phosphor-icons/react";
 import posthog from "posthog-js";
 import { useState } from "react";
 import { toast } from "@/components/common/Toaster";
@@ -23,6 +20,7 @@ import {
 	useClearResponseFeedbackMutation,
 	useSetResponseFeedbackMutation,
 } from "./hooks";
+import { ResponseThumbs } from "./ResponseThumbs";
 import {
 	ABRIDGEMENT_REASONS,
 	REASON_KEYS,
@@ -55,8 +53,6 @@ export const ResponseFeedbackControls = ({
 	const clearFeedback = useClearResponseFeedbackMutation();
 
 	const format = targetType === "abridged_transcript";
-	const up = format ? t`I like this format` : t`Good response`;
-	const down = format ? t`I don’t like this format` : t`Poor response`;
 	const rating = current?.rating;
 	const onError = () => toast.error(t`Could not save feedback`);
 
@@ -152,36 +148,12 @@ export const ResponseFeedbackControls = ({
 
 	return (
 		<>
-			<Group gap="xs">
-				<Tooltip label={up}>
-					<ActionIcon
-						aria-label={up}
-						size={format ? "lg" : undefined}
-						variant="subtle"
-						color={shownRating === "up" ? "primary" : "gray"}
-						disabled={disabled || busy}
-						aria-pressed={shownRating === "up"}
-						data-testid="response-feedback-up"
-						onClick={() => onThumb("up")}
-					>
-						<ThumbsUp size={20} />
-					</ActionIcon>
-				</Tooltip>
-				<Tooltip label={down}>
-					<ActionIcon
-						aria-label={down}
-						size={format ? "lg" : undefined}
-						variant="subtle"
-						color={shownRating === "down" ? "primary" : "gray"}
-						disabled={disabled || busy}
-						aria-pressed={shownRating === "down"}
-						data-testid="response-feedback-down"
-						onClick={() => onThumb("down")}
-					>
-						<ThumbsDown size={20} />
-					</ActionIcon>
-				</Tooltip>
-			</Group>
+			<ResponseThumbs
+				format={format}
+				rating={shownRating}
+				disabled={disabled || busy}
+				onThumb={onThumb}
+			/>
 			<Modal
 				opened={modalOpen}
 				onClose={dismissModal}

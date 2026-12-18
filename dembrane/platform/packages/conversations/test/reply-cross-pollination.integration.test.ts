@@ -111,6 +111,17 @@ run("Explore cross-pollination", () => {
     await sql`update project set is_get_reply_cross_pollination_enabled = true where id = ${project}`;
   });
 
+  test("the live prompt recognises earlier questions without attributing them to participants", async () => {
+    await sql`insert into conversation_reply(id,conversation_id,reply,type,content_text,date_created)
+ values(gen_random_uuid(),${current},null,'assistant_reply','Which crossing is unsafe?',now()),
+ (gen_random_uuid(),${other},${current},'assistant_reply','Never include this stale relation',now())`;
+    const prompt = await reply();
+    expect(prompt).toContain("[Assistant Reply at this point in time: Which crossing is unsafe?]");
+    expect(prompt).not.toContain("Never include this stale relation");
+    expect(prompt).toContain("Earlier assistant replies are questions");
+    expect(prompt).toContain("Avoid repeating a question");
+  });
+
   test("the default mode asks one question and drops the 1-3 sentences and we/our lines", async () => {
     const payload = await reply();
     expect(payload).toContain("Ask the group one open question, at most 25 words");

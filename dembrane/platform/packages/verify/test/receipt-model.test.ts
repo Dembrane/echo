@@ -601,12 +601,13 @@ describe("shapeReceiptPopcorns", () => {
     expect(out).toHaveLength(2);
   });
 
-  test("maps kinds outside the template", () => {
+  test("never maps an unrecognised or disabled kind to an unrelated type", () => {
     const shaped = (kind: string, kinds: ReceiptTemplate["popcorns"]["kinds"]) =>
       shapeReceiptPopcorns([{ phrase: "x", kind, importance: 1 }], "", kinds)[0]?.kind;
-    expect(shaped("tension", all)).toBe("observation");
-    expect(shaped("todo", ["need", "observation"])).toBe("observation");
-    expect(shaped("todo", ["idea", "need"])).toBe("idea");
+    expect(shaped("tension", all)).toBeUndefined();
+    expect(shaped("todo", ["need", "observation"])).toBeUndefined();
+    expect(shaped("todo", ["decision"])).toBeUndefined();
+    expect(shaped(" Idea ", ["idea", "need"])).toBe("idea");
     expect(shaped("idea", ["idea", "need"])).toBe("idea");
   });
 

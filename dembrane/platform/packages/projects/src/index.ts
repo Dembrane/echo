@@ -42,6 +42,7 @@ export {
 export {
   DEFAULT_RECEIPT_TEMPLATE,
   isReceiptKind,
+  POPCORN_RUBRIC,
   parseReceiptTemplate,
   RECEIPT_FIELD_LABEL_MAX,
   RECEIPT_FIELDS_MAX,

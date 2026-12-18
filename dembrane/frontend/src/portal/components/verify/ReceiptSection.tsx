@@ -3,7 +3,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Box, Group, Stack, Text, Title } from "@mantine/core";
 import { SealCheckIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { toast } from "@/components/common/Toaster";
 import type { ReceiptItemView } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
@@ -12,6 +12,7 @@ import {
 	useEditReceiptItem,
 	useReceipt,
 } from "./hooks/receipt";
+import { PrivateAbridgement } from "./PrivateAbridgement";
 import { ReceiptItem } from "./ReceiptItem";
 
 const RULE = { borderColor: "var(--app-rule-color)" };
@@ -52,29 +53,34 @@ export const ReceiptSection = ({
 		(decide.isPending && decide.variables?.itemId === id) ||
 		(edit.isPending && edit.variables?.itemId === id);
 
+	const firstSummary = view.items.find((item) => item.block === "summary");
 	const render = (item: ReceiptItemView) => (
-		<ReceiptItem
-			key={item.id}
-			item={item}
-			busy={busy(item.id)}
-			editMode={editMode}
-			// mutateAsync, not mutate's callbacks: those fire only for the latest call.
-			onDecide={(status) =>
-				decide
-					.mutateAsync({ itemId: item.id, rev: item.rev, status })
-					.catch(notSaved)
-			}
-			onSave={(change) =>
-				edit
-					.mutateAsync({
-						approve: true,
-						itemId: item.id,
-						rev: item.rev,
-						...change,
-					})
-					.catch(notSaved)
-			}
-		/>
+		<Fragment key={item.id}>
+			<ReceiptItem
+				item={item}
+				busy={busy(item.id)}
+				editMode={editMode}
+				// mutateAsync, not mutate's callbacks: those fire only for the latest call.
+				onDecide={(status) =>
+					decide
+						.mutateAsync({ itemId: item.id, rev: item.rev, status })
+						.catch(notSaved)
+				}
+				onSave={(change) =>
+					edit
+						.mutateAsync({
+							approve: true,
+							itemId: item.id,
+							rev: item.rev,
+							...change,
+						})
+						.catch(notSaved)
+				}
+			/>
+			{firstSummary === item && !editMode && (
+				<PrivateAbridgement conversationId={conversationId} finished />
+			)}
+		</Fragment>
 	);
 
 	const decided = view.items.filter((i) => i.status !== "pending");

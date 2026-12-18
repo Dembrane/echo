@@ -30,6 +30,7 @@ import { testId } from "@/lib/testUtils";
 import { useCardVisit } from "@/portal/hooks/useCardVisit";
 import { DeckCard } from "../frame/DeckCard";
 import { StageTip } from "../frame/StageTip";
+import { PrivateAbridgement } from "./PrivateAbridgement";
 import classes from "./ReceiptCard.module.css";
 import type { ReceiptItemEdit, ReceiptItemNote } from "./receiptItemTypes";
 import { KIND_ICON, kindLabel, receiptItemLabel } from "./receiptLabels";
@@ -521,6 +522,9 @@ export const ReceiptCard = ({
 					)}
 				</Stack>
 			</DeckCard>
+			{conversationId && item.block === "summary" && !editing && (
+				<PrivateAbridgement conversationId={conversationId} />
+			)}
 			{guide && (
 				<StageTip
 					storageKey="dembrane:tip:verify-guide"
