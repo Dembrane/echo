@@ -12,4 +12,7 @@ export default {
   llm: { vertexProject: "dembrane-web-prod" },
   auth: { cookieDomain: "dembrane.com" },
   billing: { customerJobs: "on" },
+  // OpenStad (Draad) places published decks in its widgets. Add a partner's or a
+  // municipality's site here once we have agreed to it.
+  popcorn: { embedOrigins: ["https://openstad.dev", "https://*.openstad.dev"] },
 } satisfies Environment;
