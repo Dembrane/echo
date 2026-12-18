@@ -2,6 +2,7 @@
 title: The live monitor
 description: Watch who has scanned, who is recording, and where audio or transcription has a problem, while a session runs.
 audience: all
+generated_by: docs generator
 ---
 
 # The live monitor

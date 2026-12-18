@@ -2,6 +2,7 @@
 title: Invites & access
 description: How people join an organisation or a workspace in dembrane. Sending an invite, what the invited person sees, accepting, pending invites, and leaving.
 audience: all
+generated_by: docs generator
 ---
 
 # Invites & access

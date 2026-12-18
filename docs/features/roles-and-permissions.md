@@ -2,6 +2,7 @@
 title: Roles & permissions
 description: Which role to give someone in dembrane, and exactly what each workspace role and organisation role can do.
 audience: all
+generated_by: docs generator
 ---
 
 # Roles & permissions
@@ -57,8 +58,8 @@ Contact support to transfer."
 Good to know when you read the table:
 
 - A role is not enough for every row. Private projects and sharing them need the Innovator
-  plan or above. The logo and webhooks (the project's "Automation" page, Beta) need
-  Changemaker. See [tiers & billing](./tiers-and-billing.md).
+  plan or above. The logo and webhooks (under "Manage", "Advanced") need Changemaker. See
+  [tiers & billing](./tiers-and-billing.md).
 - Billing gets no project at all, not even a private project that someone tries to share
   with them.
 - Someone who opens a workspace or project they have no access to gets "not found", the
@@ -141,4 +142,4 @@ An organisation has four roles. Most people only need a workspace role.
 - [Visibility & discovery](./visibility-and-discovery.md): who can find and join a workspace.
 - [Organisations & workspaces](./organisations-and-workspaces.md): the two levels roles live in.
 - [Tiers & billing](./tiers-and-billing.md): seats and what each plan includes.
-- [The partner program](./partner-program.md): workspaces for an external client.
+- [The partner programme](./partner-program.md): workspaces for an external client.

@@ -43,7 +43,7 @@ permissions:
 env:
   REF: ${{ inputs.target == 'prod' && inputs.ref || github.sha }}
   # Pinned to a commit: the builder runs in jobs that can write the published sites.
-  BUILDER: github:spashii/folder2website#f20082056062d7c0fb825ce2529ccf07df33845f
+  BUILDER: github:spashii/folder2website#88bc2d98080639d5b571a0f3a5123b13c421f7f3
 
 jobs:
   prod:
