@@ -387,7 +387,7 @@ describe("Explore and Verify on the conversation page", () => {
 	it("retains repeat visits, orders actual questions and ties a spoken revision to the previous wording", async () => {
 		vi.mocked(api.get).mockResolvedValueOnce(flow);
 		renderConversation();
-		fireEvent.click(await screen.findByText("Questions"));
+		fireEvent.click(await screen.findByRole("radio", { name: "Questions" }));
 		expect(
 			screen
 				.getAllByText(/^(What should change|What about the cost)\?/)
@@ -398,7 +398,7 @@ describe("Explore and Verify on the conversation page", () => {
 			"What should change?",
 		]);
 		expect(screen.getByText("Rated helpful")).toBeTruthy();
-		expect(screen.getByText("Group discussion")).toBeTruthy();
+		expect(screen.getByText("Response")).toBeTruthy();
 		expect(
 			screen.getByText("The budget is limited.").closest("details"),
 		).toBeNull();
@@ -406,7 +406,7 @@ describe("Explore and Verify on the conversation page", () => {
 			screen.getByText("A recording clip may start before this card appeared."),
 		).toBeTruthy();
 		expect(screen.queryByText("Verification started")).toBeNull();
-		fireEvent.click(screen.getByText("Outcomes"));
+		fireEvent.click(screen.getByRole("radio", { name: "Outcomes" }));
 		const heading = screen
 			.getByText("One option", { selector: "summary span" })
 			.closest("summary");
@@ -425,6 +425,46 @@ describe("Explore and Verify on the conversation page", () => {
 		expect(screen.getByText("Approved outcomes · 1 of 1")).toBeTruthy();
 		expect(screen.getByText("This might work.")).toBeTruthy();
 	});
+	it("filters to spoken question feedback on mobile and keeps the desktop selection in sync", async () => {
+		vi.mocked(api.get).mockResolvedValueOnce({
+			...flow,
+			events: [
+				{
+					at,
+					rating: null,
+					source: "host",
+					text: "Which bus?",
+					type: "explore",
+				},
+				{
+					at: then,
+					feedback: ["repetitive"],
+					rating: null,
+					source: "ai",
+					text: "Which bus did you ride?",
+					type: "explore",
+				},
+			],
+			outcomes: [],
+		} satisfies ConversationFlow);
+		renderConversation();
+		const mobile = await screen.findByRole("combobox", {
+			name: "Conversation activity",
+		});
+		expect(screen.getByText("Which bus?")).toBeTruthy();
+		fireEvent.change(mobile, { target: { value: "feedback" } });
+		expect(screen.queryByText("Which bus?")).toBeNull();
+		expect(screen.getByText("Which bus did you ride?")).toBeTruthy();
+		expect(screen.getByText("Question feedback · Repetitive")).toBeTruthy();
+		expect(screen.queryByText("Rated helpful")).toBeNull();
+		expect(
+			screen.getByRole("radio", { checked: true, name: "Question feedback" }),
+		).toBeTruthy();
+		fireEvent.click(screen.getByRole("radio", { name: "Timeline" }));
+		expect((mobile as HTMLSelectElement).value).toBe("all");
+		expect(screen.getByText("Which bus?")).toBeTruthy();
+	});
+
 	it("shows only recorded discussion and lets the reader expand a long passage in place", async () => {
 		const text = `${"Most riders use the bus. ".repeat(20)}One rider needs a lift.`;
 		vi.mocked(api.get).mockResolvedValueOnce({
@@ -449,7 +489,7 @@ describe("Explore and Verify on the conversation page", () => {
 		fireEvent.click(more);
 		expect(screen.getByText(text)).toBeTruthy();
 		expect(screen.getByText("Question no longer available")).toBeTruthy();
-		expect(screen.getAllByText("Group discussion")).toHaveLength(1);
+		expect(screen.getAllByText("Response")).toHaveLength(1);
 		fireEvent.click(screen.getByRole("button", { name: "Show less" }));
 		expect(screen.queryByText(/One rider needs a lift/)).toBeNull();
 	});
@@ -481,7 +521,7 @@ describe("Explore and Verify on the conversation page", () => {
 		renderConversation();
 		expect(await screen.findByText("Left out")).toBeTruthy();
 		expect(screen.queryByText("A later title")).toBeNull();
-		fireEvent.click(screen.getByText("Outcomes"));
+		fireEvent.click(screen.getByRole("radio", { name: "Outcomes" }));
 		expect(
 			screen.getByText("A later title", { selector: "summary span" }),
 		).toBeTruthy();
