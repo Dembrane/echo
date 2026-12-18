@@ -3,6 +3,7 @@ title: Gesprekken en transcripten
 description: De gesprekken in een project vinden, lezen, samenvatten, bewerken, verplaatsen, downloaden en verwijderen, en wat elke status en elk label betekent.
 audience: host
 generated_by: docs generator
+source_hash: sha256:322a791541a89193abdcfdd8f8414e5536839958621baf843a5a7607bad7f58d
 ---
 
 # Gesprekken en transcripten

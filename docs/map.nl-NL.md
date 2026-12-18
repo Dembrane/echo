@@ -3,6 +3,7 @@ title: Documentatiekaart
 description: Elke pagina van de dembrane-documentatie, geordend per lezer en per Diataxis-type (tutorials, handleidingen, uitleg en naslag).
 audience: all
 generated_by: docs generator
+source_hash: sha256:8fad3d1808e8327f6d3a947a1b49efe350246ab4f5d5bbd05cae388da73bc9f3
 ---
 
 # Documentatiekaart
@@ -146,6 +147,7 @@ Beknopte feiten, limieten, rollen en instellingen voor elke functie ([volledige 
 
 ### Interne ontwikkelaars: werken aan de codebase
 - [Overzicht voor interne ontwikkelaars](./users/developer-internal/index.nl-NL.md)
+- [Het kaartportaal uitbrengen](./users/developer-internal/card-portal-release.nl-NL.md)
 - [Lokaal ontwikkelen](./users/developer-internal/local-development.nl-NL.md)
 - [Architectuur](./users/developer-internal/architecture.nl-NL.md)
 - [Het datamodel](./users/developer-internal/data-model.nl-NL.md)

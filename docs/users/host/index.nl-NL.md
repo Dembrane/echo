@@ -3,6 +3,7 @@ title: Voor hosts
 description: Gidsen voor luistersessies, interviews en workshops in dembrane. Zet een project op, verzamel gesprekken, lees transcripten en zet ze om in antwoorden en rapporten.
 audience: host
 generated_by: docs generator
+source_hash: sha256:afdb0e415c6a540eba43741d5cc726bf1684b384f7f4204110e8652525aaae27
 ---
 
 # Voor hosts

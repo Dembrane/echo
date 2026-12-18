@@ -3,6 +3,7 @@ title: Transcripten bekijken, bewerken en exporteren
 description: Vind gesprekken, controleer statussen, lees transcripten en samenvattingen, ken tags toe, transcribeer opnieuw, verplaats, verwijder en exporteer transcripten in Markdown of audio als MP3.
 audience: host
 generated_by: docs generator
+source_hash: sha256:bd5cfe98e33766b99a26a9d0ab9d8b5a7d2613d1b6b35aeddf3211d92e0a5614
 ---
 
 # Transcripten bekijken, bewerken en exporteren

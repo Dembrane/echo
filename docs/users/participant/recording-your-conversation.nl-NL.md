@@ -3,6 +3,7 @@ title: Je gesprek opnemen
 description: Opnemen, pauzeren, naar een andere vraag gaan, afronden of een antwoord typen.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:cd81188faa359cf739f54bc95bfe3c044e08e4f3ab886d6b56e60fbaa5dca415
 ---
 
 # Je gesprek opnemen

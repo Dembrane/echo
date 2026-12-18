@@ -3,6 +3,7 @@ title: Het deelnemersportaal
 description: De pagina waarop mensen opnemen, scherm voor scherm. De startkaarten en de privacykaart, opnemen, typen, Verkennen en Verifiëren, de bedankpagina en de rapportpagina.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:cb0aa2f6e37e4e8c13c4821455a40ae8f01394d7786145645b2b141675f75916
 ---
 
 # Het deelnemersportaal

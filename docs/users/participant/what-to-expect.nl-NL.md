@@ -3,6 +3,7 @@ title: Wat je kunt verwachten
 description: Elke stap van deelnemen aan een dembrane-sessie, van het openen van de link of QR-code tot de bedankpagina.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:a96fac674ad3d8ad885c9623a66ab03e115ac7a11a0bd7a0d19683a6e439529b
 ---
 
 # Wat je kunt verwachten

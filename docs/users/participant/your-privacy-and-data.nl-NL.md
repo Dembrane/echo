@@ -3,6 +3,7 @@ title: Jouw privacy en jouw gegevens
 description: Wat de privacykaart je vertelt voordat je opneemt, wie kan zien wat je deelt en welke keuzes je hebt.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:1e0695b942cc924201a7d12c40eaee2233a1b347df1d35aadf088c9758240067
 ---
 
 # Jouw privacy en jouw gegevens

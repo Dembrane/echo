@@ -3,6 +3,7 @@ title: Verdiepen en verifiëren
 description: Beantwoord vragen, controleer de tekst op elke kaart en kies wat er op je overzicht staat.
 audience: participant
 generated_by: docs generator
+source_hash: sha256:f0d360b90213ccea54885e882fa8d96a2413d0e900e9bedc1f6fec2396bb6058
 ---
 
 # Verdiepen en verifiëren
