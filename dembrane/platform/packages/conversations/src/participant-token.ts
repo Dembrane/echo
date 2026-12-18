@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, timingSafeEqual } from "node:crypto";
 import { ForbiddenError, UnauthenticatedError } from "@dembrane/core";
 
 /**
@@ -10,6 +10,8 @@ import { ForbiddenError, UnauthenticatedError } from "@dembrane/core";
  */
 export const PARTICIPANT_TOKEN_HEADER = "x-participant-token";
 const VERSION = "p1";
+const SHARE_VERSION = "r1";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface ParticipantClaims {
   readonly conversationId: string;
@@ -18,6 +20,8 @@ export interface ParticipantClaims {
 
 export class ParticipantTokens {
   private readonly key: Buffer;
+  private readonly shareKey: Buffer;
+  private readonly shareIvKey: Buffer;
 
   constructor(
     secret: string,
@@ -25,6 +29,40 @@ export class ParticipantTokens {
   ) {
     // A derived key: the auth secret signs sessions, this signs portal capabilities.
     this.key = createHmac("sha256", secret).update("echo participant token v1").digest();
+    this.shareKey = createHmac("sha256", secret).update("echo receipt share v1").digest();
+    this.shareIvKey = createHmac("sha256", secret).update("echo receipt share iv v1").digest();
+  }
+
+  /**
+   * An opaque, read-only credential for one conversation's checked receipt. The same token
+   * every time: the IV is derived from the id, so it repeats only for the same plaintext.
+   */
+  issueShare(conversationId: string): string {
+    if (!UUID.test(conversationId)) throw new Error("issueShare needs a conversation UUID");
+    const plain = Buffer.from(conversationId.replace(/-/g, ""), "hex");
+    const iv = createHmac("sha256", this.shareIvKey).update(plain).digest().subarray(0, 12);
+    const cipher = createCipheriv("aes-256-gcm", this.shareKey, iv);
+    const sealed = Buffer.concat([cipher.update(plain), cipher.final()]);
+    const token = Buffer.concat([iv, sealed, cipher.getAuthTag()]).toString("base64url");
+    return `${SHARE_VERSION}.${token}`;
+  }
+
+  /** The conversation id of a share token this server issued; null otherwise. */
+  readShare(token: string): string | null {
+    const [v, body, extra] = token.split(".");
+    if (v !== SHARE_VERSION || !body || extra !== undefined) return null;
+    const raw = Buffer.from(body, "base64url");
+    if (raw.length !== 44 || raw.toString("base64url") !== body) return null;
+    try {
+      const decipher = createDecipheriv("aes-256-gcm", this.shareKey, raw.subarray(0, 12));
+      decipher.setAuthTag(raw.subarray(28));
+      const hex = Buffer.concat([decipher.update(raw.subarray(12, 28)), decipher.final()]).toString(
+        "hex",
+      );
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    } catch {
+      return null;
+    }
   }
 
   issue(c: ParticipantClaims): string {

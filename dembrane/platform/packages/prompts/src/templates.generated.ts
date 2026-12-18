@@ -96,46 +96,48 @@ import t92 from "../templates/initialize_view.en.jinja" with { type: "text" };
 import t93 from "../templates/initialize_view.es.jinja" with { type: "text" };
 import t94 from "../templates/initialize_view.fr.jinja" with { type: "text" };
 import t95 from "../templates/initialize_view.nl.jinja" with { type: "text" };
-import t96 from "../templates/revise_artifact.en.jinja" with { type: "text" };
-import t97 from "../templates/revise_artifact.nl.jinja" with { type: "text" };
-import t98 from "../templates/suggestions_system.en.jinja" with { type: "text" };
-import t99 from "../templates/suggestions_user.en.jinja" with { type: "text" };
-import t100 from "../templates/summary.cs.jinja" with { type: "text" };
-import t101 from "../templates/summary.de.jinja" with { type: "text" };
-import t102 from "../templates/summary.en.jinja" with { type: "text" };
-import t103 from "../templates/summary.es.jinja" with { type: "text" };
-import t104 from "../templates/summary.fr.jinja" with { type: "text" };
-import t105 from "../templates/summary.it.jinja" with { type: "text" };
-import t106 from "../templates/summary.nl.jinja" with { type: "text" };
-import t107 from "../templates/summary.uk.jinja" with { type: "text" };
-import t108 from "../templates/system_chat.cs.jinja" with { type: "text" };
-import t109 from "../templates/system_chat.de.jinja" with { type: "text" };
-import t110 from "../templates/system_chat.en.jinja" with { type: "text" };
-import t111 from "../templates/system_chat.es.jinja" with { type: "text" };
-import t112 from "../templates/system_chat.fr.jinja" with { type: "text" };
-import t113 from "../templates/system_chat.it.jinja" with { type: "text" };
-import t114 from "../templates/system_chat.nl.jinja" with { type: "text" };
-import t115 from "../templates/system_chat.uk.jinja" with { type: "text" };
-import t116 from "../templates/system_report.cs.jinja" with { type: "text" };
-import t117 from "../templates/system_report.de.jinja" with { type: "text" };
-import t118 from "../templates/system_report.en.jinja" with { type: "text" };
-import t119 from "../templates/system_report.es.jinja" with { type: "text" };
-import t120 from "../templates/system_report.fr.jinja" with { type: "text" };
-import t121 from "../templates/system_report.it.jinja" with { type: "text" };
-import t122 from "../templates/system_report.nl.jinja" with { type: "text" };
-import t123 from "../templates/system_report.uk.jinja" with { type: "text" };
-import t124 from "../templates/text_structuring_model_message.en.jinja" with { type: "text" };
-import t125 from "../templates/text_structuring_model_system_prompt.en.jinja" with { type: "text" };
-import t126 from "../templates/transcript_correction_workflow.en.jinja" with { type: "text" };
-import t127 from "../templates/transcript_from_audio_workflow.en.jinja" with { type: "text" };
-import t128 from "../templates/translate_transcription.cs.jinja" with { type: "text" };
-import t129 from "../templates/translate_transcription.de.jinja" with { type: "text" };
-import t130 from "../templates/translate_transcription.en.jinja" with { type: "text" };
-import t131 from "../templates/translate_transcription.es.jinja" with { type: "text" };
-import t132 from "../templates/translate_transcription.fr.jinja" with { type: "text" };
-import t133 from "../templates/translate_transcription.it.jinja" with { type: "text" };
-import t134 from "../templates/translate_transcription.nl.jinja" with { type: "text" };
-import t135 from "../templates/translate_transcription.uk.jinja" with { type: "text" };
+import t96 from "../templates/receipt_block.en.jinja" with { type: "text" };
+import t97 from "../templates/receipt_revise.en.jinja" with { type: "text" };
+import t98 from "../templates/revise_artifact.en.jinja" with { type: "text" };
+import t99 from "../templates/revise_artifact.nl.jinja" with { type: "text" };
+import t100 from "../templates/suggestions_system.en.jinja" with { type: "text" };
+import t101 from "../templates/suggestions_user.en.jinja" with { type: "text" };
+import t102 from "../templates/summary.cs.jinja" with { type: "text" };
+import t103 from "../templates/summary.de.jinja" with { type: "text" };
+import t104 from "../templates/summary.en.jinja" with { type: "text" };
+import t105 from "../templates/summary.es.jinja" with { type: "text" };
+import t106 from "../templates/summary.fr.jinja" with { type: "text" };
+import t107 from "../templates/summary.it.jinja" with { type: "text" };
+import t108 from "../templates/summary.nl.jinja" with { type: "text" };
+import t109 from "../templates/summary.uk.jinja" with { type: "text" };
+import t110 from "../templates/system_chat.cs.jinja" with { type: "text" };
+import t111 from "../templates/system_chat.de.jinja" with { type: "text" };
+import t112 from "../templates/system_chat.en.jinja" with { type: "text" };
+import t113 from "../templates/system_chat.es.jinja" with { type: "text" };
+import t114 from "../templates/system_chat.fr.jinja" with { type: "text" };
+import t115 from "../templates/system_chat.it.jinja" with { type: "text" };
+import t116 from "../templates/system_chat.nl.jinja" with { type: "text" };
+import t117 from "../templates/system_chat.uk.jinja" with { type: "text" };
+import t118 from "../templates/system_report.cs.jinja" with { type: "text" };
+import t119 from "../templates/system_report.de.jinja" with { type: "text" };
+import t120 from "../templates/system_report.en.jinja" with { type: "text" };
+import t121 from "../templates/system_report.es.jinja" with { type: "text" };
+import t122 from "../templates/system_report.fr.jinja" with { type: "text" };
+import t123 from "../templates/system_report.it.jinja" with { type: "text" };
+import t124 from "../templates/system_report.nl.jinja" with { type: "text" };
+import t125 from "../templates/system_report.uk.jinja" with { type: "text" };
+import t126 from "../templates/text_structuring_model_message.en.jinja" with { type: "text" };
+import t127 from "../templates/text_structuring_model_system_prompt.en.jinja" with { type: "text" };
+import t128 from "../templates/transcript_correction_workflow.en.jinja" with { type: "text" };
+import t129 from "../templates/transcript_from_audio_workflow.en.jinja" with { type: "text" };
+import t130 from "../templates/translate_transcription.cs.jinja" with { type: "text" };
+import t131 from "../templates/translate_transcription.de.jinja" with { type: "text" };
+import t132 from "../templates/translate_transcription.en.jinja" with { type: "text" };
+import t133 from "../templates/translate_transcription.es.jinja" with { type: "text" };
+import t134 from "../templates/translate_transcription.fr.jinja" with { type: "text" };
+import t135 from "../templates/translate_transcription.it.jinja" with { type: "text" };
+import t136 from "../templates/translate_transcription.nl.jinja" with { type: "text" };
+import t137 from "../templates/translate_transcription.uk.jinja" with { type: "text" };
 
 export const TEMPLATES: Readonly<Record<string, string>> = {
   "assign_aspect_centroid.de.jinja": t0,
@@ -234,44 +236,46 @@ export const TEMPLATES: Readonly<Record<string, string>> = {
   "initialize_view.es.jinja": t93,
   "initialize_view.fr.jinja": t94,
   "initialize_view.nl.jinja": t95,
-  "revise_artifact.en.jinja": t96,
-  "revise_artifact.nl.jinja": t97,
-  "suggestions_system.en.jinja": t98,
-  "suggestions_user.en.jinja": t99,
-  "summary.cs.jinja": t100,
-  "summary.de.jinja": t101,
-  "summary.en.jinja": t102,
-  "summary.es.jinja": t103,
-  "summary.fr.jinja": t104,
-  "summary.it.jinja": t105,
-  "summary.nl.jinja": t106,
-  "summary.uk.jinja": t107,
-  "system_chat.cs.jinja": t108,
-  "system_chat.de.jinja": t109,
-  "system_chat.en.jinja": t110,
-  "system_chat.es.jinja": t111,
-  "system_chat.fr.jinja": t112,
-  "system_chat.it.jinja": t113,
-  "system_chat.nl.jinja": t114,
-  "system_chat.uk.jinja": t115,
-  "system_report.cs.jinja": t116,
-  "system_report.de.jinja": t117,
-  "system_report.en.jinja": t118,
-  "system_report.es.jinja": t119,
-  "system_report.fr.jinja": t120,
-  "system_report.it.jinja": t121,
-  "system_report.nl.jinja": t122,
-  "system_report.uk.jinja": t123,
-  "text_structuring_model_message.en.jinja": t124,
-  "text_structuring_model_system_prompt.en.jinja": t125,
-  "transcript_correction_workflow.en.jinja": t126,
-  "transcript_from_audio_workflow.en.jinja": t127,
-  "translate_transcription.cs.jinja": t128,
-  "translate_transcription.de.jinja": t129,
-  "translate_transcription.en.jinja": t130,
-  "translate_transcription.es.jinja": t131,
-  "translate_transcription.fr.jinja": t132,
-  "translate_transcription.it.jinja": t133,
-  "translate_transcription.nl.jinja": t134,
-  "translate_transcription.uk.jinja": t135,
+  "receipt_block.en.jinja": t96,
+  "receipt_revise.en.jinja": t97,
+  "revise_artifact.en.jinja": t98,
+  "revise_artifact.nl.jinja": t99,
+  "suggestions_system.en.jinja": t100,
+  "suggestions_user.en.jinja": t101,
+  "summary.cs.jinja": t102,
+  "summary.de.jinja": t103,
+  "summary.en.jinja": t104,
+  "summary.es.jinja": t105,
+  "summary.fr.jinja": t106,
+  "summary.it.jinja": t107,
+  "summary.nl.jinja": t108,
+  "summary.uk.jinja": t109,
+  "system_chat.cs.jinja": t110,
+  "system_chat.de.jinja": t111,
+  "system_chat.en.jinja": t112,
+  "system_chat.es.jinja": t113,
+  "system_chat.fr.jinja": t114,
+  "system_chat.it.jinja": t115,
+  "system_chat.nl.jinja": t116,
+  "system_chat.uk.jinja": t117,
+  "system_report.cs.jinja": t118,
+  "system_report.de.jinja": t119,
+  "system_report.en.jinja": t120,
+  "system_report.es.jinja": t121,
+  "system_report.fr.jinja": t122,
+  "system_report.it.jinja": t123,
+  "system_report.nl.jinja": t124,
+  "system_report.uk.jinja": t125,
+  "text_structuring_model_message.en.jinja": t126,
+  "text_structuring_model_system_prompt.en.jinja": t127,
+  "transcript_correction_workflow.en.jinja": t128,
+  "transcript_from_audio_workflow.en.jinja": t129,
+  "translate_transcription.cs.jinja": t130,
+  "translate_transcription.de.jinja": t131,
+  "translate_transcription.en.jinja": t132,
+  "translate_transcription.es.jinja": t133,
+  "translate_transcription.fr.jinja": t134,
+  "translate_transcription.it.jinja": t135,
+  "translate_transcription.nl.jinja": t136,
+  "translate_transcription.uk.jinja": t137,
 };

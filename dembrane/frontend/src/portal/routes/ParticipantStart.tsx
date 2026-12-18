@@ -29,7 +29,7 @@ const PortalNotice = ({ children }: { children: React.ReactNode }) => (
 				className="container relative mx-auto max-w-2xl px-4 py-2"
 				{...testId("portal-header")}
 			>
-				<Logo h="36px" />
+				<Logo h="36px" hideEnvBadge />
 			</div>
 		</header>
 		<div className="flex flex-grow flex-col items-center justify-center p-4">

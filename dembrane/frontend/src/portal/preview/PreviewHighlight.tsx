@@ -16,8 +16,10 @@ const TARGETS: Record<Highlight, string> = {
 	tags: '[data-testid="portal-initiate-tags-select"]',
 	title: '[data-testid="portal-conversation-title"]',
 	tutorial: '[data-testid^="portal-onboarding-slide-"]',
-	"verify-summary": '[data-testid="portal-verify-artefact-content"]',
-	"verify-topics": '[data-testid="portal-verify-selection-container"]',
+	"verify-moments": '[data-testid="portal-receipt-card-popcorn"]',
+	"verify-summary": '[data-testid="portal-receipt-card-summary"]',
+	"verify-title": '[data-testid="portal-receipt-card-title"]',
+	"verify-who": '[data-testid="portal-receipt-card-demographics"]',
 };
 
 const MARK = "data-preview-highlight";

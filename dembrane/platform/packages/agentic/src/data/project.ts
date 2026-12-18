@@ -28,14 +28,16 @@ async function existingProject(d: DataDeps, projectId: string): Promise<Row> {
  * GET /agentic/projects/{p}/settings: the editable settings, read-only. With
  * ENABLE_PARTICIPANT_EMAIL off, an email setting that is off is left out, so the assistant
  * neither sees it nor can propose it (proposeProjectUpdate offers only what this lists); one
- * a project already has on stays, so the assistant can suggest switching it off.
+ * a project already has on stays, so the assistant can suggest switching it off. The receipt
+ * template is always left out: hosts set it in the portal editor.
  */
 export async function projectSettings(d: DataDeps, who: Signed, projectId: string) {
   const project = await existingProject(d, projectId);
   await agentProject(d.access, who, projectId);
-  const hidden = new Set<string>(
-    d.participantEmail ? [] : PARTICIPANT_EMAIL_FIELDS.filter((f) => project[f] !== true),
-  );
+  const hidden = new Set<string>([
+    "receipt_template",
+    ...(d.participantEmail ? [] : PARTICIPANT_EMAIL_FIELDS.filter((f) => project[f] !== true)),
+  ]);
   return Object.fromEntries(
     PROJECT_UPDATE_FIELDS.filter((f) => !hidden.has(f)).map((f) => [f, project[f] ?? null]),
   );

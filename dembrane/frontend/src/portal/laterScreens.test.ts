@@ -5,7 +5,7 @@ const chunkError = new Error("Failed to fetch dynamically imported module");
 vi.mock("./routes/ParticipantPostConversation", () => {
 	throw chunkError;
 });
-vi.mock("./components/refine/RefineSelection", () => {
+vi.mock("./components/verify/ReceiptDeck", () => {
 	throw chunkError;
 });
 
@@ -56,8 +56,8 @@ it("finish reloads the page once when its chunk will not load", async () => {
 	expect(reload).toHaveBeenCalledTimes(1);
 });
 
-it("refine never reloads, so a live recording keeps running", async () => {
-	await expect(openLaterScreen("refine")).rejects.toBeDefined();
+it("the receipt deck never reloads, so a live recording keeps running", async () => {
+	await expect(openLaterScreen("receiptDeck")).rejects.toBeDefined();
 	expect(reload).not.toHaveBeenCalled();
 });
 

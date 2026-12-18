@@ -1,59 +1,43 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { ActionIcon, Box, Button, Group } from "@mantine/core";
+import { ActionIcon, Box, Group } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { ArrowLeftIcon, GearSixIcon, QrCodeIcon } from "@phosphor-icons/react";
-import { useLocation, useParams, useSearchParams } from "react-router";
+import { GearSixIcon, QrCodeIcon } from "@phosphor-icons/react";
+import { useLocation, useParams } from "react-router";
 import useSessionStorageState from "use-session-storage-state";
-import { useI18nNavigate } from "@/hooks/useI18nNavigate";
 import { testId } from "@/lib/testUtils";
 import { useParticipantProjectById } from "@/portal/hooks/useParticipantProjectById";
 import { Logo } from "../../components/common/Logo";
 import { ParticipantShareModal } from "../components/ParticipantShareModal";
 import { ParticipantSettingsModal } from "../components/settings/ParticipantSettingsModal";
 
+/** The audio conversation, its lenses, and the screens under them. */
+const RECORDING_SCREEN =
+	/\/conversation\/[^/]+(\/(explore|verify|refine)(\/.*)?)?\/?$/;
+
 export const ParticipantHeader = () => {
 	const [loadingFinished] = useSessionStorageState("loadingFinished", {
 		defaultValue: true,
 	});
 	const { pathname } = useLocation();
-	const { projectId, conversationId } = useParams();
-	const navigate = useI18nNavigate();
+	const { projectId } = useParams();
 	const [settingsOpened, { open: openSettings, close: closeSettings }] =
 		useDisclosure(false);
 	const [shareOpened, { open: openShare, close: closeShare }] =
 		useDisclosure(false);
-	const [searchParams] = useSearchParams();
 	const projectQuery = useParticipantProjectById(projectId ?? "");
 
-	const showInstructions = searchParams.get("instructions") === "true";
-	const showBackButton =
-		(pathname.includes("/verify") || pathname.includes("/refine")) &&
-		!pathname.includes("/verify/approve") &&
-		!showInstructions;
-	const showCancelButton =
-		pathname.includes("/verify") &&
-		!pathname.includes("/verify/approve") &&
-		showInstructions;
+	// A reader of a shared receipt has no microphone to set up and no session to share.
 	const hideHeaderActions =
-		pathname.includes("start") || pathname.includes("finish");
-	const hideHeader = pathname.includes("start");
+		pathname.includes("start") ||
+		pathname.includes("finish") ||
+		/\/receipt\/?$/.test(pathname);
+	// The audio conversation and its lenses draw their own frame.
+	const hideHeader =
+		pathname.includes("start") || RECORDING_SCREEN.test(pathname);
 
 	if (!loadingFinished || hideHeader) {
 		return null;
 	}
-
-	const handleBack = () => {
-		if (projectId && conversationId) {
-			navigate(`/${projectId}/conversation/${conversationId}`);
-		}
-	};
-
-	const handleCancel = () => {
-		if (projectId && conversationId) {
-			navigate(`/${projectId}/conversation/${conversationId}`);
-		}
-	};
 
 	return (
 		<>
@@ -81,34 +65,7 @@ export const ParticipantHeader = () => {
 					{...testId("portal-header")}
 				>
 					<Box className="min-w-0">
-						{showBackButton ? (
-							<Button
-								size="md"
-								variant="subtle"
-								color="gray"
-								px={0}
-								leftSection={<ArrowLeftIcon size={20} />}
-								onClick={handleBack}
-								{...testId("portal-header-back-button")}
-							>
-								<Trans id="participant.button.back">Back</Trans>
-							</Button>
-						) : showCancelButton ? (
-							<Button
-								size="md"
-								variant="subtle"
-								color="gray"
-								px={0}
-								onClick={handleCancel}
-								{...testId("portal-header-cancel-button")}
-							>
-								<Trans id="participant.concrete.instructions.button.cancel">
-									Cancel
-								</Trans>
-							</Button>
-						) : (
-							<Logo h="36px" />
-						)}
+						<Logo h="36px" hideEnvBadge />
 					</Box>
 					{!hideHeaderActions && (
 						<Group gap="lg" wrap="nowrap">

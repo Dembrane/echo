@@ -1,8 +1,9 @@
 import type { Message } from "@ai-sdk/react";
 import { t } from "@lingui/core/macro";
-import { Stack } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
+import clsx from "clsx";
+import { Markdown } from "@/components/common/Markdown";
 import { testId } from "@/lib/testUtils";
-import { EchoReplyMessage } from "../EchoReplyMessage";
 import { EchoErrorAlert } from "./EchoErrorAlert";
 
 type ParticipantEchoMessagesProps = {
@@ -12,6 +13,10 @@ type ParticipantEchoMessagesProps = {
 	error: Error | undefined;
 };
 
+/**
+ * The Explore replies, set as open text on the Stage. The Channel already carries the
+ * logo, so a reply has no mark of its own. The newest reply reads largest.
+ */
 export const ParticipantEchoMessages = ({
 	echoMessages,
 	isLoading,
@@ -19,45 +24,39 @@ export const ParticipantEchoMessages = ({
 	error,
 }: ParticipantEchoMessagesProps) => {
 	// User messages render nothing.
-	const firstReplyIndex = echoMessages.findIndex((m) => m.role === "assistant");
-	const ruleClass = (isFirst: boolean) =>
-		isFirst ? "!border-y-0" : "!border-b-0";
+	const lastReplyIndex = echoMessages
+		.map((m) => m.role)
+		.lastIndexOf("assistant");
+	const thinking = status !== "streaming" && status !== "ready" && !error;
 
 	return (
-		<Stack gap="sm" {...testId("portal-explore-messages-container")}>
-			{echoMessages && echoMessages.length > 0 && (
-				<Stack gap={0}>
-					{echoMessages.map((message, index) => (
-						<EchoReplyMessage
-							key={message.id}
-							message={{
-								content_text: message.content,
-								date_created: new Date().toISOString(),
-								// @ts-expect-error - id is a string
-								id: Number.parseInt(message.id, 10) || 0,
-								type: message.role === "assistant" ? "assistant_reply" : "user",
-							}}
-							loading={index === echoMessages.length - 1 && isLoading}
-							className={ruleClass(index === firstReplyIndex)}
-							dataTestId={`portal-explore-message-${index}`}
-						/>
-					))}
-					{status !== "streaming" && status !== "ready" && !error && (
-						<EchoReplyMessage
-							key="thinking"
-							message={{
-								content_text: t`Thinking...`,
-								date_created: new Date().toISOString(),
-								// @ts-expect-error - id is a string
-								id: 0,
-								type: "assistant_reply",
-							}}
-							loading={true}
-							className={ruleClass(firstReplyIndex === -1)}
-							dataTestId="portal-explore-thinking"
-						/>
-					)}
-				</Stack>
+		<Stack gap="xl" py="md" {...testId("portal-explore-messages-container")}>
+			{echoMessages.map((message, index) =>
+				message.role === "assistant" ? (
+					<div
+						key={message.id}
+						className={clsx(
+							"prose max-w-none",
+							index === lastReplyIndex && !thinking
+								? "prose-lg md:prose-xl"
+								: "text-[var(--app-muted)]",
+							index === echoMessages.length - 1 && isLoading && "animate-pulse",
+						)}
+						{...testId(`portal-explore-message-${index}`)}
+					>
+						<Markdown content={message.content} />
+					</div>
+				) : null,
+			)}
+			{echoMessages.length > 0 && thinking && (
+				<Text
+					size="lg"
+					c="dimmed"
+					className="animate-pulse"
+					{...testId("portal-explore-thinking")}
+				>
+					{t`Thinking...`}
+				</Text>
 			)}
 
 			{error && <EchoErrorAlert error={error} />}

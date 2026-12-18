@@ -3,7 +3,7 @@ import { createDb, createTestDatabase, schema } from "@dembrane/db";
 import { and, eq } from "drizzle-orm";
 import postgres from "postgres";
 import { DEFAULT_TOPICS, seedDefaultTopics } from "../src/defaults";
-import { PREVIOUS_TOPICS } from "../src/previous-defaults";
+import { PREVIOUS_TOPICS, SUPERSEDED_PROMPTS } from "../src/previous-defaults";
 
 const admin = process.env.TEST_DATABASE_ADMIN_URL;
 const run = admin ? describe : describe.skip;
@@ -83,6 +83,26 @@ run("seedDefaultTopics", () => {
       .where(eq(verification_topic.key, "actions"));
     const now = DEFAULT_TOPICS.find((t) => t.key === "actions");
     expect(row).toMatchObject({ prompt: now?.prompt, sort: now?.sort, icon: now?.icon });
+  });
+
+  test("a topic on a prompt shipped since the Python stack moves to the current prompt", async () => {
+    for (const key of ["heard", "agreements"]) {
+      const old = SUPERSEDED_PROMPTS[key]?.[0];
+      if (!old) throw new Error(`no superseded ${key} prompt`);
+      await database.db
+        .update(verification_topic)
+        .set({ prompt: old })
+        .where(eq(verification_topic.key, key));
+    }
+    const result = await seedDefaultTopics(database.db);
+    expect(result.topicsUpdated).toBe(2);
+    for (const key of ["heard", "agreements"]) {
+      const [row] = await database.db
+        .select()
+        .from(verification_topic)
+        .where(eq(verification_topic.key, key));
+      expect(row?.prompt).toBe(DEFAULT_TOPICS.find((t) => t.key === key)?.prompt as string);
+    }
   });
 
   test("an edited default topic keeps its prompt, icon and sort", async () => {

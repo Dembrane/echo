@@ -26,6 +26,8 @@ export interface TryRequestBody {
 	get_reply_mode?: string | null;
 	get_reply_prompt?: string | null;
 	topic_key?: string | null;
+	/** Verify: the topics that steer the summary; wins over `topic_key`. */
+	topic_keys?: string[] | null;
 }
 
 export interface TryResponse {
@@ -45,7 +47,7 @@ export const requestTry = (
 
 /**
  * The request for a page's settings now, or null when there is nothing to try (Verify with
- * no topic chosen). Verify tries the first chosen topic, the one the preview shows.
+ * no topic chosen). Verify writes the one summary every chosen topic steers.
  */
 export function tryRequest(
 	section: TrySection,
@@ -64,13 +66,15 @@ export function tryRequest(
 			language: values.language,
 			source: "sample",
 		};
-	const topic = values.verification_topics?.[0];
-	if (!topic) return null;
+	const topics = values.verification_topics ?? [];
+	if (!topics.length) return null;
 	return {
 		kind: "verify",
 		language: values.language,
 		source: "sample",
-		topic_key: topic,
+		// The first topic names the try in analytics; the server reads topic_keys.
+		topic_key: topics[0],
+		topic_keys: [...topics],
 	};
 }
 

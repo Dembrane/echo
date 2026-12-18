@@ -257,9 +257,17 @@ msgstr "Eén gesprek"
 msgid "One recording at a time"
 msgstr "Eén opname tegelijk"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Open the receipt"
+#~ msgstr "Open het overzicht"
+
 #: src/components/project/templates/projectTemplates.ts
 msgid "Parallel sessions"
 msgstr "Parallelle sessies"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Pick a template; the receipt goes into the project context."
+#~ msgstr "Kies een sjabloon; het overzicht komt in de projectcontext."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "Pick the closest fit and dembrane sets the project up for it, with a host script for the room. You can change every setting later."
@@ -313,6 +321,22 @@ msgstr "Sessienaam"
 msgid "Start from a template"
 msgstr "Begin met een sjabloon"
 
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Start without it"
+#~ msgstr "Start zonder overzicht"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Started from this receipt"
+#~ msgstr "Gestart vanuit dit overzicht"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Starting from your receipt: {title}."
+#~ msgstr "Je start vanuit je overzicht: {title}."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "Starting from your receipt."
+#~ msgstr "Je start vanuit je overzicht."
+
 #: src/components/project/templates/projectTemplates.ts
 msgid "Strategy session"
 msgstr "Strategiesessie"
@@ -332,6 +356,14 @@ msgstr "Tags"
 #: src/components/project/templates/TemplateSetupSummary/TemplateSetupSummary.tsx
 msgid "The essentials"
 msgstr "De basis"
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "The receipt could not be loaded. You can still create the project."
+#~ msgstr "Het overzicht kon niet worden geladen. Je kunt het project toch aanmaken."
+
+#: src/components/project/templates/ReceiptSeedNotice/ReceiptSeedNotice.tsx
+#~ msgid "The receipt is in the project context."
+#~ msgstr "Het overzicht staat in de projectcontext."
 
 #: src/components/project/templates/TemplateChooser/TemplateChooser.tsx
 msgid "The templates did not load. You can still use Quick start and set the project up yourself."

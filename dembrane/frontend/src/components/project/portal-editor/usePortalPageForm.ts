@@ -5,6 +5,10 @@ import { useForm, useWatch } from "react-hook-form";
 import { useAutoSave } from "@/hooks/useAutoSave";
 import { changedFields, track } from "@/lib/analytics/events";
 import type { VerificationTopicsResponse } from "@/lib/api";
+import {
+	type ReceiptTemplate,
+	receiptTemplateProblem,
+} from "@/lib/receiptTemplate";
 import { useUpdateProjectByIdMutation } from "../hooks";
 import { projectLanguageForUpdate } from "../projectLanguage";
 import {
@@ -92,6 +96,12 @@ export function usePortalPageForm({
 				payload.selected_verification_key_list =
 					normalizedTopics.length > 0 ? normalizedTopics.join(",") : null;
 			}
+			// A receipt template the platform would refuse (a block switched on with nothing in
+			// it yet) waits here until the host completes it; the rest of the page still saves.
+			const withheld =
+				!!payload.receipt_template &&
+				!!receiptTemplateProblem(payload.receipt_template as ReceiptTemplate);
+			if (withheld) delete payload.receipt_template;
 			// Report notifications need the email box: with it off they are off, as the
 			// one-page editor's form made them.
 			if (
@@ -115,6 +125,9 @@ export function usePortalPageForm({
 			const saved = {
 				...pick(all, fields),
 				...(normalizedTopics ? { verification_topics: normalizedTopics } : {}),
+				...(withheld
+					? { receipt_template: savedValuesRef.current.receipt_template }
+					: {}),
 			};
 			const fieldsChanged = changedFields(savedValuesRef.current, saved);
 			savedValuesRef.current = saved;

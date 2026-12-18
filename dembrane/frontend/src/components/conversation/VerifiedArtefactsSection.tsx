@@ -115,10 +115,12 @@ export const VerifiedArtefactsSection = ({
 								<Group gap="sm" wrap="nowrap">
 									<Stack gap={2}>
 										<Text>
-											{topicLabelMap.get(artefact.key) ??
-												artefact.topic_label ??
-												artefact.key ??
-												""}
+											{artefact.key === "receipt"
+												? t`Receipt`
+												: (topicLabelMap.get(artefact.key) ??
+													artefact.topic_label ??
+													artefact.key ??
+													"")}
 										</Text>
 										<Group gap="md" wrap="nowrap">
 											{formattedDate && (

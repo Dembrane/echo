@@ -15,6 +15,12 @@ const {
   project_report_notification_participants,
 } = schema;
 
+/** True when the conversation's receipt title item is approved. */
+const verifiedTitle = (conversationId: string) =>
+  sql`exists (select 1 from conversation_artifact a
+    where a.conversation_id = ${conversationId} and a.key = 'receipt'
+      and a.receipt @> '{"items":[{"id":"title","status":"approved"}]}'::jsonb)`;
+
 /** The queries behind the v1 conversation routes, in the Directus queries' shapes and limits. */
 export function v1Store(db: Db) {
   return {
@@ -156,6 +162,34 @@ export function v1Store(db: Db) {
     },
 
     /** A Directus item update: the fields plus the date-updated stamp. */
+    /** Whether the conversation's receipt has an approved title (spec 3.12). */
+    async hasVerifiedTitle(conversationId: string): Promise<boolean> {
+      const rows = await db.execute<{ verified: boolean }>(
+        sql`select ${verifiedTitle(conversationId)} as verified`,
+      );
+      return Boolean(rows[0]?.verified);
+    },
+
+    /**
+     * Writes an AI title unless the participant verified one, which they can do while the
+     * summariser runs. Returns whether it wrote.
+     */
+    async setGeneratedTitle(conversationId: string, title: string, now: Date): Promise<boolean> {
+      return db.transaction(async (tx) => {
+        // Waits for a receipt write in flight, so the check below reads its committed title.
+        await tx.execute(sql`select 1 from conversation_artifact
+          where conversation_id = ${conversationId} and key = 'receipt' for share`);
+        const rows = await tx
+          .update(conversation)
+          .set({ title, updated_at: now.toISOString() })
+          .where(
+            and(eq(conversation.id, conversationId), sql`not ${verifiedTitle(conversationId)}`),
+          )
+          .returning({ id: conversation.id });
+        return rows.length > 0;
+      });
+    },
+
     async updateConversation(
       id: string,
       data: Partial<typeof conversation.$inferInsert>,

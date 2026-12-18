@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Button, CopyButton, Group, Modal, Stack, Text } from "@mantine/core";
+import { Button, CopyButton, Modal, Stack, Text } from "@mantine/core";
 import {
 	CheckIcon,
 	CopyIcon,
@@ -83,7 +83,7 @@ export const ParticipantShareModal = ({
 		>
 			<Stack align="center" justify="center" gap="lg" mih="calc(100dvh - 7rem)">
 				<Text size="lg" ta="center">
-					<Trans>Scan to start a new portal session</Trans>
+					<Trans>Scan to help someone else start a new portal session</Trans>
 				</Text>
 
 				{shareLink && project?.is_conversation_allowed ? (
@@ -94,11 +94,12 @@ export const ParticipantShareModal = ({
 							{...testId("portal-share-qr-code")}
 						/>
 
-						<Group justify="center" gap="sm" wrap="wrap">
+						<Stack gap="sm" w="100%" maw={420}>
 							<CopyButton value={shareLink} timeout={2000}>
 								{({ copied, copy }) => (
 									<Button
 										size="lg"
+										fullWidth
 										leftSection={
 											copied ? <CheckIcon size={20} /> : <CopyIcon size={20} />
 										}
@@ -114,6 +115,7 @@ export const ParticipantShareModal = ({
 							</CopyButton>
 							<Button
 								size="lg"
+								fullWidth
 								component="a"
 								href={`https://wa.me/?text=${encodedShareText}`}
 								target="_blank"
@@ -126,6 +128,7 @@ export const ParticipantShareModal = ({
 							</Button>
 							<Button
 								size="lg"
+								fullWidth
 								component="a"
 								href={`mailto:?subject=${encodeURIComponent(t`Join this portal session`)}&body=${encodedShareText}`}
 								leftSection={<EnvelopeSimpleIcon size={20} />}
@@ -137,6 +140,7 @@ export const ParticipantShareModal = ({
 							{typeof navigator !== "undefined" && "share" in navigator && (
 								<Button
 									size="lg"
+									fullWidth
 									leftSection={<ExportIcon size={20} />}
 									onClick={handleNativeShare}
 									{...testId("portal-share-native-button")}
@@ -144,7 +148,7 @@ export const ParticipantShareModal = ({
 									<Trans>More</Trans>
 								</Button>
 							)}
-						</Group>
+						</Stack>
 					</>
 				) : (
 					<Text ta="center">

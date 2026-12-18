@@ -1,9 +1,9 @@
+import { t } from "@lingui/core/macro";
 import { Box, Skeleton, Stack } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useState } from "react";
 import type { VerificationArtifact } from "@/lib/api";
 import { testId } from "@/lib/testUtils";
-import { TOPIC_ICON_MAP } from "@/lib/verifyTopics";
 import { ArtefactModal } from "./ArtefactModal";
 import { useConversationArtefacts, useVerificationTopics } from "./hooks";
 import { VerifiedArtefactItem } from "./VerifiedArtefactItem";
@@ -96,9 +96,11 @@ export const VerifiedArtefactsList = ({
 						key={artefact.id}
 						artefact={artefact}
 						label={
-							topicMetadataMap.get(artefact.key)?.label ??
-							artefact.topic_label ??
-							artefact.key
+							artefact.key === "receipt"
+								? t`Receipt`
+								: (topicMetadataMap.get(artefact.key)?.label ??
+									artefact.topic_label ??
+									artefact.key)
 						}
 						icon={topicMetadataMap.get(artefact.key)?.icon}
 						onViewArtefact={handleViewArtefact}

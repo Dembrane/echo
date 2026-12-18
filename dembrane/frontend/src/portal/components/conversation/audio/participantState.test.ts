@@ -3,7 +3,7 @@ import { deriveParticipantState } from "./participantState";
 
 const idle = {
 	documentHidden: false,
-	isOnRefineRoute: false,
+	isOnExploreRoute: false,
 	isOnVerifyRoute: false,
 	isPaused: false,
 	isRecording: false,
@@ -35,13 +35,13 @@ describe("deriveParticipantState", () => {
 		);
 	});
 
-	it("reports verify and refine over recording", () => {
+	it("reports verify and explore over recording", () => {
 		const recording = { ...idle, isRecording: true };
 		expect(
 			deriveParticipantState({ ...recording, isOnVerifyRoute: true }),
 		).toBe("verifying");
 		expect(
-			deriveParticipantState({ ...recording, isOnRefineRoute: true }),
+			deriveParticipantState({ ...recording, isOnExploreRoute: true }),
 		).toBe("refining");
 	});
 
@@ -49,7 +49,7 @@ describe("deriveParticipantState", () => {
 		expect(
 			deriveParticipantState({
 				documentHidden: true,
-				isOnRefineRoute: true,
+				isOnExploreRoute: true,
 				isOnVerifyRoute: true,
 				isPaused: true,
 				isRecording: true,

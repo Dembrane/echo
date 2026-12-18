@@ -5,6 +5,7 @@ import { connect, createDb, createTestDatabase } from "@dembrane/db";
 import type { Env, Signed } from "@dembrane/http";
 import { Hono } from "hono";
 import type postgres from "postgres";
+import { DEFAULT_RECEIPT_TEMPLATE } from "../src/receipt-template";
 import { projectRoutes } from "../src/routes";
 
 // ECHO-1052: asking participants for their email (and the report notifications it feeds)
@@ -221,5 +222,51 @@ run("participant email flag and cross-pollination", () => {
     });
     expect(long.status).toBe(422);
     expect(await label()).toBeNull();
+  });
+
+  // Spec 3.13: the receipt template is saved whole through the same PATCH, and validated.
+  test("the PATCH saves a valid receipt template, refuses an invalid one, and null clears", async () => {
+    const id = await project();
+    const template = {
+      ...DEFAULT_RECEIPT_TEMPLATE,
+      demographics: { on: true, fields: [{ key: "age", label: " Age " }] },
+    };
+    const ok = await patch("off", id, { receipt_template: template });
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { receipt_template: unknown }).receipt_template).toMatchObject({
+      demographics: { fields: [{ key: "age", label: "Age" }] },
+    });
+    // The portal editor reads it back through its narrow field list.
+    const read = await apps.off.request(
+      `/api/v2/projects/${id}/bff?include_tags=false&fields=is_verify_enabled,receipt_template`,
+      { headers: { "x-app": owner.appUserId, "x-directus": owner.directusUserId } },
+    );
+    expect(read.status).toBe(200);
+    expect(((await read.json()) as { receipt_template: unknown }).receipt_template).toMatchObject({
+      demographics: { on: true },
+    });
+    const stored = async () =>
+      (await sql`select receipt_template from project where id = ${id}`)[0]?.receipt_template;
+    // Stored as parsed: the label trimmed.
+    expect(await stored()).toEqual({
+      ...template,
+      demographics: { on: true, fields: [{ key: "age", label: "Age" }] },
+    });
+
+    const allOff = {
+      v: 1,
+      title: { on: false, prompt: null },
+      summary: { on: false },
+      demographics: { on: false, fields: [] },
+      popcorns: { on: false, prompt: null, kinds: ["need"] },
+    };
+    const bad = await patch("off", id, { receipt_template: allOff });
+    expect(bad.status).toBe(422);
+    expect(((await bad.json()) as { code: string }).code).toBe("project.receipt_template_invalid");
+    expect((await stored()) as unknown).toMatchObject({ demographics: { on: true } });
+
+    const cleared = await patch("off", id, { receipt_template: null });
+    expect(cleared.status).toBe(200);
+    expect(await stored()).toBeNull();
   });
 });

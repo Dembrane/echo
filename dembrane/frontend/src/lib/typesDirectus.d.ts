@@ -266,6 +266,8 @@ interface Project {
 	// True until an unconfirmed organisation confirms its host name via the share gate.
 	is_share_gate_pending?: boolean;
 	selected_verification_key_list: string | null;
+	// The receipt's cards (lib/receiptTemplate.ts); null means the default.
+	receipt_template?: import("@/lib/receiptTemplate").ReceiptTemplate | null;
 	conversations: string[] | Conversation[];
 	tags: string[] | ProjectTag[];
 	project_chats: string[] | ProjectChat[];

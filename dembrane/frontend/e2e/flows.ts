@@ -69,6 +69,9 @@ export const flows: Record<string, Flow> = {
 	"/:projectId/conversation/:conversationId": {
 		skip: "records audio: needs a live participant conversation and a microphone",
 	},
+	"/:projectId/conversation/:conversationId/explore": {
+		skip: "the recording screen's Explore lens: needs a live participant conversation and a microphone",
+	},
 	"/:projectId/conversation/:conversationId/finish": {
 		params: { conversationId: "$conversation", projectId: "$project" },
 	},
@@ -87,6 +90,9 @@ export const flows: Record<string, Flow> = {
 	// Opened outside the dashboard's frame it only sends you to the start screen; inside it
 	// is the portal editor's preview, checked with the portal editor's pages (ECHO-1060).
 	"/:projectId/preview": REDIRECT,
+	"/:projectId/receipt": {
+		skip: "read-only shared receipt: needs a share link token in ?k=",
+	},
 	"/:projectId/report": { params: { projectId: "$project" } },
 	"/:projectId/start": { params: { projectId: "$project" } },
 	"/:projectId/unsubscribe": { params: { projectId: "$project" } },

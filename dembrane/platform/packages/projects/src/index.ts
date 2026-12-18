@@ -39,6 +39,19 @@ export {
   PROJECT_UPDATE_FIELDS,
   sameMoveContext,
 } from "./projects";
+export {
+  DEFAULT_RECEIPT_TEMPLATE,
+  isReceiptKind,
+  parseReceiptTemplate,
+  RECEIPT_FIELD_LABEL_MAX,
+  RECEIPT_FIELDS_MAX,
+  RECEIPT_KINDS,
+  RECEIPT_PROMPT_MAX,
+  type ReceiptKind,
+  type ReceiptTemplate,
+  type ReceiptTemplateField,
+  resolveReceiptTemplate,
+} from "./receipt-template";
 export { type ProjectRoutesDeps, projectRoutes } from "./routes";
 export { type ProjectSetupRoutesDeps, projectSetupRoutes } from "./setup/routes";
 export { type ProjectsStorage, projectsStorage } from "./storage";

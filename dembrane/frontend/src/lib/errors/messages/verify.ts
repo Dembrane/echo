@@ -25,6 +25,22 @@ export const verify = {
 		message:
 			"This step is switched off for this project. Ask the project admin to turn it on.",
 	}),
+	"verify.receipt_block_unknown": msg({
+		id: "error.verify.receipt_block_unknown",
+		message: "We could not write this part. Try again.",
+	}),
+	"verify.receipt_item_changed": msg({
+		id: "error.verify.receipt_item_changed",
+		message: "This card changed in the meantime. Check it again.",
+	}),
+	"verify.receipt_item_not_found": msg({
+		id: "error.verify.receipt_item_not_found",
+		message: "We could not find this card. It may have been removed.",
+	}),
+	"verify.receipt_not_found": msg({
+		id: "error.verify.receipt_not_found",
+		message: "We could not find what you checked. Go back and try again.",
+	}),
 	"verify.topic_not_found": msg({
 		id: "error.verify.topic_not_found",
 		message: "We could not find this topic. It may have been removed.",

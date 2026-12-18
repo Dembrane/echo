@@ -52,7 +52,7 @@ export const TopicIcon = ({
 export const topicDescription = (key: string): string | null => {
 	switch (key) {
 		case "agreements":
-			return t`What this group mostly agreed on, and what differed.`;
+			return t`Key points and any differing views.`;
 		case "disagreements":
 			return t`Where views stayed different, each side in one line.`;
 		case "actions":

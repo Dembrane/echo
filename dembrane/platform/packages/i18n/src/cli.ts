@@ -9,9 +9,9 @@
  *   bun packages/i18n/src/cli.ts --write         fill when credentials exist
  *   bun packages/i18n/src/cli.ts --write --require-credentials   fail without them
  *
- * Catalogs: the frontend's main, accounts, error messages, digest (ECHO-1055) and portal editor catalogs, and the platform's own
- * server-rendered texts (packages/i18n/locales). Run `pnpm messages:compile` in the
- * frontend afterwards so the filled texts reach the bundles.
+ * Catalogs: the frontend's main, accounts, error messages, digest (ECHO-1055) and portal editor
+ * catalogs, and the platform's own server-rendered texts (packages/i18n/locales). Run
+ * `pnpm messages:compile` in the frontend afterwards so the filled texts reach the bundles.
  */
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";

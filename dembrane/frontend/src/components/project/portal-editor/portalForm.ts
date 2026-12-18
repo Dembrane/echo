@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { TUTORIAL_SLUGS } from "@/lib/portalPreview/protocol";
 import {
+	type ReceiptTemplate,
+	resolveReceiptTemplate,
+} from "@/lib/receiptTemplate";
+import {
 	PROJECT_LANGUAGE_CODES,
 	type ProjectLanguageCode,
 	projectLanguageForForm,
@@ -37,6 +41,8 @@ export const PortalFormSchema = z.object({
 	language: z.enum(
 		PROJECT_LANGUAGE_CODES as [ProjectLanguageCode, ...ProjectLanguageCode[]],
 	),
+	// The receipt's cards (spec 7.1), saved whole; null on the project shows the default.
+	receipt_template: z.custom<ReceiptTemplate>(),
 	verification_topics: z.array(z.string()),
 });
 
@@ -68,6 +74,7 @@ export const SECTION_FIELDS: Record<SectionKey, readonly PortalField[]> = {
 	privacy: ["anonymize_transcripts"],
 	verify: [
 		"is_verify_enabled",
+		"receipt_template",
 		"verification_topics",
 		"is_verify_on_finish_enabled",
 	],
@@ -123,6 +130,7 @@ export function portalDefaults(
 		is_verify_enabled: project.is_verify_enabled ?? false,
 		is_verify_on_finish_enabled: project.is_verify_on_finish_enabled ?? false,
 		language: projectLanguageForForm(project.language),
+		receipt_template: resolveReceiptTemplate(project.receipt_template),
 		verification_topics: selectedTopics,
 	};
 }
@@ -160,6 +168,7 @@ export const PORTAL_PROJECT_FIELDS = [
 	"is_verify_enabled",
 	"is_verify_on_finish_enabled",
 	"selected_verification_key_list",
+	"receipt_template",
 	"is_project_notification_subscription_allowed",
 	"anonymize_transcripts",
 	"enable_ai_title_and_tags",

@@ -15,6 +15,13 @@ import { processChunk } from "../pipeline/defs";
 import { conversationStore, transaction } from "../storage";
 
 const { conversation, conversation_chunk, conversation_link, conversation_artifact } = schema;
+
+/** Whether a receipt's title item is approved: the participant verified the title. */
+const hasApprovedTitle = (receipt: unknown) =>
+  Array.isArray((receipt as { items?: unknown } | null)?.items) &&
+  (receipt as { items: { id?: unknown; status?: unknown }[] }).items.some(
+    (i) => i?.id === "title" && i.status === "approved",
+  );
 const { model, required, optional, nullable, str, bool } = p;
 
 // Presigned audio links the dashboard plays from: an hour, as get_signed_url signed them.
@@ -187,7 +194,9 @@ async function retranscribe(
         link_type: "CLONE",
         date_created: now,
       });
-      if (body.attach_verified_artifacts) {
+      // The new transcript is redacted by its own job. No such pass covers
+      // existing titles, legacy approved text, receipt edits or their audio.
+      if (body.attach_verified_artifacts && !pii) {
         const artifacts = await tx.db
           .select()
           .from(conversation_artifact)
@@ -197,17 +206,26 @@ async function retranscribe(
               isNotNull(conversation_artifact.approved_at),
             ),
           );
-        for (const a of artifacts)
+        for (const a of artifacts) {
           await tx.db.insert(conversation_artifact).values({
             id: newId(),
             conversation_id: newConversationId,
             key: a.key,
             topic_label: a.topic_label,
             content: a.content,
+            receipt: a.receipt,
             approved_at: a.approved_at,
             read_aloud_stream_url: a.read_aloud_stream_url || "",
             date_created: now,
           });
+        }
+        // A copied receipt with an approved title keeps the AI title off the clone (the
+        // summariser's guard), so the clone carries that title itself.
+        if (artifacts.some((a) => a.key === "receipt" && hasApprovedTitle(a.receipt)))
+          await tx.db
+            .update(conversation)
+            .set({ title: original.title })
+            .where(eq(conversation.id, newConversationId));
       }
       await tx.db.insert(conversation_chunk).values({
         id: chunkId,

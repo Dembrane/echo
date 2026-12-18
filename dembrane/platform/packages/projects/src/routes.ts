@@ -46,7 +46,7 @@ const reportPath = { project_id: required(str()), report_id: required(int()) };
 const updateShape = Object.fromEntries(
   PROJECT_UPDATE_FIELDS.map((f) => {
     const kind =
-      f === "host_guide"
+      f === "host_guide" || f === "receipt_template"
         ? dict()
         : f === "conversation_ask_for_participant_name_label"
           ? str({ max: NAME_LABEL_MAX })

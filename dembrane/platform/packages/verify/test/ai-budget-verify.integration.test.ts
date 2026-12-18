@@ -167,4 +167,51 @@ run("verify and the AI budget", () => {
     expect(res.status).toBe(200);
     expect(fakeCalls().length).toBe(1);
   });
+
+  // The receipt: starting and every model pass need budget; checking cards never does.
+  const receipt = (conversation: string, path: string, method = "POST", body?: unknown) =>
+    app.request(`/api/verify/receipt/${conversation}${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+
+  test("starting a receipt at zero budget is refused plainly and creates nothing", async () => {
+    const { conversation } = await seed(LIMIT);
+    await expectUnavailable(await receipt(conversation, "/start"));
+    const [n] =
+      await sql`select count(*)::int as n from conversation_artifact where conversation_id = ${conversation}`;
+    expect(n?.n).toBe(0);
+  });
+
+  test("at zero budget a first writing is refused, a refresh answers the view, checking still works", async () => {
+    const { conversation } = await seed(LIMIT - 1);
+    expect((await receipt(conversation, "/start")).status).toBe(200);
+    expect((await receipt(conversation, "/blocks/title/generate")).status).toBe(200);
+    // Used up from here on.
+    await sql`update free_usage set amount = ${LIMIT} where amount = ${LIMIT - 1}`;
+    invalidateFreeLimits();
+    takeUnscopedFakeCalls();
+    await expectUnavailable(await receipt(conversation, "/blocks/summary/generate"));
+    await sql`insert into conversation_chunk (id, conversation_id, transcript, timestamp)
+      values (${newId()}, ${conversation}, 'And shade.', now())`;
+    const refresh = await receipt(conversation, "/blocks/title/generate");
+    expect(refresh.status).toBe(200);
+    await expectUnavailable(
+      await receipt(conversation, "/items/title/revise", "POST", {
+        card_shown_at: new Date(Date.now() - 60_000).toISOString(),
+        until: new Date(Date.now() + 60_000).toISOString(),
+        rev: 1,
+      }),
+    );
+    expect(fakeCalls().length).toBe(0);
+    expect((await receipt(conversation, "/seen", "POST", { ids: ["title"] })).status).toBe(200);
+    expect(
+      (await receipt(conversation, "/items/title/decision", "POST", { status: "approved", rev: 1 }))
+        .status,
+    ).toBe(200);
+    expect(
+      (await receipt(conversation, "/items/title", "PUT", { rev: 1, text: "Our title" })).status,
+    ).toBe(200);
+  });
 });

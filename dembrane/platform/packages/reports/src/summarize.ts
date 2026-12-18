@@ -213,35 +213,37 @@ async function summarizeNow(d: SummarizeDeps, conv: Record<string, unknown>) {
     language,
     ask,
   );
-  const update: Record<string, unknown> = { summary };
+  let newTitle: string | null = null;
   if (project.enable_ai_title_and_tags && summary) {
-    try {
-      const titles = await sql`select title from conversation
+    if (!(await hasVerifiedTitle(sql, conversationId))) {
+      try {
+        const titles = await sql`select title from conversation
         where project_id = ${project.id as string} and title is not null and deleted_at is null
         order by created_at desc nulls last limit 10`;
-      const titlePrompt = inOutputLanguage(
-        renderPrompt("generate_conversation_title", "en", {
-          summary,
-          language_name: languageName,
-          existing_titles: titles.map((t) => t.title),
-          custom_prompt: project.conversation_title_prompt ?? null,
-        }),
-        "title",
-        language,
-      );
-      const title = cleanGeneratedTitle(
-        (
-          await d.completer.complete({
-            group: "text_fast",
-            ...(titlePrompt.system && { system: titlePrompt.system }),
-            user: titlePrompt.prompt,
-            thinkingBudget: 0,
-          })
-        ).text,
-      );
-      if (title) update.title = title;
-    } catch (err) {
-      d.logger.error({ err, conversationId }, "title generation failed");
+        const titlePrompt = inOutputLanguage(
+          renderPrompt("generate_conversation_title", "en", {
+            summary,
+            language_name: languageName,
+            existing_titles: titles.map((t) => t.title),
+            custom_prompt: project.conversation_title_prompt ?? null,
+          }),
+          "title",
+          language,
+        );
+        const title = cleanGeneratedTitle(
+          (
+            await d.completer.complete({
+              group: "text_fast",
+              ...(titlePrompt.system && { system: titlePrompt.system }),
+              user: titlePrompt.prompt,
+              thinkingBudget: 0,
+            })
+          ).text,
+        );
+        if (title) newTitle = title;
+      } catch (err) {
+        d.logger.error({ err, conversationId }, "title generation failed");
+      }
     }
     try {
       const tags = (
@@ -280,8 +282,27 @@ async function summarizeNow(d: SummarizeDeps, conv: Record<string, unknown>) {
       d.logger.error({ err, conversationId }, "draft tag assignment failed");
     }
   }
-  await sql`update conversation set summary = ${update.summary as string},
-      title = ${(update.title as string | undefined) ?? (conv.title as string | null) ?? null},
-      updated_at = ${now}
-    where id = ${conversationId}`;
+  // The title changes only to a new AI title, and never over a title the participant verified,
+  // which they can approve while the model calls above run.
+  await sql.begin(async (tx) => {
+    // Waits for a receipt write in flight, so the check below reads its committed title.
+    await tx`select 1 from conversation_artifact
+      where conversation_id = ${conversationId} and key = 'receipt' for share`;
+    await tx`update conversation set summary = ${summary},
+        title = case when ${newTitle}::text is not null and not ${verifiedTitle(tx, conversationId)}
+          then ${newTitle}::text else title end,
+        updated_at = ${now}
+      where id = ${conversationId}`;
+  });
+}
+
+/** Whether the conversation's receipt has an approved title (spec 3.12). */
+const verifiedTitle = (sql: postgres.Sql | postgres.TransactionSql, conversationId: string) =>
+  sql`exists (select 1 from conversation_artifact a
+    where a.conversation_id = ${conversationId} and a.key = 'receipt'
+      and a.receipt @> '{"items":[{"id":"title","status":"approved"}]}'::jsonb)`;
+
+async function hasVerifiedTitle(sql: postgres.Sql, conversationId: string): Promise<boolean> {
+  const [row] = await sql`select ${verifiedTitle(sql, conversationId)} as verified`;
+  return Boolean(row?.verified);
 }

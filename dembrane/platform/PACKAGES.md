@@ -18,9 +18,9 @@ Most namespaces use core, db, observability, http, access, queue, legacy-shape, 
 - **webhooks** (in 7, out 7): A project's outbound webhooks: settings, signed delivery, retries. Used by projects, conversations, accounts, reports and 3 more. Uses only the common ones.
 - **projects** (in 7, out 13): Projects, tags, goals, methodologies, prompt templates and the report request. Used by conversations, popcorn, tenancy, agentic and 3 more. Uses webhooks, i18n, realtime.
 - **billing** (in 6, out 10): Plans, seats, Mollie payments, invoices and overage. Used by account, tenancy, staff, training and 2 more. Uses mail, i18n.
+- **analysis** (in 6, out 11): The analysis engine: recipes, runs, snapshots and revisions that maps and popcorn build on. Used by popcorn, map, present, verify and 2 more. Uses realtime.
 - **notifications** (in 6, out 5): In-app notifications and announcements, and the Notifier other namespaces emit through. Used by account, support, agentic, reports and 2 more. Uses only the common ones.
 - **samples** (in 5, out 5): Sample data: the best-practices sample every workspace gets its own copy of, and the Millbrook (sample) workspace in the Acme Civic (sample) org that every PR preview carries. Used by account, tenancy, api, migrate and 1 more. Uses config.
-- **analysis** (in 5, out 11): The analysis engine: recipes, runs, snapshots and revisions that maps and popcorn build on. Used by popcorn, map, present, api and 1 more. Uses realtime.
 - **account** (in 5, out 16): The signed-in user's own account: profile, onboarding, settings, invites, transactional email. Used by support, accounts, reports, api and 1 more. Uses tenancy, samples, billing, notifications, auth and 4 more.
 - **conversations** (in 5, out 18): Conversations, the participant portal, the audio pipeline, live monitoring and search. Used by agentic, verify, agent-access, api and 1 more. Uses projects, webhooks, prompts, transcription, audio and 3 more.
 - **popcorn** (in 4, out 15): Popcorn: one live deck per project, refreshed on a tick, with demos and translations. Used by accounts, present, api, worker. Uses analysis, projects, analytics, realtime, config.
@@ -35,7 +35,7 @@ Most namespaces use core, db, observability, http, access, queue, legacy-shape, 
 - **present** (in 2, out 12): Present: the published, audience-facing view of a popcorn deck and a map. Used by api, worker. Uses map, popcorn, analysis, realtime.
 - **pricing** (in 2, out 8): The pricing configurator and the bookings it forwards. Used by api, worker. Uses storage.
 - **reports** (in 2, out 13): Report generation and the report timeline. Used by api, worker. Uses account, notifications, projects, webhooks.
-- **verify** (in 2, out 14): Verification topics and artifacts participants see in the portal. Used by api, migrate. Uses conversations, projects, prompts, transcription, i18n.
+- **verify** (in 2, out 15): Verification topics and artifacts participants see in the portal. Used by api, migrate. Uses conversations, analysis, projects, prompts, transcription and 1 more.
 - **agent-access** (in 1, out 11): Outside AI agents reaching dembrane: the MCP server, OAuth, and the tools it exposes. Used by api. Uses conversations, webhooks, analytics, realtime.
 - **feedback** (in 1, out 7): Ratings on model output, and the staff link to the old issue reports' images. Used by api. Uses storage.
 - **staff** (in 1, out 15): The staff console: support tools, billing rollups, privacy exports and erasure. Used by api. Uses ai-providers, billing, metering, mail, i18n and 1 more.
@@ -103,6 +103,7 @@ Most namespaces use core, db, observability, http, access, queue, legacy-shape, 
 - tenancy uses projects: Creating a project in a workspace applies a template from projects' registry.
 - tenancy uses samples: A new org or workspace queues its copy of the best-practices sample.
 - training uses billing: Licence changes notify org admins through billing's own Notifier.
+- verify uses analysis: The receipt keeps the popcorn room's phrase length, so a verified popcorn fits the room.
 - verify uses conversations: A portal feature: reuses conversations' participant token and dependencies.
 - verify uses projects: Reads projects' template registry: the Explore modes Try it allows, and who a draft speaks to.
 

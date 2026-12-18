@@ -1,7 +1,7 @@
 import type { Db } from "@dembrane/db";
 import { schema } from "@dembrane/db";
-import { and, eq, isNull, sql } from "drizzle-orm";
-import { PREVIOUS_TOPICS } from "./previous-defaults";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { PREVIOUS_TOPICS, SUPERSEDED_PROMPTS } from "./previous-defaults";
 
 const { languages, verification_topic, verification_topic_translations: translations } = schema;
 
@@ -41,11 +41,12 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
     icon: ":white_check_mark:",
     sort: 1,
     prompt:
-      "List 3 to 5 points this group mostly agreed on, one sentence each, at most 20 words. " +
-      "Then 'Also heard:' 1 or 2 views that differed. If none, write 'Nobody clearly disagreed. Is that right?'",
+      "List 3 to 5 main points that were made and not contested, one sentence each, at most 20 words. " +
+      "If views differed, add 'Also heard:' with 1 or 2 of them. If no view differed, add nothing.",
     promptNl:
-      "Noem 3 tot 5 punten waar deze groep het grotendeels over eens was, elk één zin van hooguit 20 woorden. " +
-      "Daarna 'Ook gehoord:' 1 of 2 afwijkende standpunten. Zo niet: 'Niemand week duidelijk af. Klopt dat?'",
+      "Noem 3 tot 5 hoofdpunten die zijn genoemd en niet zijn weersproken, elk één zin van hooguit 20 woorden. " +
+      "Verschilden de meningen, voeg dan 'Ook gehoord:' toe met 1 of 2 daarvan. " +
+      "Verschilde geen enkele mening, voeg dan niets toe.",
     labels: {
       "en-US": "Table check",
       "nl-NL": "Tafelcheck",
@@ -63,10 +64,10 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
     sort: 2,
     prompt:
       "List up to 3 points where views stayed different. For each, give each side in one neutral sentence, " +
-      "without saying who is right.",
+      "without saying who is right. If no views differed, say so in one short sentence.",
     promptNl:
       "Noem hooguit 3 punten waar de meningen verschillend bleven. Geef per punt elke kant in één neutrale zin, " +
-      "zonder te zeggen wie gelijk heeft.",
+      "zonder te zeggen wie gelijk heeft. Verschilden er geen meningen, zeg dat dan in één korte zin.",
     labels: {
       "en-US": "Differences",
       "nl-NL": "Verschillen",
@@ -84,10 +85,11 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
     sort: 3,
     prompt:
       "List up to 5 actions or proposals that were said out loud, with who or what was named, if anyone. " +
-      "Mark each 'agreed' or 'suggested by some'. Do not add actions nobody said.",
+      "Mark an action 'agreed' only when the transcript shows it was agreed. Do not add actions nobody said.",
     promptNl:
       "Noem hooguit 5 acties of voorstellen die hardop zijn genoemd, met wie of wat erbij genoemd werd. " +
-      "Markeer elk als 'afgesproken' of 'voorgesteld door sommigen'. Voeg geen acties toe die niemand noemde.",
+      "Markeer een actie alleen als 'afgesproken' als uit het gesprek blijkt dat die is afgesproken. " +
+      "Voeg geen acties toe die niemand noemde.",
     labels: {
       "en-US": "Decisions and actions",
       "nl-NL": "Besluiten en acties",
@@ -125,11 +127,11 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
     icon: ":eyes:",
     sort: 5,
     prompt:
-      "List up to 3 difficult points the group named itself: problems, risks or doubts. Use their wording. " +
-      "Do not judge people.",
+      "List up to 3 difficult points that were named in the conversation: problems, risks or doubts. " +
+      "Use the words that were used. Do not judge people.",
     promptNl:
-      "Noem hooguit 3 lastige punten die de groep zelf benoemde: problemen, risico's of twijfels. " +
-      "Gebruik hun woorden. Oordeel niet over mensen.",
+      "Noem hooguit 3 lastige punten die in het gesprek zijn benoemd: problemen, risico's of twijfels. " +
+      "Gebruik de woorden die zijn gebruikt. Oordeel niet over mensen.",
     labels: {
       "en-US": "Hard points",
       "nl-NL": "Lastige punten",
@@ -146,11 +148,11 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
     icon: ":ear:",
     sort: 6,
     prompt:
-      "Give back what this person or group told us in up to 5 short points, in their own words where possible, " +
-      "in the order they said it. No interpretation.",
+      "Give back what was said in up to 5 short points, in the speaker's own words where possible, " +
+      "in the order it was said. No interpretation.",
     promptNl:
-      "Geef in hooguit 5 korte punten terug wat deze persoon of groep ons vertelde, zo veel mogelijk in hun " +
-      "eigen woorden en in de volgorde waarin het gezegd is. Geen interpretatie.",
+      "Geef in hooguit 5 korte punten terug wat er is gezegd, zo veel mogelijk in de eigen woorden van de " +
+      "spreker en in de volgorde waarin het gezegd is. Geen interpretatie.",
     labels: {
       "en-US": "What we heard",
       "nl-NL": "Wat we hoorden",
@@ -166,9 +168,12 @@ export const DEFAULT_TOPICS: readonly DefaultTopic[] = [
     key: "moments",
     icon: ":rocket:",
     sort: 7,
-    prompt: "Name up to 2 moments where the group's view changed, saying what changed it.",
+    prompt:
+      "Name up to 2 moments where a view changed, saying what changed it. " +
+      "If no view changed, say so in one short sentence.",
     promptNl:
-      "Noem hooguit 2 momenten waarop het beeld van de groep veranderde en wat dat veroorzaakte.",
+      "Noem hooguit 2 momenten waarop een standpunt veranderde en wat dat veroorzaakte. " +
+      "Veranderde er geen standpunt, zeg dat dan in één korte zin.",
     labels: {
       "en-US": "Turning points",
       "nl-NL": "Kantelpunten",
@@ -187,8 +192,9 @@ export const DEFAULT_TOPIC_KEY = "agreements";
 
 /**
  * The instruction for a global topic in the project's language: the approved Dutch text
- * for a Dutch project, otherwise the stored text. A topic someone edited in the database
- * (its prompt is no longer the shipped English one) keeps its own text in every language.
+ * for a Dutch project, otherwise the current English. A stored text that is the current
+ * English or one the topic shipped with before (SUPERSEDED_PROMPTS) counts as not edited;
+ * a topic someone edited in the database keeps its own text in every language.
  */
 export function defaultTopicPrompt(
   key: string,
@@ -196,13 +202,14 @@ export function defaultTopicPrompt(
   language: string | null | undefined,
 ): string | null {
   const topic = DEFAULT_TOPICS.find((t) => t.key === key);
-  if (!topic || stored !== topic.prompt) return stored;
+  if (!topic || stored === null) return stored;
+  if (stored !== topic.prompt && !SUPERSEDED_PROMPTS[key]?.includes(stored)) return stored;
   return (language ?? "").toLowerCase().startsWith("nl") ? topic.promptNl : topic.prompt;
 }
 
 export interface SeedTopicsResult {
   readonly topicsAdded: number;
-  /** Global topics still on the pre-ECHO-1052 text, moved to the new prompt, sort and icon. */
+  /** Global topics still on an earlier shipped text, moved to the new prompt, sort and icon. */
   readonly topicsUpdated: number;
   readonly translationsAdded: number;
   readonly translationsUpdated: number;
@@ -211,7 +218,8 @@ export interface SeedTopicsResult {
 /**
  * Adds any missing default language, global topic and label, and resets a changed label, as
  * the Python API did at startup. A global topic still holding the text the Python stack
- * seeded moves to the current prompt, sort and icon; one someone edited is left alone.
+ * seeded, or one it shipped with since (SUPERSEDED_PROMPTS), moves to the current prompt,
+ * sort and icon; one someone edited is left alone.
  */
 export async function seedDefaultTopics(db: Db): Promise<SeedTopicsResult> {
   return db.transaction(async (tx) => {
@@ -247,8 +255,11 @@ export async function seedDefaultTopics(db: Db): Promise<SeedTopicsResult> {
         .from(verification_topic)
         .where(and(eq(verification_topic.key, topic.key), isNull(verification_topic.project_id)));
       if (!global) continue;
-      const previous = PREVIOUS_TOPICS.find((t) => t.key === topic.key);
-      if (previous) {
+      const old = [
+        PREVIOUS_TOPICS.find((t) => t.key === topic.key)?.prompt,
+        ...(SUPERSEDED_PROMPTS[topic.key] ?? []),
+      ].filter((p): p is string => Boolean(p));
+      if (old.length) {
         const moved = await tx
           .update(verification_topic)
           .set({ prompt: topic.prompt, icon: topic.icon, sort: topic.sort, date_updated: now })
@@ -256,7 +267,7 @@ export async function seedDefaultTopics(db: Db): Promise<SeedTopicsResult> {
             and(
               eq(verification_topic.key, topic.key),
               isNull(verification_topic.project_id),
-              eq(verification_topic.prompt, previous.prompt),
+              inArray(verification_topic.prompt, old),
             ),
           )
           .returning({ key: verification_topic.key });

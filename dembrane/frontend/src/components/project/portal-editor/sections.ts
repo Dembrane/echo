@@ -40,20 +40,7 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 	about: {
 		options: [
 			{ highlight: "name", key: "ask-name", screen: "form" },
-			{
-				applies: (v) => v.default_conversation_ask_for_participant_name,
-				highlight: "name",
-				key: "name-label",
-				screen: "form",
-			},
 			{ highlight: "tags", key: "tags", screen: "form" },
-			{ highlight: null, key: "auto-titles", screen: "form" },
-			{
-				applies: (v) => v.enable_ai_title_and_tags,
-				highlight: null,
-				key: "title-prompt",
-				screen: "form",
-			},
 			{
 				applies: (_v, f) => f.showAskForEmail,
 				highlight: "notifications",
@@ -112,15 +99,33 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 			{ highlight: null, key: "enabled", screen: "recording" },
 			{
 				applies: verifyOn,
-				highlight: "verify-topics",
-				key: "topics",
-				screen: "verify-topics",
+				highlight: "verify-title",
+				key: "title",
+				screen: "verify-deck",
 			},
 			{
 				applies: verifyOn,
-				highlight: "verify-topics",
+				highlight: "verify-summary",
+				key: "topics",
+				screen: "verify-deck",
+			},
+			{
+				applies: verifyOn,
+				highlight: "verify-summary",
 				key: "custom-topics",
-				screen: "verify-topics",
+				screen: "verify-deck",
+			},
+			{
+				applies: verifyOn,
+				highlight: "verify-who",
+				key: "who",
+				screen: "verify-deck",
+			},
+			{
+				applies: verifyOn,
+				highlight: "verify-moments",
+				key: "moments",
+				screen: "verify-deck",
 			},
 			{
 				applies: verifyOn,
@@ -128,21 +133,17 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
 				key: "remind",
 				screen: "recording",
 			},
-			{
-				applies: verifyOn,
-				highlight: "verify-summary",
-				key: "key-terms",
-				screen: "verify-summary",
-			},
 		],
-		screens: ["verify-topics", "verify-summary", "recording"],
+		// The thank-you page, then the receipt the deck builds on its own step.
+		screens: ["verify-deck", "finish", "receipt", "recording"],
 	},
 	welcome: {
 		options: [
 			{ highlight: null, key: "language", screen: "landing" },
+			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
 			{ highlight: "title", key: "title", screen: "recording" },
 			{ highlight: "description", key: "description", screen: "recording" },
-			{ highlight: "tutorial", key: "tutorial", screen: "tutorial" },
+			{ highlight: "description", key: "instructions", screen: "recording" },
 		],
 		screens: ["landing", "tutorial", "recording"],
 	},

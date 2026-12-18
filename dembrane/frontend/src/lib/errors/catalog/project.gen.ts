@@ -192,4 +192,10 @@ export const project = {
     detail: "Share not found",
     description: "The project share to change or remove does not exist.",
   },
+  "project.receipt_template_invalid": {
+    action: "fix_input",
+    detail: "The receipt template is not valid",
+    description:
+      "A project update sent a receipt template with every block off, who took part on without fields, popcorns on without kinds, or a field or prompt out of bounds.",
+  },
 } as const satisfies Codes<"project">;

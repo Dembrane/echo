@@ -13,7 +13,11 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { PreviewMessage } from "@/lib/portalPreview/protocol";
+import {
+	type PreviewMessage,
+	parsePreviewMessage,
+} from "@/lib/portalPreview/protocol";
+import { DEFAULT_RECEIPT_TEMPLATE, RECEIPT_KINDS } from "@/lib/receiptTemplate";
 import type { SectionKey } from "../portalForm";
 import { PortalSectionEditor } from "./PortalSectionEditor";
 
@@ -293,12 +297,12 @@ describe("portal editor pages: stepping", () => {
 		renderPage("welcome", "language");
 		fireEvent.click(screen.getByTestId("portal-option-next"));
 		expect(navigate).toHaveBeenCalledWith(
-			"/w/w1/projects/p1/portal/welcome/title",
+			"/w/w1/projects/p1/portal/welcome/tutorial",
 			{ replace: true },
 		);
 		expect(tracked).toContainEqual([
 			"portal_editor_option_stepped",
-			{ option: "title", project_id: "p1", section: "welcome", via: "next" },
+			{ option: "tutorial", project_id: "p1", section: "welcome", via: "next" },
 		]);
 		expect(tracked).toContainEqual([
 			"portal_editor_section_viewed",
@@ -307,7 +311,7 @@ describe("portal editor pages: stepping", () => {
 	});
 
 	it("the last option leads to the next page", () => {
-		renderPage("welcome", "tutorial");
+		renderPage("welcome", "instructions");
 		fireEvent.click(screen.getByTestId("portal-option-next"));
 		expect(navigate).toHaveBeenCalledWith("/w/w1/projects/p1/portal/privacy");
 	});
@@ -335,7 +339,7 @@ describe("portal editor pages: Verify and Explore", () => {
 			},
 		);
 		for (const [key, line] of [
-			["agreements", "What this group mostly agreed on, and what differed."],
+			["agreements", "Key points and any differing views."],
 			["disagreements", "Where views stayed different, each side in one line."],
 			["actions", "Actions and proposals said out loud, and who was named."],
 			["gems", "Ideas mentioned only briefly that could matter."],
@@ -380,19 +384,6 @@ describe("portal editor pages: Verify and Explore", () => {
 				.contains(screen.getByTestId("portal-option-anonymise-beta")),
 		).toBe(true);
 		expect(body.textContent).not.toContain("Beta");
-	});
-
-	it("shows the key terms read-only, with a way to the project brief", () => {
-		renderPage("verify", "key-terms", { is_verify_enabled: true });
-		expect(
-			screen.getByTestId("portal-editor-verify-key-terms").textContent,
-		).toContain("Lindenwijk, Kastanjeplein");
-		expect(
-			screen
-				.getByTestId("portal-editor-verify-key-terms-link")
-				.getAttribute("href"),
-		).toContain("/w/w1/projects/p1/brief#key-terms");
-		expect(screen.queryByRole("textbox")).toBeNull();
 	});
 
 	it("shows cross-pollination with its line only when Explore is on", () => {
@@ -478,10 +469,10 @@ describe("portal editor pages: participant email flag", () => {
 	});
 });
 
-// ECHO-1053: the name box's label, under "Ask for name?".
-describe("portal editor pages: name box label", () => {
-	it("shows the label option only while asking for a name, with the default as placeholder", () => {
-		renderPage("about", "name-label", {
+// ECHO-1053: the label box, inside the "Conversation label" option.
+describe("portal editor pages: conversation label", () => {
+	it("shows the label box only while asking for a label, with the default as placeholder", () => {
+		renderPage("about", "ask-name", {
 			conversation_ask_for_participant_name_label: "Table name or number",
 		});
 		const input = screen.getByTestId(
@@ -491,15 +482,16 @@ describe("portal editor pages: name box label", () => {
 		expect(input.placeholder).toBe("Session name");
 		expect(input.maxLength).toBe(80);
 		cleanup();
-		renderPage("about", "name-label", {
+		renderPage("about", "ask-name", {
 			default_conversation_ask_for_participant_name: false,
 		});
-		expect(screen.queryByTestId("portal-option-name-label")).toBeNull();
+		expect(screen.getByTestId("portal-editor-ask-name-checkbox")).toBeTruthy();
+		expect(screen.queryByTestId("portal-editor-name-label-input")).toBeNull();
 	});
 
 	it("saves what the host types", () => {
 		vi.useFakeTimers();
-		renderPage("about", "name-label", {
+		renderPage("about", "ask-name", {
 			conversation_ask_for_participant_name_label: null,
 		});
 		const input = screen.getByTestId("portal-editor-name-label-input");
@@ -515,6 +507,98 @@ describe("portal editor pages: name box label", () => {
 				}),
 			}),
 		);
+	});
+});
+
+// Spec 7.1: the receipt's cards, saved whole as receipt_template in the project PATCH.
+describe("portal editor pages: receipt cards", () => {
+	const saved = () =>
+		(
+			updateMutateAsync.mock.calls.at(-1) as unknown as [
+				{ payload: Record<string, unknown> },
+			]
+		)[0].payload;
+	const settle = async () =>
+		act(async () => {
+			await vi.advanceTimersByTimeAsync(2000);
+		});
+
+	it("shows the default cards: title and summary on, popcorns and who took part off", () => {
+		renderPage("verify", "enabled", { is_verify_enabled: true });
+		expect(screen.getByTestId("portal-option-title-summary").textContent).toBe(
+			"On",
+		);
+		expect(screen.getByTestId("portal-option-who-summary").textContent).toBe(
+			"Off",
+		);
+		expect(
+			screen.getByTestId("portal-option-moments-summary").textContent,
+		).toBe("Off");
+	});
+
+	it("saves who took part once it has a field, keyed from the label", async () => {
+		vi.useFakeTimers();
+		renderPage("verify", "who", { is_verify_enabled: true });
+		fireEvent.click(screen.getByTestId("portal-editor-receipt-who-switch"));
+		await settle();
+		// On without a field yet: the rest of the page saves, the template waits.
+		expect("receipt_template" in saved()).toBe(false);
+		fireEvent.change(screen.getByTestId("portal-editor-receipt-field-new"), {
+			target: { value: "Age group" },
+		});
+		fireEvent.click(screen.getByTestId("portal-editor-receipt-field-add"));
+		await settle();
+		expect(saved().receipt_template).toMatchObject({
+			demographics: {
+				fields: [{ key: "age_group", label: "Age group" }],
+				on: true,
+			},
+			title: { on: true },
+		});
+	});
+
+	it("offers every kind of popcorn, each by its name", () => {
+		renderPage("verify", "moments", {
+			is_verify_enabled: true,
+			receipt_template: {
+				...DEFAULT_RECEIPT_TEMPLATE,
+				popcorns: { kinds: [...RECEIPT_KINDS], on: true, prompt: null },
+			},
+		});
+		for (const kind of RECEIPT_KINDS) {
+			const box = screen.getByTestId(
+				`portal-editor-receipt-kind-${kind}`,
+			) as HTMLInputElement;
+			const label = document.querySelector(`label[for="${box.id}"]`);
+			expect(label?.textContent).toBeTruthy();
+			expect(label?.textContent).not.toBe(kind);
+		}
+	});
+
+	it("keeps at least one card and one kind of popcorn on", async () => {
+		vi.useFakeTimers();
+		renderPage("verify", "moments", {
+			is_verify_enabled: true,
+			receipt_template: {
+				demographics: { fields: [], on: false },
+				popcorns: { kinds: ["idea"], on: true, prompt: null },
+				summary: { on: false },
+				title: { on: false, prompt: null },
+				v: 1,
+			},
+		});
+		const kind = screen.getByTestId(
+			"portal-editor-receipt-kind-idea",
+		) as HTMLInputElement;
+		fireEvent.click(kind);
+		expect(kind.checked).toBe(true);
+		const moments = screen.getByTestId(
+			"portal-editor-receipt-moments-switch",
+		) as HTMLInputElement;
+		fireEvent.click(moments);
+		expect(moments.checked).toBe(true);
+		await settle();
+		expect(updateMutateAsync).not.toHaveBeenCalled();
 	});
 });
 
@@ -605,8 +689,9 @@ describe("portal editor pages: Try it", () => {
 		);
 	});
 
-	it("tries Verify's first chosen topic, naming a host's own topic only as custom", async () => {
-		const fetch = answer(200, result("verify", "our-check"));
+	it("tries Verify's summary with the chosen topics, naming a host's own topic only as custom", async () => {
+		// The server writes the one summary and answers with its key.
+		const fetch = answer(200, result("verify", "summary"));
 		renderPage(
 			"verify",
 			"topics",
@@ -624,10 +709,19 @@ describe("portal editor pages: Try it", () => {
 		expect(JSON.parse(init.body as string)).toMatchObject({
 			kind: "verify",
 			topic_key: "our-check",
+			topic_keys: ["our-check", "agreements"],
 		});
-		expect((lastMessage.current as PreviewMessage).screen).toBe(
-			"verify-summary",
-		);
+		expect(lastMessage.current as PreviewMessage).toMatchObject({
+			highlight: "verify-summary",
+			screen: "verify-deck",
+		});
+		// The phone gets the tried text, which it shows as the summary card's text
+		// (VerifyDeckScreen.test.tsx).
+		expect(parsePreviewMessage(lastMessage.current)?.verify).toMatchObject({
+			key: "summary",
+			source: "model",
+			text: "What would make the evening feel safe?",
+		});
 		expect(
 			tracked
 				.filter(([e]) => e.startsWith("portal_editor_try"))
