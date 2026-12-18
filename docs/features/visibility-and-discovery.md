@@ -2,6 +2,7 @@
 title: Visibility & discovery
 description: Who in your organisation can find and join a workspace, what organisation admins can reach in each access setting, how access requests work, and how private projects work.
 audience: all
+generated_by: docs generator
 ---
 
 # Visibility & discovery
