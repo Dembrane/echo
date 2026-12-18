@@ -2,6 +2,7 @@
 title: Maintaining the docs
 description: How this documentation stays true to the product. Where the pages live, the rule that a product change updates its page in the same pull request, and how the site is built and published per environment.
 audience: developer-internal
+generated_by: docs generator
 ---
 
 # Maintaining the docs
